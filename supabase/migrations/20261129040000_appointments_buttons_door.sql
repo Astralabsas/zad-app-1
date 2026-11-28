@@ -1,7 +1,7 @@
 -- P1.6b (مجموعة ٤، المواعيد): زراير «مواعيدي» في فلاتر بتكتب zad_appointments من الباب بدل upsert/update/delete مباشر.
 --   * zad_intent_appointment = نسخة 20261122090000 + item_id اختياري في appointment.added (id الصف من الـOutbox، وتكراره = رجّع
 --     الصف من غير كتابة؛ id بتاع حد تاني أو مش UUID = item_not_found). باقي الدالة (والقيود) زي ما هي.
---   * zad_commit_my_intent = نسخة 20261129020000 + appointment.added وappointment.updated وappointment.deleted.
+--   * zad_commit_my_intent = نسخة 20261129030000 + appointment.added وappointment.updated وappointment.deleted.
 --   * اللي فضل مباشر: تذكيرات الأماكن (zad_place_reminders: إضافة وإلغاء) وزيارات الأماكن (zad_place_visits: مسح) في
 --     my_places_screen.dart. مفيش مجال «place» ورا الباب، وإنشاؤه خارج شريحة الزراير.
 
@@ -135,6 +135,8 @@ begin
                                       'obligation.added', 'obligation.updated', 'obligation.deleted',
                                       'subscription.added', 'subscription.updated', 'subscription.deleted',
                                       'settings.cycle_start_set', 'settings.market_set', 'settings.app_flag_set',
+                                      'maintenance.added', 'maintenance.updated', 'maintenance.deleted',
+                                      'document.saved', 'document.deleted',
                                       'appointment.added', 'appointment.updated', 'appointment.deleted') then
     return jsonb_build_object('ok', false, 'reason', 'unknown_kind');
   end if;
