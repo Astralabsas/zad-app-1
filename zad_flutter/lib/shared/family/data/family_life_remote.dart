@@ -279,13 +279,13 @@ class FamilyLifeRemote {
     if (userIds.isEmpty) return const <String, double>{};
     final rows = await _rows(
       _client
-          .from('zad_users')
-          .select('id, monthly_limit')
-          .inFilter('id', userIds),
+          .from('zad_user_budget')
+          .select('user_id, monthly_limit')
+          .inFilter('user_id', userIds),
     );
     return <String, double>{
       for (final r in rows)
-        r['id'] as String: (r['monthly_limit'] as num?)?.toDouble() ?? 0,
+        r['user_id'] as String: (r['monthly_limit'] as num?)?.toDouble() ?? 0,
     };
   }
 
