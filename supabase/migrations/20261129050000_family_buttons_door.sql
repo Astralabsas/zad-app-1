@@ -8,7 +8,7 @@
 --   * القاصر (P2.5، zad_is_minor_user): أهداف العيلة (family_goals) مقفولة عليه بـminor_blind_budget، فالباب بيرفض
 --     family.goal_added بـminor_no_budget زي ما RLS كانت بتقفلها. باقي الأنواع نفس صلاحيات RLS القديمة للطفل.
 --   * zad_commit_intent = نسخة 20261128150000 + 'family' في بادئات المجالات والتوزيع. zad_commit_my_intent = نسخة
---     20261129020000 + أنواع family.
+--     20261129040000 + أنواع family.
 --   * اللي فضل مباشر (مفيش نوع ليه): رسايل الشات (chat_messages: إرسال، تثبيت، ردود فعل، metadata) وختم آخر ظهور
 --     (family_members.last_seen_at). كلهم تواصل أو نبض مش نية بيانات، والـRLS وتريجراتها هي الحارس.
 
@@ -504,6 +504,9 @@ begin
                                       'obligation.added', 'obligation.updated', 'obligation.deleted',
                                       'subscription.added', 'subscription.updated', 'subscription.deleted',
                                       'settings.cycle_start_set', 'settings.market_set', 'settings.app_flag_set',
+                                      'maintenance.added', 'maintenance.updated', 'maintenance.deleted',
+                                      'document.saved', 'document.deleted',
+                                      'appointment.added', 'appointment.updated', 'appointment.deleted',
                                       'family.chore_added', 'family.chore_pref_set', 'family.goal_added',
                                       'family.spend_limits_set', 'family.fund_added', 'family.fund_contributed',
                                       'family.challenge_added') then
