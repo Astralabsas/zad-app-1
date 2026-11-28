@@ -1940,5 +1940,12 @@
     "reason",
     "status",
     "user_id"
+  ],
+  "zad_family_digest_log": [
+    "user_id",
+    "digest_date",
+    "item_ids",
+    "status",
+    "created_at"
   ]
 }
