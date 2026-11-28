@@ -47,15 +47,44 @@ class SupabaseSettingsRemote implements SettingsRemote {
 
   static const String _table = 'zad_users';
 
-  @override
-  Future<Map<String, dynamic>?> fetch({required String userId}) async {
-    final row = await _client
+  /// The budget half of the settings row (P2.5b): `zad_user_budget`, which a
+  /// minor's account cannot read. Missing row = no budget numbers.
+  static const String _budgetTable = 'zad_user_budget';
+
+  /// The columns that live on `zad_user_budget`, the rest stay on `zad_users`.
+  static const List<String> _budgetColumns = <String>[
+    'monthly_limit',
+    'limit_confirmed_at',
+    'cycle_start_day',
+    'cycle_anchor',
+  ];
+
+  /// Reads the profile half from `zad_users` and the budget half from
+  /// `zad_user_budget`, merged into the one map the settings model expects.
+  /// Null when the `zad_users` row is missing (the budget half alone never
+  /// stands in for it).
+  Future<Map<String, dynamic>?> _read(String userId) async {
+    final profile = await _client
         .from(_table)
-        .select(AccountSettings.columns.join(','))
+        .select(
+          AccountSettings.columns
+              .where((c) => !_budgetColumns.contains(c))
+              .join(','),
+        )
         .eq('id', userId)
         .maybeSingle();
-    return row;
+    if (profile == null) return null;
+    final budget = await _client
+        .from(_budgetTable)
+        .select(_budgetColumns.join(','))
+        .eq('user_id', userId)
+        .maybeSingle();
+    return <String, dynamic>{...profile, ...?budget};
   }
+
+  @override
+  Future<Map<String, dynamic>?> fetch({required String userId}) =>
+      _read(userId);
 
   @override
   Future<Map<String, dynamic>?> upsertReturning(
@@ -100,11 +129,7 @@ class SupabaseSettingsRemote implements SettingsRemote {
       });
     }
 
-    return await _client
-        .from(_table)
-        .select(AccountSettings.columns.join(','))
-        .eq('id', row['id'] as String)
-        .maybeSingle();
+    return await _read(row['id'] as String);
   }
 
   Future<void> _send(String kind, Map<String, dynamic> payload) =>

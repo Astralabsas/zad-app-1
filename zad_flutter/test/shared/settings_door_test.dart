@@ -177,4 +177,25 @@ void main() {
     await expectLater(repo.sendQueued(only()), throwsA(isA<ServerRefusal>()));
     expect(wire.requests.where((r) => r.method == 'GET'), isEmpty);
   });
+
+  test(
+    'P2.5b: budget columns are read from zad_user_budget, not zad_users',
+    () async {
+      wire.row = <String, dynamic>{'monthly_limit': 8000, 'currency': 'EGP'};
+      final remote = SupabaseSettingsRemote(wire.client);
+      final got = await remote.fetch(userId: 'user-1');
+      expect(got?['monthly_limit'], 8000);
+
+      final gets = wire.requests.where((r) => r.method == 'GET').toList();
+      final users = gets.singleWhere((r) => r.url.path.endsWith('/zad_users'));
+      final budget = gets.singleWhere(
+        (r) => r.url.path.endsWith('/zad_user_budget'),
+      );
+      final usersSelect = users.url.queryParameters['select']!.split(',');
+      expect(usersSelect, isNot(contains('monthly_limit')));
+      expect(usersSelect, isNot(contains('cycle_start_day')));
+      expect(usersSelect, contains('currency'));
+      expect(budget.url.queryParameters['select'], contains('monthly_limit'));
+    },
+  );
 }

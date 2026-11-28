@@ -966,9 +966,9 @@ class _StressState extends ConsumerState<_StressTestCard> {
     if (uid == null) return;
     try {
       final row = await client
-          .from('zad_users')
+          .from('zad_user_budget')
           .select('emergency_fund_balance')
-          .eq('id', uid)
+          .eq('user_id', uid)
           .maybeSingle();
       final v = (row?['emergency_fund_balance'] as num?)?.toDouble() ?? 0;
       if (mounted) setState(() => _fund = v);
