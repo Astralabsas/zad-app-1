@@ -615,6 +615,7 @@ Deno.test("in-app fallback: a plain text moment (rain_soon) whose device push fa
   const { sb } = fakeSb(t);
   let telegramCalls = 0;
   const { deps } = inAppDeps({
+    ...atNoon, // الساعة الحقيقية كانت بتوقّع التست بعد ٢٣:٠٠ UTC (ساعات الهدوء)
     pushDevice: () => Promise.resolve("no_token"),
     pushTelegram: () => { telegramCalls++; return Promise.resolve("delivered"); },
   });

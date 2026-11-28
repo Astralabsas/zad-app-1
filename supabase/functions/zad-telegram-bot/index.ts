@@ -19,6 +19,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
 import { decideOpsAlert, type CronJobRow } from "../_shared/opsAlert.ts";
+import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { type ForecastInput, lastAskedDaysAgo, weeklyGateClosed, weeklyPick } from "./weeklyCheckin.ts";
 import { proactiveTurn, recordConversation, trimProactive } from "../_shared/conversationLog.ts";
@@ -3789,6 +3790,40 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("ops_alert failed:", e);
+      return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500 });
+    }
+  }
+
+  // P3.5: تقرير تغطية نطاق التوقعات للمالك، مرة في الأسبوع (_shared/forecastReport.ts). لشات الأدمن بس.
+  if (req.method === "POST" && new URL(req.url).searchParams.get("job") === "forecast_report") {
+    if (!(await secretMatches(req.headers.get("X-Realtime-Push-Secret"), "ZAD_REALTIME_PUSH_SECRET"))) {
+      return new Response("unauthorized", { status: 401 });
+    }
+    try {
+      const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const now = new Date();
+      const [cov, last] = await Promise.all([
+        sb.rpc("zad_forecast_range_coverage"),
+        sb.from("zad_admin_alert_log").select("last_sent").eq("kind", "forecast_report").maybeSingle(),
+      ]);
+      if (cov.error || last.error) {
+        console.error("[forecast_report] read failed:", cov.error?.message ?? last.error?.message);
+        return new Response(JSON.stringify({ ok: false, reason: "read_failed" }), { status: 500 });
+      }
+      const lastSent = (last.data as { last_sent?: string } | null)?.last_sent;
+      const d = decideForecastReport(cov.data as CoverageReport | null, now, lastSent ? new Date(lastSent) : null);
+      if (!d.send) return new Response(JSON.stringify({ ok: true, sent: false, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
+      const chatId = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+      if (chatId === null) return new Response(JSON.stringify({ ok: true, sent: false, reason: "no admin chat" }), { headers: { "Content-Type": "application/json" } });
+      if (await resolveUserId(sb, chatId)) {
+        console.error("[forecast_report] ZAD_ADMIN_CHAT_ID is a customer chat — refused");
+        return new Response(JSON.stringify({ ok: false, sent: false, reason: "admin chat is a customer chat" }), { status: 409 });
+      }
+      await sendTelegramMessage(chatId, d.message);
+      await sb.from("zad_admin_alert_log").upsert({ kind: "forecast_report", last_sent: now.toISOString() });
+      return new Response(JSON.stringify({ ok: true, sent: true }), { headers: { "Content-Type": "application/json" } });
+    } catch (e) {
+      console.error("forecast_report failed:", e);
       return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500 });
     }
   }
