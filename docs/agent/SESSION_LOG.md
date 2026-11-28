@@ -1065,3 +1065,27 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **سلوك:** المفتاح بيتكتب online فقط (زي الأول، مفيش Outbox). الإطفاء بيمسح `enabled_at`.
 - **اتقاس:** `telegram_notifications_test.sql` بسلسلة settings_buttons كاملة على postgres:17 EXIT=0، وبيفشل من غير الميجريشن. `flutter analyze` EXIT=0 وتست فلاتر ٢١ نجحوا.
 
+
+## P1.6b مجموعة العيلة (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** كتابات العيلة بقت من `zad_commit_my_intent` بدل insert/upsert/update مباشر: `family.chore_added` و`family.chore_pref_set` و`family.goal_added` و`family.spend_limits_set` (`shared/family/data/family_life_remote.dart`)، و`family.fund_added` و`family.fund_contributed` و`family.challenge_added` (`features/savings/data/family_savings_door.dart` من `family_savings_screen.dart`). مجال جديد `family` في `zad_commit_intent` (بادئة + توزيع) ودالة `zad_intent_family`، ميجريشن `20261129050000`.
+- **الباب بدون RLS:** الباب security definer فالدالة بتكرّر قواعد RLS والتريجرات بـ`p_uid`: عضو في العيلة (`family_id` من العميل بيتتحقق منه، عيلة غيري = `not_in_family`/`fund_not_found`/`member_not_found`)، المكافأة والسقوف والتحدي بمكافأة = أدمن بس، تفضيل المهام للفرد لنفسه أو للأدمن. **القاصر:** `family.goal_added` = `minor_no_budget` (family_goals مقفولة عليه بـ`minor_blind_budget`)؛ باقي الأنواع بصلاحيات RLS القديمة للطفل (مهامه وتفضيله، ومايرفعش سقفه ولا مكافأة).
+- **اللي فضل مباشر:** رسايل الشات (إرسال/تثبيت/ردود فعل/metadata) وختم `last_seen_at`: تواصل ونبض مش نية بيانات.
+- **اتغيّر في السلوك:** مساهمة الصندوق بقت «زيادة» على رصيد السيرفر (كانت رصيد العميل + المبلغ، فمساهمتين مع بعض كانت بتضيّع واحدة). سقف الصرف عند غير الأدمن لسه `null` (الرسالة القديمة). المكافأة لغير الأدمن بقت `ServerRefusal('only_admins_set_rewards')` والنص نفسه في الرسالة. الأنواع بتتحقق من نطاقات (عنوان ≤٢٠٠، دقايق ١..٦٠٠، مبالغ ≤١٠٠ مليون/مليار، شهر الهدف `YYYY-MM`) والجدول كان بيقبل أي حاجة.
+- **اتقاس:** `family_buttons_test.sql` (سطر جديد في LIST، سلسلة events_ledger + household_traits + member_facts + events_trace_id + السقالة + الميجريشن) EXIT=0 على postgres:17 محلي وبيفشل من غير الميجريشن؛ `test/shared/family_door_test.dart`.
+- **فخ:** `zad_commit_my_intent` و`zad_commit_intent` بيتنسخوا من **آخر** تعريف لكل ميجريشن بيعيد تعريفهم (المجموعات بتشتغل مع بعض): ماتنسخش نسخة قديمة.
+- **فاضل في P1.6b:** بيت، مواعيد وأماكن، تليجرام وإشعارات.
+## ٢٠٢٦-١١-٢٩ — P1.6b مجموعة البيت (فرع `feat/p1-6b-home`)
+- **اتنقل:** `maintenance_screen.dart` (إضافة/تم الصيانة/حذف ← `maintenance.added/updated/deleted`) و`documents_screen.dart` (حفظ/تجديد/حذف ← `document.saved/deleted`) لـ`commitMyIntent`. تعديل مستند غيّر النوع أو الصاحب أو الاسم = `document.saved` بالمفتاح الجديد ثم `document.deleted` للصف القديم.
+- **ميجريشن `20261129030000`:** `zad_intent_maintenance` بنسخة `20261122070000` + `purchase_date` اختياري (الزرار كان بيبعته)، وغلاف `zad_commit_my_intent` بنسخة `20261129020000` + ٥ أنواع. مجال المستندات زي ما هو.
+- **فضل مباشر:** `trusted_technicians_sheet.dart` (insert/delete على `zad_trusted_technicians`): مفيش مجال في الباب للفنيين، وإضافته محتاجة توزيع جديد في `zad_commit_intent`.
+- **اتقاس:** `home_buttons_test.sql` (سطر جديد في LIST) EXIT=0 وبيفشل من غير الميجريشن. `flutter analyze` EXIT=0، وتستات `home_door_test.dart` وmaintenance وdocuments وarchitecture EXIT=0.
+- **فخ:** مفيش تست ويدجت للشاشتين (محتاجة جلسة وكاش)، فتست Flutter حارس مصدر + سلك الدالة بس.
+
+## P1.6b مجموعة المواعيد (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** `SupabaseAppointmentsRemote` (`features/appointments/data/appointments_repository.dart`) بقى بيكتب من `zad_commit_my_intent`: الإضافة `appointment.added` بـ`item_id` = id الصف من الـOutbox، الحالة `appointment.updated` بـpatch للحالة بس، والمسح `appointment.deleted` (`item_not_found` = اتمسح قبل كده، نجاح). القراية والقراية-بعد-الكتابة لسه select.
+- **ميجريشن `20261129040000`:** `zad_intent_appointment` بنسخة `20261122090000` + `item_id` اختياري في الإضافة (تكرار بمفتاح تاني بيرجّع الصف من غير كتابة؛ id بتاع حد تاني أو مش UUID = `item_not_found`)، والغلاف `zad_commit_my_intent` بنسخة `20261129020000` + أنواع المواعيد التلاتة.
+- **اتقاس:** `appointments_buttons_test.sql` (سطر جديد في LIST بسلسلة كاملة) على postgres:16 محلي EXIT=0، وبيفشل من غير الميجريشن («add ok»). `test/shared/appointments_door_test.dart` + مواعيد + architecture أخضر، `flutter analyze` نضيف.
+- **اللي فضل مباشر:** `my_places_screen.dart` (إضافة وإلغاء تذكير مكان على `zad_place_reminders`، ومسح زيارة من `zad_place_visits`): مفيش مجال «place» ورا الباب، وإنشاءه خارج شريحة الزراير. التذكير من الشات/البوت بيكتب نفس الجدول مباشرة كمان.
+- **فخ:** الغلاف بيتنسخ من آخر ميجريشن بيعرّفه، ومجموعات P1.6b بتتعدل بالتوازي: قبل الدمج راجع إن النسخة فيها أنواع كل المجموعات.

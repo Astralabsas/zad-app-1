@@ -1,6 +1,6 @@
 -- P1.6b (مجموعة ٧، تيليجرام والإشعارات): مفاتيح قراءة الإشعارات وفك ربط تيليجرام بيعدوا من zad_commit_my_intent.
 --   * zad_intent_settings = نسخة 20261129020000 + settings.notification_switch_set وsettings.telegram_unlinked.
---   * zad_commit_my_intent = نسخة 20261129020000 + النوعين دول. zad_commit_intent مااتلمسش (مجال settings موجود).
+--   * zad_commit_my_intent = نسخة 20261129050000 (بيت ومواعيد وعيلة) + النوعين دول. zad_commit_intent مااتلمسش (مجال settings موجود).
 --   * اللي فضل مباشر: توليد كود الربط (insert في telegram_bindings). الكود هو الإثبات الوحيد لهوية الشات
 --     (20260927120000)، ومايتكتبش في zad_events لأنه دفتر بيتقرا ويتنسخ؛ وسياسة RLS بتحصره على صف من غير chat_id.
 
@@ -182,6 +182,12 @@ begin
                                       'obligation.added', 'obligation.updated', 'obligation.deleted',
                                       'subscription.added', 'subscription.updated', 'subscription.deleted',
                                       'settings.cycle_start_set', 'settings.market_set', 'settings.app_flag_set',
+                                      'maintenance.added', 'maintenance.updated', 'maintenance.deleted',
+                                      'document.saved', 'document.deleted',
+                                      'appointment.added', 'appointment.updated', 'appointment.deleted',
+                                      'family.chore_added', 'family.chore_pref_set', 'family.goal_added',
+                                      'family.spend_limits_set', 'family.fund_added', 'family.fund_contributed',
+                                      'family.challenge_added',
                                       'settings.notification_switch_set', 'settings.telegram_unlinked') then
     return jsonb_build_object('ok', false, 'reason', 'unknown_kind');
   end if;
