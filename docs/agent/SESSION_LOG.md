@@ -1058,6 +1058,14 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **فخ:** الباب بيحدّث الصف بس ومابيعملوش: صف `zad_users` ناقص = `user_not_found` رفض دايم في الـOutbox بدل ما الـupsert كان بيعمله. وuuid الحدث بيتولّد جديد لكل محاولة (القيم مطلقة فالتكرار آمن؛ `balance_anchored_at` بس بيتحرك لوقت إعادة المحاولة).
 - **فاضل في P1.6b:** بيت، مواعيد وأماكن، عيلة، تليجرام وإشعارات.
 
+## P1.6b مجموعة تيليجرام وإشعارات (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** `setSwitch` في `notification_reads_repository.dart` بقى `settings.notification_switch_set`، و`unlink` في `telegram_link.dart` بقى `settings.telegram_unlinked` (من `zad_commit_my_intent`). ميجريشن `20261129060000`: `zad_intent_settings` بنسخة `20261129020000` + النوعين، والغلاف بنفس القايمة + النوعين. من غير تعديل `zad_commit_intent` (مجال settings موجود).
+- **فضل مباشر:** `generateBindingCode` (insert في `telegram_bindings`): الكود هو إثبات الهوية الوحيد وماينفعش يتكتب في `zad_events`؛ السياسة بتحصره على صف من غير chat_id. التست بيتأكد إن الدفتر مافيهوش كود ولا chat_id.
+- **سلوك:** المفتاح بيتكتب online فقط (زي الأول، مفيش Outbox). الإطفاء بيمسح `enabled_at`.
+- **اتقاس:** `telegram_notifications_test.sql` بسلسلة settings_buttons كاملة على postgres:17 EXIT=0، وبيفشل من غير الميجريشن. `flutter analyze` EXIT=0 وتست فلاتر ٢١ نجحوا.
+
+
 ## P1.6b مجموعة العيلة (٢٠٢٦-١١-٢٩)
 
 - **اتعمل:** كتابات العيلة بقت من `zad_commit_my_intent` بدل insert/upsert/update مباشر: `family.chore_added` و`family.chore_pref_set` و`family.goal_added` و`family.spend_limits_set` (`shared/family/data/family_life_remote.dart`)، و`family.fund_added` و`family.fund_contributed` و`family.challenge_added` (`features/savings/data/family_savings_door.dart` من `family_savings_screen.dart`). مجال جديد `family` في `zad_commit_intent` (بادئة + توزيع) ودالة `zad_intent_family`، ميجريشن `20261129050000`.
