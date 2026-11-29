@@ -39,6 +39,7 @@ import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
+import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_store_chips.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
@@ -70,6 +71,7 @@ import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
+import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -174,6 +176,7 @@ class HomeScreen extends ConsumerWidget {
               // all is well) and, under it, «جهّز زاد لبيتك» while a setup
               // step is left.
               const ZadStatusCard(),
+              const HomeViewStrip(),
               const HomeActivationSlot(),
               // 1. Live prices at the top (owner, 2026-11-09).
               ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot()),
@@ -218,6 +221,7 @@ class HomeScreen extends ConsumerWidget {
               ZadAppearOnEntry(delayMs: 35, child: ZadSlots.homeNearbyStores()),
               // «تسوق من أمازون»: a card per thing the home is short of.
               const ZadAppearOnEntry(delayMs: 40, child: HomeAmazonStrip()),
+              const ZadAppearOnEntry(delayMs: 42, child: HomeSheinStrip()),
               // One native ad (owner, 15/11), between two reading sections —
               // never beside a task or a button (owner 11/11). It takes no
               // room until an ad loads, and none for subscribers, kids or

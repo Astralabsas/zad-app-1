@@ -3041,6 +3041,8 @@
   "wsMedicines": "Active medicines",
   "wsMissed7d": "{count, plural, =1{1 dose missed in the last 7 days} other{{count} doses missed in the last 7 days}}",
   "@wsMissed7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "wsNextAppointment": "Next: {title}",
+  "@wsNextAppointment": {"description": "World status strip.", "placeholders": {"title": {"type": "String"}}},
   "wsNextDose": "Next dose: {name}",
   "@wsNextDose": {"description": "World status card.", "placeholders": {"name": {"type": "String"}}},
   "wsAvailable": "Available",
@@ -3110,5 +3112,10 @@
   "schoolSubjectLabel": "Subject",
   "schoolRoomLabel": "Room (optional)",
   "schoolSlotFailed": "The lesson was not saved, try again",
-  "schoolDayLabel": "Day"
+  "schoolDayLabel": "Day",
+  "sheinBarTitle": "Shop on SHEIN",
+  "sheinBarSub": "Trending now and what your home needs",
+  "sheinBarTrending": "Trending",
+  "sheinBarNeeded": "You need it",
+  "sheinBarOpen": "View item"
 }

@@ -6980,6 +6980,8 @@
   "wsMedicines": "أدوية فعّالة",
   "wsMissed7d": "{count, plural, =1{جرعة فاتت آخر ٧ أيام} =2{جرعتين فاتوا آخر ٧ أيام} few{{count} جرعات فاتت آخر ٧ أيام} other{{count} جرعة فاتت آخر ٧ أيام}}",
   "@wsMissed7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "wsNextAppointment": "الجاي: {title}",
+  "@wsNextAppointment": {"description": "World status strip.", "placeholders": {"title": {"type": "String"}}},
   "wsNextDose": "الجرعة الجاية: {name}",
   "@wsNextDose": {"description": "World status card.", "placeholders": {"name": {"type": "String"}}},
   "wsAvailable": "المتاح",
@@ -7049,5 +7051,10 @@
   "schoolSubjectLabel": "المادة",
   "schoolRoomLabel": "الفصل (اختياري)",
   "schoolSlotFailed": "ماحفظتش الحصة، جرّب تاني",
-  "schoolDayLabel": "اليوم"
+  "schoolDayLabel": "اليوم",
+  "sheinBarTitle": "تسوق من SHEIN",
+  "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinBarTrending": "رائج",
+  "sheinBarNeeded": "تحتاجه",
+  "sheinBarOpen": "عرض المنتج"
 }
