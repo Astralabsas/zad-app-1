@@ -5,6 +5,9 @@ import {
   describeChatDeals,
   matchChatDeals,
   matchSheinOffers,
+  matchSheinPicks,
+  type SheinPickRow,
+  sheinPickLink,
   type SheinOfferRow,
 } from "./chatDeals.ts";
 import { codeStoreKey } from "./dealCodes.ts";
@@ -94,4 +97,20 @@ Deno.test("م٦.١: عرض الصنف الناقص بيتقدّم، ومن غي�
   const rows = [row("شاي", 20), row("رز", 10)];
   assertEquals(matchOwnOffers(rows, "", "").map((r) => r.item), ["شاي", "رز"]);
   assertEquals(matchOwnOffers(rows, "", "", 5, ["رز"]).map((r) => r.item), ["رز", "شاي"]);
+});
+
+const pick = (title: string, reason: string, url = ONE): SheinPickRow =>
+  ({ title, price: null, currency: null, reason, web_url: url, app_url: url });
+
+Deno.test("find_deals: SHEIN picks put the needed first, work for any country, and carry only dashboard deep links", () => {
+  const rows = [pick("فستان", "trending"), pick("علب تخزين", "needed"), pick("بلوزة", "trending", "https://ar.shein.com/p-1.html?aff_id=1")];
+  assertEquals(matchSheinPicks(rows, "", "").map((p) => p.title), ["علب تخزين", "فستان"]);
+  assertEquals(matchSheinPicks(rows, "", "زيت"), []);
+  assertEquals(matchSheinPicks(rows, "كارفور", ""), []);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null }), ONE);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: "https://evil.example/x" }), null);
+  // Egypt (or an unknown country) gets the same text: nothing in it names the Gulf.
+  const text = describeChatDeals({ deals: [], codes: [], sheinPicks: matchSheinPicks(rows, "", "") }, "", "");
+  assertStringIncludes(text, `- علب تخزين — SHEIN (محتاجه) — ${ONE}`);
+  assert(!text.includes("السعودية"));
 });
