@@ -3085,5 +3085,22 @@
   "storeChipKids": "Kids",
   "storeChipGrocery": "Grocery",
   "storeChipLabel": "Shop {category} in your store",
-  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}}
+  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}},
+  "familyChatAttachTooBig": "The file is over 10 MB",
+  "familyChatAttachFailed": "The attachment was not sent. Check your connection and try again.",
+  "familyChatPhoto": "Photo",
+  "familyChatFile": "File",
+  "familyChatTypingOne": "{name} is typing…",
+  "@familyChatTypingOne": {"description": "Family chat typing indicator.", "placeholders": {"name": {"type": "String"}}},
+  "familyChatTypingMany": "{count} people are typing…",
+  "@familyChatTypingMany": {"description": "Family chat typing indicator.", "placeholders": {"count": {"type": "int"}}},
+  "familyChatTickSent": "Sent",
+  "familyChatTickDelivered": "Delivered",
+  "familyChatTickRead": "Read",
+  "familyChatReceiptsTitle": "Message details",
+  "familyChatReceiptRead": "Read by",
+  "familyChatReceiptDelivered": "Delivered to",
+  "familyChatReceiptNobody": "Nobody has it yet",
+  "familyChatImageFailed": "The picture did not load",
+  "familyChatOpenFile": "Open file"
 }

@@ -7930,6 +7930,56 @@ class ZadL10nAr extends ZadL10n {
   String storeChipLabel(String category) {
     return 'تسوق $category من متجرك';
   }
+
+  @override
+  String get familyChatAttachTooBig => 'الملف أكبر من ١٠ ميجا';
+
+  @override
+  String get familyChatAttachFailed =>
+      'المرفق ماتبعتش — اتأكد من النت وجرب تاني.';
+
+  @override
+  String get familyChatPhoto => 'صورة';
+
+  @override
+  String get familyChatFile => 'ملف';
+
+  @override
+  String familyChatTypingOne(String name) {
+    return '$name بيكتب…';
+  }
+
+  @override
+  String familyChatTypingMany(int count) {
+    return '$count بيكتبوا…';
+  }
+
+  @override
+  String get familyChatTickSent => 'اتبعتت';
+
+  @override
+  String get familyChatTickDelivered => 'وصلت';
+
+  @override
+  String get familyChatTickRead => 'اتقرت';
+
+  @override
+  String get familyChatReceiptsTitle => 'تفاصيل الرسالة';
+
+  @override
+  String get familyChatReceiptRead => 'قرأها';
+
+  @override
+  String get familyChatReceiptDelivered => 'وصلت لـ';
+
+  @override
+  String get familyChatReceiptNobody => 'لسه محدش استلمها';
+
+  @override
+  String get familyChatImageFailed => 'الصورة ماتحمّلتش';
+
+  @override
+  String get familyChatOpenFile => 'فتح الملف';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11214,4 +11264,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get wsLastSeenNever => 'للحين ما ظهر';
+
+  @override
+  String get storeOpenError => 'ما قدرنا نفتح المتجر الحين، جرّب بعد شوي';
+
+  @override
+  String get familyChatReceiptNobody => 'للحين ما استلمها أحد';
 }
