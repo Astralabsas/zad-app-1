@@ -16,6 +16,7 @@
 // بيوثّق نية، وقراءة-بعد-الكتابة من غير تدقيق بتضيع بعد ما الرد يترد.
 
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { currentTraceId } from "../_shared/trace.ts";
 
 /**
  * من فين جه الطلب. لازم يطابق CHECK constraint على agent_actions.source بالظبط.
@@ -92,6 +93,8 @@ export async function recordAction(
     new_state: rec.next ?? null,
     status: "applied",
     result_summary: rec.summary ?? null,
+    // نفس trace_id بتاع لفة الموديل: التراجع بيعلّمها reverted (P3.4).
+    trace_id: currentTraceId(),
   });
   if (error) console.error("agent_actions insert failed:", error.message, "tool:", rec.tool);
 }

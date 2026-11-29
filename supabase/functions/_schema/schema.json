@@ -45,6 +45,7 @@
     "target_id",
     "target_table",
     "tool_name",
+    "trace_id",
     "undone_at",
     "user_id"
   ],
