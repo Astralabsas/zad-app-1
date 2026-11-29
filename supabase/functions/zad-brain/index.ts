@@ -191,6 +191,7 @@ import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts"
 import { paydayOdds, paydayOddsRule, type SpendRow } from "./paydayOdds.ts";
 import { medicineDaysLeft, medicineLow } from "./medicineStock.ts";
 import { runOutWhen } from "../_shared/or/medicineRunOut.ts";
+import { calibratedTsbOn } from "./seasonalBillWiring.ts";
 import { recurringObligationCandidate } from "./recurringBillWiring.ts";import { describeReorder, parseReorderInput } from "./pharmacyReorderTool.ts";
 import { budgetAtStart, circumstanceBudget, circumstanceBudgetLine, circumstanceBudgetRule, circumstanceCost } from "./circumstanceBudget.ts";
 import { homeEmergencyRule, technicianFollowUp, techniciansForSnapshot } from "./homeEmergency.ts";
@@ -1157,7 +1158,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     (Array.isArray(forecastRows)
       ? forecastRows as Array<{ item_name: string; quantity: number | string; prior_daily: number | string | null; readings: LevelReading[] | null }>
       : [])
-      .map((r) => [r.item_name, pantryForecast(Number(r.quantity), r.readings ?? [], Number(r.prior_daily ?? 0), Date.now())]),
+      .map((r) => [r.item_name, pantryForecast(Number(r.quantity), r.readings ?? [], Number(r.prior_daily ?? 0), Date.now(), calibratedTsbOn())]),
   );
   // P3.8: فشل القراية = من غير وعد، مش عطل.
   const { data: signalRows, error: signalErr } = await early.purchaseSignals;
