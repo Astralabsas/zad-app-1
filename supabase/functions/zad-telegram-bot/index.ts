@@ -54,7 +54,9 @@ import { priorDaysMap } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { marketFor } from "../_shared/amazonMarket.ts";
 import { checkInBasis, checkInPriority, checkInScore, openedLeftDays } from "../_shared/consumptionRate.ts";
-import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey } from "../_shared/restockCycle.ts";
+import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
+import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
+import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
 import { AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
@@ -463,6 +465,19 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
 
   const boughtOn = purchaseDaysByItem((seen ?? []) as Array<{ item_name: string; observed_at: string }>);
 
+  // P3.5: حقائق دورة الشرا المؤكدة (said) خلف ZAD_FACT_INFERENCE. مقفول = صفر قراية والسلوك القديم بالظبط.
+  let factCycles = new Map<string, number>();
+  if (factInferenceEnabled()) {
+    try {
+      const { data, error } = await sb.from("zad_member_facts").select("key,value,confidence,source,denied_at,expires_at")
+        .eq("user_id", userId).is("expires_at", null).like("key", "restock_cycle:%").limit(500);
+      if (error) console.error("checkin: facts read failed:", error.message);
+      else factCycles = factCycleMap((data ?? []) as FactCycleRow[]);
+    } catch (e) {
+      console.error("checkin: facts read threw:", (e as Error)?.message ?? e);
+    }
+  }
+
   // الأقرب يخلص الأول (checkInPriority): قبل كده الترتيب كان ترتيب الداتابيز، فسقف الاتنين في اليوم كان
   // بيروح لنفس الحلاوة ومسحوق الغسيل كل ليلة واللبن مابيجيش دوره.
   return ((inv ?? []) as Array<{
@@ -476,10 +491,19 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
       const prior = priorByItem.get(item.item_name);
       const opened = openedLeftDays(item.opened_at, item.opened_life_days);
       const bought = boughtOn.get(restockKey(item.item_name)) ?? (item.created_at ? [item.created_at] : []);
+      // الحقيقة بتحل محل الدورة المبدئية بس (زي restockVerdict.factCycleDays): الدورة النهائية بتتحسب هنا
+      // وتتبعت كـ cycleOverride (checkInPriority مش بتاخد حقائق)؛ من غير حقيقة = نفس القيمة القديمة.
+      const factCycle = factCycles.get(restockKey(item.item_name)) ?? null;
+      const cycleOverride = item.restock_cycle_days == null && factCycle != null
+        ? restockVerdict({
+          name: item.item_name, quantity: item.quantity, category: item.category, restockMode: item.restock_mode,
+          purchaseDays: bought, factCycleDays: factCycle,
+        }).cycleDays
+        : item.restock_cycle_days;
       const priority = checkInPriority(
         {
           name: item.item_name, quantity: item.quantity, category: item.category,
-          restockMode: item.restock_mode, cycleOverride: item.restock_cycle_days,
+          restockMode: item.restock_mode, cycleOverride,
         },
         cons?.avg_daily_qty,
         // صنف اتضاف بإيده من غير شرا متسجل: يوم إضافته هو أول شرا.

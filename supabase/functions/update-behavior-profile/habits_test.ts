@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { favoriteStores, itemCycles, localDate, shoppingRhythm } from "./habits.ts";
+import { favoriteStores, itemCycles, loadFactCycles, localDate, shoppingRhythm } from "./habits.ts";
 
 const NOW = Date.parse("2026-11-06T12:00:00Z");
 const ago = (d: number, hourUtc = 15) => {
@@ -49,6 +49,32 @@ Deno.test("item cycles: nearest first, learned from the home's own purchases, ba
   assert(c[0].due);
   assertEquals(c[1].learned, false);
   assertEquals(c[1].due_in_days, 30 - 3);
+});
+
+Deno.test("P3.5 fact cycle: closed flag = no read and identical cycles; open = confirmed fact replaces the prior", async () => {
+  let reads = 0;
+  const sb = {
+    from() {
+      reads++;
+      const q = {
+        select: () => q, eq: () => q, is: () => q, like: () => q,
+        limit: () => Promise.resolve({ data: [{ key: "restock_cycle:سكر", value: "كل 10 يوم", confidence: 0.6, source: "said", denied_at: null, expires_at: null }], error: null }),
+      };
+      return q;
+    },
+  };
+  const closed = await loadFactCycles(sb, "u1", false);
+  assertEquals(reads, 0);
+  assertEquals(closed.size, 0);
+  const pantry = [{ item_name: "سكر", quantity: 1, created_at: ago(12) }];
+  const days = new Map<string, string[]>();
+  assertEquals(itemCycles(pantry, days, NOW), itemCycles(pantry, days, NOW, 40, closed));
+  const open = await loadFactCycles(sb, "u1", true);
+  assertEquals(reads, 1);
+  const withFact = itemCycles(pantry, days, NOW, 40, open);
+  assertEquals(withFact[0].cycle_days, 10);
+  assertEquals(withFact[0].due, true);
+  assertEquals(itemCycles(pantry, days, NOW)[0].cycle_days, 30);
 });
 
 // ── إيقاع البيت (ZAD_PLAN ١٠.١ الشريحة ٤هـ) ──

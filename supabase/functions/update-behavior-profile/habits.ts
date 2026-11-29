@@ -7,6 +7,8 @@
 // الساعة ١ بالليل في الرياض بيتحسب اليوم اللي قبله.
 
 import { cycleDays, priorCycleDays, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
+import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
+import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 
 const DAY_MS = 86_400_000;
 
@@ -213,12 +215,35 @@ export interface CycleItemRow {
   created_at?: string | null;
 }
 
+/**
+ * P3.5: حقائق `restock_cycle:` المؤكدة (said) ⇐ خريطة دورات. ZAD_FACT_INFERENCE مقفول = صفر قراية وخريطة فاضية
+ * (السلوك القديم). فشل القراية = خريطة فاضية.
+ */
+export async function loadFactCycles(
+  // deno-lint-ignore no-explicit-any
+  sb: any,
+  userId: string,
+  enabled: boolean = factInferenceEnabled(),
+): Promise<Map<string, number>> {
+  if (!enabled) return new Map();
+  try {
+    const { data, error } = await sb.from("zad_member_facts").select("key,value,confidence,source,denied_at,expires_at")
+      .eq("user_id", userId).is("expires_at", null).like("key", "restock_cycle:%").limit(500);
+    if (error) { console.error("[habits] facts read failed:", error.message); return new Map(); }
+    return factCycleMap((data ?? []) as FactCycleRow[]);
+  } catch (e) {
+    console.error("[habits] facts read threw:", (e as Error)?.message ?? e);
+    return new Map();
+  }
+}
+
 /** دورة كل صنف في المخزن، الأقرب للشرا الأول. شنط الكاشير والأصناف «على فترات» برّه. */
 export function itemCycles(
   pantry: readonly CycleItemRow[],
   purchaseDays: ReadonlyMap<string, string[]>,
   now = Date.now(),
   limit = 40,
+  factCycles: ReadonlyMap<string, number> = new Map(),
 ): ItemCycle[] {
   const out: ItemCycle[] = [];
   const seen = new Set<string>();
@@ -231,6 +256,7 @@ export function itemCycles(
     const v = restockVerdict({
       name, category: row.category, quantity: row.quantity, threshold: row.low_stock_threshold,
       restockMode: row.restock_mode, purchaseDays: bought, cycleOverride: row.restock_cycle_days,
+      factCycleDays: factCycles.get(key) ?? null,
     }, now);
     if (v.cycleDays === null || v.reason === "occasional") continue;
     const prior = priorCycleDays(name, row.category);
