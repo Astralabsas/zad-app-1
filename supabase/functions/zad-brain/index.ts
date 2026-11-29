@@ -190,6 +190,7 @@ import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts"
 import { paydayOdds, paydayOddsRule, type SpendRow } from "./paydayOdds.ts";
 import { medicineDaysLeft, medicineLow } from "./medicineStock.ts";
 import { runOutWhen } from "../_shared/or/medicineRunOut.ts";
+import { calibratedTsbOn } from "./seasonalBillWiring.ts";
 import { recurringObligationCandidate } from "./recurringBillWiring.ts";import { describeReorder, parseReorderInput } from "./pharmacyReorderTool.ts";
 import { budgetAtStart, circumstanceBudget, circumstanceBudgetLine, circumstanceBudgetRule, circumstanceCost } from "./circumstanceBudget.ts";
 import { homeEmergencyRule, technicianFollowUp, techniciansForSnapshot } from "./homeEmergency.ts";
@@ -1154,7 +1155,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     (Array.isArray(forecastRows)
       ? forecastRows as Array<{ item_name: string; quantity: number | string; prior_daily: number | string | null; readings: LevelReading[] | null }>
       : [])
-      .map((r) => [r.item_name, pantryForecast(Number(r.quantity), r.readings ?? [], Number(r.prior_daily ?? 0), Date.now())]),
+      .map((r) => [r.item_name, pantryForecast(Number(r.quantity), r.readings ?? [], Number(r.prior_daily ?? 0), Date.now(), calibratedTsbOn())]),
   );
   // م٩.٣: فشل القراية = من غير حساسية في البلوك (الأدوية والديون والقبض لسه موجودين)، مش عطل.
   const { data: allergyData, error: allergyErr } = await early.allergyNotes;
