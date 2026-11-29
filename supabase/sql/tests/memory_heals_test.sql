@@ -1,5 +1,5 @@
--- The memory heals itself (migration 20261113050000, ZAD_PLAN 10.2b), on a scratch database. Needs pgvector,
--- like memory_time_entities_test.sql — not in CI's plain postgres:
+-- The memory heals itself (migration 20261113050000, ZAD_PLAN 10.2b), on a scratch database. Needs pgvector
+-- (CI runs pgvector/pgvector:pg17 since 2026-11-29; this is a LIST line there):
 --   docker run -d --name zadpg -e POSTGRES_PASSWORD=pg pgvector/pgvector:pg17
 --   psql() { docker exec -i zadpg psql -U postgres -v ON_ERROR_STOP=1 -q; }
 --   psql < supabase/sql/tests/scratch_scaffold.sql

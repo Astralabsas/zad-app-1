@@ -1117,3 +1117,10 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **ثابت:** موافقة pending أو revoked أو declined مابتفتحش حاجة؛ موافقة عمو ماتفتحش لماما؛ بند حرج (دوا طفلة بيخلص بكرة) ماكسرش الخصوصية؛ نفس اليوم تاني مافيهوش إرسال ولا صف جديد في السجل؛ يوم تاني بيبعت؛ عيلة بحساب واحد مالهاش موجز ولا سجل.
 - **فاضل:** فتح `ZAD_FAMILY_DIGEST` وأول تشغيلة على الإنتاج (المالك).
 - **فخاخ:** البند الحرج مابيصرفش من الميزانية فعدد السطور ممكن يعدّي ٣ لو فيه حرج مسموح؛ `auth.users` مابتتشافش من PostgREST فالمستخدمين بيتبذروا في الـscaffold مش في الـTS؛ `\i` مابتشتغلش على psql من stdin الحاوية فالمايجريشن بتتحمّل بحلقة السكربت.
+
+## P3.2 بحث الذاكرة الهجين + CI على pgvector (٢٠٢٦-١١-٢٩)
+- **اتغيّر:** مايجريشن `20261129100000_memory_hybrid_search.sql`: `zad_arabic_norm` (immutable، من غير stemmer) و`zad_memory_hybrid_search` (RRF k=60، كل رجل أعلى ٥٠، الاستبعاد: superseded/valid_until/paused_until/مستخدم تاني، `p_member`: null = كل البيت وإلا الفرد + اللي مش مربوطة بفرد، service_role بس). `p_query_embedding` null أو ملاحظة من غير embedding ⇒ رجل النص بس؛ استعلام فاضي من غير embedding ⇒ صفر صفوف. **مش موصّل بـzad-brain.**
+- **CI:** `sql-tests` و`button-e2e` اتحوّلوا من `postgres:17-alpine` لـ`pgvector/pgvector:pg17` (قرار المالك). اتضاف للـLIST: `vector_schema_test` و`memory_heals_test` و`memory_time_entities_test` و`memory_occasions_test` و`memory_hybrid_search_test` (+ `memory_hybrid_search_scaffold.sql` للـzad_household_members).
+- **اتقاس:** تست SQL الجديد ٣٠ فحص؛ كل سطور LIST اتشغّلت محلياً على الصورة الجديدة. Mutation: من غير المايجريشن ⇒ يقع، ومن غير طي الألف (أإآٱ) ⇒ يقع.
+- **قرار:** الملاحظة المتوقفة (`paused_until` في المستقبل) بتتستبعد من البحث الهجين، عكس `zad_memory_recall_entities` اللي بترجّعها مع تاريخ التوقف.
+- **فخ:** `zad_memory_set_embedding` مش في `memory_scaffold`، بييجي من `20260824171000`، فسلسلة أي تست embedding لازم تشمله.
