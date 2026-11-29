@@ -120,11 +120,7 @@ Future<void> openSheinPick(
   SheinPick pick, {
   SheinLauncher launch = _launch,
 }) async {
-  if (await _try(
-    pick.appUrl,
-    LaunchMode.externalNonBrowserApplication,
-    launch,
-  )) {
+  if (await _try(pick.appUrl, LaunchMode.externalApplication, launch)) {
     return;
   }
   await _try(pick.webUrl, LaunchMode.externalApplication, launch);

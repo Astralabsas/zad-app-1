@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -164,6 +165,23 @@ void main() {
         },
       );
       expect(seen.last, 'https://www.shein.com/p/1');
+    });
+
+    test('every launch is externalApplication, never in-app', () async {
+      final modes = <LaunchMode>[];
+      await openSheinPick(
+        pick,
+        launch: (u, m) async {
+          modes.add(m);
+          return false; // app and web both refuse: both are tried
+        },
+      );
+      expect(modes, <LaunchMode>[
+        LaunchMode.externalApplication,
+        LaunchMode.externalApplication,
+      ]);
+      expect(modes, isNot(contains(LaunchMode.inAppBrowserView)));
+      expect(modes, isNot(contains(LaunchMode.inAppWebView)));
     });
   });
 }
