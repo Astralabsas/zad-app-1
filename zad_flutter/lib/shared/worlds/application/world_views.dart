@@ -10,7 +10,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/generated/zad_views.g.dart' show ZadMoneyView;
+import 'package:zad/core/generated/zad_views.g.dart'
+    show ZadHomeView, ZadHouseView, ZadMoneyView;
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/domain/world_view.dart';
 
@@ -104,6 +105,34 @@ final FutureProvider<ZadMoneyView?> moneyViewProvider =
       }
     });
 
+/// `zad_view_home()`; null on any failure or `ok: false`.
+final FutureProvider<ZadHomeView?> homeViewProvider =
+    FutureProvider.autoDispose<ZadHomeView?>((ref) async {
+      final raw = await ref
+          .watch(worldViewsRepositoryProvider)
+          .fetch('zad_view_home');
+      if (raw is! Map || raw['ok'] == false) return null;
+      try {
+        return ZadHomeView.fromJson(Map<String, dynamic>.from(raw));
+      } on Object {
+        return null;
+      }
+    });
+
+/// `zad_view_house()`; null on any failure or `ok: false`.
+final FutureProvider<ZadHouseView?> houseViewProvider =
+    FutureProvider.autoDispose<ZadHouseView?>((ref) async {
+      final raw = await ref
+          .watch(worldViewsRepositoryProvider)
+          .fetch('zad_view_house');
+      if (raw is! Map || raw['ok'] == false) return null;
+      try {
+        return ZadHouseView.fromJson(Map<String, dynamic>.from(raw));
+      } on Object {
+        return null;
+      }
+    });
+
 /// `zad_view_family_roster()`; null on any failure, `ok: false` or an empty
 /// roster — the members tab then keeps its own list.
 final FutureProvider<FamilyRoster?> familyRosterProvider =
@@ -136,5 +165,7 @@ void refreshWorldViews(WidgetRef ref) {
     ..invalidate(pantryViewProvider)
     ..invalidate(pharmacyViewProvider)
     ..invalidate(moneyViewProvider)
+    ..invalidate(homeViewProvider)
+    ..invalidate(houseViewProvider)
     ..invalidate(familyRosterProvider);
 }
