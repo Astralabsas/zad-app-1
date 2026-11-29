@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertNotEquals, assertThrows } from "jsr:@std/assert@1";
 import {
   backtest,
+  calibrateWeeklyWeights,
   type BacktestEvent,
   compareBacktests,
   generateHousehold,
@@ -92,4 +93,33 @@ Deno.test("interval coverage is reported when predictor gives bounds", () => {
   assertEquals(r.aggregate.coverage, 1);
   const miss = backtest([hh], () => ({ predicted: 8, low: 0, high: 1 }));
   assertEquals(miss.aggregate.coverage, 0);
+});
+
+// معايرة الوزن الأسبوعي (P4.7)
+const smoothing = (alpha: number): Predictor => (h) => {
+  let level = h.length > 0 ? h[0].value : 0;
+  for (let i = 1; i < h.length; i++) level = alpha * h[i].value + (1 - alpha) * level;
+  return { predicted: level };
+};
+
+Deno.test("calibrated weight MAE <= default MAE on synthetic data, deterministic", () => {
+  const hh = generateHousehold({ ...persona, days: 120, noise: 0.3 }, 11);
+  const a = calibrateWeeklyWeights(hh.events, smoothing, { defaultWeight: 0.5 });
+  const b = calibrateWeeklyWeights(hh.events, smoothing, { defaultWeight: 0.5 });
+  assertEquals(a, b);
+  assert(a.after.mae <= a.before.mae, `calibrated ${a.after.mae} > default ${a.before.mae}`);
+  assert(a.weight >= 0.1 && a.weight <= 0.9);
+});
+
+Deno.test("calibration returns the default when it is already the best weight", () => {
+  const dense = generateHousehold({ ...persona, intermittency: 0, noise: 0, days: 60 }, 1);
+  const r = calibrateWeeklyWeights(dense.events, smoothing, { defaultWeight: 0.5 });
+  assertEquals(r.weight, 0.5);
+  assertEquals(r.after.mae, r.before.mae);
+});
+
+Deno.test("calibration rejects invalid weights and too-short series", () => {
+  const hh = generateHousehold(persona, 2);
+  assertThrows(() => calibrateWeeklyWeights(hh.events, smoothing, { grid: [1.5] }), RangeError);
+  assertThrows(() => calibrateWeeklyWeights(hh.events.slice(0, 3), smoothing), RangeError);
 });
