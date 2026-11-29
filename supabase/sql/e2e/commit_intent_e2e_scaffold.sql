@@ -7,7 +7,7 @@ alter table public.zad_inventory add column if not exists low_stock_threshold nu
 -- zad_shopping_list: commit_intent_shopping_scaffold.sql (قبل مايجريشن القايمة).
 create table public.agent_actions (id uuid primary key default gen_random_uuid(), user_id uuid, run_id uuid, source text,
   tool_name text, input jsonb, target_table text, target_id uuid, previous_state jsonb, new_state jsonb, status text,
-  result_summary text, created_at timestamptz default now());
+  result_summary text, trace_id text, created_at timestamptz default now());
 create table public.zad_inventory_observations (user_id uuid, item_name text, qty numeric, source text, observed_at timestamptz default now());
 create or replace function public.zad_record_observation(p_user uuid, p_item text, p_qty numeric, p_source text)
 returns jsonb language plpgsql as $$ begin
