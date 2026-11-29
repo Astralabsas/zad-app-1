@@ -16,7 +16,7 @@ import '../../support/quiet_household.dart';
 Map<String, Object?> _item(String id, String reason) => <String, Object?>{
   'id': id,
   'title': 'فستان $id',
-  'image_url': '',
+  'image_url': 'https://img.shein.com/$id.jpg',
   'price': '99',
   'currency': 'EGP',
   'reason': reason,
@@ -118,6 +118,22 @@ void main() {
       expect(find.byType(FilledButton), findsNothing);
     });
   }
+
+  testWidgets('a pick with no picture is not shown', (tester) async {
+    await pump(
+      tester,
+      (f, p) async => <String, Object?>{
+        'ok': true,
+        'country': 'EG',
+        'items': [
+          {..._item('1', 'trending'), 'image_url': ''},
+          _item('2', 'needed'),
+        ],
+      },
+    );
+    expect(find.text('فستان 1'), findsNothing);
+    expect(find.text('فستان 2'), findsOneWidget);
+  });
 
   test('SheinPick drops rows with nothing to open', () {
     expect(SheinPick.fromJson(<String, Object?>{'title': 'x'}), isNull);

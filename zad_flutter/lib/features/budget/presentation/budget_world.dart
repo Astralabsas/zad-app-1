@@ -136,7 +136,11 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
           stateLine: available == null
               ? l.financesNoBudget
               : perDay > 0
-              ? l.budgetWorldState(money(available), money(perDay))
+              ? l.budgetWorldState(
+                  money(available),
+                  // The currency once: «متاح 5,427 EGP · 180 في اليوم».
+                  NumberFormat('#,##0', 'en').format(perDay),
+                )
               : l.budgetWorldAvailable(money(available)),
           scene: (loop) => BudgetWorldScene(loop, _coin, jars),
           zado: ZadWorldZado(

@@ -288,9 +288,12 @@ class HomeCompanionHeader extends ConsumerWidget {
 }
 
 String _companionLine(CompanionStatus c, ZadL10n l10n) {
-  final streak = c.streak > 0 ? ' · ${c.streak}' : '';
+  // The streak and seeds are numbers inside right-to-left text: each is
+  // isolated left-to-right (U+2066…U+2069) so «25» never reads «52».
+  String ltr(int n) => '\u2066$n\u2069';
+  final streak = c.streak > 0 ? ' · ${ltr(c.streak)}' : '';
   return '${l10n.shellCompanionTag(c.persona.name, c.level)}'
-      '$streak · ${c.seeds}';
+      '$streak · ${ltr(c.seeds)}';
 }
 
 // ── recent transactions ──────────────────────────────────────────────────────

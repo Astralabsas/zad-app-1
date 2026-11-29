@@ -40,7 +40,6 @@ import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
-import 'package:zad/features/home/presentation/home_store_chips.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
@@ -186,9 +185,6 @@ class HomeScreen extends ConsumerWidget {
                   onOpenCamera: onOpenCamera ?? () {},
                 ),
               ),
-              const SizedBox(height: ZadSpacing.lg),
-              // «متجري»: store categories, tagged links (owner, 2026-11-29).
-              const ZadAppearOnEntry(child: HomeStoreChips()),
               const SizedBox(height: ZadSpacing.lg),
               // The occasion's banner (app_campaigns), when one runs; the
               // balance card already wears the occasion's colours.
