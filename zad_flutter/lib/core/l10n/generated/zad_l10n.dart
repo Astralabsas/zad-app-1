@@ -13094,6 +13094,12 @@ abstract class ZadL10n {
   /// **'تفاصيل من زاد'**
   String get wsMemberDetails;
 
+  /// No description provided for @kidsSchoolToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول المدرسة النهارده'**
+  String get kidsSchoolToday;
+
   /// No description provided for @familyChatAttachTooBig.
   ///
   /// In ar, this message translates to:

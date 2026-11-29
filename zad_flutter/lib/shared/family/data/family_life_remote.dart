@@ -159,6 +159,12 @@ class FamilyLifeRemote {
         'p_amount': amount,
       });
 
+  /// The child's own home screen in one answer (`zad_view_kid_home`): their
+  /// chores and school timetable. A child reads nothing else of the family's
+  /// tables for this.
+  Future<Map<String, dynamic>> fetchKidHome() =>
+      _rpc('zad_view_kid_home', <String, dynamic>{});
+
   /// The family's chores.
   Future<List<Map<String, dynamic>>> fetchChores(String familyId) => _rows(
     _client

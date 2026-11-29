@@ -7995,6 +7995,9 @@ class ZadL10nEn extends ZadL10n {
   String get wsMemberDetails => 'From Zad';
 
   @override
+  String get kidsSchoolToday => 'Today\'s school timetable';
+
+  @override
   String get familyChatAttachTooBig => 'The file is over 10 MB';
 
   @override
