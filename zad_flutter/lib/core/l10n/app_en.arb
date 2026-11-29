@@ -3072,5 +3072,7 @@
   "wsNumAppts7d": "Appointments this week",
   "wsNumGoals": "Active goals",
   "wsNumInventory": "Pantry items",
+  "wsNextAppt": "Next appointment: {title}",
+  "@wsNextAppt": {"description": "World status card.", "placeholders": {"title": {"type": "String"}}},
   "wsMemberDetails": "From Zad"
 }

@@ -70,6 +70,8 @@ import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart'
+    show HomeStatusCard;
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -169,6 +171,8 @@ class HomeScreen extends ConsumerWidget {
               // works now, each broken one with its fix; one green line when
               // all is well.
               const ZadStatusCard(),
+              // The server's view of the house (zad_view_home).
+              const HomeStatusCard(),
               // 1. Live prices at the top (owner, 2026-11-09).
               ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot()),
               ZadAppearOnEntry(

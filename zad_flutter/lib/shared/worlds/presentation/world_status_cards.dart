@@ -203,6 +203,79 @@ List<WorldStatusRow> _moneyRows(
     ),
 ].take(WorldStatusCard.maxRows).toList();
 
+String? _apptTitle(String? t) => t == null || t.isEmpty ? null : t;
+
+/// بيتك on the home screen, from `zad_view_home`.
+class HomeStatusCard extends ConsumerWidget {
+  /// Creates the card.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final v = ref.watch(homeViewProvider).value;
+    final low = v?.lowStock?.value;
+    if (v == null || low == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final exp = v.expiring7d?.value;
+    final goals = v.goalsActive?.value;
+    final appt = _apptTitle(v.nextAppointment?.title);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: WorldStatusCard(
+        accent: ZadWorldColors.inventory,
+        headline: _int(low),
+        label: l.wsLowStock,
+        subtitle: exp != null && exp > 0 ? l.wsExpiring7d(exp.toInt()) : null,
+        rows: <WorldStatusRow>[
+          if (v.threat?.value case final t? when t.isNotEmpty)
+            WorldStatusRow(title: t, tone: WorldStatusTone.alert),
+          if (appt != null) WorldStatusRow(title: l.wsNextAppt(appt)),
+          if (goals != null && goals > 0)
+            WorldStatusRow(title: l.wsNumGoals, trailing: _int(goals)),
+        ].take(WorldStatusCard.maxRows).toList(),
+        actions: worldActions(context, v.availableActions),
+      ),
+    );
+  }
+}
+
+/// The household screen's header card, from `zad_view_house`.
+class HouseStatusCard extends ConsumerWidget {
+  /// Creates the card.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final v = ref.watch(houseViewProvider).value;
+    final items = v?.inventoryItems?.value;
+    if (v == null || items == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    final low = v.lowStock?.value;
+    final meds = v.medicinesActive?.value;
+    final appts = v.appointments7d?.value;
+    final appt = _apptTitle(v.nextAppointment?.title);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: WorldStatusCard(
+        accent: ZadWorldColors.inventory,
+        headline: _int(items),
+        label: l.wsNumInventory,
+        subtitle: low != null && low > 0
+            ? '${_int(low)} ${l.wsLowStock}'
+            : null,
+        rows: <WorldStatusRow>[
+          if (meds != null && meds > 0)
+            WorldStatusRow(title: l.wsMedicines, trailing: _int(meds)),
+          if (appts != null && appts > 0)
+            WorldStatusRow(title: l.wsNumAppts7d, trailing: _int(appts)),
+          if (appt != null) WorldStatusRow(title: l.wsNextAppt(appt)),
+        ].take(WorldStatusCard.maxRows).toList(),
+        actions: worldActions(context, v.availableActions),
+      ),
+    );
+  }
+}
+
 /// العيلة: who needs a look, from the roster.
 class FamilyStatusCard extends ConsumerWidget {
   /// Creates the card.

@@ -13088,6 +13088,12 @@ abstract class ZadL10n {
   /// **'أصناف في المخزون'**
   String get wsNumInventory;
 
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد الجاي: {title}'**
+  String wsNextAppt(String title);
+
   /// No description provided for @wsMemberDetails.
   ///
   /// In ar, this message translates to:

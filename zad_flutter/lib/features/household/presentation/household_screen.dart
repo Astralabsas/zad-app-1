@@ -16,6 +16,8 @@ import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart'
+    show HouseStatusCard;
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the household on [section], as its own page — how Home's glance
@@ -165,6 +167,12 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                       ),
                   ],
                 ),
+              ),
+              // The server's view of the house (zad_view_house); renders
+              // nothing until it answers.
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+                child: HouseStatusCard(),
               ),
               Expanded(
                 // A section asks for another in place (the pantry's shortages

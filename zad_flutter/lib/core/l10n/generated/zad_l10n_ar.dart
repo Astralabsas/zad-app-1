@@ -7889,6 +7889,11 @@ class ZadL10nAr extends ZadL10n {
   String get wsNumInventory => 'أصناف في المخزون';
 
   @override
+  String wsNextAppt(String title) {
+    return 'الموعد الجاي: $title';
+  }
+
+  @override
   String get wsMemberDetails => 'تفاصيل من زاد';
 }
 
@@ -11174,4 +11179,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get wsLastSeenNever => 'للحين ما ظهر';
+
+  @override
+  String wsNextAppt(String title) {
+    return 'الموعد القادم: $title';
+  }
 }

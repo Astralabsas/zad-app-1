@@ -7011,5 +7011,7 @@
   "wsNumAppts7d": "مواعيد الأسبوع",
   "wsNumGoals": "أهداف شغالة",
   "wsNumInventory": "أصناف في المخزون",
+  "wsNextAppt": "الموعد الجاي: {title}",
+  "@wsNextAppt": {"description": "World status card.", "placeholders": {"title": {"type": "String"}}},
   "wsMemberDetails": "تفاصيل من زاد"
 }

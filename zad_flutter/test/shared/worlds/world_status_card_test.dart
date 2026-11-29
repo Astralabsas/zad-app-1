@@ -127,4 +127,56 @@ void main() {
     expect(find.text('1,500 ج.م'), findsOneWidget);
     expect(find.textContaining('50'), findsWidgets);
   });
+
+  testWidgets('home card: server numbers, threat, next appointment', (t) async {
+    await _pump(
+      t,
+      const HomeStatusCard(),
+      rpc: (fn, p) async {
+        expect(fn, 'zad_view_home');
+        return <String, dynamic>{
+          'ok': true,
+          'numbers': <String, dynamic>{
+            'low_stock': <String, dynamic>{'value': 3, 'source': 's'},
+            'goals_active': <String, dynamic>{'value': 2, 'source': 's'},
+          },
+          'threat': <String, dynamic>{
+            'value': 'الميزانية قربت تخلص',
+            'source': 's',
+          },
+          'next_appointment': <String, dynamic>{
+            'title': 'دكتور',
+            'starts_at': '2026-12-01T10:00:00Z',
+          },
+          'available_actions': <dynamic>[],
+        };
+      },
+    );
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('الميزانية قربت تخلص'), findsOneWidget);
+    expect(find.textContaining('دكتور'), findsOneWidget);
+  });
+
+  testWidgets('house card: inventory headline; failing RPC renders nothing', (
+    t,
+  ) async {
+    await _pump(
+      t,
+      const HouseStatusCard(),
+      rpc: (fn, p) async => <String, dynamic>{
+        'ok': true,
+        'numbers': <String, dynamic>{
+          'inventory_items': <String, dynamic>{'value': 12, 'source': 's'},
+          'medicines_active': <String, dynamic>{'value': 2, 'source': 's'},
+        },
+      },
+    );
+    expect(find.text('12'), findsOneWidget);
+    await _pump(
+      t,
+      const HouseStatusCard(),
+      rpc: (fn, p) async => throw Exception('boom'),
+    );
+    expect(find.byType(WorldStatusCard), findsNothing);
+  });
 }

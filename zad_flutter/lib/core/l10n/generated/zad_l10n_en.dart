@@ -7992,5 +7992,10 @@ class ZadL10nEn extends ZadL10n {
   String get wsNumInventory => 'Pantry items';
 
   @override
+  String wsNextAppt(String title) {
+    return 'Next appointment: $title';
+  }
+
+  @override
   String get wsMemberDetails => 'From Zad';
 }
