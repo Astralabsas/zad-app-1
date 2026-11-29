@@ -16,6 +16,8 @@ export const OFF_BY_POINTS = 15;
 const KIND_AR: Readonly<Record<string, string>> = {
   weekly_spend: "صرف الأسبوع",
   runs_out: "هيخلص",
+  month_spend: "صرف الشهر",
+  side_money: "الفلوس الجانبية",
 };
 
 export function verdict(
