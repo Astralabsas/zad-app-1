@@ -124,6 +124,8 @@ export interface RestockInput {
   purchaseDays: readonly string[];
   /** تصحيح العميل (zad_inventory.restock_cycle_days) — بيغلب البداية والمتعلّم. */
   cycleOverride?: number | string | null;
+  /** دورة مستنتجة من حقيقة فرد (P3.1، `restock_cycle:`): بتحل محل البداية بس، والشرا الفعلي والتصحيح اليدوي بيغلبوها. */
+  factCycleDays?: number | null;
 }
 
 export interface RestockVerdict {
@@ -143,7 +145,12 @@ export function restockVerdict(input: RestockInput, now = Date.now()): RestockVe
   const override = Number(input.cycleOverride);
   const cycle = Number.isInteger(override) && override >= 1 && override <= 365
     ? override
-    : cycleDays(priorCycleDays(input.name, input.category), input.purchaseDays);
+    : cycleDays(
+      Number.isInteger(input.factCycleDays) && input.factCycleDays! >= 1 && input.factCycleDays! <= 365
+        ? input.factCycleDays!
+        : priorCycleDays(input.name, input.category),
+      input.purchaseDays,
+    );
   const last = input.purchaseDays.reduce((m, d) => Math.max(m, Date.parse(d) || 0), 0);
   const since = last > 0 ? Math.max(0, (now - last) / DAY_MS) : null;
   const essential = isEssential(input.restockMode, input.purchaseDays, cycle);
