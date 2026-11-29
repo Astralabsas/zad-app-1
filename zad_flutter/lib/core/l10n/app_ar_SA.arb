@@ -884,5 +884,6 @@
   "wsExpiring7d": "{count, plural, =1{غرض قرّبت صلاحيته هالأسبوع} =2{غرضين قرّبت صلاحيتهم هالأسبوع} few{{count} أغراض قرّبت صلاحيتها هالأسبوع} other{{count} غرض قرّبت صلاحيته هالأسبوع}}",
   "wsMemberTasks": "{count, plural, =0{ما فيه مهام مفتوحة} =1{مهمة مفتوحة} =2{مهمتين مفتوحتين} few{{count} مهام مفتوحة} other{{count} مهمة مفتوحة}}",
   "wsOnlineNow": "متصل الحين",
-  "wsLastSeenNever": "للحين ما ظهر"
+  "wsLastSeenNever": "للحين ما ظهر",
+  "familyChatReceiptNobody": "للحين ما استلمها أحد"
 }

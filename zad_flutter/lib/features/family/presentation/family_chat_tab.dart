@@ -19,10 +19,12 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_chat_extras.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 
 /// The longest message a child can send.
@@ -48,9 +50,28 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
   final TextEditingController _text = TextEditingController();
   bool _quickReplies = false;
   String? _pickerFor;
+  late final FamilyLifeController _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = ref.read(familyLifeControllerProvider.notifier);
+    _text.addListener(_onText);
+    // While this tab is on screen the server's chat state is polled and
+    // what arrived is marked read.
+    _life.setChatVisible(visible: true);
+  }
+
+  void _onText() => _life.typingChanged(hasText: _text.text.trim().isNotEmpty);
 
   @override
   void dispose() {
+    _text.removeListener(_onText);
+    try {
+      _life.setChatVisible(visible: false);
+    } on Object {
+      // The screen's provider went first; its timers went with it.
+    }
     _text.dispose();
     super.dispose();
   }
@@ -68,9 +89,9 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
     final view = ref.watch(familyLifeControllerProvider);
     final now = ref.read(nowProvider)();
     final members = widget.family.members;
-    final online = <FamilyMember>[
+    final typingNames = <String>[
       for (final m in members)
-        if (m.id != widget.me.id && m.isOnlineAt(now)) m,
+        if (view.chat.typing.contains(m.id)) m.alias,
     ];
     final messages = view.messages.reversed.toList();
     // What was already on screen stays still; only an arrival moves.
@@ -85,40 +106,11 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
     return Column(
       children: <Widget>[
         const FamilyChatConsentStrip(),
-        if (online.isNotEmpty)
-          Container(
-            width: double.infinity,
-            color: ZadWorldColors.family.withValues(alpha: 0.05),
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZadSpacing.lg,
-              vertical: 6,
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: <Widget>[
-                  for (final m in online) ...<Widget>[
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: ZadColors.green600,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: ZadSpacing.xs),
-                    Text(
-                      m.alias,
-                      style: ZadType.labelSmall.copyWith(
-                        color: ZadColors.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(width: ZadSpacing.sm),
-                  ],
-                ],
-              ),
-            ),
-          ),
+        ChatPresenceStrip(
+          members: members,
+          lastSeen: view.chat.lastSeen,
+          now: now,
+        ),
         Expanded(
           child: messages.isEmpty
               ? Center(
@@ -181,6 +173,7 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                     return _MessageEnter(
                       key: ValueKey<String>(msg.id),
                       animate: fresh.contains(msg.id),
+                      mine: msg.senderId == widget.me.id,
                       child: Column(
                         children: <Widget>[
                           if (day != null && day != olderDay)
@@ -189,6 +182,7 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                             message: msg,
                             members: members,
                             me: widget.me,
+                            receipt: view.chat.receipts[msg.id],
                             pickerOpen: _pickerFor == msg.id,
                             onTogglePicker: () => setState(
                               () => _pickerFor = _pickerFor == msg.id
@@ -202,6 +196,7 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                   },
                 ),
         ),
+        TypingLine(names: typingNames),
         _Composer(
           text: _text,
           quickReplies: _quickReplies,
@@ -216,6 +211,8 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
           onTask: () =>
               unawaited(showQuickTaskDialog(context, ref, members, widget.me)),
           onGrocery: () => unawaited(showQuickGroceryDialog(context, ref)),
+          onPhoto: () => unawaited(pickAndSendPhoto(ref)),
+          onFile: () => unawaited(pickAndSendFile(ref)),
         ),
       ],
     );
@@ -228,27 +225,47 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
   }
 }
 
-/// A message that has just arrived rises into place.
+/// A message that has just arrived rises into place; one I just sent slides
+/// in from my side and settles. Nothing moves under reduced motion.
 class _MessageEnter extends StatelessWidget {
-  const new({required this.animate, required this.child, super.key});
+  const new({
+    required this.animate,
+    required this.mine,
+    required this.child,
+    super.key,
+  });
 
   final bool animate;
+  final bool mine;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(
-      begin: animate && !MediaQuery.disableAnimationsOf(context) ? 0 : 1,
-      end: 1,
-    ),
-    duration: ZadDuration.enter,
-    curve: ZadCurves.standard,
-    builder: (_, value, c) => Opacity(
-      opacity: value,
-      child: Transform.translate(offset: Offset(0, (1 - value) * 16), child: c),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final still = !animate || MediaQuery.disableAnimationsOf(context);
+    final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: still ? 1 : 0, end: 1),
+      duration: mine ? ZadDuration.quick : ZadDuration.enter,
+      curve: ZadCurves.standard,
+      builder: (_, value, c) => Opacity(
+        opacity: value,
+        child: mine
+            ? Transform.translate(
+                offset: Offset((1 - value) * 24 * side, 0),
+                child: Transform.scale(
+                  scale: 0.92 + 0.08 * value,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: c,
+                ),
+              )
+            : Transform.translate(
+                offset: Offset(0, (1 - value) * 16),
+                child: c,
+              ),
+      ),
+      child: child,
+    );
+  }
 }
 
 class _DateChip extends StatelessWidget {
@@ -301,6 +318,7 @@ class _MessageRow extends ConsumerWidget {
     required this.message,
     required this.members,
     required this.me,
+    required this.receipt,
     required this.pickerOpen,
     required this.onTogglePicker,
   });
@@ -308,6 +326,7 @@ class _MessageRow extends ConsumerWidget {
   final FamilyMessage message;
   final List<FamilyMember> members;
   final FamilyMember me;
+  final MessageReceipt? receipt;
   final bool pickerOpen;
   final VoidCallback onTogglePicker;
 
@@ -331,12 +350,21 @@ class _MessageRow extends ConsumerWidget {
         myId: me.id,
         canClose: isMe || me.role == FamilyRole.admin,
       ),
+      FamilyMessageType.image || FamilyMessageType.file => _AttachmentMessage(
+        message: message,
+        alias: alias,
+        isMe: isMe,
+        receipt: receipt,
+        members: members,
+      ),
       FamilyMessageType.text => _TextBubble(
         message: message,
         alias: alias,
         isMe: isMe,
         isAi: isAi,
         minor: me.role == FamilyRole.child,
+        receipt: receipt,
+        members: members,
         pickerOpen: pickerOpen,
         onTogglePicker: onTogglePicker,
       ),
@@ -411,6 +439,96 @@ class _MessageRow extends ConsumerWidget {
   }
 }
 
+/// A picture or file in the chat, with the same time and ticks as text.
+class _AttachmentMessage extends StatelessWidget {
+  const new({
+    required this.message,
+    required this.alias,
+    required this.isMe,
+    required this.receipt,
+    required this.members,
+  });
+
+  final FamilyMessage message;
+  final String alias;
+  final bool isMe;
+  final MessageReceipt? receipt;
+  final List<FamilyMember> members;
+
+  @override
+  Widget build(BuildContext context) {
+    final attachment = message.attachment;
+    final fg = isMe ? Colors.white : ZadColors.ink;
+    final muted = isMe
+        ? Colors.white.withValues(alpha: 0.7)
+        : ZadColors.inkMuted;
+    return FractionallySizedBox(
+      widthFactor: 0.8,
+      alignment: isMe
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: Align(
+        alignment: isMe
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Container(
+          padding: const EdgeInsets.all(ZadSpacing.sm),
+          decoration: BoxDecoration(
+            gradient: isMe ? ZadColors.hero : null,
+            color: isMe ? null : ZadColors.surfaceVariant,
+            borderRadius: BorderRadius.circular(ZadRadii.cardLarge),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (!isMe)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    alias,
+                    style: ZadType.labelSmall.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: ZadColors.inkMuted,
+                    ),
+                  ),
+                ),
+              if (attachment != null)
+                AttachmentBubble(
+                  attachment: attachment,
+                  isImage: message.type == FamilyMessageType.image,
+                  foreground: fg,
+                )
+              else
+                Text(
+                  message.message,
+                  style: ZadType.bodyMedium.copyWith(color: fg),
+                ),
+              const SizedBox(height: 3),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    _time(message.createdAt),
+                    style: ZadType.labelSmall.copyWith(
+                      fontSize: 9,
+                      color: muted,
+                    ),
+                  ),
+                  if (isMe) ...<Widget>[
+                    const SizedBox(width: 3),
+                    ChatTicks(receipt: receipt, color: muted, members: members),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _TextBubble extends ConsumerWidget {
   const new({
     required this.message,
@@ -418,6 +536,8 @@ class _TextBubble extends ConsumerWidget {
     required this.isMe,
     required this.isAi,
     required this.minor,
+    required this.receipt,
+    required this.members,
     required this.pickerOpen,
     required this.onTogglePicker,
   });
@@ -426,6 +546,8 @@ class _TextBubble extends ConsumerWidget {
   final String alias;
   final bool isMe;
   final bool isAi;
+  final MessageReceipt? receipt;
+  final List<FamilyMember> members;
 
   /// A child cannot pin (the server refuses it too).
   final bool minor;
@@ -540,7 +662,11 @@ class _TextBubble extends ConsumerWidget {
                     ),
                     if (isMe) ...<Widget>[
                       const SizedBox(width: 3),
-                      Icon(ZadIcons.markAllRead, size: 12, color: muted),
+                      ChatTicks(
+                        receipt: receipt,
+                        color: muted,
+                        members: members,
+                      ),
                     ],
                   ],
                 ),
@@ -969,6 +1095,8 @@ class _Composer extends StatelessWidget {
     required this.onPoll,
     required this.onTask,
     required this.onGrocery,
+    required this.onPhoto,
+    required this.onFile,
   });
 
   final TextEditingController text;
@@ -985,6 +1113,8 @@ class _Composer extends StatelessWidget {
   final VoidCallback onPoll;
   final VoidCallback onTask;
   final VoidCallback onGrocery;
+  final VoidCallback onPhoto;
+  final VoidCallback onFile;
 
   void _showTools(BuildContext context) {
     final l = context.l10n;
@@ -1025,6 +1155,8 @@ class _Composer extends StatelessWidget {
                 l.familyChatQuickReplies,
                 onToggleQuickReplies,
               ),
+              tool(Icons.photo_outlined, l.familyChatPhoto, onPhoto),
+              tool(Icons.attach_file, l.familyChatFile, onFile),
               tool(ZadIcons.shopping, l.familyChatRequest, onRequest),
               if (!minor) tool(ZadIcons.poll, l.familyChatPoll, onPoll),
               tool(ZadIcons.chore, l.familyChatTask, onTask),
