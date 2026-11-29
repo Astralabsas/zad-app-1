@@ -98,8 +98,8 @@ class _FirstStepsState extends ConsumerState<FirstStepsScreen>
     setState(() => _asking = true);
     var on = false;
     try {
-      // The async wrapper makes this a plain Future<bool> (so `onTimeout` type-checks)
-      // and turns a synchronous throw into a failed future.
+      // The async wrapper makes this a plain Future<bool> (so `onTimeout`
+      // type-checks) and turns a synchronous throw into a failed future.
       Future<bool> ask() async => await ZadScreens.askNotifications(ref);
       on = await ask().timeout(_askTimeout, onTimeout: () => false);
     } on Object catch (e, s) {
