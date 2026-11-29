@@ -306,6 +306,20 @@ export function amazonLinkButtons(
   return { text, rows };
 }
 
+/**
+ * لينكات لوحة SHEIN (onelink) في رد زاد كأزرار تحت الرسالة: الزرار بيفتح الرابط برّه الشات، فالـuniversal link يفتح
+ * تطبيق SHEIN على أندرويد وiOS لو متثبت وإلا الويب. النص بيفضل نضيف. ٣ أزرار بالكتير.
+ */
+export function sheinLinkButtons(body: string): { text: string; rows: InlineKeyboardButton[][] } {
+  const urls = [...new Set(body.match(/https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(?:\?[^\s]*)?/g) ?? [])].slice(0, 3);
+  if (urls.length === 0) return { text: body, rows: [] };
+  let text = body;
+  for (const url of urls) text = text.split(url).join("");
+  text = text.replace(/[—:-]\s*(?=\n|$)/g, "").replace(/[ \t]{2,}/g, " ").replace(/ +\n/g, "\n").trim();
+  const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `🛍️ افتحه على SHEIN (${i + 1})` : "🛍️ افتحه على SHEIN", url }]);
+  return { text, rows };
+}
+
 /** أقصى عدد زراير تأكيد في لفة واحدة؛ اللي زيادة بيتقال له يتبعت لوحده (رسايل كتير ورا بعض = إزعاج). */
 export const MAX_CONFIRMS_PER_TURN = 5;
 

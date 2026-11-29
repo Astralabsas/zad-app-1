@@ -10,7 +10,7 @@ import {
   duplicateProposalKeyboard, duplicateProposalMessage,
   notificationReviewMessage,
   adCreditKeyboard,
-  proactiveDismissKeyboard, parseProactiveDismissCallback, parseProactiveReplyCallback, arabicDays, proactiveDismissReply, amazonLinkButtons } from "./telegram.ts";
+  proactiveDismissKeyboard, parseProactiveDismissCallback, parseProactiveReplyCallback, arabicDays, proactiveDismissReply, amazonLinkButtons, sheinLinkButtons } from "./telegram.ts";
 
 Deno.test("normalizeBindingCode uppercases a valid code", () => {
   assertEquals(normalizeBindingCode("abcd1234"), "ABCD1234");
@@ -930,4 +930,13 @@ Deno.test("the food-profile question: only when nothing is known, at most once i
   assertEquals(foodProfileQuestionDue(0, "2026-10-20T20:00:00Z", now), false);
   assertEquals(foodProfileQuestionDue(0, "2026-10-14T20:00:00Z", now), true);
   assert(FOOD_PROFILE_QUESTION.includes("حساسية"));
+});
+
+Deno.test("sheinLinkButtons turns a SHEIN dashboard link into an open-the-app button and leaves other links alone", () => {
+  const link = "https://onelink.shein.com/60/67x9gydalfpz?ismg_ol=4TYBWTPjnSB_01_KOC-C";
+  const out = sheinLinkButtons(`- علب تخزين — SHEIN — ${link}\nالسعر على الصفحة`);
+  assertEquals(out.rows, [[{ text: "🛍️ افتحه على SHEIN", url: link }]]);
+  assertEquals(out.text.includes("onelink"), false);
+  const plain = "خد من هنا https://ar.shein.com/p-1.html";
+  assertEquals(sheinLinkButtons(plain), { text: plain, rows: [] });
 });
