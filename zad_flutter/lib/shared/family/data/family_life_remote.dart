@@ -252,6 +252,24 @@ class FamilyLifeRemote {
       })
       .eq('id', memberId);
 
+  /// Says "I have read the chat up to now"
+  /// (20261129210000_family_chat_receipts).
+  Future<void> markChatRead(String familyId) => _client.rpc<dynamic>(
+    'zad_chat_mark_read',
+    params: <String, dynamic>{'p_family': familyId},
+  );
+
+  /// Says whether I am typing; the server lets it lapse after eight seconds.
+  Future<void> setChatTyping(String familyId, {required bool typing}) =>
+      _client.rpc<dynamic>(
+        'zad_chat_set_typing',
+        params: <String, dynamic>{'p_family': familyId, 'p_typing': typing},
+      );
+
+  /// Who has read up to when, and who is typing now (never me).
+  Future<Map<String, dynamic>> chatState(String familyId) =>
+      _rpc('zad_chat_state', <String, dynamic>{'p_family': familyId});
+
   /// The family's tasbiha trees.
   Future<List<Map<String, dynamic>>> fetchTrees(String familyId) => _rows(
     _client

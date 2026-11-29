@@ -203,6 +203,9 @@ abstract final class ZadIcons {
   /// Mark everything read.
   static const IconData markAllRead = Icons.done_all;
 
+  /// A message that has left the device but nobody has opened yet.
+  static const IconData sent = Icons.done;
+
   /// عقل زاد: what the assistant knows, did and is doing.
   static const IconData brain = Icons.psychology;
 

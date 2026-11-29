@@ -167,6 +167,39 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     return const FamilyLifeView();
   }
 
+  /// Tells the family the chat has been read up to now. Quiet when it fails.
+  Future<void> markChatRead() async {
+    final family = _family;
+    if (family == null) return;
+    try {
+      await _remote.markChatRead(family.id);
+    } on Object {
+      // A receipt is never worth an error on screen.
+    }
+  }
+
+  /// Tells the family whether I am typing. Quiet when it fails.
+  Future<void> setTyping({required bool typing}) async {
+    final family = _family;
+    if (family == null) return;
+    try {
+      await _remote.setChatTyping(family.id, typing: typing);
+    } on Object {
+      // Same: the chat works without it.
+    }
+  }
+
+  /// Who has read up to when and who is typing, as the server says it.
+  Future<ChatReceipts> chatReceipts() async {
+    final family = _family;
+    if (family == null) return ChatReceipts.empty;
+    try {
+      return ChatReceipts.fromJson(await _remote.chatState(family.id));
+    } on Object {
+      return ChatReceipts.empty;
+    }
+  }
+
   void _touch() {
     final me = _me;
     if (me != null) unawaited(_remote.touchLastSeen(me.id).catchError((_) {}));
