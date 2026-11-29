@@ -1110,6 +1110,11 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **اتقاس (البنّا في worktree معزول):** `undo_marks_round_test.sql` EXIT=0 ويفشل من غير الميجريشن، `round_trace_breaker_test` و`undo_every_table_test` EXIT=0، `deno check` EXIT=0، `deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٥٨٠ ناجح).
 - **فاضل:** `edited` مالوش مصدر في العميل؛ الأكشنز القديمة بلا trace.
 
+## P4.2 + P4.6 حل بـ٣ طبقات (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** `_shared/or/layeredSolve.ts` + `layeredSolve_test.ts`. الضروري صلب على `high` (لو مجموعه أكبر من المتاح: `needsShortfall` والضروري كله ظاهر وموزع بالأولوية)، الأهداف LP (أقصى أولوية×نسبة تمويل، `min` بيسحب التمويل الجزئي)، الرفاهية MILP على المتوسط. أي طبقة `solveLp` فيها يفشل أو مايبقاش optimal أو يرجع فوق الميزانية ⇒ جشع بنسبة الأولوية/المبلغ، مع `paths` و`fallbackReason`. `solve` بيتحقن في التست. مش موصّل في zad-brain.
+- **اتقاس:** ١٩ تست ناجحة. طفرة (أ) الضروري على `amount` بدل `high` ⇒ ٤ فشل، طفرة (ب) شيل الجشع ⇒ ٤ فشل، واترجعوا.
+- **فاضل:** التوصيل في zad-brain (شريحة لاحقة).
 ## P2.8 e2e موجز الصبح على Postgres حقيقي (٢٠٢٦-١١-٢٩)
 
 - **اتعمل:** `supabase/sql/e2e/run_family_digest_e2e.sh` + `family_digest_e2e_scaffold.sql` (الجداول اللي الموجز بيلمسها بأعمدة الإنتاج + مايجريشن `20261128270000` الحقيقية) + `family_digest_e2e.ts` بيشغّل `runFamilyDigest` الحقيقية على PostgREST: بابا (admin) وماما (من غير موافقات) وعمو (موافقة الطفلة على مهامه بس) وسلمى (child) وعيلة بحساب واحد. خطوة جديدة في `button-e2e` بعد خطوة الزراير، بقاعدة وبورت وREST مختلفين.

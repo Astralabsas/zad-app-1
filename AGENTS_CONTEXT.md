@@ -16,6 +16,7 @@
 2. **نواة البيانات:** Postgres. `zad_events` دفتر مابيتمسحش. `zad_commit_intent(p_intent jsonb)` هو **الباب الوحيد للكتابة**.
 3. **المحرك الحسابي** (م٣ وم٥، شغال جزئياً): دوال صافية في `supabase/functions/_shared/or/` (TSB، سؤال الأسبوع، ميزانية الانتباه، Hungarian، knapsack…). اتربط: تنبؤ المخزن في اللقطة (م٣.١)، والسؤال الأسبوعي في البوت (م٣.٣)، وميزانية الرسايل في المُرسِل (م٥.١).
    - كاشف التعارض (م٥): أداة قراءة `check_constraint_conflicts` (`zad-brain/constraintConflicts.ts`) بتقارن مبلغ وتاريخ بالمتاح والأقساط والالتزامات والاشتراكات والأدوية والمواعيد، وكل تعارض بمصدره. مابتكتبش، وعليها حارس الأرقام.
+   - P4.2 + P4.6: `_shared/or/layeredSolve.ts` (`planLayered`: ضروري صلب على `high` ← أهداف LP بالأولوية ← رفاهية MILP على المتوسط، رجوع لجشع لو `solveLp` فشل، و`layeredNumbers` لحارس الأرقام)، دالة صافية مش موصّلة لسه (مش في zad-brain).
    - م٥.٢: `_shared/or/memberBusy.ts` (مواعيد الفرد -> مشغول للّمّة)، دالة صافية مش موصّلة لسه.
    - م٧.٨: `_shared/or/memberGoal.ts` (حالة هدف الفرد وتعديله لو وقف)، دوال صافية مش موصّلة لسه.
    - P1.3: دوال عرض `zad_view_home/money/house/family(member_id)` (ميجريشن `20261127140000`): jsonb، كل رقم `{value, source}` + `available_actions`، قراية بس، authenticated بس. money بتمرّر `zad_budget_state` كما هي. `zad_view_family`: ولي الأمر (صاحب `zad_household_members`) بيشوف أي فرد؛ الطفل لغيره لأ أبداً؛ بالغ بحساب (self/linked_user_id) بس بموافقة `zad_family_shares` وبنطاقاتها بس.
