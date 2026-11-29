@@ -9408,6 +9408,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get gameAdUnavailable => 'ما فيه إعلان متاح الحين';
 
   @override
+  String get gameAdFailed => 'الإعلان ما انحمّل. جرّب بعد شوي';
+
+  @override
   String gameLives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -11138,4 +11141,37 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get stuckNotificationRecord => 'سجّله';
+
+  @override
+  String wsExpiring7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرض قرّبت صلاحيته هالأسبوع',
+      few: '$count أغراض قرّبت صلاحيتها هالأسبوع',
+      two: 'غرضين قرّبت صلاحيتهم هالأسبوع',
+      one: 'غرض قرّبت صلاحيته هالأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsMemberTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مفتوحة',
+      few: '$count مهام مفتوحة',
+      two: 'مهمتين مفتوحتين',
+      one: 'مهمة مفتوحة',
+      zero: 'ما فيه مهام مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsOnlineNow => 'متصل الحين';
+
+  @override
+  String get wsLastSeenNever => 'للحين ما ظهر';
 }
