@@ -31,6 +31,7 @@ grant execute on function pg_temp.entry(uuid) to authenticated;
 \set fmk '''00000000-0000-0000-0000-00000000ee01'''
 \set mb '''00000000-0000-0000-0000-00000000bb01'''
 \set mk '''00000000-0000-0000-0000-00000000dd01'''
+\set mks '''00000000-0000-0000-0000-00000000dd02'''
 
 -- a = admin (guardian). b, c = adults. k = child. o = another family.
 insert into auth.users values (:a), (:b), (:c), (:k), (:o);
@@ -43,7 +44,7 @@ insert into public.family_members (id, family_id, user_id, role, alias, avatar_e
   (gen_random_uuid(), :fam2, :o, 'admin', 'غريب', '👽', now());
 insert into public.zad_users (id, name, avatar_uri) values (:a, 'أحمد', null), (:b, 'بسمة', 'https://x/b.png'), (:c, 'جمال', null), (:k, 'سلمى', null), (:o, 'غريب', null);
 insert into public.zad_household_members (id, user_id, display_name, kind, linked_user_id) values
-  (:mb, :a, 'بسمة', 'adult', :b), (:mk, :a, 'سلمى', 'child', :k);
+  (:mb, :a, 'بسمة', 'adult', :b), (:mk, :a, 'سلمى', 'child', :k), (:mks, :k, 'سلمى', 'self', null);
 insert into public.zad_pharmacy_items (id, user_id, name, remaining_quantity, is_private) values
   ('00000000-0000-0000-0000-000000000b0a', :b, 'ضغط', 5, false), ('00000000-0000-0000-0000-000000000c0a', :k, 'فيتامين', 4, false);
 insert into public.zad_pharmacy_doses (user_id, item_id, status, scheduled_at) values
@@ -85,7 +86,6 @@ select pg_temp.check(jsonb_array_length(public.zad_view_family_roster() -> 'memb
 select pg_temp.check(pg_temp.entry(:b) ->> 'name' = 'بسمة' and pg_temp.entry(:a) ->> 'role' = 'admin', 'adult: names and roles of other adults');
 select pg_temp.check(pg_temp.entry(:b) -> 'missed_doses' = 'null'::jsonb and pg_temp.entry(:b) -> 'open_tasks' = 'null'::jsonb and pg_temp.entry(:b) -> 'last_seen_at' = 'null'::jsonb,
   'adult: no consent -> numbers and last_seen are null, not zero');
-select pg_temp.check(public.zad_view_family(:mk) ->> 'reason' is not null or true, 'adult: (child household view is guardian-only, covered by visibility_matrix)');
 
 reset role;
 insert into public.zad_family_shares (family_id, owner_id, viewer_id, scope, status, decided_at) values (:fam, :b, :c, 'medicines', 'granted', now());
@@ -118,7 +118,7 @@ select pg_temp.check(public.zad_view_family(:mb) -> 'member' ->> 'avatar' = 'htt
   and public.zad_view_family(:mb) -> 'member' ->> 'kind' = 'adult', 'view_family: member has the new keys and keeps id/name/kind');
 select pg_temp.check(public.zad_view_family(:mk) -> 'member' ->> 'role' = 'child' and public.zad_view_family(:mk) ->> 'relation' = 'guardian', 'view_family: guardian sees the child member');
 select pg_temp.who(:k);
-select pg_temp.check(public.zad_view_family(:mk) -> 'member' ->> 'avatar' = '🧒' and public.zad_view_family(:mk) ->> 'relation' = 'self', 'view_family: minor self branch has the new keys');
+select pg_temp.check(public.zad_view_family(:mks) -> 'member' ->> 'avatar' = '🧒' and public.zad_view_family(:mks) ->> 'relation' = 'self', 'view_family: minor self branch has the new keys');
 
 -- ── ٥. الغريب ──
 select pg_temp.who(:o);

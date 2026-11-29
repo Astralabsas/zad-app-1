@@ -108,8 +108,8 @@ begin
       'expiring_7d', public.zad_view_num(v_exp, 'zad_inventory.expiry_date'),
       'at_risk_48h', public.zad_view_num(case when v_minor then null else v_risk end, 'zad_consumption.avg_daily_qty'),
       'runs_out_48h', public.zad_view_num(case when v_minor then null else v_prom end, 'zad_forecasts.runs_out'),
-      'forecast_error_days', public.zad_view_num(v_err, 'zad_forecast_slack_runs_out'),
-      'forecast_judged', public.zad_view_num(v_judged, 'zad_forecasts.outcome')),
+      'forecast_error_days', public.zad_view_num(case when v_minor then null else v_err end, 'zad_forecast_slack_runs_out'),
+      'forecast_judged', public.zad_view_num(case when v_minor then null else v_judged end, 'zad_forecasts.outcome')),
     'promise_48h', v_promise,
     'items', v_items,
     'sections', to_jsonb(case when v_minor then array[]::text[] else array['promise_48h', 'items'] end),
@@ -189,8 +189,7 @@ begin
     from (select p.id, p.name, p.remaining_quantity from public.zad_pharmacy_items p
            where p.user_id <> v_me and p.remaining_quantity > 0 order by p.name limit 20) o;
 
-  if v_low + v_out + v_soon > 0 then v_actions := v_actions || jsonb_build_array(jsonb_build_object('id', 'reorder', 'label', 'اطلب الدوا')); end if;
-  v_actions := v_actions || jsonb_build_array(jsonb_build_object('id', 'add_medicine', 'label', 'ضيف دوا'));
+  v_actions := v_actions || jsonb_build_array(jsonb_build_object('id', 'add_pharmacy_item', 'label', 'ضيف دوا'));
 
   return jsonb_build_object(
     'ok', true, 'view', 'pharmacy',
