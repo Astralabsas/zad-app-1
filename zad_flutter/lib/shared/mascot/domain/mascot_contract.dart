@@ -142,7 +142,11 @@ String moodValue(CompanionState state) => switch (state) {
 };
 
 /// The `occasion` value for [look].
-String occasionValue(OrbOccasionLook look) => look.name;
+///
+/// The `.riv` file has no winter cap yet (ZAD_MASCOT_RIVE_SPEC.md), so the
+/// cap reads as the scarf there; the painted orb draws the real cap.
+String occasionValue(OrbOccasionLook look) =>
+    look == OrbOccasionLook.winterCap ? 'scarf' : look.name;
 
 /// The `accessory` value for [accessory].
 String accessoryValue(OrbAccessory accessory) => accessory.prefValue;

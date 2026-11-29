@@ -19,20 +19,19 @@ final RegExp _lit = RegExp("'(zad_[a-z0-9_]+)'");
 
 void main() {
   final root = Directory.current;
-  final contract =
-      jsonDecode(File('${root.path}/tool/server_contract.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final contract = jsonDecode(
+    File('${root.path}/tool/server_contract.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final localKeys = <String>{
     for (final k in contract['local_keys'] as List<dynamic>) k as String,
   };
-  final serverOnly =
-      (contract['server_only'] as Map<String, dynamic>).keys.toSet();
+  final serverOnly = (contract['server_only'] as Map<String, dynamic>).keys
+      .toSet();
 
   final defs = <String>{};
-  for (final f in Directory('${root.path}/../supabase/migrations')
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.sql'))) {
+  for (final f in Directory(
+    '${root.path}/../supabase/migrations',
+  ).listSync().whereType<File>().where((f) => f.path.endsWith('.sql'))) {
     for (final m in _def.allMatches(f.readAsStringSync())) {
       defs.add(m.group(1)!.toLowerCase());
     }
@@ -40,10 +39,13 @@ void main() {
 
   final lits = <String, String>{};
   final allSource = StringBuffer();
-  for (final f in Directory('${root.path}/lib')
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart') && !f.path.contains('/generated/'))) {
+  for (final f
+      in Directory('${root.path}/lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where(
+            (f) => f.path.endsWith('.dart') && !f.path.contains('/generated/'),
+          )) {
     final src = f.readAsStringSync();
     allSource.write(src);
     for (final m in _lit.allMatches(src)) {
@@ -60,26 +62,31 @@ void main() {
     expect(
       dangling,
       isEmpty,
-      reason: 'Not defined in supabase/migrations and not in '
+      reason:
+          'Not defined in supabase/migrations and not in '
           'tool/server_contract.json local_keys: $dangling',
     );
   });
 
-  test('every zad_view_* has a consumer in lib/ or is declared server_only', () {
-    final source = allSource.toString();
-    final orphans = <String>[
-      for (final d in defs)
-        if (d.startsWith('zad_view_') &&
-            d != 'zad_view_num' &&
-            !source.contains(d) &&
-            !serverOnly.contains(d))
-          d,
-    ]..sort();
-    expect(
-      orphans,
-      isEmpty,
-      reason: 'Server views with no screen: $orphans. Wire one in the same PR '
-          'or declare it in tool/server_contract.json server_only.',
-    );
-  });
+  test(
+    'every zad_view_* has a consumer in lib/ or is declared server_only',
+    () {
+      final source = allSource.toString();
+      final orphans = <String>[
+        for (final d in defs)
+          if (d.startsWith('zad_view_') &&
+              d != 'zad_view_num' &&
+              !source.contains(d) &&
+              !serverOnly.contains(d))
+            d,
+      ]..sort();
+      expect(
+        orphans,
+        isEmpty,
+        reason:
+            'Server views with no screen: $orphans. Wire one in the same PR '
+            'or declare it in tool/server_contract.json server_only.',
+      );
+    },
+  );
 }

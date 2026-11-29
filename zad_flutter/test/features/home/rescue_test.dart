@@ -96,10 +96,9 @@ void main() {
 
     test('a stalled listener, and access taken back, are bank causes', () {
       for (final b in <BankAccessState>[_stalled, _tookAway]) {
-        expect(
-          rescueCauses(bank: b, location: null, locationNeeded: false),
-          [RescueCause.bank],
-        );
+        expect(rescueCauses(bank: b, location: null, locationNeeded: false), [
+          RescueCause.bank,
+        ]);
       }
     });
 
@@ -146,9 +145,8 @@ void main() {
       AlertDestination.rescue,
     );
     expect(
-      PushAlert.fromMessage(
-        data: const <String, dynamic>{'route': 'bank_fix'},
-      ).destination,
+      PushAlert.fromMessage(data: const <String, dynamic>{'route': 'bank_fix'})
+          .destination,
       AlertDestination.rescue,
     );
   });

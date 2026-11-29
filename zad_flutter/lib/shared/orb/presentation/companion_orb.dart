@@ -1243,6 +1243,48 @@ class _OrbPainter extends CustomPainter {
               Paint()..color = Colors.white.withValues(alpha: 0.45),
             );
         }
+      case OrbOccasionLook.winterCap:
+        // The head is the family accessories' place: a chosen one stays.
+        if (accessory != OrbAccessory.none) return;
+        final knit = occasion.primary ?? _crownGem;
+        final trim = occasion.secondary ?? Colors.white;
+        final rimTop = c.dy - r * 0.62;
+        final dome = Path()
+          ..moveTo(c.dx - r * 0.80, rimTop)
+          ..quadraticBezierTo(c.dx, c.dy - r * 1.62, c.dx + r * 0.80, rimTop)
+          ..close();
+        final sway = math.sin(phase) * r * 0.05;
+        canvas
+          ..drawPath(dome, Paint()..color = knit)
+          ..drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(
+                c.dx - r * 0.86,
+                rimTop - r * 0.04,
+                r * 1.72,
+                r * 0.24,
+              ),
+              Radius.circular(r * 0.1),
+            ),
+            Paint()..color = Colors.white.withValues(alpha: 0.92),
+          )
+          ..drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromLTWH(
+                c.dx - r * 0.86,
+                rimTop + r * 0.08,
+                r * 1.72,
+                r * 0.07,
+              ),
+              Radius.circular(r * 0.03),
+            ),
+            Paint()..color = trim.withValues(alpha: 0.9),
+          )
+          ..drawCircle(
+            Offset(c.dx + sway, c.dy - r * 1.12),
+            r * 0.17,
+            Paint()..color = Colors.white,
+          );
       case OrbOccasionLook.scarf:
         // A band wrapped round the lower body in the occasion's colours —
         // clipped to the body so it reads as cloth, not as a mouth — and

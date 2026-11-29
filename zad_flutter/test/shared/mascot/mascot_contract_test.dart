@@ -113,9 +113,14 @@ void main() {
     );
     expect(moodValue(CompanionState.focused), 'thinking');
     expect(
-      OrbOccasionLook.values.map(occasionValue).toList(),
+      OrbOccasionLook.values
+          .where((l) => l != OrbOccasionLook.winterCap)
+          .map(occasionValue)
+          .toList(),
       MascotContract.occasions,
     );
+    // The file has no cap yet: it wears the scarf there.
+    expect(occasionValue(OrbOccasionLook.winterCap), 'scarf');
     expect(
       OrbAccessory.values.map(accessoryValue).toList(),
       MascotContract.accessories,

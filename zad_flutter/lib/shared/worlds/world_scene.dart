@@ -79,3 +79,61 @@ class ScaledScene extends CustomPainter {
   bool shouldRepaint(ScaledScene old) =>
       old.scale != scale || inner.shouldRepaint(old.inner);
 }
+
+/// A scene as a page's header, for the worlds that have no companion in
+/// them (a feature screen's own scene). [scene] builds the painter from the
+/// loop; the loop runs slowly and forever, and stops on its still frame under
+/// reduced motion (`MediaQuery.disableAnimations`).
+class WorldSceneCanvas extends StatefulWidget {
+  /// Creates the header.
+  const new({required this.scene, super.key});
+
+  /// The scene, given the loop it repaints from.
+  final CustomPainter Function(Animation<double> loop) scene;
+
+  @override
+  State<WorldSceneCanvas> createState() => _WorldSceneCanvasState();
+}
+
+class _WorldSceneCanvasState extends State<WorldSceneCanvas>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 6400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (still) {
+      _loop
+        ..stop()
+        ..value = 0.25;
+    } else if (!_loop.isAnimating) {
+      _loop.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final s = c.maxWidth / kWorldSceneSize.width;
+      return ExcludeSemantics(
+        child: SizedBox(
+          width: c.maxWidth,
+          height: kWorldSceneSize.height * s,
+          child: RepaintBoundary(
+            child: CustomPaint(painter: ScaledScene(widget.scene(_loop), s)),
+          ),
+        ),
+      );
+    },
+  );
+}
