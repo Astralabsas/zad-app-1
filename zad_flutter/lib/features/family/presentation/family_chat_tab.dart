@@ -25,6 +25,9 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 
+/// The longest message a child can send.
+const int kMinorMessageLimit = 1000;
+
 /// The chat.
 class FamilyChatTab extends ConsumerStatefulWidget {
   /// Creates the tab.
@@ -204,6 +207,7 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
           quickReplies: _quickReplies,
           onToggleQuickReplies: () =>
               setState(() => _quickReplies = !_quickReplies),
+          minor: widget.me.role == FamilyRole.child,
           onQuickReply: (r) => unawaited(_send(r)),
           onSend: () => unawaited(_send()),
           onSos: () => unawaited(confirmAndSendSos(context, ref)),
@@ -332,6 +336,7 @@ class _MessageRow extends ConsumerWidget {
         alias: alias,
         isMe: isMe,
         isAi: isAi,
+        minor: me.role == FamilyRole.child,
         pickerOpen: pickerOpen,
         onTogglePicker: onTogglePicker,
       ),
@@ -412,6 +417,7 @@ class _TextBubble extends ConsumerWidget {
     required this.alias,
     required this.isMe,
     required this.isAi,
+    required this.minor,
     required this.pickerOpen,
     required this.onTogglePicker,
   });
@@ -420,6 +426,9 @@ class _TextBubble extends ConsumerWidget {
   final String alias;
   final bool isMe;
   final bool isAi;
+
+  /// A child cannot pin (the server refuses it too).
+  final bool minor;
   final bool pickerOpen;
   final VoidCallback onTogglePicker;
 
@@ -541,18 +550,19 @@ class _TextBubble extends ConsumerWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              IconButton(
-                tooltip: message.isPinned ? 'إلغاء التثبيت' : 'تثبيت',
-                visualDensity: VisualDensity.compact,
-                onPressed: () => unawaited(controller.togglePin(message)),
-                icon: Icon(
-                  ZadIcons.pin,
-                  size: 14,
-                  color: message.isPinned
-                      ? ZadWorldColors.family
-                      : ZadColors.inkMuted.withValues(alpha: 0.5),
+              if (!minor)
+                IconButton(
+                  tooltip: message.isPinned ? 'إلغاء التثبيت' : 'تثبيت',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => unawaited(controller.togglePin(message)),
+                  icon: Icon(
+                    ZadIcons.pin,
+                    size: 14,
+                    color: message.isPinned
+                        ? ZadWorldColors.family
+                        : ZadColors.inkMuted.withValues(alpha: 0.5),
+                  ),
                 ),
-              ),
               IconButton(
                 tooltip: 'تفاعل',
                 visualDensity: VisualDensity.compact,
@@ -950,6 +960,7 @@ class _Composer extends StatelessWidget {
   const new({
     required this.text,
     required this.quickReplies,
+    required this.minor,
     required this.onToggleQuickReplies,
     required this.onQuickReply,
     required this.onSend,
@@ -962,6 +973,10 @@ class _Composer extends StatelessWidget {
 
   final TextEditingController text;
   final bool quickReplies;
+
+  /// A child: no poll, and a message stops at [kMinorMessageLimit] (the server
+  /// checks it again).
+  final bool minor;
   final VoidCallback onToggleQuickReplies;
   final ValueChanged<String> onQuickReply;
   final VoidCallback onSend;
@@ -1011,7 +1026,7 @@ class _Composer extends StatelessWidget {
                 onToggleQuickReplies,
               ),
               tool(ZadIcons.shopping, l.familyChatRequest, onRequest),
-              tool(ZadIcons.poll, l.familyChatPoll, onPoll),
+              if (!minor) tool(ZadIcons.poll, l.familyChatPoll, onPoll),
               tool(ZadIcons.chore, l.familyChatTask, onTask),
               tool(ZadIcons.inventory, l.familyChatGrocery, onGrocery),
               tool(ZadIcons.sos, l.familyChatSos, onSos, urgent: true),
@@ -1087,6 +1102,13 @@ class _Composer extends StatelessWidget {
                         Expanded(
                           child: TextField(
                             controller: text,
+                            inputFormatters: minor
+                                ? <TextInputFormatter>[
+                                    LengthLimitingTextInputFormatter(
+                                      kMinorMessageLimit,
+                                    ),
+                                  ]
+                                : null,
                             minLines: 1,
                             maxLines: 4,
                             textInputAction: TextInputAction.send,
