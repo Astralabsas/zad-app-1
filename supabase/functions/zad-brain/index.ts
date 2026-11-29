@@ -130,6 +130,7 @@ import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser
 import { type DialectCode, dialectPromptBlock, dialectReminder } from "../_shared/dialect.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
 import { banditEnabled, chooseTone, supabaseBanditStore } from "./banditWiring.ts";
+import { hybridMemoryEnabled, hybridRank } from "./hybridMemoryWiring.ts";
 import { rewardEligible, type ShownChoice, unambiguousMember } from "./banditReward.ts";
 import { customerCard, IDENTITY_MEMORY_SCOPES, identityOverwrites, sanitizeProfilePatch } from "../_shared/customerProfile.ts";
 import { rateConfidence } from "../_shared/consumptionRate.ts";
@@ -2443,7 +2444,20 @@ async function handleAgentTurnInLane(
   // طبقة دلالية فوقها: لو الرسائل اتولد لها embedding والملاحظات عندها embeddings،
   // التشابه بالمعنى بيرتّب من جديد (يلتقط "قهوتنا الصبح" لرسالة "مش بشرب قهوة").
   let relevantMemory = rankMemoryForMessage(snap.memory ?? [], message);
-  try {
+  // ZAD_HYBRID_MEMORY (P3.2): البحث الهجين بدل المسارين اللي تحت. null = نكمّل بالكود القديم زي ما هو.
+  let hybridRelevant: typeof relevantMemory | null = null;
+  if (hybridMemoryEnabled((k) => Deno.env.get(k))) {
+    hybridRelevant = await hybridRank(
+      sb,
+      userId,
+      message,
+      await embeddingEarly.catch(() => null),
+      relevantMemory,
+    );
+  }
+  if (hybridRelevant) {
+    relevantMemory = hybridRelevant;
+  } else try {
     const queryVec = await embeddingEarly;
     if (queryVec) {
       const { data: sem } = await sb.rpc("zad_memory_semantic_search", {
