@@ -185,7 +185,11 @@ void main() {
     await tester.tap(find.text('سارة'));
     await tester.pumpAndSettle();
     expect(find.text('الدور في العيلة'), findsOneWidget);
-    await tester.ensureVisible(find.text('شيله من العيلة'));
+    await tester.scrollUntilVisible(
+      find.text('شيله من العيلة'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('شيله من العيلة'), findsOneWidget);
     await unmount(tester);
   });

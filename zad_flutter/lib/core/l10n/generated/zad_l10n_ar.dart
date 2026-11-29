@@ -11319,6 +11319,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyChatReceiptNobody => 'للحين ما استلمها أحد';
 
   @override
+  String get schoolTimetableEmpty => 'للحين ما فيه حصص';
+
+  @override
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
