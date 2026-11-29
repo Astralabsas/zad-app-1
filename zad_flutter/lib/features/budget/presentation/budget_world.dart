@@ -30,6 +30,8 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -105,10 +107,15 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         (budget.spendable ?? 0) < 0 ||
         lines.any((x) => x.budget > 0 && x.spent > x.budget);
 
-    final available = budget.spendable;
-    final perDay = available == null || snapshot == null
-        ? 0.0
-        : available / math.max(1, snapshot.daysLeft);
+    // The headline figures are the server's (zad_view_money); the local
+    // computation is only the fallback while it is unavailable.
+    final server = ref.watch(moneyViewProvider).value;
+    final available = server?.available?.value ?? budget.spendable;
+    final perDay =
+        server?.dailyAllowanceLeft?.value ??
+        (available == null || snapshot == null
+            ? 0.0
+            : available / math.max(1, snapshot.daysLeft));
     String money(double v) =>
         '${NumberFormat('#,##0', 'en').format(v)} $currency'.trim();
 
@@ -180,6 +187,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
               ),
               sliver: SliverList.list(
                 children: <Widget>[
+                  MoneyStatusCard(currency: currency),
                   BudgetAvailableCard(view: budget, currency: currency),
                   const SizedBox(height: ZadSpacing.md),
                   BudgetSummaryCard(

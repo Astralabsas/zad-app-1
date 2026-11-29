@@ -7810,4 +7810,187 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get stuckNotificationRecord => 'Record it';
+
+  @override
+  String get wsLowStock => 'Running low';
+
+  @override
+  String get wsOutOfStock => 'Out';
+
+  @override
+  String wsExpiring7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items expire this week',
+      one: '1 item expires this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsRunsOut48h(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items run out within 48 hours',
+      one: '1 item runs out within 48 hours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'Under a day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsMedicines => 'Active medicines';
+
+  @override
+  String wsMissed7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses missed in the last 7 days',
+      one: '1 dose missed in the last 7 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsNextDose(String name) {
+    return 'Next dose: $name';
+  }
+
+  @override
+  String get wsAvailable => 'Available';
+
+  @override
+  String wsPerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String wsDebtsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open debts',
+      one: '1 open debt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsSubsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions',
+      one: '1 subscription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsFamilyMembers => 'Family members';
+
+  @override
+  String wsMemberMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed doses',
+      one: '1 missed dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsMemberTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open tasks',
+      one: '1 open task',
+      zero: 'No open tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsOnlineNow => 'Online now';
+
+  @override
+  String get wsLastSeenNever => 'Not seen yet';
+
+  @override
+  String wsLastSeen(String when) {
+    return 'Last seen $when';
+  }
+
+  @override
+  String wsAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsRoleAdmin => 'Admin';
+
+  @override
+  String get wsRoleChild => 'Child';
+
+  @override
+  String get wsRoleMember => 'Member';
+
+  @override
+  String get wsNumSpent30d => 'Spent, last 30 days';
+
+  @override
+  String get wsNumAppts7d => 'Appointments this week';
+
+  @override
+  String get wsNumGoals => 'Active goals';
+
+  @override
+  String get wsNumInventory => 'Pantry items';
+
+  @override
+  String get wsMemberDetails => 'From Zad';
 }

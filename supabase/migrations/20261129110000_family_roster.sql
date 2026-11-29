@@ -83,6 +83,11 @@ begin
     continue when v_card is null;
     v_members := v_members || jsonb_build_array(jsonb_build_object(
       'id', r.id, 'user_id', r.user_id, 'is_me', r.user_id = v_me, 'name', r.name,
+      -- مفتاح zad_view_family(p_member_id): فرد البيت (zad_household_members) عند المشاهد المربوط بالحساب ده، أو «أنا». null لو مفيش.
+      'household_member_id', (select h.id from public.zad_household_members h
+                               where h.user_id = v_me and h.archived_at is null
+                                 and ((h.kind = 'self' and r.user_id = v_me) or h.linked_user_id = r.user_id)
+                               order by (h.kind = 'self') desc, h.created_at limit 1),
       'kind', case when r.role = 'child' then 'child' else 'adult' end,
       'role', v_card -> 'role', 'avatar', v_card -> 'avatar', 'last_seen_at', v_card -> 'last_seen_at',
       'missed_doses', v_card -> 'missed_doses', 'open_tasks', v_card -> 'open_tasks'));

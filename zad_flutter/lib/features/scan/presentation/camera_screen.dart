@@ -88,6 +88,9 @@ const List<String> _manualCategories = <String>[
   'عام',
 ];
 
+/// Shown while the photo is being analysed (one place, two call sites).
+const String _analyzingText = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+
 /// The screen.
 class CameraScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
@@ -156,7 +159,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _image = bytes;
       _flash = true;
       _analyzing = true;
-      _status = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+      _status = _analyzingText;
     });
     Future<void>.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _flash = false);
@@ -199,7 +202,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _mode = mode;
       _refusedImage = null;
       _analyzing = true;
-      _status = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+      _status = _analyzingText;
     });
     try {
       await retryAfterAd<void>(run: () => _read(bytes));

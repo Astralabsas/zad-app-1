@@ -21,11 +21,15 @@ import 'package:zad/core/money/money.dart';
 import 'package:zad/features/family/presentation/chore_planning.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
+import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 
 const EdgeInsets _listPadding = EdgeInsets.fromLTRB(
   ZadSpacing.gutter,
@@ -363,12 +367,24 @@ class FamilyMembersTab extends ConsumerWidget {
     final life = ref.watch(familyLifeControllerProvider);
     final currency = familyCurrency(ref);
     final sole = family.members.length <= 1;
+    // The server's roster orders the list and says who is online and what
+    // needs a look; null (not deployed, refused) keeps the list as it was.
+    final roster = ref.watch(familyRosterProvider).value;
+    final now = ref.read(nowProvider)();
+    final ordered = <FamilyMember>[
+      if (roster != null)
+        for (final r in roster.members)
+          ?family.members.where((m) => m.id == r.id).firstOrNull,
+      for (final m in family.members)
+        if (roster?.byId(m.id) == null) m,
+    ];
     return SliverPadding(
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
           const Text('أفراد العائلة', style: ZadType.titleLarge),
           _subtitle('اضغط على أي عضو لتفاصيل إنجازاته'),
+          const FamilyStatusCard(),
           const FamilyFollowRequestsCard(),
           if (view.isAdmin && !sole)
             Padding(
@@ -380,11 +396,13 @@ class FamilyMembersTab extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
               ),
             ),
-          for (final m in family.members)
+          for (final m in ordered)
             Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.md),
               child: _MemberCard(
                 member: m,
+                roster: roster?.byId(m.id),
+                now: now,
                 chores: life.chores.where((c) => c.assignedTo == m.id).toList(),
                 treeScore: life
                     .treesOf(m.userId)
@@ -471,9 +489,15 @@ class _MemberCard extends StatelessWidget {
     required this.currency,
     required this.showFinancials,
     required this.onTap,
+    required this.now,
+    this.roster,
   });
 
   final FamilyMember member;
+
+  /// The server's roster entry, when it answered.
+  final RosterMember? roster;
+  final DateTime now;
   final List<Chore> chores;
   final int treeScore;
   final String currency;
@@ -494,7 +518,10 @@ class _MemberCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              _avatar(member),
+              if (roster case final r?)
+                RosterAvatar(member: r, online: rosterIsOnline(r, now))
+              else
+                _avatar(member),
               const SizedBox(width: ZadSpacing.lg),
               Expanded(
                 child: Column(
@@ -509,13 +536,24 @@ class _MemberCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                        if (member.role != FamilyRole.member) ...<Widget>[
+                        if ((roster != null
+                                ? FamilyRole.fromWire(roster!.role)
+                                : member.role) !=
+                            FamilyRole.member) ...<Widget>[
                           const SizedBox(width: ZadSpacing.sm),
-                          _RoleBadge(role: member.role),
+                          _RoleBadge(
+                            role: roster != null
+                                ? FamilyRole.fromWire(roster!.role)
+                                : member.role,
+                          ),
                         ],
                       ],
                     ),
                     const SizedBox(height: ZadSpacing.xs),
+                    if (roster case final r?) ...<Widget>[
+                      RosterInfo(member: r, now: now),
+                      const SizedBox(height: ZadSpacing.xs),
+                    ],
                     Wrap(
                       spacing: ZadSpacing.sm,
                       runSpacing: ZadSpacing.xs,
@@ -693,6 +731,7 @@ class _MemberSheet extends ConsumerWidget {
     final trees = life.treesOf(member.userId);
     final isMe = member.userId == viewerUserId;
     final now = ref.read(nowProvider)();
+    final roster = ref.watch(familyRosterProvider).value?.byId(member.id);
 
     return DraggableScrollableSheet(
       expand: false,
@@ -704,7 +743,14 @@ class _MemberSheet extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              _avatar(member, size: 64),
+              if (roster != null)
+                RosterAvatar(
+                  member: roster,
+                  size: 72,
+                  online: rosterIsOnline(roster, now),
+                )
+              else
+                _avatar(member, size: 64),
               const SizedBox(width: ZadSpacing.lg),
               Expanded(
                 child: Column(
@@ -721,11 +767,20 @@ class _MemberSheet extends ConsumerWidget {
                         color: ZadColors.inkMuted,
                       ),
                     ),
+                    if (roster != null)
+                      Text(
+                        rosterLastSeenText(context.l10n, roster, now),
+                        style: ZadType.labelSmall.copyWith(
+                          color: ZadColors.inkMuted,
+                        ),
+                      ),
                   ],
                 ),
               ),
             ],
           ),
+          if (roster?.householdMemberId != null)
+            MemberViewSections(memberId: roster!.householdMemberId!),
           const SizedBox(height: ZadSpacing.xl),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

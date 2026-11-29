@@ -25,7 +25,9 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -112,6 +114,7 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             ref.invalidate(familyPharmacyItemsProvider);
             await ref.read(familyPharmacyItemsProvider.future);
           } else {
+            refreshWorldViews(ref);
             await controller.refresh();
           }
         },
@@ -161,8 +164,10 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                 ],
                 if (member != null)
                   FamilyMemberSection(member: member)
-                else
+                else ...<Widget>[
+                  const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
+                ],
               ],
             ),
           ),
