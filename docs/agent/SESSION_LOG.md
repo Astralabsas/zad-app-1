@@ -1095,3 +1095,11 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **اتقاس:** على postgres:17 المحلي (حاوية zadpg): `forecast_kinds_test.sql` EXIT=0 وبيفشل من غير الميجريشن (check kind)؛ `forecasts_test` و`forecast_runs_out_test` و`forecast_ranges_test` EXIT=0 **قبل** الميجريشن و**بعدها** (سطور LIST جديدة بسلسلة بعد الميجريشن + `forecast_kinds_scaffold.sql` اللي بيضيف `txn_kind`/`counts_toward_budget` للسقالة).
 - **قرار:** شهر من غير حركة مسجّلة بيتقفل `recorded = 0` ومابيتحكمش عليه (زي الأسبوع)؛ يعني شهر جانبي بصفر دخل مش «فوّت النطاق». لسه مفيش مقياس على الحي.
 - **فخ:** أي تغيير لاحق في `zad_forecasts_tick` ينسخ من `20261129080000` مش من القديم، ويشغّل تستات الدفتر الأربعة قبل وبعد. مفيش تغيير على العميل.
+
+## نشر الباك إند وجاهزية الإطلاق (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** دمج #841 و#843 و#844 في `main` ⇒ CI نشر المايجريشنز (`db push --include-all`) ثم كل الـedge functions. تشغيل `46207456020` أخضر بالـ٤ jobs. اتأكد من الحي بقراية بس: آخر ميجريشن `20261129080000_forecast_month_side_money`، وكل الدوال ACTIVE (`zad-brain` v710).
+- **من غير نشر يدوي:** القاعدة «ممنوع `apply_migration` بإيدك»؛ النشر بالدمج بس.
+- **الفلاجات:** كلها الجديدة مقفولة (secrets مش متظبطة) لحد اختبار الموبايل.
+- **فاضل (المالك، بعد نشر Flutter على Play):** نقل `REVOKE SELECT` من `supabase/deferred/` لـ`migrations/` وقياسات الحي قبل فتح `ZAD_FACT_INFERENCE` و`ZAD_FAMILY_DIGEST` وتقرير P3.5. تفاصيلهم في «دلوقتي».
+- **فخ:** `20261129080000` اتاخد بميجريشن التوقعات، فملف الـrevoke المؤجل (نفس الرقم) لازم ياخد timestamp جديد. وحلقة نشر الـCI أبجدية: `zad-brain` قبل `zad-core-intelligence`.
