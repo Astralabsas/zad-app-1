@@ -12962,6 +12962,12 @@ abstract class ZadL10n {
   /// **'{count, plural, =1{جرعة فاتت آخر ٧ أيام} =2{جرعتين فاتوا آخر ٧ أيام} few{{count} جرعات فاتت آخر ٧ أيام} other{{count} جرعة فاتت آخر ٧ أيام}}'**
   String wsMissed7d(int count);
 
+  /// World status strip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجاي: {title}'**
+  String wsNextAppointment(String title);
+
   /// World status card.
   ///
   /// In ar, this message translates to:
@@ -13261,6 +13267,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'فتح الملف'**
   String get familyChatOpenFile;
+
+  /// No description provided for @sheinBarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوق من SHEIN'**
+  String get sheinBarTitle;
+
+  /// No description provided for @sheinBarSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرائج الآن وما يحتاجه بيتك'**
+  String get sheinBarSub;
+
+  /// No description provided for @sheinBarTrending.
+  ///
+  /// In ar, this message translates to:
+  /// **'رائج'**
+  String get sheinBarTrending;
+
+  /// No description provided for @sheinBarNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاجه'**
+  String get sheinBarNeeded;
+
+  /// No description provided for @sheinBarOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المنتج'**
+  String get sheinBarOpen;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { factCycleMap, type FactCycleRow } from "./factCycles.ts";
+import { factInferenceEnabled } from "./factCheckIn.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, type RestockVerdict, restockVerdict } from "../_shared/restockCycle.ts";
 
 export interface JudgedRow {
@@ -56,9 +57,10 @@ export async function loadRestockVerdicts(
     console.error("[restock] observations read threw:", (e as Error)?.message ?? e);
   }
   // حقائق دورة الشرا المستنتجة (P3.1): فشل القراية = من غير حقائق، زي ما كانت.
+  // P3.5: المؤكدة (said) بس، وخلف ZAD_FACT_INFERENCE: مقفول = صفر قراية والسلوك القديم.
   let factCycles = new Map<string, number>();
-  try {
-    const { data, error } = await sb.from("zad_member_facts").select("key,value,confidence,denied_at,expires_at")
+  if (factInferenceEnabled()) try {
+    const { data, error } = await sb.from("zad_member_facts").select("key,value,confidence,source,denied_at,expires_at")
       .eq("user_id", userId).is("expires_at", null).like("key", "restock_cycle:%").limit(500);
     if (error) console.error("[restock] facts read failed:", error.message);
     else factCycles = factCycleMap((data ?? []) as FactCycleRow[]);
