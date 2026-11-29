@@ -85,11 +85,22 @@ export interface SheinPickRow {
   app_url: string | null;
 }
 
-/** ديب لينك المنتج: app_url لو لينك لوحة SHEIN سليم، وإلا web_url بنفس الشرط، وإلا مفيش. */
+/**
+ * ديب لينك المنتج: onelink لوحة SHEIN، أو لينك مركّب من قالب المالك (shein_affiliate_url) — https من أي هوست بيحدده القالب.
+ * لينك عادي على shein.com (من غير نسبة) مابيعدّيش أبداً.
+ */
 export function sheinPickLink(p: SheinPickRow): string | null {
   for (const u of [p.app_url, p.web_url]) {
     const url = (u ?? "").trim();
     if (ONELINK.test(url)) return url;
+    if (url.length > 1000 || /\s/.test(url)) continue;
+    let h: URL;
+    try {
+      h = new URL(url);
+    } catch {
+      continue;
+    }
+    if (h.protocol === "https:" && !h.username && !h.password && !(h.hostname === "shein.com" || h.hostname.endsWith(".shein.com"))) return url;
   }
   return null;
 }

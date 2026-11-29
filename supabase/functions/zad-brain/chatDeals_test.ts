@@ -108,7 +108,11 @@ Deno.test("find_deals: SHEIN picks put the needed first, work for any country, a
   assertEquals(matchSheinPicks(rows, "", "زيت"), []);
   assertEquals(matchSheinPicks(rows, "كارفور", ""), []);
   assertEquals(sheinPickLink({ ...rows[0], app_url: null }), ONE);
-  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: "https://evil.example/x" }), null);
+  // a template-composed affiliate link (owner's host) passes; a plain shein.com page or http never does
+  const composed = "https://aff.example/go?c=EGCODE&u=https%3A%2F%2Far.shein.com%2Fpdsearch%2Fx";
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: composed }), composed);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: "https://ar.shein.com/p-1.html" }), null);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: "http://aff.example/x" }), null);
   // Egypt (or an unknown country) gets the same text: nothing in it names the Gulf.
   const text = describeChatDeals({ deals: [], codes: [], sheinPicks: matchSheinPicks(rows, "", "") }, "", "");
   assertStringIncludes(text, `- علب تخزين — SHEIN (محتاجه) — ${ONE}`);

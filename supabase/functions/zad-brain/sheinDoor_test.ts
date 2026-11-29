@@ -3,9 +3,9 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { writesIn } from "../_schema/one_writer_test.ts";
 
-const READ_ONLY_FOR_THE_BRAIN = ["zad_shein_products", "zad_affiliate_offers"];
+const READ_ONLY_FOR_THE_BRAIN = ["zad_shein_products", "zad_affiliate_offers", "zad_shein_affiliate_config"];
 
-Deno.test("zad-brain never writes the SHEIN catalog or the affiliate offers directly", async () => {
+Deno.test("zad-brain never writes the SHEIN catalog, the affiliate offers or the affiliate config directly", async () => {
   const found: Record<string, Record<string, number>> = {};
   for await (const e of Deno.readDir(new URL("./", import.meta.url))) {
     if (!e.isFile || !e.name.endsWith(".ts") || e.name.endsWith("_test.ts")) continue;

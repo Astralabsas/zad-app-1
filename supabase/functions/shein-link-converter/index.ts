@@ -1,4 +1,4 @@
-// shein-link-converter — عروض SHEIN للخليج (SA، AE) ⇐ zad_affiliate_offers.
+// shein-link-converter — عروض SHEIN (أي دولة أو ALL؛ الافتراضي SA وAE) ⇐ zad_affiliate_offers.
 //
 // مش «محوّل» بيركّب رابط: SHEIN بتحط النسبة جوه رابط لوحتها (شوف shein.ts). الدالة بتاخد رابط اللوحة،
 // بتفتحه، وبتتأكد إن صفحته شايلة `koc_id` = SHEIN_AFFILIATE_ID قبل ما العرض يتحفظ. رابط مش بتاعنا
@@ -6,6 +6,7 @@
 //
 // الأكشنز (POST JSON):
 //   {"action":"check","url":"https://onelink.shein.com/…"}  ⇐ {ok, koc_id, ours}
+//   {"action":"set_config","config":{country:"EG"|"SA"|"ALL"|…,store_code,link_template,is_active?}}  ⇐ {ok,country}
 //   {"action":"save","offer":{title,url,image_url?,raw_url?,coupon_code?,target_countries?,category?}}
 //
 // النداء بمفتاح service role بس (`Authorization: Bearer …`): العروض بتتنشر لكل عملاء الخليج، فمفيش
@@ -14,7 +15,7 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
-import { dashboardLink, isSheinHost, kocIdIn, type OfferInput, offerRow } from "./shein.ts";
+import { type ConfigInput, configRow, dashboardLink, isSheinHost, kocIdIn, type OfferInput, offerRow } from "./shein.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -68,7 +69,7 @@ Deno.serve(async (req) => {
   const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!(await secretMatches(bearer, "SUPABASE_SERVICE_ROLE_KEY"))) return json({ error: "unauthorized" }, 401);
 
-  let body: { action?: string; url?: string; offer?: OfferInput };
+  let body: { action?: string; url?: string; offer?: OfferInput; config?: ConfigInput };
   try {
     body = await req.json();
   } catch {
@@ -77,6 +78,20 @@ Deno.serve(async (req) => {
 
   if (body.action === "check") {
     return json(await check(body.url ?? ""));
+  }
+
+  // قالب التركيب التلقائي (zad_shein_affiliate_config): الصف بيتحفظ هنا بدل SQL يدوي. service role بس (فوق).
+  if (body.action === "set_config") {
+    const shaped = configRow(body.config ?? {});
+    if (!shaped.ok) return json({ ok: false, reason: shaped.reason }, 422);
+    const db = createClient(SUPABASE_URL, SERVICE_ROLE, { auth: { persistSession: false } });
+    const { error } = await db.from("zad_shein_affiliate_config")
+      .upsert({ ...shaped.row, updated_at: new Date().toISOString() }, { onConflict: "country" });
+    if (error) {
+      console.error("config save failed", error.code, error.message);
+      return json({ ok: false, reason: "db" }, 500);
+    }
+    return json({ ok: true, country: shaped.row.country });
   }
 
   if (body.action === "save") {

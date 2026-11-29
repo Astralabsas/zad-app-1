@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { dashboardLink, isSheinHost, kocIdIn, offerRow } from "./shein.ts";
+import { dashboardLink, isSheinHost, kocIdIn, configRow, offerRow } from "./shein.ts";
 
 const REAL = "https://onelink.shein.com/60/67x9gydalfpz?ismg_ol=4TYBWTPjnSB_01_KOC-C";
 
@@ -37,7 +37,7 @@ Deno.test("only SHEIN's own hosts are followed", () => {
   assertEquals(isSheinHost("shein.com.evil.example"), false);
 });
 
-Deno.test("an offer goes to the Gulf only, with a shopper code only when it is one", () => {
+Deno.test("an offer defaults to the Gulf, with a shopper code only when it is one", () => {
   const r = offerRow({ title: " فستان صيفي ", url: REAL, coupon_code: "summer10" });
   assertEquals(r.ok && r.row, {
     network: "shein",
@@ -50,10 +50,12 @@ Deno.test("an offer goes to the Gulf only, with a shopper code only when it is o
     category: "fashion_home",
     is_active: true,
   });
-  assertEquals(offerRow({ title: "x", url: REAL, target_countries: ["EG"] }), {
-    ok: false,
-    reason: "bad_countries",
-  });
+  // Any country and ALL are accepted (29/11), lower-case is folded, junk is not.
+  const eg = offerRow({ title: "x", url: REAL, target_countries: ["eg", "ALL", "EG"] });
+  assertEquals(eg.ok && eg.row.target_countries, ["EG", "ALL"]);
+  for (const bad of [["EGY"], ["E"], ["GLOBAL"], ["EG,SA"], []]) {
+    assertEquals(offerRow({ title: "x", url: REAL, target_countries: bad }), { ok: false, reason: "bad_countries" });
+  }
   assertEquals(offerRow({ title: "x", url: REAL, image_url: "http://x.test/a.jpg" }).ok, false);
   assertEquals(offerRow({ title: "x", url: REAL, raw_url: "https://evil.example/p" }).ok, false);
   assertEquals(offerRow({ title: "", url: REAL }).ok, false);
@@ -61,4 +63,48 @@ Deno.test("an offer goes to the Gulf only, with a shopper code only when it is o
     ok: false,
     reason: "not_a_dashboard_link",
   });
+});
+
+Deno.test("set_config rows: owner's template shape only, never a placeholder or a half-built link", () => {
+  const ok = configRow({ country: "eg", store_code: "ABC123", link_template: "https://aff.example/go?c={store_code}&u={url}" });
+  assertEquals(ok.ok && ok.row, {
+    country: "EG",
+    store_code: "ABC123",
+    link_template: "https://aff.example/go?c={store_code}&u={url}",
+    is_active: true,
+  });
+  assertEquals(configRow({ country: "all", store_code: "X", link_template: "https://aff.example/{url}", is_active: false }).ok, true);
+  const bad = (c: Parameters<typeof configRow>[0], reason: string) => assertEquals(configRow(c), { ok: false, reason });
+  const T = "https://aff.example/{url}";
+  bad({ country: "EGY", store_code: "X", link_template: T }, "bad_country");
+  bad({ country: "GLOBAL", store_code: "X", link_template: T }, "bad_country");
+  bad({ country: "EG", store_code: "REPLACE_ME", link_template: T }, "bad_store_code");
+  bad({ country: "EG", store_code: "", link_template: T }, "bad_store_code");
+  bad({ country: "EG", store_code: "X", link_template: "REPLACE_ME" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "http://aff.example/{url}" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "https://aff.example/fixed" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "https://aff.example/{other}{url}" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "https://aff.example/{url} x" }, "bad_template");
+});
+
+Deno.test("set_config rows: owner's template shape only, never a placeholder or a half-built link", () => {
+  const ok = configRow({ country: "eg", store_code: "ABC123", link_template: "https://aff.example/go?c={store_code}&u={url}" });
+  assertEquals(ok.ok && ok.row, {
+    country: "EG",
+    store_code: "ABC123",
+    link_template: "https://aff.example/go?c={store_code}&u={url}",
+    is_active: true,
+  });
+  assertEquals(configRow({ country: "all", store_code: "X", link_template: "https://aff.example/{url}", is_active: false }).ok, true);
+  const bad = (c: Parameters<typeof configRow>[0], reason: string) => assertEquals(configRow(c), { ok: false, reason });
+  const T = "https://aff.example/{url}";
+  bad({ country: "EGY", store_code: "X", link_template: T }, "bad_country");
+  bad({ country: "GLOBAL", store_code: "X", link_template: T }, "bad_country");
+  bad({ country: "EG", store_code: "REPLACE_ME", link_template: T }, "bad_store_code");
+  bad({ country: "EG", store_code: "", link_template: T }, "bad_store_code");
+  bad({ country: "EG", store_code: "X", link_template: "REPLACE_ME" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "http://aff.example/{url}" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "https://aff.example/fixed" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "https://aff.example/{other}{url}" }, "bad_template");
+  bad({ country: "EG", store_code: "X", link_template: "https://aff.example/{url} x" }, "bad_template");
 });

@@ -311,7 +311,9 @@ export function amazonLinkButtons(
  * تطبيق SHEIN على أندرويد وiOS لو متثبت وإلا الويب. النص بيفضل نضيف. ٣ أزرار بالكتير.
  */
 export function sheinLinkButtons(body: string): { text: string; rows: InlineKeyboardButton[][] } {
-  const urls = [...new Set(body.match(/https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(?:\?[^\s]*)?/g) ?? [])].slice(0, 3);
+  // onelink لوحة SHEIN، أو لينك مركّب من قالب المالك على سطر منتج SHEIN اللي بيبعته find_deals («- اسم — SHEIN — https://…»).
+  const composed = [...body.matchAll(/— SHEIN[^\n]*?— (https:\/\/[^\s]+)/g)].map((m) => m[1]).filter((u) => !/^https:\/\/([a-z0-9-]+\.)*shein\.com\//.test(u));
+  const urls = [...new Set([...(body.match(/https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(?:\?[^\s]*)?/g) ?? []), ...composed])].slice(0, 3);
   if (urls.length === 0) return { text: body, rows: [] };
   let text = body;
   for (const url of urls) text = text.split(url).join("");

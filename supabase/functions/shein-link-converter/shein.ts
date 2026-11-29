@@ -69,7 +69,7 @@ export interface OfferRow {
   image_url: string | null;
   raw_url: string | null;
   coupon_code: string | null;
-  target_countries: Gulf[];
+  target_countries: string[];
   category: string;
   is_active: boolean;
 }
@@ -104,7 +104,8 @@ export function offerRow(
   const code = (input.coupon_code ?? "").trim().toUpperCase() || null;
   if (code && !/^[A-Z0-9-]{3,20}$/.test(code)) return { ok: false, reason: "bad_coupon_code" };
   const countries = [...new Set((input.target_countries ?? [...GULF]).map((c) => c.toUpperCase()))];
-  if (countries.length === 0 || !countries.every((c): c is Gulf => (GULF as readonly string[]).includes(c))) {
+  // أي دولة ISO من حرفين أو ALL (لينك عالمي)؛ الافتراضي لسه الخليج.
+  if (countries.length === 0 || !countries.every((c) => /^([A-Z]{2}|ALL)$/.test(c))) {
     return { ok: false, reason: "bad_countries" };
   }
   const category = (input.category ?? "fashion_home").trim();
@@ -118,9 +119,43 @@ export function offerRow(
       image_url: image,
       raw_url: raw,
       coupon_code: code,
-      target_countries: countries as Gulf[],
+      target_countries: countries,
       category,
       is_active: input.is_active ?? true,
     },
   };
+}
+
+export interface ConfigInput {
+  country?: string;
+  store_code?: string;
+  link_template?: string;
+  is_active?: boolean;
+}
+
+export interface ConfigRow {
+  country: string;
+  store_code: string;
+  link_template: string;
+  is_active: boolean;
+}
+
+/**
+ * صف إعداد التركيب التلقائي (zad_shein_affiliate_config). القالب من المالك: https، فيه {url} و/أو {store_code} وماحدش غيرهم،
+ * ومفيش REPLACE_ME. مفيش أسماء بارامترات SHEIN بنخترعها هنا؛ بنتأكد من الشكل بس.
+ */
+export function configRow(input: ConfigInput): { ok: true; row: ConfigRow } | { ok: false; reason: string } {
+  const country = (input.country ?? "").trim().toUpperCase();
+  if (!/^([A-Z]{2}|ALL)$/.test(country)) return { ok: false, reason: "bad_country" };
+  const code = (input.store_code ?? "").trim();
+  if (code.length < 1 || code.length > 60 || /REPLACE_ME/i.test(code) || /[\s{}]/.test(code)) {
+    return { ok: false, reason: "bad_store_code" };
+  }
+  const tpl = (input.link_template ?? "").trim();
+  const bare = tpl.replace(/\{(url|store_code)\}/g, "");
+  if (
+    !/^https:\/\/[^\s{}]+/.test(tpl) || tpl.length > 500 || /REPLACE_ME/i.test(tpl) || /\s/.test(tpl) ||
+    !/\{(url|store_code)\}/.test(tpl) || /[{}]/.test(bare)
+  ) return { ok: false, reason: "bad_template" };
+  return { ok: true, row: { country, store_code: code, link_template: tpl, is_active: input.is_active ?? true } };
 }
