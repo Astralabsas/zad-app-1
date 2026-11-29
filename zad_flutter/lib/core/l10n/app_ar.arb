@@ -7025,6 +7025,7 @@
   "storeChipGrocery": "بقالة",
   "storeChipLabel": "تسوق {category} من متجرك",
   "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}},
+  "kidsSchoolToday": "جدول المدرسة النهارده",
   "familyChatAttachTooBig": "الملف أكبر من ١٠ ميجا",
   "familyChatAttachFailed": "المرفق ماتبعتش — اتأكد من النت وجرب تاني.",
   "familyChatPhoto": "صورة",

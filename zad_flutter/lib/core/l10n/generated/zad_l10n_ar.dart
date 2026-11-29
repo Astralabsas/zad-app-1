@@ -7932,6 +7932,9 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get kidsSchoolToday => 'جدول المدرسة النهارده';
+
+  @override
   String get familyChatAttachTooBig => 'الملف أكبر من ١٠ ميجا';
 
   @override
@@ -11267,6 +11270,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get storeOpenError => 'ما قدرنا نفتح المتجر الحين، جرّب بعد شوي';
+
+  @override
+  String get kidsSchoolToday => 'جدول المدرسة اليوم';
 
   @override
   String get familyChatReceiptNobody => 'للحين ما استلمها أحد';

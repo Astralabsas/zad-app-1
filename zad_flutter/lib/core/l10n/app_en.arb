@@ -3086,6 +3086,7 @@
   "storeChipGrocery": "Grocery",
   "storeChipLabel": "Shop {category} in your store",
   "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}},
+  "kidsSchoolToday": "Today's school timetable",
   "familyChatAttachTooBig": "The file is over 10 MB",
   "familyChatAttachFailed": "The attachment was not sent. Check your connection and try again.",
   "familyChatPhoto": "Photo",
