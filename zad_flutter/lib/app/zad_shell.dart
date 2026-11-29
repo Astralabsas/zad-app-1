@@ -159,8 +159,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       if (mounted) await maybeShowPermissionsIntro(context, ref);
       // The guided tour, once per phone, right after the first steps.
       if (mounted && ref.read(tourDueProvider)) {
-        ref.read(tourControllerProvider.notifier).markSeen();
+        // Seen only once it has been finished or skipped: if the app dies
+        // mid-tour it is still due on the next launch.
         await showZadTour(context);
+        if (mounted) ref.read(tourControllerProvider.notifier).markSeen();
       }
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();

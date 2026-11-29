@@ -18,6 +18,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
+import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 
@@ -48,6 +49,11 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
       final bank = ref.watch(
         bankAccessControllerProvider.select((v) => v.granted),
       );
+      final askedInOnboarding = await _try(
+        () async =>
+            ref.read(localStoreProvider).device.get(kNotificationsAskedKey) !=
+            null,
+      );
       final battery = await ref.read(batteryUnrestrictedProvider)();
       final needsAlways = await _try(
         () => ref.read(rescueLocationNeededProvider)(),
@@ -56,8 +62,9 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
           ? await _try(() => ref.read(backgroundLocationProvider).granted())
           : null;
       return <EssentialPermission>[
-        if (alerts == NotificationStand.denied ||
-            alerts == NotificationStand.blocked)
+        if (askedInOnboarding != true &&
+            (alerts == NotificationStand.denied ||
+                alerts == NotificationStand.blocked))
           EssentialPermission.notifications,
         if (!bank) EssentialPermission.bankReading,
         if (battery == false) EssentialPermission.battery,

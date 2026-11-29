@@ -206,11 +206,11 @@ related:
 | P4.6 | `[x]` | القيود الصلبة على الطرف العالي من النطاق، والرفاهية على المتوسط | `_shared/or/` | `deno test`  (جوه `layeredSolve.ts`، مش موصّل لسه) |
 | P4.7 | `[~]` | معايرة أسبوعية للأوزان من الفعلي | `backtest.ts` | تقرير قبل/بعد |
 | U1 | `[x]` كود (مستني دمج + نشر الميجريشن) | عوالم رفيعة: `WorldStatusCard` من `zad_view_pantry/pharmacy/money/family_roster` بدل الحساب المحلي، وتاب الأفراد وبروفايل الفرد من الـRoster | `zad_flutter/lib/shared/worlds`, `features/family` | `flutter test` + CI (`sql-tests`) |
-| U2 | `[ ]` | وضع الأطفال: قاعدة قاصر لشات العيلة في السيرفر، قراية RPC بدل الجداول المباشرة، جدول المدرسة، حد أمان للـPIN | مايجريشن + `family_life_remote.dart` | تست SQL + `flutter test` |
+| U2 | `[~]` | وضع الأطفال: قاعدة قاصر لشات العيلة (✅ `20261129130000`)، شاشة الطفل بتقرا `zad_view_kid_home` (✅)، جدول المدرسة `family_school_timetable` + عرض على شاشة الطفل (✅ `20261129140000`)، PIN (✅ #854). **باقي:** شاشة ولي الأمر لإضافة/مسح حصة (`zad_set_school_slot`/`zad_delete_school_slot`: سيرفر بس لحد ما الشاشة تتعمل)؛ الشات نفسه لسه realtime على الجدول (RLS) | مايجريشن + `family_life_remote.dart` | تست SQL + `flutter test` |
 | U3 | `[x]` | شات العيلة واتساب-ستايل: إيصالات قراية (`zad_family_message_receipts` + `zad_family_chat_mark`)، «بيكتب» (`family_typing_status` عبر `zad_family_typing_set`)، presence (`zad_family_chat_state` ← `zad_member_card`)، مرفقات (دلو `family-chat`، IMAGE/FILE)، أنيميشن إرسال ووصول | مايجريشن `20261129140000/140100` + `family_chat_tab.dart` + `family_chat_extras.dart` | تست SQL `family_chat_receipts_test.sql` (35 فحص) + `flutter test` |
 | U4 | `[x]` كود (جولة أول تشغيل + مسار المقترحات؛ الكروت اليتيمة محتاجة قرار تصميم) | تنظيف: الكروت اليتيمة (`PantryGlanceCard`…`BankAccessCard`)، `ProposalsScreen` من غير مسار، جولة أول تشغيل | `features/home`, `features/proposals`, `app/shell/zad_tour.dart` | `flutter analyze` + `flutter test` |
 | U0 | `[x]` | بوابة الإعلانات: `needs_ad_credit` وشيت الإعلان + إعادة المحاولة للصوت والكاميرا والصيدلية، preload ومضاعفة الألعاب والتسبيحة، تحصين خطوة الإشعارات (٢٠٢٦-١١-٢٩) | `shared/quota`, `shared/companion`, `features/onboarding` | `flutter test` ٨٧٧ ✓ |
-| U5 | `[ ]` | وصّل `zad_view_home` و`zad_view_house` بالرئيسية وبيتي (دين مسجّل في `tool/server_contract.json`، يتشال لما يتوصّلوا) | `features/home`, `features/household` | `server_contract_test` |
+| U5 | `[x]` كود (شريطين `HomeViewStrip`/`HouseViewStrip`، 40add5f7) | وصّل `zad_view_home` و`zad_view_house` بالرئيسية وبيتي (دين مسجّل في `tool/server_contract.json`، يتشال لما يتوصّلوا) | `features/home`, `features/household` | `server_contract_test` |
 
 **بوابة ٤:** الـbacktest أحسن من المحرك الحالي.
 
