@@ -12,6 +12,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -19,6 +20,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/onboarding/application/first_steps_controller.dart';
+import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/session/product_events.dart';
@@ -97,6 +99,20 @@ class _FirstStepsState extends ConsumerState<FirstStepsScreen>
     if (_asking) return;
     setState(() => _asking = true);
     var on = false;
+    // The permissions sheet later skips its notifications row: one prompt.
+    try {
+      unawaited(
+        ref
+            .read(localStoreProvider)
+            .device
+            .put(
+              kNotificationsAskedKey,
+              DateTime.now().toUtc().toIso8601String(),
+            ),
+      );
+    } on Object {
+      // No device store (a test host): the sheet may ask again, nothing worse.
+    }
     try {
       // The async wrapper makes this a plain Future<bool> (so `onTimeout`
       // type-checks) and turns a synchronous throw into a failed future.
