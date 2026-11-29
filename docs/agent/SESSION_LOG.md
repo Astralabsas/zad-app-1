@@ -1109,3 +1109,11 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **اتعمل:** قواطع الدايرة والتتبع كانوا في #811 فعلاً؛ الباقي بس اتقفل: `agent_actions.trace_id` + `zad_agent_undo` بيندَه `zad_round_mark(...,'reverted')` + `recordAction` بيكتب الـtrace. ميجريشن `20261129090000` لازم تنزل قبل الدوال (الـCI بيعمل `db push` قبل النشر).
 - **اتقاس (البنّا في worktree معزول):** `undo_marks_round_test.sql` EXIT=0 ويفشل من غير الميجريشن، `round_trace_breaker_test` و`undo_every_table_test` EXIT=0، `deno check` EXIT=0، `deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٥٨٠ ناجح).
 - **فاضل:** `edited` مالوش مصدر في العميل؛ الأكشنز القديمة بلا trace.
+
+## P2.8 e2e موجز الصبح على Postgres حقيقي (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** `supabase/sql/e2e/run_family_digest_e2e.sh` + `family_digest_e2e_scaffold.sql` (الجداول اللي الموجز بيلمسها بأعمدة الإنتاج + مايجريشن `20261128270000` الحقيقية) + `family_digest_e2e.ts` بيشغّل `runFamilyDigest` الحقيقية على PostgREST: بابا (admin) وماما (من غير موافقات) وعمو (موافقة الطفلة على مهامه بس) وسلمى (child) وعيلة بحساب واحد. خطوة جديدة في `button-e2e` بعد خطوة الزراير، بقاعدة وبورت وREST مختلفين.
+- **اتقاس:** السكربت EXIT=0 وآخر سطر `e2e: all checks passed`. كسرت الفلتر (موافقة لكل حاجة) ⇒ ٦ فحوص وقعوا (EXIT=1): ماما شافت مهمة الطفلة، وعمو شاف دوا الطفلة، وبابا شاف دوا ماما الخاص. رجّعته.
+- **ثابت:** موافقة pending أو revoked أو declined مابتفتحش حاجة؛ موافقة عمو ماتفتحش لماما؛ بند حرج (دوا طفلة بيخلص بكرة) ماكسرش الخصوصية؛ نفس اليوم تاني مافيهوش إرسال ولا صف جديد في السجل؛ يوم تاني بيبعت؛ عيلة بحساب واحد مالهاش موجز ولا سجل.
+- **فاضل:** فتح `ZAD_FAMILY_DIGEST` وأول تشغيلة على الإنتاج (المالك).
+- **فخاخ:** البند الحرج مابيصرفش من الميزانية فعدد السطور ممكن يعدّي ٣ لو فيه حرج مسموح؛ `auth.users` مابتتشافش من PostgREST فالمستخدمين بيتبذروا في الـscaffold مش في الـTS؛ `\i` مابتشتغلش على psql من stdin الحاوية فالمايجريشن بتتحمّل بحلقة السكربت.
