@@ -11,7 +11,9 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_world.dart';
+import 'package:zad/features/budget/presentation/finances_world_scene.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen on [initialTab] — 0 الحركات والميزانية, 1 الاشتراكات
@@ -76,6 +78,7 @@ class _FinancesState extends State<FinancesScreen> {
           bottom: false,
           child: Column(
             children: <Widget>[
+              const WorldSceneCanvas(scene: FinancesWorldScene.new),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: ZadSpacing.gutter,
