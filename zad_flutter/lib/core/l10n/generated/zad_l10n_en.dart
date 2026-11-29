@@ -8087,4 +8087,19 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyChatOpenFile => 'Open file';
+
+  @override
+  String get sheinBarTitle => 'Shop on SHEIN';
+
+  @override
+  String get sheinBarSub => 'Trending now and what your home needs';
+
+  @override
+  String get sheinBarTrending => 'Trending';
+
+  @override
+  String get sheinBarNeeded => 'You need it';
+
+  @override
+  String get sheinBarOpen => 'View item';
 }
