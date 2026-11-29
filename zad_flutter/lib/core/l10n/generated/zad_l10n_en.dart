@@ -7993,4 +7993,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get wsMemberDetails => 'From Zad';
+
+  @override
+  String get kidsSchoolToday => 'Today\'s school timetable';
 }

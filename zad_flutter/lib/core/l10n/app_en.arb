@@ -3072,5 +3072,6 @@
   "wsNumAppts7d": "Appointments this week",
   "wsNumGoals": "Active goals",
   "wsNumInventory": "Pantry items",
-  "wsMemberDetails": "From Zad"
+  "wsMemberDetails": "From Zad",
+  "kidsSchoolToday": "Today's school timetable"
 }

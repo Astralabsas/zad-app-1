@@ -13093,6 +13093,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'تفاصيل من زاد'**
   String get wsMemberDetails;
+
+  /// No description provided for @kidsSchoolToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول المدرسة النهارده'**
+  String get kidsSchoolToday;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

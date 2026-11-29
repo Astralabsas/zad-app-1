@@ -7890,6 +7890,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get wsMemberDetails => 'تفاصيل من زاد';
+
+  @override
+  String get kidsSchoolToday => 'جدول المدرسة النهارده';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11174,4 +11177,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get wsLastSeenNever => 'للحين ما ظهر';
+
+  @override
+  String get kidsSchoolToday => 'جدول المدرسة اليوم';
 }

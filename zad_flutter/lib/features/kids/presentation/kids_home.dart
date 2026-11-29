@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
@@ -250,6 +251,15 @@ class KidsHome extends ConsumerWidget {
                   .animate(delay: (i * 60).clamp(0, 400).ms)
                   .fadeIn(duration: ZadDuration.enter)
                   .moveY(begin: 8, curve: ZadCurves.standard),
+          if (life.schoolToday.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 22),
+            _SectionTitle(
+              emoji: '🎒',
+              title: context.l10n.kidsSchoolToday,
+            ),
+            const SizedBox(height: 10),
+            for (final slot in life.schoolToday) _SchoolRow(slot: slot),
+          ],
           const SizedBox(height: 22),
           _BadgeRow(
             completedChores: chores.where((c) => c.isCompleted).length,
@@ -496,6 +506,47 @@ class _Bar extends StatelessWidget {
         minHeight: 10,
         color: color,
         backgroundColor: Colors.white.withValues(alpha: 0.3),
+      ),
+    ),
+  );
+}
+
+class _SchoolRow extends StatelessWidget {
+  const new({required this.slot});
+
+  final SchoolSlot slot;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: ZadColors.surface,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(ZadSpacing.md),
+        child: Row(
+          children: <Widget>[
+            Text(
+              slot.startsAt,
+              style: ZadType.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                slot.room == null
+                    ? slot.subject
+                    : '${slot.subject} · ${slot.room}',
+                style: ZadType.bodyMedium,
+              ),
+            ),
+            Text(
+              slot.endsAt,
+              style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
+            ),
+          ],
+        ),
       ),
     ),
   );

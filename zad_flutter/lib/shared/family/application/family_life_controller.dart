@@ -29,6 +29,7 @@ class FamilyLifeView {
     this.groceries = const <SharedGroceryItem>[],
     this.goals = const <FamilyGoal>[],
     this.trees = const <TasbihaTree>[],
+    this.schoolToday = const <SchoolSlot>[],
     this.childrenSpending = const <String, ChildSpending>{},
     this.suggestion,
     this.isSuggesting = false,
@@ -51,6 +52,9 @@ class FamilyLifeView {
 
   /// Tasbiha trees.
   final List<TasbihaTree> trees;
+
+  /// A child's lessons today, as the server answered (empty for a parent).
+  final List<SchoolSlot> schoolToday;
 
   /// By child member id; a parent's view only.
   final Map<String, ChildSpending> childrenSpending;
@@ -81,6 +85,7 @@ class FamilyLifeView {
     List<SharedGroceryItem>? groceries,
     List<FamilyGoal>? goals,
     List<TasbihaTree>? trees,
+    List<SchoolSlot>? schoolToday,
     Map<String, ChildSpending>? childrenSpending,
     GoalSuggestion? suggestion,
     bool clearSuggestion = false,
@@ -93,6 +98,7 @@ class FamilyLifeView {
     groceries: groceries ?? this.groceries,
     goals: goals ?? this.goals,
     trees: trees ?? this.trees,
+    schoolToday: schoolToday ?? this.schoolToday,
     childrenSpending: childrenSpending ?? this.childrenSpending,
     suggestion: clearSuggestion ? null : (suggestion ?? this.suggestion),
     isSuggesting: isSuggesting ?? this.isSuggesting,
@@ -179,8 +185,34 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     if (family == null) return;
     try {
       unawaited(refreshGroceries());
+      // A child reads their chores and timetable from the server's view, not
+      // from the tables (the view is what the visibility matrix lets them see).
+      var kidChores = <Map<String, dynamic>>[];
+      var kidSlots = <Map<String, dynamic>>[];
+      final isKid = _me?.role == FamilyRole.child;
+      var kidOk = false;
+      if (isKid) {
+        try {
+          final home = await _remote.fetchKidHome();
+          kidChores = <Map<String, dynamic>>[
+            for (final c in (home['chores'] as List<dynamic>? ?? const []))
+              Map<String, dynamic>.from(c as Map),
+          ];
+          kidSlots = <Map<String, dynamic>>[
+            for (final c
+                in (home['timetable_today'] as List<dynamic>? ?? const []))
+              Map<String, dynamic>.from(c as Map),
+          ];
+          kidOk = true;
+        } on Object {
+          kidOk = false;
+        }
+      }
+      final choresRead = kidOk
+          ? Future<List<Map<String, dynamic>>>.value(kidChores)
+          : _remote.fetchChores(family.id);
       final results = await Future.wait(<Future<List<Map<String, dynamic>>>>[
-        _remote.fetchChores(family.id),
+        choresRead,
         _remote
             .fetchGoals(family.id)
             .catchError((_) => <Map<String, dynamic>>[]),
@@ -191,6 +223,9 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (!ref.mounted) return;
       state = state.copyWith(
         chores: <Chore>[for (final r in results[0]) Chore.fromJson(r)],
+        schoolToday: <SchoolSlot>[
+          for (final r in kidSlots) SchoolSlot.fromJson(r),
+        ],
         goals: <FamilyGoal>[for (final r in results[1]) FamilyGoal.fromJson(r)],
         trees: <TasbihaTree>[
           for (final r in results[2]) TasbihaTree.fromJson(r),

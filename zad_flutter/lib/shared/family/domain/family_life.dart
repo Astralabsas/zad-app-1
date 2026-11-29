@@ -249,6 +249,48 @@ double approvedSpendSince(
   return total;
 }
 
+/// One lesson on a child's school timetable (`zad_view_kid_home`).
+@immutable
+class SchoolSlot {
+  /// Creates a slot.
+  const new({
+    required this.id,
+    required this.weekday,
+    required this.startsAt,
+    required this.endsAt,
+    required this.subject,
+    this.room,
+  });
+
+  /// Reads a slot of the server's `timetable_today` / `timetable_week`.
+  factory fromJson(Map<String, dynamic> json) => SchoolSlot(
+    id: (json['id'] as String?) ?? '',
+    weekday: (json['weekday'] as num?)?.toInt() ?? 0,
+    startsAt: (json['starts_at'] as String?) ?? '',
+    endsAt: (json['ends_at'] as String?) ?? '',
+    subject: (json['subject'] as String?) ?? '',
+    room: json['room'] as String?,
+  );
+
+  /// The row id.
+  final String id;
+
+  /// ISO weekday, 1 Monday to 7 Sunday.
+  final int weekday;
+
+  /// `HH:MM`.
+  final String startsAt;
+
+  /// `HH:MM`.
+  final String endsAt;
+
+  /// The subject.
+  final String subject;
+
+  /// The room, when there is one.
+  final String? room;
+}
+
 /// One chore.
 @immutable
 class Chore {
