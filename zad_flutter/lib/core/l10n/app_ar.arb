@@ -7012,5 +7012,22 @@
   "wsNumGoals": "أهداف شغالة",
   "wsNumInventory": "أصناف في المخزون",
   "wsMemberDetails": "تفاصيل من زاد",
-  "kidsSchoolToday": "جدول المدرسة النهارده"
+  "kidsSchoolToday": "جدول المدرسة النهارده",
+  "familyChatAttachTooBig": "الملف أكبر من ١٠ ميجا",
+  "familyChatAttachFailed": "المرفق ماتبعتش — اتأكد من النت وجرب تاني.",
+  "familyChatPhoto": "صورة",
+  "familyChatFile": "ملف",
+  "familyChatTypingOne": "{name} بيكتب…",
+  "@familyChatTypingOne": {"description": "Family chat typing indicator.", "placeholders": {"name": {"type": "String"}}},
+  "familyChatTypingMany": "{count} بيكتبوا…",
+  "@familyChatTypingMany": {"description": "Family chat typing indicator.", "placeholders": {"count": {"type": "int"}}},
+  "familyChatTickSent": "اتبعتت",
+  "familyChatTickDelivered": "وصلت",
+  "familyChatTickRead": "اتقرت",
+  "familyChatReceiptsTitle": "تفاصيل الرسالة",
+  "familyChatReceiptRead": "قرأها",
+  "familyChatReceiptDelivered": "وصلت لـ",
+  "familyChatReceiptNobody": "لسه محدش استلمها",
+  "familyChatImageFailed": "الصورة ماتحمّلتش",
+  "familyChatOpenFile": "فتح الملف"
 }

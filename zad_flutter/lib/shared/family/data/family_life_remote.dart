@@ -14,6 +14,8 @@
 /// blindness to the family goals.
 library;
 
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/edge_client.dart';
@@ -49,6 +51,45 @@ class FamilyLifeRemote {
     'message_type': type,
     'metadata': ?metadata,
   });
+
+  /// `zad_family_chat_state`: presence, who is typing and my messages'
+  /// receipts, already filtered by the server's visibility rules.
+  Future<Map<String, dynamic>> chatState(String familyId) =>
+      _rpc('zad_family_chat_state', <String, dynamic>{'p_family_id': familyId});
+
+  /// `zad_family_chat_mark`: the messages of others reached me (and, with
+  /// [read], I opened the chat on them).
+  Future<void> markChat(String familyId, {required bool read}) async {
+    await _rpc('zad_family_chat_mark', <String, dynamic>{
+      'p_family_id': familyId,
+      'p_read': read,
+    });
+  }
+
+  /// `zad_family_typing_set`: «بيكتب…» on or off. The only way to write it.
+  Future<void> setTyping(String familyId, {required bool typing}) async {
+    await _rpc('zad_family_typing_set', <String, dynamic>{
+      'p_family_id': familyId,
+      'p_typing': typing,
+    });
+  }
+
+  /// Uploads [bytes] to the private `family-chat` bucket at [path]
+  /// (`<family_id>/<my user id>/<file>`; the storage policy checks both).
+  Future<void> uploadAttachment(
+    String path,
+    Uint8List bytes, {
+    required String mime,
+  }) => _client.storage
+      .from('family-chat')
+      .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: mime));
+
+  /// A short-lived address for an attachment of my family.
+  Future<String> attachmentUrl(String path) =>
+      _client.storage.from('family-chat').createSignedUrl(path, 3600);
+
+  /// The signed-in account's id, or null.
+  String? get userId => _client.auth.currentUser?.id;
 
   /// Pins or unpins a message.
   Future<void> setPinned(String messageId, {required bool pinned}) => _client

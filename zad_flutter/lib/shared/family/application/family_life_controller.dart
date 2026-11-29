@@ -8,8 +8,10 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart' show newTraceId;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
@@ -17,6 +19,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_life_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 
@@ -31,6 +34,7 @@ class FamilyLifeView {
     this.trees = const <TasbihaTree>[],
     this.schoolToday = const <SchoolSlot>[],
     this.childrenSpending = const <String, ChildSpending>{},
+    this.chat = const FamilyChatState(),
     this.suggestion,
     this.isSuggesting = false,
     this.isLoading = true,
@@ -58,6 +62,9 @@ class FamilyLifeView {
 
   /// By child member id; a parent's view only.
   final Map<String, ChildSpending> childrenSpending;
+
+  /// Presence, typing and receipts, from the server's last answer.
+  final FamilyChatState chat;
 
   /// A goal زاد suggested, waiting for an admin.
   final GoalSuggestion? suggestion;
@@ -87,6 +94,7 @@ class FamilyLifeView {
     List<TasbihaTree>? trees,
     List<SchoolSlot>? schoolToday,
     Map<String, ChildSpending>? childrenSpending,
+    FamilyChatState? chat,
     GoalSuggestion? suggestion,
     bool clearSuggestion = false,
     bool? isSuggesting,
@@ -100,6 +108,7 @@ class FamilyLifeView {
     trees: trees ?? this.trees,
     schoolToday: schoolToday ?? this.schoolToday,
     childrenSpending: childrenSpending ?? this.childrenSpending,
+    chat: chat ?? this.chat,
     suggestion: clearSuggestion ? null : (suggestion ?? this.suggestion),
     isSuggesting: isSuggesting ?? this.isSuggesting,
     isLoading: isLoading ?? this.isLoading,
@@ -126,6 +135,13 @@ const List<(String, String)> kFamilyQuickReplies = <(String, String)>[
 class FamilyLifeController extends Notifier<FamilyLifeView> {
   StreamSubscription<List<Map<String, dynamic>>>? _chat;
   Timer? _presence;
+  Timer? _chatSync;
+  Timer? _typingIdle;
+  bool _chatVisible = false;
+  bool _typingSent = false;
+  DateTime? _typingAt;
+  String? _markedUpTo;
+  bool _markedRead = false;
 
   FamilyLifeRemote get _remote => ref.read(familyLifeRemoteProvider);
 
@@ -144,6 +160,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     ref.onDispose(() {
       unawaited(_chat?.cancel());
       _presence?.cancel();
+      _chatSync?.cancel();
+      _typingIdle?.cancel();
     });
     if (familyId == null) return const FamilyLifeView(isLoading: false);
 
@@ -157,6 +175,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
                 for (final r in rows) FamilyMessage.fromJson(r),
               ],
             );
+            unawaited(_markArrived());
           },
           onError: (Object _) {
             // The chat keeps what it has; the next open resubscribes.
@@ -280,6 +299,146 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     }
   }
 
+  // ── Chat: receipts, typing, presence ──────────────────────────────────────
+
+  /// The chat tab is on screen (true) or gone (false). While it is, the
+  /// server's chat state is polled every few seconds and what arrived is
+  /// marked read; the tab's own timers stop with it.
+  void setChatVisible({required bool visible}) {
+    _chatVisible = visible;
+    _chatSync?.cancel();
+    _chatSync = null;
+    if (visible) {
+      _chatSync = Timer.periodic(
+        const Duration(seconds: 4),
+        (_) => unawaited(refreshChatState()),
+      );
+      unawaited(_markArrived());
+      unawaited(refreshChatState());
+    } else {
+      _stopTyping();
+    }
+  }
+
+  /// Reads presence, typing and receipts again.
+  Future<void> refreshChatState() async {
+    final family = _family;
+    if (family == null) return;
+    try {
+      final answer = await _remote.chatState(family.id);
+      if (!ref.mounted) return;
+      state = state.copyWith(chat: FamilyChatState.fromJson(answer));
+    } on Object {
+      // The ticks keep their last value; the next poll tries again.
+    }
+  }
+
+  /// Says «وصلت» (and «اتقرت» while the chat is open) for what others sent,
+  /// once per newest message, or again when the chat has just opened.
+  Future<void> _markArrived() async {
+    final family = _family;
+    final me = _me;
+    if (family == null || me == null) return;
+    final others = state.messages.where(
+      (m) => m.senderId != me.id && !m.isFromZad,
+    );
+    if (others.isEmpty) return;
+    final newest = others.last.id;
+    if (_markedUpTo == newest && (_markedRead || !_chatVisible)) return;
+    _markedUpTo = newest;
+    _markedRead = _chatVisible;
+    try {
+      await _remote.markChat(family.id, read: _chatVisible);
+    } on Object {
+      _markedUpTo = null; // try again on the next arrival or poll
+    }
+  }
+
+  /// The composer's text changed: «بيكتب…» for a few seconds, refreshed at
+  /// most every 3 s, and dropped after 5 s without a key.
+  void typingChanged({required bool hasText}) {
+    final family = _family;
+    if (family == null) return;
+    if (!hasText) {
+      _stopTyping();
+      return;
+    }
+    final now = ref.read(nowProvider)();
+    if (!_typingSent || now.difference(_typingAt ?? now).inSeconds >= 3) {
+      _typingSent = true;
+      _typingAt = now;
+      unawaited(_remote.setTyping(family.id, typing: true).catchError((_) {}));
+    }
+    _typingIdle?.cancel();
+    _typingIdle = Timer(const Duration(seconds: 5), _stopTyping);
+  }
+
+  void _stopTyping() {
+    _typingIdle?.cancel();
+    _typingIdle = null;
+    if (!_typingSent) return;
+    _typingSent = false;
+    final family = _family;
+    if (family != null) {
+      unawaited(_remote.setTyping(family.id, typing: false).catchError((_) {}));
+    }
+  }
+
+  /// Uploads a picture or document and sends it as one message. The path is
+  /// `<family id>/<my user id>/<uuid>.<ext>` (what the bucket policy and the
+  /// message trigger both demand); the family id comes from my own family,
+  /// and the server checks it again.
+  Future<bool> sendAttachment({
+    required Uint8List bytes,
+    required String name,
+    required String mime,
+    required bool image,
+  }) async {
+    final family = _family;
+    final me = _me;
+    final uid = _remote.userId;
+    if (family == null || me == null || uid == null) return false;
+    if (bytes.isEmpty || bytes.length > ChatAttachment.maxBytes) {
+      _say(_l.familyChatAttachTooBig);
+      return false;
+    }
+    final dot = name.lastIndexOf('.');
+    final ext = dot > 0 && name.length - dot <= 6
+        ? name.substring(dot).toLowerCase()
+        : '';
+    final path = '${family.id}/$uid/${newTraceId()}$ext';
+    try {
+      await _remote.uploadAttachment(path, bytes, mime: mime);
+      await _remote.sendMessage(
+        familyId: family.id,
+        senderId: me.id,
+        message: name,
+        type:
+            (image ? FamilyMessageType.image : FamilyMessageType.file).wireName,
+        metadata: jsonEncode(<String, dynamic>{
+          'path': path,
+          'name': name,
+          'mime': mime,
+          'size': bytes.length,
+        }),
+      );
+      _stopTyping();
+      return true;
+    } on Object {
+      _say(_l.familyChatAttachFailed);
+      return false;
+    }
+  }
+
+  /// A short-lived address for an attachment; null when it cannot be had.
+  Future<String?> attachmentUrl(String path) async {
+    try {
+      return await _remote.attachmentUrl(path);
+    } on Object {
+      return null;
+    }
+  }
+
   // ── Chat ──────────────────────────────────────────────────────────────────
 
   /// Sends a message, then does what Kotlin does with its words: "@زاد" asks
@@ -306,6 +465,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _say('الرسالة ماتبعتتش — اتأكد من النت.');
       return false;
     }
+    _stopTyping();
     if (type != FamilyMessageType.text) return true;
 
     final mentionsZad = RegExp('@(Zad|زاد)', caseSensitive: false);
@@ -924,6 +1084,9 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _say('الهدف ماتحفظش. جرّب تاني.');
     }
   }
+
+  /// Tells the customer something once (a picker's refusal, from the screen).
+  void showNotice(String words) => _say(words);
 
   void _say(String words) {
     if (ref.mounted) state = state.copyWith(notice: words);

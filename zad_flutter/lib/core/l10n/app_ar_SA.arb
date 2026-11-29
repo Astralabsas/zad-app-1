@@ -885,5 +885,6 @@
   "wsMemberTasks": "{count, plural, =0{ما فيه مهام مفتوحة} =1{مهمة مفتوحة} =2{مهمتين مفتوحتين} few{{count} مهام مفتوحة} other{{count} مهمة مفتوحة}}",
   "wsOnlineNow": "متصل الحين",
   "wsLastSeenNever": "للحين ما ظهر",
-  "kidsSchoolToday": "جدول المدرسة اليوم"
+  "kidsSchoolToday": "جدول المدرسة اليوم",
+  "familyChatReceiptNobody": "للحين ما استلمها أحد"
 }

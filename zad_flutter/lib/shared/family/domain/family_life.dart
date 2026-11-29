@@ -10,6 +10,7 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 
 /// A chat message's kind, as `chat_messages.message_type` stores it.
@@ -24,7 +25,13 @@ enum FamilyMessageType {
   purchaseRequest('PURCHASE_REQUEST'),
 
   /// A question with options everyone votes on.
-  poll('POLL');
+  poll('POLL'),
+
+  /// A picture in the family's private storage (`metadata` carries the path).
+  image('IMAGE'),
+
+  /// A document in the family's private storage.
+  file('FILE');
 
   new(this.wireName);
 
@@ -123,6 +130,12 @@ class FamilyMessage {
       return const <String, dynamic>{};
     }
   }
+
+  /// An image or file message's attachment; null for anything else.
+  ChatAttachment? get attachment =>
+      type == FamilyMessageType.image || type == FamilyMessageType.file
+      ? ChatAttachment.fromMeta(meta)
+      : null;
 
   /// A purchase request's state.
   RequestStatus get requestStatus => switch (meta['status']) {

@@ -13099,6 +13099,96 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'جدول المدرسة النهارده'**
   String get kidsSchoolToday;
+
+  /// No description provided for @familyChatAttachTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من ١٠ ميجا'**
+  String get familyChatAttachTooBig;
+
+  /// No description provided for @familyChatAttachFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرفق ماتبعتش — اتأكد من النت وجرب تاني.'**
+  String get familyChatAttachFailed;
+
+  /// No description provided for @familyChatPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get familyChatPhoto;
+
+  /// No description provided for @familyChatFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف'**
+  String get familyChatFile;
+
+  /// Family chat typing indicator.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} بيكتب…'**
+  String familyChatTypingOne(String name);
+
+  /// Family chat typing indicator.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} بيكتبوا…'**
+  String familyChatTypingMany(int count);
+
+  /// No description provided for @familyChatTickSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعتت'**
+  String get familyChatTickSent;
+
+  /// No description provided for @familyChatTickDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت'**
+  String get familyChatTickDelivered;
+
+  /// No description provided for @familyChatTickRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقرت'**
+  String get familyChatTickRead;
+
+  /// No description provided for @familyChatReceiptsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الرسالة'**
+  String get familyChatReceiptsTitle;
+
+  /// No description provided for @familyChatReceiptRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأها'**
+  String get familyChatReceiptRead;
+
+  /// No description provided for @familyChatReceiptDelivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لـ'**
+  String get familyChatReceiptDelivered;
+
+  /// No description provided for @familyChatReceiptNobody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه محدش استلمها'**
+  String get familyChatReceiptNobody;
+
+  /// No description provided for @familyChatImageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة ماتحمّلتش'**
+  String get familyChatImageFailed;
+
+  /// No description provided for @familyChatOpenFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الملف'**
+  String get familyChatOpenFile;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

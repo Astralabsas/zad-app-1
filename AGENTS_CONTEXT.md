@@ -41,6 +41,8 @@
    - v2: `zad-brain/weatherDrift.ts` تنبيه الجو الاستباقي خلف `ZAD_WEATHER_ALERTS` (مقفول: صفر شبكة)، من أول `processDueAgentTasks`: لوكيشن `zad_users` الحديث + Open-Meteo بالساعة للـ٣ ساعات الجاية (مطر > ٤٠٪، حر/برد شديد) ⇒ لحظة `weather_alert` في `zad_voice_moments` (المعالج بيحترم الهدوء والسقف)، ومنع تكرار ٦ ساعات للنوع. مفيش جدول جديد.
 4. **العقل المتكلم:** `supabase/functions/zad-brain/index.ts` (حوالي ١٠٬٠٠٠ سطر، والأدوات بقت في `toolDefs.ts` و`chatTools.ts`)، بيحكي النتيجة. أي رقم في الرد لازم يكون ليه مصدر.
 
+   - U3 (شات العيلة، ميجريشن `20261129140000`): `zad_family_chat_state(family)` قراية واحدة للشاشة (حضور من `zad_member_card` = نفس قواعد «آخر ظهور»: بموافقة أو لولي الأمر، الطفل لولي أمره بس، القاصر مايشوفش حد؛ مين بيكتب؛ إيصالات رسايلي، والأطفال في المستلمين لولي الأمر بس)، `zad_family_chat_mark(family, read)` وصلت/اتقرت، `zad_family_typing_set` هي الكتابة الوحيدة في `family_typing_status` (الجدول اتقفل على insert/update المباشر وفهرس فريد). كلهم بيتحققوا من `get_my_family_ids()`. المرفقات: دلو خاص `family-chat` (`20261129140100`، المسار `<family>/<user>/<ملف>`) ورسالة IMAGE/FILE بـ`metadata.path` والتريجر `zad_chat_attachment_guard` بيقفل المسار ومايتعدلش. Flutter: `family_chat_extras.dart` + حقل `chat` في `FamilyLifeView`، polling كل ٤ ثواني والتاب ظاهر بس.
+
 ## الباب الوحيد (م٢.٥ خلص ٢٢/١١)
 
 - النية: `{user_id, kind, client_event_id (≤١٠٠ حرف، مفتاح التكرار), source (manual|receipt|bank|model|cron), payload, member_id?, confidence?, occurred_at?}`.
