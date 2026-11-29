@@ -135,6 +135,7 @@ import { rewardEligible, type ShownChoice, unambiguousMember } from "./banditRew
 import { customerCard, IDENTITY_MEMORY_SCOPES, identityOverwrites, sanitizeProfilePatch } from "../_shared/customerProfile.ts";
 import { rateConfidence } from "../_shared/consumptionRate.ts";
 import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
+import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
 import { type PinnedInput, pinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 import { ANSWER_FROM_RESULTS_NOTE, historyForAnswer, isWrite, needsAnswerAfterTools, recordCall, silentWriteFallback, visibleReceipts } from "./receipts.ts";
@@ -713,6 +714,8 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       .or("note.ilike.*حساسي*,note.ilike.*allerg*").limit(40)),
     // م٣.١: قرايات البيت والمعدل المبدئي لكل صنف ⇐ TSB ونطاق للأيام الباقية (pantryForecast.ts).
     forecastInputs: prefetch(sb.rpc("zad_pantry_forecast_inputs", { p_user: userId })),
+    // P3.8: مرات الشرا (فاتورة/بنك) والقايمة كإشارة ⇐ وعد الـ٤٨ ساعة (purchaseIntervals.ts).
+    purchaseSignals: prefetch(sb.rpc("zad_pantry_purchase_signals", { p_user: userId })),
     appointments: prefetch(sb.from("zad_appointments")
       .select("id,title,kind,starts_at,place_label,remind_minutes_before,recurrence,for_person,expected_cost")
       .eq("user_id", userId).eq("status", "upcoming")
@@ -1156,6 +1159,13 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       : [])
       .map((r) => [r.item_name, pantryForecast(Number(r.quantity), r.readings ?? [], Number(r.prior_daily ?? 0), Date.now())]),
   );
+  // P3.8: فشل القراية = من غير وعد، مش عطل.
+  const { data: signalRows, error: signalErr } = await early.purchaseSignals;
+  if (signalErr) console.error("[snapshot] zad_pantry_purchase_signals failed:", signalErr.message);
+  const promiseByItem = new Map(
+    (Array.isArray(signalRows) ? signalRows as Array<{ item_name: string; purchases: string[] | null; on_list: boolean | null }> : [])
+      .map((r) => [r.item_name, purchasePromise({ purchases: r.purchases ?? [], onList: r.on_list === true }, Date.now())]),
+  );
   // م٩.٣: فشل القراية = من غير حساسية في البلوك (الأدوية والديون والقبض لسه موجودين)، مش عطل.
   const { data: allergyData, error: allergyErr } = await early.allergyNotes;
   if (allergyErr) console.error("[snapshot] allergy notes failed:", allergyErr.message);
@@ -1190,6 +1200,13 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
         ? { forecast: { rate: tsb.rate, low: tsb.low, high: tsb.high, basis: tsb.basis, days_left_low: tsb.daysLeftLow, days_left_high: tsb.daysLeftHigh } }
         : {}),
       ...(open ? { openedDaysAgo: open.daysAgo } : {}),
+      // P3.8: وعد ٤٨ ساعة بس لصنف خطأه المقاس تحت الحد (purchaseIntervals.ts) والشرا الجاي في الـ٤٨ ساعة.
+      ...(() => {
+        const pp = promiseByItem.get(item.item_name);
+        return pp?.within48h
+          ? { purchase_48h: { interval_days: pp.intervalDays, error_pct: Math.round(pp.mape * 100), on_list: pp.onList } }
+          : {};
+      })(),
     };
   });
   const stockUnknownNames = stock.filter((s) => !s.rateKnown).map((s) => s.name);
@@ -3400,6 +3417,7 @@ ${INITIATIVE_RULE}   - طابق درجة الرسمية والمفردات مع 
    - ${voiceModeInstruction(voiceMode, snap?.customer?.zad_voice)}
 2ب. **واعي بالبيت وبالبلد**:
 ${Array.isArray(snap?.stock) && (snap.stock as Array<{ forecast?: unknown }>).some((s) => s.forecast) ? `   - **stock[].forecast** = تنبؤ الصنف بنطاق: لو سألك «هيخلص امتى» قول النطاق بأرقامه (days_left_low لـdays_left_high يوم)، مش رقم واحد. basis=prior أو blended ⇒ قول إنه «تقدير مبدئي» بيتظبط مع كل مرة يقولك فاضل قد إيه.
+` : ""}${Array.isArray(snap?.stock) && (snap.stock as Array<{ purchase_48h?: unknown }>).some((s) => s.purchase_48h) ? `   - **stock[].purchase_48h** = الصنف ده بتشتريه كل interval_days يوم تقريباً وميعاده في الـ٤٨ ساعة الجاية (error_pct = خطأ التوقع المقاس على شرا البيت). لو on_list قول «وهو على القايمة». وعد قصير: «غالباً هتحتاجه خلال يومين» مع الرقم، ماتزودش وعود لأصناف مالهاش الحقل ده.
 ` : ""}${Array.isArray(snap?.stock_totals) && snap.stock_totals.length > 0 ? `   - **stock_totals** = سلعة ليها كذا ماركة (مية، رز، سكر…): اتكلم عن **الإجمالي** («عندك ٨ إزايز مية»)، مش عن ماركة واحدة كأنها كل اللي في البيت.
 ` : ""}   - العميل في **country** من الـSNAPSHOT وعملته **currency**: اقترح ماركات ومحلات ومنتجات موجودة في البلد دي بالظبط، والأسعار بعملته — متقترحش منتج أو محل مش موجود هناك.
    - أي سؤال عن **أسعار السوق دلوقتي، ترندات، أخبار، أو معلومة عامة** مش في بيانات البيت ⇒ نادِ الأداة قبل ما ترد: **gold_price** للدهب، **fetch_current_exchange_rate** للعملات، و**web_search** لأي حاجة تانية. ابدأ ردك بالإجابة نفسها (الرقم أو الاسم) ومعاها المصدر. متقولش «معنديش إنترنت».
