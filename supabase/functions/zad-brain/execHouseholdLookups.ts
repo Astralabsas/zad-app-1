@@ -18,7 +18,8 @@ import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { daysLeft } from "./documents.ts";
 import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
-import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, planOnBudget, type PricePaid } from "./restockBudget.ts";
+import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, type PricePaid } from "./restockBudget.ts";
+import { choosePlan } from "./layeredWiring.ts";
 import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
 import { describeSafeSpend } from "./safeSpendTool.ts";
 import { describeConflicts, parseConflictInput } from "./constraintConflicts.ts";
@@ -575,7 +576,8 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         .map((row) => ({ item_name: row.item_name, verdict: verdictOf(row) }));
       // فشل قراية الأسعار = كل حاجة «محتاج سعره»، مش رقم مخترع.
       const paid = latestPaid(paidRes.error ? [] : (paidRes.data ?? []) as PricePaid[]);
-      const plan = planOnBudget(budgetCandidates(inventory, (listRes.data ?? []) as BudgetListRow[], paid), budget);
+      // ZAD_LAYERED_SOLVE مقفول افتراضياً = planOnBudget القديمة بالظبط.
+      const plan = await choosePlan(budgetCandidates(inventory, (listRes.data ?? []) as BudgetListRow[], paid), budget, (k) => Deno.env.get(k));
       return describeBudgetPlan(plan, currency);
     }
 

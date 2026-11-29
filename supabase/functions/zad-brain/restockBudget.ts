@@ -11,7 +11,7 @@ import { planRestock, type RestockItem, type Tier } from "../_shared/or/pantryPr
 import { priorCycleDays, restockKey, type RestockVerdict } from "../_shared/restockCycle.ts";
 
 /** الفلوس بقرشين بالكتير. */
-const asMoney = (n: number) => Math.round(n * 100) / 100;
+export const asMoney = (n: number) => Math.round(n * 100) / 100;
 
 export type BudgetInventoryRow = { item_name: string | null; verdict: RestockVerdict };
 export type BudgetListRow = { item_name: string | null; estimated_price: number | null };
@@ -29,7 +29,7 @@ export type BudgetPlan = {
   needPrice: Array<{ name: string; tier: Tier }>;
 };
 
-const TIER_ORDER: Record<Tier, number> = { essential: 0, important: 1, luxury: 2 };
+export const TIER_ORDER: Record<Tier, number> = { essential: 0, important: 1, luxury: 2 };
 
 function tierOf(v: RestockVerdict | null, name: string): Tier {
   if (v?.essential) return "essential";

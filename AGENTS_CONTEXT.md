@@ -2,7 +2,7 @@
 
 ملخص مضغوط لأي جلسة أو عامل جديد. **حدّثه في نفس الكومِت** لما حاجة هنا تتغير.
 التفاصيل والتاريخ في `docs/agent/CLAUDE_HISTORY.md` (بالـgrep) و`docs/agent/ZAD_OR_PLAN.md` و`docs/agent/SESSION_LOG.md`. افتحهم لما تحتاج تفصيلة، مش في أول الجلسة.
-آخر تحديث: ٢٠٢٦-١١-٢٨ (مصفوفة الرؤية P2.5).
+آخر تحديث: ٢٠٢٦-١١-٢٩ (P4.2 موصّل خلف `ZAD_LAYERED_SOLVE`، وبحث الذاكرة الهجين خلف `ZAD_HYBRID_MEMORY`).
 
 ## المنتج والريبو
 
@@ -16,7 +16,7 @@
 2. **نواة البيانات:** Postgres. `zad_events` دفتر مابيتمسحش. `zad_commit_intent(p_intent jsonb)` هو **الباب الوحيد للكتابة**.
 3. **المحرك الحسابي** (م٣ وم٥، شغال جزئياً): دوال صافية في `supabase/functions/_shared/or/` (TSB، سؤال الأسبوع، ميزانية الانتباه، Hungarian، knapsack…). اتربط: تنبؤ المخزن في اللقطة (م٣.١)، والسؤال الأسبوعي في البوت (م٣.٣)، وميزانية الرسايل في المُرسِل (م٥.١).
    - كاشف التعارض (م٥): أداة قراءة `check_constraint_conflicts` (`zad-brain/constraintConflicts.ts`) بتقارن مبلغ وتاريخ بالمتاح والأقساط والالتزامات والاشتراكات والأدوية والمواعيد، وكل تعارض بمصدره. مابتكتبش، وعليها حارس الأرقام.
-   - P4.2 + P4.6: `_shared/or/layeredSolve.ts` (`planLayered`: ضروري صلب على `high` ← أهداف LP بالأولوية ← رفاهية MILP على المتوسط، رجوع لجشع لو `solveLp` فشل، و`layeredNumbers` لحارس الأرقام)، دالة صافية مش موصّلة لسه (مش في zad-brain).
+   - P4.2 + P4.6: `_shared/or/layeredSolve.ts` (`planLayered`: ضروري صلب على `high` ← أهداف LP بالأولوية ← رفاهية MILP على المتوسط، رجوع لجشع لو `solveLp` فشل، و`layeredNumbers` لحارس الأرقام)، موصّلة في zad-brain خلف `ZAD_LAYERED_SOLVE` (مقفول افتراضياً، الرجوع لـ`planOnBudget` كامل؛ الموقع `restockBudget`/`layeredWiring.ts`).
    - م٥.٢: `_shared/or/memberBusy.ts` (مواعيد الفرد -> مشغول للّمّة)، دالة صافية مش موصّلة لسه.
    - م٧.٨: `_shared/or/memberGoal.ts` (حالة هدف الفرد وتعديله لو وقف)، دوال صافية مش موصّلة لسه.
    - P1.3: دوال عرض `zad_view_home/money/house/family(member_id)` (ميجريشن `20261127140000`): jsonb، كل رقم `{value, source}` + `available_actions`، قراية بس، authenticated بس. money بتمرّر `zad_budget_state` كما هي. `zad_view_family`: ولي الأمر (صاحب `zad_household_members`) بيشوف أي فرد؛ الطفل لغيره لأ أبداً؛ بالغ بحساب (self/linked_user_id) بس بموافقة `zad_family_shares` وبنطاقاتها بس.
@@ -76,7 +76,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 - `supabase/config.toml` فيه `verify_jwt` لكل فانكشن، ماتشيلوش (بوت التليجرام هيقع).
 - الموديلات: Gemini (٥ مفاتيح `ZAD_API_KEY_1..5`) وبعده Groq `openai/gpt-oss-120b`. الـsecret بيغلب الـdefault اللي في الكود. الرؤية مابتعديش على Groq أبداً.
 - مفيش Mem0 ولا Graphiti ولا LangGraph (قرار م٩.٤). الذاكرة بتتبني جوه Postgres.
-- بحث الذاكرة الهجين (P3.2، `20261129100000`): `zad_memory_hybrid_search(user, text, embedding?, limit, member?)` = رجل نص (`zad_arabic_norm`) + رجل cosine بـRRF، service_role بس، **مش موصّل بـzad-brain لسه**. الـCI (`sql-tests` و`button-e2e`) على `pgvector/pgvector:pg17` فتستات الـembedding (`vector_schema_test` و`memory_heals_test` و`memory_time_entities_test` و`memory_occasions_test` و`memory_hybrid_search_test`) بتشتغل في كل PR.
+- بحث الذاكرة الهجين (P3.2، `20261129100000`): `zad_memory_hybrid_search(user, text, embedding?, limit, member?)` = رجل نص (`zad_arabic_norm`) + رجل cosine بـRRF، service_role بس، موصّل في zad-brain خلف `ZAD_HYBRID_MEMORY` (مقفول افتراضياً، الرجوع للبحث الدلالي القديم؛ `hybridMemoryWiring.ts`). الـCI (`sql-tests` و`button-e2e`) على `pgvector/pgvector:pg17` فتستات الـembedding (`vector_schema_test` و`memory_heals_test` و`memory_time_entities_test` و`memory_occasions_test` و`memory_hybrid_search_test`) بتشتغل في كل PR.
 
 ## فين إيه
 

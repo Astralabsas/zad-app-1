@@ -1129,3 +1129,10 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **اتقاس:** تست SQL الجديد ٣٠ فحص؛ كل سطور LIST اتشغّلت محلياً على الصورة الجديدة. Mutation: من غير المايجريشن ⇒ يقع، ومن غير طي الألف (أإآٱ) ⇒ يقع.
 - **قرار:** الملاحظة المتوقفة (`paused_until` في المستقبل) بتتستبعد من البحث الهجين، عكس `zad_memory_recall_entities` اللي بترجّعها مع تاريخ التوقف.
 - **فخ:** `zad_memory_set_embedding` مش في `memory_scaffold`، بييجي من `20260824171000`، فسلسلة أي تست embedding لازم تشمله.
+
+## ٢٠٢٦-١١-٢٩ — التطوير البرمجي اكتمل (توصيل P4.2 وP3.2 خلف فلاجات، وتأجيل P3.3 وP3.9–P3.11)
+
+- **اتعمل:** `zad-brain/layeredWiring.ts` (`restockBudget`) بيوصّل `_shared/or/layeredSolve.ts` خلف `ZAD_LAYERED_SOLVE` (مقفول افتراضياً؛ الرجوع الكامل لـ`planOnBudget`). `zad-brain/hybridMemoryWiring.ts` بيوصّل `zad_memory_hybrid_search` خلف `ZAD_HYBRID_MEMORY` (مقفول؛ الرجوع للبحث الدلالي القديم).
+- **قرار المالك:** P3.3 (pgmq) وP3.9–P3.11 مؤجّلين، وصورة الـCI ماتتغيّرش لـpgmq دلوقتي. التطوير البرمجي اكتمل؛ الخطوة الجاية نشر نسخة Flutter على Google Play وبعدها فتح الفلاجات واحد واحد بعد قياسه.
+- **فاضل (المالك):** نشر Flutter، ثم قياس كل فلاج قبل فتحه (`ZAD_LAYERED_SOLVE`، `ZAD_HYBRID_MEMORY`، وباقي الفلاجات في «دلوقتي»).
+- **فخ:** الفلاجات الجديدة مقفولة، والـfallback لازم يفضل شغال قبل أي فتح؛ وأي تغيير جاي في عقد core↔brain لازم يتنشر على مرحلتين.
