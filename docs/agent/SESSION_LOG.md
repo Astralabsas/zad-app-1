@@ -1171,4 +1171,4 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 
 ## ٢٠٢٦-١١-٢٩ — P3.8 (جزئي): فترات الشرا ووعد الـ٤٨ ساعة
 
-- `_shared/or/purchaseIntervals.ts` + `zad_pantry_purchase_signals` (`20261129160000`) + `stock[].purchase_48h` في لقطة zad-brain. الوعد بس لو MAPE المقاس للصنف ≤ ٠٫٢٥ وفترات ≥ ٤. تست deno ٧ (backtest صناعي: الوسيط أدق من آخر فترة والمتوسط) وتست SQL (بيقع لو شرط `source='purchase'` اتشال). **لسه:** قياس على الإنتاج مقابل P0.6، `zad_view_house` + شاشة (P3.8b)، أعمار الأفراد (قرار).
+- `_shared/or/purchaseIntervals.ts` + `zad_pantry_purchase_signals` (`20261129180000`) + `stock[].purchase_48h` في لقطة zad-brain. الوعد بس لو MAPE المقاس للصنف ≤ ٠٫٢٥ وفترات ≥ ٤. تست deno ٧ (backtest صناعي: الوسيط أدق من آخر فترة والمتوسط) وتست SQL (بيقع لو شرط `source='purchase'` اتشال). **لسه:** قياس على الإنتاج مقابل P0.6، `zad_view_house` + شاشة (P3.8b)، أعمار الأفراد (قرار).
