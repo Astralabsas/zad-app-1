@@ -145,6 +145,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Runs only in .github/workflows/emulator-visual-check.yml (never locally).
+  integration_test:
+    sdk: flutter
   build_runner: ^2.16.1
   riverpod_generator: ^4.0.9
   riverpod_lint: ^3.1.9
