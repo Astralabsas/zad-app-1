@@ -17,8 +17,8 @@
 
 **Order agreed with the owner (2026-11-21)**
 1. Finish Home (3 fixes, emulator check, PR).
-2. Companion world (rebuild from `shots/world_companion.png` on the board: garden scene, level/seeds/streak card, today's tasks, weekly challenge, wardrobe, docked «ربّت على زادو»), games hub as a world (`ZadWorld.games` maps to null today), «عروضي» (`ZadWorld.offers`, no screen at all).
-3. Not-yet-world screens (counted 2026-11-21): family, household, brain_family (one world), savings, intelligence, nearby, scan, support (2), bank, market, proposals. Auth/onboarding keep Zado from #601; chat keeps its compact header on purpose.
+2. Companion world (rebuild from `shots/world_companion.png` on the board: garden scene, level/seeds/streak card, today's tasks, weekly challenge, wardrobe, docked «ربّت على زادو»). The games hub and «عروضي» are already mapped in `zad_flutter/lib/app/wiring/screens_wiring.dart:215-216` (`ZadWorld.games` → `games_hub.dart`, `ZadWorld.offers` → `offers_screen.dart`).
+3. Not-yet-world screens (counted 2026-11-21; family is a world now, `features/family/presentation/family_screen.dart`): household, brain_family (one world), savings, intelligence, nearby, scan, support (2), bank, market, proposals. Auth/onboarding keep Zado from #601; chat keeps its compact header on purpose.
 4. Occasions ambience, #605 Amazon port, launch moment, the 6 missing achievements, notification `source` column, Play prep (`versionCode` > 12).
 - Estimate given to the owner: 8–12 hours of work over several sessions; max 2 builders at once on this 32 GB disk.
 - The family league game was planned on 15/11 and has no code.
@@ -28,6 +28,8 @@
 - Flutter 3.47.9 at `~/flutter`; Android SDK at `~/android-sdk` (platforms 36 + 37.0, build-tools 36). The NDK was deleted to make room; Gradle re-downloads it on the next build (~2.2 GB).
 - Emulator: the AVD `zadlite` (Android 11 `aosp_atd` x86_64, pixel_4, 2 GB RAM, 2G data) lives in `/tmp/zad-avd`; run with `ANDROID_AVD_HOME=/tmp/zad-avd emulator -avd zadlite -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot`. It boots, the debug APK (`~/zad-home.apk`, x64) installs, but **the emulator process died twice right after launching the app**. Not diagnosed yet: next try `-gpu swangle_indirect` or `-gpu guest`, and check `/tmp/android-codespace/emu-crash-*.db`. Stop Gradle daemons first (`./gradlew --stop` in `zad_flutter/android`); they held ~5 GB of RAM.
 - `zad_flutter/env.json` (gitignored) is written in both checkouts with the project's public anon key (`get_publishable_keys`).
+
+> **Note (2026-11-29):** Worlds read tables directly today. Moving them to the view RPCs (`zad_view_pantry`, `zad_view_pharmacy`, `zad_view_money`, `zad_view_family_roster`) is in progress (slice «عوالم رفيعة»).
 
 Read this first when resuming the "worlds" redesign. It records what is merged, what sits in open PRs, what was left half-done in worktrees, and the exact way of working that kept it moving. The owner follows progress on the live board, not in chat.
 

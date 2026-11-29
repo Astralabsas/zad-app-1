@@ -19,6 +19,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/chat/data/agent_remote.dart';
@@ -30,6 +31,7 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
@@ -162,6 +164,57 @@ class ChatController extends Notifier<ChatView> {
     await send(message.text);
   }
 
+  /// After an ad paid for the reply that came back locked
+  /// ([lockedReplyId]), asks the same question again — the customer does not
+  /// retype it. The locked reply and the question are replaced by the new
+  /// turn; if the reward has not reached the server yet it tries once more
+  /// ([retryAfterAd]).
+  Future<void> resendAfterAd(
+    String lockedReplyId, {
+    List<Duration> delays = adRetryDelays,
+    Future<void> Function(Duration)? wait,
+  }) async {
+    if (!ref.mounted || state.isAwaitingReply) return;
+    var replyId = lockedReplyId;
+    final firstAsk = _askBefore(replyId);
+    if (firstAsk == null) return;
+    final text = firstAsk.text;
+    await retryAfterAd<ChatMessage?>(
+      delays: delays,
+      wait: wait ?? _pause,
+      refusedResult: (reply) => reply?.lock != null,
+      run: () async {
+        if (!ref.mounted || state.isAwaitingReply) return null;
+        final ask = _askBefore(replyId);
+        if (ask == null) return null;
+        final repository = ref.read(chatRepositoryProvider);
+        await repository.remove(ask.id);
+        await repository.remove(replyId);
+        if (!ref.mounted) return null;
+        state = state.copyWith(
+          messages: state.messages
+              .where((m) => m.id != ask.id && m.id != replyId)
+              .toList(),
+        );
+        await send(text);
+        if (!ref.mounted) return null;
+        final reply = state.messages.lastOrNull;
+        if (reply != null && !reply.isUser) replyId = reply.id;
+        return reply;
+      },
+    );
+  }
+
+  static Future<void> _pause(Duration d) => Future<void>.delayed(d);
+
+  /// The question that [replyId] answered.
+  ChatMessage? _askBefore(String replyId) {
+    final i = state.messages.indexWhere((m) => m.id == replyId);
+    if (i <= 0 || state.messages[i].isUser) return null;
+    final ask = state.messages[i - 1];
+    return ask.isUser ? ask : null;
+  }
+
   Future<void> _run({
     required ChatMessage mine,
     required ChatMessage placeholder,
@@ -268,7 +321,11 @@ class ChatController extends Notifier<ChatView> {
       proposals: turn.proposals,
       memoryAvailable: turn.memoryAvailable,
       specialist: turn.specialist,
-      lock: turn.lock,
+      // The daily-cap lock offers an ad, so it is not offered where ads are
+      // not allowed (kids, a plan without ads): the written reply stands alone.
+      lock: (turn.lock?.isDailyCap ?? false) && !ref.read(adsAllowedProvider)
+          ? null
+          : turn.lock,
     );
     _replace(settled);
     if (turn.touchedMoney) _refreshMoney();

@@ -2396,6 +2396,18 @@ abstract class ZadL10n {
   /// **'خلصت أسئلتك الصوتية — ٣ كل ساعتين، وبترجع لوحدها'**
   String get voiceSheetOutToday;
 
+  /// Chat composer: voice refused, balance empty; an ad retries the clip.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولاتك خلصت — شاهد إعلان وهحوّل تسجيلك من غير ما تعيده.'**
+  String get voiceOutOfAttempts;
+
+  /// Voice sheet: balance empty; an ad retries the clip.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولاتك خلصت — شاهد إعلان وهكمّل من غير ما تعيد'**
+  String get voiceSheetOutOfAttempts;
+
   /// No description provided for @voiceSheetTooShort.
   ///
   /// In ar, this message translates to:
@@ -8762,6 +8774,18 @@ abstract class ZadL10n {
   /// **'مفيش إعلان متاح دلوقتي'**
   String get gameAdUnavailable;
 
+  /// Game end card: the double-seeds ad was closed early.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان اتقفل قبل ما يخلص — اتفرج للآخر عشان البذور تتضاعف'**
+  String get gameAdDismissed;
+
+  /// Game end card: the ad did not load.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان ماتحمّلش. جرّب كمان شوية'**
+  String get gameAdFailed;
+
   /// Game end card: restart.
   ///
   /// In ar, this message translates to:
@@ -12895,6 +12919,180 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سجّله'**
   String get stuckNotificationRecord;
+
+  /// No description provided for @wsLowStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'قربت تخلص'**
+  String get wsLowStock;
+
+  /// No description provided for @wsOutOfStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص'**
+  String get wsOutOfStock;
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حاجة قربت صلاحيتها الأسبوع ده} =2{حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}'**
+  String wsExpiring7d(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حاجة هتخلص خلال ٤٨ ساعة} =2{حاجتين هيخلصوا خلال ٤٨ ساعة} few{{count} حاجات هتخلص خلال ٤٨ ساعة} other{{count} حاجة هتخلص خلال ٤٨ ساعة}}'**
+  String wsRunsOut48h(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {days, plural, =0{أقل من يوم} =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}'**
+  String wsDaysLeft(int days);
+
+  /// No description provided for @wsMedicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية فعّالة'**
+  String get wsMedicines;
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جرعة فاتت آخر ٧ أيام} =2{جرعتين فاتوا آخر ٧ أيام} few{{count} جرعات فاتت آخر ٧ أيام} other{{count} جرعة فاتت آخر ٧ أيام}}'**
+  String wsMissed7d(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعة الجاية: {name}'**
+  String wsNextDose(String name);
+
+  /// No description provided for @wsAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح'**
+  String get wsAvailable;
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} في اليوم'**
+  String wsPerDay(String amount);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دين مفتوح} =2{دينين مفتوحين} few{{count} ديون مفتوحة} other{{count} دين مفتوح}}'**
+  String wsDebtsRow(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{اشتراك} =2{اشتراكين} few{{count} اشتراكات} other{{count} اشتراك}}'**
+  String wsSubsRow(int count);
+
+  /// No description provided for @wsFamilyMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفراد العائلة'**
+  String get wsFamilyMembers;
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{جرعة فاتت} =2{جرعتين فاتوا} few{{count} جرعات فاتت} other{{count} جرعة فاتت}}'**
+  String wsMemberMissed(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش مهام مفتوحة} =1{مهمة مفتوحة} =2{مهمتين مفتوحتين} few{{count} مهام مفتوحة} other{{count} مهمة مفتوحة}}'**
+  String wsMemberTasks(int count);
+
+  /// No description provided for @wsOnlineNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل دلوقتي'**
+  String get wsOnlineNow;
+
+  /// No description provided for @wsLastSeenNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماظهرش'**
+  String get wsLastSeenNever;
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ظهور {when}'**
+  String wsLastSeen(String when);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من دقيقة} =2{من دقيقتين} few{من {count} دقايق} other{من {count} دقيقة}}'**
+  String wsAgoMinutes(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من ساعة} =2{من ساعتين} few{من {count} ساعات} other{من {count} ساعة}}'**
+  String wsAgoHours(int count);
+
+  /// World status card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}'**
+  String wsAgoDays(int count);
+
+  /// No description provided for @wsRoleAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير'**
+  String get wsRoleAdmin;
+
+  /// No description provided for @wsRoleChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابن/ابنة'**
+  String get wsRoleChild;
+
+  /// No description provided for @wsRoleMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'عضو'**
+  String get wsRoleMember;
+
+  /// No description provided for @wsNumSpent30d.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفه آخر ٣٠ يوم'**
+  String get wsNumSpent30d;
+
+  /// No description provided for @wsNumAppts7d.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الأسبوع'**
+  String get wsNumAppts7d;
+
+  /// No description provided for @wsNumGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهداف شغالة'**
+  String get wsNumGoals;
+
+  /// No description provided for @wsNumInventory.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف في المخزون'**
+  String get wsNumInventory;
+
+  /// No description provided for @wsMemberDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل من زاد'**
+  String get wsMemberDetails;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

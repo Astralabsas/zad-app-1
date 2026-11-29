@@ -25,6 +25,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/mascot/presentation/zad_mascot.dart';
@@ -184,6 +185,7 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
           VoiceStage.denied => context.l10n.voiceSheetDenied,
           VoiceStage.failed => context.l10n.voiceSheetFailed,
           VoiceStage.outOfVoiceToday => context.l10n.voiceSheetOutToday,
+          VoiceStage.outOfAttempts => context.l10n.voiceSheetOutOfAttempts,
           VoiceStage.tooShort => context.l10n.voiceSheetTooShort,
           _ when _turnFailed => context.l10n.voiceSheetBrainDown,
           _ => null,
@@ -296,7 +298,9 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      error != null
+                      input.stage == VoiceStage.outOfAttempts
+                          ? error!
+                          : error != null
                           ? context.l10n.voiceErrorRetry(error)
                           : _recognized.isNotEmpty && !isActive
                           ? _recognized
@@ -316,6 +320,18 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                       ),
                     ),
                   ),
+                  // The balance is empty: an ad pays for this very clip, which
+                  // is transcribed again without the customer speaking twice.
+                  if (input.stage == VoiceStage.outOfAttempts) ...<Widget>[
+                    const SizedBox(height: 12),
+                    WatchAdButton(
+                      onEarned: () => unawaited(
+                        ref
+                            .read(voiceInputControllerProvider.notifier)
+                            .transcribeAgain(),
+                      ),
+                    ),
+                  ],
                   // One ad while the AI works (owner 15/11); the answer's own
                   // ad takes over below when it lands.
                   if (thinking && error == null) ...<Widget>[

@@ -1355,6 +1355,14 @@ class ZadL10nAr extends ZadL10n {
       'خلصت أسئلتك الصوتية — ٣ كل ساعتين، وبترجع لوحدها';
 
   @override
+  String get voiceOutOfAttempts =>
+      'محاولاتك خلصت — شاهد إعلان وهحوّل تسجيلك من غير ما تعيده.';
+
+  @override
+  String get voiceSheetOutOfAttempts =>
+      'محاولاتك خلصت — شاهد إعلان وهكمّل من غير ما تعيد';
+
+  @override
   String get voiceSheetTooShort => 'لم أسمع كلامًا واضحًا، حاول مرة أخرى';
 
   @override
@@ -5012,6 +5020,13 @@ class ZadL10nAr extends ZadL10n {
   String get gameAdUnavailable => 'مفيش إعلان متاح دلوقتي';
 
   @override
+  String get gameAdDismissed =>
+      'الإعلان اتقفل قبل ما يخلص — اتفرج للآخر عشان البذور تتضاعف';
+
+  @override
+  String get gameAdFailed => 'الإعلان ماتحمّلش. جرّب كمان شوية';
+
+  @override
   String get gameAgain => 'جولة تانية';
 
   @override
@@ -7670,6 +7685,211 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get stuckNotificationRecord => 'سجّله';
+
+  @override
+  String get wsLowStock => 'قربت تخلص';
+
+  @override
+  String get wsOutOfStock => 'خلص';
+
+  @override
+  String wsExpiring7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حاجة قربت صلاحيتها الأسبوع ده',
+      few: '$count حاجات قربت صلاحيتها الأسبوع ده',
+      two: 'حاجتين قربت صلاحيتهم الأسبوع ده',
+      one: 'حاجة قربت صلاحيتها الأسبوع ده',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsRunsOut48h(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حاجة هتخلص خلال ٤٨ ساعة',
+      few: '$count حاجات هتخلص خلال ٤٨ ساعة',
+      two: 'حاجتين هيخلصوا خلال ٤٨ ساعة',
+      one: 'حاجة هتخلص خلال ٤٨ ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+      zero: 'أقل من يوم',
+    );
+    return 'باقي $_temp0';
+  }
+
+  @override
+  String get wsMedicines => 'أدوية فعّالة';
+
+  @override
+  String wsMissed7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جرعة فاتت آخر ٧ أيام',
+      few: '$count جرعات فاتت آخر ٧ أيام',
+      two: 'جرعتين فاتوا آخر ٧ أيام',
+      one: 'جرعة فاتت آخر ٧ أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsNextDose(String name) {
+    return 'الجرعة الجاية: $name';
+  }
+
+  @override
+  String get wsAvailable => 'المتاح';
+
+  @override
+  String wsPerDay(String amount) {
+    return '$amount في اليوم';
+  }
+
+  @override
+  String wsDebtsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دين مفتوح',
+      few: '$count ديون مفتوحة',
+      two: 'دينين مفتوحين',
+      one: 'دين مفتوح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsSubsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اشتراك',
+      few: '$count اشتراكات',
+      two: 'اشتراكين',
+      one: 'اشتراك',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsFamilyMembers => 'أفراد العائلة';
+
+  @override
+  String wsMemberMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جرعة فاتت',
+      few: '$count جرعات فاتت',
+      two: 'جرعتين فاتوا',
+      one: 'جرعة فاتت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsMemberTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مفتوحة',
+      few: '$count مهام مفتوحة',
+      two: 'مهمتين مفتوحتين',
+      one: 'مهمة مفتوحة',
+      zero: 'مفيش مهام مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsOnlineNow => 'متصل دلوقتي';
+
+  @override
+  String get wsLastSeenNever => 'لسه ماظهرش';
+
+  @override
+  String wsLastSeen(String when) {
+    return 'آخر ظهور $when';
+  }
+
+  @override
+  String wsAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count دقيقة',
+      few: 'من $count دقايق',
+      two: 'من دقيقتين',
+      one: 'من دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count ساعة',
+      few: 'من $count ساعات',
+      two: 'من ساعتين',
+      one: 'من ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'من $count يوم',
+      few: 'من $count أيام',
+      two: 'من يومين',
+      one: 'من يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsRoleAdmin => 'مدير';
+
+  @override
+  String get wsRoleChild => 'ابن/ابنة';
+
+  @override
+  String get wsRoleMember => 'عضو';
+
+  @override
+  String get wsNumSpent30d => 'مصروفه آخر ٣٠ يوم';
+
+  @override
+  String get wsNumAppts7d => 'مواعيد الأسبوع';
+
+  @override
+  String get wsNumGoals => 'أهداف شغالة';
+
+  @override
+  String get wsNumInventory => 'أصناف في المخزون';
+
+  @override
+  String get wsMemberDetails => 'تفاصيل من زاد';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -9186,6 +9406,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get gameAdUnavailable => 'ما فيه إعلان متاح الحين';
+
+  @override
+  String get gameAdFailed => 'الإعلان ما انحمّل. جرّب بعد شوي';
 
   @override
   String gameLives(int count) {
@@ -10918,4 +11141,37 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get stuckNotificationRecord => 'سجّله';
+
+  @override
+  String wsExpiring7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرض قرّبت صلاحيته هالأسبوع',
+      few: '$count أغراض قرّبت صلاحيتها هالأسبوع',
+      two: 'غرضين قرّبت صلاحيتهم هالأسبوع',
+      one: 'غرض قرّبت صلاحيته هالأسبوع',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsMemberTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مفتوحة',
+      few: '$count مهام مفتوحة',
+      two: 'مهمتين مفتوحتين',
+      one: 'مهمة مفتوحة',
+      zero: 'ما فيه مهام مفتوحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsOnlineNow => 'متصل الحين';
+
+  @override
+  String get wsLastSeenNever => 'للحين ما ظهر';
 }

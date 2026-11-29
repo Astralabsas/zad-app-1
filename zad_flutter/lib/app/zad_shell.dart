@@ -22,6 +22,7 @@ import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/shell/zad_pulse_bar.dart';
 import 'package:zad/app/shell/zad_sky.dart';
+import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -44,6 +45,7 @@ import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/kids/presentation/kids_shell.dart';
 import 'package:zad/features/nearby/presentation/nearby_deals_screen.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
+import 'package:zad/features/onboarding/application/tour_controller.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/scan/presentation/camera_screen.dart';
 import 'package:zad/features/transactions/presentation/transactions_screen.dart';
@@ -155,6 +157,11 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       await alerts.start();
       // ج١.٢: explain first, then the system dialog (from the sheet).
       if (mounted) await maybeShowPermissionsIntro(context, ref);
+      // The guided tour, once per phone, right after the first steps.
+      if (mounted && ref.read(tourDueProvider)) {
+        ref.read(tourControllerProvider.notifier).markSeen();
+        await showZadTour(context);
+      }
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();
       // إيقاع النوم (الشريحة ٣٧): نافذة النوم من قفل الشاشة، مرة في اليوم.

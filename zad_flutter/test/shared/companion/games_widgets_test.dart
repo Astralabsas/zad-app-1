@@ -67,6 +67,12 @@ void main() {
       );
       // Not a kid: the doubling is offered, once the server granted seeds.
       expect(find.byKey(const ValueKey<String>('game-double')), findsOne);
+      // The server doubles once it has the ad's receipt.
+      w.client.answer = (p) => <String, Object?>{
+        'granted': 5,
+        'doubled': p['p_doubled'] == true,
+        'remaining': 20,
+      };
       await tester.tap(find.byKey(const ValueKey<String>('game-double')));
       await tester.pump();
       await tester.pump();

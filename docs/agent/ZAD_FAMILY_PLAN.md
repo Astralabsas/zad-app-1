@@ -47,6 +47,8 @@ related:
 
 ## دلوقتي
 
+- **إقفال الواجهة (٢٠٢٦-١١-٢٩، صفوف U0–U4):** الفرع `feat/ui-closeout`، PR #852 (draft، مايتدمجش قبل خضرة الـCI وإذن المالك لأن فيه ميجريشنز). U0 خلصت، U1 وU4 كود خلص (مستني دمج)، U2 وU3 وU5 بالترتيب. حارس `test/architecture/server_contract_test.dart` بيفشل لو view في السيرفر من غير مستهلك. التفاصيل اللحظية في `SESSION_LOG.md`.
+
 - **التطوير البرمجي اكتمل بالكامل (٢٠٢٦-١١-٢٩).** الخطوة الجاية: المالك ينشر نسخة Flutter على Google Play، وبعدها الفلاجات تتفتح تدريجياً (واحد واحد بعد قياسه).
 - **جاهزية الإطلاق (٢٠٢٦-١١-٢٩): الباك إند كله على الإنتاج.** آخر دمج #843 ⇒ تشغيل CI `46207456020` أخضر (`check` و`sql-tests` و`button-e2e` و`deploy`). اتأكد من الحي (قراية بس): آخر ميجريشن مطبقة `20261129080000_forecast_month_side_money`، وكل الدوال ACTIVE، و`zad-brain` v710 اتنشر في نفس التشغيل. `zad-core-intelligence` v405 مابتغيرش بعد نشر `kind` في `official_flyers` (النشر بيتخطى اللي bundle بتاعه ثابت). ملحوظة: حلقة نشر الـCI أبجدية فـ`zad-brain` بيتنشر قبل core؛ مابقاش فارق لأن core الجديد على الإنتاج من قبل، بس أي تغيير جاي في عقد core↔brain لازم يتنشر على مرحلتين.
 - **الفلاجات الجديدة كلها مقفولة** (secrets مش متظبطة): `ZAD_FACT_INFERENCE` و`ZAD_FAMILY_DIGEST` و`ZAD_FAMILY_PERSONA` و`ZAD_MEMBER_GOALS` و`ZAD_BANDIT_TONE` و`ZAD_ONDEMAND_PROMPT` و`ZAD_NATIVE_ALARM` و`ZAD_WEATHER_ALERTS` و`ZAD_LAYERED_SOLVE` و`ZAD_HYBRID_MEMORY`. مايتفتحش أي واحد قبل اختباره على الموبايل. جاهز من غير فلاج: فلتر الهزار، تقرير التغطية الأسبوعي (P3.5)، أدوات الكاش.
@@ -203,6 +205,12 @@ related:
 | P4.5 | `[~]` | مضاعفات المواسم + نقطة بداية من بيوت شبيهة (مجمّعة، من غير بيانات فردية) | `_shared/or/` | `backtest` |
 | P4.6 | `[x]` | القيود الصلبة على الطرف العالي من النطاق، والرفاهية على المتوسط | `_shared/or/` | `deno test`  (جوه `layeredSolve.ts`، مش موصّل لسه) |
 | P4.7 | `[~]` | معايرة أسبوعية للأوزان من الفعلي | `backtest.ts` | تقرير قبل/بعد |
+| U1 | `[x]` كود (مستني دمج + نشر الميجريشن) | عوالم رفيعة: `WorldStatusCard` من `zad_view_pantry/pharmacy/money/family_roster` بدل الحساب المحلي، وتاب الأفراد وبروفايل الفرد من الـRoster | `zad_flutter/lib/shared/worlds`, `features/family` | `flutter test` + CI (`sql-tests`) |
+| U2 | `[ ]` | وضع الأطفال: قاعدة قاصر لشات العيلة في السيرفر، قراية RPC بدل الجداول المباشرة، جدول المدرسة، حد أمان للـPIN | مايجريشن + `family_life_remote.dart` | تست SQL + `flutter test` |
+| U3 | `[ ]` | شات العيلة واتساب-ستايل: إيصالات قراية، «بيكتب» (`family_typing_status`)، presence، مرفقات، أنيميشن | مايجريشن + `family_chat_tab.dart` | تست SQL + `flutter test` |
+| U4 | `[x]` كود (جولة أول تشغيل + مسار المقترحات؛ الكروت اليتيمة محتاجة قرار تصميم) | تنظيف: الكروت اليتيمة (`PantryGlanceCard`…`BankAccessCard`)، `ProposalsScreen` من غير مسار، جولة أول تشغيل | `features/home`, `features/proposals`, `app/shell/zad_tour.dart` | `flutter analyze` + `flutter test` |
+| U0 | `[x]` | بوابة الإعلانات: `needs_ad_credit` وشيت الإعلان + إعادة المحاولة للصوت والكاميرا والصيدلية، preload ومضاعفة الألعاب والتسبيحة، تحصين خطوة الإشعارات (٢٠٢٦-١١-٢٩) | `shared/quota`, `shared/companion`, `features/onboarding` | `flutter test` ٨٧٧ ✓ |
+| U5 | `[ ]` | وصّل `zad_view_home` و`zad_view_house` بالرئيسية وبيتي (دين مسجّل في `tool/server_contract.json`، يتشال لما يتوصّلوا) | `features/home`, `features/household` | `server_contract_test` |
 
 **بوابة ٤:** الـbacktest أحسن من المحرك الحالي.
 

@@ -18,6 +18,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/proposals/application/proposal_snooze.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -137,12 +138,27 @@ class HomeProposalsSection extends ConsumerWidget {
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              'عمليات بنكية بانتظارك',
-              style: ZadType.titleMedium.copyWith(
-                fontWeight: FontWeight.w700,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'عمليات بنكية بانتظارك',
+                    style: ZadType.titleMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                // The whole list, on its own screen (ProposalsScreen).
+                TextButton(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const Scaffold(body: ProposalsScreen()),
+                    ),
+                  ),
+                  child: Text(context.l10n.commonSeeAll),
+                ),
+              ],
             ),
           ),
           for (var i = 0; i < rows.length; i++) ...<Widget>[

@@ -22,6 +22,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
@@ -182,7 +183,7 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  ProviderContainer containerWith({bool kids = false}) {
+  ProviderContainer containerWith({bool kids = false, bool ads = true}) {
     late TransactionsRepository txns;
     final outbox = Outbox(
       box: outboxBox,
@@ -221,6 +222,7 @@ void main() {
         voicePlayerProvider.overrideWithValue(_SilentPlayer()),
         voiceInputControllerProvider.overrideWith(_Mic.new),
         kidsModeActiveProvider.overrideWithValue(kids),
+        adsAllowedProvider.overrideWithValue(ads),
         chatRepositoryProvider.overrideWithValue(
           ChatRepository(box: chat, newId: () => 'm${ids++}'),
         ),
@@ -619,6 +621,97 @@ void main() {
       expect(view.messages.first.status, ChatStatus.done);
       // One question, not two.
       expect(view.messages.where((m) => m.isUser), hasLength(1));
+    });
+  });
+
+  group('the daily free cap: an ad pays for the same question', () {
+    const capped = AgentTurn(
+      reply: 'خلصت رسايل النهارده',
+      lock: AgentLock(reason: AgentLock.needsAdCredit),
+    );
+    const instant = <Duration>[Duration.zero, Duration.zero];
+    Future<void> noWait(Duration _) async {}
+
+    Future<void> answer(AgentTurn turn) async {
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(AgentDone(turn));
+      await agent.live!.close();
+    }
+
+    test('the lock is kept on the reply', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      expect(
+        container.read(chatControllerProvider).messages.last.lock?.isDailyCap,
+        isTrue,
+      );
+    });
+
+    test('not offered where ads are not allowed', () async {
+      final container = containerWith(ads: false);
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      final reply = container.read(chatControllerProvider).messages.last;
+      expect(reply.lock, isNull);
+      expect(reply.text, 'خلصت رسايل النهارده');
+    });
+
+    test('after the ad the question goes again, not retyped', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      final lockedId = container.read(chatControllerProvider).messages.last.id;
+
+      final resent = controller.resendAfterAd(
+        lockedId,
+        delays: instant,
+        wait: noWait,
+      );
+      await until(() => agent.turns == 2);
+      await answer(const AgentTurn(reply: 'أهلاً'));
+      await resent;
+
+      expect(agent.sentMessage, 'سؤال');
+      final messages = container.read(chatControllerProvider).messages;
+      // One question and its real answer; the locked pair is gone.
+      expect(messages.map((m) => m.text), <String>['سؤال', 'أهلاً']);
+      expect(messages.last.lock, isNull);
+    });
+
+    test('the reward not there yet: asks once more, then stops', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      final lockedId = container.read(chatControllerProvider).messages.last.id;
+
+      final resent = controller.resendAfterAd(
+        lockedId,
+        delays: instant,
+        wait: noWait,
+      );
+      await until(() => agent.turns == 2);
+      await answer(capped);
+      await until(() => agent.turns == 3);
+      await answer(capped);
+      await resent;
+
+      expect(agent.turns, 3);
+      final messages = container.read(chatControllerProvider).messages;
+      expect(messages, hasLength(2));
+      expect(messages.last.lock?.isDailyCap, isTrue);
     });
   });
 

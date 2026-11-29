@@ -80,6 +80,95 @@ void main() {
       expect(w.ads.watched, 1);
     });
 
+    test(
+      'doubling: the SSV receipt lands late, so the call is retried',
+      () async {
+        final w = GamesWorld();
+        final c = await w.container();
+        final round = GameRound(
+          c.read,
+          ZadGame.ball,
+          retryDelays: const <Duration>[Duration.zero, Duration.zero],
+        )..end(10);
+        var doubledCalls = 0;
+        w.client.answer = (p) {
+          if (p['p_doubled'] != true) {
+            return <String, Object?>{'granted': 5, 'remaining': 15};
+          }
+          // Not doubled until the third try: no receipt yet.
+          doubledCalls++;
+          return <String, Object?>{
+            'granted': doubledCalls >= 3 ? 5 : 0,
+            'doubled': doubledCalls >= 3,
+            'remaining': 10,
+          };
+        };
+        await round.doubleSeeds();
+        expect(doubledCalls, 3);
+        expect(round.doubled, isTrue);
+        expect(round.grant!.granted, 10);
+      },
+    );
+
+    test('doubling: no receipt at all stops after the retries', () async {
+      final w = GamesWorld();
+      final c = await w.container();
+      final round = GameRound(
+        c.read,
+        ZadGame.ball,
+        retryDelays: const <Duration>[Duration.zero, Duration.zero],
+      )..end(10);
+      w.client.answer = (p) => <String, Object?>{
+        'granted': p['p_doubled'] == true ? 0 : 5,
+        'doubled': false,
+        'remaining': 15,
+      };
+      await round.doubleSeeds();
+      // The round's report + the first try + 2 retries.
+      expect(w.client.calls, hasLength(4));
+      expect(round.doubled, isFalse);
+      expect(round.busy, isFalse);
+    });
+
+    test('an ad closed early or missing says so', () async {
+      final w = GamesWorld(ads: FakeRewarded(RewardedOutcome.dismissed));
+      final c = await w.container();
+      final round = GameRound(c.read, ZadGame.ball)..end(10);
+      await round.doubleSeeds();
+      expect(round.adDismissed, isTrue);
+      expect(round.adUnavailable, isFalse);
+
+      w.ads.outcome = RewardedOutcome.unavailable;
+      await round.doubleSeeds();
+      expect(round.adUnavailable, isTrue);
+      expect(round.adDismissed, isFalse);
+    });
+
+    test('the ad is loaded ahead when the round ends', () async {
+      final w = GamesWorld();
+      final c = await w.container();
+      GameRound(c.read, ZadGame.ball).end(10);
+      expect(w.ads.preloads, greaterThan(0));
+    });
+
+    test('a seeds-only round (tasbiha) reports and doubles', () async {
+      final w = GamesWorld();
+      final c = await w.container();
+      final round = GameRound.seedsOnly(c.read, 'tasbih_garden')..end(33);
+      w.client.answer = (p) => <String, Object?>{
+        'granted': 1,
+        'doubled': p['p_doubled'] == true,
+        'remaining': 5,
+      };
+      await round.claim();
+      await round.doubleSeeds();
+      expect(w.client.calls.map((e) => e['p_game']).toSet(), <String>{
+        'tasbih_garden',
+      });
+      expect(round.doubled, isTrue);
+      expect(round.grant!.granted, 2);
+    });
+
     test('doubling is not offered when the round paid nothing', () async {
       final w = GamesWorld();
       w.client.answer = (_) => <String, Object?>{'granted': 0, 'remaining': 20};

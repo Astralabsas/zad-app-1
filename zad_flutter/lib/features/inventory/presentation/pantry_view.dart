@@ -50,7 +50,9 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -388,12 +390,20 @@ class _PantryViewState extends ConsumerState<PantryView> {
       showBack: false,
       eyebrow: context.l10n.pantryWorldEyebrow(all.length),
       title: context.l10n.worldLabelInv,
-      stateLine: context.l10n.pantryWorldState(low.length),
+      // The headline count is the server's (zad_view_pantry); the local
+      // shortage list stays for the cards below and the shopping hand-off.
+      stateLine: context.l10n.pantryWorldState(
+        ref.watch(pantryViewProvider).value?.n('low_stock')?.toInt() ??
+            low.length,
+      ),
       scene: (loop) => PantryWorldScene(loop, running: low.isNotEmpty),
       zado: ZadWorldZado(
         state: low.isNotEmpty ? CompanionState.alert : CompanionState.happy,
       ),
-      onRefresh: () => controller.refresh(force: true),
+      onRefresh: () {
+        refreshWorldViews(ref);
+        return controller.refresh(force: true);
+      },
       // The add button docks in its own strip under the list, so it never
       // covers a row.
       dockHeight: 80,
@@ -422,6 +432,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
           padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
           sliver: SliverList.list(
             children: <Widget>[
+              const PantryStatusCard(),
               if (low.isNotEmpty) ...<Widget>[
                 _LowStockCard(
                   names: <String>[for (final i in low) i.itemName],
