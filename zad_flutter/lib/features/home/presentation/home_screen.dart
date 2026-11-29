@@ -39,7 +39,7 @@ import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
-import 'package:zad/features/home/presentation/home_quick_cards.dart';
+import 'package:zad/features/home/presentation/home_store_chips.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
@@ -152,6 +152,10 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              // What waits on the customer comes first: the bank operations
+              // (hidden for a child account) and the brain's alert.
+              ZadSlots.homeProposalsSection(),
+              const AiAlertBannerSlot(),
               // Rescue (P1.8): bank reading or location was taken away.
               const RescueCard(),
               // A quiet period the customer asked for, with the way out of it.
@@ -165,10 +169,12 @@ class HomeScreen extends ConsumerWidget {
               const TripCardSlot(),
               const GroceryPurchasePromptHost(),
               const HomeOfflineBanner(),
-              // «حالة زاد» (owner 20/11): every permission and whether it
+              // One status block: «حالة زاد» (every permission and whether it
               // works now, each broken one with its fix; one green line when
-              // all is well.
+              // all is well) and, under it, «جهّز زاد لبيتك» while a setup
+              // step is left.
               const ZadStatusCard(),
+              const HomeActivationSlot(),
               // 1. Live prices at the top (owner, 2026-11-09).
               ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot()),
               ZadAppearOnEntry(
@@ -178,8 +184,8 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: ZadSpacing.lg),
-              // Cooking and offers, one tap away (owner, P1.5b).
-              const HomeQuickCards(),
+              // «متجري»: store categories, tagged links (owner, 2026-11-29).
+              const ZadAppearOnEntry(child: HomeStoreChips()),
               const SizedBox(height: ZadSpacing.lg),
               // The occasion's banner (app_campaigns), when one runs; the
               // balance card already wears the occasion's colours.
@@ -232,8 +238,6 @@ class HomeScreen extends ConsumerWidget {
               ZadSlots.stuckNotificationsSlot(),
               const HomeRecentTransactions(),
               const SizedBox(height: 18),
-              // What waits on the customer, after the agreed blocks.
-              ZadSlots.homeProposalsSection(),
               // ZAD_PLAN ٣.٢: in the evening, close the day.
               const ZadTrailingGap(
                 gap: 16,
@@ -245,7 +249,6 @@ class HomeScreen extends ConsumerWidget {
               const AdWeekCard(),
               ZadTrailingGap(gap: 16, child: ZadSlots.brokeModeSlot()),
               ZadTrailingGap(gap: 16, child: ZadSlots.savingsChallengeSlot()),
-              const HomeActivationSlot(),
               const WhoAreYouCard(),
               const InventoryCheckInSlot(),
               // The bot's link, while it is missing (owner, 2026-10-13).
@@ -258,8 +261,7 @@ class HomeScreen extends ConsumerWidget {
                 gap: 18,
                 child: ZadSlots.homeInsightsSection(onOpenCamera: onOpenCamera),
               ),
-              // Kotlin: the alert banner, then «العقل → الوصفات».
-              const AiAlertBannerSlot(),
+              // «العقل → الوصفات».
               const UrgentRecipeSlot(),
             ]),
           ),

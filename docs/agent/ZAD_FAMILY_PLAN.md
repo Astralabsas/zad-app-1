@@ -210,7 +210,7 @@ related:
 | U3 | `[x]` | شات العيلة واتساب-ستايل: إيصالات قراية (`zad_family_message_receipts` + `zad_family_chat_mark`)، «بيكتب» (`family_typing_status` عبر `zad_family_typing_set`)، presence (`zad_family_chat_state` ← `zad_member_card`)، مرفقات (دلو `family-chat`، IMAGE/FILE)، أنيميشن إرسال ووصول | مايجريشن `20261129140000/140100` + `family_chat_tab.dart` + `family_chat_extras.dart` | تست SQL `family_chat_receipts_test.sql` (35 فحص) + `flutter test` |
 | U4 | `[x]` كود (جولة أول تشغيل + مسار المقترحات؛ الكروت اليتيمة محتاجة قرار تصميم) | تنظيف: الكروت اليتيمة (`PantryGlanceCard`…`BankAccessCard`)، `ProposalsScreen` من غير مسار، جولة أول تشغيل | `features/home`, `features/proposals`, `app/shell/zad_tour.dart` | `flutter analyze` + `flutter test` |
 | U0 | `[x]` | بوابة الإعلانات: `needs_ad_credit` وشيت الإعلان + إعادة المحاولة للصوت والكاميرا والصيدلية، preload ومضاعفة الألعاب والتسبيحة، تحصين خطوة الإشعارات (٢٠٢٦-١١-٢٩) | `shared/quota`, `shared/companion`, `features/onboarding` | `flutter test` ٨٧٧ ✓ |
-| U5 | `[ ]` | وصّل `zad_view_home` و`zad_view_house` بالرئيسية وبيتي (دين مسجّل في `tool/server_contract.json`، يتشال لما يتوصّلوا) | `features/home`, `features/household` | `server_contract_test` |
+| U5 | `[x]` كود (شريطين `HomeViewStrip`/`HouseViewStrip`، 40add5f7) | وصّل `zad_view_home` و`zad_view_house` بالرئيسية وبيتي (دين مسجّل في `tool/server_contract.json`، يتشال لما يتوصّلوا) | `features/home`, `features/household` | `server_contract_test` |
 
 **بوابة ٤:** الـbacktest أحسن من المحرك الحالي.
 

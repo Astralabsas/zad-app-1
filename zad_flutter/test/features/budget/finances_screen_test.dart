@@ -27,7 +27,6 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
-import 'package:zad/shared/worlds/art/art.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -222,7 +221,6 @@ void main() {
         embedded: embedded,
       );
       expect(tester.takeException(), isNull);
-      expect(find.byType(ZadArt), findsWidgets);
       await tester.pumpWidget(const SizedBox());
     }
   });

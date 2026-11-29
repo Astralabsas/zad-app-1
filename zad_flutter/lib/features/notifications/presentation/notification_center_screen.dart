@@ -282,6 +282,8 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
                       icon: Icons.notifications_none,
                       title: l.notifEmptyTitle,
                       message: l.notifEmptyBody,
+                      lottieAsset:
+                          'assets/lottie/lottie_bell_notification.json',
                     )
                   else ...<Widget>[
                     if (!proposals.isEmpty) ...<Widget>[

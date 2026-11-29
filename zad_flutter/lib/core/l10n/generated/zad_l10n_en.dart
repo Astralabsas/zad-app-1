@@ -7995,6 +7995,47 @@ class ZadL10nEn extends ZadL10n {
   String get wsMemberDetails => 'From Zad';
 
   @override
+  String get storeTitle => 'My store';
+
+  @override
+  String get storeSubtitle =>
+      'Pick a category and browse it in your Amazon store';
+
+  @override
+  String get storeDisclosure =>
+      'Affiliate links: Zad may earn a small commission at no extra cost to you';
+
+  @override
+  String get storeOpenError =>
+      'Couldn\'t open the store right now, try again shortly';
+
+  @override
+  String get storeChipClothes => 'Clothes';
+
+  @override
+  String get storeChipHome => 'Home items';
+
+  @override
+  String get storeChipKitchen => 'Kitchen';
+
+  @override
+  String get storeChipElectronics => 'Electronics';
+
+  @override
+  String get storeChipBeauty => 'Beauty & care';
+
+  @override
+  String get storeChipKids => 'Kids';
+
+  @override
+  String get storeChipGrocery => 'Grocery';
+
+  @override
+  String storeChipLabel(String category) {
+    return 'Shop $category in your store';
+  }
+
+  @override
   String get kidsSchoolToday => 'Today\'s school timetable';
 
   @override

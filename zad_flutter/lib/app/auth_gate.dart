@@ -49,12 +49,17 @@ class ZadAuthGate extends ConsumerWidget {
           : const IntroScreen();
     }
 
-    return switch (ref.watch(marketGateProvider)) {
+    // Zad learns who it is talking to before it asks where: the name comes
+    // ahead of the country, and the market picker only follows once the
+    // introduction is done.
+    final gate = ref.watch(marketGateProvider);
+    return switch (gate) {
       MarketGate.checking => const _Checking(),
-      MarketGate.missing => const MarketSelectionScreen(),
-      MarketGate.chosen || MarketGate.unknown =>
+      MarketGate.missing || MarketGate.chosen || MarketGate.unknown =>
         ref.watch(needsIntroductionProvider)
             ? const IntroduceYourselfScreen()
+            : gate == MarketGate.missing
+            ? const MarketSelectionScreen()
             : ref.watch(firstStepsDueProvider)
             ? const FirstStepsScreen()
             : const ZadShell(),

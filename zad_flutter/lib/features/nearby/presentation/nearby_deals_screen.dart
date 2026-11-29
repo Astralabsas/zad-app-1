@@ -9,6 +9,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/nearby/presentation/deals_view.dart';
 import 'package:zad/features/nearby/presentation/nearby_view.dart';
+import 'package:zad/features/nearby/presentation/nearby_world_scene.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 
 /// Opens the page.
 Future<void> showNearbyDealsScreen(BuildContext context) =>
@@ -37,7 +39,15 @@ class NearbyDealsScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(children: <Widget>[DealsView(), NearbyList()]),
+        body: Column(
+          children: <Widget>[
+            if (MediaQuery.sizeOf(context).height >= 640)
+              const WorldSceneCanvas(scene: NearbyWorldScene.new),
+            const Expanded(
+              child: TabBarView(children: <Widget>[DealsView(), NearbyList()]),
+            ),
+          ],
+        ),
       ),
     ),
   );

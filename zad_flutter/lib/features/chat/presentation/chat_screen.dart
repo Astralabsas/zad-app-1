@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_lottie.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -322,7 +323,12 @@ class _Welcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(ZadSpacing.gutter),
-    children: <Widget>[_Bubble(message: zadWelcomeMessage(context.l10n))],
+    children: <Widget>[
+      const Center(
+        child: ZadLottie('assets/lottie/lottie_empty_chat.json', size: 120),
+      ),
+      _Bubble(message: zadWelcomeMessage(context.l10n)),
+    ],
   );
 }
 
@@ -502,10 +508,20 @@ class _Thinking extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(
-        width: 14,
-        height: 14,
-        child: CircularProgressIndicator(strokeWidth: 2),
+      // Zad's orb while he thinks. If it cannot load, the thinking animation;
+      // if that cannot either, the plain spinner.
+      const ZadLottie(
+        'assets/lottie/zad_v4_ai_orb.json',
+        size: 28,
+        fallback: ZadLottie(
+          'assets/lottie/lottie_ai_thinking.json',
+          size: 28,
+          fallback: SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
       ),
       const SizedBox(width: ZadSpacing.sm),
       Text(
