@@ -85,7 +85,10 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
           bottom: false,
           child: Column(
             children: <Widget>[
-              const WorldSceneCanvas(scene: HouseholdWorldScene.new),
+              // The scene is decoration: a short window (split screen, a
+              // small phone) keeps the chips and the world instead.
+              if (MediaQuery.sizeOf(context).height >= 640)
+                const WorldSceneCanvas(scene: HouseholdWorldScene.new),
               // The four sections are worlds of their own (each paints its
               // own scene and title), so this is only the way between them:
               // a chip in each world's colour, then the two worlds the

@@ -39,10 +39,11 @@ class NearbyDealsScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const Column(
+        body: Column(
           children: <Widget>[
-            WorldSceneCanvas(scene: NearbyWorldScene.new),
-            Expanded(
+            if (MediaQuery.sizeOf(context).height >= 640)
+              const WorldSceneCanvas(scene: NearbyWorldScene.new),
+            const Expanded(
               child: TabBarView(children: <Widget>[DealsView(), NearbyList()]),
             ),
           ],

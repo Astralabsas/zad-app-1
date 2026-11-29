@@ -27,7 +27,6 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
-import 'package:zad/shared/worlds/world_scene.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -222,9 +221,6 @@ void main() {
         embedded: embedded,
       );
       expect(tester.takeException(), isNull);
-      // The header scene is the screen's first thing; the world's icons sit
-      // further down now and are not built at this height.
-      expect(find.byType(WorldSceneCanvas), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
   });

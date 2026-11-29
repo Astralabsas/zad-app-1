@@ -78,7 +78,8 @@ class _FinancesState extends State<FinancesScreen> {
           bottom: false,
           child: Column(
             children: <Widget>[
-              const WorldSceneCanvas(scene: FinancesWorldScene.new),
+              if (MediaQuery.sizeOf(context).height >= 640)
+                const WorldSceneCanvas(scene: FinancesWorldScene.new),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: ZadSpacing.gutter,
