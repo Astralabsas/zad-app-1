@@ -70,6 +70,7 @@ import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
+import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -174,6 +175,7 @@ class HomeScreen extends ConsumerWidget {
               // all is well) and, under it, «جهّز زاد لبيتك» while a setup
               // step is left.
               const ZadStatusCard(),
+              const HomeViewStrip(),
               const HomeActivationSlot(),
               // 1. Live prices at the top (owner, 2026-11-09).
               ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot()),

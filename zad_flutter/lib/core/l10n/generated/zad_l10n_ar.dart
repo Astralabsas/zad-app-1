@@ -7749,6 +7749,11 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String wsNextAppointment(String title) {
+    return 'الجاي: $title';
+  }
+
+  @override
   String wsNextDose(String name) {
     return 'الجرعة الجاية: $name';
   }
