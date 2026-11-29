@@ -162,8 +162,35 @@ class FamilyLifeRemote {
   /// The child's own home screen in one answer (`zad_view_kid_home`): their
   /// chores and school timetable. A child reads nothing else of the family's
   /// tables for this.
-  Future<Map<String, dynamic>> fetchKidHome() =>
-      _rpc('zad_view_kid_home', <String, dynamic>{});
+  Future<Map<String, dynamic>> fetchKidHome({String? memberId}) =>
+      _rpc('zad_view_kid_home', <String, dynamic>{'p_member_id': ?memberId});
+
+  /// `zad_set_school_slot` — an admin adds a lesson to a child's timetable, or
+  /// edits the one at [slotId].
+  Future<void> setSchoolSlot({
+    required String memberId,
+    required int weekday,
+    required String startsAt,
+    required String endsAt,
+    required String subject,
+    String? room,
+    String? slotId,
+  }) async {
+    await _rpc('zad_set_school_slot', <String, dynamic>{
+      'p_member': memberId,
+      'p_weekday': weekday,
+      'p_start': startsAt,
+      'p_end': endsAt,
+      'p_subject': subject,
+      'p_room': room,
+      'p_id': slotId,
+    });
+  }
+
+  /// `zad_delete_school_slot` — an admin removes a lesson.
+  Future<void> deleteSchoolSlot(String slotId) async {
+    await _rpc('zad_delete_school_slot', <String, dynamic>{'p_id': slotId});
+  }
 
   /// The family's chores.
   Future<List<Map<String, dynamic>>> fetchChores(String familyId) => _rows(

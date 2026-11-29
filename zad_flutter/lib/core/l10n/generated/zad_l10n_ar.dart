@@ -7990,6 +7990,27 @@ class ZadL10nAr extends ZadL10n {
   String get familyChatOpenFile => 'فتح الملف';
 
   @override
+  String get schoolTimetableTitle => 'جدول المدرسة';
+
+  @override
+  String get schoolTimetableEmpty => 'لسه مفيش حصص';
+
+  @override
+  String get schoolTimetableAdd => 'إضافة حصة';
+
+  @override
+  String get schoolSubjectLabel => 'المادة';
+
+  @override
+  String get schoolRoomLabel => 'الفصل (اختياري)';
+
+  @override
+  String get schoolSlotFailed => 'ماحفظتش الحصة، جرّب تاني';
+
+  @override
+  String get schoolDayLabel => 'اليوم';
+
+  @override
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
@@ -11296,6 +11317,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyChatReceiptNobody => 'للحين ما استلمها أحد';
+
+  @override
+  String get schoolTimetableEmpty => 'للحين ما فيه حصص';
 
   @override
   String get sheinBarTitle => 'تسوق من SHEIN';
