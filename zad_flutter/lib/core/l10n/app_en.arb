@@ -3072,5 +3072,18 @@
   "wsNumAppts7d": "Appointments this week",
   "wsNumGoals": "Active goals",
   "wsNumInventory": "Pantry items",
-  "wsMemberDetails": "From Zad"
+  "wsMemberDetails": "From Zad",
+  "storeTitle": "My store",
+  "storeSubtitle": "Pick a category and browse it in your Amazon store",
+  "storeDisclosure": "Affiliate links: Zad may earn a small commission at no extra cost to you",
+  "storeOpenError": "Couldn't open the store right now, try again shortly",
+  "storeChipClothes": "Clothes",
+  "storeChipHome": "Home items",
+  "storeChipKitchen": "Kitchen",
+  "storeChipElectronics": "Electronics",
+  "storeChipBeauty": "Beauty & care",
+  "storeChipKids": "Kids",
+  "storeChipGrocery": "Grocery",
+  "storeChipLabel": "Shop {category} in your store",
+  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}}
 }

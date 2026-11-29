@@ -7011,5 +7011,18 @@
   "wsNumAppts7d": "مواعيد الأسبوع",
   "wsNumGoals": "أهداف شغالة",
   "wsNumInventory": "أصناف في المخزون",
-  "wsMemberDetails": "تفاصيل من زاد"
+  "wsMemberDetails": "تفاصيل من زاد",
+  "storeTitle": "متجري",
+  "storeSubtitle": "اختار قسم واتفرج على منتجاته في متجرك على أمازون",
+  "storeDisclosure": "روابط تابعة: زاد ممكن ياخد عمولة صغيرة من مشترياتك من غير ما تدفع أكتر",
+  "storeOpenError": "مقدرناش نفتح المتجر دلوقتي، جرّب بعد شوية",
+  "storeChipClothes": "ملابس",
+  "storeChipHome": "أدوات بيت",
+  "storeChipKitchen": "مطبخ",
+  "storeChipElectronics": "إلكترونيات",
+  "storeChipBeauty": "عناية وجمال",
+  "storeChipKids": "أطفال",
+  "storeChipGrocery": "بقالة",
+  "storeChipLabel": "تسوق {category} من متجرك",
+  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}}
 }

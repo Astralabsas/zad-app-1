@@ -7890,6 +7890,46 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get wsMemberDetails => 'تفاصيل من زاد';
+
+  @override
+  String get storeTitle => 'متجري';
+
+  @override
+  String get storeSubtitle =>
+      'اختار قسم واتفرج على منتجاته في متجرك على أمازون';
+
+  @override
+  String get storeDisclosure =>
+      'روابط تابعة: زاد ممكن ياخد عمولة صغيرة من مشترياتك من غير ما تدفع أكتر';
+
+  @override
+  String get storeOpenError => 'مقدرناش نفتح المتجر دلوقتي، جرّب بعد شوية';
+
+  @override
+  String get storeChipClothes => 'ملابس';
+
+  @override
+  String get storeChipHome => 'أدوات بيت';
+
+  @override
+  String get storeChipKitchen => 'مطبخ';
+
+  @override
+  String get storeChipElectronics => 'إلكترونيات';
+
+  @override
+  String get storeChipBeauty => 'عناية وجمال';
+
+  @override
+  String get storeChipKids => 'أطفال';
+
+  @override
+  String get storeChipGrocery => 'بقالة';
+
+  @override
+  String storeChipLabel(String category) {
+    return 'تسوق $category من متجرك';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

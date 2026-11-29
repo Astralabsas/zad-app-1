@@ -13093,6 +13093,78 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'تفاصيل من زاد'**
   String get wsMemberDetails;
+
+  /// No description provided for @storeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متجري'**
+  String get storeTitle;
+
+  /// No description provided for @storeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار قسم واتفرج على منتجاته في متجرك على أمازون'**
+  String get storeSubtitle;
+
+  /// No description provided for @storeDisclosure.
+  ///
+  /// In ar, this message translates to:
+  /// **'روابط تابعة: زاد ممكن ياخد عمولة صغيرة من مشترياتك من غير ما تدفع أكتر'**
+  String get storeDisclosure;
+
+  /// No description provided for @storeOpenError.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نفتح المتجر دلوقتي، جرّب بعد شوية'**
+  String get storeOpenError;
+
+  /// No description provided for @storeChipClothes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملابس'**
+  String get storeChipClothes;
+
+  /// No description provided for @storeChipHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات بيت'**
+  String get storeChipHome;
+
+  /// No description provided for @storeChipKitchen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطبخ'**
+  String get storeChipKitchen;
+
+  /// No description provided for @storeChipElectronics.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلكترونيات'**
+  String get storeChipElectronics;
+
+  /// No description provided for @storeChipBeauty.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناية وجمال'**
+  String get storeChipBeauty;
+
+  /// No description provided for @storeChipKids.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطفال'**
+  String get storeChipKids;
+
+  /// No description provided for @storeChipGrocery.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقالة'**
+  String get storeChipGrocery;
+
+  /// No description provided for @storeChipLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوق {category} من متجرك'**
+  String storeChipLabel(String category);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
