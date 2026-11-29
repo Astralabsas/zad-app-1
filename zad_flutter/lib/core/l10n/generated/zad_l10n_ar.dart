@@ -2987,7 +2987,7 @@ class ZadL10nAr extends ZadL10n {
       'بندوّرلك على عروض في محلاتك — اضغط تشوف اللي لقيناه';
 
   @override
-  String get sheinShop => 'تسوّق على SHEIN';
+  String get sheinShop => 'تسوق من SHEIN';
 
   @override
   String get sheinDisclosure =>
@@ -7940,6 +7940,18 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyChatOpenFile => 'فتح الملف';
+
+  @override
+  String get sheinShopSub => 'الرائج الآن وما يحتاجه بيتك';
+
+  @override
+  String get sheinReasonTrending => 'رائج';
+
+  @override
+  String get sheinReasonNeeded => 'تحتاجه';
+
+  @override
+  String get sheinOpen => 'عرض المنتج';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -8737,6 +8749,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefHomeAddMissing => 'أضفهم لقائمة التسوق';
+
+  @override
+  String get sheinShop => 'تسوق من SHEIN';
 
   @override
   String get patternLearningTitle => 'للحين أتعلّم';
@@ -11227,4 +11242,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyChatReceiptNobody => 'للحين ما استلمها أحد';
+
+  @override
+  String get sheinShopSub => 'الرائج الآن وما يحتاجه بيتك';
+
+  @override
+  String get sheinReasonTrending => 'رائج';
+
+  @override
+  String get sheinReasonNeeded => 'تحتاجه';
+
+  @override
+  String get sheinOpen => 'عرض المنتج';
 }

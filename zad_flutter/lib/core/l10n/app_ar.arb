@@ -7028,5 +7028,10 @@
   "familyChatReceiptDelivered": "وصلت لـ",
   "familyChatReceiptNobody": "لسه محدش استلمها",
   "familyChatImageFailed": "الصورة ماتحمّلتش",
-  "familyChatOpenFile": "فتح الملف"
+  "familyChatOpenFile": "فتح الملف",
+  "sheinShop": "تسوق من SHEIN",
+  "sheinShopSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinReasonTrending": "رائج",
+  "sheinReasonNeeded": "تحتاجه",
+  "sheinOpen": "عرض المنتج"
 }

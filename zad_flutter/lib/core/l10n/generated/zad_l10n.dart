@@ -5297,7 +5297,7 @@ abstract class ZadL10n {
   /// No description provided for @sheinShop.
   ///
   /// In ar, this message translates to:
-  /// **'تسوّق على SHEIN'**
+  /// **'تسوق من SHEIN'**
   String get sheinShop;
 
   /// No description provided for @sheinDisclosure.
@@ -13183,6 +13183,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'فتح الملف'**
   String get familyChatOpenFile;
+
+  /// No description provided for @sheinShopSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرائج الآن وما يحتاجه بيتك'**
+  String get sheinShopSub;
+
+  /// No description provided for @sheinReasonTrending.
+  ///
+  /// In ar, this message translates to:
+  /// **'رائج'**
+  String get sheinReasonTrending;
+
+  /// No description provided for @sheinReasonNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاجه'**
+  String get sheinReasonNeeded;
+
+  /// No description provided for @sheinOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المنتج'**
+  String get sheinOpen;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

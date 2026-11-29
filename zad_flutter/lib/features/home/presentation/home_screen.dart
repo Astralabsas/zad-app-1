@@ -40,6 +40,7 @@ import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_quick_cards.dart';
+import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
@@ -212,6 +213,7 @@ class HomeScreen extends ConsumerWidget {
               ZadAppearOnEntry(delayMs: 35, child: ZadSlots.homeNearbyStores()),
               // «تسوق من أمازون»: a card per thing the home is short of.
               const ZadAppearOnEntry(delayMs: 40, child: HomeAmazonStrip()),
+              const ZadAppearOnEntry(delayMs: 42, child: HomeSheinStrip()),
               // One native ad (owner, 15/11), between two reading sections —
               // never beside a task or a button (owner 11/11). It takes no
               // room until an ad loads, and none for subscribers, kids or

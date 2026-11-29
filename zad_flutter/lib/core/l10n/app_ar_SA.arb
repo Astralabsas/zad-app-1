@@ -885,5 +885,10 @@
   "wsMemberTasks": "{count, plural, =0{ما فيه مهام مفتوحة} =1{مهمة مفتوحة} =2{مهمتين مفتوحتين} few{{count} مهام مفتوحة} other{{count} مهمة مفتوحة}}",
   "wsOnlineNow": "متصل الحين",
   "wsLastSeenNever": "للحين ما ظهر",
-  "familyChatReceiptNobody": "للحين ما استلمها أحد"
+  "familyChatReceiptNobody": "للحين ما استلمها أحد",
+  "sheinShop": "تسوق من SHEIN",
+  "sheinShopSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinReasonTrending": "رائج",
+  "sheinReasonNeeded": "تحتاجه",
+  "sheinOpen": "عرض المنتج"
 }
