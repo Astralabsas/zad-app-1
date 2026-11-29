@@ -170,7 +170,7 @@ class HomeSheinStrip extends ConsumerWidget {
                         const SizedBox(width: ZadSpacing.sm),
                         Expanded(
                           child: Text(
-                            context.l10n.sheinShop,
+                            context.l10n.sheinBarTitle,
                             style: ZadType.titleMedium.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -180,7 +180,7 @@ class HomeSheinStrip extends ConsumerWidget {
                     ),
                     const SizedBox(height: ZadSpacing.xs),
                     Text(
-                      context.l10n.sheinShopSub,
+                      context.l10n.sheinBarSub,
                       style: ZadType.bodySmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -225,8 +225,8 @@ class _PickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final needed = pick.reason == 'needed';
     final reason = switch (pick.reason) {
-      'needed' => context.l10n.sheinReasonNeeded,
-      'trending' => context.l10n.sheinReasonTrending,
+      'needed' => context.l10n.sheinBarNeeded,
+      'trending' => context.l10n.sheinBarTrending,
       _ => '',
     };
     final price = '${pick.price} ${pick.currency}'.trim();
@@ -289,7 +289,7 @@ class _PickCard extends StatelessWidget {
                       horizontal: ZadSpacing.sm,
                     ),
                   ),
-                  child: Text(context.l10n.sheinOpen),
+                  child: Text(context.l10n.sheinBarOpen),
                 ),
               ),
             ],

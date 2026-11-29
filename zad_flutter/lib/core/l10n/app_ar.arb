@@ -7043,9 +7043,9 @@
   "familyChatReceiptNobody": "لسه محدش استلمها",
   "familyChatImageFailed": "الصورة ماتحمّلتش",
   "familyChatOpenFile": "فتح الملف",
-  "sheinShop": "تسوق من SHEIN",
-  "sheinShopSub": "الرائج الآن وما يحتاجه بيتك",
-  "sheinReasonTrending": "رائج",
-  "sheinReasonNeeded": "تحتاجه",
-  "sheinOpen": "عرض المنتج"
+  "sheinBarTitle": "تسوق من SHEIN",
+  "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinBarTrending": "رائج",
+  "sheinBarNeeded": "تحتاجه",
+  "sheinBarOpen": "عرض المنتج"
 }

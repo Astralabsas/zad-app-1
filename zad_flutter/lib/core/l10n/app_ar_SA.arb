@@ -888,9 +888,9 @@
   "storeOpenError": "ما قدرنا نفتح المتجر الحين، جرّب بعد شوي",
   "kidsSchoolToday": "جدول المدرسة اليوم",
   "familyChatReceiptNobody": "للحين ما استلمها أحد",
-  "sheinShop": "تسوق من SHEIN",
-  "sheinShopSub": "الرائج الآن وما يحتاجه بيتك",
-  "sheinReasonTrending": "رائج",
-  "sheinReasonNeeded": "تحتاجه",
-  "sheinOpen": "عرض المنتج"
+  "sheinBarTitle": "تسوق من SHEIN",
+  "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
+  "sheinBarTrending": "رائج",
+  "sheinBarNeeded": "تحتاجه",
+  "sheinBarOpen": "عرض المنتج"
 }

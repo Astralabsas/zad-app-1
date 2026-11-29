@@ -3104,9 +3104,9 @@
   "familyChatReceiptNobody": "Nobody has it yet",
   "familyChatImageFailed": "The picture did not load",
   "familyChatOpenFile": "Open file",
-  "sheinShop": "Shop on SHEIN",
-  "sheinShopSub": "Trending now and what your home needs",
-  "sheinReasonTrending": "Trending",
-  "sheinReasonNeeded": "You need it",
-  "sheinOpen": "View item"
+  "sheinBarTitle": "Shop on SHEIN",
+  "sheinBarSub": "Trending now and what your home needs",
+  "sheinBarTrending": "Trending",
+  "sheinBarNeeded": "You need it",
+  "sheinBarOpen": "View item"
 }
