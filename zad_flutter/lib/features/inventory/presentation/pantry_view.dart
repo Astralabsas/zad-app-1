@@ -390,12 +390,10 @@ class _PantryViewState extends ConsumerState<PantryView> {
       showBack: false,
       eyebrow: context.l10n.pantryWorldEyebrow(all.length),
       title: context.l10n.worldLabelInv,
-      // The headline count is the server's (zad_view_pantry); the local
-      // shortage list stays for the cards below and the shopping hand-off.
-      stateLine: context.l10n.pantryWorldState(
-        ref.watch(pantryViewProvider).value?.n('low_stock')?.toInt() ??
-            low.length,
-      ),
+      // One number for the headline and the legend: the same shortage list
+      // the cards below show (owner, 2026-11-29: «11» in the badge and a
+      // different count in the line under the title).
+      stateLine: context.l10n.pantryWorldState(low.length),
       scene: (loop) => PantryWorldScene(loop, running: low.isNotEmpty),
       zado: ZadWorldZado(
         state: low.isNotEmpty ? CompanionState.alert : CompanionState.happy,

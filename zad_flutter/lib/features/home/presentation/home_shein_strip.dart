@@ -95,7 +95,12 @@ final FutureProvider<List<SheinPick>> sheinPicksProvider =
       if (raw is! Map || raw['ok'] != true) return const <SheinPick>[];
       final items = raw['items'];
       if (items is! List) return const <SheinPick>[];
-      return <SheinPick>[for (final i in items) ?SheinPick.fromJson(i)];
+      // A pick with no picture is a blue-basket placeholder card, so it is
+      // not shown (owner, 2026-11-29): the seeded rows have no image.
+      return <SheinPick>[
+        for (final i in items)
+          if (SheinPick.fromJson(i) case final p? when p.imageUrl.isNotEmpty) p,
+      ];
     });
 
 /// Opens a pick: the SHEIN app first, its web page when the app is not there.
