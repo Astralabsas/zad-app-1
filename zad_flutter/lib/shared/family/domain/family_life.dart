@@ -53,43 +53,6 @@ enum RequestStatus {
 /// The sender id زاد's own replies carry.
 const String kZadSenderId = 'zad_ai';
 
-/// What the server says about the chat besides its messages: who has read up
-/// to when, and who is typing now (never the asker).
-@immutable
-class ChatReceipts {
-  /// Creates receipts.
-  const new({required this.reads, required this.typing});
-
-  /// Reads the `zad_chat_state` answer.
-  factory fromJson(Map<String, dynamic> json) => ChatReceipts(
-    reads: <String, DateTime>{
-      for (final r in (json['reads'] as List<dynamic>? ?? const <dynamic>[]))
-        if (r is Map && DateTime.tryParse('${r['last_read_at']}') != null)
-          '${r['member_id']}': DateTime.parse('${r['last_read_at']}'),
-    },
-    typing: <String>[
-      for (final t in (json['typing'] as List<dynamic>? ?? const <dynamic>[]))
-        '$t',
-    ],
-  );
-
-  /// Nobody has read, nobody is typing.
-  static const ChatReceipts empty = ChatReceipts(
-    reads: <String, DateTime>{},
-    typing: <String>[],
-  );
-
-  /// Member id to the moment they last opened the chat.
-  final Map<String, DateTime> reads;
-
-  /// Member ids typing now.
-  final List<String> typing;
-
-  /// True when somebody other than the sender opened the chat after [at].
-  bool readAfter(DateTime? at) =>
-      at != null && reads.values.any((r) => !r.isBefore(at));
-}
-
 /// One chat message.
 @immutable
 class FamilyMessage {

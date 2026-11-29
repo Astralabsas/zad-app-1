@@ -154,4 +154,3 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 | باقي الـ٤٣ | سليمة | شاشة متوصلة، وbackend موجود، وتست واحد على الأقل |
 
 **ماتفحصش:** وصول كل ميزة من الرئيسية، والسلوك وقت التشغيل، والكيانات اللي اتحذفت بعد ما اتعملت (ده بيغطيه `_schema/from_tables_test.ts` للجداول).
-- U3 ✅ كود (شات العيلة): إيصالات قراية ✓/✓✓، «بيكتب…»، presence متحرك (`family_chat_tab.dart`، ميجريشن `20261129210000`). المرفقات متبقية. تحقق: تست `family_chat_minor_test` و`chat_receipts_test` وSQL.

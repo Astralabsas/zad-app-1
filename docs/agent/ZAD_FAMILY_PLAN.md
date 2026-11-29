@@ -47,7 +47,7 @@ related:
 
 ## دلوقتي
 
-- **إقفال الواجهة (٢٠٢٦-١١-٢٩، صفوف U0–U4):** الفرع `feat/ui-closeout`، PR #852 (draft، مايتدمجش قبل خضرة الـCI وإذن المالك لأن فيه ميجريشنز). U0 خلصت، U1 وU3 وU4 كود خلص (مستني دمج؛ U3 من غير مرفقات)، U2 وU5 بالترتيب. حارس `test/architecture/server_contract_test.dart` بيفشل لو view في السيرفر من غير مستهلك. التفاصيل اللحظية في `SESSION_LOG.md`.
+- **إقفال الواجهة (٢٠٢٦-١١-٢٩، صفوف U0–U4):** الفرع `feat/ui-closeout`، PR #852 (draft، مايتدمجش قبل خضرة الـCI وإذن المالك لأن فيه ميجريشنز). U0 خلصت، U1 وU4 كود خلص (مستني دمج)، U2 وU3 وU5 بالترتيب. حارس `test/architecture/server_contract_test.dart` بيفشل لو view في السيرفر من غير مستهلك. التفاصيل اللحظية في `SESSION_LOG.md`.
 
 - **التطوير البرمجي اكتمل بالكامل (٢٠٢٦-١١-٢٩).** الخطوة الجاية: المالك ينشر نسخة Flutter على Google Play، وبعدها الفلاجات تتفتح تدريجياً (واحد واحد بعد قياسه).
 - **جاهزية الإطلاق (٢٠٢٦-١١-٢٩): الباك إند كله على الإنتاج.** آخر دمج #843 ⇒ تشغيل CI `46207456020` أخضر (`check` و`sql-tests` و`button-e2e` و`deploy`). اتأكد من الحي (قراية بس): آخر ميجريشن مطبقة `20261129080000_forecast_month_side_money`، وكل الدوال ACTIVE، و`zad-brain` v710 اتنشر في نفس التشغيل. `zad-core-intelligence` v405 مابتغيرش بعد نشر `kind` في `official_flyers` (النشر بيتخطى اللي bundle بتاعه ثابت). ملحوظة: حلقة نشر الـCI أبجدية فـ`zad-brain` بيتنشر قبل core؛ مابقاش فارق لأن core الجديد على الإنتاج من قبل، بس أي تغيير جاي في عقد core↔brain لازم يتنشر على مرحلتين.
@@ -207,7 +207,7 @@ related:
 | P4.7 | `[~]` | معايرة أسبوعية للأوزان من الفعلي | `backtest.ts` | تقرير قبل/بعد |
 | U1 | `[x]` كود (مستني دمج + نشر الميجريشن) | عوالم رفيعة: `WorldStatusCard` من `zad_view_pantry/pharmacy/money/family_roster` بدل الحساب المحلي، وتاب الأفراد وبروفايل الفرد من الـRoster | `zad_flutter/lib/shared/worlds`, `features/family` | `flutter test` + CI (`sql-tests`) |
 | U2 | `[ ]` | وضع الأطفال: قاعدة قاصر لشات العيلة في السيرفر، قراية RPC بدل الجداول المباشرة، جدول المدرسة، حد أمان للـPIN | مايجريشن + `family_life_remote.dart` | تست SQL + `flutter test` |
-| U3 | `[x]` كود (مرفقات متبقية) | شات العيلة واتساب-ستايل: إيصالات قراية، «بيكتب» (`family_typing_status`)، presence، مرفقات، أنيميشن (`20261129210000_family_chat_receipts.sql` + `family_chat_receipts_test.sql`؛ المرفقات متأجلة: محتاجة تخزين + قاعدة قاصر) | مايجريشن + `family_chat_tab.dart` | تست SQL + `flutter test` |
+| U3 | `[ ]` | شات العيلة واتساب-ستايل: إيصالات قراية، «بيكتب» (`family_typing_status`)، presence، مرفقات، أنيميشن | مايجريشن + `family_chat_tab.dart` | تست SQL + `flutter test` |
 | U4 | `[x]` كود (جولة أول تشغيل + مسار المقترحات؛ الكروت اليتيمة محتاجة قرار تصميم) | تنظيف: الكروت اليتيمة (`PantryGlanceCard`…`BankAccessCard`)، `ProposalsScreen` من غير مسار، جولة أول تشغيل | `features/home`, `features/proposals`, `app/shell/zad_tour.dart` | `flutter analyze` + `flutter test` |
 | U0 | `[x]` | بوابة الإعلانات: `needs_ad_credit` وشيت الإعلان + إعادة المحاولة للصوت والكاميرا والصيدلية، preload ومضاعفة الألعاب والتسبيحة، تحصين خطوة الإشعارات (٢٠٢٦-١١-٢٩) | `shared/quota`, `shared/companion`, `features/onboarding` | `flutter test` ٨٧٧ ✓ |
 | U5 | `[x]` كود (شريطين `HomeViewStrip`/`HouseViewStrip`، 40add5f7) | وصّل `zad_view_home` و`zad_view_house` بالرئيسية وبيتي (دين مسجّل في `tool/server_contract.json`، يتشال لما يتوصّلوا) | `features/home`, `features/household` | `server_contract_test` |
@@ -231,4 +231,3 @@ related:
 - ٢٠٢٦-١١-٢٩: P3.5 أنواع «شهر» و«فلوس جانبية» في `zad_forecasts` (ميجريشن `20261129080000`)، بتست قبل/بعد على الأنواع القديمة.
 - ٢٠٢٦-١١-٢٩: التطوير البرمجي اكتمل. P4.2 موصّل في `zad-brain` خلف `ZAD_LAYERED_SOLVE` (مقفول، الرجوع `planOnBudget`)، و`zad_memory_hybrid_search` موصّل خلف `ZAD_HYBRID_MEMORY` (مقفول). P3.3 وP3.9–P3.11 اتأجّلوا بقرار المالك.
 - ٢٠٢٦-١١-٢٩: P4.1 (قياس ٣ تشغيلات للـprobe الموجود: ١٥٩–٢٥٩ms، RSS +~٧٠MB)، P4.3 (`memberWallets.ts` دوال صافية، من غير ميجريشن)، P4.4/P4.5 (`utilityBills.ts` و`seasonMultipliers.ts`؛ الشرايح بتتمرر كبيانات، مفيش أسعار حقيقية لسه)، P4.7 (`calibrateWeeklyWeights` في `backtest.ts`). كلها `[~]`: صافية مش موصّلة، ومحتاجة بيانات حقيقية. P3.8 لسه.
-- ٢٠٢٦-١١-٢٩: U3 شات العيلة: إيصالات قراية و«بيكتب» و presence متحرك (ميجريشن `20261129210000` + تست SQL في CI). المرفقات متبقية.

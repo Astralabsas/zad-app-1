@@ -48,71 +48,11 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
   final TextEditingController _text = TextEditingController();
   bool _quickReplies = false;
   String? _pickerFor;
-  ChatReceipts _receipts = ChatReceipts.empty;
-  Timer? _poll;
-  Timer? _typingStop;
-  bool _typing = false;
-  int _readCount = -1;
-
-  late final FamilyLifeController _life;
-
-  @override
-  void initState() {
-    super.initState();
-    _life = ref.read(familyLifeControllerProvider.notifier);
-    _text.addListener(_onTyping);
-    _poll = Timer.periodic(const Duration(seconds: 4), (_) => _pull());
-    unawaited(_pull());
-  }
 
   @override
   void dispose() {
-    _poll?.cancel();
-    _typingStop?.cancel();
-    _text
-      ..removeListener(_onTyping)
-      ..dispose();
-    if (_typing) {
-      try {
-        unawaited(_life.setTyping(typing: false));
-      } on Object {
-        // The controller went first; the server lets typing lapse anyway.
-      }
-    }
+    _text.dispose();
     super.dispose();
-  }
-
-  /// Reads who has read and who is typing; the server decides both.
-  Future<void> _pull() async {
-    final next = await _life.chatReceipts();
-    if (!mounted) return;
-    final same =
-        next.typing.join(',') == _receipts.typing.join(',') &&
-        next.reads.length == _receipts.reads.length &&
-        next.reads.entries.every((e) => _receipts.reads[e.key] == e.value);
-    if (!same) setState(() => _receipts = next);
-  }
-
-  /// "Typing…" goes out once, then lapses on its own a few seconds after the
-  /// last key (the server lets it expire too).
-  void _onTyping() {
-    if (_text.text.isEmpty) {
-      _stopTyping();
-      return;
-    }
-    if (!_typing) {
-      _typing = true;
-      unawaited(_life.setTyping(typing: true));
-    }
-    _typingStop?.cancel();
-    _typingStop = Timer(const Duration(seconds: 3), _stopTyping);
-  }
-
-  void _stopTyping() {
-    _typingStop?.cancel();
-    if (!_typing) return;
-    _typing = false;
-    unawaited(_life.setTyping(typing: false));
   }
 
   Future<void> _send([String? preset]) async {
@@ -133,17 +73,6 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
         if (m.id != widget.me.id && m.isOnlineAt(now)) m,
     ];
     final messages = view.messages.reversed.toList();
-    // Opening the chat, or a message landing while it is open, counts as read.
-    if (messages.length != _readCount) {
-      _readCount = messages.length;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) unawaited(_life.markChatRead());
-      });
-    }
-    final typingNames = <String>[
-      for (final m in members)
-        if (_receipts.typing.contains(m.id)) m.alias,
-    ];
     // What was already on screen stays still; only an arrival moves.
     final fresh = _seen.isEmpty
         ? const <String>{}
@@ -156,46 +85,40 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
     return Column(
       children: <Widget>[
         const FamilyChatConsentStrip(),
-        AnimatedSize(
-          duration: ZadDuration.quick,
-          curve: ZadCurves.standard,
-          alignment: Alignment.topCenter,
-          child: online.isEmpty
-              ? const SizedBox(width: double.infinity)
-              : Container(
-                  width: double.infinity,
-                  color: ZadWorldColors.family.withValues(alpha: 0.05),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ZadSpacing.lg,
-                    vertical: 6,
-                  ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: <Widget>[
-                        for (final m in online) ...<Widget>[
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: ZadColors.green600,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: ZadSpacing.xs),
-                          Text(
-                            m.alias,
-                            style: ZadType.labelSmall.copyWith(
-                              color: ZadColors.inkMuted,
-                            ),
-                          ),
-                          const SizedBox(width: ZadSpacing.sm),
-                        ],
-                      ],
+        if (online.isNotEmpty)
+          Container(
+            width: double.infinity,
+            color: ZadWorldColors.family.withValues(alpha: 0.05),
+            padding: const EdgeInsets.symmetric(
+              horizontal: ZadSpacing.lg,
+              vertical: 6,
+            ),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: <Widget>[
+                  for (final m in online) ...<Widget>[
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: ZadColors.green600,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                ),
-        ),
+                    const SizedBox(width: ZadSpacing.xs),
+                    Text(
+                      m.alias,
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(width: ZadSpacing.sm),
+                  ],
+                ],
+              ),
+            ),
+          ),
         Expanded(
           child: messages.isEmpty
               ? Center(
@@ -267,7 +190,6 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                             members: members,
                             me: widget.me,
                             pickerOpen: _pickerFor == msg.id,
-                            read: _receipts.readAfter(msg.createdAt),
                             onTogglePicker: () => setState(
                               () => _pickerFor = _pickerFor == msg.id
                                   ? null
@@ -278,28 +200,6 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                       ),
                     );
                   },
-                ),
-        ),
-        AnimatedSize(
-          duration: ZadDuration.quick,
-          curve: ZadCurves.standard,
-          alignment: Alignment.bottomCenter,
-          child: typingNames.isEmpty
-              ? const SizedBox(width: double.infinity)
-              : Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ZadSpacing.lg,
-                    vertical: ZadSpacing.xs,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      '${typingNames.join('، ')} بيكتب…',
-                      style: ZadType.labelSmall.copyWith(
-                        color: ZadWorldColors.family,
-                      ),
-                    ),
-                  ),
                 ),
         ),
         _Composer(
@@ -403,16 +303,12 @@ class _MessageRow extends ConsumerWidget {
     required this.me,
     required this.pickerOpen,
     required this.onTogglePicker,
-    this.read = false,
   });
 
   final FamilyMessage message;
   final List<FamilyMember> members;
   final FamilyMember me;
   final bool pickerOpen;
-
-  /// Somebody else opened the chat after this message (my messages only).
-  final bool read;
   final VoidCallback onTogglePicker;
 
   @override
@@ -443,7 +339,6 @@ class _MessageRow extends ConsumerWidget {
         minor: me.role == FamilyRole.child,
         pickerOpen: pickerOpen,
         onTogglePicker: onTogglePicker,
-        read: read,
       ),
     };
     final reactions = message.reactionCounts;
@@ -525,16 +420,12 @@ class _TextBubble extends ConsumerWidget {
     required this.minor,
     required this.pickerOpen,
     required this.onTogglePicker,
-    this.read = false,
   });
 
   final FamilyMessage message;
   final String alias;
   final bool isMe;
   final bool isAi;
-
-  /// Read by someone: the tick turns into two, in the family's colour.
-  final bool read;
 
   /// A child cannot pin (the server refuses it too).
   final bool minor;
@@ -649,15 +540,7 @@ class _TextBubble extends ConsumerWidget {
                     ),
                     if (isMe) ...<Widget>[
                       const SizedBox(width: 3),
-                      AnimatedSwitcher(
-                        duration: ZadDuration.quick,
-                        child: Icon(
-                          read ? ZadIcons.markAllRead : ZadIcons.sent,
-                          key: ValueKey<bool>(read),
-                          size: 12,
-                          color: read ? ZadColors.mint100 : muted,
-                        ),
-                      ),
+                      Icon(ZadIcons.markAllRead, size: 12, color: muted),
                     ],
                   ],
                 ),
