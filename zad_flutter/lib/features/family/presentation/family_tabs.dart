@@ -22,6 +22,7 @@ import 'package:zad/features/family/presentation/chore_planning.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/features/family/presentation/school_timetable_editor.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -808,6 +809,10 @@ class _MemberSheet extends ConsumerWidget {
               followsAutomatically:
                   viewerIsAdmin && member.role == FamilyRole.child,
             ),
+          ],
+          if (viewerIsAdmin && member.role == FamilyRole.child) ...<Widget>[
+            const SizedBox(height: ZadSpacing.xl),
+            SchoolTimetableEditor(memberId: member.id),
           ],
           const SizedBox(height: ZadSpacing.xl),
           _SheetSection(

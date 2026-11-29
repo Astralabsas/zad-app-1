@@ -8087,4 +8087,25 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyChatOpenFile => 'Open file';
+
+  @override
+  String get schoolTimetableTitle => 'School timetable';
+
+  @override
+  String get schoolTimetableEmpty => 'No lessons yet';
+
+  @override
+  String get schoolTimetableAdd => 'Add a lesson';
+
+  @override
+  String get schoolSubjectLabel => 'Subject';
+
+  @override
+  String get schoolRoomLabel => 'Room (optional)';
+
+  @override
+  String get schoolSlotFailed => 'The lesson was not saved, try again';
+
+  @override
+  String get schoolDayLabel => 'Day';
 }

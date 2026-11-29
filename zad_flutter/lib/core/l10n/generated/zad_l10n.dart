@@ -13261,6 +13261,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'فتح الملف'**
   String get familyChatOpenFile;
+
+  /// No description provided for @schoolTimetableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول المدرسة'**
+  String get schoolTimetableTitle;
+
+  /// No description provided for @schoolTimetableEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حصص'**
+  String get schoolTimetableEmpty;
+
+  /// No description provided for @schoolTimetableAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة حصة'**
+  String get schoolTimetableAdd;
+
+  /// No description provided for @schoolSubjectLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get schoolSubjectLabel;
+
+  /// No description provided for @schoolRoomLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفصل (اختياري)'**
+  String get schoolRoomLabel;
+
+  /// No description provided for @schoolSlotFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماحفظتش الحصة، جرّب تاني'**
+  String get schoolSlotFailed;
+
+  /// No description provided for @schoolDayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get schoolDayLabel;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

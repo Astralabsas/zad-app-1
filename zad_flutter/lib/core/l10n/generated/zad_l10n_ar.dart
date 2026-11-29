@@ -7983,6 +7983,27 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyChatOpenFile => 'فتح الملف';
+
+  @override
+  String get schoolTimetableTitle => 'جدول المدرسة';
+
+  @override
+  String get schoolTimetableEmpty => 'لسه مفيش حصص';
+
+  @override
+  String get schoolTimetableAdd => 'إضافة حصة';
+
+  @override
+  String get schoolSubjectLabel => 'المادة';
+
+  @override
+  String get schoolRoomLabel => 'الفصل (اختياري)';
+
+  @override
+  String get schoolSlotFailed => 'ماحفظتش الحصة، جرّب تاني';
+
+  @override
+  String get schoolDayLabel => 'اليوم';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
