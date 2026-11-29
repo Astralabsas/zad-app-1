@@ -34,6 +34,19 @@ Deno.test("report: one line per judged kind, honest about thin data", () => {
   assertStringIncludes(d.message, "هيخلص: 3 حكم بس");
 });
 
+Deno.test("report: month and side-income kinds get Arabic labels, not raw keys", () => {
+  const d = decideForecastReport(
+    { month_spend: c(6, 62), side_income: c(2, 50) },
+    NOW,
+    null,
+  );
+  assertEquals(d.send, true);
+  assertStringIncludes(d.message, "صرف الشهر: 62٪");
+  assertStringIncludes(d.message, "فلوس جانبية: 2 حكم بس");
+  assertEquals(d.message.includes("month_spend"), false);
+  assertEquals(d.message.includes("side_income"), false);
+});
+
 Deno.test("report: nothing judged => nothing sent; sent within 6 days => not again", () => {
   assertEquals(decideForecastReport({}, NOW, null).reason, "no_data");
   assertEquals(decideForecastReport(null, NOW, null).send, false);
