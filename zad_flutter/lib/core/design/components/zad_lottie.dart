@@ -10,12 +10,7 @@ import 'package:lottie/lottie.dart';
 /// A square Lottie of [size] logical pixels.
 class ZadLottie extends StatelessWidget {
   /// Creates the animation at [asset], drawn [size] by [size].
-  const new(
-    this.asset, {
-    required this.size,
-    this.fallback,
-    super.key,
-  });
+  const new(this.asset, {required this.size, this.fallback, super.key});
 
   /// The asset path, e.g. `assets/lottie/lottie_empty_chat.json`.
   final String asset;

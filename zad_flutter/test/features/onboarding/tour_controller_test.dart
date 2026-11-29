@@ -38,18 +38,16 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  ProviderContainer fresh({
-    bool signedIn = true,
-    bool kids = false,
-  }) => ProviderContainer(
-    overrides: [
-      localStoreProvider.overrideWithValue(store),
-      sessionControllerProvider.overrideWith(
-        signedIn ? _SignedIn.new : _SignedOut.new,
-      ),
-      kidsModeActiveProvider.overrideWithValue(kids),
-    ],
-  );
+  ProviderContainer fresh({bool signedIn = true, bool kids = false}) =>
+      ProviderContainer(
+        overrides: [
+          localStoreProvider.overrideWithValue(store),
+          sessionControllerProvider.overrideWith(
+            signedIn ? _SignedIn.new : _SignedOut.new,
+          ),
+          kidsModeActiveProvider.overrideWithValue(kids),
+        ],
+      );
 
   test('a new phone has no tour due', () {
     final container = fresh();

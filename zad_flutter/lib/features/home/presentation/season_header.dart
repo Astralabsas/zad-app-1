@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/presentation/campaign_banner.dart';
+import 'package:zad/features/home/presentation/pines_decor.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 
 /// The layer, or nothing on a day without an occasion.
@@ -56,6 +57,8 @@ class SeasonHeaderLayer extends ConsumerWidget {
               still: still,
               ink: Color.lerp(primary, Colors.white, 0.25),
             ),
+          if (c.decor == CampaignDecor.pines)
+            PinesDecor(tint: primary, still: still),
         ],
       ),
     );
