@@ -7993,4 +7993,54 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get wsMemberDetails => 'From Zad';
+
+  @override
+  String get familyChatAttachTooBig => 'The file is over 10 MB';
+
+  @override
+  String get familyChatAttachFailed =>
+      'The attachment was not sent. Check your connection and try again.';
+
+  @override
+  String get familyChatPhoto => 'Photo';
+
+  @override
+  String get familyChatFile => 'File';
+
+  @override
+  String familyChatTypingOne(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String familyChatTypingMany(int count) {
+    return '$count people are typing…';
+  }
+
+  @override
+  String get familyChatTickSent => 'Sent';
+
+  @override
+  String get familyChatTickDelivered => 'Delivered';
+
+  @override
+  String get familyChatTickRead => 'Read';
+
+  @override
+  String get familyChatReceiptsTitle => 'Message details';
+
+  @override
+  String get familyChatReceiptRead => 'Read by';
+
+  @override
+  String get familyChatReceiptDelivered => 'Delivered to';
+
+  @override
+  String get familyChatReceiptNobody => 'Nobody has it yet';
+
+  @override
+  String get familyChatImageFailed => 'The picture did not load';
+
+  @override
+  String get familyChatOpenFile => 'Open file';
 }
