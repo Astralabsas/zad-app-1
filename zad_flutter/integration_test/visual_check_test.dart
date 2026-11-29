@@ -11,6 +11,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
+import 'package:zad/app/wiring/zad_wiring.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
@@ -22,6 +23,8 @@ void main() {
   final harness = ShellHarness();
 
   setUpAll(() async {
+    // Unit tests get this from test/flutter_test_config.dart; this runs apart.
+    wireZad();
     tz_data.initializeTimeZones();
     await initializeDateFormatting('ar');
     await harness.open();
