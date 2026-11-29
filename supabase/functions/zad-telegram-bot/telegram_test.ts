@@ -10,7 +10,7 @@ import {
   duplicateProposalKeyboard, duplicateProposalMessage,
   notificationReviewMessage,
   adCreditKeyboard,
-  proactiveDismissKeyboard, parseProactiveDismissCallback, parseProactiveReplyCallback, arabicDays, proactiveDismissReply, amazonLinkButtons } from "./telegram.ts";
+  proactiveDismissKeyboard, parseProactiveDismissCallback, parseProactiveReplyCallback, arabicDays, proactiveDismissReply, amazonLinkButtons, sheinLinkButtons } from "./telegram.ts";
 
 Deno.test("normalizeBindingCode uppercases a valid code", () => {
   assertEquals(normalizeBindingCode("abcd1234"), "ABCD1234");
@@ -930,4 +930,25 @@ Deno.test("the food-profile question: only when nothing is known, at most once i
   assertEquals(foodProfileQuestionDue(0, "2026-10-20T20:00:00Z", now), false);
   assertEquals(foodProfileQuestionDue(0, "2026-10-14T20:00:00Z", now), true);
   assert(FOOD_PROFILE_QUESTION.includes("حساسية"));
+});
+
+Deno.test("sheinLinkButtons turns a SHEIN dashboard link into an open-the-app button and leaves other links alone", () => {
+  const link = "https://onelink.shein.com/60/67x9gydalfpz?ismg_ol=4TYBWTPjnSB_01_KOC-C";
+  const out = sheinLinkButtons(`- علب تخزين — SHEIN — ${link}\nالسعر على الصفحة`);
+  assertEquals(out.rows, [[{ text: "🛍️ افتحه على SHEIN", url: link }]]);
+  assertEquals(out.text.includes("onelink"), false);
+  const plain = "خد من هنا https://ar.shein.com/p-1.html";
+  assertEquals(sheinLinkButtons(plain), { text: plain, rows: [] });
+});
+
+Deno.test("sheinLinkButtons also takes a template-composed link on a SHEIN product line, URL-encoded as it came", () => {
+  const link = "https://aff.example/go?c=EGCODE&u=https%3A%2F%2Far.shein.com%2Fpdsearch%2F%D9%81";
+  const out = sheinLinkButtons(`- بحث فستان — SHEIN — ${link}\nمن غير أسعار`);
+  assertEquals(out.rows, [[{ text: "🛍️ افتحه على SHEIN", url: link }]]);
+  assertEquals(out.text.includes("aff.example"), false);
+  // a plain SHEIN page on a product line is not a button; neither is a link on a line that is not a SHEIN product line
+  const plain = "- فستان — SHEIN — https://ar.shein.com/p-1.html";
+  assertEquals(sheinLinkButtons(plain), { text: plain, rows: [] });
+  const other = "شوف https://aff.example/go?u=1";
+  assertEquals(sheinLinkButtons(other), { text: other, rows: [] });
 });

@@ -1340,6 +1340,28 @@
     "updated_at",
     "user_id"
   ],
+  "zad_shein_affiliate_config": [
+    "country",
+    "is_active",
+    "link_template",
+    "store_code",
+    "updated_at"
+  ],
+  "zad_shein_products": [
+    "affiliate_url",
+    "category",
+    "country",
+    "created_at",
+    "currency",
+    "id",
+    "image_url",
+    "is_active",
+    "need_keywords",
+    "price",
+    "raw_url",
+    "title",
+    "trending_rank"
+  ],
   "zad_shopping_list": [
     "created_at",
     "estimated_price",
