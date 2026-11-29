@@ -17,7 +17,6 @@ import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
-import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -90,7 +89,6 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
               // small phone) keeps the chips and the world instead.
               if (MediaQuery.sizeOf(context).height >= 640)
                 const WorldSceneCanvas(scene: HouseholdWorldScene.new),
-              const HouseViewStrip(),
               // The four sections are worlds of their own (each paints its
               // own scene and title), so this is only the way between them:
               // a chip in each world's colour, then the two worlds the

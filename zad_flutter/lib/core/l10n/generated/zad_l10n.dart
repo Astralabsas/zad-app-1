@@ -12962,12 +12962,6 @@ abstract class ZadL10n {
   /// **'{count, plural, =1{جرعة فاتت آخر ٧ أيام} =2{جرعتين فاتوا آخر ٧ أيام} few{{count} جرعات فاتت آخر ٧ أيام} other{{count} جرعة فاتت آخر ٧ أيام}}'**
   String wsMissed7d(int count);
 
-  /// World status strip.
-  ///
-  /// In ar, this message translates to:
-  /// **'الجاي: {title}'**
-  String wsNextAppointment(String title);
-
   /// World status card.
   ///
   /// In ar, this message translates to:

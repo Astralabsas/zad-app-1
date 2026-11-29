@@ -7866,11 +7866,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String wsNextAppointment(String title) {
-    return 'Next: $title';
-  }
-
-  @override
   String wsNextDose(String name) {
     return 'Next dose: $name';
   }

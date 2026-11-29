@@ -58,6 +58,8 @@
     "zad_voice"
   ],
   "server_only": {
-    "zad_view_family_home": "U1: members[] is consumed through zad_view_family_roster (same card); the home view stays for the bot/other clients until a family-home screen needs it."
+    "zad_view_family_home": "U1: members[] is consumed through zad_view_family_roster (same card); the home view stays for the bot/other clients until a family-home screen needs it.",
+    "zad_view_home": "DEBT (U5): the home screen should render this view (today it is built from local providers); wire it, then delete this line.",
+    "zad_view_house": "DEBT (U5): the household screen should render this view; wire it, then delete this line."
   }
 }
