@@ -14,7 +14,10 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/companion/data/game_reward_remote.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -22,6 +25,8 @@ import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/data/tasbiha_remote.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
 
+import '../../shared/companion/companion_fakes.dart' show SignedIn;
+import '../../shared/companion/games_kit.dart' show FakeRewarded;
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
 
@@ -74,7 +79,11 @@ class _FakeReward implements GameRewardClient {
   Future<Object?> rpc(String fn, Map<String, Object?> params) async {
     expect(fn, 'zad_game_reward');
     calls.add(params);
-    return <String, Object?>{'granted': 1, 'remaining_today': 5};
+    return <String, Object?>{
+      'granted': 1,
+      'remaining_today': 5,
+      'doubled': params['p_doubled'] == true,
+    };
   }
 }
 
@@ -97,7 +106,14 @@ List<Override> _overrides(
   _FakeRemote remote,
   _FakeReward reward, {
   DateTime? now,
+  RewardedAds? ads,
+  bool adsAllowed = false,
 }) => <Override>[
+  if (ads != null) ...<Override>[
+    rewardedAdsProvider.overrideWithValue(ads),
+    sessionControllerProvider.overrideWith(SignedIn.new),
+  ],
+  adsAllowedProvider.overrideWithValue(adsAllowed),
   familyControllerProvider.overrideWith(QuietFamily.new),
   localRemindersProvider.overrideWith(QuietReminders.new),
   accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
@@ -188,6 +204,62 @@ void main() {
     ]);
     expect(find.text('+1 بذور'), findsOneWidget);
     // Let the controller's flush and the message timers finish.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a wird offers «ضاعف ببذور», with a rewarded ad', (tester) async {
+    _phone(tester);
+    final reward = _FakeReward();
+    final ads = FakeRewarded();
+    final remote = _FakeRemote(<GardenTree>[
+      const GardenTree(id: 't', familyId: '', userId: 'u1'),
+    ]);
+    await tester.pumpWidget(
+      _app(_overrides(remote, reward, ads: ads, adsAllowed: true)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final bead = find.byKey(const ValueKey<String>('tasbiha-bead'));
+    final double = find.byKey(const ValueKey<String>('tasbiha-double'));
+    for (var i = 0; i < 32; i++) {
+      await tester.tap(bead);
+    }
+    await tester.pump();
+    expect(double, findsNothing, reason: 'no wird yet');
+    await tester.tap(bead);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(double, findsOneWidget);
+
+    await tester.tap(double);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(ads.watched, 1);
+    expect(reward.calls.map((c) => c['p_doubled']), <bool>[false, true]);
+    // Doubled: the offer is gone.
+    expect(double, findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('no «ضاعف ببذور» where ads are not allowed', (tester) async {
+    _phone(tester);
+    final reward = _FakeReward();
+    final remote = _FakeRemote(<GardenTree>[
+      const GardenTree(id: 't', familyId: '', userId: 'u1'),
+    ]);
+    await tester.pumpWidget(_app(_overrides(remote, reward)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final bead = find.byKey(const ValueKey<String>('tasbiha-bead'));
+    for (var i = 0; i < 33; i++) {
+      await tester.tap(bead);
+    }
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(reward.calls, hasLength(1));
+    expect(find.byKey(const ValueKey<String>('tasbiha-double')), findsNothing);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpWidget(const SizedBox());
   });

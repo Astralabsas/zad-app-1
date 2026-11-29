@@ -34,7 +34,12 @@ const List<Duration> rewardRereads = <Duration>[
 /// The button, or nothing.
 class WatchAdButton extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({super.key});
+  const new({this.onEarned, super.key});
+
+  /// Called when AdMob counted the reward, so the screen can run the request
+  /// that was refused again without the customer redoing it
+  /// (`retryAfterAd`). The balance itself still arrives through the server.
+  final VoidCallback? onEarned;
 
   @override
   ConsumerState<WatchAdButton> createState() => _WatchAdButtonState();
@@ -89,6 +94,7 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
       };
     });
     if (outcome == RewardedOutcome.earned) {
+      widget.onEarned?.call();
       for (final d in rewardRereads) {
         _later(d, () => ref.invalidate(attemptsBalanceProvider));
       }

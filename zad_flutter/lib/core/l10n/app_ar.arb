@@ -900,6 +900,14 @@
   "voiceSheetDenied": "امنح التطبيق إذن استخدام الميكروفون",
   "voiceSheetFailed": "حدث خطأ في التعرف على الصوت",
   "voiceSheetOutToday": "خلصت أسئلتك الصوتية — ٣ كل ساعتين، وبترجع لوحدها",
+  "voiceOutOfAttempts": "محاولاتك خلصت — شاهد إعلان وهحوّل تسجيلك من غير ما تعيده.",
+  "@voiceOutOfAttempts": {
+    "description": "Chat composer: voice refused, balance empty; an ad retries the clip."
+  },
+  "voiceSheetOutOfAttempts": "محاولاتك خلصت — شاهد إعلان وهكمّل من غير ما تعيد",
+  "@voiceSheetOutOfAttempts": {
+    "description": "Voice sheet: balance empty; an ad retries the clip."
+  },
   "voiceSheetTooShort": "لم أسمع كلامًا واضحًا، حاول مرة أخرى",
   "voiceSheetBrainDown": "ماقدرتش أوصل لعقل زاد دلوقتي",
   "voiceSpeaking": "زاد بيتكلم…",
@@ -4301,6 +4309,14 @@
   "gameAdUnavailable": "مفيش إعلان متاح دلوقتي",
   "@gameAdUnavailable": {
     "description": "Game end card: the ad did not play."
+  },
+  "gameAdDismissed": "الإعلان اتقفل قبل ما يخلص — اتفرج للآخر عشان البذور تتضاعف",
+  "@gameAdDismissed": {
+    "description": "Game end card: the double-seeds ad was closed early."
+  },
+  "gameAdFailed": "الإعلان ماتحمّلش. جرّب كمان شوية",
+  "@gameAdFailed": {
+    "description": "Game end card: the ad did not load."
   },
   "gameAgain": "جولة تانية",
   "@gameAgain": {

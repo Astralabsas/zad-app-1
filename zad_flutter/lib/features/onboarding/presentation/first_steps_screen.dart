@@ -33,7 +33,11 @@ class FirstStepsScreen extends ConsumerStatefulWidget {
   ConsumerState<FirstStepsScreen> createState() => _FirstStepsState();
 }
 
-class _FirstStepsState extends ConsumerState<FirstStepsScreen> {
+class _FirstStepsState extends ConsumerState<FirstStepsScreen>
+    with WidgetsBindingObserver {
+  /// The system prompt never hangs the step: past this, it counts as refused.
+  static const _askTimeout = Duration(seconds: 20);
+
   bool _notificationsOn = false;
   bool _asking = false;
   bool _telegramDone = false;
@@ -41,8 +45,23 @@ class _FirstStepsState extends ConsumerState<FirstStepsScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _log('onboarding.steps_shown');
     unawaited(_readNotifications());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back from system settings: the permission may have changed there.
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_readNotifications());
+    }
   }
 
   void _log(String name) =>
@@ -50,7 +69,7 @@ class _FirstStepsState extends ConsumerState<FirstStepsScreen> {
 
   Future<void> _readNotifications() async {
     final on = await ZadScreens.notificationsAllowed(ref);
-    if (!mounted || !on) return;
+    if (!mounted || !on || _notificationsOn) return;
     setState(() => _notificationsOn = true);
     // Allowed before this screen (the shell asks at first open): without
     // this the step left no trace, and «notifications_on» read zero for ten
@@ -77,12 +96,23 @@ class _FirstStepsState extends ConsumerState<FirstStepsScreen> {
   Future<void> _askNotifications() async {
     if (_asking) return;
     setState(() => _asking = true);
-    final on = await ZadScreens.askNotifications(ref);
-    if (!mounted) return;
-    setState(() {
-      _asking = false;
-      _notificationsOn = on;
-    });
+    var on = false;
+    try {
+      // The async wrapper makes this a plain Future<bool> (so `onTimeout` type-checks)
+      // and turns a synchronous throw into a failed future.
+      Future<bool> ask() async => await ZadScreens.askNotifications(ref);
+      on = await ask().timeout(_askTimeout, onTimeout: () => false);
+    } on Object catch (e, s) {
+      // A failed prompt must not strand the step: log it and carry on.
+      debugPrint('first steps: notifications ask failed: $e\n$s');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _asking = false;
+          _notificationsOn = _notificationsOn || on;
+        });
+      }
+    }
     if (on) _log('onboarding.notifications_on');
   }
 

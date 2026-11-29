@@ -185,6 +185,14 @@ class AgentLock {
   /// premium-only feature are not for sale by ad.
   bool get adCanHelp => reason != 'quota_exhausted' && reason != 'premium_only';
 
+  /// The daily free cap's refusal: HTTP 200 `{rate_limited: true,
+  /// needs_ad_credit: true, reply}` with no `entitlement` block
+  /// (`zad-brain/index.ts`). An ad is the way out.
+  static const String needsAdCredit = 'needs_ad_credit';
+
+  /// Whether this is the daily-cap lock, not an `entitlement` refusal.
+  bool get isDailyCap => reason == needsAdCredit;
+
   /// Round-trips through the cache.
   Map<String, dynamic> toJson() => <String, dynamic>{
     'allowed': false,
@@ -215,7 +223,11 @@ class AgentTurn {
     proposals: _list(json['proposals'], AgentProposal.fromJson),
     memoryAvailable: _list(json['memory_available'], AgentMemory.fromJson),
     appCommands: _list(json['app_commands'], AgentAppCommand.fromJson),
-    lock: AgentLock.fromJson(json['entitlement']),
+    lock:
+        AgentLock.fromJson(json['entitlement']) ??
+        (json['needs_ad_credit'] == true
+            ? const AgentLock(reason: AgentLock.needsAdCredit)
+            : null),
     specialist: switch (json['specialist']) {
       // "general" is the absence of a specialist, not one of them — showing a
       // badge for it would put a label on every ordinary message.

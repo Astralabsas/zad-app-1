@@ -23,9 +23,12 @@ import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
@@ -107,6 +110,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _flash = false;
   bool _permanentlyDenied = false;
 
+  /// The photo the server refused for want of attempts, kept so an ad can pay
+  /// for it and it is read again without a second shot.
+  Uint8List? _refusedImage;
+  CameraMode? _refusedMode;
+
   String _money(double v) {
     final country = ref.read(settingsRepositoryProvider).cached()?.country;
     final symbol = marketFor(country)?.currencySymbol ?? '';
@@ -158,50 +166,91 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   }
 
   Future<void> _analyze(Uint8List bytes) async {
-    final userId = ref.read(signedInUserIdProvider)() ?? '';
+    _refusedImage = null;
     try {
-      switch (_mode) {
-        case CameraMode.pharmacy:
-          final med = await ref
-              .read(visionScannerProvider)
-              .medicine(userId: userId, image: bytes);
-          if (med != null && med.name.trim().isNotEmpty) {
-            unawaited(HapticFeedback.mediumImpact());
-            _say('تم التعرف على: ${med.name}');
-            if (mounted) unawaited(_confirmMedicine(med));
-          } else {
-            _say('تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح');
-          }
-        case CameraMode.inventory:
-          final items = await ref
-              .read(visionScannerProvider)
-              .pantry(userId: userId, image: bytes);
-          if (items.isNotEmpty) {
-            unawaited(HapticFeedback.mediumImpact());
-            _say('تم استخراج ${items.length} منتج! راجعها وأكّد');
-            if (mounted) unawaited(_confirmPantry(items));
-          } else {
-            _say(
-              'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، '
-              'أو أضفها يدوياً',
-            );
-          }
-        case CameraMode.receipt:
-          final receipt = await ref
-              .read(receiptScannerProvider)
-              .scan(userId: userId, image: bytes);
-          // A silent "0" save is worse than an error.
-          if (receipt.total > 0 || receipt.items.isNotEmpty) {
-            unawaited(HapticFeedback.mediumImpact());
-            _say('تم استخراج فاتورة ${receipt.storeName}! راجعها وأكّد');
-            if (mounted) unawaited(_confirmReceipt(receipt));
-          } else {
-            _say('لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح');
-            if (mounted) unawaited(_receiptError());
-          }
-      }
-    } on Object {
-      _say('حدث خطأ أثناء التحليل. جرب مرة أخرى');
+      await _read(bytes);
+    } on Object catch (error) {
+      _failed(error, bytes);
+    }
+  }
+
+  /// The balance ran out: the server's own words, and the ad that pays for
+  /// this photo. Any other failure keeps the generic line.
+  void _failed(Object error, Uint8List bytes) {
+    final refusal = serverRefusal(error);
+    if (refusal != null && refusal.outOfAttempts) {
+      if (!mounted) return;
+      setState(() {
+        _refusedImage = bytes;
+        _refusedMode = _mode;
+        _status = refusal.message;
+      });
+      return;
+    }
+    _say('حدث خطأ أثناء التحليل. جرب مرة أخرى');
+  }
+
+  /// After the ad: reads the kept photo again, once the reward has landed.
+  Future<void> _retryRefused() async {
+    final bytes = _refusedImage;
+    final mode = _refusedMode;
+    if (bytes == null || mode == null || _analyzing) return;
+    setState(() {
+      _mode = mode;
+      _refusedImage = null;
+      _analyzing = true;
+      _status = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+    });
+    try {
+      await retryAfterAd<void>(run: () => _read(bytes));
+    } on Object catch (error) {
+      _failed(error, bytes);
+    }
+    if (mounted) setState(() => _analyzing = false);
+  }
+
+  /// Reads [bytes] in the current mode; throws what the server refused with.
+  Future<void> _read(Uint8List bytes) async {
+    final userId = ref.read(signedInUserIdProvider)() ?? '';
+    switch (_mode) {
+      case CameraMode.pharmacy:
+        final med = await ref
+            .read(visionScannerProvider)
+            .medicine(userId: userId, image: bytes);
+        if (med != null && med.name.trim().isNotEmpty) {
+          unawaited(HapticFeedback.mediumImpact());
+          _say('تم التعرف على: ${med.name}');
+          if (mounted) unawaited(_confirmMedicine(med));
+        } else {
+          _say('تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح');
+        }
+      case CameraMode.inventory:
+        final items = await ref
+            .read(visionScannerProvider)
+            .pantry(userId: userId, image: bytes);
+        if (items.isNotEmpty) {
+          unawaited(HapticFeedback.mediumImpact());
+          _say('تم استخراج ${items.length} منتج! راجعها وأكّد');
+          if (mounted) unawaited(_confirmPantry(items));
+        } else {
+          _say(
+            'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، '
+            'أو أضفها يدوياً',
+          );
+        }
+      case CameraMode.receipt:
+        final receipt = await ref
+            .read(receiptScannerProvider)
+            .scan(userId: userId, image: bytes);
+        // A silent "0" save is worse than an error.
+        if (receipt.total > 0 || receipt.items.isNotEmpty) {
+          unawaited(HapticFeedback.mediumImpact());
+          _say('تم استخراج فاتورة ${receipt.storeName}! راجعها وأكّد');
+          if (mounted) unawaited(_confirmReceipt(receipt));
+        } else {
+          _say('لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح');
+          if (mounted) unawaited(_receiptError());
+        }
     }
   }
 
@@ -565,6 +614,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                           ),
                         ),
                 ),
+                // The balance ran out: an ad pays for the photo already taken.
+                if (_refusedImage != null) ...<Widget>[
+                  const SizedBox(height: 12),
+                  WatchAdButton(onEarned: () => unawaited(_retryRefused())),
+                ],
                 // One ad with every photo scan (owner 15/11), while the
                 // customer waits; the buttons above are disabled meanwhile.
                 if (_analyzing) ...<Widget>[

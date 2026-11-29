@@ -67,7 +67,7 @@ class GameEndCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final target = round.game.dailyTarget(today);
+    final target = round.game!.dailyTarget(today);
     final progress = stats.challengeProgress(today);
     final done = stats.challengeDone(today, target);
     final streak = stats.streakOn(today);
@@ -179,9 +179,10 @@ class GameEndCard extends StatelessWidget {
                 onPressed: round.busy ? null : round.doubleSeeds,
                 child: Text('${l.gameDouble} · ${l.gameDoubleHint}'),
               ),
-              if (round.adUnavailable)
+              if (round.adUnavailable || round.adDismissed)
                 Text(
-                  l.gameAdUnavailable,
+                  round.adDismissed ? l.gameAdDismissed : l.gameAdFailed,
+                  key: const ValueKey<String>('game-double-note'),
                   textAlign: TextAlign.center,
                   style: ZadType.bodySmall.copyWith(
                     color: ZadColors.textTertiary,

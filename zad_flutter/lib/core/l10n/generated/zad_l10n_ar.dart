@@ -1355,6 +1355,14 @@ class ZadL10nAr extends ZadL10n {
       'خلصت أسئلتك الصوتية — ٣ كل ساعتين، وبترجع لوحدها';
 
   @override
+  String get voiceOutOfAttempts =>
+      'محاولاتك خلصت — شاهد إعلان وهحوّل تسجيلك من غير ما تعيده.';
+
+  @override
+  String get voiceSheetOutOfAttempts =>
+      'محاولاتك خلصت — شاهد إعلان وهكمّل من غير ما تعيد';
+
+  @override
   String get voiceSheetTooShort => 'لم أسمع كلامًا واضحًا، حاول مرة أخرى';
 
   @override
@@ -5010,6 +5018,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get gameAdUnavailable => 'مفيش إعلان متاح دلوقتي';
+
+  @override
+  String get gameAdDismissed =>
+      'الإعلان اتقفل قبل ما يخلص — اتفرج للآخر عشان البذور تتضاعف';
+
+  @override
+  String get gameAdFailed => 'الإعلان ماتحمّلش. جرّب كمان شوية';
 
   @override
   String get gameAgain => 'جولة تانية';

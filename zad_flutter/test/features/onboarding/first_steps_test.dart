@@ -1,6 +1,8 @@
 // «أول خطوة» (ZAD_PLAN 2.9): the first expense, notifications and Telegram are
 // steps after the introduction, each skippable, and the way out never waits.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -177,6 +179,57 @@ void main() {
     linkedCallback!(true);
     await tester.pump();
     expect(events, contains('onboarding.telegram_already'));
+  });
+
+  testWidgets('a failing notification ask does not leave the step busy', (
+    tester,
+  ) async {
+    ZadScreens.askNotifications = (_) async {
+      asked++;
+      throw Exception('boom');
+    };
+    await pump(tester, rows: <ZadTransaction>[_coffee]);
+    await tester.tap(find.text('فعّل'));
+    await tester.pump();
+    await tester.pump();
+    expect(asked, 1);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('فعّل'), findsOneWidget);
+    expect(events, isNot(contains('onboarding.notifications_on')));
+  });
+
+  testWidgets('a hung notification ask times out and frees the step', (
+    tester,
+  ) async {
+    final never = Completer<bool>();
+    ZadScreens.askNotifications = (_) {
+      asked++;
+      return never.future;
+    };
+    await pump(tester, rows: <ZadTransaction>[_coffee]);
+    await tester.tap(find.text('فعّل'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(const Duration(seconds: 21));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('فعّل'), findsOneWidget);
+    expect(events, isNot(contains('onboarding.notifications_on')));
+  });
+
+  testWidgets('returning from settings re-reads the permission', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('فعّل'), findsOneWidget);
+    // The user grants it in system settings, then comes back.
+    allowed = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('متفعّلة ✓'), findsOneWidget);
+    expect(asked, 0);
+    expect(events, contains('onboarding.notifications_already'));
   });
 
   test('never in kids mode', () {

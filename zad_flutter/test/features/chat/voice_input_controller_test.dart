@@ -272,6 +272,78 @@ void main() {
     });
   });
 
+  group('out of attempts: an ad pays for the same clip', () {
+    const refusal = FunctionException(
+      status: 402,
+      details: <String, dynamic>{
+        'error': 'no_attempts',
+        'message': 'رصيدك خلص',
+      },
+    );
+    const instant = <Duration>[Duration.zero, Duration.zero];
+    Future<void> noWait(Duration _) async {}
+
+    test('a 402 no_attempts keeps the clip and says so', () async {
+      transcriber.failWith = refusal;
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(voiceInputControllerProvider.notifier);
+
+      await controller.start();
+      await controller.stopAndTranscribe();
+
+      expect(
+        container.read(voiceInputControllerProvider).stage,
+        VoiceStage.outOfAttempts,
+      );
+    });
+
+    test('after the ad the same clip is transcribed, once more', () async {
+      transcriber.failWith = refusal;
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(voiceInputControllerProvider.notifier);
+      await controller.start();
+      await controller.stopAndTranscribe();
+      expect(transcriber.calls, 1);
+
+      transcriber.failWith = null;
+      await controller.transcribeAgain(delays: instant, wait: noWait);
+
+      expect(transcriber.calls, 2);
+      final view = container.read(voiceInputControllerProvider);
+      expect(view.stage, VoiceStage.idle);
+      expect(view.transcript, 'سجل خمسين قهوة');
+    });
+
+    test('the reward not there yet: tries again, then stays out', () async {
+      transcriber.failWith = refusal;
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(voiceInputControllerProvider.notifier);
+      await controller.start();
+      await controller.stopAndTranscribe();
+
+      await controller.transcribeAgain(delays: instant, wait: noWait);
+
+      // One refused first time + both retries.
+      expect(transcriber.calls, 3);
+      expect(
+        container.read(voiceInputControllerProvider).stage,
+        VoiceStage.outOfAttempts,
+      );
+    });
+
+    test('nothing to retry when the clip was never refused', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      await container
+          .read(voiceInputControllerProvider.notifier)
+          .transcribeAgain(delays: instant, wait: noWait);
+      expect(transcriber.calls, 0);
+    });
+  });
+
   group('leaving', () {
     test('cancelling stops the capture and keeps nothing', () async {
       final container = containerWith();

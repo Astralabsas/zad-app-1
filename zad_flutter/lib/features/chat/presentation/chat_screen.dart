@@ -430,7 +430,8 @@ class _Bubble extends ConsumerWidget {
           for (final proposal in message.proposals)
             ChatProposal(messageId: message.id, proposal: proposal),
 
-          if (message.lock case final lock?) ChatLockCard(lock: lock),
+          if (message.lock case final lock?)
+            ChatLockCard(lock: lock, replyId: message.id),
 
           if (failed && mine) ...<Widget>[
             const SizedBox(height: ZadSpacing.xs),
@@ -600,10 +601,13 @@ String refillPhrase(DateTime refillAt, DateTime now, [ZadL10n? l10n]) {
 /// already said «تقدر تشوف إعلان»; this is the button it promised.
 class ChatLockCard extends ConsumerWidget {
   /// Creates the card.
-  const new({required this.lock, super.key});
+  const new({required this.lock, this.replyId, super.key});
 
   /// Why the turn was refused.
   final AgentLock lock;
+
+  /// The locked reply: after an ad the question before it is asked again.
+  final String? replyId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -626,7 +630,16 @@ class ChatLockCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (lock.adCanHelp) const WatchAdButton(),
+              if (lock.adCanHelp)
+                WatchAdButton(
+                  onEarned: replyId == null
+                      ? null
+                      : () => unawaited(
+                          ref
+                              .read(chatControllerProvider.notifier)
+                              .resendAfterAd(replyId!),
+                        ),
+                ),
               if (refill != null) ...<Widget>[
                 const SizedBox(height: ZadSpacing.sm),
                 Text(
@@ -771,6 +784,20 @@ class _Composer extends ConsumerWidget {
                   ),
                 ),
               ],
+              // The balance is empty: an ad pays for this very clip, which is
+              // sent again without the customer speaking twice.
+              if (voice.stage == VoiceStage.outOfAttempts) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+                  child: WatchAdButton(
+                    onEarned: () => unawaited(
+                      ref
+                          .read(voiceInputControllerProvider.notifier)
+                          .transcribeAgain(),
+                    ),
+                  ),
+                ),
+              ],
               if (voice.isRecording)
                 _Recording(amplitude: voice.amplitude)
               else
@@ -828,6 +855,7 @@ class _Composer extends ConsumerWidget {
     VoiceStage.denied => l10n.voiceDenied,
     VoiceStage.failed => l10n.voiceFailed,
     VoiceStage.outOfVoiceToday => l10n.voiceOutToday,
+    VoiceStage.outOfAttempts => l10n.voiceOutOfAttempts,
     _ => null,
   };
 }

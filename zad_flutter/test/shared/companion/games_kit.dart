@@ -57,8 +57,11 @@ class FakeRewarded implements RewardedAds {
   /// How many ads were asked for.
   int watched = 0;
 
+  /// How many times an ad was loaded ahead.
+  int preloads = 0;
+
   @override
-  Future<void> preload() async {}
+  Future<void> preload() async => preloads++;
 
   @override
   Future<RewardedOutcome> watch({required String userId}) async {

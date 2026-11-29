@@ -2396,6 +2396,18 @@ abstract class ZadL10n {
   /// **'خلصت أسئلتك الصوتية — ٣ كل ساعتين، وبترجع لوحدها'**
   String get voiceSheetOutToday;
 
+  /// Chat composer: voice refused, balance empty; an ad retries the clip.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولاتك خلصت — شاهد إعلان وهحوّل تسجيلك من غير ما تعيده.'**
+  String get voiceOutOfAttempts;
+
+  /// Voice sheet: balance empty; an ad retries the clip.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولاتك خلصت — شاهد إعلان وهكمّل من غير ما تعيد'**
+  String get voiceSheetOutOfAttempts;
+
   /// No description provided for @voiceSheetTooShort.
   ///
   /// In ar, this message translates to:
@@ -8761,6 +8773,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مفيش إعلان متاح دلوقتي'**
   String get gameAdUnavailable;
+
+  /// Game end card: the double-seeds ad was closed early.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان اتقفل قبل ما يخلص — اتفرج للآخر عشان البذور تتضاعف'**
+  String get gameAdDismissed;
+
+  /// Game end card: the ad did not load.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان ماتحمّلش. جرّب كمان شوية'**
+  String get gameAdFailed;
 
   /// Game end card: restart.
   ///

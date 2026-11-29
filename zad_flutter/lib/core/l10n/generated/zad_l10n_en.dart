@@ -1395,6 +1395,14 @@ class ZadL10nEn extends ZadL10n {
       'That\'s your voice questions — 3 every 2 hours, back on their own';
 
   @override
+  String get voiceOutOfAttempts =>
+      'You\'re out of attempts — watch an ad and I\'ll transcribe your recording without you repeating it.';
+
+  @override
+  String get voiceSheetOutOfAttempts =>
+      'You\'re out of attempts — watch an ad and I\'ll carry on';
+
+  @override
   String get voiceSheetTooShort => 'I didn\'t hear anything clear — try again';
 
   @override
@@ -5125,6 +5133,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get gameAdUnavailable => 'No ad available right now';
+
+  @override
+  String get gameAdDismissed =>
+      'The ad was closed early. Watch it to the end to double the seeds';
+
+  @override
+  String get gameAdFailed => 'The ad didn\'t load. Try again in a moment';
 
   @override
   String get gameAgain => 'Play again';

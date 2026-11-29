@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,9 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -30,21 +34,48 @@ class PharmacyScanRow extends ConsumerStatefulWidget {
 class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
   bool _scanning = false;
 
+  /// The photo the server refused for want of attempts, kept so an ad can pay
+  /// for it and it is read again without a second shot.
+  Uint8List? _refusedImage;
+
+  /// The server's own words for the refusal.
+  String? _refusedMessage;
+
   Future<void> _scanBox() async {
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || _scanning) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final l = context.l10n;
     final image = await ref
         .read(receiptCameraProvider)
         .capture(ReceiptImageSource.camera);
     if (image == null || !mounted) return;
-    setState(() => _scanning = true);
+    await _read(userId, image, afterAd: false);
+  }
+
+  /// After the ad: the kept photo again, once the reward has landed.
+  Future<void> _retryRefused() async {
+    final userId = ref.read(signedInUserIdProvider)();
+    final image = _refusedImage;
+    if (userId == null || image == null || _scanning) return;
+    await _read(userId, image, afterAd: true);
+  }
+
+  Future<void> _read(
+    String userId,
+    Uint8List image, {
+    required bool afterAd,
+  }) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l = context.l10n;
+    setState(() {
+      _scanning = true;
+      _refusedImage = null;
+      _refusedMessage = null;
+    });
     final unclear = SnackBar(content: Text(l.phScanUnclear));
+    Future<ScannedMedicine?> read() =>
+        ref.read(visionScannerProvider).medicine(userId: userId, image: image);
     try {
-      final result = await ref
-          .read(visionScannerProvider)
-          .medicine(userId: userId, image: image);
+      final result = await (afterAd ? retryAfterAd(run: read) : read());
       if (!mounted) return;
       if (result != null && result.name.trim().isNotEmpty) {
         widget.onRead(result);
@@ -52,8 +83,16 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
       } else {
         messenger?.showSnackBar(unclear);
       }
-    } on Object {
-      messenger?.showSnackBar(unclear);
+    } on Object catch (error) {
+      final refusal = serverRefusal(error);
+      if (refusal != null && refusal.outOfAttempts && mounted) {
+        setState(() {
+          _refusedImage = image;
+          _refusedMessage = refusal.message;
+        });
+      } else {
+        messenger?.showSnackBar(unclear);
+      }
     } finally {
       if (mounted) setState(() => _scanning = false);
     }
@@ -99,6 +138,18 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
           ],
         ),
       ),
+      // The balance ran out: an ad pays for the photo already taken.
+      if (_refusedImage != null) ...<Widget>[
+        const SizedBox(height: ZadSpacing.md),
+        if (_refusedMessage != null)
+          Text(
+            _refusedMessage!,
+            textAlign: TextAlign.center,
+            style: ZadType.bodySmall,
+          ),
+        const SizedBox(height: ZadSpacing.sm),
+        WatchAdButton(onEarned: () => unawaited(_retryRefused())),
+      ],
       // One ad with the box scan (owner 15/11), under the disabled scan
       // button while the AI reads.
       if (_scanning) ...<Widget>[
