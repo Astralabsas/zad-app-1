@@ -21,6 +21,9 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/proposals/application/proposal_snooze.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/proposals/application/proposals_controller.dart';
 import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
@@ -111,6 +114,13 @@ class HomeProposalsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A child account never sees bank operations.
+    final role = ref.watch(
+      familyControllerProvider.select((v) => v.family?.me(v.userId)?.role),
+    );
+    if (role == FamilyRole.child || ref.watch(kidsModeActiveProvider)) {
+      return const SizedBox.shrink();
+    }
     final view = ref.watch(proposalsControllerProvider);
     // Swiped left: off home for a few hours, still on the proposals screen.
     final snooze = ref.watch(proposalSnoozeProvider);
@@ -142,7 +152,7 @@ class HomeProposalsSection extends ConsumerWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'عمليات بنكية بانتظارك',
+                    context.l10n.notifBankSection,
                     style: ZadType.titleMedium.copyWith(
                       fontWeight: FontWeight.w700,
                       color: Theme.of(context).colorScheme.onSurface,

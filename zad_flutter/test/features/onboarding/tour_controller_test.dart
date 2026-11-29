@@ -95,6 +95,22 @@ void main() {
     expect(next.read(tourDueProvider), isFalse);
   });
 
+  test('armed but not finished is not seen: it stays due', () async {
+    final first = fresh();
+    first.read(tourControllerProvider.notifier).arm();
+    await pumpEventQueue();
+    expect(store.device.get('tour_seen'), isNull);
+    expect(first.read(tourDueProvider), isTrue);
+    first.dispose();
+
+    // Killed mid-tour: next launch it is still due.
+    final next = fresh();
+    addTearDown(next.dispose);
+    expect(next.read(tourDueProvider), isTrue);
+    next.read(tourControllerProvider.notifier).markSeen();
+    expect(next.read(tourDueProvider), isFalse);
+  });
+
   test('never in kids mode', () {
     final container = fresh(kids: true);
     addTearDown(container.dispose);
