@@ -372,6 +372,11 @@ jobs:
           set -o pipefail
           bash supabase/sql/e2e/run_commit_intent_e2e.sh | tee /tmp/e2e.log
           tail -n 1 /tmp/e2e.log | grep -qx 'e2e: all checks passed'
+      - name: Family morning digest e2e (P2.8)
+        run: |
+          set -o pipefail
+          E2E_DB=t_e2e_family_digest E2E_PORT=3902 E2E_REST=zad-e2e-rest-digest bash supabase/sql/e2e/run_family_digest_e2e.sh | tee /tmp/e2e-digest.log
+          tail -n 1 /tmp/e2e-digest.log | grep -qx 'e2e: all checks passed'
 
   # النشر من الريبو، بعد ما الفحص يعدي — مش من على جهاز حد.
   #
