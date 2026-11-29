@@ -11,6 +11,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
+import 'package:zad/core/design/components/zad_lottie.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/app_language.dart';
@@ -123,7 +124,23 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                     controller: _pages,
                     itemCount: pages.length,
                     onPageChanged: (p) => setState(() => _page = p),
-                    itemBuilder: (_, i) => IntroStage(page: i, say: says[i]),
+                    itemBuilder: (_, i) => Stack(
+                      children: <Widget>[
+                        IntroStage(page: i, say: says[i]),
+                        // Page 1 is the welcome, page 3 the assistant.
+                        if (i == 0 || i == 2)
+                          PositionedDirectional(
+                            top: 0,
+                            end: 0,
+                            child: ZadLottie(
+                              i == 0
+                                  ? 'assets/lottie/lottie_onboarding_welcome.json'
+                                  : 'assets/lottie/lottie_onboarding_ai.json',
+                              size: 96,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 Text(
