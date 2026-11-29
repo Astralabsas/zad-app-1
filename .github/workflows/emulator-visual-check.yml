@@ -1,0 +1,75 @@
+name: Emulator visual check
+
+# Cloud only. The codespace never builds an APK or runs an emulator (32 GB disk);
+# this is where that happens. Manual: Actions → Emulator visual check → Run workflow.
+# Output: screenshots of the welcome, الرئيسية، فلوسي، بيتي، عيلتي + the debug APK.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # KVM is needed for a hardware-accelerated x86_64 emulator.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          # Same pin as build-debug-apk.yml; bump all together.
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+        working-directory: zad_flutter
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+        working-directory: zad_flutter
+
+      - name: Run the visual check on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          working-directory: zad_flutter
+          script: >
+            flutter drive
+            --driver=test_driver/integration_test.dart
+            --target=integration_test/visual_check_test.dart
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: zad_flutter/screenshots/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: zad_flutter/build/app/outputs/flutter-apk/app-debug.apk

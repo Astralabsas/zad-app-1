@@ -26,6 +26,12 @@ Zad (زاد) is an intelligent family pantry, pharmacy, budget, and task managem
 
 ---
 
+## 🚫 Zero Local Builds (owner rule, 2026-11-29)
+
+- **Never** run `flutter build` (apk / appbundle / any target) or install the Android SDK, emulator or NDK, or run heavy Docker images inside the codespace: the 32 GB disk fills up.
+- Allowed locally: `flutter analyze` and `flutter test <file>` (plus `deno` for the server) **only**.
+- Any APK build, emulator run or screenshot happens in the cloud: `.github/workflows/emulator-visual-check.yml` (manual `workflow_dispatch`) uploads the screenshots and the APK as an Artifact. Download it from the Actions tab.
+
 ## 🧪 Verification & Testing Commands
 
 ### Edge Functions (Deno)
