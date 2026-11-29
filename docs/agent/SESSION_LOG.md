@@ -1103,3 +1103,9 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **الفلاجات:** كلها الجديدة مقفولة (secrets مش متظبطة) لحد اختبار الموبايل.
 - **فاضل (المالك، بعد نشر Flutter على Play):** نقل `REVOKE SELECT` من `supabase/deferred/` لـ`migrations/` وقياسات الحي قبل فتح `ZAD_FACT_INFERENCE` و`ZAD_FAMILY_DIGEST` وتقرير P3.5. تفاصيلهم في «دلوقتي».
 - **فخ:** `20261129080000` اتاخد بميجريشن التوقعات، فملف الـrevoke المؤجل (نفس الرقم) لازم ياخد timestamp جديد. وحلقة نشر الـCI أبجدية: `zad-brain` قبل `zad-core-intelligence`.
+
+## P3.4 التراجع يعلّم اللفة (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** قواطع الدايرة والتتبع كانوا في #811 فعلاً؛ الباقي بس اتقفل: `agent_actions.trace_id` + `zad_agent_undo` بيندَه `zad_round_mark(...,'reverted')` + `recordAction` بيكتب الـtrace. ميجريشن `20261129090000` لازم تنزل قبل الدوال (الـCI بيعمل `db push` قبل النشر).
+- **اتقاس (البنّا في worktree معزول):** `undo_marks_round_test.sql` EXIT=0 ويفشل من غير الميجريشن، `round_trace_breaker_test` و`undo_every_table_test` EXIT=0، `deno check` EXIT=0، `deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٥٨٠ ناجح).
+- **فاضل:** `edited` مالوش مصدر في العميل؛ الأكشنز القديمة بلا trace.
