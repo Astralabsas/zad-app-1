@@ -13381,6 +13381,60 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{دوا خلص أو على وشك الخلاص أو منتهي} =2{دوائين خلصوا أو على وشك الخلاص أو منتهيين} few{{count} أدوية خلصت أو على وشك الخلاص أو منتهية} other{{count} دوا خلص أو على وشك الخلاص أو منتهي}}'**
   String homeCriticalMeds(int count);
+
+  /// Game name.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغامرة زادو'**
+  String get gameNameQuest;
+
+  /// Game card text.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجري وانط فوق الفجوات والشوك، وادوس على الأعداء وخد البذور'**
+  String get gameBlurbQuest;
+
+  /// Quest game: title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغامرة {name}'**
+  String questTitle(String name);
+
+  /// Quest game: before the first touch.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس الشاشة عشان {name} ينط، وكمّل لمس عشان ينط أعلى'**
+  String questHint(String name);
+
+  /// Quest game: end card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} خلّص قلوبه'**
+  String questOver(String name);
+
+  /// Quest game: banner at the start of a level.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة {level}'**
+  String questLevel(int level);
+
+  /// Quest game: lives for TalkBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلوب {count}'**
+  String questLivesSemantics(int count);
+
+  /// Quest game: hold button that slows Zado.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبطأ'**
+  String get questMoveLeft;
+
+  /// Quest game: hold button that speeds Zado.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسرع'**
+  String get questMoveRight;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

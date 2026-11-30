@@ -911,5 +911,6 @@
   "homeFamilyStripTitle": "العائلة الحين",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
-  }
+  },
+  "questHint": "المس الشاشة عشان {name} يقفز، وكمّل لمس عشان يقفز أعلى"
 }

@@ -3152,5 +3152,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "gameNameQuest": "Zado's Quest",
+  "gameBlurbQuest": "Run and jump over gaps and spikes, stomp enemies, collect seeds",
+  "questTitle": "{name}'s Quest",
+  "questHint": "Touch the screen to make {name} jump, keep touching to jump higher",
+  "questOver": "{name} ran out of hearts",
+  "questLevel": "Level {level}",
+  "questLivesSemantics": "Hearts {count}",
+  "questMoveLeft": "Slower",
+  "questMoveRight": "Faster"
 }

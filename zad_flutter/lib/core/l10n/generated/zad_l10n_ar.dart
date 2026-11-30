@@ -8066,6 +8066,44 @@ class ZadL10nAr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get gameNameQuest => 'مغامرة زادو';
+
+  @override
+  String get gameBlurbQuest =>
+      'اجري وانط فوق الفجوات والشوك، وادوس على الأعداء وخد البذور';
+
+  @override
+  String questTitle(String name) {
+    return 'مغامرة $name';
+  }
+
+  @override
+  String questHint(String name) {
+    return 'المس الشاشة عشان $name ينط، وكمّل لمس عشان ينط أعلى';
+  }
+
+  @override
+  String questOver(String name) {
+    return '$name خلّص قلوبه';
+  }
+
+  @override
+  String questLevel(int level) {
+    return 'المرحلة $level';
+  }
+
+  @override
+  String questLivesSemantics(int count) {
+    return 'قلوب $count';
+  }
+
+  @override
+  String get questMoveLeft => 'أبطأ';
+
+  @override
+  String get questMoveRight => 'أسرع';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11399,5 +11437,10 @@ class ZadL10nArSa extends ZadL10nAr {
       one: 'غرض خلص أو خرب في المخزن',
     );
     return '$_temp0';
+  }
+
+  @override
+  String questHint(String name) {
+    return 'المس الشاشة عشان $name يقفز، وكمّل لمس عشان يقفز أعلى';
   }
 }

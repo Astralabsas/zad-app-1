@@ -91,6 +91,30 @@ void main() {
     expect(opened, ZadGame.zadoSort);
   });
 
+  testWidgets('the quest is listed by name and opens from its card', (
+    tester,
+  ) async {
+    final c = await GamesWorld().containerIn(tester);
+    ZadGame? opened;
+    await pumpGame(
+      tester,
+      c,
+      GamesHubScreen(onOpen: (g) => opened = g),
+      size: phone,
+    );
+    final card = find.byKey(const ValueKey<String>('game-card-zado_quest'));
+    await tester.scrollUntilVisible(
+      card,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(card);
+    await tester.pump();
+    expect(find.text('مغامرة زادو'), findsOneWidget);
+    await tester.tap(card);
+    expect(opened, ZadGame.zadoQuest);
+  });
+
   testWidgets('a new account sees the empty hint and the streak starting', (
     tester,
   ) async {

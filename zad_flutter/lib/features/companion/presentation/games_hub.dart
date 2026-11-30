@@ -20,6 +20,7 @@ import 'package:zad/shared/companion/domain/game_stats.dart';
 import 'package:zad/shared/companion/domain/zad_game.dart';
 import 'package:zad/shared/companion/presentation/game_art.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
+import 'package:zad/shared/companion/presentation/pet_quest_game.dart';
 import 'package:zad/shared/companion/presentation/pet_run_game.dart';
 import 'package:zad/shared/companion/presentation/star_catch_game.dart';
 import 'package:zad/shared/companion/presentation/zado_sort_game.dart';
@@ -40,6 +41,7 @@ String _nameOf(ZadGame g, ZadL10n l) => switch (g) {
   ZadGame.zadoRun => l.gameNameRun,
   ZadGame.zadoSort => l.gameNameSort,
   ZadGame.starCatch => l.gameNameStar,
+  ZadGame.zadoQuest => l.gameNameQuest,
 };
 
 String _blurbOf(ZadGame g, ZadL10n l) => switch (g) {
@@ -47,6 +49,7 @@ String _blurbOf(ZadGame g, ZadL10n l) => switch (g) {
   ZadGame.zadoRun => l.gameBlurbRun,
   ZadGame.zadoSort => l.gameBlurbSort,
   ZadGame.starCatch => l.gameBlurbStar,
+  ZadGame.zadoQuest => l.gameBlurbQuest,
 };
 
 /// The hub.
@@ -70,6 +73,8 @@ class GamesHubScreen extends ConsumerWidget {
         unawaited(showZadoSortGame(context));
       case ZadGame.starCatch:
         unawaited(showStarCatchGame(context, name: name));
+      case ZadGame.zadoQuest:
+        unawaited(showPetQuestGame(context, name: name));
     }
   }
 

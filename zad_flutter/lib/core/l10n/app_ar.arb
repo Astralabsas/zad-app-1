@@ -7094,5 +7094,66 @@
         "type": "int"
       }
     }
+  },
+  "gameNameQuest": "مغامرة زادو",
+  "@gameNameQuest": {
+    "description": "Game name."
+  },
+  "gameBlurbQuest": "اجري وانط فوق الفجوات والشوك، وادوس على الأعداء وخد البذور",
+  "@gameBlurbQuest": {
+    "description": "Game card text."
+  },
+  "questTitle": "مغامرة {name}",
+  "@questTitle": {
+    "description": "Quest game: title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questHint": "المس الشاشة عشان {name} ينط، وكمّل لمس عشان ينط أعلى",
+  "@questHint": {
+    "description": "Quest game: before the first touch.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questOver": "{name} خلّص قلوبه",
+  "@questOver": {
+    "description": "Quest game: end card title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questLevel": "المرحلة {level}",
+  "@questLevel": {
+    "description": "Quest game: banner at the start of a level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "questLivesSemantics": "قلوب {count}",
+  "@questLivesSemantics": {
+    "description": "Quest game: lives for TalkBack.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questMoveLeft": "أبطأ",
+  "@questMoveLeft": {
+    "description": "Quest game: hold button that slows Zado."
+  },
+  "questMoveRight": "أسرع",
+  "@questMoveRight": {
+    "description": "Quest game: hold button that speeds Zado."
   }
 }
