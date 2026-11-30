@@ -30,8 +30,7 @@ import { mediaGate } from "./entitlement.ts";
 import { decideNotificationPush, notificationText, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
 import {
-  BANK_SOURCE_TYPE, type BankMatch, type BankProposal, type BankRow, bankMatchOf, BANK_TWIN_WINDOW_MS, linkKeyboard,
-  linkQuestion, parseLinkCallback, parseSeparateCallback,
+  type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
 } from "./receiptBankMatch.ts";
 import { alertEmotion, alertSpeechText, geminiKeysFromEnv, pcmToMp3, synthesizeAlertPcm, wantsVoice, speechLimitForMoment } from "./voiceAlert.ts";
 import { detectDialectFromText, voiceCountry } from "../_shared/dialect.ts";
@@ -2265,35 +2264,16 @@ bot.on("message:photo", async (ctx) => {
 });
 
 /**
- * إشعار البنك بتاع فاتورة كارت (P2.10b): اقتراحات مفتوحة + مصاريف البنك المتسجلة في نافذة ±٢٤ ساعة
- * من دلوقتي (البوت ماعندوش تاريخ مطبوع)، والقاعدة في receiptBankMatch.ts زي شيت التطبيق. أي فشل = مفيش مقابل.
+ * مقابل البنك لفاتورة (P2.10b، E22): القرار في السيرفر (zad_receipt_bank_candidates_service، نفس RPC التطبيق)،
+ * فاتورة الكاش وتحويل إنستاباي داخلين. أي فشل = مفيش مقابل.
  */
 async function findBankMatch(sb: SupabaseClient, userId: string, total: number, wallet: string | null): Promise<BankMatch | null> {
-  if (wallet === "cash") return null;
   try {
-    const now = Date.now();
-    const from = new Date(now - BANK_TWIN_WINDOW_MS).toISOString();
-    const to = new Date(now + BANK_TWIN_WINDOW_MS).toISOString();
-    const [props, txns] = await Promise.all([
-      sb.from("zad_transaction_proposals")
-        .select("id,amount,title,merchant_name,status,txn_kind,created_at")
-        .eq("user_id", userId).in("status", ["awaiting_confirmation", "needs_classification"])
-        .gte("created_at", from).lte("created_at", to).limit(50),
-      sb.from("zad_transactions")
-        .select("id,amount,title,merchant_name,source_type,is_expense,txn_kind,created_at")
-        .eq("user_id", userId).eq("source_type", BANK_SOURCE_TYPE).eq("is_expense", true)
-        .gte("created_at", from).lte("created_at", to).limit(50),
-    ]);
-    const proposals: BankProposal[] = ((props.data ?? []) as Array<Record<string, unknown>>).map((p) => ({
-      id: String(p.id), amount: Number(p.amount), createdAt: new Date(String(p.created_at)), title: String(p.title ?? ""),
-      merchantName: (p.merchant_name as string | null) ?? null, status: String(p.status), txnKind: (p.txn_kind as string | null) ?? null,
-    }));
-    const rows: BankRow[] = ((txns.data ?? []) as Array<Record<string, unknown>>).map((t) => ({
-      id: String(t.id), amount: Number(t.amount), createdAt: new Date(String(t.created_at)), title: String(t.title ?? ""),
-      merchantName: (t.merchant_name as string | null) ?? null, sourceType: (t.source_type as string | null) ?? null,
-      isExpense: t.is_expense === true, txnKind: (t.txn_kind as string | null) ?? null,
-    }));
-    return bankMatchOf({ total, spentAt: new Date(now), rows, proposals, paidWith: wallet });
+    const { data, error } = await sb.rpc("zad_receipt_bank_candidates_service", {
+      p_user: userId, p_total: total, p_spent_at: new Date().toISOString(), p_paid_with: wallet,
+    });
+    if (error) throw new Error(error.message);
+    return pickLinkCandidate(parseBankCandidates(data));
   } catch (e) {
     console.error("bank match lookup failed:", e instanceof Error ? e.message : String(e));
     return null;
@@ -2859,9 +2839,22 @@ bot.on("callback_query:data", async (ctx) => {
     }
     let mergeWith: string | null = null;
     if (linkPick.targetKind === "transaction") {
-      const { data: t } = await sb.from("zad_transactions").select("id")
-        .eq("id", linkPick.targetId).eq("user_id", userId).eq("source_type", BANK_SOURCE_TYPE).maybeSingle();
+      const { data: t } = await sb.from("zad_transactions").select("id,txn_kind")
+        .eq("id", linkPick.targetId).eq("user_id", userId).eq("source_type", "notification_listener").maybeSingle();
       mergeWith = (t as { id?: string } | null)?.id ?? null;
+      // دفع إنستاباي لمحل جاي تحويل: يتحوّل مصروف من الباب الوحيد (money.logged + links_to) وبعدها باب الشرا يدمج فيه.
+      if (mergeWith && (t as { txn_kind?: string }).txn_kind === "transfer") {
+        const { data: door, error: doorErr } = await sb.rpc("zad_commit_intent", {
+          p_intent: {
+            user_id: userId, kind: "money.logged", client_event_id: `receipt_link:${row.id}`, source: "receipt",
+            payload: { links_to: mergeWith, title: row.title, category: row.category, merchant_name: row.merchant_name },
+          },
+        });
+        if (doorErr || (door as { ok?: boolean } | null)?.ok !== true) {
+          console.error("receipt link: transfer reclassify failed:", doorErr?.message ?? JSON.stringify(door));
+          mergeWith = null;
+        }
+      }
     } else {
       const { data: p } = await sb.from("zad_transaction_proposals").select("status")
         .eq("id", linkPick.targetId).eq("user_id", userId).maybeSingle();

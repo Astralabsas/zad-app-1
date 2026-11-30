@@ -96,6 +96,8 @@ void main() {
         overrides: [
           ...quietOrbOverrides,
           scanControllerProvider.overrideWith(() => fake),
+          // The sheet carries a native ad slot now; none here.
+          adsAllowedProvider.overrideWithValue(false),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),

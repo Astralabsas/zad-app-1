@@ -1,38 +1,8 @@
-// receiptBankMatch.ts — صورة فاتورة في تليجرام تتربط بإشعار البنك بتاعها (P2.10b).
+// receiptBankMatch.ts — صورة فاتورة في تليجرام تتربط بإشعار البنك بتاعها (P2.10b، E22).
 //
-// نفس قاعدة bankMatchOf في zad_flutter/lib/shared/scan/domain/bank_twin.dart (قرار المالك، لازم
-// الاتنين يتطابقوا): نافذة ±٢٤ ساعة، فرق المبلغ <= max(0.01، ٢٪ من إجمالي الفاتورة)، التحويل وسحب
-// الكاش والدخل مش دفعة كارت، فاتورة الكاش مالهاش مقابل، الأقرب في الوقت يكسب، ولو تساووا فالأقرب مبلغاً.
-// الدوال هنا نقية عشان تتختبر من غير بوت ولا داتابيز.
-
-/** `zad_transactions.source_type` للمصروف اللي قناة البنك سجّلته. */
-export const BANK_SOURCE_TYPE = "notification_listener";
-export const BANK_TWIN_WINDOW_MS = 24 * 60 * 60 * 1000;
-export const BANK_TWIN_TOLERANCE = 0.02;
-
-const IGNORED_KINDS = new Set(["transfer", "cash_withdrawal", "income"]);
-const OPEN_PROPOSAL = new Set(["awaiting_confirmation", "needs_classification"]);
-
-export interface BankRow {
-  id: string;
-  amount: number;
-  createdAt: Date;
-  title: string;
-  merchantName: string | null;
-  sourceType: string | null;
-  isExpense: boolean;
-  txnKind: string | null;
-}
-
-export interface BankProposal {
-  id: string;
-  amount: number;
-  createdAt: Date;
-  title: string;
-  merchantName: string | null;
-  status: string;
-  txnKind: string | null;
-}
+// القرار بقى في السيرفر: الـRPC zad_receipt_bank_candidates_service (نفس قاعدة التطبيق، ±٢٤ ساعة، ±٢٪، تحويل
+// وسحب كاش وفاتورة كاش داخلين) بيرجّع المرشحين، والبوت بس بيحوّلهم لسؤال زراير. مفيش قاعدة مطابقة هنا (كانت
+// منسوخة من bank_twin.dart وماكانتش بتشوف التحويل ولا الفاتورة الكاش). الدوال هنا نقية عشان تتختبر من غير بوت.
 
 export interface BankMatch {
   kind: "transaction" | "proposal";
@@ -40,50 +10,35 @@ export interface BankMatch {
   amount: number;
   merchant: string;
   at: Date;
+  /** expense | transfer | income... زي ما السيرفر قالها (للاقتراح: txn_kind بتاعه). */
+  txnKind: string;
+  /** link | treat_as_withdrawal | separate: اقتراح السيرفر. */
+  suggested: "link" | "treat_as_withdrawal" | "separate";
 }
 
-const shop = (merchant: string | null, title: string) => (merchant && merchant.trim() ? merchant : title);
-
-function amountFits(bank: number, total: number): boolean {
-  const tol = total * BANK_TWIN_TOLERANCE > 0.01 ? total * BANK_TWIN_TOLERANCE : 0.01;
-  return Math.abs(bank - total) <= tol + 1e-9;
+/** رد الـRPC (مصفوفة JSON) ← مرشحين مرتبين زي ما السيرفر رتّبهم. أي صف مش مفهوم بيتشال. */
+export function parseBankCandidates(data: unknown): BankMatch[] {
+  if (!Array.isArray(data)) return [];
+  const out: BankMatch[] = [];
+  for (const raw of data) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    const kind = r.kind === "proposal" ? "proposal" : r.kind === "transaction" ? "transaction" : null;
+    const amount = Number(r.amount);
+    const at = new Date(String(r.at));
+    if (!kind || typeof r.id !== "string" || !Number.isFinite(amount) || Number.isNaN(at.getTime())) continue;
+    const suggested = r.suggested === "treat_as_withdrawal" || r.suggested === "separate" ? r.suggested : "link";
+    out.push({ kind, id: r.id, amount, merchant: String(r.merchant ?? ""), at, txnKind: String(r.txn_kind ?? "expense"), suggested });
+  }
+  return out;
 }
 
-export function bankMatchOf(input: {
-  total: number;
-  spentAt: Date;
-  rows: Iterable<BankRow>;
-  proposals?: Iterable<BankProposal>;
-  paidWith?: string | null;
-}): BankMatch | null {
-  const { total, spentAt } = input;
-  if (!(total > 0) || input.paidWith === "cash") return null;
-  let best: BankMatch | null = null;
-  let bestGap = 0;
-  let bestDiff = 0;
-
-  const consider = (m: BankMatch) => {
-    if (!amountFits(m.amount, total)) return;
-    const gap = Math.abs(m.at.getTime() - spentAt.getTime());
-    if (gap > BANK_TWIN_WINDOW_MS) return;
-    const diff = Math.abs(m.amount - total);
-    if (best === null || gap < bestGap || (gap === bestGap && diff < bestDiff)) {
-      best = m;
-      bestGap = gap;
-      bestDiff = diff;
-    }
-  };
-
-  for (const t of input.rows) {
-    // تحويل (سحب ATM لكاش) is_expense فيه true، بس مش دفعة الكارت اللي الفاتورة ليها.
-    if (t.sourceType !== BANK_SOURCE_TYPE || !t.isExpense || t.txnKind === "transfer") continue;
-    consider({ kind: "transaction", id: t.id, amount: t.amount, merchant: shop(t.merchantName, t.title), at: t.createdAt });
-  }
-  for (const p of input.proposals ?? []) {
-    if (!OPEN_PROPOSAL.has(p.status) || (p.txnKind !== null && IGNORED_KINDS.has(p.txnKind))) continue;
-    consider({ kind: "proposal", id: p.id, amount: p.amount, merchant: shop(p.merchantName, p.title), at: p.createdAt });
-  }
-  return best;
+/**
+ * المرشح اللي البوت يسأل عليه: أول واحد السيرفر اقترح فيه «اربط». البوت مافيهوش سؤال «دفعتها كاش»، فسحب الكاش
+ * (treat_as_withdrawal) معناه إن الفاتورة عملية لوحدها ومايتربطش بيه.
+ */
+export function pickLinkCandidate(candidates: BankMatch[]): BankMatch | null {
+  return candidates.find((c) => c.suggested === "link") ?? null;
 }
 
 /** uuid (٣٦ حرف) ← ٢٢ حرف base64url، عشان callback_data ياخد اتنين uuid تحت حد تليجرام (٦٤ بايت). */

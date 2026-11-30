@@ -28,7 +28,9 @@ import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/prices/data/prices_remote.dart';
 import 'package:zad/shared/prices/data/prices_repository.dart';
 import 'package:zad/shared/purchases/data/purchases_repository.dart';
+import 'package:zad/shared/scan/data/receipt_bank_door.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
@@ -36,6 +38,7 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 import '../../support/fake_purchases.dart';
+import '../../support/fake_receipt_bank_door.dart';
 
 class _FakeCamera implements ReceiptCamera {
   Uint8List? image = Uint8List.fromList(<int>[1, 2, 3]);
@@ -178,6 +181,7 @@ void main() {
   late _FakeCamera camera;
   late _FakeScanner scanner;
   late FakePurchasesRemote server;
+  late FakeReceiptBankDoor door;
 
   final now = DateTime.parse('2026-09-20T09:00:00Z');
 
@@ -192,6 +196,7 @@ void main() {
     // No network unless a test says so: the purchase waits in the queue, and
     // what the phone shows meanwhile is what is checked.
     server = FakePurchasesRemote(online: false);
+    door = FakeReceiptBankDoor();
   });
 
   tearDown(() async {
@@ -261,6 +266,7 @@ void main() {
         settingsRepositoryProvider.overrideWithValue(settings),
         receiptCameraProvider.overrideWithValue(camera),
         receiptScannerProvider.overrideWithValue(scanner),
+        receiptBankDoorProvider.overrideWithValue(door),
         pricesRepositoryProvider.overrideWithValue(
           PricesRepository(
             cache: documents,
@@ -624,6 +630,7 @@ void main() {
           'source_type': 'notification_listener',
         });
         await transactions.put(bank.id, jsonEncode(bank.toCacheJson()));
+        door.answer = <BankCandidate>[bankCandidate('bank-1')];
         final container = containerWith();
         addTearDown(container.dispose);
         final controller = container.read(scanControllerProvider.notifier);
@@ -736,12 +743,18 @@ void main() {
           'bank_name': 'BDC',
         });
         await transactions.put(bank.id, jsonEncode(bank.toCacheJson()));
+        door.answer = <BankCandidate>[
+          bankCandidate('bank-1', at: now.subtract(const Duration(hours: 2))),
+        ];
         final container = containerWith();
         addTearDown(container.dispose);
         final controller = container.read(scanControllerProvider.notifier);
 
         await controller.scan(ReceiptImageSource.camera);
-        expect(container.read(scanControllerProvider).bankTwin?.id, 'bank-1');
+        expect(
+          container.read(scanControllerProvider).bankCandidate?.id,
+          'bank-1',
+        );
         await controller.saveAsTransaction();
 
         final rows = recorded(container);
@@ -766,12 +779,13 @@ void main() {
         'source_type': 'notification_listener',
       });
       await transactions.put(bank.id, jsonEncode(bank.toCacheJson()));
+      door.answer = <BankCandidate>[bankCandidate('bank-1')];
       final container = containerWith();
       addTearDown(container.dispose);
       final controller = container.read(scanControllerProvider.notifier);
 
       await controller.scan(ReceiptImageSource.camera);
-      controller.setMergeWithBank(value: false);
+      controller.setBankChoice(BankAction.separate);
       await controller.saveAsTransaction();
 
       expect(recorded(container), hasLength(2));
@@ -779,6 +793,121 @@ void main() {
         queuedPurchase(container)['allow_duplicate'],
         isTrue,
         reason: "the customer answered the server's question already",
+      );
+    });
+
+    group('the bank already recorded this payment (E22)', () {
+      test('a cash receipt still meets the bank record and asks', () async {
+        // The owner said he had cash; the bank had already deducted the
+        // payment. The server is asked whatever the wallet is.
+        scanner.answer = _receipt(paymentMethod: 'cash');
+        door.answer = <BankCandidate>[bankCandidate('bank-1')];
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(scanControllerProvider.notifier);
+
+        await controller.scan(ReceiptImageSource.camera);
+
+        final view = container.read(scanControllerProvider);
+        expect(door.calls.first, 'candidates:248.75:cash');
+        expect(view.bankCandidate?.id, 'bank-1');
+        expect(view.bankAction, BankAction.link, reason: 'never a silent 2nd');
+
+        await controller.saveAsTransaction();
+        expect(queuedPurchase(container)['merge_with'], 'bank-1');
+        expect(door.calls, <String>['candidates:248.75:cash']);
+      });
+
+      test('an InstaPay transfer is linked and becomes the expense', () async {
+        door.answer = <BankCandidate>[
+          bankCandidate('bank-2', txnKind: 'transfer'),
+        ];
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(scanControllerProvider.notifier);
+
+        await controller.scan(ReceiptImageSource.camera);
+        await controller.saveAsTransaction();
+
+        expect(door.calls.last, 'link:bank-2');
+        expect(queuedPurchase(container)['merge_with'], 'bank-2');
+        expect(
+          queuedPurchase(container).containsKey('allow_duplicate'),
+          isFalse,
+        );
+      });
+
+      test('«paid in cash» turns the record into a withdrawal and the '
+          'receipt comes out of the cash', () async {
+        door.answer = <BankCandidate>[
+          bankCandidate('bank-1', suggested: BankAction.treatAsWithdrawal),
+        ];
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(scanControllerProvider.notifier);
+
+        await controller.scan(ReceiptImageSource.camera);
+        expect(
+          container.read(scanControllerProvider).bankAction,
+          BankAction.treatAsWithdrawal,
+        );
+        await controller.saveAsTransaction();
+
+        expect(door.calls.last, 'cash:bank-1');
+        final purchase = queuedPurchase(container);
+        expect(purchase['wallet'], 'cash');
+        expect(purchase.containsKey('merge_with'), isFalse);
+        expect(purchase['allow_duplicate'], isTrue);
+        expect(purchase['amount'], 248.75);
+      });
+
+      test('«something else» records both and settles nothing', () async {
+        door.answer = <BankCandidate>[
+          bankCandidate('bank-2', txnKind: 'transfer'),
+        ];
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(scanControllerProvider.notifier);
+
+        await controller.scan(ReceiptImageSource.camera);
+        controller.setBankChoice(BankAction.separate);
+        await controller.saveAsTransaction();
+
+        expect(door.calls, <String>['candidates:248.75:null']);
+        final purchase = queuedPurchase(container);
+        expect(purchase.containsKey('merge_with'), isFalse);
+        expect(purchase['allow_duplicate'], isTrue);
+      });
+
+      test('a pending notification cannot be «paid in cash»', () async {
+        door.answer = <BankCandidate>[bankCandidate('p-1', proposal: true)];
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(scanControllerProvider.notifier);
+
+        await controller.scan(ReceiptImageSource.camera);
+        controller.setBankChoice(BankAction.treatAsWithdrawal);
+
+        expect(
+          container.read(scanControllerProvider).bankAction,
+          BankAction.separate,
+        );
+      });
+
+      test(
+        'when the server cannot be asked the receipt saves as usual',
+        () async {
+          door.failWith = StateError('offline');
+          final container = containerWith();
+          addTearDown(container.dispose);
+          final controller = container.read(scanControllerProvider.notifier);
+
+          await controller.scan(ReceiptImageSource.camera);
+
+          expect(container.read(scanControllerProvider).hasBankMatch, isFalse);
+          expect(await controller.saveAsTransaction(), isTrue);
+          expect(queuedPurchase(container).containsKey('merge_with'), isFalse);
+        },
       );
     });
 
