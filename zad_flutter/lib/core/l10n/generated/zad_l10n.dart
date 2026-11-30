@@ -13675,6 +13675,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أسطورة! {name} طار من الفرحة'**
   String ballVerdict3(String name);
+
+  /// AI scene: the report is being written.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحلّل حركاتك وبكتبلك التقرير، لحظة…'**
+  String get aiSceneWaiting;
+
+  /// AI scene: too few expenses to analyse.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت {count} من 3 مصاريف. كمّل وأنا أحلّلهم معاك.'**
+  String aiSceneEmpty(int count);
+
+  /// AI scene: the report is in.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير جاهز. ده أهم اللي لقيته.'**
+  String get aiSceneResult;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

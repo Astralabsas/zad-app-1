@@ -8370,4 +8370,16 @@ class ZadL10nEn extends ZadL10n {
   String ballVerdict3(String name) {
     return 'Legend! $name can\'t believe it';
   }
+
+  @override
+  String get aiSceneWaiting =>
+      'Reading your transactions and writing the report, one moment…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return '$count of 3 expenses logged. Keep going and I will analyse them with you.';
+  }
+
+  @override
+  String get aiSceneResult => 'The report is ready. Here is what I found.';
 }

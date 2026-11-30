@@ -7591,5 +7591,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aiSceneWaiting": "بحلّل حركاتك وبكتبلك التقرير، لحظة…",
+  "@aiSceneWaiting": {"description": "AI scene: the report is being written."},
+  "aiSceneEmpty": "سجّلت {count} من 3 مصاريف. كمّل وأنا أحلّلهم معاك.",
+  "@aiSceneEmpty": {"description": "AI scene: too few expenses to analyse.", "placeholders": {"count": {"type": "int"}}},
+  "aiSceneResult": "التقرير جاهز. ده أهم اللي لقيته.",
+  "@aiSceneResult": {"description": "AI scene: the report is in."}
 }

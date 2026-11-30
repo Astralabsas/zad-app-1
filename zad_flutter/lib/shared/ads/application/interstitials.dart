@@ -30,6 +30,9 @@ enum InterstitialBreak {
 
   /// A scanned receipt was saved (owner 11/11: an ad with every scan).
   scanSaved,
+
+  /// The AI wrote the monthly report on the brain screen (E7/E13).
+  aiReport,
 }
 
 /// The pacing and the showing.

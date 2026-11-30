@@ -34,10 +34,12 @@ import 'package:zad/features/intelligence/data/emergency_fund_remote.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/monthly_analysis.dart';
 import 'package:zad/features/intelligence/domain/monthly_report.dart';
+import 'package:zad/features/intelligence/presentation/ai_scene.dart';
 import 'package:zad/features/intelligence/presentation/behavior_card.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/intelligence/presentation/export_report_button.dart';
 import 'package:zad/features/intelligence/presentation/spending_charts.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -534,19 +536,7 @@ class _NotEnough extends StatelessWidget {
   Widget build(BuildContext context) => _Card(
     child: Column(
       children: <Widget>[
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ZadColors.green700.withValues(alpha: 0.12),
-          ),
-          child: const Icon(
-            ZadIcons.assistant,
-            size: 30,
-            color: ZadColors.green700,
-          ),
-        ),
+        AiScene(phase: AiPhase.empty, count: count),
         const SizedBox(height: 14),
         Text(
           context.l10n.brainReportWaits,
@@ -697,6 +687,10 @@ class _ReportState extends ConsumerState<_ReportCard> {
         _loading = false;
         _reports++;
       });
+      // A natural break; the pacer and kids mode decide if an ad shows.
+      unawaited(
+        ref.read(interstitialsProvider).atBreak(InterstitialBreak.aiReport),
+      );
     } on Object catch (e) {
       debugPrint('monthly_expense_report failed: $e');
       if (mounted) {
@@ -793,27 +787,9 @@ class _ReportState extends ConsumerState<_ReportCard> {
                 color: ZadColors.surfaceVariant.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(ZadSpacing.lg),
-                child: Row(
-                  children: <Widget>[
-                    const SizedBox.square(
-                      dimension: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                    const SizedBox(width: ZadSpacing.md),
-                    Expanded(
-                      child: Text(
-                        'جاري تحليل الحركات وتوليد التقرير بالذكاء '
-                        'الاصطناعي...',
-                        style: ZadType.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: ZadColors.green700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              child: const Padding(
+                padding: EdgeInsets.all(ZadSpacing.lg),
+                child: AiScene(phase: AiPhase.waiting),
               ),
             )
           else if (_failed) ...<Widget>[
@@ -847,6 +823,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
               ),
             )
           else ...<Widget>[
+            const AiScene(phase: AiPhase.result),
             if (report.health.isNotEmpty) ...<Widget>[
               Container(
                 padding: const EdgeInsets.symmetric(
