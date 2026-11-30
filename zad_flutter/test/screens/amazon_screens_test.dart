@@ -249,7 +249,13 @@ void main() {
       chips: 2,
       overrides: recipesOverrides,
       after: () async {
-        await tester.tap(find.text('مكرونة بالصلصة والجبنة'));
+        // The chef's picks row can show the same dish above the list, so the
+        // tap targets the list card by its key.
+        await tester.tap(
+          find.byKey(
+            const ValueKey<String>('recipe-card-مكرونة بالصلصة والجبنة'),
+          ),
+        );
         await tester.pump(const Duration(seconds: 1));
       },
     );

@@ -288,7 +288,10 @@ class RecipesView extends ConsumerWidget {
                   ],
                 )
               : const SizedBox(height: ZadSpacing.sm),
-          itemBuilder: (_, i) => _RecipeCard(recipe: recipes[i]),
+          itemBuilder: (_, i) => _RecipeCard(
+            key: ValueKey<String>('recipe-card-${recipes[i].name}'),
+            recipe: recipes[i],
+          ),
         ),
       ),
       // A reading page: one banner at its end, after the last card (10.3 e).
@@ -359,7 +362,7 @@ class _ChefLine extends StatelessWidget {
 }
 
 class _RecipeCard extends ConsumerWidget {
-  const new({required this.recipe});
+  const new({required this.recipe, super.key});
 
   final Recipe recipe;
 
