@@ -7665,6 +7665,18 @@
   "@scanSceneResult": {
     "description": "Scan scene: the receipt was read, check it before saving."
   },
+  "supportSceneWaiting": "اسألني عن أي حاجة في زاد وأنا معاك.",
+  "@supportSceneWaiting": {
+    "description": "Support scene: no messages yet."
+  },
+  "supportSceneChatting": "كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.",
+  "@supportSceneChatting": {
+    "description": "Support scene: the chat is going."
+  },
+  "supportSceneTicketSent": "رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.",
+  "@supportSceneTicketSent": {
+    "description": "Support scene: a support ticket was sent."
+  },
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… محتاجة رشة ملح",
   "chefScenePot": "الحلة بتغلي… والريحة تجنن",

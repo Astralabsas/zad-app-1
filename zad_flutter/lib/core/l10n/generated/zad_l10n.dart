@@ -13772,6 +13772,24 @@ abstract class ZadL10n {
   /// **'قريتها. راجع المبلغ والفئة وأنا معاك.'**
   String get scanSceneResult;
 
+  /// Support scene: no messages yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني عن أي حاجة في زاد وأنا معاك.'**
+  String get supportSceneWaiting;
+
+  /// Support scene: the chat is going.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.'**
+  String get supportSceneChatting;
+
+  /// Support scene: a support ticket was sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.'**
+  String get supportSceneTicketSent;
+
   /// No description provided for @chefSceneToss.
   ///
   /// In ar, this message translates to:

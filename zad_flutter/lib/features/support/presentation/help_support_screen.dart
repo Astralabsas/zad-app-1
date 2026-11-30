@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/support/data/support_assistant.dart';
 import 'package:zad/features/support/data/support_tickets.dart';
+import 'package:zad/features/support/presentation/support_scene.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 
 /// Opens the support screen.
@@ -58,6 +59,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   // (owner, 11/11: one ad per AI request). -1 = none, so none on failure.
   int _adAt = -1;
   int _answers = 0;
+  // A ticket reached the team; cleared when the customer writes again.
+  bool _ticketSent = false;
 
   @override
   void dispose() {
@@ -82,6 +85,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     _input.clear();
     setState(() {
       _messages.add((text: text, isUser: true));
+      _ticketSent = false;
       _typing = true;
     });
     _toBottom();
@@ -191,14 +195,15 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     }
     if (!mounted) return;
     if (delivery == SupportDelivery.emailed) {
-      setState(
-        () => _messages.add((
+      setState(() {
+        _ticketSent = true;
+        _messages.add((
           text:
               'وصلت رسالتك لفريق الدعم ✅ — هيردوا عليك على إيميلك في أقرب '
               'وقت.',
           isUser: false,
-        )),
-      );
+        ));
+      });
       _toBottom();
       return;
     }
@@ -313,6 +318,13 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     ),
     body: Column(
       children: <Widget>[
+        SupportScene(
+          phase: _ticketSent
+              ? SupportPhase.ticketSent
+              : _messages.length > 1
+              ? SupportPhase.chatting
+              : SupportPhase.waiting,
+        ),
         // A person, not only the helper: in plain sight, not behind a menu.
         Material(
           color: ZadColors.mint100,

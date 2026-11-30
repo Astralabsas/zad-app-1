@@ -8327,6 +8327,17 @@ class ZadL10nAr extends ZadL10n {
   String get scanSceneResult => 'قريتها. راجع المبلغ والفئة وأنا معاك.';
 
   @override
+  String get supportSceneWaiting => 'اسألني عن أي حاجة في زاد وأنا معاك.';
+
+  @override
+  String get supportSceneChatting =>
+      'كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -11971,6 +11982,17 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanSceneResult => 'قرأتها. راجع المبلغ والفئة وأنا معك.';
+
+  @override
+  String get supportSceneWaiting => 'اسألني عن أي شي في زاد وأنا معك.';
+
+  @override
+  String get supportSceneChatting =>
+      'كمّل معي. ولو ما وصلنا لحل، كلّم فريق الدعم.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'رسالتك وصلت لفريق الدعم. بيردون عليك على إيميلك.';
 
   @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';

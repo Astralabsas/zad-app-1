@@ -8439,6 +8439,17 @@ class ZadL10nEn extends ZadL10n {
       'Read it. Check the amount and category, I\'m right here.';
 
   @override
+  String get supportSceneWaiting => 'Ask me anything about Zad, I\'m with you.';
+
+  @override
+  String get supportSceneChatting =>
+      'Keep going with me. If we get nowhere, talk to the support team.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'Your message reached the support team. They will reply by email.';
+
+  @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
 
   @override
