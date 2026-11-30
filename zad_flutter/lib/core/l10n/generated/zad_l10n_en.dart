@@ -1208,6 +1208,9 @@ class ZadL10nEn extends ZadL10n {
   String get chatThinking => 'Thinking…';
 
   @override
+  String get chatChecking => 'Checking…';
+
+  @override
   String get refillBack => 'Your attempts are back — send your message again';
 
   @override

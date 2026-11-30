@@ -802,6 +802,7 @@
     }
   },
   "chatThinking": "بفكر…",
+  "chatChecking": "جاري التحقق…",
   "refillBack": "رصيدك رجع — ابعت رسالتك تاني",
   "refillDays": "رصيدك بيتجدد بعد {days} أيام",
   "@refillDays": {

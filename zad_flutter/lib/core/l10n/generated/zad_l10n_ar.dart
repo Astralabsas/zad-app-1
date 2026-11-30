@@ -1171,6 +1171,9 @@ class ZadL10nAr extends ZadL10n {
   String get chatThinking => 'بفكر…';
 
   @override
+  String get chatChecking => 'جاري التحقق…';
+
+  @override
   String get refillBack => 'رصيدك رجع — ابعت رسالتك تاني';
 
   @override
@@ -8712,6 +8715,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chatThinking => 'أفكّر…';
+
+  @override
+  String get chatChecking => 'جاري التحقق…';
 
   @override
   String get refillBack => 'رصيدك رجع — أرسل رسالتك مرة ثانية';
