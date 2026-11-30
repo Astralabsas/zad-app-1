@@ -781,11 +781,26 @@
   "scanLineToPharmacy": "To pharmacy 💊",
   "scanPantryWithMedicines": "What you have goes up, what's on the shopping list comes off it, and medicines go to the pharmacy.",
   "scanBankMatchQuestion": "Found a Visa notification for {amount} from {merchant}. Link the receipt to it without deducting again?",
-  "@scanBankMatchQuestion": {"placeholders": {"amount": {"type": "String"}, "merchant": {"type": "String"}}},
+  "@scanBankMatchQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "merchant": {
+        "type": "String"
+      }
+    }
+  },
   "scanBankMatchLink": "Link it (no second deduction)",
   "scanBankMatchSeparate": "Record it on its own",
   "scanDeductQuestion": "Deduct {amount} from the balance and record the receipt, or record the items in the pantry/log only, with no deduction?",
-  "@scanDeductQuestion": {"placeholders": {"amount": {"type": "String"}}},
+  "@scanDeductQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "scanDeductYes": "Deduct and record",
   "scanDeductLinesOnly": "Record items only",
   "dealsTitle": "Deals and shops nearby",
@@ -3010,7 +3025,13 @@
   "permPrivacy": "Your data is handled as the published privacy policy says; Zad promises nothing beyond it.",
   "permCardBody": "Turn them on in one tap so Zad's alerts reach you.",
   "permCardTitle": "{count, plural, =1{One permission missing} other{{count} permissions missing}}",
-  "@permCardTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@permCardTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tripTitle": "Your trip to {country}",
   "tripSpent": "You've spent about {amount} {currency} since the trip began",
   "tripLeft": "{amount} {currency} left of the trip budget",
@@ -3036,40 +3057,145 @@
   "wsLowStock": "Running low",
   "wsOutOfStock": "Out",
   "wsExpiring7d": "{count, plural, =1{1 item expires this week} other{{count} items expire this week}}",
-  "@wsExpiring7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsExpiring7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsRunsOut48h": "{count, plural, =1{1 item runs out within 48 hours} other{{count} items run out within 48 hours}}",
-  "@wsRunsOut48h": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsRunsOut48h": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsDaysLeft": "{days, plural, =0{Under a day left} =1{1 day left} other{{days} days left}}",
-  "@wsDaysLeft": {"description": "World status card.", "placeholders": {"days": {"type": "int"}}},
+  "@wsDaysLeft": {
+    "description": "World status card.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "wsMedicines": "Active medicines",
   "wsMissed7d": "{count, plural, =1{1 dose missed in the last 7 days} other{{count} doses missed in the last 7 days}}",
-  "@wsMissed7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMissed7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsNextAppointment": "Next: {title}",
-  "@wsNextAppointment": {"description": "World status strip.", "placeholders": {"title": {"type": "String"}}},
+  "@wsNextAppointment": {
+    "description": "World status strip.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "wsNextDose": "Next dose: {name}",
-  "@wsNextDose": {"description": "World status card.", "placeholders": {"name": {"type": "String"}}},
+  "@wsNextDose": {
+    "description": "World status card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "wsAvailable": "Available",
   "wsPerDay": "{amount} a day",
-  "@wsPerDay": {"description": "World status card.", "placeholders": {"amount": {"type": "String"}}},
+  "@wsPerDay": {
+    "description": "World status card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "wsDebtsRow": "{count, plural, =1{1 open debt} other{{count} open debts}}",
-  "@wsDebtsRow": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsDebtsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsSubsRow": "{count, plural, =1{1 subscription} other{{count} subscriptions}}",
-  "@wsSubsRow": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsSubsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsFamilyMembers": "Family members",
   "wsMemberMissed": "{count, plural, =1{1 missed dose} other{{count} missed doses}}",
-  "@wsMemberMissed": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMemberMissed": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsMemberTasks": "{count, plural, =0{No open tasks} =1{1 open task} other{{count} open tasks}}",
-  "@wsMemberTasks": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMemberTasks": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsOnlineNow": "Online now",
   "wsLastSeenNever": "Not seen yet",
   "wsLastSeen": "Last seen {when}",
-  "@wsLastSeen": {"description": "World status card.", "placeholders": {"when": {"type": "String"}}},
+  "@wsLastSeen": {
+    "description": "World status card.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "wsAgoMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
-  "@wsAgoMinutes": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoMinutes": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "@wsAgoHours": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoHours": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
-  "@wsAgoDays": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoDays": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsRoleAdmin": "Admin",
   "wsRoleChild": "Child",
   "wsRoleMember": "Member",
@@ -3090,16 +3216,36 @@
   "storeChipKids": "Kids",
   "storeChipGrocery": "Grocery",
   "storeChipLabel": "Shop {category} in your store",
-  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}},
+  "@storeChipLabel": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "kidsSchoolToday": "Today's school timetable",
   "familyChatAttachTooBig": "The file is over 10 MB",
   "familyChatAttachFailed": "The attachment was not sent. Check your connection and try again.",
   "familyChatPhoto": "Photo",
   "familyChatFile": "File",
   "familyChatTypingOne": "{name} is typing…",
-  "@familyChatTypingOne": {"description": "Family chat typing indicator.", "placeholders": {"name": {"type": "String"}}},
+  "@familyChatTypingOne": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "familyChatTypingMany": "{count} people are typing…",
-  "@familyChatTypingMany": {"description": "Family chat typing indicator.", "placeholders": {"count": {"type": "int"}}},
+  "@familyChatTypingMany": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "familyChatTickSent": "Sent",
   "familyChatTickDelivered": "Delivered",
   "familyChatTickRead": "Read",
@@ -3152,6 +3298,159 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "fourthWallRepeatedPetTap1": "Enough tickling, I am a character in an app, not a tapping game.",
+  "@fourthWallRepeatedPetTap1": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 1."
+  },
+  "fourthWallRepeatedPetTap2": "Keep tapping like that and the carrot will get upset.",
+  "@fourthWallRepeatedPetTap2": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 2."
+  },
+  "fourthWallRepeatedPetTap3": "I can feel you from behind the screen.",
+  "@fourthWallRepeatedPetTap3": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 3."
+  },
+  "fourthWallLongIdle1": "You have been quiet for a while, need anything?",
+  "@fourthWallLongIdle1": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 1."
+  },
+  "fourthWallLongIdle2": "I am right here, on the screen in front of you.",
+  "@fourthWallLongIdle2": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 2."
+  },
+  "fourthWallLongIdle3": "If you do not know where to start, tap the mic and say anything.",
+  "@fourthWallLongIdle3": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 3."
+  },
+  "fourthWallPointAtAction1": "The button you are looking for is here.",
+  "@fourthWallPointAtAction1": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 1."
+  },
+  "fourthWallPointAtAction2": "This is the right place.",
+  "@fourthWallPointAtAction2": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 2."
+  },
+  "fourthWallPointAtAction3": "Tap here and I will go on with you.",
+  "@fourthWallPointAtAction3": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 3."
+  },
+  "fourthWallReturnAfterAbsence1": "I missed you, where were you?",
+  "@fourthWallReturnAfterAbsence1": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 1."
+  },
+  "fourthWallReturnAfterAbsence2": "Welcome back, home was waiting for you.",
+  "@fourthWallReturnAfterAbsence2": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 2."
+  },
+  "fourthWallReturnAfterAbsence3": "You came back, and I am still here.",
+  "@fourthWallReturnAfterAbsence3": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 3."
+  },
+  "fourthWallAwayHours1": "You were gone {hours} hours, not that I missed you or anything.",
+  "@fourthWallAwayHours1": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 1.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayHours2": "You are back! {hours} hours of me staring at the door.",
+  "@fourthWallAwayHours2": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 2.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayHours3": "{hours} hours? I was counting tiles.",
+  "@fourthWallAwayHours3": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 3.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayDay1": "A whole day without you, I thought you forgot me.",
+  "@fourthWallAwayDay1": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 1."
+  },
+  "fourthWallAwayDay2": "A full day? I was sitting here counting tiles.",
+  "@fourthWallAwayDay2": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 2."
+  },
+  "fourthWallAwayDay3": "A whole day without you, the house was very quiet.",
+  "@fourthWallAwayDay3": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 3."
+  },
+  "fourthWallSmallHours1": "It is {hour} at night! What are you doing up?",
+  "@fourthWallSmallHours1": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 1.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallSmallHours2": "We are both awake at {hour}, our secret.",
+  "@fourthWallSmallHours2": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 2.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallSmallHours3": "It is {hour} and everything is quiet, need anything?",
+  "@fourthWallSmallHours3": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 3.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallDawn1": "Up early, or have you not slept yet?",
+  "@fourthWallDawn1": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 1."
+  },
+  "fourthWallDawn2": "Dawn has only just come up and you are here? Well done.",
+  "@fourthWallDawn2": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 2."
+  },
+  "fourthWallDawn3": "An early morning, I am ready if you are.",
+  "@fourthWallDawn3": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 3."
+  },
+  "fourthWallPaywall1": "I see you looking at the prices, take your time.",
+  "@fourthWallPaywall1": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fourthWallPaywall2": "I will not push you, but {name} would be very happy.",
+  "@fourthWallPaywall2": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 2.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fourthWallPaywall3": "Do not worry, I am with you either way.",
+  "@fourthWallPaywall3": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 3.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

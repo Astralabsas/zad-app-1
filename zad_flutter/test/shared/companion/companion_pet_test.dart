@@ -20,6 +20,7 @@ import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -85,6 +86,7 @@ void main() {
         petClockProvider.overrideWithValue(() => now),
         accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
         adsAllowedProvider.overrideWithValue(false),
+        kidsModeActiveProvider.overrideWithValue(false),
         gameRewardRepositoryProvider.overrideWithValue(
           GameRewardRepository(_NoWire()),
         ),
@@ -322,8 +324,28 @@ void main() {
     final said = find.descendant(of: bubble, matching: find.byType(Text));
     expect(
       tester.widgetList<Text>(said).map((t) => t.data).join(),
-      anyOf(contains('دغدغ'), contains('زرار'), contains('اتزغلل')),
+      anyOf(
+        zadL10nArabic.fourthWallRepeatedPetTap1,
+        zadL10nArabic.fourthWallRepeatedPetTap2,
+        zadL10nArabic.fourthWallRepeatedPetTap3,
+      ),
     );
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('more taps in the burst do not open the sheet either', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const Align(alignment: Alignment.topLeft, child: CompanionHeaderPet()),
+    );
+    await tester.pump(const Duration(seconds: 6));
+    for (var i = 0; i < 9; i++) {
+      await tester.tap(find.byType(CompanionOrb));
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    expect(find.byType(CompanionCareSheet), findsNothing);
     await tester.pump(const Duration(seconds: 6));
   });
 

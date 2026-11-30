@@ -8174,6 +8174,118 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get fourthWallRepeatedPetTap1 =>
+      'Enough tickling, I am a character in an app, not a tapping game.';
+
+  @override
+  String get fourthWallRepeatedPetTap2 =>
+      'Keep tapping like that and the carrot will get upset.';
+
+  @override
+  String get fourthWallRepeatedPetTap3 =>
+      'I can feel you from behind the screen.';
+
+  @override
+  String get fourthWallLongIdle1 =>
+      'You have been quiet for a while, need anything?';
+
+  @override
+  String get fourthWallLongIdle2 =>
+      'I am right here, on the screen in front of you.';
+
+  @override
+  String get fourthWallLongIdle3 =>
+      'If you do not know where to start, tap the mic and say anything.';
+
+  @override
+  String get fourthWallPointAtAction1 =>
+      'The button you are looking for is here.';
+
+  @override
+  String get fourthWallPointAtAction2 => 'This is the right place.';
+
+  @override
+  String get fourthWallPointAtAction3 => 'Tap here and I will go on with you.';
+
+  @override
+  String get fourthWallReturnAfterAbsence1 => 'I missed you, where were you?';
+
+  @override
+  String get fourthWallReturnAfterAbsence2 =>
+      'Welcome back, home was waiting for you.';
+
+  @override
+  String get fourthWallReturnAfterAbsence3 =>
+      'You came back, and I am still here.';
+
+  @override
+  String fourthWallAwayHours1(int hours) {
+    return 'You were gone $hours hours, not that I missed you or anything.';
+  }
+
+  @override
+  String fourthWallAwayHours2(int hours) {
+    return 'You are back! $hours hours of me staring at the door.';
+  }
+
+  @override
+  String fourthWallAwayHours3(int hours) {
+    return '$hours hours? I was counting tiles.';
+  }
+
+  @override
+  String get fourthWallAwayDay1 =>
+      'A whole day without you, I thought you forgot me.';
+
+  @override
+  String get fourthWallAwayDay2 =>
+      'A full day? I was sitting here counting tiles.';
+
+  @override
+  String get fourthWallAwayDay3 =>
+      'A whole day without you, the house was very quiet.';
+
+  @override
+  String fourthWallSmallHours1(int hour) {
+    return 'It is $hour at night! What are you doing up?';
+  }
+
+  @override
+  String fourthWallSmallHours2(int hour) {
+    return 'We are both awake at $hour, our secret.';
+  }
+
+  @override
+  String fourthWallSmallHours3(int hour) {
+    return 'It is $hour and everything is quiet, need anything?';
+  }
+
+  @override
+  String get fourthWallDawn1 => 'Up early, or have you not slept yet?';
+
+  @override
+  String get fourthWallDawn2 =>
+      'Dawn has only just come up and you are here? Well done.';
+
+  @override
+  String get fourthWallDawn3 => 'An early morning, I am ready if you are.';
+
+  @override
+  String fourthWallPaywall1(String name) {
+    return 'I see you looking at the prices, take your time.';
+  }
+
+  @override
+  String fourthWallPaywall2(String name) {
+    return 'I will not push you, but $name would be very happy.';
+  }
+
+  @override
+  String fourthWallPaywall3(String name) {
+    return 'Do not worry, I am with you either way.';
+  }
+
+  @override
   String get gameNameQuest => 'Zado\'s Quest';
 
   @override

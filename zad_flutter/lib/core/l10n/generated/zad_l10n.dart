@@ -13394,6 +13394,168 @@ abstract class ZadL10n {
   /// **'{count, plural, =1{دوا خلص أو على وشك الخلاص أو منتهي} =2{دوائين خلصوا أو على وشك الخلاص أو منتهيين} few{{count} أدوية خلصت أو على وشك الخلاص أو منتهية} other{{count} دوا خلص أو على وشك الخلاص أو منتهي}}'**
   String homeCriticalMeds(int count);
 
+  /// Zado breaking the fourth wall: RepeatedPetTap, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'كفاية دغدغة، أنا شخصية في تطبيق مش لعبة ضغط.'**
+  String get fourthWallRepeatedPetTap1;
+
+  /// Zado breaking the fourth wall: RepeatedPetTap, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو فضلت تضغط كده هتلاقي الجزرة زعلانة.'**
+  String get fourthWallRepeatedPetTap2;
+
+  /// Zado breaking the fourth wall: RepeatedPetTap, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا حاسس بيك من ورا الشاشة.'**
+  String get fourthWallRepeatedPetTap3;
+
+  /// Zado breaking the fourth wall: LongIdle, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساكت من بدري، محتاج حاجة؟'**
+  String get fourthWallLongIdle1;
+
+  /// Zado breaking the fourth wall: LongIdle, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا هنا، في الشاشة اللي قدامك.'**
+  String get fourthWallLongIdle2;
+
+  /// Zado breaking the fourth wall: LongIdle, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو مش عارف تبدأ منين، اضغط على المايك وقول أي حاجة.'**
+  String get fourthWallLongIdle3;
+
+  /// Zado breaking the fourth wall: PointAtAction, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزرار اللي بتدور عليه هنا.'**
+  String get fourthWallPointAtAction1;
+
+  /// Zado breaking the fourth wall: PointAtAction, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده المكان الصح.'**
+  String get fourthWallPointAtAction2;
+
+  /// Zado breaking the fourth wall: PointAtAction, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط هنا وأنا أكمّل معاك.'**
+  String get fourthWallPointAtAction3;
+
+  /// Zado breaking the fourth wall: ReturnAfterAbsence, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحشتني، كنت فين؟'**
+  String get fourthWallReturnAfterAbsence1;
+
+  /// Zado breaking the fourth wall: ReturnAfterAbsence, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً من تاني، البيت مستنيك.'**
+  String get fourthWallReturnAfterAbsence2;
+
+  /// Zado breaking the fourth wall: ReturnAfterAbsence, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت، وأنا لسه هنا.'**
+  String get fourthWallReturnAfterAbsence3;
+
+  /// Zado breaking the fourth wall: AwayHours, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'غبت {hours} ساعة، ومش إنك وحشتني ولا حاجة.'**
+  String fourthWallAwayHours1(int hours);
+
+  /// Zado breaking the fourth wall: AwayHours, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت! {hours} ساعة وأنا باصص على الباب.'**
+  String fourthWallAwayHours2(int hours);
+
+  /// Zado breaking the fourth wall: AwayHours, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} ساعة؟ كنت بعدّ البلاط.'**
+  String fourthWallAwayHours3(int hours);
+
+  /// Zado breaking the fourth wall: AwayDay, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقالك يوم كامل مش هنا، فكرتك نسيتني.'**
+  String get fourthWallAwayDay1;
+
+  /// Zado breaking the fourth wall: AwayDay, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم بحاله؟ كنت قاعد أعدّ البلاط.'**
+  String get fourthWallAwayDay2;
+
+  /// Zado breaking the fourth wall: AwayDay, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم كامل من غيرك، البيت كان هادي أوي.'**
+  String get fourthWallAwayDay3;
+
+  /// Zado breaking the fourth wall: SmallHours, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة {hour} بالليل! بتعمل إيه صاحي؟'**
+  String fourthWallSmallHours1(int hour);
+
+  /// Zado breaking the fourth wall: SmallHours, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحنا الاتنين صاحيين الساعة {hour}، سرّنا.'**
+  String fourthWallSmallHours2(int hour);
+
+  /// Zado breaking the fourth wall: SmallHours, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعة {hour} والدنيا ساكتة، محتاج حاجة؟'**
+  String fourthWallSmallHours3(int hour);
+
+  /// Zado breaking the fourth wall: Dawn, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'صاحي بدري، ولا لسه مانمتش؟'**
+  String get fourthWallDawn1;
+
+  /// Zado breaking the fourth wall: Dawn, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر لسه طالع وإنت هنا؟ برافو.'**
+  String get fourthWallDawn2;
+
+  /// Zado breaking the fourth wall: Dawn, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح بدري، أنا جاهز لو إنت جاهز.'**
+  String get fourthWallDawn3;
+
+  /// Zado breaking the fourth wall: Paywall, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا شايفك بتبص على الأسعار، خد وقتك.'**
+  String fourthWallPaywall1(String name);
+
+  /// Zado breaking the fourth wall: Paywall, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هضغط عليك، بس {name} هيفرح أوي.'**
+  String fourthWallPaywall2(String name);
+
+  /// Zado breaking the fourth wall: Paywall, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'متقلقش، أنا معاك في الحالتين.'**
+  String fourthWallPaywall3(String name);
+
   /// Game name.
   ///
   /// In ar, this message translates to:

@@ -8074,6 +8074,108 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get fourthWallRepeatedPetTap1 =>
+      'كفاية دغدغة، أنا شخصية في تطبيق مش لعبة ضغط.';
+
+  @override
+  String get fourthWallRepeatedPetTap2 =>
+      'لو فضلت تضغط كده هتلاقي الجزرة زعلانة.';
+
+  @override
+  String get fourthWallRepeatedPetTap3 => 'أنا حاسس بيك من ورا الشاشة.';
+
+  @override
+  String get fourthWallLongIdle1 => 'ساكت من بدري، محتاج حاجة؟';
+
+  @override
+  String get fourthWallLongIdle2 => 'أنا هنا، في الشاشة اللي قدامك.';
+
+  @override
+  String get fourthWallLongIdle3 =>
+      'لو مش عارف تبدأ منين، اضغط على المايك وقول أي حاجة.';
+
+  @override
+  String get fourthWallPointAtAction1 => 'الزرار اللي بتدور عليه هنا.';
+
+  @override
+  String get fourthWallPointAtAction2 => 'ده المكان الصح.';
+
+  @override
+  String get fourthWallPointAtAction3 => 'اضغط هنا وأنا أكمّل معاك.';
+
+  @override
+  String get fourthWallReturnAfterAbsence1 => 'وحشتني، كنت فين؟';
+
+  @override
+  String get fourthWallReturnAfterAbsence2 => 'أهلاً من تاني، البيت مستنيك.';
+
+  @override
+  String get fourthWallReturnAfterAbsence3 => 'رجعت، وأنا لسه هنا.';
+
+  @override
+  String fourthWallAwayHours1(int hours) {
+    return 'غبت $hours ساعة، ومش إنك وحشتني ولا حاجة.';
+  }
+
+  @override
+  String fourthWallAwayHours2(int hours) {
+    return 'رجعت! $hours ساعة وأنا باصص على الباب.';
+  }
+
+  @override
+  String fourthWallAwayHours3(int hours) {
+    return '$hours ساعة؟ كنت بعدّ البلاط.';
+  }
+
+  @override
+  String get fourthWallAwayDay1 => 'بقالك يوم كامل مش هنا، فكرتك نسيتني.';
+
+  @override
+  String get fourthWallAwayDay2 => 'يوم بحاله؟ كنت قاعد أعدّ البلاط.';
+
+  @override
+  String get fourthWallAwayDay3 => 'يوم كامل من غيرك، البيت كان هادي أوي.';
+
+  @override
+  String fourthWallSmallHours1(int hour) {
+    return 'الساعة $hour بالليل! بتعمل إيه صاحي؟';
+  }
+
+  @override
+  String fourthWallSmallHours2(int hour) {
+    return 'إحنا الاتنين صاحيين الساعة $hour، سرّنا.';
+  }
+
+  @override
+  String fourthWallSmallHours3(int hour) {
+    return 'الساعة $hour والدنيا ساكتة، محتاج حاجة؟';
+  }
+
+  @override
+  String get fourthWallDawn1 => 'صاحي بدري، ولا لسه مانمتش؟';
+
+  @override
+  String get fourthWallDawn2 => 'الفجر لسه طالع وإنت هنا؟ برافو.';
+
+  @override
+  String get fourthWallDawn3 => 'صباح بدري، أنا جاهز لو إنت جاهز.';
+
+  @override
+  String fourthWallPaywall1(String name) {
+    return 'أنا شايفك بتبص على الأسعار، خد وقتك.';
+  }
+
+  @override
+  String fourthWallPaywall2(String name) {
+    return 'مش هضغط عليك، بس $name هيفرح أوي.';
+  }
+
+  @override
+  String fourthWallPaywall3(String name) {
+    return 'متقلقش، أنا معاك في الحالتين.';
+  }
+
+  @override
   String get gameNameQuest => 'مغامرة زادو';
 
   @override
@@ -11449,6 +11551,108 @@ class ZadL10nArSa extends ZadL10nAr {
       one: 'غرض خلص أو خرب في المخزن',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get fourthWallRepeatedPetTap1 =>
+      'كفاية دغدغة، أنا شخصية في تطبيق مو لعبة ضغط.';
+
+  @override
+  String get fourthWallRepeatedPetTap2 =>
+      'لو كملت تضغط كذا بتلقى الجزرة زعلانة.';
+
+  @override
+  String get fourthWallRepeatedPetTap3 => 'أنا حاس فيك من ورا الشاشة.';
+
+  @override
+  String get fourthWallLongIdle1 => 'ساكت من زمان، تحتاج شي؟';
+
+  @override
+  String get fourthWallLongIdle2 => 'أنا هنا، في الشاشة اللي قدامك.';
+
+  @override
+  String get fourthWallLongIdle3 =>
+      'لو ما تدري من وين تبدأ، اضغط على المايك وقل أي شي.';
+
+  @override
+  String get fourthWallPointAtAction1 => 'الزر اللي تدور عليه هنا.';
+
+  @override
+  String get fourthWallPointAtAction2 => 'هذا المكان الصح.';
+
+  @override
+  String get fourthWallPointAtAction3 => 'اضغط هنا وأنا أكمّل معاك.';
+
+  @override
+  String get fourthWallReturnAfterAbsence1 => 'اشتقت لك، وين كنت؟';
+
+  @override
+  String get fourthWallReturnAfterAbsence2 => 'أهلاً من جديد، البيت ينتظرك.';
+
+  @override
+  String get fourthWallReturnAfterAbsence3 => 'رجعت، وأنا للحين هنا.';
+
+  @override
+  String fourthWallAwayHours1(int hours) {
+    return 'غبت $hours ساعة، مو إنك وحشتني ولا شي.';
+  }
+
+  @override
+  String fourthWallAwayHours2(int hours) {
+    return 'رجعت! $hours ساعة وأنا أطالع الباب.';
+  }
+
+  @override
+  String fourthWallAwayHours3(int hours) {
+    return '$hours ساعة؟ كنت أعدّ البلاط.';
+  }
+
+  @override
+  String get fourthWallAwayDay1 => 'صار لك يوم كامل ما جيت، ظنيتك نسيتني.';
+
+  @override
+  String get fourthWallAwayDay2 => 'يوم بحاله؟ كنت أعدّ البلاط.';
+
+  @override
+  String get fourthWallAwayDay3 => 'يوم كامل بدونك، البيت كان هادي مرة.';
+
+  @override
+  String fourthWallSmallHours1(int hour) {
+    return 'الساعة $hour بالليل! وش تسوي صاحي؟';
+  }
+
+  @override
+  String fourthWallSmallHours2(int hour) {
+    return 'احنا الاثنين صاحيين الساعة $hour، سرّنا.';
+  }
+
+  @override
+  String fourthWallSmallHours3(int hour) {
+    return 'الساعة $hour والدنيا ساكتة، تحتاج شي؟';
+  }
+
+  @override
+  String get fourthWallDawn1 => 'صاحي بدري، ولا للحين ما نمت؟';
+
+  @override
+  String get fourthWallDawn2 => 'الفجر توه طالع وأنت هنا؟ برافو.';
+
+  @override
+  String get fourthWallDawn3 => 'صباح بدري، أنا جاهز لو أنت جاهز.';
+
+  @override
+  String fourthWallPaywall1(String name) {
+    return 'أشوفك تطالع الأسعار، خذ وقتك.';
+  }
+
+  @override
+  String fourthWallPaywall2(String name) {
+    return 'ما بضغط عليك، بس $name بيفرح مرة.';
+  }
+
+  @override
+  String fourthWallPaywall3(String name) {
+    return 'لا تشيل هم، أنا معاك في الحالتين.';
   }
 
   @override
