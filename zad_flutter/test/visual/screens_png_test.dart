@@ -21,7 +21,6 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
-import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../support/fonts.dart';
@@ -44,12 +43,22 @@ class _Life extends FamilyLifeController {
   Future<void> refresh() async {}
 }
 
-final Family _fakeFamily = Family(
+final Family _fakeFamily = const Family(
   id: 'f1',
   inviteCode: 'ZAD-1A2B3C4D5E',
   members: const <FamilyMember>[
-    FamilyMember(id: 'm1', userId: 'user-1', role: FamilyRole.admin, alias: 'بابا'),
-    FamilyMember(id: 'm2', userId: 'kid', role: FamilyRole.child, alias: 'سارة'),
+    FamilyMember(
+      id: 'm1',
+      userId: 'user-1',
+      role: FamilyRole.admin,
+      alias: 'بابا',
+    ),
+    FamilyMember(
+      id: 'm2',
+      userId: 'kid',
+      role: FamilyRole.child,
+      alias: 'سارة',
+    ),
   ],
 );
 
@@ -63,7 +72,9 @@ Map<String, dynamic> _fakeRoster(DateTime now) => <String, dynamic>{
       'is_me': true,
       'kind': 'adult',
       'role': 'admin',
-      'last_seen_at': now.subtract(const Duration(seconds: 30)).toIso8601String(),
+      'last_seen_at': now
+          .subtract(const Duration(seconds: 30))
+          .toIso8601String(),
       'open_tasks': 3,
     },
     <String, dynamic>{
