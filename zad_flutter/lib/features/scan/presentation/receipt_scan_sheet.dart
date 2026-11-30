@@ -31,6 +31,7 @@ import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/features/scan/presentation/scan_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -361,30 +362,39 @@ class _ReadingState extends ConsumerState<_Reading> {
 
           if (view.hasBankMatch) ...<Widget>[
             const SizedBox(height: ZadSpacing.lg),
-            // One card payment, two messages: the bank's and this paper.
-            // Saved twice, it would be counted twice.
+            // One payment, two messages: the bank's and this paper. Saved
+            // twice, it would be counted twice, so it is asked, whatever the
+            // receipt was said to be paid with. The server's suggestion is
+            // the one selected until the customer picks.
             _questionBox(
-              text: context.l10n.scanBankMatchQuestion(
-                _plain(_bankMatch(view).amount),
-                _bankMatch(view).merchant,
+              text: context.l10n.scanBankQuestion(
+                _plain(view.bankCandidate!.amount),
+                view.bankCandidate!.merchant,
               ),
               choices: <Widget>[
-                ChoiceChip(
-                  label: Text(context.l10n.scanBankMatchLink),
-                  selected: view.mergeWithBank,
-                  onSelected: busy
-                      ? null
-                      : (_) => controller.setMergeWithBank(value: true),
-                ),
-                ChoiceChip(
-                  label: Text(context.l10n.scanBankMatchSeparate),
-                  selected: !view.mergeWithBank,
-                  onSelected: busy
-                      ? null
-                      : (_) => controller.setMergeWithBank(value: false),
-                ),
+                for (final (action, label) in <(BankAction, String)>[
+                  (BankAction.link, context.l10n.scanBankSame),
+                  if (view.bankCandidate!.canTreatAsWithdrawal)
+                    (BankAction.treatAsWithdrawal, context.l10n.scanBankCash),
+                  (BankAction.separate, context.l10n.scanBankOther),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: view.bankAction == action,
+                    onSelected: busy
+                        ? null
+                        : (_) => controller.setBankChoice(action),
+                  ),
               ],
             ),
+            if (view.bankAction == BankAction.treatAsWithdrawal)
+              Padding(
+                padding: const EdgeInsets.only(top: ZadSpacing.xs),
+                child: Text(
+                  context.l10n.scanBankCashHint,
+                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+                ),
+              ),
           ] else if (view.offersRecordOnly) ...<Widget>[
             const SizedBox(height: ZadSpacing.lg),
             _questionBox(
@@ -508,6 +518,11 @@ class _ReadingState extends ConsumerState<_Reading> {
               ),
             ),
           ],
+          // One small native ad between the lines and the button (E22). It
+          // takes no room until an ad loads, none in kids mode or where ads
+          // are off, and it sits inside the sheet's scroll, so the save
+          // button is never pushed out of reach.
+          const ZadNativeAd(),
         ],
 
         const SizedBox(height: ZadSpacing.xl),
@@ -810,10 +825,6 @@ class _ButtonSpinner extends StatelessWidget {
     child: CircularProgressIndicator(strokeWidth: 2),
   );
 }
-
-/// The bank's record the receipt matched, recorded or pending.
-BankMatch _bankMatch(ScanView view) =>
-    BankMatch(transaction: view.bankTwin, proposal: view.bankProposal);
 
 /// A tinted question with its choices.
 Widget _questionBox({required String text, required List<Widget> choices}) =>

@@ -15,6 +15,7 @@ import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
 import 'package:zad/shared/purchases/data/purchases_repository.dart';
 import 'package:zad/shared/purchases/domain/purchase.dart';
+import 'package:zad/shared/scan/data/receipt_bank_door.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
@@ -85,45 +86,70 @@ class CameraActions extends Notifier<void> {
         ? null
         : merchantName!.trim();
     final name = title.trim().isEmpty ? 'فاتورة' : title.trim();
-    ZadTransaction? twin;
+    // The server says who the bank's record is. With no question to ask here,
+    // only a plain bank expense it says to link is completed.
+    BankCandidate? twin;
     try {
-      twin = bankTwinOf(
-        total: amount,
-        spentAt: now,
-        rows: ref.read(transactionsRepositoryProvider).allCached(),
-      );
+      final found = await ref
+          .read(receiptBankDoorProvider)
+          .candidates(total: amount, spentAt: now);
+      for (final c in found) {
+        if (!c.isProposal &&
+            c.txnKind == 'expense' &&
+            c.suggested == BankAction.link) {
+          twin = c;
+          break;
+        }
+      }
     } on Object {
       twin = null;
+    }
+    ZadTransaction? bankRow;
+    if (twin != null) {
+      for (final t in ref.read(transactionsRepositoryProvider).allCached()) {
+        if (t.id == twin.id) bankRow = t;
+      }
     }
     return await purchases.record(
       Purchase(
         id: id,
         amount: twin?.amount ?? amount,
         title: name,
-        spentAt: twin?.createdAt ?? now,
+        spentAt: twin?.at ?? now,
         sourceType: sourceType,
         category: category,
         merchantName: store,
         mergeWith: twin?.id,
         lines: lines,
       ),
-      shownAs:
-          twin?.edited(
-            title: name,
-            amount: twin.amount,
-            category: category ?? twin.category,
-          ) ??
-          ZadTransaction.expense(
-            id: id,
-            userId: userId,
-            amount: amount,
-            title: name,
-            createdAt: now,
-            wallet: Wallet.card,
-            category: category,
-            sourceType: sourceType,
-            merchantName: store,
-          ),
+      shownAs: twin == null
+          ? ZadTransaction.expense(
+              id: id,
+              userId: userId,
+              amount: amount,
+              title: name,
+              createdAt: now,
+              wallet: Wallet.card,
+              category: category,
+              sourceType: sourceType,
+              merchantName: store,
+            )
+          : (bankRow?.edited(
+                  title: name,
+                  amount: twin.amount,
+                  category: category ?? bankRow.category,
+                ) ??
+                ZadTransaction.expense(
+                  id: twin.id,
+                  userId: userId,
+                  amount: twin.amount,
+                  title: name,
+                  createdAt: twin.at,
+                  wallet: Wallet.card,
+                  category: category,
+                  sourceType: kBankSourceType,
+                  merchantName: store,
+                )),
     );
   }
 

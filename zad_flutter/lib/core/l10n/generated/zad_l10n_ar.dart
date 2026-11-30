@@ -2678,15 +2678,22 @@ class ZadL10nAr extends ZadL10n {
       'اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها، والأدوية هتروح الصيدلية.';
 
   @override
-  String scanBankMatchQuestion(String amount, String merchant) {
-    return 'لقيت إشعار فيزا بـ $amount من $merchant. أربط الفاتورة بيه من غير خصم تاني؟';
+  String scanBankQuestion(String amount, String merchant) {
+    return 'البنك سجّل $amount من $merchant قبل كده. الفاتورة دي هي نفس الدفعة؟';
   }
 
   @override
-  String get scanBankMatchLink => 'اربطها (من غير خصم تاني)';
+  String get scanBankSame => 'نفس الدفعة (من غير خصم تاني)';
 
   @override
-  String get scanBankMatchSeparate => 'سجّلها لوحدها';
+  String get scanBankCash => 'دفعتها كاش';
+
+  @override
+  String get scanBankOther => 'حاجة تانية (سجّل الاتنين)';
+
+  @override
+  String get scanBankCashHint =>
+      'حركة البنك دي هتتحسب سحب كاش، والفاتورة هتتخصم من الكاش.';
 
   @override
   String scanDeductQuestion(String amount) {
@@ -9162,6 +9169,24 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get scanPantryWithMedicines =>
       'الموجود بتزيد كميته، واللي في قائمة المشتريات بينشال منها، والأدوية بتروح للصيدلية.';
+
+  @override
+  String scanBankQuestion(String amount, String merchant) {
+    return 'البنك سجّل $amount من $merchant قبل. هل هذه الفاتورة هي نفس الدفعة؟';
+  }
+
+  @override
+  String get scanBankSame => 'نفس الدفعة (بدون خصم ثاني)';
+
+  @override
+  String get scanBankCash => 'دفعتها كاش';
+
+  @override
+  String get scanBankOther => 'شي ثاني (سجّل الاثنين)';
+
+  @override
+  String get scanBankCashHint =>
+      'حركة البنك هذي بتنحسب سحب كاش، والفاتورة بتنخصم من الكاش.';
 
   @override
   String get dealsEmptyTitle => 'ما فيه عروض للحين';
