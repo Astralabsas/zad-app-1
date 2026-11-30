@@ -11,6 +11,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/settings/presentation/settings_screen.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -26,6 +27,13 @@ class _Settings extends SettingsController {
   SettingsView build() => SettingsView(settings: settings);
   @override
   Future<void> refresh({bool force = false}) async {}
+}
+
+class _Wall extends FourthWallEnabledController {
+  @override
+  bool build() => true;
+  @override
+  void set({required bool enabled}) => state = enabled;
 }
 
 class _Bank extends BankAccessController {
@@ -45,6 +53,7 @@ Widget _app(AccountSettings? settings) {
       ...quietOrbOverrides,
       settingsControllerProvider.overrideWith(() => _Settings(settings)),
       bankAccessControllerProvider.overrideWith(_Bank.new),
+      fourthWallEnabledProvider.overrideWith(_Wall.new),
       attemptsBalanceProvider.overrideWith((ref) async => null),
     ],
     child: MaterialApp(
@@ -110,8 +119,24 @@ void main() {
       expect(find.text(r), findsOneWidget, reason: r);
     }
     expect(find.byKey(const ValueKey<String>('pet-calls')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('fourth-wall')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('food-pattern')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('app-language')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the Zado speech switch flips the fourth-wall flag', (
+    tester,
+  ) async {
+    await _open(tester, _app(_sa));
+    final key = find.byKey(const ValueKey<String>('fourth-wall'));
+    final container = ProviderScope.containerOf(tester.element(key));
+    expect(container.read(fourthWallEnabledProvider), isTrue);
+    await tester.ensureVisible(key);
+    await tester.tap(key);
+    await tester.pump();
+    expect(container.read(fourthWallEnabledProvider), isFalse);
+    expect(tester.widget<SwitchListTile>(key).value, isFalse);
     await tester.pumpWidget(const SizedBox());
   });
 

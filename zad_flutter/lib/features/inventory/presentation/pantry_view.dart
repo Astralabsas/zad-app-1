@@ -43,7 +43,6 @@ import 'package:zad/shared/inventory/domain/inventory_rules.dart'
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shelf_life.dart';
-import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -316,12 +315,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
     // What the controller counts as short — the house's own use when it is
     // known, never on the day a row was added, a staple's brands as one
     // stock (shortage.dart). The banner used to apply a threshold of its own.
-    final low = <InventoryItem>[
-      for (final sh in view.shortages)
-        if (sh.reason == ShortageReason.outOfStock ||
-            sh.reason == ShortageReason.runningLow)
-          sh.item,
-    ];
+    final low = view.lowStock;
     final filtered = <InventoryItem>[
       for (final i in all)
         if ((_category == 'الكل' || // l10n: data
@@ -395,7 +389,11 @@ class _PantryViewState extends ConsumerState<PantryView> {
       // different count in the line under the title).
       stateLine: context.l10n.pantryWorldState(low.length),
       scene: (loop) => PantryWorldScene(loop, running: low.isNotEmpty),
+      // Higher and a little smaller than the default, so he stands fully
+      // inside the scene with room under him (he was cut at the bottom).
       zado: ZadWorldZado(
+        top: 24,
+        size: 140,
         state: low.isNotEmpty ? CompanionState.alert : CompanionState.happy,
       ),
       onRefresh: () {

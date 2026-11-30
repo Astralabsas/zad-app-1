@@ -3399,6 +3399,13 @@ class ZadL10nEn extends ZadL10n {
       'Zado messages you when it\'s hungry or thirsty, on Telegram and by notification. Turning this off doesn\'t stop the morning greeting or the deals.';
 
   @override
+  String get settingsFourthWallTitle => 'Zado\'s chatter';
+
+  @override
+  String get settingsFourthWallBody =>
+      'Zado sometimes comments on taps or on you being away. Turn it off and he stays quiet; everything else works as before.';
+
+  @override
   String get homeWidgetSubs => 'Subscriptions';
 
   @override

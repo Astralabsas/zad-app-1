@@ -3331,6 +3331,13 @@ class ZadL10nAr extends ZadL10n {
       'زادو بيبعتلك لما يجوع أو يعطش، على تليجرام والإشعارات. قفلها مش بيوقف تحية الصبح ولا العروض.';
 
   @override
+  String get settingsFourthWallTitle => 'كلام زادو';
+
+  @override
+  String get settingsFourthWallBody =>
+      'زادو بيعلّق أحياناً على اللمس أو الغياب بجمل قصيرة. قفله وهيسكت، والباقي شغال زي ما هو.';
+
+  @override
   String get homeWidgetSubs => 'اشتراكات';
 
   @override

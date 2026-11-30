@@ -7,17 +7,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/presentation/world_status_card.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 
-Future<void> _pump(WidgetTester tester, Widget child, {WorldRpc? rpc}) async {
+import '../../support/quiet_household.dart';
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  WorldRpc? rpc,
+  PantryView pantry = const PantryView(),
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         if (rpc != null) worldRpcProvider.overrideWithValue(rpc),
         nowProvider.overrideWithValue(DateTime.now),
+        pantryControllerProvider.overrideWith(() => QuietPantry(pantry)),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),
@@ -67,6 +78,31 @@ void main() {
     await _pump(
       t,
       const PantryStatusCard(),
+      // The headline is the pantry controller's count (the server's 4 is
+      // only the gate): one source with the pantry headline and Home.
+      pantry: PantryView(
+        shortages: <Shortage>[
+          for (var i = 0; i < 2; i++)
+            Shortage(
+              item: InventoryItem(
+                id: 'i$i',
+                userId: 'u',
+                itemName: 'صنف $i',
+                quantity: 0,
+              ),
+              reason: ShortageReason.outOfStock,
+            ),
+          const Shortage(
+            item: InventoryItem(
+              id: 'x',
+              userId: 'u',
+              itemName: 'قديم',
+              quantity: 1,
+            ),
+            reason: ShortageReason.expired,
+          ),
+        ],
+      ),
       rpc: (fn, p) async => <String, dynamic>{
         'ok': true,
         'numbers': <String, dynamic>{
@@ -83,7 +119,8 @@ void main() {
         ],
       },
     );
-    expect(find.text('4'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('4'), findsNothing);
     expect(find.text('حليب'), findsOneWidget);
     expect(find.text('مجهول'), findsNothing);
     await t.tap(find.text('ضيف صنف'));

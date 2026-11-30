@@ -57,6 +57,16 @@ class PantryView {
   /// Whether the pantry is empty.
   bool get isEmpty => items.isEmpty;
 
+  /// What is short for the headline count: out of stock or running low (not
+  /// the dated ones). The one source for the pantry's headline, its status
+  /// card and Home's badge, so they cannot disagree.
+  List<InventoryItem> get lowStock => <InventoryItem>[
+    for (final sh in shortages)
+      if (sh.reason == ShortageReason.outOfStock ||
+          sh.reason == ShortageReason.runningLow)
+        sh.item,
+  ];
+
   /// A copy with the given fields replaced.
   PantryView copyWith({
     List<InventoryItem>? items,
