@@ -62,9 +62,9 @@ typedef _Entry = ({
   VoidCallback onTap,
 });
 
-/// Needs and picks interleaved (a need, a need, a pick, ...), so neither
+/// Needs and picks interleaved (a need, a pick, a need, ...), so neither
 /// store buries the other in a long row.
-List<T> _interleave<T>(List<T> a, List<T> b, {int run = 2}) {
+List<T> _interleave<T>(List<T> a, List<T> b, {int run = 1}) {
   final out = <T>[];
   var i = 0;
   var j = 0;
