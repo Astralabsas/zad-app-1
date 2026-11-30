@@ -7591,5 +7591,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "savingsSceneWaiting": "بجمّع صناديقك لحظة…",
+  "@savingsSceneWaiting": {"description": "Savings scene: funds loading."},
+  "savingsSceneEmpty": "لسه مفيش صندوق. افتح أول صندوق وأنا أعدّ معاك.",
+  "@savingsSceneEmpty": {"description": "Savings scene: no funds yet."},
+  "savingsSceneProgress": "خلّصنا {done} من {total} صناديق، كمّل.",
+  "@savingsSceneProgress": {"description": "Savings scene: funds complete so far.", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "savingsSceneAllDone": "كل صناديقك اكتملت. برافو عليكم!",
+  "@savingsSceneAllDone": {"description": "Savings scene: every fund reached its target."}
 }

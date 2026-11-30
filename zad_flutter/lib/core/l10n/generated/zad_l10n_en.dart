@@ -8370,4 +8370,20 @@ class ZadL10nEn extends ZadL10n {
   String ballVerdict3(String name) {
     return 'Legend! $name can\'t believe it';
   }
+
+  @override
+  String get savingsSceneWaiting => 'Gathering your funds, one moment…';
+
+  @override
+  String get savingsSceneEmpty =>
+      'No fund yet. Open the first one and I will count with you.';
+
+  @override
+  String savingsSceneProgress(int done, int total) {
+    return '$done of $total funds complete, keep going.';
+  }
+
+  @override
+  String get savingsSceneAllDone =>
+      'Every fund is complete. Well done, all of you!';
 }

@@ -13675,6 +13675,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أسطورة! {name} طار من الفرحة'**
   String ballVerdict3(String name);
+
+  /// Savings scene: funds loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجمّع صناديقك لحظة…'**
+  String get savingsSceneWaiting;
+
+  /// Savings scene: no funds yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش صندوق. افتح أول صندوق وأنا أعدّ معاك.'**
+  String get savingsSceneEmpty;
+
+  /// Savings scene: funds complete so far.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّصنا {done} من {total} صناديق، كمّل.'**
+  String savingsSceneProgress(int done, int total);
+
+  /// Savings scene: every fund reached its target.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل صناديقك اكتملت. برافو عليكم!'**
+  String get savingsSceneAllDone;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
