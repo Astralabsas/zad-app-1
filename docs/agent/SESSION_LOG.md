@@ -1172,3 +1172,10 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 ## ٢٠٢٦-١١-٢٩ — P3.8 (جزئي): فترات الشرا ووعد الـ٤٨ ساعة
 
 - `_shared/or/purchaseIntervals.ts` + `zad_pantry_purchase_signals` (`20261129180000`) + `stock[].purchase_48h` في لقطة zad-brain. الوعد بس لو MAPE المقاس للصنف ≤ ٠٫٢٥ وفترات ≥ ٤. تست deno ٧ (backtest صناعي: الوسيط أدق من آخر فترة والمتوسط) وتست SQL (بيقع لو شرط `source='purchase'` اتشال). **لسه:** قياس على الإنتاج مقابل P0.6، `zad_view_house` + شاشة (P3.8b)، أعمار الأفراد (قرار).
+
+## ٢٠٢٦-١١-٣٠ — الواجهة: بداية ZAD_EXPERIENCE_PLAN
+
+- اندمج #880 (تست Screens PNG: بيقفل الـsheets، فرد وهمي، بطاقة الفرد، `--run-skipped` + skip في `dart_test.yaml` لأن `verify` كان بيشغّله كـgolden). `emulator-visual-check.yml` معطّل (المحاكي بيقع `device offline`)، والطريق الأساسي `screens-png.yml`.
+- PR #881 (مفتوح): ☰ ٤٤dp، الشخصية العايمة، أول فقاعة مايك، الرئيسية ٤ بلوكات + «شوف أكتر». analyze+tests أخضر، ماتشافش على جهاز.
+- المالك طلب: مشهد البداية (artifact `HwDtRcvuZZiQ9Qi44gC73K`)، مشاهد بحركة وتفاعل لكل الشاشات الناقصة، وزادو يكسر الجدار الرابع. الخطة في `ZAD_EXPERIENCE_PLAN.md` (E4..E12). الجاي: E1b ثم E4 ثم E5.
+- قرارات المالك: ماترجّعش «المزيد» للبار، ومؤجّل طابور الأذونات والجولة.
