@@ -67,7 +67,7 @@ Widget _app(AccountSettings? settings) {
   );
 }
 
-Future<void> _open(WidgetTester tester, Widget app, {double h = 4400}) async {
+Future<void> _open(WidgetTester tester, Widget app, {double h = 4800}) async {
   tester.view
     ..physicalSize = Size(860, h)
     ..devicePixelRatio = 2;

@@ -105,7 +105,9 @@ class PantryStatusCard extends ConsumerWidget {
         // The pantry controller's count, so this agrees with the headline
         // and Home's badge (the server's `low_stock` is only the gate).
         headline: _int(
-          ref.watch(pantryControllerProvider.select((p) => p.lowStock.length)),
+          ref
+              .watch(pantryControllerProvider.select((p) => p.lowStock.length))
+              .toDouble(),
         ),
         label: l.wsLowStock,
         subtitle: runs != null && runs > 0
