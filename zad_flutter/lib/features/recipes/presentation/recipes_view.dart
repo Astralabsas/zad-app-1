@@ -20,15 +20,18 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
+import 'package:zad/features/recipes/presentation/chef_picks_row.dart';
+import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
 import 'package:zad/features/recipes/presentation/chef_world_scene.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
-import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -56,6 +59,7 @@ class RecipesView extends ConsumerWidget {
         suggestions != null &&
         suggestions.pantrySignature != pantrySignature(pantry);
     final controller = ref.read(recipesControllerProvider.notifier);
+    final picks = ref.watch(chefPicksProvider);
 
     final stateLine = view.isAsking
         ? l.chefStateThinking
@@ -209,6 +213,18 @@ class RecipesView extends ConsumerWidget {
                 0,
               ),
               sliver: SliverToBoxAdapter(child: _ChefLine(text: text)),
+            ),
+          if (!view.isAsking && picks.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.only(top: ZadSpacing.lg),
+              sliver: SliverToBoxAdapter(
+                child: ChefPicksRow(
+                  picks: picks,
+                  familySize: ref.watch(chefFamilySizeProvider),
+                  onOpen: (r) => unawaited(showRecipeSheet(context, r)),
+                  photoBuilder: (r) => _DishPhoto(recipe: r),
+                ),
+              ),
             ),
           ..._group(
             l.recipesWeekGroup,
@@ -598,20 +614,15 @@ class RecipeSheet extends ConsumerWidget {
             ),
             if (recipe.chefSecret case final secret?) ...<Widget>[
               const SizedBox(height: ZadSpacing.lg),
-              _ChefSecret(secret),
+              ChefSecretChest(secret),
             ],
             if (recipe.used.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.xl),
-              _Heading(context.l10n.chefHaveHeading),
-              for (final item in recipe.used)
-                _Ingredient(name: item, have: true),
+              ChefHaveChips(names: recipe.used),
             ],
             if (recipe.missing.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.lg),
-              _Heading(context.l10n.chefMissingHeading),
-              for (final item in recipe.missing)
-                _Ingredient(name: item, have: false),
-              const AmazonChipsNote(),
+              ChefMissingChips(names: recipe.missing),
             ],
             if (recipe.deals.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.lg),
@@ -709,35 +720,6 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
     child: Text(text, style: ZadType.titleSmall),
-  );
-}
-
-class _Ingredient extends StatelessWidget {
-  const new({required this.name, required this.have});
-
-  final String name;
-  final bool have;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
-    child: Row(
-      children: <Widget>[
-        Icon(
-          have ? ZadIcons.selected : ZadIcons.shopping,
-          size: 16,
-          color: have ? ZadColors.green600 : ZadColors.mustardOchre,
-        ),
-        const SizedBox(width: ZadSpacing.sm),
-        Expanded(
-          child: Text(
-            name,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
-          ),
-        ),
-        if (!have) AmazonBuyChip(itemName: name, sourceScreen: 'chef_missing'),
-      ],
-    ),
   );
 }
 
@@ -847,47 +829,4 @@ class RecipeRatingRow extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// «سر الشيف»: the one trick that makes this dish, on a warm card.
-class _ChefSecret extends StatelessWidget {
-  const new(this.secret);
-
-  final String secret;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey<String>('recipe-chef-secret'),
-    padding: const EdgeInsets.all(ZadSpacing.md),
-    decoration: BoxDecoration(
-      color: ZadColors.mustardLight.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Icon(
-          Icons.auto_awesome_rounded,
-          size: 20,
-          color: ZadColors.mustardOchre,
-        ),
-        const SizedBox(width: ZadSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                context.l10n.recipesChefSecret,
-                style: ZadType.labelMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: ZadSpacing.xs),
-              Text(secret, style: ZadType.bodyMedium),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 }

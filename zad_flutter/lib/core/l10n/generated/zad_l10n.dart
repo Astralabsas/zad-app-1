@@ -13843,6 +13843,174 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الخطوة {n} من {total}'**
   String chefCookStepOf(int n, int total);
+
+  /// No description provided for @chefPicksTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيارات الشيف'**
+  String get chefPicksTitle;
+
+  /// No description provided for @chefPicksSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من مخزنك وذوقك وترند النهارده'**
+  String get chefPicksSub;
+
+  /// No description provided for @chefPicksFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'على مقاس عيلة من {n}'**
+  String chefPicksFamily(int n);
+
+  /// No description provided for @chefPickExpiring.
+  ///
+  /// In ar, this message translates to:
+  /// **'{items} هيبوظ قريب، الحقه'**
+  String chefPickExpiring(String items);
+
+  /// No description provided for @chefPickPantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك {items}'**
+  String chefPickPantry(String items);
+
+  /// No description provided for @chefPickTrend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترند النهارده'**
+  String get chefPickTrend;
+
+  /// No description provided for @chefPickTrendItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناس بتشتري {item} النهارده'**
+  String chefPickTrendItem(String item);
+
+  /// No description provided for @chefPickLiked.
+  ///
+  /// In ar, this message translates to:
+  /// **'عجبتك قبل كده'**
+  String get chefPickLiked;
+
+  /// No description provided for @chefPickDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح الشيف النهارده'**
+  String get chefPickDefault;
+
+  /// No description provided for @chefPickMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص: {items}'**
+  String chefPickMissing(String items);
+
+  /// No description provided for @chefChipAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف {name} لقايمة التسوق'**
+  String chefChipAdd(String name);
+
+  /// No description provided for @chefChipAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} على القايمة'**
+  String chefChipAdded(String name);
+
+  /// No description provided for @chefSecretLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط وافتح سر الشيف'**
+  String get chefSecretLocked;
+
+  /// No description provided for @chefSecretOpened.
+  ///
+  /// In ar, this message translates to:
+  /// **'سر الشيف اتفتح'**
+  String get chefSecretOpened;
+
+  /// No description provided for @chefStuckButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'واقف في حاجة؟'**
+  String get chefStuckButton;
+
+  /// No description provided for @chefStuckField.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب سؤالك عن الخطوة دي'**
+  String get chefStuckField;
+
+  /// No description provided for @chefStuckSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل زادو'**
+  String get chefStuckSend;
+
+  /// No description provided for @chefStuckCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get chefStuckCancel;
+
+  /// No description provided for @chefStuckClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل'**
+  String get chefStuckClose;
+
+  /// No description provided for @chefStuckRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get chefStuckRetry;
+
+  /// No description provided for @chefStuckFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو مردّش المرة دي، جرّب تاني.'**
+  String get chefStuckFailed;
+
+  /// No description provided for @chefStuckBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو لسه بيرد على سؤال تاني، استنى ثانية.'**
+  String get chefStuckBusy;
+
+  /// No description provided for @chefStuckLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لحد الأسئلة النهارده، نكمّل بكرة.'**
+  String get chefStuckLocked;
+
+  /// No description provided for @chefStuckWait1.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو بيقلّب الحلة وبيفكر…'**
+  String get chefStuckWait1;
+
+  /// No description provided for @chefStuckWait2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيدوّر في كراسة الشيف…'**
+  String get chefStuckWait2;
+
+  /// No description provided for @chefStuckWait3.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثواني والرد جاي، متسيبش الطبخة.'**
+  String get chefStuckWait3;
+
+  /// No description provided for @chefStuckWait4.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيدوق ويظبط الملح…'**
+  String get chefStuckWait4;
+
+  /// No description provided for @chefStuckSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو بيقول'**
+  String get chefStuckSaid;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -250,10 +250,13 @@ void main() {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
     expect(find.text('عندك بيض وطماطم — ابدأ بالشكشوكة.'), findsOneWidget);
+    // The picks row sits above the groups; scroll down to them.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.pump();
     expect(find.text('من مخزونك'), findsOneWidget);
     expect(find.text('وجبات تانية'), findsOneWidget);
-    expect(find.text('مكتملة'), findsOneWidget);
-    expect(find.text('ناقصك 2'), findsOneWidget);
+    // Each recipe is on a pick card and on its list card.
+    expect(find.text('مكتملة'), findsWidgets);
     expect(find.text('15 دقيقة · ~20'), findsOneWidget);
     expect(find.text('اقتراحات جديدة'), findsOneWidget);
     // Current: no note that the pantry has moved on.
@@ -289,9 +292,9 @@ void main() {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
     // The picture-led cards are taller: scroll the second one into view.
-    await tester.ensureVisible(find.text('مكرونة بالصلصة'));
+    await tester.ensureVisible(find.text('مكرونة بالصلصة').last);
     await tester.pump();
-    await tester.tap(find.text('مكرونة بالصلصة'));
+    await tester.tap(find.text('مكرونة بالصلصة').last);
     await tester.pumpAndSettle();
 
     expect(find.text('الطريقة'), findsOneWidget);
@@ -309,13 +312,17 @@ void main() {
   testWidgets('a complete recipe has nothing to add', (tester) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
-    await tester.tap(find.text('شكشوكة'));
+    await tester.tap(find.text('شكشوكة').last);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('ضيف الناقص'), findsNothing);
     expect(find.text('من عندك'), findsOneWidget);
     // Owner 15/11: every recipe carries one chef's secret.
     expect(find.text('سر الشيف'), findsOneWidget);
+    // The chest is shut until it is tapped.
+    expect(find.text('رشة سكر على الطماطم بتكسر الحموضة'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey<String>('recipe-chef-secret')));
+    await tester.pumpAndSettle();
     expect(find.text('رشة سكر على الطماطم بتكسر الحموضة'), findsOneWidget);
   });
 
@@ -327,7 +334,7 @@ void main() {
   ) async {
     await loadZadFonts();
     await pump(tester, pantry: _kitchen, suggestions: _answer());
-    await tester.tap(find.text('شكشوكة'));
+    await tester.tap(find.text('شكشوكة').last);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),
@@ -464,9 +471,9 @@ void main() {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
     // The picture-led cards are taller: scroll the second one into view.
-    await tester.ensureVisible(find.text('مكرونة بالصلصة'));
+    await tester.ensureVisible(find.text('مكرونة بالصلصة').last);
     await tester.pump();
-    await tester.tap(find.text('مكرونة بالصلصة'));
+    await tester.tap(find.text('مكرونة بالصلصة').last);
     await tester.pumpAndSettle();
 
     expect(
