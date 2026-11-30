@@ -28,3 +28,25 @@
 
 ## ممنوع على البنّا
 `apply_migration`، `flutter build`، الدمج، تغيير `config.toml`، لمس `zad-brain/index.ts` في 1a، أي جدول جديد، أي منطق في Flutter. شغّل `deno check` و`deno test -A` للملفات بتاعتك وارجع بالـ`EXIT=` الحقيقي.
+
+---
+## E24.1b — التوصيل (تحديث ٢٠٢٦-١١-٣٠ بعد خريطة الكشّاف الثانية)
+
+**الباب الوحيد الفعلي = `zad-brain`:** التطبيق والبوت الاتنين بيبعتوا النص لـ`agent_turn` والموديل بيختار أداة من `CHAT_TOOLS` (`zad-brain/chatTools.ts:9`). فالتوصيل = **أداتين جداد في العقل**، ومفيش منطق في Flutter ولا في البوت، وSنفس الدالة بتخدم القناتين.
+
+### الأدوات
+- `relay_to_partner { to: string, text: string }`: يبعت رسالة لشريك العيلة.
+- `ask_partner_pantry { to: string, item: string }`: يسأل «عند <الشريك> <الصنف>؟»، والرد available/missing بس.
+
+### التنفيذ (ملف جديد `zad-brain/execFamilyRelay.ts` + case في `execStoresPlans.ts` على نمط `start_family_poll` سطر ~274)
+1. `zad_family_partners(userId)` (service role) ← `resolvePartner` من `_shared/familyRelay.ts`. `none/ambiguous` ⇒ رد واضح للموديل («ماعرفتش مين»/«أكتر من واحد: …») من غير تخمين.
+2. `pantry`: `zad_family_share_granted(viewer = المرسل, owner = الشريك, 'pantry')`، وبعدين `zad_inventory` للشريك + `pantryAnswer`. غير مسموح ⇒ `not_allowed` بنفس صيغة الرد في حالة الصنف الموجود والمفقود (مفيش تسريب).
+3. **السقف من غير جدول جديد:** `dailyCount` = عدد صفوف `chat_messages` بـ`sender_id` = member id للمرسل و`metadata` فيها `"relay": true` في آخر ٢٤ ساعة. السقف ثابت `RELAY_DAILY_CAP = 12` في `familyRelay.ts`. `decideRelay` يقرر.
+4. `send` ⇒ insert في `chat_messages` (`family_id`, `sender_id` = member id المرسل، `message`, `message_type` عادي، `metadata` = `{"relay":true,"to":<member id>}`). الـtrigger الموجود (`20260929100000_family_chat_push.sql`) هو اللي بيدفع الإشعار؛ **قبل ما تضيف إرسال تليجرام بنفسك** اقرا الـtrigger وتأكد هل بيغطي تليجرام. لو لأ: ابعت عبر `sendTelegramMessage` المتصدّر في مسار البوت من غير ازدواج.
+5. الرد للموديل نتيجة مختصرة (`sent` | سبب الرفض)، والموديل يصيغ الرد للمستخدم.
+6. سجّل الأداتين في `toolDomains.ts` و`specialists.ts` و`validators.ts` (الأماكن اللي `start_family_poll` فيها).
+7. **migration جديدة** (بعد `20261130110000`): اعمل `create or replace` لـ`zad_family_request_share` بنسخة `20261121090000_family_follow_any_adult.sql` حرفياً مع تغيير سطر ٤٨ بس: إضافة `'pantry'` لقايمة النطاقات. لا تغيير تاني.
+8. تستات deno للـexec (partners وهمي): غير مسموح، سقف، ambiguous، إرسال. تست إن أداة الـpantry ما بتكشفش الفرق.
+
+### مش في 1b
+الاستباقية والسقف ١–٢ للتنبيهات التلقائية (المرحلة ٢)، مطابقة «ماما/بابا» بالـ`household_role`، أي واجهة Flutter جديدة.
