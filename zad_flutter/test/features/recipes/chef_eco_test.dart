@@ -82,6 +82,8 @@ class _Budget extends BudgetController {
 class _FakeChat extends ChatController {
   final List<String> sent = <String>[];
   final List<String> retried = <String>[];
+  int discarded = 0;
+  bool _dropped = false;
 
   /// Completes the turn: what the chat holds when `send` returns.
   Completer<void> gate = Completer<void>();
@@ -106,7 +108,15 @@ class _FakeChat extends ChatController {
   );
 
   @override
+  Future<void> discardTurn() async {
+    discarded++;
+    _dropped = true;
+    state = const ChatView();
+  }
+
+  @override
   Future<void> send(String raw, {bool viaVoice = false}) async {
+    _dropped = false;
     sent.add(raw);
     final id = 'm${sent.length}';
     state = state.copyWith(
@@ -117,6 +127,7 @@ class _FakeChat extends ChatController {
       isAwaitingReply: true,
     );
     await gate.future;
+    if (_dropped) return;
     final answer = reply;
     state = state.copyWith(
       messages: <ChatMessage>[
@@ -529,6 +540,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('متأخر'), findsNothing);
       expect(find.text('واقف في حاجة؟'), findsOneWidget);
+      // The turn was dropped, not left to land in the main chat.
+      expect(chat.discarded, 1);
+      expect(
+        ProviderScope.containerOf(
+          tester.element(find.byType(ChefStepAsk)),
+        ).read(chatControllerProvider).messages,
+        isEmpty,
+      );
     });
 
     testWidgets('a failure is a card with a retry that then answers', (
