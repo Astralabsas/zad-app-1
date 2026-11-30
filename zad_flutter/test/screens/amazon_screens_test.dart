@@ -251,11 +251,12 @@ void main() {
       after: () async {
         // The chef's picks row can show the same dish above the list, so the
         // tap targets the list card by its key.
-        await tester.tap(
-          find.byKey(
-            const ValueKey<String>('recipe-card-مكرونة بالصلصة والجبنة'),
-          ),
+        final card = find.byKey(
+          const ValueKey<String>('recipe-card-مكرونة بالصلصة والجبنة'),
         );
+        await tester.ensureVisible(card);
+        await tester.pump();
+        await tester.tap(card);
         await tester.pump(const Duration(seconds: 1));
       },
     );
