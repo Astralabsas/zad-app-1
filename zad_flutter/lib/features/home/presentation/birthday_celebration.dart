@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -145,7 +146,7 @@ class BirthdayDialog extends StatelessWidget {
                       'assets/lottie/lottie_birthday_cake.json',
                       animate: !still,
                       errorBuilder: (_, _, _) => const Center(
-                        child: Text('🎂', style: TextStyle(fontSize: 72)),
+                        child: ZadAnimIcon(ZadAnimKind.celebrate, size: 88),
                       ),
                     ),
                   ),
@@ -182,7 +183,14 @@ class BirthdayDialog extends StatelessWidget {
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
               ),
-              child: Text(context.l10n.homeBirthdayThanks),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(context.l10n.homeBirthdayThanks),
+                  const SizedBox(width: ZadSpacing.xs),
+                  const ZadAnimIcon(ZadAnimKind.heart, size: 20),
+                ],
+              ),
             ),
           ],
         ),

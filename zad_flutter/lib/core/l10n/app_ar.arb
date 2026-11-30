@@ -358,8 +358,8 @@
   },
   "homeBankListening": "بسمع رسايل البنك وحدّث رصيدك تلقائياً",
   "homeBankStopped": "الاستماع لرسايل البنك وقف — اضغط للإصلاح",
-  "homeBirthday": "كل سنة وإنت طيب! 🎂",
-  "homeBirthdayName": "كل سنة وإنت طيب يا {who}! 🎂",
+  "homeBirthday": "كل سنة وإنت طيب!",
+  "homeBirthdayName": "كل سنة وإنت طيب يا {who}!",
   "@homeBirthdayName": {
     "placeholders": {
       "who": {
@@ -368,7 +368,7 @@
     }
   },
   "homeBirthdayWish": "زاد بيتمنالك سنة حلوة مليانة خير وراحة بال.",
-  "homeBirthdayThanks": "شكراً يا زاد 💚",
+  "homeBirthdayThanks": "شكراً يا زاد",
   "commonHide": "إخفاء",
   "homeStoriesLabel": "حكايات زاد: {name}",
   "@homeStoriesLabel": {

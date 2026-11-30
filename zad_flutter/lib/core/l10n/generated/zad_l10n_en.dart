@@ -551,11 +551,11 @@ class ZadL10nEn extends ZadL10n {
       'Listening to bank messages stopped — tap to fix';
 
   @override
-  String get homeBirthday => 'Happy birthday! 🎂';
+  String get homeBirthday => 'Happy birthday!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'Happy birthday, $who! 🎂';
+    return 'Happy birthday, $who!';
   }
 
   @override
@@ -563,7 +563,7 @@ class ZadL10nEn extends ZadL10n {
       'Zad wishes you a lovely year full of good things and peace of mind.';
 
   @override
-  String get homeBirthdayThanks => 'Thank you, Zad 💚';
+  String get homeBirthdayThanks => 'Thank you, Zad';
 
   @override
   String get commonHide => 'Hide';

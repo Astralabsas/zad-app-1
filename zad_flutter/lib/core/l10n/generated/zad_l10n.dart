@@ -1031,13 +1031,13 @@ abstract class ZadL10n {
   /// No description provided for @homeBirthday.
   ///
   /// In ar, this message translates to:
-  /// **'كل سنة وإنت طيب! 🎂'**
+  /// **'كل سنة وإنت طيب!'**
   String get homeBirthday;
 
   /// No description provided for @homeBirthdayName.
   ///
   /// In ar, this message translates to:
-  /// **'كل سنة وإنت طيب يا {who}! 🎂'**
+  /// **'كل سنة وإنت طيب يا {who}!'**
   String homeBirthdayName(String who);
 
   /// No description provided for @homeBirthdayWish.
@@ -1049,7 +1049,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBirthdayThanks.
   ///
   /// In ar, this message translates to:
-  /// **'شكراً يا زاد 💚'**
+  /// **'شكراً يا زاد'**
   String get homeBirthdayThanks;
 
   /// No description provided for @commonHide.

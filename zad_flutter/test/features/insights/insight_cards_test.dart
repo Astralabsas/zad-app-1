@@ -59,7 +59,7 @@ void main() {
   ) async {
     await pump(tester, const <ZadInsight>[]);
     await tester.pump();
-    expect(find.text('رؤية زاد الذكي ✨'), findsNothing);
+    expect(find.text('رؤية زاد الذكي'), findsNothing);
     expect(fake.seen, isEmpty);
   });
 
@@ -81,7 +81,7 @@ void main() {
     await pump(tester, const <ZadInsight>[
       ZadInsight(id: 'a', title: 'اشتراكك بيتجدد', body: 'بكرة'),
     ]);
-    expect(find.text('رؤية زاد الذكي ✨'), findsOneWidget);
+    expect(find.text('رؤية زاد الذكي'), findsOneWidget);
     expect(find.text('معلومة'), findsOneWidget);
 
     // The card pulses forever, so no pumpAndSettle.

@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/foundation/compose_shadow.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -234,9 +235,16 @@ class _FeedThePet extends StatelessWidget {
             horizontal: ZadSpacing.lg,
             vertical: ZadSpacing.sm,
           ),
-          child: Text(
-            '🍽️ $label · ${proposal.amount.toStringAsFixed(0)}',
-            style: ZadType.labelLarge.copyWith(color: Colors.white),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const ZadAnimIcon(ZadAnimKind.apple, size: 20),
+              const SizedBox(width: ZadSpacing.xs),
+              Text(
+                '$label · ${proposal.amount.toStringAsFixed(0)}',
+                style: ZadType.labelLarge.copyWith(color: Colors.white),
+              ),
+            ],
           ),
         ),
       ),

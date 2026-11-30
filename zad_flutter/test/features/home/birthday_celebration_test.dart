@@ -83,15 +83,15 @@ void main() {
   testWidgets('on the day: the cake and a greeting by name', (tester) async {
     await _pump(tester);
     expect(find.byType(BirthdayDialog), findsOneWidget);
-    expect(find.text('كل سنة وإنت طيب يا سارة! 🎂'), findsOneWidget);
-    await tester.tap(find.text('شكراً يا زاد 💚'));
+    expect(find.text('كل سنة وإنت طيب يا سارة!'), findsOneWidget);
+    await tester.tap(find.text('شكراً يا زاد'));
     await tester.pumpAndSettle();
     expect(find.byType(BirthdayDialog), findsNothing);
   });
 
   testWidgets('shown once: a rebuild does not open it again', (tester) async {
     await _pump(tester);
-    await tester.tap(find.text('شكراً يا زاد 💚'));
+    await tester.tap(find.text('شكراً يا زاد'));
     await tester.pumpAndSettle();
     await tester.pump();
     expect(find.byType(BirthdayDialog), findsNothing);

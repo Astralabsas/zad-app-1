@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -92,10 +93,12 @@ class _StripState extends ConsumerState<CampaignStoriesStrip> {
                   color: ZadColors.surface,
                   border: Border.all(color: ZadColors.surface, width: 2),
                 ),
-                child: Text(
-                  c.badge.isEmpty ? '✨' : c.badge,
-                  style: ZadType.titleMedium.copyWith(height: 1),
-                ),
+                child: c.badge.isEmpty
+                    ? const ZadAnimIcon(ZadAnimKind.sparkle, size: 22)
+                    : Text(
+                        c.badge,
+                        style: ZadType.titleMedium.copyWith(height: 1),
+                      ),
               ),
             ),
             const SizedBox(width: ZadSpacing.sm),
