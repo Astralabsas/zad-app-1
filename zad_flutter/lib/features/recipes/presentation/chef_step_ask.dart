@@ -6,8 +6,8 @@
 /// The wait can be long, so it is never a bare spinner: a small scene of Zado
 /// stirring with chef lines that rotate, the paced wait ad underneath
 /// (`ZadAiWaitAd` through `ZadScene.adSlot`), and a cancel that always works.
-/// A failure is a card with a retry, not a snack bar. Cancel stops listening;
-/// the turn itself belongs to the chat, so a late answer lands there.
+/// A failure is a card with a retry, not a snack bar. Cancel drops the question;
+/// the turn is dropped, so a late answer never shows up in the main chat.
 library;
 
 import 'dart:async';
@@ -154,6 +154,11 @@ class _ChefStepAskState extends ConsumerState<ChefStepAsk> {
   }
 
   void _close() {
+    // A question still waiting is dropped whole, so its late answer never
+    // shows up in the main chat after this card is gone.
+    if (_phase == _Phase.waiting) {
+      unawaited(ref.read(chatControllerProvider.notifier).discardTurn());
+    }
     _token++;
     setState(() => _phase = _Phase.idle);
   }
