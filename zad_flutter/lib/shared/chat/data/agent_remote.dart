@@ -14,9 +14,10 @@
 /// nothing streamed (a tool turn, a fast reply) the server sends the reply as
 /// chunks, as it always did. A `done` frame with `ok: false` is a failed turn.
 ///
-/// A tool-hinted turn first says `{status: "checking"}` (the reply is held until
-/// it is known to be final text), and a retry that replaces streamed text sends
-/// `{reset: true}` (`stream_reset`): [AgentReset] tells the bubble to clear.
+/// A tool-hinted turn first says `{status: "checking"}` (the reply is held
+/// until it is known to be final text), and a retry that replaces
+/// streamed text sends `{reset: true}` (`stream_reset`): [AgentReset] tells
+/// the bubble to clear.
 ///
 /// The server may still answer plain JSON (an older deploy), so both content
 /// types are accepted.

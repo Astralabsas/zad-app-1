@@ -397,7 +397,8 @@ class _Bubble extends ConsumerWidget {
                     ),
                     child: message.isStreaming && message.text.isEmpty
                         ? _Thinking(
-                            label: ref.watch(
+                            label:
+                                ref.watch(
                                   chatControllerProvider.select(
                                     (v) => v.checking,
                                   ),
@@ -534,10 +535,7 @@ class _Thinking extends StatelessWidget {
         ),
       ),
       const SizedBox(width: ZadSpacing.sm),
-      Text(
-        label,
-        style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-      ),
+      Text(label, style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted)),
     ],
   );
 }

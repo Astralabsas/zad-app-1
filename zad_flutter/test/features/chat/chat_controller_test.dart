@@ -455,38 +455,56 @@ void main() {
   });
 
   group('receiving a reply', () {
-    test('checking shows, a chunk clears it, stream_reset clears the text', () async {
-      final container = containerWith();
-      addTearDown(container.dispose);
-      final controller = container.read(chatControllerProvider.notifier);
+    test(
+      'checking shows, a chunk clears it, stream_reset clears the text',
+      () async {
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(chatControllerProvider.notifier);
 
-      final pending = controller.send('سجل ٥٠ جنيه');
-      await until(() => agent.live?.isClosed == false);
+        final pending = controller.send('سجل ٥٠ جنيه');
+        await until(() => agent.live?.isClosed == false);
 
-      agent.live!.add(const AgentChecking());
-      await until(() => container.read(chatControllerProvider).checking);
+        agent.live!.add(const AgentChecking());
+        await until(() => container.read(chatControllerProvider).checking);
 
-      agent.live!.add(const AgentChunk('فكّرتك'));
-      await until(() => !container.read(chatControllerProvider).checking);
-      expect(container.read(chatControllerProvider).messages.last.text, 'فكّرتك');
+        agent.live!.add(const AgentChunk('فكّرتك'));
+        await until(() => !container.read(chatControllerProvider).checking);
+        expect(
+          container.read(chatControllerProvider).messages.last.text,
+          'فكّرتك',
+        );
 
-      agent.live!.add(const AgentReset());
-      await until(
-        () => container.read(chatControllerProvider).messages.last.text.isEmpty,
-      );
+        agent.live!.add(const AgentReset());
+        await until(
+          () =>
+              container.read(chatControllerProvider).messages.last.text.isEmpty,
+        );
 
-      agent.live!.add(const AgentChunk('سجلتها'));
-      await until(
-        () => container.read(chatControllerProvider).messages.last.text.isNotEmpty,
-      );
-      expect(container.read(chatControllerProvider).messages.last.text, 'سجلتها');
+        agent.live!.add(const AgentChunk('سجلتها'));
+        await until(
+          () => container
+              .read(chatControllerProvider)
+              .messages
+              .last
+              .text
+              .isNotEmpty,
+        );
+        expect(
+          container.read(chatControllerProvider).messages.last.text,
+          'سجلتها',
+        );
 
-      agent.live!.add(done(reply: 'سجلتها'));
-      await agent.live!.close();
-      await pending;
-      expect(container.read(chatControllerProvider).checking, isFalse);
-      expect(container.read(chatControllerProvider).messages.last.text, 'سجلتها');
-    });
+        agent.live!.add(done(reply: 'سجلتها'));
+        await agent.live!.close();
+        await pending;
+        expect(container.read(chatControllerProvider).checking, isFalse);
+        expect(
+          container.read(chatControllerProvider).messages.last.text,
+          'سجلتها',
+        );
+      },
+    );
 
     test('chunks accumulate into the bubble', () async {
       final container = containerWith();
