@@ -33,6 +33,9 @@ enum InterstitialBreak {
 
   /// The AI wrote the monthly report on the brain screen (E7/E13).
   aiReport,
+
+  /// An amount was added to a family savings fund (E7/E13).
+  savingsSaved,
 }
 
 /// The pacing and the showing.

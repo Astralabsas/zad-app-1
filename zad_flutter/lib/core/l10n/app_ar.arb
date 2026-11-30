@@ -7592,10 +7592,45 @@
       }
     }
   },
+  "savingsSceneWaiting": "بجمّع صناديقك لحظة…",
+  "@savingsSceneWaiting": {
+    "description": "Savings scene: funds loading."
+  },
+  "savingsSceneEmpty": "لسه مفيش صندوق. افتح أول صندوق وأنا أعدّ معاك.",
+  "@savingsSceneEmpty": {
+    "description": "Savings scene: no funds yet."
+  },
+  "savingsSceneProgress": "خلّصنا {done} من {total} صناديق، كمّل.",
+  "@savingsSceneProgress": {
+    "description": "Savings scene: funds complete so far.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "savingsSceneAllDone": "كل صناديقك اكتملت. برافو عليكم!",
+  "@savingsSceneAllDone": {
+    "description": "Savings scene: every fund reached its target."
+  },
   "aiSceneWaiting": "بحلّل حركاتك وبكتبلك التقرير، لحظة…",
-  "@aiSceneWaiting": {"description": "AI scene: the report is being written."},
+  "@aiSceneWaiting": {
+    "description": "AI scene: the report is being written."
+  },
   "aiSceneEmpty": "سجّلت {count} من 3 مصاريف. كمّل وأنا أحلّلهم معاك.",
-  "@aiSceneEmpty": {"description": "AI scene: too few expenses to analyse.", "placeholders": {"count": {"type": "int"}}},
+  "@aiSceneEmpty": {
+    "description": "AI scene: too few expenses to analyse.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiSceneResult": "التقرير جاهز. ده أهم اللي لقيته.",
-  "@aiSceneResult": {"description": "AI scene: the report is in."}
+  "@aiSceneResult": {
+    "description": "AI scene: the report is in."
+  }
 }
