@@ -3883,10 +3883,11 @@ class ZadL10nEn extends ZadL10n {
   String get shopPriorityLow => 'Low';
 
   @override
-  String get shopEmptyTitle => 'Your shopping list is empty';
+  String get shopEmptyTitle => 'Nothing missing right now';
 
   @override
-  String get shopEmptyBody => 'Zad will add what\'s running out automatically!';
+  String get shopEmptyBody =>
+      'Add what you need to the shopping list and it shows up here with its picture';
 
   @override
   String get shopFilterEmptyTitle => 'Nothing with this priority';
@@ -8430,4 +8431,22 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get tasbihaHomeNudge => 'No tasbih yet today, let us say one together';
+
+  @override
+  String get shopTitle => 'Buy what you\'re missing';
+
+  @override
+  String get shopSub => 'From Amazon, SHEIN and shops near you, in one tap';
+
+  @override
+  String get shopOrder => 'Order it';
+
+  @override
+  String get shopNearbyTitle => 'Near you';
+
+  @override
+  String get shopKindMarket => 'Market';
+
+  @override
+  String get shopKindPharmacy => 'Pharmacy';
 }

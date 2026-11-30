@@ -3811,10 +3811,11 @@ class ZadL10nAr extends ZadL10n {
   String get shopPriorityLow => 'منخفض';
 
   @override
-  String get shopEmptyTitle => 'قائمة التسوق فارغة';
+  String get shopEmptyTitle => 'مفيش ناقص دلوقتي';
 
   @override
-  String get shopEmptyBody => 'زاد سيضيف النواقص تلقائياً!';
+  String get shopEmptyBody =>
+      'ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته';
 
   @override
   String get shopFilterEmptyTitle => 'لا توجد عناصر بهذا التصنيف';
@@ -8318,6 +8319,24 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get tasbihaHomeNudge => 'لسه ماسبّحتش النهارده، تعالى نسبّح سوا';
+
+  @override
+  String get shopTitle => 'اشتري اللي ناقصك';
+
+  @override
+  String get shopSub => 'من أمازون وSHEIN وماركتات جنبك، بضغطة';
+
+  @override
+  String get shopOrder => 'اطلبه';
+
+  @override
+  String get shopNearbyTitle => 'جنبك';
+
+  @override
+  String get shopKindMarket => 'ماركت';
+
+  @override
+  String get shopKindPharmacy => 'صيدلية';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -9317,6 +9336,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get shopAddTooltip => 'أضف';
+
+  @override
+  String get shopEmptyTitle => 'لا ينقصك شيء الآن';
+
+  @override
+  String get shopEmptyBody => 'أضف ما ينقصك إلى قائمة التسوق وسيظهر هنا بصورته';
 
   @override
   String get shopFilterEmptyBody => 'جرّب أولوية ثانية.';
@@ -11810,4 +11835,22 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tasbihaHomeNudge => 'ما سبّحت اليوم بعد، تعال نسبّح معًا';
+
+  @override
+  String get shopTitle => 'اشترِ ما ينقصك';
+
+  @override
+  String get shopSub => 'من أمازون وSHEIN ومتاجر قريبة منك، بلمسة';
+
+  @override
+  String get shopOrder => 'اطلبه';
+
+  @override
+  String get shopNearbyTitle => 'قربك';
+
+  @override
+  String get shopKindMarket => 'سوبرماركت';
+
+  @override
+  String get shopKindPharmacy => 'صيدلية';
 }

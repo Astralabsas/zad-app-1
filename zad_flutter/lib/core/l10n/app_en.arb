@@ -3488,5 +3488,13 @@
   "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
   "scanSceneResult": "Read it. Check the amount and category, I'm right here.",
   "tasbihaHomeNudge": "No tasbih yet today, let us say one together",
-  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."},
+  "shopTitle": "Buy what you're missing",
+  "shopSub": "From Amazon, SHEIN and shops near you, in one tap",
+  "shopOrder": "Order it",
+  "shopNearbyTitle": "Near you",
+  "shopEmptyTitle": "Nothing missing right now",
+  "shopEmptyBody": "Add what you need to the shopping list and it shows up here with its picture",
+  "shopKindMarket": "Market",
+  "shopKindPharmacy": "Pharmacy"
 }

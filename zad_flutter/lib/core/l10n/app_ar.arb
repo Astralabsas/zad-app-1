@@ -7663,5 +7663,13 @@
     "description": "Scan scene: the receipt was read, check it before saving."
   },
   "tasbihaHomeNudge": "لسه ماسبّحتش النهارده، تعالى نسبّح سوا",
-  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."},
+  "shopTitle": "اشتري اللي ناقصك",
+  "shopSub": "من أمازون وSHEIN وماركتات جنبك، بضغطة",
+  "shopOrder": "اطلبه",
+  "shopNearbyTitle": "جنبك",
+  "shopEmptyTitle": "مفيش ناقص دلوقتي",
+  "shopEmptyBody": "ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته",
+  "shopKindMarket": "ماركت",
+  "shopKindPharmacy": "صيدلية"
 }
