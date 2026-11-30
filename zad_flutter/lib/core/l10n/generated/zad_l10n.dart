@@ -4778,23 +4778,35 @@ abstract class ZadL10n {
   /// **'اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها، والأدوية هتروح الصيدلية.'**
   String get scanPantryWithMedicines;
 
-  /// No description provided for @scanBankMatchQuestion.
+  /// No description provided for @scanBankQuestion.
   ///
   /// In ar, this message translates to:
-  /// **'لقيت إشعار فيزا بـ {amount} من {merchant}. أربط الفاتورة بيه من غير خصم تاني؟'**
-  String scanBankMatchQuestion(String amount, String merchant);
+  /// **'البنك سجّل {amount} من {merchant} قبل كده. الفاتورة دي هي نفس الدفعة؟'**
+  String scanBankQuestion(String amount, String merchant);
 
-  /// No description provided for @scanBankMatchLink.
+  /// No description provided for @scanBankSame.
   ///
   /// In ar, this message translates to:
-  /// **'اربطها (من غير خصم تاني)'**
-  String get scanBankMatchLink;
+  /// **'نفس الدفعة (من غير خصم تاني)'**
+  String get scanBankSame;
 
-  /// No description provided for @scanBankMatchSeparate.
+  /// No description provided for @scanBankCash.
   ///
   /// In ar, this message translates to:
-  /// **'سجّلها لوحدها'**
-  String get scanBankMatchSeparate;
+  /// **'دفعتها كاش'**
+  String get scanBankCash;
+
+  /// No description provided for @scanBankOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجة تانية (سجّل الاتنين)'**
+  String get scanBankOther;
+
+  /// No description provided for @scanBankCashHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حركة البنك دي هتتحسب سحب كاش، والفاتورة هتتخصم من الكاش.'**
+  String get scanBankCashHint;
 
   /// No description provided for @scanDeductQuestion.
   ///

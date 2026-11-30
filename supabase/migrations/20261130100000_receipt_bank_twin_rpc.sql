@@ -6,6 +6,7 @@
 --
 --   zad_receipt_bank_candidates(total, spent_at, paid_with)   قراية للمستخدم الحالي (auth.uid())
 --   zad_receipt_bank_candidates_service(user, total, ...)     نفس القراية لبوت تليجرام (service_role بس)
+--       status = حالة الاقتراح (awaiting_confirmation|needs_classification) أو null للصف المسجل.
 --       المرشحين: مصروف/تحويل من قناة البنك (source_type = notification_listener) لسه مش مربوط بشرا، أو اقتراح
 --       مفتوح، جوه ±٢٤ ساعة و±٢٪ من إجمالي الفاتورة (أو ٠٫٠١). الأقرب في الوقت أولاً، وعند التساوي الأقرب مبلغاً.
 --       كل مرشح: id وkind (transaction|proposal) وtxn_kind وtransfer_to وamount وmerchant وat وsuggested:
@@ -42,7 +43,7 @@ begin
 
   select coalesce(jsonb_agg(jsonb_build_object(
            'id', x.id, 'kind', x.kind, 'txn_kind', x.txn_kind, 'transfer_to', x.transfer_to,
-           'amount', x.amount, 'merchant', x.merchant, 'at', x.occurred_at,
+           'amount', x.amount, 'merchant', x.merchant, 'at', x.occurred_at, 'status', x.status,
            'suggested', case
              when x.kind = 'transaction' and x.txn_kind = 'transfer' and x.transfer_to = 'cash' then 'treat_as_withdrawal'
              when x.kind = 'proposal' and x.transfer_to = 'cash' then 'separate'
@@ -53,7 +54,7 @@ begin
       select c.*, abs(extract(epoch from c.occurred_at - p_spent_at)) as gap, abs(c.amount - p_total) as diff
         from (
           select 'transaction'::text as kind, t.id, t.txn_kind, t.transfer_to, t.amount,
-                 coalesce(nullif(btrim(t.merchant_name), ''), t.title) as merchant, t.created_at as occurred_at
+                 coalesce(nullif(btrim(t.merchant_name), ''), t.title) as merchant, t.created_at as occurred_at, null::text as status
             from public.zad_transactions t
            where t.user_id = p_user
              and t.source_type = 'notification_listener'
@@ -62,7 +63,7 @@ begin
              and not exists (select 1 from public.zad_purchases p where p.transaction_id = t.id)
           union all
           select 'proposal'::text, q.id, coalesce(q.txn_kind, 'expense'), q.transfer_to, q.amount,
-                 coalesce(nullif(btrim(q.merchant_name), ''), q.title), q.created_at
+                 coalesce(nullif(btrim(q.merchant_name), ''), q.title), q.created_at, q.status
             from public.zad_transaction_proposals q
            where q.user_id = p_user
              and q.status in ('awaiting_confirmation', 'needs_classification')

@@ -2740,15 +2740,22 @@ class ZadL10nEn extends ZadL10n {
       'What you have goes up, what\'s on the shopping list comes off it, and medicines go to the pharmacy.';
 
   @override
-  String scanBankMatchQuestion(String amount, String merchant) {
-    return 'Found a Visa notification for $amount from $merchant. Link the receipt to it without deducting again?';
+  String scanBankQuestion(String amount, String merchant) {
+    return 'The bank already recorded $amount at $merchant. Is this receipt the same payment?';
   }
 
   @override
-  String get scanBankMatchLink => 'Link it (no second deduction)';
+  String get scanBankSame => 'Same payment (no second deduction)';
 
   @override
-  String get scanBankMatchSeparate => 'Record it on its own';
+  String get scanBankCash => 'I paid in cash';
+
+  @override
+  String get scanBankOther => 'Something else (record both)';
+
+  @override
+  String get scanBankCashHint =>
+      'That bank record will count as a cash withdrawal, and this receipt comes out of your cash.';
 
   @override
   String scanDeductQuestion(String amount) {

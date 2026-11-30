@@ -780,8 +780,8 @@
   "qtyLeftMost": "Most of it left",
   "scanLineToPharmacy": "To pharmacy 💊",
   "scanPantryWithMedicines": "What you have goes up, what's on the shopping list comes off it, and medicines go to the pharmacy.",
-  "scanBankMatchQuestion": "Found a Visa notification for {amount} from {merchant}. Link the receipt to it without deducting again?",
-  "@scanBankMatchQuestion": {
+  "scanBankQuestion": "The bank already recorded {amount} at {merchant}. Is this receipt the same payment?",
+  "@scanBankQuestion": {
     "placeholders": {
       "amount": {
         "type": "String"
@@ -791,8 +791,10 @@
       }
     }
   },
-  "scanBankMatchLink": "Link it (no second deduction)",
-  "scanBankMatchSeparate": "Record it on its own",
+  "scanBankSame": "Same payment (no second deduction)",
+  "scanBankCash": "I paid in cash",
+  "scanBankOther": "Something else (record both)",
+  "scanBankCashHint": "That bank record will count as a cash withdrawal, and this receipt comes out of your cash.",
   "scanDeductQuestion": "Deduct {amount} from the balance and record the receipt, or record the items in the pantry/log only, with no deduction?",
   "@scanDeductQuestion": {
     "placeholders": {
