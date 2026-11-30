@@ -30,6 +30,9 @@ enum InterstitialBreak {
 
   /// A scanned receipt was saved (owner 11/11: an ad with every scan).
   scanSaved,
+
+  /// A «اللي جنبك» search finished with shops found (E7/E13).
+  nearbyFound,
 }
 
 /// The pacing and the showing.

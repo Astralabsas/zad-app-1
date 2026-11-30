@@ -8370,4 +8370,22 @@ class ZadL10nEn extends ZadL10n {
   String ballVerdict3(String name) {
     return 'Legend! $name can\'t believe it';
   }
+
+  @override
+  String get nearbySceneWaiting => 'Looking around you, one moment…';
+
+  @override
+  String get nearbySceneEmpty =>
+      'Nothing near you right now. Set your location and I will look.';
+
+  @override
+  String nearbySceneResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found $count shops near you.',
+      one: 'Found 1 shop near you.',
+    );
+    return '$_temp0';
+  }
 }

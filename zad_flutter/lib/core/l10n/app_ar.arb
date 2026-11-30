@@ -7591,5 +7591,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "nearbySceneWaiting": "بدوّر على اللي جنبك لحظة…",
+  "@nearbySceneWaiting": {"description": "Nearby scene: locating / searching."},
+  "nearbySceneEmpty": "مفيش حاجة قريبة منك دلوقتي. حدّد مكانك وأنا أدوّر.",
+  "@nearbySceneEmpty": {"description": "Nearby scene: nothing near, or no location yet or no permission."},
+  "nearbySceneResult": "{count, plural, =1{لقيت محل واحد جنبك.} =2{لقيت محلين جنبك.} few{لقيت {count} محلات جنبك.} other{لقيت {count} محل جنبك.}}",
+  "@nearbySceneResult": {"description": "Nearby scene: shops found within the radius.", "placeholders": {"count": {"type": "int"}}}
 }

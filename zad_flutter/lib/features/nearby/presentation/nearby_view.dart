@@ -16,6 +16,8 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/nearby/application/nearby_controller.dart';
+import 'package:zad/features/nearby/presentation/nearby_scene.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 
@@ -47,6 +49,23 @@ class _NearbyListState extends ConsumerState<NearbyList> {
     super.dispose();
   }
 
+  Future<void> _locate(NearbyController controller) async {
+    await controller.locate();
+    if (!mounted) return;
+    final v = ref.read(nearbyControllerProvider);
+    if (v.error != null || v.noFix) return;
+    final any =
+        v.storesOf(StoreKind.supermarket).isNotEmpty ||
+        v.storesOf(StoreKind.pharmacy).isNotEmpty;
+    // A finished search that found shops is a natural break; the pacer and
+    // kids mode decide if an ad shows.
+    if (any) {
+      unawaited(
+        ref.read(interstitialsProvider).atBreak(InterstitialBreak.nearbyFound),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final view = ref.watch(nearbyControllerProvider);
@@ -57,8 +76,17 @@ class _NearbyListState extends ConsumerState<NearbyList> {
         view.access == LocationAccess.deniedForever ||
         view.access == LocationAccess.serviceOff;
 
+    final found = markets.length + pharmacies.length;
     return Column(
       children: <Widget>[
+        NearbyScene(
+          phase: view.isLocating
+              ? NearbyPhase.waiting
+              : blocked || view.snapshot == null || found == 0
+              ? NearbyPhase.empty
+              : NearbyPhase.result,
+          count: found,
+        ),
         Expanded(
           child: CustomScrollView(
             slivers: <Widget>[
@@ -163,7 +191,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
             child: FilledButton.icon(
               onPressed: view.isLocating
                   ? null
-                  : () => unawaited(controller.locate()),
+                  : () => unawaited(_locate(controller)),
               icon: view.isLocating
                   ? const SizedBox(
                       width: 18,
