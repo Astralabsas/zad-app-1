@@ -4,6 +4,14 @@
   "@appTitle": {
     "description": "The app's name, in the task switcher."
   },
+  "splashSlogan": "تدبير ذكي لبيت هادئ",
+  "@splashSlogan": {
+    "description": "First line under the wordmark on the launch moment."
+  },
+  "splashPrivacy": "خصوصية بياناتك أولوية، دائماً",
+  "@splashPrivacy": {
+    "description": "Second line on the launch moment: the privacy promise."
+  },
   "settingsLanguageSection": "اللغة",
   "@settingsLanguageSection": {
     "description": "Settings: the section that picks the app's language."
@@ -3505,7 +3513,7 @@
   "@petLinesHappy": {
     "description": "Companion lines: happy."
   },
-  "petFirstMicHint": "جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني",
+  "petFirstMicHint": "جرّب تقولي: «ضيف مصروف ٥٠ جنيه»\nاضغط هنا وكلّمني",
   "@petFirstMicHint": {
     "description": "The pet's first bubble on Home: sends the customer to try the mic."
   },

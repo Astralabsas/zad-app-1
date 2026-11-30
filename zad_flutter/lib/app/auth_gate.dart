@@ -17,6 +17,7 @@ import 'package:zad/features/onboarding/application/introduction_gate.dart';
 import 'package:zad/features/onboarding/presentation/first_steps_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/onboarding/presentation/introduce_yourself_screen.dart';
+import 'package:zad/features/onboarding/presentation/splash_moment.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 
@@ -42,8 +43,13 @@ class ZadAuthGate extends ConsumerWidget {
     final signedIn = ref.watch(sessionControllerProvider) != null;
 
     if (!signedIn) {
-      // A phone that has never seen Zad is shown what it does before it is
-      // asked for an email address.
+      // A phone that has never seen Zad meets the launch moment once, then is
+      // shown what Zad does before it is asked for an email address.
+      if (!ref.watch(splashSeenProvider)) {
+        return SplashMoment(
+          onDone: ref.read(splashSeenProvider.notifier).markSeen,
+        );
+      }
       return ref.watch(introSeenProvider)
           ? const LoginScreen()
           : const IntroScreen();

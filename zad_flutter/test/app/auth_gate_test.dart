@@ -28,8 +28,10 @@ import 'package:zad/features/auth/presentation/login_screen.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
 import 'package:zad/features/market/presentation/market_selection_screen.dart';
+import 'package:zad/features/onboarding/application/intro_controller.dart';
 import 'package:zad/features/onboarding/presentation/first_steps_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
+import 'package:zad/features/onboarding/presentation/splash_moment.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
@@ -266,6 +268,7 @@ void main() {
     // A phone that has already been through the introduction — what every
     // case outside the introduction's own group is about.
     await deviceBox.put('intro_seen', 'true');
+    await deviceBox.put('splash_seen', 'true');
     chatBox = await Hive.openBox<String>('chat', bytes: Uint8List(0));
     settingsRemote = _OfflineSettings();
     await documents.put(
@@ -635,6 +638,51 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.text('اسم المستخدم'), findsOneWidget);
+    });
+  });
+
+  group('the launch moment', () {
+    setUp(() async {
+      await deviceBox.delete('intro_seen');
+      await deviceBox.delete('splash_seen');
+    });
+
+    testWidgets('a fresh phone, signed out, sees it before the introduction', (
+      tester,
+    ) async {
+      final container = containerFor(null);
+      addTearDown(container.dispose);
+
+      await pumpGate(tester, container);
+      expect(find.byType(SplashMoment), findsOneWidget);
+      expect(find.byType(IntroScreen), findsNothing);
+
+      await tester.tap(find.byType(SplashMoment));
+      await tester.pump();
+      expect(find.byType(SplashMoment), findsNothing);
+      expect(find.byType(IntroScreen), findsOneWidget);
+      expect(container.read(splashSeenProvider), isTrue);
+    });
+
+    testWidgets('the second launch skips it', (tester) async {
+      await deviceBox.put('splash_seen', 'true');
+      final container = containerFor(null);
+      addTearDown(container.dispose);
+
+      await pumpGate(tester, container);
+      expect(find.byType(SplashMoment), findsNothing);
+      expect(find.byType(IntroScreen), findsOneWidget);
+    });
+
+    testWidgets('a signed-in customer never sees it', (tester) async {
+      await seedSettings(const AccountSettings(country: 'EG', currency: 'EGP'));
+      final container = containerFor('user-1');
+      addTearDown(container.dispose);
+
+      await pumpGate(tester, container);
+      await tester.pump(Duration.zero);
+      expect(find.byType(SplashMoment), findsNothing);
+      expect(find.byType(ZadShell), findsOneWidget);
     });
   });
 

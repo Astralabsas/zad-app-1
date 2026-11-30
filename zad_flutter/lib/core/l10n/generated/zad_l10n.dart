@@ -104,6 +104,18 @@ abstract class ZadL10n {
   /// **'زاد'**
   String get appTitle;
 
+  /// First line under the wordmark on the launch moment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدبير ذكي لبيت هادئ'**
+  String get splashSlogan;
+
+  /// Second line on the launch moment: the privacy promise.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصوصية بياناتك أولوية، دائماً'**
+  String get splashPrivacy;
+
   /// Settings: the section that picks the app's language.
   ///
   /// In ar, this message translates to:
@@ -7457,7 +7469,7 @@ abstract class ZadL10n {
   /// The pet's first bubble on Home: sends the customer to try the mic.
   ///
   /// In ar, this message translates to:
-  /// **'جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني'**
+  /// **'جرّب تقولي: «ضيف مصروف ٥٠ جنيه»\nاضغط هنا وكلّمني'**
   String get petFirstMicHint;
 
   /// Companion lines: idle, logged today.
