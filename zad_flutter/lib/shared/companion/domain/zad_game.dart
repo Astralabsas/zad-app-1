@@ -1,4 +1,4 @@
-/// The four games of «ألعاب زادو» and what they share: the id the server
+/// The five games of «ألعاب زادو» and what they share: the id the server
 /// knows them by (`zad_game_reward.p_game`) and today's challenge target.
 library;
 
@@ -14,12 +14,20 @@ enum ZadGame {
   zadoSort('zado_sort', 400),
 
   /// «اصطاد النجوم».
-  starCatch('star_catch', 150);
+  starCatch('star_catch', 150),
 
-  new(this.id, this._base);
+  /// «مغامرة زادو» (`quest_game.dart`). The server has no key of its own for
+  /// it yet (`zad_game_reward` raises `unknown_game`), so its rounds are
+  /// reported as `zado_run` until a migration adds `zado_quest`.
+  zadoQuest('zado_quest', 300, 'zado_run');
 
-  /// The id sent to the server; never rename.
+  new(this.id, this._base, [String? reward]) : rewardId = reward ?? id;
+
+  /// The id for stats and the hub; never rename.
   final String id;
+
+  /// The id `zad_game_reward.p_game` is called with; the server's key.
+  final String rewardId;
 
   final int _base;
 

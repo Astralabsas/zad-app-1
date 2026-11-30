@@ -1047,16 +1047,17 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 minimumSize: const Size.fromHeight(48),
               ),
               onPressed: () async {
+                final l = context.l10n;
                 final score = await showPetBallGame(context, name: name);
                 if (!mounted || score == null) return;
                 _react(
                   CompanionState.celebrating,
-                  'لعبنا وجبت $score! 🏆',
+                  l.petPlayedLine(score),
                   '⚽',
                   PetSound.purr,
                 );
               },
-              child: const Text('⚽ العب معاه'),
+              child: Text(context.l10n.petPlayButton),
             ),
             const SizedBox(height: ZadSpacing.sm),
             OutlinedButton.icon(

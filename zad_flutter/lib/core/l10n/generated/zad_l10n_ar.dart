@@ -8181,6 +8181,85 @@ class ZadL10nAr extends ZadL10n {
   String fourthWallPaywall3(String name) {
     return 'متقلقش، أنا معاك في الحالتين.';
   }
+
+  @override
+  String get gameNameQuest => 'مغامرة زادو';
+
+  @override
+  String get gameBlurbQuest =>
+      'اجري وانط فوق الفجوات والشوك، وادوس على الأعداء وخد البذور';
+
+  @override
+  String questTitle(String name) {
+    return 'مغامرة $name';
+  }
+
+  @override
+  String questHint(String name) {
+    return 'المس الشاشة عشان $name ينط، وكمّل لمس عشان ينط أعلى';
+  }
+
+  @override
+  String questOver(String name) {
+    return '$name خلّص قلوبه';
+  }
+
+  @override
+  String questLevel(int level) {
+    return 'المرحلة $level';
+  }
+
+  @override
+  String questLivesSemantics(int count) {
+    return 'قلوب $count';
+  }
+
+  @override
+  String get questMoveLeft => 'أبطأ';
+
+  @override
+  String get questMoveRight => 'أسرع';
+
+  @override
+  String get petPlayButton => 'العب معاه';
+
+  @override
+  String petPlayedLine(int score) {
+    return 'لعبنا وجبت $score!';
+  }
+
+  @override
+  String ballGameTitle(String name) {
+    return 'العب مع $name';
+  }
+
+  @override
+  String get ballGameHint => 'اصطاد الكورة قبل ما تهرب!';
+
+  @override
+  String ballGameClock(int n) {
+    return '$n ثانية';
+  }
+
+  @override
+  String ballVerdict0(String name) {
+    return '$name مستني تلعب معاه تاني';
+  }
+
+  @override
+  String ballVerdict1(String name) {
+    return 'حلو! $name اتبسط';
+  }
+
+  @override
+  String ballVerdict2(String name) {
+    return 'برافو! $name طاير من الفرحة';
+  }
+
+  @override
+  String ballVerdict3(String name) {
+    return 'أسطورة! $name طار من الفرحة';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11622,5 +11701,10 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String fourthWallPaywall3(String name) {
     return 'لا تشيل هم، أنا معاك في الحالتين.';
+  }
+
+  @override
+  String questHint(String name) {
+    return 'المس الشاشة عشان $name يقفز، وكمّل لمس عشان يقفز أعلى';
   }
 }

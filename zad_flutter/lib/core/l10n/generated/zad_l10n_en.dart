@@ -8291,4 +8291,83 @@ class ZadL10nEn extends ZadL10n {
   String fourthWallPaywall3(String name) {
     return 'Do not worry, I am with you either way.';
   }
+
+  @override
+  String get gameNameQuest => 'Zado\'s Quest';
+
+  @override
+  String get gameBlurbQuest =>
+      'Run and jump over gaps and spikes, stomp enemies, collect seeds';
+
+  @override
+  String questTitle(String name) {
+    return '$name\'s Quest';
+  }
+
+  @override
+  String questHint(String name) {
+    return 'Touch the screen to make $name jump, keep touching to jump higher';
+  }
+
+  @override
+  String questOver(String name) {
+    return '$name ran out of hearts';
+  }
+
+  @override
+  String questLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String questLivesSemantics(int count) {
+    return 'Hearts $count';
+  }
+
+  @override
+  String get questMoveLeft => 'Slower';
+
+  @override
+  String get questMoveRight => 'Faster';
+
+  @override
+  String get petPlayButton => 'Play with it';
+
+  @override
+  String petPlayedLine(int score) {
+    return 'We played and I caught $score!';
+  }
+
+  @override
+  String ballGameTitle(String name) {
+    return 'Play with $name';
+  }
+
+  @override
+  String get ballGameHint => 'Catch the ball before it gets away!';
+
+  @override
+  String ballGameClock(int n) {
+    return '$n s';
+  }
+
+  @override
+  String ballVerdict0(String name) {
+    return '$name is waiting to play again';
+  }
+
+  @override
+  String ballVerdict1(String name) {
+    return 'Nice! $name is happy';
+  }
+
+  @override
+  String ballVerdict2(String name) {
+    return 'Bravo! $name is over the moon';
+  }
+
+  @override
+  String ballVerdict3(String name) {
+    return 'Legend! $name can\'t believe it';
+  }
 }

@@ -781,11 +781,26 @@
   "scanLineToPharmacy": "To pharmacy 💊",
   "scanPantryWithMedicines": "What you have goes up, what's on the shopping list comes off it, and medicines go to the pharmacy.",
   "scanBankMatchQuestion": "Found a Visa notification for {amount} from {merchant}. Link the receipt to it without deducting again?",
-  "@scanBankMatchQuestion": {"placeholders": {"amount": {"type": "String"}, "merchant": {"type": "String"}}},
+  "@scanBankMatchQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "merchant": {
+        "type": "String"
+      }
+    }
+  },
   "scanBankMatchLink": "Link it (no second deduction)",
   "scanBankMatchSeparate": "Record it on its own",
   "scanDeductQuestion": "Deduct {amount} from the balance and record the receipt, or record the items in the pantry/log only, with no deduction?",
-  "@scanDeductQuestion": {"placeholders": {"amount": {"type": "String"}}},
+  "@scanDeductQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "scanDeductYes": "Deduct and record",
   "scanDeductLinesOnly": "Record items only",
   "dealsTitle": "Deals and shops nearby",
@@ -3012,7 +3027,13 @@
   "permPrivacy": "Your data is handled as the published privacy policy says; Zad promises nothing beyond it.",
   "permCardBody": "Turn them on in one tap so Zad's alerts reach you.",
   "permCardTitle": "{count, plural, =1{One permission missing} other{{count} permissions missing}}",
-  "@permCardTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@permCardTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tripTitle": "Your trip to {country}",
   "tripSpent": "You've spent about {amount} {currency} since the trip began",
   "tripLeft": "{amount} {currency} left of the trip budget",
@@ -3038,40 +3059,145 @@
   "wsLowStock": "Running low",
   "wsOutOfStock": "Out",
   "wsExpiring7d": "{count, plural, =1{1 item expires this week} other{{count} items expire this week}}",
-  "@wsExpiring7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsExpiring7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsRunsOut48h": "{count, plural, =1{1 item runs out within 48 hours} other{{count} items run out within 48 hours}}",
-  "@wsRunsOut48h": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsRunsOut48h": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsDaysLeft": "{days, plural, =0{Under a day left} =1{1 day left} other{{days} days left}}",
-  "@wsDaysLeft": {"description": "World status card.", "placeholders": {"days": {"type": "int"}}},
+  "@wsDaysLeft": {
+    "description": "World status card.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "wsMedicines": "Active medicines",
   "wsMissed7d": "{count, plural, =1{1 dose missed in the last 7 days} other{{count} doses missed in the last 7 days}}",
-  "@wsMissed7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMissed7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsNextAppointment": "Next: {title}",
-  "@wsNextAppointment": {"description": "World status strip.", "placeholders": {"title": {"type": "String"}}},
+  "@wsNextAppointment": {
+    "description": "World status strip.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "wsNextDose": "Next dose: {name}",
-  "@wsNextDose": {"description": "World status card.", "placeholders": {"name": {"type": "String"}}},
+  "@wsNextDose": {
+    "description": "World status card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "wsAvailable": "Available",
   "wsPerDay": "{amount} a day",
-  "@wsPerDay": {"description": "World status card.", "placeholders": {"amount": {"type": "String"}}},
+  "@wsPerDay": {
+    "description": "World status card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "wsDebtsRow": "{count, plural, =1{1 open debt} other{{count} open debts}}",
-  "@wsDebtsRow": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsDebtsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsSubsRow": "{count, plural, =1{1 subscription} other{{count} subscriptions}}",
-  "@wsSubsRow": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsSubsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsFamilyMembers": "Family members",
   "wsMemberMissed": "{count, plural, =1{1 missed dose} other{{count} missed doses}}",
-  "@wsMemberMissed": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMemberMissed": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsMemberTasks": "{count, plural, =0{No open tasks} =1{1 open task} other{{count} open tasks}}",
-  "@wsMemberTasks": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMemberTasks": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsOnlineNow": "Online now",
   "wsLastSeenNever": "Not seen yet",
   "wsLastSeen": "Last seen {when}",
-  "@wsLastSeen": {"description": "World status card.", "placeholders": {"when": {"type": "String"}}},
+  "@wsLastSeen": {
+    "description": "World status card.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "wsAgoMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
-  "@wsAgoMinutes": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoMinutes": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "@wsAgoHours": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoHours": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
-  "@wsAgoDays": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoDays": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsRoleAdmin": "Admin",
   "wsRoleChild": "Child",
   "wsRoleMember": "Member",
@@ -3092,16 +3218,36 @@
   "storeChipKids": "Kids",
   "storeChipGrocery": "Grocery",
   "storeChipLabel": "Shop {category} in your store",
-  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}},
+  "@storeChipLabel": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "kidsSchoolToday": "Today's school timetable",
   "familyChatAttachTooBig": "The file is over 10 MB",
   "familyChatAttachFailed": "The attachment was not sent. Check your connection and try again.",
   "familyChatPhoto": "Photo",
   "familyChatFile": "File",
   "familyChatTypingOne": "{name} is typing…",
-  "@familyChatTypingOne": {"description": "Family chat typing indicator.", "placeholders": {"name": {"type": "String"}}},
+  "@familyChatTypingOne": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "familyChatTypingMany": "{count} people are typing…",
-  "@familyChatTypingMany": {"description": "Family chat typing indicator.", "placeholders": {"count": {"type": "int"}}},
+  "@familyChatTypingMany": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "familyChatTickSent": "Sent",
   "familyChatTickDelivered": "Delivered",
   "familyChatTickRead": "Read",
@@ -3309,5 +3455,23 @@
         "type": "String"
       }
     }
-  }
+  },
+  "gameNameQuest": "Zado's Quest",
+  "gameBlurbQuest": "Run and jump over gaps and spikes, stomp enemies, collect seeds",
+  "questTitle": "{name}'s Quest",
+  "questHint": "Touch the screen to make {name} jump, keep touching to jump higher",
+  "questOver": "{name} ran out of hearts",
+  "questLevel": "Level {level}",
+  "questLivesSemantics": "Hearts {count}",
+  "questMoveLeft": "Slower",
+  "questMoveRight": "Faster",
+  "petPlayButton": "Play with it",
+  "petPlayedLine": "We played and I caught {score}!",
+  "ballGameTitle": "Play with {name}",
+  "ballGameHint": "Catch the ball before it gets away!",
+  "ballGameClock": "{n} s",
+  "ballVerdict0": "{name} is waiting to play again",
+  "ballVerdict1": "Nice! {name} is happy",
+  "ballVerdict2": "Bravo! {name} is over the moon",
+  "ballVerdict3": "Legend! {name} can't believe it"
 }

@@ -2029,11 +2029,26 @@
   "scanLineToPharmacy": "للصيدلية 💊",
   "scanPantryWithMedicines": "اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها، والأدوية هتروح الصيدلية.",
   "scanBankMatchQuestion": "لقيت إشعار فيزا بـ {amount} من {merchant}. أربط الفاتورة بيه من غير خصم تاني؟",
-  "@scanBankMatchQuestion": {"placeholders": {"amount": {"type": "String"}, "merchant": {"type": "String"}}},
+  "@scanBankMatchQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "merchant": {
+        "type": "String"
+      }
+    }
+  },
   "scanBankMatchLink": "اربطها (من غير خصم تاني)",
   "scanBankMatchSeparate": "سجّلها لوحدها",
   "scanDeductQuestion": "اخصم {amount} من الرصيد وسجّل الفاتورة، ولا أسجّل البنود في المخزن/السجل بس من غير خصم؟",
-  "@scanDeductQuestion": {"placeholders": {"amount": {"type": "String"}}},
+  "@scanDeductQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "scanDeductYes": "اخصم وسجّل",
   "scanDeductLinesOnly": "سجّل البنود بس",
   "dealsTitle": "العروض والمحلات القريبة",
@@ -6929,16 +6944,33 @@
   "guardReason_fallback": "الكتابة اترفضت",
   "pantryWhoseField": "لمين؟",
   "pantryWhoseMe": "أنا",
-  "@pantryWhoseField": {"description": "Pantry add dialog: whose it is in the household."},
-  "@pantryWhoseMe": {"description": "Pantry add dialog: the account owner's own entry."},
+  "@pantryWhoseField": {
+    "description": "Pantry add dialog: whose it is in the household."
+  },
+  "@pantryWhoseMe": {
+    "description": "Pantry add dialog: the account owner's own entry."
+  },
   "pantryRateEstimate": "تقديرنا إنه يكفي حوالي {days} يوم",
   "pantryRateFaster": "بيخلص أسرع",
   "pantryRateSlower": "بيخلص أبطأ",
   "pantryRateSaved": "سجّلنا تصحيحك",
-  "@pantryRateEstimate": {"description": "Pantry edit dialog: the estimate in days.", "placeholders": {"days": {"type": "String"}}},
-  "@pantryRateFaster": {"description": "Pantry edit dialog: correction tap, consumption is faster."},
-  "@pantryRateSlower": {"description": "Pantry edit dialog: correction tap, consumption is slower."},
-  "@pantryRateSaved": {"description": "Pantry edit dialog: after a correction tap."},
+  "@pantryRateEstimate": {
+    "description": "Pantry edit dialog: the estimate in days.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "@pantryRateFaster": {
+    "description": "Pantry edit dialog: correction tap, consumption is faster."
+  },
+  "@pantryRateSlower": {
+    "description": "Pantry edit dialog: correction tap, consumption is slower."
+  },
+  "@pantryRateSaved": {
+    "description": "Pantry edit dialog: after a correction tap."
+  },
   "permSheetTitle": "خلّي زاد يشتغل لبيتك من أول يوم",
   "permSheetBody": "عشان زاد ينبّهك ويتابع بيتك من غير ما تفتح التطبيق، محتاج الإذون دي. كل واحد منها اختياري، وتقدر تغيّره من إعدادات الموبايل في أي وقت.",
   "permNotificationsTitle": "الإشعارات",
@@ -6955,7 +6987,13 @@
   "permPrivacy": "بياناتك عندنا بتتعامل حسب سياسة الخصوصية المنشورة، وزاد مابيوعدش بأكتر منها.",
   "permCardBody": "فعّلها بضغطة عشان تنبيهات زاد توصلك.",
   "permCardTitle": "{count, plural, =1{إذن ناقص} other{{count} إذون ناقصة}}",
-  "@permCardTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@permCardTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tripTitle": "رحلتك في {country}",
   "tripSpent": "صرفت تقريباً {amount} {currency} من أول الرحلة",
   "tripLeft": "فاضل {amount} {currency} من ميزانية الرحلة",
@@ -6963,11 +7001,50 @@
   "tripSetBudget": "حدّد ميزانية الرحلة",
   "tripBudgetHint": "الميزانية بـ{currency}",
   "tripBudgetSave": "حفظ",
-  "@tripTitle": {"placeholders": {"country": {"type": "String"}}},
-  "@tripSpent": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}},
-  "@tripLeft": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}},
-  "@tripOver": {"placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}},
-  "@tripBudgetHint": {"placeholders": {"currency": {"type": "String"}}},
+  "@tripTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "@tripSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "@tripLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "@tripOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "@tripBudgetHint": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "notifReadsSwitchesTitle": "قراءة الإشعارات",
   "notifReadsPrivacy": "كل واحد مقفول لحد ما تفتحه بنفسك. وتقدر تقفله في أي وقت.",
   "notifReadsAppointment": "حجوزات الدكتور",
@@ -6986,40 +7063,145 @@
   "wsLowStock": "قربت تخلص",
   "wsOutOfStock": "خلص",
   "wsExpiring7d": "{count, plural, =1{حاجة قربت صلاحيتها الأسبوع ده} =2{حاجتين قربت صلاحيتهم الأسبوع ده} few{{count} حاجات قربت صلاحيتها الأسبوع ده} other{{count} حاجة قربت صلاحيتها الأسبوع ده}}",
-  "@wsExpiring7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsExpiring7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsRunsOut48h": "{count, plural, =1{حاجة هتخلص خلال ٤٨ ساعة} =2{حاجتين هيخلصوا خلال ٤٨ ساعة} few{{count} حاجات هتخلص خلال ٤٨ ساعة} other{{count} حاجة هتخلص خلال ٤٨ ساعة}}",
-  "@wsRunsOut48h": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsRunsOut48h": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsDaysLeft": "باقي {days, plural, =0{أقل من يوم} =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}",
-  "@wsDaysLeft": {"description": "World status card.", "placeholders": {"days": {"type": "int"}}},
+  "@wsDaysLeft": {
+    "description": "World status card.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "wsMedicines": "أدوية فعّالة",
   "wsMissed7d": "{count, plural, =1{جرعة فاتت آخر ٧ أيام} =2{جرعتين فاتوا آخر ٧ أيام} few{{count} جرعات فاتت آخر ٧ أيام} other{{count} جرعة فاتت آخر ٧ أيام}}",
-  "@wsMissed7d": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMissed7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsNextAppointment": "الجاي: {title}",
-  "@wsNextAppointment": {"description": "World status strip.", "placeholders": {"title": {"type": "String"}}},
+  "@wsNextAppointment": {
+    "description": "World status strip.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "wsNextDose": "الجرعة الجاية: {name}",
-  "@wsNextDose": {"description": "World status card.", "placeholders": {"name": {"type": "String"}}},
+  "@wsNextDose": {
+    "description": "World status card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "wsAvailable": "المتاح",
   "wsPerDay": "{amount} في اليوم",
-  "@wsPerDay": {"description": "World status card.", "placeholders": {"amount": {"type": "String"}}},
+  "@wsPerDay": {
+    "description": "World status card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "wsDebtsRow": "{count, plural, =1{دين مفتوح} =2{دينين مفتوحين} few{{count} ديون مفتوحة} other{{count} دين مفتوح}}",
-  "@wsDebtsRow": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsDebtsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsSubsRow": "{count, plural, =1{اشتراك} =2{اشتراكين} few{{count} اشتراكات} other{{count} اشتراك}}",
-  "@wsSubsRow": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsSubsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsFamilyMembers": "أفراد العائلة",
   "wsMemberMissed": "{count, plural, =1{جرعة فاتت} =2{جرعتين فاتوا} few{{count} جرعات فاتت} other{{count} جرعة فاتت}}",
-  "@wsMemberMissed": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMemberMissed": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsMemberTasks": "{count, plural, =0{مفيش مهام مفتوحة} =1{مهمة مفتوحة} =2{مهمتين مفتوحتين} few{{count} مهام مفتوحة} other{{count} مهمة مفتوحة}}",
-  "@wsMemberTasks": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsMemberTasks": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsOnlineNow": "متصل دلوقتي",
   "wsLastSeenNever": "لسه ماظهرش",
   "wsLastSeen": "آخر ظهور {when}",
-  "@wsLastSeen": {"description": "World status card.", "placeholders": {"when": {"type": "String"}}},
+  "@wsLastSeen": {
+    "description": "World status card.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "wsAgoMinutes": "{count, plural, =1{من دقيقة} =2{من دقيقتين} few{من {count} دقايق} other{من {count} دقيقة}}",
-  "@wsAgoMinutes": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoMinutes": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsAgoHours": "{count, plural, =1{من ساعة} =2{من ساعتين} few{من {count} ساعات} other{من {count} ساعة}}",
-  "@wsAgoHours": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoHours": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsAgoDays": "{count, plural, =1{من يوم} =2{من يومين} few{من {count} أيام} other{من {count} يوم}}",
-  "@wsAgoDays": {"description": "World status card.", "placeholders": {"count": {"type": "int"}}},
+  "@wsAgoDays": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "wsRoleAdmin": "مدير",
   "wsRoleChild": "ابن/ابنة",
   "wsRoleMember": "عضو",
@@ -7040,16 +7222,36 @@
   "storeChipKids": "أطفال",
   "storeChipGrocery": "بقالة",
   "storeChipLabel": "تسوق {category} من متجرك",
-  "@storeChipLabel": {"placeholders": {"category": {"type": "String"}}},
+  "@storeChipLabel": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "kidsSchoolToday": "جدول المدرسة النهارده",
   "familyChatAttachTooBig": "الملف أكبر من ١٠ ميجا",
   "familyChatAttachFailed": "المرفق ماتبعتش — اتأكد من النت وجرب تاني.",
   "familyChatPhoto": "صورة",
   "familyChatFile": "ملف",
   "familyChatTypingOne": "{name} بيكتب…",
-  "@familyChatTypingOne": {"description": "Family chat typing indicator.", "placeholders": {"name": {"type": "String"}}},
+  "@familyChatTypingOne": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "familyChatTypingMany": "{count} بيكتبوا…",
-  "@familyChatTypingMany": {"description": "Family chat typing indicator.", "placeholders": {"count": {"type": "int"}}},
+  "@familyChatTypingMany": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "familyChatTickSent": "اتبعتت",
   "familyChatTickDelivered": "وصلت",
   "familyChatTickRead": "اتقرت",
@@ -7252,6 +7454,138 @@
   "fourthWallPaywall3": "متقلقش، أنا معاك في الحالتين.",
   "@fourthWallPaywall3": {
     "description": "Zado breaking the fourth wall: Paywall, variant 3.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNameQuest": "مغامرة زادو",
+  "@gameNameQuest": {
+    "description": "Game name."
+  },
+  "gameBlurbQuest": "اجري وانط فوق الفجوات والشوك، وادوس على الأعداء وخد البذور",
+  "@gameBlurbQuest": {
+    "description": "Game card text."
+  },
+  "questTitle": "مغامرة {name}",
+  "@questTitle": {
+    "description": "Quest game: title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questHint": "المس الشاشة عشان {name} ينط، وكمّل لمس عشان ينط أعلى",
+  "@questHint": {
+    "description": "Quest game: before the first touch.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questOver": "{name} خلّص قلوبه",
+  "@questOver": {
+    "description": "Quest game: end card title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "questLevel": "المرحلة {level}",
+  "@questLevel": {
+    "description": "Quest game: banner at the start of a level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "questLivesSemantics": "قلوب {count}",
+  "@questLivesSemantics": {
+    "description": "Quest game: lives for TalkBack.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "questMoveLeft": "أبطأ",
+  "@questMoveLeft": {
+    "description": "Quest game: hold button that slows Zado."
+  },
+  "questMoveRight": "أسرع",
+  "@questMoveRight": {
+    "description": "Quest game: hold button that speeds Zado."
+  },
+  "petPlayButton": "العب معاه",
+  "@petPlayButton": {
+    "description": "Pet: opens the catch game."
+  },
+  "petPlayedLine": "لعبنا وجبت {score}!",
+  "@petPlayedLine": {
+    "description": "Pet bubble after the catch game.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "ballGameTitle": "العب مع {name}",
+  "@ballGameTitle": {
+    "description": "Catch game: title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballGameHint": "اصطاد الكورة قبل ما تهرب!",
+  "@ballGameHint": {
+    "description": "Catch game: hint line."
+  },
+  "ballGameClock": "{n} ثانية",
+  "@ballGameClock": {
+    "description": "Catch game: seconds left.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ballVerdict0": "{name} مستني تلعب معاه تاني",
+  "@ballVerdict0": {
+    "description": "Catch game: score 0.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballVerdict1": "حلو! {name} اتبسط",
+  "@ballVerdict1": {
+    "description": "Catch game: low score.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballVerdict2": "برافو! {name} طاير من الفرحة",
+  "@ballVerdict2": {
+    "description": "Catch game: mid score.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballVerdict3": "أسطورة! {name} طار من الفرحة",
+  "@ballVerdict3": {
+    "description": "Catch game: high score.",
     "placeholders": {
       "name": {
         "type": "String"
