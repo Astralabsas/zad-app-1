@@ -18,6 +18,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/presentation/chef_step_ask.dart';
 
 /// What a step's little scene shows.
 enum CookMotion {
@@ -66,12 +67,16 @@ class CookAlongView extends StatefulWidget {
   /// Creates it. [onFinish] runs after the last step's confetti; [onExit]
   /// leaves the mode.
   const new({
+    required this.recipeName,
     required this.ingredients,
     required this.steps,
     required this.onFinish,
     required this.onExit,
     super.key,
   });
+
+  /// The dish, for the question «واقف في حاجة؟» sends.
+  final String recipeName;
 
   /// The recipe's ingredients, as parsed.
   final List<String> ingredients;
@@ -255,6 +260,15 @@ class _CookAlongViewState extends State<CookAlongView>
                         index: _step + 1,
                         loop: _loop,
                       ),
+                    ),
+                    const SizedBox(height: ZadSpacing.md),
+                    // One per step: asking about step 2 does not follow the
+                    // cook to step 3.
+                    ChefStepAsk(
+                      key: ValueKey<int>(_step),
+                      recipeName: widget.recipeName,
+                      step: _step + 1,
+                      stepText: widget.steps[_step],
                     ),
                   ],
                 ),

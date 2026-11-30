@@ -2,6 +2,7 @@
 // that tick, the finish calling back after the confetti, and leaving.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -17,21 +18,24 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ZadTheme.light(),
-        locale: const Locale('ar'),
-        supportedLocales: ZadL10n.supportedLocales,
-        localizationsDelegates: ZadL10n.localizationsDelegates,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: still),
-          child: child!,
-        ),
-        home: Scaffold(
-          body: CookAlongView(
-            ingredients: const <String>['بيض', 'طماطم'],
-            steps: const <String>['قطّع الطماطم', 'قلّب البيض', 'قدّم'],
-            onFinish: () => finished++,
-            onExit: () => exited++,
+      ProviderScope(
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: still),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: CookAlongView(
+              recipeName: 'شكشوكة',
+              ingredients: const <String>['بيض', 'طماطم'],
+              steps: const <String>['قطّع الطماطم', 'قلّب البيض', 'قدّم'],
+              onFinish: () => finished++,
+              onExit: () => exited++,
+            ),
           ),
         ),
       ),

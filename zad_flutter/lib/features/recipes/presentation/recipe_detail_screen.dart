@@ -23,13 +23,14 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
+import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
 import 'package:zad/features/recipes/presentation/cook_along.dart';
 import 'package:zad/features/recipes/presentation/cooked_sheet.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
-import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -375,6 +376,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                   )
                 : cooking
                 ? CookAlongView(
+                    recipeName: widget.recipe.name,
                     ingredients: parsed.ingredients,
                     steps: parsed.steps,
                     onExit: () => setState(() => _cookAlong = false),
@@ -421,6 +423,11 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: ZadSpacing.md),
+                      ],
+                      if (widget.recipe.chefSecret
+                          case final secret?) ...<Widget>[
+                        ChefSecretChest(secret),
                         const SizedBox(height: ZadSpacing.md),
                       ],
                       if (parsed.ingredients.isNotEmpty)
@@ -583,21 +590,11 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                     // scrolls past ~two rows so the footer never eats it.
                     if (widget.recipe.missing.isNotEmpty) ...<Widget>[
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 112),
+                        constraints: const BoxConstraints(maxHeight: 140),
                         child: SingleChildScrollView(
-                          child: Wrap(
-                            spacing: ZadSpacing.sm,
-                            runSpacing: ZadSpacing.xs,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              for (final name in widget.recipe.missing)
-                                _MissingBuy(name: name),
-                            ],
-                          ),
+                          child: ChefMissingChips(names: widget.recipe.missing),
                         ),
                       ),
-                      const SizedBox(height: ZadSpacing.xs),
-                      const AmazonChipsNote(),
                       const SizedBox(height: ZadSpacing.sm),
                     ],
                     Row(
@@ -660,22 +657,6 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
       ),
     );
   }
-}
-
-class _MissingBuy extends StatelessWidget {
-  const new({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      Text(name, style: ZadType.labelMedium.copyWith(color: ZadColors.slate)),
-      const SizedBox(width: ZadSpacing.xs),
-      AmazonBuyChip(itemName: name, sourceScreen: 'chef_missing'),
-    ],
-  );
 }
 
 class _Header extends StatelessWidget {
