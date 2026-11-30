@@ -287,6 +287,8 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
               width: c.maxWidth,
               height: kWorldSceneSize.height * s,
               child: Stack(
+                // A companion that paints a hair past its box is not cut.
+                clipBehavior: Clip.none,
                 children: <Widget>[
                   Positioned.fill(
                     child: RepaintBoundary(

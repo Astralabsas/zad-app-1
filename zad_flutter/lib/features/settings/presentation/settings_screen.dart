@@ -24,6 +24,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -140,6 +141,16 @@ class SettingsScreen extends ConsumerWidget {
                               .read(settingsControllerProvider.notifier)
                               .setPetCallsEnabled(on: on),
                         ),
+                      ),
+                      SwitchListTile(
+                        key: const ValueKey<String>('fourth-wall'),
+                        secondary: _tile(ZadIconArt.sprout, color),
+                        title: Text(l.settingsFourthWallTitle),
+                        subtitle: Text(l.settingsFourthWallBody),
+                        value: ref.watch(fourthWallEnabledProvider),
+                        onChanged: (on) => ref
+                            .read(fourthWallEnabledProvider.notifier)
+                            .set(enabled: on),
                       ),
                       SwitchListTile(
                         key: const ValueKey<String>('food-pattern'),

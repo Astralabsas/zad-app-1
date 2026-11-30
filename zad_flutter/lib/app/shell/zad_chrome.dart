@@ -141,9 +141,11 @@ class ZadTopHeader extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      // A real gap after the menu, so the title never touches
+                      // or slides under it.
+                      const SizedBox(width: 14),
                       const _CarrotTile(size: 32, radius: 9, glyph: 18),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       // «زاد», and the tab's name in its place once the large
                       // title has folded (the bar has no room for both).
                       // flex 100: the Spacer shares free space with this on

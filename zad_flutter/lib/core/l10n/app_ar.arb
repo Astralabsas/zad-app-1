@@ -2540,6 +2540,8 @@
   "commuteConsentDecline": "لأ، مش دلوقتي",
   "settingsPetCallsTitle": "نداءات زادو",
   "settingsPetCallsBody": "زادو بيبعتلك لما يجوع أو يعطش، على تليجرام والإشعارات. قفلها مش بيوقف تحية الصبح ولا العروض.",
+  "settingsFourthWallTitle": "كلام زادو",
+  "settingsFourthWallBody": "زادو بيعلّق أحياناً على اللمس أو الغياب بجمل قصيرة. قفله وهيسكت، والباقي شغال زي ما هو.",
   "homeWidgetSubs": "اشتراكات",
   "homeWidgetSubsEmpty": "ضيف اشتراك",
   "homeWidgetSubsToday": "النهارده",

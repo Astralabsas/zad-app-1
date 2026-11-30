@@ -5864,6 +5864,18 @@ abstract class ZadL10n {
   /// **'زادو بيبعتلك لما يجوع أو يعطش، على تليجرام والإشعارات. قفلها مش بيوقف تحية الصبح ولا العروض.'**
   String get settingsPetCallsBody;
 
+  /// No description provided for @settingsFourthWallTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلام زادو'**
+  String get settingsFourthWallTitle;
+
+  /// No description provided for @settingsFourthWallBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو بيعلّق أحياناً على اللمس أو الغياب بجمل قصيرة. قفله وهيسكت، والباقي شغال زي ما هو.'**
+  String get settingsFourthWallBody;
+
   /// No description provided for @homeWidgetSubs.
   ///
   /// In ar, this message translates to:
