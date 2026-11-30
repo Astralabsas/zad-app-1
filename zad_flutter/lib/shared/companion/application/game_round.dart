@@ -29,14 +29,16 @@ const List<Duration> doubleRetryDelays = <Duration>[
 class GameRound extends ChangeNotifier {
   /// For a round of [game]. [retryDelays] is for tests.
   new(this._ref, ZadGame this.game, {this.retryDelays = doubleRetryDelays})
-    : id = game.id {
+    : id = game.id,
+      rewardId = game.rewardId {
     preload();
   }
 
   /// For a round of a game that is not one of [ZadGame] (the tasbiha garden):
   /// it reports and doubles seeds, and keeps no local best or challenge.
   new seedsOnly(this._ref, this.id, {this.retryDelays = doubleRetryDelays})
-    : game = null;
+    : game = null,
+      rewardId = id;
 
   final ProviderReader _ref;
 
@@ -48,6 +50,9 @@ class GameRound extends ChangeNotifier {
 
   /// The id the server knows the game by (`zad_game_reward.p_game`).
   final String id;
+
+  /// The key the server knows the game by (`ZadGame.rewardId`).
+  final String rewardId;
 
   /// The score reported.
   int score = 0;
@@ -104,7 +109,7 @@ class GameRound extends ChangeNotifier {
     notifyListeners();
     GameGrant? g;
     try {
-      g = await _ref(gameRewardRepositoryProvider).report(id, score);
+      g = await _ref(gameRewardRepositoryProvider).report(rewardId, score);
     } on Object catch (e) {
       debugPrint('[games] no reward repository: $e');
     }
@@ -143,7 +148,7 @@ class GameRound extends ChangeNotifier {
       if (_disposed) return;
       try {
         g = await _ref(gameRewardRepositoryProvider)
-            .report(id, score, doubled: true);
+            .report(rewardId, score, doubled: true);
       } on Object catch (e) {
         debugPrint('[games] no reward repository: $e');
       }

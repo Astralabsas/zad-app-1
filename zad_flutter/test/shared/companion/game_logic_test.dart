@@ -151,7 +151,11 @@ void main() {
         'zado_run',
         'zado_sort',
         'star_catch',
+        'zado_quest',
       ]);
+      // The server only knows these keys; the quest reports as run.
+      expect(ZadGame.zadoQuest.rewardId, 'zado_run');
+      expect(ZadGame.ball.rewardId, 'ball');
     });
 
     test('streak: yesterday keeps it, a gap loses it, the day rolls over', () {

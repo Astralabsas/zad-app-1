@@ -182,6 +182,7 @@ class _EmblemPainter extends CustomPainter {
       ZadGame.zadoRun => (const Color(0xFFCDEBFF), const Color(0xFF8FCBF0)),
       ZadGame.zadoSort => (const Color(0xFFD7F0E0), const Color(0xFF8FD0AD)),
       ZadGame.starCatch => (const Color(0xFF3B3F6B), const Color(0xFF1E2147)),
+      ZadGame.zadoQuest => (const Color(0xFFBFE3FF), const Color(0xFF7FC2A0)),
     };
     canvas.drawRRect(
       tile,
@@ -264,6 +265,42 @@ class _EmblemPainter extends CustomPainter {
         paintStar(canvas, Offset(s * 0.5, s * 0.4), s * 0.24);
         paintStar(canvas, Offset(s * 0.22, s * 0.22), s * 0.09);
         paintStar(canvas, Offset(s * 0.8, s * 0.7), s * 0.09);
+      case ZadGame.zadoQuest:
+        // Two platforms with a gap, a coin over it and a flag.
+        final grass = Paint()..color = const Color(0xFF3F9E6B);
+        final soil = Paint()..color = const Color(0xFF7A5A3A);
+        canvas
+          ..drawRect(Rect.fromLTWH(0, s * 0.7, s * 0.36, s * 0.3), soil)
+          ..drawRect(Rect.fromLTWH(0, s * 0.7, s * 0.36, s * 0.07), grass)
+          ..drawRect(
+            Rect.fromLTWH(s * 0.58, s * 0.62, s * 0.42, s * 0.38),
+            soil,
+          )
+          ..drawRect(
+            Rect.fromLTWH(s * 0.58, s * 0.62, s * 0.42, s * 0.07),
+            grass,
+          )
+          ..drawLine(
+            Offset(s * 0.84, s * 0.62),
+            Offset(s * 0.84, s * 0.3),
+            Paint()
+              ..color = const Color(0xFF5D4037)
+              ..strokeWidth = s * 0.03,
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(s * 0.84, s * 0.3)
+              ..lineTo(s * 0.97, s * 0.36)
+              ..lineTo(s * 0.84, s * 0.43)
+              ..close(),
+            Paint()..color = const Color(0xFFE65100),
+          );
+        paintSeed(canvas, Offset(s * 0.47, s * 0.4), s * 0.09);
+        canvas.drawCircle(
+          Offset(s * 0.2, s * 0.58),
+          s * 0.1,
+          Paint()..color = const Color(0xFF8E6BD8),
+        );
     }
   }
 
