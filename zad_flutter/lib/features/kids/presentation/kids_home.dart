@@ -253,7 +253,10 @@ class KidsHome extends ConsumerWidget {
                   .moveY(begin: 8, curve: ZadCurves.standard),
           if (life.schoolToday.isNotEmpty) ...<Widget>[
             const SizedBox(height: 22),
-            _SectionTitle(emoji: '🎒', title: context.l10n.kidsSchoolToday),
+            _SectionTitle(
+              emoji: '🎒',
+              title: context.l10n.kidsSchoolToday,
+            ),
             const SizedBox(height: 10),
             for (final slot in life.schoolToday) _SchoolRow(slot: slot),
           ],
