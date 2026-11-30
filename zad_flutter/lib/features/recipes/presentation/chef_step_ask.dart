@@ -6,8 +6,8 @@
 /// The wait can be long, so it is never a bare spinner: a small scene of Zado
 /// stirring with chef lines that rotate, the paced wait ad underneath
 /// (`ZadAiWaitAd` through `ZadScene.adSlot`), and a cancel that always works.
-/// A failure is a card with a retry, not a snack bar. Cancel drops the question;
-/// the turn is dropped, so a late answer never shows up in the main chat.
+/// A failure is a card with a retry, not a snack bar. Cancel drops the
+/// question and its turn, so a late answer never shows up in the main chat.
 library;
 
 import 'dart:async';
