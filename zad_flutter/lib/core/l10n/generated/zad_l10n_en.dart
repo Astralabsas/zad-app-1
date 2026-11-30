@@ -8416,4 +8416,15 @@ class ZadL10nEn extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get scanSceneWaiting => 'Reading your receipt, one moment…';
+
+  @override
+  String get scanSceneEmpty =>
+      'I can\'t make the paper out. Photograph it again and I\'m with you.';
+
+  @override
+  String get scanSceneResult =>
+      'Read it. Check the amount and category, I\'m right here.';
 }

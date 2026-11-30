@@ -13735,6 +13735,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{لقيت محل واحد جنبك.} =2{لقيت محلين جنبك.} few{لقيت {count} محلات جنبك.} other{لقيت {count} محل جنبك.}}'**
   String nearbySceneResult(int count);
+
+  /// Scan scene: the AI is reading the receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقرا الفاتورة لحظة…'**
+  String get scanSceneWaiting;
+
+  /// Scan scene: nothing could be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورقة مش واضحة عندي. صوّرها تاني وأنا معاك.'**
+  String get scanSceneEmpty;
+
+  /// Scan scene: the receipt was read, check it before saving.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريتها. راجع المبلغ والفئة وأنا معاك.'**
+  String get scanSceneResult;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

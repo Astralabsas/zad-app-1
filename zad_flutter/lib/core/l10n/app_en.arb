@@ -3483,5 +3483,8 @@
   "aiSceneResult": "The report is ready. Here is what I found.",
   "nearbySceneWaiting": "Looking around you, one moment…",
   "nearbySceneEmpty": "Nothing near you right now. Set your location and I will look.",
-  "nearbySceneResult": "{count, plural, =1{Found 1 shop near you.} other{Found {count} shops near you.}}"
+  "nearbySceneResult": "{count, plural, =1{Found 1 shop near you.} other{Found {count} shops near you.}}",
+  "scanSceneWaiting": "Reading your receipt, one moment…",
+  "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
+  "scanSceneResult": "Read it. Check the amount and category, I'm right here."
 }

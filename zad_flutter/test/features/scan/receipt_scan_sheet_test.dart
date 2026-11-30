@@ -17,6 +17,8 @@ import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
+import '../../support/quiet_household.dart';
+
 class _Scan extends ScanController {
   new(this.initial);
 
@@ -91,7 +93,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [scanControllerProvider.overrideWith(() => fake)],
+        overrides: [
+          ...quietOrbOverrides,
+          scanControllerProvider.overrideWith(() => fake),
+        ],
         child: MaterialApp(
           theme: ZadTheme.light(),
           home: const Directionality(

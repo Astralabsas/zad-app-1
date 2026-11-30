@@ -7649,5 +7649,17 @@
         "type": "int"
       }
     }
+  },
+  "scanSceneWaiting": "بقرا الفاتورة لحظة…",
+  "@scanSceneWaiting": {
+    "description": "Scan scene: the AI is reading the receipt."
+  },
+  "scanSceneEmpty": "الورقة مش واضحة عندي. صوّرها تاني وأنا معاك.",
+  "@scanSceneEmpty": {
+    "description": "Scan scene: nothing could be read."
+  },
+  "scanSceneResult": "قريتها. راجع المبلغ والفئة وأنا معاك.",
+  "@scanSceneResult": {
+    "description": "Scan scene: the receipt was read, check it before saving."
   }
 }

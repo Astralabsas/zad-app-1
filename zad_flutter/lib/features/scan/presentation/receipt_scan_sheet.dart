@@ -28,6 +28,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/scan/application/receipt_purchase.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
+import 'package:zad/features/scan/presentation/scan_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
@@ -86,12 +87,18 @@ class ReceiptScanSheet extends ConsumerWidget {
         child: switch (view.stage) {
           ScanStage.idle => const _Pick(),
           ScanStage.working => const _Working(),
-          ScanStage.unreadable => const _Retry(
-            title: 'مقدرتش أقرا الفاتورة',
-            message:
-                'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ '
-                'الأخير ظاهر في الصورة.',
-            tone: ZadEmptyTone.waiting,
+          ScanStage.unreadable => const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ScanScene(phase: ScanPhase.empty),
+              _Retry(
+                title: 'مقدرتش أقرا الفاتورة',
+                message:
+                    'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ '
+                    'الأخير ظاهر في الصورة.',
+                tone: ZadEmptyTone.waiting,
+              ),
+            ],
           ),
           ScanStage.failed => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,21 +174,16 @@ class _Working extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => const Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(height: ZadSpacing.xl),
-      const CircularProgressIndicator(),
-      const SizedBox(height: ZadSpacing.lg),
-      Text(
-        'بقرا الفاتورة…',
-        style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
-      ),
-      const SizedBox(height: ZadSpacing.lg),
+      SizedBox(height: ZadSpacing.xl),
+      ScanScene(phase: ScanPhase.waiting),
+      SizedBox(height: ZadSpacing.lg),
       // One ad with every scan (owner 11/11), while the customer waits and
       // there is nothing on this screen to tap.
-      const ZadAiWaitAd(),
-      const SizedBox(height: ZadSpacing.lg),
+      ZadAiWaitAd(),
+      SizedBox(height: ZadSpacing.lg),
     ],
   );
 }
@@ -261,6 +263,7 @@ class _ReadingState extends ConsumerState<_Reading> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        const ScanScene(phase: ScanPhase.result),
         Text(
           receipt.type.isPurchase ? 'اتأكد من الفاتورة' : 'دي مش فاتورة شراء',
           style: ZadType.titleMedium,

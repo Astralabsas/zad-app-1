@@ -8306,6 +8306,15 @@ class ZadL10nAr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get scanSceneWaiting => 'بقرا الفاتورة لحظة…';
+
+  @override
+  String get scanSceneEmpty => 'الورقة مش واضحة عندي. صوّرها تاني وأنا معاك.';
+
+  @override
+  String get scanSceneResult => 'قريتها. راجع المبلغ والفئة وأنا معاك.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11785,4 +11794,14 @@ class ZadL10nArSa extends ZadL10nAr {
     );
     return '$_temp0';
   }
+
+  @override
+  String get scanSceneWaiting => 'أقرأ الفاتورة، لحظة…';
+
+  @override
+  String get scanSceneEmpty =>
+      'الورقة مو واضحة عندي. صوّرها مرة ثانية وأنا معك.';
+
+  @override
+  String get scanSceneResult => 'قرأتها. راجع المبلغ والفئة وأنا معك.';
 }
