@@ -29,3 +29,24 @@ class IntroController extends Notifier<bool> {
 final introSeenProvider = NotifierProvider<IntroController, bool>(
   IntroController.new,
 );
+
+/// True once the launch moment («زاد» with the carrot and Zado) has played on
+/// this phone. Same `device` box as the introduction, so a sign-out keeps it.
+class SplashSeenController extends Notifier<bool> {
+  static const String _key = 'splash_seen';
+
+  @override
+  bool build() => ref.read(localStoreProvider).device.get(_key) == 'true';
+
+  /// Marks it seen. The screen moves on at once; the write follows.
+  void markSeen() {
+    if (state) return;
+    state = true;
+    unawaited(ref.read(localStoreProvider).device.put(_key, 'true'));
+  }
+}
+
+/// Whether the launch moment has been shown on this phone.
+final splashSeenProvider = NotifierProvider<SplashSeenController, bool>(
+  SplashSeenController.new,
+);
