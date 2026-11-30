@@ -13345,6 +13345,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عرض المنتج'**
   String get sheinBarOpen;
+
+  /// Home: expands the lower blocks.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف أكتر'**
+  String get homeSeeMore;
+
+  /// Home: collapses the lower blocks.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get homeSeeLess;
+
+  /// Home: the family strip title.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة دلوقتي'**
+  String get homeFamilyStripTitle;
+
+  /// Home: critical shortages card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'نواقص ضرورية'**
+  String get homeCriticalTitle;
+
+  /// Home: how many pantry items are out or expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حاجة خلصت أو باظت في المخزن} =2{حاجتين خلصوا أو باظوا في المخزن} few{{count} حاجات خلصت أو باظت في المخزن} other{{count} حاجة خلصت أو باظت في المخزن}}'**
+  String homeCriticalPantry(int count);
+
+  /// Home: how many medicines are out, running out or expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دوا خلص أو على وشك الخلاص أو منتهي} =2{دوائين خلصوا أو على وشك الخلاص أو منتهيين} few{{count} أدوية خلصت أو على وشك الخلاص أو منتهية} other{{count} دوا خلص أو على وشك الخلاص أو منتهي}}'**
+  String homeCriticalMeds(int count);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -3118,5 +3118,39 @@
   "sheinBarSub": "Trending now and what your home needs",
   "sheinBarTrending": "Trending",
   "sheinBarNeeded": "You need it",
-  "sheinBarOpen": "View item"
+  "sheinBarOpen": "View item",
+  "homeSeeMore": "See more",
+  "@homeSeeMore": {
+    "description": "Home: expands the lower blocks."
+  },
+  "homeSeeLess": "Show less",
+  "@homeSeeLess": {
+    "description": "Home: collapses the lower blocks."
+  },
+  "homeFamilyStripTitle": "Family right now",
+  "@homeFamilyStripTitle": {
+    "description": "Home: the family strip title."
+  },
+  "homeCriticalTitle": "Critical shortages",
+  "@homeCriticalTitle": {
+    "description": "Home: critical shortages card title."
+  },
+  "homeCriticalPantry": "{count, plural, =1{1 pantry item is out or expired} other{{count} pantry items are out or expired}}",
+  "@homeCriticalPantry": {
+    "description": "Home: how many pantry items are out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCriticalMeds": "{count, plural, =1{1 medicine is out, running out or expired} other{{count} medicines are out, running out or expired}}",
+  "@homeCriticalMeds": {
+    "description": "Home: how many medicines are out, running out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

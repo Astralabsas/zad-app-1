@@ -894,5 +894,22 @@
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
   "sheinBarOpen": "عرض المنتج",
-  "schoolTimetableEmpty": "للحين ما فيه حصص"
+  "schoolTimetableEmpty": "للحين ما فيه حصص",
+  "homeSeeMore": "شوف أكثر",
+  "@homeSeeMore": {
+    "description": "Home: expands the lower blocks."
+  },
+  "homeCriticalPantry": "{count, plural, =1{غرض خلص أو خرب في المخزن} =2{غرضين خلصوا أو خربوا في المخزن} few{{count} أغراض خلصت أو خربت في المخزن} other{{count} غرض خلص أو خرب في المخزن}}",
+  "@homeCriticalPantry": {
+    "description": "Home: how many pantry items are out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFamilyStripTitle": "العائلة الحين",
+  "@homeFamilyStripTitle": {
+    "description": "Home: the family strip title."
+  }
 }

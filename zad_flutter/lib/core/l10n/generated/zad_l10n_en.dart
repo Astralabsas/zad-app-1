@@ -8132,4 +8132,38 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get sheinBarOpen => 'View item';
+
+  @override
+  String get homeSeeMore => 'See more';
+
+  @override
+  String get homeSeeLess => 'Show less';
+
+  @override
+  String get homeFamilyStripTitle => 'Family right now';
+
+  @override
+  String get homeCriticalTitle => 'Critical shortages';
+
+  @override
+  String homeCriticalPantry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pantry items are out or expired',
+      one: '1 pantry item is out or expired',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCriticalMeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines are out, running out or expired',
+      one: '1 medicine is out, running out or expired',
+    );
+    return '$_temp0';
+  }
 }

@@ -24,6 +24,8 @@ import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/daily_brief_card.dart';
+import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
@@ -54,6 +56,8 @@ import 'package:zad/shared/subscriptions/data/subscriptions_repository.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/world_scene.dart' show ScaledScene;
 
 import '../../support/fonts.dart';
@@ -380,6 +384,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
   }
 
+  // «شوف أكتر» is closed on every visit: what lives under it needs a tap.
+  Future<void> openSeeMore(WidgetTester tester) async {
+    final more = find.byKey(const ValueKey<String>('home-see-more'));
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+  }
+
   testWidgets('the cached figure is on screen in the first frame', (
     tester,
   ) async {
@@ -422,6 +435,7 @@ void main() {
         ),
       );
       await tester.pump(Duration.zero);
+      await openSeeMore(tester);
       // Past every entrance slide, so positions are the settled ones.
       // (The timers fire in the first pump, the slides run in the second.)
       await tester.pump(const Duration(milliseconds: 800));
@@ -449,6 +463,105 @@ void main() {
     },
   );
 
+  const me = RosterMember(
+    id: 'f1',
+    userId: 'user-1',
+    name: 'أنا',
+    isMe: true,
+    kind: 'adult',
+    role: 'admin',
+  );
+  final mum = RosterMember(
+    id: 'f2',
+    userId: 'user-2',
+    name: 'ماما',
+    isMe: false,
+    kind: 'adult',
+    role: 'member',
+    lastSeenAt: now.subtract(const Duration(seconds: 30)),
+  );
+
+  testWidgets('the first screen is the strip, the brief, the money and '
+      'what is critical; the rest waits behind «شوف أكتر»', (tester) async {
+    const milk = InventoryItem(
+      id: '1',
+      userId: 'u',
+      itemName: 'لبن',
+      quantity: 0,
+    );
+    final container = containerWith(
+      household: [
+        pantryControllerProvider.overrideWith(
+          () => QuietPantry(
+            const PantryView(
+              items: <InventoryItem>[milk],
+              shortages: <Shortage>[
+                Shortage(item: milk, reason: ShortageReason.outOfStock),
+              ],
+            ),
+          ),
+        ),
+        ...quietHouseholdOverrides.skip(1),
+      ],
+      extra: [
+        familyRosterProvider.overrideWith(
+          (ref) async => FamilyRoster(<RosterMember>[me, mum]),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // The four blocks, in this order from the top.
+    final order = <Finder>[
+      find.byKey(const ValueKey<String>('home-family-strip')),
+      find.byType(DailyBriefCard),
+      find.byType(ZadBalanceCard),
+      find.byType(HomeCriticalCard),
+    ];
+    for (final f in order) {
+      expect(f, findsOneWidget);
+    }
+    for (var i = 1; i < order.length; i++) {
+      expect(
+        tester.getTopLeft(order[i]).dy,
+        greaterThan(tester.getTopLeft(order[i - 1]).dy),
+      );
+    }
+    expect(find.text('ماما'), findsOneWidget);
+    expect(find.text('متصل دلوقتي'), findsOneWidget);
+    // Everything else is closed.
+    expect(find.byType(HomeTodayCard), findsNothing);
+    expect(find.byType(TasbihaHomeSlot), findsNothing);
+    expect(find.byType(ZadStatusCard), findsNothing);
+
+    await openSeeMore(tester);
+    expect(find.byType(HomeTodayCard), findsOneWidget);
+    expect(find.byType(TasbihaHomeSlot), findsOneWidget);
+  });
+
+  testWidgets('no family: the strip draws nothing', (tester) async {
+    final container = containerWith(
+      extra: [
+        familyRosterProvider.overrideWith(
+          (ref) async => const FamilyRoster(<RosterMember>[me]),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(
+      find.byKey(const ValueKey<String>('home-family-strip')),
+      findsNothing,
+    );
+    expect(find.byType(ZadBalanceCard), findsOneWidget);
+  });
+
   HomeDayPhase? scenePhase(WidgetTester tester) {
     for (final p in tester.widgetList<CustomPaint>(find.byType(CustomPaint))) {
       final painter = p.painter;
@@ -466,6 +579,7 @@ void main() {
     addTearDown(container.dispose);
 
     await pumpHome(tester, container);
+    await openSeeMore(tester);
 
     // 12:00 UTC is 15:00 in the account's zone (Cairo): the noon sky.
     expect(scenePhase(tester), HomeDayPhase.noon);

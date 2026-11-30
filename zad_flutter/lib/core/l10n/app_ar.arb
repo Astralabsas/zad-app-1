@@ -7060,5 +7060,39 @@
   "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
-  "sheinBarOpen": "عرض المنتج"
+  "sheinBarOpen": "عرض المنتج",
+  "homeSeeMore": "شوف أكتر",
+  "@homeSeeMore": {
+    "description": "Home: expands the lower blocks."
+  },
+  "homeSeeLess": "اقفل",
+  "@homeSeeLess": {
+    "description": "Home: collapses the lower blocks."
+  },
+  "homeFamilyStripTitle": "العيلة دلوقتي",
+  "@homeFamilyStripTitle": {
+    "description": "Home: the family strip title."
+  },
+  "homeCriticalTitle": "نواقص ضرورية",
+  "@homeCriticalTitle": {
+    "description": "Home: critical shortages card title."
+  },
+  "homeCriticalPantry": "{count, plural, =1{حاجة خلصت أو باظت في المخزن} =2{حاجتين خلصوا أو باظوا في المخزن} few{{count} حاجات خلصت أو باظت في المخزن} other{{count} حاجة خلصت أو باظت في المخزن}}",
+  "@homeCriticalPantry": {
+    "description": "Home: how many pantry items are out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCriticalMeds": "{count, plural, =1{دوا خلص أو على وشك الخلاص أو منتهي} =2{دوائين خلصوا أو على وشك الخلاص أو منتهيين} few{{count} أدوية خلصت أو على وشك الخلاص أو منتهية} other{{count} دوا خلص أو على وشك الخلاص أو منتهي}}",
+  "@homeCriticalMeds": {
+    "description": "Home: how many medicines are out, running out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
