@@ -20,6 +20,7 @@ import { loadRestockJudge } from "./restockJudge.ts";
 import { medicinePrice, medicinePriceReply, pricePayload } from "./medicinePrice.ts";
 import { emergencyCard, emergencyCountry } from "./emergency.ts";
 import { newPollMetadata } from "./familyPolls.ts";
+import { execFamilyRelay, supabaseRelayPort } from "./execFamilyRelay.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
@@ -285,6 +286,13 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       if (error) return `مقدرتش أبعت التصويت: ${error.message}`;
       ctx.mutationCount++;
       return `اتبعت في شات العيلة: «${meta.question}» (${meta.options.join(" / ")}) — بيتقفل ${meta.closes_at.slice(0, 16).replace("T", " ")} UTC وزاد هيعلن النتيجة.`;
+    }
+    case "relay_to_partner":
+    case "ask_partner_pantry": {
+      // E24.1b: توجيه لشريك العيلة وسؤال مخزونه (execFamilyRelay.ts) — القرار على السيرفر، والقناتين بنفس الأداة.
+      const reply = await execFamilyRelay(name, userId, input, supabaseRelayPort(sb));
+      if (reply?.startsWith("sent")) ctx.mutationCount++;
+      return reply;
     }
     case "emergency_card": {
       // كارت الطوارئ (emergency.ts): كله قراية من بيانات العميل نفسه — مفيش تشخيص ولا دوا مقترح.

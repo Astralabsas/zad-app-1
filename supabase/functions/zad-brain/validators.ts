@@ -872,6 +872,23 @@ export const validateShareMemory: Validator = (input, snap, ctx) => {
   return { ok: true };
 };
 
+/** E24.1b: رسالة واحدة للشريك في اللفة، والنص والمستلم موجودين (القرار الفعلي والسقف على السيرفر في execFamilyRelay). */
+export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["relay_to_partner"] ?? 0) >= 1) return { ok: false, reason: "رسالة واحدة للشريك في المرة" };
+  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  const text = str(input.text);
+  if (text.length < 1) return { ok: false, reason: "text ناقص" };
+  if (text.length > 500) return { ok: false, reason: "الرسالة أطول من ٥٠٠ حرف" };
+  return { ok: true };
+};
+
+export const validateAskPartnerPantry: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["ask_partner_pantry"] ?? 0) >= 3) return { ok: false, reason: "٣ أصناف في المرة بالكتير" };
+  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  if (str(input.item).length < 1) return { ok: false, reason: "item ناقص" };
+  return { ok: true };
+};
+
 /** ملاحظة واحدة في اللفة، ولازم تكون من memory اللي العميل شايفها — مش id مهلوس. */
 export const validateDeleteMemory: Validator = (input, snap, ctx) => {
   if ((ctx.counts["delete_memory"] ?? 0) >= 1) return { ok: false, reason: "ملاحظة واحدة في المرة — اسأله عن الباقي" };
@@ -1380,6 +1397,8 @@ export const VALIDATORS: Record<string, Validator> = {
   rate_recipe: validateRateRecipe,
   dismiss_insight: validateDismissInsight,
   share_memory_with_family: validateShareMemory,
+  relay_to_partner: validateRelayToPartner,
+  ask_partner_pantry: validateAskPartnerPantry,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
   delete_document: validateDeleteDocument,
@@ -1406,7 +1425,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "relay_to_partner", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "confirm_obligation",

@@ -29,6 +29,7 @@ export const TOOL_DOMAIN: Record<string, ToolDomain> = {
   snooze_pharmacy_dose: "pharmacy", medicine_price: "pharmacy", check_medicine_reorder: "pharmacy", emergency_card: "pharmacy",
   // العيلة
   schedule_task: "family", query_family: "family", family_digest: "family", family_mediation: "family", start_family_poll: "family",
+  relay_to_partner: "family", ask_partner_pantry: "family",
   handover_card: "family", set_life_circumstance: "family", end_life_circumstance: "family", share_memory_with_family: "family",
   // البيت (صيانة، مستندات، إعدادات)
   add_maintenance_item: "home", update_maintenance_item: "home", delete_maintenance_item: "home",

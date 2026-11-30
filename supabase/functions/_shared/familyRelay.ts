@@ -39,6 +39,9 @@ export function resolvePartner(partners: readonly FamilyPartner[], hint: string 
   return { kind: "ok", partner: matches[0] };
 }
 
+/** سقف التوجيه المباشر اليومي لكل مرسل — مستقل عن DAILY_NOTIFICATION_PUSH_CAP (نفس القيمة). */
+export const RELAY_DAILY_CAP = 12;
+
 export type RelayDecision = "send" | "not_allowed" | "capped" | "no_partner" | "ambiguous";
 
 /**
