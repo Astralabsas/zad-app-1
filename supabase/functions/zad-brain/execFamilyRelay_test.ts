@@ -1,0 +1,103 @@
+// E24.1b — أداتين الشريك: غير مسموح، سقف، ambiguous، إرسال، ومفيش تسريب في المخزون.
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { execFamilyRelay, type RelayPort } from "./execFamilyRelay.ts";
+import { RELAY_DAILY_CAP, type FamilyPartner } from "../_shared/familyRelay.ts";
+import { CHAT_TOOLS } from "./index.ts";
+import { freshContext, MUTATING_TOOLS, validateTool } from "./validators.ts";
+
+const mama: FamilyPartner = { userId: "u-mama", memberId: "m-mama", alias: "ماما", role: "mother", chatId: 777 };
+const ahmed: FamilyPartner = { userId: "u-ahmed", memberId: "m-ahmed", alias: "أحمد", role: "brother", chatId: null };
+const ali: FamilyPartner = { userId: "u-ali", memberId: "m-ali", alias: "علي", role: "brother", chatId: null };
+
+function port(o: Partial<{ partners: FamilyPartner[]; granted: boolean; rows: Array<{ item_name: string; quantity: number }>; count: number; insertErr: string | null; tgFail: boolean }> = {}) {
+  const log = { inserted: [] as any[], telegram: [] as Array<[number, string]>, pantryReads: 0, counts: [] as string[] };
+  const p: RelayPort = {
+    sender: async () => ({ memberId: "m-me", familyId: "fam", alias: "سلمى" }),
+    partners: async () => o.partners ?? [mama, ahmed],
+    pantryGranted: async () => o.granted ?? false,
+    pantryRows: async () => { log.pantryReads++; return o.rows ?? [{ item_name: "رز", quantity: 2 }]; },
+    dailyCount: async (_m, since) => { log.counts.push(since); return o.count ?? 0; },
+    insertMessage: async (row) => { log.inserted.push(row); return o.insertErr ?? null; },
+    sendTelegram: async (c, t) => { if (o.tgFail) throw new Error("boom"); log.telegram.push([c, t]); },
+  };
+  return { p, log };
+}
+
+Deno.test("relay: send writes the family chat row (relay metadata) and Telegram when bound", async () => {
+  const { p, log } = port();
+  const r = await execFamilyRelay("relay_to_partner", "u-me", { to: "ماما", text: "هتأخر" }, p, Date.parse("2026-11-30T12:00:00Z"));
+  assert(r?.startsWith("sent"));
+  assertEquals(log.inserted.length, 1);
+  assertEquals(log.inserted[0].sender_id, "m-me");
+  assertEquals(log.inserted[0].family_id, "fam");
+  assertEquals(JSON.parse(log.inserted[0].metadata), { relay: true, to: "m-mama" });
+  assertEquals(log.telegram, [[777, "سلمى: هتأخر"]]);
+  assertEquals(log.counts[0], "2026-11-29T12:00:00.000Z");
+});
+
+Deno.test("relay: partner without Telegram is chat-only, Telegram failure does not undo the message", async () => {
+  const a = port();
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "أحمد", text: "x" }, a.p))?.includes("not_bound"));
+  assertEquals(a.log.telegram.length, 0);
+  const b = port({ tgFail: true });
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "x" }, b.p))?.includes("failed"));
+  assertEquals(b.log.inserted.length, 1);
+});
+
+Deno.test("relay: cap blocks without inserting", async () => {
+  const { p, log } = port({ count: RELAY_DAILY_CAP });
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "x" }, p);
+  assert(r?.startsWith("capped"));
+  assertEquals(log.inserted.length, 0);
+});
+
+Deno.test("relay: ambiguous and unknown partner never guess or send", async () => {
+  const amb = port({ partners: [ahmed, ali] });
+  const r = await execFamilyRelay("relay_to_partner", "u", { to: "brother", text: "x" }, amb.p);
+  assert(r?.startsWith("ambiguous"));
+  const noHint = await execFamilyRelay("relay_to_partner", "u", { to: "", text: "x" }, amb.p);
+  assert(noHint?.startsWith("ambiguous"));
+  const none = await execFamilyRelay("relay_to_partner", "u", { to: "خالد", text: "x" }, port().p);
+  assert(none?.startsWith("no_partner"));
+  assertEquals(amb.log.inserted.length, 0);
+});
+
+Deno.test("relay: empty or oversized text is refused, unknown tool is not ours", async () => {
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: " " }, port().p))?.startsWith("مرفوض"));
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "ا".repeat(501) }, port().p))?.startsWith("مرفوض"));
+  assertEquals(await execFamilyRelay("other_tool", "u", {}, port().p), undefined);
+});
+
+Deno.test("pantry: granted gives available / missing", async () => {
+  const { p } = port({ granted: true });
+  assertEquals(await execFamilyRelay("ask_partner_pantry", "u", { to: "ماما", item: "الرز" }, p), "available");
+  assertEquals(await execFamilyRelay("ask_partner_pantry", "u", { to: "ماما", item: "سكر" }, p), "missing");
+});
+
+Deno.test("pantry: not granted gives the same reply for present and absent items and never reads the pantry", async () => {
+  const { p, log } = port({ granted: false });
+  const present = await execFamilyRelay("ask_partner_pantry", "u", { to: "ماما", item: "رز" }, p);
+  const absent = await execFamilyRelay("ask_partner_pantry", "u", { to: "ماما", item: "كافيار" }, p);
+  assert(present?.startsWith("not_allowed"));
+  assertEquals(present, absent);
+  assertEquals(log.pantryReads, 0);
+});
+
+Deno.test("pantry: ambiguous partner is reported before any permission lookup, and pantry never inserts", async () => {
+  const { p, log } = port({ partners: [ahmed, ali], granted: true });
+  assert((await execFamilyRelay("ask_partner_pantry", "u", { to: "brother", item: "رز" }, p))?.startsWith("ambiguous"));
+  const ok = port({ granted: true });
+  await execFamilyRelay("ask_partner_pantry", "u", { to: "ماما", item: "رز" }, ok.p);
+  assertEquals(log.inserted.length + ok.log.inserted.length, 0);
+});
+
+Deno.test("registry: both tools exist, relay is mutating, validators reject empty input", async () => {
+  const names = CHAT_TOOLS.map((t) => t.name);
+  assert(names.includes("relay_to_partner") && names.includes("ask_partner_pantry"));
+  assert(MUTATING_TOOLS.includes("relay_to_partner"));
+  assert(!MUTATING_TOOLS.includes("ask_partner_pantry"));
+  assertEquals((await validateTool("relay_to_partner", { to: "ماما", text: "" }, null, freshContext("u"))).ok, false);
+  assertEquals((await validateTool("relay_to_partner", { to: "ماما", text: "تمام" }, null, freshContext("u"))).ok, true);
+  assertEquals((await validateTool("ask_partner_pantry", { to: "ماما" }, null, freshContext("u"))).ok, false);
+  assertEquals((await validateTool("ask_partner_pantry", { to: "ماما", item: "رز" }, null, freshContext("u"))).ok, true);
+});

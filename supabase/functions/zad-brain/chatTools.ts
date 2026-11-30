@@ -901,6 +901,36 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "relay_to_partner",
+    description:
+      "ابعت رسالة قصيرة لفرد من عيلة العميل (شات العيلة + تليجرام لو متربط). **بس لما العميل يطلب صراحةً** " +
+      "(«قول لماما…»، «ابعت لأحمد إني…») — الرسالة بتوصل فعلاً. to = اسم الفرد أو صلته (ماما، بابا…). " +
+      "لو الرد ambiguous أو no_partner اسأل العميل يقصد مين ومتخمّنش. لو capped قوله إنه وصل الحد اليومي. " +
+      "الرد `sent` معناه اتبعتت؛ صيغ ردك للعميل بنفسك.",
+    input_schema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "اسم الفرد أو صلته (ماما، بابا، اسمه)" },
+        text: { type: "string", description: "نص الرسالة بكلام العميل (لحد ٥٠٠ حرف)" },
+      },
+      required: ["to", "text"],
+    },
+  },
+  {
+    name: "ask_partner_pantry",
+    description:
+      "اسأل لو فرد من العيلة عنده صنف في مخزنه («عند ماما رز؟»). الرد available أو missing أو not_allowed بس " +
+      "(not_allowed = ماوافقش على مشاركة المخزون — ماتحاولش تخمّن ولا تلمّح موجود ولا لأ). قراية بس، مابتبعتش حاجة للشريك.",
+    input_schema: {
+      type: "object",
+      properties: {
+        to: { type: "string", description: "اسم الفرد أو صلته" },
+        item: { type: "string", description: "الصنف (رز، سكر…)" },
+      },
+      required: ["to", "item"],
+    },
+  },
+  {
     name: "emergency_card",
     description:
       "كارت طوارئ لشخص في البيت (أو للعميل نفسه): رقم الإسعاف لو معروف في بلده، أدويته وجرعات آخر ٢٤ ساعة، مواعيده الطبية، " +
