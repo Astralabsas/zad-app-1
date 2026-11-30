@@ -7,6 +7,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -43,6 +44,13 @@ void main() {
 
   testWidgets('welcome, الرئيسية، فلوسي، بيتي، عيلتي', (tester) async {
     await loadZadFonts();
+    // The chat card's recorder and Home's exit prompt have no plugin here.
+    for (final channel in const ['com.llfbandit.record/messages', 'zad/app']) {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        MethodChannel(channel),
+        (_) async => null,
+      );
+    }
     tester.view.devicePixelRatio = 3;
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
@@ -54,6 +62,7 @@ void main() {
       for (var i = 0; i < 8; i++) {
         await tester.pump(const Duration(milliseconds: 150));
       }
+      tester.takeException(); // offline: a screen that wanted the server says so
       await expectLater(
         find.byType(RepaintBoundary).first,
         matchesGoldenFile('out/$name.png'),
@@ -83,5 +92,8 @@ void main() {
       bar().onNavigate(tab);
       await shot('${n++}_$name');
     }
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }
