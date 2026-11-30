@@ -22,6 +22,7 @@ import 'package:zad/features/family/presentation/chore_planning.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/features/family/presentation/parent_report_section.dart';
 import 'package:zad/features/family/presentation/school_timetable_editor.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
@@ -1238,12 +1239,18 @@ class FamilyKidsTab extends ConsumerWidget {
     final children = family.members
         .where((m) => m.role == FamilyRole.child)
         .toList();
+    // The same test the screen uses to show this tab at all.
+    final isParent = ref.watch(
+      familyControllerProvider.select((v) => v.isAdmin),
+    );
     return SliverPadding(
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
           _heading(ZadIcons.wallet, 'مصاريف الأبناء'),
           _subtitle('نظرة عامة على أرصدة وطلبات الأبناء'),
+          if (children.isNotEmpty && isParent)
+            ParentReportSection(family: family),
           if (children.isNotEmpty) _PurchasePauseSwitch(familyId: family.id),
           if (children.isEmpty)
             const Padding(

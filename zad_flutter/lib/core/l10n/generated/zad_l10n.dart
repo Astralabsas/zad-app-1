@@ -14011,6 +14011,102 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'زادو بيقول'**
   String get chefStuckSaid;
+
+  /// Parent weekly report: section heading in the kids tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير الأسبوع'**
+  String get parentReportTitle;
+
+  /// Parent weekly report: line under the heading.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص مجمّع لكل ابن، من غير تفاصيل كل عملية.'**
+  String get parentReportSubtitle;
+
+  /// Parent report scene: the reports are loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجيب تقارير الأسبوع…'**
+  String get parentReportSceneWaiting;
+
+  /// Parent report scene: no report yet, the job runs weekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش تقرير. بيطلع مرة كل أسبوع.'**
+  String get parentReportSceneEmpty;
+
+  /// Parent report scene: reports are in.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير الأسبوع جاهزة.'**
+  String get parentReportSceneReady;
+
+  /// Parent report: name used when a child has none.
+  ///
+  /// In ar, this message translates to:
+  /// **'الابن'**
+  String get parentReportChildFallback;
+
+  /// Parent report: amount spent that week.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف {amount}'**
+  String parentReportSpent(String amount);
+
+  /// Parent report: number of spendings that week.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عملية'**
+  String parentReportTxCount(int count);
+
+  /// Parent report: category spent most on.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى فئة: {name}'**
+  String parentReportTopCategory(String name);
+
+  /// Parent report: spending went up against last week, percent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر بـ{pct}٪ من الأسبوع اللي فات'**
+  String parentReportDeltaUp(String pct);
+
+  /// Parent report: spending went down against last week, percent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل بـ{pct}٪ من الأسبوع اللي فات'**
+  String parentReportDeltaDown(String pct);
+
+  /// Parent report: spending equal to last week.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي الأسبوع اللي فات'**
+  String get parentReportDeltaFlat;
+
+  /// Parent report: no week before to compare with.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أسبوع قبله للمقارنة'**
+  String get parentReportDeltaNone;
+
+  /// Parent report: days over the daily limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعدّى الحد اليومي {count} يوم'**
+  String parentReportLimitExceeded(int count);
+
+  /// Parent report: the week that starts on a date.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع {date}'**
+  String parentReportWeekOf(String date);
+
+  /// Parent report: collapsed list of earlier weeks.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسابيع سابقة'**
+  String get parentReportEarlier;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

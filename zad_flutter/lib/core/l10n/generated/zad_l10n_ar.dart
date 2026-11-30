@@ -8461,6 +8461,69 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get chefStuckSaid => 'زادو بيقول';
+
+  @override
+  String get parentReportTitle => 'تقرير الأسبوع';
+
+  @override
+  String get parentReportSubtitle =>
+      'ملخص مجمّع لكل ابن، من غير تفاصيل كل عملية.';
+
+  @override
+  String get parentReportSceneWaiting => 'بجيب تقارير الأسبوع…';
+
+  @override
+  String get parentReportSceneEmpty => 'لسه مفيش تقرير. بيطلع مرة كل أسبوع.';
+
+  @override
+  String get parentReportSceneReady => 'تقارير الأسبوع جاهزة.';
+
+  @override
+  String get parentReportChildFallback => 'الابن';
+
+  @override
+  String parentReportSpent(String amount) {
+    return 'صرف $amount';
+  }
+
+  @override
+  String parentReportTxCount(int count) {
+    return '$count عملية';
+  }
+
+  @override
+  String parentReportTopCategory(String name) {
+    return 'أعلى فئة: $name';
+  }
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return 'أكتر بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String parentReportDeltaDown(String pct) {
+    return 'أقل بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'زي الأسبوع اللي فات';
+
+  @override
+  String get parentReportDeltaNone => 'مفيش أسبوع قبله للمقارنة';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    return 'تعدّى الحد اليومي $count يوم';
+  }
+
+  @override
+  String parentReportWeekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String get parentReportEarlier => 'أسابيع سابقة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -12107,4 +12170,30 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefStuckSaid => 'زادو بيقول';
+
+  @override
+  String get parentReportSubtitle =>
+      'ملخص مجمّع لكل ابن، بدون تفاصيل كل عملية.';
+
+  @override
+  String get parentReportSceneWaiting => 'أجيب تقارير الأسبوع…';
+
+  @override
+  String get parentReportSceneEmpty => 'ما فيه تقرير للحين. يطلع مرة كل أسبوع.';
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return 'أكثر بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'مثل الأسبوع اللي فات';
+
+  @override
+  String get parentReportDeltaNone => 'ما فيه أسبوع قبله للمقارنة';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    return 'تجاوز الحد اليومي $count يوم';
+  }
 }

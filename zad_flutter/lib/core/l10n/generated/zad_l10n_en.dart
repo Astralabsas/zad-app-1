@@ -8576,4 +8576,79 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get chefStuckSaid => 'Zado says';
+
+  @override
+  String get parentReportTitle => 'Weekly report';
+
+  @override
+  String get parentReportSubtitle =>
+      'A summary for each child, not each purchase.';
+
+  @override
+  String get parentReportSceneWaiting => 'Fetching the weekly reports…';
+
+  @override
+  String get parentReportSceneEmpty => 'No report yet. One arrives every week.';
+
+  @override
+  String get parentReportSceneReady => 'The weekly reports are in.';
+
+  @override
+  String get parentReportChildFallback => 'Child';
+
+  @override
+  String parentReportSpent(String amount) {
+    return 'Spent $amount';
+  }
+
+  @override
+  String parentReportTxCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count purchases',
+      one: '1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String parentReportTopCategory(String name) {
+    return 'Top category: $name';
+  }
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return '$pct% more than last week';
+  }
+
+  @override
+  String parentReportDeltaDown(String pct) {
+    return '$pct% less than last week';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'Same as last week';
+
+  @override
+  String get parentReportDeltaNone => 'No earlier week to compare with';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Went over the daily limit on $count days',
+      one: 'Went over the daily limit on 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String parentReportWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get parentReportEarlier => 'Earlier weeks';
 }

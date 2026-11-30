@@ -1122,5 +1122,12 @@
   "chefStuckWait2": "بيدوّر في كراسة الشيف…",
   "chefStuckWait3": "ثواني والرد جاي، متسيبش الطبخة.",
   "chefStuckWait4": "بيدوق ويظبط الملح…",
-  "chefStuckSaid": "زادو بيقول"
+  "chefStuckSaid": "زادو بيقول",
+  "parentReportSubtitle": "ملخص مجمّع لكل ابن، بدون تفاصيل كل عملية.",
+  "parentReportSceneWaiting": "أجيب تقارير الأسبوع…",
+  "parentReportSceneEmpty": "ما فيه تقرير للحين. يطلع مرة كل أسبوع.",
+  "parentReportDeltaUp": "أكثر بـ{pct}٪ من الأسبوع اللي فات",
+  "parentReportDeltaFlat": "مثل الأسبوع اللي فات",
+  "parentReportDeltaNone": "ما فيه أسبوع قبله للمقارنة",
+  "parentReportLimitExceeded": "تجاوز الحد اليومي {count} يوم"
 }
