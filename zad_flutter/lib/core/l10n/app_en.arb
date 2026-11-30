@@ -3473,5 +3473,8 @@
   "ballVerdict0": "{name} is waiting to play again",
   "ballVerdict1": "Nice! {name} is happy",
   "ballVerdict2": "Bravo! {name} is over the moon",
-  "ballVerdict3": "Legend! {name} can't believe it"
+  "ballVerdict3": "Legend! {name} can't believe it",
+  "scanSceneWaiting": "Reading your receipt, one moment…",
+  "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
+  "scanSceneResult": "Read it. Check the amount and category, I'm right here."
 }

@@ -13675,6 +13675,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أسطورة! {name} طار من الفرحة'**
   String ballVerdict3(String name);
+
+  /// Scan scene: the AI is reading the receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقرا الفاتورة لحظة…'**
+  String get scanSceneWaiting;
+
+  /// Scan scene: nothing could be read.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورقة مش واضحة عندي. صوّرها تاني وأنا معاك.'**
+  String get scanSceneEmpty;
+
+  /// Scan scene: the receipt was read, check it before saving.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريتها. راجع المبلغ والفئة وأنا معاك.'**
+  String get scanSceneResult;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

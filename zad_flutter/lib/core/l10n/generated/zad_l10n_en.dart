@@ -8370,4 +8370,15 @@ class ZadL10nEn extends ZadL10n {
   String ballVerdict3(String name) {
     return 'Legend! $name can\'t believe it';
   }
+
+  @override
+  String get scanSceneWaiting => 'Reading your receipt, one moment…';
+
+  @override
+  String get scanSceneEmpty =>
+      'I can\'t make the paper out. Photograph it again and I\'m with you.';
+
+  @override
+  String get scanSceneResult =>
+      'Read it. Check the amount and category, I\'m right here.';
 }
