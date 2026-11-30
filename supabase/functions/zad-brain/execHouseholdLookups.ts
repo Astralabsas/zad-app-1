@@ -6,6 +6,7 @@ import type { ToolDeps } from "./execDeps.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { crossRate, describeRate, rankDeals, summarizePriceTrend } from "./prices.ts";
 import { homeMap } from "./crowdFloor.ts";
+import { AREA_TRENDS_TTL_MS, areaTrendsKey, makeReadCache } from "./readCache.ts";
 import { dismissalNote, type DismissReason, type ShownInsight, matchInsight } from "./appByVoice.ts";
 import { localNowContext, itemKey } from "./shared.ts";
 import { storeLocationFrom } from "./storeFit.ts";
@@ -36,6 +37,8 @@ import { shiftSince } from "./lifeShift.ts";
 import { inventoryOwnerFilter } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { NATIVE_ALARM_FLAG_OFF_REFUSAL, nativeAlarmEnabled, setNativeAlarm } from "./nativeAlarm.ts";
+
+const areaTrendsCache = makeReadCache<string>(AREA_TRENDS_TTL_MS);
 
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execHouseholdLookups(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
@@ -524,9 +527,14 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     case "area_trends": {
       // ترندات السوق بشرط ٥ بيوت (20260930010000) — الحد جوه SQL، مش هنا ولا في الموديل.
       const days = Math.min(60, Math.max(7, Number(input?.days) || 14));
+      const key = areaTrendsKey(userId, days);
+      const hit = areaTrendsCache.get(key);
+      if (hit !== undefined) return hit;
       const { data, error } = await sb.rpc("zad_area_trends", { p_user: userId, p_days: days });
       if (error) return `مقدرتش أقرا ترندات المنطقة: ${error.message}`;
-      return JSON.stringify(data);
+      const out = JSON.stringify(data);
+      areaTrendsCache.set(key, out);
+      return out;
     }
 
     case "set_item_preference": {
