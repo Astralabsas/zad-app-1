@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/bank/presentation/bank_access_guide_screen.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
+
+import '../../support/quiet_household.dart';
 
 class _Access extends BankAccessController {
   new({required this.granted});
@@ -41,6 +44,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...quietOrbOverrides,
           bankAccessControllerProvider.overrideWith(
             () => _Access(granted: granted),
           ),
@@ -48,6 +52,8 @@ void main() {
           bankListenerProvider.overrideWithValue(listener),
         ],
         child: const MaterialApp(
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: BankAccessGuideScreen(),
@@ -55,7 +61,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
     return listener;
   }
 
@@ -70,7 +76,7 @@ void main() {
     expect(find.text('اسمح بالإعدادات المقيدة'), findsOneWidget);
     Future<void> tap(Finder f) async {
       await tester.ensureVisible(f);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 600));
       await tester.tap(f);
     }
 

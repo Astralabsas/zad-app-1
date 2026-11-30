@@ -8457,6 +8457,26 @@ class ZadL10nEn extends ZadL10n {
   String get marketScenePicked => 'Done. Tap continue and I\'m with you.';
 
   @override
+  String get bankSceneNotGranted =>
+      'Let me read your bank notifications and I\'ll log your spending.';
+
+  @override
+  String get bankSceneSilent =>
+      'Access is on but nothing reached me. Try turning it off and on.';
+
+  @override
+  String get bankSceneStalled =>
+      'I stopped seeing bank messages. Switch the access off and on again.';
+
+  @override
+  String get bankSceneFlowing =>
+      'Bank messages are coming in and I\'m logging them with you.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'One step at a time, I\'m with you. You only turn this on once.';
+
+  @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
 
   @override

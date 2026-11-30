@@ -7685,6 +7685,26 @@
   "@marketScenePicked": {
     "description": "Market scene: a country is picked."
   },
+  "bankSceneNotGranted": "اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.",
+  "@bankSceneNotGranted": {
+    "description": "Bank scene: notification access is not granted."
+  },
+  "bankSceneSilent": "الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.",
+  "@bankSceneSilent": {
+    "description": "Bank scene: granted, but nothing was ever captured."
+  },
+  "bankSceneStalled": "وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.",
+  "@bankSceneStalled": {
+    "description": "Bank scene: the listener stopped receiving."
+  },
+  "bankSceneFlowing": "رسايل البنك واصلة وأنا بسجّل معاك.",
+  "@bankSceneFlowing": {
+    "description": "Bank scene: the channel works."
+  },
+  "bankSceneGuideStep": "خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.",
+  "@bankSceneGuideStep": {
+    "description": "Bank scene: the access guide, steps to follow."
+  },
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… محتاجة رشة ملح",
   "chefScenePot": "الحلة بتغلي… والريحة تجنن",

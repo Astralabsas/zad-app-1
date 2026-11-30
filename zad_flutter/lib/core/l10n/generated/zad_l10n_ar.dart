@@ -8344,6 +8344,25 @@ class ZadL10nAr extends ZadL10n {
   String get marketScenePicked => 'تمام. دوس متابعة وكمّل معايا.';
 
   @override
+  String get bankSceneNotGranted =>
+      'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.';
+
+  @override
+  String get bankSceneSilent =>
+      'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.';
+
+  @override
+  String get bankSceneStalled =>
+      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.';
+
+  @override
+  String get bankSceneFlowing => 'رسايل البنك واصلة وأنا بسجّل معاك.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -12005,6 +12024,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get marketScenePicked => 'تمام. اضغط متابعة وكمّل معي.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'اسمح لي أقرأ إشعارات البنك وأنا أسجّل مصروفك.';
+
+  @override
+  String get bankSceneSilent => 'الإذن شغال بس ما وصلني شي. جرّب تعيد التفعيل.';
+
+  @override
+  String get bankSceneStalled =>
+      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه مرة ثانية.';
+
+  @override
+  String get bankSceneFlowing => 'رسايل البنك واصلة وأنا أسجّل معك.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'خطوة خطوة وأنا معك. الإذن يتفعّل مرة وحدة بس.';
 
   @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';

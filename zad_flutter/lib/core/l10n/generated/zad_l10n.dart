@@ -13802,6 +13802,36 @@ abstract class ZadL10n {
   /// **'تمام. دوس متابعة وكمّل معايا.'**
   String get marketScenePicked;
 
+  /// Bank scene: notification access is not granted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.'**
+  String get bankSceneNotGranted;
+
+  /// Bank scene: granted, but nothing was ever captured.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.'**
+  String get bankSceneSilent;
+
+  /// Bank scene: the listener stopped receiving.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.'**
+  String get bankSceneStalled;
+
+  /// Bank scene: the channel works.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسايل البنك واصلة وأنا بسجّل معاك.'**
+  String get bankSceneFlowing;
+
+  /// Bank scene: the access guide, steps to follow.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.'**
+  String get bankSceneGuideStep;
+
   /// No description provided for @chefSceneToss.
   ///
   /// In ar, this message translates to:
