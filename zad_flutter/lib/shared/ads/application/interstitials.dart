@@ -30,6 +30,9 @@ enum InterstitialBreak {
 
   /// A scanned receipt was saved (owner 11/11: an ad with every scan).
   scanSaved,
+
+  /// An amount was added to a family savings fund (E7/E13).
+  savingsSaved,
 }
 
 /// The pacing and the showing.

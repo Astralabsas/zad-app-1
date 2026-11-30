@@ -8253,6 +8253,21 @@ class ZadL10nAr extends ZadL10n {
   String ballVerdict3(String name) {
     return 'أسطورة! $name طار من الفرحة';
   }
+
+  @override
+  String get savingsSceneWaiting => 'بجمّع صناديقك لحظة…';
+
+  @override
+  String get savingsSceneEmpty =>
+      'لسه مفيش صندوق. افتح أول صندوق وأنا أعدّ معاك.';
+
+  @override
+  String savingsSceneProgress(int done, int total) {
+    return 'خلّصنا $done من $total صناديق، كمّل.';
+  }
+
+  @override
+  String get savingsSceneAllDone => 'كل صناديقك اكتملت. برافو عليكم!';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11700,4 +11715,8 @@ class ZadL10nArSa extends ZadL10nAr {
   String questHint(String name) {
     return 'المس الشاشة عشان $name يقفز، وكمّل لمس عشان يقفز أعلى';
   }
+
+  @override
+  String get savingsSceneEmpty =>
+      'ما فيه صندوق للحين. افتح أول صندوق وأنا أعدّ معك.';
 }

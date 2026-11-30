@@ -3471,5 +3471,9 @@
   "ballVerdict0": "{name} is waiting to play again",
   "ballVerdict1": "Nice! {name} is happy",
   "ballVerdict2": "Bravo! {name} is over the moon",
-  "ballVerdict3": "Legend! {name} can't believe it"
+  "ballVerdict3": "Legend! {name} can't believe it",
+  "savingsSceneWaiting": "Gathering your funds, one moment…",
+  "savingsSceneEmpty": "No fund yet. Open the first one and I will count with you.",
+  "savingsSceneProgress": "{done} of {total} funds complete, keep going.",
+  "savingsSceneAllDone": "Every fund is complete. Well done, all of you!"
 }
