@@ -8450,6 +8450,13 @@ class ZadL10nEn extends ZadL10n {
       'Your message reached the support team. They will reply by email.';
 
   @override
+  String get marketScenePicking =>
+      'Pick your country and I\'ll set the dialect and currency.';
+
+  @override
+  String get marketScenePicked => 'Done. Tap continue and I\'m with you.';
+
+  @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
 
   @override

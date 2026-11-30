@@ -13790,6 +13790,18 @@ abstract class ZadL10n {
   /// **'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.'**
   String get supportSceneTicketSent;
 
+  /// Market scene: nothing picked yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار بلدك وأنا أظبط اللهجة والعملة.'**
+  String get marketScenePicking;
+
+  /// Market scene: a country is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام. دوس متابعة وكمّل معايا.'**
+  String get marketScenePicked;
+
   /// No description provided for @chefSceneToss.
   ///
   /// In ar, this message translates to:

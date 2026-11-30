@@ -1086,6 +1086,8 @@
   "supportSceneWaiting": "اسألني عن أي شي في زاد وأنا معك.",
   "supportSceneChatting": "كمّل معي. ولو ما وصلنا لحل، كلّم فريق الدعم.",
   "supportSceneTicketSent": "رسالتك وصلت لفريق الدعم. بيردون عليك على إيميلك.",
+  "marketScenePicking": "اختر بلدك وأنا أضبط اللهجة والعملة.",
+  "marketScenePicked": "تمام. اضغط متابعة وكمّل معي.",
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… تبي رشة ملح",
   "chefScenePot": "القدر يغلي… والريحة تجنن",

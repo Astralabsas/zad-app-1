@@ -8338,6 +8338,12 @@ class ZadL10nAr extends ZadL10n {
       'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.';
 
   @override
+  String get marketScenePicking => 'اختار بلدك وأنا أظبط اللهجة والعملة.';
+
+  @override
+  String get marketScenePicked => 'تمام. دوس متابعة وكمّل معايا.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -11993,6 +11999,12 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get supportSceneTicketSent =>
       'رسالتك وصلت لفريق الدعم. بيردون عليك على إيميلك.';
+
+  @override
+  String get marketScenePicking => 'اختر بلدك وأنا أضبط اللهجة والعملة.';
+
+  @override
+  String get marketScenePicked => 'تمام. اضغط متابعة وكمّل معي.';
 
   @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';

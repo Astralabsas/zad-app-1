@@ -3493,6 +3493,8 @@
   "supportSceneWaiting": "Ask me anything about Zad, I'm with you.",
   "supportSceneChatting": "Keep going with me. If we get nowhere, talk to the support team.",
   "supportSceneTicketSent": "Your message reached the support team. They will reply by email.",
+  "marketScenePicking": "Pick your country and I'll set the dialect and currency.",
+  "marketScenePicked": "Done. Tap continue and I'm with you.",
   "chefSceneToss": "Hup! Flipped it in the air",
   "chefSceneTaste": "Mmm... needs a pinch of salt",
   "chefScenePot": "The pot is bubbling... smells amazing",

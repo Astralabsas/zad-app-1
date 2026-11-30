@@ -7677,6 +7677,14 @@
   "@supportSceneTicketSent": {
     "description": "Support scene: a support ticket was sent."
   },
+  "marketScenePicking": "اختار بلدك وأنا أظبط اللهجة والعملة.",
+  "@marketScenePicking": {
+    "description": "Market scene: nothing picked yet."
+  },
+  "marketScenePicked": "تمام. دوس متابعة وكمّل معايا.",
+  "@marketScenePicked": {
+    "description": "Market scene: a country is picked."
+  },
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… محتاجة رشة ملح",
   "chefScenePot": "الحلة بتغلي… والريحة تجنن",
