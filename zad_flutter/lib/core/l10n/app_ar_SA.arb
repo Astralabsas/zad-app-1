@@ -1081,5 +1081,17 @@
   "nearbySceneResult": "{count, plural, =1{لقيت محل واحد قريب منك.} =2{لقيت محلين قريبين منك.} few{لقيت {count} محلات قريبة منك.} other{لقيت {count} محل قريب منك.}}",
   "scanSceneWaiting": "أقرأ الفاتورة، لحظة…",
   "scanSceneEmpty": "الورقة مو واضحة عندي. صوّرها مرة ثانية وأنا معك.",
-  "scanSceneResult": "قرأتها. راجع المبلغ والفئة وأنا معك."
+  "scanSceneResult": "قرأتها. راجع المبلغ والفئة وأنا معك.",
+  "chefSceneToss": "هوب! قلبتها في الهوا",
+  "chefSceneTaste": "ممم… تبي رشة ملح",
+  "chefScenePot": "القدر يغلي… والريحة تجنن",
+  "chefSceneZadoLabel": "زادو الشيف",
+  "chefScenePotLabel": "قدر الشيف",
+  "chefCookStart": "ابدأ الطبخ مع زاد",
+  "chefCookNext": "التالي",
+  "chefCookBack": "السابق",
+  "chefCookFinish": "خلصنا الطبخ",
+  "chefCookExit": "اطلع من الطبخ",
+  "chefCookIngredients": "جهّز المقادير",
+  "chefCookStepOf": "الخطوة {n} من {total}"
 }
