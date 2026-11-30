@@ -137,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
       zadoLine: () => _zadoLine(context, ref),
       momentLine: () => _momentLine(context, ref),
       // The first screen, in the published world's order (owner): the
-      // greeting and the scene (the scaffold's header), «كلّم زاد», the
+      // greeting and the scene (the scaffold's header), the
       // money, «عوالمك», «النهارده في بيتك», the family and زاد's brief, the
       // tasbih and the offers. The rest is under «شوف أكتر».
       slivers: <Widget>[
@@ -150,13 +150,6 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
-              ZadAppearOnEntry(
-                child: HomeCompanionHeader(
-                  onOpenVoice: onOpenVoice ?? () {},
-                  onOpenCamera: onOpenCamera ?? () {},
-                ),
-              ),
-              const SizedBox(height: ZadSpacing.lg),
               _Budget(view: view),
               const HomeCriticalCard(),
               const ZadAppearOnEntry(delayMs: 25, child: _WorldsCard()),

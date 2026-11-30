@@ -3486,5 +3486,7 @@
   "nearbySceneResult": "{count, plural, =1{Found 1 shop near you.} other{Found {count} shops near you.}}",
   "scanSceneWaiting": "Reading your receipt, one moment…",
   "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
-  "scanSceneResult": "Read it. Check the amount and category, I'm right here."
+  "scanSceneResult": "Read it. Check the amount and category, I'm right here.",
+  "tasbihaHomeNudge": "No tasbih yet today, let us say one together",
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
 }

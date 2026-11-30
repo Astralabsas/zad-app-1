@@ -8427,4 +8427,7 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get scanSceneResult =>
       'Read it. Check the amount and category, I\'m right here.';
+
+  @override
+  String get tasbihaHomeNudge => 'No tasbih yet today, let us say one together';
 }

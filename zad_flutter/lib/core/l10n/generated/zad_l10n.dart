@@ -13753,6 +13753,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قريتها. راجع المبلغ والفئة وأنا معاك.'**
   String get scanSceneResult;
+
+  /// Zado's one line on the Home tasbih card, before today's first tasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماسبّحتش النهارده، تعالى نسبّح سوا'**
+  String get tasbihaHomeNudge;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

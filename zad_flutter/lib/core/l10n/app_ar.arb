@@ -7661,5 +7661,7 @@
   "scanSceneResult": "قريتها. راجع المبلغ والفئة وأنا معاك.",
   "@scanSceneResult": {
     "description": "Scan scene: the receipt was read, check it before saving."
-  }
+  },
+  "tasbihaHomeNudge": "لسه ماسبّحتش النهارده، تعالى نسبّح سوا",
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
 }

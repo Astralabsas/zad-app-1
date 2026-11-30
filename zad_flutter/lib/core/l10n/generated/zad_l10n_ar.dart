@@ -8315,6 +8315,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get scanSceneResult => 'قريتها. راجع المبلغ والفئة وأنا معاك.';
+
+  @override
+  String get tasbihaHomeNudge => 'لسه ماسبّحتش النهارده، تعالى نسبّح سوا';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11804,4 +11807,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanSceneResult => 'قرأتها. راجع المبلغ والفئة وأنا معك.';
+
+  @override
+  String get tasbihaHomeNudge => 'ما سبّحت اليوم بعد، تعال نسبّح معًا';
 }

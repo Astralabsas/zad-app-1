@@ -1076,5 +1076,7 @@
   "nearbySceneResult": "{count, plural, =1{لقيت محل واحد قريب منك.} =2{لقيت محلين قريبين منك.} few{لقيت {count} محلات قريبة منك.} other{لقيت {count} محل قريب منك.}}",
   "scanSceneWaiting": "أقرأ الفاتورة، لحظة…",
   "scanSceneEmpty": "الورقة مو واضحة عندي. صوّرها مرة ثانية وأنا معك.",
-  "scanSceneResult": "قرأتها. راجع المبلغ والفئة وأنا معك."
+  "scanSceneResult": "قرأتها. راجع المبلغ والفئة وأنا معك.",
+  "tasbihaHomeNudge": "ما سبّحت اليوم بعد، تعال نسبّح معًا",
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
 }

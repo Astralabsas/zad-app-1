@@ -25,7 +25,6 @@ import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
-import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
@@ -403,7 +402,7 @@ void main() {
   }
 
   testWidgets(
-    'the greeting and the scene come first, then «كلّم زاد» and the money; '
+    'the greeting and the scene come first, then the money; '
     'tapping Zado opens the voice',
     (tester) async {
       final container = containerWith();
@@ -576,8 +575,7 @@ void main() {
 
     // The blocks, in this order from the top.
     final order = <Finder>[
-      find.byType(CompanionOrb),
-      find.byType(HomeCompanionHeader),
+      find.byType(CompanionOrb).first,
       find.byType(ZadBalanceCard),
       find.byType(HomeCriticalCard),
       find.byType(SectionsGrid),
@@ -642,13 +640,13 @@ void main() {
     addTearDown(container.dispose);
 
     await pumpHome(tester, container);
-    await openSeeMore(tester);
-
     // 12:00 UTC is 15:00 in the account's zone (Cairo): the noon sky.
     expect(scenePhase(tester), HomeDayPhase.noon);
     // No name yet: the greeting drops «يا ...» altogether.
     expect(find.text('نهارك سعيد'), findsOneWidget);
     expect(find.textContaining('يا ...'), findsNothing);
+    await openSeeMore(tester);
+
     expect(find.textContaining('متاح'), findsWidgets);
     // Nothing short, no dose, no renewal: the card says so.
     expect(find.text('النهارده في بيتك'), findsOneWidget);
