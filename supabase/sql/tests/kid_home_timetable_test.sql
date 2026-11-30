@@ -39,8 +39,9 @@ grant select on public.family_chores to authenticated;
 \set QUIET 0
 
 -- ── الأب يكتب الجدول ──
+-- خانة «رياضيات» دايماً في يوم غير النهارده (الاتنين كان بيخليها تقع على نفس يوم خانة «عربي» فـ«النهارده» تبقى ٢).
 select pg_temp.who(:a);
-select pg_temp.check((public.zad_set_school_slot(:fmk, 1, '08:00', '08:45', 'رياضيات', 'قاعة ٣') ->> 'ok')::boolean, 'a guardian adds a slot');
+select pg_temp.check((public.zad_set_school_slot(:fmk, (extract(isodow from (now() at time zone 'Africa/Cairo'))::int % 7) + 1, '08:00', '08:45', 'رياضيات', 'قاعة ٣') ->> 'ok')::boolean, 'a guardian adds a slot');
 select public.zad_set_school_slot(:fmk, extract(isodow from (now() at time zone 'Africa/Cairo'))::int, '09:00', '09:45', 'عربي');
 select public.zad_set_school_slot(:fmk2, 2, '08:00', '08:45', 'علوم');
 select pg_temp.check(pg_temp.try($q$select public.zad_set_school_slot('00000000-0000-0000-0000-00000000ee01', 9, '08:00', '08:45', 'x')$q$) like '%invalid_slot%', 'bad weekday refused');
