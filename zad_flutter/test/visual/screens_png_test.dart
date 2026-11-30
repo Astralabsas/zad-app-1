@@ -43,10 +43,10 @@ class _Life extends FamilyLifeController {
   Future<void> refresh() async {}
 }
 
-final Family _fakeFamily = const Family(
+const Family _fakeFamily = Family(
   id: 'f1',
   inviteCode: 'ZAD-1A2B3C4D5E',
-  members: const <FamilyMember>[
+  members: <FamilyMember>[
     FamilyMember(
       id: 'm1',
       userId: 'user-1',
@@ -202,7 +202,7 @@ void main() {
       overrides: [
         familyControllerProvider.overrideWith(
           () => _Family(
-            FamilyView(status: InFamily(_fakeFamily), userId: 'user-1'),
+            const FamilyView(status: InFamily(_fakeFamily), userId: 'user-1'),
           ),
         ),
         familyLifeControllerProvider.overrideWith(_Life.new),
