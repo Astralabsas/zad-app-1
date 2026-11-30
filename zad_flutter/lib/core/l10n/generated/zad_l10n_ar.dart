@@ -4246,6 +4246,10 @@ class ZadL10nAr extends ZadL10n {
       'أنا مبسوط معاك 💚\nشكراً إنك فاكرني 🥰\nإنت أحلى صاحب 🤗';
 
   @override
+  String get petFirstMicHint =>
+      'جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني';
+
+  @override
   String get petLinesIdleLogged =>
       'يومك عامل إيه؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت النهارده — برافو عليك 👏';
 
@@ -8024,6 +8028,44 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get sheinBarOpen => 'عرض المنتج';
+
+  @override
+  String get homeSeeMore => 'شوف أكتر';
+
+  @override
+  String get homeSeeLess => 'اقفل';
+
+  @override
+  String get homeFamilyStripTitle => 'العيلة دلوقتي';
+
+  @override
+  String get homeCriticalTitle => 'نواقص ضرورية';
+
+  @override
+  String homeCriticalPantry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حاجة خلصت أو باظت في المخزن',
+      few: '$count حاجات خلصت أو باظت في المخزن',
+      two: 'حاجتين خلصوا أو باظوا في المخزن',
+      one: 'حاجة خلصت أو باظت في المخزن',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCriticalMeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دوا خلص أو على وشك الخلاص أو منتهي',
+      few: '$count أدوية خلصت أو على وشك الخلاص أو منتهية',
+      two: 'دوائين خلصوا أو على وشك الخلاص أو منتهيين',
+      one: 'دوا خلص أو على وشك الخلاص أو منتهي',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -9203,6 +9245,10 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get petLinesHappy =>
       'أنا مبسوط معك 💚\nشكراً إنك ذاكرني 🥰\nأنت أحلى صاحب 🤗';
+
+  @override
+  String get petFirstMicHint =>
+      'جرّب تقول لي: «أضف مصروف ٥٠ ريال» 🎤\nاضغط هنا وكلّمني';
 
   @override
   String get petLinesIdleLogged =>
@@ -11335,4 +11381,23 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get sheinBarOpen => 'عرض المنتج';
+
+  @override
+  String get homeSeeMore => 'شوف أكثر';
+
+  @override
+  String get homeFamilyStripTitle => 'العائلة الحين';
+
+  @override
+  String homeCriticalPantry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرض خلص أو خرب في المخزن',
+      few: '$count أغراض خلصت أو خربت في المخزن',
+      two: 'غرضين خلصوا أو خربوا في المخزن',
+      one: 'غرض خلص أو خرب في المخزن',
+    );
+    return '$_temp0';
+  }
 }

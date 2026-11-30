@@ -58,4 +58,41 @@ void main() {
     await tester.pump();
     expect(tester.getSize(find.byType(ZadTopHeader)).height, open);
   });
+
+  testWidgets('the drawer button is a 44dp target and fits at 320dp', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fold = ValueNotifier<double>(0);
+    addTearDown(fold.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          home: Scaffold(
+            body: ZadTopHeader(
+              title: 'فلوسي',
+              onOpenDrawer: () {},
+              onNotifications: () {},
+              onAvatar: () {},
+              fold: fold,
+            ),
+          ),
+        ),
+      ),
+    );
+    final menu = find.ancestor(
+      of: find.byIcon(Icons.menu),
+      matching: find.byType(InkWell),
+    );
+    final size = tester.getSize(menu.first);
+    expect(size.width, greaterThanOrEqualTo(44));
+    expect(size.height, greaterThanOrEqualTo(44));
+    expect(tester.takeException(), isNull);
+  });
 }

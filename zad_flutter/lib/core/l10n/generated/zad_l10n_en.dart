@@ -4351,6 +4351,10 @@ class ZadL10nEn extends ZadL10n {
       'I\'m happy with you 💚\nThanks for remembering me 🥰\nYou\'re the best friend 🤗';
 
   @override
+  String get petFirstMicHint =>
+      'Try saying: “add an expense of 50” 🎤\nTap here and talk to me';
+
+  @override
   String get petLinesIdleLogged =>
       'How\'s your day? ✨\nI\'m here if you need me 💚\nYou logged today — well done 👏';
 
@@ -8128,4 +8132,38 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get sheinBarOpen => 'View item';
+
+  @override
+  String get homeSeeMore => 'See more';
+
+  @override
+  String get homeSeeLess => 'Show less';
+
+  @override
+  String get homeFamilyStripTitle => 'Family right now';
+
+  @override
+  String get homeCriticalTitle => 'Critical shortages';
+
+  @override
+  String homeCriticalPantry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pantry items are out or expired',
+      one: '1 pantry item is out or expired',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCriticalMeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines are out, running out or expired',
+      one: '1 medicine is out, running out or expired',
+    );
+    return '$_temp0';
+  }
 }

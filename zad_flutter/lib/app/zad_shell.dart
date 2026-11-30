@@ -498,9 +498,11 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                         // it. It roams the whole body; empty room lets taps
                         // through.
                         if (_tab == ZadNavDestination.home)
-                          const Positioned.fill(
+                          Positioned.fill(
                             child: CompanionMoments(
-                              child: CompanionFloatingPet(),
+                              child: CompanionFloatingPet(
+                                onOpenVoice: () => unawaited(_openVoice()),
+                              ),
                             ),
                           ),
                       ],
