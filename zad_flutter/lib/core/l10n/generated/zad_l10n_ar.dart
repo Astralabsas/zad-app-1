@@ -8212,6 +8212,47 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get questMoveRight => 'أسرع';
+
+  @override
+  String get petPlayButton => 'العب معاه';
+
+  @override
+  String petPlayedLine(int score) {
+    return 'لعبنا وجبت $score!';
+  }
+
+  @override
+  String ballGameTitle(String name) {
+    return 'العب مع $name';
+  }
+
+  @override
+  String get ballGameHint => 'اصطاد الكورة قبل ما تهرب!';
+
+  @override
+  String ballGameClock(int n) {
+    return '$n ثانية';
+  }
+
+  @override
+  String ballVerdict0(String name) {
+    return '$name مستني تلعب معاه تاني';
+  }
+
+  @override
+  String ballVerdict1(String name) {
+    return 'حلو! $name اتبسط';
+  }
+
+  @override
+  String ballVerdict2(String name) {
+    return 'برافو! $name طاير من الفرحة';
+  }
+
+  @override
+  String ballVerdict3(String name) {
+    return 'أسطورة! $name طار من الفرحة';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

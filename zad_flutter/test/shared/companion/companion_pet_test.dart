@@ -270,7 +270,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('pet-game-ball')));
       await tester.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('النقط: 3'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey<String>('pet-game-score')))
+          .data,
+      '3',
+    );
     await tester.pump(const Duration(seconds: PetBallGame.seconds + 1));
     expect(find.byKey(const ValueKey<String>('pet-game-ball')), findsNothing);
     expect(find.byKey(const ValueKey<String>('game-again')), findsOne);
