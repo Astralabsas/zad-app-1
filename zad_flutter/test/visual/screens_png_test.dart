@@ -7,17 +7,89 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
+import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/application/family_life_controller.dart';
+import 'package:zad/shared/family/data/family_repository.dart';
+import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../support/fonts.dart';
 import '../support/shell_harness.dart';
+
+// Test-only fakes: one admin and one child, so the family screen has people.
+class _Family extends FamilyController {
+  new(this.initial);
+  final FamilyView initial;
+  @override
+  FamilyView build() => initial;
+  @override
+  Future<void> refresh() async {}
+}
+
+class _Life extends FamilyLifeController {
+  @override
+  FamilyLifeView build() => const FamilyLifeView(isLoading: false);
+  @override
+  Future<void> refresh() async {}
+}
+
+const Family _fakeFamily = Family(
+  id: 'f1',
+  inviteCode: 'ZAD-1A2B3C4D5E',
+  members: <FamilyMember>[
+    FamilyMember(
+      id: 'm1',
+      userId: 'user-1',
+      role: FamilyRole.admin,
+      alias: 'بابا',
+    ),
+    FamilyMember(
+      id: 'm2',
+      userId: 'kid',
+      role: FamilyRole.child,
+      alias: 'سارة',
+    ),
+  ],
+);
+
+Map<String, dynamic> _fakeRoster(DateTime now) => <String, dynamic>{
+  'ok': true,
+  'members': <Map<String, dynamic>>[
+    <String, dynamic>{
+      'id': 'm1',
+      'user_id': 'user-1',
+      'name': 'بابا',
+      'is_me': true,
+      'kind': 'adult',
+      'role': 'admin',
+      'last_seen_at': now
+          .subtract(const Duration(seconds: 30))
+          .toIso8601String(),
+      'open_tasks': 3,
+    },
+    <String, dynamic>{
+      'id': 'm2',
+      'user_id': 'kid',
+      'name': 'سارة',
+      'is_me': false,
+      'kind': 'child',
+      'role': 'child',
+      'last_seen_at': now.subtract(const Duration(hours: 2)).toIso8601String(),
+      'missed_doses': 1,
+      'open_tasks': 2,
+    },
+  ],
+};
 
 void main() {
   final harness = ShellHarness();
@@ -43,12 +115,39 @@ void main() {
 
   testWidgets('welcome, الرئيسية، فلوسي، بيتي، عيلتي', (tester) async {
     await loadZadFonts();
+    // The voice recorder has no plugin in a test: answer its channel with null.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.llfbandit.record/messages'),
+          (call) async => null,
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            const MethodChannel('com.llfbandit.record/messages'),
+            null,
+          ),
+    );
     tester.view.devicePixelRatio = 3;
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
 
     final container = harness.container('user-1');
     addTearDown(container.dispose);
+
+    // Closes a permission sheet if one is open, so the screen behind is seen.
+    Future<void> dismissSheet() async {
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+        final close = <Finder>[
+          find.text('مش دلوقتي'),
+          find.text('تمام'),
+        ].where((f) => f.evaluate().isNotEmpty);
+        if (close.isEmpty) return;
+        await tester.tap(close.first, warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
 
     Future<void> shot(String name) async {
       for (var i = 0; i < 8; i++) {
@@ -63,25 +162,78 @@ void main() {
     await tester.pumpWidget(app(container, const IntroScreen()));
     await shot('00_welcome');
     for (var page = 1; page <= 3; page++) {
-      final next = find.byType(FilledButton);
+      final next = find.byType(ZadPrimaryButton);
       if (next.evaluate().isEmpty) break;
       await tester.tap(next.first, warnIfMissed: false);
       await shot('0${page}_welcome_page_$page');
     }
 
     await tester.pumpWidget(app(container, const ZadShell()));
-    await shot('10_home');
 
     ZadBottomNavBar bar() =>
         tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
+    await dismissSheet();
+    await shot('10_home');
     var n = 11;
     for (final (tab, name) in <(ZadNavDestination, String)>[
       (ZadNavDestination.money, 'money'),
       (ZadNavDestination.inventory, 'inventory'),
-      (ZadNavDestination.family, 'family'),
     ]) {
       bar().onNavigate(tab);
+      await dismissSheet();
       await shot('${n++}_$name');
     }
+
+    // Family with two people, then the member card of the admin.
+    // The roster RPC must sit on the root container (the provider that reads
+    // it is resolved there). The family override goes on a child, because the
+    // harness's own (empty) family override cannot be overridden twice.
+    final root = harness.container(
+      'user-1',
+      extra: [
+        worldRpcProvider.overrideWithValue(
+          (fn, params) async => _fakeRoster(harness.now),
+        ),
+      ],
+    );
+    addTearDown(root.dispose);
+    final family = ProviderContainer(
+      parent: root,
+      overrides: [
+        familyControllerProvider.overrideWith(
+          () => _Family(
+            const FamilyView(status: InFamily(_fakeFamily), userId: 'user-1'),
+          ),
+        ),
+        familyLifeControllerProvider.overrideWith(_Life.new),
+      ],
+    );
+    addTearDown(family.dispose);
+    await tester.pumpWidget(app(family, const ZadShell()));
+    await dismissSheet();
+    bar().onNavigate(ZadNavDestination.family);
+    await dismissSheet();
+    await shot('13_family');
+    // The roster lives under the «الأعضاء» chip.
+    await tester.tap(find.text('الأعضاء').first, warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot('13b_family_members');
+    final person = find.text('بابا');
+    if (person.evaluate().isEmpty) {
+      await tester.drag(
+        find.byType(Scrollable).last,
+        const Offset(0, -500),
+        warnIfMissed: false,
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+    if (person.evaluate().isNotEmpty) {
+      await tester.tap(person.first, warnIfMissed: false);
+      await shot('14_member_card');
+    }
+
+    // Unmount and let timers drain so the test ends clean.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
   });
 }

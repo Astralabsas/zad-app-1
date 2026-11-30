@@ -22,7 +22,7 @@ jobs:
       - run: flutter pub get
         working-directory: zad_flutter
       - name: Render screens
-        run: flutter test test/visual/screens_png_test.dart --update-goldens
+        run: flutter test test/visual/screens_png_test.dart --run-skipped --update-goldens
         working-directory: zad_flutter
       - uses: actions/upload-artifact@v4
         if: always()
