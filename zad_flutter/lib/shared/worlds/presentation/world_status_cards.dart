@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/generated/zad_views.g.dart'
     show ViewAction, ZadMoneyView, ZadViewAction;
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
@@ -101,7 +102,13 @@ class PantryStatusCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: WorldStatusCard(
         accent: ZadWorldColors.inventory,
-        headline: _int(low),
+        // The pantry controller's count, so this agrees with the headline
+        // and Home's badge (the server's `low_stock` is only the gate).
+        headline: _int(
+          ref
+              .watch(pantryControllerProvider.select((p) => p.lowStock.length))
+              .toDouble(),
+        ),
         label: l.wsLowStock,
         subtitle: runs != null && runs > 0
             ? l.wsRunsOut48h(runs.toInt())

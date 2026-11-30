@@ -66,11 +66,15 @@ class AttemptsChip extends ConsumerWidget {
                     children: <Widget>[
                       Icon(ZadIcons.bill, size: 18, color: fg),
                       const SizedBox(width: ZadSpacing.xs),
-                      Text(
-                        arabicDigits(balance.left),
-                        style: ZadType.labelLarge.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w800,
+                      // LTR so a number like «١٢» does not reverse in Arabic.
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          arabicDigits(balance.left),
+                          style: ZadType.labelLarge.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
