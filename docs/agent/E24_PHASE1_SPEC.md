@@ -50,3 +50,16 @@
 
 ### مش في 1b
 الاستباقية والسقف ١–٢ للتنبيهات التلقائية (المرحلة ٢)، مطابقة «ماما/بابا» بالـ`household_role`، أي واجهة Flutter جديدة.
+
+---
+## E24.1c — السياق الموحد: متنفّذ فعلاً (لا شغل)
+التطبيق (`agent_turn_stream`) بيكتب أدواره في `zad_chat_turns` عبر `recordSharedTurn` (`zad-brain/sharedConversation.ts`، `index.ts:5194,5455`)، والبوت بيكتب أدواره بنفسه (`zad-telegram-bot/index.ts:998`) ومابيكتبوش العقل لما `source = "telegram"`، والعقل بيحمّل التاريخ المشترك قبل `body.history` (`pickHistory`). فالقناتين على سياق واحد من السيرفر. حفظ Hive في التطبيق للعرض بس.
+
+## E24.1d + E24.2 — للبنّاء (شريحة واحدة، كومِت واحد)
+**1d مطابقة الأدوار:** `zad_family_partners` ترجّع كمان `household_role` من `zad_customer_profile` (ابحث عن العمود والمفتاح الصح بالـgrep؛ لو مش مضمون وجود الصف، left join). `resolvePartner` يطابق `KIN_ROLES` (ماما/بابا/مراتي/جوزي) على `household_role` مش على `family_members.role` بس. التوقيع القديم لازم يفضل شغال (تستات 1a تفضل خضرا). migration جديدة بعد `20261130120000` (تعمل `create or replace` للدالة، مع `drop function` لو الـreturn type اتغير).
+**2 التنبيه الاستباقي للشريك (نقص مخزون صاحب البيت):**
+- في `zad-restock-alerts/index.ts` (43 سطر) بعد ما `planRestockAlert` يقرر لصاحب المخزون (owner) وبعد نجاحه: لكل شريك (viewer) من `zad_family_partners(owner)` بـ`zad_family_share_granted(viewer, owner, 'pantry')` = true، ابعت `app_notifications` للشريك (`bot_push: true`) بنص قصير «<alias> ناقص عنده: <أصناف>» (أقصى ٣ أصناف).
+- القرار في دالة خالصة جديدة `decidePartnerAlert({granted, sentLast24h, quiet, muted, cap})` في `_shared/familyRelay.ts` ⇒ `send | not_allowed | capped | quiet | muted`. السقف `PARTNER_ALERT_DAILY_CAP = 2` لكل شريك في ٢٤ ساعة (بدل ١٢)، ويتعدّ من `app_notifications` (اكتشف عمود/نوع يميّز تنبيه الشريك، وإلا ضيف مفتاح في `metadata` لو موجود؛ **من غير جدول جديد**). نفس مساعدات الهدوء `quietWindowOf/isQuietHourIn/localHourIn` من `zad-brain/shared.ts` بتوقيت الشريك.
+- الخصوصية: من غير موافقة `pantry` ما يتبعتش ولا يتسرّب أي صنف. الصنف الواحد مايتبعتش للشريك أكتر من مرة في ٣ أيام (نفس dedupe الموجود).
+- تستات deno للقرار (كل فروعه) ولإنشاء النص. السطر في `edge-functions.yml` للتستات الجداد لو الملفات الجديدة مش متغطية بـglob.
+**ممنوع:** جدول جديد، `apply_migration`، لمس Flutter، تغيير جدول `zad_restock_alert_log` بدون تقرير.
