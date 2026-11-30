@@ -3480,5 +3480,8 @@
   "savingsSceneAllDone": "Every fund is complete. Well done, all of you!",
   "aiSceneWaiting": "Reading your transactions and writing the report, one moment…",
   "aiSceneEmpty": "{count} of 3 expenses logged. Keep going and I will analyse them with you.",
-  "aiSceneResult": "The report is ready. Here is what I found."
+  "aiSceneResult": "The report is ready. Here is what I found.",
+  "nearbySceneWaiting": "Looking around you, one moment…",
+  "nearbySceneEmpty": "Nothing near you right now. Set your location and I will look.",
+  "nearbySceneResult": "{count, plural, =1{Found 1 shop near you.} other{Found {count} shops near you.}}"
 }

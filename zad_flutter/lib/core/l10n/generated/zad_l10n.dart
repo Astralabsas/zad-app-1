@@ -13717,6 +13717,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'التقرير جاهز. ده أهم اللي لقيته.'**
   String get aiSceneResult;
+
+  /// Nearby scene: locating / searching.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدوّر على اللي جنبك لحظة…'**
+  String get nearbySceneWaiting;
+
+  /// Nearby scene: nothing near, or no location yet or no permission.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة قريبة منك دلوقتي. حدّد مكانك وأنا أدوّر.'**
+  String get nearbySceneEmpty;
+
+  /// Nearby scene: shops found within the radius.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{لقيت محل واحد جنبك.} =2{لقيت محلين جنبك.} few{لقيت {count} محلات جنبك.} other{لقيت {count} محل جنبك.}}'**
+  String nearbySceneResult(int count);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -8286,6 +8286,26 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get aiSceneResult => 'التقرير جاهز. ده أهم اللي لقيته.';
+
+  @override
+  String get nearbySceneWaiting => 'بدوّر على اللي جنبك لحظة…';
+
+  @override
+  String get nearbySceneEmpty =>
+      'مفيش حاجة قريبة منك دلوقتي. حدّد مكانك وأنا أدوّر.';
+
+  @override
+  String nearbySceneResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لقيت $count محل جنبك.',
+      few: 'لقيت $count محلات جنبك.',
+      two: 'لقيت محلين جنبك.',
+      one: 'لقيت محل واحد جنبك.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11748,4 +11768,21 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get aiSceneResult => 'التقرير جاهز. هذا أهم ما لقيته.';
+
+  @override
+  String get nearbySceneEmpty =>
+      'ما فيه شي قريب منك الحين. حدّد موقعك وأنا أدوّر.';
+
+  @override
+  String nearbySceneResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لقيت $count محل قريب منك.',
+      few: 'لقيت $count محلات قريبة منك.',
+      two: 'لقيت محلين قريبين منك.',
+      one: 'لقيت محل واحد قريب منك.',
+    );
+    return '$_temp0';
+  }
 }
