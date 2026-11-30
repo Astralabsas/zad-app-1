@@ -3,6 +3,7 @@
 // مابيكتبش في جداول الباب: app_notifications وسجل التنبيهات بس، زي restock_link.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
+import { alertPartnersOfShortage, supabasePartnerAlertPort } from "../_shared/or/partnerPantryAlert.ts";
 import { type Candidate, planRestockAlert } from "../_shared/or/restockAlertDispatch.ts";
 
 function json(body: unknown, status = 200): Response {
@@ -21,6 +22,7 @@ Deno.serve(async (req) => {
   }
   const stats: Record<string, number> = { sent: 0 };
   const now = Date.now();
+  const partnerPort = supabasePartnerAlertPort(sb);
   for (const c of (data ?? []) as Candidate[]) {
     try {
       const plan = await planRestockAlert(sb, c, now);
@@ -33,6 +35,10 @@ Deno.serve(async (req) => {
       const log = await sb.from("zad_restock_alert_log").insert(plan.itemKeys.map((item_key) => ({ user_id: c.user_id, item_key })));
       if (log.error) console.error("[restock-alerts] log:", log.error.message);
       stats.sent++;
+      // E24.2: تنبيه الشريك بعد نجاح تنبيه صاحب المخزون. فشله مايأثرش على تنبيه صاحبه (alertPartnersOfShortage مابيرميش).
+      for (const [k, v] of Object.entries(await alertPartnersOfShortage(partnerPort, c.user_id, plan.itemKeys, now))) {
+        stats[k] = (stats[k] ?? 0) + v;
+      }
     } catch (e) {
       stats.failed = (stats.failed ?? 0) + 1;
       console.error("[restock-alerts] household failed:", (e as Error).message);

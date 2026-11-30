@@ -9,6 +9,8 @@ export interface FamilyPartner {
   memberId: string;
   alias: string | null;
   role: string | null;
+  /** دور الفرد في البيت من zad_customer_profile (mother/father/wife/husband…)، ممكن ينقص لو مفيش صف. */
+  householdRole?: string | null;
   /** تليجرام لو متربط (bound_at مش null). */
   chatId: number | null;
 }
@@ -32,7 +34,9 @@ export function resolvePartner(partners: readonly FamilyPartner[], hint: string 
   }
   const byName = partners.filter((p) => same(p.alias, h));
   const kin = Object.entries(KIN_ROLES).find(([k]) => normalizeAr(k) === h)?.[1];
-  const byRole = partners.filter((p) => p.role !== null && (same(p.role, h) || (kin?.includes(p.role) ?? false)));
+  // الصلة بتتطابق على household_role (الأولوية) وبعدين family_members.role؛ كلمة الدور نفسها تتطابق على الاتنين.
+  const roleHit = (r: string | null | undefined) => r != null && (same(r, h) || (kin?.includes(r) ?? false));
+  const byRole = partners.filter((p) => roleHit(p.householdRole) || roleHit(p.role));
   const matches = byName.length > 0 ? byName : byRole;
   if (matches.length === 0) return { kind: "none" };
   if (matches.length > 1) return { kind: "ambiguous", candidates: matches };
@@ -68,4 +72,47 @@ export function pantryAnswer(rows: readonly PantryRow[], item: string): "availab
   if (want === "") return "missing";
   const found = rows.some((r) => stem(r.item_name).join(" ") === want && Number(r.quantity ?? 0) > 0);
   return found ? "available" : "missing";
+}
+
+// ── E24.2: التنبيه الاستباقي للشريك (نقص مخزون صاحب البيت) ─────────────────────────────────
+
+/** سقف تنبيهات الشريك في ٢٤ ساعة لكل شريك (مستقل عن RELAY_DAILY_CAP=12). */
+export const PARTNER_ALERT_DAILY_CAP = 2;
+/** بادئة dedupe_key في app_notifications اللي بتميّز تنبيه الشريك (مفيش عمود type/metadata هناك). */
+export const PARTNER_ALERT_KEY_PREFIX = "partner_pantry:";
+export const PARTNER_ALERT_MAX_ITEMS = 3;
+
+export type PartnerAlertDecision = "send" | "not_allowed" | "capped" | "quiet" | "muted";
+
+/** الترتيب: مفيش موافقة pantry ثم كتم ثم ساعات هدوء الشريك ثم السقف. */
+export function decidePartnerAlert(
+  args: { granted: boolean; sentLast24h: number; quiet: boolean; muted: boolean; cap: number },
+): PartnerAlertDecision {
+  if (!args.granted) return "not_allowed";
+  if (args.muted) return "muted";
+  if (args.quiet) return "quiet";
+  if (args.sentLast24h >= args.cap) return "capped";
+  return "send";
+}
+
+/** نص قصير «<الاسم> ناقص عنده: أ، ب، ج» (أقصى ٣ أصناف، من غير تكرار). null لو مفيش أصناف. */
+export function partnerAlertText(ownerAlias: string | null | undefined, items: readonly string[]): string | null {
+  const seen = new Set<string>();
+  const shown: string[] = [];
+  for (const raw of items) {
+    const name = raw.trim();
+    const key = normalizeAr(name);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    shown.push(name);
+    if (shown.length >= PARTNER_ALERT_MAX_ITEMS) break;
+  }
+  if (shown.length === 0) return null;
+  const who = (ownerAlias ?? "").trim() || "حد من البيت";
+  return `${who} ناقص عنده: ${shown.join("، ")}`;
+}
+
+/** مفتاح فريد لكل (شريك، صاحب مخزون، لحظة): unique(user_id, dedupe_key) في app_notifications. */
+export function partnerAlertKey(ownerId: string, nowMs: number): string {
+  return `${PARTNER_ALERT_KEY_PREFIX}${ownerId}:${nowMs}`;
 }

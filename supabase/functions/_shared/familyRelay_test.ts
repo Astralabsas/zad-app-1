@@ -1,5 +1,14 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { decideRelay, type FamilyPartner, pantryAnswer, resolvePartner } from "./familyRelay.ts";
+import {
+  decidePartnerAlert,
+  decideRelay,
+  type FamilyPartner,
+  PARTNER_ALERT_DAILY_CAP,
+  partnerAlertKey,
+  partnerAlertText,
+  pantryAnswer,
+  resolvePartner,
+} from "./familyRelay.ts";
 
 const p = (id: string, alias: string | null, role: string | null = "member", chatId: number | null = null): FamilyPartner => ({
   userId: id, memberId: `m-${id}`, alias, role, chatId,
@@ -69,4 +78,40 @@ Deno.test("pantryAnswer: available only with a positive quantity", () => {
   assertEquals(pantryAnswer(rows, "زيت"), "missing");
   assertEquals(pantryAnswer(rows, "عدس"), "missing");
   assertEquals(pantryAnswer(rows, "  "), "missing");
+});
+
+Deno.test("resolvePartner: kin word matches householdRole, not family_members.role", () => {
+  const withProfile = (id: string, householdRole: string | null): FamilyPartner => ({ ...p(id, null, "member"), householdRole });
+  const one = resolvePartner([withProfile("1", "mother"), withProfile("2", "father")], "ماما");
+  assertEquals(one.kind === "ok" && one.partner.userId, "1");
+  assertEquals(resolvePartner([withProfile("1", "wife"), withProfile("2", null)], "مراتي").kind, "ok");
+  assertEquals(resolvePartner([withProfile("1", "mother"), withProfile("2", "mother")], "ماما").kind, "ambiguous");
+  assertEquals(resolvePartner([withProfile("1", "father")], "ماما").kind, "none");
+});
+
+Deno.test("decidePartnerAlert: every branch and its order", () => {
+  const base = { granted: true, sentLast24h: 0, quiet: false, muted: false, cap: PARTNER_ALERT_DAILY_CAP };
+  assertEquals(decidePartnerAlert(base), "send");
+  assertEquals(decidePartnerAlert({ ...base, granted: false }), "not_allowed");
+  assertEquals(decidePartnerAlert({ ...base, muted: true }), "muted");
+  assertEquals(decidePartnerAlert({ ...base, quiet: true }), "quiet");
+  assertEquals(decidePartnerAlert({ ...base, sentLast24h: PARTNER_ALERT_DAILY_CAP }), "capped");
+  assertEquals(decidePartnerAlert({ ...base, sentLast24h: PARTNER_ALERT_DAILY_CAP - 1 }), "send");
+  // consent beats everything: no leak of why
+  assertEquals(decidePartnerAlert({ granted: false, sentLast24h: 9, quiet: true, muted: true, cap: 2 }), "not_allowed");
+  assertEquals(decidePartnerAlert({ ...base, muted: true, quiet: true, sentLast24h: 5 }), "muted");
+  assertEquals(decidePartnerAlert({ ...base, quiet: true, sentLast24h: 5 }), "quiet");
+});
+
+Deno.test("partnerAlertText: max 3 items, deduped, null when empty", () => {
+  assertEquals(partnerAlertText("بسمة", ["لبن", "عيش", "زيت", "سكر"]), "بسمة ناقص عنده: لبن، عيش، زيت");
+  assertEquals(partnerAlertText("بسمة", ["لبن", "  لبن ", "عيش"]), "بسمة ناقص عنده: لبن، عيش");
+  assertEquals(partnerAlertText(null, ["لبن"]), "حد من البيت ناقص عنده: لبن");
+  assertEquals(partnerAlertText("بسمة", ["", "  "]), null);
+  assertEquals(partnerAlertText("بسمة", []), null);
+});
+
+Deno.test("partnerAlertKey: distinct per owner and moment, shared prefix", () => {
+  assertEquals(partnerAlertKey("o1", 5), "partner_pantry:o1:5");
+  assertEquals(partnerAlertKey("o1", 5) === partnerAlertKey("o1", 6), false);
 });

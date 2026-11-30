@@ -1,5 +1,5 @@
 -- شركاء العيلة + نطاق pantry (20261130110000), on a scratch database:
---   scratch_scaffold, worlds_scaffold, family_partners_scaffold, 20261001130000, 20261130110000, then this file.
+--   scratch_scaffold, worlds_scaffold, family_partners_scaffold, 20261001130000, 20261130110000, 20261130130000, then this file.
 -- Raises on the first failed check; each passing one prints "ok:".
 \set ON_ERROR_STOP on
 do $$ begin
@@ -24,6 +24,7 @@ insert into public.family_groups (id) values (:fam), (:fam2);
 insert into public.family_members (family_id, user_id, role, alias) values
   (:fam, :a, 'admin', 'الأب'), (:fam, :b, 'member', 'بسمة'), (:fam, :c, 'member', 'جمال'), (:fam2, :o, 'admin', 'غريب');
 insert into public.telegram_bindings (user_id, chat_id, bound_at) values (:b, 111, now()), (:c, 222, null);
+insert into public.zad_customer_profile (user_id, household_role) values (:b, 'mother');
 \set QUIET 0
 
 -- partners: the other members of the same family only
@@ -35,6 +36,10 @@ select pg_temp.check((select count(*) from public.zad_family_partners(null)) = 0
 select pg_temp.check((select chat_id from public.zad_family_partners(:a) where user_id = :b) = 111, 'bound telegram chat is returned');
 select pg_temp.check((select chat_id from public.zad_family_partners(:a) where user_id = :c) is null, 'an unbound binding gives no chat_id');
 select pg_temp.check((select alias from public.zad_family_partners(:a) where user_id = :b) = 'بسمة', 'alias is returned');
+
+select pg_temp.check((select household_role from public.zad_family_partners(:a) where user_id = :b) = 'mother', 'household_role comes from the profile');
+select pg_temp.check((select household_role from public.zad_family_partners(:a) where user_id = :c) is null, 'a partner with no profile row still shows, role null');
+select pg_temp.check((select count(*) from public.zad_family_partners(:a)) = 2, 'the left join does not duplicate or drop partners');
 
 -- the function is for the server only
 select pg_temp.check(not has_function_privilege('anon', 'public.zad_family_partners(uuid)', 'execute'), 'anon cannot call it');

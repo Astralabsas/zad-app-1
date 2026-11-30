@@ -101,8 +101,8 @@ export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
     },
     async partners(userId) {
       const { data } = await sb.rpc("zad_family_partners", { p_user: userId });
-      return ((data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null }>)
-        .map((r) => ({ userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, chatId: r.chat_id === null ? null : Number(r.chat_id) }));
+      return ((data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null; household_role?: string | null }>)
+        .map((r) => ({ userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, householdRole: r.household_role ?? null, chatId: r.chat_id === null ? null : Number(r.chat_id) }));
     },
     async pantryGranted(viewerId, ownerId) {
       const { data } = await sb.rpc("zad_family_share_granted", { p_viewer: viewerId, p_owner: ownerId, p_scope: "pantry" });
