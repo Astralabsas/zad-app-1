@@ -85,6 +85,7 @@
   "chatStateEmpty": "أنا أسمعك",
   "chatStateCount": "{count, plural, =1{رسالة واحدة} =2{رسالتان} few{{count} رسائل} other{{count} رسالة}}",
   "chatThinking": "أفكّر…",
+  "chatChecking": "جاري التحقق…",
   "refillBack": "رصيدك رجع — أرسل رسالتك مرة ثانية",
   "refillDays": "رصيدك يتجدد بعد {days} أيام",
   "refillIn": "رصيدك يتجدد بعد {span}",

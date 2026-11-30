@@ -328,6 +328,7 @@
   "chatStateEmpty": "I'm listening",
   "chatStateCount": "{count, plural, =1{1 message} other{{count} messages}}",
   "chatThinking": "Thinking…",
+  "chatChecking": "Checking…",
   "refillBack": "Your attempts are back — send your message again",
   "refillDays": "Your attempts refill in {days} days",
   "refillHour": "an hour",

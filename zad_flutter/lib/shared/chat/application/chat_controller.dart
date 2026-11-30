@@ -43,6 +43,7 @@ class ChatView {
     this.messages = const <ChatMessage>[],
     this.isAwaitingReply = false,
     this.confirming = const <String>{},
+    this.checking = false,
     this.error,
   });
 
@@ -56,6 +57,10 @@ class ChatView {
   /// be disabled without freezing the rest of the reply.
   final Set<String> confirming;
 
+  /// The server is holding the first reply while it checks it is final text
+  /// (`{status: "checking"}`); the empty bubble then reads «جاري التحقق…».
+  final bool checking;
+
   /// The last failure worth a word.
   final Object? error;
 
@@ -67,12 +72,14 @@ class ChatView {
     List<ChatMessage>? messages,
     bool? isAwaitingReply,
     Set<String>? confirming,
+    bool? checking,
     Object? error,
     bool clearError = false,
   }) => ChatView(
     messages: messages ?? this.messages,
     isAwaitingReply: isAwaitingReply ?? this.isAwaitingReply,
     confirming: confirming ?? this.confirming,
+    checking: checking ?? this.checking,
     error: clearError ? null : (error ?? this.error),
   );
 }
@@ -215,6 +222,10 @@ class ChatController extends Notifier<ChatView> {
     return ask.isUser ? ask : null;
   }
 
+  void _setChecking(bool value) {
+    if (state.checking != value) state = state.copyWith(checking: value);
+  }
+
   Future<void> _run({
     required ChatMessage mine,
     required ChatMessage placeholder,
@@ -240,11 +251,21 @@ class ChatController extends Notifier<ChatView> {
           (event) {
             if (!ref.mounted) return;
             switch (event) {
+              case AgentChecking():
+                _setChecking(true);
+              case AgentReset():
+                // stream_reset: a retry replaces the reply. Spoken words
+                // cannot be taken back; the bubble can.
+                streamed = streamed.copyWith(text: '');
+                _setChecking(false);
+                _replace(streamed);
               case AgentChunk(:final text):
+                if (state.checking) _setChecking(false);
                 streamed = streamed.copyWith(text: streamed.text + text);
                 _replace(streamed);
                 voice?.add(text);
               case AgentDone(:final turn):
+                _setChecking(false);
                 streamed = _settle(streamed, turn);
             }
           },

@@ -45,6 +45,29 @@ void main() {
     expect((events.last as AgentDone).turn.reply, 'أهلاً يا فندم');
   });
 
+  test('status checking and stream_reset become events, and the reset voids the text', () async {
+    final events = await _events(
+      _remote(
+        _sse(<Map<String, Object?>>[
+          <String, Object?>{'status': 'checking'},
+          <String, Object?>{'t': 'فكّرتك'},
+          <String, Object?>{'reset': true},
+          <String, Object?>{'t': 'سجلتها'},
+          <String, Object?>{'done': true, 'ok': true},
+        ]),
+      ),
+    );
+    expect(events.map((e) => e.runtimeType).toList(), <Type>[
+      AgentChecking,
+      AgentChunk,
+      AgentReset,
+      AgentChunk,
+      AgentDone,
+    ]);
+    // No `reply` on done: the chunks after the reset are the reply.
+    expect((events.last as AgentDone).turn.reply, 'سجلتها');
+  });
+
   test("the server's final reply wins over what streamed", () async {
     final events = await _events(
       _remote(

@@ -2066,6 +2066,12 @@ abstract class ZadL10n {
   /// **'بفكر…'**
   String get chatThinking;
 
+  /// No description provided for @chatChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التحقق…'**
+  String get chatChecking;
+
   /// No description provided for @refillBack.
   ///
   /// In ar, this message translates to:

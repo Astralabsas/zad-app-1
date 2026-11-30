@@ -396,7 +396,15 @@ class _Bubble extends ConsumerWidget {
                       vertical: ZadSpacing.md,
                     ),
                     child: message.isStreaming && message.text.isEmpty
-                        ? const _Thinking()
+                        ? _Thinking(
+                            label: ref.watch(
+                                  chatControllerProvider.select(
+                                    (v) => v.checking,
+                                  ),
+                                )
+                                ? context.l10n.chatChecking
+                                : context.l10n.chatThinking,
+                          )
                         : Text(
                             message.text,
                             style: ZadType.bodyLarge.copyWith(
@@ -502,7 +510,9 @@ class _SpeakButton extends ConsumerWidget {
 }
 
 class _Thinking extends StatelessWidget {
-  const new();
+  const new({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -525,7 +535,7 @@ class _Thinking extends StatelessWidget {
       ),
       const SizedBox(width: ZadSpacing.sm),
       Text(
-        context.l10n.chatThinking,
+        label,
         style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
       ),
     ],
