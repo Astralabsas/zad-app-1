@@ -46,9 +46,9 @@ String _money(double v, String currency) =>
     return null;
   }
   final pct = (spent / limit * 100).toInt();
-  if (alreadyUnread('⚠️ تنبيه الميزانية — $pct%')) return null;
+  if (alreadyUnread('تنبيه الميزانية — $pct%')) return null;
   return (
-    '⚠️ تنبيه الميزانية — $pct%',
+    'تنبيه الميزانية — $pct%',
     'لقد صرفت ${_money(spent, currency)} من ميزانيتك '
         '${_money(limit, currency)}. راجع مصاريفك!',
   );
@@ -107,7 +107,7 @@ Future<int> generateSmartNotifications(
     if (days < 0 || days > 3) continue;
     if (unreadWith((t) => t.contains(sub.title))) continue;
     alerts.add((
-      '🔔 تجديد ${sub.title} قريب!',
+      'تجديد ${sub.title} قريب!',
       'سيتجدد اشتراكك في ${sub.title} بمبلغ ${_money(sub.amount, currency)} '
           'خلال $days أيام.',
     ));
@@ -126,9 +126,9 @@ Future<int> generateSmartNotifications(
           .isEnabledUnlessOff(AlertPrefs.lowInventory) &&
       !unreadWith((t) => t.contains('مخزون منخفض'))) {
     alerts.add((
-      '📦 مخزون منخفض',
+      'مخزون منخفض',
       'هذه الأصناف نزلت تلقائياً في قائمة التسوق: '
-          '${low.map((i) => i.itemName).join('، ')} ✅',
+          '${low.map((i) => i.itemName).join('، ')}',
     ));
   }
 
@@ -143,9 +143,9 @@ Future<int> generateSmartNotifications(
     final name = c.item.itemName;
     if (unreadWith((t) => t.contains(name))) continue;
     alerts.add((
-      '🤔 هل خلص $name؟',
+      'هل خلص $name؟',
       'حسب معدل استهلاكك، المفروض $name قرب يخلص. افتح المخزون وحدّث الكمية '
-          'عشان أتعلم أكتر 📊',
+          'عشان أتعلم أكتر',
     ));
   }
 
