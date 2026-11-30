@@ -239,6 +239,7 @@ export { CHAT_TOOLS };
 import { kidsPlaces, familyChat, travelField } from "./snapshotFields.ts";
 export { kidsPlaces, familyChat, travelField };
 import { streamTail } from "./streamTail.ts";
+import { createHold, firstCallMode, trackSink, type StreamSink } from "./streamGate.ts";
 export { streamTail };
 import { normalizeClientClassification, sha256Hex } from "./notificationHelpers.ts";
 import { pharmacyUnit } from "./pharmacyUnit.ts";
@@ -2193,7 +2194,7 @@ export function groqToolsFor<T extends ToolDef>(tools: T[], hinted: string[], me
 
 async function callAgentModel(
   system: string, tools: ToolDef[], history: Turn[], message: string, turn: number, groqSystem?: string,
-  onText?: (delta: string) => void,
+  sink?: StreamSink,
 ) {
   const hinted = intentToolHints(message, priorAssistantText(history));
   const narrowed = CHAT_TOOLS.filter((t) => hinted.includes(t.name));
@@ -2204,13 +2205,23 @@ async function callAgentModel(
   const plain = () => callModel({ model: MODEL_ROUTINE, system, tools, history, maxTokens: 1200, groqSystem, groqTools });
   // بث حقيقي (تشخيص زاد ٢.٢): أول لفة بس، ولما الرسالة مش بتشير لأداة — رسالة فيها تلميح
   // أداة ممكن تتعاد بأدوات أضيق تحت، والنص اللي اتبث كان هيتشال. أي فشل في البث ⇒ النداء العادي.
-  const first = turn === 0 && onText && narrowed.length === 0
-    ? await streamGeminiTurn({ model: MODEL_ROUTINE, system, tools, history, maxTokens: 1200, onText, timeoutMs: STREAM_TIMEOUT_MS })
+  const mode = firstCallMode(turn, !!sink, narrowed.length);
+  const out = sink ? trackSink(sink) : null;
+  const streamCall = (sys: string, onText: (d: string) => void, fallback: () => ReturnType<typeof plain>) =>
+    streamGeminiTurn({ model: MODEL_ROUTINE, system: sys, tools, history, maxTokens: 1200, onText, timeoutMs: STREAM_TIMEOUT_MS })
       .catch((e) => {
         console.warn("[agent_turn] streaming fell back:", (e as Error)?.message ?? e);
-        return plain();
-      })
-    : await plain();
+        return fallback();
+      });
+  // E23: tool-hinted turn ⇒ first call is held (status "checking"), because a text-only first
+  // reply is always retried with the narrowed tools below. Gemini only; Groq cannot stream
+  // (streamGeminiTurn throws, so it is the plain call) and just gets the status line.
+  const hold = mode === "hold" ? createHold() : null;
+  if (hold) out!.status("checking");
+  const first = mode === "stream"
+    ? await streamCall(system, out!.text, plain)
+    : hold ? await streamCall(system, hold.onText, plain) : await plain();
+  hold?.discard();
   if (turn > 0 || first.toolCalls.length > 0) return { ...first, intentRetry: null as string[] | null, calls: 1 };
   // رد بيتهرب («ادخل على صفحة الصيدلية») أو بيدّعي تنفيذ من غير أداة ⇒ الأداة ماكانتش معروضة؛ مرة
   // واحدة بكل الأدوات. بيتكلف نداء زيادة بس في اللفات دي (shouldWidenTools في specialists.ts).
@@ -2219,12 +2230,24 @@ async function callAgentModel(
   const retryTools = widen ? CHAT_TOOLS : narrowed;
   const note = widen ? WIDEN_NOTE : INTENT_RETRY_NOTE;
   try {
-    const retry = await callModel({
+    // stream_reset: whatever already reached the client belongs to the reply being replaced.
+    out?.resetIfEmitted();
+    const retryArgs = {
       model: MODEL_ROUTINE, system: system + note, tools: retryTools, history, maxTokens: 1200,
       groqSystem: groqSystem ? groqSystem + note : undefined,
-    });
+    };
+    const retryPlain = () => callModel(retryArgs);
+    const retry = out
+      ? await streamGeminiTurn({ ...retryArgs, onText: out.text, timeoutMs: STREAM_TIMEOUT_MS })
+        .catch((e) => {
+          console.warn("[agent_turn] retry streaming fell back:", (e as Error)?.message ?? e);
+          out.resetIfEmitted();
+          return retryPlain();
+        })
+      : await retryPlain();
     const usage = { inTok: first.usage.inTok + retry.usage.inTok, outTok: first.usage.outTok + retry.usage.outTok };
     if (retry.toolCalls.length > 0 || retry.text.trim()) return { ...retry, usage, intentRetry: hinted, calls: 2 };
+    out?.resetIfEmitted();
     return { ...first, usage, intentRetry: hinted, calls: 2 };
   } catch (e) {
     console.warn("[agent_turn] intent retry failed:", (e as Error)?.message ?? e);
@@ -2240,7 +2263,7 @@ async function callAgentModel(
  * emit_insight/ask_user) — العميل قدامك، الرد بيروح ليه مباشرة.
  */
 async function handleAgentTurn(
-  sb: SupabaseClient, userId: string, body: any, onText?: (delta: string) => void,
+  sb: SupabaseClient, userId: string, body: any, onText?: StreamSink,
 ): Promise<Response> {
   // الباقة من zad_entitlements، مش من الطلب: هي اللي بتحدد الحارة والحارس (freeLane.ts).
   const { data: entRow } = await sb.from("zad_entitlements")
@@ -2301,7 +2324,7 @@ async function handleAgentTurn(
 }
 
 async function handleAgentTurnInLane(
-  sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: (delta: string) => void,
+  sb: SupabaseClient, userId: string, body: any, isPaidSubscriber: boolean, onText?: StreamSink,
   charge: ChatCharge = {},
 ): Promise<Response> {
   const message: string = String(body.message ?? "").trim();
@@ -5417,9 +5440,17 @@ async function handleAgentTurnStream(sb: SupabaseClient, userId: string, body: a
       let streamed = "";
       let payload: any = null;
       try {
-        const normal = await handleAgentTurn(sb, userId, { ...body, message: body.message }, (delta) => {
-          streamed += delta;
-          controller.enqueue(frame({ t: delta }));
+        const normal = await handleAgentTurn(sb, userId, { ...body, message: body.message }, {
+          text: (delta) => {
+            streamed += delta;
+            controller.enqueue(frame({ t: delta }));
+          },
+          status: (status) => controller.enqueue(frame({ status })),
+          // stream_reset: a retry replaces the reply that already streamed.
+          reset: () => {
+            streamed = "";
+            controller.enqueue(frame({ reset: true }));
+          },
         });
         payload = await normal.json().catch(() => ({ ok: false, error: `status ${normal.status}` }));
       } catch (e) {
