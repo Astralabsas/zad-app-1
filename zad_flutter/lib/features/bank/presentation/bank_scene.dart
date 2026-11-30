@@ -74,7 +74,11 @@ class BankScene extends StatelessWidget {
         child: Row(
           key: ValueKey<String>('bank-scene-${phase.name}'),
           children: <Widget>[
-            CompanionOrb(state: mood, size: 64),
+            CompanionOrb(
+              state: mood,
+              size: 64,
+              animated: !MediaQuery.disableAnimationsOf(context),
+            ),
             const SizedBox(width: ZadSpacing.md),
             Expanded(
               child: Semantics(
