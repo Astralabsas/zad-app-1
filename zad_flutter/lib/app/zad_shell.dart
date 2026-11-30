@@ -493,17 +493,12 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                     child: Stack(
                       children: <Widget>[
                         Positioned.fill(child: _tabStack()),
-                        // رفيق زاد floats over the bar on Home, by the corner;
-                        // its moments (a level, waking up, «+10 ⭐») play over
-                        // it. It roams the whole body; empty room lets taps
-                        // through.
+                        // Zado lives in Home's scene (the single Zado); only
+                        // his moments (a level, waking up, «+10 ⭐») play over
+                        // Home. Empty room lets taps through.
                         if (_tab == ZadNavDestination.home)
-                          Positioned.fill(
-                            child: CompanionMoments(
-                              child: CompanionFloatingPet(
-                                onOpenVoice: () => unawaited(_openVoice()),
-                              ),
-                            ),
+                          const Positioned.fill(
+                            child: CompanionMoments(child: SizedBox.shrink()),
                           ),
                       ],
                     ),

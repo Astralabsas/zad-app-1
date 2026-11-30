@@ -178,8 +178,8 @@ class HomeWorldScene extends CustomPainter {
         ..drawCircle(Offset(x + 6 * s, y - 12 * s), 15 * s, p);
     }
 
-    cloud(210 + 14 * math.sin(t * 2 * math.pi), 52, 1);
-    cloud(110 - 10 * math.sin(t * 2 * math.pi), 96, 0.7);
+    cloud(210 + 34 * math.sin(t * 2 * math.pi), 52, 1);
+    cloud(110 - 26 * math.sin(t * 2 * math.pi), 96, 0.7);
   }
 
   void _hills(Canvas canvas) {
@@ -244,6 +244,14 @@ class HomeWorldScene extends CustomPainter {
           )!
         : const Color(0xFFBFE3F7);
     for (final x in <double>[240, 294]) {
+      // At night a soft halo makes the lit window read from afar.
+      if (lit) {
+        canvas.drawCircle(
+          Offset(x + 8, 168),
+          16 * glow,
+          Paint()..color = windowColor.withValues(alpha: 0.25),
+        );
+      }
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(x, 160, 16, 16),

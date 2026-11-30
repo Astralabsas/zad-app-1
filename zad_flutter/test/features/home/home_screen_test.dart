@@ -25,11 +25,13 @@ import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
+import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
+import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
@@ -45,6 +47,7 @@ import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/data/notifications_remote.dart';
 import 'package:zad/shared/notifications/data/notifications_repository.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/dose_time.dart';
@@ -387,11 +390,67 @@ void main() {
   // «شوف أكتر» is closed on every visit: what lives under it needs a tap.
   Future<void> openSeeMore(WidgetTester tester) async {
     final more = find.byKey(const ValueKey<String>('home-see-more'));
+    // The fold is far down Home's lazy list: scroll until it is built.
+    await tester.scrollUntilVisible(
+      more,
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(more);
     await tester.tap(more);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
   }
+
+  testWidgets(
+    'the greeting and the scene come first, then «كلّم زاد» and the money; '
+    'tapping Zado opens the voice',
+    (tester) async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      var voice = 0;
+      await tester.binding.setSurfaceSize(const Size(412, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: ZadTheme.light(),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(body: HomeScreen(onOpenVoice: () => voice++)),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(Duration.zero);
+      await tester.pump(const Duration(milliseconds: 600));
+
+      final scene = tester.getTopLeft(find.byType(CompanionOrb).first);
+      final title = tester.getTopLeft(
+        find
+            .descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Text),
+            )
+            .first,
+      );
+      final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
+      expect(title.dy, lessThan(scene.dy));
+      expect(scene.dy, lessThan(balance.dy));
+      expect(
+        find.byType(DailyBriefCard).evaluate().isEmpty ||
+            tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,
+        isTrue,
+      );
+
+      await tester.tap(find.byType(CompanionOrb).first, warnIfMissed: false);
+      await tester.pump();
+      expect(voice, 1);
+      // Let the reaction timers finish.
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
 
   testWidgets('the cached figure is on screen in the first frame', (
     tester,
@@ -481,8 +540,9 @@ void main() {
     lastSeenAt: now.subtract(const Duration(seconds: 30)),
   );
 
-  testWidgets('the first screen is the strip, the brief, the money and '
-      'what is critical; the rest waits behind «شوف أكتر»', (tester) async {
+  testWidgets('the first screen follows the world order: scene, money, '
+      'critical, worlds, the day, the strip and the brief; the rest waits '
+      'behind «شوف أكتر»', (tester) async {
     const milk = InventoryItem(
       id: '1',
       userId: 'u',
@@ -514,12 +574,16 @@ void main() {
     await pumpHome(tester, container);
     await tester.pump(const Duration(milliseconds: 50));
 
-    // The four blocks, in this order from the top.
+    // The blocks, in this order from the top.
     final order = <Finder>[
-      find.byKey(const ValueKey<String>('home-family-strip')),
-      find.byType(DailyBriefCard),
+      find.byType(CompanionOrb),
+      find.byType(HomeCompanionHeader),
       find.byType(ZadBalanceCard),
       find.byType(HomeCriticalCard),
+      find.byType(SectionsGrid),
+      find.byType(HomeTodayCard),
+      find.byKey(const ValueKey<String>('home-family-strip')),
+      find.byType(DailyBriefCard),
     ];
     for (final f in order) {
       expect(f, findsOneWidget);
@@ -532,9 +596,8 @@ void main() {
     }
     expect(find.text('ماما'), findsOneWidget);
     expect(find.text('متصل دلوقتي'), findsOneWidget);
+    expect(find.byType(TasbihaHomeSlot), findsOneWidget);
     // Everything else is closed.
-    expect(find.byType(HomeTodayCard), findsNothing);
-    expect(find.byType(TasbihaHomeSlot), findsNothing);
     expect(find.byType(ZadStatusCard), findsNothing);
 
     await openSeeMore(tester);
@@ -704,30 +767,32 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
 
-  testWidgets('the money card is above the status card and the hero', (
-    tester,
-  ) async {
-    final container = containerWith();
-    addTearDown(container.dispose);
+  testWidgets(
+    'the scene is above the money card, which is above the status card',
+    (tester) async {
+      final container = containerWith();
+      addTearDown(container.dispose);
 
-    await pumpHome(tester, container);
+      await pumpHome(tester, container);
 
-    final money = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
-    // The status card sits in the body, under the hero scene; it draws
-    // nothing here (no phone state), so it is only compared when it shows.
-    final scene = find.byWidgetPredicate(
-      (w) => w is CustomPaint && w.painter is ScaledScene,
-    );
-    expect(money, lessThan(tester.getTopLeft(scene.first).dy));
-    for (final status in find.byType(ZadStatusCard).evaluate()) {
-      expect(
-        money,
-        lessThan(
-          tester.getTopLeft(find.byElementPredicate((e) => e == status)).dy,
-        ),
+      final money = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
+      // The status card sits in the body, under the money; it draws
+      // nothing here (no phone state), so it is only compared when it shows.
+      final scene = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is ScaledScene,
       );
-    }
-  });
+      // The scene is the first thing under the title; the money follows it.
+      expect(tester.getTopLeft(scene.first).dy, lessThan(money));
+      for (final status in find.byType(ZadStatusCard).evaluate()) {
+        expect(
+          money,
+          lessThan(
+            tester.getTopLeft(find.byElementPredicate((e) => e == status)).dy,
+          ),
+        );
+      }
+    },
+  );
 
   testWidgets('the two small cards sit under the green one', (tester) async {
     final container = containerWith();
