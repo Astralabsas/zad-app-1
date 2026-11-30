@@ -7102,5 +7102,158 @@
         "type": "int"
       }
     }
+  },
+  "fourthWallRepeatedPetTap1": "كفاية دغدغة، أنا شخصية في تطبيق مش لعبة ضغط.",
+  "@fourthWallRepeatedPetTap1": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 1."
+  },
+  "fourthWallRepeatedPetTap2": "لو فضلت تضغط كده هتلاقي الجزرة زعلانة.",
+  "@fourthWallRepeatedPetTap2": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 2."
+  },
+  "fourthWallRepeatedPetTap3": "أنا حاسس بيك من ورا الشاشة.",
+  "@fourthWallRepeatedPetTap3": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 3."
+  },
+  "fourthWallLongIdle1": "ساكت من بدري، محتاج حاجة؟",
+  "@fourthWallLongIdle1": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 1."
+  },
+  "fourthWallLongIdle2": "أنا هنا، في الشاشة اللي قدامك.",
+  "@fourthWallLongIdle2": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 2."
+  },
+  "fourthWallLongIdle3": "لو مش عارف تبدأ منين، اضغط على المايك وقول أي حاجة.",
+  "@fourthWallLongIdle3": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 3."
+  },
+  "fourthWallPointAtAction1": "الزرار اللي بتدور عليه هنا.",
+  "@fourthWallPointAtAction1": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 1."
+  },
+  "fourthWallPointAtAction2": "ده المكان الصح.",
+  "@fourthWallPointAtAction2": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 2."
+  },
+  "fourthWallPointAtAction3": "اضغط هنا وأنا أكمّل معاك.",
+  "@fourthWallPointAtAction3": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 3."
+  },
+  "fourthWallReturnAfterAbsence1": "وحشتني، كنت فين؟",
+  "@fourthWallReturnAfterAbsence1": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 1."
+  },
+  "fourthWallReturnAfterAbsence2": "أهلاً من تاني، البيت مستنيك.",
+  "@fourthWallReturnAfterAbsence2": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 2."
+  },
+  "fourthWallReturnAfterAbsence3": "رجعت، وأنا لسه هنا.",
+  "@fourthWallReturnAfterAbsence3": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 3."
+  },
+  "fourthWallAwayHours1": "غبت {hours} ساعة، ومش إنك وحشتني ولا حاجة.",
+  "@fourthWallAwayHours1": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 1.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayHours2": "رجعت! {hours} ساعة وأنا باصص على الباب.",
+  "@fourthWallAwayHours2": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 2.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayHours3": "{hours} ساعة؟ كنت بعدّ البلاط.",
+  "@fourthWallAwayHours3": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 3.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayDay1": "بقالك يوم كامل مش هنا، فكرتك نسيتني.",
+  "@fourthWallAwayDay1": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 1."
+  },
+  "fourthWallAwayDay2": "يوم بحاله؟ كنت قاعد أعدّ البلاط.",
+  "@fourthWallAwayDay2": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 2."
+  },
+  "fourthWallAwayDay3": "يوم كامل من غيرك، البيت كان هادي أوي.",
+  "@fourthWallAwayDay3": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 3."
+  },
+  "fourthWallSmallHours1": "الساعة {hour} بالليل! بتعمل إيه صاحي؟",
+  "@fourthWallSmallHours1": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 1.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallSmallHours2": "إحنا الاتنين صاحيين الساعة {hour}، سرّنا.",
+  "@fourthWallSmallHours2": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 2.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallSmallHours3": "الساعة {hour} والدنيا ساكتة، محتاج حاجة؟",
+  "@fourthWallSmallHours3": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 3.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallDawn1": "صاحي بدري، ولا لسه مانمتش؟",
+  "@fourthWallDawn1": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 1."
+  },
+  "fourthWallDawn2": "الفجر لسه طالع وإنت هنا؟ برافو.",
+  "@fourthWallDawn2": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 2."
+  },
+  "fourthWallDawn3": "صباح بدري، أنا جاهز لو إنت جاهز.",
+  "@fourthWallDawn3": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 3."
+  },
+  "fourthWallPaywall1": "أنا شايفك بتبص على الأسعار، خد وقتك.",
+  "@fourthWallPaywall1": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fourthWallPaywall2": "مش هضغط عليك، بس {name} هيفرح أوي.",
+  "@fourthWallPaywall2": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 2.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fourthWallPaywall3": "متقلقش، أنا معاك في الحالتين.",
+  "@fourthWallPaywall3": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 3.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -23,9 +23,9 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
-import 'package:zad/shared/companion/domain/fourth_wall.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/companion/domain/pet_stories.dart';
@@ -240,8 +240,22 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     }
     // ZAD_PLAN ٥.٢: time away, then the clock — quietly, no sound.
     final hour = petWallClock(ref.read(accountTimeZoneProvider), now).hour;
+    final wall = ref.read(zadFourthWallProvider);
+    final l10n = context.l10n;
+    final reduced = MediaQuery.disableAnimationsOf(context);
     final aside =
-        (away == null ? null : FourthWall.back(away)) ?? FourthWall.clock(hour);
+        wall.lineFor(
+          FourthWallEvent.awayHours,
+          l10n: l10n,
+          away: away,
+          reducedMotion: reduced,
+        ) ??
+        wall.lineFor(
+          FourthWallEvent.clockHour,
+          l10n: l10n,
+          hour: hour,
+          reducedMotion: reduced,
+        );
     final story = aside ?? _story(now);
     if (story != null) {
       _lastNudge = now;
@@ -296,10 +310,21 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _burst++;
     _burstEnd?.cancel();
     _burstEnd = Timer(tapBurstWindow, () => _burst = 0);
-    final poked = FourthWall.poked(
-      _burst,
-      name: ref.read(companionProvider).value?.persona.name ?? 'زادو',
-    );
+    final poked = ref
+        .read(zadFourthWallProvider)
+        .lineFor(
+          FourthWallEvent.repeatedPetTap,
+          l10n: context.l10n,
+          count: _burst,
+          reducedMotion: MediaQuery.disableAnimationsOf(context),
+        );
+    if (poked == null && _burst >= tapBurstMin) {
+      // Still poking, but Zado is holding his tongue (gap, cap, or off): it
+      // only hops; a burst never opens the care sheet.
+      unawaited(HapticFeedback.selectionClick());
+      _hop.forward(from: 0);
+      return;
+    }
     if (poked != null) {
       // A burst: it says so instead of opening the sheet (ZAD_PLAN ٥.٢).
       unawaited(HapticFeedback.mediumImpact());
