@@ -8318,6 +8318,44 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get tasbihaHomeNudge => 'لسه ماسبّحتش النهارده، تعالى نسبّح سوا';
+
+  @override
+  String get chefSceneToss => 'هوب! قلبتها في الهوا';
+
+  @override
+  String get chefSceneTaste => 'ممم… محتاجة رشة ملح';
+
+  @override
+  String get chefScenePot => 'الحلة بتغلي… والريحة تجنن';
+
+  @override
+  String get chefSceneZadoLabel => 'زادو الشيف';
+
+  @override
+  String get chefScenePotLabel => 'حلة الشيف';
+
+  @override
+  String get chefCookStart => 'ابدأ الطبخ مع زاد';
+
+  @override
+  String get chefCookNext => 'التالي';
+
+  @override
+  String get chefCookBack => 'السابق';
+
+  @override
+  String get chefCookFinish => 'خلصنا الطبخ';
+
+  @override
+  String get chefCookExit => 'خروج من الطبخ';
+
+  @override
+  String get chefCookIngredients => 'جهّز المقادير';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11810,4 +11848,42 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tasbihaHomeNudge => 'ما سبّحت اليوم بعد، تعال نسبّح معًا';
+
+  @override
+  String get chefSceneToss => 'هوب! قلبتها في الهوا';
+
+  @override
+  String get chefSceneTaste => 'ممم… تبي رشة ملح';
+
+  @override
+  String get chefScenePot => 'القدر يغلي… والريحة تجنن';
+
+  @override
+  String get chefSceneZadoLabel => 'زادو الشيف';
+
+  @override
+  String get chefScenePotLabel => 'قدر الشيف';
+
+  @override
+  String get chefCookStart => 'ابدأ الطبخ مع زاد';
+
+  @override
+  String get chefCookNext => 'التالي';
+
+  @override
+  String get chefCookBack => 'السابق';
+
+  @override
+  String get chefCookFinish => 'خلصنا الطبخ';
+
+  @override
+  String get chefCookExit => 'اطلع من الطبخ';
+
+  @override
+  String get chefCookIngredients => 'جهّز المقادير';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
 }

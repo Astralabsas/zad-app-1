@@ -7663,5 +7663,18 @@
     "description": "Scan scene: the receipt was read, check it before saving."
   },
   "tasbihaHomeNudge": "لسه ماسبّحتش النهارده، تعالى نسبّح سوا",
-  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."},
+  "chefSceneToss": "هوب! قلبتها في الهوا",
+  "chefSceneTaste": "ممم… محتاجة رشة ملح",
+  "chefScenePot": "الحلة بتغلي… والريحة تجنن",
+  "chefSceneZadoLabel": "زادو الشيف",
+  "chefScenePotLabel": "حلة الشيف",
+  "chefCookStart": "ابدأ الطبخ مع زاد",
+  "chefCookNext": "التالي",
+  "chefCookBack": "السابق",
+  "chefCookFinish": "خلصنا الطبخ",
+  "chefCookExit": "خروج من الطبخ",
+  "chefCookIngredients": "جهّز المقادير",
+  "chefCookStepOf": "الخطوة {n} من {total}",
+  "@chefCookStepOf": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}}
 }

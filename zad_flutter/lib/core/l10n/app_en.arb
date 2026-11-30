@@ -3488,5 +3488,18 @@
   "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
   "scanSceneResult": "Read it. Check the amount and category, I'm right here.",
   "tasbihaHomeNudge": "No tasbih yet today, let us say one together",
-  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."},
+  "chefSceneToss": "Hup! Flipped it in the air",
+  "chefSceneTaste": "Mmm... needs a pinch of salt",
+  "chefScenePot": "The pot is bubbling... smells amazing",
+  "chefSceneZadoLabel": "Zado the chef",
+  "chefScenePotLabel": "The chef's pot",
+  "chefCookStart": "Cook along with Zado",
+  "chefCookNext": "Next",
+  "chefCookBack": "Back",
+  "chefCookFinish": "We're done cooking",
+  "chefCookExit": "Leave cooking",
+  "chefCookIngredients": "Get the ingredients ready",
+  "chefCookStepOf": "Step {n} of {total}",
+  "@chefCookStepOf": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}}
 }

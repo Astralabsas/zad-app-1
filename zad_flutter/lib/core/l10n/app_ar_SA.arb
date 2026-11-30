@@ -1078,5 +1078,17 @@
   "scanSceneEmpty": "الورقة مو واضحة عندي. صوّرها مرة ثانية وأنا معك.",
   "scanSceneResult": "قرأتها. راجع المبلغ والفئة وأنا معك.",
   "tasbihaHomeNudge": "ما سبّحت اليوم بعد، تعال نسبّح معًا",
-  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."}
+  "@tasbihaHomeNudge": {"description": "Zado's one line on the Home tasbih card, before today's first tasbih."},
+  "chefSceneToss": "هوب! قلبتها في الهوا",
+  "chefSceneTaste": "ممم… تبي رشة ملح",
+  "chefScenePot": "القدر يغلي… والريحة تجنن",
+  "chefSceneZadoLabel": "زادو الشيف",
+  "chefScenePotLabel": "قدر الشيف",
+  "chefCookStart": "ابدأ الطبخ مع زاد",
+  "chefCookNext": "التالي",
+  "chefCookBack": "السابق",
+  "chefCookFinish": "خلصنا الطبخ",
+  "chefCookExit": "اطلع من الطبخ",
+  "chefCookIngredients": "جهّز المقادير",
+  "chefCookStepOf": "الخطوة {n} من {total}"
 }

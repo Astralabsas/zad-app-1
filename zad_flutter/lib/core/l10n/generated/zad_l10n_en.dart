@@ -8430,4 +8430,42 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get tasbihaHomeNudge => 'No tasbih yet today, let us say one together';
+
+  @override
+  String get chefSceneToss => 'Hup! Flipped it in the air';
+
+  @override
+  String get chefSceneTaste => 'Mmm... needs a pinch of salt';
+
+  @override
+  String get chefScenePot => 'The pot is bubbling... smells amazing';
+
+  @override
+  String get chefSceneZadoLabel => 'Zado the chef';
+
+  @override
+  String get chefScenePotLabel => 'The chef\'s pot';
+
+  @override
+  String get chefCookStart => 'Cook along with Zado';
+
+  @override
+  String get chefCookNext => 'Next';
+
+  @override
+  String get chefCookBack => 'Back';
+
+  @override
+  String get chefCookFinish => 'We\'re done cooking';
+
+  @override
+  String get chefCookExit => 'Leave cooking';
+
+  @override
+  String get chefCookIngredients => 'Get the ingredients ready';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
 }

@@ -13759,6 +13759,78 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لسه ماسبّحتش النهارده، تعالى نسبّح سوا'**
   String get tasbihaHomeNudge;
+
+  /// No description provided for @chefSceneToss.
+  ///
+  /// In ar, this message translates to:
+  /// **'هوب! قلبتها في الهوا'**
+  String get chefSceneToss;
+
+  /// No description provided for @chefSceneTaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممم… محتاجة رشة ملح'**
+  String get chefSceneTaste;
+
+  /// No description provided for @chefScenePot.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلة بتغلي… والريحة تجنن'**
+  String get chefScenePot;
+
+  /// No description provided for @chefSceneZadoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو الشيف'**
+  String get chefSceneZadoLabel;
+
+  /// No description provided for @chefScenePotLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلة الشيف'**
+  String get chefScenePotLabel;
+
+  /// No description provided for @chefCookStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الطبخ مع زاد'**
+  String get chefCookStart;
+
+  /// No description provided for @chefCookNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get chefCookNext;
+
+  /// No description provided for @chefCookBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get chefCookBack;
+
+  /// No description provided for @chefCookFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصنا الطبخ'**
+  String get chefCookFinish;
+
+  /// No description provided for @chefCookExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروج من الطبخ'**
+  String get chefCookExit;
+
+  /// No description provided for @chefCookIngredients.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز المقادير'**
+  String get chefCookIngredients;
+
+  /// No description provided for @chefCookStepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {n} من {total}'**
+  String chefCookStepOf(int n, int total);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
