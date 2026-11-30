@@ -5,7 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/shared/family/domain/parent_digest.dart';
 
 /// How many rows one read asks for.
-const int kParentDigestLimit = 12;
+// Rows across all children (about 12 weeks each for up to 5 children).
+const int kParentDigestLimit = 60;
 
 /// The signed-in parent's reports.
 abstract interface class ParentDigestRemote {
