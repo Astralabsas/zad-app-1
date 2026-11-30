@@ -37,10 +37,9 @@ import 'package:zad/features/home/presentation/coverage_note.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
-import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
-import 'package:zad/features/home/presentation/home_shein_strip.dart';
+import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
@@ -171,7 +170,7 @@ class HomeScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              ZadAppearOnEntry(delayMs: 35, child: ZadSlots.homeNearbyStores()),
+              const ZadAppearOnEntry(delayMs: 35, child: HomeShopBlock()),
               HomeSeeMore(children: _more(context, ref)),
             ]),
           ),
@@ -238,9 +237,6 @@ class HomeScreen extends ConsumerWidget {
     // «حكايات زاد», the occasion's story, when it has one.
     const ZadAppearOnEntry(child: CampaignStoriesStrip()),
     const FxExcludedNotice(),
-    // «تسوق من أمازون»: a card per thing the home is short of.
-    const ZadAppearOnEntry(delayMs: 40, child: HomeAmazonStrip()),
-    const ZadAppearOnEntry(delayMs: 42, child: HomeSheinStrip()),
     // One native ad (owner, 15/11), between two reading sections —
     // never beside a task or a button (owner 11/11). It takes no
     // room until an ad loads, and none for subscribers, kids or
