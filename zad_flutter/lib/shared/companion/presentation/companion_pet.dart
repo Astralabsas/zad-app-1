@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_pulses.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -55,10 +56,10 @@ String _petName(WidgetRef ref) =>
     ref.watch(companionProvider).value?.persona.name ?? 'زادو';
 
 /// The badge a need wears over the head; null without one (sleepy has Zs).
-String? _needBadge(CompanionState mood) => switch (mood) {
-  CompanionState.hungry => '🍎',
-  CompanionState.thirsty => '💧',
-  CompanionState.sad => '💔',
+ZadAnimKind? _needBadge(CompanionState mood) => switch (mood) {
+  CompanionState.hungry => ZadAnimKind.apple,
+  CompanionState.thirsty => ZadAnimKind.water,
+  CompanionState.sad => ZadAnimKind.warning,
   _ => null,
 };
 
@@ -437,64 +438,62 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _hop.forward(from: 0);
     _say(
       outcome == PetCareOutcome.full
-          ? 'اتسجّل ✓ بس أنا شبعان خلاص 🤭'
-          : 'اتسجّل ✓ يمّ يمّ! 😋',
+          ? 'اتسجّل ✓ بس أنا شبعان خلاص'
+          : 'اتسجّل ✓ يمّ يمّ!',
     );
   }
 
-  Widget _body(CompanionState mood, String? badge, String name) => Semantics(
-    button: true,
-    label: '$name — ${mood.description}. اضغط علشان تأكّله وتسقيه',
-    excludeSemantics: true,
-    child: SizedBox.square(
-      dimension: widget.size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          AnimatedBuilder(
-            animation: _hop,
-            builder: (_, child) {
-              final up = math.sin(_hop.value * math.pi);
-              return Transform.translate(
-                offset: Offset(0, -widget.size * 0.25 * up),
-                child: Transform.scale(
-                  scaleX: 1 - 0.05 * up,
-                  scaleY: 1 + 0.07 * up,
-                  child: child,
-                ),
-              );
-            },
-            child: CompanionOrb(
-              state: mood,
-              size: widget.size,
-              onTap: () => _poke(mood),
-            ),
-          ),
-          if (badge != null)
-            PositionedDirectional(
-              top: -2,
-              end: -4,
-              child: IgnorePointer(
-                child: ZadDotPulse(
-                  child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: ZadColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: ZadColors.outline),
+  Widget _body(CompanionState mood, ZadAnimKind? badge, String name) =>
+      Semantics(
+        button: true,
+        label: '$name — ${mood.description}. اضغط علشان تأكّله وتسقيه',
+        excludeSemantics: true,
+        child: SizedBox.square(
+          dimension: widget.size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              AnimatedBuilder(
+                animation: _hop,
+                builder: (_, child) {
+                  final up = math.sin(_hop.value * math.pi);
+                  return Transform.translate(
+                    offset: Offset(0, -widget.size * 0.25 * up),
+                    child: Transform.scale(
+                      scaleX: 1 - 0.05 * up,
+                      scaleY: 1 + 0.07 * up,
+                      child: child,
                     ),
-                    child: Text(
-                      badge,
-                      style: ZadType.labelSmall.copyWith(height: 1),
+                  );
+                },
+                child: CompanionOrb(
+                  state: mood,
+                  size: widget.size,
+                  onTap: () => _poke(mood),
+                ),
+              ),
+              if (badge != null)
+                PositionedDirectional(
+                  top: -2,
+                  end: -4,
+                  child: IgnorePointer(
+                    child: ZadDotPulse(
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: ZadColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: ZadColors.outline),
+                        ),
+                        child: ZadAnimIcon(badge, size: 14),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
+            ],
+          ),
+        ),
+      );
 }
 
 /// The colour of the glow under the pet: its need, or its joy.
@@ -800,7 +799,12 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     super.dispose();
   }
 
-  void _react(CompanionState mood, String line, String emoji, PetSound sound) {
+  void _react(
+    CompanionState mood,
+    String line,
+    ZadAnimKind kind,
+    PetSound sound,
+  ) {
     playPetSound(sound);
     setState(() {
       _line = line;
@@ -815,7 +819,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     if (MediaQuery.disableAnimationsOf(context)) return;
     for (var i = 0; i < 3; i++) {
       final id = ++_floatSeq;
-      setState(() => _floats.add(_Float(id, emoji, (i - 1) * 34.0, i * 90)));
+      setState(() => _floats.add(_Float(id, kind, (i - 1) * 34.0, i * 90)));
       _floatTimers.add(
         Timer(Duration(milliseconds: 1100 + i * 90), () {
           if (mounted) setState(() => _floats.removeWhere((f) => f.id == id));
@@ -832,14 +836,14 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
       _react(
         CompanionState.celebrating,
         PetLines.fed(context.l10n, outcome),
-        '🍎',
+        ZadAnimKind.apple,
         PetSound.munch,
       );
     } else {
       _react(
         CompanionState.happy,
         PetLines.fed(context.l10n, outcome),
-        '😋',
+        ZadAnimKind.heart,
         PetSound.cuteSqueak,
       );
     }
@@ -852,14 +856,14 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
       _react(
         CompanionState.celebrating,
         PetLines.watered(context.l10n, outcome),
-        '💧',
+        ZadAnimKind.water,
         PetSound.gulp,
       );
     } else {
       _react(
         CompanionState.happy,
         PetLines.watered(context.l10n, outcome),
-        '🙈',
+        ZadAnimKind.sparkle,
         PetSound.cuteSqueak,
       );
     }
@@ -871,7 +875,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     _react(
       CompanionState.happy,
       PetLines.petted(context.l10n),
-      '💚',
+      ZadAnimKind.heart,
       PetSound.purr,
     );
   }
@@ -927,13 +931,20 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                   ),
                 ),
                 if (care.careStreak > 0)
-                  Text(
-                    '🔥 ${care.careStreak} يوم رعاية',
+                  Row(
                     key: const ValueKey<String>('pet-care-streak'),
-                    style: ZadType.labelLarge.copyWith(
-                      color: ZadColors.mustardOchre,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const ZadAnimIcon(ZadAnimKind.fire, size: 18),
+                      const SizedBox(width: ZadSpacing.xs),
+                      Text(
+                        '${care.careStreak} يوم رعاية',
+                        style: ZadType.labelLarge.copyWith(
+                          color: ZadColors.mustardOchre,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),
@@ -979,7 +990,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                             ),
                           );
                         },
-                        child: Text(f.emoji, style: ZadType.headlineMedium),
+                        child: ZadAnimIcon(f.kind, size: 30),
                       ),
                     ),
                 ],
@@ -987,21 +998,21 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
             ),
             const SizedBox(height: ZadSpacing.md),
             _Meter(
-              emoji: '🍎',
+              kind: ZadAnimKind.apple,
               label: 'الشبع',
               value: care.fullness(now),
               color: CompanionState.hungry.deep,
             ),
             const SizedBox(height: ZadSpacing.sm),
             _Meter(
-              emoji: '💧',
+              kind: ZadAnimKind.water,
               label: 'الريّ',
               value: care.hydration(now),
               color: CompanionState.thirsty.deep,
             ),
             const SizedBox(height: ZadSpacing.sm),
             _Meter(
-              emoji: '💚',
+              kind: ZadAnimKind.heart,
               label: 'السعادة',
               value: care.joy(now),
               color: ZadColors.forestEmerald,
@@ -1023,7 +1034,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: CompanionState.hungry.deep,
                     ),
-                    child: const Text('🍎 أكّله'),
+                    child: const _IconLabel(ZadAnimKind.apple, 'أكّله'),
                   ),
                 ),
                 const SizedBox(width: ZadSpacing.md),
@@ -1035,7 +1046,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: CompanionState.thirsty.deep,
                     ),
-                    child: const Text('💧 اسقيه'),
+                    child: const _IconLabel(ZadAnimKind.water, 'اسقيه'),
                   ),
                 ),
               ],
@@ -1053,7 +1064,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 _react(
                   CompanionState.celebrating,
                   l.petPlayedLine(score),
-                  '⚽',
+                  ZadAnimKind.star,
                   PetSound.purr,
                 );
               },
@@ -1077,7 +1088,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 nav.pop();
                 unawaited(ZadScreens.showCompanionStudio(host));
               },
-              child: const Text('👗 استوديو الرفيق'),
+              child: const _IconLabel(ZadAnimKind.sparkle, 'استوديو الرفيق'),
             ),
           ],
         ),
@@ -1088,10 +1099,10 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
 
 @immutable
 class _Float {
-  const new(this.id, this.emoji, this.dx, this.delayMs);
+  const new(this.id, this.kind, this.dx, this.delayMs);
 
   final int id;
-  final String emoji;
+  final ZadAnimKind kind;
   final double dx;
   final int delayMs;
 }
@@ -1165,13 +1176,13 @@ class _TailPainter extends CustomPainter {
 /// One need: its emoji, its name, a bar that fills as it is met.
 class _Meter extends StatelessWidget {
   const new({
-    required this.emoji,
+    required this.kind,
     required this.label,
     required this.value,
     required this.color,
   });
 
-  final String emoji;
+  final ZadAnimKind kind;
   final String label;
   final double value;
   final Color color;
@@ -1185,7 +1196,7 @@ class _Meter extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: <Widget>[
-          SizedBox(width: 28, child: Text(emoji, style: ZadType.titleMedium)),
+          SizedBox(width: 28, child: ZadAnimIcon(kind, size: 22)),
           SizedBox(
             width: 64,
             child: Text(
@@ -1229,4 +1240,23 @@ class _Meter extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A picture then a word, for a button label.
+class _IconLabel extends StatelessWidget {
+  const new(this.kind, this.text);
+
+  final ZadAnimKind kind;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: <Widget>[
+      ZadAnimIcon(kind, size: 20),
+      const SizedBox(width: ZadSpacing.xs),
+      Flexible(child: Text(text)),
+    ],
+  );
 }

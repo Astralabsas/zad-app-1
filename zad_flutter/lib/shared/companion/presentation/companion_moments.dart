@@ -6,7 +6,7 @@
 /// * a level — confetti, the new level, its seeds;
 /// * an evolution — the old stage shrinks, a flash, the new stage pops in
 ///   with a bounce, and what changed is said plainly;
-/// * XP that arrived since the last look — «+15 ⭐» floats up from the orb.
+/// * XP that arrived since the last look — «+15 نجمة» floats up from the orb.
 ///
 /// The server decides every one of these (`zad_companion_status`); this file
 /// only stages them, then tells the server they were seen.
@@ -17,6 +17,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -172,12 +173,19 @@ class _FloatingGain extends StatelessWidget {
         color: ZadColors.mustardOchre,
         borderRadius: BorderRadius.circular(ZadRadii.pill),
       ),
-      child: Text(
-        '+$xp ⭐',
-        style: ZadType.labelLarge.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            '+$xp',
+            style: ZadType.labelLarge.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(width: 3),
+          const ZadAnimIcon(ZadAnimKind.star, size: 16),
+        ],
       ),
     ),
   );
@@ -231,15 +239,16 @@ class _WelcomeDialogState extends ConsumerState<_WelcomeDialog> {
         size: 150,
         onTap: _awake ? null : _wake,
       ),
-      title: _awake ? 'وحشتني! 💚' : '$name كان نايم مستنيك…',
+      titleIcon: _awake ? ZadAnimKind.heart : null,
+      title: _awake ? 'وحشتني!' : '$name كان نايم مستنيك…',
       body: _awake
           ? (s.welcomeBack > 0
-                ? 'جبت لك ${s.welcomeBack} 🌱 هدية رجوعك. يلا نكمّل سوا!'
+                ? 'جبت لك ${s.welcomeBack} بذرة هدية رجوعك. يلا نكمّل سوا!'
                 : 'يلا نكمّل سوا!')
           : days >= 2
           ? 'بقالك $days أيام مش هنا، فنام تحت البطانية. دوس عليه يصحى.'
           : 'دوس عليه يصحى.',
-      action: _awake ? 'يلا بينا' : 'صحّيه 👋',
+      action: _awake ? 'يلا بينا' : 'صحّيه',
       onAction: _awake ? _close : _wake,
     );
   }
@@ -315,11 +324,14 @@ class _CelebrationDialogState extends State<_CelebrationDialog> {
     return _MomentCard(
       confetti: _grown,
       orb: orb,
+      titleIcon: m.evolved
+          ? (_grown ? ZadAnimKind.sparkle : null)
+          : ZadAnimKind.celebrate,
       title: m.evolved
           ? (_grown
-                ? '${s.persona.name} كبر! بقى ${m.toStage.label} ✨'
+                ? '${s.persona.name} كبر! بقى ${m.toStage.label}'
                 : '${s.persona.name} بيتحوّل…')
-          : 'لفل ${m.toLevel}! 🎉',
+          : 'لفل ${m.toLevel}!',
       body: m.evolved
           ? (_grown ? m.toStage.description : 'استنى… فيه حاجة بتحصل!')
           : 'كل حاجة سجّلتها كبّرت ${s.persona.name}.',
@@ -338,11 +350,13 @@ class _MomentCard extends StatelessWidget {
     required this.action,
     required this.onAction,
     required this.confetti,
+    this.titleIcon,
     this.seeds,
   });
 
   final Widget orb;
   final String title;
+  final ZadAnimKind? titleIcon;
   final String body;
   final String action;
   final VoidCallback? onAction;
@@ -381,7 +395,22 @@ class _MomentCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: ZadSpacing.md),
-            Text(title, textAlign: TextAlign.center, style: ZadType.titleLarge),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (titleIcon != null) ...<Widget>[
+                  ZadAnimIcon(titleIcon!, size: 26),
+                  const SizedBox(width: ZadSpacing.xs),
+                ],
+                Flexible(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: ZadType.titleLarge,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: ZadSpacing.sm),
             Text(
               body,
@@ -399,12 +428,19 @@ class _MomentCard extends StatelessWidget {
                   color: ZadColors.mint50,
                   borderRadius: BorderRadius.circular(ZadRadii.pill),
                 ),
-                child: Text(
-                  '+$seeds 🌱',
-                  style: ZadType.titleMedium.copyWith(
-                    color: ZadColors.green700,
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      '+$seeds',
+                      style: ZadType.titleMedium.copyWith(
+                        color: ZadColors.green700,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(width: ZadSpacing.xs),
+                    const ZadAnimIcon(ZadAnimKind.seedling, size: 22),
+                  ],
                 ),
               ),
             ],
