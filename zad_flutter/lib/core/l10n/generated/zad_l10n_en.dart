@@ -4351,6 +4351,10 @@ class ZadL10nEn extends ZadL10n {
       'I\'m happy with you 💚\nThanks for remembering me 🥰\nYou\'re the best friend 🤗';
 
   @override
+  String get petFirstMicHint =>
+      'Try saying: “add an expense of 50” 🎤\nTap here and talk to me';
+
+  @override
   String get petLinesIdleLogged =>
       'How\'s your day? ✨\nI\'m here if you need me 💚\nYou logged today — well done 👏';
 

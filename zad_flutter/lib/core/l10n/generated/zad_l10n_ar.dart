@@ -4246,6 +4246,10 @@ class ZadL10nAr extends ZadL10n {
       'أنا مبسوط معاك 💚\nشكراً إنك فاكرني 🥰\nإنت أحلى صاحب 🤗';
 
   @override
+  String get petFirstMicHint =>
+      'جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني';
+
+  @override
   String get petLinesIdleLogged =>
       'يومك عامل إيه؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت النهارده — برافو عليك 👏';
 
@@ -9203,6 +9207,10 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get petLinesHappy =>
       'أنا مبسوط معك 💚\nشكراً إنك ذاكرني 🥰\nأنت أحلى صاحب 🤗';
+
+  @override
+  String get petFirstMicHint =>
+      'جرّب تقول لي: «أضف مصروف ٥٠ ريال» 🎤\nاضغط هنا وكلّمني';
 
   @override
   String get petLinesIdleLogged =>

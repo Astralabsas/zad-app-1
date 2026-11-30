@@ -129,14 +129,14 @@ class ZadTopHeader extends StatelessWidget {
                       KeyedSubtree(
                         key: ZadTourKeys.more,
                         child: _Square(
-                          size: 32,
-                          radius: 10,
+                          size: 44,
+                          radius: 13,
                           color: kShellPrimary.withValues(alpha: 0.08),
                           onTap: onOpenDrawer,
                           semantic: context.l10n.navMore,
                           child: const Icon(
                             Icons.menu,
-                            size: 18,
+                            size: 24,
                             color: kShellPrimary,
                           ),
                         ),

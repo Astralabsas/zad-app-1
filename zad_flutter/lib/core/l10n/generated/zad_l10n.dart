@@ -7454,6 +7454,12 @@ abstract class ZadL10n {
   /// **'أنا مبسوط معاك 💚\nشكراً إنك فاكرني 🥰\nإنت أحلى صاحب 🤗'**
   String get petLinesHappy;
 
+  /// The pet's first bubble on Home: sends the customer to try the mic.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني'**
+  String get petFirstMicHint;
+
   /// Companion lines: idle, logged today.
   ///
   /// In ar, this message translates to:

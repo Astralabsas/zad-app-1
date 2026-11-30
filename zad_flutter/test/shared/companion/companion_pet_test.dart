@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -205,10 +206,11 @@ void main() {
     await pump(tester, const CompanionFloatingPet());
     final drag = find.byKey(const ValueKey<String>('pet-floating-drag'));
     final before = tester.getCenter(drag);
-    // It starts by the bottom-left corner (the end side in Arabic), peeking
-    // from the edge until it is placed: its middle is near the screen's
-    // edge, not on the card beside it.
-    expect(before.dx, lessThan(40));
+    // It starts by the bottom-left corner, wholly on screen (not half past
+    // the edge), and clear of the bottom of its room.
+    final box = tester.getRect(drag);
+    expect(box.left, greaterThanOrEqualTo(0));
+    expect(box.bottom, lessThanOrEqualTo(600 - 72 + 1));
     await tester.drag(drag, const Offset(300, -250));
     await tester.pump(const Duration(seconds: 1));
     final after = tester.getCenter(drag);
@@ -216,6 +218,42 @@ void main() {
     expect(after.dy, lessThan(before.dy - 200));
     // Kept for the next launch.
     expect(device.get(CompanionFloatingPet.positionKey), isNotNull);
+  });
+
+  testWidgets('the first bubble sends to the mic, once, and a tap opens it', (
+    tester,
+  ) async {
+    var opened = 0;
+    await pump(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: CompanionHeaderPet(onOpenVoice: () => opened++),
+      ),
+    );
+    final bubble = find.byKey(const ValueKey<String>('pet-header-bubble'));
+    expect(
+      find.descendant(of: bubble, matching: find.textContaining('ضيف مصروف')),
+      findsOne,
+    );
+    expect(device.get(CompanionHeaderPet.micHintKey), 'true');
+    // The bubble is fully on screen, not cut by the left edge.
+    expect(tester.getRect(bubble).left, greaterThanOrEqualTo(0));
+    await tester.tap(bubble);
+    await tester.pump();
+    expect(opened, 1);
+  });
+
+  testWidgets('the mic bubble is not said again once seen', (tester) async {
+    unawaited(device.put(CompanionHeaderPet.micHintKey, 'true'));
+    await pump(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: CompanionHeaderPet(onOpenVoice: () {}),
+      ),
+    );
+    expect(find.textContaining('ضيف مصروف'), findsNothing);
   });
 
   testWidgets('the ball game counts catches and cheers the pet up', (

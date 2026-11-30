@@ -3505,6 +3505,10 @@
   "@petLinesHappy": {
     "description": "Companion lines: happy."
   },
+  "petFirstMicHint": "جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني",
+  "@petFirstMicHint": {
+    "description": "The pet's first bubble on Home: sends the customer to try the mic."
+  },
   "petLinesIdleLogged": "يومك عامل إيه؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت النهارده — برافو عليك 👏",
   "@petLinesIdleLogged": {
     "description": "Companion lines: idle, logged today."

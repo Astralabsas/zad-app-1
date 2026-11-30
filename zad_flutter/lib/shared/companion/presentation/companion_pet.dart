@@ -65,13 +65,25 @@ String? _needBadge(CompanionState mood) => switch (mood) {
 /// The pet on the header. Nothing when signed out.
 class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.size = 56, this.bubbleAbove = false, super.key});
+  const new({
+    this.size = 56,
+    this.bubbleAbove = false,
+    this.onOpenVoice,
+    super.key,
+  });
 
   /// Its box.
   final double size;
 
   /// The bubble opens above it (floating over the bar) instead of below.
   final bool bubbleAbove;
+
+  /// Opens the mic. Given, the pet's very first bubble on this phone sends
+  /// the customer to try it, and a tap on that bubble opens it.
+  final VoidCallback? onOpenVoice;
+
+  /// The device-box flag: the first-mic bubble was said once.
+  static const String micHintKey = 'pet_mic_hint_seen';
 
   /// When the pet last saw the customer (ZAD_PLAN ٥.٢), in the device box.
   static const String lastSeenKey = 'pet_last_seen';
@@ -116,6 +128,9 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
   Timer? _tick;
   Timer? _hide;
   String _line = '';
+
+  /// The bubble up now is the first-mic one: a tap opens the mic.
+  bool _micHint = false;
 
   @override
   void initState() {
@@ -218,6 +233,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     if (care == null) return;
     final now = ref.read(petClockProvider)();
     final away = _awayAndMark(now);
+    if (_sayMicHint(now)) return;
     final last = _lastNudge;
     if (last != null && now.difference(last) < const Duration(minutes: 30)) {
       return;
@@ -246,7 +262,19 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     );
   }
 
-  void _say(String line) {
+  /// The first time Home opens: send the customer to try the mic, once.
+  bool _sayMicHint(DateTime now) {
+    if (widget.onOpenVoice == null) return false;
+    final device = ref.read(localStoreProvider).device;
+    if (device.get(CompanionHeaderPet.micHintKey) != null) return false;
+    unawaited(device.put(CompanionHeaderPet.micHintKey, 'true'));
+    _lastNudge = now;
+    _say(context.l10n.petFirstMicHint, mic: true);
+    return true;
+  }
+
+  void _say(String line, {bool mic = false}) {
+    _micHint = mic;
     _bubbleRead = false;
     _bubbleReadTimer?.cancel();
     _bubbleReadTimer = Timer(
@@ -309,6 +337,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _hide?.cancel();
     _bubble.hide();
     unawaited(HapticFeedback.selectionClick());
+    if (_micHint && widget.onOpenVoice != null) {
+      _micHint = false;
+      widget.onOpenVoice!();
+      return;
+    }
     playPetSound(
       mood == CompanionState.sad ? PetSound.whimper : PetSound.babble,
     );
@@ -322,33 +355,41 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     final mood = petMood(ref, care, ref.watch(petClockProvider)());
     final badge = _needBadge(mood);
     final name = _petName(ref);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return CompositedTransformTarget(
       link: _link,
       child: OverlayPortal(
         controller: _bubble,
-        overlayChildBuilder: (_) => Align(
-          alignment: AlignmentDirectional.topStart,
-          child: CompositedTransformFollower(
-            link: _link,
-            showWhenUnlinked: false,
-            targetAnchor: widget.bubbleAbove
-                ? (rtl ? Alignment.topLeft : Alignment.topRight)
-                : (rtl ? Alignment.bottomLeft : Alignment.bottomRight),
-            followerAnchor: widget.bubbleAbove
-                ? (rtl ? Alignment.bottomLeft : Alignment.bottomRight)
-                : (rtl ? Alignment.topLeft : Alignment.topRight),
-            offset: Offset(
-              0,
-              widget.bubbleAbove ? -ZadSpacing.xs : ZadSpacing.xs,
+        overlayChildBuilder: (overlay) {
+          // Grows inward: toward the middle of the screen, away from the
+          // nearest edge, so it is never cut (the pet stands by either side).
+          final spot = context.findRenderObject();
+          final growsRight = spot is RenderBox && spot.attached && spot.hasSize
+              ? spot.localToGlobal(spot.size.center(Offset.zero)).dx <
+                    MediaQuery.sizeOf(overlay).width / 2
+              : Directionality.of(overlay) == TextDirection.rtl;
+          return Align(
+            alignment: AlignmentDirectional.topStart,
+            child: CompositedTransformFollower(
+              link: _link,
+              showWhenUnlinked: false,
+              targetAnchor: widget.bubbleAbove
+                  ? (growsRight ? Alignment.topLeft : Alignment.topRight)
+                  : (growsRight ? Alignment.bottomLeft : Alignment.bottomRight),
+              followerAnchor: widget.bubbleAbove
+                  ? (growsRight ? Alignment.bottomLeft : Alignment.bottomRight)
+                  : (growsRight ? Alignment.topLeft : Alignment.topRight),
+              offset: Offset(
+                0,
+                widget.bubbleAbove ? -ZadSpacing.xs : ZadSpacing.xs,
+              ),
+              child: _HeaderBubble(
+                text: _line,
+                rtl: growsRight,
+                onTap: () => _open(mood),
+              ),
             ),
-            child: _HeaderBubble(
-              text: _line,
-              rtl: rtl,
-              onTap: () => _open(mood),
-            ),
-          ),
-        ),
+          );
+        },
         child: DragTarget<PetMeal>(
           onAcceptWithDetails: (d) => _eat(d.data),
           builder: (_, waiting, _) => AnimatedScale(
@@ -448,10 +489,13 @@ Color _moodGlow(CompanionState mood) => switch (mood) {
 /// in its mood's colour breathes under it, and it bobs while it waits.
 class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.size = 92, super.key});
+  const new({this.size = 92, this.onOpenVoice, super.key});
 
   /// Its box.
   final double size;
+
+  /// Opens the mic: the pet's first bubble points the customer to it.
+  final VoidCallback? onOpenVoice;
 
   /// Where it was left, as fractions of the box (device box key).
   static const String positionKey = 'pet_float_position';
@@ -472,13 +516,12 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     duration: ZadDuration.settle,
   );
 
+  /// Free room kept under the pet at its lowest.
+  static const double _bottomClear = 72;
+
   /// Fractions of the free room: (1, 1) is the bottom-right corner.
   Offset _at = const Offset(0.04, 1);
 
-  /// Left somewhere by the customer. Until then it peeks from the edge
-  /// instead of standing on whatever card is there (emulator, 2026-11-10: it
-  /// sat on the balance card).
-  bool _placed = false;
   double _lean = 0;
   bool _dragging = false;
 
@@ -496,7 +539,6 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
         final y = double.tryParse(parts[1]);
         if (x != null && y != null) {
           _at = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
-          _placed = true;
         }
       }
     } on Object catch (e) {
@@ -515,7 +557,6 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     if (room.width <= 0 || room.height <= 0) return;
     setState(() {
       _dragging = true;
-      _placed = true;
       _at = Offset(
         (_at.dx + d.delta.dx / room.width).clamp(0.0, 1.0),
         (_at.dy + d.delta.dy / room.height).clamp(0.0, 1.0),
@@ -556,19 +597,19 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
       builder: (context, c) {
         final room = Size(
           (c.maxWidth - box).clamp(0.0, double.infinity),
-          (c.maxHeight - box).clamp(0.0, double.infinity),
+          // Clear of the bottom bar's edge: it stood on «نهارك سعيد».
+          (c.maxHeight - box - _bottomClear).clamp(0.0, double.infinity),
         );
         return Stack(
           children: <Widget>[
             Positioned(
-              // Not placed yet: half of it past the edge, peeking.
-              left: _at.dx * room.width - (_placed ? 0 : box * 0.45),
+              left: _at.dx * room.width,
               top: _at.dy * room.height,
               width: box,
               height: box,
               // While Home is read it tucks into the nearer side, peeking.
               child: ZadStepsAside(
-                offset: Offset(_at.dx < 0.5 ? -0.7 : 0.7, 0),
+                offset: Offset(_at.dx < 0.5 ? -0.3 : 0.3, 0),
                 awayOpacity: 0.6,
                 child: GestureDetector(
                   key: const ValueKey<String>('pet-floating-drag'),
@@ -627,6 +668,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                     child: CompanionHeaderPet(
                       size: widget.size,
                       bubbleAbove: true,
+                      onOpenVoice: widget.onOpenVoice,
                     ),
                   ),
                 ),
