@@ -13609,6 +13609,60 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أسرع'**
   String get questMoveRight;
+
+  /// Pet: opens the catch game.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب معاه'**
+  String get petPlayButton;
+
+  /// Pet bubble after the catch game.
+  ///
+  /// In ar, this message translates to:
+  /// **'لعبنا وجبت {score}!'**
+  String petPlayedLine(int score);
+
+  /// Catch game: title.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب مع {name}'**
+  String ballGameTitle(String name);
+
+  /// Catch game: hint line.
+  ///
+  /// In ar, this message translates to:
+  /// **'اصطاد الكورة قبل ما تهرب!'**
+  String get ballGameHint;
+
+  /// Catch game: seconds left.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} ثانية'**
+  String ballGameClock(int n);
+
+  /// Catch game: score 0.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} مستني تلعب معاه تاني'**
+  String ballVerdict0(String name);
+
+  /// Catch game: low score.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلو! {name} اتبسط'**
+  String ballVerdict1(String name);
+
+  /// Catch game: mid score.
+  ///
+  /// In ar, this message translates to:
+  /// **'برافو! {name} طاير من الفرحة'**
+  String ballVerdict2(String name);
+
+  /// Catch game: high score.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطورة! {name} طار من الفرحة'**
+  String ballVerdict3(String name);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

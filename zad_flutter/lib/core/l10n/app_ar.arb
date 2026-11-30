@@ -7518,5 +7518,76 @@
   "questMoveRight": "أسرع",
   "@questMoveRight": {
     "description": "Quest game: hold button that speeds Zado."
+  },
+  "petPlayButton": "العب معاه",
+  "@petPlayButton": {
+    "description": "Pet: opens the catch game."
+  },
+  "petPlayedLine": "لعبنا وجبت {score}!",
+  "@petPlayedLine": {
+    "description": "Pet bubble after the catch game.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "ballGameTitle": "العب مع {name}",
+  "@ballGameTitle": {
+    "description": "Catch game: title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballGameHint": "اصطاد الكورة قبل ما تهرب!",
+  "@ballGameHint": {
+    "description": "Catch game: hint line."
+  },
+  "ballGameClock": "{n} ثانية",
+  "@ballGameClock": {
+    "description": "Catch game: seconds left.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ballVerdict0": "{name} مستني تلعب معاه تاني",
+  "@ballVerdict0": {
+    "description": "Catch game: score 0.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballVerdict1": "حلو! {name} اتبسط",
+  "@ballVerdict1": {
+    "description": "Catch game: low score.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballVerdict2": "برافو! {name} طاير من الفرحة",
+  "@ballVerdict2": {
+    "description": "Catch game: mid score.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ballVerdict3": "أسطورة! {name} طار من الفرحة",
+  "@ballVerdict3": {
+    "description": "Catch game: high score.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

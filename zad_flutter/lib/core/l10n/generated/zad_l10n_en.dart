@@ -8322,4 +8322,45 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get questMoveRight => 'Faster';
+
+  @override
+  String get petPlayButton => 'Play with it';
+
+  @override
+  String petPlayedLine(int score) {
+    return 'We played and I caught $score!';
+  }
+
+  @override
+  String ballGameTitle(String name) {
+    return 'Play with $name';
+  }
+
+  @override
+  String get ballGameHint => 'Catch the ball before it gets away!';
+
+  @override
+  String ballGameClock(int n) {
+    return '$n s';
+  }
+
+  @override
+  String ballVerdict0(String name) {
+    return '$name is waiting to play again';
+  }
+
+  @override
+  String ballVerdict1(String name) {
+    return 'Nice! $name is happy';
+  }
+
+  @override
+  String ballVerdict2(String name) {
+    return 'Bravo! $name is over the moon';
+  }
+
+  @override
+  String ballVerdict3(String name) {
+    return 'Legend! $name can\'t believe it';
+  }
 }
