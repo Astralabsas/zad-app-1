@@ -3477,5 +3477,8 @@
   "savingsSceneWaiting": "Gathering your funds, one moment…",
   "savingsSceneEmpty": "No fund yet. Open the first one and I will count with you.",
   "savingsSceneProgress": "{done} of {total} funds complete, keep going.",
-  "savingsSceneAllDone": "Every fund is complete. Well done, all of you!"
+  "savingsSceneAllDone": "Every fund is complete. Well done, all of you!",
+  "aiSceneWaiting": "Reading your transactions and writing the report, one moment…",
+  "aiSceneEmpty": "{count} of 3 expenses logged. Keep going and I will analyse them with you.",
+  "aiSceneResult": "The report is ready. Here is what I found."
 }

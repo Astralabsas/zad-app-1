@@ -8275,6 +8275,17 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get savingsSceneAllDone => 'كل صناديقك اكتملت. برافو عليكم!';
+
+  @override
+  String get aiSceneWaiting => 'بحلّل حركاتك وبكتبلك التقرير، لحظة…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return 'سجّلت $count من 3 مصاريف. كمّل وأنا أحلّلهم معاك.';
+  }
+
+  @override
+  String get aiSceneResult => 'التقرير جاهز. ده أهم اللي لقيته.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11726,4 +11737,15 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get savingsSceneEmpty =>
       'ما فيه صندوق للحين. افتح أول صندوق وأنا أعدّ معك.';
+
+  @override
+  String get aiSceneWaiting => 'أحلل حركاتك وأكتب لك التقرير، لحظة…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return 'سجلت $count من 3 مصاريف. كمّل وأنا أحللها معك.';
+  }
+
+  @override
+  String get aiSceneResult => 'التقرير جاهز. هذا أهم ما لقيته.';
 }

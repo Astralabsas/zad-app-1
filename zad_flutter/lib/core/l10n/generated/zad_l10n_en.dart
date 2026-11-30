@@ -8386,4 +8386,16 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get savingsSceneAllDone =>
       'Every fund is complete. Well done, all of you!';
+
+  @override
+  String get aiSceneWaiting =>
+      'Reading your transactions and writing the report, one moment…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return '$count of 3 expenses logged. Keep going and I will analyse them with you.';
+  }
+
+  @override
+  String get aiSceneResult => 'The report is ready. Here is what I found.';
 }
