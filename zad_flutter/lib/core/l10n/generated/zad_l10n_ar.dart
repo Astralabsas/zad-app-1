@@ -8325,6 +8325,142 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get scanSceneResult => 'قريتها. راجع المبلغ والفئة وأنا معاك.';
+
+  @override
+  String get chefSceneToss => 'هوب! قلبتها في الهوا';
+
+  @override
+  String get chefSceneTaste => 'ممم… محتاجة رشة ملح';
+
+  @override
+  String get chefScenePot => 'الحلة بتغلي… والريحة تجنن';
+
+  @override
+  String get chefSceneZadoLabel => 'زادو الشيف';
+
+  @override
+  String get chefScenePotLabel => 'حلة الشيف';
+
+  @override
+  String get chefCookStart => 'ابدأ الطبخ مع زاد';
+
+  @override
+  String get chefCookNext => 'التالي';
+
+  @override
+  String get chefCookBack => 'السابق';
+
+  @override
+  String get chefCookFinish => 'خلصنا الطبخ';
+
+  @override
+  String get chefCookExit => 'خروج من الطبخ';
+
+  @override
+  String get chefCookIngredients => 'جهّز المقادير';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
+
+  @override
+  String get chefPicksTitle => 'اختيارات الشيف';
+
+  @override
+  String get chefPicksSub => 'من مخزنك وذوقك وترند النهارده';
+
+  @override
+  String chefPicksFamily(int n) {
+    return 'على مقاس عيلة من $n';
+  }
+
+  @override
+  String chefPickExpiring(String items) {
+    return '$items هيبوظ قريب، الحقه';
+  }
+
+  @override
+  String chefPickPantry(String items) {
+    return 'عندك $items';
+  }
+
+  @override
+  String get chefPickTrend => 'ترند النهارده';
+
+  @override
+  String chefPickTrendItem(String item) {
+    return 'الناس بتشتري $item النهارده';
+  }
+
+  @override
+  String get chefPickLiked => 'عجبتك قبل كده';
+
+  @override
+  String get chefPickDefault => 'اقتراح الشيف النهارده';
+
+  @override
+  String chefPickMissing(String items) {
+    return 'ناقص: $items';
+  }
+
+  @override
+  String chefChipAdd(String name) {
+    return 'ضيف $name لقايمة التسوق';
+  }
+
+  @override
+  String chefChipAdded(String name) {
+    return '$name على القايمة';
+  }
+
+  @override
+  String get chefSecretLocked => 'اضغط وافتح سر الشيف';
+
+  @override
+  String get chefSecretOpened => 'سر الشيف اتفتح';
+
+  @override
+  String get chefStuckButton => 'واقف في حاجة؟';
+
+  @override
+  String get chefStuckField => 'اكتب سؤالك عن الخطوة دي';
+
+  @override
+  String get chefStuckSend => 'اسأل زادو';
+
+  @override
+  String get chefStuckCancel => 'إلغاء';
+
+  @override
+  String get chefStuckClose => 'قفل';
+
+  @override
+  String get chefStuckRetry => 'جرّب تاني';
+
+  @override
+  String get chefStuckFailed => 'زادو مردّش المرة دي، جرّب تاني.';
+
+  @override
+  String get chefStuckBusy => 'زادو لسه بيرد على سؤال تاني، استنى ثانية.';
+
+  @override
+  String get chefStuckLocked => 'وصلت لحد الأسئلة النهارده، نكمّل بكرة.';
+
+  @override
+  String get chefStuckWait1 => 'زادو بيقلّب الحلة وبيفكر…';
+
+  @override
+  String get chefStuckWait2 => 'بيدوّر في كراسة الشيف…';
+
+  @override
+  String get chefStuckWait3 => 'ثواني والرد جاي، متسيبش الطبخة.';
+
+  @override
+  String get chefStuckWait4 => 'بيدوق ويظبط الملح…';
+
+  @override
+  String get chefStuckSaid => 'زادو بيقول';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11835,4 +11971,140 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanSceneResult => 'قرأتها. راجع المبلغ والفئة وأنا معك.';
+
+  @override
+  String get chefSceneToss => 'هوب! قلبتها في الهوا';
+
+  @override
+  String get chefSceneTaste => 'ممم… تبي رشة ملح';
+
+  @override
+  String get chefScenePot => 'القدر يغلي… والريحة تجنن';
+
+  @override
+  String get chefSceneZadoLabel => 'زادو الشيف';
+
+  @override
+  String get chefScenePotLabel => 'قدر الشيف';
+
+  @override
+  String get chefCookStart => 'ابدأ الطبخ مع زاد';
+
+  @override
+  String get chefCookNext => 'التالي';
+
+  @override
+  String get chefCookBack => 'السابق';
+
+  @override
+  String get chefCookFinish => 'خلصنا الطبخ';
+
+  @override
+  String get chefCookExit => 'اطلع من الطبخ';
+
+  @override
+  String get chefCookIngredients => 'جهّز المقادير';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
+
+  @override
+  String get chefPicksTitle => 'اختيارات الشيف';
+
+  @override
+  String get chefPicksSub => 'من مخزنك وذوقك وترند اليوم';
+
+  @override
+  String chefPicksFamily(int n) {
+    return 'على مقاس عيلة من $n';
+  }
+
+  @override
+  String chefPickExpiring(String items) {
+    return '$items بيخرب قريب، استعمله';
+  }
+
+  @override
+  String chefPickPantry(String items) {
+    return 'عندك $items';
+  }
+
+  @override
+  String get chefPickTrend => 'ترند اليوم';
+
+  @override
+  String chefPickTrendItem(String item) {
+    return 'الناس تشتري $item اليوم';
+  }
+
+  @override
+  String get chefPickLiked => 'عجبتك قبل';
+
+  @override
+  String get chefPickDefault => 'اقتراح الشيف اليوم';
+
+  @override
+  String chefPickMissing(String items) {
+    return 'ناقص: $items';
+  }
+
+  @override
+  String chefChipAdd(String name) {
+    return 'ضيف $name لقايمة التسوق';
+  }
+
+  @override
+  String chefChipAdded(String name) {
+    return '$name على القايمة';
+  }
+
+  @override
+  String get chefSecretLocked => 'اضغط وافتح سر الشيف';
+
+  @override
+  String get chefSecretOpened => 'سر الشيف اتفتح';
+
+  @override
+  String get chefStuckButton => 'واقف في حاجة؟';
+
+  @override
+  String get chefStuckField => 'اكتب سؤالك عن هذه الخطوة';
+
+  @override
+  String get chefStuckSend => 'اسأل زادو';
+
+  @override
+  String get chefStuckCancel => 'إلغاء';
+
+  @override
+  String get chefStuckClose => 'قفل';
+
+  @override
+  String get chefStuckRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get chefStuckFailed => 'زادو ما رد هالمرة، جرّب مرة ثانية.';
+
+  @override
+  String get chefStuckBusy => 'زادو للحين يرد على سؤال ثاني، انتظر ثانية.';
+
+  @override
+  String get chefStuckLocked => 'وصلت حد الأسئلة اليوم، نكمّل بكرة.';
+
+  @override
+  String get chefStuckWait1 => 'زادو بيقلّب الحلة وبيفكر…';
+
+  @override
+  String get chefStuckWait2 => 'بيدوّر في كراسة الشيف…';
+
+  @override
+  String get chefStuckWait3 => 'ثواني والرد جاي، متسيبش الطبخة.';
+
+  @override
+  String get chefStuckWait4 => 'بيدوق ويظبط الملح…';
+
+  @override
+  String get chefStuckSaid => 'زادو بيقول';
 }

@@ -8437,4 +8437,143 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get scanSceneResult =>
       'Read it. Check the amount and category, I\'m right here.';
+
+  @override
+  String get chefSceneToss => 'Hup! Flipped it in the air';
+
+  @override
+  String get chefSceneTaste => 'Mmm... needs a pinch of salt';
+
+  @override
+  String get chefScenePot => 'The pot is bubbling... smells amazing';
+
+  @override
+  String get chefSceneZadoLabel => 'Zado the chef';
+
+  @override
+  String get chefScenePotLabel => 'The chef\'s pot';
+
+  @override
+  String get chefCookStart => 'Cook along with Zado';
+
+  @override
+  String get chefCookNext => 'Next';
+
+  @override
+  String get chefCookBack => 'Back';
+
+  @override
+  String get chefCookFinish => 'We\'re done cooking';
+
+  @override
+  String get chefCookExit => 'Leave cooking';
+
+  @override
+  String get chefCookIngredients => 'Get the ingredients ready';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get chefPicksTitle => 'Chef\'s picks';
+
+  @override
+  String get chefPicksSub => 'From your pantry, your taste and today\'s trends';
+
+  @override
+  String chefPicksFamily(int n) {
+    return 'Sized for a household of $n';
+  }
+
+  @override
+  String chefPickExpiring(String items) {
+    return '$items will spoil soon, use it up';
+  }
+
+  @override
+  String chefPickPantry(String items) {
+    return 'You have $items';
+  }
+
+  @override
+  String get chefPickTrend => 'Trending today';
+
+  @override
+  String chefPickTrendItem(String item) {
+    return 'Everyone is buying $item today';
+  }
+
+  @override
+  String get chefPickLiked => 'You liked it before';
+
+  @override
+  String get chefPickDefault => 'The chef\'s pick today';
+
+  @override
+  String chefPickMissing(String items) {
+    return 'Missing: $items';
+  }
+
+  @override
+  String chefChipAdd(String name) {
+    return 'Add $name to the shopping list';
+  }
+
+  @override
+  String chefChipAdded(String name) {
+    return '$name is on the list';
+  }
+
+  @override
+  String get chefSecretLocked => 'Tap to open the chef\'s secret';
+
+  @override
+  String get chefSecretOpened => 'The chef\'s secret is open';
+
+  @override
+  String get chefStuckButton => 'Stuck on something?';
+
+  @override
+  String get chefStuckField => 'Ask about this step';
+
+  @override
+  String get chefStuckSend => 'Ask Zado';
+
+  @override
+  String get chefStuckCancel => 'Cancel';
+
+  @override
+  String get chefStuckClose => 'Close';
+
+  @override
+  String get chefStuckRetry => 'Try again';
+
+  @override
+  String get chefStuckFailed => 'Zado could not answer this time. Try again.';
+
+  @override
+  String get chefStuckBusy =>
+      'Zado is still answering another question. Wait a moment.';
+
+  @override
+  String get chefStuckLocked =>
+      'You reached today\'s question limit. We continue tomorrow.';
+
+  @override
+  String get chefStuckWait1 => 'Zado is stirring the pot and thinking…';
+
+  @override
+  String get chefStuckWait2 => 'Looking through the chef\'s notebook…';
+
+  @override
+  String get chefStuckWait3 =>
+      'A moment, the answer is coming. Keep an eye on the pot.';
+
+  @override
+  String get chefStuckWait4 => 'Tasting and adjusting the salt…';
+
+  @override
+  String get chefStuckSaid => 'Zado says';
 }

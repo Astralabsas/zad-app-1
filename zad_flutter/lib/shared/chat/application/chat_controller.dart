@@ -87,6 +87,10 @@ class ChatView {
 /// Runs the conversation.
 class ChatController extends Notifier<ChatView> {
   StreamSubscription<AgentEvent>? _turn;
+  // The turn in flight, so a caller that no longer wants its answer (the chef
+  // step's cancel) can drop it whole instead of letting it land in the chat.
+  ({String mineId, String replyId, Completer<void> done})? _active;
+  bool _discarded = false;
 
   @override
   ChatView build() {
@@ -244,6 +248,8 @@ class ChatController extends Notifier<ChatView> {
         : null;
 
     await _turn?.cancel();
+    _discarded = false;
+    _active = (mineId: mine.id, replyId: placeholder.id, done: completer);
     _turn = ref
         .read(agentRemoteProvider)
         .turn(message: mine.text, history: history, voiceMode: viaVoice)
@@ -281,6 +287,11 @@ class ChatController extends Notifier<ChatView> {
     try {
       await completer.future;
       if (!ref.mounted) return;
+      if (_discarded) {
+        _discarded = false;
+        voice?.cancel();
+        return;
+      }
 
       // A stream that finished without ever settling said nothing at all. From
       // the customer's side that is the same as a failure, and it has to read
@@ -328,6 +339,30 @@ class ChatController extends Notifier<ChatView> {
         error: error,
       );
     }
+  }
+
+  /// Drops the turn in flight as if it was never asked: the stream stops, the
+  /// question and its placeholder leave the screen and the box, and a reply
+  /// that is still on its way is never shown. For a side question (the chef
+  /// step's «واقف في حاجة؟») whose asker cancelled.
+  Future<void> discardTurn() async {
+    final active = _active;
+    if (!ref.mounted || active == null || !state.isAwaitingReply) return;
+    _discarded = true;
+    _active = null;
+    await _turn?.cancel();
+    _turn = null;
+    final repository = ref.read(chatRepositoryProvider);
+    await repository.remove(active.mineId);
+    await repository.remove(active.replyId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      messages: state.messages
+          .where((m) => m.id != active.mineId && m.id != active.replyId)
+          .toList(),
+      isAwaitingReply: false,
+    );
+    if (!active.done.isCompleted) active.done.complete();
   }
 
   /// Applies the final frame to the reply on screen.

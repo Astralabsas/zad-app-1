@@ -23,12 +23,14 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
+import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
+import 'package:zad/features/recipes/presentation/cook_along.dart';
 import 'package:zad/features/recipes/presentation/cooked_sheet.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
-import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -157,6 +159,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
   // fresh ad (owner, 11/11: one ad per AI request).
   int _aiAnswers = 0;
   final Set<int> _checked = <int>{};
+  bool _cookAlong = false;
 
   @override
   void initState() {
@@ -275,6 +278,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
     final taken = await showCookedSheet(context, ref, ingredients);
+    if (mounted && _cookAlong) setState(() => _cookAlong = false);
     if (taken > 0) {
       messenger?.showSnackBar(SnackBar(content: Text(l.cookDoneSnack(taken))));
     }
@@ -292,6 +296,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
     final l = context.l10n;
     final source = widget.recipe.sourceUrl;
     final size = MediaQuery.sizeOf(context);
+    final cooking = _cookAlong && !_loading && parsed.steps.isNotEmpty;
     return Dialog(
       insetPadding: EdgeInsets.symmetric(
         horizontal: size.width * 0.04,
@@ -304,6 +309,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
         children: <Widget>[
           _Header(
             recipe: widget.recipe,
+            compact: cooking,
             onClose: () => Navigator.of(context).pop(),
           ),
           Expanded(
@@ -368,12 +374,37 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                       ),
                     ],
                   )
+                : cooking
+                ? CookAlongView(
+                    recipeName: widget.recipe.name,
+                    ingredients: parsed.ingredients,
+                    steps: parsed.steps,
+                    onExit: () => setState(() => _cookAlong = false),
+                    onFinish: () => unawaited(_cooked(parsed.ingredients)),
+                  )
                 : ListView(
                     padding: const EdgeInsets.symmetric(
                       horizontal: ZadSpacing.lg,
                       vertical: ZadSpacing.md,
                     ),
                     children: <Widget>[
+                      if (parsed.steps.isNotEmpty) ...<Widget>[
+                        FilledButton.icon(
+                          onPressed: () => setState(() => _cookAlong = true),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                          label: Text(
+                            l.chefCookStart,
+                            style: ZadType.labelLarge.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 52),
+                            backgroundColor: ZadWorldColors.chef,
+                          ),
+                        ),
+                        const SizedBox(height: ZadSpacing.md),
+                      ],
                       if (!_full && widget.recipe.steps.isNotEmpty) ...<Widget>[
                         FilledButton.tonalIcon(
                           onPressed: () {
@@ -392,6 +423,11 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: ZadSpacing.md),
+                      ],
+                      if (widget.recipe.chefSecret
+                          case final secret?) ...<Widget>[
+                        ChefSecretChest(secret),
                         const SizedBox(height: ZadSpacing.md),
                       ],
                       if (parsed.ingredients.isNotEmpty)
@@ -533,7 +569,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
           ),
           // The ✕ on the photo closes it; a second close button only squeezed
           // this one until its word vanished (seen on a phone, 2026-11-09).
-          if (parsed.ingredients.isNotEmpty)
+          if (parsed.ingredients.isNotEmpty && !cooking)
             DecoratedBox(
               decoration: BoxDecoration(
                 color: ZadColors.surface,
@@ -554,21 +590,11 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                     // scrolls past ~two rows so the footer never eats it.
                     if (widget.recipe.missing.isNotEmpty) ...<Widget>[
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 112),
+                        constraints: const BoxConstraints(maxHeight: 140),
                         child: SingleChildScrollView(
-                          child: Wrap(
-                            spacing: ZadSpacing.sm,
-                            runSpacing: ZadSpacing.xs,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              for (final name in widget.recipe.missing)
-                                _MissingBuy(name: name),
-                            ],
-                          ),
+                          child: ChefMissingChips(names: widget.recipe.missing),
                         ),
                       ),
-                      const SizedBox(height: ZadSpacing.xs),
-                      const AmazonChipsNote(),
                       const SizedBox(height: ZadSpacing.sm),
                     ],
                     Row(
@@ -633,27 +659,18 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
   }
 }
 
-class _MissingBuy extends StatelessWidget {
-  const new({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      Text(name, style: ZadType.labelMedium.copyWith(color: ZadColors.slate)),
-      const SizedBox(width: ZadSpacing.xs),
-      AmazonBuyChip(itemName: name, sourceScreen: 'chef_missing'),
-    ],
-  );
-}
-
 class _Header extends StatelessWidget {
-  const new({required this.recipe, required this.onClose});
+  const new({
+    required this.recipe,
+    required this.onClose,
+    this.compact = false,
+  });
 
   final Recipe recipe;
   final VoidCallback onClose;
+
+  /// Shorter, while cooking along.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -670,15 +687,15 @@ class _Header extends StatelessWidget {
             borderRadius: BorderRadius.circular(ZadRadii.cardLarge),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(ZadSpacing.md),
-            child: dishArt(recipe.name, 84),
+            padding: EdgeInsets.all(compact ? ZadSpacing.sm : ZadSpacing.md),
+            child: dishArt(recipe.name, compact ? 40 : 84),
           ),
         ),
       ),
     );
     final url = recipe.imageUrl ?? recipe.thumbUrl;
     return SizedBox(
-      height: 200,
+      height: compact ? 96 : 200,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
