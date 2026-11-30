@@ -13832,6 +13832,36 @@ abstract class ZadL10n {
   /// **'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.'**
   String get bankSceneGuideStep;
 
+  /// Budget suggestion scene: a new figure is offered.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟'**
+  String get budgetSuggestionSceneIdle;
+
+  /// Budget suggestion scene: the figure was applied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتطبّقت. الميزانية اتحدّثت.'**
+  String get budgetSuggestionSceneApplied;
+
+  /// Budget suggestion scene: the figure was dismissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سيبناها زي ما هي.'**
+  String get budgetSuggestionSceneDismissed;
+
+  /// Affiliate suggestion scene: waiting for the customer's consent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.'**
+  String get affiliateSuggestionSceneConsent;
+
+  /// Affiliate suggestion scene: suggestions are shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي بدايل للي خلّصته. اختار اللي يناسبك.'**
+  String get affiliateSuggestionSceneBrowsing;
+
   /// No description provided for @chefSceneToss.
   ///
   /// In ar, this message translates to:

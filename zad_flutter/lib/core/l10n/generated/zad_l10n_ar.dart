@@ -8363,6 +8363,24 @@ class ZadL10nAr extends ZadL10n {
       'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.';
 
   @override
+  String get budgetSuggestionSceneIdle =>
+      'حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'اتطبّقت. الميزانية اتحدّثت.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'تمام، سيبناها زي ما هي.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'دي بدايل للي خلّصته. اختار اللي يناسبك.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -12042,6 +12060,24 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get bankSceneGuideStep =>
       'خطوة خطوة وأنا معك. الإذن يتفعّل مرة وحدة بس.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'حسبت لك ميزانية أقرب لمصروفك الفعلي. تبي تطبّقها؟';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'انطبقت. الميزانية تحدّثت.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'تمام، خليناها زي ما هي.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'أقدر أقترح عليك بدائل للأشياء اللي خلصت. القرار لك.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'هذي بدائل للي خلّصته. اختر اللي يناسبك.';
 
   @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';

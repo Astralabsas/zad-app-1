@@ -7705,6 +7705,26 @@
   "@bankSceneGuideStep": {
     "description": "Bank scene: the access guide, steps to follow."
   },
+  "budgetSuggestionSceneIdle": "حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟",
+  "@budgetSuggestionSceneIdle": {
+    "description": "Budget suggestion scene: a new figure is offered."
+  },
+  "budgetSuggestionSceneApplied": "اتطبّقت. الميزانية اتحدّثت.",
+  "@budgetSuggestionSceneApplied": {
+    "description": "Budget suggestion scene: the figure was applied."
+  },
+  "budgetSuggestionSceneDismissed": "تمام، سيبناها زي ما هي.",
+  "@budgetSuggestionSceneDismissed": {
+    "description": "Budget suggestion scene: the figure was dismissed."
+  },
+  "affiliateSuggestionSceneConsent": "أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.",
+  "@affiliateSuggestionSceneConsent": {
+    "description": "Affiliate suggestion scene: waiting for the customer's consent."
+  },
+  "affiliateSuggestionSceneBrowsing": "دي بدايل للي خلّصته. اختار اللي يناسبك.",
+  "@affiliateSuggestionSceneBrowsing": {
+    "description": "Affiliate suggestion scene: suggestions are shown."
+  },
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… محتاجة رشة ملح",
   "chefScenePot": "الحلة بتغلي… والريحة تجنن",

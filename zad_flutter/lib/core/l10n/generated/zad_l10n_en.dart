@@ -8477,6 +8477,24 @@ class ZadL10nEn extends ZadL10n {
       'One step at a time, I\'m with you. You only turn this on once.';
 
   @override
+  String get budgetSuggestionSceneIdle =>
+      'I worked out a budget closer to what you really spend. Want to apply it?';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'Applied. Your budget is updated.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'Okay, we left it as it is.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'I can suggest alternatives for what you ran out of. Your call.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'These are alternatives for what you finished. Pick what suits you.';
+
+  @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
 
   @override
