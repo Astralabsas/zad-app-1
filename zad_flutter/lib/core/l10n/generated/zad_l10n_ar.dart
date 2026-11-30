@@ -8262,6 +8262,52 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get savingsSceneWaiting => 'بجمّع صناديقك لحظة…';
+
+  @override
+  String get savingsSceneEmpty =>
+      'لسه مفيش صندوق. افتح أول صندوق وأنا أعدّ معاك.';
+
+  @override
+  String savingsSceneProgress(int done, int total) {
+    return 'خلّصنا $done من $total صناديق، كمّل.';
+  }
+
+  @override
+  String get savingsSceneAllDone => 'كل صناديقك اكتملت. برافو عليكم!';
+
+  @override
+  String get aiSceneWaiting => 'بحلّل حركاتك وبكتبلك التقرير، لحظة…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return 'سجّلت $count من 3 مصاريف. كمّل وأنا أحلّلهم معاك.';
+  }
+
+  @override
+  String get aiSceneResult => 'التقرير جاهز. ده أهم اللي لقيته.';
+
+  @override
+  String get nearbySceneWaiting => 'بدوّر على اللي جنبك لحظة…';
+
+  @override
+  String get nearbySceneEmpty =>
+      'مفيش حاجة قريبة منك دلوقتي. حدّد مكانك وأنا أدوّر.';
+
+  @override
+  String nearbySceneResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لقيت $count محل جنبك.',
+      few: 'لقيت $count محلات جنبك.',
+      two: 'لقيت محلين جنبك.',
+      one: 'لقيت محل واحد جنبك.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get scanSceneWaiting => 'بقرا الفاتورة لحظة…';
 
   @override
@@ -11715,6 +11761,38 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String questHint(String name) {
     return 'المس الشاشة عشان $name يقفز، وكمّل لمس عشان يقفز أعلى';
+  }
+
+  @override
+  String get savingsSceneEmpty =>
+      'ما فيه صندوق للحين. افتح أول صندوق وأنا أعدّ معك.';
+
+  @override
+  String get aiSceneWaiting => 'أحلل حركاتك وأكتب لك التقرير، لحظة…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return 'سجلت $count من 3 مصاريف. كمّل وأنا أحللها معك.';
+  }
+
+  @override
+  String get aiSceneResult => 'التقرير جاهز. هذا أهم ما لقيته.';
+
+  @override
+  String get nearbySceneEmpty =>
+      'ما فيه شي قريب منك الحين. حدّد موقعك وأنا أدوّر.';
+
+  @override
+  String nearbySceneResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لقيت $count محل قريب منك.',
+      few: 'لقيت $count محلات قريبة منك.',
+      two: 'لقيت محلين قريبين منك.',
+      one: 'لقيت محل واحد قريب منك.',
+    );
+    return '$_temp0';
   }
 
   @override

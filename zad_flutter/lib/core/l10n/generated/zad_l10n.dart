@@ -13676,6 +13676,66 @@ abstract class ZadL10n {
   /// **'أسطورة! {name} طار من الفرحة'**
   String ballVerdict3(String name);
 
+  /// Savings scene: funds loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجمّع صناديقك لحظة…'**
+  String get savingsSceneWaiting;
+
+  /// Savings scene: no funds yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش صندوق. افتح أول صندوق وأنا أعدّ معاك.'**
+  String get savingsSceneEmpty;
+
+  /// Savings scene: funds complete so far.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّصنا {done} من {total} صناديق، كمّل.'**
+  String savingsSceneProgress(int done, int total);
+
+  /// Savings scene: every fund reached its target.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل صناديقك اكتملت. برافو عليكم!'**
+  String get savingsSceneAllDone;
+
+  /// AI scene: the report is being written.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحلّل حركاتك وبكتبلك التقرير، لحظة…'**
+  String get aiSceneWaiting;
+
+  /// AI scene: too few expenses to analyse.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت {count} من 3 مصاريف. كمّل وأنا أحلّلهم معاك.'**
+  String aiSceneEmpty(int count);
+
+  /// AI scene: the report is in.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير جاهز. ده أهم اللي لقيته.'**
+  String get aiSceneResult;
+
+  /// Nearby scene: locating / searching.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدوّر على اللي جنبك لحظة…'**
+  String get nearbySceneWaiting;
+
+  /// Nearby scene: nothing near, or no location yet or no permission.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة قريبة منك دلوقتي. حدّد مكانك وأنا أدوّر.'**
+  String get nearbySceneEmpty;
+
+  /// Nearby scene: shops found within the radius.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{لقيت محل واحد جنبك.} =2{لقيت محلين جنبك.} few{لقيت {count} محلات جنبك.} other{لقيت {count} محل جنبك.}}'**
+  String nearbySceneResult(int count);
+
   /// Scan scene: the AI is reading the receipt.
   ///
   /// In ar, this message translates to:

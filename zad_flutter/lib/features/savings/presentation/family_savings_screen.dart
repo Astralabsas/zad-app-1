@@ -20,6 +20,8 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/savings/data/family_savings_door.dart';
+import 'package:zad/features/savings/presentation/savings_scene.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/campaigns/application/market_season.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -43,6 +45,11 @@ String _seasonName(String? slug, String name) => switch (slug) {
 };
 
 double _num(Object? v) => (v as num?)?.toDouble() ?? 0;
+
+bool _isDone(Map<String, dynamic> fund) {
+  final target = _num(fund['target_amount']);
+  return _num(fund['current_amount']) / (target < 1 ? 1 : target) >= 1;
+}
 
 /// The page.
 class FamilySavingsScreen extends ConsumerWidget {
@@ -192,6 +199,7 @@ class SinkingFundsCard extends ConsumerStatefulWidget {
 class _FundsState extends ConsumerState<SinkingFundsCard> {
   List<Map<String, dynamic>> _funds = const <Map<String, dynamic>>[];
   List<_Season> _seasons = const <_Season>[];
+  bool _loaded = false;
 
   @override
   void initState() {
@@ -213,6 +221,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
     } on Object catch (e) {
       debugPrint('sinking_funds read failed: $e');
     }
+    if (mounted) setState(() => _loaded = true);
     try {
       // Kotlin's getUpcomingSeasonalEvents: the next window of a recurring
       // event, or a one-off's own date, within 90 days.
@@ -285,6 +294,10 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
         '${fund['id']}',
         amount,
       );
+      // A natural break; the pacer and kids mode decide if an ad shows.
+      unawaited(
+        ref.read(interstitialsProvider).atBreak(InterstitialBreak.savingsSaved),
+      );
     } on Object catch (e) {
       debugPrint('sinking fund contribute failed: $e');
     }
@@ -315,9 +328,16 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
       children: <Widget>[
         if (family == null)
           const _Hint('انضم إلى عائلة لتتمكن من المشاركة في التحديات')
-        else if (_funds.isEmpty)
-          const _Hint('لا توجد صناديق تجميع حالياً')
-        else
+        else ...<Widget>[
+          SavingsScene(
+            phase: !_loaded
+                ? SavingsPhase.waiting
+                : _funds.isEmpty
+                ? SavingsPhase.empty
+                : SavingsPhase.result,
+            done: _funds.where(_isDone).length,
+            total: _funds.length,
+          ),
           for (final fund in _funds)
             () {
               final current = _num(fund['current_amount']);
@@ -341,7 +361,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
                         ),
                         if (done)
                           Text(
-                            'تم إنجاز التحدي! 🎉',
+                            'تم إنجاز التحدي!',
                             style: ZadType.labelSmall.copyWith(
                               color: ZadColors.green600,
                             ),
@@ -367,6 +387,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
                 ),
               );
             }(),
+        ],
       ],
     );
   }
@@ -669,7 +690,7 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
                         if (done)
                           Text(
                             badge == null
-                                ? 'تم إنجاز التحدي! 🎉'
+                                ? 'تم إنجاز التحدي!'
                                 : 'كسبت وسام $badge',
                             style: ZadType.labelSmall.copyWith(
                               color: ZadColors.green600,
