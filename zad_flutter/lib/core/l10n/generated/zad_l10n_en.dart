@@ -13,6 +13,12 @@ class ZadL10nEn extends ZadL10n {
   String get appTitle => 'Zad';
 
   @override
+  String get splashSlogan => 'Smart planning for a calm home';
+
+  @override
+  String get splashPrivacy => 'Your data privacy always comes first';
+
+  @override
   String get settingsLanguageSection => 'Language';
 
   @override
@@ -4352,7 +4358,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get petFirstMicHint =>
-      'Try saying: “add an expense of 50” 🎤\nTap here and talk to me';
+      'Try saying: “add an expense of 50”\nTap here and talk to me';
 
   @override
   String get petLinesIdleLogged =>

@@ -13,6 +13,12 @@ class ZadL10nAr extends ZadL10n {
   String get appTitle => 'زاد';
 
   @override
+  String get splashSlogan => 'تدبير ذكي لبيت هادئ';
+
+  @override
+  String get splashPrivacy => 'خصوصية بياناتك أولوية، دائماً';
+
+  @override
   String get settingsLanguageSection => 'اللغة';
 
   @override
@@ -4247,7 +4253,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get petFirstMicHint =>
-      'جرّب تقولي: «ضيف مصروف ٥٠ جنيه» 🎤\nاضغط هنا وكلّمني';
+      'جرّب تقولي: «ضيف مصروف ٥٠ جنيه»\nاضغط هنا وكلّمني';
 
   @override
   String get petLinesIdleLogged =>
@@ -8073,6 +8079,12 @@ class ZadL10nArSa extends ZadL10nAr {
   ZadL10nArSa() : super('ar_SA');
 
   @override
+  String get splashSlogan => 'تدبير ذكي لبيت هادئ';
+
+  @override
+  String get splashPrivacy => 'خصوصية بياناتك أولوية، دائماً';
+
+  @override
   String get languageEnglishPreview =>
       'الإنجليزي للحين ينترجم — شاشات كثير بتظل عربي لين يخلص.';
 
@@ -9248,7 +9260,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get petFirstMicHint =>
-      'جرّب تقول لي: «أضف مصروف ٥٠ ريال» 🎤\nاضغط هنا وكلّمني';
+      'جرّب تقول لي: «أضف مصروف ٥٠ ريال»\nاضغط هنا وكلّمني';
 
   @override
   String get petLinesIdleLogged =>
