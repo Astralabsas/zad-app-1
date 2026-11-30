@@ -1,39 +1,201 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zad/shared/companion/domain/fourth_wall.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:zad/core/data/local/boxes.dart';
+import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 
 void main() {
-  test('poked: nothing under five, then a line, the number past eight', () {
-    expect(FourthWall.poked(4, name: 'زادو'), isNull);
-    expect(FourthWall.poked(5, name: 'زادو'), isNotNull);
-    expect(
-      FourthWall.poked(9, name: 'زادو', rng: math.Random(1)),
-      contains('9'),
-    );
-    expect(FourthWall.poked(12, name: 'زادو'), contains('12'));
+  final l10n = zadL10nArabic;
+  var now = DateTime(2026, 11, 30, 12);
+  var allowed = true;
+
+  ZadFourthWall make({int seed = 1}) => ZadFourthWall(
+    allowed: () => allowed,
+    clock: () => now,
+    random: math.Random(seed),
+  );
+
+  setUp(() {
+    now = DateTime(2026, 11, 30, 12);
+    allowed = true;
   });
 
-  test('back: six hours to two days, in hours or as a day', () {
-    expect(FourthWall.back(const Duration(hours: 5)), isNull);
-    expect(FourthWall.back(const Duration(hours: 7)), contains('7'));
-    expect(FourthWall.back(const Duration(hours: 30)), contains('يوم'));
-    // Two days and more is the sleep moment's.
-    expect(FourthWall.back(const Duration(hours: 48)), isNull);
+  String? tap(ZadFourthWall w, {int count = 5, bool reduced = false}) =>
+      w.lineFor(
+        FourthWallEvent.repeatedPetTap,
+        l10n: l10n,
+        count: count,
+        reducedMotion: reduced,
+      );
+
+  test('repeated taps: nothing under five, a line from five', () {
+    final w = make();
+    expect(tap(w, count: 4), isNull);
+    expect(tap(w), isNotNull);
+  });
+
+  test('gap: a second line inside 90 seconds is held back', () {
+    final w = make();
+    expect(tap(w), isNotNull);
+    now = now.add(const Duration(seconds: 89));
+    expect(tap(w), isNull);
+    now = now.add(const Duration(seconds: 1));
+    expect(tap(w), isNotNull);
+  });
+
+  test('max three a session, across events', () {
+    final w = make();
+    for (var i = 0; i < 3; i++) {
+      expect(w.lineFor(FourthWallEvent.longIdle, l10n: l10n), isNotNull);
+      now = now.add(const Duration(minutes: 5));
+    }
+    expect(w.lineFor(FourthWallEvent.pointAtAction, l10n: l10n), isNull);
+    expect(w.spoken, 3);
+  });
+
+  test('a line never repeats the last one of its event', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final w = make(seed: seed);
+      final a = w.lineFor(FourthWallEvent.longIdle, l10n: l10n);
+      now = now.add(const Duration(minutes: 5));
+      final b = w.lineFor(FourthWallEvent.longIdle, l10n: l10n);
+      expect(b, isNot(a));
+      now = DateTime(2026, 11, 30, 12);
+    }
+  });
+
+  test('off flag, reduced motion and kids mode (allowed false) are silent', () {
+    final w = make();
+    allowed = false;
+    expect(tap(w), isNull);
+    allowed = true;
+    expect(tap(w, reduced: true), isNull);
+    // Silence did not use up the gap or the cap.
+    expect(tap(w), isNotNull);
+  });
+
+  test('away: six hours to two days, in hours or as a day', () {
+    String? away(int h) => make().lineFor(
+      FourthWallEvent.awayHours,
+      l10n: l10n,
+      away: Duration(hours: h),
+    );
+    expect(away(5), isNull);
+    expect(away(7), contains('7'));
+    expect(away(30), isNotNull);
+    expect(away(48), isNull);
   });
 
   test('the clock: the small hours and dawn speak, the day does not', () {
-    expect(FourthWall.clock(2, rng: math.Random(0)), isNotNull);
-    expect(FourthWall.clock(5), isNotNull);
+    String? at(int h) =>
+        make().lineFor(FourthWallEvent.clockHour, l10n: l10n, hour: h);
+    expect(at(2), contains('2'));
+    expect(at(5), isNotNull);
     for (final h in <int>[7, 12, 18, 23]) {
-      expect(FourthWall.clock(h), isNull);
+      expect(at(h), isNull);
     }
   });
 
-  test('the paywall line never pushes a price', () {
-    for (var i = 0; i < 6; i++) {
-      final line = FourthWall.paywall(name: 'زادو', rng: math.Random(i));
-      expect(line, isNot(matches(RegExp(r'\d'))));
+  test('paywall: not held by the gap or cap, still silenced by off', () {
+    final w = make();
+    for (var i = 0; i < 3; i++) {
+      expect(w.lineFor(FourthWallEvent.longIdle, l10n: l10n), isNotNull);
+      now = now.add(const Duration(minutes: 5));
     }
+    final line = w.lineFor(FourthWallEvent.paywall, l10n: l10n, name: 'زادو');
+    expect(line, isNotNull);
+    expect(line, isNot(matches(RegExp(r'\d'))));
+    allowed = false;
+    expect(w.lineFor(FourthWallEvent.paywall, l10n: l10n), isNull);
+  });
+
+  test('no line carries an emoji', () {
+    final emoji = RegExp(
+      r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
+      unicode: true,
+    );
+    for (final e in FourthWallEvent.values) {
+      for (var seed = 0; seed < 6; seed++) {
+        final line = make(seed: seed).lineFor(
+          e,
+          l10n: l10n,
+          name: 'زادو',
+          count: 9,
+          away: const Duration(hours: 10),
+          hour: 2,
+        );
+        expect(line, isNotNull);
+        expect(line, isNot(matches(emoji)));
+      }
+    }
+  });
+
+  group('provider', () {
+    late Directory dir;
+    late Box<String> device;
+
+    setUpAll(() async {
+      dir = Directory.systemTemp.createTempSync('fw_');
+      Hive.init(dir.path);
+      device = await Hive.openBox<String>('fw_device');
+    });
+
+    ProviderContainer container({bool kids = false}) {
+      final c = ProviderContainer(
+        overrides: [
+          localStoreProvider.overrideWithValue(
+            ZadLocalStore(
+              outbox: device,
+              transactions: device,
+              documents: device,
+              chat: device,
+              inventory: device,
+              shopping: device,
+              pharmacy: device,
+              subscriptions: device,
+              device: device,
+            ),
+          ),
+          kidsModeActiveProvider.overrideWithValue(kids),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    setUp(() => device.clear());
+
+    test('on by default, off persists, kids mode silences', () async {
+      final c = container();
+      expect(c.read(fourthWallEnabledProvider), isTrue);
+      expect(
+        c
+            .read(zadFourthWallProvider)
+            .lineFor(FourthWallEvent.longIdle, l10n: l10n),
+        isNotNull,
+      );
+      c.read(fourthWallEnabledProvider.notifier).set(enabled: false);
+      expect(device.get('fourth_wall_enabled'), 'false');
+      expect(container().read(fourthWallEnabledProvider), isFalse);
+      expect(
+        c
+            .read(zadFourthWallProvider)
+            .lineFor(FourthWallEvent.pointAtAction, l10n: l10n),
+        isNull,
+      );
+      await device.clear();
+      expect(
+        container(kids: true)
+            .read(zadFourthWallProvider)
+            .lineFor(FourthWallEvent.longIdle, l10n: l10n),
+        isNull,
+      );
+    });
   });
 }
