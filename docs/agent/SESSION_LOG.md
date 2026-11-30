@@ -1172,3 +1172,10 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 ## ٢٠٢٦-١١-٢٩ — P3.8 (جزئي): فترات الشرا ووعد الـ٤٨ ساعة
 
 - `_shared/or/purchaseIntervals.ts` + `zad_pantry_purchase_signals` (`20261129180000`) + `stock[].purchase_48h` في لقطة zad-brain. الوعد بس لو MAPE المقاس للصنف ≤ ٠٫٢٥ وفترات ≥ ٤. تست deno ٧ (backtest صناعي: الوسيط أدق من آخر فترة والمتوسط) وتست SQL (بيقع لو شرط `source='purchase'` اتشال). **لسه:** قياس على الإنتاج مقابل P0.6، `zad_view_house` + شاشة (P3.8b)، أعمار الأفراد (قرار).
+
+## ٢٠٢٦-١١-٣٠ — المحاكي السحابي والتحقق البصري، وحلم المالك
+
+- #877: التست `visual_check_test` كان ناقصه `wireZad()` (كان بيرمي `LateInitializationError`). #878: قفل Gradle daemons قبل المحاكي. المحاكي لسه بيقع (`device offline`)، فبطّلنا نعتمد عليه.
+- #879 + الفرع `fix/screens-png-test`: `screens-png.yml` بيطلّع PNGs من widget test في ~٣ دقايق، نجح (run 46332385834). الصور بتبيّن الشخصية مقصوصة في الرئيسية وموجودة في عيلتي.
+- **درس:** `GITHUB_TOKEN` بتاع الكودسبيس مابيشغّلش workflows (403). محتاج توكن فيه Actions R/W يدّيه المالك ويمسحه بعدها.
+- حلم المالك وتشخيصه اتسجّلوا في `ZAD_DREAM_BRIEF.md`. الشغل الجاي: مراجعة الشاشات وترتيب شرايح لتوصيل الواجهة بالباك إند، بموافقة المالك على الترتيب.
