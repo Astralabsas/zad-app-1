@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
@@ -74,12 +75,9 @@ class RecipesView extends ConsumerWidget {
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,
       stateLine: stateLine,
-      scene: (loop) => ChefWorldScene(loop, cooking: view.isAsking),
-      zado: ZadWorldZado(
-        left: 24,
-        top: 64,
-        size: 128,
-        state: view.isAsking
+      stage: ChefKitchenStage(
+        cooking: view.isAsking,
+        mood: view.isAsking
             ? CompanionState.focused
             : !hasStock
             ? CompanionState.hungry
@@ -354,23 +352,62 @@ class _RecipeCard extends ConsumerWidget {
     final currency = ref.watch(
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
-    return ZadWorldCard(
+    return ZadCard(
       onTap: () => unawaited(showRecipeSheet(context, recipe)),
-      child: Row(
+      padding: EdgeInsets.zero,
+      radius: ZadRadii.cardLarge,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _Dish(recipe: recipe, size: 48),
-          const SizedBox(width: ZadSpacing.md),
-          Expanded(
+          // Picture first: the dish's photo, or its drawing on the chef's
+          // gradient, with the one fact that decides dinner on top of it.
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(ZadRadii.cardLarge),
+            ),
+            child: SizedBox(
+              height: 132,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  _DishPhoto(recipe: recipe),
+                  PositionedDirectional(
+                    top: ZadSpacing.sm,
+                    start: ZadSpacing.sm,
+                    child: _Completeness(recipe: recipe, onPhoto: true),
+                  ),
+                  if (recipe.day case final day?)
+                    PositionedDirectional(
+                      top: ZadSpacing.sm,
+                      end: ZadSpacing.sm,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ZadWorldColors.chef,
+                          borderRadius: BorderRadius.circular(ZadRadii.chip),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ZadSpacing.sm,
+                            vertical: ZadSpacing.xs,
+                          ),
+                          child: Text(
+                            context.l10n.recipesWeekDay(day),
+                            style: ZadType.labelSmall.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(ZadSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                if (recipe.day case final day?)
-                  Text(
-                    context.l10n.recipesWeekDay(day),
-                    style: ZadType.labelSmall.copyWith(
-                      color: ZadWorldColors.chef,
-                    ),
-                  ),
                 Text(
                   recipe.name,
                   maxLines: 2,
@@ -392,19 +429,56 @@ class _RecipeCard extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: ZadSpacing.sm),
-          _Completeness(recipe: recipe),
         ],
       ),
     );
   }
 }
 
-/// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.
-class _Completeness extends StatelessWidget {
+/// The card's picture: the photograph, or the drawn dish on a warm gradient.
+class _DishPhoto extends StatelessWidget {
   const new({required this.recipe});
 
   final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final glyph = DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[ZadWorldColors.chef, Color(0xFFFF9A5C)],
+        ),
+      ),
+      child: Center(
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(ZadSpacing.md),
+            child: dishArt(recipe.name, 64),
+          ),
+        ),
+      ),
+    );
+    final url = recipe.imageUrl ?? recipe.thumbUrl;
+    return url == null
+        ? glyph
+        : ZadNetworkImage(url, fit: BoxFit.cover, fallback: glyph);
+  }
+}
+
+/// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.
+class _Completeness extends StatelessWidget {
+  const new({required this.recipe, this.onPhoto = false});
+
+  final Recipe recipe;
+
+  /// Sits on a picture: a white plate under the tint so it stays readable.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +487,7 @@ class _Completeness extends StatelessWidget {
     final l = context.l10n;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: onPhoto ? Colors.white : color.withValues(alpha: 0.10),
         shape: zadSquircle(ZadRadii.chip),
       ),
       child: Padding(
