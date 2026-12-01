@@ -12,7 +12,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
-import 'package:zad/core/design/components/zad_sheet_hero.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -161,16 +161,8 @@ Future<void> showBrokeModeDialog(
         // still say so.
         final zero = RegExp(r'^[0٠]+([.,][0٠]*)?$').hasMatch(text);
         final ok = text.isEmpty || parsed != null || zero;
-        return AlertDialog(
-          icon: ZadSheetHero.compactIn(c)
-              ? const SizedBox.shrink()
-              : ZadHeroArt(
-                  art: ZadArt.icon(ZadIconArt.coin, size: 64),
-                  size: 72,
-                ),
-          iconPadding: ZadSheetHero.compactIn(c)
-              ? const EdgeInsets.fromLTRB(24, 24, 24, 0)
-              : null,
+        return ZadHeroDialog(
+          art: ZadArt.icon(ZadIconArt.coin, size: 64),
           scrollable: true,
           title: const Text('وضع الطوارئ'),
           content: Column(
@@ -492,16 +484,8 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
         final cap = fields[0];
         final parsed = parseMoneyInput(cap.text);
         final valid = parsed != null && parsed >= 1;
-        return AlertDialog(
-          icon: ZadSheetHero.compactIn(c)
-              ? const SizedBox.shrink()
-              : ZadHeroArt(
-                  art: ZadArt.icon(ZadIconArt.star, size: 64),
-                  size: 72,
-                ),
-          iconPadding: ZadSheetHero.compactIn(c)
-              ? const EdgeInsets.fromLTRB(24, 24, 24, 0)
-              : null,
+        return ZadHeroDialog(
+          art: ZadArt.icon(ZadIconArt.star, size: 64),
           scrollable: true,
           title: const Text('تحدي ٣٠ يوم توفير'),
           content: Column(
@@ -574,10 +558,8 @@ double? _averageDailySpend(WidgetRef ref, ModesController controller) {
 Future<void> _confirmStop(BuildContext context, WidgetRef ref) async {
   final ok = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
-      icon: ZadSheetHero.compactIn(c)
-          ? null
-          : ZadHeroArt(art: ZadArt.icon(ZadIconArt.flame, size: 64), size: 72),
+    builder: (c) => ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.flame, size: 64),
       scrollable: true,
       title: const Text('توقف التحدي؟'),
       content: const Text(

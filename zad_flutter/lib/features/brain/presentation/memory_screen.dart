@@ -14,6 +14,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -70,10 +71,8 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
   }) async =>
       await showDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          icon: ZadSheetHero.compactIn(dialogContext)
-              ? null
-              : ZadHeroArt(art: ZadArt.icon(art, size: 64), size: 72),
+        builder: (dialogContext) => ZadHeroDialog(
+          art: ZadArt.icon(art, size: 64),
           scrollable: true,
           title: Text(title),
           content: Text(body),

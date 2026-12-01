@@ -12,6 +12,7 @@ import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -114,8 +115,9 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
   ) async {
     final agreed = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        icon: familyDialogHero(dialog, ZadIconArt.pin),
+      builder: (dialog) => ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.pin, size: 64),
+        tint: ZadWorldColors.family,
         scrollable: true,
         title: const Text('مشاركة دخولك وخروجك'),
         content: Text(locationDisclosure(_aliasOf(ref, share.viewerId))),
@@ -1143,8 +1145,9 @@ class FamilyChatConsentStrip extends ConsumerWidget {
     if (on) {
       final agreed = await showDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          icon: familyDialogHero(dialog, ZadIconArt.chat),
+        builder: (dialog) => ZadHeroDialog(
+          art: ZadArt.icon(ZadIconArt.chat, size: 64),
+          tint: ZadWorldColors.family,
           scrollable: true,
           title: const Text('زاد يقرا رسايلك؟'),
           content: const Text(chatReadingDisclosure),

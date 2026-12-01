@@ -1,6 +1,6 @@
-/// The family screens' pictures (E25): the head of a dialog, the little row
-/// that stands where a list is still on its way, and the line with a drawing
-/// that replaces a bare "nothing here".
+/// The family screens' pictures (E25): the little row that stands where a list
+/// is still on its way, and the line with a drawing that replaces a bare
+/// "nothing here". Dialog heads are `ZadHeroDialog`.
 library;
 
 import 'package:flutter/material.dart';
@@ -13,19 +13,6 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
-
-/// A dialog's picture, for `AlertDialog.icon`. Null with the keyboard up or
-/// on a short screen: the fields and buttons get the room.
-///
-/// [context] must be the one above the dialog, which still sees the
-/// keyboard's inset.
-Widget? familyDialogHero(
-  BuildContext context,
-  ZadIconArt art, {
-  Color tint = ZadWorldColors.family,
-}) => ZadSheetHero.compactIn(context)
-    ? null
-    : ZadHeroArt(art: ZadArt.icon(art, size: 64), size: 72, tint: tint);
 
 /// The family's data is still being read.
 class FamilyLoading extends StatelessWidget {

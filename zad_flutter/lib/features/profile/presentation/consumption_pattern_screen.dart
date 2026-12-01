@@ -18,6 +18,7 @@ import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_scene.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -358,10 +359,8 @@ class _CycleDialogState extends State<_CycleDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      icon: ZadSheetHero.compactIn(context)
-          ? null
-          : ZadHeroArt(art: ZadArt.icon(ZadIconArt.repeat, size: 64), size: 72),
+    return ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.repeat, size: 64),
       scrollable: true,
       title: Text(l.patternEditTitle(widget.item)),
       content: TextField(

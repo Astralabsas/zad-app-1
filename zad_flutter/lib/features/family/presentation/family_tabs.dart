@@ -10,6 +10,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
@@ -471,12 +472,9 @@ class FamilyMembersTab extends ConsumerWidget {
   }) async {
     final sure = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        icon: familyDialogHero(
-          c,
-          sole ? ZadIconArt.trash : ZadIconArt.house,
-          tint: ZadColors.terracottaRust,
-        ),
+      builder: (c) => ZadHeroDialog(
+        art: ZadArt.icon(sole ? ZadIconArt.trash : ZadIconArt.house, size: 64),
+        tint: ZadColors.terracottaRust,
         scrollable: true,
         title: Text(sole ? 'حذف العائلة نهائياً' : 'تأكيد المغادرة'),
         content: Text(
@@ -992,12 +990,9 @@ class _MemberSheet extends ConsumerWidget {
               onPressed: () async {
                 final sure = await showDialog<bool>(
                   context: context,
-                  builder: (c) => AlertDialog(
-                    icon: familyDialogHero(
-                      c,
-                      ZadIconArt.person,
-                      tint: ZadColors.terracottaRust,
-                    ),
+                  builder: (c) => ZadHeroDialog(
+                    art: ZadArt.icon(ZadIconArt.person, size: 64),
+                    tint: ZadColors.terracottaRust,
                     scrollable: true,
                     title: Text('تشيل ${member.alias} من العيلة؟'),
                     actions: <Widget>[
@@ -1422,12 +1417,9 @@ class _KidCard extends ConsumerWidget {
     final amount = await showFieldDialog<double>(
       context: context,
       initial: const <String>[''],
-      builder: (dialogContext, fields) => AlertDialog(
-        icon: familyDialogHero(
-          dialogContext,
-          ZadIconArt.coin,
-          tint: ZadColors.mustardOchre,
-        ),
+      builder: (dialogContext, fields) => ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.coin, size: 64),
+        tint: ZadColors.mustardOchre,
         scrollable: true,
         title: Text('مصروف لـ${child.alias}'),
         content: TextField(
@@ -1859,8 +1851,9 @@ class FamilyGoalsTab extends ConsumerWidget {
     final controller = ref.read(familyLifeControllerProvider.notifier);
     final approve = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        icon: familyDialogHero(c, ZadIconArt.jar),
+      builder: (c) => ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.jar, size: 64),
+        tint: ZadWorldColors.family,
         scrollable: true,
         title: Text('${s.emoji} ${s.title}'.trim()),
         content: Column(

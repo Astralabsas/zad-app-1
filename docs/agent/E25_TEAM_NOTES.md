@@ -21,7 +21,7 @@
 - **B4:** `brain/presentation/{memory_screen(545),staff_screen(180),agent_action_log_screen(260),brain_health_screen(495),guard_events_screen(224),profile_sheet(314),why_changed_sheet(229)}`، `intelligence/presentation/executive_dossier_sheet(327)`، `family/presentation/parent_report_*`، `goals/presentation/life_goal_picker_sheet(319)`، `modes/presentation/modes_cards(582)`
 
 ## اللي اتعرف
-- (B4) **فخ:** `icon: compact ? null : hero` مع `scrollable: true` في ديالوج فيه `TextField` بيضيّع التركيز أول ما الكيبورد يطلع (أبناء الديالوج بيتزحزحوا؛ اتأكد بتست). خلّي الخانة موجودة: `SizedBox.shrink()` + `iconPadding: EdgeInsets.fromLTRB(24, 24, 24, 0)` (مثال: `modes_cards`). ديالوجات B2/B3 اللي فيها حقول محتاجة مراجعة.
+- ديالوج فيه رسمة رأس: استعمل `ZadHeroDialog(art:, tint:, title:, ...)` (`core/design/components/zad_hero_dialog.dart`)، ومعاه `scrollable: true`. ماتبنيش `AlertDialog.icon` بإيدك: لو اتقلبت `null` والكيبورد بيطلع، الحقل بيضيّع تركيزه. التست: `test/core/design/dialog_focus_test.dart`. ولا تستعمل الودجت جوه `Scaffold.body` (الكيبورد مابيبانش فيه).
 - (B4) `CompanionOrb` مابيقراش تقليل الحركة لوحده: ابعت `animated: !MediaQuery.disableAnimationsOf(context)`.
 - (B4) خلّي `ZadIdleMotion.loops = true` في تست الشكل عشان تقليل الحركة هو اللي يتختبر (مثال: `test/features/brain/brain_visual_test.dart`).
 
@@ -51,7 +51,6 @@
 - (B3) `core/design/components/zad_art_loading.dart` = `ZadArtLoading(art:)`: حالة تحميل مرسومة جاهزة بدل `CircularProgressIndicator`، ومن غير نص جديد.
 - (B3) `ZadAppearOnEntry` مابيحترمش تقليل الحركة؛ لأي دخول جديد استعمل `ZadScene` (للـbox بس، مش حوالين scrollable).
 - (B3) `Center(child: ZadSheetHero(art: ...))` من غير عنوان = رسمة رأس بتصغر لوحدها على الشاشة القصيرة. جوه `Scaffold.body` الكيبورد مابيبانش في `viewInsets`.
-- (B3) في الديالوج: `icon: ZadSheetHero.compactIn(dialogContext) ? null : ZadHeroArt(...)` ومعاه `scrollable: true`.
 - (B3) شاشات حسابي الفرعية نصها مكتوب في الكود وبعض تستاتها من غير l10n delegates: ماتضيفش `context.l10n` فيها. التست الكامل للنمط: `test/features/profile/profile_visual_test.dart` (`ProviderScope(retry: (_, _) => null)` عشان حالة الخطأ).
 
 ## الناقص في E9/E10/E11/E13 (حصر الكشّاف ٢٠٢٦-١٢-٠١)

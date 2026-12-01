@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -18,7 +19,6 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/chore_inputs.dart';
-import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
@@ -232,8 +232,9 @@ class _ChorePreferenceDialogState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      icon: familyDialogHero(context, ZadIconArt.calendar),
+    return ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.calendar, size: 64),
+      tint: ZadWorldColors.family,
       title: Text(l.chorePrefsTitle),
       content: SingleChildScrollView(
         child: Column(

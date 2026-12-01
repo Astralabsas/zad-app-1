@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -481,16 +482,11 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     unawaited(
       showDialog<void>(
         context: context,
-        builder: (c) => AlertDialog(
-          icon: ZadSheetHero.compactIn(c)
-              ? null
-              : ZadHeroArt(
-                  art: ZadArt.icon(
-                    ok ? ZadIconArt.receipt : ZadIconArt.wrench,
-                    size: 64,
-                  ),
-                  size: 72,
-                ),
+        builder: (c) => ZadHeroDialog(
+          art: ZadArt.icon(
+            ok ? ZadIconArt.receipt : ZadIconArt.wrench,
+            size: 64,
+          ),
           scrollable: true,
           title: const Text(
             'اختبار',
