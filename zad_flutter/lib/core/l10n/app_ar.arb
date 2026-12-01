@@ -8064,5 +8064,31 @@
   "familyLoungeBudget": "إجمالي ميزانية العيلة",
   "@familyLoungeBudget": {
     "description": "Living-room card: the family budget total, adults only."
-  }
+  },
+  "memberScoreLabel": "الإنجاز",
+  "@memberScoreLabel": {"description": "Profile: the 0\u2013100% score under the member's picture."},
+  "memberTasksLabel": "المهام",
+  "@memberTasksLabel": {"description": "Profile: chores done of assigned."},
+  "memberTreesLabel": "الأشجار",
+  "@memberTreesLabel": {"description": "Profile: the member's tasbiha trees."},
+  "memberRoleAdmin": "مدير العائلة",
+  "@memberRoleAdmin": {"description": "Profile: role line."},
+  "memberRoleChild": "ابن/ابنة",
+  "@memberRoleChild": {"description": "Profile: role line."},
+  "memberRoleMember": "عضو",
+  "@memberRoleMember": {"description": "Profile: role line."},
+  "familyReportTile": "تقرير العائلة",
+  "@familyReportTile": {"description": "Section tile: builds the administrator's PDF."},
+  "familyAddWho": "مين هتضيف؟",
+  "@familyAddWho": {"description": "Add sheet: heading over the kind picker."},
+  "familyAddKindDad": "أب",
+  "@familyAddKindDad": {"description": "Add sheet: kind."},
+  "familyAddKindMom": "أم",
+  "@familyAddKindMom": {"description": "Add sheet: kind."},
+  "familyAddKindSon": "ابن",
+  "@familyAddKindSon": {"description": "Add sheet: kind."},
+  "familyAddKindDaughter": "بنت",
+  "@familyAddKindDaughter": {"description": "Add sheet: kind."},
+  "familyAddKindElder": "جد أو جدة",
+  "@familyAddKindElder": {"description": "Add sheet: kind."}
 }

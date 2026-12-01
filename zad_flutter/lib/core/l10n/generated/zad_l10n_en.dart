@@ -8858,4 +8858,43 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyLoungeBudget => 'Family budget total';
+
+  @override
+  String get memberScoreLabel => 'Done';
+
+  @override
+  String get memberTasksLabel => 'Chores';
+
+  @override
+  String get memberTreesLabel => 'Trees';
+
+  @override
+  String get memberRoleAdmin => 'Family admin';
+
+  @override
+  String get memberRoleChild => 'Child';
+
+  @override
+  String get memberRoleMember => 'Member';
+
+  @override
+  String get familyReportTile => 'Family report';
+
+  @override
+  String get familyAddWho => 'Who are you adding?';
+
+  @override
+  String get familyAddKindDad => 'Dad';
+
+  @override
+  String get familyAddKindMom => 'Mom';
+
+  @override
+  String get familyAddKindSon => 'Son';
+
+  @override
+  String get familyAddKindDaughter => 'Daughter';
+
+  @override
+  String get familyAddKindElder => 'Grandparent';
 }

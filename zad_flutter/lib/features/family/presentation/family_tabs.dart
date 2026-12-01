@@ -34,6 +34,7 @@ import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/family/domain/member_score.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -705,6 +706,109 @@ class _StatPill extends StatelessWidget {
   );
 }
 
+/// The top of a profile, the way a social profile opens: the person's own
+/// character large, their name and role, then three figures in a row — the
+/// score ring (0–100%), chores done, trees. No money here, for anyone.
+class _ProfileHeader extends StatelessWidget {
+  const new({
+    required this.member,
+    required this.roster,
+    required this.now,
+    required this.score,
+    required this.trees,
+  });
+
+  final FamilyMember member;
+  final RosterMember? roster;
+  final DateTime now;
+  final MemberScore score;
+  final int trees;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final r = roster;
+    final percent = score.percent;
+    Widget figure(String value, String label) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(value, style: ZadType.titleLarge),
+        Text(
+          label,
+          style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+        ),
+      ],
+    );
+    return Column(
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Stack(
+              alignment: Alignment.center,
+              children: <Widget>[
+                SizedBox(
+                  width: 104,
+                  height: 104,
+                  child: CircularProgressIndicator(
+                    value: (percent ?? 0) / 100,
+                    strokeWidth: 5,
+                    backgroundColor: ZadWorldColors.family.withValues(
+                      alpha: 0.14,
+                    ),
+                    color: ZadWorldColors.family,
+                  ),
+                ),
+                if (r != null)
+                  RosterAvatar(
+                    member: r,
+                    size: 88,
+                    online: rosterIsOnline(r, now),
+                  )
+                else
+                  _avatar(member, size: 80),
+              ],
+            ),
+            const SizedBox(width: ZadSpacing.lg),
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: <Widget>[
+                  figure(
+                    percent == null ? '—' : '$percent٪',
+                    l.memberScoreLabel,
+                  ),
+                  figure('${score.done}/${score.total}', l.memberTasksLabel),
+                  figure('$trees', l.memberTreesLabel),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: ZadSpacing.md),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(member.alias, style: ZadType.headlineMedium),
+              Text(switch (member.role) {
+                FamilyRole.admin => l.memberRoleAdmin,
+                FamilyRole.child => l.memberRoleChild,
+                FamilyRole.member => l.memberRoleMember,
+              }, style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted)),
+              if (r != null)
+                Text(
+                  rosterLastSeenText(context.l10n, r, now),
+                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Kotlin's `MemberDetailSheet`: the member, their figures, done and upcoming
 /// chores, tasbiha trees, and — for a parent looking at a child — spending
 /// limits. An admin also manages the member's role and membership here.
@@ -769,6 +873,11 @@ class _MemberSheet extends ConsumerWidget {
     final isMe = member.userId == viewerUserId;
     final now = ref.read(nowProvider)();
     final roster = ref.watch(familyRosterProvider).value?.byId(member.id);
+    final score = MemberScore.of(
+      member,
+      chores: life.chores,
+      trees: life.trees,
+    );
 
     return DraggableScrollableSheet(
       expand: false,
@@ -778,43 +887,12 @@ class _MemberSheet extends ConsumerWidget {
         controller: scroll,
         padding: const EdgeInsets.all(ZadSpacing.xl),
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              if (roster != null)
-                RosterAvatar(
-                  member: roster,
-                  size: 72,
-                  online: rosterIsOnline(roster, now),
-                )
-              else
-                _avatar(member, size: 64),
-              const SizedBox(width: ZadSpacing.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(member.alias, style: ZadType.headlineMedium),
-                    Text(
-                      switch (member.role) {
-                        FamilyRole.admin => 'مدير العائلة',
-                        FamilyRole.child => 'ابن/ابنة',
-                        FamilyRole.member => 'عضو',
-                      },
-                      style: ZadType.bodyMedium.copyWith(
-                        color: ZadColors.inkMuted,
-                      ),
-                    ),
-                    if (roster != null)
-                      Text(
-                        rosterLastSeenText(context.l10n, roster, now),
-                        style: ZadType.labelSmall.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+          _ProfileHeader(
+            member: member,
+            roster: roster,
+            now: now,
+            score: score,
+            trees: trees.length,
           ),
           if (roster?.householdMemberId != null)
             MemberViewSections(memberId: roster!.householdMemberId!),
@@ -834,7 +912,6 @@ class _MemberSheet extends ConsumerWidget {
                       : '---',
                 ),
               ],
-              _StatItem(label: 'الأشجار', value: '${trees.length}'),
             ],
           ),
           if (viewerIsAdult && !isMe) ...<Widget>[

@@ -3677,5 +3677,18 @@
   "familyLoungeMedicines": "Medicines you can see",
   "familyLoungeChores": "Open chores",
   "familyLoungeAdults": "Adults at home",
-  "familyLoungeBudget": "Family budget total"
+  "familyLoungeBudget": "Family budget total",
+  "memberScoreLabel": "Done",
+  "memberTasksLabel": "Chores",
+  "memberTreesLabel": "Trees",
+  "memberRoleAdmin": "Family admin",
+  "memberRoleChild": "Child",
+  "memberRoleMember": "Member",
+  "familyReportTile": "Family report",
+  "familyAddWho": "Who are you adding?",
+  "familyAddKindDad": "Dad",
+  "familyAddKindMom": "Mom",
+  "familyAddKindSon": "Son",
+  "familyAddKindDaughter": "Daughter",
+  "familyAddKindElder": "Grandparent"
 }

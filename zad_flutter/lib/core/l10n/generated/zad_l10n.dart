@@ -14473,6 +14473,84 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'إجمالي ميزانية العيلة'**
   String get familyLoungeBudget;
+
+  /// Profile: the 0–100% score under the member's picture.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجاز'**
+  String get memberScoreLabel;
+
+  /// Profile: chores done of assigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get memberTasksLabel;
+
+  /// Profile: the member's tasbiha trees.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأشجار'**
+  String get memberTreesLabel;
+
+  /// Profile: role line.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير العائلة'**
+  String get memberRoleAdmin;
+
+  /// Profile: role line.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابن/ابنة'**
+  String get memberRoleChild;
+
+  /// Profile: role line.
+  ///
+  /// In ar, this message translates to:
+  /// **'عضو'**
+  String get memberRoleMember;
+
+  /// Section tile: builds the administrator's PDF.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير العائلة'**
+  String get familyReportTile;
+
+  /// Add sheet: heading over the kind picker.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين هتضيف؟'**
+  String get familyAddWho;
+
+  /// Add sheet: kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'أب'**
+  String get familyAddKindDad;
+
+  /// Add sheet: kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'أم'**
+  String get familyAddKindMom;
+
+  /// Add sheet: kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابن'**
+  String get familyAddKindSon;
+
+  /// Add sheet: kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنت'**
+  String get familyAddKindDaughter;
+
+  /// Add sheet: kind.
+  ///
+  /// In ar, this message translates to:
+  /// **'جد أو جدة'**
+  String get familyAddKindElder;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

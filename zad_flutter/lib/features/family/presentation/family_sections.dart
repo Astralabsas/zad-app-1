@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_report_share.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
 import 'package:zad/features/family/presentation/family_tabs.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -191,6 +192,12 @@ class FamilySectionTiles extends ConsumerWidget {
               showFamilySection(context, s, showFinancials: showFinancials),
             ),
           ),
+      if (isParent)
+        _Tile(
+          art: ZadIconArt.star,
+          label: l.familyReportTile,
+          onTap: () => unawaited(shareFamilyReport(ref, family)),
+        ),
       if (showFinancials) ...<Widget>[
         _Tile(
           art: ZadIconArt.jar,

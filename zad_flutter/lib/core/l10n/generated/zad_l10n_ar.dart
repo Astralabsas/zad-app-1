@@ -8725,6 +8725,45 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyLoungeBudget => 'إجمالي ميزانية العيلة';
+
+  @override
+  String get memberScoreLabel => 'الإنجاز';
+
+  @override
+  String get memberTasksLabel => 'المهام';
+
+  @override
+  String get memberTreesLabel => 'الأشجار';
+
+  @override
+  String get memberRoleAdmin => 'مدير العائلة';
+
+  @override
+  String get memberRoleChild => 'ابن/ابنة';
+
+  @override
+  String get memberRoleMember => 'عضو';
+
+  @override
+  String get familyReportTile => 'تقرير العائلة';
+
+  @override
+  String get familyAddWho => 'مين هتضيف؟';
+
+  @override
+  String get familyAddKindDad => 'أب';
+
+  @override
+  String get familyAddKindMom => 'أم';
+
+  @override
+  String get familyAddKindSon => 'ابن';
+
+  @override
+  String get familyAddKindDaughter => 'بنت';
+
+  @override
+  String get familyAddKindElder => 'جد أو جدة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
