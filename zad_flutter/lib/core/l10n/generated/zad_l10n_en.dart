@@ -8729,4 +8729,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get parentReportEarlier => 'Earlier weeks';
+
+  @override
+  String get morningDigestTitle => 'Morning digest';
+
+  @override
+  String get morningDigestToday => 'Today';
+
+  @override
+  String get morningDigestYesterday => 'Yesterday';
 }
