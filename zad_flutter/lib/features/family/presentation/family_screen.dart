@@ -438,7 +438,8 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           state: waiting ? CompanionState.alert : CompanionState.happy,
         ),
         onRefresh: _refresh,
-        // The emergency call is always one tap away, over the scene.
+        // The emergency call is always one tap away; the title keeps clear.
+        headerEndInset: 56,
         overlay: PositionedDirectional(
           end: ZadSpacing.gutter,
           top: ZadSpacing.md,

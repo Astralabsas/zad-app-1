@@ -87,6 +87,7 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.zado = const ZadWorldZado(),
     this.showBack,
     this.overlay,
+    this.headerEndInset = 0,
     this.onRefresh,
     this.bottomInset = ZadSpacing.xl,
     this.dockHeight = 0,
@@ -144,6 +145,10 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
 
   /// Floats over the scroll.
   final Widget? overlay;
+
+  /// Extra room kept free at the end of the title block, for an [overlay]
+  /// button that floats over it. The title wraps before it.
+  final double headerEndInset;
 
   /// Pull-to-refresh.
   final Future<void> Function()? onRefresh;
@@ -296,10 +301,10 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             ZadSpacing.gutter,
             ZadSpacing.md,
-            ZadSpacing.gutter,
+            ZadSpacing.gutter + widget.headerEndInset,
             0,
           ),
           child: Column(
