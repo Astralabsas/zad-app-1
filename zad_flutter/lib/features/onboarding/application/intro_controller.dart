@@ -30,7 +30,7 @@ final introSeenProvider = NotifierProvider<IntroController, bool>(
   IntroController.new,
 );
 
-/// True once the launch moment («زاد» with the carrot and Zado) has played on
+/// True once the launch moment (the waving Zado and «زاد») has played on
 /// this phone. Same `device` box as the introduction, so a sign-out keeps it.
 class SplashSeenController extends Notifier<bool> {
   static const String _key = 'splash_seen';

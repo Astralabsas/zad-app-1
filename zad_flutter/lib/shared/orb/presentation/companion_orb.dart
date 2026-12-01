@@ -71,6 +71,7 @@ class CompanionOrb extends ConsumerStatefulWidget {
     this.onTap,
     this.gaze = Offset.zero,
     this.coverEyes = false,
+    this.waving,
     super.key,
   });
 
@@ -115,6 +116,11 @@ class CompanionOrb extends ConsumerStatefulWidget {
   /// Two hands in the body's colour slide up over the eyes (a spring, about
   /// 450ms) — «مش باصص» while a password is typed.
   final bool coverEyes;
+
+  /// One hand raised in a hello, in the body's colour: the wave's phase in
+  /// cycles (0 and 1 are the same pose), driven by the caller. Null, the
+  /// default, raises nothing.
+  final double? waving;
 
   @override
   ConsumerState<CompanionOrb> createState() => _CompanionOrbState();
@@ -419,6 +425,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
       occasion: occasion,
       look: look,
       animated: widget.animated,
+      waving: widget.waving,
       repaint: Listenable.merge(<Listenable?>[
         _elapsed,
         _colorT,
@@ -519,6 +526,7 @@ class _OrbPainter extends CustomPainter {
     required this.occasion,
     required this.look,
     required this.animated,
+    required this.waving,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
@@ -528,6 +536,7 @@ class _OrbPainter extends CustomPainter {
   final OrbOccasion occasion;
   final CompanionLook? look;
   final bool animated;
+  final double? waving;
 
   static Shader _radial(List<Color> colors, Offset center, double radius) =>
       RadialGradient(colors: colors)
@@ -809,6 +818,7 @@ class _OrbPainter extends CustomPainter {
 
     // 8c. The season's look, also inside the squash.
     _occasionLook(canvas, center, radius, phase);
+    if (waving != null) _wavingHand(canvas, center, radius, sky, deep);
     canvas.restore();
 
     // 8d. حكيم: a gold halo above, three stars circling slowly.
@@ -948,6 +958,39 @@ class _OrbPainter extends CustomPainter {
             ..color = deep.withValues(alpha: 0.7),
         );
     }
+  }
+
+  /// The raised hand: a short arm out of the right side and an open palm
+  /// with its thumb, swinging from the shoulder with [waving].
+  void _wavingHand(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    Color sky,
+    Color deep,
+  ) {
+    final body = Color.lerp(sky, deep, 0.08)!;
+    canvas
+      ..save()
+      ..translate(center.dx + radius * 0.90, center.dy + radius * 0.20)
+      ..rotate(0.70 + 0.28 * math.sin(waving! * 2 * math.pi));
+    for (final (dx, dy, w, h) in <(double, double, double, double)>[
+      (0, -0.26, 0.25, 0.60), // the arm
+      (-0.19, -0.57, 0.17, 0.26), // the thumb
+      (0, -0.64, 0.40, 0.45), // the palm
+    ]) {
+      PlushPainting.limb(
+        canvas,
+        Rect.fromCenter(
+          center: Offset(dx * radius, dy * radius),
+          width: w * radius,
+          height: h * radius,
+        ),
+        body: body,
+        deep: deep,
+      );
+    }
+    canvas.restore();
   }
 
   void _capsuleEye(Canvas canvas, Offset c, double width, double height) {
@@ -1422,7 +1465,8 @@ class _OrbPainter extends CustomPainter {
     if (stageIndex >= CompanionStage.sprout.index) {
       final cheer =
           state == CompanionState.happy || state == CompanionState.celebrating;
-      for (final side in <double>[-1, 1]) {
+      // A waving orb's right hand is the raised one.
+      for (final side in <double>[-1, if (waving == null) 1]) {
         final swing = cheer
             ? 0.5 + 0.35 * math.sin(phase * 4 + (side > 0 ? 0 : math.pi))
             : 0.12 * math.sin(phase + side);
@@ -1495,6 +1539,7 @@ class _OrbPainter extends CustomPainter {
     _accessory(canvas, center, radius);
     _outfit(canvas, center, radius, phase, look!.outfit);
     _occasionLook(canvas, center, radius, phase);
+    if (waving != null) _wavingHand(canvas, center, radius, sky, deep);
   }
 
   /// What floats outside the squash: the sage's halo, the Zs, the sparkles.
@@ -2008,5 +2053,6 @@ class _OrbPainter extends CustomPainter {
       old.accessory != accessory ||
       old.occasion != occasion ||
       old.look != look ||
-      old.animated != animated;
+      old.animated != animated ||
+      old.waving != waving;
 }
