@@ -71,7 +71,7 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// Creates it.
   const new({
     this.size = 56,
-    this.bubbleAbove = false,
+    this.bubbleBeside = false,
     this.onOpenVoice,
     this.gaze = Offset.zero,
     super.key,
@@ -83,8 +83,9 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// Where its eyes look, each axis -1..1; zero faces the customer.
   final Offset gaze;
 
-  /// The bubble opens above it (floating over the bar) instead of below.
-  final bool bubbleAbove;
+  /// The bubble opens beside it, level with its feet (floating over the bar),
+  /// instead of below: above it, it stood on the money card's figure.
+  final bool bubbleBeside;
 
   /// Opens the mic. Given, the pet's very first bubble on this phone sends
   /// the customer to try it, and a tap on that bubble opens it.
@@ -433,24 +434,38 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
               ? spot.localToGlobal(spot.size.center(Offset.zero)).dx <
                     MediaQuery.sizeOf(overlay).width / 2
               : Directionality.of(overlay) == TextDirection.rtl;
+          // Beside the pet it takes only the room left on that side.
+          final beside = widget.bubbleBeside;
+          var maxWidth = _HeaderBubble.width;
+          if (beside && spot is RenderBox && spot.attached && spot.hasSize) {
+            final left = spot.localToGlobal(Offset.zero).dx;
+            final room = growsRight
+                ? MediaQuery.sizeOf(overlay).width - left - spot.size.width
+                : left;
+            maxWidth = (room + _tuck - ZadSpacing.sm).clamp(
+              _HeaderBubble.minWidth,
+              _HeaderBubble.besideWidth,
+            );
+          }
           return Align(
             alignment: AlignmentDirectional.topStart,
             child: CompositedTransformFollower(
               link: _link,
               showWhenUnlinked: false,
-              targetAnchor: widget.bubbleAbove
-                  ? (growsRight ? Alignment.topLeft : Alignment.topRight)
+              targetAnchor: beside
+                  ? (growsRight ? Alignment.bottomRight : Alignment.bottomLeft)
                   : (growsRight ? Alignment.bottomLeft : Alignment.bottomRight),
-              followerAnchor: widget.bubbleAbove
+              followerAnchor: beside
                   ? (growsRight ? Alignment.bottomLeft : Alignment.bottomRight)
                   : (growsRight ? Alignment.topLeft : Alignment.topRight),
-              offset: Offset(
-                0,
-                widget.bubbleAbove ? -ZadSpacing.xs : ZadSpacing.xs,
-              ),
+              offset: beside
+                  ? Offset(growsRight ? -_tuck : _tuck, 0)
+                  : const Offset(0, ZadSpacing.xs),
               child: _HeaderBubble(
                 text: _line,
                 rtl: growsRight,
+                compact: beside,
+                maxWidth: maxWidth,
                 onTap: () => _open(mood),
               ),
             ),
@@ -482,6 +497,9 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
           : 'اتسجّل ✓ يمّ يمّ!',
     );
   }
+
+  /// How far a bubble beside it overlaps the empty edge of its box.
+  double get _tuck => widget.size * 0.1;
 
   Widget _body(CompanionState mood, ZadAnimKind? badge, String name) =>
       Semantics(
@@ -886,7 +904,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                       key: _pet,
                       gaze: _gaze,
                       size: widget.size,
-                      bubbleAbove: true,
+                      bubbleBeside: true,
                       onOpenVoice: widget.onOpenVoice,
                     ),
                   ),
@@ -902,7 +920,21 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
 
 /// The small bubble beside the pet; a tap opens the care sheet.
 class _HeaderBubble extends StatelessWidget {
-  const new({required this.text, required this.rtl, required this.onTap});
+  const new({
+    required this.text,
+    required this.rtl,
+    required this.compact,
+    required this.maxWidth,
+    required this.onTap,
+  });
+
+  static const double width = 230;
+  static const double besideWidth = 200;
+  static const double minWidth = 96;
+
+  /// Smaller type and padding, for the one beside the floating pet.
+  final bool compact;
+  final double maxWidth;
 
   final String text;
   final bool rtl;
@@ -915,11 +947,13 @@ class _HeaderBubble extends StatelessWidget {
     curve: ZadCurves.springy,
     builder: (_, s, child) => Transform.scale(
       scale: s,
-      alignment: rtl ? Alignment.topLeft : Alignment.topRight,
+      alignment: compact
+          ? (rtl ? Alignment.bottomLeft : Alignment.bottomRight)
+          : (rtl ? Alignment.topLeft : Alignment.topRight),
       child: child,
     ),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 230),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: Material(
         color: ZadColors.surface,
         elevation: 3,
@@ -930,16 +964,14 @@ class _HeaderBubble extends StatelessWidget {
           borderRadius: BorderRadius.circular(ZadRadii.card),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZadSpacing.md,
-              vertical: ZadSpacing.sm,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? ZadSpacing.sm : ZadSpacing.md,
+              vertical: compact ? ZadSpacing.xs : ZadSpacing.sm,
             ),
             child: Text(
               text,
-              style: ZadType.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: ZadColors.ink,
-              ),
+              style: (compact ? ZadType.labelMedium : ZadType.bodyMedium)
+                  .copyWith(fontWeight: FontWeight.w600, color: ZadColors.ink),
             ),
           ),
         ),

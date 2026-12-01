@@ -13,6 +13,10 @@
 ///
 /// One ticker drives every loop and only the painter listens to it, so a
 /// running orb repaints its own layer each frame and rebuilds nothing.
+///
+/// A lively one (the scene's) also glances about, hops and waves by itself,
+/// and a [CompanionOrb.jumpTrigger] change makes it jump, wave and throw a
+/// few sparkles. All of it holds still with motion off.
 library;
 
 // One statement per numbered layer reads closer to Kotlin's draw order than
@@ -27,6 +31,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
@@ -34,6 +39,7 @@ import 'package:zad/shared/orb/application/orb_occasion_controller.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/domain/orb_accessory.dart';
 import 'package:zad/shared/orb/domain/orb_occasion.dart';
+import 'package:zad/shared/orb/presentation/orb_life.dart';
 import 'package:zad/shared/orb/presentation/plush_painting.dart';
 
 const Color _bowPink = Color(0xFFFF6FA5);
@@ -72,6 +78,8 @@ class CompanionOrb extends ConsumerStatefulWidget {
     this.gaze = Offset.zero,
     this.coverEyes = false,
     this.waving,
+    this.lively = false,
+    this.jumpTrigger = 0,
     super.key,
   });
 
@@ -121,6 +129,14 @@ class CompanionOrb extends ConsumerStatefulWidget {
   /// cycles (0 and 1 are the same pose), driven by the caller. Null, the
   /// default, raises nothing.
   final double? waving;
+
+  /// Acts alive on its own while idle or happy: a glance to one side, a small
+  /// hop, a hello. Needs [animated] and `ZadIdleMotion.loops`.
+  final bool lively;
+
+  /// A change (not the value) jumps with squash and stretch, waves and throws
+  /// sparkles. Nothing with motion off.
+  final int jumpTrigger;
 
   @override
   ConsumerState<CompanionOrb> createState() => _CompanionOrbState();
@@ -200,6 +216,12 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
     damping: 21.36,
   );
 
+  // ── the jump: squash, leap, land, wave ──
+  late final AnimationController _greet = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+
   int _tapPulse = 0;
 
   @override
@@ -240,9 +262,18 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
         _ticker.stop();
         _blinkLoop?.cancel();
         _elapsed.value = Duration.zero;
+        _greet
+          ..stop()
+          ..value = 0;
       }
     }
     _followGazeAndHands(old);
+    if (old.jumpTrigger != widget.jumpTrigger &&
+        widget.jumpTrigger != 0 &&
+        widget.animated &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) {
+      _greet.forward(from: 0);
+    }
     if (old.blinkTrigger != widget.blinkTrigger && widget.blinkTrigger != 0) {
       unawaited(_doubleBlink());
     }
@@ -288,6 +319,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
     _gazeX.dispose();
     _gazeY.dispose();
     _cover.dispose();
+    _greet.dispose();
     _blinkLoop?.cancel();
     for (final t in _waits) {
       t.cancel();
@@ -340,6 +372,12 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
       await _wait(100);
       if (!mounted) return;
       unawaited(_eyeTo(1));
+      // A lively one blinks twice now and then.
+      if (widget.lively && math.Random().nextInt(4) == 0) {
+        await _wait(120);
+        if (!mounted) return;
+        unawaited(_doubleBlink());
+      }
       _scheduleBlink();
     });
   }
@@ -435,6 +473,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
         _gazeX,
         _gazeY,
         _cover,
+        _greet,
         widget.audioLevel,
       ]),
     );
@@ -498,9 +537,43 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
 
   double get shake => _shake.value;
 
-  /// The eyes' look, each axis -1..1.
-  Offset get gaze =>
-      Offset(_gazeX.value.clamp(-1.0, 1.0), _gazeY.value.clamp(-1.0, 1.0));
+  /// The eyes' look, each axis -1..1; with none asked, the idle glance.
+  Offset get gaze {
+    final asked = Offset(
+      _gazeX.value.clamp(-1.0, 1.0),
+      _gazeY.value.clamp(-1.0, 1.0),
+    );
+    return asked == Offset.zero && _idling ? OrbLife.glance(seconds) : asked;
+  }
+
+  bool get _idling =>
+      widget.lively &&
+      widget.animated &&
+      ZadIdleMotion.loops &&
+      !_asleep &&
+      (widget.state == CompanionState.idle ||
+          widget.state == CompanionState.happy);
+
+  /// The body's rise and squash now: the jump asked for, or the idle hop.
+  OrbPose get pose {
+    if (_greet.isAnimating) return OrbLife.jump(_greet.value / 0.55);
+    return _idling ? OrbLife.idleHop(seconds) : OrbPose.rest;
+  }
+
+  /// The hello now — the caller's, the jump's or the idle one — or null.
+  OrbWave? get wave {
+    final asked = widget.waving;
+    if (asked != null) return (phase: asked, raise: 1);
+    if (_greet.isAnimating) return OrbLife.greetWave(_greet.value);
+    return _idling ? OrbLife.idleWave(seconds) : null;
+  }
+
+  /// 0..1 through the jump's sparkle burst; null outside it.
+  double? get burst {
+    if (!_greet.isAnimating) return null;
+    final t = (_greet.value - 0.12) / 0.7;
+    return t <= 0 || t >= 1 ? null : t;
+  }
 
   /// 0 hands down .. 1 over the eyes (the spring may overshoot a little).
   double get cover => _cover.value.clamp(0.0, 1.1);
@@ -536,6 +609,8 @@ class _OrbPainter extends CustomPainter {
   final OrbOccasion occasion;
   final CompanionLook? look;
   final bool animated;
+
+  /// The caller's wave: held here so a change of it repaints.
   final double? waving;
 
   static Shader _radial(List<Color> colors, Offset center, double radius) =>
@@ -581,13 +656,19 @@ class _OrbPainter extends CustomPainter {
       CompanionState.sleepy => radius * 0.03 * (1 + math.sin(phase)),
       _ => 0.0,
     };
-    final center = canvasCenter + Offset(frame.shake * radius * 0.07, lift);
+    final pose = frame.pose;
+    final rise = lift + pose.dy * radius;
+    final center = canvasCenter + Offset(frame.shake * radius * 0.07, rise);
+    // A character's breath also fills it sideways and up in turn.
+    final swell = persona != null && animated ? frame.breath - 1.015 : 0.0;
     final squashX =
         (1 + (state == CompanionState.speaking ? 0.05 * level : 0.0)) *
-        (persona?.width ?? 1);
+        (persona?.width ?? 1) *
+        (1 - 0.3 * swell);
     final squashY =
         (1 - (state == CompanionState.speaking ? 0.04 * level : 0.0)) *
-        (persona?.height ?? 1);
+        (persona?.height ?? 1) *
+        (1 + 0.3 * swell);
 
     // 1. Ground shadow — thinner as the body lifts.
     if (persona != null) {
@@ -595,11 +676,11 @@ class _OrbPainter extends CustomPainter {
         canvas,
         Offset(canvasCenter.dx, canvasCenter.dy + radius * 1.0),
         radius,
-        lift,
+        rise,
         deep,
       );
     }
-    final shadowW = radius * 1.35 * (1 + lift / (radius * 2));
+    final shadowW = radius * 1.35 * (1 + rise / (radius * 2));
     if (persona == null) {
       canvas.drawOval(
         Rect.fromLTWH(
@@ -661,6 +742,11 @@ class _OrbPainter extends CustomPainter {
     }
 
     canvas.save();
+    // The jump squashes and stretches from the feet.
+    final feet = Offset(center.dx, center.dy + radius * 0.95);
+    canvas.translate(feet.dx, feet.dy);
+    canvas.scale(pose.sx, pose.sy);
+    canvas.translate(-feet.dx, -feet.dy);
     canvas.translate(center.dx, center.dy);
     canvas.scale(squashX, squashY);
     canvas.translate(-center.dx, -center.dy);
@@ -818,7 +904,8 @@ class _OrbPainter extends CustomPainter {
 
     // 8c. The season's look, also inside the squash.
     _occasionLook(canvas, center, radius, phase);
-    if (waving != null) _wavingHand(canvas, center, radius, sky, deep);
+    final wave = frame.wave;
+    if (wave != null) _wavingHand(canvas, center, radius, sky, deep, wave);
     canvas.restore();
 
     // 8d. حكيم: a gold halo above, three stars circling slowly.
@@ -842,6 +929,27 @@ class _OrbPainter extends CustomPainter {
 
     // 9. Celebration: four gold sparkles circling.
     _celebration(canvas, center, radius, phase);
+    _burst(canvas, center, radius);
+  }
+
+  /// The jump's sparkles, flying outward and fading.
+  void _burst(Canvas canvas, Offset center, double radius) {
+    final t = frame.burst;
+    if (t == null) return;
+    final out = Curves.easeOutCubic.transform(t);
+    for (var i = 0; i < 7; i++) {
+      final a = -math.pi + i * math.pi / 6;
+      final at =
+          center +
+          Offset(math.cos(a), math.sin(a)) *
+              (radius * (1.1 + (i.isEven ? 0.75 : 0.5) * out));
+      _sparkle(
+        canvas,
+        at,
+        radius * (i.isEven ? 0.14 : 0.09) * (1 - t * 0.6),
+        (i.isEven ? _crownGold : _heartYellow).withValues(alpha: 1 - t),
+      );
+    }
   }
 
   void _celebration(Canvas canvas, Offset center, double radius, double phase) {
@@ -961,19 +1069,27 @@ class _OrbPainter extends CustomPainter {
   }
 
   /// The raised hand: a short arm out of the right side and an open palm
-  /// with its thumb, swinging from the shoulder with [waving].
+  /// with its thumb, swinging from the shoulder with [wave].
   void _wavingHand(
     Canvas canvas,
     Offset center,
     double radius,
     Color sky,
     Color deep,
+    OrbWave wave,
   ) {
     final body = Color.lerp(sky, deep, 0.08)!;
+    // Coming up and going down, the arm swings from a lower, shorter start.
+    final grown = 0.55 + 0.45 * wave.raise;
     canvas
       ..save()
       ..translate(center.dx + radius * 0.90, center.dy + radius * 0.20)
-      ..rotate(0.70 + 0.28 * math.sin(waving! * 2 * math.pi));
+      ..rotate(
+        0.70 +
+            (1 - wave.raise) * 1.4 +
+            0.28 * math.sin(wave.phase * 2 * math.pi),
+      )
+      ..scale(grown);
     for (final (dx, dy, w, h) in <(double, double, double, double)>[
       (0, -0.26, 0.25, 0.60), // the arm
       (-0.19, -0.57, 0.17, 0.26), // the thumb
@@ -1466,7 +1582,7 @@ class _OrbPainter extends CustomPainter {
       final cheer =
           state == CompanionState.happy || state == CompanionState.celebrating;
       // A waving orb's right hand is the raised one.
-      for (final side in <double>[-1, if (waving == null) 1]) {
+      for (final side in <double>[-1, if (frame.wave == null) 1]) {
         final swing = cheer
             ? 0.5 + 0.35 * math.sin(phase * 4 + (side > 0 ? 0 : math.pi))
             : 0.12 * math.sin(phase + side);
@@ -1511,6 +1627,7 @@ class _OrbPainter extends CustomPainter {
       look: _glance(radius, phase),
       level: level,
       asleep: asleep,
+      iris: deep,
     );
     if (!seed || asleep) {
       PlushPainting.mouth(
@@ -1539,7 +1656,8 @@ class _OrbPainter extends CustomPainter {
     _accessory(canvas, center, radius);
     _outfit(canvas, center, radius, phase, look!.outfit);
     _occasionLook(canvas, center, radius, phase);
-    if (waving != null) _wavingHand(canvas, center, radius, sky, deep);
+    final wave = frame.wave;
+    if (wave != null) _wavingHand(canvas, center, radius, sky, deep, wave);
   }
 
   /// What floats outside the squash: the sage's halo, the Zs, the sparkles.

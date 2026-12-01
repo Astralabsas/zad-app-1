@@ -157,3 +157,4 @@ F3 بعد F6.
 - أي كلام لزادو على الرئيسية يعدّي على `zadFourthWallProvider` (`hold`/`takenFrom`).
 - تطويل أوصاف أدوات العقل بيوقّع `promptBudget_test`.
 - صورة الشاشات محلياً: `flutter test test/visual/screens_png_test.dart --run-skipped --tags screens-png --dart-define=ZAD_SCREENS=true --update-goldens` (الناتج `test/visual/out/`، ماتكمّتوش).
+- (F6) في التستات `ZadIdleMotion.loops = false` من `test/flutter_test_config.dart`: مشهد العالم وزادو واقفين، واللي بيختبر الحركة يشغّلها ويرجّعها بـ`addTearDown`. حركات زادو الذاتية دوال زمن في `shared/orb/presentation/orb_life.dart` (من غير `Timer`).

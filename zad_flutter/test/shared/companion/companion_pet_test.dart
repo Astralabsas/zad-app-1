@@ -557,6 +557,26 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
+  testWidgets('floating, its bubble stands beside it, not over what is above', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await pump(tester, const CompanionFloatingPet());
+    await tester.pump(const Duration(milliseconds: 600));
+    final bubble = tester.getRect(
+      find.byKey(const ValueKey<String>('pet-header-bubble')),
+    );
+    final pet = tester.getRect(find.byType(CompanionOrb));
+    // Level with its feet: nothing of it rises past the pet's own top.
+    expect(bubble.top, greaterThanOrEqualTo(pet.top));
+    expect(bubble.bottom, lessThanOrEqualTo(pet.bottom + 1));
+    expect(bubble.left, greaterThanOrEqualTo(0));
+    expect(bubble.right, lessThanOrEqualTo(360));
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('signed out: no pet at all', (tester) async {
     final container = ProviderContainer(
       overrides: [

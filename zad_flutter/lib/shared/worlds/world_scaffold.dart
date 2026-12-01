@@ -10,6 +10,10 @@
 /// change it here, for all pages. The backdrop rule (a tenth of the world
 /// colour over white, down to the canvas) lives in `ZadWorldColors.tint`.
 ///
+/// In a scene he is alive: he glances about, hops and waves by himself, his
+/// eyes go to a touch on the scene, and a tap on him makes him jump. Reduced
+/// motion and `ZadIdleMotion.loops` off hold all of it still.
+///
 /// The companion is the customer's own (`companionLookProvider`: persona,
 /// stage, outfit); Zado's default look only when none is saved yet. On an
 /// occasion he dresses for it (the orb reads `orbOccasionProvider`) and the
@@ -20,6 +24,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/components/zad_scene.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -168,6 +173,8 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
   );
   Timer? _reactTimer;
   Timer? _lineTimer;
+  Timer? _lookBack;
+  Offset _gaze = Offset.zero;
   bool _waving = false;
   int _blink = 0;
   String? _said;
@@ -175,8 +182,11 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still =
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        !ZadIdleMotion.loops;
     if (still) {
+      _gaze = Offset.zero;
       _loop
         ..stop()
         ..value = 0.25;
@@ -189,8 +199,25 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
   void dispose() {
     _reactTimer?.cancel();
     _lineTimer?.cancel();
+    _lookBack?.cancel();
     _loop.dispose();
     super.dispose();
+  }
+
+  /// His eyes go to a touch on the scene, then back. [to] is from his middle,
+  /// in design-space units.
+  void _lookAt(Offset to) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    setState(() {
+      _gaze = Offset(
+        (to.dx / 90).clamp(-1.0, 1.0),
+        (to.dy / 90).clamp(-1.0, 1.0),
+      );
+    });
+    _lookBack?.cancel();
+    _lookBack = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _gaze = Offset.zero);
+    });
   }
 
   void _tapZado() {
@@ -349,64 +376,75 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             child: SizedBox(
               width: c.maxWidth,
               height: kWorldSceneSize.height * s,
-              child: Stack(
-                // A companion that paints a hair past its box is not cut.
-                clipBehavior: Clip.none,
-                children: <Widget>[
-                  Positioned.fill(
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: ScaledScene(widget.scene!(_loop), s),
+              // It only watches: the touch goes where it was going.
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (e) => _lookAt(
+                  e.localPosition / s -
+                      Offset(z.left + z.size / 2, z.top + z.size / 2),
+                ),
+                child: Stack(
+                  // A companion that paints a hair past its box is not cut.
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: ScaledScene(widget.scene!(_loop), s),
+                        ),
                       ),
                     ),
-                  ),
-                  // The occasion's air: over the painting, under the
-                  // companion and his bubble, and never in a tap's way.
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ZadSlots.worldSeasonLayer(
-                        dark: widget.tone.isDark,
+                    // The occasion's air: over the painting, under the
+                    // companion and his bubble, and never in a tap's way.
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: ZadSlots.worldSeasonLayer(
+                          dark: widget.tone.isDark,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: z.left * s,
-                    top: z.top * s,
-                    child: CompanionOrb(
-                      look: look,
-                      state: _waving ? CompanionState.celebrating : z.state,
-                      size: z.size * s,
-                      animated: !still,
-                      blinkTrigger: _blink,
-                      onTap: widget.onZadoTap == null ? null : _tapZado,
-                    ),
-                  ),
-                  if (_said != null)
                     Positioned(
-                      left: (z.left + z.size * 0.7) * s,
-                      top: (z.top - 6) * s,
-                      width: 190 * s,
-                      child: Directionality(
-                        textDirection: Directionality.of(context),
-                        child: DecoratedBox(
-                          key: const ValueKey<String>('zado-line'),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(ZadSpacing.sm),
-                            child: Text(
-                              _said!,
-                              style: ZadType.labelMedium.copyWith(
-                                color: ZadColors.ink,
+                      left: z.left * s,
+                      top: z.top * s,
+                      child: CompanionOrb(
+                        look: look,
+                        state: _waving ? CompanionState.celebrating : z.state,
+                        size: z.size * s,
+                        animated: !still && ZadIdleMotion.loops,
+                        lively: true,
+                        gaze: _gaze,
+                        blinkTrigger: _blink,
+                        jumpTrigger: _blink,
+                        onTap: widget.onZadoTap == null ? null : _tapZado,
+                      ),
+                    ),
+                    if (_said != null)
+                      Positioned(
+                        left: (z.left + z.size * 0.7) * s,
+                        top: (z.top - 6) * s,
+                        width: 190 * s,
+                        child: Directionality(
+                          textDirection: Directionality.of(context),
+                          child: DecoratedBox(
+                            key: const ValueKey<String>('zado-line'),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(ZadSpacing.sm),
+                              child: Text(
+                                _said!,
+                                style: ZadType.labelMedium.copyWith(
+                                  color: ZadColors.ink,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
