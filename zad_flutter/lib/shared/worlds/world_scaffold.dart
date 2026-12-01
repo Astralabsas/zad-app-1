@@ -11,7 +11,9 @@
 /// colour over white, down to the canvas) lives in `ZadWorldColors.tint`.
 ///
 /// The companion is the customer's own (`companionLookProvider`: persona,
-/// stage, outfit); Zado's default look only when none is saved yet.
+/// stage, outfit); Zado's default look only when none is saved yet. On an
+/// occasion he dresses for it (the orb reads `orbOccasionProvider`) and the
+/// scene takes its atmosphere (`ZadSlots.worldSeasonLayer`).
 library;
 
 import 'dart:async';
@@ -26,8 +28,8 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
-import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/world_links.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
@@ -358,12 +360,20 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
                       ),
                     ),
                   ),
+                  // The occasion's air: over the painting, under the
+                  // companion and his bubble, and never in a tap's way.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: ZadSlots.worldSeasonLayer(
+                        dark: widget.tone.isDark,
+                      ),
+                    ),
+                  ),
                   Positioned(
                     left: z.left * s,
                     top: z.top * s,
                     child: CompanionOrb(
                       look: look,
-                      occasion: OrbOccasion.none,
                       state: _waving ? CompanionState.celebrating : z.state,
                       size: z.size * s,
                       animated: !still,

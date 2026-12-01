@@ -22,6 +22,7 @@ import 'package:zad/features/family/presentation/chore_planning.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/features/family/presentation/morning_digest_card.dart';
 import 'package:zad/features/family/presentation/parent_report_section.dart';
 import 'package:zad/features/family/presentation/school_timetable_editor.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -155,6 +156,7 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
             '${chores.where((c) => c.isCompleted).length}/${chores.length} '
             'منجزة',
           ),
+          const MorningDigestCard(),
           // M5.2: each member's time and taste (an admin: anyone's), and the
           // admin's distribution.
           Wrap(

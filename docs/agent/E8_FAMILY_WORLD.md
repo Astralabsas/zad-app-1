@@ -9,5 +9,5 @@
 - وضع الطفل: القسم مايظهرش لحساب الطفل.
 - تستات: provider بـfake repo (فاضي / صف / أكتر من طفل)، ويجت المشهد، وويجت القسم (يظهر للوالد ويختفي للطفل). `dart format -l 80` و`flutter analyze` EXIT=0 وتستات الملفات اللي لمستها بس. ممنوع build والمحاكي و`flutter test` الكامل. ماتغيّرش `zad_shell.dart:155-164` ولا بار التنقل.
 
-## بعده (مش الآن)
-E8.2: عرض ناتج `zad_family_digest` الصباحي (دلوقتي push بس، ومقفول بـ`ZAD_FAMILY_DIGEST` لحد قرار المالك بعد القياس).
+## E8.2 — موجز الصبح جوه التطبيق
+المواصفة: `docs/agent/E8_2_MORNING_DIGEST.md`. السيرفر: `20261201020000_family_digest_text.sql` (عمودين `title` و`body`، المستخدم يقرا صفوفه بس) والـwiring بيكتبهم مع حجز اليوم. Flutter: `MorningDigestCard` في تاب المهام لأي فرد. مفيش صفوف على الحي لحد ما المالك يفتح `ZAD_FAMILY_DIGEST`.

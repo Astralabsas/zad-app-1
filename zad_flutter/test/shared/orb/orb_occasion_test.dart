@@ -43,7 +43,7 @@ OrbOccasion _read(ActiveCampaign? Function() season) {
 
 void main() {
   test('every occasion on the live table gets the look meant for it', () {
-    // app_campaigns.event_key, all thirteen, 2026-10-11.
+    // Every app_campaigns.event_key.
     const expected = <String, OrbOccasionLook>{
       'ramadan': OrbOccasionLook.lantern,
       'eid_al_fitr': OrbOccasionLook.balloons,
@@ -56,6 +56,7 @@ void main() {
       'new_year': OrbOccasionLook.winterCap,
       'festive_season': OrbOccasionLook.winterCap,
       'winter': OrbOccasionLook.winterCap,
+      'coptic_christmas': OrbOccasionLook.winterCap,
       'white_friday': OrbOccasionLook.none,
       'halloween': OrbOccasionLook.none,
       'autumn': OrbOccasionLook.none,

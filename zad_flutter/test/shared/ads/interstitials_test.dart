@@ -105,6 +105,15 @@ void main() {
     expect(ads.shown, 1);
   });
 
+  test('a finished shopping list is paced like every other break', () async {
+    final i = container.read(interstitialsProvider);
+    now = now.add(const Duration(minutes: 3));
+    expect(await i.atBreak(InterstitialBreak.shoppingDone), isTrue);
+    now = now.add(const Duration(minutes: 1));
+    expect(await i.atBreak(InterstitialBreak.shoppingDone), isFalse);
+    expect(ads.shown, 1);
+  });
+
   test('a savings contribution is paced like every other break', () async {
     final i = container.read(interstitialsProvider);
     now = now.add(const Duration(minutes: 3));

@@ -3637,5 +3637,8 @@
   "proposalsHeroLine": "Nothing counts until you decide",
   "proposalsLoading": "Checking for requests",
   "proposalsLoadingHint": "One moment.",
-  "oblHeroLine": "Add it once and Zad keeps its date in view"
+  "oblHeroLine": "Add it once and Zad keeps its date in view",
+  "morningDigestTitle": "Morning digest",
+  "morningDigestToday": "Today",
+  "morningDigestYesterday": "Yesterday"
 }

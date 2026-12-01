@@ -1,5 +1,5 @@
 -- P2.8 e2e: أقل الجداول اللي موجز الصبح (`runFamilyDigest`) بيلمسها، بنفس أعمدة الإنتاج (backfill_family_tables، pharmacy، family_shares_by_consent،
--- events_ledger، visibility_matrix). السكربت بيحمّل بعده مايجريشن 20261128270000 الحقيقية. Postgres محلي بس — مش الحي أبداً.
+-- events_ledger، visibility_matrix). السكربت بيحمّل بعده مايجريشنز 20261128270000 و20261201020000 الحقيقية. Postgres محلي بس — مش الحي أبداً.
 \set ON_ERROR_STOP on
 do $$ begin
   if exists (select 1 from pg_namespace where nspname in ('storage', 'supabase_functions', 'realtime')) then
@@ -14,6 +14,9 @@ grant anon, authenticated, service_role to authenticator;
 create extension if not exists "uuid-ossp";
 create schema if not exists auth;
 create table auth.users (id uuid primary key);
+-- سياسة قراية السجل (20261201020000) بتستعمل auth.uid().
+create or replace function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid $$;
 grant usage on schema auth to service_role, anon, authenticated;
 grant usage on schema public to anon, authenticated, service_role;
 -- الجداول بعد كده (ومنها zad_family_digest_log من المايجريشن) تتمنح لمفتاح الخدمة أوتوماتيك.

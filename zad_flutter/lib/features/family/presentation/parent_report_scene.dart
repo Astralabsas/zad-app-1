@@ -4,7 +4,8 @@
 ///
 /// Three states: [ParentReportPhase.waiting] while the reports load,
 /// [ParentReportPhase.empty] when none was written yet (the job is weekly),
-/// [ParentReportPhase.ready] once they are in. No ad is drawn here.
+/// [ParentReportPhase.ready] once they are in.
+/// Ad point (E13): none, on purpose (a family report).
 library;
 
 import 'package:flutter/material.dart';

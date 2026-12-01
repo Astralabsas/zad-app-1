@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 PG=${PG_CONTAINER:-zadpg}; DB=${E2E_DB:-t_e2e_family_digest}; PORT=${E2E_PORT:-3902}; REST=${E2E_REST:-zad-e2e-rest-digest}; SECRET=e2e-local-secret-at-least-32-characters-long
 docker exec "$PG" dropdb -U postgres --if-exists "$DB"; docker exec "$PG" createdb -U postgres "$DB"
-for f in supabase/sql/e2e/family_digest_e2e_scaffold.sql supabase/migrations/20261128270000_family_digest_log.sql; do
+for f in supabase/sql/e2e/family_digest_e2e_scaffold.sql supabase/migrations/20261128270000_family_digest_log.sql supabase/migrations/20261201020000_family_digest_text.sql; do
   docker exec -i "$PG" psql -U postgres -d "$DB" -v ON_ERROR_STOP=1 -q < "$f" > /dev/null
 done
 docker rm -f $REST > /dev/null 2>&1 || true

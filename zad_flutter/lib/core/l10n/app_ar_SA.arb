@@ -1164,5 +1164,8 @@
   "proposalsHeroLine": "ما ينحسب شي قبل قرارك",
   "proposalsLoading": "أشيّك على الطلبات",
   "proposalsLoadingHint": "لحظة وحدة.",
-  "oblHeroLine": "سجّله مرة وزاد يذكّرك بموعده"
+  "oblHeroLine": "سجّله مرة وزاد يذكّرك بموعده",
+  "morningDigestTitle": "موجز الصباح",
+  "morningDigestToday": "اليوم",
+  "morningDigestYesterday": "أمس"
 }
