@@ -19,6 +19,8 @@ do $$ begin
 end $$;
 
 \set QUIET 1
+-- the door writes a refusal here; the scratch chain has no commit_intent migration, so the table stands in
+create table if not exists public.zad_guard_events (id bigserial primary key, user_id uuid not null, kind text not null, reason text not null, source text, intent jsonb not null, created_at timestamptz not null default now());
 grant select on public.zad_household_members to authenticated;
 grant select on public.zad_household_traits to authenticated;
 create or replace function pg_temp.check(cond boolean, label text) returns void language plpgsql as $$
