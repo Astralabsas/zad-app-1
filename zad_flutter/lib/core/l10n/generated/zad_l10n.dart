@@ -6707,13 +6707,13 @@ abstract class ZadL10n {
   /// Shopping: empty title.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة التسوق فارغة'**
+  /// **'مفيش ناقص دلوقتي'**
   String get shopEmptyTitle;
 
   /// Shopping: empty guidance.
   ///
   /// In ar, this message translates to:
-  /// **'زاد سيضيف النواقص تلقائياً!'**
+  /// **'ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته'**
   String get shopEmptyBody;
 
   /// Shopping: filter has no rows.
@@ -14011,6 +14011,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'زادو بيقول'**
   String get chefStuckSaid;
+
+  /// Zado's one line on the Home tasbih card, before today's first tasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماسبّحتش النهارده، تعالى نسبّح سوا'**
+  String get tasbihaHomeNudge;
+
+  /// No description provided for @shopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتري اللي ناقصك'**
+  String get shopTitle;
+
+  /// No description provided for @shopSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أمازون وSHEIN وماركتات جنبك، بضغطة'**
+  String get shopSub;
+
+  /// No description provided for @shopOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبه'**
+  String get shopOrder;
+
+  /// No description provided for @shopNearbyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنبك'**
+  String get shopNearbyTitle;
+
+  /// No description provided for @shopKindMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماركت'**
+  String get shopKindMarket;
+
+  /// No description provided for @shopKindPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدلية'**
+  String get shopKindPharmacy;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -1122,5 +1122,17 @@
   "chefStuckWait2": "بيدوّر في كراسة الشيف…",
   "chefStuckWait3": "ثواني والرد جاي، متسيبش الطبخة.",
   "chefStuckWait4": "بيدوق ويظبط الملح…",
-  "chefStuckSaid": "زادو بيقول"
+  "chefStuckSaid": "زادو بيقول",
+  "tasbihaHomeNudge": "ما سبّحت اليوم بعد، تعال نسبّح معًا",
+  "@tasbihaHomeNudge": {
+    "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
+  },
+  "shopTitle": "اشترِ ما ينقصك",
+  "shopSub": "من أمازون وSHEIN ومتاجر قريبة منك، بلمسة",
+  "shopOrder": "اطلبه",
+  "shopNearbyTitle": "قربك",
+  "shopEmptyTitle": "لا ينقصك شيء الآن",
+  "shopEmptyBody": "أضف ما ينقصك إلى قائمة التسوق وسيظهر هنا بصورته",
+  "shopKindMarket": "سوبرماركت",
+  "shopKindPharmacy": "صيدلية"
 }

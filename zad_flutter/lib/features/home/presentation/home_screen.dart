@@ -37,10 +37,9 @@ import 'package:zad/features/home/presentation/coverage_note.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
-import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
-import 'package:zad/features/home/presentation/home_shein_strip.dart';
+import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
@@ -63,6 +62,7 @@ import 'package:zad/shared/budget/data/upcoming_outings.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/budget/domain/event_day_budget.dart';
 import 'package:zad/shared/budget/domain/spend_coverage.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -132,29 +132,13 @@ class HomeScreen extends ConsumerWidget {
         await ref.read(budgetControllerProvider.notifier).refresh(force: true);
       },
       bottomInset: 128,
-      // The first screen (owner, slice 3): the family, زاد's brief, the
-      // money, then what is critically short. Everything else is under
-      // «شوف أكتر».
-      topSlivers: <Widget>[
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            ZadSpacing.gutter,
-            ZadSpacing.lg,
-            ZadSpacing.gutter,
-            0,
-          ),
-          sliver: SliverList(
-            delegate: SliverChildListDelegate(<Widget>[
-              const HomeFamilyStrip(),
-              // «موجز زاد النهارده»: the brain says what matters today.
-              const ZadAppearOnEntry(delayMs: 50, child: DailyBriefCard()),
-              const SizedBox(height: ZadSpacing.lg),
-              _Budget(view: view),
-              const HomeCriticalCard(),
-            ]),
-          ),
-        ),
-      ],
+      onZadoTap: () => onOpenVoice?.call(),
+      zadoLine: () => _zadoLine(context, ref),
+      momentLine: () => _momentLine(context, ref),
+      // The first screen, in the published world's order (owner): the
+      // greeting and the scene (the scaffold's header), the
+      // money, «عوالمك», «النهارده في بيتك», the family and زاد's brief, the
+      // tasbih and the offers. The rest is under «شوف أكتر».
       slivers: <Widget>[
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
@@ -165,6 +149,28 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              _Budget(view: view),
+              const HomeCriticalCard(),
+              const ZadAppearOnEntry(delayMs: 25, child: _WorldsCard()),
+              const SizedBox(height: ZadSpacing.lg),
+              const ZadAppearOnEntry(delayMs: 25, child: HomeTodayCard()),
+              const SizedBox(height: ZadSpacing.lg),
+              const HomeFamilyStrip(),
+              // «موجز زاد النهارده»: the brain says what matters today.
+              const ZadAppearOnEntry(delayMs: 50, child: DailyBriefCard()),
+              const ZadAppearOnEntry(delayMs: 25, child: TasbihaHomeSlot()),
+              ZadAppearOnEntry(
+                delayMs: 30,
+                child: ZadSlots.homeDealsCarousel(
+                  // The occasion's mark beside the title (HOME_REVIEW ٢),
+                  // when its colours read on white.
+                  occasion: switch (ref.watch(homeCampaignProvider)?.campaign) {
+                    final c? when c.readableOnWhite => c,
+                    _ => null,
+                  },
+                ),
+              ),
+              const ZadAppearOnEntry(delayMs: 35, child: HomeShopBlock()),
               HomeSeeMore(children: _more(context, ref)),
             ]),
           ),
@@ -173,8 +179,31 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  /// Everything Home carried before the first screen was cut to the money
-  /// and what is critical, in the same order — behind «شوف أكتر».
+  /// What Zado says on a tap, from the one throttled engine (silent in kids
+  /// mode, when switched off, and with reduced motion).
+  String? _zadoLine(BuildContext context, WidgetRef ref) => ref
+      .read(zadFourthWallProvider)
+      .lineFor(
+        FourthWallEvent.pointAtAction,
+        l10n: context.l10n,
+        reducedMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+      );
+
+  /// A line under the scene, once, for the small hours and the early morning.
+  String? _momentLine(BuildContext context, WidgetRef ref) {
+    final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
+    final hour = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone).hour;
+    return ref
+        .read(zadFourthWallProvider)
+        .lineFor(
+          FourthWallEvent.clockHour,
+          l10n: context.l10n,
+          hour: hour,
+          reducedMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+        );
+  }
+
+  /// Everything else Home carries, in its old order — behind «شوف أكتر».
   List<Widget> _more(BuildContext context, WidgetRef ref) => <Widget>[
     // What waits on the customer comes first: the bank operations
     // (hidden for a child account) and the brain's alert.
@@ -202,45 +231,12 @@ class HomeScreen extends ConsumerWidget {
     const HomeActivationSlot(),
     // 1. Live prices at the top (owner, 2026-11-09).
     ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot()),
-    ZadAppearOnEntry(
-      child: HomeCompanionHeader(
-        onOpenVoice: onOpenVoice ?? () {},
-        onOpenCamera: onOpenCamera ?? () {},
-      ),
-    ),
-    const SizedBox(height: ZadSpacing.lg),
     // The occasion's banner (app_campaigns), when one runs; the
     // balance card already wears the occasion's colours.
     const ZadAppearOnEntry(child: CampaignBannerSlot()),
     // «حكايات زاد», the occasion's story, when it has one.
     const ZadAppearOnEntry(child: CampaignStoriesStrip()),
     const FxExcludedNotice(),
-    // 3. «عوالمك»: every section, drawn in its world's colour.
-    const ZadAppearOnEntry(delayMs: 25, child: _WorldsCard()),
-    const SizedBox(height: ZadSpacing.lg),
-    // 4. «النهارده في بيتك».
-    const ZadAppearOnEntry(delayMs: 25, child: HomeTodayCard()),
-    const SizedBox(height: ZadSpacing.lg),
-    // 5. The tasbih is back on Home (owner, 15/11).
-    const ZadAppearOnEntry(delayMs: 25, child: TasbihaHomeSlot()),
-    // 6. Offers: «عروض على نواقصك» (Shein with its code and the
-    // deals on what the home is short of), the shops near the
-    // customer, then Amazon.
-    ZadAppearOnEntry(
-      delayMs: 30,
-      child: ZadSlots.homeDealsCarousel(
-        // The occasion's mark beside the title (HOME_REVIEW ٢),
-        // when its colours read on white.
-        occasion: switch (ref.watch(homeCampaignProvider)?.campaign) {
-          final c? when c.readableOnWhite => c,
-          _ => null,
-        },
-      ),
-    ),
-    ZadAppearOnEntry(delayMs: 35, child: ZadSlots.homeNearbyStores()),
-    // «تسوق من أمازون»: a card per thing the home is short of.
-    const ZadAppearOnEntry(delayMs: 40, child: HomeAmazonStrip()),
-    const ZadAppearOnEntry(delayMs: 42, child: HomeSheinStrip()),
     // One native ad (owner, 15/11), between two reading sections —
     // never beside a task or a button (owner 11/11). It takes no
     // room until an ad loads, and none for subscribers, kids or

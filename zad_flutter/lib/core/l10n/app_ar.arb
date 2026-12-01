@@ -2899,11 +2899,11 @@
   "@shopPriorityLow": {
     "description": "Shopping priority: low."
   },
-  "shopEmptyTitle": "قائمة التسوق فارغة",
+  "shopEmptyTitle": "مفيش ناقص دلوقتي",
   "@shopEmptyTitle": {
     "description": "Shopping: empty title."
   },
-  "shopEmptyBody": "زاد سيضيف النواقص تلقائياً!",
+  "shopEmptyBody": "ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته",
   "@shopEmptyBody": {
     "description": "Shopping: empty guidance."
   },
@@ -7677,26 +7677,77 @@
   "chefCookExit": "خروج من الطبخ",
   "chefCookIngredients": "جهّز المقادير",
   "chefCookStepOf": "الخطوة {n} من {total}",
-  "@chefCookStepOf": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "@chefCookStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "chefPicksTitle": "اختيارات الشيف",
   "chefPicksSub": "من مخزنك وذوقك وترند النهارده",
   "chefPicksFamily": "على مقاس عيلة من {n}",
-  "@chefPicksFamily": {"placeholders": {"n": {"type": "int"}}},
+  "@chefPicksFamily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "chefPickExpiring": "{items} هيبوظ قريب، الحقه",
-  "@chefPickExpiring": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickExpiring": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickPantry": "عندك {items}",
-  "@chefPickPantry": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickPantry": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickTrend": "ترند النهارده",
   "chefPickTrendItem": "الناس بتشتري {item} النهارده",
-  "@chefPickTrendItem": {"placeholders": {"item": {"type": "String"}}},
+  "@chefPickTrendItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickLiked": "عجبتك قبل كده",
   "chefPickDefault": "اقتراح الشيف النهارده",
   "chefPickMissing": "ناقص: {items}",
-  "@chefPickMissing": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdd": "ضيف {name} لقايمة التسوق",
-  "@chefChipAdd": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdded": "{name} على القايمة",
-  "@chefChipAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefSecretLocked": "اضغط وافتح سر الشيف",
   "chefSecretOpened": "سر الشيف اتفتح",
   "chefStuckButton": "واقف في حاجة؟",
@@ -7712,5 +7763,15 @@
   "chefStuckWait2": "بيدوّر في كراسة الشيف…",
   "chefStuckWait3": "ثواني والرد جاي، متسيبش الطبخة.",
   "chefStuckWait4": "بيدوق ويظبط الملح…",
-  "chefStuckSaid": "زادو بيقول"
+  "chefStuckSaid": "زادو بيقول",
+  "tasbihaHomeNudge": "لسه ماسبّحتش النهارده، تعالى نسبّح سوا",
+  "@tasbihaHomeNudge": {
+    "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
+  },
+  "shopTitle": "اشتري اللي ناقصك",
+  "shopSub": "من أمازون وSHEIN وماركتات جنبك، بضغطة",
+  "shopOrder": "اطلبه",
+  "shopNearbyTitle": "جنبك",
+  "shopKindMarket": "ماركت",
+  "shopKindPharmacy": "صيدلية"
 }

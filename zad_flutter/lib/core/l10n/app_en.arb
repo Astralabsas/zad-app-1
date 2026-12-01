@@ -1247,8 +1247,8 @@
   "shopPriorityHigh": "Urgent",
   "shopPriorityMedium": "Medium",
   "shopPriorityLow": "Low",
-  "shopEmptyTitle": "Your shopping list is empty",
-  "shopEmptyBody": "Zad will add what's running out automatically!",
+  "shopEmptyTitle": "Nothing missing right now",
+  "shopEmptyBody": "Add what you need to the shopping list and it shows up here with its picture",
   "shopFilterEmptyTitle": "Nothing with this priority",
   "shopFilterEmptyBody": "Try another priority.",
   "shopBought": "Bought",
@@ -3502,26 +3502,77 @@
   "chefCookExit": "Leave cooking",
   "chefCookIngredients": "Get the ingredients ready",
   "chefCookStepOf": "Step {n} of {total}",
-  "@chefCookStepOf": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "@chefCookStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "chefPicksTitle": "Chef's picks",
   "chefPicksSub": "From your pantry, your taste and today's trends",
   "chefPicksFamily": "Sized for a household of {n}",
-  "@chefPicksFamily": {"placeholders": {"n": {"type": "int"}}},
+  "@chefPicksFamily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "chefPickExpiring": "{items} will spoil soon, use it up",
-  "@chefPickExpiring": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickExpiring": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickPantry": "You have {items}",
-  "@chefPickPantry": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickPantry": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickTrend": "Trending today",
   "chefPickTrendItem": "Everyone is buying {item} today",
-  "@chefPickTrendItem": {"placeholders": {"item": {"type": "String"}}},
+  "@chefPickTrendItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickLiked": "You liked it before",
   "chefPickDefault": "The chef's pick today",
   "chefPickMissing": "Missing: {items}",
-  "@chefPickMissing": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdd": "Add {name} to the shopping list",
-  "@chefChipAdd": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdded": "{name} is on the list",
-  "@chefChipAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefSecretLocked": "Tap to open the chef's secret",
   "chefSecretOpened": "The chef's secret is open",
   "chefStuckButton": "Stuck on something?",
@@ -3537,5 +3588,15 @@
   "chefStuckWait2": "Looking through the chef's notebook…",
   "chefStuckWait3": "A moment, the answer is coming. Keep an eye on the pot.",
   "chefStuckWait4": "Tasting and adjusting the salt…",
-  "chefStuckSaid": "Zado says"
+  "chefStuckSaid": "Zado says",
+  "tasbihaHomeNudge": "No tasbih yet today, let us say one together",
+  "@tasbihaHomeNudge": {
+    "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
+  },
+  "shopTitle": "Buy what you're missing",
+  "shopSub": "From Amazon, SHEIN and shops near you, in one tap",
+  "shopOrder": "Order it",
+  "shopNearbyTitle": "Near you",
+  "shopKindMarket": "Market",
+  "shopKindPharmacy": "Pharmacy"
 }
