@@ -65,7 +65,10 @@ Future<Uint8List> buildFamilyReportPdf(
   required ByteData font,
   required DateTime issuedOn,
 }) {
-  final doc = pw.Document(title: familyReportTitle, author: 'زاد');
+  final doc = pw.Document(
+    title: familyReportTitle,
+    author: 'زاد', // l10n: data
+  ); // l10n: data
   final date =
       '${issuedOn.year}-${issuedOn.month.toString().padLeft(2, '0')}-'
       '${issuedOn.day.toString().padLeft(2, '0')}';
@@ -83,8 +86,10 @@ Future<Uint8List> buildFamilyReportPdf(
         for (final r in rows) _row(r),
         pw.SizedBox(height: 14),
         _t(
+          // l10n: data-begin
           'النسبة = ما أُنجز من المهام والالتزامات، مع هدف الادخار للكبار '
           'وأشجار التسبيح. لا تقارن بين الأطفال بالمال.',
+          // l10n: data-end
           size: 9,
           color: _muted,
         ),
@@ -122,7 +127,9 @@ pw.Widget _row(FamilyReportRow r) {
         ),
         pw.SizedBox(height: 6),
         _t(
+          // l10n: data-begin
           'المهام ${r.score.done} من ${r.score.total} · الأشجار ${r.trees}',
+          // l10n: data-end
           size: 10,
           color: _muted,
         ),
