@@ -8179,6 +8179,33 @@ class ZadL10nAr extends ZadL10n {
   String get fourthWallDawn3 => 'صباح بدري، أنا جاهز لو إنت جاهز.';
 
   @override
+  String get fourthWallPeek1 => 'بخ! كنت مستخبي ورا حافة الشاشة.';
+
+  @override
+  String get fourthWallPeek2 => 'دورت عليا؟ أنا هنا أهو.';
+
+  @override
+  String get fourthWallPeek3 => 'طلعت من ورا الشاشة، لقيتك لسه قاعد.';
+
+  @override
+  String get fourthWallPetMoved1 => 'هنا؟ ماشي، المنظر من هنا أحلى.';
+
+  @override
+  String get fourthWallPetMoved2 => 'بتنقلني؟ طيب قولّي الأول.';
+
+  @override
+  String get fourthWallPetMoved3 => 'تمام، هقعد هنا وأتفرج عليك.';
+
+  @override
+  String get fourthWallSpendLogged1 => 'شفتك وإنت بتسجل، كده الحساب مظبوط.';
+
+  @override
+  String get fourthWallSpendLogged2 => 'اتسجلت قدامي، برافو عليك.';
+
+  @override
+  String get fourthWallSpendLogged3 => 'كل ما تسجل بفهم بيتك أكتر.';
+
+  @override
   String fourthWallPaywall1(String name) {
     return 'أنا شايفك بتبص على الأسعار، خد وقتك.';
   }
@@ -8524,7 +8551,7 @@ class ZadL10nAr extends ZadL10n {
   String get shopTitle => 'اشتري اللي ناقصك';
 
   @override
-  String get shopSub => 'من أمازون وSHEIN وماركتات جنبك، بضغطة';
+  String get shopSub => 'من أمازون وماركتات جنبك، بضغطة';
 
   @override
   String get shopOrder => 'اطلبه';
@@ -12092,6 +12119,33 @@ class ZadL10nArSa extends ZadL10nAr {
   String get fourthWallDawn3 => 'صباح بدري، أنا جاهز لو أنت جاهز.';
 
   @override
+  String get fourthWallPeek1 => 'بخ! كنت مخبي ورا طرف الشاشة.';
+
+  @override
+  String get fourthWallPeek2 => 'تدور علي؟ هذا أنا هنا.';
+
+  @override
+  String get fourthWallPeek3 => 'طلعت من ورا الشاشة، ولقيتك للحين هنا.';
+
+  @override
+  String get fourthWallPetMoved1 => 'هنا؟ تمام، المنظر من هنا أحلى.';
+
+  @override
+  String get fourthWallPetMoved2 => 'تنقلني؟ طيب قل لي أول.';
+
+  @override
+  String get fourthWallPetMoved3 => 'تمام، بجلس هنا وأتفرج عليك.';
+
+  @override
+  String get fourthWallSpendLogged1 => 'شفتك وأنت تسجل، كذا الحساب مضبوط.';
+
+  @override
+  String get fourthWallSpendLogged2 => 'انسجلت قدامي، كفو.';
+
+  @override
+  String get fourthWallSpendLogged3 => 'كل ما تسجل أفهم بيتك أكثر.';
+
+  @override
   String fourthWallPaywall1(String name) {
     return 'أشوفك تطالع الأسعار، خذ وقتك.';
   }
@@ -12349,7 +12403,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get shopTitle => 'اشترِ ما ينقصك';
 
   @override
-  String get shopSub => 'من أمازون وSHEIN ومتاجر قريبة منك، بلمسة';
+  String get shopSub => 'من أمازون ومتاجر قريبة منك، بلمسة';
 
   @override
   String get shopOrder => 'اطلبه';

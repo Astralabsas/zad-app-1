@@ -1046,6 +1046,15 @@
   "@fourthWallDawn3": {
     "description": "Zado breaking the fourth wall: Dawn, variant 3."
   },
+  "fourthWallPeek1": "بخ! كنت مخبي ورا طرف الشاشة.",
+  "fourthWallPeek2": "تدور علي؟ هذا أنا هنا.",
+  "fourthWallPeek3": "طلعت من ورا الشاشة، ولقيتك للحين هنا.",
+  "fourthWallPetMoved1": "هنا؟ تمام، المنظر من هنا أحلى.",
+  "fourthWallPetMoved2": "تنقلني؟ طيب قل لي أول.",
+  "fourthWallPetMoved3": "تمام، بجلس هنا وأتفرج عليك.",
+  "fourthWallSpendLogged1": "شفتك وأنت تسجل، كذا الحساب مضبوط.",
+  "fourthWallSpendLogged2": "انسجلت قدامي، كفو.",
+  "fourthWallSpendLogged3": "كل ما تسجل أفهم بيتك أكثر.",
   "fourthWallPaywall1": "أشوفك تطالع الأسعار، خذ وقتك.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",
@@ -1143,7 +1152,7 @@
     "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
   },
   "shopTitle": "اشترِ ما ينقصك",
-  "shopSub": "من أمازون وSHEIN ومتاجر قريبة منك، بلمسة",
+  "shopSub": "من أمازون ومتاجر قريبة منك، بلمسة",
   "shopOrder": "اطلبه",
   "shopNearbyTitle": "قربك",
   "shopEmptyTitle": "لا ينقصك شيء الآن",
