@@ -29,6 +29,8 @@
 - (B5) ديالوج `scrollable: true` ماتسيبش جوه محتواه `SingleChildScrollView` تاني. ومحتوى تحميل جوه ديالوج مرسوم = `ZadShimmer` وبس (الرسمة في الرأس).
 - (B5) `test/architecture/arabic_literals_test.dart` واقع من B4: `brain/presentation/staff_screen.dart: 15 → 21` (من B5 مفيش زيادة). شغّله مع أي دفعة.
 - (B5) تست شكل لعدة شيتات مع الكيبورد (`ValueNotifier` للـ`viewInsets` + فحص التركيز): `test/features/scan/scan_visual_test.dart`.
+- (B6) أي `repeat()` بإيدك (`AnimationController` أو `flutter_animate`) لازم يقف مع تقليل الحركة و`ZadIdleMotion.loops`.
+- (B6) رأس لعبة من غير ما ياكل من الملعب: `shared/companion/presentation/game_title.dart`. تست شكل فيه ديالوج الـPIN: `pump` بمدة، مش `pumpAndSettle` (فيه `Timer` دوري).
 
 ## خريطة B4 (من الكشّاف، السطور تقريبية)
 - `memory_screen`: تحميل :180 و:338 و:538، فاضي :185 (ZadEmptyState)، خطأ :151، حوار :66، تست `memory_screen_test`.
@@ -70,3 +72,34 @@
 - **E15 موديولات `_shared/or` من غير مستدعي:** basketMilp, memberWallets, undoPolicy, weeklyPatterns, tripReport, tripFamilyShare, trendSurgeRead, ventGuard, intentBatch, jobQueue وغيرها (تأكد بـgrep قبل التوصيل).
 - **E14 كتابة مباشرة خارج استثناءات AGENTS_CONTEXT:43** (راجع القاعدة نفسها قبل أي تغيير): `pharmacy_remote` :207 :282 :292 :302، `inventory_remote` :74 :87 :136 :145، `modes_repository` :56-82، `memory_remote` :110 :150 :184، `category_budgets_store` :122، `profile_controller` :151-196، `home_amazon_row` :399.
 - `server_contract_test` بيحرس أسماء `zad_*` بس، مش الكتابة المباشرة.
+
+## أعطال المالك من الـAPK (b20f3643) — أولوية قبل B7
+1. رفيق زاد التفاعلي فوق البار اختفي. بار منتجات شي إن بالصور مش ظاهر. (تحت الحصر)
+2. لينك شي إن من البوت ما فتحش التطبيق؛ العمولة (شي إن وأمازون) أهم حاجة. (تحت الحصر)
+3. دمج «أماكني» و«عروضي» و«متاجر قريبة» في صفحة واحدة بصور زادو، من غير تكرار.
+4. البوت قال «عدلت» ومفيش تعديل: `CONFIRM_REQUIRED_TOOLS` (`zad-brain/validators.ts`) بيحوّل تعديل الفلوس لاقتراح بزرار تأكيد. المالك عاوز تنفيذ فوري للإضافة والمسح والتعديل ⇒ تنفيذ مباشر لطلب العميل الصريح + زرار تراجع (`zad_agent_undo`)، وممنوع الرد يقول «تم» من غير تنفيذ.
+5. الإعلانات قليلة: `ADMOB_APP_OPEN_UNIT` فاضي في بناء الـAPK (إعلان الفتح مقفول)، و`AppOpenRule.minAbsence` = ٤ ساعات، و`InterstitialPacer` = فجوة ٤ دقايق وسقف ٤/ساعة.
+
+## مواصفة F1 — العمولة (أول شريحة بعد B6، فرع `fix/affiliate-commission`)
+- مبدأ: مفيش لينك أمازون/شي إن يخرج للعميل من غير عمولة. لينك مش مضمون = مايتعرضش كلينك شراء.
+- أمازون غير eg/sa بيخرج خام (`shared/affiliate/domain/affiliate.dart:144-155`، `zad-brain/dealLink.ts:110-141`): وسّع التاج من `AMAZON_ASSOCIATE_TAG_<CC>`، ومن غير تاج حوّله لبحث على متجر المالك لسوق العميل.
+- `telegram.ts`: `amazonButtonRows` :284 و`amazonAppRedirect` :125 يرفضوا اللي من غير `tag=`.
+- شي إن: `sheinLinkButtons` :313-322 يقبل بس لينك جاي من قاعدة البيانات (onelink أو لينك القالب)، مش لينك كتبه الموديل (`chatDeals.ts:317-322` برومبت بس).
+- شي إن يفتح التطبيق: تحويل `?open=shein` بـintent:// زي أمازون (باكيدج شي إن يتأكد منه)، وفي Flutter نفس ترتيب أمازون.
+- سجّل كليك شي إن وأمازون في كل المسارات (`affiliate_repository.dart:103-113`؛ شي إن مالوش تسجيل خالص).
+- fallback البار `20261129170000:103` بيحط onelink أي عرض ومن غير فلتر بلد: فلتر ببلد العميل أو ALL (مايجريشن جديد).
+- تستات deno وflutter بتقع على الكود القديم لكل مسار.
+
+## مواصفة F2 — الرفيق وبار شي إن
+- رجّع `CompanionFloatingPet` في `zad_shell.dart` (اتشال في `048586b9`؛ كان جوه `ZadScrollAwayScope` وعلى الرئيسية) من غير زادو تاني في مشهد الرئيسية.
+- `home_shein_strip.dart:90-92` بيرمي المنتج من غير صورة: صورة بديلة من `ZadArt`، وبار شي إن ظاهر لوحده مش مدفون آخر الصف.
+
+## مواصفة F3 — صفحة واحدة «أماكني وعروضي»
+- دلوقتي: `MyPlacesScreen` (تبويبات أماكني/عروض/محلات) و`NearbyDealsScreen` (نفس `DealsView`+`NearbyList`) و`OffersScreen` (عروضي). المطلوب شاشة واحدة بصور زادو، كل بيانات مرة واحدة، وكل المداخل (قائمة B5 في حصر `aae972`: drawer `places`/`deals`، `zad_shell` :264 :323، `agent_screen_router` :94، `offers_screen` :54، `screens_wiring` :92 :127 :128 :203 :217، `sections_grid` :165 :282، `home_quick_cards` :45، `home_deals_carousel` :203 :272) تفتح عليها.
+
+## F4 البوت (تنفيذ فوري + تراجع) وF5 الإعلانات: بند ٤ و٥ فوق. F5 مستني موافقة المالك على الأرقام.
+
+## الحالة الحية لشي إن (قراية من الإنتاج ٢٠٢٦-١٢-٠١)
+- `zad_affiliate_offers`: لينكين OneLink للمالك، شغالين، بـ`koc_id`، لـEG/SA/ALL. دول مصدر العمولة المعتمد.
+- `zad_shein_affiliate_config`: `store_code` و`link_template` لسه `REPLACE_ME` (لينك لكل منتج مش متاح؛ مش شرط للبار).
+- `zad_shein_products`: ٥ منتجات، صفر صور وصفر لينكات ⇒ البار فاضي بسبب فلتر الصورة. كل منتج بياخد لينك العرض (OneLink).

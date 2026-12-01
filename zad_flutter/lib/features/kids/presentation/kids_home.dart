@@ -15,8 +15,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -32,6 +35,8 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 const Color _kidsPrimary = Color(0xFF6B46C1);
 const Color _kidsPrimaryDark = Color(0xFF442B82);
@@ -135,9 +140,20 @@ class KidsHome extends ConsumerWidget {
     final me = family?.me(familyView.userId);
     if (family == null || me == null) {
       return Center(
-        child: Text(
-          'جار تحميل بيانات العائلة...',
-          style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ZadArtLoading(
+                art: ZadArt.icon(ZadIconArt.family, size: 64),
+                tint: _kidsPrimary,
+              ),
+              Text(
+                'جار تحميل بيانات العائلة...',
+                style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -295,7 +311,8 @@ class KidsHome extends ConsumerWidget {
           ),
           const SizedBox(height: ZadSpacing.sm),
           if (recent.isEmpty)
-            const ZadEmptyState(
+            ZadEmptyState(
+              art: ZadArt.icon(ZadIconArt.chat, size: 64),
               icon: ZadIcons.ask,
               title: 'لا توجد رسائل بعد',
               message: 'أول رسالة في شات العيلة هتظهر هنا.',
@@ -749,7 +766,9 @@ class _BadgeCircle extends StatelessWidget {
           ? Text(emoji, style: const TextStyle(fontSize: 26))
           : ZadAnimIcon(kind!, size: 36, animated: achieved),
     );
-    if (!achieved) return circle;
+    final still =
+        !ZadIdleMotion.loops || MediaQuery.disableAnimationsOf(context);
+    if (!achieved || still) return circle;
     // Kotlin's pulseGlow(maxScale = 1.08).
     return circle
         .animate(onPlay: (c) => c.repeat(reverse: true))
@@ -922,51 +941,52 @@ class _MoneyRequestDialogState extends State<_MoneyRequestDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => ZadHeroDialog(
+    art: ZadArt.icon(ZadIconArt.jar, size: 64),
+    tint: _kidsPrimary,
+    scrollable: true,
     title: const Text('طلب فلوس'),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          SegmentedButton<bool>(
-            segments: const <ButtonSegment<bool>>[
-              ButtonSegment<bool>(value: true, label: Text('مصروف')),
-              ButtonSegment<bool>(value: false, label: Text('أشتري حاجة')),
-            ],
-            selected: <bool>{_allowance},
-            onSelectionChanged: (v) => setState(() {
-              _allowance = v.first;
-              _error = null;
-            }),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SegmentedButton<bool>(
+          segments: const <ButtonSegment<bool>>[
+            ButtonSegment<bool>(value: true, label: Text('مصروف')),
+            ButtonSegment<bool>(value: false, label: Text('أشتري حاجة')),
+          ],
+          selected: <bool>{_allowance},
+          onSelectionChanged: (v) => setState(() {
+            _allowance = v.first;
+            _error = null;
+          }),
+        ),
+        const SizedBox(height: ZadSpacing.xs),
+        Text(
+          _allowance
+              ? 'لو اتوافق، المبلغ يتضاف لرصيدك.'
+              : 'لو اتوافق، المبلغ يتخصم من رصيدك.',
+          style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+        ),
+        const SizedBox(height: ZadSpacing.md),
+        TextField(
+          controller: widget.what,
+          decoration: InputDecoration(
+            labelText: _allowance ? 'ليه؟ (اختياري)' : 'عايز تشتري إيه؟',
+            border: const OutlineInputBorder(),
           ),
-          const SizedBox(height: ZadSpacing.xs),
-          Text(
-            _allowance
-                ? 'لو اتوافق، المبلغ يتضاف لرصيدك.'
-                : 'لو اتوافق، المبلغ يتخصم من رصيدك.',
-            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+        ),
+        const SizedBox(height: ZadSpacing.sm),
+        TextField(
+          controller: widget.amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: 'المبلغ (${widget.currency})',
+            border: const OutlineInputBorder(),
+            errorText: _error,
           ),
-          const SizedBox(height: ZadSpacing.md),
-          TextField(
-            controller: widget.what,
-            decoration: InputDecoration(
-              labelText: _allowance ? 'ليه؟ (اختياري)' : 'عايز تشتري إيه؟',
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: ZadSpacing.sm),
-          TextField(
-            controller: widget.amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: 'المبلغ (${widget.currency})',
-              border: const OutlineInputBorder(),
-              errorText: _error,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     ),
     actions: <Widget>[
       TextButton(

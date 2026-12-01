@@ -22,7 +22,9 @@ import 'package:zad/shared/companion/domain/zad_game.dart';
 import 'package:zad/shared/companion/presentation/game_end_card.dart';
 import 'package:zad/shared/companion/presentation/game_hud.dart';
 import 'package:zad/shared/companion/presentation/game_pause.dart';
+import 'package:zad/shared/companion/presentation/game_title.dart';
 import 'package:zad/shared/companion/presentation/sort_board.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the game.
 Future<int?> showZadoSortGame(BuildContext context) =>
@@ -121,7 +123,7 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
       backgroundColor: ZadColors.surface,
       appBar: AppBar(
         leading: BackButton(onPressed: _leave),
-        title: Text(l.sortGameTitle),
+        title: GameTitle(art: ZadIconArt.seed, title: l.sortGameTitle),
       ),
       body: SafeArea(
         child: Stack(

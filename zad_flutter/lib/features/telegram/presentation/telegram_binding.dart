@@ -13,6 +13,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/compose_shadow.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -23,6 +26,8 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/telegram/data/telegram_link.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/session/product_events.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 const Color _brand = ZadPalette.brandTelegram;
 
@@ -154,14 +159,11 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
   ) {
     final linked = _linked;
     if (linked == null) {
-      return const <Widget>[
-        Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Center(
-            child: SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+      return <Widget>[
+        Center(
+          child: ZadArtLoading(
+            art: ZadArt.icon(ZadIconArt.chat, size: 64),
+            tint: _brand,
           ),
         ),
       ];
@@ -395,10 +397,23 @@ Future<void> showTelegramBotSheet(BuildContext context) =>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 28),
-          child: TelegramBindingSection(),
+      builder: (_) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Center(
+                child: ZadSheetHero(
+                  art: ZadArt.icon(ZadIconArt.chat, size: 64),
+                  tint: _brand,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const TelegramBindingSection(),
+            ],
+          ),
         ),
       ),
     );
@@ -428,10 +443,17 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
         ];
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                Center(
+                  child: ZadSheetHero(
+                    art: ZadArt.icon(ZadIconArt.bell, size: 64),
+                    tint: _brand,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
                   'خلّي زاد يكلمك على تيليجرام',
                   style: ZadType.titleLarge.copyWith(
@@ -628,12 +650,24 @@ class _BreathingState extends State<_Breathing>
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: ZadDuration.shimmer,
-  )..repeat(reverse: true);
+  );
 
   late final Animation<double> _scale = Tween<double>(
     begin: 1,
     end: 1.04,
   ).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ZadIdleMotion.loops && !MediaQuery.disableAnimationsOf(context)) {
+      if (!_c.isAnimating) _c.repeat(reverse: true);
+    } else {
+      _c
+        ..stop()
+        ..value = 0;
+    }
+  }
 
   @override
   void dispose() {

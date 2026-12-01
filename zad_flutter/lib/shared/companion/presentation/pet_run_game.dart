@@ -31,9 +31,11 @@ import 'package:zad/shared/companion/presentation/game_end_card.dart';
 import 'package:zad/shared/companion/presentation/game_hud.dart';
 import 'package:zad/shared/companion/presentation/game_loop.dart';
 import 'package:zad/shared/companion/presentation/game_pause.dart';
+import 'package:zad/shared/companion/presentation/game_title.dart';
 import 'package:zad/shared/companion/presentation/run_scene.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the game; resolves to the round's final score.
 Future<int?> showPetRunGame(BuildContext context, {required String name}) =>
@@ -237,7 +239,10 @@ class _PetRunGameState extends ConsumerState<PetRunGame>
       backgroundColor: ZadColors.surface,
       appBar: AppBar(
         leading: BackButton(onPressed: _leave),
-        title: Text(l.runGameTitle(widget.name)),
+        title: GameTitle(
+          art: ZadIconArt.bolt,
+          title: l.runGameTitle(widget.name),
+        ),
       ),
       body: SafeArea(
         child: Column(
