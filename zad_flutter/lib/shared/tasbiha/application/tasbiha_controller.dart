@@ -253,27 +253,21 @@ class TasbihaController extends Notifier<TasbihaView> {
     if (level > tree.level) {
       unawaited(
         _announce(
-          '🌳 تسبيحة: ${updated.treeName} وصلت لمرحلة '
-          '${updated.stageName()}! 🎉',
+          'تسبيحة: ${updated.treeName} وصلت لمرحلة '
+          '${updated.stageName()}!',
         ),
       );
     }
     if (score % 100 == 0) {
-      unawaited(
-        _announce(
-          '🌳 ${updated.treeName} وصلت $score تسبيحة! ${updated.stageEmoji()}',
-        ),
-      );
+      unawaited(_announce('${updated.treeName} وصلت $score تسبيحة!'));
     }
     if (!tree.isMature && matureNow) {
-      unawaited(
-        _announce("🎉 مبروك! شجرة '${updated.treeName}' أثمرت لأول مرة! 🍎"),
-      );
+      unawaited(_announce("مبروك! شجرة '${updated.treeName}' أثمرت لأول مرة!"));
     }
     if (streak > 0 && streak % 7 == 0 && streak != tree.streakDays) {
       unawaited(
         _announce(
-          '🔥 ${updated.treeName} نشطة لمدة $streak أيام متتالية! استمروا!',
+          '${updated.treeName} نشطة لمدة $streak أيام متتالية! استمروا!',
         ),
       );
     }

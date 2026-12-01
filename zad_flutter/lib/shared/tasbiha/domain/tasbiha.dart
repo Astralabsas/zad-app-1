@@ -155,11 +155,11 @@ class GardenTree {
 
   /// The stage's name.
   String stageName() => switch (level) {
-    >= 5 => 'مثمرة 🍎',
-    4 => 'شجرة 🌳',
-    3 => 'شتلة 🌿',
-    2 => 'بذرة نبتت 🌱',
-    _ => 'بذرة 🌰',
+    >= 5 => 'مثمرة',
+    4 => 'شجرة',
+    3 => 'شتلة',
+    2 => 'بذرة نبتت',
+    _ => 'بذرة',
   };
 
   /// The type's badge.
@@ -219,14 +219,6 @@ List<MemberGarden> memberGardens(Family family, List<GardenTree> trees) {
 /// The longest streak on any of [trees].
 int longestStreak(List<GardenTree> trees) =>
     trees.fold<int>(0, (m, t) => t.streakDays > m ? t.streakDays : m);
-
-/// `TasbihaLeaderboard.medal`.
-String medal(int rank) => switch (rank) {
-  1 => '🥇',
-  2 => '🥈',
-  3 => '🥉',
-  _ => '$rank',
-};
 
 /// The seven quick dhikr chips.
 const List<String> kQuickDhikrs = <String>[

@@ -105,13 +105,13 @@ async function deliverNotificationPrompt(
       delivery = "not_linked";
       // تليجرام مش مربوط → FCM يغطي الفراغ (الوعي اللحظي). fire-and-forget.
       if (prompt.job !== "confirm_transaction") {
-        pushToDevice(sb, userId, "زاد محتاج رأيك 💭", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }).catch(() => {});
+        pushToDevice(sb, userId, "زاد محتاج رأيك", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }).catch(() => {});
       }
     }
   } catch (e) {
     console.error("notification prompt to telegram failed:", (e as Error).message);
     if (prompt.job !== "confirm_transaction") {
-      pushToDevice(sb, userId, "زاد محتاج رأيك 💭", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }).catch(() => {});
+      pushToDevice(sb, userId, "زاد محتاج رأيك", "في معاملة بنكية مستنية تأكيدك — افتح زاد للتأكيد.", { route: "transaction_proposals" }).catch(() => {});
     }
   }
 
@@ -408,7 +408,7 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
     const money = verdict.amount ? ` بـ${verdict.amount}${verdict.currency ? ` ${verdict.currency}` : ""}` : "";
     await sb.from("zad_insights").upsert({
       user_id: userId, kind: "insight", surface: "home_card", priority: "normal",
-      title: `🔔 ${what} جاي`,
+      title: `${what} جاي`,
       body: `${who}: ${what}${money} مستحق قريب. لو التزام ثابت، قولي أسجّله عشان يتحسب من المتاح.`,
       dedupe_key: `notif_reminder_${dedupeHash.slice(0, 24)}`,
       status: "pending", updated_at: new Date().toISOString(),

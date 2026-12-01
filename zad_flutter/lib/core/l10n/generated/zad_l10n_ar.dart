@@ -740,7 +740,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String groceryAdded(int count) {
-    return 'أضفت $count أصناف ✅';
+    return 'أضفت $count أصناف';
   }
 
   @override
@@ -785,7 +785,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get activationAllSet =>
-      'كل حاجة جاهزة! 🎉 جرب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — هيسألك تأكيد ويسجلها.';
+      'كل حاجة جاهزة! جرب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — هيسألك تأكيد ويسجلها.';
 
   @override
   String get commonOpen => 'فتح';
@@ -849,7 +849,7 @@ class ZadL10nAr extends ZadL10n {
   String get amazonDeals => 'العروض';
 
   @override
-  String get amazonOrder => '🛒 اطلبه';
+  String get amazonOrder => 'اطلبه';
 
   @override
   String get amazonBuyChip => 'من أمازون';
@@ -874,7 +874,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String homeHello(String name) {
-    return 'أهلاً يا $name! 👋';
+    return 'أهلاً يا $name!';
   }
 
   @override
@@ -1026,12 +1026,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String recipeStagnant(String names) {
-    return 'عندك $names من فترة وماستخدمتهاش 🤔';
+    return 'عندك $names من فترة وماستخدمتهاش';
   }
 
   @override
   String recipeRunningOut(String names) {
-    return 'عندك $names هيخلص قريب 👀';
+    return 'عندك $names هيخلص قريب';
   }
 
   @override
@@ -1403,7 +1403,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String voiceErrorRetry(String error) {
-    return '⚠️ $error\nاضغط المايك وجرّب تاني';
+    return '$error\nاضغط المايك وجرّب تاني';
   }
 
   @override
@@ -1416,7 +1416,7 @@ class ZadL10nAr extends ZadL10n {
   String get voiceListening => 'زاد سامعك — اتكلم براحتك';
 
   @override
-  String get voiceTapMic => 'اضغط المايك وكلّم زاد 🎙️';
+  String get voiceTapMic => 'اضغط المايك وكلّم زاد';
 
   @override
   String get voiceHoldToTalk => 'دوس مع الاستمرار واتكلم';
@@ -1673,29 +1673,29 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get habitTrialTitle => '🧪 تجربة الأسبوعين';
+  String get habitTrialTitle => 'تجربة الأسبوعين';
 
   @override
-  String get habitTrialTry => '✅ نجرب أسبوعين';
+  String get habitTrialTry => 'نجرب أسبوعين';
 
   @override
-  String get habitTrialNo => '🙅 لأ شكراً';
+  String get habitTrialNo => 'لأ شكراً';
 
   @override
-  String get habitTrialKeep => '✅ ثبّتها';
+  String get habitTrialKeep => 'ثبّتها';
 
   @override
-  String get habitTrialDrop => '❌ بطّلها';
+  String get habitTrialDrop => 'بطّلها';
 
   @override
   String get habitTrialStarted =>
-      'يلا بينا ✅ التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.';
+      'يلا بينا. التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.';
 
   @override
   String get habitTrialDeclined => 'تمام، مش هقترحها تاني الفترة دي.';
 
   @override
-  String get habitTrialKept => 'تمام ✅ ثبّتناها — هفتكرها وأبني عليها.';
+  String get habitTrialKept => 'تمام، ثبّتناها — هفتكرها وأبني عليها.';
 
   @override
   String get habitTrialDropped => 'تمام، بطّلناها. شكراً إنك جرّبت.';
@@ -1711,19 +1711,19 @@ class ZadL10nAr extends ZadL10n {
       'معلش، ماقدرتش أسجّل ردك دلوقتي — جرّب تاني بعد شوية.';
 
   @override
-  String get learningTitle => '🧠 اتعلمت إن';
+  String get learningTitle => 'اتعلمت إن';
 
   @override
-  String get learningRight => '✅ صح';
+  String get learningRight => 'صح';
 
   @override
-  String get learningWrong => '❌ مش صح';
+  String get learningWrong => 'مش صح';
 
   @override
-  String get openOfferSource => '🔗 افتح العرض';
+  String get openOfferSource => 'افتح العرض';
 
   @override
-  String get learningKept => 'تمام ✅ هفتكرها.';
+  String get learningKept => 'تمام، هفتكرها.';
 
   @override
   String get learningCorrected => 'تمام، شكراً إنك صحّحتني — مش هقولها تاني.';
@@ -2175,7 +2175,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get dealTitle => 'العروض المتاحة لنواقصك 🏷️';
+  String get dealTitle => 'العروض المتاحة لنواقصك';
 
   @override
   String get dealLive => 'نتيجة بحث حي';
@@ -2200,7 +2200,7 @@ class ZadL10nAr extends ZadL10n {
   String get dealNone => 'لا توجد نتائج بحث محددة متوفرة حالياً';
 
   @override
-  String get dealRefresh => 'تحديث من النت 🔄';
+  String get dealRefresh => 'تحديث من النت';
 
   @override
   String get goalTitle => 'إيه أهم هدف لبيتك دلوقتي؟';
@@ -2683,7 +2683,7 @@ class ZadL10nAr extends ZadL10n {
   String get qtyLeftMost => 'فاضل كتير';
 
   @override
-  String get scanLineToPharmacy => 'للصيدلية 💊';
+  String get scanLineToPharmacy => 'للصيدلية';
 
   @override
   String get scanPantryWithMedicines =>
@@ -3172,7 +3172,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeBankOffBanner =>
-      '⚠️ قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً';
+      'قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً';
 
   @override
   String get homeBankStalledHint =>
@@ -3180,7 +3180,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeLocationOffBanner =>
-      '📍 موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح';
+      'موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح';
 
   @override
   String get homeLocationLater => 'مش دلوقتي';
@@ -3781,7 +3781,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String notifOnAmazon(String name) {
-    return '🛒 $name على أمازون';
+    return '$name على أمازون';
   }
 
   @override
@@ -4249,24 +4249,23 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get petLinesHungry =>
-      'بطني بتصوصو… تأكّلني؟ 🍎\nجعان أوي 🥺 حاجة صغيرة بس\nشامم ريحة أكل؟ لأ ده أنا اللي جعان 😅';
+      'بطني بتصوصو… تأكّلني؟\nجعان أوي. حاجة صغيرة بس\nشامم ريحة أكل؟ لأ ده أنا اللي جعان';
 
   @override
   String get petLinesThirsty =>
-      'عطشان… شوية مية؟ 💧\nريقي ناشف 🥵 اسقيني\nكوباية مية واحدة وأبقى زي الفل 💧';
+      'عطشان… شوية مية؟\nريقي ناشف. اسقيني\nكوباية مية واحدة وأبقى زي الفل';
 
   @override
   String get petLinesSleepy =>
-      'نعسان… 😴 تصبح على خير\nهاااه 🥱 نكمّل بكرة؟\nعيني بتقفل لوحدها… 💤';
+      'نعسان… تصبح على خير\nهاااه. نكمّل بكرة؟\nعيني بتقفل لوحدها…';
 
   @override
   String petLinesSad(String name) {
-    return 'وحشتني… ونسيت أكلي وميتي 🥺\n$name زعلان شوية… تعالى نقعد سوا 💔';
+    return 'وحشتني… ونسيت أكلي وميتي\n$name زعلان شوية… تعالى نقعد سوا';
   }
 
   @override
-  String get petLinesHappy =>
-      'أنا مبسوط معاك 💚\nشكراً إنك فاكرني 🥰\nإنت أحلى صاحب 🤗';
+  String get petLinesHappy => 'أنا مبسوط معاك\nشكراً إنك فاكرني\nإنت أحلى صاحب';
 
   @override
   String get petFirstMicHint =>
@@ -4274,26 +4273,26 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get petLinesIdleLogged =>
-      'يومك عامل إيه؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت النهارده — برافو عليك 👏';
+      'يومك عامل إيه؟\nأنا هنا لو احتجتني\nسجّلت النهارده — برافو عليك';
 
   @override
   String get petLinesIdleNotLogged =>
-      'سجّلت مصروفاتك النهارده؟ 📝\nمصروف واحد بس وأفرح بيك 🌱';
+      'سجّلت مصروفاتك النهارده؟\nمصروف واحد بس وأفرح بيك';
 
   @override
-  String get petLinesFed => 'يمّ يمّ! 😋\nتسلم إيدك 🍎\nأحلى أكلة 🤤';
+  String get petLinesFed => 'يمّ يمّ!\nتسلم إيدك\nأحلى أكلة';
 
   @override
-  String get petLinesFull => 'شبعان خلاص 🤭\nمش قادر آكل تاني 😅';
+  String get petLinesFull => 'شبعان خلاص\nمش قادر آكل تاني';
 
   @override
-  String get petLinesWatered => 'آآه انتعشت! 💧\nكده أحسن بكتير 😌';
+  String get petLinesWatered => 'آآه انتعشت!\nكده أحسن بكتير';
 
   @override
-  String get petLinesNotThirsty => 'مش عايز مية دلوقتي 🙈\nشربت كفاية 😄';
+  String get petLinesNotThirsty => 'مش عايز مية دلوقتي\nشربت كفاية';
 
   @override
-  String get petLinesPetted => 'هيهي بتزغزغني 🤭\nكمان! كمان! 🥰\nبحبك 💚';
+  String get petLinesPetted => 'هيهي بتزغزغني\nكمان! كمان!\nبحبك';
 
   @override
   String get cookDone => 'طبختها';
@@ -4315,7 +4314,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String cookDoneSnack(int count) {
-    return 'خصمت $count من البيت ✅';
+    return 'خصمت $count من البيت';
   }
 
   @override
@@ -6592,7 +6591,7 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get amazonShopEmoji => '🛍️ تسوق من أمازون';
+  String get amazonShopEmoji => 'تسوق من أمازون';
 
   @override
   String get homeCareTitle => 'اشتراكاتك وأدويتك';
@@ -8905,7 +8904,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get activationAllSet =>
-      'كل شي جاهز! 🎉 جرّب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — بيطلب منك تأكيد ويسجلها.';
+      'كل شي جاهز! جرّب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — بيطلب منك تأكيد ويسجلها.';
 
   @override
   String get amazonOnList => 'في قائمة التسوق';
@@ -8962,12 +8961,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String recipeStagnant(String names) {
-    return 'عندك $names من فترة وما استخدمتها 🤔';
+    return 'عندك $names من فترة وما استخدمتها';
   }
 
   @override
   String recipeRunningOut(String names) {
-    return 'عندك $names بيخلص قريب 👀';
+    return 'عندك $names بيخلص قريب';
   }
 
   @override
@@ -9174,13 +9173,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get habitTrialStarted =>
-      'يلا ✅ التجربة بدأت اليوم لمدة أسبوعين، وبعدها أقولك النتيجة بالأرقام.';
+      'يلا. التجربة بدأت اليوم لمدة أسبوعين، وبعدها أقولك النتيجة بالأرقام.';
 
   @override
   String get habitTrialDeclined => 'تمام، ما راح أقترحها مرة ثانية هالفترة.';
 
   @override
-  String get habitTrialKept => 'تمام ✅ ثبّتناها — بتذكرها وأبني عليها.';
+  String get habitTrialKept => 'تمام، ثبّتناها — بتذكرها وأبني عليها.';
 
   @override
   String get habitTrialAlready => 'تمام، ردك انسجّل من قبل.';
@@ -9193,10 +9192,10 @@ class ZadL10nArSa extends ZadL10nAr {
       'المعذرة، ما قدرت أسجّل ردك الحين — جرّب مرة ثانية بعد شوي.';
 
   @override
-  String get learningWrong => '❌ مو صح';
+  String get learningWrong => 'مو صح';
 
   @override
-  String get learningKept => 'تمام ✅ بتذكرها.';
+  String get learningKept => 'تمام، بتذكرها.';
 
   @override
   String get learningCorrected =>
@@ -9520,7 +9519,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeLocationOffBanner =>
-      '📍 موقعك مو مفعّل.. فعّل الموقع عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويسوّي شغله صح';
+      'موقعك مو مفعّل.. فعّل الموقع عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويسوّي شغله صح';
 
   @override
   String get homeLocationLater => 'مو الحين';
@@ -9858,24 +9857,23 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get petLinesHungry =>
-      'بطني تقرقر… تأكّلني؟ 🍎\nجوعان مرة 🥺 شي صغير بس\nشامّ ريحة أكل؟ لا هذا أنا الجوعان 😅';
+      'بطني تقرقر… تأكّلني؟\nجوعان مرة. شي صغير بس\nشامّ ريحة أكل؟ لا هذا أنا الجوعان';
 
   @override
   String get petLinesThirsty =>
-      'عطشان… شوي موية؟ 💧\nريقي ناشف 🥵 اسقني\nكاسة موية وحدة وأصير تمام 💧';
+      'عطشان… شوي موية؟\nريقي ناشف. اسقني\nكاسة موية وحدة وأصير تمام';
 
   @override
   String get petLinesSleepy =>
-      'نعسان… 😴 تصبح على خير\nهاااه 🥱 نكمّل بكرة؟\nعيوني تسكّر لحالها… 💤';
+      'نعسان… تصبح على خير\nهاااه. نكمّل بكرة؟\nعيوني تسكّر لحالها…';
 
   @override
   String petLinesSad(String name) {
-    return 'اشتقت لك… ونسيت أكلي وموياتي 🥺\n$name زعلان شوي… تعال نقعد سوا 💔';
+    return 'اشتقت لك… ونسيت أكلي وموياتي\n$name زعلان شوي… تعال نقعد سوا';
   }
 
   @override
-  String get petLinesHappy =>
-      'أنا مبسوط معك 💚\nشكراً إنك ذاكرني 🥰\nأنت أحلى صاحب 🤗';
+  String get petLinesHappy => 'أنا مبسوط معك\nشكراً إنك ذاكرني\nأنت أحلى صاحب';
 
   @override
   String get petFirstMicHint =>
@@ -9883,26 +9881,26 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get petLinesIdleLogged =>
-      'وش أخبار يومك؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت اليوم — كفو عليك 👏';
+      'وش أخبار يومك؟\nأنا هنا لو احتجتني\nسجّلت اليوم — كفو عليك';
 
   @override
   String get petLinesIdleNotLogged =>
-      'سجّلت مصاريفك اليوم؟ 📝\nمصروف واحد بس وأفرح فيك 🌱';
+      'سجّلت مصاريفك اليوم؟\nمصروف واحد بس وأفرح فيك';
 
   @override
-  String get petLinesFed => 'يمّ يمّ! 😋\nتسلم يدك 🍎\nأحلى أكلة 🤤';
+  String get petLinesFed => 'يمّ يمّ!\nتسلم يدك\nأحلى أكلة';
 
   @override
-  String get petLinesFull => 'شبعان خلاص 🤭\nما أقدر آكل زيادة 😅';
+  String get petLinesFull => 'شبعان خلاص\nما أقدر آكل زيادة';
 
   @override
-  String get petLinesWatered => 'آآه انتعشت! 💧\nكذا أحسن بكثير 😌';
+  String get petLinesWatered => 'آآه انتعشت!\nكذا أحسن بكثير';
 
   @override
-  String get petLinesNotThirsty => 'ما أبي موية الحين 🙈\nشربت كفاية 😄';
+  String get petLinesNotThirsty => 'ما أبي موية الحين\nشربت كفاية';
 
   @override
-  String get petLinesPetted => 'هيهي تدغدغني 🤭\nبعد! بعد! 🥰\nأحبك 💚';
+  String get petLinesPetted => 'هيهي تدغدغني\nبعد! بعد!\nأحبك';
 
   @override
   String get cookDone => 'طبختها';
@@ -9924,7 +9922,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String cookDoneSnack(int count) {
-    return 'خصمت $count من البيت ✅';
+    return 'خصمت $count من البيت';
   }
 
   @override

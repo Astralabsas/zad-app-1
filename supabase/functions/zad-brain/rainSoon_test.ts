@@ -50,7 +50,7 @@ Deno.test("rain: only rain inside the next four hours counts, and the line says 
 Deno.test("rain: the moment is a fixed text, never voiced and never a model call", () => {
   assert(TEXT_ONLY_MOMENTS.has(RAIN_SOON_MOMENT) && TEMPLATE_MOMENTS.has(RAIN_SOON_MOMENT));
   const m = momentFallback(RAIN_SOON_MOMENT, { rain: { line: "فيه احتمال مطر في القاهرة دلوقتي" } });
-  assertEquals([m.title, m.text, m.speech], ["🌧️ احتمال مطر", "فيه احتمال مطر في القاهرة دلوقتي", ""]);
+  assertEquals([m.title, m.text, m.speech], ["احتمال مطر", "فيه احتمال مطر في القاهرة دلوقتي", ""]);
 });
 
 // ١٠:٢٠ UTC = ١٢:٢٠ القاهرة.
@@ -115,7 +115,7 @@ Deno.test("rain: rain at 2 and the check at 12 — one written alert on the phon
   assertEquals(res.sent, 1);
   assertEquals(composed, 0);
   assertEquals(pushed.length, 1);
-  assert(pushed[0].startsWith("device:rain_soon:🌧️ احتمال مطر:"), pushed[0]);
+  assert(pushed[0].startsWith("device:rain_soon:احتمال مطر:"), pushed[0]);
   assertStringIncludes(pushed[0], "الساعة 2 الضهر");
   assert(pushed[0].endsWith(":false"), "a text alert, not a data-only voice push");
   assert(updates.some((u) => u.status === "sent"));

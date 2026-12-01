@@ -102,17 +102,17 @@ Deno.test("the customer's own birthday today: congratulated, nothing to buy", as
   assertEquals(facts.occasions, [{ occasion: "birthday", for: null, md: "10-05", in_days: 0 }]);
   assertEquals(facts.gift_offer, undefined);
   const greeting = momentFallback("morning_greeting", facts);
-  assertEquals(greeting.title, "🎂 كل سنة وإنت طيب");
+  assertEquals(greeting.title, "كل سنة وإنت طيب");
   assert(greeting.text.startsWith("كل سنة وإنت طيب!"));
 });
 
 Deno.test("the fallback greeting names the person and the day", () => {
   assertEquals(occasionLine([{ occasion: "birthday", for: "ماما", in_days: 3, md: "10-08" }]).line, "فاضل ٣ أيام على عيد ميلاد ماما (8 أكتوبر).");
-  assertEquals(occasionLine([{ occasion: "birthday", for: "ماما", in_days: 0, md: "10-05" }]).line, "النهارده عيد ميلاد ماما 🎂 — ماتنساش تتصل تهنّي.");
-  assertEquals(occasionLine([{ occasion: "anniversary", for: null, in_days: 0 }]), { line: "كل سنة وإنتو طيبين! 💍 النهارده ذكرى جوازكم.", own: false });
+  assertEquals(occasionLine([{ occasion: "birthday", for: "ماما", in_days: 0, md: "10-05" }]).line, "النهارده عيد ميلاد ماما — ماتنساش تتصل تهنّي.");
+  assertEquals(occasionLine([{ occasion: "anniversary", for: null, in_days: 0 }]), { line: "كل سنة وإنتو طيبين! النهارده ذكرى جوازكم.", own: false });
   assertEquals(occasionLine(undefined), { line: "", own: false });
   const plain = momentFallback("morning_greeting", {});
-  assertEquals(plain.title, "☀️ صباح الخير");
+  assertEquals(plain.title, "صباح الخير");
 });
 
 Deno.test("the gift question reaches the next chat turn with what was offered", () => {

@@ -32,7 +32,7 @@ Deno.test("deals at the place: that store only, one line per item, three at most
 
 Deno.test("restaurant message: the deal with its source and date, nothing at all without one", () => {
   const msg = buildRestaurantArrivalMessage("البيك", [{ item: "وجبة ١+١", price: 25, price_before: 40, until: "2026-11-07", source_kind: "instagram" }]);
-  assertEquals(msg?.title, "🍽️ أنت جنب «البيك»");
+  assertEquals(msg?.title, "أنت جنب «البيك»");
   assert(msg?.body.includes("وجبة ١+١ بـ25 بدل 40 لحد 2026-11-07 (حسابهم على إنستجرام)"));
   assert(msg?.body.includes("ممكن يكون خلص"));
   assertEquals(buildRestaurantArrivalMessage("البيك", []), null);

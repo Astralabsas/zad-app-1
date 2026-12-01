@@ -91,13 +91,13 @@ Deno.test("drift: exactly 40% is not enough; extreme heat and cold are", async (
   assertEquals((await runWeatherDrift(sb, deps(openMeteo([30, 41, 38, 30], [0, 0, 0, 0])))).queued, 1);
   const heat = momentFallback("weather_alert", queued(sb)[0].facts as Row);
   assertStringIncludes(heat.text, "41°");
-  assertEquals(heat.title, "🌡️ حر شديد");
+  assertEquals(heat.title, "حر شديد");
   resetDriftMemo();
   sb = fakeDb(baseTables());
   assertEquals((await runWeatherDrift(sb, deps(openMeteo([9, 4, 8, 9], [0, 0, 0, 0])))).queued, 1);
   const cold = momentFallback("weather_alert", queued(sb)[0].facts as Row);
   assertStringIncludes(cold.text, "4°");
-  assertEquals(cold.title, "🥶 برد شديد");
+  assertEquals(cold.title, "برد شديد");
 });
 
 Deno.test("drift: ordinary weather, or an extreme hour beyond three hours, says nothing", async () => {

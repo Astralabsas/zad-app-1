@@ -54,7 +54,7 @@ class SupportAssistant {
       final receipts = <String>[
         for (final e
             in (data['executed'] as List<Object?>?) ?? const <Object?>[])
-          if (e is Map && e['summary'] is String) '✅ ${e['summary']}',
+          if (e is Map && e['summary'] is String) '${e['summary']}',
       ];
       final answer = <String>[
         if (reply.isNotEmpty) reply,

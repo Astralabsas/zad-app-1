@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -406,10 +407,7 @@ class MaintenanceWorld extends StatelessWidget {
                   const SizedBox(height: ZadSpacing.md),
                 ],
                 if (loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
+                  ZadArtLoading(art: ZadArt.icon(ZadIconArt.wrench, size: 64))
                 else if (sorted.isEmpty)
                   ZadEmptyState(
                     icon: ZadIcons.maintenance,

@@ -39,27 +39,27 @@ export function normalizeBrainTrigger(raw: unknown): "daily" | "event" | "chat" 
 export function agentTaskNotice(kind: string | null | undefined): { title: string; proactive: boolean; voice: boolean } {
   const k = (kind ?? "").trim();
   if (k === "" || k === "reminder") {
-    return { title: "زاد خلّص مهمة كنت طلبتها ✅", proactive: false, voice: false };
+    return { title: "زاد خلّص مهمة كنت طلبتها", proactive: false, voice: false };
   }
   const titles: Record<string, string> = {
-    home_weekly_digest: "📋 ملخص البيت من زاد",
-    spend_forecast: "📈 زاد بيتوقّع مصروف الأسبوع",
-    spending_ahead: "⚠️ زاد لاحظ إن الصرف أسرع من الميزانية",
-    med_followup: "💊 زاد بيتابع معاك الدوا",
-    bill_reminder: "🧾 زاد بيفكّرك بفاتورة قربت",
-    warranty_reminder: "🛡️ زاد بيفكّرك بضمان قرب ينتهي",
-    listener_gap_alert: "🔔 زاد لاحظ إن إشعارات البنك وقفت",
-    goal_review: "🎯 زاد بيتابع هدفك",
-    store_arrival: "🛒 زاد لاحظ إنك جنب محل",
-    habit_budget: "☕ زاد لاحظ عادة بتتكرر",
-    predicted_shortage: "🥛 زاد شايف حاجات هتخلص قريب",
-    restock_link: "🛒 حاجة ضرورية خلصت عندك",
-    pet_call: "🥺 رفيقك مستنيك",
-    memory_check: "🧠 زاد بيتأكد من حاجات فاكرها",
-    habit_trial: "🧪 تجربة صغيرة لأسبوعين؟",
-    habit_trial_result: "🧪 نتيجة تجربة الأسبوعين",
+    home_weekly_digest: "ملخص البيت من زاد",
+    spend_forecast: "زاد بيتوقّع مصروف الأسبوع",
+    spending_ahead: "زاد لاحظ إن الصرف أسرع من الميزانية",
+    med_followup: "زاد بيتابع معاك الدوا",
+    bill_reminder: "زاد بيفكّرك بفاتورة قربت",
+    warranty_reminder: "زاد بيفكّرك بضمان قرب ينتهي",
+    listener_gap_alert: "زاد لاحظ إن إشعارات البنك وقفت",
+    goal_review: "زاد بيتابع هدفك",
+    store_arrival: "زاد لاحظ إنك جنب محل",
+    habit_budget: "زاد لاحظ عادة بتتكرر",
+    predicted_shortage: "زاد شايف حاجات هتخلص قريب",
+    restock_link: "حاجة ضرورية خلصت عندك",
+    pet_call: "رفيقك مستنيك",
+    memory_check: "زاد بيتأكد من حاجات فاكرها",
+    habit_trial: "تجربة صغيرة لأسبوعين؟",
+    habit_trial_result: "نتيجة تجربة الأسبوعين",
   };
-  return { title: titles[k] ?? "💡 زاد لاحظ حاجة تهمّك", proactive: true, voice: VOICE_ALERT_KINDS.has(k) };
+  return { title: titles[k] ?? "زاد لاحظ حاجة تهمّك", proactive: true, voice: VOICE_ALERT_KINDS.has(k) };
 }
 
 /**
@@ -380,10 +380,10 @@ export function buildStoreArrivalMessage(input: {
 
   const store = sanitizeStoreName(input.storeName) || "محل قريب";
   const title = input.category === "pharmacy"
-    ? `💊 أنت جنب «${store}»`
+    ? `أنت جنب «${store}»`
     : input.category === "mall"
-      ? `🛍️ أنت في «${store}»`
-      : `🛒 أنت جنب «${store}»`;
+      ? `أنت في «${store}»`
+      : `أنت جنب «${store}»`;
   const intro = input.category === "pharmacy" ? "أدوية قربت تخلص عندك:" : "ناقص في البيت، لو هتشتري:";
   const listed = items.slice(0, STORE_ARRIVAL_MAX_LISTED).map((i) => `• ${i}`);
   const more = items.length - listed.length;
@@ -395,9 +395,9 @@ export function buildStoreArrivalMessage(input: {
   );
   const body = [
     intro, ...listed, ...(more > 0 ? [`… و${more} كمان`] : []),
-    ...(seenLines.length > 0 ? [`👀 اتشاف في محل بنفس الاسم من فواتير عملاء زاد: ${seenLines.join("، ")}`] : []),
-    ...(cheaperLines.length > 0 ? [`💰 أرخص هنا من فواتير عملاء زاد: ${cheaperLines.join("، ")}`] : []),
-    ...(dealLines.length > 0 ? [`🏷️ عليه عرض هنا: ${dealLines.join("، ")} — ممكن يكون خلص`] : []),
+    ...(seenLines.length > 0 ? [`اتشاف في محل بنفس الاسم من فواتير عملاء زاد: ${seenLines.join("، ")}`] : []),
+    ...(cheaperLines.length > 0 ? [`أرخص هنا من فواتير عملاء زاد: ${cheaperLines.join("، ")}`] : []),
+    ...(dealLines.length > 0 ? [`عليه عرض هنا: ${dealLines.join("، ")} — ممكن يكون خلص`] : []),
   ].join("\n");
   return { title, body, itemCount: items.length };
 }
@@ -411,7 +411,7 @@ export function buildRestaurantArrivalMessage(storeName: string, deals: readonly
   const lines = deals.slice(0, 3).map((d) =>
     `• ${cleanText(d.item, 40)} بـ${d.price}${d.price_before ? ` بدل ${d.price_before}` : ""}${d.until ? ` لحد ${d.until}` : ""} (${DEAL_SOURCE_LABEL[d.source_kind] ?? "مصدر عام"})`
   );
-  return { title: `🍽️ أنت جنب «${store}»`, body: ["🏷️ عليه عرض هنا:", ...lines, "ممكن يكون خلص — اتأكد منهم قبل ما تطلب."].join("\n"), itemCount: lines.length };
+  return { title: `أنت جنب «${store}»`, body: ["عليه عرض هنا:", ...lines, "ممكن يكون خلص — اتأكد منهم قبل ما تطلب."].join("\n"), itemCount: lines.length };
 }
 
 /** عرض ساري من zad_deals في المحل ده على صنف ناقص (ZAD_PLAN ٤.٩). */

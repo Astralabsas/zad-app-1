@@ -392,7 +392,7 @@ class MemberFollowSection extends ConsumerWidget {
                     '${scope.label}: ${switch (_status(view, scope)) {
                       null => 'مش متطلبة',
                       FamilyShareStatus.pending => 'مستني موافقته',
-                      FamilyShareStatus.granted => 'وافق ✅',
+                      FamilyShareStatus.granted => 'وافق',
                       FamilyShareStatus.declined => 'رفض',
                       FamilyShareStatus.revoked => 'اتلغت',
                     }}',
@@ -486,14 +486,14 @@ class _AskSheetState extends State<_AskSheet> {
 }
 
 String _doseMark(FollowedDoseState state) => switch (state) {
-  FollowedDoseState.taken => '✅',
-  FollowedDoseState.skipped => '⏭',
-  FollowedDoseState.missed => '❌ فاتت',
-  FollowedDoseState.due => '⏰ وقتها',
+  FollowedDoseState.taken => '✓',
+  FollowedDoseState.skipped => '—',
+  FollowedDoseState.missed => 'فاتت',
+  FollowedDoseState.due => 'وقتها',
   FollowedDoseState.upcoming => '…',
 };
 
-/// «فيتامين: 08:00 ✅ · 20:00 …».
+/// «فيتامين: 08:00 ✓ · 20:00 …».
 String _doseLine(FollowedMedicine m) {
   if (m.today.isEmpty) return '${m.name}: من غير مواعيد';
   final slots = m.today.map((t) => '${t.time} ${_doseMark(t.state)}');

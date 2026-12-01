@@ -572,7 +572,7 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
           _ => 'ماتسجلش — جرّب تاني.',
         });
       } else if (_num(result['paid']) > 0) {
-        _say('تحدي مكتمل! 🎉 اتضافت المكافأة لرصيدك.');
+        _say('تحدي مكتمل! اتضافت المكافأة لرصيدك.');
       }
     } on Object catch (e) {
       debugPrint('contribute to challenge failed: $e');

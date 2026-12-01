@@ -74,7 +74,7 @@ export function memberNoticeText(senderName: string, names: readonly string[], u
     : untimed.length === 1
     ? `«${untimed[0]}» بيتاخد الساعة كام؟ قولّي وأنا أفكّرك في ميعاده.`
     : "قولّي كل واحد فيهم بيتاخد الساعة كام، وأنا أفكّرك في ميعاده.";
-  return { title: "💊 أدوية جديدة في صيدليتك", body: `${senderName} سجّل ${what}.\n${ask}` };
+  return { title: "أدوية جديدة في صيدليتك", body: `${senderName} سجّل ${what}.\n${ask}` };
 }
 
 /**

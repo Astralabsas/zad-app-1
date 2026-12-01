@@ -102,7 +102,7 @@ class ExecutiveDossier {
 
   /// What «مشاركة التقرير» sends.
   String get shareText =>
-      '📄 تقرير عقل زاد:\n'
+      'تقرير عقل زاد:\n'
       '• إجمالي الصرف: ${_money(totalSpent)}\n'
       '${adherencePct == null ? '' : '• الالتزام الدوائي: $adherencePct%\n'}';
 }

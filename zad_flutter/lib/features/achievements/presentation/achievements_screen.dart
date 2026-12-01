@@ -11,6 +11,7 @@ import 'package:lottie/lottie.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -131,9 +132,8 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
                   sliver: SliverList.list(
                     children: <Widget>[
                       if (!done)
-                        const Padding(
-                          padding: EdgeInsets.all(ZadSpacing.xl),
-                          child: Center(child: CircularProgressIndicator()),
+                        ZadArtLoading(
+                          art: ZadArt.icon(ZadIconArt.star, size: 64),
                         )
                       else if (failed)
                         ZadEmptyState(

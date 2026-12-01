@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -34,6 +35,8 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -460,7 +463,13 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
                 ),
                 Expanded(
                   child: me == null
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(
+                          child: SingleChildScrollView(
+                            child: ZadArtLoading(
+                              art: ZadArt.icon(ZadIconArt.family, size: 64),
+                            ),
+                          ),
+                        )
                       : FamilyChatTab(family: family, me: me),
                 ),
               ],
@@ -504,8 +513,10 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
             sliver: SliverToBoxAdapter(child: _FamilyCard(family: family)),
           ),
           if (me == null)
-            const SliverToBoxAdapter(
-              child: Center(child: CircularProgressIndicator()),
+            SliverToBoxAdapter(
+              child: ZadArtLoading(
+                art: ZadArt.icon(ZadIconArt.family, size: 64),
+              ),
             )
           else
             switch (tab) {
@@ -657,10 +668,10 @@ class _FamilyCard extends ConsumerWidget {
                       ShareParams(
                         subject: 'مشاركة الدعوة',
                         text:
-                            '🌱 دعوة للانضمام إلى عائلتي على تطبيق زاد\n\n'
-                            '📲 اضغط على الرابط التالي للانضمام فوراً '
+                            'دعوة للانضمام إلى عائلتي على تطبيق زاد\n\n'
+                            'اضغط على الرابط التالي للانضمام فوراً '
                             'وفتح التطبيق:\n${inviteLink(code)}\n\n'
-                            '🔑 كود الدعوة المباشر:\n$code',
+                            'كود الدعوة المباشر:\n$code',
                       ),
                     ),
                   ),

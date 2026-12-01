@@ -10,20 +10,20 @@ import type { InlineKeyboardButton } from "./telegram.ts";
 
 /** نفس البلاد اللي `zad_market_timezone` عارف توقيتها. الكود والعملة بيتكتبوا في الداتابيز — مايتترجموش. */
 export const COUNTRY_CHOICES: ReadonlyArray<{ country: string; currency: string; label: string }> = [
-  { country: "EG", currency: "EGP", label: "🇪🇬 مصر" },
-  { country: "SA", currency: "SAR", label: "🇸🇦 السعودية" },
-  { country: "AE", currency: "AED", label: "🇦🇪 الإمارات" },
-  { country: "KW", currency: "KWD", label: "🇰🇼 الكويت" },
-  { country: "QA", currency: "QAR", label: "🇶🇦 قطر" },
-  { country: "BH", currency: "BHD", label: "🇧🇭 البحرين" },
-  { country: "OM", currency: "OMR", label: "🇴🇲 عمان" },
-  { country: "JO", currency: "JOD", label: "🇯🇴 الأردن" },
-  { country: "IQ", currency: "IQD", label: "🇮🇶 العراق" },
-  { country: "LB", currency: "LBP", label: "🇱🇧 لبنان" },
-  { country: "MA", currency: "MAD", label: "🇲🇦 المغرب" },
-  { country: "TN", currency: "TND", label: "🇹🇳 تونس" },
-  { country: "DZ", currency: "DZD", label: "🇩🇿 الجزائر" },
-  { country: "LY", currency: "LYD", label: "🇱🇾 ليبيا" },
+  { country: "EG", currency: "EGP", label: "مصر" },
+  { country: "SA", currency: "SAR", label: "السعودية" },
+  { country: "AE", currency: "AED", label: "الإمارات" },
+  { country: "KW", currency: "KWD", label: "الكويت" },
+  { country: "QA", currency: "QAR", label: "قطر" },
+  { country: "BH", currency: "BHD", label: "البحرين" },
+  { country: "OM", currency: "OMR", label: "عمان" },
+  { country: "JO", currency: "JOD", label: "الأردن" },
+  { country: "IQ", currency: "IQD", label: "العراق" },
+  { country: "LB", currency: "LBP", label: "لبنان" },
+  { country: "MA", currency: "MAD", label: "المغرب" },
+  { country: "TN", currency: "TND", label: "تونس" },
+  { country: "DZ", currency: "DZD", label: "الجزائر" },
+  { country: "LY", currency: "LYD", label: "ليبيا" },
 ];
 
 export const COUNTRY_QUESTION =
@@ -52,5 +52,5 @@ export function shouldAskCountry(country: string | null | undefined, askedAt: st
 }
 
 export function countrySavedReply(label: string): string {
-  return `تمام، ${label} ✅ — التنبيهات والجرعات هتيجي على توقيتك من النهارده.`;
+  return `تمام، ${label} — التنبيهات والجرعات هتيجي على توقيتك من النهارده.`;
 }

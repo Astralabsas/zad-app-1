@@ -182,3 +182,12 @@ F3 بعد F6.
 ## نتيجة F3 (مش مرفوعة)
 - الصفحة: `zad_flutter/lib/app/places_offers_screen.dart` (`PlacesOffersScreen`، الأقسام `places/offers/nearby`). المداخل: `ZadScreens.showMyPlaces` و`showOffersScreen` و`showNearbyStores`؛ لينك `deals` والدرج `deals` على قسم العروض. اتشال `NearbyDealsScreen` و`showNearbyDealsScreen` و`ZadSlots.dealsView/nearbyList`.
 - تست الصفحة وصورها: `ZAD_SCREENS=1 flutter test test/app/places_offers_screen_test.dart --update-goldens` (الناتج `build/screens/places_offers_*.png`).
+## نتيجة B8 (Sonnet F، ٢٠٢٦-١٢-٠١)
+- مفيش إيموجي في نصوص `lib/` ولا في ردود/إشعارات البوت والعقل. الرسايل الجديدة من غير إيموجي، وبادئة التنفيذ في البوت بقت `اتسجل: ` / `تنفذ: ` (و`botDialect.PREFIXES` بيطابقها)، وأسطر الإيصالات `• ` (عشان `voiceReply` يفضل مايقراهاش بصوت).
+- المتساب عن قصد: `food_emoji`، `pantry_categories`، أعلام `market.dart`، رموز الأطفال، تفاعلات شات العيلة، مفاتيح `achievements`، `tree_emoji` المتخزن (`tasbiha.stageEmoji` ورسمه بقى `ZadArt`)، قارئ `📊` القديم في `family_life`، regex المطابقة (`zadVoice`، `jokeFilter`، `checkInQuestion`، `videoLinks`، `voiceReply`)، برومبتات الموديل (`context.ts`، `chatTools`، برومبت `index.ts`)، علامة `✓` و`↔` النصية. إيموجي المايجريشنز (دوال SQL بتبعت إشعارات) لسه موجود: محتاج مايجريشن.
+- برومبت النبرة (`persona.ts`) وعنوان اللحظة (`voiceMoments`) بقوا «من غير إيموجي».
+
+## B7: الشاشات اللي كان تحميلها دوّارة سادة (بالـgrep)
+- اتلمّعت بـ`ZadArtLoading`: `documents_screen`، `memory_graph_screen`، `family_screen` (موضعين)، `maintenance_screen`، `tasbiha_screen`، `companion_studio_screen`، `prices_screen`، `appointments_screen`، `statement_steps`، `achievements_screen`.
+- فاضل: ديالوجين الانتظار في `profile_screen` (:370 :436)، و`offers_screen` :147 و`nearby/deals_view` :95 (صفحة F3). الدوّارات الصغيرة جوه الزراير مقصودة.
+- التصنيف ده لدوّارة التحميل بس؛ حالات الفاضي/الخطأ السادة مااتحصرتش.

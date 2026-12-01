@@ -27,7 +27,7 @@ String intakeSummary(PantryIntakeResult r) {
   final parts = <String>[
     if (r.added > 0) '${r.added} منتج جديد',
     if (r.toppedUp > 0) 'تحديث كمية ${r.toppedUp}',
-    if (r.ticked > 0) 'شُطب ${r.ticked} من النواقص ✅',
+    if (r.ticked > 0) 'شُطب ${r.ticked} من النواقص',
   ];
   return parts.isEmpty ? 'لا تغييرات' : parts.join(' + ');
 }

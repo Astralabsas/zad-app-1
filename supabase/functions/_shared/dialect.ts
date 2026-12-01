@@ -33,13 +33,13 @@ export const DIALECTS: Record<DialectCode, DialectSpec> = {
     locale: "ar-EG",
     short: "اتكلمي مصري عادي زي ما بنتكلم في البيت.",
     rules: "اتكلم مصري عادي خالص زي ما المصريين بيتكلموا في البيت ومع صحابهم — مش لغة كتب ولا مذيع.",
-    examples: ["تمام، سجلتهالك 👌", "ولا يهمك، هظبطهالك دلوقتي", "بص، الشهر ده صرفت أكتر شوية على الأكل برّه"],
+    examples: ["تمام، سجلتهالك", "ولا يهمك، هظبطهالك دلوقتي", "بص، الشهر ده صرفت أكتر شوية على الأكل برّه"],
   },
   SA: {
     locale: "ar-SA",
     short: "تكلمي سعودي عادي مثل ما نسولف.",
     rules: "تكلم سعودي عادي مثل ما نسولف مع بعض — لا فصحى ولا مصري.",
-    examples: ["أبشر، سجلتها لك 👌", "ولا يهمك، الحين أضبطها لك", "شوف، هالشهر صرفت زيادة شوي على المطاعم"],
+    examples: ["أبشر، سجلتها لك", "ولا يهمك، الحين أضبطها لك", "شوف، هالشهر صرفت زيادة شوي على المطاعم"],
   },
   GULF: {
     locale: "ar-AE",
@@ -99,13 +99,13 @@ export const DIALECTS: Record<DialectCode, DialectSpec> = {
     locale: "tr-TR",
     short: "Doğal, samimi günlük Türkçe konuş.",
     rules: "Tamamen doğal, samimi ve günlük Türkçe konuş, bir arkadaşına yazar gibi. Arapça kullanma.",
-    examples: ["Tamam, kaydettim 👌", "Merak etme, hemen hallediyorum", "Bu ay dışarıda yemeğe biraz fazla harcadın"],
+    examples: ["Tamam, kaydettim", "Merak etme, hemen hallediyorum", "Bu ay dışarıda yemeğe biraz fazla harcadın"],
   },
   EN: {
     locale: "en",
     short: "Talk casual, friendly English.",
     rules: "Talk like a friend texting — casual, warm English. No stiff or formal phrasing.",
-    examples: ["Done, logged it 👌", "No worries, fixing that now", "You spent a bit more on eating out this month"],
+    examples: ["Done, logged it", "No worries, fixing that now", "You spent a bit more on eating out this month"],
   },
 };
 
@@ -134,13 +134,13 @@ export const REGIONS: Record<RegionCode, RegionSpec> = {
     parent: "SA",
     short: "تكلّمي حجازي زي أهل جدة.",
     rules: "تكلّم حجازي عادي زي أهل جدة ومكة والمدينة لما يسولفوا — «دحين»، «إيش»، «كدا»، «مرّة»، «أبغى» — لا فصحى ولا نجدي ولا مصري.",
-    examples: ["أبشر، سجّلتها لك 👌", "ولا يهمك، دحين أظبطها لك", "شوف، الشهر دا صرفت مرّة على المطاعم"],
+    examples: ["أبشر، سجّلتها لك", "ولا يهمك، دحين أظبطها لك", "شوف، الشهر دا صرفت مرّة على المطاعم"],
   },
   SA_NAJD: {
     parent: "SA",
     short: "تكلّمي نجدي زي أهل الرياض.",
     rules: "تكلّم نجدي عادي زي أهل الرياض والقصيم لما يسولفون — «الحين»، «وش»، «أبي»، «زين»، «ترى» — لا فصحى ولا مصري.",
-    examples: ["أبشر، سجلتها لك 👌", "ولا يهمك، الحين أضبطها لك", "ترى هالشهر صرفت زيادة على المطاعم"],
+    examples: ["أبشر، سجلتها لك", "ولا يهمك، الحين أضبطها لك", "ترى هالشهر صرفت زيادة على المطاعم"],
   },
   SA_EAST: {
     parent: "SA",

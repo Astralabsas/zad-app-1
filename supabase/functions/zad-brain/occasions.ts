@@ -207,6 +207,6 @@ export function occasionQuestion(
   const day = Math.floor(Date.parse(`${localDate}T00:00:00Z`) / 86_400_000);
   const who = candidates[(Number.isFinite(day) ? day : 0) % candidates.length];
   return who === null
-    ? { for: null, question: "عيد ميلادك امتى؟ عشان أفتكره وأفرح معاك يومها 🎂" }
+    ? { for: null, question: "عيد ميلادك امتى؟ عشان أفتكره وأفرح معاك يومها" }
     : { for: who, question: `عيد ميلاد ${who} امتى؟ عشان أفكّرك قبلها` };
 }

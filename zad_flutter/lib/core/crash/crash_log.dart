@@ -41,7 +41,7 @@ class CrashLog {
   /// Everything, as one text to show or share.
   String exportAll() {
     final count = int.tryParse(_box.get(_countKey) ?? '') ?? 0;
-    if (count == 0) return 'لا توجد أعطال مسجلة ✅';
+    if (count == 0) return 'لا توجد أعطال مسجلة';
     final out = StringBuffer('=== سجل أعطال زاد ===\n\n');
     for (var i = 0; i < (count < _max ? count : _max); i++) {
       final entry = _box.get('$_prefix$i');

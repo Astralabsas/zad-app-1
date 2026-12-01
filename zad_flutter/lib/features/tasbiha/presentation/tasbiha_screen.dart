@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -34,6 +35,8 @@ import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
 import 'package:zad/shared/tasbiha/presentation/tasbiha_garden_scene.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -259,10 +262,7 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
                 ),
                 const SizedBox(height: ZadSpacing.lg),
                 if (view.isLoading && view.myTrees.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(ZadSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
+                  ZadArtLoading(art: ZadArt.icon(ZadIconArt.tree, size: 64))
                 else
                   ..._body(context, view, garden, tree),
               ]),

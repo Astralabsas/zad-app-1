@@ -33,7 +33,7 @@ Deno.test("the arrival message says where it was seen, and only when it was", ()
     storeName: "كارفور", category: "supermarket", shopping: ["لبن"], lowStock: [], clientHints: [],
     seenHere: [{ item: "لبن", hours: 3 }],
   });
-  assertStringIncludes(withSeen!.body, "👀 اتشاف في محل بنفس الاسم");
+  assertStringIncludes(withSeen!.body, "اتشاف في محل بنفس الاسم");
   assertStringIncludes(withSeen!.body, "لبن (من 3 ساعات)");
   const without = buildStoreArrivalMessage({
     storeName: "كارفور", category: "supermarket", shopping: ["لبن"], lowStock: [], clientHints: [],
@@ -93,7 +93,7 @@ Deno.test("the arrival message names the cheaper price, and only when there is o
     storeName: "كارفور", category: "supermarket", shopping: ["لبن"], lowStock: [], clientHints: [],
     cheaperHere: [{ item: "لبن", price: 35, typical: 40 }],
   });
-  assertStringIncludes(msg!.body, "💰 أرخص هنا من فواتير عملاء زاد: لبن 35 (في محلات تانية حوالي 40)");
+  assertStringIncludes(msg!.body, "أرخص هنا من فواتير عملاء زاد: لبن 35 (في محلات تانية حوالي 40)");
   const none = buildStoreArrivalMessage({
     storeName: "كارفور", category: "supermarket", shopping: ["لبن"], lowStock: [], clientHints: [],
   });
@@ -163,7 +163,7 @@ Deno.test("arrival: the deal here is named with its price, source and «ممكن
     storeName: "كارفور", category: "supermarket", shopping: ["زيت"], lowStock: [], clientHints: [],
     dealsHere: dealsHere(DEAL_ROWS, "كارفور", ["زيت"]),
   });
-  assertStringIncludes(msg!.body, "🏷️ عليه عرض هنا: زيت عافية ١.٥ لتر بـ72 بدل 90 لحد 2026-10-30 (صفحة المحل) — ممكن يكون خلص");
+  assertStringIncludes(msg!.body, "عليه عرض هنا: زيت عافية ١.٥ لتر بـ72 بدل 90 لحد 2026-10-30 (صفحة المحل) — ممكن يكون خلص");
   const none = buildStoreArrivalMessage({ storeName: "كارفور", category: "supermarket", shopping: ["زيت"], lowStock: [], clientHints: [] });
   assertEquals(none!.body.includes("عرض"), false);
 });

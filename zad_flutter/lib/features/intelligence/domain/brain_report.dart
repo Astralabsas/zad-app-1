@@ -311,12 +311,12 @@ BrainReport buildBrainReport({
     discretionaryMonthlyCost: discretionaryCost,
   );
   final label = score >= 85
-      ? 'ممتاز 🌟'
+      ? 'ممتاز'
       : score >= 65
-      ? 'جيد 👍'
+      ? 'جيد'
       : score >= 40
-      ? 'يحتاج انتباه ⚠️'
-      : 'خطر 🚨';
+      ? 'يحتاج انتباه'
+      : 'خطر';
 
   final insights = <String>[];
   if (breakdown.isNotEmpty) {
@@ -326,9 +326,7 @@ BrainReport buildBrainReport({
     );
   }
   for (final c in breakdown.where((c) => c.isOverBudget)) {
-    insights.add(
-      '⛔ تجاوزت ميزانية ${c.category} بـ${money(c.spent - c.budget)}',
-    );
+    insights.add('تجاوزت ميزانية ${c.category} بـ${money(c.spent - c.budget)}');
   }
   if (discretionaryCost > 0) {
     insights.add(
@@ -338,7 +336,7 @@ BrainReport buildBrainReport({
     if (budget > 0 && discretionaryCost > budget * 0.2) {
       final most = discretionary.reduce((a, b) => a.amount >= b.amount ? a : b);
       insights.add(
-        '💡 اشتراكاتك ${(discretionaryCost / budget * 100).toInt()}% من '
+        'اشتراكاتك ${(discretionaryCost / budget * 100).toInt()}% من '
         'ميزانيتك — راجع ${most.title} (${money(most.amount)}) لو مش مستخدمه',
       );
     }
@@ -361,14 +359,14 @@ BrainReport buildBrainReport({
     if (streams.length >= 2) {
       final cheapest = streams.reduce((a, b) => a.amount <= b.amount ? a : b);
       insights.add(
-        '📺 عندك ${streams.length} خدمات بث — إلغاء واحدة يوفر لك '
+        'عندك ${streams.length} خدمات بث — إلغاء واحدة يوفر لك '
         '${money(cheapest.amount)} شهرياً',
       );
     }
   }
   for (final (name, days) in forecasts) {
     if (days <= 2) {
-      insights.add('🛒 $name متوقع يخلص خلال ${days < 0 ? 0 : days} يوم');
+      insights.add('$name متوقع يخلص خلال ${days < 0 ? 0 : days} يوم');
       break;
     }
   }
@@ -399,10 +397,10 @@ BrainReport buildBrainReport({
     powerPct: powerPct,
     status: switch (powerPct) {
       null => 'غير محدد',
-      >= 60 => 'قوي 💪',
-      >= 35 => 'متوازن ⚖️',
-      >= 15 => 'ضعيف ⚠️',
-      _ => 'خطر 🚨',
+      >= 60 => 'قوي',
+      >= 35 => 'متوازن',
+      >= 15 => 'ضعيف',
+      _ => 'خطر',
     },
   );
 
@@ -459,7 +457,7 @@ BrainReport buildBrainReport({
   if (dailySafe != null && dailySafe > 0 && currentDailyAvg > dailySafe) {
     insights.insert(
       0,
-      '⚡ معدل صرفك اليومي (${money(currentDailyAvg)}) أعلى من الآمن '
+      'معدل صرفك اليومي (${money(currentDailyAvg)}) أعلى من الآمن '
       '(${money(dailySafe)}) — خفف شوية',
     );
   }
@@ -467,19 +465,19 @@ BrainReport buildBrainReport({
     if (comparison.deltaPct <= -10) {
       insights.insert(
         0,
-        '🎉 صرفت ${-comparison.deltaPct}% أقل من نفس الفترة الشهر الماضي — '
+        'صرفت ${-comparison.deltaPct}% أقل من نفس الفترة الشهر الماضي — '
         'وفرت ${money(comparison.lastMonthSpent - comparison.thisMonthSpent)}!',
       );
     } else if (comparison.deltaPct >= 15) {
       insights.insert(
         0,
-        '📈 صرفك زاد ${comparison.deltaPct}% عن نفس الفترة الشهر الماضي',
+        'صرفك زاد ${comparison.deltaPct}% عن نفس الفترة الشهر الماضي',
       );
     }
   }
   if (profile != null && profile.impulsePurchases >= 3) {
     insights.add(
-      '🛍️ ${profile.impulsePurchases} مشتريات اندفاعية آخر 30 يوم (أكبر من '
+      '${profile.impulsePurchases} مشتريات اندفاعية آخر 30 يوم (أكبر من '
       'ضعف متوسطك)',
     );
   }
@@ -512,7 +510,7 @@ String buildExportText(
   const unknown = 'لسه غير محدد';
   final safe = r.spendingPower.dailySafeSpend;
   final b = StringBuffer()
-    ..writeln('📊 تقرير زاد المالي — ${today.month}/${today.year}')
+    ..writeln('تقرير زاد المالي — ${today.month}/${today.year}')
     ..writeln('═══════════════════════════')
     ..writeln('الصحة المالية: ${r.healthScore}/100 (${r.healthLabel})')
     ..writeln(
@@ -520,7 +518,7 @@ String buildExportText(
       '${safe == null ? unknown : money(safe)}',
     )
     ..writeln()
-    ..writeln('💰 الأرقام:')
+    ..writeln('الأرقام:')
     ..writeln('• الميزانية: ${money(r.budget)}')
     ..writeln('• المصروف: ${money(r.totalSpent)}')
     ..writeln('• الدخل: ${money(r.totalIncome)}')
@@ -533,7 +531,7 @@ String buildExportText(
   if (r.monthComparison case final mc?) {
     b
       ..writeln()
-      ..writeln('📅 مقارنة بالشهر الماضي (نفس الفترة):')
+      ..writeln('مقارنة بالشهر الماضي (نفس الفترة):')
       ..writeln(
         '• هذا الشهر: ${money(mc.thisMonthSpent)} | الماضي: '
         '${money(mc.lastMonthSpent)} (${mc.deltaPct >= 0 ? '+' : ''}'
@@ -543,7 +541,7 @@ String buildExportText(
   if (r.categoryBreakdown.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('🗂️ حسب الفئة:');
+      ..writeln('حسب الفئة:');
     for (final c in r.categoryBreakdown) {
       b.write('• ${c.category}: ${money(c.spent)}');
       if (c.budget > 0) {
@@ -555,7 +553,7 @@ String buildExportText(
   if (r.topMerchants.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('🏪 أعلى الجهات:');
+      ..writeln('أعلى الجهات:');
     for (final (name, amount) in r.topMerchants) {
       b.writeln('• $name: ${money(amount)}');
     }
@@ -563,7 +561,7 @@ String buildExportText(
   if (r.behaviorProfile case final bp?) {
     b
       ..writeln()
-      ..writeln('🧠 سلوكك المالي:')
+      ..writeln('سلوكك المالي:')
       ..writeln('• أكثر يوم صرف: ${bp.topSpendingDay}')
       ..writeln('• صرف الويكند: ${bp.weekendSharePct}% من الإجمالي')
       ..writeln('• متوسط المعاملة: ${money(bp.avgTransaction)}');
@@ -574,13 +572,13 @@ String buildExportText(
   if (r.insights.isNotEmpty) {
     b
       ..writeln()
-      ..writeln('💡 ملاحظات زاد:');
+      ..writeln('ملاحظات زاد:');
     for (final i in r.insights.take(6)) {
       b.writeln('• $i');
     }
   }
   b
     ..writeln()
-    ..writeln('— تقرير من تطبيق زاد 🥕');
+    ..writeln('— تقرير من تطبيق زاد');
   return b.toString();
 }

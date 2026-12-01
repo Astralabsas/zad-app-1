@@ -44,7 +44,7 @@ export function doseSlots(facts: Record<string, unknown> | null | undefined, fal
  */
 export function doseAlreadyReply(names: readonly string[]): string {
   const label = [...new Set(names)].join(" و");
-  return `جرعة ${label} دي متسجلة قبل كده ✅ — مش هتتحسب مرتين.`;
+  return `جرعة ${label} دي متسجلة قبل كده — مش هتتحسب مرتين.`;
 }
 
 /**
@@ -164,8 +164,8 @@ export async function settleDoseReminder(
   return action === "skipped"
     ? `تمام، سجّلت إنك مخدتش جرعة ${label} المرة دي، ومش هعاتبك عليها. الجرعة الجاية هفكّرك بيها في ميعادها${partial}`
     : failed.length > 0
-      ? `اتسجلت جرعة ${label} ✅${partial}`
-      : `اتسجلت جرعة ${label} ✅ تمام عليك.`;
+      ? `اتسجلت جرعة ${label}${partial}`
+      : `اتسجلت جرعة ${label}. تمام عليك.`;
 }
 
 

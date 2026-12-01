@@ -52,7 +52,7 @@ export async function planRestockAlert(sb: Rpc, c: Candidate, nowMs: number): Pr
   const lines = alerts.map((a) => a.text.replace(`«${a.item}»`, `«${display.get(a.item) ?? a.item}»`));
   return {
     send: true,
-    title: "🛒 ناقصك حاجة وقريبة منك",
+    title: "ناقصك حاجة وقريبة منك",
     body: lines.join("\n"),
     itemKeys: alerts.map((a) => (display.get(a.item) ?? a.item).toLowerCase().slice(0, 60)),
   };

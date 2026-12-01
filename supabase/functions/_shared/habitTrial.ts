@@ -51,14 +51,14 @@ export function habitTrialText(trial: HabitTrial): string | null {
   const stage = habitTrialStage(trial);
   if (!behaviour || !stage) return null;
   if (stage === "proposed") {
-    return `🧪 التجربة: ${behaviour}، لمدة أسبوعين.\nدلوقتي: ${habitTrialAmount(trial.kind, trial.baseline_weekly, trial.currency)} في الأسبوع على «${trial.category}».`;
+    return `التجربة: ${behaviour}، لمدة أسبوعين.\nدلوقتي: ${habitTrialAmount(trial.kind, trial.baseline_weekly, trial.currency)} في الأسبوع على «${trial.category}».`;
   }
-  return `🧪 «${trial.category}» في الأسبوع: قبل التجربة ${habitTrialAmount(trial.kind, trial.baseline_weekly, trial.currency)} · أثناءها ${habitTrialAmount(trial.kind, trial.result_weekly, trial.currency)}.`;
+  return `«${trial.category}» في الأسبوع: قبل التجربة ${habitTrialAmount(trial.kind, trial.baseline_weekly, trial.currency)} · أثناءها ${habitTrialAmount(trial.kind, trial.result_weekly, trial.currency)}.`;
 }
 
 /** [نعم، لأ] لكل مرحلة. */
 export function habitTrialLabels(stage: HabitTrialStage): { yes: string; no: string } {
   return stage === "proposed"
-    ? { yes: "✅ نجرب أسبوعين", no: "🙅 لأ شكراً" }
-    : { yes: "✅ ثبّتها", no: "❌ بطّلها" };
+    ? { yes: "نجرب أسبوعين", no: "لأ شكراً" }
+    : { yes: "ثبّتها", no: "بطّلها" };
 }

@@ -2069,7 +2069,7 @@ async function answerFastPath(
     const at = new Date(Date.now() + intent.minutes * 60_000)
       .toLocaleTimeString("ar-EG", { timeZone: tz, hour: "numeric", minute: "2-digit" });
     return {
-      reply: `تمام ⏰ هفكّرك «${intent.title}» الساعة ${at}.`,
+      reply: `تمام، هفكّرك «${intent.title}» الساعة ${at}.`,
       proposals: [],
       executed: [{ tool: "add_appointment", ok: true, summary: result }],
     };
@@ -2084,7 +2084,7 @@ async function answerFastPath(
       return null;
     }
     return {
-      reply: `تمام 🛒 «${intent.item}»: ${result}.`,
+      reply: `تمام، «${intent.item}»: ${result}.`,
       proposals: [],
       executed: [{ tool: "add_shopping_item", ok: true, summary: result }],
     };
@@ -2121,7 +2121,7 @@ async function answerFastPath(
       return null;
     }
     return {
-      reply: "تمام 👍",
+      reply: "تمام",
       proposals: [],
       executed: [{ tool: "log_transaction", ok: true, summary: result, ...(recorded.length === 1 ? { undo_id: recorded[0] } : {}) }],
     };
@@ -2130,7 +2130,7 @@ async function answerFastPath(
   const { data: userRow } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
   const currency = (userRow as { currency: string | null } | null)?.currency ?? "غير معروف";
   return {
-    reply: "محتاج تأكيدك على ده قبل ما أسجله 👇",
+    reply: "محتاج تأكيدك على ده قبل ما أسجله",
     proposals: [{ tool: "log_transaction", input, summary: describeProposal("log_transaction", input, currency) }],
   };
 }
@@ -2392,7 +2392,7 @@ async function handleAgentTurnInLane(
       if (!allowed) {
         return new Response(JSON.stringify({
           ok: true,
-          reply: "خلص رصيدي المجاني لليوم 🙏 تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
+          reply: "خلص رصيدي المجاني لليوم. تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
           executed: [], proposals: [], tool_attempted: false, rate_limited: true,
           // الكلاينت بيقرا ده عشان يفتح شاشة الإعلانات بدل ما يعرض نص وبس.
           needs_ad_credit: true,
@@ -3158,7 +3158,7 @@ async function handleAgentTurnInLane(
   }
   let reply = modelText.trim();
   if (executed.length === 0 && proposals.length === 0 && unbackedReminderClaim(message, reply, priorAssistantText(history))) {
-    reply = "لسه **ماسجلتش** التذكير ده 🙏 قولّي الوقت بالظبط (مثلاً «فكّرني الساعة ٧:٣٠» أو «كمان ١٠ دقايق»، ولو عايزه يتكرر «وبعدين كل ساعة») وأنا أسجله وأفكّرك في وقته.";
+    reply = "لسه **ماسجلتش** التذكير ده. قولّي الوقت بالظبط (مثلاً «فكّرني الساعة ٧:٣٠» أو «كمان ١٠ دقايق»، ولو عايزه يتكرر «وبعدين كل ساعة») وأنا أسجله وأفكّرك في وقته.";
   }
   if (!proposals.some((p) => p.tool === "set_monthly_limit") && !executed.some((e) => e.tool === "set_monthly_limit") &&
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
@@ -3204,7 +3204,7 @@ async function handleAgentTurnInLane(
   // لفة خلصت من غير ولا كلمة ولا تنفيذ: العميل كان هيشوف رد فاضي (اختبار القبول ٢٠٢٦-١٠-٠١، سؤال
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
   if (!reply.trim() && executed.length === 0 && proposals.length === 0) {
-    reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي 🙏 جرّب تسألني بطريقة تانية أو كمان شوية.";
+    reply = "معلش، مقدرتش أوصل لإجابة أكيدة دلوقتي. جرّب تسألني بطريقة تانية أو كمان شوية.";
   }
 
   // كان هنا «مراجع» بموديل تاني بعد كل لفة فيها كتابة، وحكمه بيتلزق قبل الرد اللي العميل بيقراه.
