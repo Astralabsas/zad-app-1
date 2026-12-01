@@ -2781,20 +2781,7 @@ class ZadL10nEn extends ZadL10n {
   String get scanDeductLinesOnly => 'Record items only';
 
   @override
-  String get dealsTitle => 'Deals and shops nearby';
-
-  @override
-  String get dealsTabDeals => 'Deals';
-
-  @override
   String get dealsTabNearby => 'Shops nearby';
-
-  @override
-  String get dealsEmptyTitle => 'No deals yet';
-
-  @override
-  String get dealsEmptyBody =>
-      'Zad searches store pages, delivery apps and households\' receipts every week. Anything it finds shows up here.';
 
   @override
   String get dealsFailedTitle => 'Couldn\'t load the deals';
@@ -3484,6 +3471,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeWidgetShortagesEmpty => 'Nothing missing';
+
+  @override
+  String get placesOffersTitle => 'My places and offers';
 
   @override
   String get placesTabMine => 'My places';
@@ -7089,12 +7079,6 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get offersEmptyMessage =>
       'When a coupon for your country shows up, or a shopping app sends you a discount notification, it lands here. Pull down to refresh.';
-
-  @override
-  String get offersNearbyTitle => 'Nearby shop deals';
-
-  @override
-  String get offersNearbyMessage => 'This week\'s prices and shops around you';
 
   @override
   String get offersOpenFailed => 'Could not open the offer';

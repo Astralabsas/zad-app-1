@@ -51,7 +51,9 @@ Widget _app({
       data: MediaQuery.of(c).copyWith(disableAnimations: true),
       child: child!,
     ),
-    home: MyPlacesScreen(seedReminders: reminders, seedVisits: visits),
+    home: Scaffold(
+      body: MyPlacesSection(seedReminders: reminders, seedVisits: visits),
+    ),
   ),
 );
 

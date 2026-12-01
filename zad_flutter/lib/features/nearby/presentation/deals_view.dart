@@ -1,10 +1,12 @@
-/// «العروض» — what Zad found this week for the account's country: store
-/// deals with their picture, discount codes from stores' and delivery apps'
-/// posts, and on every deal a tagged Amazon search (the affiliate profile:
-/// `zad0b-21` on amazon.sa, `zad04-21` on amazon.eg).
+/// The deals inside «أماكني وعروضي»'s offers section: what Zad found this
+/// week for the account's country: store deals with their picture, discount
+/// codes from stores' and delivery apps' posts, and on every deal a tagged
+/// Amazon search (the affiliate profile: `zad0b-21` on amazon.sa, `zad04-21`
+/// on amazon.eg).
 ///
-/// Reads `zad_my_deals()`; last time's answer shows first (screen cache).
-/// Never an LLM call: the deals were found by the weekly runs on the server.
+/// Reads `zad_my_deals()`; last time's answer shows first (screen cache). It
+/// draws no scroll of its own: [DealsView.builder] places the cards. Never an
+/// LLM call: the deals were found by the weekly runs on the server.
 library;
 
 import 'dart:async';
@@ -15,7 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
-import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -28,10 +29,36 @@ import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 
-/// The list.
+/// What the host draws.
+typedef DealsContent = ({
+  List<Widget> cards,
+  int count,
+  bool loading,
+  bool failed,
+  Future<void> Function() reload,
+});
+
+/// A code already on the page, as [dealCodeKey] writes it.
+typedef DealCodeKey = (String store, String code);
+
+/// The same shop and code, however each source spelled their case.
+DealCodeKey dealCodeKey(String store, String code) =>
+    (store.trim().toLowerCase(), code.trim().toUpperCase());
+
+/// The loader over the cards.
 class DealsView extends ConsumerStatefulWidget {
-  /// Creates the list.
-  const new({super.key});
+  /// Creates the loader.
+  const new({
+    required this.builder,
+    this.shown = const <DealCodeKey>{},
+    super.key,
+  });
+
+  /// Places the cards in the host's scroll.
+  final Widget Function(BuildContext context, DealsContent deals) builder;
+
+  /// Codes another list on the page already shows; not repeated here.
+  final Set<DealCodeKey> shown;
 
   @override
   ConsumerState<DealsView> createState() => _DealsViewState();
@@ -92,60 +119,59 @@ class _DealsViewState extends ConsumerState<DealsView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
     final catalogue =
         ref.watch(affiliateProductsProvider).value ??
         const <AffiliateProduct>[];
     final country = _data.country;
-    final empty = _data.deals.isEmpty && _data.codes.isEmpty;
+    final codes = <DealCode>[
+      for (final c in _data.codes)
+        if (!widget.shown.contains(dealCodeKey(c.store, c.code))) c,
+    ];
     final l = context.l10n;
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.all(ZadSpacing.lg),
-        children: <Widget>[
-          if (empty)
-            ZadEmptyState(
-              icon: _failed ? Icons.wifi_off : Icons.local_offer_outlined,
-              title: _failed ? l.dealsFailedTitle : l.dealsEmptyTitle,
-              message: _failed ? l.dealsFailedBody : l.dealsEmptyBody,
+    return widget.builder(context, (
+      count: codes.length + _data.deals.length,
+      loading: _loading,
+      failed: _failed,
+      reload: _load,
+      cards: <Widget>[
+        if (codes.isNotEmpty) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          Text(l.dealsCodesHeader, style: ZadType.titleSmall),
+          const SizedBox(height: ZadSpacing.sm),
+          for (final c in codes) ...<Widget>[
+            _CodeCard(code: c),
+            const SizedBox(height: ZadSpacing.sm),
+          ],
+        ],
+        if (_data.deals.isNotEmpty) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          Text(l.dealsStoresHeader, style: ZadType.titleSmall),
+          const SizedBox(height: ZadSpacing.sm),
+          for (final (i, d) in _data.deals.indexed) ...<Widget>[
+            _DealCard(
+              deal: d,
+              image: dealImage(d, catalogue),
+              country: country,
             ),
-          if (_data.codes.isNotEmpty) ...<Widget>[
-            Text(l.dealsCodesHeader, style: ZadType.titleMedium),
             const SizedBox(height: ZadSpacing.sm),
-            for (final c in _data.codes) ...<Widget>[
-              _CodeCard(code: c),
+            // Between cards, never inside one (owner 11/11).
+            if (nativeAdAfter(i)) ...<Widget>[
+              const ZadNativeAd(),
               const SizedBox(height: ZadSpacing.sm),
             ],
-            const SizedBox(height: ZadSpacing.lg),
           ],
-          if (_data.deals.isNotEmpty) ...<Widget>[
-            Text(l.dealsStoresHeader, style: ZadType.titleMedium),
-            const SizedBox(height: ZadSpacing.sm),
-            for (final (i, d) in _data.deals.indexed) ...<Widget>[
-              _DealCard(
-                deal: d,
-                image: dealImage(d, catalogue),
-                country: country,
-              ),
-              const SizedBox(height: ZadSpacing.sm),
-              // Between cards, never inside one (owner 11/11).
-              if (nativeAdAfter(i)) ...<Widget>[
-                const ZadNativeAd(),
-                const SizedBox(height: ZadSpacing.sm),
-              ],
-            ],
-            // A reading page: one banner after the last card (10.3 e).
-            const ZadInlineAd(),
-          ],
+          // A reading page: one banner after the last card (10.3 e).
+          const ZadInlineAd(),
+        ],
+        if (!_loading) ...<Widget>[
           const SizedBox(height: ZadSpacing.md),
           Text(
             l.dealsFootnote,
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
         ],
-      ),
-    );
+      ],
+    ));
   }
 }
 

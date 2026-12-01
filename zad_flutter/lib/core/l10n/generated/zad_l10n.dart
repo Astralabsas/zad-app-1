@@ -4850,35 +4850,11 @@ abstract class ZadL10n {
   /// **'سجّل البنود بس'**
   String get scanDeductLinesOnly;
 
-  /// No description provided for @dealsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'العروض والمحلات القريبة'**
-  String get dealsTitle;
-
-  /// No description provided for @dealsTabDeals.
-  ///
-  /// In ar, this message translates to:
-  /// **'العروض'**
-  String get dealsTabDeals;
-
   /// No description provided for @dealsTabNearby.
   ///
   /// In ar, this message translates to:
   /// **'المحلات القريبة'**
   String get dealsTabNearby;
-
-  /// No description provided for @dealsEmptyTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفيش عروض لسه'**
-  String get dealsEmptyTitle;
-
-  /// No description provided for @dealsEmptyBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'زاد بيدوّر كل أسبوع في صفحات المحلات وتطبيقات التوصيل وفواتير البيوت. أول ما يلاقي حاجة هتظهر هنا.'**
-  String get dealsEmptyBody;
 
   /// No description provided for @dealsFailedTitle.
   ///
@@ -6013,6 +5989,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مفيش نواقص'**
   String get homeWidgetShortagesEmpty;
+
+  /// App bar of the one page that holds my places, the offers and the shops nearby.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكني وعروضي'**
+  String get placesOffersTitle;
 
   /// No description provided for @placesTabMine.
   ///
@@ -11755,18 +11737,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أول ما يظهر كوبون لبلدك أو يوصلك إشعار بخصم من تطبيق تسوق، هتلاقيه هنا. اسحب لتحت عشان تحدّث.'**
   String get offersEmptyMessage;
-
-  /// Row opening the nearby shops and deals screen.
-  ///
-  /// In ar, this message translates to:
-  /// **'عروض المحلات القريبة'**
-  String get offersNearbyTitle;
-
-  /// Subtitle of the nearby deals row.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسعار الأسبوع ومحلات حواليك'**
-  String get offersNearbyMessage;
 
   /// Snackbar when an offer link cannot be opened.
   ///

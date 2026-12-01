@@ -2719,20 +2719,7 @@ class ZadL10nAr extends ZadL10n {
   String get scanDeductLinesOnly => 'سجّل البنود بس';
 
   @override
-  String get dealsTitle => 'العروض والمحلات القريبة';
-
-  @override
-  String get dealsTabDeals => 'العروض';
-
-  @override
   String get dealsTabNearby => 'المحلات القريبة';
-
-  @override
-  String get dealsEmptyTitle => 'مفيش عروض لسه';
-
-  @override
-  String get dealsEmptyBody =>
-      'زاد بيدوّر كل أسبوع في صفحات المحلات وتطبيقات التوصيل وفواتير البيوت. أول ما يلاقي حاجة هتظهر هنا.';
 
   @override
   String get dealsFailedTitle => 'ماقدرناش نجيب العروض';
@@ -3416,6 +3403,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeWidgetShortagesEmpty => 'مفيش نواقص';
+
+  @override
+  String get placesOffersTitle => 'أماكني وعروضي';
 
   @override
   String get placesTabMine => 'أماكني';
@@ -6999,12 +6989,6 @@ class ZadL10nAr extends ZadL10n {
       'أول ما يظهر كوبون لبلدك أو يوصلك إشعار بخصم من تطبيق تسوق، هتلاقيه هنا. اسحب لتحت عشان تحدّث.';
 
   @override
-  String get offersNearbyTitle => 'عروض المحلات القريبة';
-
-  @override
-  String get offersNearbyMessage => 'أسعار الأسبوع ومحلات حواليك';
-
-  @override
   String get offersOpenFailed => 'ماقدرناش نفتح العرض';
 
   @override
@@ -9415,13 +9399,6 @@ class ZadL10nArSa extends ZadL10nAr {
       'حركة البنك هذي بتنحسب سحب كاش، والفاتورة بتنخصم من الكاش.';
 
   @override
-  String get dealsEmptyTitle => 'ما فيه عروض للحين';
-
-  @override
-  String get dealsEmptyBody =>
-      'زاد يدوّر كل أسبوع في صفحات المحلات وتطبيقات التوصيل وفواتير البيوت. أول ما يلقى شي بيطلع هنا.';
-
-  @override
   String dealsUntil(String date) {
     return 'لين $date';
   }
@@ -9633,6 +9610,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeWidgetShortagesEmpty => 'ما فيه نواقص';
+
+  @override
+  String get placesOffersTitle => 'أماكني وعروضي';
 
   @override
   String get placesOutingsWaiting =>
@@ -11489,12 +11469,6 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get offersEmptyMessage =>
       'أول ما يظهر كوبون لبلدك أو يوصلك إشعار بخصم من تطبيق تسوق، تلقاه هنا. اسحب لتحت للتحديث.';
-
-  @override
-  String get offersNearbyTitle => 'عروض المحلات القريبة';
-
-  @override
-  String get offersNearbyMessage => 'أسعار الأسبوع والمحلات اللي حولك';
 
   @override
   String get offersOpenFailed => 'ما قدرنا نفتح العرض';

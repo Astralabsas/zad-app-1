@@ -54,7 +54,7 @@ class HomeNearbyStores extends ConsumerWidget {
     final stores = homeNearbyStores(
       ref.watch(nearbyRepositoryProvider).cached(),
     );
-    void open() => unawaited(ZadScreens.showMyPlaces(context));
+    void open() => unawaited(ZadScreens.showNearbyStores(context));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -70,7 +70,7 @@ class HomeNearbyStores extends ConsumerWidget {
             ),
             TextButton(
               style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-              onPressed: open,
+              onPressed: () => unawaited(ZadScreens.showMyPlaces(context)),
               child: Text(l.homeNearbySeeAll),
             ),
           ],

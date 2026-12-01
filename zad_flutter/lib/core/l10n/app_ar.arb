@@ -2066,11 +2066,7 @@
   },
   "scanDeductYes": "اخصم وسجّل",
   "scanDeductLinesOnly": "سجّل البنود بس",
-  "dealsTitle": "العروض والمحلات القريبة",
-  "dealsTabDeals": "العروض",
   "dealsTabNearby": "المحلات القريبة",
-  "dealsEmptyTitle": "مفيش عروض لسه",
-  "dealsEmptyBody": "زاد بيدوّر كل أسبوع في صفحات المحلات وتطبيقات التوصيل وفواتير البيوت. أول ما يلاقي حاجة هتظهر هنا.",
   "dealsFailedTitle": "ماقدرناش نجيب العروض",
   "dealsFailedBody": "اتأكد من النت واسحب لتحت عشان تجرب تاني.",
   "dealsCodesHeader": "أكواد خصم",
@@ -2581,6 +2577,10 @@
     }
   },
   "homeWidgetShortagesEmpty": "مفيش نواقص",
+  "placesOffersTitle": "أماكني وعروضي",
+  "@placesOffersTitle": {
+    "description": "App bar of the one page that holds my places, the offers and the shops nearby."
+  },
   "placesTabMine": "أماكني",
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
   "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.",
@@ -6752,14 +6752,6 @@
   "offersEmptyMessage": "أول ما يظهر كوبون لبلدك أو يوصلك إشعار بخصم من تطبيق تسوق، هتلاقيه هنا. اسحب لتحت عشان تحدّث.",
   "@offersEmptyMessage": {
     "description": "Empty state guidance of the offers world."
-  },
-  "offersNearbyTitle": "عروض المحلات القريبة",
-  "@offersNearbyTitle": {
-    "description": "Row opening the nearby shops and deals screen."
-  },
-  "offersNearbyMessage": "أسعار الأسبوع ومحلات حواليك",
-  "@offersNearbyMessage": {
-    "description": "Subtitle of the nearby deals row."
   },
   "offersOpenFailed": "ماقدرناش نفتح العرض",
   "@offersOpenFailed": {

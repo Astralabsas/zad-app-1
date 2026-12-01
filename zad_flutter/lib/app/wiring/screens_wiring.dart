@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:zad/app/places_offers_screen.dart';
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/features/achievements/presentation/achievements_screen.dart';
 import 'package:zad/features/affiliate/presentation/affiliate_product_card.dart';
@@ -42,21 +43,16 @@ import 'package:zad/features/kids/presentation/pin_prompt_dialog.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_screen.dart';
 import 'package:zad/features/maintenance/presentation/trusted_technicians_sheet.dart';
 import 'package:zad/features/modes/presentation/modes_cards.dart';
-import 'package:zad/features/nearby/presentation/deals_view.dart';
 import 'package:zad/features/nearby/presentation/home_deals_carousel.dart';
 import 'package:zad/features/nearby/presentation/home_nearby_stores.dart';
-import 'package:zad/features/nearby/presentation/nearby_deals_screen.dart';
-import 'package:zad/features/nearby/presentation/nearby_view.dart';
 import 'package:zad/features/notification_reads/presentation/notification_reads_screens.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/features/obligations/presentation/obligations_section.dart';
-import 'package:zad/features/offers/presentation/offers_screen.dart';
 import 'package:zad/features/paywall/presentation/paywall_screen.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
 import 'package:zad/features/places/presentation/keep_alive_guide.dart';
-import 'package:zad/features/places/presentation/my_places_screen.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_screen.dart';
@@ -89,7 +85,8 @@ import 'package:zad/shared/worlds/zad_world.dart';
 void wireScreens() {
   ZadScreens.showAchievementsScreen = showAchievementsScreen;
   ZadScreens.showAppointmentsScreen = showAppointmentsScreen;
-  ZadScreens.showMyPlaces = showMyPlacesScreen;
+  ZadScreens.showMyPlaces = (c) =>
+      showPlacesOffers(c, PlacesOffersSection.places);
   ZadScreens.confirmAndSignOut = confirmAndSignOut;
   ZadScreens.showBankAccessGuide = showBankAccessGuide;
   ZadScreens.openBankReading = openBankReading;
@@ -124,8 +121,10 @@ void wireScreens() {
             recurrence: yearly ? Recurrence.yearly : Recurrence.monthly,
             dueDay: dueDay,
           );
-  ZadScreens.showNearbyDealsScreen = showNearbyDealsScreen;
-  ZadScreens.showOffersScreen = showOffersScreen;
+  ZadScreens.showNearbyStores = (c) =>
+      showPlacesOffers(c, PlacesOffersSection.nearby);
+  ZadScreens.showOffersScreen = (c) =>
+      showPlacesOffers(c, PlacesOffersSection.offers);
   ZadScreens.showNotificationCenter = showNotificationCenter;
   ZadScreens.showNotificationReadsSwitches = showNotificationReadsSwitches;
   ZadScreens.showNotificationReadsToday = showNotificationReadsToday;
@@ -272,8 +271,6 @@ void wireSlots() {
   ZadSlots.liveMarketTickerSlot = () => const LiveMarketTickerSlot();
   ZadSlots.homeDealsCarousel = ({occasion}) =>
       HomeDealsCarousel(occasion: occasion);
-  ZadSlots.dealsView = () => const DealsView();
-  ZadSlots.nearbyList = () => const NearbyList();
   ZadSlots.homeNearbyStores = () => const HomeNearbyStores();
   ZadSlots.homeProposalsSection = () => const HomeProposalsSection();
   ZadSlots.proposalCard =

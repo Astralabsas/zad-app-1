@@ -178,3 +178,7 @@ F3 بعد F6.
 - الكريسماس ٢٥/١٢: للدول اللي بتحتفل بيه (أمريكا، أوروبا، لبنان…)، ومخفي في الخليج ومصر (رأس السنة والأعياد المحلية بس؛ كريسماس مصر القبطي الموجود زي ما هو).
 - صيانة العربية (E10): مؤجلة لبعد الإطلاق (v1.1).
 - تاج أمازون السعودية `zad0b-21`: لسه مااتأكدش.
+
+## نتيجة F3 (مش مرفوعة)
+- الصفحة: `zad_flutter/lib/app/places_offers_screen.dart` (`PlacesOffersScreen`، الأقسام `places/offers/nearby`). المداخل: `ZadScreens.showMyPlaces` و`showOffersScreen` و`showNearbyStores`؛ لينك `deals` والدرج `deals` على قسم العروض. اتشال `NearbyDealsScreen` و`showNearbyDealsScreen` و`ZadSlots.dealsView/nearbyList`.
+- تست الصفحة وصورها: `ZAD_SCREENS=1 flutter test test/app/places_offers_screen_test.dart --update-goldens` (الناتج `build/screens/places_offers_*.png`).
