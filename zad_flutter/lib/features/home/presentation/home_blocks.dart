@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/compose_shadow.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
@@ -21,6 +22,8 @@ import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Kotlin's `primary` — `ZadLuxe.emerald`.
 Color get _emerald => ZadColors.forestEmerald;
@@ -75,7 +78,11 @@ class HomeOfflineBanner extends ConsumerWidget {
         ),
         child: Row(
           children: <Widget>[
-            Icon(Icons.cloud_off, size: 28, color: _warning),
+            ZadHeroArt(
+              art: ZadArt.icon(ZadIconArt.sleep, size: 48),
+              size: 52,
+              tint: _warning,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -166,18 +173,18 @@ class HomeRecentTransactions extends ConsumerWidget {
               color: ZadColors.surface,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(Icons.receipt_long, size: 18, color: _textTertiary),
-                const SizedBox(width: 8),
-                // Flexible: a large font scale wraps instead of overflowing.
-                Flexible(
-                  child: Text(
-                    context.l10n.homeRecentEmpty,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: _textTertiary),
-                  ),
+                ZadHeroArt(
+                  art: ZadArt.icon(ZadIconArt.receipt, size: 64),
+                  size: 80,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.homeRecentEmpty,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: _textTertiary),
                 ),
               ],
             ),

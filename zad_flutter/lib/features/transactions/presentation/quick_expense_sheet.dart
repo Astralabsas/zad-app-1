@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -31,6 +32,8 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/expense_categories.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/transactions/presentation/expense_category_picker.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the sheet.
 Future<void> showQuickExpenseSheet(BuildContext context) =>
@@ -140,43 +143,20 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: ZadColors.green600.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(ZadRadii.chip),
-                  ),
-                  child: const SizedBox.square(
-                    dimension: 36,
-                    child: Icon(
-                      ZadIcons.send,
-                      size: 18,
-                      color: ZadColors.green600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: ZadSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        widget.wallet == Wallet.cash
-                            ? context.l10n.quickCash
-                            : context.l10n.quickExpense,
-                        style: ZadType.titleMedium,
-                      ),
-                      Text(
-                        context.l10n.quickSubtitle,
-                        style: ZadType.labelMedium.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            ZadSheetHero(
+              art: ZadArt.icon(
+                widget.wallet == Wallet.cash
+                    ? ZadIconArt.coin
+                    : ZadIconArt.receipt,
+                size: 64,
+              ),
+              tint: widget.wallet == Wallet.cash
+                  ? ZadColors.mustardOchre
+                  : ZadColors.green600,
+              title: widget.wallet == Wallet.cash
+                  ? context.l10n.quickCash
+                  : context.l10n.quickExpense,
+              line: context.l10n.quickSubtitle,
             ),
             const SizedBox(height: ZadSpacing.md),
             const Divider(height: 1, color: Color(0xFFF3F4F6)),

@@ -8731,6 +8731,30 @@ class ZadL10nEn extends ZadL10n {
   String get parentReportEarlier => 'Earlier weeks';
 
   @override
+  String get txHeroExpense => 'Say what you spent and the balance follows';
+
+  @override
+  String get txHeroIncome => 'New income? Log it and the balance grows';
+
+  @override
+  String get txHeroEdit => 'Fix whatever needs fixing';
+
+  @override
+  String get groceryHeroLine => 'Pick what you bought to stock the pantry';
+
+  @override
+  String get proposalsHeroLine => 'Nothing counts until you decide';
+
+  @override
+  String get proposalsLoading => 'Checking for requests';
+
+  @override
+  String get proposalsLoadingHint => 'One moment.';
+
+  @override
+  String get oblHeroLine => 'Add it once and Zad keeps its date in view';
+
+  @override
   String get morningDigestTitle => 'Morning digest';
 
   @override

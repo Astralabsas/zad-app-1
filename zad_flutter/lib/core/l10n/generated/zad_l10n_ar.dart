@@ -8602,6 +8602,30 @@ class ZadL10nAr extends ZadL10n {
   String get parentReportEarlier => 'أسابيع سابقة';
 
   @override
+  String get txHeroExpense => 'اكتب صرفت إيه، والرصيد يتحدّث لوحده';
+
+  @override
+  String get txHeroIncome => 'دخل جديد؟ سجّله والرصيد يزيد';
+
+  @override
+  String get txHeroEdit => 'صحّح اللي محتاج تصحيح';
+
+  @override
+  String get groceryHeroLine => 'اختار اللي اشتريته يدخل المخزن';
+
+  @override
+  String get proposalsHeroLine => 'ولا قرش بيتحسب قبل ما تقرر';
+
+  @override
+  String get proposalsLoading => 'بشوف الطلبات';
+
+  @override
+  String get proposalsLoadingHint => 'لحظة واحدة.';
+
+  @override
+  String get oblHeroLine => 'سجّله مرة وزاد يفكّرك بميعاده';
+
+  @override
   String get morningDigestTitle => 'موجز الصبح';
 
   @override
@@ -12361,6 +12385,30 @@ class ZadL10nArSa extends ZadL10nAr {
   String parentReportLimitExceeded(int count) {
     return 'تجاوز الحد اليومي $count يوم';
   }
+
+  @override
+  String get txHeroExpense => 'اكتب وش صرفت، والرصيد يتحدّث لحاله';
+
+  @override
+  String get txHeroIncome => 'دخل جديد؟ سجّله ويزيد رصيدك';
+
+  @override
+  String get txHeroEdit => 'عدّل اللي يحتاج تعديل';
+
+  @override
+  String get groceryHeroLine => 'اختر اللي اشتريته ويدخل المخزن';
+
+  @override
+  String get proposalsHeroLine => 'ما ينحسب شي قبل قرارك';
+
+  @override
+  String get proposalsLoading => 'أشيّك على الطلبات';
+
+  @override
+  String get proposalsLoadingHint => 'لحظة وحدة.';
+
+  @override
+  String get oblHeroLine => 'سجّله مرة وزاد يذكّرك بموعده';
 
   @override
   String get morningDigestTitle => 'موجز الصباح';

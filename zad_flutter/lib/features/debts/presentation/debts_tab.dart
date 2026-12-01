@@ -15,8 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -29,6 +31,8 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// One `zad_debts` row.
 typedef Debt = ({
@@ -354,7 +358,11 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(ZadIcons.bank, size: 22),
+              ZadHeroArt(
+                art: ZadArt.icon(ZadIconArt.coin, size: 40),
+                size: 44,
+                tint: ZadColors.mustardOchre,
+              ),
               const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Text(
@@ -378,6 +386,7 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
           const SizedBox(height: ZadSpacing.lg),
           if (_debts.isEmpty)
             ZadEmptyState(
+              art: ZadArt.icon(ZadIconArt.sprout, size: 64),
               icon: ZadIcons.bank,
               title: context.l10n.debtNone,
               message: context.l10n.debtNoneHint,
@@ -479,12 +488,9 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
             if (_explaining)
               Row(
                 children: <Widget>[
-                  const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+                  const ZadAnimIcon(ZadAnimKind.sparkle, size: 32),
                   const SizedBox(width: ZadSpacing.sm),
-                  Text(context.l10n.debtAnalysing),
+                  Flexible(child: Text(context.l10n.debtAnalysing)),
                 ],
               )
             else if (_narrative != null)
@@ -805,7 +811,7 @@ class _DealsState extends ConsumerState<LiveDealsCard> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(ZadIcons.prices, size: 22),
+              ZadHeroArt(art: ZadArt.icon(ZadIconArt.tag, size: 40), size: 44),
               const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Text(
@@ -845,12 +851,9 @@ class _DealsState extends ConsumerState<LiveDealsCard> {
             ),
             _Fetch.loading => Row(
               children: <Widget>[
-                const SizedBox.square(
-                  dimension: 14,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+                const ZadAnimIcon(ZadAnimKind.sparkle, size: 32),
                 const SizedBox(width: ZadSpacing.sm),
-                Text(context.l10n.dealSearching),
+                Flexible(child: Text(context.l10n.dealSearching)),
               ],
             ),
             // The search failed, and the last deals it found are still worth
@@ -867,6 +870,7 @@ class _DealsState extends ConsumerState<LiveDealsCard> {
               ],
             ),
             _Fetch.error => ZadEmptyState(
+              art: ZadArt.icon(ZadIconArt.sleep, size: 64),
               icon: Icons.cloud_off,
               title: context.l10n.dealFailed,
               message: context.l10n.dealFailedHint,

@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/compose_shadow.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -29,6 +30,8 @@ import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/proposals/application/proposals_controller.dart';
 import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// The list of things to answer.
 class ProposalsScreen extends ConsumerWidget {
@@ -64,9 +67,24 @@ class ProposalsScreen extends ConsumerWidget {
             if (view.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: _Empty(hasError: view.error != null),
+                child: _Empty(
+                  hasError: view.error != null,
+                  loading: view.isRefreshing,
+                ),
               )
-            else
+            else ...<Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZadSpacing.gutter,
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: ZadSheetHero(
+                    art: ZadArt.icon(ZadIconArt.bell, size: 64),
+                    tint: ZadColors.mustardOchre,
+                    line: context.l10n.proposalsHeroLine,
+                  ),
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.all(ZadSpacing.gutter),
                 sliver: SliverList.separated(
@@ -81,6 +99,7 @@ class ProposalsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -633,17 +652,35 @@ class _DirectionButtons extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const new({required this.hasError});
+  const new({required this.hasError, required this.loading});
 
   final bool hasError;
 
+  /// A fetch is in flight and there is nothing to show yet.
+  final bool loading;
+
   @override
-  Widget build(BuildContext context) => ZadEmptyState(
-    icon: hasError ? ZadIcons.failed : ZadIcons.synced,
-    title: hasError ? 'مقدرتش أجيب الطلبات' : 'مفيش حاجة مستنية منك',
-    message: hasError
-        ? 'اسحب الشاشة لتحت عشان نحاول تاني.'
-        : 'أول ما توصل رسالة بنك محتاجة تأكيدك، هتلاقيها هنا.',
-    tone: hasError ? ZadEmptyTone.problem : ZadEmptyTone.calm,
-  );
+  Widget build(BuildContext context) {
+    if (loading && !hasError) {
+      return ZadEmptyState(
+        art: const ZadAnimIcon(ZadAnimKind.sparkle, size: 64),
+        icon: ZadIcons.synced,
+        title: context.l10n.proposalsLoading,
+        message: context.l10n.proposalsLoadingHint,
+        tone: ZadEmptyTone.waiting,
+      );
+    }
+    return ZadEmptyState(
+      art: ZadArt.icon(
+        hasError ? ZadIconArt.sleep : ZadIconArt.shield,
+        size: 64,
+      ),
+      icon: hasError ? ZadIcons.failed : ZadIcons.synced,
+      title: hasError ? 'مقدرتش أجيب الطلبات' : 'مفيش حاجة مستنية منك',
+      message: hasError
+          ? 'اسحب الشاشة لتحت عشان نحاول تاني.'
+          : 'أول ما توصل رسالة بنك محتاجة تأكيدك، هتلاقيها هنا.',
+      tone: hasError ? ZadEmptyTone.problem : ZadEmptyTone.calm,
+    );
+  }
 }

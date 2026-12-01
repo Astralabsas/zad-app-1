@@ -158,3 +158,7 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 ## بار SHEIN على الرئيسية (٢٠٢٦-١١-٢٩، `feat/shein-strip`)
 
 `HomeSheinStrip` (`features/home/presentation/home_shein_strip.dart`) جنب بار أمازون، بيقرا `zad_shein_picks(p_limit)` عن طريق `worldRpcProvider`. السيرفر بيرتّب ويختار الدولة، ومفيش قايمة دول في Dart: الشريط بيظهر لأي حساب، ويتخفى بس لو الـRPC فشل أو رجّع فاضي أو `ok:false`. الضغط بيفتح `app_url` وبعده `web_url`. تست: `test/features/home/home_shein_strip_test.dart`. **ماتفحصش على جهاز:** الديب لينك الحقيقي، والـRPC على السيرفر (بيتبني على `feat/shein-server`).
+
+## E25 دفعة ١ (٢٠٢٦-١٢-٠١، `feat/e25-visual-b1`)
+
+`ZadSheetHero`/`ZadHeroArt` (`core/design/components/zad_sheet_hero.dart`) و`ZadEmptyState(art:)`، متوصّلين بشيتات المصاريف وإقفال اليوم وحد الشهر وبلوكات الرئيسية والاقتراحات والديون والالتزامات. تست: `test/core/design/zad_sheet_hero_test.dart`. **ماتفحصش على جهاز ولا لقطات.** الخطة: `docs/agent/E25_VISUAL_PLAN.md`.
