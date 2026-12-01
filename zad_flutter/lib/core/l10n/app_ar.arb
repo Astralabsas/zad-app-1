@@ -8004,5 +8004,9 @@
   "morningDigestYesterday": "امبارح",
   "@morningDigestYesterday": {
     "description": "Morning digest card: the digest is yesterday's."
+  },
+  "adOrPremiumSubscribe": "اشترك بريميوم",
+  "@adOrPremiumSubscribe": {
+    "description": "The plans button beside the watch-an-ad button, for a free customer."
   }
 }

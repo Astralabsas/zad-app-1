@@ -7,7 +7,8 @@
 /// Telegram card only while the account is unlinked and not snoozed. With a
 /// normal balance on a linked account Home offered none of the three. This
 /// card is always there, low on the page, in its own room: the rewarded ad
-/// ([WatchAdButton], which hides itself for subscribers, kids and where ads
+/// ([AdOrPremiumActions]; the ad hides itself for subscribers, kids and
+/// where ads
 /// are off), the plans for free customers, and the bot.
 library;
 
@@ -15,16 +16,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 /// The card.
 class RewardsCard extends ConsumerWidget {
@@ -64,28 +64,14 @@ class RewardsCard extends ConsumerWidget {
                   l.rewardsCardBody,
                   style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
                 ),
-                const SizedBox(height: ZadSpacing.md),
-                const WatchAdButton(),
               ],
-              const SizedBox(height: ZadSpacing.sm),
-              if (free)
-                ZadShine(
-                  child: FilledButton.icon(
-                    key: const ValueKey<String>('rewards-subscribe'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      backgroundColor: ZadColors.forestEmerald,
-                    ),
-                    onPressed: () =>
-                        unawaited(ZadScreens.showPaywallScreen(context)),
-                    icon: const ZadIdle(
-                      kind: ZadIdleKind.wiggle,
-                      stagger: 2,
-                      child: Icon(Icons.workspace_premium, size: 20),
-                    ),
-                    label: Text(l.rewardsSubscribe),
-                  ),
+              if (free) ...<Widget>[
+                const SizedBox(height: ZadSpacing.md),
+                AdOrPremiumActions(
+                  premiumKey: 'rewards-subscribe',
+                  premiumLabel: l.rewardsSubscribe,
                 ),
+              ],
               const SizedBox(height: ZadSpacing.sm),
               OutlinedButton.icon(
                 key: const ValueKey<String>('rewards-telegram'),

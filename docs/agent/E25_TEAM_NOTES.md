@@ -169,3 +169,6 @@ F3 بعد F6.
 - E15 قرارات بتتحسب ومابترجعش في أي عرض: trend surge، restock alert، pharmacy shortage (`20261130140000:11`)، تنبيه الشريك. المرشح: `zad_view_pharmacy`/`pantry`/`money`. `zad_view_family_home` من غير قارئ.
 - موديولات `_shared/or` بدون مستدعي: basketMilp، memberWallets، weeklyPatterns، tripFamilyShare، trendSurgeRead، intentBatch، ventGuard، tripReport.
 - (F6) في التستات `ZadIdleMotion.loops = false` من `test/flutter_test_config.dart`: مشهد العالم وزادو واقفين، واللي بيختبر الحركة يشغّلها ويرجّعها بـ`addTearDown`. حركات زادو الذاتية دوال زمن في `shared/orb/presentation/orb_life.dart` (من غير `Timer`).
+## اللي اتعرف (F5)
+- أي مكان طلب ذكاء بيترفض للرصيد يستعمل `AdOrPremiumActions` (`shared/quota/presentation/`)، مش `WatchAdButton` لوحده. تستاته: لو `adsAllowedProvider` متثبت `false` ثبّت `kidsModeActiveProvider` كمان.
+- شاشة لعبة جديدة: `with AdFreePlay` (`shared/ads/application/play_hold.dart`) عشان مفيش إعلان ملء شاشة وهي مفتوحة.

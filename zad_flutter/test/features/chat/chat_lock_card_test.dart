@@ -10,7 +10,9 @@ import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 
 final _now = DateTime.utc(2026, 10, 19, 9);
 
@@ -34,6 +36,8 @@ Future<void> _pump(WidgetTester tester, AgentLock lock) async {
         nowProvider.overrideWithValue(() => _now),
         // The ad button's own providers are its own test's business.
         adsAllowedProvider.overrideWithValue(false),
+        kidsModeActiveProvider.overrideWithValue(false),
+        attemptsBalanceProvider.overrideWith((ref) async => null),
       ],
       child: MaterialApp(
         home: Directionality(

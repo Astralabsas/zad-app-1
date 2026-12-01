@@ -23,12 +23,12 @@ import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
@@ -620,7 +620,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 // The balance ran out: an ad pays for the photo already taken.
                 if (_refusedImage != null) ...<Widget>[
                   const SizedBox(height: 12),
-                  WatchAdButton(onEarned: () => unawaited(_retryRefused())),
+                  AdOrPremiumActions(
+                    onEarned: () => unawaited(_retryRefused()),
+                  ),
                 ],
                 // One ad with every photo scan (owner 15/11), while the
                 // customer waits; the buttons above are disabled meanwhile.

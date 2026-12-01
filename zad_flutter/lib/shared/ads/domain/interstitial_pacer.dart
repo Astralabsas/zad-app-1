@@ -1,4 +1,5 @@
-/// When a full-screen ad may show — the owner's rule of 2026-11-10.
+/// When a full-screen ad may show — the owner's rule of 2026-11-10, with the
+/// gap and the cap he raised on 2026-12-01.
 ///
 /// One ad per navigation was rejected: AdMob and Google Play call that
 /// "disruptive". So an interstitial shows only at a natural break (an expense
@@ -6,9 +7,9 @@
 ///
 ///   * never on the phone's first run (onboarding, the first look around),
 ///     nor in the first two minutes of any run;
-///   * at least four minutes after the last one — longer for a customer who
+///   * at least three minutes after the last one — longer for a customer who
 ///     leaves the app right after ads (see `PacerState.strikes`);
-///   * at most four in any hour;
+///   * at most six in any hour;
 ///   * not within five minutes of a rewarded ad the customer chose to watch.
 ///
 /// Pure: the clock and the history come in, a yes or no goes out.
@@ -69,10 +70,10 @@ class PacerState {
 /// The rules.
 abstract final class InterstitialPacer {
   /// The shortest gap between two interstitials.
-  static const Duration minGap = Duration(minutes: 4);
+  static const Duration minGap = Duration(minutes: 3);
 
   /// The most in any rolling hour.
-  static const int perHour = 4;
+  static const int perHour = 6;
 
   /// No interstitial this soon after a rewarded ad.
   static const Duration afterRewarded = Duration(minutes: 5);
@@ -84,7 +85,7 @@ abstract final class InterstitialPacer {
   /// strike.
   static const Duration leaveWindow = Duration(seconds: 15);
 
-  /// Strikes stop doubling the gap here (4 → 8 → 16 → 32 minutes).
+  /// Strikes stop doubling the gap here (3 → 6 → 12 → 24 minutes).
   static const int maxStrikes = 3;
 
   /// Strikes are forgotten after this long without a new one.

@@ -14383,6 +14383,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'امبارح'**
   String get morningDigestYesterday;
+
+  /// The plans button beside the watch-an-ad button, for a free customer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشترك بريميوم'**
+  String get adOrPremiumSubscribe;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

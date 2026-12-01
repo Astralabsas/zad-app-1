@@ -57,7 +57,7 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     ZadColors.isDark = _systemIsDark;
-    // A return after four hours away may carry an App Open ad.
+    // A return after half an hour away may carry an App Open ad.
     ref.read(appOpenProvider);
     // Consent once a run, as soon as ads may show (Google's advice: at
     // launch). Until 2026-11-14 the form was asked for only from a tap on

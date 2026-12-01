@@ -368,7 +368,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                   Padding(
                     key: ValueKey<String>(m.id),
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: _adAfter.contains(m.id)
+                    // Never a banner by the lock's buttons.
+                    child: _adAfter.contains(m.id) && m.lock == null
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[

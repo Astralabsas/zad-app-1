@@ -96,7 +96,8 @@ abstract final class ZadEnv {
   );
 
   /// The AdMob App Open unit: one full-screen ad when the customer comes
-  /// back after four hours away (`AppOpen`, ZAD_PLAN ١٠.٣ د). Empty turns it
+  /// back after half an hour away, four a day at most (`AppOpen`). Empty
+  /// turns it
   /// off in release; debug builds use Google's test unit.
   static const String admobAppOpenUnit = String.fromEnvironment(
     'ADMOB_APP_OPEN_UNIT',

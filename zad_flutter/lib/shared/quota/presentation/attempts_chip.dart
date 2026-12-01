@@ -18,11 +18,11 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// The chip. Draws nothing until there is a real balance to show.
@@ -184,20 +184,13 @@ Future<void> showAttemptsSheet(
               cost: attemptsLabel(AttemptCosts.brain),
             ),
             const SizedBox(height: ZadSpacing.xl),
-            const WatchAdButton(),
-            const SizedBox(height: ZadSpacing.md),
-            FilledButton(
-              key: const ValueKey<String>('attempts-subscribe'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-              onPressed: () {
+            AdOrPremiumActions(
+              premiumKey: 'attempts-subscribe',
+              paidLabel: sheetContext.l10n.outOfAttemptsPlans,
+              onPremium: () {
                 Navigator.of(sheetContext).pop();
                 unawaited(ZadScreens.showPaywallScreen(context));
               },
-              child: Text(
-                balance.isFree ? 'اشترك من غير إعلانات' : 'شوف الباقات',
-              ),
             ),
           ],
         ),

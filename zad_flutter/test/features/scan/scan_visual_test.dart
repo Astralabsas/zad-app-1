@@ -40,6 +40,7 @@ import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/budget/data/category_budgets_store.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
@@ -161,6 +162,7 @@ void main() {
           ...quietOrbOverrides,
           supabaseClientProvider.overrideWithValue(quietSupabase),
           adsAllowedProvider.overrideWithValue(false),
+          kidsModeActiveProvider.overrideWithValue(false),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           ...overrides,
         ],
