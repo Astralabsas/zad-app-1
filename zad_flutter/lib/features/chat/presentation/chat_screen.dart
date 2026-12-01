@@ -439,7 +439,11 @@ class _Bubble extends ConsumerWidget {
 
           // Receipts for what the server already did, not buttons. The write
           // has happened; this is the record of it.
-          for (final receipt in message.executed) ChatReceipt(receipt: receipt),
+          for (final receipt in message.executed) ...<Widget>[
+            ChatReceipt(receipt: receipt),
+            if (receipt.undoId != null)
+              ChatUndoButton(messageId: message.id, receipt: receipt),
+          ],
 
           // And the opposite: nothing has happened yet.
           for (final proposal in message.proposals)
@@ -538,6 +542,53 @@ class _Thinking extends StatelessWidget {
       Text(label, style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted)),
     ],
   );
+}
+
+/// «ارجع فيه» under a write the server already made (F4).
+class ChatUndoButton extends ConsumerStatefulWidget {
+  /// Creates the button.
+  const new({required this.messageId, required this.receipt, super.key});
+
+  /// The reply the receipt belongs to.
+  final String messageId;
+
+  /// The write to take back.
+  final AgentExecuted receipt;
+
+  @override
+  ConsumerState<ChatUndoButton> createState() => _ChatUndoButtonState();
+}
+
+class _ChatUndoButtonState extends ConsumerState<ChatUndoButton> {
+  bool _busy = false;
+
+  Future<void> _undo() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.chatUndoFailed;
+    setState(() => _busy = true);
+    final ok = await ref
+        .read(chatControllerProvider.notifier)
+        .undo(widget.messageId, widget.receipt);
+    if (mounted) setState(() => _busy = false);
+    if (!ok) messenger?.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final undone = widget.receipt.undone;
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: TextButton(
+        onPressed: undone || _busy ? null : _undo,
+        style: TextButton.styleFrom(
+          foregroundColor: ZadColors.terracottaRust,
+          textStyle: ZadType.labelSmall,
+          minimumSize: const Size(48, 44),
+        ),
+        child: Text(undone ? context.l10n.chatUndone : context.l10n.chatUndo),
+      ),
+    );
+  }
 }
 
 /// Something the server did.

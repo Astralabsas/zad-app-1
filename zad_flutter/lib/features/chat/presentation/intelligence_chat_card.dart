@@ -572,7 +572,11 @@ class _IntChatBubbleState extends ConsumerState<_IntChatBubble> {
                   color: mine ? Colors.white : scheme.onSurface,
                 ),
               ),
-              for (final receipt in m.executed) ChatReceipt(receipt: receipt),
+              for (final receipt in m.executed) ...<Widget>[
+                ChatReceipt(receipt: receipt),
+                if (receipt.undoId != null)
+                  ChatUndoButton(messageId: m.id, receipt: receipt),
+              ],
               for (final proposal in m.proposals)
                 ChatProposal(messageId: m.id, proposal: proposal),
               if (m.lock case final lock?)

@@ -1110,6 +1110,15 @@ class ZadL10nAr extends ZadL10n {
   String get chatResend => 'ماوصلتش — ابعتها تاني';
 
   @override
+  String get chatUndo => 'ارجع فيه';
+
+  @override
+  String get chatUndone => 'رجّعته';
+
+  @override
+  String get chatUndoFailed => 'معرفتش أرجّعه، ومفيش حاجة اتغيرت';
+
+  @override
   String get chatStopVoice => 'وقّف الصوت';
 
   @override
@@ -9007,6 +9016,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chatResend => 'ما وصلت — أرسلها مرة ثانية';
+
+  @override
+  String get chatUndo => 'تراجع عنه';
+
+  @override
+  String get chatUndone => 'تراجعت عنه';
+
+  @override
+  String get chatUndoFailed => 'ما قدرت أرجّعه، وما تغيّر شي';
 
   @override
   String get chatReportTitle => 'وش المشكلة في هذا الرد؟';

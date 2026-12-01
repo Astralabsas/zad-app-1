@@ -1148,6 +1148,15 @@ class ZadL10nEn extends ZadL10n {
   String get chatResend => 'Didn\'t arrive — send it again';
 
   @override
+  String get chatUndo => 'Undo';
+
+  @override
+  String get chatUndone => 'Undone';
+
+  @override
+  String get chatUndoFailed => 'Couldn\'t undo it, nothing changed';
+
+  @override
   String get chatStopVoice => 'Stop the voice';
 
   @override

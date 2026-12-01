@@ -777,6 +777,18 @@
   "chatBusy": "الذكاء الاصطناعي مشغول شوية دلوقتي جرب تاني بعد لحظات.",
   "chatUnexpected": "حصل خطأ غير متوقع.",
   "chatResend": "ماوصلتش — ابعتها تاني",
+  "chatUndo": "ارجع فيه",
+  "@chatUndo": {
+    "description": "Button under a chat receipt that takes back a write Zad already made"
+  },
+  "chatUndone": "رجّعته",
+  "@chatUndone": {
+    "description": "Label of that button after the write was taken back"
+  },
+  "chatUndoFailed": "معرفتش أرجّعه، ومفيش حاجة اتغيرت",
+  "@chatUndoFailed": {
+    "description": "Message when taking a write back was refused or failed"
+  },
   "chatStopVoice": "وقّف الصوت",
   "chatListen": "اسمع الرد",
   "chatReport": "بلّغ عن الرد",
