@@ -7940,5 +7940,9 @@
   "proposalsHeroLine": "ولا قرش بيتحسب قبل ما تقرر",
   "proposalsLoading": "بشوف الطلبات",
   "proposalsLoadingHint": "لحظة واحدة.",
-  "oblHeroLine": "سجّله مرة وزاد يفكّرك بميعاده"
+  "oblHeroLine": "سجّله مرة وزاد يفكّرك بميعاده",
+  "familyLoading": "بنجيب بيانات العيلة…",
+  "@familyLoading": {
+    "description": "Family tabs, while the first read is out"
+  }
 }

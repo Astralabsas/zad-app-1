@@ -10,6 +10,8 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
+import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -19,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/family/presentation/chore_planning.dart';
+import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
@@ -30,6 +33,8 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 
@@ -40,9 +45,9 @@ const EdgeInsets _listPadding = EdgeInsets.fromLTRB(
   ZadSpacing.lg,
 );
 
-Widget _heading(IconData icon, String title, {Widget? trailing}) => Row(
+Widget _heading(ZadIconArt art, String title, {Widget? trailing}) => Row(
   children: <Widget>[
-    Icon(icon, size: 20, color: ZadWorldColors.family),
+    ZadPop(child: ZadArt.icon(art, size: 32)),
     const SizedBox(width: ZadSpacing.sm),
     Expanded(child: Text(title, style: ZadType.titleLarge)),
     ?trailing,
@@ -134,7 +139,7 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
       sliver: SliverList.list(
         children: <Widget>[
           _heading(
-            ZadIcons.chore,
+            ZadIconArt.star,
             'المهام العائلية',
             trailing: widget.isAdmin && widget.showFinancials
                 ? FilledButton.tonalIcon(
@@ -206,10 +211,13 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
             ],
           ),
           const SizedBox(height: ZadSpacing.lg),
-          if (!anyVisible)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
+          if (view.isLoading && chores.isEmpty)
+            const FamilyLoading(art: ZadIconArt.star)
+          else if (!anyVisible)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
               child: ZadEmptyState(
+                art: ZadArt.icon(ZadIconArt.star, size: 64),
                 icon: ZadIcons.chore,
                 title: 'لا توجد مهام',
                 message: 'ضيف مهمة عشان أفراد العائلة يشاركوا فيها',
@@ -247,90 +255,99 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
                   ],
                 ),
               ),
-              for (final chore in list.where(_keep))
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: ZadCard(
-                    color: chore.isCompleted
-                        ? ZadWorldColors.family.withValues(alpha: 0.08)
-                        : ZadColors.surface,
-                    padding: const EdgeInsets.all(14),
-                    onTap: () => unawaited(controller.toggleChore(chore)),
-                    child: Row(
-                      children: <Widget>[
-                        Icon(
-                          chore.isCompleted ? ZadIcons.selected : ZadIcons.open,
-                          size: 24,
-                          color: chore.isCompleted
-                              ? ZadWorldColors.family
-                              : ZadColors.outline,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              Text(
-                                chore.title,
-                                style: ZadType.bodyLarge.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: chore.isCompleted
-                                      ? ZadColors.inkMuted
-                                      : ZadColors.ink,
-                                  decoration: chore.isCompleted
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
-                              ),
-                              Row(
-                                children: <Widget>[
-                                  if (widget.showFinancials &&
-                                      chore.rewardAmount > 0)
-                                    Container(
-                                      margin: const EdgeInsetsDirectional.only(
-                                        end: ZadSpacing.sm,
-                                        top: 2,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            (chore.isCompleted
-                                                    ? ZadWorldColors.family
-                                                    : ZadColors.mustardOchre)
-                                                .withValues(alpha: 0.12),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: Text(
-                                        familyMoney(
-                                          chore.rewardAmount,
-                                          currency,
-                                        ),
-                                        style: ZadType.labelSmall.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          color: chore.isCompleted
-                                              ? ZadWorldColors.family
-                                              : ZadColors.mustardOchre,
-                                        ),
-                                      ),
-                                    ),
-                                  if (chore.dueDate case final due?)
-                                    Text(
-                                      due.length > 10
-                                          ? due.substring(0, 10)
-                                          : due,
-                                      style: ZadType.labelSmall.copyWith(
-                                        color: ZadColors.inkMuted,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ],
+              for (final (i, chore) in list.where(_keep).indexed)
+                ZadSlideIn(
+                  key: ValueKey<String>('chore-${chore.id}'),
+                  index: i,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: ZadCard(
+                      color: chore.isCompleted
+                          ? ZadWorldColors.family.withValues(alpha: 0.08)
+                          : ZadColors.surface,
+                      padding: const EdgeInsets.all(14),
+                      onTap: () => unawaited(controller.toggleChore(chore)),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            chore.isCompleted
+                                ? ZadIcons.selected
+                                : ZadIcons.open,
+                            size: 24,
+                            color: chore.isCompleted
+                                ? ZadWorldColors.family
+                                : ZadColors.outline,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  chore.title,
+                                  style: ZadType.bodyLarge.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: chore.isCompleted
+                                        ? ZadColors.inkMuted
+                                        : ZadColors.ink,
+                                    decoration: chore.isCompleted
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                  ),
+                                ),
+                                Row(
+                                  children: <Widget>[
+                                    if (widget.showFinancials &&
+                                        chore.rewardAmount > 0)
+                                      Container(
+                                        margin:
+                                            const EdgeInsetsDirectional.only(
+                                              end: ZadSpacing.sm,
+                                              top: 2,
+                                            ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              (chore.isCompleted
+                                                      ? ZadWorldColors.family
+                                                      : ZadColors.mustardOchre)
+                                                  .withValues(alpha: 0.12),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          familyMoney(
+                                            chore.rewardAmount,
+                                            currency,
+                                          ),
+                                          style: ZadType.labelSmall.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: chore.isCompleted
+                                                ? ZadWorldColors.family
+                                                : ZadColors.mustardOchre,
+                                          ),
+                                        ),
+                                      ),
+                                    if (chore.dueDate case final due?)
+                                      Text(
+                                        due.length > 10
+                                            ? due.substring(0, 10)
+                                            : due,
+                                        style: ZadType.labelSmall.copyWith(
+                                          color: ZadColors.inkMuted,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -384,7 +401,7 @@ class FamilyMembersTab extends ConsumerWidget {
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
-          const Text('أفراد العائلة', style: ZadType.titleLarge),
+          _heading(ZadIconArt.family, 'أفراد العائلة'),
           _subtitle('اضغط على أي عضو لتفاصيل إنجازاته'),
           const FamilyStatusCard(),
           const FamilyFollowRequestsCard(),
@@ -398,25 +415,31 @@ class FamilyMembersTab extends ConsumerWidget {
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
               ),
             ),
-          for (final m in ordered)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ZadSpacing.md),
-              child: _MemberCard(
-                member: m,
-                roster: roster?.byId(m.id),
-                now: now,
-                chores: life.chores.where((c) => c.assignedTo == m.id).toList(),
-                treeScore: life
-                    .treesOf(m.userId)
-                    .fold<int>(0, (a, t) => a + t.score),
-                currency: currency,
-                showFinancials: showFinancials,
-                onTap: () => unawaited(
-                  showMemberSheet(
-                    context,
-                    member: m,
-                    view: view,
-                    showFinancials: showFinancials,
+          for (final (i, m) in ordered.indexed)
+            ZadSlideIn(
+              key: ValueKey<String>('member-${m.id}'),
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: ZadSpacing.md),
+                child: _MemberCard(
+                  member: m,
+                  roster: roster?.byId(m.id),
+                  now: now,
+                  chores: life.chores
+                      .where((c) => c.assignedTo == m.id)
+                      .toList(),
+                  treeScore: life
+                      .treesOf(m.userId)
+                      .fold<int>(0, (a, t) => a + t.score),
+                  currency: currency,
+                  showFinancials: showFinancials,
+                  onTap: () => unawaited(
+                    showMemberSheet(
+                      context,
+                      member: m,
+                      view: view,
+                      showFinancials: showFinancials,
+                    ),
                   ),
                 ),
               ),
@@ -447,10 +470,12 @@ class FamilyMembersTab extends ConsumerWidget {
     final sure = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        icon: Icon(
-          sole ? ZadIcons.delete : ZadIcons.leave,
-          color: ZadColors.terracottaRust,
+        icon: familyDialogHero(
+          c,
+          sole ? ZadIconArt.trash : ZadIconArt.house,
+          tint: ZadColors.terracottaRust,
         ),
+        scrollable: true,
         title: Text(sole ? 'حذف العائلة نهائياً' : 'تأكيد المغادرة'),
         content: Text(
           sole
@@ -562,12 +587,12 @@ class _MemberCard extends StatelessWidget {
                       children: <Widget>[
                         if (showFinancials)
                           _StatPill(
-                            icon: ZadIcons.coins,
+                            art: ZadIconArt.coin,
                             text: familyMoney(member.balance, currency),
                           ),
-                        _StatPill(icon: ZadIcons.selected, text: '$done مهام'),
+                        _StatPill(art: ZadIconArt.star, text: '$done مهام'),
                         _StatPill(
-                          icon: ZadIcons.tree,
+                          art: ZadIconArt.tree,
                           text: '$treeScore تسبيحة',
                         ),
                       ],
@@ -638,7 +663,7 @@ class _RoleBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(admin ? ZadIcons.admin : ZadIcons.child, size: 14, color: color),
+          ZadArt.icon(admin ? ZadIconArt.crown : ZadIconArt.sprout, size: 16),
           const SizedBox(width: ZadSpacing.xs),
           Text(
             admin ? 'مدير' : 'ابن/ابنة',
@@ -654,9 +679,9 @@ class _RoleBadge extends StatelessWidget {
 }
 
 class _StatPill extends StatelessWidget {
-  const new({required this.icon, required this.text});
+  const new({required this.art, required this.text});
 
-  final IconData icon;
+  final ZadIconArt art;
   final String text;
 
   @override
@@ -669,7 +694,7 @@ class _StatPill extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(icon, size: 14, color: ZadColors.inkMuted),
+        ZadArt.icon(art, size: 16),
         const SizedBox(width: ZadSpacing.xs),
         Text(
           text,
@@ -724,7 +749,17 @@ class _MemberSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final family = ref.watch(familyControllerProvider).family;
     final member = family?.members.where((m) => m.id == memberId).firstOrNull;
-    if (member == null) return const SizedBox(height: 120);
+    if (member == null) {
+      return SizedBox(
+        height: 120,
+        child: Center(
+          child: ZadHeroArt(
+            art: ZadArt.icon(ZadIconArt.person, size: 64),
+            tint: ZadWorldColors.family,
+          ),
+        ),
+      );
+    }
     final life = ref.watch(familyLifeControllerProvider);
     final currency = familyCurrency(ref);
     final chores = life.chores.where((c) => c.assignedTo == member.id);
@@ -817,6 +852,7 @@ class _MemberSheet extends ConsumerWidget {
           ],
           const SizedBox(height: ZadSpacing.xl),
           _SheetSection(
+            art: ZadIconArt.star,
             icon: ZadIcons.selected,
             color: ZadWorldColors.family,
             title: 'المهام المنجزة (${done.length})',
@@ -827,6 +863,7 @@ class _MemberSheet extends ConsumerWidget {
           ),
           const SizedBox(height: ZadSpacing.lg),
           _SheetSection(
+            art: ZadIconArt.calendar,
             icon: ZadIcons.chore,
             color: ZadColors.mustardOchre,
             title: 'المهام القادمة (${upcoming.length})',
@@ -839,7 +876,7 @@ class _MemberSheet extends ConsumerWidget {
             const SizedBox(height: ZadSpacing.lg),
             Row(
               children: <Widget>[
-                const Icon(ZadIcons.tree, size: 18, color: ZadColors.green600),
+                ZadArt.icon(ZadIconArt.tree, size: 24),
                 const SizedBox(width: 6),
                 Text(
                   'أشجار التسبيحة (${trees.length})',
@@ -886,7 +923,7 @@ class _MemberSheet extends ConsumerWidget {
             const SizedBox(height: ZadSpacing.lg),
             Row(
               children: <Widget>[
-                Icon(ZadIcons.wallet, size: 18, color: ZadColors.mustardOchre),
+                ZadArt.icon(ZadIconArt.coin, size: 24),
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text('حد الإنفاق', style: ZadType.titleSmall),
@@ -954,6 +991,12 @@ class _MemberSheet extends ConsumerWidget {
                 final sure = await showDialog<bool>(
                   context: context,
                   builder: (c) => AlertDialog(
+                    icon: familyDialogHero(
+                      c,
+                      ZadIconArt.person,
+                      tint: ZadColors.terracottaRust,
+                    ),
+                    scrollable: true,
                     title: Text('تشيل ${member.alias} من العيلة؟'),
                     actions: <Widget>[
                       TextButton(
@@ -1008,6 +1051,7 @@ class _StatItem extends StatelessWidget {
 
 class _SheetSection extends StatelessWidget {
   const new({
+    required this.art,
     required this.icon,
     required this.color,
     required this.title,
@@ -1017,6 +1061,7 @@ class _SheetSection extends StatelessWidget {
     required this.showFinancials,
   });
 
+  final ZadIconArt art;
   final IconData icon;
   final Color color;
   final String title;
@@ -1031,17 +1076,14 @@ class _SheetSection extends StatelessWidget {
     children: <Widget>[
       Row(
         children: <Widget>[
-          Icon(icon, size: 18, color: color),
+          ZadArt.icon(art, size: 24),
           const SizedBox(width: 6),
-          Text(title, style: ZadType.titleSmall),
+          Expanded(child: Text(title, style: ZadType.titleSmall)),
         ],
       ),
       const SizedBox(height: ZadSpacing.sm),
       if (chores.isEmpty)
-        Text(
-          empty,
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-        )
+        FamilyArtLine(art: art, text: empty)
       else
         for (final c in chores)
           Container(
@@ -1161,7 +1203,7 @@ class FamilyGroceriesTab extends ConsumerWidget {
       sliver: SliverList.list(
         children: <Widget>[
           _heading(
-            ZadIcons.shopping,
+            ZadIconArt.cart,
             'البقالة المشتركة',
             trailing: IconButton(
               tooltip: 'نزّلها في التسوق',
@@ -1173,44 +1215,51 @@ class FamilyGroceriesTab extends ConsumerWidget {
             'قائمة المشتريات التي تمت إضافتها من قبل أفراد العائلة أو '
             'اقترحها زاد.',
           ),
-          if (view.groceries.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
+          if (view.isLoading && view.groceries.isEmpty)
+            const FamilyLoading(art: ZadIconArt.cart)
+          else if (view.groceries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
               child: ZadEmptyState(
+                art: ZadArt.icon(ZadIconArt.cart, size: 64),
                 icon: ZadIcons.shopping,
                 title: 'لا توجد طلبات بقالة حالياً.',
                 message: 'اكتب في الشات "أضف حليب" أو دوس + فوق.',
               ),
             ),
-          for (final item in view.groceries)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ZadSpacing.md),
-              child: ZadCard(
-                radius: 18,
-                padding: const EdgeInsets.all(ZadSpacing.md),
-                onTap: () => unawaited(controller.toggleGrocery(item)),
-                child: Row(
-                  children: <Widget>[
-                    Checkbox(
-                      value: item.isPurchased,
-                      onChanged: (_) =>
-                          unawaited(controller.toggleGrocery(item)),
-                    ),
-                    const SizedBox(width: ZadSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        item.itemName,
-                        style: ZadType.titleSmall.copyWith(
-                          color: item.isPurchased
-                              ? ZadColors.inkMuted
-                              : ZadColors.ink,
-                          decoration: item.isPurchased
-                              ? TextDecoration.lineThrough
-                              : null,
+          for (final (i, item) in view.groceries.indexed)
+            ZadSlideIn(
+              key: ValueKey<String>('grocery-${item.id}'),
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: ZadSpacing.md),
+                child: ZadCard(
+                  radius: 18,
+                  padding: const EdgeInsets.all(ZadSpacing.md),
+                  onTap: () => unawaited(controller.toggleGrocery(item)),
+                  child: Row(
+                    children: <Widget>[
+                      Checkbox(
+                        value: item.isPurchased,
+                        onChanged: (_) =>
+                            unawaited(controller.toggleGrocery(item)),
+                      ),
+                      const SizedBox(width: ZadSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          item.itemName,
+                          style: ZadType.titleSmall.copyWith(
+                            color: item.isPurchased
+                                ? ZadColors.inkMuted
+                                : ZadColors.ink,
+                            decoration: item.isPurchased
+                                ? TextDecoration.lineThrough
+                                : null,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1247,42 +1296,47 @@ class FamilyKidsTab extends ConsumerWidget {
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
-          _heading(ZadIcons.wallet, 'مصاريف الأبناء'),
+          _heading(ZadIconArt.jar, 'مصاريف الأبناء'),
           _subtitle('نظرة عامة على أرصدة وطلبات الأبناء'),
           if (children.isNotEmpty && isParent)
             ParentReportSection(family: family),
           if (children.isNotEmpty) _PurchasePauseSwitch(familyId: family.id),
           if (children.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xxl),
               child: ZadEmptyState(
+                art: ZadArt.icon(ZadIconArt.family, size: 64),
                 icon: ZadIcons.child,
                 title: 'لا يوجد أبناء مسجلين بعد',
                 message: 'من تاب الأعضاء خلّي أي فرد "طفل".',
               ),
             ),
-          for (final child in children)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: _KidCard(
-                child: child,
-                chores: view.chores
-                    .where((c) => c.assignedTo == child.id)
-                    .toList(),
-                requests: view.messages
-                    .where(
-                      (m) =>
-                          m.type == FamilyMessageType.purchaseRequest &&
-                          m.senderId == child.id,
-                    )
-                    .toList(),
-                spentToday: approvedSpendSince(
-                  view.messages,
-                  child.id,
-                  now.subtract(const Duration(days: 1)),
+          for (final (i, child) in children.indexed)
+            ZadSlideIn(
+              key: ValueKey<String>('kid-${child.id}'),
+              index: i,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: _KidCard(
+                  child: child,
+                  chores: view.chores
+                      .where((c) => c.assignedTo == child.id)
+                      .toList(),
+                  requests: view.messages
+                      .where(
+                        (m) =>
+                            m.type == FamilyMessageType.purchaseRequest &&
+                            m.senderId == child.id,
+                      )
+                      .toList(),
+                  spentToday: approvedSpendSince(
+                    view.messages,
+                    child.id,
+                    now.subtract(const Duration(days: 1)),
+                  ),
+                  spending: view.childrenSpending[child.id],
+                  currency: currency,
                 ),
-                spending: view.childrenSpending[child.id],
-                currency: currency,
               ),
             ),
         ],
@@ -1331,6 +1385,7 @@ class _PurchasePauseState extends ConsumerState<_PurchasePauseSwitch> {
   @override
   Widget build(BuildContext context) => SwitchListTile(
     contentPadding: EdgeInsets.zero,
+    secondary: ZadArt.icon(ZadIconArt.brain, size: 32),
     value: _on ?? false,
     onChanged: _on == null ? null : (v) => unawaited(_toggle(v)),
     title: const Text('وقفة تفكير ٢٤ ساعة'),
@@ -1366,6 +1421,12 @@ class _KidCard extends ConsumerWidget {
       context: context,
       initial: const <String>[''],
       builder: (dialogContext, fields) => AlertDialog(
+        icon: familyDialogHero(
+          dialogContext,
+          ZadIconArt.coin,
+          tint: ZadColors.mustardOchre,
+        ),
+        scrollable: true,
         title: Text('مصروف لـ${child.alias}'),
         content: TextField(
           controller: fields[0],
@@ -1579,21 +1640,22 @@ class FamilyGoalsTab extends ConsumerWidget {
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
-          _heading(ZadIcons.coins, 'الميزانية والمكافآت'),
+          _heading(ZadIconArt.coin, 'الميزانية والمكافآت'),
           const SizedBox(height: ZadSpacing.lg),
           ZadCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Row(
+                Row(
                   children: <Widget>[
-                    Icon(
-                      ZadIcons.savings,
-                      size: 20,
-                      color: ZadWorldColors.family,
+                    ZadArt.icon(ZadIconArt.jar, size: 28),
+                    const SizedBox(width: 6),
+                    const Expanded(
+                      child: Text(
+                        'هدف الادخار العائلي',
+                        style: ZadType.titleSmall,
+                      ),
                     ),
-                    SizedBox(width: 6),
-                    Text('هدف الادخار العائلي', style: ZadType.titleSmall),
                   ],
                 ),
                 const SizedBox(height: ZadSpacing.md),
@@ -1643,6 +1705,13 @@ class FamilyGoalsTab extends ConsumerWidget {
                       ),
                     ),
                 ] else ...<Widget>[
+                  Center(
+                    child: ZadHeroArt(
+                      art: ZadArt.icon(ZadIconArt.jar, size: 64),
+                      tint: ZadWorldColors.family,
+                    ),
+                  ),
+                  const SizedBox(height: ZadSpacing.sm),
                   Text(
                     'لسه مفيش هدف ادخار للشهر ده',
                     style: ZadType.bodySmall.copyWith(
@@ -1669,7 +1738,8 @@ class FamilyGoalsTab extends ConsumerWidget {
           ),
           const SizedBox(height: ZadSpacing.lg),
           if (kids.isEmpty)
-            const ZadEmptyState(
+            ZadEmptyState(
+              art: ZadArt.icon(ZadIconArt.family, size: 64),
               icon: ZadIcons.child,
               title: 'لا يوجد أبناء مضافين لعرض إحصائياتهم.',
               message: 'من تاب الأعضاء خلّي أي فرد "طفل".',
@@ -1748,28 +1818,26 @@ class FamilyGoalsTab extends ConsumerWidget {
             ZadCard(
               child: Row(
                 children: <Widget>[
-                  const Icon(
-                    ZadIcons.coins,
-                    size: 32,
-                    color: ZadWorldColors.family,
-                  ),
+                  ZadPop(child: ZadArt.icon(ZadIconArt.coin, size: 44)),
                   const SizedBox(width: ZadSpacing.lg),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        'إجمالي المكافآت المدفوعة',
-                        style: ZadType.bodyMedium.copyWith(
-                          color: ZadColors.inkMuted,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'إجمالي المكافآت المدفوعة',
+                          style: ZadType.bodyMedium.copyWith(
+                            color: ZadColors.inkMuted,
+                          ),
                         ),
-                      ),
-                      Text(
-                        familyMoney(paid, currency),
-                        style: ZadType.titleLarge.copyWith(
-                          color: ZadWorldColors.family,
+                        Text(
+                          familyMoney(paid, currency),
+                          style: ZadType.titleLarge.copyWith(
+                            color: ZadWorldColors.family,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -1790,6 +1858,8 @@ class FamilyGoalsTab extends ConsumerWidget {
     final approve = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        icon: familyDialogHero(c, ZadIconArt.jar),
+        scrollable: true,
         title: Text('${s.emoji} ${s.title}'.trim()),
         content: Column(
           mainAxisSize: MainAxisSize.min,

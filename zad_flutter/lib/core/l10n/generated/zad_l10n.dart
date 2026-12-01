@@ -14287,6 +14287,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سجّله مرة وزاد يفكّرك بميعاده'**
   String get oblHeroLine;
+
+  /// Family tabs, while the first read is out
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجيب بيانات العيلة…'**
+  String get familyLoading;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

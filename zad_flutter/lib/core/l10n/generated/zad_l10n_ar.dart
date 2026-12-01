@@ -8624,6 +8624,9 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get oblHeroLine => 'سجّله مرة وزاد يفكّرك بميعاده';
+
+  @override
+  String get familyLoading => 'بنجيب بيانات العيلة…';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -12400,4 +12403,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get oblHeroLine => 'سجّله مرة وزاد يذكّرك بموعده';
+
+  @override
+  String get familyLoading => 'نجيب بيانات العيلة…';
 }

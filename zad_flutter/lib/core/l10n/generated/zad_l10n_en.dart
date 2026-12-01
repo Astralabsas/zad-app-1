@@ -8753,4 +8753,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get oblHeroLine => 'Add it once and Zad keeps its date in view';
+
+  @override
+  String get familyLoading => 'Loading your family\'s data…';
 }

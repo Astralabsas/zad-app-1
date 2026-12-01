@@ -18,10 +18,12 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 // ── SOS ────────────────────────────────────────────────────────────────────
 
@@ -31,7 +33,12 @@ Future<bool> confirmAndSendSos(BuildContext context, WidgetRef ref) async {
   final sure = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
-      icon: Icon(ZadIcons.sos, color: ZadColors.terracottaRust),
+      icon: familyDialogHero(
+        c,
+        ZadIconArt.bell,
+        tint: ZadColors.terracottaRust,
+      ),
+      scrollable: true,
       title: const Text('تأكيد نداء الطوارئ'),
       content: const Text(
         'هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟',
@@ -107,11 +114,12 @@ class _InviteDialogState extends State<_InviteDialog> {
   Widget build(BuildContext context) {
     final code = widget.code;
     return AlertDialog(
+      icon: familyDialogHero(context, ZadIconArt.family),
       title: const Row(
         children: <Widget>[
           Icon(ZadIcons.invite, color: ZadWorldColors.family),
           SizedBox(width: ZadSpacing.sm),
-          Text('دعوة أفراد جدد'),
+          Flexible(child: Text('دعوة أفراد جدد')),
         ],
       ),
       content: SingleChildScrollView(
@@ -361,11 +369,12 @@ class _JoinDialogState extends State<_JoinDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    icon: familyDialogHero(context, ZadIconArt.house),
     title: const Row(
       children: <Widget>[
         Icon(ZadIcons.joinFamily, color: ZadWorldColors.family),
         SizedBox(width: ZadSpacing.sm),
-        Text('الانضمام للعائلة'),
+        Flexible(child: Text('الانضمام للعائلة')),
       ],
     ),
     content: SingleChildScrollView(
@@ -504,6 +513,7 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
   Widget build(BuildContext context) {
     final currency = familyCurrency(ref);
     return AlertDialog(
+      icon: familyDialogHero(context, ZadIconArt.star),
       title: const Text('إضافة مهمة جديدة'),
       content: SingleChildScrollView(
         child: Column(
@@ -618,6 +628,8 @@ Future<void> showQuickTaskDialog(
     initial: const <String>[''],
     builder: (c, fields) => StatefulBuilder(
       builder: (c, setState) => AlertDialog(
+        icon: familyDialogHero(c, ZadIconArt.star),
+        scrollable: true,
         title: const Text('إضافة مهمة جديدة'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -666,6 +678,7 @@ Future<void> showQuickTaskDialog(
 Future<void> showQuickGroceryDialog(BuildContext context, WidgetRef ref) async {
   final name = await _askText(
     context,
+    art: ZadIconArt.cart,
     title: 'نزّلها في التسوق',
     hint: 'مثلاً: حليب',
     action: 'إضافة',
@@ -676,6 +689,7 @@ Future<void> showQuickGroceryDialog(BuildContext context, WidgetRef ref) async {
 
 Future<String?> _askText(
   BuildContext context, {
+  required ZadIconArt art,
   required String title,
   required String hint,
   required String action,
@@ -684,6 +698,8 @@ Future<String?> _askText(
     context: context,
     initial: const <String>[''],
     builder: (c, fields) => AlertDialog(
+      icon: familyDialogHero(c, art),
+      scrollable: true,
       title: Text(title),
       content: TextField(
         controller: fields[0],
@@ -717,6 +733,8 @@ Future<void> showPurchaseRequestDialog(
     context: context,
     initial: const <String>['', ''],
     builder: (c, fields) => AlertDialog(
+      icon: familyDialogHero(c, ZadIconArt.coin, tint: ZadColors.mustardOchre),
+      scrollable: true,
       title: const Text('طلب مصروف أو مشتريات'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -777,6 +795,12 @@ Future<void> showSpendLimitDialog(
     context: context,
     initial: <String>[initial(member.dailyLimit), initial(member.weeklyLimit)],
     builder: (c, fields) => AlertDialog(
+      icon: familyDialogHero(
+        c,
+        ZadIconArt.shield,
+        tint: ZadColors.mustardOchre,
+      ),
+      scrollable: true,
       title: const Text('حد الإنفاق'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -877,6 +901,7 @@ class _PollDialogState extends State<_PollDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    icon: familyDialogHero(context, ZadIconArt.chart),
     title: const Text('تصويت عائلي'),
     content: SingleChildScrollView(
       child: Column(

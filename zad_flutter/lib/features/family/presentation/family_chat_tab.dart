@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/features/family/presentation/family_chat_extras.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
@@ -26,6 +27,8 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// The longest message a child can send.
 const int kMinorMessageLimit = 1000;
@@ -112,11 +115,19 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
           now: now,
         ),
         Expanded(
-          child: messages.isEmpty
+          child: messages.isEmpty && view.isLoading
+              // Scrolls on a short screen: the header takes room.
+              ? const Center(
+                  child: SingleChildScrollView(
+                    child: FamilyLoading(art: ZadIconArt.chat),
+                  ),
+                )
+              : messages.isEmpty
               ? Center(
                   // Scrolls on a short screen: the header takes room.
                   child: SingleChildScrollView(
                     child: ZadEmptyState(
+                      art: ZadArt.icon(ZadIconArt.chat, size: 64),
                       icon: ZadIcons.ask,
                       title: 'لا توجد رسائل بعد',
                       message: 'ابدأ المحادثة بإرسال أول رسالة لعائلتك',
