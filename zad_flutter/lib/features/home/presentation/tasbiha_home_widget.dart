@@ -20,10 +20,6 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/tasbiha/presentation/tasbiha_garden_scene.dart';
-import 'package:zad/features/tasbiha/presentation/tasbiha_my_garden.dart';
-import 'package:zad/features/tasbiha/presentation/tasbiha_screen.dart'
-    show tasbihaIsNight;
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -33,6 +29,7 @@ import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
+import 'package:zad/shared/tasbiha/presentation/tasbiha_garden_scene.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
