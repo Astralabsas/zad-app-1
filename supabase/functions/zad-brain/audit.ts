@@ -33,6 +33,8 @@ export interface AuditScope {
   runId?: string | null;
   /** مفتاح تكرار من اللي نادى (agent_execute.client_event_id) لما مفيش لفة — commitIntent.ts. */
   eventKey?: string | null;
+  /** لو اتبعت، كل فعل اتسجل بنجاح بيتضاف فيه الـid بتاعه (زرار «ارجع فيه»، F4). */
+  recorded?: string[];
 }
 
 export interface ActionRecord {
@@ -81,7 +83,9 @@ export async function recordAction(
   scope: AuditScope,
   rec: ActionRecord,
 ): Promise<void> {
+  const id = crypto.randomUUID();
   const { error } = await sb.from("agent_actions").insert({
+    id,
     user_id: userId,
     run_id: scope.runId ?? null,
     source: scope.source,
@@ -97,4 +101,5 @@ export async function recordAction(
     trace_id: currentTraceId(),
   });
   if (error) console.error("agent_actions insert failed:", error.message, "tool:", rec.tool);
+  else scope.recorded?.push(id);
 }

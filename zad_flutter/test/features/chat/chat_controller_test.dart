@@ -79,6 +79,15 @@ class _FakeAgent implements AgentRemote {
     if (confirmFailsWith case final e?) throw e;
     return confirmation;
   }
+
+  bool undoAnswer = true;
+  final undone = <String>[];
+
+  @override
+  Future<bool> undo(String actionId) async {
+    undone.add(actionId);
+    return undoAnswer;
+  }
 }
 
 class _Synth implements VoiceSynthesizer {
@@ -906,6 +915,53 @@ void main() {
       final after = container.read(chatControllerProvider).messages.last;
       expect(after.proposals, isEmpty);
       expect(after.executed.single.ok, isFalse);
+    });
+  });
+
+  group('undo', () {
+    const wrote = AgentExecuted(
+      tool: 'log_transaction',
+      summary: 'اتسجلت',
+      undoId: 'action-1',
+    );
+
+    Future<ChatMessage> turn(ProviderContainer c) async {
+      final pending = c
+          .read(chatControllerProvider.notifier)
+          .send('صرفت ٥٠ قهوة');
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(done(executed: const <AgentExecuted>[wrote]));
+      await agent.live!.close();
+      await pending;
+      return c.read(chatControllerProvider).messages.last;
+    }
+
+    test('the receipt is marked only once the server took it back', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final message = await turn(container);
+      final controller = container.read(chatControllerProvider.notifier);
+
+      agent.undoAnswer = false;
+      expect(await controller.undo(message.id, wrote), isFalse);
+      var after = container.read(chatControllerProvider).messages.last;
+      expect(after.executed.single.undone, isFalse);
+
+      agent.undoAnswer = true;
+      expect(await controller.undo(message.id, wrote), isTrue);
+      after = container.read(chatControllerProvider).messages.last;
+      expect(after.executed.single.undone, isTrue);
+      expect(agent.undone, <String>['action-1', 'action-1']);
+    });
+
+    test('the server id and the undone mark survive the cache', () {
+      final read = AgentExecuted.fromJson(<String, dynamic>{
+        'tool': 'log_transaction',
+        'summary': 'x',
+        'undo_id': 'action-1',
+      })!;
+      expect(read.undoId, 'action-1');
+      expect(AgentExecuted.fromJson(read.asUndone().toJson())!.undone, isTrue);
     });
   });
 }

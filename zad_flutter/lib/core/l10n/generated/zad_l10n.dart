@@ -1964,6 +1964,24 @@ abstract class ZadL10n {
   /// **'ماوصلتش — ابعتها تاني'**
   String get chatResend;
 
+  /// Button under a chat receipt that takes back a write Zad already made
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع فيه'**
+  String get chatUndo;
+
+  /// Label of that button after the write was taken back
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعته'**
+  String get chatUndone;
+
+  /// Message when taking a write back was refused or failed
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أرجّعه، ومفيش حاجة اتغيرت'**
+  String get chatUndoFailed;
+
   /// No description provided for @chatStopVoice.
   ///
   /// In ar, this message translates to:

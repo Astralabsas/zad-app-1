@@ -48,7 +48,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         if (twinErr) console.error("[log_transaction] bank twin read failed:", twinErr.message);
         if (!twinErr && typeof twinId === "string") {
           const { data: before } = await sb.from("zad_transactions")
-            .select("id,amount,title,category,merchant_name,created_at").eq("id", twinId).eq("user_id", userId).maybeSingle();
+            .select("id,amount,title,category,merchant_name,for_person,created_at").eq("id", twinId).eq("user_id", userId).maybeSingle();
           if (before) {
             const title = String(input.title).trim().slice(0, 80);
             const patch: Record<string, unknown> = { title };
@@ -172,7 +172,8 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
     }
     case "update_transaction": {
       const { data: before } = await sb.from("zad_transactions")
-        .select("amount,title,category,txn_kind,for_person").eq("id", input.transaction_id).eq("user_id", userId).maybeSingle();
+        // is_expense لازم يرجع مع النوع في التراجع، وإلا تريجر zad_enforce_txn_kind بيقلب النوع تاني.
+        .select("amount,title,category,txn_kind,is_expense,for_person").eq("id", input.transaction_id).eq("user_id", userId).maybeSingle();
       if (!before) return "مرفوض: المعاملة مش بتاعت العميل ده — عدّل وحاول تاني.";
       const patch: Record<string, unknown> = {};
       if (input.for_person !== undefined) patch.for_person = normalizeForPerson(input.for_person);
@@ -255,7 +256,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
       //
       // العمود اسمه monthly_limit لأسباب تاريخية بس — معناه بقى "الرصيد الابتدائي
       // للدورة" من migration 20260816010000. مش سقف صرف.
-      const { data: limitBefore } = await sb.from("zad_users").select("monthly_limit,limit_confirmed_at").eq("id", userId).maybeSingle();
+      const { data: limitBefore } = await sb.from("zad_users").select("monthly_limit,limit_confirmed_at,balance_anchored_at").eq("id", userId).maybeSingle();
       // من الباب (م٢.٥)، والباب بيكتب limit_confirmed_at معاه.
       const w = await commitIntent(sb, userId, scope, name, input, "money.limit_set", { amount: input.monthly_limit });
       if (!w.ok) return refusalText(w.reason);

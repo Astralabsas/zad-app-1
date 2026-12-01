@@ -7,6 +7,7 @@
 import { type HabitTrial, habitTrialLabels, habitTrialStage, habitTrialText } from "../_shared/habitTrial.ts";
 import { DOSE_SNOOZE_MINUTES, type DoseAction } from "../_shared/doseDoor.ts";
 import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
+import { undoCallbackData, undoResultText } from "../_shared/or/undoPolicy.ts";
 export { DOSE_SNOOZE_MINUTES, type DoseAction, doseAlreadyReply, doseSlots } from "../_shared/doseDoor.ts";
 
 /**
@@ -355,6 +356,28 @@ export function sheinLinkButtons(
   text = text.replace(/[—:-]\s*(?=\n|$)/g, "").replace(/[ \t]{2,}/g, " ").replace(/ +\n/g, "\n").trim();
   const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `🛍️ افتحه على SHEIN (${i + 1})` : "🛍️ افتحه على SHEIN", url: open(url) }]);
   return { text, rows };
+}
+
+/**
+ * زرار «ارجع فيه» لكل كتابة اتنفذت فوراً (F4): `undo:<uuid>` من undoPolicy. أكتر من واحدة ⇒ كل زرار برقمها
+ * وأول الإيصال بتاعها، بنفس ترتيب سطور ✅.
+ */
+export function undoRows(executed: ReadonlyArray<{ summary: string; undo_id?: string }>): InlineKeyboardButton[][] {
+  const undoable = executed.filter((e) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.undo_id ?? ""));
+  return undoable.map((e, i) => [{
+    text: undoable.length > 1 ? `↩️ ارجع فيه (${i + 1}): ${e.summary.slice(0, 30)}` : "↩️ ارجع فيه",
+    callback_data: undoCallbackData(e.undo_id!),
+  }]);
+}
+
+/** رد التراجع للعميل، من نتيجة zad_agent_undo_service (null = النداء نفسه وقع). */
+export function undoReply(result: { ok?: boolean; error?: string } | null): string {
+  if (result?.ok) return undoResultText({ ok: true });
+  if (result?.error === "already_undone") return undoResultText({ ok: false, reason: "already_undone" });
+  if (result?.error === "newer_action_exists") {
+    return "فيه تعديل أحدث على نفس الحاجة، فمارجعتش حاجة. ارجع في الأحدث الأول.";
+  }
+  return "معرفتش أرجّعه دلوقتي، ومفيش حاجة اتغيرت.";
 }
 
 /** أقصى عدد زراير تأكيد في لفة واحدة؛ اللي زيادة بيتقال له يتبعت لوحده (رسايل كتير ورا بعض = إزعاج). */
