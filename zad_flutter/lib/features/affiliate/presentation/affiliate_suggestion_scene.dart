@@ -2,8 +2,9 @@
 /// suggestions, saying in one line where they stand. Drawn inside [ZadScene].
 ///
 /// Two states: [AffiliateSuggestionPhase.consent] until the customer agrees,
-/// [AffiliateSuggestionPhase.browsing] while a product is shown. Ad point
-/// (E13): none here; the product card is the commercial surface.
+/// [AffiliateSuggestionPhase.browsing] while a product is shown.
+/// Ad point (E13): no interstitial (browsing); the product card is the
+/// commercial surface.
 library;
 
 import 'package:flutter/material.dart';

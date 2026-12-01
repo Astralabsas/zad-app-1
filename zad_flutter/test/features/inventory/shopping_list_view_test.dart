@@ -1,6 +1,8 @@
 // The shopping list: Kotlin's basket header, priority chips, share text and
 // the tap-only smart fill.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/inventory/data/shopping_ai_remote.dart';
 import 'package:zad/features/inventory/presentation/shopping_list_view.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -53,6 +56,38 @@ class _List extends QuietShopping {
   @override
   Future<void> toggle(String id, {required bool purchased}) async =>
       toggled.add((id, purchased));
+}
+
+/// A list that really ticks, or refuses to.
+class _Ticking extends _List {
+  new(super.items, {this.refuse = false});
+
+  final bool refuse;
+
+  @override
+  Future<void> toggle(String id, {required bool purchased}) async {
+    await super.toggle(id, purchased: purchased);
+    if (refuse) throw StateError('the save was refused');
+    state = ShoppingView(
+      items: <ShoppingItem>[
+        for (final i in state.items)
+          if (i.id == id) i.copyWith(isPurchased: purchased) else i,
+      ],
+    );
+  }
+}
+
+class _Breaks implements Interstitials {
+  final List<InterstitialBreak> seen = <InterstitialBreak>[];
+
+  @override
+  Future<bool> atBreak(InterstitialBreak kind) async {
+    seen.add(kind);
+    return false;
+  }
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _Budget extends BudgetController {
@@ -142,6 +177,7 @@ void main() {
   });
 
   late _List list;
+  late _Breaks breaks;
 
   Future<_Ai> pump(
     WidgetTester tester, {
@@ -149,24 +185,28 @@ void main() {
     List<ShoppingItem>? items,
     List<InventoryItem> pantry = const <InventoryItem>[],
     bool still = true,
+    bool ticking = false,
+    bool refuse = false,
   }) async {
     tester.view
       ..physicalSize = const Size(430, 1600)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final ai = _Ai()..fail = failAi;
-    list = _List(
-      items ??
-          <ShoppingItem>[
-            _s('1', 'لبن', priority: ShoppingPriority.high),
-            _s('2', 'مناديل', priority: ShoppingPriority.low),
-          ],
-    );
+    final lines =
+        items ??
+        <ShoppingItem>[
+          _s('1', 'لبن', priority: ShoppingPriority.high),
+          _s('2', 'مناديل', priority: ShoppingPriority.low),
+        ];
+    list = ticking ? _Ticking(lines, refuse: refuse) : _List(lines);
+    breaks = _Breaks();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
           adsAllowedProvider.overrideWithValue(false),
+          interstitialsProvider.overrideWithValue(breaks),
           shoppingControllerProvider.overrideWith(() => list),
           pantryControllerProvider.overrideWith(
             () => QuietPantry(PantryView(items: pantry)),
@@ -340,6 +380,74 @@ void main() {
     await tester.pump();
     expect(list.toggled, hasLength(1));
     expect(find.byKey(const ValueKey<String>('art-flight')), findsNothing);
+  });
+
+  testWidgets('the tick that finishes the list is one break', (tester) async {
+    await pump(tester, ticking: true);
+    await tester.tap(find.text('لبن'));
+    await tester.pump();
+    expect(breaks.seen, isEmpty, reason: 'مناديل is still to buy');
+
+    await tester.tap(find.text('مناديل'));
+    await tester.pump();
+    expect(breaks.seen, <InterstitialBreak>[InterstitialBreak.shoppingDone]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('two quick ticks that finish the list are one break', (
+    tester,
+  ) async {
+    await pump(tester, ticking: true);
+    await tester.tap(find.text('لبن'));
+    await tester.tap(find.text('مناديل'));
+    await tester.pump();
+    expect(breaks.seen, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ticking all of a staple that finishes the list is one break', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      ticking: true,
+      items: <ShoppingItem>[_s('1', 'ماء إيلان'), _s('2', 'مياه داساني')],
+    );
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    expect(list.toggled, <(String, bool)>[('1', true), ('2', true)]);
+    expect(breaks.seen, <InterstitialBreak>[InterstitialBreak.shoppingDone]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('unticking is no break', (tester) async {
+    await pump(
+      tester,
+      ticking: true,
+      items: <ShoppingItem>[_s('1', 'لبن').copyWith(isPurchased: true)],
+    );
+    await tester.tap(find.text('لبن'));
+    await tester.pump();
+    expect(list.toggled, <(String, bool)>[('1', false)]);
+    expect(breaks.seen, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a refused save is no break', (tester) async {
+    await pump(
+      tester,
+      ticking: true,
+      refuse: true,
+      items: <ShoppingItem>[_s('1', 'لبن')],
+    );
+    final errors = <Object>[];
+    await runZonedGuarded(() async {
+      await tester.tap(find.text('لبن'));
+      await tester.pump();
+    }, (e, _) => errors.add(e));
+    expect(errors.single, isStateError);
+    expect(breaks.seen, isEmpty);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('the pantry counter reads the real pantry', (tester) async {
