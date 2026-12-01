@@ -15,6 +15,8 @@ import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/parent_digest_provider.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/parent_digest.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// The newest report of each child, then the earlier weeks folded away.
 ///
@@ -152,10 +154,24 @@ class _DigestCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Expanded(child: Text(name, style: ZadType.titleSmall)),
-              Text(
-                l.parentReportWeekOf(digest.weekStart),
-                style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+              ZadArt.icon(
+                full ? ZadIconArt.chart : ZadIconArt.calendar,
+                size: 32,
+              ),
+              const SizedBox(width: ZadSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(name, style: ZadType.titleSmall),
+                    Text(
+                      l.parentReportWeekOf(digest.weekStart),
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

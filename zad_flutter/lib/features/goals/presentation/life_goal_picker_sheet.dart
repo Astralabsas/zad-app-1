@@ -9,10 +9,14 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/goals/data/life_goals_remote.dart';
 import 'package:zad/shared/goals/domain/life_goal_seed.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the sheet. Resolves true when a goal was saved.
 Future<bool> showLifeGoalPickerSheet(BuildContext context) async {
@@ -86,29 +90,20 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, ZadSpacing.md, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                context.l10n.goalTitle,
-                style: ZadType.titleLarge.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: scheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                context.l10n.goalBody,
-                style: ZadType.bodySmall.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
+              ZadSheetHero(
+                art: ZadArt.icon(ZadIconArt.sprout, size: 64),
+                title: context.l10n.goalTitle,
+                line: context.l10n.goalBody,
               ),
               const SizedBox(height: 12),
               _PresetRow(
                 value: LifeGoalPreset.saveMonthly,
                 selected: _preset,
-                icon: Icons.savings,
+                art: ZadIconArt.jar,
                 title: context.l10n.goalSave,
                 description: context.l10n.goalSaveHint,
                 onSelect: _select,
@@ -136,7 +131,7 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
               _PresetRow(
                 value: LifeGoalPreset.stickToBudget,
                 selected: _preset,
-                icon: Icons.account_balance_wallet,
+                art: ZadIconArt.coin,
                 title: context.l10n.goalBudget,
                 description: context.l10n.goalBudgetHint,
                 onSelect: _select,
@@ -145,7 +140,7 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
               _PresetRow(
                 value: LifeGoalPreset.payOffDebts,
                 selected: _preset,
-                icon: Icons.credit_card,
+                art: ZadIconArt.receipt,
                 title: context.l10n.goalDebts,
                 description: context.l10n.goalDebtsHint,
                 onSelect: _select,
@@ -154,7 +149,7 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
               _PresetRow(
                 value: LifeGoalPreset.reduceWaste,
                 selected: _preset,
-                icon: Icons.kitchen,
+                art: ZadIconArt.pantry,
                 title: context.l10n.goalWaste,
                 description: context.l10n.goalWasteHint,
                 onSelect: _select,
@@ -163,7 +158,7 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
               _PresetRow(
                 value: LifeGoalPreset.custom,
                 selected: _preset,
-                icon: Icons.edit,
+                art: ZadIconArt.star,
                 title: context.l10n.goalOwn,
                 description: context.l10n.goalOwnHint,
                 onSelect: _select,
@@ -185,11 +180,19 @@ class _State extends ConsumerState<_LifeGoalPickerSheet> {
               ],
               if (_errorCode != null) ...<Widget>[
                 const SizedBox(height: 12),
-                Text(
-                  _errorCode == 'too_many_active_goals'
-                      ? context.l10n.goalTooMany
-                      : context.l10n.goalSaveFailed,
-                  style: ZadType.bodySmall.copyWith(color: scheme.error),
+                Row(
+                  children: <Widget>[
+                    ZadArt.icon(ZadIconArt.bell, size: 32),
+                    const SizedBox(width: ZadSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        _errorCode == 'too_many_active_goals'
+                            ? context.l10n.goalTooMany
+                            : context.l10n.goalSaveFailed,
+                        style: ZadType.bodySmall.copyWith(color: scheme.error),
+                      ),
+                    ),
+                  ],
                 ),
               ],
               const SizedBox(height: 12),
@@ -235,7 +238,7 @@ class _PresetRow extends StatelessWidget {
   const new({
     required this.value,
     required this.selected,
-    required this.icon,
+    required this.art,
     required this.title,
     required this.description,
     required this.onSelect,
@@ -243,7 +246,7 @@ class _PresetRow extends StatelessWidget {
 
   final LifeGoalPreset value;
   final LifeGoalPreset selected;
-  final IconData icon;
+  final ZadIconArt art;
   final String title;
   final String description;
   final ValueChanged<LifeGoalPreset> onSelect;
@@ -271,11 +274,7 @@ class _PresetRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: <Widget>[
-                Icon(
-                  icon,
-                  size: 24,
-                  color: isSelected ? scheme.primary : scheme.onSurfaceVariant,
-                ),
+                ZadArt.icon(art, size: 32),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

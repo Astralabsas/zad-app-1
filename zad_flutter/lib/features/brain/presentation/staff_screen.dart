@@ -10,12 +10,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the page.
 Future<void> showStaffScreen(BuildContext context) => Navigator.of(context)
@@ -102,6 +106,12 @@ class StaffScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(ZadSpacing.gutter),
             children: <Widget>[
+              Center(
+                child: ZadSheetHero(
+                  art: ZadArt.icon(ZadIconArt.family, size: 64),
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
               Text(
                 'كل صبح الفريق بيلف على بيتك: المخزن، الصيدلية، الفلوس، '
                 'العيلة، والإعدادات — ويبلّغ زاد باللي محتاج انتباه.',
@@ -110,8 +120,9 @@ class StaffScreen extends ConsumerWidget {
               const SizedBox(height: ZadSpacing.lg),
               ...switch (notes) {
                 AsyncData(:final value) when value.isEmpty => <Widget>[
-                  const ZadEmptyState(
+                  ZadEmptyState(
                     icon: ZadIcons.selected,
+                    art: ZadArt.icon(ZadIconArt.sun, size: 64),
                     title: 'الفريق مالقاش حاجة تستاهل',
                     message: 'الجولة الجاية الصبح — لو لقوا حاجة هتلاقيها هنا.',
                   ),
@@ -123,14 +134,17 @@ class StaffScreen extends ConsumerWidget {
                   ],
                 ],
                 AsyncError() => <Widget>[
-                  const ZadEmptyState(
+                  ZadEmptyState(
                     icon: ZadIcons.search,
+                    art: ZadArt.icon(ZadIconArt.wrench, size: 64),
                     title: 'مقدرتش أجيب ملاحظات الفريق',
                     message: 'اسحب لتحت نجرب تاني.',
                     tone: ZadEmptyTone.problem,
                   ),
                 ],
-                _ => <Widget>[const Center(child: CircularProgressIndicator())],
+                _ => <Widget>[
+                  ZadArtLoading(art: ZadArt.icon(ZadIconArt.chat, size: 64)),
+                ],
               },
             ],
           ),
@@ -142,6 +156,17 @@ class StaffScreen extends ConsumerWidget {
 
 final DateFormat _day = DateFormat('d/M', 'ar');
 
+/// The drawing of the staff member named [role].
+ZadIconArt _staffArt(String role) => switch (role) {
+  'أمين المخزن' => ZadIconArt.pantry,
+  'الممرضة' => ZadIconArt.pill,
+  'المحاسب' => ZadIconArt.coin,
+  'سكرتير العيلة' => ZadIconArt.family,
+  'مسؤول البيت' => ZadIconArt.house,
+  'الباحث' => ZadIconArt.folder,
+  _ => ZadIconArt.star,
+};
+
 class _NoteCard extends StatelessWidget {
   const new({required this.note});
 
@@ -152,7 +177,7 @@ class _NoteCard extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(note.icon, color: ZadColors.green700, size: 22),
+        ZadArt.icon(_staffArt(note.role), size: 32),
         const SizedBox(width: ZadSpacing.md),
         Expanded(
           child: Column(

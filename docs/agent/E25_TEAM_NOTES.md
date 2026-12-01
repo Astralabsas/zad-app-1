@@ -21,6 +21,9 @@
 - **B4:** `brain/presentation/{memory_screen(545),staff_screen(180),agent_action_log_screen(260),brain_health_screen(495),guard_events_screen(224),profile_sheet(314),why_changed_sheet(229)}`، `intelligence/presentation/executive_dossier_sheet(327)`، `family/presentation/parent_report_*`، `goals/presentation/life_goal_picker_sheet(319)`، `modes/presentation/modes_cards(582)`
 
 ## اللي اتعرف
+- (B4) **فخ:** `icon: compact ? null : hero` مع `scrollable: true` في ديالوج فيه `TextField` بيضيّع التركيز أول ما الكيبورد يطلع (أبناء الديالوج بيتزحزحوا؛ اتأكد بتست). خلّي الخانة موجودة: `SizedBox.shrink()` + `iconPadding: EdgeInsets.fromLTRB(24, 24, 24, 0)` (مثال: `modes_cards`). ديالوجات B2/B3 اللي فيها حقول محتاجة مراجعة.
+- (B4) `CompanionOrb` مابيقراش تقليل الحركة لوحده: ابعت `animated: !MediaQuery.disableAnimationsOf(context)`.
+- (B4) خلّي `ZadIdleMotion.loops = true` في تست الشكل عشان تقليل الحركة هو اللي يتختبر (مثال: `test/features/brain/brain_visual_test.dart`).
 
 ## خريطة B4 (من الكشّاف، السطور تقريبية)
 - `memory_screen`: تحميل :180 و:338 و:538، فاضي :185 (ZadEmptyState)، خطأ :151، حوار :66، تست `memory_screen_test`.
