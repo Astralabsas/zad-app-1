@@ -2,8 +2,9 @@
 /// line what to do. Drawn inside [ZadScene].
 ///
 /// Two states: [MarketPhase.picking] while no country is chosen,
-/// [MarketPhase.picked] once the grid's `onSelect` gave one. Ad point (E13):
-/// none; this is the first-run gate.
+/// [MarketPhase.picked] once the grid's `onSelect` gave one.
+/// Ad point (E13): no interstitial (browsing at the first-run gate, nothing
+/// is completed).
 library;
 
 import 'package:flutter/material.dart';

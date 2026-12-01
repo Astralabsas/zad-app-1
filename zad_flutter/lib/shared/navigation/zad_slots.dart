@@ -18,6 +18,15 @@ typedef SlotBuilder = Widget Function();
 
 /// Embedded sections, by the feature that owns them.
 abstract final class ZadSlots {
+  // ── worlds
+  /// The occasion's quiet atmosphere over a world's scene (home feature), or
+  /// nothing on a plain day; `dark` is a night scene. Not `late`: a world
+  /// draws without it. Bound in `app/wiring/screens_wiring.dart`.
+  static Widget Function({required bool dark}) worldSeasonLayer =
+      _noSeasonLayer;
+
+  static Widget _noSeasonLayer({required bool dark}) => const SizedBox.shrink();
+
   // ── affiliate
   /// One affiliate product.
   static late Widget Function({

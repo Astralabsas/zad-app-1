@@ -4,7 +4,8 @@
 ///
 /// One phase per [BankAccessHealth] ([BankPhase.notGranted],
 /// [BankPhase.silent], [BankPhase.stalled], [BankPhase.flowing]) plus
-/// [BankPhase.guideStep] for the guide. Ad point (E13): none.
+/// [BankPhase.guideStep] for the guide.
+/// Ad point (E13): none, on purpose (sensitive money).
 library;
 
 import 'package:flutter/material.dart';
