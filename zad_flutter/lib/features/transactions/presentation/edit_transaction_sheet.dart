@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -24,6 +25,8 @@ import 'package:zad/shared/transactions/application/transactions_controller.dart
 import 'package:zad/shared/transactions/data/merchant_categories.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the edit sheet for [txn].
 Future<void> showEditTransactionSheet(
@@ -183,7 +186,15 @@ class _EditTransactionSheetState extends ConsumerState<EditTransactionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(context.l10n.txEdit, style: ZadType.titleMedium),
+            ZadSheetHero(
+              art: ZadArt.icon(
+                _isExpense ? ZadIconArt.receipt : ZadIconArt.coin,
+                size: 64,
+              ),
+              tint: _isExpense ? ZadColors.green600 : ZadColors.mustardOchre,
+              title: context.l10n.txEdit,
+              line: context.l10n.txHeroEdit,
+            ),
             const SizedBox(height: ZadSpacing.lg),
             TextField(
               controller: _title,

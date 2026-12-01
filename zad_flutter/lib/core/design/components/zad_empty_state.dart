@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/widgets.dart';
 import 'package:zad/core/design/components/zad_lottie.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -25,6 +26,7 @@ class ZadEmptyState extends StatelessWidget {
     this.action,
     this.tone = ZadEmptyTone.calm,
     this.lottieAsset,
+    this.art,
     super.key,
   });
 
@@ -49,6 +51,10 @@ class ZadEmptyState extends StatelessWidget {
   /// A Lottie drawn in place of the icon. The icon stays the fallback if the
   /// animation cannot load.
   final String? lottieAsset;
+
+  /// A drawing shown in a halo in place of the icon (see [ZadHeroArt]); it
+  /// wins over [lottieAsset].
+  final Widget? art;
 
   Widget _iconCircle(Color accent) => DecoratedBox(
     decoration: BoxDecoration(
@@ -78,7 +84,9 @@ class ZadEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            if (lottieAsset case final asset?)
+            if (art case final art?)
+              ZadHeroArt(art: art, size: 112, tint: accent)
+            else if (lottieAsset case final asset?)
               ZadLottie(asset, size: 120, fallback: _iconCircle(accent))
             else
               _iconCircle(accent),

@@ -14239,6 +14239,54 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أسابيع سابقة'**
   String get parentReportEarlier;
+
+  /// No description provided for @txHeroExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب صرفت إيه، والرصيد يتحدّث لوحده'**
+  String get txHeroExpense;
+
+  /// No description provided for @txHeroIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل جديد؟ سجّله والرصيد يزيد'**
+  String get txHeroIncome;
+
+  /// No description provided for @txHeroEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحّح اللي محتاج تصحيح'**
+  String get txHeroEdit;
+
+  /// No description provided for @groceryHeroLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار اللي اشتريته يدخل المخزن'**
+  String get groceryHeroLine;
+
+  /// No description provided for @proposalsHeroLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولا قرش بيتحسب قبل ما تقرر'**
+  String get proposalsHeroLine;
+
+  /// No description provided for @proposalsLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بشوف الطلبات'**
+  String get proposalsLoading;
+
+  /// No description provided for @proposalsLoadingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحظة واحدة.'**
+  String get proposalsLoadingHint;
+
+  /// No description provided for @oblHeroLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّله مرة وزاد يفكّرك بميعاده'**
+  String get oblHeroLine;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

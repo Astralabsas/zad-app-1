@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -142,7 +143,8 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
       currency: currency,
     );
     return SafeArea(
-      child: Padding(
+      // Scrolls rather than overflows on a short screen with large text.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           ZadSpacing.lg + 4,
           0,
@@ -153,22 +155,16 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Row(
-              children: <Widget>[
-                ZadAnimIcon(ZadAnimKind.moon, size: 26),
-                SizedBox(width: ZadSpacing.sm),
-                Text('اقفل يومك', style: ZadType.titleMedium),
-              ],
+            ZadSheetHero(
+              art: const ZadAnimIcon(ZadAnimKind.moon, size: 64),
+              tint: ZadColors.mustardOchre,
+              title: 'اقفل يومك',
+              line: 'أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.',
             ),
-            const SizedBox(height: ZadSpacing.sm),
+            const SizedBox(height: ZadSpacing.md),
             Text(
               line,
               style: ZadType.bodyMedium.copyWith(color: ZadColors.ink),
-            ),
-            const SizedBox(height: ZadSpacing.xs),
-            Text(
-              'أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.',
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.lg),
             _Answer(
