@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/budget/presentation/budget_suggestion_scene.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -83,7 +84,7 @@ final _dismissRevisionProvider = NotifierProvider<_DismissRevision, int>(
 );
 
 /// Kotlin's advisory card: needs the customer's approval.
-class BudgetSuggestionCard extends ConsumerWidget {
+class BudgetSuggestionCard extends ConsumerStatefulWidget {
   /// Creates the card.
   const new({required this.currency, super.key});
 
@@ -91,9 +92,28 @@ class BudgetSuggestionCard extends ConsumerWidget {
   final String currency;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BudgetSuggestionCard> createState() =>
+      _BudgetSuggestionCardState();
+}
+
+class _BudgetSuggestionCardState extends ConsumerState<BudgetSuggestionCard> {
+  // What the customer just did with the figure. The card itself is gone once
+  // the figure is applied or dismissed; Zado's line stays to say so.
+  BudgetSuggestionPhase _phase = BudgetSuggestionPhase.idle;
+
+  @override
+  Widget build(BuildContext context) {
     final suggestion = ref.watch(budgetSuggestionProvider);
-    if (suggestion == null) return const SizedBox.shrink();
+    if (suggestion == null) {
+      if (_phase == BudgetSuggestionPhase.idle) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: ZadSpacing.md),
+        child: BudgetSuggestionScene(phase: _phase),
+      );
+    }
+    // A new figure: the earlier answer no longer applies.
+    _phase = BudgetSuggestionPhase.idle;
+    final currency = widget.currency;
     final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: ZadSpacing.md),
@@ -101,6 +121,7 @@ class BudgetSuggestionCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
+            const BudgetSuggestionScene(phase: BudgetSuggestionPhase.idle),
             Row(
               children: <Widget>[
                 ZadArt.icon(ZadIconArt.chart, size: 28),
@@ -124,6 +145,8 @@ class BudgetSuggestionCard extends ConsumerWidget {
                     await ref
                         .read(settingsControllerProvider.notifier)
                         .setMonthlyLimit(suggestion);
+                    if (!mounted) return;
+                    _phase = BudgetSuggestionPhase.applied;
                     ref.read(_dismissRevisionProvider.notifier).bump();
                     unawaited(
                       ref
@@ -147,6 +170,7 @@ class BudgetSuggestionCard extends ConsumerWidget {
                           .device
                           .put(_dismissedKey, '$suggestion'),
                     );
+                    _phase = BudgetSuggestionPhase.dismissed;
                     ref.read(_dismissRevisionProvider.notifier).bump();
                   },
                   style: OutlinedButton.styleFrom(

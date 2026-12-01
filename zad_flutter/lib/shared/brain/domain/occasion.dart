@@ -122,7 +122,7 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.newYear => Occasion(
       kind: kind,
       id: id,
-      title: 'سنة جديدة سعيدة! 🎉',
+      title: 'سنة جديدة سعيدة!',
       question: gulf
           ? 'تبي زاد يجهّز لك خطة أهدافك المالية لسنة $year بضغطة وحدة؟'
           : 'حابب زاد يجهّزلك خطة أهدافك المالية لسنة $year بنقرة واحدة؟',
@@ -134,7 +134,7 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.ramadan => Occasion(
       kind: kind,
       id: id,
-      title: 'رمضان كريم 🌙',
+      title: 'رمضان كريم',
       question: gulf
           ? 'أجهّز لك قائمة مقاضي رمضان من الناقص في البيت؟'
           : 'أجهّزلك قايمة مشتريات رمضان من اللي ناقص في البيت؟',
@@ -146,7 +146,7 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.eidFitr => Occasion(
       kind: kind,
       id: id,
-      title: 'عيد فطر سعيد! 🎈',
+      title: 'عيد فطر سعيد!',
       question: gulf
           ? 'أسوي لك ميزانية العيد (عيدية ولبس وعزايم) من المتاح؟'
           : 'أعملك ميزانية للعيد (عيدية ولبس وعزومات) من المتاح؟',
@@ -158,7 +158,7 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.eidAdha => Occasion(
       kind: kind,
       id: id,
-      title: 'عيد أضحى مبارك! 🐑',
+      title: 'عيد أضحى مبارك!',
       question: gulf
           ? 'أسوي لك ميزانية العيد من المتاح؟'
           : 'أعملك ميزانية للعيد من المتاح؟',
@@ -170,7 +170,7 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.hijriNewYear => Occasion(
       kind: kind,
       id: id,
-      title: 'سنة هجرية سعيدة 🌙',
+      title: 'سنة هجرية سعيدة',
       question: gulf
           ? 'نراجع أهدافك ونشوف وين وصلت؟'
           : 'نراجع أهدافك ونشوف ماشية إزاي؟',
@@ -180,7 +180,7 @@ Occasion? occasionOn(DateTime day, {String? country}) {
     OccasionKind.mothersDay => Occasion(
       kind: kind,
       id: id,
-      title: 'كل سنة وكل أم بخير 💐',
+      title: 'كل سنة وكل أم بخير',
       question: gulf
           ? 'تبي أقترح لك هدية لعيد الأم في حدود الميزانية؟'
           : 'تحب أقترح عليك هدية لعيد الأم جوه الميزانية؟',
@@ -222,7 +222,7 @@ Occasion? personalOccasionOn(
         ? Occasion(
             kind: OccasionKind.anniversary,
             id: id,
-            title: 'كل سنة وإنتو طيبين 💍',
+            title: 'كل سنة وإنتو طيبين',
             question: gulf
                 ? 'تبي أقترح لكم طلعة الليلة في حدود الميزانية؟'
                 : 'أقترحلكم خروجة الليلة في حدود الميزانية؟',
@@ -233,7 +233,7 @@ Occasion? personalOccasionOn(
         : Occasion(
             kind: OccasionKind.anniversary,
             id: id,
-            title: 'ذكرى جوازكم بعد ٣ أيام 💍',
+            title: 'ذكرى جوازكم بعد ٣ أيام',
             question: gulf
                 ? 'تبي أقترح لك هدية أو طلعة في حدود الميزانية؟'
                 : 'أقترحلك هدية أو خروجة في حدود الميزانية؟',
@@ -253,7 +253,7 @@ Occasion? personalOccasionOn(
       ? Occasion(
           kind: kind,
           id: id,
-          title: 'النهارده $what 🎂',
+          title: 'النهارده $what',
           question: gulf
               ? 'أكتب لك رسالة تهنئة ترسلها؟'
               : 'أكتبلك رسالة تهنئة حلوة تبعتها؟',
@@ -263,7 +263,7 @@ Occasion? personalOccasionOn(
       : Occasion(
           kind: kind,
           id: id,
-          title: '$what بعد ٣ أيام 🎁',
+          title: '$what بعد ٣ أيام',
           question: gulf
               ? 'تبي أقترح لك هدية في حدود الميزانية وأحجز مبلغها؟'
               : 'أقترحلك هدية في حدود الميزانية وأحجز مبلغها؟',

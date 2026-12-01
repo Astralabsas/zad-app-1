@@ -551,11 +551,11 @@ class ZadL10nEn extends ZadL10n {
       'Listening to bank messages stopped — tap to fix';
 
   @override
-  String get homeBirthday => 'Happy birthday! 🎂';
+  String get homeBirthday => 'Happy birthday!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'Happy birthday, $who! 🎂';
+    return 'Happy birthday, $who!';
   }
 
   @override
@@ -563,7 +563,7 @@ class ZadL10nEn extends ZadL10n {
       'Zad wishes you a lovely year full of good things and peace of mind.';
 
   @override
-  String get homeBirthdayThanks => 'Thank you, Zad 💚';
+  String get homeBirthdayThanks => 'Thank you, Zad';
 
   @override
   String get commonHide => 'Hide';
@@ -3893,10 +3893,11 @@ class ZadL10nEn extends ZadL10n {
   String get shopPriorityLow => 'Low';
 
   @override
-  String get shopEmptyTitle => 'Your shopping list is empty';
+  String get shopEmptyTitle => 'Nothing missing right now';
 
   @override
-  String get shopEmptyBody => 'Zad will add what\'s running out automatically!';
+  String get shopEmptyBody =>
+      'Add what you need to the shopping list and it shows up here with its picture';
 
   @override
   String get shopFilterEmptyTitle => 'Nothing with this priority';
@@ -8439,6 +8440,62 @@ class ZadL10nEn extends ZadL10n {
       'Read it. Check the amount and category, I\'m right here.';
 
   @override
+  String get supportSceneWaiting => 'Ask me anything about Zad, I\'m with you.';
+
+  @override
+  String get supportSceneChatting =>
+      'Keep going with me. If we get nowhere, talk to the support team.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'Your message reached the support team. They will reply by email.';
+
+  @override
+  String get marketScenePicking =>
+      'Pick your country and I\'ll set the dialect and currency.';
+
+  @override
+  String get marketScenePicked => 'Done. Tap continue and I\'m with you.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'Let me read your bank notifications and I\'ll log your spending.';
+
+  @override
+  String get bankSceneSilent =>
+      'Access is on but nothing reached me. Try turning it off and on.';
+
+  @override
+  String get bankSceneStalled =>
+      'I stopped seeing bank messages. Switch the access off and on again.';
+
+  @override
+  String get bankSceneFlowing =>
+      'Bank messages are coming in and I\'m logging them with you.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'One step at a time, I\'m with you. You only turn this on once.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'I worked out a budget closer to what you really spend. Want to apply it?';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'Applied. Your budget is updated.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'Okay, we left it as it is.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'I can suggest alternatives for what you ran out of. Your call.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'These are alternatives for what you finished. Pick what suits you.';
+
+  @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
 
   @override
@@ -8576,4 +8633,100 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get chefStuckSaid => 'Zado says';
+
+  @override
+  String get tasbihaHomeNudge => 'No tasbih yet today, let us say one together';
+
+  @override
+  String get shopTitle => 'Buy what you\'re missing';
+
+  @override
+  String get shopSub => 'From Amazon, SHEIN and shops near you, in one tap';
+
+  @override
+  String get shopOrder => 'Order it';
+
+  @override
+  String get shopNearbyTitle => 'Near you';
+
+  @override
+  String get shopKindMarket => 'Market';
+
+  @override
+  String get shopKindPharmacy => 'Pharmacy';
+
+  @override
+  String get parentReportTitle => 'Weekly report';
+
+  @override
+  String get parentReportSubtitle =>
+      'A summary for each child, not each purchase.';
+
+  @override
+  String get parentReportSceneWaiting => 'Fetching the weekly reports…';
+
+  @override
+  String get parentReportSceneEmpty => 'No report yet. One arrives every week.';
+
+  @override
+  String get parentReportSceneReady => 'The weekly reports are in.';
+
+  @override
+  String get parentReportChildFallback => 'Child';
+
+  @override
+  String parentReportSpent(String amount) {
+    return 'Spent $amount';
+  }
+
+  @override
+  String parentReportTxCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count purchases',
+      one: '1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String parentReportTopCategory(String name) {
+    return 'Top category: $name';
+  }
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return '$pct% more than last week';
+  }
+
+  @override
+  String parentReportDeltaDown(String pct) {
+    return '$pct% less than last week';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'Same as last week';
+
+  @override
+  String get parentReportDeltaNone => 'No earlier week to compare with';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Went over the daily limit on $count days',
+      one: 'Went over the daily limit on 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String parentReportWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get parentReportEarlier => 'Earlier weeks';
 }

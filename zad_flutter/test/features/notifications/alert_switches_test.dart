@@ -30,10 +30,10 @@ void main() {
     );
 
     test('at 85% of the ceiling, once', () {
-      expect(alert()?.$1, '⚠️ تنبيه الميزانية — 90%');
+      expect(alert()?.$1, 'تنبيه الميزانية — 90%');
       expect(alert(spent: 800), isNull);
       expect(alert(limit: null), isNull);
-      expect(alert(unread: <String>{'⚠️ تنبيه الميزانية — 90%'}), isNull);
+      expect(alert(unread: <String>{'تنبيه الميزانية — 90%'}), isNull);
     });
 
     test('the switch turns it off', () {

@@ -536,18 +536,18 @@ class ZadL10nAr extends ZadL10n {
   String get homeBankStopped => 'الاستماع لرسايل البنك وقف — اضغط للإصلاح';
 
   @override
-  String get homeBirthday => 'كل سنة وإنت طيب! 🎂';
+  String get homeBirthday => 'كل سنة وإنت طيب!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'كل سنة وإنت طيب يا $who! 🎂';
+    return 'كل سنة وإنت طيب يا $who!';
   }
 
   @override
   String get homeBirthdayWish => 'زاد بيتمنالك سنة حلوة مليانة خير وراحة بال.';
 
   @override
-  String get homeBirthdayThanks => 'شكراً يا زاد 💚';
+  String get homeBirthdayThanks => 'شكراً يا زاد';
 
   @override
   String get commonHide => 'إخفاء';
@@ -3821,10 +3821,11 @@ class ZadL10nAr extends ZadL10n {
   String get shopPriorityLow => 'منخفض';
 
   @override
-  String get shopEmptyTitle => 'قائمة التسوق فارغة';
+  String get shopEmptyTitle => 'مفيش ناقص دلوقتي';
 
   @override
-  String get shopEmptyBody => 'زاد سيضيف النواقص تلقائياً!';
+  String get shopEmptyBody =>
+      'ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته';
 
   @override
   String get shopFilterEmptyTitle => 'لا توجد عناصر بهذا التصنيف';
@@ -8327,6 +8328,60 @@ class ZadL10nAr extends ZadL10n {
   String get scanSceneResult => 'قريتها. راجع المبلغ والفئة وأنا معاك.';
 
   @override
+  String get supportSceneWaiting => 'اسألني عن أي حاجة في زاد وأنا معاك.';
+
+  @override
+  String get supportSceneChatting =>
+      'كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.';
+
+  @override
+  String get marketScenePicking => 'اختار بلدك وأنا أظبط اللهجة والعملة.';
+
+  @override
+  String get marketScenePicked => 'تمام. دوس متابعة وكمّل معايا.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.';
+
+  @override
+  String get bankSceneSilent =>
+      'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.';
+
+  @override
+  String get bankSceneStalled =>
+      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.';
+
+  @override
+  String get bankSceneFlowing => 'رسايل البنك واصلة وأنا بسجّل معاك.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'اتطبّقت. الميزانية اتحدّثت.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'تمام، سيبناها زي ما هي.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'دي بدايل للي خلّصته. اختار اللي يناسبك.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -8461,6 +8516,90 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get chefStuckSaid => 'زادو بيقول';
+
+  @override
+  String get tasbihaHomeNudge => 'لسه ماسبّحتش النهارده، تعالى نسبّح سوا';
+
+  @override
+  String get shopTitle => 'اشتري اللي ناقصك';
+
+  @override
+  String get shopSub => 'من أمازون وSHEIN وماركتات جنبك، بضغطة';
+
+  @override
+  String get shopOrder => 'اطلبه';
+
+  @override
+  String get shopNearbyTitle => 'جنبك';
+
+  @override
+  String get shopKindMarket => 'ماركت';
+
+  @override
+  String get shopKindPharmacy => 'صيدلية';
+
+  @override
+  String get parentReportTitle => 'تقرير الأسبوع';
+
+  @override
+  String get parentReportSubtitle =>
+      'ملخص مجمّع لكل ابن، من غير تفاصيل كل عملية.';
+
+  @override
+  String get parentReportSceneWaiting => 'بجيب تقارير الأسبوع…';
+
+  @override
+  String get parentReportSceneEmpty => 'لسه مفيش تقرير. بيطلع مرة كل أسبوع.';
+
+  @override
+  String get parentReportSceneReady => 'تقارير الأسبوع جاهزة.';
+
+  @override
+  String get parentReportChildFallback => 'الابن';
+
+  @override
+  String parentReportSpent(String amount) {
+    return 'صرف $amount';
+  }
+
+  @override
+  String parentReportTxCount(int count) {
+    return '$count عملية';
+  }
+
+  @override
+  String parentReportTopCategory(String name) {
+    return 'أعلى فئة: $name';
+  }
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return 'أكتر بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String parentReportDeltaDown(String pct) {
+    return 'أقل بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'زي الأسبوع اللي فات';
+
+  @override
+  String get parentReportDeltaNone => 'مفيش أسبوع قبله للمقارنة';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    return 'تعدّى الحد اليومي $count يوم';
+  }
+
+  @override
+  String parentReportWeekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String get parentReportEarlier => 'أسابيع سابقة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -8625,11 +8764,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get homeBankStopped => 'قراءة رسائل البنك وقفت — اضغط للإصلاح';
 
   @override
-  String get homeBirthday => 'كل عام وأنت بخير! 🎂';
+  String get homeBirthday => 'كل عام وأنت بخير!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'كل عام وأنت بخير يا $who! 🎂';
+    return 'كل عام وأنت بخير يا $who!';
   }
 
   @override
@@ -9481,6 +9620,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get shopAddTooltip => 'أضف';
+
+  @override
+  String get shopEmptyTitle => 'لا ينقصك شيء الآن';
+
+  @override
+  String get shopEmptyBody => 'أضف ما ينقصك إلى قائمة التسوق وسيظهر هنا بصورته';
 
   @override
   String get shopFilterEmptyBody => 'جرّب أولوية ثانية.';
@@ -11973,6 +12118,59 @@ class ZadL10nArSa extends ZadL10nAr {
   String get scanSceneResult => 'قرأتها. راجع المبلغ والفئة وأنا معك.';
 
   @override
+  String get supportSceneWaiting => 'اسألني عن أي شي في زاد وأنا معك.';
+
+  @override
+  String get supportSceneChatting =>
+      'كمّل معي. ولو ما وصلنا لحل، كلّم فريق الدعم.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'رسالتك وصلت لفريق الدعم. بيردون عليك على إيميلك.';
+
+  @override
+  String get marketScenePicking => 'اختر بلدك وأنا أضبط اللهجة والعملة.';
+
+  @override
+  String get marketScenePicked => 'تمام. اضغط متابعة وكمّل معي.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'اسمح لي أقرأ إشعارات البنك وأنا أسجّل مصروفك.';
+
+  @override
+  String get bankSceneSilent => 'الإذن شغال بس ما وصلني شي. جرّب تعيد التفعيل.';
+
+  @override
+  String get bankSceneStalled =>
+      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه مرة ثانية.';
+
+  @override
+  String get bankSceneFlowing => 'رسايل البنك واصلة وأنا أسجّل معك.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'خطوة خطوة وأنا معك. الإذن يتفعّل مرة وحدة بس.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'حسبت لك ميزانية أقرب لمصروفك الفعلي. تبي تطبّقها؟';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'انطبقت. الميزانية تحدّثت.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'تمام، خليناها زي ما هي.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'أقدر أقترح عليك بدائل للأشياء اللي خلصت. القرار لك.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'هذي بدائل للي خلّصته. اختر اللي يناسبك.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -12107,4 +12305,51 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefStuckSaid => 'زادو بيقول';
+
+  @override
+  String get tasbihaHomeNudge => 'ما سبّحت اليوم بعد، تعال نسبّح معًا';
+
+  @override
+  String get shopTitle => 'اشترِ ما ينقصك';
+
+  @override
+  String get shopSub => 'من أمازون وSHEIN ومتاجر قريبة منك، بلمسة';
+
+  @override
+  String get shopOrder => 'اطلبه';
+
+  @override
+  String get shopNearbyTitle => 'قربك';
+
+  @override
+  String get shopKindMarket => 'سوبرماركت';
+
+  @override
+  String get shopKindPharmacy => 'صيدلية';
+
+  @override
+  String get parentReportSubtitle =>
+      'ملخص مجمّع لكل ابن، بدون تفاصيل كل عملية.';
+
+  @override
+  String get parentReportSceneWaiting => 'أجيب تقارير الأسبوع…';
+
+  @override
+  String get parentReportSceneEmpty => 'ما فيه تقرير للحين. يطلع مرة كل أسبوع.';
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return 'أكثر بـ$pct٪ من الأسبوع اللي فات';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'مثل الأسبوع اللي فات';
+
+  @override
+  String get parentReportDeltaNone => 'ما فيه أسبوع قبله للمقارنة';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    return 'تجاوز الحد اليومي $count يوم';
+  }
 }

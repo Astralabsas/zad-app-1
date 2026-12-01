@@ -358,8 +358,8 @@
   },
   "homeBankListening": "بسمع رسايل البنك وحدّث رصيدك تلقائياً",
   "homeBankStopped": "الاستماع لرسايل البنك وقف — اضغط للإصلاح",
-  "homeBirthday": "كل سنة وإنت طيب! 🎂",
-  "homeBirthdayName": "كل سنة وإنت طيب يا {who}! 🎂",
+  "homeBirthday": "كل سنة وإنت طيب!",
+  "homeBirthdayName": "كل سنة وإنت طيب يا {who}!",
   "@homeBirthdayName": {
     "placeholders": {
       "who": {
@@ -368,7 +368,7 @@
     }
   },
   "homeBirthdayWish": "زاد بيتمنالك سنة حلوة مليانة خير وراحة بال.",
-  "homeBirthdayThanks": "شكراً يا زاد 💚",
+  "homeBirthdayThanks": "شكراً يا زاد",
   "commonHide": "إخفاء",
   "homeStoriesLabel": "حكايات زاد: {name}",
   "@homeStoriesLabel": {
@@ -2899,11 +2899,11 @@
   "@shopPriorityLow": {
     "description": "Shopping priority: low."
   },
-  "shopEmptyTitle": "قائمة التسوق فارغة",
+  "shopEmptyTitle": "مفيش ناقص دلوقتي",
   "@shopEmptyTitle": {
     "description": "Shopping: empty title."
   },
-  "shopEmptyBody": "زاد سيضيف النواقص تلقائياً!",
+  "shopEmptyBody": "ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته",
   "@shopEmptyBody": {
     "description": "Shopping: empty guidance."
   },
@@ -7665,6 +7665,66 @@
   "@scanSceneResult": {
     "description": "Scan scene: the receipt was read, check it before saving."
   },
+  "supportSceneWaiting": "اسألني عن أي حاجة في زاد وأنا معاك.",
+  "@supportSceneWaiting": {
+    "description": "Support scene: no messages yet."
+  },
+  "supportSceneChatting": "كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.",
+  "@supportSceneChatting": {
+    "description": "Support scene: the chat is going."
+  },
+  "supportSceneTicketSent": "رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.",
+  "@supportSceneTicketSent": {
+    "description": "Support scene: a support ticket was sent."
+  },
+  "marketScenePicking": "اختار بلدك وأنا أظبط اللهجة والعملة.",
+  "@marketScenePicking": {
+    "description": "Market scene: nothing picked yet."
+  },
+  "marketScenePicked": "تمام. دوس متابعة وكمّل معايا.",
+  "@marketScenePicked": {
+    "description": "Market scene: a country is picked."
+  },
+  "bankSceneNotGranted": "اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.",
+  "@bankSceneNotGranted": {
+    "description": "Bank scene: notification access is not granted."
+  },
+  "bankSceneSilent": "الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.",
+  "@bankSceneSilent": {
+    "description": "Bank scene: granted, but nothing was ever captured."
+  },
+  "bankSceneStalled": "وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.",
+  "@bankSceneStalled": {
+    "description": "Bank scene: the listener stopped receiving."
+  },
+  "bankSceneFlowing": "رسايل البنك واصلة وأنا بسجّل معاك.",
+  "@bankSceneFlowing": {
+    "description": "Bank scene: the channel works."
+  },
+  "bankSceneGuideStep": "خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.",
+  "@bankSceneGuideStep": {
+    "description": "Bank scene: the access guide, steps to follow."
+  },
+  "budgetSuggestionSceneIdle": "حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟",
+  "@budgetSuggestionSceneIdle": {
+    "description": "Budget suggestion scene: a new figure is offered."
+  },
+  "budgetSuggestionSceneApplied": "اتطبّقت. الميزانية اتحدّثت.",
+  "@budgetSuggestionSceneApplied": {
+    "description": "Budget suggestion scene: the figure was applied."
+  },
+  "budgetSuggestionSceneDismissed": "تمام، سيبناها زي ما هي.",
+  "@budgetSuggestionSceneDismissed": {
+    "description": "Budget suggestion scene: the figure was dismissed."
+  },
+  "affiliateSuggestionSceneConsent": "أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.",
+  "@affiliateSuggestionSceneConsent": {
+    "description": "Affiliate suggestion scene: waiting for the customer's consent."
+  },
+  "affiliateSuggestionSceneBrowsing": "دي بدايل للي خلّصته. اختار اللي يناسبك.",
+  "@affiliateSuggestionSceneBrowsing": {
+    "description": "Affiliate suggestion scene: suggestions are shown."
+  },
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… محتاجة رشة ملح",
   "chefScenePot": "الحلة بتغلي… والريحة تجنن",
@@ -7677,26 +7737,77 @@
   "chefCookExit": "خروج من الطبخ",
   "chefCookIngredients": "جهّز المقادير",
   "chefCookStepOf": "الخطوة {n} من {total}",
-  "@chefCookStepOf": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "@chefCookStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "chefPicksTitle": "اختيارات الشيف",
   "chefPicksSub": "من مخزنك وذوقك وترند النهارده",
   "chefPicksFamily": "على مقاس عيلة من {n}",
-  "@chefPicksFamily": {"placeholders": {"n": {"type": "int"}}},
+  "@chefPicksFamily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "chefPickExpiring": "{items} هيبوظ قريب، الحقه",
-  "@chefPickExpiring": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickExpiring": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickPantry": "عندك {items}",
-  "@chefPickPantry": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickPantry": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickTrend": "ترند النهارده",
   "chefPickTrendItem": "الناس بتشتري {item} النهارده",
-  "@chefPickTrendItem": {"placeholders": {"item": {"type": "String"}}},
+  "@chefPickTrendItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickLiked": "عجبتك قبل كده",
   "chefPickDefault": "اقتراح الشيف النهارده",
   "chefPickMissing": "ناقص: {items}",
-  "@chefPickMissing": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdd": "ضيف {name} لقايمة التسوق",
-  "@chefChipAdd": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdded": "{name} على القايمة",
-  "@chefChipAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefSecretLocked": "اضغط وافتح سر الشيف",
   "chefSecretOpened": "سر الشيف اتفتح",
   "chefStuckButton": "واقف في حاجة؟",
@@ -7712,5 +7823,114 @@
   "chefStuckWait2": "بيدوّر في كراسة الشيف…",
   "chefStuckWait3": "ثواني والرد جاي، متسيبش الطبخة.",
   "chefStuckWait4": "بيدوق ويظبط الملح…",
-  "chefStuckSaid": "زادو بيقول"
+  "chefStuckSaid": "زادو بيقول",
+  "tasbihaHomeNudge": "لسه ماسبّحتش النهارده، تعالى نسبّح سوا",
+  "@tasbihaHomeNudge": {
+    "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
+  },
+  "shopTitle": "اشتري اللي ناقصك",
+  "shopSub": "من أمازون وSHEIN وماركتات جنبك، بضغطة",
+  "shopOrder": "اطلبه",
+  "shopNearbyTitle": "جنبك",
+  "shopKindMarket": "ماركت",
+  "shopKindPharmacy": "صيدلية",
+  "parentReportTitle": "تقرير الأسبوع",
+  "@parentReportTitle": {
+    "description": "Parent weekly report: section heading in the kids tab."
+  },
+  "parentReportSubtitle": "ملخص مجمّع لكل ابن، من غير تفاصيل كل عملية.",
+  "@parentReportSubtitle": {
+    "description": "Parent weekly report: line under the heading."
+  },
+  "parentReportSceneWaiting": "بجيب تقارير الأسبوع…",
+  "@parentReportSceneWaiting": {
+    "description": "Parent report scene: the reports are loading."
+  },
+  "parentReportSceneEmpty": "لسه مفيش تقرير. بيطلع مرة كل أسبوع.",
+  "@parentReportSceneEmpty": {
+    "description": "Parent report scene: no report yet, the job runs weekly."
+  },
+  "parentReportSceneReady": "تقارير الأسبوع جاهزة.",
+  "@parentReportSceneReady": {
+    "description": "Parent report scene: reports are in."
+  },
+  "parentReportChildFallback": "الابن",
+  "@parentReportChildFallback": {
+    "description": "Parent report: name used when a child has none."
+  },
+  "parentReportSpent": "صرف {amount}",
+  "@parentReportSpent": {
+    "description": "Parent report: amount spent that week.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportTxCount": "{count} عملية",
+  "@parentReportTxCount": {
+    "description": "Parent report: number of spendings that week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentReportTopCategory": "أعلى فئة: {name}",
+  "@parentReportTopCategory": {
+    "description": "Parent report: category spent most on.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportDeltaUp": "أكتر بـ{pct}٪ من الأسبوع اللي فات",
+  "@parentReportDeltaUp": {
+    "description": "Parent report: spending went up against last week, percent.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportDeltaDown": "أقل بـ{pct}٪ من الأسبوع اللي فات",
+  "@parentReportDeltaDown": {
+    "description": "Parent report: spending went down against last week, percent.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportDeltaFlat": "زي الأسبوع اللي فات",
+  "@parentReportDeltaFlat": {
+    "description": "Parent report: spending equal to last week."
+  },
+  "parentReportDeltaNone": "مفيش أسبوع قبله للمقارنة",
+  "@parentReportDeltaNone": {
+    "description": "Parent report: no week before to compare with."
+  },
+  "parentReportLimitExceeded": "تعدّى الحد اليومي {count} يوم",
+  "@parentReportLimitExceeded": {
+    "description": "Parent report: days over the daily limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentReportWeekOf": "أسبوع {date}",
+  "@parentReportWeekOf": {
+    "description": "Parent report: the week that starts on a date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportEarlier": "أسابيع سابقة",
+  "@parentReportEarlier": {
+    "description": "Parent report: collapsed list of earlier weeks."
+  }
 }

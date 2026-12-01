@@ -54,10 +54,10 @@ void main() {
     );
     expect(find.text('زادو كان نايم مستنيك…'), findsOneWidget);
     expect(container.read(companionLookProvider)!.asleep, isTrue);
-    await tester.tap(find.text('صحّيه 👋'));
+    await tester.tap(find.text('صحّيه'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('وحشتني! 💚'), findsOneWidget);
-    expect(find.textContaining('10 🌱'), findsOneWidget);
+    expect(find.text('وحشتني!'), findsOneWidget);
+    expect(find.textContaining('10 بذرة'), findsOneWidget);
     await tester.tap(find.text('يلا بينا'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(container.read(companionLookProvider)!.asleep, isFalse);
@@ -83,8 +83,8 @@ void main() {
     expect(find.text('زادو بيتحوّل…'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('زادو كبر! بقى بُرعم ✨'), findsOneWidget);
-    expect(find.text('+50 🌱'), findsOneWidget);
+    expect(find.text('زادو كبر! بقى بُرعم'), findsOneWidget);
+    expect(find.text('+50'), findsOneWidget);
     await tester.tap(find.text('يا سلام!'));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pump(const Duration(milliseconds: 600));
@@ -97,9 +97,9 @@ void main() {
     remote.json = statusJson(xp: 145);
     await container.read(companionProvider.notifier).refresh();
     await tester.pump();
-    expect(find.text('+15 ⭐'), findsOneWidget);
+    expect(find.text('+15'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('+15 ⭐'), findsNothing);
+    expect(find.text('+15'), findsNothing);
   });
 
   testWidgets('signed out: nothing is shown', (tester) async {

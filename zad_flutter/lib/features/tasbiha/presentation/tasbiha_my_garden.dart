@@ -13,9 +13,6 @@ import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
-/// A flower for every 33 counts.
-int flowersOf(int score) => score ~/ 33;
-
 /// The stage's name, in the customer's language.
 String tasbihaStageName(ZadL10n l, int level) => switch (level) {
   >= 5 => l.tasStage5,

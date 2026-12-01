@@ -91,7 +91,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, occasionOn(DateTime(2027)));
-      expect(find.text('سنة جديدة سعيدة! 🎉'), findsOneWidget);
+      expect(find.text('سنة جديدة سعيدة!'), findsOneWidget);
       await tester.tap(find.text('جهّزها'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -110,17 +110,17 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('سنة جديدة سعيدة! 🎉'), findsNothing);
+      expect(find.text('سنة جديدة سعيدة!'), findsNothing);
     });
 
     testWidgets('«مش دلوقتي» puts it away, and nothing is sent', (
       tester,
     ) async {
       await pump(tester, occasionOn(DateTime(2027, 2, 8)));
-      expect(find.text('رمضان كريم 🌙'), findsOneWidget);
+      expect(find.text('رمضان كريم'), findsOneWidget);
       await tester.tap(find.text('مش دلوقتي'));
       await tester.pump();
-      expect(find.text('رمضان كريم 🌙'), findsNothing);
+      expect(find.text('رمضان كريم'), findsNothing);
       expect(chat.sent, isEmpty);
     });
 
@@ -134,7 +134,7 @@ void main() {
     ) async {
       final mama = personalOccasionOn(DateTime(2026, 10, 5), _mama);
       await pump(tester, null, personal: mama);
-      expect(find.text('عيد ميلاد ماما بعد ٣ أيام 🎁'), findsOneWidget);
+      expect(find.text('عيد ميلاد ماما بعد ٣ أيام'), findsOneWidget);
       await tester.tap(find.text('اقترح هدية'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -152,7 +152,7 @@ void main() {
         ),
       ]);
       await pump(tester, occasionOn(DateTime(2027, 3, 21)), personal: mama);
-      expect(find.text('كل سنة وكل أم بخير 💐'), findsOneWidget);
+      expect(find.text('كل سنة وكل أم بخير'), findsOneWidget);
       expect(find.textContaining('عيد ميلاد ماما'), findsNothing);
       await tester.tap(find.text('مش دلوقتي'));
       await tester.pump();
@@ -166,7 +166,7 @@ void main() {
       expect(before.kind, OccasionKind.birthday);
       expect(before.id, 'birthday:ماما:2026-10-08:before');
       final day = personalOccasionOn(DateTime(2026, 10, 8), _mama)!;
-      expect(day.title, 'النهارده عيد ميلاد ماما 🎂');
+      expect(day.title, 'النهارده عيد ميلاد ماما');
       expect(day.id, isNot(before.id));
       expect(personalOccasionOn(DateTime(2026, 10, 6), _mama), isNull);
     });
@@ -183,7 +183,7 @@ void main() {
         MemoryOccasion(kind: MemoryOccasionKind.anniversary, md: '10-05'),
       ];
       final o = personalOccasionOn(DateTime(2026, 10, 5), ours, country: 'SA')!;
-      expect(o.title, 'كل سنة وإنتو طيبين 💍');
+      expect(o.title, 'كل سنة وإنتو طيبين');
       expect(o.question, contains('طلعة'));
     });
 
@@ -197,7 +197,7 @@ void main() {
       ];
       expect(
         personalOccasionOn(DateTime(2027, 2, 28), leap)?.title,
-        'النهارده عيد ميلاد يوسف 🎂',
+        'النهارده عيد ميلاد يوسف',
       );
       expect(personalOccasionOn(DateTime(2028, 2, 28), leap), isNull);
     });

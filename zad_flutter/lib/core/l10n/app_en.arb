@@ -155,10 +155,10 @@
   "homeFxExcluded": "{count, plural, =1{One transaction left out of the total — its currency has no exchange rate} other{{count} transactions left out of the total — their currency has no exchange rate}}",
   "homeBankListening": "Listening to bank messages and updating your balance",
   "homeBankStopped": "Listening to bank messages stopped — tap to fix",
-  "homeBirthday": "Happy birthday! 🎂",
-  "homeBirthdayName": "Happy birthday, {who}! 🎂",
+  "homeBirthday": "Happy birthday!",
+  "homeBirthdayName": "Happy birthday, {who}!",
   "homeBirthdayWish": "Zad wishes you a lovely year full of good things and peace of mind.",
-  "homeBirthdayThanks": "Thank you, Zad 💚",
+  "homeBirthdayThanks": "Thank you, Zad",
   "commonHide": "Hide",
   "homeStoriesLabel": "Zad's stories: {name}",
   "homeStories": "Zad's stories",
@@ -1247,8 +1247,8 @@
   "shopPriorityHigh": "Urgent",
   "shopPriorityMedium": "Medium",
   "shopPriorityLow": "Low",
-  "shopEmptyTitle": "Your shopping list is empty",
-  "shopEmptyBody": "Zad will add what's running out automatically!",
+  "shopEmptyTitle": "Nothing missing right now",
+  "shopEmptyBody": "Add what you need to the shopping list and it shows up here with its picture",
   "shopFilterEmptyTitle": "Nothing with this priority",
   "shopFilterEmptyBody": "Try another priority.",
   "shopBought": "Bought",
@@ -3490,6 +3490,21 @@
   "scanSceneWaiting": "Reading your receipt, one moment…",
   "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
   "scanSceneResult": "Read it. Check the amount and category, I'm right here.",
+  "supportSceneWaiting": "Ask me anything about Zad, I'm with you.",
+  "supportSceneChatting": "Keep going with me. If we get nowhere, talk to the support team.",
+  "supportSceneTicketSent": "Your message reached the support team. They will reply by email.",
+  "marketScenePicking": "Pick your country and I'll set the dialect and currency.",
+  "marketScenePicked": "Done. Tap continue and I'm with you.",
+  "bankSceneNotGranted": "Let me read your bank notifications and I'll log your spending.",
+  "bankSceneSilent": "Access is on but nothing reached me. Try turning it off and on.",
+  "bankSceneStalled": "I stopped seeing bank messages. Switch the access off and on again.",
+  "bankSceneFlowing": "Bank messages are coming in and I'm logging them with you.",
+  "bankSceneGuideStep": "One step at a time, I'm with you. You only turn this on once.",
+  "budgetSuggestionSceneIdle": "I worked out a budget closer to what you really spend. Want to apply it?",
+  "budgetSuggestionSceneApplied": "Applied. Your budget is updated.",
+  "budgetSuggestionSceneDismissed": "Okay, we left it as it is.",
+  "affiliateSuggestionSceneConsent": "I can suggest alternatives for what you ran out of. Your call.",
+  "affiliateSuggestionSceneBrowsing": "These are alternatives for what you finished. Pick what suits you.",
   "chefSceneToss": "Hup! Flipped it in the air",
   "chefSceneTaste": "Mmm... needs a pinch of salt",
   "chefScenePot": "The pot is bubbling... smells amazing",
@@ -3502,26 +3517,77 @@
   "chefCookExit": "Leave cooking",
   "chefCookIngredients": "Get the ingredients ready",
   "chefCookStepOf": "Step {n} of {total}",
-  "@chefCookStepOf": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "@chefCookStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "chefPicksTitle": "Chef's picks",
   "chefPicksSub": "From your pantry, your taste and today's trends",
   "chefPicksFamily": "Sized for a household of {n}",
-  "@chefPicksFamily": {"placeholders": {"n": {"type": "int"}}},
+  "@chefPicksFamily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "chefPickExpiring": "{items} will spoil soon, use it up",
-  "@chefPickExpiring": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickExpiring": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickPantry": "You have {items}",
-  "@chefPickPantry": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickPantry": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickTrend": "Trending today",
   "chefPickTrendItem": "Everyone is buying {item} today",
-  "@chefPickTrendItem": {"placeholders": {"item": {"type": "String"}}},
+  "@chefPickTrendItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "chefPickLiked": "You liked it before",
   "chefPickDefault": "The chef's pick today",
   "chefPickMissing": "Missing: {items}",
-  "@chefPickMissing": {"placeholders": {"items": {"type": "String"}}},
+  "@chefPickMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdd": "Add {name} to the shopping list",
-  "@chefChipAdd": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefChipAdded": "{name} is on the list",
-  "@chefChipAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@chefChipAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefSecretLocked": "Tap to open the chef's secret",
   "chefSecretOpened": "The chef's secret is open",
   "chefStuckButton": "Stuck on something?",
@@ -3537,5 +3603,31 @@
   "chefStuckWait2": "Looking through the chef's notebook…",
   "chefStuckWait3": "A moment, the answer is coming. Keep an eye on the pot.",
   "chefStuckWait4": "Tasting and adjusting the salt…",
-  "chefStuckSaid": "Zado says"
+  "chefStuckSaid": "Zado says",
+  "tasbihaHomeNudge": "No tasbih yet today, let us say one together",
+  "@tasbihaHomeNudge": {
+    "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
+  },
+  "shopTitle": "Buy what you're missing",
+  "shopSub": "From Amazon, SHEIN and shops near you, in one tap",
+  "shopOrder": "Order it",
+  "shopNearbyTitle": "Near you",
+  "shopKindMarket": "Market",
+  "shopKindPharmacy": "Pharmacy",
+  "parentReportTitle": "Weekly report",
+  "parentReportSubtitle": "A summary for each child, not each purchase.",
+  "parentReportSceneWaiting": "Fetching the weekly reports…",
+  "parentReportSceneEmpty": "No report yet. One arrives every week.",
+  "parentReportSceneReady": "The weekly reports are in.",
+  "parentReportChildFallback": "Child",
+  "parentReportSpent": "Spent {amount}",
+  "parentReportTxCount": "{count, plural, =1{1 purchase} other{{count} purchases}}",
+  "parentReportTopCategory": "Top category: {name}",
+  "parentReportDeltaUp": "{pct}% more than last week",
+  "parentReportDeltaDown": "{pct}% less than last week",
+  "parentReportDeltaFlat": "Same as last week",
+  "parentReportDeltaNone": "No earlier week to compare with",
+  "parentReportLimitExceeded": "{count, plural, =1{Went over the daily limit on 1 day} other{Went over the daily limit on {count} days}}",
+  "parentReportWeekOf": "Week of {date}",
+  "parentReportEarlier": "Earlier weeks"
 }

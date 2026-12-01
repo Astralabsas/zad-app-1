@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/features/market/presentation/market_scene.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/market/presentation/market_picker_grid.dart';
@@ -69,7 +70,12 @@ class _MarketSelectionScreenState extends ConsumerState<MarketSelectionScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const SizedBox(height: 48),
+                  MarketScene(
+                    phase: _selected == null
+                        ? MarketPhase.picking
+                        : MarketPhase.picked,
+                  ),
+                  const SizedBox(height: 16),
                   Text(
                     'وين موطنك؟',
                     textAlign: TextAlign.center,

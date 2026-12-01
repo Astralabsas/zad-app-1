@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -34,7 +35,7 @@ class CloseDayCard extends ConsumerWidget {
       onTap: () => showCloseDaySheet(context, ref),
       child: Row(
         children: <Widget>[
-          const Text('🌙', style: ZadType.titleMedium),
+          const ZadAnimIcon(ZadAnimKind.moon, size: 28),
           const SizedBox(width: ZadSpacing.md),
           Expanded(
             child: Column(

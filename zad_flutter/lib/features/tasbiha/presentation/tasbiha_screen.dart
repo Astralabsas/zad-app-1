@@ -13,7 +13,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -25,7 +24,6 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_dialogs.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_dock.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_family_tabs.dart';
-import 'package:zad/features/tasbiha/presentation/tasbiha_garden_scene.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_my_garden.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/companion/application/game_round.dart';
@@ -35,6 +33,7 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
+import 'package:zad/shared/tasbiha/presentation/tasbiha_garden_scene.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -48,16 +47,6 @@ const int kWird = 33;
 /// Opens the garden.
 Future<void> showTasbihaScreen(BuildContext context) => Navigator.of(context)
     .push<void>(MaterialPageRoute<void>(builder: (_) => const TasbihaScreen()));
-
-/// Whether it is night where the account lives (18:00 to 05:00).
-bool tasbihaIsNight(DateTime now, String zone) {
-  try {
-    final h = tz.TZDateTime.from(now.toUtc(), tz.getLocation(zone)).hour;
-    return h >= 18 || h < 5;
-  } on Object {
-    return now.hour >= 18 || now.hour < 5;
-  }
-}
 
 /// The garden.
 class TasbihaScreen extends ConsumerStatefulWidget {

@@ -411,21 +411,21 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
   /// Kotlin's `BankReadingStatus.diagnose`.
   String _diagnose(BankAccessState s, DateTime? lastParsed) {
     if (!s.granted) {
-      return '❌ الصلاحية مش ممنوحة — فعّلها من إعدادات الوصول للإشعارات';
+      return 'الصلاحية مش ممنوحة — فعّلها من إعدادات الوصول للإشعارات';
     }
     if (s.lastConnectedAt == null) {
-      return '❌ السيرفس مش مربوط — اضغط زر إعادة الربط';
+      return 'السيرفس مش مربوط — اضغط زر إعادة الربط';
     }
     return switch (s.testResult) {
       null || 'sent' =>
         s.lastSeenAnyAt == null
-            ? '❌ السيرفس مربوط بس مش بيوصلوش إشعارات — جرب requestRebind'
-            : '⏳ مستني وصول الإشعار التجريبي للمستمع...',
+            ? 'السيرفس مربوط بس مش بيوصلوش إشعارات — جرب requestRebind'
+            : 'مستني وصول الإشعار التجريبي للمستمع...',
       'received_by_listener' =>
         lastParsed != null
-            ? '✅ الرصد شغال بالكامل'
-            : '✅ المستمع مسكه والفلترة شغالة',
-      _ => '❓ حالة غير معروفة — جرب تاني',
+            ? 'الرصد شغال بالكامل'
+            : 'المستمع مسكه والفلترة شغالة',
+      _ => 'حالة غير معروفة — جرب تاني',
     };
   }
 
@@ -723,7 +723,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
               // decision (2026-09-29), and the tone picker chose between
               // voices زاد no longer has — both switches did nothing.
               AlertSwitchItem(
-                title: '🔔 النطق الصوتي للإشعارات والجرعات',
+                title: 'النطق الصوتي للإشعارات والجرعات',
                 desc:
                     'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، '
                     'ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».',

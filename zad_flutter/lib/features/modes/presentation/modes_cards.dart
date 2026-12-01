@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -321,7 +322,7 @@ class _ChallengeCard extends StatelessWidget {
                     ShareParams(
                       text:
                           'أنا في اليوم $dayIndex من تحدي '
-                          '${challenge.lengthDays} يوم توفير مع زاد 🔥 وسلسلتي '
+                          '${challenge.lengthDays} يوم توفير مع زاد وسلسلتي '
                           '${challenge.streak} يوم ورا بعض! تيجي تتحداني؟',
                     ),
                   ),
@@ -334,7 +335,11 @@ class _ChallengeCard extends StatelessWidget {
           const SizedBox(height: ZadSpacing.sm),
           Row(
             children: <Widget>[
-              _Stat(value: '🔥 ${challenge.streak}', label: 'ورا بعض'),
+              _Stat(
+                value: '${challenge.streak}',
+                label: 'ورا بعض',
+                icon: ZadAnimKind.fire,
+              ),
               const SizedBox(width: ZadSpacing.lg),
               _Stat(value: '${challenge.daysWon}', label: 'يوم كسبته'),
               const SizedBox(width: ZadSpacing.lg),
@@ -366,8 +371,9 @@ class _ChallengeCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const new({required this.value, required this.label});
+  const new({required this.value, required this.label, this.icon});
 
+  final ZadAnimKind? icon;
   final String value;
   final String label;
 
@@ -375,9 +381,18 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      Text(
-        value,
-        style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w700),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            ZadAnimIcon(icon!, size: 20),
+            const SizedBox(width: ZadSpacing.xs),
+          ],
+          Text(
+            value,
+            style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
       ),
       Text(
         label,

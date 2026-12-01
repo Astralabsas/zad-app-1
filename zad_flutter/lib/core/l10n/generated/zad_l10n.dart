@@ -1031,13 +1031,13 @@ abstract class ZadL10n {
   /// No description provided for @homeBirthday.
   ///
   /// In ar, this message translates to:
-  /// **'كل سنة وإنت طيب! 🎂'**
+  /// **'كل سنة وإنت طيب!'**
   String get homeBirthday;
 
   /// No description provided for @homeBirthdayName.
   ///
   /// In ar, this message translates to:
-  /// **'كل سنة وإنت طيب يا {who}! 🎂'**
+  /// **'كل سنة وإنت طيب يا {who}!'**
   String homeBirthdayName(String who);
 
   /// No description provided for @homeBirthdayWish.
@@ -1049,7 +1049,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBirthdayThanks.
   ///
   /// In ar, this message translates to:
-  /// **'شكراً يا زاد 💚'**
+  /// **'شكراً يا زاد'**
   String get homeBirthdayThanks;
 
   /// No description provided for @commonHide.
@@ -6707,13 +6707,13 @@ abstract class ZadL10n {
   /// Shopping: empty title.
   ///
   /// In ar, this message translates to:
-  /// **'قائمة التسوق فارغة'**
+  /// **'مفيش ناقص دلوقتي'**
   String get shopEmptyTitle;
 
   /// Shopping: empty guidance.
   ///
   /// In ar, this message translates to:
-  /// **'زاد سيضيف النواقص تلقائياً!'**
+  /// **'ضيف اللي ناقصك في قايمة التسوق وهيظهر هنا بصورته'**
   String get shopEmptyBody;
 
   /// Shopping: filter has no rows.
@@ -13772,6 +13772,96 @@ abstract class ZadL10n {
   /// **'قريتها. راجع المبلغ والفئة وأنا معاك.'**
   String get scanSceneResult;
 
+  /// Support scene: no messages yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني عن أي حاجة في زاد وأنا معاك.'**
+  String get supportSceneWaiting;
+
+  /// Support scene: the chat is going.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.'**
+  String get supportSceneChatting;
+
+  /// Support scene: a support ticket was sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.'**
+  String get supportSceneTicketSent;
+
+  /// Market scene: nothing picked yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار بلدك وأنا أظبط اللهجة والعملة.'**
+  String get marketScenePicking;
+
+  /// Market scene: a country is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام. دوس متابعة وكمّل معايا.'**
+  String get marketScenePicked;
+
+  /// Bank scene: notification access is not granted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.'**
+  String get bankSceneNotGranted;
+
+  /// Bank scene: granted, but nothing was ever captured.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.'**
+  String get bankSceneSilent;
+
+  /// Bank scene: the listener stopped receiving.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.'**
+  String get bankSceneStalled;
+
+  /// Bank scene: the channel works.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسايل البنك واصلة وأنا بسجّل معاك.'**
+  String get bankSceneFlowing;
+
+  /// Bank scene: the access guide, steps to follow.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.'**
+  String get bankSceneGuideStep;
+
+  /// Budget suggestion scene: a new figure is offered.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟'**
+  String get budgetSuggestionSceneIdle;
+
+  /// Budget suggestion scene: the figure was applied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتطبّقت. الميزانية اتحدّثت.'**
+  String get budgetSuggestionSceneApplied;
+
+  /// Budget suggestion scene: the figure was dismissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سيبناها زي ما هي.'**
+  String get budgetSuggestionSceneDismissed;
+
+  /// Affiliate suggestion scene: waiting for the customer's consent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.'**
+  String get affiliateSuggestionSceneConsent;
+
+  /// Affiliate suggestion scene: suggestions are shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي بدايل للي خلّصته. اختار اللي يناسبك.'**
+  String get affiliateSuggestionSceneBrowsing;
+
   /// No description provided for @chefSceneToss.
   ///
   /// In ar, this message translates to:
@@ -14011,6 +14101,144 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'زادو بيقول'**
   String get chefStuckSaid;
+
+  /// Zado's one line on the Home tasbih card, before today's first tasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماسبّحتش النهارده، تعالى نسبّح سوا'**
+  String get tasbihaHomeNudge;
+
+  /// No description provided for @shopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتري اللي ناقصك'**
+  String get shopTitle;
+
+  /// No description provided for @shopSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أمازون وSHEIN وماركتات جنبك، بضغطة'**
+  String get shopSub;
+
+  /// No description provided for @shopOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبه'**
+  String get shopOrder;
+
+  /// No description provided for @shopNearbyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنبك'**
+  String get shopNearbyTitle;
+
+  /// No description provided for @shopKindMarket.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماركت'**
+  String get shopKindMarket;
+
+  /// No description provided for @shopKindPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيدلية'**
+  String get shopKindPharmacy;
+
+  /// Parent weekly report: section heading in the kids tab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير الأسبوع'**
+  String get parentReportTitle;
+
+  /// Parent weekly report: line under the heading.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص مجمّع لكل ابن، من غير تفاصيل كل عملية.'**
+  String get parentReportSubtitle;
+
+  /// Parent report scene: the reports are loading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجيب تقارير الأسبوع…'**
+  String get parentReportSceneWaiting;
+
+  /// Parent report scene: no report yet, the job runs weekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش تقرير. بيطلع مرة كل أسبوع.'**
+  String get parentReportSceneEmpty;
+
+  /// Parent report scene: reports are in.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير الأسبوع جاهزة.'**
+  String get parentReportSceneReady;
+
+  /// Parent report: name used when a child has none.
+  ///
+  /// In ar, this message translates to:
+  /// **'الابن'**
+  String get parentReportChildFallback;
+
+  /// Parent report: amount spent that week.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف {amount}'**
+  String parentReportSpent(String amount);
+
+  /// Parent report: number of spendings that week.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عملية'**
+  String parentReportTxCount(int count);
+
+  /// Parent report: category spent most on.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى فئة: {name}'**
+  String parentReportTopCategory(String name);
+
+  /// Parent report: spending went up against last week, percent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر بـ{pct}٪ من الأسبوع اللي فات'**
+  String parentReportDeltaUp(String pct);
+
+  /// Parent report: spending went down against last week, percent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل بـ{pct}٪ من الأسبوع اللي فات'**
+  String parentReportDeltaDown(String pct);
+
+  /// Parent report: spending equal to last week.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي الأسبوع اللي فات'**
+  String get parentReportDeltaFlat;
+
+  /// Parent report: no week before to compare with.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أسبوع قبله للمقارنة'**
+  String get parentReportDeltaNone;
+
+  /// Parent report: days over the daily limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعدّى الحد اليومي {count} يوم'**
+  String parentReportLimitExceeded(int count);
+
+  /// Parent report: the week that starts on a date.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع {date}'**
+  String parentReportWeekOf(String date);
+
+  /// Parent report: collapsed list of earlier weeks.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسابيع سابقة'**
+  String get parentReportEarlier;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

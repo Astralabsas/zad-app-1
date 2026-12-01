@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/features/achievements/domain/achievements.dart';
 import 'package:zad/features/achievements/presentation/achievements_screen.dart';
 
@@ -91,12 +92,12 @@ void main() {
     expect(_lottie(tester).animate, isFalse);
   });
 
-  testWidgets('a missing file falls back to the emoji', (tester) async {
+  testWidgets('a missing file falls back to a drawn picture', (tester) async {
     await _pump(
       tester,
       _def('assets/lottie/badges/missing.json'),
       unlocked: true,
     );
-    expect(find.text('🌟'), findsOneWidget);
+    expect(find.byType(ZadAnimIcon), findsOneWidget);
   });
 }
