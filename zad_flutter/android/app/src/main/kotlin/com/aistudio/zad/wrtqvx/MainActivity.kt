@@ -54,12 +54,18 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/amazon_app")
             .setMethodCallHandler { call, result ->
                 val url = call.argument<String>("url")
-                if (call.method != "open" || url == null) {
+                // SHEIN's dashboard links open in its app the same way.
+                val shop = when (call.method) {
+                    "open" -> "com.amazon.mShop.android.shopping"
+                    "openShein" -> "com.zzkko"
+                    else -> null
+                }
+                if (shop == null || url == null) {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
                 val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    .setPackage("com.amazon.mShop.android.shopping")
+                    .setPackage(shop)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 result.success(
                     try {

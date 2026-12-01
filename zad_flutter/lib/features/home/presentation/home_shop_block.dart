@@ -121,7 +121,10 @@ class HomeShopBlock extends ConsumerWidget {
           photoUrl: p.imageUrl,
           source: 'SHEIN',
           cta: l.sheinBarOpen,
-          onTap: () => unawaited(openShein(p)),
+          onTap: () {
+            logShopClick(ref, 'shein_$kShopBlockSource');
+            unawaited(openShein(p));
+          },
         ),
     ];
     // `photoUrl == null` marks a need card (its photo comes from the server by

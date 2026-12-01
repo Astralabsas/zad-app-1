@@ -103,3 +103,12 @@
 - `zad_affiliate_offers`: لينكين OneLink للمالك، شغالين، بـ`koc_id`، لـEG/SA/ALL. دول مصدر العمولة المعتمد.
 - `zad_shein_affiliate_config`: `store_code` و`link_template` لسه `REPLACE_ME` (لينك لكل منتج مش متاح؛ مش شرط للبار).
 - `zad_shein_products`: ٥ منتجات، صفر صور وصفر لينكات ⇒ البار فاضي بسبب فلتر الصورة. كل منتج بياخد لينك العرض (OneLink).
+
+## نتيجة F1 (٢٠٢٦-١٢-٠١، مش مرفوعة)
+- البوابة: السيرفر `_shared/commissionLinks.ts`، التطبيق `commissionUrl` في `shared/affiliate/domain/affiliate.dart`. أي مسار جديد بيبعت أو بيفتح لينك متجر يعدّي عليها.
+- SHEIN: زرار البوت من `shein_links` اللي العقل بيرجّعها (find_deals بس). `pushToTelegram` بيشيل أي لينك SHEIN (مفيش مسار استباقي بيبعت لينك معتمد حالياً).
+- باكدج SHEIN = `com.zzkko` (ظاهر في `notificationOffers_test.ts` وصفحة بلاي «SHEIN-Shopping Online»). تحويل `?open=shein` لـonelink بس؛ لينك القالب بيفضل مباشر. ماتأكدش على جهاز إن التطبيق بيستقبل onelink بالـintent (لو لأ بيرجع للمتصفح). `MainActivity.kt` ماتبناش محلياً.
+- تاجات AE/TR/US في التطبيق محتاجة `--dart-define=AMAZON_ASSOCIATE_TAG_<CC>`؛ السيرفر من أسرار المشروع. من غيرها اللينك بيبقى بحث على سوق العميل. في `pushToTelegram` وإشعار التطبيق مفيش بلد ⇒ amazon.sa.
+- لينكات تتبع شبكات الشركاء (`zad_coupons`) اللي هوستها مش shein بتفضل؛ هوست shein المباشر بيتشال. لينك صفحة محل عادي مش أمازون/SHEIN ماتغيرش.
+- تطبيقات قديمة لسه بتفتح `zad_my_deals` الخام (RPC مابيفلترش)؛ `home_deals` متفلتر من السيرفر.
+- مايجريشن `20261201030000_shein_fallback_country.sql` (فلتر بلد لينك البار) + تستها في CI. ماتطبقتش على الحي. `affiliate_clicks` مااحتاجش تغيير (`product_id` nullable)، وكليكات SHEIN `source_screen = shein_…`.

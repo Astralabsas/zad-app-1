@@ -12,6 +12,7 @@
 
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
+import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
 const TOKEN_CACHE_TTL_MS = 50 * 60 * 1000; // توكن OAuth2 صالح ساعة — نجدده قبلها بـ10 دقايق
@@ -256,7 +257,7 @@ export async function pushToTelegram(
 ): Promise<TelegramDelivery> {
   // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
   title = guardHealthInference(title).text;
-  body = guardHealthInference(body).text;
+  body = sanitizeCommerceText(guardHealthInference(body).text);
   const secret = Deno.env.get("ZAD_REALTIME_PUSH_SECRET");
   const baseUrl = Deno.env.get("SUPABASE_URL");
   if (!secret || !baseUrl) {

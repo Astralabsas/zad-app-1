@@ -63,7 +63,7 @@ import {
   InlineKeyboardButton, mainMenuKeyboard, dismissKeyboard,
   proactiveDismissKeyboard, parseProactiveDismissCallback, proactiveDismissReply,
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
-  reasonForCode, parseDismissCallback, appLinkRedirect, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
+  reasonForCode, parseDismissCallback, appLinkRedirect, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
   formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
   confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, refusedSpendReply,
   transactionProposalKeyboard, parseTransactionProposalCallback,
@@ -871,6 +871,8 @@ interface AgentTurnResult {
   proposals: AgentProposal[];
   /** العقل رفض اللفة لنفاد رصيد الإعلانات — الرد بياخد زر شحن بدل نص وبس. */
   needs_ad_credit?: boolean;
+  /** لينكات SHEIN اللي العقل جابها من القاعدة في اللفة دي: دي بس تبقى زرار. */
+  shein_links?: string[];
 }
 
 /**
@@ -1495,7 +1497,7 @@ async function agentTurnReply(
   chatId: number,
   text: string,
   recordUser = true,
-): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean }> {
+): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[] }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
   // كده؟") والرد بييجي كرسالة عادية مالهاش أي علاقة بالسؤال. حصل فعلاً: السؤال كان عن
@@ -1662,7 +1664,7 @@ async function agentTurnReply(
     lines.push(`ℹ️ ${extra.summary} — ابعتها في رسالة لوحدها عشان أقدر أحط ليها زر تأكيد.`);
   }
   if (followUps.length > 0) lines.push(`👇 وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
-  return { lines, pendingId, toolPendingId, followUps };
+  return { lines, pendingId, toolPendingId, followUps, sheinLinks: turn.shein_links };
 }
 
 /** تأكيد زيادة في نفس اللفة: رسالة لوحدها بزرارها، بعد رسالة الرد. */
@@ -1880,7 +1882,7 @@ bot.on("message:text", async (ctx) => {
       for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     } else if (!turnReply.needsAdCredit) {
       const amz = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
-      const sh = sheinLinkButtons(amz.text);
+      const sh = sheinLinkButtons(amz.text, turnReply.sheinLinks, (u) => sheinOpenUrl(SUPABASE_URL, u));
       const shop = { text: sh.text, rows: [...amz.rows, ...sh.rows] };
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // رد فيه إحساس (تشجيع، قلق، عتاب خفيف) ⇒ بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
@@ -1970,7 +1972,7 @@ bot.on("message:voice", async (ctx) => {
       for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     } else if (!turnReply.needsAdCredit) {
       const amz = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
-      const sh = sheinLinkButtons(amz.text);
+      const sh = sheinLinkButtons(amz.text, turnReply.sheinLinks, (u) => sheinOpenUrl(SUPABASE_URL, u));
       const shop = { text: sh.text, rows: [...amz.rows, ...sh.rows] };
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // بعت فويس ⇒ الرد يتقال بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
@@ -3402,8 +3404,11 @@ Deno.serve(async (req: Request) => {
     const query = new URL(req.url).searchParams;
     const open = query.get("open");
     if (open !== null) {
+      const agent = req.headers.get("user-agent");
       const location = open === "amazon"
-        ? amazonAppRedirect(query.get("u"), req.headers.get("user-agent"))
+        ? amazonAppRedirect(query.get("u"), agent)
+        : open === "shein"
+        ? sheinAppRedirect(query.get("u"), agent)
         : appLinkRedirect(open, query.get("code"));
       return location
         ? new Response(null, { status: 302, headers: { Location: location, "Cache-Control": "no-store" } })

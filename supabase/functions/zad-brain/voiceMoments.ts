@@ -38,6 +38,7 @@ import { eventAhead, eventAheadQuestion, ramadanPrep, SEASON_ASK_DAYS, TRAVEL_AS
 import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
+import { commissionUrl } from "../_shared/commissionLinks.ts";
 
 export interface VoiceMomentRow {
   id: string;
@@ -2261,7 +2262,10 @@ export function momentSourceUrl(facts: unknown): string | null {
     deal_code?: { url?: unknown } | null;
   };
   for (const u of [f.taste_deal?.source?.url, f.deal_code?.url]) {
-    if (typeof u === "string" && /^https:\/\/[^\s]{4,500}$/.test(u.trim())) return u.trim();
+    if (typeof u !== "string" || !/^https:\/\/[^\s]{4,500}$/.test(u.trim())) continue;
+    // أمازون بتاجنا، وSHEIN من غير لينك أفلييت مايتفتحش من الإشعار (commissionLinks.ts).
+    const safe = commissionUrl(u.trim());
+    if (safe) return safe;
   }
   return null;
 }

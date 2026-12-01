@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/shared/affiliate/data/shein_app.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 /// How many picks the strip asks the server for.
@@ -110,11 +111,14 @@ Future<bool> _try(String url, LaunchMode mode, SheinLauncher launch) async {
   }
 }
 
-/// The SHEIN app link first; the web link when the app is not installed.
+/// The SHEIN app first; then the app link, and the web link when nothing
+/// takes it.
 Future<void> openSheinPick(
   SheinPick pick, {
   SheinLauncher launch = _launch,
+  Future<bool> Function(String url) openApp = openInSheinApp,
 }) async {
+  if (await openApp(pick.appUrl)) return;
   if (await _try(pick.appUrl, LaunchMode.externalApplication, launch)) {
     return;
   }

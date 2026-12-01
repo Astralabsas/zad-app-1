@@ -198,6 +198,7 @@ void main() {
     await tester.pump();
     expect(shein, <String>['https://onelink.shein.com/1/7']);
     expect(amazon, isEmpty);
+    expect(clicks, <String>['shein_$kShopBlockSource']);
   });
 
   testWidgets('cards are at least 44dp and show a drawing, not a blank', (

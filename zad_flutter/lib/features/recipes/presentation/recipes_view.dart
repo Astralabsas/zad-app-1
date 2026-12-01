@@ -634,7 +634,14 @@ class RecipeSheet extends ConsumerWidget {
                 InkWell(
                   onTap: d.url == null
                       ? null
-                      : () => unawaited(openAmazonLink(d.url!)),
+                      : () => unawaited(
+                          openAmazonLink(
+                            d.url!,
+                            ref: ref,
+                            sourceScreen: 'recipe_deal',
+                            term: d.item,
+                          ),
+                        ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
                     child: Align(
@@ -652,7 +659,9 @@ class RecipeSheet extends ConsumerWidget {
             if (recipe.sourceUrl case final url?) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
               TextButton(
-                onPressed: () => unawaited(openAmazonLink(url)),
+                onPressed: () => unawaited(
+                  openAmazonLink(url, ref: ref, sourceScreen: 'recipe_source'),
+                ),
                 child: Text(
                   context.l10n.recipesFromCreator(recipe.sourceHandle ?? ''),
                 ),

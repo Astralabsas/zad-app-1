@@ -74,6 +74,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 - الوقت المدني = منطقة السوق بتاعة الحساب (`accountTimeZoneProvider`)، مش الجهاز.
 - `supabase/config.toml` فيه `verify_jwt` لكل فانكشن، ماتشيلوش (بوت التليجرام هيقع).
 - الموديلات: Gemini (٥ مفاتيح `ZAD_API_KEY_1..5`) وبعده Groq `openai/gpt-oss-120b`. الـsecret بيغلب الـdefault اللي في الكود. الرؤية مابتعديش على Groq أبداً.
+- العمولة (F1): مفيش لينك أمازون أو SHEIN يوصل للعميل من غيرها. السيرفر `_shared/commissionLinks.ts`، التطبيق `commissionUrl` (`shared/affiliate/domain/affiliate.dart`). SHEIN بس لو اللينك جه من القاعدة في نفس اللفة؛ ماتخترعش باراميترات أفلييت.
 - مفيش Mem0 ولا Graphiti ولا LangGraph (قرار م٩.٤). الذاكرة بتتبني جوه Postgres.
 - بحث الذاكرة الهجين (P3.2، `20261129100000`): `zad_memory_hybrid_search(user, text, embedding?, limit, member?)` = رجل نص (`zad_arabic_norm`) + رجل cosine بـRRF، service_role بس، موصّل في zad-brain خلف `ZAD_HYBRID_MEMORY` (مقفول افتراضياً، الرجوع للبحث الدلالي القديم؛ `hybridMemoryWiring.ts`). الـCI (`sql-tests` و`button-e2e`) على `pgvector/pgvector:pg17` فتستات الـembedding (`vector_schema_test` و`memory_heals_test` و`memory_time_entities_test` و`memory_occasions_test` و`memory_hybrid_search_test`) بتشتغل في كل PR.
 

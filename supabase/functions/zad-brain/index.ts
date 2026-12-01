@@ -3122,7 +3122,12 @@ async function handleAgentTurnInLane(
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
   // روابط نضيفة يفتحها الموبايل، وأمازون بالتاج ومفحوص بـ200 (dealLink.ts، بلاغ المالك ١٠/١١).
-  reply = await linksForChat(reply, { fetcher: linkCheck.fetcher, isKnownLink: knownLinkCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY)) });
+  reply = await linksForChat(reply, {
+    fetcher: linkCheck.fetcher,
+    isKnownLink: knownLinkCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY)),
+    country: snap?.country,
+    allowedShein: ctx.sheinLinks,
+  });
   // لفة خلصت من غير ولا كلمة ولا تنفيذ: العميل كان هيشوف رد فاضي (اختبار القبول ٢٠٢٦-١٠-٠١، سؤال
   // عام بعد بحث فاضي). جملة صريحة أحسن من صمت، ومن غير ما نخترع إجابة.
   if (!reply.trim() && executed.length === 0 && proposals.length === 0) {
@@ -3206,6 +3211,7 @@ async function handleAgentTurnInLane(
     tool_attempted: anyToolAttempted,
     consulted,
     searches: ctx.searches ?? [],
+    shein_links: [...(ctx.sheinLinks ?? [])],
     rejections: ctx.rejections,
     observations: ctx.observations,
     // الوكيل اللي عالج الرسالة — الكلاينت بيعرضه ككارت تنفيذ حي.

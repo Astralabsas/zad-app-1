@@ -20,6 +20,7 @@ import { upcomingSeason } from "../_shared/season.ts";
 import { upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
 import { SCHOOL_WINDOW_MARKETS } from "./eventAhead.ts";
 import { customerCity, dealCountry, dealsForCity, FAVORITE_WINDOW_DAYS, favoriteStores, runningOutNames } from "./tasteDeals.ts";
+import { commissionUrl } from "../_shared/commissionLinks.ts";
 
 /** أقصى عدد كروت في رسالة الموسم. */
 export const DIGEST_MAX_DEALS = 4;
@@ -287,6 +288,12 @@ interface DealInputs {
 }
 
 /** اللي البيت محتاجه وبيشتري منه، وعروض وأكواد بلده الشغالة (من غير المصادر الموقوفة بالبلاغات، ٤.١٩). null = بلد مش معروف. */
+/** رابط عرض متخزن قبل ما يوصل للعميل: أمازون بعمولتنا، وSHEIN من غير لينك أفلييت بيتشال. "" = مفيش رابط. */
+export function safeDealUrl(url: string | null | undefined, country: string, item?: string): string {
+  const raw = (url ?? "").trim();
+  return raw ? commissionUrl(raw, { country, term: item }) ?? "" : "";
+}
+
 async function loadDealInputs(sb: SupabaseClient, userId: string, now: number): Promise<DealInputs | null> {
   const family = await householdFamilyId(sb, userId);
   const [{ data: user }, { data: shop }, { data: home }, { data: txns }, { data: bought }, broke, { data: sentRows }] = await Promise.all([
@@ -347,9 +354,10 @@ async function loadDealInputs(sb: SupabaseClient, userId: string, now: number): 
     bought: ((bought ?? []) as Array<{ item_name: string | null }>).map((r) => r.item_name ?? "").filter(Boolean),
     sent: new Set(((sentRows ?? []) as Array<{ deal_key: string }>).map((r) => r.deal_key)),
     // اللي قال إنه مش بيحبه مايتبعتلوش (dealRelevance.ts).
-    deals: dealsForCity((deals ?? []) as DigestDealRow[], city).filter((d) =>
-      !pausedKinds.has(d.source_kind) && !dealRelevance({ item: d.item_name, store: d.store }, affinity).blocked),
-    codes: (codes ?? []) as DigestCodeRow[],
+    deals: dealsForCity((deals ?? []) as DigestDealRow[], city)
+      .filter((d) => !pausedKinds.has(d.source_kind) && !dealRelevance({ item: d.item_name, store: d.store }, affinity).blocked)
+      .map((d) => ({ ...d, source_url: safeDealUrl(d.source_url, country, d.item_name) })),
+    codes: ((codes ?? []) as DigestCodeRow[]).map((c) => ({ ...c, source_url: safeDealUrl(c.source_url, country) })),
   };
 }
 
@@ -487,7 +495,9 @@ export async function loadHomeDeals(
     .eq("user_id", userId).gt("expires_at", new Date(now).toISOString()).not("code", "is", null)
     .order("created_at", { ascending: false }).limit(20)
     .then((r) => r, () => ({ data: null }));
-  const picked = pickHomeDeals({ ...input, own: ownOfferCodes((ownRows ?? []) as OwnNotificationOffer[], now) });
+  const own = ownOfferCodes((ownRows ?? []) as OwnNotificationOffer[], now)
+    .map((r) => ({ ...r, source_url: safeDealUrl(r.source_url, input.country) }));
+  const picked = pickHomeDeals({ ...input, own });
   const others = input.deals.map((d) => d.source_url ?? "").filter((u) => u && !picked.cards.some((c) => c.url === u));
   const cards = await withPagePreviews(sb, picked.cards, others);
   return { country: input.country, ...picked, cards };

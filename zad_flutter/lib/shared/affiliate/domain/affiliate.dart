@@ -154,6 +154,76 @@ String withAmazonTag(String url) {
       .toString();
 }
 
+final RegExp _amazonHost = RegExp(r'(^|\.)amazon\.((com?\.)?[a-z]{2,3})$');
+final RegExp _amazonShortHost = RegExp(r'^(www\.)?(a\.co|amzn\.[a-z]{2,4})$');
+final RegExp _sheinPage = RegExp(r'(//|\.)shein\.com', caseSensitive: false);
+
+/// True when [url]'s own host is SHEIN's.
+bool isSheinHost(String url) =>
+    Uri.tryParse(url.trim())?.host
+        .split('.')
+        .any((label) => label.contains('shein')) ??
+    false;
+
+/// True for SHEIN's own link, or a redirect carrying a shein.com page.
+bool isSheinUrl(String url) {
+  if (isSheinHost(url)) return true;
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null) return false;
+  var rest = '${uri.path}?${uri.query}';
+  try {
+    rest = Uri.decodeFull(Uri.decodeComponent(rest));
+  } on Object {
+    // Broken encoding: read as it is.
+  }
+  return _sheinPage.hasMatch(rest);
+}
+
+/// True for an Amazon store or an Amazon short link.
+bool isAmazonUrl(String url) {
+  final host = Uri.tryParse(url.trim())?.host ?? '';
+  return _amazonHost.hasMatch(host) || _amazonShortHost.hasMatch(host);
+}
+
+/// The one gate for a link the app did not build itself (a deal, a
+/// notification, a message): null when it must not open.
+///
+/// An Amazon store with an associate tag of ours keeps the page under that
+/// tag; any other Amazon link becomes a tagged search in the account's own
+/// store. A SHEIN link is null: SHEIN's links that earn are the ones read from
+/// the database (`zad_affiliate_offers`, `zad_shein_picks`), which open
+/// through their own opener. Everything else comes back unchanged.
+String? commissionUrl(String url, String? country, {String? term}) {
+  if (isSheinUrl(url)) return null;
+  if (!isAmazonUrl(url)) return url;
+  final uri = Uri.parse(url.trim());
+  final tld = _amazonHost.firstMatch(uri.host)?.group(2);
+  final tag = switch (tld) {
+    'eg' => ZadEnv.amazonAssociateTagEg,
+    'sa' => ZadEnv.amazonAssociateTag,
+    'ae' => ZadEnv.amazonAssociateTagAe,
+    'com.tr' => ZadEnv.amazonAssociateTagTr,
+    'com' => ZadEnv.amazonAssociateTagUs,
+    _ => '',
+  };
+  if (tag.isNotEmpty && uri.userInfo.isEmpty && !uri.hasPort) {
+    return uri
+        .replace(
+          scheme: 'https',
+          queryParameters: <String, String>{...uri.queryParameters, 'tag': tag},
+        )
+        .toString();
+  }
+  final asin = RegExp(r'/(?:dp|gp/product)/([A-Z0-9]{10})(?:/|$)')
+      .firstMatch(uri.path)
+      ?.group(1);
+  final own = tld == null ? null : uri.queryParameters['k'];
+  final words = <String?>[own, term, asin]
+      .map((w) => w?.trim() ?? '')
+      .firstWhere((w) => w.isNotEmpty, orElse: () => '');
+  return amazonSuggestUrl(words, country);
+}
+
 bool _isAmazonStore(Uri uri) =>
     uri.scheme == 'https' &&
     const <String>{

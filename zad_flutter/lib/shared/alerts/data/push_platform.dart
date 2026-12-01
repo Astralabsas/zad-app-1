@@ -11,10 +11,13 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 
 /// The channel alerts arrive on. Kotlin's id, so an alert is the same channel
@@ -230,9 +233,26 @@ String? _innerPayload(PushAlert alert) => alert.habitTrial != null
 /// Opens an offer's own post or video in its app (TikTok, Instagram,
 /// YouTube) or the browser. A link that will not open is let go: the
 /// notification has done its part.
-Future<void> openSourceLink(String url) async {
-  final uri = Uri.tryParse(url);
+///
+/// The link passes [commissionUrl] again (a payload kept from an older build):
+/// an Amazon one opens in its app and its click is recorded.
+Future<void> openSourceLink(
+  String url, {
+  AmazonOpener? amazon,
+  AmazonClickLogger? log,
+}) async {
+  final safe = safeSourceUrl(url);
+  final uri = safe == null ? null : Uri.tryParse(safe);
   if (uri == null) return;
+  if (isAmazonUrl('$uri')) {
+    unawaited(
+      (log ?? recordShopClick)('push').catchError((Object e) {
+        debugPrint('shop click not recorded: $e');
+      }),
+    );
+    await (amazon ?? openAmazonUri)(uri);
+    return;
+  }
   try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } on Object {

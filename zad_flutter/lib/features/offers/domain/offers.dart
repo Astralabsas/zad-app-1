@@ -4,6 +4,8 @@
 /// network.
 library;
 
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
+
 /// Where an offer came from.
 enum OfferSource {
   /// A partner offer or promo code, by country.
@@ -95,6 +97,11 @@ String? _https(Object? v) {
   return t != null && t.startsWith('https://') && t.length <= 1000 ? t : null;
 }
 
+/// A link from the customer's own notification: SHEIN's earns Zad nothing,
+/// so it is not offered.
+String? _unpaidShein(String? url) =>
+    url == null || isSheinUrl(url) ? null : url;
+
 /// Reads `zad_coupons` rows for [country]: the country's own rows, or the
 /// `GLOBAL` ones when it has none (the rule `get-user-deals` follows). A row
 /// with no store or link is dropped; trending first, then by commission.
@@ -107,7 +114,9 @@ List<Offer> partnerOffersFrom(
   final global = <(Offer, double)>[];
   for (final r in rows) {
     final store = _text(r['store']);
-    final link = _https(r['click_url']);
+    final raw = _https(r['click_url']);
+    // SHEIN's own page earns nothing; a network's tracking link stays.
+    final link = raw == null || isSheinHost(raw) ? null : raw;
     final cc = _text(r['country_code']);
     if (store == null || link == null || cc == null) continue;
     final offer = Offer(
@@ -154,7 +163,7 @@ List<Offer> notificationOffersFrom(List<Map<String, dynamic>> rows) {
         store: store,
         title: _text(r['item']) ?? '',
         code: _text(r['code']),
-        link: _https(r['link']),
+        link: _unpaidShein(_https(r['link'])),
         expiresAt: end,
         percent: _num(r['discount_percent']),
         amount: _num(r['discount_amount']),

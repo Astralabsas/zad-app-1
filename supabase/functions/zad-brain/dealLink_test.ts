@@ -88,3 +88,20 @@ Deno.test("the bare amazon home page gets the tag too (owner's report 10/11)", a
     "ده لينك أمازون: https://www.amazon.eg/?tag=zad04-21",
   );
 });
+
+Deno.test("F1: a foreign amazon link in a reply becomes a tagged search, a model-written SHEIN link goes", async () => {
+  const ONE = "https://onelink.shein.com/60/67x9gydalfpz";
+  const out = await linksForChat(
+    `من هنا: https://www.amazon.com/dp/B0CHX3QBCH\nوده: https://onelink.shein.com/60/madeup\nوده: ${ONE}`,
+    { fetcher: answering(200), env: noEnv, country: "EG", allowedShein: [ONE] },
+  );
+  assertEquals(out, `من هنا: https://www.amazon.eg/s?k=B0CHX3QBCH&tag=zad04-21\nوده\nوده: ${ONE}`);
+});
+
+Deno.test("F1: a deal's own untagged amazon or SHEIN source never goes out as is", async () => {
+  const never = (() => { throw new Error("no call"); }) as unknown as typeof fetch;
+  const amz = { item: "زيت", store: "Amazon", source: { kind: "search", url: "https://www.amazon.sa/dp/B0CHX3QBCH", until: null } };
+  assertEquals((await withDealLink(amz, "SA", { fetcher: never, env: noEnv }))?.source?.url, "https://www.amazon.sa/dp/B0CHX3QBCH?tag=zad0b-21");
+  const shein = { item: "فستان", store: "SHEIN", source: { kind: "search", url: "https://ar.shein.com/p-1.html", until: null } };
+  assertEquals((await withDealLink(shein, "SA", { fetcher: never, env: noEnv }))?.source?.url, null);
+});
