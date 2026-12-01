@@ -7940,5 +7940,17 @@
   "proposalsHeroLine": "ولا قرش بيتحسب قبل ما تقرر",
   "proposalsLoading": "بشوف الطلبات",
   "proposalsLoadingHint": "لحظة واحدة.",
-  "oblHeroLine": "سجّله مرة وزاد يفكّرك بميعاده"
+  "oblHeroLine": "سجّله مرة وزاد يفكّرك بميعاده",
+  "morningDigestTitle": "موجز الصبح",
+  "@morningDigestTitle": {
+    "description": "Family screen: heading of the member's morning digest card."
+  },
+  "morningDigestToday": "النهارده",
+  "@morningDigestToday": {
+    "description": "Morning digest card: the digest is today's."
+  },
+  "morningDigestYesterday": "امبارح",
+  "@morningDigestYesterday": {
+    "description": "Morning digest card: the digest is yesterday's."
+  }
 }

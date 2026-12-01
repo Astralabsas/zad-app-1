@@ -3,8 +3,9 @@
 ///
 /// Three states: [SupportPhase.waiting] before any message,
 /// [SupportPhase.chatting] once the chat has started, [SupportPhase.ticketSent]
-/// after a ticket reached the support team. Ad point (E13): none here; the
-/// chat keeps its own inline ad under the assistant's answer.
+/// after a ticket reached the support team.
+/// Ad point (E13): none, on purpose (support); the chat keeps its own inline
+/// ad under the assistant's answer.
 library;
 
 import 'package:flutter/material.dart';
