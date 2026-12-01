@@ -323,7 +323,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
         ctx.mutationCount++;
         ctx.mutations.push({ tool: name, old: { active: true }, new: { active: false } });
         await recordAction(sb, userId, scope, { tool: name, input, table: "zad_broke_mode", targetId: userId, previous: null, next: { active: false } });
-        return w.rows.length ? "تم — خرجنا من وضع الطوارئ ورجعت الاقتراحات العادية. مبروك إنك عدّيتها 🎉" : "وضع الطوارئ مكانش شغال أصلاً.";
+        return w.rows.length ? "تم — خرجنا من وضع الطوارئ ورجعت الاقتراحات العادية. مبروك إنك عدّيتها" : "وضع الطوارئ مكانش شغال أصلاً.";
       }
       const { data: stateRaw } = await sb.rpc("zad_budget_state", { p_user: userId });
       const state = (stateRaw ?? {}) as { available?: number | null; limit_confirmed?: boolean; days_left?: number; cycle_end?: string | null; currency?: string | null };
@@ -443,7 +443,7 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       const a = (after ?? goal) as { current_value: number; target_value: number | null; deadline_date: string | null };
       const step = stepPerWeek(a);
       return `status=recorded — «${goalTitle}» بقى ${Number(a.current_value)} من ${Number(a.target_value ?? 0)}.` +
-        (step !== null ? ` الباقي على الأسبوع: ${step} لحد ${a.deadline_date}.` : Number(a.current_value) >= Number(a.target_value ?? Infinity) ? " وصل الهدف 🎉 — هنّيه." : "");
+        (step !== null ? ` الباقي على الأسبوع: ${step} لحد ${a.deadline_date}.` : Number(a.current_value) >= Number(a.target_value ?? Infinity) ? " وصل الهدف — هنّيه." : "");
     }
     case "apply_goal_adjustment": {
       // م٧.٨: مدّ ميعاد هدف واقف بعد موافقة صريحة في رسالة اللفة دي. الميعاد من السيرفر، والكتابة من الباب (goal.set).

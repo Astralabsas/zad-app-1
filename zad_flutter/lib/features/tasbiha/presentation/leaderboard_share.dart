@@ -74,7 +74,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
   y +=
       _text(
         canvas,
-        '🌳 بستان عيلتنا',
+        'بستان عيلتنا',
         size: 64,
         color: Colors.white,
         bold: true,
@@ -114,7 +114,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
     const nameWidth = full * 0.62;
     _text(
       canvas,
-      '${medal(rank)}  $name',
+      '$rank.  $name',
       size: 50,
       color: Colors.white,
       bold: true,
@@ -125,7 +125,7 @@ Future<List<int>> renderLeaderboard(List<MemberGarden> gardens) async {
     if (streak > 0) {
       _text(
         canvas,
-        '🔥 $streak يوم ورا بعض',
+        '$streak يوم ورا بعض',
         size: 32,
         color: _mint,
         bold: false,

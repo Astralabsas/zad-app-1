@@ -92,7 +92,7 @@ export function restockMessage(items: Array<{ name: string; url: string }>): {
     const [{ name }] = items;
     const plain = `${name} خلص عندك. جهزتلك لينك أمازون لو تحب تطلبه دلوقتي ويوصلك لحد البيت.`;
     return {
-      title: `🛒 ${name} خلص`,
+      title: `${name} خلص`,
       body: `${plain}\n${linkLines}`,
       plain,
       push: `${name} خلص — جهزتلك لينك أمازون لو تحب تطلبه.`,
@@ -102,7 +102,7 @@ export function restockMessage(items: Array<{ name: string; url: string }>): {
   const names = items.map((i) => i.name).join("، ");
   const plain = `خلصوا عندك: ${names}. جهزتلك لينكات أمازون لو تحب تطلبهم دلوقتي.`;
   return {
-    title: "🛒 حاجات خلصت عندك",
+    title: "حاجات خلصت عندك",
     body: `${plain}\n${linkLines}`,
     plain,
     push: `خلصوا: ${names} — جهزتلك لينكات أمازون لو تحب تطلبهم.`,

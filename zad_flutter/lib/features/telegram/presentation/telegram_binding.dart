@@ -171,7 +171,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
     if (linked) {
       return <Widget>[
         Text(
-          'حسابك مربوط بتليجرام بالفعل ✅',
+          'حسابك مربوط بتليجرام بالفعل',
           style: ZadType.bodyMedium.copyWith(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: 12),
@@ -507,7 +507,7 @@ Future<void> showTelegramLinkPromptSheet(BuildContext context) =>
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '⚠️ من غير الربط مش هتوصلك التقارير ولا التنبيهات الصوتية '
+                    'من غير الربط مش هتوصلك التقارير ولا التنبيهات الصوتية '
                     'برّه التطبيق — تجربة زاد بتبقى ناقصة.',
                     style: ZadType.bodyMedium.copyWith(
                       fontWeight: FontWeight.w600,
@@ -577,7 +577,7 @@ class TelegramLinkBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'ربط بوت تليجرام (مهم لاكتمال التجربة) ⚠️',
+                      'ربط بوت تليجرام (مهم لاكتمال التجربة)',
                       style: ZadType.titleSmall.copyWith(
                         fontWeight: FontWeight.bold,
                         color: scheme.onSurface,
@@ -610,7 +610,7 @@ class TelegramLinkBanner extends StatelessWidget {
                       shape: const StadiumBorder(),
                     ),
                     child: const Text(
-                      'تشغيل البوت الآن 🚀',
+                      'تشغيل البوت الآن',
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

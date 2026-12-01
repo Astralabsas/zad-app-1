@@ -12,13 +12,13 @@ export interface CheapestRow {
 
 /** العملات اللي بنلف عليها واسمها في البوست. بيانات عرض للقناة (عربي — جمهور القناة عربي). */
 export const COMMUNITY_MARKETS: Array<{ currency: string; label: string }> = [
-  { currency: "EGP", label: "🇪🇬 مصر" },
-  { currency: "SAR", label: "🇸🇦 السعودية" },
-  { currency: "AED", label: "🇦🇪 الإمارات" },
-  { currency: "KWD", label: "🇰🇼 الكويت" },
-  { currency: "QAR", label: "🇶🇦 قطر" },
-  { currency: "JOD", label: "🇯🇴 الأردن" },
-  { currency: "MAD", label: "🇲🇦 المغرب" },
+  { currency: "EGP", label: "مصر" },
+  { currency: "SAR", label: "السعودية" },
+  { currency: "AED", label: "الإمارات" },
+  { currency: "KWD", label: "الكويت" },
+  { currency: "QAR", label: "قطر" },
+  { currency: "JOD", label: "الأردن" },
+  { currency: "MAD", label: "المغرب" },
 ];
 
 /** سوق بأقل من كده بلاغات مايتنشرش — بوست فيه صنف واحد مش «مجتمع». */
@@ -45,10 +45,10 @@ export function formatCommunityPricesPost(byMarket: Array<{ currency: string; la
     });
   if (sections.length === 0) return null;
   return [
-    `🛒 أرخص أسعار بلّغ عنها مجتمع زاد (آخر ${days} أيام)`,
+    `أرخص أسعار بلّغ عنها مجتمع زاد (آخر ${days} أيام)`,
     "",
     sections.join("\n\n"),
     "",
-    "الأسعار من بلاغات المستخدمين مش أسعار رسمية. شوفت سعر أرخص؟ بلّغ عنه من «لوحة الأسعار» في زاد 💚",
+    "الأسعار من بلاغات المستخدمين مش أسعار رسمية. شوفت سعر أرخص؟ بلّغ عنه من «لوحة الأسعار» في زاد",
   ].join("\n");
 }

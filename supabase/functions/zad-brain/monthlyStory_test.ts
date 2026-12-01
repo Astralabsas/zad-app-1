@@ -12,7 +12,7 @@ const facts = {
 
 Deno.test("monthly story fallback: the month's numbers, the comparison, the weeks, one learned line", () => {
   const m = momentFallback(MONTHLY_STORY_MOMENT, facts);
-  assertEquals(m.title, "📖 حكاية البيت الشهر اللي فات");
+  assertEquals(m.title, "حكاية البيت الشهر اللي فات");
   assertEquals(m.text.split("\n"), [
     "صرفت 4100 EGP الشهر اللي فات (اللي قبله 3500 EGP).",
     "أغلبها راح على البقالة: 1800 EGP.",

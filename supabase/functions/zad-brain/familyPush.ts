@@ -35,7 +35,7 @@ export function familyPushText(m: {
   const who = m.alias.trim() || "حد من العيلة";
   switch (m.message_type) {
     case "SOS":
-      return { title: `🚨 استغاثة من ${who}`, body };
+      return { title: `استغاثة من ${who}`, body };
     case "PURCHASE_REQUEST": {
       let allowance = false;
       try {

@@ -178,3 +178,13 @@ F3 بعد F6.
 - الكريسماس ٢٥/١٢: للدول اللي بتحتفل بيه (أمريكا، أوروبا، لبنان…)، ومخفي في الخليج ومصر (رأس السنة والأعياد المحلية بس؛ كريسماس مصر القبطي الموجود زي ما هو).
 - صيانة العربية (E10): مؤجلة لبعد الإطلاق (v1.1).
 - تاج أمازون السعودية `zad0b-21`: لسه مااتأكدش.
+
+## نتيجة B8 (Sonnet F، ٢٠٢٦-١٢-٠١)
+- مفيش إيموجي في نصوص `lib/` ولا في ردود/إشعارات البوت والعقل. الرسايل الجديدة من غير إيموجي، وبادئة التنفيذ في البوت بقت `اتسجل: ` / `تنفذ: ` (و`botDialect.PREFIXES` بيطابقها)، وأسطر الإيصالات `• ` (عشان `voiceReply` يفضل مايقراهاش بصوت).
+- المتساب عن قصد: `food_emoji`، `pantry_categories`، أعلام `market.dart`، رموز الأطفال، تفاعلات شات العيلة، مفاتيح `achievements`، `tree_emoji` المتخزن (`tasbiha.stageEmoji` ورسمه بقى `ZadArt`)، قارئ `📊` القديم في `family_life`، regex المطابقة (`zadVoice`، `jokeFilter`، `checkInQuestion`، `videoLinks`، `voiceReply`)، برومبتات الموديل (`context.ts`، `chatTools`، برومبت `index.ts`)، علامة `✓` و`↔` النصية. إيموجي المايجريشنز (دوال SQL بتبعت إشعارات) لسه موجود: محتاج مايجريشن.
+- برومبت النبرة (`persona.ts`) وعنوان اللحظة (`voiceMoments`) بقوا «من غير إيموجي».
+
+## B7: الشاشات اللي كان تحميلها دوّارة سادة (بالـgrep)
+- اتلمّعت بـ`ZadArtLoading`: `documents_screen`، `memory_graph_screen`، `family_screen` (موضعين)، `maintenance_screen`، `tasbiha_screen`، `companion_studio_screen`، `prices_screen`، `appointments_screen`، `statement_steps`، `achievements_screen`.
+- فاضل: ديالوجين الانتظار في `profile_screen` (:370 :436)، و`offers_screen` :147 و`nearby/deals_view` :95 (صفحة F3). الدوّارات الصغيرة جوه الزراير مقصودة.
+- التصنيف ده لدوّارة التحميل بس؛ حالات الفاضي/الخطأ السادة مااتحصرتش.

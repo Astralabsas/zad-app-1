@@ -36,14 +36,14 @@ abstract final class PetStories {
         ? top.merchantName!.trim()
         : top.title.trim();
     if (what.isEmpty) return null;
-    const told = 'وفهمت إنك كنت محتاجه 🌙';
+    const told = 'وفهمت إنك كنت محتاجه';
     final talked = 'حلمت بالليل إن «$what» قعد يحكيلي عن امبارح… $told';
-    final market = 'حلمت إني ماشي في سوق كبير، وكل محل اسمه «$what» 😄';
+    final market = 'حلمت إني ماشي في سوق كبير، وكل محل اسمه «$what»';
     final lines = isGrown(stage)
         ? <String>[talked, '$market امبارح كان يومه']
         : <String>[
-            'حلمت بالليل إن «$what» بيجري ورايا 😱🌙',
-            'حلمت إني بلعب مع «$what» 🤭 هو كان أكبر حاجة امبارح',
+            'حلمت بالليل إن «$what» بيجري ورايا',
+            'حلمت إني بلعب مع «$what». هو كان أكبر حاجة امبارح',
           ];
     return lines[(rng ?? math.Random()).nextInt(lines.length)];
   }
@@ -59,16 +59,16 @@ abstract final class PetStories {
     final List<String> lines;
     if (days >= goal) {
       lines = grown
-          ? <String>['$days أيام من ٧ الأسبوع ده… ده بيت بيعرف طريقه 💚']
-          : <String>['$days أيام الأسبوع ده! أنا كبرت من الفرحة 🎉'];
+          ? <String>['$days أيام من ٧ الأسبوع ده… ده بيت بيعرف طريقه']
+          : <String>['$days أيام الأسبوع ده! أنا كبرت من الفرحة'];
     } else if (days > 0) {
       lines = grown
-          ? <String>['سجّلنا $days أيام الأسبوع ده. خطوة خطوة بنوصل 🌱']
-          : <String>['$days أيام سجّلناهم سوا! نكمّل؟ 🥰'];
+          ? <String>['سجّلنا $days أيام الأسبوع ده. خطوة خطوة بنوصل']
+          : <String>['$days أيام سجّلناهم سوا! نكمّل؟'];
     } else {
       lines = grown
-          ? <String>['أسبوع جديد، صفحة بيضا. أنا هنا لما تحب 💚']
-          : <String>['أسبوع جديد! نلعب لعبة «سجّل مصروف»؟ 🌱'];
+          ? <String>['أسبوع جديد، صفحة بيضا. أنا هنا لما تحب']
+          : <String>['أسبوع جديد! نلعب لعبة «سجّل مصروف»؟'];
     }
     return lines[(rng ?? math.Random()).nextInt(lines.length)];
   }

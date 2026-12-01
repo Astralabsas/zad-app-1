@@ -33,6 +33,8 @@ import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Kotlin's `AmazonRecommendation`.
 @immutable
@@ -311,7 +313,7 @@ class _HomeAmazonRowState extends ConsumerState<HomeAmazonRow> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Text('🛍️', style: ZadType.bodyLarge),
+              ZadArt.icon(ZadIconArt.cart, size: 24),
               const SizedBox(width: 6),
               Text(
                 context.l10n.amazonShop,

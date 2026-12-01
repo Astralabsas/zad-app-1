@@ -50,7 +50,7 @@ Deno.test("الفلاج مقفول: صفر قراية وصفر كتابة وصف
 Deno.test("«آه» على سؤال مفتوح ⇒ fact_set said من الباب، «لأ» ⇒ fact_deny", async () => {
   const asked = { id: "f1", user_id: "u", member_id: "m", key: "likes:الشاي", value: "بيحب الشاي", source: "inferred", confidence: 0.6, asked_at: new Date().toISOString(), denied_at: null, expires_at: null };
   const yes = fakeSb({ zad_member_facts: [asked] });
-  assertEquals(await handleFactAnswer(yes as never, "u", "آه", { get: on }), "تمام، سجّلتها عندي 👍");
+  assertEquals(await handleFactAnswer(yes as never, "u", "آه", { get: on }), "تمام، سجّلتها عندي");
   assertEquals(yes.calls.filter((c) => c.startsWith("intent:")), ["intent:profile.fact_set"]);
   const no = fakeSb({ zad_member_facts: [asked] });
   assertEquals(await handleFactAnswer(no as never, "u", "لأ", { get: on }), "ماشي، مش هسألك عن ده تاني.");

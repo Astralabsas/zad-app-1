@@ -146,7 +146,6 @@ export function eventInstant(ev: Pick<LifeEvent, "kind" | "whenLocal">, utcOffse
 
 /** الكارت للعميل: عنوان وسؤال. [whenText] = الميعاد مكتوب بتوقيته، أو null. [offer] = فيه ميعاد جاي يتسجل. */
 export function lifeEventCard(ev: LifeEvent, whenText: string | null, offer: boolean): { title: string; body: string } {
-  const icon = ev.kind === "appointment" ? "📅" : ev.kind === "government" ? "🏛️" : ev.kind === "result_ready" ? "🧪" : "📦";
   const parts = [ev.title];
   if (whenText) parts.push(whenText);
   if (ev.place && !ev.title.includes(ev.place)) parts.push(ev.place);
@@ -155,7 +154,7 @@ export function lifeEventCard(ev: LifeEvent, whenText: string | null, offer: boo
   const link = ev.link ? ` الرابط: ${ev.link}` : "";
   if (offer) {
     const before = ev.kind === "government" ? "قبلها بيوم" : ev.kind === "shipment" ? "قبلها بساعة" : "قبلها بساعتين";
-    return { title: `${icon} ${ev.title}`, body: `${facts}.${action}${link} أسجّله في مواعيدك وأفكرك ${before}؟` };
+    return { title: ev.title, body: `${facts}.${action}${link} أسجّله في مواعيدك وأفكرك ${before}؟` };
   }
-  return { title: `${icon} ${ev.title}`, body: `${facts}.${action}${link}` };
+  return { title: ev.title, body: `${facts}.${action}${link}` };
 }

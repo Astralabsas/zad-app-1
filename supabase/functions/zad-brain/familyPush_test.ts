@@ -4,7 +4,7 @@ import { familyPushText } from "./familyPush.ts";
 Deno.test("an SOS says so in the title", () => {
   assertEquals(
     familyPushText({ message_type: "SOS", message: "الرجاء الانتباه، حالة طوارئ!", alias: "أحمد" }),
-    { title: "🚨 استغاثة من أحمد", body: "الرجاء الانتباه، حالة طوارئ!" },
+    { title: "استغاثة من أحمد", body: "الرجاء الانتباه، حالة طوارئ!" },
   );
 });
 

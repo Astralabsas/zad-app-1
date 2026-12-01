@@ -41,7 +41,7 @@ export function visibleReceipts<T extends { tool: string }>(executed: readonly T
 export function silentWriteFallback(reply: string, executed: readonly { tool: string }[], proposals: number): string {
   if (reply.trim() || proposals > 0) return reply;
   if (executed.length === 0 || visibleReceipts(executed).length > 0) return reply;
-  return "تمام 👍";
+  return "تمام";
 }
 
 /**

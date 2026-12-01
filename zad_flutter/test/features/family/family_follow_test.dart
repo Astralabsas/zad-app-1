@@ -296,9 +296,9 @@ void main() {
     await tester.pump();
 
     // Spending was pending: shown as followed, not as waiting.
-    expect(find.text('المصروف: وافق ✅'), findsOneWidget);
+    expect(find.text('المصروف: وافق'), findsOneWidget);
     expect(find.text('المصروف: مستني موافقته'), findsNothing);
-    expect(find.text('المهام والمواعيد: وافق ✅'), findsOneWidget);
+    expect(find.text('المهام والمواعيد: وافق'), findsOneWidget);
     // Nothing left to ask for the scopes followed at once.
     expect(find.text('اطلب متابعة'), findsNothing);
   });
@@ -318,9 +318,9 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('الأدوية: وافق ✅'), findsOneWidget);
+    expect(find.text('الأدوية: وافق'), findsOneWidget);
     expect(find.text('المصروف: مستني موافقته'), findsOneWidget);
-    expect(find.text('فيتامين: 08:00 ❌ فاتت · 20:00 …'), findsOneWidget);
+    expect(find.text('فيتامين: 08:00 فاتت · 20:00 …'), findsOneWidget);
     expect(find.textContaining('المصروف آخر'), findsNothing);
 
     await tester.tap(find.text('اطلب متابعة'));
@@ -443,7 +443,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('الأماكن (المدرسة…): وافق ✅'), findsOneWidget);
+    expect(find.text('الأماكن (المدرسة…): وافق'), findsOneWidget);
     expect(find.text('خرج 11:20'), findsOneWidget);
     expect(find.text('لسه مفيش دخول ولا خروج'), findsOneWidget);
     await tester.tap(find.byTooltip('شيل النطاق').first);

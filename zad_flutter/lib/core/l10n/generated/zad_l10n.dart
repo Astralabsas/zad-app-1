@@ -1355,7 +1355,7 @@ abstract class ZadL10n {
   /// No description provided for @groceryAdded.
   ///
   /// In ar, this message translates to:
-  /// **'أضفت {count} أصناف ✅'**
+  /// **'أضفت {count} أصناف'**
   String groceryAdded(int count);
 
   /// No description provided for @commonDone.
@@ -1433,7 +1433,7 @@ abstract class ZadL10n {
   /// No description provided for @activationAllSet.
   ///
   /// In ar, this message translates to:
-  /// **'كل حاجة جاهزة! 🎉 جرب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — هيسألك تأكيد ويسجلها.'**
+  /// **'كل حاجة جاهزة! جرب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — هيسألك تأكيد ويسجلها.'**
   String get activationAllSet;
 
   /// No description provided for @commonOpen.
@@ -1547,7 +1547,7 @@ abstract class ZadL10n {
   /// No description provided for @amazonOrder.
   ///
   /// In ar, this message translates to:
-  /// **'🛒 اطلبه'**
+  /// **'اطلبه'**
   String get amazonOrder;
 
   /// No description provided for @amazonBuyChip.
@@ -1589,7 +1589,7 @@ abstract class ZadL10n {
   /// No description provided for @homeHello.
   ///
   /// In ar, this message translates to:
-  /// **'أهلاً يا {name}! 👋'**
+  /// **'أهلاً يا {name}!'**
   String homeHello(String name);
 
   /// No description provided for @homeBrainActive.
@@ -1847,13 +1847,13 @@ abstract class ZadL10n {
   /// No description provided for @recipeStagnant.
   ///
   /// In ar, this message translates to:
-  /// **'عندك {names} من فترة وماستخدمتهاش 🤔'**
+  /// **'عندك {names} من فترة وماستخدمتهاش'**
   String recipeStagnant(String names);
 
   /// No description provided for @recipeRunningOut.
   ///
   /// In ar, this message translates to:
-  /// **'عندك {names} هيخلص قريب 👀'**
+  /// **'عندك {names} هيخلص قريب'**
   String recipeRunningOut(String names);
 
   /// No description provided for @recipeStagnantHint.
@@ -2489,7 +2489,7 @@ abstract class ZadL10n {
   /// No description provided for @voiceErrorRetry.
   ///
   /// In ar, this message translates to:
-  /// **'⚠️ {error}\nاضغط المايك وجرّب تاني'**
+  /// **'{error}\nاضغط المايك وجرّب تاني'**
   String voiceErrorRetry(String error);
 
   /// No description provided for @voiceInterruptHint.
@@ -2513,7 +2513,7 @@ abstract class ZadL10n {
   /// No description provided for @voiceTapMic.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط المايك وكلّم زاد 🎙️'**
+  /// **'اضغط المايك وكلّم زاد'**
   String get voiceTapMic;
 
   /// No description provided for @voiceHoldToTalk.
@@ -2939,37 +2939,37 @@ abstract class ZadL10n {
   /// No description provided for @habitTrialTitle.
   ///
   /// In ar, this message translates to:
-  /// **'🧪 تجربة الأسبوعين'**
+  /// **'تجربة الأسبوعين'**
   String get habitTrialTitle;
 
   /// No description provided for @habitTrialTry.
   ///
   /// In ar, this message translates to:
-  /// **'✅ نجرب أسبوعين'**
+  /// **'نجرب أسبوعين'**
   String get habitTrialTry;
 
   /// No description provided for @habitTrialNo.
   ///
   /// In ar, this message translates to:
-  /// **'🙅 لأ شكراً'**
+  /// **'لأ شكراً'**
   String get habitTrialNo;
 
   /// No description provided for @habitTrialKeep.
   ///
   /// In ar, this message translates to:
-  /// **'✅ ثبّتها'**
+  /// **'ثبّتها'**
   String get habitTrialKeep;
 
   /// No description provided for @habitTrialDrop.
   ///
   /// In ar, this message translates to:
-  /// **'❌ بطّلها'**
+  /// **'بطّلها'**
   String get habitTrialDrop;
 
   /// No description provided for @habitTrialStarted.
   ///
   /// In ar, this message translates to:
-  /// **'يلا بينا ✅ التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.'**
+  /// **'يلا بينا. التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.'**
   String get habitTrialStarted;
 
   /// No description provided for @habitTrialDeclined.
@@ -2981,7 +2981,7 @@ abstract class ZadL10n {
   /// No description provided for @habitTrialKept.
   ///
   /// In ar, this message translates to:
-  /// **'تمام ✅ ثبّتناها — هفتكرها وأبني عليها.'**
+  /// **'تمام، ثبّتناها — هفتكرها وأبني عليها.'**
   String get habitTrialKept;
 
   /// No description provided for @habitTrialDropped.
@@ -3011,31 +3011,31 @@ abstract class ZadL10n {
   /// No description provided for @learningTitle.
   ///
   /// In ar, this message translates to:
-  /// **'🧠 اتعلمت إن'**
+  /// **'اتعلمت إن'**
   String get learningTitle;
 
   /// No description provided for @learningRight.
   ///
   /// In ar, this message translates to:
-  /// **'✅ صح'**
+  /// **'صح'**
   String get learningRight;
 
   /// No description provided for @learningWrong.
   ///
   /// In ar, this message translates to:
-  /// **'❌ مش صح'**
+  /// **'مش صح'**
   String get learningWrong;
 
   /// Button on an offer notification: opens the offer's own post or video
   ///
   /// In ar, this message translates to:
-  /// **'🔗 افتح العرض'**
+  /// **'افتح العرض'**
   String get openOfferSource;
 
   /// No description provided for @learningKept.
   ///
   /// In ar, this message translates to:
-  /// **'تمام ✅ هفتكرها.'**
+  /// **'تمام، هفتكرها.'**
   String get learningKept;
 
   /// No description provided for @learningCorrected.
@@ -3839,7 +3839,7 @@ abstract class ZadL10n {
   /// No description provided for @dealTitle.
   ///
   /// In ar, this message translates to:
-  /// **'العروض المتاحة لنواقصك 🏷️'**
+  /// **'العروض المتاحة لنواقصك'**
   String get dealTitle;
 
   /// No description provided for @dealLive.
@@ -3887,7 +3887,7 @@ abstract class ZadL10n {
   /// No description provided for @dealRefresh.
   ///
   /// In ar, this message translates to:
-  /// **'تحديث من النت 🔄'**
+  /// **'تحديث من النت'**
   String get dealRefresh;
 
   /// No description provided for @goalTitle.
@@ -4793,7 +4793,7 @@ abstract class ZadL10n {
   /// No description provided for @scanLineToPharmacy.
   ///
   /// In ar, this message translates to:
-  /// **'للصيدلية 💊'**
+  /// **'للصيدلية'**
   String get scanLineToPharmacy;
 
   /// No description provided for @scanPantryWithMedicines.
@@ -5645,7 +5645,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBankOffBanner.
   ///
   /// In ar, this message translates to:
-  /// **'⚠️ قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً'**
+  /// **'قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً'**
   String get homeBankOffBanner;
 
   /// No description provided for @homeBankStalledHint.
@@ -5657,7 +5657,7 @@ abstract class ZadL10n {
   /// No description provided for @homeLocationOffBanner.
   ///
   /// In ar, this message translates to:
-  /// **'📍 موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح'**
+  /// **'موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح'**
   String get homeLocationOffBanner;
 
   /// No description provided for @homeLocationLater.
@@ -6653,7 +6653,7 @@ abstract class ZadL10n {
   /// Notification: button to open a product on Amazon.
   ///
   /// In ar, this message translates to:
-  /// **'🛒 {name} على أمازون'**
+  /// **'{name} على أمازون'**
   String notifOnAmazon(String name);
 
   /// Home bell tooltip.
@@ -7487,31 +7487,31 @@ abstract class ZadL10n {
   /// Companion lines, one per row: hungry.
   ///
   /// In ar, this message translates to:
-  /// **'بطني بتصوصو… تأكّلني؟ 🍎\nجعان أوي 🥺 حاجة صغيرة بس\nشامم ريحة أكل؟ لأ ده أنا اللي جعان 😅'**
+  /// **'بطني بتصوصو… تأكّلني؟\nجعان أوي. حاجة صغيرة بس\nشامم ريحة أكل؟ لأ ده أنا اللي جعان'**
   String get petLinesHungry;
 
   /// Companion lines: thirsty.
   ///
   /// In ar, this message translates to:
-  /// **'عطشان… شوية مية؟ 💧\nريقي ناشف 🥵 اسقيني\nكوباية مية واحدة وأبقى زي الفل 💧'**
+  /// **'عطشان… شوية مية؟\nريقي ناشف. اسقيني\nكوباية مية واحدة وأبقى زي الفل'**
   String get petLinesThirsty;
 
   /// Companion lines: sleepy.
   ///
   /// In ar, this message translates to:
-  /// **'نعسان… 😴 تصبح على خير\nهاااه 🥱 نكمّل بكرة؟\nعيني بتقفل لوحدها… 💤'**
+  /// **'نعسان… تصبح على خير\nهاااه. نكمّل بكرة؟\nعيني بتقفل لوحدها…'**
   String get petLinesSleepy;
 
   /// Companion lines: sad.
   ///
   /// In ar, this message translates to:
-  /// **'وحشتني… ونسيت أكلي وميتي 🥺\n{name} زعلان شوية… تعالى نقعد سوا 💔'**
+  /// **'وحشتني… ونسيت أكلي وميتي\n{name} زعلان شوية… تعالى نقعد سوا'**
   String petLinesSad(String name);
 
   /// Companion lines: happy.
   ///
   /// In ar, this message translates to:
-  /// **'أنا مبسوط معاك 💚\nشكراً إنك فاكرني 🥰\nإنت أحلى صاحب 🤗'**
+  /// **'أنا مبسوط معاك\nشكراً إنك فاكرني\nإنت أحلى صاحب'**
   String get petLinesHappy;
 
   /// The pet's first bubble on Home: sends the customer to try the mic.
@@ -7523,43 +7523,43 @@ abstract class ZadL10n {
   /// Companion lines: idle, logged today.
   ///
   /// In ar, this message translates to:
-  /// **'يومك عامل إيه؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت النهارده — برافو عليك 👏'**
+  /// **'يومك عامل إيه؟\nأنا هنا لو احتجتني\nسجّلت النهارده — برافو عليك'**
   String get petLinesIdleLogged;
 
   /// Companion lines: idle, nothing logged.
   ///
   /// In ar, this message translates to:
-  /// **'سجّلت مصروفاتك النهارده؟ 📝\nمصروف واحد بس وأفرح بيك 🌱'**
+  /// **'سجّلت مصروفاتك النهارده؟\nمصروف واحد بس وأفرح بيك'**
   String get petLinesIdleNotLogged;
 
   /// Companion lines: after a meal.
   ///
   /// In ar, this message translates to:
-  /// **'يمّ يمّ! 😋\nتسلم إيدك 🍎\nأحلى أكلة 🤤'**
+  /// **'يمّ يمّ!\nتسلم إيدك\nأحلى أكلة'**
   String get petLinesFed;
 
   /// Companion lines: fed while full.
   ///
   /// In ar, this message translates to:
-  /// **'شبعان خلاص 🤭\nمش قادر آكل تاني 😅'**
+  /// **'شبعان خلاص\nمش قادر آكل تاني'**
   String get petLinesFull;
 
   /// Companion lines: after a drink.
   ///
   /// In ar, this message translates to:
-  /// **'آآه انتعشت! 💧\nكده أحسن بكتير 😌'**
+  /// **'آآه انتعشت!\nكده أحسن بكتير'**
   String get petLinesWatered;
 
   /// Companion lines: watered while not thirsty.
   ///
   /// In ar, this message translates to:
-  /// **'مش عايز مية دلوقتي 🙈\nشربت كفاية 😄'**
+  /// **'مش عايز مية دلوقتي\nشربت كفاية'**
   String get petLinesNotThirsty;
 
   /// Companion lines: after a pat.
   ///
   /// In ar, this message translates to:
-  /// **'هيهي بتزغزغني 🤭\nكمان! كمان! 🥰\nبحبك 💚'**
+  /// **'هيهي بتزغزغني\nكمان! كمان!\nبحبك'**
   String get petLinesPetted;
 
   /// Recipe: after cooking, take what it used off the pantry.
@@ -7595,7 +7595,7 @@ abstract class ZadL10n {
   /// After the cooked sheet: snackbar.
   ///
   /// In ar, this message translates to:
-  /// **'خصمت {count} من البيت ✅'**
+  /// **'خصمت {count} من البيت'**
   String cookDoneSnack(int count);
 
   /// Cooked sheet: stepper −.
@@ -11165,7 +11165,7 @@ abstract class ZadL10n {
   /// No description provided for @amazonShopEmoji.
   ///
   /// In ar, this message translates to:
-  /// **'🛍️ تسوق من أمازون'**
+  /// **'تسوق من أمازون'**
   String get amazonShopEmoji;
 
   /// No description provided for @homeCareTitle.

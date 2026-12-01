@@ -246,7 +246,7 @@ class PlayBilling {
         _results.add((
           granted: true,
           tier: data['tier'] as String?,
-          message: pet ? 'اتضاف لدولاب الرفيق 🎉' : 'اتفعّلت باقتك 🎉',
+          message: pet ? 'اتضاف لدولاب الرفيق' : 'اتفعّلت باقتك',
           earlier: earlier,
         ));
       }

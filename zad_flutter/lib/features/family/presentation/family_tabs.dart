@@ -900,10 +900,7 @@ class _MemberSheet extends ConsumerWidget {
                   ),
                   child: Column(
                     children: <Widget>[
-                      Text(
-                        trees[i].stageEmoji,
-                        style: const TextStyle(fontSize: 28),
-                      ),
+                      ZadArt.icon(_treeArt(trees[i].stageEmoji), size: 36),
                       Text(trees[i].name, style: ZadType.labelSmall),
                       Text(
                         '${trees[i].score}',
@@ -1901,4 +1898,10 @@ class FamilyGoalsTab extends ConsumerWidget {
       controller.clearSuggestion();
     }
   }
+}
+
+/// The drawing for a stored `tree_emoji` (the stage the tree was saved at).
+ZadIconArt _treeArt(String stage) {
+  if (stage.contains('🌳')) return ZadIconArt.tree;
+  return stage == '🌰' ? ZadIconArt.seed : ZadIconArt.sprout;
 }

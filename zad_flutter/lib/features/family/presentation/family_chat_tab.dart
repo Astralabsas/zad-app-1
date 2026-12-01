@@ -1080,7 +1080,7 @@ String _pollOutcome(FamilyMessage poll, int? winner, List<String> options) {
     return 'اتقفل بتعادل — القرار لكم';
   }
   return poll.pollConsensus
-      ? 'الكبار كلهم اتفقوا على «${options[winner]}» ✅'
+      ? 'الكبار كلهم اتفقوا على «${options[winner]}»'
       : 'الأغلبية اختارت «${options[winner]}»';
 }
 
@@ -1206,11 +1206,12 @@ class _Composer extends StatelessWidget {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: <Widget>[
-                    for (final (emoji, reply) in kFamilyQuickReplies)
+                    for (final (art, reply) in kFamilyQuickReplies)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 6),
                         child: ActionChip(
-                          label: Text('$emoji $reply'),
+                          avatar: ZadArt.icon(art, size: 18),
+                          label: Text(reply),
                           backgroundColor: ZadColors.mint100.withValues(
                             alpha: 0.6,
                           ),

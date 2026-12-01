@@ -35,7 +35,7 @@ Deno.test("only items still out, essential, each once, three at most", () => {
 
 Deno.test("the message reads like a friend's, with the link as is", () => {
   const one = restockMessage([{ name: "الشامبو", url: "https://www.amazon.eg/s?k=x&tag=zad04-21" }]);
-  assertEquals(one.title, "🛒 الشامبو خلص");
+  assertEquals(one.title, "الشامبو خلص");
   assertEquals(one.body.endsWith("\n• الشامبو: https://www.amazon.eg/s?k=x&tag=zad04-21"), true);
   assertEquals(one.plain.includes("http"), false);
   assertEquals(/عرض|اشتري الآن|خصم/.test(one.body), false);

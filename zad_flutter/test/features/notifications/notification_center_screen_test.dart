@@ -246,7 +246,7 @@ void main() {
       ),
     );
     expect(find.text('حليب خلص عندك. جهزتلك لينك أمازون.'), findsOneWidget);
-    expect(find.text('🛒 حليب على أمازون'), findsOneWidget);
+    expect(find.text('حليب على أمازون'), findsOneWidget);
     expect(find.textContaining('https://'), findsNothing);
     expect(
       tester.getSize(find.byType(OutlinedButton)).height,

@@ -91,7 +91,7 @@ export function clashNote(clashes: ReadonlyArray<ScheduledLike>, timeZone: strin
     const rec = c.recurrence && c.recurrence !== "once" ? " (متكرر)" : "";
     return `«${c.title ?? "ميعاد"}» ${when}${rec}`;
   }).join("، ");
-  return `\n⚠️ تعارض في التوقيت: في نفس الوقت تقريباً عنده ${list}. قول ده للعميل في جملة واحدة واسأله: يسيبهم كده ولا يأجّل واحد؟ ` +
+  return `\nتعارض في التوقيت: في نفس الوقت تقريباً عنده ${list}. قول ده للعميل في جملة واحدة واسأله: يسيبهم كده ولا يأجّل واحد؟ ` +
     "ماتلغيش ولا تأجّل حاجة من غير ما يقول.";
 }
 

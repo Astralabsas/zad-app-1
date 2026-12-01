@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -58,7 +59,7 @@ class StatementPickCard extends StatelessWidget {
         ],
         const SizedBox(height: ZadSpacing.lg),
         if (reading) ...<Widget>[
-          const Center(child: CircularProgressIndicator()),
+          ZadArtLoading(art: ZadArt.icon(ZadIconArt.receipt, size: 64)),
           const SizedBox(height: ZadSpacing.md),
           Text(
             context.l10n.statementReading,

@@ -58,10 +58,10 @@ void main() {
     expect(r.categoryBreakdown.first.isOverBudget, isTrue);
     expect(r.hasEnoughData, isTrue);
     final text = buildExportText(r, today: today, money: _money);
-    expect(text, contains('📊 تقرير زاد المالي — 9/2026'));
+    expect(text, contains('تقرير زاد المالي — 9/2026'));
     expect(text, contains('• البقالة: 400 ج.م من 300 (133%)'));
-    expect(text, contains('⛔ تجاوزت ميزانية البقالة بـ100 ج.م'));
-    expect(text.trimRight(), endsWith('— تقرير من تطبيق زاد 🥕'));
+    expect(text, contains('تجاوزت ميزانية البقالة بـ100 ج.م'));
+    expect(text.trimRight(), endsWith('— تقرير من تطبيق زاد'));
   });
 
   test('no ceiling: remaining unknown, not zero', () {

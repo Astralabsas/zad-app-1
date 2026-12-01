@@ -77,16 +77,16 @@ export function formatLookup(r: Record<string, unknown> | null): string {
   const tickets = Array.isArray(r.tickets) ? r.tickets as Array<{ at?: string; subject?: string; status?: string }> : [];
   const bank = typeof r.bank_last === "string" ? (BANK[r.bank_last] ?? r.bank_last) : "مفيش إشارة";
   return [
-    `🆔 ${r.user_id}`,
+    `${r.user_id}`,
     `اتسجل ${day(r.created_at)} · ${r.country ?? "؟"}`,
-    `💳 الباقة: ${r.tier ?? "free"}${r.tier_expires_at ? ` لحد ${day(r.tier_expires_at)}` : ""} · فاضل شات ${r.chat_left ?? "—"}، تصوير ${r.scan_left ?? "—"}`,
-    `📱 آخر فتح للتطبيق: ${day(r.last_open)} (آخر نشاط ${day(r.last_event)})`,
-    `🏦 قراية البنك: ${bank}${r.bank_last_at ? ` (${day(r.bank_last_at)})` : ""}`,
-    `🤖 تليجرام: ${r.telegram ? "مربوط" : "مش مربوط"}`,
-    `🧠 العقل آخر ٧ أيام: ${r.brain_runs_7d ?? 0} لفة، أعطال: ${failedLine}`,
-    `🎫 التذاكر: ${tickets.length ? tickets.map((t) => `${day(t.at)} ${t.subject ?? ""} (${t.status ?? "?"})`).join(" · ") : "مفيش"}`,
+    `الباقة: ${r.tier ?? "free"}${r.tier_expires_at ? ` لحد ${day(r.tier_expires_at)}` : ""} · فاضل شات ${r.chat_left ?? "—"}، تصوير ${r.scan_left ?? "—"}`,
+    `آخر فتح للتطبيق: ${day(r.last_open)} (آخر نشاط ${day(r.last_event)})`,
+    `قراية البنك: ${bank}${r.bank_last_at ? ` (${day(r.bank_last_at)})` : ""}`,
+    `تليجرام: ${r.telegram ? "مربوط" : "مش مربوط"}`,
+    `العقل آخر ٧ أيام: ${r.brain_runs_7d ?? 0} لفة، أعطال: ${failedLine}`,
+    `التذاكر: ${tickets.length ? tickets.map((t) => `${day(t.at)} ${t.subject ?? ""} (${t.status ?? "?"})`).join(" · ") : "مفيش"}`,
     "",
-    "🔒 حالة تقنية بس — مفيش معاملات ولا مبالغ ولا مشتريات. البحث ده اتسجل.",
+    "حالة تقنية بس — مفيش معاملات ولا مبالغ ولا مشتريات. البحث ده اتسجل.",
   ].join("\n");
 }
 
@@ -99,5 +99,5 @@ export function formatExtend(r: Record<string, unknown> | null): string {
   if (r.applied === false) {
     return `ماتغيّرش: ${r.reason === "higher_plan_active" ? "عنده باقة أعلى لسه شغالة" : String(r.reason ?? "نفس الحالة")}.`;
   }
-  return `✅ اتجدد: ${r.tier} لحد ${day(r.until)}. التجديد اتسجل.`;
+  return `اتجدد: ${r.tier} لحد ${day(r.until)}. التجديد اتسجل.`;
 }

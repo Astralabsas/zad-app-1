@@ -88,12 +88,12 @@ Deno.test("routedMemberName reads the brain's reply for a new and for an already
 
 Deno.test("the done message asks for the times once — or says the member was asked", () => {
   const mine = batchDoneMessage({ added: ["A", "B"], failed: [], memberName: null, forLabel: null });
-  assertStringIncludes(mine, "اتسجل 2 أدوية ✅");
+  assertStringIncludes(mine, "اتسجل 2 أدوية");
   assertEquals((mine.match(/الساعة كام/g) ?? []).length, 1);
   const hers = batchDoneMessage({ added: ["A", "B"], failed: ["C"], memberName: "موني", forLabel: "مامتي" });
   assertStringIncludes(hers, "في صيدلية موني");
   assertStringIncludes(hers, "التذكير هيروح لـموني");
   assert(!hers.includes("الساعة كام"), hers);
   assertStringIncludes(hers, "ماتسجلش: «C»");
-  assertStringIncludes(batchDoneMessage({ added: ["A"], failed: [], memberName: null, forLabel: "تيتا" }), "اتسجل «A» لـتيتا ✅");
+  assertStringIncludes(batchDoneMessage({ added: ["A"], failed: [], memberName: null, forLabel: "تيتا" }), "اتسجل «A» لـتيتا");
 });

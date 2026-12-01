@@ -46,12 +46,9 @@ void main() {
     var linked = 0;
     var snoozed = 0;
     await _pump(tester, onLink: () => linked++, onSnooze: () => snoozed++);
-    expect(
-      find.text('ربط بوت تليجرام (مهم لاكتمال التجربة) ⚠️'),
-      findsOneWidget,
-    );
+    expect(find.text('ربط بوت تليجرام (مهم لاكتمال التجربة)'), findsOneWidget);
     expect(find.textContaining('بوت على تليجرام'), findsOneWidget);
-    await tester.tap(find.text('تشغيل البوت الآن 🚀'));
+    await tester.tap(find.text('تشغيل البوت الآن'));
     await tester.tap(find.text('مش دلوقتي'));
     expect((linked, snoozed), (1, 1));
   });
