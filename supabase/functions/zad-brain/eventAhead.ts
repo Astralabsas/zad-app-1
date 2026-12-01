@@ -18,6 +18,7 @@ import { seasonDueToday } from "../_shared/seasonCalendar.ts";
 
 export const SEASON_ASK_DAYS = 14;
 export const TRAVEL_ASK_DAYS = 3;
+export const RAMADAN_PREP_DAYS = 3;
 /** البلاد اللي شباك رجوع المدارس (١٥ أغسطس) قريب من بدايتها فعلاً. */
 export const SCHOOL_WINDOW_MARKETS = new Set(["SA", "AE", "KW", "QA", "BH", "OM"]);
 
@@ -88,6 +89,27 @@ const ASK: Record<EventAheadKind, (e: EventAhead) => string> = {
   season: (e) => `${e.title.replace(/ \d{4}$/, "")} بعد ${e.in_days} يوم. تحب نحجز مبلغ ليه من دلوقتي؟ قولّي قد إيه، وهدوّر لك على العروض قبله.`,
   travel: (e) => `${e.title} بعد ${e.in_days} أيام. تحب نحجز مبلغ للسفر عشان باقي الأيام تتوزع صح؟ قولّي قد إيه.`,
 };
+
+/**
+ * E24.7 — قبل رمضان بـ٣ أيام: سطر تجهيز في تحية الصبح (مش سؤال، فسؤال الـ١٤ يوم زي ما هو). التاريخ من `seasonFor`
+ * (أم القرى). المبلغ هو المتاح بتاع `zad_budget_state` لو الميزانية مؤكدة وفيها متاح؛ غير كده السطر من غير رقم.
+ */
+export function ramadanPrep(
+  localDate: string,
+  timeZone: string,
+  budget: Record<string, unknown> | null,
+): { in_days: number; line: string } | null {
+  const s = seasonFor(new Date(`${addDays(localDate, RAMADAN_PREP_DAYS)}T12:00:00Z`), timeZone);
+  if (s?.hijri_month !== 9 || s.hijri_day !== 1) return null;
+  const available = budget?.limit_confirmed ? Math.floor(Number(budget.available)) : 0;
+  const currency = typeof budget?.currency === "string" ? ` ${budget.currency}` : "";
+  return {
+    in_days: RAMADAN_PREP_DAYS,
+    line: available > 0
+      ? `رمضان بعد ٣ أيام: المتاح عندك ${available}${currency}، جهّز على قده وابدأ بالناقص في البيت.`
+      : "رمضان بعد ٣ أيام: جهّز الأساسيات الناقصة في البيت بس.",
+  };
+}
 
 /** سؤال الصبح. */
 export function eventAheadQuestion(e: EventAhead): string {

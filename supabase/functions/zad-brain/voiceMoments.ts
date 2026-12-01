@@ -34,8 +34,8 @@ import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newcomerFacts, newcomerQuestion, type NewcomerMed, type NewcomerQuestion } from "./newcomer.ts";
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
-import { eventAhead, eventAheadQuestion, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
-import { giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
+import { eventAhead, eventAheadQuestion, ramadanPrep, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
+import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
 
@@ -259,7 +259,9 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "ومن غير ما تقولي إيه الظرف. " +
     "لو فيه occasions: in_days = 0 وfor = null ⇒ ابدئي بتهنئة فرحانة بعيد ميلاده (أو ذكرى جوازه لو anniversary)؛ " +
     "in_days = 0 وfor اسم ⇒ فكّريه إن النهارده عيد ميلاد الشخص ده يكلّمه ويهنّيه؛ in_days = 3 ⇒ فكّريه إنه بعد ٣ أيام. " +
-    "لو daily_question_kind = gift فالسؤال عرض: تحجزي gift_offer.amount من المتاح لهدية gift_offer.for — قوليه بالرقم والعملة. " +
+    "لو daily_question_kind = gift فالسؤال عرض: تحجزي gift_offer.amount من المتاح لهدية أو خروجة عشان عيد ميلاد gift_offer.for " +
+    "(ولو gift_offer.occasion = anniversary فهي ذكرى الجواز، وfor = null يعني جوازه هو) — قوليه بالرقم والعملة. " +
+    "لو فيه ramadan_prep: قولي ramadan_prep.line بلهجته، ومن غير أي رقم غير اللي فيه. " +
     "لو daily_question_kind = appointment_follow_up فده ميعاد كان عنده امبارح (appointment_follow_up.title): اسأليه عنه " +
     "باهتمام صاحب — روح ولا لأ وحصل إيه — من غير ما تفترضي النتيجة ولا تقولي أي حاجة طبية. " +
     "لو daily_question_kind = family_share فالسؤال عرض: تشاركي الحقيقة دي (family_share.note) مع عيلته عشان زاد يفتكرها " +
@@ -791,6 +793,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const occasion = occasionLine(facts.occasions);
       const alert = str((facts.weather_alert as { line?: string } | undefined)?.line, 200);
       const clothes = str((facts.weather_clothes as { line?: string } | undefined)?.line, 120);
+      const prep = str((facts.ramadan_prep as { line?: string } | undefined)?.line, 200);
       const dealFact = facts.taste_deal as { trip?: { km?: number; cost?: number } | null; delivery?: { app?: string; fee?: number } | null; item?: string; intent?: string; store?: string; price?: number | null; discount_percent?: number | null; price_before?: number | null; saving?: number | null; favorite?: boolean; nearby?: boolean; tight?: boolean; stock?: boolean; fire?: boolean; multi_buy?: boolean; staple?: boolean; brand?: string | null; cycle_days?: number; source?: { until?: string | null } | null } | undefined;
       const deal = dealFact?.item && dealFact?.store
         ? (dealFact.tight
@@ -822,12 +825,13 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           (alert ? `${alert} ` : "") +
           (lines.length ? `صباح الخير! ${lines.join("، ")}.` : occasion.line || alert ? "" : "صباح الخير! يومك سعيد، وأنا معاك لو احتجت حاجة.") +
           (clothes ? ` ${clothes}` : "") +
+          (prep ? ` ${prep}` : "") +
           (deal ? ` ${deal}` : "") +
           (codeLine(facts.deal_code) ? ` ${codeLine(facts.deal_code)}` : "") +
           (str((facts.family_time as { line?: string } | undefined)?.line, 200) ? ` ${str((facts.family_time as { line?: string }).line, 200)}` : "") +
           (str((facts.weekend_outing as { line?: string } | undefined)?.line, 200) ? ` ${str((facts.weekend_outing as { line?: string }).line, 200)}` : "") +
           (ask ? ` وسؤال صغير: ${ask}` : ""),
-        speech: `${occasion.line ? `${occasion.line} ` : "صباح الفل عليك! طمّني نمت كويس؟ "}${alert ? `${alert} ` : ""}${meds.length ? `وماتنساش ${meds[0]}. ` : ""}${appts.length ? `وفاكر إن عندك ${appts[0]} النهارده؟ ` : ""}${clothes ? `${clothes} ` : ""}${ask ? `وعايزة أسألك: ${ask} ` : ""}يلا يوم حلو إن شاء الله.`,
+        speech: `${occasion.line ? `${occasion.line} ` : "صباح الفل عليك! طمّني نمت كويس؟ "}${alert ? `${alert} ` : ""}${meds.length ? `وماتنساش ${meds[0]}. ` : ""}${appts.length ? `وفاكر إن عندك ${appts[0]} النهارده؟ ` : ""}${clothes ? `${clothes} ` : ""}${prep ? `${prep} ` : ""}${ask ? `وعايزة أسألك: ${ask} ` : ""}يلا يوم حلو إن شاء الله.`,
       };
     }
     case "fact_checkin": {
@@ -1558,21 +1562,22 @@ export async function morningFacts(
   // حالة البيت (الشريحة ٢٩): في ظرف أو تعافي، مفيش سؤال ولا فلوس ولا تحدي الصبح.
   const quiet = circumstance.mode !== "normal";
   const occasions = upcomingOccasions(occasionRows, local.date);
-  // مساعد الهدايا: عيد ميلاد حد تاني بعد ٣ أيام ⇒ عرض يحجز مبلغ من المتاح. ميزانية مؤكدة بس،
+  // مساعد الهدايا: عيد ميلاد حد تاني أو ذكرى جواز بعد ٣ أيام ⇒ عرض يحجز مبلغ «هدية أو خروجة» من المتاح. ميزانية مؤكدة بس،
   // ومش في ظرف — ونفس خانة سؤال اليوم (سؤال واحد في الصبح، الهدية أولى لأن ميعادها قريب).
-  const giftFor = quiet || !budget?.limit_confirmed
-    ? undefined
-    : occasions.find((o) => o.in_days === 3 && o.occasion === "birthday" && o.for !== null);
+  const giftFor = quiet || !budget?.limit_confirmed ? null : giftOccasion(occasions, selfNamesOf(profile));
   const giftAmount = giftFor ? giftSuggestion(budget?.available) : null;
   const gift = giftFor && giftAmount
     ? {
-      for: giftFor.for as string,
+      for: giftFor.for,
+      ...(giftFor.occasion === "anniversary" ? { occasion: giftFor.occasion } : {}),
       amount: giftAmount,
       currency: typeof budget?.currency === "string" ? budget.currency : undefined,
       deadline: new Date(Date.parse(`${local.date}T00:00:00Z`) + 3 * 86_400_000).toISOString().slice(0, 10),
       on: occasionDateLabel(giftFor.md),
     }
     : null;
+  // رمضان بعد ٣ أيام: سطر تجهيز على قد المتاح — مش في ظرف.
+  const prep = quiet ? null : ramadanPrep(local.date, local.time_zone, budget);
   // القرارات الكبيرة في وقتها (eventAhead.ts، ZAD_PLAN ٥.٦): قبل رمضان/ذي الحجة/المدارس بـ١٤ يوم، أو السفر بـ٣ ⇒
   // «نحجز مبلغ ليه؟». نفس خانة سؤال اليوم، بعد الهدية (ميعادها أقرب)، ومش في ظرف.
   const bigEvent = quiet || gift ? null : await loadEventAhead(sb, userId, local, dayStart, profile ?? null);
@@ -1642,13 +1647,16 @@ export async function morningFacts(
     local_date: local.date,
     ...(quiet ? { quiet: true } : {}),
     ...(occasions.length ? { occasions } : {}),
+    ...(prep ? { ramadan_prep: prep } : {}),
     ...(askOccasion
       ? { daily_question: askOccasion.question, daily_question_kind: "occasion", occasion_ask: { for: askOccasion.for } }
       : {}),
     ...(gift
       ? {
         gift_offer: gift,
-        daily_question: `أحجزلك ${gift.amount}${gift.currency ? ` ${gift.currency}` : ""} من المتاح لهدية ${gift.for}؟`,
+        daily_question: `أحجزلك ${gift.amount}${gift.currency ? ` ${gift.currency}` : ""} من المتاح لهدية أو خروجة عشان ${
+          gift.occasion ? `ذكرى ${gift.for ? `جواز ${gift.for}` : "جوازكم"}` : `عيد ميلاد ${gift.for}`
+        }؟`,
         daily_question_kind: "gift",
       }
       : {}),
