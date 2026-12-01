@@ -3613,5 +3613,21 @@
   "shopOrder": "Order it",
   "shopNearbyTitle": "Near you",
   "shopKindMarket": "Market",
-  "shopKindPharmacy": "Pharmacy"
+  "shopKindPharmacy": "Pharmacy",
+  "parentReportTitle": "Weekly report",
+  "parentReportSubtitle": "A summary for each child, not each purchase.",
+  "parentReportSceneWaiting": "Fetching the weekly reports…",
+  "parentReportSceneEmpty": "No report yet. One arrives every week.",
+  "parentReportSceneReady": "The weekly reports are in.",
+  "parentReportChildFallback": "Child",
+  "parentReportSpent": "Spent {amount}",
+  "parentReportTxCount": "{count, plural, =1{1 purchase} other{{count} purchases}}",
+  "parentReportTopCategory": "Top category: {name}",
+  "parentReportDeltaUp": "{pct}% more than last week",
+  "parentReportDeltaDown": "{pct}% less than last week",
+  "parentReportDeltaFlat": "Same as last week",
+  "parentReportDeltaNone": "No earlier week to compare with",
+  "parentReportLimitExceeded": "{count, plural, =1{Went over the daily limit on 1 day} other{Went over the daily limit on {count} days}}",
+  "parentReportWeekOf": "Week of {date}",
+  "parentReportEarlier": "Earlier weeks"
 }

@@ -7833,5 +7833,104 @@
   "shopOrder": "اطلبه",
   "shopNearbyTitle": "جنبك",
   "shopKindMarket": "ماركت",
-  "shopKindPharmacy": "صيدلية"
+  "shopKindPharmacy": "صيدلية",
+  "parentReportTitle": "تقرير الأسبوع",
+  "@parentReportTitle": {
+    "description": "Parent weekly report: section heading in the kids tab."
+  },
+  "parentReportSubtitle": "ملخص مجمّع لكل ابن، من غير تفاصيل كل عملية.",
+  "@parentReportSubtitle": {
+    "description": "Parent weekly report: line under the heading."
+  },
+  "parentReportSceneWaiting": "بجيب تقارير الأسبوع…",
+  "@parentReportSceneWaiting": {
+    "description": "Parent report scene: the reports are loading."
+  },
+  "parentReportSceneEmpty": "لسه مفيش تقرير. بيطلع مرة كل أسبوع.",
+  "@parentReportSceneEmpty": {
+    "description": "Parent report scene: no report yet, the job runs weekly."
+  },
+  "parentReportSceneReady": "تقارير الأسبوع جاهزة.",
+  "@parentReportSceneReady": {
+    "description": "Parent report scene: reports are in."
+  },
+  "parentReportChildFallback": "الابن",
+  "@parentReportChildFallback": {
+    "description": "Parent report: name used when a child has none."
+  },
+  "parentReportSpent": "صرف {amount}",
+  "@parentReportSpent": {
+    "description": "Parent report: amount spent that week.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportTxCount": "{count} عملية",
+  "@parentReportTxCount": {
+    "description": "Parent report: number of spendings that week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentReportTopCategory": "أعلى فئة: {name}",
+  "@parentReportTopCategory": {
+    "description": "Parent report: category spent most on.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportDeltaUp": "أكتر بـ{pct}٪ من الأسبوع اللي فات",
+  "@parentReportDeltaUp": {
+    "description": "Parent report: spending went up against last week, percent.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportDeltaDown": "أقل بـ{pct}٪ من الأسبوع اللي فات",
+  "@parentReportDeltaDown": {
+    "description": "Parent report: spending went down against last week, percent.",
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportDeltaFlat": "زي الأسبوع اللي فات",
+  "@parentReportDeltaFlat": {
+    "description": "Parent report: spending equal to last week."
+  },
+  "parentReportDeltaNone": "مفيش أسبوع قبله للمقارنة",
+  "@parentReportDeltaNone": {
+    "description": "Parent report: no week before to compare with."
+  },
+  "parentReportLimitExceeded": "تعدّى الحد اليومي {count} يوم",
+  "@parentReportLimitExceeded": {
+    "description": "Parent report: days over the daily limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "parentReportWeekOf": "أسبوع {date}",
+  "@parentReportWeekOf": {
+    "description": "Parent report: the week that starts on a date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "parentReportEarlier": "أسابيع سابقة",
+  "@parentReportEarlier": {
+    "description": "Parent report: collapsed list of earlier weeks."
+  }
 }
