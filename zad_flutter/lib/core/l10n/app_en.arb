@@ -3653,5 +3653,6 @@
   "familyLoading": "Loading your family's data…",
   "morningDigestTitle": "Morning digest",
   "morningDigestToday": "Today",
-  "morningDigestYesterday": "Yesterday"
+  "morningDigestYesterday": "Yesterday",
+  "adOrPremiumSubscribe": "Go Premium"
 }

@@ -32,12 +32,12 @@ import 'package:zad/features/scan/presentation/scan_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
@@ -116,7 +116,7 @@ class ReceiptScanSheet extends ConsumerWidget {
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
-                const WatchAdButton(),
+                const AdOrPremiumActions(),
               ],
             ],
           ),

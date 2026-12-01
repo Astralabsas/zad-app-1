@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/companion/application/game_round.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
@@ -62,7 +63,7 @@ class PetBallGame extends ConsumerStatefulWidget {
   ConsumerState<PetBallGame> createState() => _PetBallGameState();
 }
 
-class _PetBallGameState extends ConsumerState<PetBallGame> {
+class _PetBallGameState extends ConsumerState<PetBallGame> with AdFreePlay {
   late final math.Random _rng = widget.rng ?? math.Random();
   Timer? _clock;
   Timer? _next;

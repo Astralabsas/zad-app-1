@@ -12,6 +12,7 @@ import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
@@ -98,6 +99,7 @@ void main() {
           scanControllerProvider.overrideWith(() => fake),
           // The sheet carries a native ad slot now; none here.
           adsAllowedProvider.overrideWithValue(false),
+          kidsModeActiveProvider.overrideWithValue(false),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),

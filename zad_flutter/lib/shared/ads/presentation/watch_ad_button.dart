@@ -34,7 +34,15 @@ const List<Duration> rewardRereads = <Duration>[
 /// The button, or nothing.
 class WatchAdButton extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.onEarned, super.key});
+  const new({this.onEarned, this.beside, super.key});
+
+  /// A second action drawn next to the button (under it when the room or the
+  /// text size leaves no width for two), and alone when there is no ad to
+  /// offer. See `AdOrPremiumActions`.
+  final Widget? beside;
+
+  /// The narrowest room, at normal text size, that holds two buttons in a row.
+  static const double rowWidth = 300;
 
   /// Called when AdMob counted the reward, so the screen can run the request
   /// that was refused again without the customer redoing it
@@ -105,10 +113,11 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(adsAllowedProvider)) return const SizedBox.shrink();
+    final alone = widget.beside ?? const SizedBox.shrink();
+    if (!ref.watch(adsAllowedProvider)) return alone;
     final preview = ref.watch(adRewardPreviewProvider).value;
     if (preview == null || preview.reason == 'kids_no_ads') {
-      return const SizedBox.shrink();
+      return alone;
     }
 
     final waiting = preview.available && preview.waitSeconds > 0;
@@ -129,58 +138,63 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
     }
     final enabled = preview.available && !waiting && !_busy;
 
+    final Widget button = ZadShine(
+      child: OutlinedButton.icon(
+        key: const ValueKey<String>('watch-ad'),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          foregroundColor: ZadColors.forestEmerald,
+        ),
+        onPressed: enabled ? () => unawaited(_watch()) : null,
+        icon: _busy
+            ? const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const ZadIdle(
+                kind: ZadIdleKind.wiggle,
+                child: Icon(Icons.card_giftcard_rounded, size: 20),
+              ),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(child: Text(label)),
+            // The reward as a pill, so it reads as a prize.
+            if (enabled && preview.reward > 0) ...<Widget>[
+              const SizedBox(width: ZadSpacing.sm),
+              DecoratedBox(
+                key: const ValueKey<String>('watch-ad-pill'),
+                decoration: BoxDecoration(
+                  color: ZadColors.mustardOchre.withValues(alpha: .18),
+                  borderRadius: BorderRadius.circular(ZadRadii.pill),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ZadSpacing.sm,
+                    vertical: ZadSpacing.xs / 2,
+                  ),
+                  child: Text(
+                    '+${arabicDigits(preview.reward)}',
+                    style: ZadType.labelSmall.copyWith(
+                      color: ZadColors.ink,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        ZadShine(
-          child: OutlinedButton.icon(
-            key: const ValueKey<String>('watch-ad'),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              foregroundColor: ZadColors.forestEmerald,
-            ),
-            onPressed: enabled ? () => unawaited(_watch()) : null,
-            icon: _busy
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const ZadIdle(
-                    kind: ZadIdleKind.wiggle,
-                    child: Icon(Icons.card_giftcard_rounded, size: 20),
-                  ),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Flexible(child: Text(label)),
-                // The reward as a pill, so it reads as a prize.
-                if (enabled && preview.reward > 0) ...<Widget>[
-                  const SizedBox(width: ZadSpacing.sm),
-                  DecoratedBox(
-                    key: const ValueKey<String>('watch-ad-pill'),
-                    decoration: BoxDecoration(
-                      color: ZadColors.mustardOchre.withValues(alpha: .18),
-                      borderRadius: BorderRadius.circular(ZadRadii.pill),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ZadSpacing.sm,
-                        vertical: ZadSpacing.xs / 2,
-                      ),
-                      child: Text(
-                        '+${arabicDigits(preview.reward)}',
-                        style: ZadType.labelSmall.copyWith(
-                          color: ZadColors.ink,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+        if (widget.beside case final beside?)
+          _Pair(first: button, second: beside)
+        else
+          button,
         if (preview.available && !preview.capped) ...<Widget>[
           const SizedBox(height: ZadSpacing.xs),
           Text(
@@ -199,6 +213,37 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Two buttons in a row, or stacked on a narrow room or large text.
+class _Pair extends StatelessWidget {
+  const new({required this.first, required this.second});
+
+  final Widget first;
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= WatchAdButton.rowWidth * scale
+          ? Row(
+              children: <Widget>[
+                Expanded(child: first),
+                const SizedBox(width: ZadSpacing.sm),
+                Expanded(child: second),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                first,
+                const SizedBox(height: ZadSpacing.sm),
+                second,
+              ],
+            ),
     );
   }
 }

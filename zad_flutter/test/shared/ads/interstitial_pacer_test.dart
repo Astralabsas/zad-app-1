@@ -13,15 +13,15 @@ void main() {
     expect(InterstitialPacer.mayShow(fresh(), at(2)), isTrue);
   });
 
-  test('four minutes apart, four an hour at most', () {
+  test('three minutes apart, six an hour at most', () {
     var s = InterstitialPacer.recordShown(fresh(), at(3));
-    expect(InterstitialPacer.mayShow(s, at(6)), isFalse);
-    expect(InterstitialPacer.mayShow(s, at(7)), isTrue);
-    s = InterstitialPacer.recordShown(s, at(7));
-    s = InterstitialPacer.recordShown(s, at(11));
-    s = InterstitialPacer.recordShown(s, at(15));
-    expect(InterstitialPacer.mayShow(s, at(40)), isFalse, reason: 'fifth');
-    expect(InterstitialPacer.mayShow(s, at(64)), isTrue, reason: 'hour on');
+    expect(InterstitialPacer.mayShow(s, at(5)), isFalse);
+    expect(InterstitialPacer.mayShow(s, at(6)), isTrue);
+    for (final m in <int>[6, 9, 12, 15, 18]) {
+      s = InterstitialPacer.recordShown(s, at(m));
+    }
+    expect(InterstitialPacer.mayShow(s, at(40)), isFalse, reason: 'seventh');
+    expect(InterstitialPacer.mayShow(s, at(63)), isTrue, reason: 'hour on');
   });
 
   test('none within five minutes of a rewarded ad', () {
@@ -39,8 +39,8 @@ void main() {
       closed.add(const Duration(seconds: 5)),
     );
     expect(s.strikes, 1);
-    expect(InterstitialPacer.mayShow(s, at(8)), isFalse, reason: '8 minutes');
-    expect(InterstitialPacer.mayShow(s, at(12)), isTrue);
+    expect(InterstitialPacer.mayShow(s, at(8)), isFalse, reason: '6 minutes');
+    expect(InterstitialPacer.mayShow(s, at(9)), isTrue);
 
     // Leaving a minute later is not a reaction to the ad.
     final late = InterstitialPacer.recordLeave(
@@ -50,11 +50,11 @@ void main() {
     );
     expect(late.strikes, 1);
 
-    // Three strikes cap at a 32-minute gap; three quiet days clear them.
+    // Three strikes cap at a 24-minute gap; three quiet days clear them.
     for (var i = 0; i < 5; i++) {
       s = InterstitialPacer.recordLeave(s, closed, closed);
     }
-    expect(InterstitialPacer.gap(s, closed), const Duration(minutes: 32));
+    expect(InterstitialPacer.gap(s, closed), const Duration(minutes: 24));
     expect(
       InterstitialPacer.gap(s, closed.add(const Duration(days: 4))),
       InterstitialPacer.minGap,

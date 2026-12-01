@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
@@ -73,7 +74,7 @@ class PetQuestGame extends ConsumerStatefulWidget {
 }
 
 class _PetQuestGameState extends ConsumerState<PetQuestGame>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AdFreePlay {
   late QuestGame _game = widget.game ?? _fresh();
   late final GameLoop _loop = GameLoop(this, _step);
   late final AppLeaveWatcher _watcher;

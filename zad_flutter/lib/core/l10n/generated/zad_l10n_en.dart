@@ -8806,4 +8806,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get morningDigestYesterday => 'Yesterday';
+
+  @override
+  String get adOrPremiumSubscribe => 'Go Premium';
 }

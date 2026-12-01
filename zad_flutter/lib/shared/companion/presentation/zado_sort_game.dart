@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/companion/application/game_round.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
 import 'package:zad/shared/companion/domain/sort_game.dart';
@@ -47,7 +48,7 @@ class ZadoSortGame extends ConsumerStatefulWidget {
   ConsumerState<ZadoSortGame> createState() => _ZadoSortGameState();
 }
 
-class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
+class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
   late SortGame _game;
   late GameRound _round = GameRound(ref.read, ZadGame.zadoSort);
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);

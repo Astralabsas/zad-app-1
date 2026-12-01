@@ -10,6 +10,7 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/interstitial_ads.dart';
 
 class _FakeAds implements InterstitialAds {
@@ -87,6 +88,16 @@ void main() {
     now = now.add(const Duration(minutes: 10));
     expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
     expect(ads.shown, 2);
+  });
+
+  test('no full-screen ad while a game is on screen', () async {
+    final i = container.read(interstitialsProvider);
+    now = now.add(const Duration(minutes: 3));
+    container.read(playHoldProvider).enter();
+    expect(await i.atBreak(InterstitialBreak.aiWait), isFalse);
+    container.read(playHoldProvider).leave();
+    expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
+    expect(ads.shown, 1);
   });
 
   test('a saved scan is a break of its own', () async {

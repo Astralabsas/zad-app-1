@@ -157,3 +157,7 @@ F3 بعد F6.
 - أي كلام لزادو على الرئيسية يعدّي على `zadFourthWallProvider` (`hold`/`takenFrom`).
 - تطويل أوصاف أدوات العقل بيوقّع `promptBudget_test`.
 - صورة الشاشات محلياً: `flutter test test/visual/screens_png_test.dart --run-skipped --tags screens-png --dart-define=ZAD_SCREENS=true --update-goldens` (الناتج `test/visual/out/`، ماتكمّتوش).
+
+## اللي اتعرف (F5)
+- أي مكان طلب ذكاء بيترفض للرصيد يستعمل `AdOrPremiumActions` (`shared/quota/presentation/`)، مش `WatchAdButton` لوحده. تستاته: لو `adsAllowedProvider` متثبت `false` ثبّت `kidsModeActiveProvider` كمان.
+- شاشة لعبة جديدة: `with AdFreePlay` (`shared/ads/application/play_hold.dart`) عشان مفيش إعلان ملء شاشة وهي مفتوحة.
