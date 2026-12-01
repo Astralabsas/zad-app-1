@@ -8440,6 +8440,62 @@ class ZadL10nEn extends ZadL10n {
       'Read it. Check the amount and category, I\'m right here.';
 
   @override
+  String get supportSceneWaiting => 'Ask me anything about Zad, I\'m with you.';
+
+  @override
+  String get supportSceneChatting =>
+      'Keep going with me. If we get nowhere, talk to the support team.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'Your message reached the support team. They will reply by email.';
+
+  @override
+  String get marketScenePicking =>
+      'Pick your country and I\'ll set the dialect and currency.';
+
+  @override
+  String get marketScenePicked => 'Done. Tap continue and I\'m with you.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'Let me read your bank notifications and I\'ll log your spending.';
+
+  @override
+  String get bankSceneSilent =>
+      'Access is on but nothing reached me. Try turning it off and on.';
+
+  @override
+  String get bankSceneStalled =>
+      'I stopped seeing bank messages. Switch the access off and on again.';
+
+  @override
+  String get bankSceneFlowing =>
+      'Bank messages are coming in and I\'m logging them with you.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'One step at a time, I\'m with you. You only turn this on once.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'I worked out a budget closer to what you really spend. Want to apply it?';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'Applied. Your budget is updated.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'Okay, we left it as it is.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'I can suggest alternatives for what you ran out of. Your call.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'These are alternatives for what you finished. Pick what suits you.';
+
+  @override
   String get chefSceneToss => 'Hup! Flipped it in the air';
 
   @override

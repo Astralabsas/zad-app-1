@@ -8328,6 +8328,60 @@ class ZadL10nAr extends ZadL10n {
   String get scanSceneResult => 'قريتها. راجع المبلغ والفئة وأنا معاك.';
 
   @override
+  String get supportSceneWaiting => 'اسألني عن أي حاجة في زاد وأنا معاك.';
+
+  @override
+  String get supportSceneChatting =>
+      'كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.';
+
+  @override
+  String get marketScenePicking => 'اختار بلدك وأنا أظبط اللهجة والعملة.';
+
+  @override
+  String get marketScenePicked => 'تمام. دوس متابعة وكمّل معايا.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.';
+
+  @override
+  String get bankSceneSilent =>
+      'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.';
+
+  @override
+  String get bankSceneStalled =>
+      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.';
+
+  @override
+  String get bankSceneFlowing => 'رسايل البنك واصلة وأنا بسجّل معاك.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'اتطبّقت. الميزانية اتحدّثت.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'تمام، سيبناها زي ما هي.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'دي بدايل للي خلّصته. اختار اللي يناسبك.';
+
+  @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';
 
   @override
@@ -11999,6 +12053,59 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanSceneResult => 'قرأتها. راجع المبلغ والفئة وأنا معك.';
+
+  @override
+  String get supportSceneWaiting => 'اسألني عن أي شي في زاد وأنا معك.';
+
+  @override
+  String get supportSceneChatting =>
+      'كمّل معي. ولو ما وصلنا لحل، كلّم فريق الدعم.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'رسالتك وصلت لفريق الدعم. بيردون عليك على إيميلك.';
+
+  @override
+  String get marketScenePicking => 'اختر بلدك وأنا أضبط اللهجة والعملة.';
+
+  @override
+  String get marketScenePicked => 'تمام. اضغط متابعة وكمّل معي.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'اسمح لي أقرأ إشعارات البنك وأنا أسجّل مصروفك.';
+
+  @override
+  String get bankSceneSilent => 'الإذن شغال بس ما وصلني شي. جرّب تعيد التفعيل.';
+
+  @override
+  String get bankSceneStalled =>
+      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه مرة ثانية.';
+
+  @override
+  String get bankSceneFlowing => 'رسايل البنك واصلة وأنا أسجّل معك.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'خطوة خطوة وأنا معك. الإذن يتفعّل مرة وحدة بس.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'حسبت لك ميزانية أقرب لمصروفك الفعلي. تبي تطبّقها؟';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'انطبقت. الميزانية تحدّثت.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'تمام، خليناها زي ما هي.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'أقدر أقترح عليك بدائل للأشياء اللي خلصت. القرار لك.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'هذي بدائل للي خلّصته. اختر اللي يناسبك.';
 
   @override
   String get chefSceneToss => 'هوب! قلبتها في الهوا';

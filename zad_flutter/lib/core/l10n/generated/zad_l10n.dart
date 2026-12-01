@@ -13772,6 +13772,96 @@ abstract class ZadL10n {
   /// **'قريتها. راجع المبلغ والفئة وأنا معاك.'**
   String get scanSceneResult;
 
+  /// Support scene: no messages yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني عن أي حاجة في زاد وأنا معاك.'**
+  String get supportSceneWaiting;
+
+  /// Support scene: the chat is going.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.'**
+  String get supportSceneChatting;
+
+  /// Support scene: a support ticket was sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.'**
+  String get supportSceneTicketSent;
+
+  /// Market scene: nothing picked yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار بلدك وأنا أظبط اللهجة والعملة.'**
+  String get marketScenePicking;
+
+  /// Market scene: a country is picked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام. دوس متابعة وكمّل معايا.'**
+  String get marketScenePicked;
+
+  /// Bank scene: notification access is not granted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.'**
+  String get bankSceneNotGranted;
+
+  /// Bank scene: granted, but nothing was ever captured.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.'**
+  String get bankSceneSilent;
+
+  /// Bank scene: the listener stopped receiving.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.'**
+  String get bankSceneStalled;
+
+  /// Bank scene: the channel works.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسايل البنك واصلة وأنا بسجّل معاك.'**
+  String get bankSceneFlowing;
+
+  /// Bank scene: the access guide, steps to follow.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.'**
+  String get bankSceneGuideStep;
+
+  /// Budget suggestion scene: a new figure is offered.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟'**
+  String get budgetSuggestionSceneIdle;
+
+  /// Budget suggestion scene: the figure was applied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتطبّقت. الميزانية اتحدّثت.'**
+  String get budgetSuggestionSceneApplied;
+
+  /// Budget suggestion scene: the figure was dismissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سيبناها زي ما هي.'**
+  String get budgetSuggestionSceneDismissed;
+
+  /// Affiliate suggestion scene: waiting for the customer's consent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.'**
+  String get affiliateSuggestionSceneConsent;
+
+  /// Affiliate suggestion scene: suggestions are shown.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي بدايل للي خلّصته. اختار اللي يناسبك.'**
+  String get affiliateSuggestionSceneBrowsing;
+
   /// No description provided for @chefSceneToss.
   ///
   /// In ar, this message translates to:

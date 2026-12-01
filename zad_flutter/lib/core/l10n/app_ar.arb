@@ -7665,6 +7665,66 @@
   "@scanSceneResult": {
     "description": "Scan scene: the receipt was read, check it before saving."
   },
+  "supportSceneWaiting": "اسألني عن أي حاجة في زاد وأنا معاك.",
+  "@supportSceneWaiting": {
+    "description": "Support scene: no messages yet."
+  },
+  "supportSceneChatting": "كمّل معايا. ولو ماوصلناش لحل، كلّم فريق الدعم.",
+  "@supportSceneChatting": {
+    "description": "Support scene: the chat is going."
+  },
+  "supportSceneTicketSent": "رسالتك وصلت لفريق الدعم. هيردوا عليك على إيميلك.",
+  "@supportSceneTicketSent": {
+    "description": "Support scene: a support ticket was sent."
+  },
+  "marketScenePicking": "اختار بلدك وأنا أظبط اللهجة والعملة.",
+  "@marketScenePicking": {
+    "description": "Market scene: nothing picked yet."
+  },
+  "marketScenePicked": "تمام. دوس متابعة وكمّل معايا.",
+  "@marketScenePicked": {
+    "description": "Market scene: a country is picked."
+  },
+  "bankSceneNotGranted": "اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.",
+  "@bankSceneNotGranted": {
+    "description": "Bank scene: notification access is not granted."
+  },
+  "bankSceneSilent": "الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.",
+  "@bankSceneSilent": {
+    "description": "Bank scene: granted, but nothing was ever captured."
+  },
+  "bankSceneStalled": "وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.",
+  "@bankSceneStalled": {
+    "description": "Bank scene: the listener stopped receiving."
+  },
+  "bankSceneFlowing": "رسايل البنك واصلة وأنا بسجّل معاك.",
+  "@bankSceneFlowing": {
+    "description": "Bank scene: the channel works."
+  },
+  "bankSceneGuideStep": "خطوة خطوة وأنا معاك. الإذن بيتفعّل مرة واحدة بس.",
+  "@bankSceneGuideStep": {
+    "description": "Bank scene: the access guide, steps to follow."
+  },
+  "budgetSuggestionSceneIdle": "حسبتلك ميزانية أقرب لمصروفك الفعلي. تحب تطبّقها؟",
+  "@budgetSuggestionSceneIdle": {
+    "description": "Budget suggestion scene: a new figure is offered."
+  },
+  "budgetSuggestionSceneApplied": "اتطبّقت. الميزانية اتحدّثت.",
+  "@budgetSuggestionSceneApplied": {
+    "description": "Budget suggestion scene: the figure was applied."
+  },
+  "budgetSuggestionSceneDismissed": "تمام، سيبناها زي ما هي.",
+  "@budgetSuggestionSceneDismissed": {
+    "description": "Budget suggestion scene: the figure was dismissed."
+  },
+  "affiliateSuggestionSceneConsent": "أقدر أقترح عليك بدايل للحاجات اللي خلصت. القرار ليك.",
+  "@affiliateSuggestionSceneConsent": {
+    "description": "Affiliate suggestion scene: waiting for the customer's consent."
+  },
+  "affiliateSuggestionSceneBrowsing": "دي بدايل للي خلّصته. اختار اللي يناسبك.",
+  "@affiliateSuggestionSceneBrowsing": {
+    "description": "Affiliate suggestion scene: suggestions are shown."
+  },
   "chefSceneToss": "هوب! قلبتها في الهوا",
   "chefSceneTaste": "ممم… محتاجة رشة ملح",
   "chefScenePot": "الحلة بتغلي… والريحة تجنن",
