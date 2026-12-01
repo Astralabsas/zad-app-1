@@ -161,3 +161,10 @@ F3 بعد F6.
 ## حصر B7/B8 (كشّاف ٢٠٢٦-١٢-٠١)
 - B7: قايمة الـ٢٤ شاشة «الجزئية» مش متسجلة في أي دوك (`E25_VISUAL_PLAN.md` فيه العدد بس). لازم تصنيف جديد قبل الشريحة.
 - B8: ٤١ ملف في `zad_flutter/lib` فيهم إيموجي (أكترها `food_emoji`، `pantry_categories`، `brain_report`، `family_life_controller`، `tasbiha`)، وفي السيرفر أكترها `zad-telegram-bot/{telegram,index}.ts` و`zad-brain/{voiceMoments,shared}.ts`. منها مفاتيح داخلية: افحص إيه بيظهر للعميل قبل الشيل.
+
+## خريطة E14/E15 المفصلة (كشّاف ٢٠٢٦-١٢-٠١)
+- استثناءات الكتابة المباشرة في `AGENTS_CONTEXT.md:44` (ربط تليجرام، الفنيين، `zad_place_*`).
+- E14 ليه باب جاهز: صيدلية (`zad_intent_pharmacy`، `20261128190000:413`، بس `pharmacy.*` مش في غلاف الموبايل `20261129060000:177-180`)، مخزن (`zad_intent_inventory`؛ kinds الحذف والشوبينج مااتأكدتش)، ميزانية التصنيف (`money.category_budget_set` موجود و`category_budgets_store:122` لسه مباشر).
+- E14 محتاج باب جديد: `modes_repository` :56-81، `memory_remote` :110 :150، `profile_controller` :151-195، `home_amazon_row:400` (`affiliate_clicks`).
+- E15 قرارات بتتحسب ومابترجعش في أي عرض: trend surge، restock alert، pharmacy shortage (`20261130140000:11`)، تنبيه الشريك. المرشح: `zad_view_pharmacy`/`pantry`/`money`. `zad_view_family_home` من غير قارئ.
+- موديولات `_shared/or` بدون مستدعي: basketMilp، memberWallets، weeklyPatterns، tripFamilyShare، trendSurgeRead، intentBatch، ventGuard، tripReport.
