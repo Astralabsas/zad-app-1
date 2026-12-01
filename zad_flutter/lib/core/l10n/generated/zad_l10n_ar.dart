@@ -8600,6 +8600,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get parentReportEarlier => 'أسابيع سابقة';
+
+  @override
+  String get morningDigestTitle => 'موجز الصبح';
+
+  @override
+  String get morningDigestToday => 'النهارده';
+
+  @override
+  String get morningDigestYesterday => 'امبارح';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -12352,4 +12361,13 @@ class ZadL10nArSa extends ZadL10nAr {
   String parentReportLimitExceeded(int count) {
     return 'تجاوز الحد اليومي $count يوم';
   }
+
+  @override
+  String get morningDigestTitle => 'موجز الصباح';
+
+  @override
+  String get morningDigestToday => 'اليوم';
+
+  @override
+  String get morningDigestYesterday => 'أمس';
 }

@@ -82,8 +82,8 @@ const push = (userId: string, title: string, body: string) => {
 const lines = (u: string) =>
   (pushed.filter((p) => p.userId === u).at(-1)?.body ?? "").split("\n").filter(Boolean);
 const sameLines = (got: string[], want: string[]) => JSON.stringify([...got].sort()) === JSON.stringify([...want].sort());
-const logRows = async () => (await must(sb.from("zad_family_digest_log").select("user_id,digest_date,item_ids,status"), "log")) as Array<
-  { user_id: string; digest_date: string; item_ids: string[]; status: string | null }
+const logRows = async () => (await must(sb.from("zad_family_digest_log").select("user_id,digest_date,item_ids,status,title,body"), "log")) as Array<
+  { user_id: string; digest_date: string; item_ids: string[]; status: string | null; title: string | null; body: string | null }
 >;
 
 // ٠) الفلاج مقفول افتراضياً.
@@ -126,6 +126,7 @@ check(!pushed.some((p) => p.body.includes("مذاكرة") || p.body.includes("خ
 const l1 = await logRows();
 check(l1.length === 4 && l1.every((r) => r.status === "sent" && r.digest_date === "2026-11-29" && r.item_ids.length > 0), "log: one row per recipient, status=sent, item_ids filled", l1);
 check(!l1.some((r) => r.user_id === SOLO), "log: no row for the solo account");
+check(l1.every((r) => pushed.some((p) => p.userId === r.user_id && p.title === r.title && p.body === r.body)), "log: title and body stored as pushed");
 
 // ٢) نفس اليوم تاني: مفيش إرسال، ولا صفوف جديدة.
 const before = pushed.length;

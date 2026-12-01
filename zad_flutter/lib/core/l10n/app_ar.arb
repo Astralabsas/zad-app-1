@@ -7932,5 +7932,17 @@
   "parentReportEarlier": "أسابيع سابقة",
   "@parentReportEarlier": {
     "description": "Parent report: collapsed list of earlier weeks."
+  },
+  "morningDigestTitle": "موجز الصبح",
+  "@morningDigestTitle": {
+    "description": "Family screen: heading of the member's morning digest card."
+  },
+  "morningDigestToday": "النهارده",
+  "@morningDigestToday": {
+    "description": "Morning digest card: the digest is today's."
+  },
+  "morningDigestYesterday": "امبارح",
+  "@morningDigestYesterday": {
+    "description": "Morning digest card: the digest is yesterday's."
   }
 }

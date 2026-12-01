@@ -1969,6 +1969,8 @@
     "digest_date",
     "item_ids",
     "status",
-    "created_at"
+    "created_at",
+    "title",
+    "body"
   ]
 }

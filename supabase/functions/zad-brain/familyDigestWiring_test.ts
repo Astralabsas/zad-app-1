@@ -221,6 +221,7 @@ function fakeSb(
   tables: Record<string, readonly any[]>,
   logged: Set<string>,
   updates: Array<Record<string, unknown>>,
+  claims: Array<Record<string, unknown>> = [],
 ): any {
   const q = (rows: readonly unknown[]) => {
     const api: Record<string, unknown> = {};
@@ -234,6 +235,7 @@ function fakeSb(
       return {
         upsert: (row: { user_id: string; digest_date: string }) => ({
           select: () => {
+            claims.push(row);
             const key = `${row.user_id}|${row.digest_date}`;
             const fresh = !logged.has(key);
             logged.add(key);
@@ -274,6 +276,33 @@ Deno.test("runFamilyDigest: one push per member per day, second run sends nothin
   const again = await runFamilyDigest(fakeSb(tables, logged, []), push, now);
   assertEquals(again.sent, 0);
   assertEquals(pushed.length, first.sent);
+});
+
+Deno.test("runFamilyDigest: the claim stores the same title and body that are pushed, per member", async () => {
+  const { runFamilyDigest } = await import("./familyDigestWiring.ts");
+  const tables = {
+    family_members: base.members,
+    family_chores: base.chores,
+    zad_pharmacy_items: base.medicines,
+    zad_family_shares: [],
+    zad_household_members: [],
+  };
+  const claims: Array<Record<string, unknown>> = [];
+  const pushed: Array<{ user: string; title: string; body: string }> = [];
+  await runFamilyDigest(
+    fakeSb(tables, new Set(), [], claims),
+    (user, title, body) => {
+      pushed.push({ user, title, body });
+      return Promise.resolve("sent");
+    },
+    new Date("2026-11-28T05:10:00Z"),
+  );
+  assertEquals(
+    claims.map((c) => ({ user: c.user_id, title: c.title, body: c.body })),
+    pushed,
+  );
+  const kid = claims.find((c) => c.user_id === "kid")!;
+  assertEquals(String(kid.body).includes("دوا"), false);
 });
 
 Deno.test("runFamilyDigest: a family with a single account gets nothing and reads nothing more", async () => {

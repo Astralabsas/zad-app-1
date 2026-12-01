@@ -243,7 +243,13 @@ export async function runFamilyDigest(
       // حجز اليوم قبل الإرسال: لو الصف موجود (كرون اتكرر) مفيش رجوع بصف.
       const { data: claimed } = await sb.from("zad_family_digest_log")
         .upsert(
-          { user_id: d.userId, digest_date: today, item_ids: d.itemIds },
+          {
+            user_id: d.userId,
+            digest_date: today,
+            item_ids: d.itemIds,
+            title: d.title,
+            body: d.body,
+          },
           { onConflict: "user_id,digest_date", ignoreDuplicates: true },
         )
         .select("user_id");
