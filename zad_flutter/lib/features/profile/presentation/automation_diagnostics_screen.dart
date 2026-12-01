@@ -14,7 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -23,6 +25,8 @@ import 'package:zad/features/profile/data/automation_diagnostics_remote.dart';
 import 'package:zad/features/profile/domain/automation_diagnosis.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens «تشخيص الأتمتة».
 Future<void> showAutomationDiagnosticsScreen(BuildContext context) =>
@@ -76,10 +80,20 @@ class _State extends ConsumerState<AutomationDiagnosticsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(ZadSpacing.lg),
             children: <Widget>[
+              Center(
+                child: ZadSheetHero(
+                  art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
               const BankReadingStatusSection(),
               const SizedBox(height: ZadSpacing.xl),
               if (server == null)
-                const Center(child: CircularProgressIndicator())
+                Center(
+                  child: ZadArtLoading(
+                    art: ZadArt.icon(ZadIconArt.download, size: 64),
+                  ),
+                )
               else ...<Widget>[
                 _BankServerSection(server: server),
                 const SizedBox(height: ZadSpacing.xl),
@@ -215,6 +229,8 @@ class _ReadFailed extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ZadEmptyState(
     icon: ZadIcons.failed,
+    art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+    tone: ZadEmptyTone.problem,
     title: context.l10n.diagReadFailedTitle,
     message: context.l10n.diagReadFailedBody,
   );
@@ -258,6 +274,7 @@ class _BankServerSection extends ConsumerWidget {
         else if (rows.isEmpty)
           ZadEmptyState(
             icon: ZadIcons.bank,
+            art: ZadArt.icon(ZadIconArt.receipt, size: 64),
             title: l10n.diagBankEmptyTitle,
             message: l10n.diagBankEmptyBody,
           )
@@ -355,6 +372,7 @@ class _ProactiveSection extends StatelessWidget {
         else if (moments.isEmpty)
           ZadEmptyState(
             icon: ZadIcons.notifications,
+            art: ZadArt.icon(ZadIconArt.chat, size: 64),
             title: l10n.diagProEmptyTitle,
             message: l10n.diagProEmptyBody,
           )

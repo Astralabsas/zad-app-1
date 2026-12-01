@@ -14,9 +14,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_scene.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -29,6 +32,8 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart'
     show itemNamesMatch;
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the page.
 Future<void> showConsumptionPatternScreen(BuildContext context) =>
@@ -54,6 +59,8 @@ class ConsumptionPatternScreen extends ConsumerWidget {
           AsyncError() => _Message(
             child: ZadEmptyState(
               icon: ZadIcons.retry,
+              art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+              tone: ZadEmptyTone.problem,
               title: l.patternTitle,
               message: l.patternReadFailed,
             ),
@@ -61,11 +68,14 @@ class ConsumptionPatternScreen extends ConsumerWidget {
           AsyncData() => _Message(
             child: ZadEmptyState(
               icon: ZadIcons.inventory,
+              art: ZadArt.icon(ZadIconArt.sprout, size: 64),
               title: l.patternLearningTitle,
               message: l.patternLearningMessage,
             ),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => _Message(
+            child: ZadArtLoading(art: ZadArt.icon(ZadIconArt.chart, size: 64)),
+          ),
         },
       ),
     );
@@ -106,26 +116,32 @@ class _Body extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(ZadSpacing.gutter),
       children: <Widget>[
+        Center(
+          child: ZadSheetHero(art: ZadArt.icon(ZadIconArt.chart, size: 64)),
+        ),
+        const SizedBox(height: ZadSpacing.md),
         if (weekly != null) ...<Widget>[
-          ZadCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  l.patternWeekly,
-                  style: ZadType.labelMedium.copyWith(
-                    color: ZadColors.inkMuted,
+          ZadScene(
+            child: ZadCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l.patternWeekly,
+                    style: ZadType.labelMedium.copyWith(
+                      color: ZadColors.inkMuted,
+                    ),
                   ),
-                ),
-                const SizedBox(height: ZadSpacing.xs),
-                Text(
-                  '${NumberFormat('#,##0', 'en').format(weekly)} $currency'
-                      .trim(),
-                  style: ZadType.headlineMedium.copyWith(
-                    color: ZadColors.green700,
+                  const SizedBox(height: ZadSpacing.xs),
+                  Text(
+                    '${NumberFormat('#,##0', 'en').format(weekly)} $currency'
+                        .trim(),
+                    style: ZadType.headlineMedium.copyWith(
+                      color: ZadColors.green700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: ZadSpacing.xl),
@@ -136,10 +152,7 @@ class _Body extends ConsumerWidget {
             children: <Widget>[
               for (final s in p.stores)
                 ListTile(
-                  leading: const Icon(
-                    ZadIcons.store,
-                    color: ZadColors.green700,
-                  ),
+                  leading: ZadArt.icon(ZadIconArt.store, size: 32),
                   title: Text(s.store, style: ZadType.titleSmall),
                   subtitle: Text(
                     l.patternStoreLine('${s.visits}', '${s.share}'),
@@ -346,6 +359,10 @@ class _CycleDialogState extends State<_CycleDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      icon: ZadSheetHero.compactIn(context)
+          ? null
+          : ZadHeroArt(art: ZadArt.icon(ZadIconArt.repeat, size: 64), size: 72),
+      scrollable: true,
       title: Text(l.patternEditTitle(widget.item)),
       content: TextField(
         controller: widget.field,
