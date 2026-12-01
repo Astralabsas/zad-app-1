@@ -529,6 +529,8 @@ export interface AskedThisMorning {
   tool?: string;
   /** عرض الهدية (occasions.ts): لمين، المبلغ، العملة، ويوم المناسبة YYYY-MM-DD. */
   for?: string;
+  /** موجود لو العرض لذكرى جواز؛ غايب = عيد ميلاد. */
+  occasion?: "anniversary";
   amount?: number;
   currency?: string;
   deadline?: string;
@@ -554,12 +556,13 @@ export function askedThisMorning(
   const facts = (row.facts ?? {}) as Record<string, unknown>;
   const question = typeof facts.daily_question === "string" ? facts.daily_question.trim() : "";
   if (!question) return null;
-  const gift = facts.gift_offer as { for?: unknown; amount?: unknown; currency?: unknown; deadline?: unknown } | undefined;
+  const gift = facts.gift_offer as { for?: unknown; occasion?: unknown; amount?: unknown; currency?: unknown; deadline?: unknown } | undefined;
   if (facts.daily_question_kind === "gift" && gift && typeof gift === "object") {
     return {
       question,
       kind: "gift",
       ...(typeof gift.for === "string" ? { for: gift.for } : {}),
+      ...(gift.occasion === "anniversary" ? { occasion: gift.occasion } : {}),
       ...(typeof gift.amount === "number" ? { amount: gift.amount } : {}),
       ...(typeof gift.currency === "string" ? { currency: gift.currency } : {}),
       ...(typeof gift.deadline === "string" ? { deadline: gift.deadline } : {}),

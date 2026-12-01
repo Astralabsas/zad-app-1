@@ -8756,4 +8756,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyLoading => 'Loading your family\'s data…';
+
+  @override
+  String get morningDigestTitle => 'Morning digest';
+
+  @override
+  String get morningDigestToday => 'Today';
+
+  @override
+  String get morningDigestYesterday => 'Yesterday';
 }

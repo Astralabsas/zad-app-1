@@ -7944,5 +7944,17 @@
   "familyLoading": "بنجيب بيانات العيلة…",
   "@familyLoading": {
     "description": "Family tabs, while the first read is out"
+  },
+  "morningDigestTitle": "موجز الصبح",
+  "@morningDigestTitle": {
+    "description": "Family screen: heading of the member's morning digest card."
+  },
+  "morningDigestToday": "النهارده",
+  "@morningDigestToday": {
+    "description": "Morning digest card: the digest is today's."
+  },
+  "morningDigestYesterday": "امبارح",
+  "@morningDigestYesterday": {
+    "description": "Morning digest card: the digest is yesterday's."
   }
 }

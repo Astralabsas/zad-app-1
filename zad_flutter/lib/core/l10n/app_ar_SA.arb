@@ -1165,5 +1165,8 @@
   "proposalsLoading": "أشيّك على الطلبات",
   "proposalsLoadingHint": "لحظة وحدة.",
   "oblHeroLine": "سجّله مرة وزاد يذكّرك بموعده",
-  "familyLoading": "نجيب بيانات العيلة…"
+  "familyLoading": "نجيب بيانات العيلة…",
+  "morningDigestTitle": "موجز الصباح",
+  "morningDigestToday": "اليوم",
+  "morningDigestYesterday": "أمس"
 }

@@ -14293,6 +14293,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'بنجيب بيانات العيلة…'**
   String get familyLoading;
+
+  /// Family screen: heading of the member's morning digest card.
+  ///
+  /// In ar, this message translates to:
+  /// **'موجز الصبح'**
+  String get morningDigestTitle;
+
+  /// Morning digest card: the digest is today's.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get morningDigestToday;
+
+  /// Morning digest card: the digest is yesterday's.
+  ///
+  /// In ar, this message translates to:
+  /// **'امبارح'**
+  String get morningDigestYesterday;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
