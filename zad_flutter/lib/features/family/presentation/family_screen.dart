@@ -25,6 +25,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_chat_header.dart';
 import 'package:zad/features/family/presentation/family_chat_tab.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
+import 'package:zad/features/family/presentation/family_lounge_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
 import 'package:zad/features/family/presentation/family_tabs.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -501,6 +502,12 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
             child: Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
               child: chips,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: FamilyLoungeCard(
+              showFinancials: widget.showFinancials,
+              onTab: (i) => setState(() => _tab = i),
             ),
           ),
           SliverPadding(

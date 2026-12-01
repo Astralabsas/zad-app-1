@@ -8000,5 +8000,29 @@
   "adOrPremiumSubscribe": "اشترك بريميوم",
   "@adOrPremiumSubscribe": {
     "description": "The plans button beside the watch-an-ad button, for a free customer."
+  },
+  "familyLoungeTitle": "صالة البيت",
+  "@familyLoungeTitle": {
+    "description": "Family screen: title of the living-room card."
+  },
+  "familyLoungeInventory": "أصناف في المخزن",
+  "@familyLoungeInventory": {
+    "description": "Living-room card: count of shared pantry items."
+  },
+  "familyLoungeMedicines": "أدوية ظاهرة ليك",
+  "@familyLoungeMedicines": {
+    "description": "Living-room card: count of medicines the viewer may see."
+  },
+  "familyLoungeChores": "مهام مفتوحة",
+  "@familyLoungeChores": {
+    "description": "Living-room card: count of unfinished chores."
+  },
+  "familyLoungeAdults": "الكبار في البيت",
+  "@familyLoungeAdults": {
+    "description": "Living-room card: count of adults in the family."
+  },
+  "familyLoungeBudget": "إجمالي ميزانية العيلة",
+  "@familyLoungeBudget": {
+    "description": "Living-room card: the family budget total, adults only."
   }
 }

@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/generated/zad_views.g.dart'
     show ZadHomeView, ZadHouseView, ZadMoneyView;
+import 'package:zad/shared/worlds/domain/family_home.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/domain/world_view.dart';
 
@@ -143,6 +144,16 @@ final FutureProvider<FamilyRoster?> familyRosterProvider =
       return FamilyRoster.tryParse(raw);
     });
 
+/// `zad_view_family_home()`; null on any failure or `ok: false` — the family
+/// screen then shows no living-room card.
+final FutureProvider<FamilyHome?> familyHomeProvider =
+    FutureProvider.autoDispose<FamilyHome?>((ref) async {
+      final raw = await ref
+          .watch(worldViewsRepositoryProvider)
+          .fetch('zad_view_family_home');
+      return FamilyHome.tryParse(raw);
+    });
+
 /// `zad_view_family(p_member_id)`; null on any failure or `ok: false`.
 final FutureProviderFamily<WorldView?, String> memberViewProvider =
     FutureProvider.autoDispose.family<WorldView?, String>((
@@ -167,5 +178,6 @@ void refreshWorldViews(WidgetRef ref) {
     ..invalidate(moneyViewProvider)
     ..invalidate(homeViewProvider)
     ..invalidate(houseViewProvider)
-    ..invalidate(familyRosterProvider);
+    ..invalidate(familyRosterProvider)
+    ..invalidate(familyHomeProvider);
 }

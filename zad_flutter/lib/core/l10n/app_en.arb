@@ -3649,5 +3649,11 @@
   "morningDigestTitle": "Morning digest",
   "morningDigestToday": "Today",
   "morningDigestYesterday": "Yesterday",
-  "adOrPremiumSubscribe": "Go Premium"
+  "adOrPremiumSubscribe": "Go Premium",
+  "familyLoungeTitle": "Family living room",
+  "familyLoungeInventory": "Pantry items",
+  "familyLoungeMedicines": "Medicines you can see",
+  "familyLoungeChores": "Open chores",
+  "familyLoungeAdults": "Adults at home",
+  "familyLoungeBudget": "Family budget total"
 }

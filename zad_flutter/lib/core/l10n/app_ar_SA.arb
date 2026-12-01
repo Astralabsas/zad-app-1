@@ -1178,5 +1178,11 @@
   "morningDigestTitle": "موجز الصباح",
   "morningDigestToday": "اليوم",
   "morningDigestYesterday": "أمس",
-  "adOrPremiumSubscribe": "اشترك بريميوم"
+  "adOrPremiumSubscribe": "اشترك بريميوم",
+  "familyLoungeTitle": "صالة البيت",
+  "familyLoungeInventory": "أصناف في المخزون",
+  "familyLoungeMedicines": "أدوية ظاهرة لك",
+  "familyLoungeChores": "مهام مفتوحة",
+  "familyLoungeAdults": "الكبار في البيت",
+  "familyLoungeBudget": "إجمالي ميزانية العائلة"
 }
