@@ -10,11 +10,13 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/components/zad_pulses.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -31,6 +33,7 @@ import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/companion/domain/pet_stories.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
@@ -70,11 +73,15 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
     this.size = 56,
     this.bubbleAbove = false,
     this.onOpenVoice,
+    this.gaze = Offset.zero,
     super.key,
   });
 
   /// Its box.
   final double size;
+
+  /// Where its eyes look, each axis -1..1; zero faces the customer.
+  final Offset gaze;
 
   /// The bubble opens above it (floating over the bar) instead of below.
   final bool bubbleAbove;
@@ -133,6 +140,9 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
   /// The bubble up now is the first-mic one: a tap opens the mic.
   bool _micHint = false;
 
+  /// Waiting for another speaker to finish before saying something unprompted.
+  Timer? _later;
+
   @override
   void initState() {
     super.initState();
@@ -150,6 +160,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _hide?.cancel();
     _burstEnd?.cancel();
     _bubbleReadTimer?.cancel();
+    _later?.cancel();
     _life.dispose();
     _hop.dispose();
     super.dispose();
@@ -232,6 +243,12 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     // Back in the app: the reminder moves to the next real need.
     unawaited(ref.read(localRemindersProvider).syncCompanionCare(care));
     if (care == null) return;
+    // Zado in the scene is speaking: one voice at a time.
+    if (ref.read(zadFourthWallProvider).takenFrom(this)) {
+      _later?.cancel();
+      _later = Timer(ZadFourthWall.lineTime, _onShown);
+      return;
+    }
     final now = ref.read(petClockProvider)();
     final away = _awayAndMark(now);
     if (_sayMicHint(now)) return;
@@ -250,12 +267,14 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
           l10n: l10n,
           away: away,
           reducedMotion: reduced,
+          speaker: this,
         ) ??
         wall.lineFor(
           FourthWallEvent.clockHour,
           l10n: l10n,
           hour: hour,
           reducedMotion: reduced,
+          speaker: this,
         );
     final story = aside ?? _story(now);
     if (story != null) {
@@ -288,7 +307,22 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     return true;
   }
 
+  /// The engine's line for [event], for this pet to [_say]; null while it is
+  /// held back, while the pet is already talking, or with reduced motion.
+  String? _asideFor(FourthWallEvent event) {
+    if (!mounted || _bubble.isShowing) return null;
+    return ref
+        .read(zadFourthWallProvider)
+        .lineFor(
+          event,
+          l10n: context.l10n,
+          reducedMotion: MediaQuery.disableAnimationsOf(context),
+          speaker: this,
+        );
+  }
+
   void _say(String line, {bool mic = false}) {
+    ref.read(zadFourthWallProvider).hold(this);
     _micHint = mic;
     _bubbleRead = false;
     _bubbleReadTimer?.cancel();
@@ -318,6 +352,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
           l10n: context.l10n,
           count: _burst,
           reducedMotion: MediaQuery.disableAnimationsOf(context),
+          speaker: this,
         );
     if (poked == null && _burst >= tapBurstMin) {
       // Still poking, but Zado is holding his tongue (gap, cap, or off): it
@@ -345,6 +380,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
       return;
     }
     unawaited(HapticFeedback.selectionClick());
+    // While Zado in the scene is talking, the pet only hops.
+    if (ref.read(zadFourthWallProvider).takenFrom(this)) {
+      _hop.forward(from: 0);
+      return;
+    }
     playPetSound(
       mood == CompanionState.sad ? PetSound.whimper : PetSound.babble,
     );
@@ -469,6 +509,8 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
                 child: CompanionOrb(
                   state: mood,
                   size: widget.size,
+                  animated: !MediaQuery.disableAnimationsOf(context),
+                  gaze: widget.gaze,
                   onTap: () => _poke(mood),
                 ),
               ),
@@ -477,15 +519,19 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
                   top: -2,
                   end: -4,
                   child: IgnorePointer(
-                    child: ZadDotPulse(
-                      child: Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: BoxDecoration(
-                          color: ZadColors.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: ZadColors.outline),
+                    // The pulse holds still with reduced motion.
+                    child: TickerMode(
+                      enabled: !MediaQuery.disableAnimationsOf(context),
+                      child: ZadDotPulse(
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: ZadColors.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: ZadColors.outline),
+                          ),
+                          child: ZadAnimIcon(badge, size: 14),
                         ),
-                        child: ZadAnimIcon(badge, size: 14),
                       ),
                     ),
                   ),
@@ -511,6 +557,13 @@ Color _moodGlow(CompanionState mood) => switch (mood) {
 /// lives anywhere in it: dragged with a finger, it leans into the move and
 /// lands with a hop, and stays where it was left — next launch too. A glow
 /// in its mood's colour breathes under it, and it bobs while it waits.
+///
+/// It knows the customer is there (owner, 2026-12-01): its eyes go to where
+/// the screen is touched, after a quiet while it knocks on the glass or hides
+/// at the side and comes back, and it remarks on being moved and on a
+/// transaction just logged. Every remark and the move that goes with it come
+/// from `ZadFourthWall`, so they are throttled and off in kids mode, with the
+/// setting off and with reduced motion.
 class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Creates it.
   const new({this.size = 92, this.onOpenVoice, super.key});
@@ -524,6 +577,9 @@ class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Where it was left, as fractions of the box (device box key).
   static const String positionKey = 'pet_float_position';
 
+  /// A screen untouched this long gets a knock or a hide-and-seek.
+  static const Duration idleAfter = Duration(seconds: 40);
+
   @override
   ConsumerState<CompanionFloatingPet> createState() =>
       _CompanionFloatingPetState();
@@ -534,7 +590,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   late final AnimationController _bob = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2200),
-  )..repeat(reverse: true);
+  );
   late final AnimationController _hop = AnimationController(
     vsync: this,
     duration: ZadDuration.settle,
@@ -549,9 +605,107 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   double _lean = 0;
   bool _dragging = false;
 
+  final GlobalKey<_CompanionHeaderPetState> _pet =
+      GlobalKey<_CompanionHeaderPetState>();
+
+  /// The knock or the hide, once through.
+  late final AnimationController _act = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+  bool _hiding = false;
+  bool _hideNext = false;
+  Timer? _idle;
+  Timer? _lookBack;
+  Timer? _remark;
+  Offset _gaze = Offset.zero;
+
+  /// Whether it may act alive at all (the engine's own switches).
+  bool get _awake =>
+      !MediaQuery.disableAnimationsOf(context) &&
+      ref.read(fourthWallEnabledProvider) &&
+      !ref.read(kidsModeActiveProvider);
+
+  /// Home is what the customer sees: nothing is open over it.
+  bool get _inView => ModalRoute.of(context)?.isCurrent ?? true;
+
+  void _armIdle() {
+    _idle?.cancel();
+    if (!ZadIdleMotion.loops || !_awake) return;
+    _idle = Timer(CompanionFloatingPet.idleAfter, _onIdle);
+  }
+
+  void _onIdle() {
+    if (!mounted) return;
+    if (_awake && _inView && !_dragging) {
+      final hide = _hideNext;
+      final pet = _pet.currentState;
+      final line = pet?._asideFor(
+        hide ? FourthWallEvent.peek : FourthWallEvent.longIdle,
+      );
+      if (pet != null && line != null) {
+        _hideNext = !hide;
+        _hiding = hide;
+        unawaited(HapticFeedback.lightImpact());
+        // Back from hiding first, then the word; a knock talks as it knocks.
+        if (!hide) pet._say(line);
+        unawaited(
+          _act.forward(from: 0).then((_) {
+            if (mounted && hide) pet._say(line);
+          }),
+        );
+      }
+    }
+    _armIdle();
+  }
+
+  /// Every touch anywhere: the eyes follow it, and the quiet starts over.
+  /// It only watches; the touch goes where it was going.
+  void _onPointer(PointerEvent event) {
+    if (event is! PointerDownEvent || !mounted) return;
+    _armIdle();
+    if (!_awake || !_inView) return;
+    final box = _pet.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final to = event.position - box.localToGlobal(box.size.center(Offset.zero));
+    setState(() {
+      _gaze = Offset(
+        (to.dx / 120).clamp(-1.0, 1.0),
+        (to.dy / 120).clamp(-1.0, 1.0),
+      );
+    });
+    _lookBack?.cancel();
+    _lookBack = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _gaze = Offset.zero);
+    });
+  }
+
+  /// A row this phone has just written: a word once its sheet has closed.
+  void _onRows(TransactionsView? before, TransactionsView now) {
+    if (before == null) return;
+    final seen = <String>{for (final r in before.rows) r.id};
+    if (!now.rows.any((r) => r.isPending && !seen.contains(r.id))) return;
+    _remark?.cancel();
+    _remark = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted || !_awake || !_inView) return;
+      final pet = _pet.currentState;
+      final line = pet?._asideFor(FourthWallEvent.spendLogged);
+      if (line != null) pet!._say(line);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    try {
+      ref.listenManual<TransactionsView>(
+        transactionsControllerProvider,
+        _onRows,
+      );
+    } on Object catch (e) {
+      debugPrint('[pet] no transactions to watch: $e');
+    }
     try {
       final raw = ref
           .read(localStoreProvider)
@@ -571,7 +725,30 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Still with reduced motion (and in tests, ZadIdleMotion).
+    if (MediaQuery.disableAnimationsOf(context) || !ZadIdleMotion.loops) {
+      _bob
+        ..stop()
+        ..value = 0.5;
+    } else if (!_bob.isAnimating) {
+      _bob.repeat(reverse: true);
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _gaze = Offset.zero;
+      _act.value = 0;
+    }
+    _armIdle();
+  }
+
+  @override
   void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    _idle?.cancel();
+    _lookBack?.cancel();
+    _remark?.cancel();
+    _act.dispose();
     _bob.dispose();
     _hop.dispose();
     super.dispose();
@@ -590,12 +767,15 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   }
 
   void _drop() {
+    if (!_dragging) return;
+    final moved = _pet.currentState?._asideFor(FourthWallEvent.petMoved);
+    if (moved != null) _pet.currentState!._say(moved);
     setState(() {
       _dragging = false;
       _lean = 0;
     });
     unawaited(HapticFeedback.lightImpact());
-    _hop.forward(from: 0);
+    if (!MediaQuery.disableAnimationsOf(context)) _hop.forward(from: 0);
     try {
       unawaited(
         ref
@@ -642,7 +822,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                   onPanEnd: (_) => _drop(),
                   onPanCancel: _drop,
                   child: AnimatedBuilder(
-                    animation: Listenable.merge(<Listenable>[_bob, _hop]),
+                    animation: Listenable.merge(<Listenable>[_bob, _hop, _act]),
                     builder: (_, child) {
                       final bob = _dragging
                           ? 0.0
@@ -650,6 +830,16 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                       // A hop on landing: up and back, a small squash.
                       final hop = math.sin(_hop.value * math.pi);
                       final breathe = 0.85 + 0.15 * _bob.value;
+                      final t = _act.value;
+                      // Two knocks: twice up against the glass.
+                      final knock = _hiding
+                          ? 0.0
+                          : math.max(0, math.sin(t * math.pi * 4)).toDouble();
+                      // Out past the nearer side, a beat, and back.
+                      final gone = _hiding
+                          ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
+                          : 0.0;
+                      final aside = (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
                       return Stack(
                         alignment: Alignment.center,
                         clipBehavior: Clip.none,
@@ -677,11 +867,14 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                             ),
                           ),
                           Transform.translate(
-                            offset: Offset(0, bob - 18 * hop),
+                            key: const ValueKey<String>('pet-floating-body'),
+                            offset: Offset(aside, bob - 18 * hop),
                             child: Transform.rotate(
                               angle: _lean,
                               child: Transform.scale(
-                                scale: _dragging ? 1.12 : 1 + 0.06 * hop,
+                                scale: _dragging
+                                    ? 1.12
+                                    : 1 + 0.06 * hop + 0.22 * knock,
                                 child: child,
                               ),
                             ),
@@ -690,6 +883,8 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                       );
                     },
                     child: CompanionHeaderPet(
+                      key: _pet,
+                      gaze: _gaze,
                       size: widget.size,
                       bubbleAbove: true,
                       onOpenVoice: widget.onOpenVoice,

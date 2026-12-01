@@ -1,6 +1,6 @@
-// «اشتري اللي ناقصك» (E19): needs, SHEIN picks and shops near you in one
-// picture-led block. Fakes only: pantry, the picks RPC, the nearby snapshot,
-// the item photos and the openers.
+// «اشتري اللي ناقصك» (E19) and SHEIN's own bar under it: needs and shops
+// near you in one picture-led block, the picks on their own. Fakes only:
+// pantry, the picks RPC, the nearby snapshot, the item photos and the openers.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,7 +140,11 @@ void main() {
             home: const Directionality(
               textDirection: TextDirection.rtl,
               child: Scaffold(
-                body: SingleChildScrollView(child: HomeShopBlock()),
+                body: SingleChildScrollView(
+                  child: Column(
+                    children: <Widget>[HomeSheinStrip(), HomeShopBlock()],
+                  ),
+                ),
               ),
             ),
           ),
@@ -150,7 +154,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('needs, SHEIN picks and shops sit in one block', (tester) async {
+  testWidgets('needs and shops sit in one block, SHEIN in its own bar', (
+    tester,
+  ) async {
     await pump(
       tester,
       pantry: _short,
@@ -163,18 +169,25 @@ void main() {
     expect(find.text('رز'), findsOneWidget);
     expect(find.text('خلص'), findsOneWidget);
     expect(find.text('قرب يخلص'), findsOneWidget);
-    // The SHEIN pick with its price chip.
-    expect(find.text('فستان 1'), findsOneWidget);
-    expect(find.text('99 EGP'), findsOneWidget);
+    // The SHEIN pick with its price, in its own bar, not at the end of the
+    // needs row.
+    for (final t in <String>['فستان 1', '99 EGP']) {
+      expect(
+        find.descendant(
+          of: find.byType(HomeSheinStrip),
+          matching: find.text(t),
+        ),
+        findsOneWidget,
+      );
+    }
     // Shops near you, as cards.
     expect(find.text('جنبك'), findsOneWidget);
     expect(find.text('خير زمان'), findsOneWidget);
     expect(find.text('العزبي'), findsOneWidget);
     expect(find.text('ماركت'), findsOneWidget);
     expect(find.text('صيدلية'), findsOneWidget);
-    // One block, not three: the old strips' own titles are gone.
     expect(find.text('تسوق من أمازون'), findsNothing);
-    expect(find.text('تسوق من SHEIN'), findsNothing);
+    expect(find.text('تسوق من SHEIN'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -194,11 +207,46 @@ void main() {
     tester,
   ) async {
     await pump(tester, picks: <Object?>[_pick('7', 'needed')]);
-    await tester.tap(find.text('فستان 7'));
+    await tester.tap(find.text('عرض المنتج'));
     await tester.pump();
     expect(shein, <String>['https://onelink.shein.com/1/7']);
     expect(amazon, isEmpty);
-    expect(clicks, <String>['shein_$kShopBlockSource']);
+    expect(clicks, <String>[kSheinBarSource]);
+  });
+
+  testWidgets('a pick with no photo is drawn, never dropped, and the ones '
+      'with a photo lead', (tester) async {
+    await pump(
+      tester,
+      picks: <Object?>[
+        _pick('bare', 'needed')..['image_url'] = null,
+        _pick('shot', 'trending'),
+      ],
+    );
+    expect(find.text('فستان bare'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('shein-pick-art')), findsWidgets);
+    // Right to left: the first card is the rightmost one.
+    expect(
+      tester.getCenter(find.text('فستان shot')).dx,
+      greaterThan(tester.getCenter(find.text('فستان bare')).dx),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the SHEIN bar fits 360x640 at 1.3 text', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pump(
+      tester,
+      picks: <Object?>[
+        _pick('1', 'needed')..['image_url'] = '',
+        _pick('2', 'trending'),
+      ],
+    );
+    expect(find.text('عرض المنتج'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('cards are at least 44dp and show a drawing, not a blank', (
@@ -238,10 +286,10 @@ void main() {
     expect(amazon.single, startsWith('https://www.amazon.eg/deals?tag='));
   });
 
-  testWidgets('a failed picks call leaves the needs alone', (tester) async {
+  testWidgets('no picks: no SHEIN bar, the needs stay', (tester) async {
     await pump(tester, pantry: _short);
     expect(find.text('بيض'), findsOneWidget);
-    expect(find.text('فستان 1'), findsNothing);
+    expect(find.text('تسوق من SHEIN'), findsNothing);
   });
 
   testWidgets('with reduced motion everything is in place at once', (

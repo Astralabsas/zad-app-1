@@ -49,6 +49,25 @@ void main() {
     expect(tap(w), isNotNull);
   });
 
+  test('one voice at a time: a speaker holds the others for a line', () {
+    final w = make();
+    final pet = Object();
+    w.hold(pet);
+    expect(w.takenFrom(null), isTrue);
+    expect(w.takenFrom(pet), isFalse);
+    expect(tap(w), isNull);
+    expect(
+      w.lineFor(FourthWallEvent.petMoved, l10n: l10n, speaker: pet),
+      isNotNull,
+    );
+    now = now.add(ZadFourthWall.lineTime);
+    expect(w.takenFrom(null), isFalse);
+    // The scene's own line holds the pet the same way.
+    now = now.add(ZadFourthWall.minGap);
+    expect(tap(w), isNotNull);
+    expect(w.takenFrom(pet), isTrue);
+  });
+
   test('max three a session, across events', () {
     final w = make();
     for (var i = 0; i < 3; i++) {

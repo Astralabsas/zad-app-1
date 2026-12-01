@@ -8289,6 +8289,38 @@ class ZadL10nEn extends ZadL10n {
   String get fourthWallDawn3 => 'An early morning, I am ready if you are.';
 
   @override
+  String get fourthWallPeek1 =>
+      'Boo! I was hiding behind the edge of the screen.';
+
+  @override
+  String get fourthWallPeek2 => 'Looking for me? Right here.';
+
+  @override
+  String get fourthWallPeek3 =>
+      'Back from behind the screen, and you are still here.';
+
+  @override
+  String get fourthWallPetMoved1 => 'Here? Fine, the view is better from here.';
+
+  @override
+  String get fourthWallPetMoved2 => 'Moving me? Warn me first.';
+
+  @override
+  String get fourthWallPetMoved3 => 'Okay, I will sit here and watch you.';
+
+  @override
+  String get fourthWallSpendLogged1 =>
+      'I saw you log that, the numbers are straight.';
+
+  @override
+  String get fourthWallSpendLogged2 =>
+      'Logged right in front of me, well done.';
+
+  @override
+  String get fourthWallSpendLogged3 =>
+      'Every entry helps me know your home better.';
+
+  @override
   String fourthWallPaywall1(String name) {
     return 'I see you looking at the prices, take your time.';
   }
@@ -8641,7 +8673,7 @@ class ZadL10nEn extends ZadL10n {
   String get shopTitle => 'Buy what you\'re missing';
 
   @override
-  String get shopSub => 'From Amazon, SHEIN and shops near you, in one tap';
+  String get shopSub => 'From Amazon and shops near you, in one tap';
 
   @override
   String get shopOrder => 'Order it';

@@ -3432,6 +3432,15 @@
   "@fourthWallDawn3": {
     "description": "Zado breaking the fourth wall: Dawn, variant 3."
   },
+  "fourthWallPeek1": "Boo! I was hiding behind the edge of the screen.",
+  "fourthWallPeek2": "Looking for me? Right here.",
+  "fourthWallPeek3": "Back from behind the screen, and you are still here.",
+  "fourthWallPetMoved1": "Here? Fine, the view is better from here.",
+  "fourthWallPetMoved2": "Moving me? Warn me first.",
+  "fourthWallPetMoved3": "Okay, I will sit here and watch you.",
+  "fourthWallSpendLogged1": "I saw you log that, the numbers are straight.",
+  "fourthWallSpendLogged2": "Logged right in front of me, well done.",
+  "fourthWallSpendLogged3": "Every entry helps me know your home better.",
   "fourthWallPaywall1": "I see you looking at the prices, take your time.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",
@@ -3609,7 +3618,7 @@
     "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
   },
   "shopTitle": "Buy what you're missing",
-  "shopSub": "From Amazon, SHEIN and shops near you, in one tap",
+  "shopSub": "From Amazon and shops near you, in one tap",
   "shopOrder": "Order it",
   "shopNearbyTitle": "Near you",
   "shopKindMarket": "Market",

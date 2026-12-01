@@ -1,19 +1,34 @@
-/// SHEIN picks for the merged shopping block (home_shop_block.dart): the
-/// server's picks (trending and what the home needs).
+/// «تسوق من SHEIN» on Home: its own bar of the server's picks (trending and
+/// what the home needs).
 ///
 /// No business logic here: `zad_shein_picks(p_limit)` orders the picks and
-/// chooses the country; this only shows them. Fail-soft like world_views.dart:
+/// chooses the country and the link; this shows them, the ones with a photo
+/// first, and a drawing where there is none. Fail-soft like world_views.dart:
 /// a failed, empty or `ok: false` answer renders nothing at all.
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/design/components/zad_network_image.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/data/shein_app.dart';
+import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// How many picks the strip asks the server for.
 const int kSheinPicksAsked = 10;
+
+/// Where a click from the bar is recorded.
+const String kSheinBarSource = 'shein_home_bar';
 
 /// One pick, as `zad_shein_picks` returns it.
 class SheinPick {
@@ -86,11 +101,12 @@ final FutureProvider<List<SheinPick>> sheinPicksProvider =
       if (raw is! Map || raw['ok'] != true) return const <SheinPick>[];
       final items = raw['items'];
       if (items is! List) return const <SheinPick>[];
-      // A pick with no picture is a blue-basket placeholder card, so it is
-      // not shown (owner, 2026-11-29): the seeded rows have no image.
+      final picks = <SheinPick>[for (final i in items) ?SheinPick.fromJson(i)];
+      // The ones with a photo lead, each group in the server's order; the rest
+      // are drawn from the art kit, never dropped (owner, 2026-12-01).
       return <SheinPick>[
-        for (final i in items)
-          if (SheinPick.fromJson(i) case final p? when p.imageUrl.isNotEmpty) p,
+        ...picks.where((p) => p.imageUrl.isNotEmpty),
+        ...picks.where((p) => p.imageUrl.isEmpty),
       ];
     });
 
@@ -129,3 +145,180 @@ Future<bool> _launch(Uri uri, LaunchMode mode) => launchUrl(uri, mode: mode);
 
 /// How picks open; a test overrides it to see which URL was asked for.
 final sheinOpenerProvider = Provider<SheinOpener>((ref) => openSheinPick);
+
+/// The bar. Nothing when there are no picks, or in وضع الطوارئ.
+class HomeSheinStrip extends ConsumerWidget {
+  /// Creates the bar.
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // وضع الطوارئ: no buying suggestions at all.
+    if (ref.watch(modesControllerProvider.select((v) => v.broke != null))) {
+      return const SizedBox.shrink();
+    }
+    final picks = ref.watch(sheinPicksProvider).value ?? const <SheinPick>[];
+    if (picks.isEmpty) return const SizedBox.shrink();
+    final open = ref.watch(sheinOpenerProvider);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ZadColors.surface,
+          borderRadius: BorderRadius.circular(ZadRadii.card),
+          border: Border.all(color: ZadColors.outline.withValues(alpha: 0.4)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: ZadSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        ZadArt.icon(ZadIconArt.cart, size: 22),
+                        const SizedBox(width: ZadSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            context.l10n.sheinBarTitle,
+                            style: ZadType.titleMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: ZadSpacing.xs),
+                    Text(
+                      context.l10n.sheinBarSub,
+                      style: ZadType.bodySmall.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      for (var i = 0; i < picks.length; i++) ...<Widget>[
+                        if (i > 0) const SizedBox(width: ZadSpacing.sm),
+                        _PickCard(
+                          pick: picks[i],
+                          onOpen: () {
+                            logShopClick(ref, kSheinBarSource);
+                            unawaited(open(picks[i]));
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PickCard extends StatelessWidget {
+  const new({required this.pick, required this.onOpen});
+
+  final SheinPick pick;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final needed = pick.reason == 'needed';
+    final reason = switch (pick.reason) {
+      'needed' => context.l10n.sheinBarNeeded,
+      'trending' => context.l10n.sheinBarTrending,
+      _ => '',
+    };
+    final price = '${pick.price} ${pick.currency}'.trim();
+    // No photo (or none that loads): the art-kit drawing on its own ground.
+    final fallback = ColoredBox(
+      key: const ValueKey<String>('shein-pick-art'),
+      color: ZadColors.mint50,
+      child: Center(child: ZadArt.icon(ZadIconArt.cart, size: 56)),
+    );
+    return SizedBox(
+      width: 148,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ZadColors.surfaceLow,
+          borderRadius: BorderRadius.circular(ZadRadii.card),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(ZadSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(ZadRadii.chip),
+                child: SizedBox(
+                  width: 124,
+                  height: 84,
+                  child: pick.imageUrl.isEmpty
+                      ? fallback
+                      : ZadNetworkImage(
+                          pick.imageUrl,
+                          fallback: fallback,
+                          fit: BoxFit.cover,
+                          width: 124,
+                          height: 84,
+                        ),
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.sm),
+              Text(
+                pick.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: ZadType.bodyMedium.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (price.isNotEmpty) Text(price, style: ZadType.labelSmall),
+              if (reason.isNotEmpty)
+                Text(
+                  reason,
+                  style: ZadType.labelSmall.copyWith(
+                    color: needed
+                        ? ZadColors.terracottaRust
+                        : ZadColors.inkMuted,
+                  ),
+                ),
+              const Spacer(),
+              const SizedBox(height: ZadSpacing.sm),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.tonal(
+                  onPressed: onOpen,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ZadSpacing.sm,
+                    ),
+                  ),
+                  child: Text(context.l10n.sheinBarOpen),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
