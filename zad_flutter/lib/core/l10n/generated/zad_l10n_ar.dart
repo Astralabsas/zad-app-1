@@ -7084,7 +7084,41 @@ class ZadL10nAr extends ZadL10n {
   String get familyJoinPasteLink => 'عندك رابط دعوة؟ افتح نافذة الانضمام';
 
   @override
-  String get familyTabChat => 'الشات';
+  String get familyChatCardTitle => 'شات العيلة';
+
+  @override
+  String get familyChatCardEmpty => 'ابدأ أول رسالة لعيلتك';
+
+  @override
+  String get familyChatCardYou => 'إنت';
+
+  @override
+  String get familyChatCardMedia => 'مرفق';
+
+  @override
+  String familyChatCardTyping(String name) {
+    return '$name بيكتب…';
+  }
+
+  @override
+  String familyChatOnlineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متصلين دلوقتي',
+      one: 'واحد متصل دلوقتي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyAddTitle => 'ضيف حد للعيلة';
+
+  @override
+  String get familyAddLabel => 'إضافة';
+
+  @override
+  String get familySectionsTitle => 'أقسام العيلة';
 
   @override
   String get familyTabTasks => 'المهام';
@@ -7100,9 +7134,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyTabGoals => 'الأهداف';
-
-  @override
-  String get familyMoreTitle => 'كمان للعيلة';
 
   @override
   String get familyToolSavings => 'صناديق التجميع';

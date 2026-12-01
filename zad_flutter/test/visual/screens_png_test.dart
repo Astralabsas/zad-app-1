@@ -215,24 +215,37 @@ void main() {
     await dismissSheet();
     bar().onNavigate(ZadNavDestination.family);
     await dismissSheet();
+    // The whole home on a tall screen (scene, people, lounge, chat card and
+    // every tile), then back to the phone's size for the pages under it.
+    tester.view.physicalSize = const Size(1080, 4200);
+    await tester.pump(const Duration(milliseconds: 300));
     await shot('13_family');
-    // The roster lives under the «الأعضاء» chip.
-    await tester.tap(find.text('الأعضاء').first, warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 600));
-    await shot('13b_family_members');
-    final person = find.text('بابا');
-    if (person.evaluate().isEmpty) {
-      await tester.drag(
-        find.byType(Scrollable).last,
-        const Offset(0, -500),
-        warnIfMissed: false,
-      );
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    Future<void> back() async {
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
       await tester.pump(const Duration(milliseconds: 600));
     }
-    if (person.evaluate().isNotEmpty) {
-      await tester.tap(person.first, warnIfMissed: false);
-      await shot('14_member_card');
-    }
+
+    // The chat is a page of its own.
+    await tester.tap(find.byKey(const ValueKey<String>('family-chat-card')));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot('13c_family_chat');
+    await back();
+
+    // A person's card, from the stories row.
+    await tester.tap(find.text('بابا').first);
+    await shot('14_member_card');
+    await tester.tapAt(const Offset(180, 30));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    // The members page: the roster with its presence.
+    await tester.ensureVisible(find.text('الأعضاء'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('الأعضاء'));
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot('13b_family_members');
 
     // Unmount and let timers drain so the test ends clean.
     await tester.pumpWidget(const SizedBox());

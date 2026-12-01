@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_characters.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/world_status_card.dart';
@@ -39,7 +40,7 @@ String rosterLastSeenText(ZadL10n l, RosterMember m, DateTime now) {
   return l.wsLastSeen(ago);
 }
 
-/// The member's picture, their emoji, or their initial; with a presence dot
+/// The member's picture, emoji or app character; with a presence dot
 /// when [online] is given.
 class RosterAvatar extends StatelessWidget {
   /// Creates the avatar.
@@ -57,26 +58,27 @@ class RosterAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = member.avatar;
-    final initial = Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: ZadWorldColors.family.withValues(alpha: 0.85),
-      ),
-      child: Text(
-        a != null && !member.avatarIsUrl
-            ? a
-            : (member.name.characters.firstOrNull ?? '?').toUpperCase(),
-        key: const ValueKey<String>('roster-avatar-text'),
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-          fontSize: size * (a != null && !member.avatarIsUrl ? 0.5 : 0.4),
-        ),
-      ),
-    );
+    // Another picture: a photo (below), else their emoji, else their character.
+    final initial = a == null || member.avatarIsUrl
+        ? FamilyCharacter(member: member, size: size)
+        : Container(
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: ZadWorldColors.family.withValues(alpha: 0.85),
+            ),
+            child: Text(
+              a,
+              key: const ValueKey<String>('roster-avatar-text'),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: size * 0.5,
+              ),
+            ),
+          );
     final face = member.avatarIsUrl
         ? ClipOval(
             child: ZadNetworkImage(

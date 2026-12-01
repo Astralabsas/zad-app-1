@@ -174,7 +174,7 @@ void main() {
   ) async {
     await pump(
       tester,
-      const FamilyScreen(initialTab: 1),
+      const FamilyScreen(),
       InFamily(_family()),
       life: _life(),
     );
@@ -182,27 +182,20 @@ void main() {
     expect(find.text('عيلة بابا'), findsOneWidget);
     // 4 members, one money request waiting on the parent.
     expect(find.text('4 أفراد · طلب مصروف مستني قرارك'), findsOneWidget);
-    // The family card keeps its three named actions and the join door.
-    for (final t in <String>['دعوة', 'مشاركة', 'طوارئ']) {
+    // SOS is one tap away on the home; the people are stories, and the add
+    // circle opens the one sheet that holds the invite, the share and join.
+    expect(find.byTooltip('طوارئ'), findsOneWidget);
+    for (final name in <String>['بابا', 'ماما', 'يوسف', 'سارة']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    await tester.tap(find.text('إضافة'));
+    await tester.pumpAndSettle();
+    for (final t in <String>['دعوة', 'مشاركة', 'الانضمام للعائلة']) {
       expect(find.text(t), findsOneWidget);
     }
-    expect(find.text('تشتري عيش وبيض'), findsOneWidget);
   });
 
-  testWidgets('a child sees no request count and no money tools', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      const FamilyScreen(showFinancials: false, initialTab: 1),
-      InFamily(_family()),
-      life: _life(),
-    );
-    expect(find.text('4 أفراد · 3 مهام قدامكم'), findsOneWidget);
-    expect(find.text('كمان للعيلة'), findsNothing);
-  });
-
-  testWidgets('the chat keeps its composer docked under the messages', (
+  testWidgets('the sections are tiles that open pages, not tabs', (
     tester,
   ) async {
     await pump(
@@ -211,6 +204,54 @@ void main() {
       InFamily(_family()),
       life: _life(),
     );
+    expect(find.byType(ChoiceChip), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('المهام'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('المهام'));
+    await tester.pumpAndSettle();
+    expect(find.text('تشتري عيش وبيض'), findsOneWidget);
+  });
+
+  testWidgets('a deep link to a section opens its page over the home', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const FamilyScreen(initialTab: 1),
+      InFamily(_family()),
+      life: _life(),
+    );
+    expect(find.text('تشتري عيش وبيض'), findsOneWidget);
+  });
+
+  testWidgets('a child sees no request count and no money tools', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const FamilyScreen(showFinancials: false),
+      InFamily(_family()),
+      life: _life(),
+    );
+    expect(find.text('4 أفراد · 3 مهام قدامكم'), findsOneWidget);
+    expect(find.text('كمان للعيلة'), findsNothing);
+  });
+
+  testWidgets('the chat card opens the chat, composer docked at the bottom', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const FamilyScreen(),
+      InFamily(_family()),
+      life: _life(),
+    );
+    expect(find.byType(TextField), findsNothing, reason: 'no chat on the home');
+    await tester.tap(find.byKey(const ValueKey<String>('family-chat-card')));
+    await tester.pumpAndSettle();
     final field = find.byType(TextField);
     expect(field, findsOneWidget);
     final bottom = tester.getBottomLeft(field).dy;
@@ -219,7 +260,6 @@ void main() {
       greaterThan(tester.view.physicalSize.height / 2 * 0.8),
       reason: 'the composer is in the bottom of the screen',
     );
-    expect(find.byTooltip('طوارئ'), findsOneWidget, reason: 'SOS in header');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 51));
     await tester.pump(const Duration(seconds: 7));
@@ -230,7 +270,7 @@ void main() {
   testWidgets('screenshot: the family world', (tester) async {
     await pump(
       tester,
-      const FamilyScreen(initialTab: 1),
+      const FamilyScreen(),
       InFamily(_family()),
       life: _life(),
     );

@@ -9,6 +9,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_lounge_card.dart';
+import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
@@ -61,7 +62,7 @@ final Map<String, Object?> _minor = <String, Object?>{
 Finder _row(String key) => find.byKey(ValueKey<String>('lounge-$key'));
 
 void main() {
-  final tabs = <int>[];
+  final tabs = <FamilySection>[];
 
   Future<void> pump(
     WidgetTester tester,
@@ -95,7 +96,7 @@ void main() {
           ),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: FamilyLoungeCard(showFinancials: money, onTab: tabs.add),
+              child: FamilyLoungeCard(showFinancials: money, onOpen: tabs.add),
             ),
           ),
         ),
@@ -108,14 +109,8 @@ void main() {
   testWidgets('an adult sees every number and who was seen', (tester) async {
     await pump(tester, _adult);
     expect(tester.takeException(), isNull);
-    expect(find.text('بابا'), findsOneWidget);
-    expect(find.text('متصل دلوقتي'), findsOneWidget);
-    // A member with no sighting gets no dot and no line.
-    expect(
-      find.byKey(const ValueKey<String>('roster-presence-dot')),
-      findsOneWidget,
-    );
-    expect(find.text('لسه ماظهرش'), findsNothing);
+    // The people are the stories row's, not the lounge's.
+    expect(find.text('بابا'), findsNothing);
     expect(find.text('1,234'), findsOneWidget);
     expect(find.textContaining('1,250,000'), findsOneWidget);
     for (final key in <String>[
@@ -132,7 +127,7 @@ void main() {
     await tester.tap(_row('chores_open'));
     await tester.ensureVisible(_row('adults'));
     await tester.tap(_row('adults'));
-    expect(tabs, <int>[1, 2]);
+    expect(tabs, <FamilySection>[FamilySection.tasks, FamilySection.members]);
     expect(tester.takeException(), isNull);
   });
 

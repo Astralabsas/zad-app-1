@@ -1302,7 +1302,7 @@ class FamilyKidsTab extends ConsumerWidget {
                 art: ZadArt.icon(ZadIconArt.family, size: 64),
                 icon: ZadIcons.child,
                 title: 'لا يوجد أبناء مسجلين بعد',
-                message: 'من تاب الأعضاء خلّي أي فرد "طفل".',
+                message: 'من صفحة الأعضاء خلّي أي فرد "طفل".',
               ),
             ),
           for (final (i, child) in children.indexed)
@@ -1733,7 +1733,7 @@ class FamilyGoalsTab extends ConsumerWidget {
               art: ZadArt.icon(ZadIconArt.family, size: 64),
               icon: ZadIcons.child,
               title: 'لا يوجد أبناء مضافين لعرض إحصائياتهم.',
-              message: 'من تاب الأعضاء خلّي أي فرد "طفل".',
+              message: 'من صفحة الأعضاء خلّي أي فرد "طفل".',
             )
           else ...<Widget>[
             ZadCard(
