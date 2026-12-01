@@ -5,6 +5,8 @@
 /// request, task, SOS) sits behind the composer's one «+».
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
@@ -17,6 +19,7 @@ import 'package:zad/features/family/presentation/family_chat_extras.dart';
 import 'package:zad/features/family/presentation/family_chat_tab.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/features/family/presentation/family_stories.dart';
+import 'package:zad/shared/family/application/family_chat_read.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
@@ -43,6 +46,19 @@ class FamilyChatScreen extends ConsumerWidget {
     });
     final family = view.family;
     final me = family?.me(view.userId);
+    // While the page is open everything in it is read, new messages too.
+    if (family != null && me != null) {
+      void markRead() => unawaited(
+        ref
+            .read(familyChatReadProvider.notifier)
+            .markRead(me.id, family.id, ref.read(nowProvider)()),
+      );
+      ref.listen<int>(
+        familyLifeControllerProvider.select((v) => v.messages.length),
+        (_, _) => markRead(),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => markRead());
+    }
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: DecoratedBox(

@@ -1,9 +1,12 @@
 /// «شات العيلة» on the family home: who wrote last and what, or who is typing
 /// now, with the chat's drawing; a tap opens the chat as its own page.
 ///
-/// Read-only over `familyLifeControllerProvider`. There is no unread number
-/// because the server keeps read receipts for the sender's messages only.
+/// Read-only over `familyLifeControllerProvider`. The unread number is counted
+/// on the phone (`family_chat_read.dart`): the server keeps read receipts for
+/// the sender's messages only.
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/family/application/family_chat_read.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -19,7 +23,7 @@ import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 /// The card.
-class FamilyChatCard extends ConsumerWidget {
+class FamilyChatCard extends ConsumerStatefulWidget {
   /// Creates it.
   const new({
     required this.family,
@@ -38,8 +42,33 @@ class FamilyChatCard extends ConsumerWidget {
   final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FamilyChatCard> createState() => _FamilyChatCardState();
+}
+
+class _FamilyChatCardState extends ConsumerState<FamilyChatCard> {
+  @override
+  void initState() {
+    super.initState();
+    // A chat seen for the first time starts with nothing unread.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref
+            .read(familyChatReadProvider.notifier)
+            .ensureBaseline(widget.me.id, widget.family.id),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final family = widget.family;
+    final me = widget.me;
+    final onOpen = widget.onOpen;
     final l = context.l10n;
+    final unread = ref.watch(
+      familyChatUnreadProvider((me: me.id, familyId: family.id)),
+    );
     final view = ref.watch(familyLifeControllerProvider);
     final typing = <String>[
       for (final m in family.members)
@@ -114,6 +143,26 @@ class FamilyChatCard extends ConsumerWidget {
                 ],
               ),
             ),
+            if (unread > 0) ...<Widget>[
+              Container(
+                key: const ValueKey<String>('family-chat-unread'),
+                constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: ZadWorldColors.family,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  unread > 99 ? '99+' : '$unread',
+                  style: ZadType.labelMedium.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(width: ZadSpacing.xs),
+            ],
             Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
           ],
         ),
