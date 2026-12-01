@@ -157,3 +157,7 @@ F3 بعد F6.
 - أي كلام لزادو على الرئيسية يعدّي على `zadFourthWallProvider` (`hold`/`takenFrom`).
 - تطويل أوصاف أدوات العقل بيوقّع `promptBudget_test`.
 - صورة الشاشات محلياً: `flutter test test/visual/screens_png_test.dart --run-skipped --tags screens-png --dart-define=ZAD_SCREENS=true --update-goldens` (الناتج `test/visual/out/`، ماتكمّتوش).
+
+## حصر B7/B8 (كشّاف ٢٠٢٦-١٢-٠١)
+- B7: قايمة الـ٢٤ شاشة «الجزئية» مش متسجلة في أي دوك (`E25_VISUAL_PLAN.md` فيه العدد بس). لازم تصنيف جديد قبل الشريحة.
+- B8: ٤١ ملف في `zad_flutter/lib` فيهم إيموجي (أكترها `food_emoji`، `pantry_categories`، `brain_report`، `family_life_controller`، `tasbiha`)، وفي السيرفر أكترها `zad-telegram-bot/{telegram,index}.ts` و`zad-brain/{voiceMoments,shared}.ts`. منها مفاتيح داخلية: افحص إيه بيظهر للعميل قبل الشيل.
