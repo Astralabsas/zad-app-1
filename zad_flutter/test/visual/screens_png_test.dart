@@ -115,6 +115,8 @@ void main() {
 
   testWidgets('welcome, الرئيسية، فلوسي، بيتي، عيلتي', (tester) async {
     await loadZadFonts();
+    // The test binding paints every shadow as a solid black outline.
+    debugDisableShadows = false;
     // The voice recorder has no plugin in a test: answer its channel with null.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
@@ -235,5 +237,7 @@ void main() {
     // Unmount and let timers drain so the test ends clean.
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
+    // The binding checks this is back before the test ends.
+    debugDisableShadows = true;
   });
 }

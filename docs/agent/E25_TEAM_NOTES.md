@@ -191,3 +191,19 @@ F3 بعد F6.
 - اتلمّعت بـ`ZadArtLoading`: `documents_screen`، `memory_graph_screen`، `family_screen` (موضعين)، `maintenance_screen`، `tasbiha_screen`، `companion_studio_screen`، `prices_screen`، `appointments_screen`، `statement_steps`، `achievements_screen`.
 - فاضل: ديالوجين الانتظار في `profile_screen` (:370 :436)، و`offers_screen` :147 و`nearby/deals_view` :95 (صفحة F3). الدوّارات الصغيرة جوه الزراير مقصودة.
 - التصنيف ده لدوّارة التحميل بس؛ حالات الفاضي/الخطأ السادة مااتحصرتش.
+
+## صور الشاشات (محلي، ٢٠٢٦-١٢-٠١)
+- من `zad_flutter/`: `flutter test test/visual/screens_png_test.dart --run-skipped --update-goldens`، الناتج `test/visual/out/` (مش متتبع).
+- الإطارات السودا حوالين الزراير كانت من رسم ظلال التست مش من التطبيق (`debugDisableShadows`، اتقفلت في التست).
+- مرشح للمراجعة: بيتي رسمة السلة مقصوصة من اليمين؛ عيلتي دايرة التنبيه فوق رأس المشهد؛ الترحيب خط أخضر صغير فوق شمال.
+- مقصود: زادين في الرئيسية (طلب المالك «الاتنين»)، والرفيق بيعوم وبيتسحب، فتغطية فقاعته للكارت مؤقتة.
+
+## خريطة E26a (من الكشّاف)
+- CHECK والأسماء: `20261128120000_household_traits.sql:11` و`zad_intent_trait` :46 (مايجريشن جديد يوسّع الاتنين). آخر `zad_commit_intent`: `20261128150000:8`.
+- `trait.*` **مش** في قايمة غلاف الموبايل `zad_commit_my_intent` (آخر تعريف `20261130100000:257`): لازم تتضاف عشان التعريف يكتبها.
+- TS: `zad-brain/commitIntent.ts:174` نص `invalid_trait`. تست: `sql/tests/household_traits_test.sql` (و`edge-functions.yml:348`).
+- Flutter: `introduce_yourself_screen.dart` :90 :254، `customer_profile.dart:19` (`ProfileOptions.roles`)، `profile_sheet.dart:157`. تست `introduce_yourself_test.dart`.
+
+## خريطة E26b
+- `home_screen.dart`: الترتيب :139-175، «شوف أكتر» `_more` :208-281. تست الترتيب `home_screen_test.dart:542-592`.
+- `zad_view_home` (`20261128190000:216-248`) مابترجعش دور ولا أنماط: الترتيب لازم ييجي من السيرفر في نفس العرض.
