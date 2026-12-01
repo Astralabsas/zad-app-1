@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -199,13 +200,13 @@ class KidsHome extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'أهلاً يا $alias! 👋',
+                      'أهلاً يا $alias!',
                       style: ZadType.titleLarge.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      'يوم حلو وميزانية أحلى ✨',
+                      'يوم حلو وميزانية أحلى',
                       style: ZadType.labelMedium.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -218,7 +219,7 @@ class KidsHome extends ConsumerWidget {
           const SizedBox(height: 18),
           _BalanceCard(member: me, messages: life.messages, currency: currency),
           const SizedBox(height: 22),
-          const _SectionTitle(emoji: '⭐', title: 'مهامي'),
+          const _SectionTitle(kind: ZadAnimKind.star, title: 'مهامي'),
           const SizedBox(height: 10),
           if (chores.isEmpty)
             DecoratedBox(
@@ -230,7 +231,7 @@ class KidsHome extends ConsumerWidget {
                 padding: const EdgeInsets.all(ZadSpacing.lg),
                 child: Row(
                   children: <Widget>[
-                    const Text('🎉', style: TextStyle(fontSize: 22)),
+                    const ZadAnimIcon(ZadAnimKind.celebrate, size: 28),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -254,7 +255,7 @@ class KidsHome extends ConsumerWidget {
           if (life.schoolToday.isNotEmpty) ...<Widget>[
             const SizedBox(height: 22),
             _SectionTitle(
-              emoji: '🎒',
+              kind: ZadAnimKind.sparkle,
               title: context.l10n.kidsSchoolToday,
             ),
             const SizedBox(height: 10),
@@ -279,7 +280,10 @@ class KidsHome extends ConsumerWidget {
           const SizedBox(height: 22),
           Row(
             children: <Widget>[
-              const _SectionTitle(emoji: '💬', title: 'آخر رسائل العائلة'),
+              const _SectionTitle(
+                kind: ZadAnimKind.heart,
+                title: 'آخر رسائل العائلة',
+              ),
               const Spacer(),
               TextButton.icon(
                 onPressed: onOpenFamily,
@@ -307,16 +311,16 @@ class KidsHome extends ConsumerWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const new({required this.emoji, required this.title});
+  const new({required this.kind, required this.title});
 
-  final String emoji;
+  final ZadAnimKind kind;
   final String title;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      Text(emoji, style: const TextStyle(fontSize: 18)),
+      ZadAnimIcon(kind, size: 22),
       const SizedBox(width: 6),
       Text(
         title,
@@ -395,7 +399,7 @@ class _BalanceCard extends ConsumerWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                const Text('🪙', style: TextStyle(fontSize: 20)),
+                const ZadAnimIcon(ZadAnimKind.money),
                 const SizedBox(width: 6),
                 Text(
                   'مصروفك المتاح',
@@ -437,14 +441,14 @@ class _BalanceCard extends ConsumerWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      '🎯 هدف التوفير: ${familyMoney(goal, currency)}',
+                      'هدف التوفير: ${familyMoney(goal, currency)}',
                       style: ZadType.labelMedium.copyWith(
                         color: Colors.white.withValues(alpha: 0.95),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const Text('🚀', style: TextStyle(fontSize: 14)),
+                  const ZadAnimIcon(ZadAnimKind.star, size: 18),
                 ],
               ),
               const SizedBox(height: 6),
@@ -453,7 +457,7 @@ class _BalanceCard extends ConsumerWidget {
             if ((limit ?? 0) > 0) ...<Widget>[
               const SizedBox(height: 14),
               Text(
-                '💸 مصروف اليوم: ${familyMoney(spentToday, currency)} من '
+                'مصروف اليوم: ${familyMoney(spentToday, currency)} من '
                 '${familyMoney(limit!, currency)}',
                 style: ZadType.labelMedium.copyWith(
                   color: Colors.white.withValues(alpha: 0.95),
@@ -475,7 +479,7 @@ class _BalanceCard extends ConsumerWidget {
                 minimumSize: const Size(0, 44),
               ),
               onPressed: () => unawaited(_wish(context, ref)),
-              icon: const Text('✋', style: TextStyle(fontSize: 14)),
+              icon: const ZadAnimIcon(ZadAnimKind.sparkle, size: 18),
               label: const Text(
                 'محتاج مصروف زيادة؟',
                 style: TextStyle(fontWeight: FontWeight.w700),
@@ -587,10 +591,9 @@ class _ChoreRow extends StatelessWidget {
                     ? const Color(0xFF22C55E)
                     : _kidsPrimaryLight.withValues(alpha: 0.25),
               ),
-              child: Text(
-                chore.isCompleted ? '✅' : '📋',
-                style: const TextStyle(fontSize: 16),
-              ),
+              child: chore.isCompleted
+                  ? const ZadAnimIcon(ZadAnimKind.done, size: 22)
+                  : const ZadAnimIcon(ZadAnimKind.chart, size: 20),
             ),
             const SizedBox(width: ZadSpacing.md),
             Expanded(
@@ -615,13 +618,20 @@ class _ChoreRow extends StatelessWidget {
                         color: const Color(0xFFFEF3C7),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text(
-                        '🪙 +${familyMoney(chore.rewardAmount, currency)}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF92400E),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const ZadAnimIcon(ZadAnimKind.money, size: 14),
+                          const SizedBox(width: 3),
+                          Text(
+                            '+${familyMoney(chore.rewardAmount, currency)}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF92400E),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                 ],
@@ -654,11 +664,11 @@ class _BadgeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badges = <(String, String, bool)>[
-      ('🏅', '3 مهام', completedChores >= 3),
-      ('🔥', 'أسبوع كامل', tasbihaStreakDays >= 7),
-      ('💰', 'نص الهدف', savingsProgress >= 0.5),
-      for (final b in seasonal) (b.badge, b.title, true),
+    final badges = <(String, ZadAnimKind?, String, bool)>[
+      ('', ZadAnimKind.star, '3 مهام', completedChores >= 3),
+      ('', ZadAnimKind.fire, 'أسبوع كامل', tasbihaStreakDays >= 7),
+      ('', ZadAnimKind.money, 'نص الهدف', savingsProgress >= 0.5),
+      for (final b in seasonal) (b.badge, null, b.title, true),
     ];
     const colors = <Color>[
       _kidsPrimary,
@@ -673,7 +683,7 @@ class _BadgeRow extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: <Widget>[
-          for (final (i, (emoji, label, achieved)) in badges.indexed)
+          for (final (i, (emoji, kind, label, achieved)) in badges.indexed)
             SizedBox(
               width: 72,
               child: Padding(
@@ -682,6 +692,7 @@ class _BadgeRow extends StatelessWidget {
                   children: <Widget>[
                     _BadgeCircle(
                       emoji: emoji,
+                      kind: kind,
                       color: colors[i % colors.length],
                       achieved: achieved,
                     ),
@@ -712,9 +723,15 @@ class _BadgeRow extends StatelessWidget {
 }
 
 class _BadgeCircle extends StatelessWidget {
-  const new({required this.emoji, required this.color, required this.achieved});
+  const new({
+    required this.emoji,
+    required this.kind,
+    required this.color,
+    required this.achieved,
+  });
 
   final String emoji;
+  final ZadAnimKind? kind;
   final Color color;
   final bool achieved;
 
@@ -728,7 +745,9 @@ class _BadgeCircle extends StatelessWidget {
         shape: BoxShape.circle,
         color: achieved ? color : color.withValues(alpha: 0.15),
       ),
-      child: Text(emoji, style: const TextStyle(fontSize: 26)),
+      child: kind == null
+          ? Text(emoji, style: const TextStyle(fontSize: 26))
+          : ZadAnimIcon(kind!, size: 36, animated: achieved),
     );
     if (!achieved) return circle;
     // Kotlin's pulseGlow(maxScale = 1.08).
@@ -836,7 +855,7 @@ class _TasbihaCardState extends ConsumerState<_TasbihaCard> {
           padding: const EdgeInsets.all(ZadSpacing.lg),
           child: Row(
             children: <Widget>[
-              const Text('🌳', style: TextStyle(fontSize: 30)),
+              const ZadAnimIcon(ZadAnimKind.tree, size: 38),
               const SizedBox(width: ZadSpacing.md),
               Expanded(
                 child: Column(

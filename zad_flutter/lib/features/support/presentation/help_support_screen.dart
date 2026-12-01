@@ -194,7 +194,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       setState(
         () => _messages.add((
           text:
-              'وصلت رسالتك لفريق الدعم ✅ — هيردوا عليك على إيميلك في أقرب '
+              'وصلت رسالتك لفريق الدعم — هيردوا عليك على إيميلك في أقرب '
               'وقت.',
           isUser: false,
         )),
@@ -245,14 +245,14 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                   ShareParams(text: text, subject: 'مشاركة السجل'),
                 ),
               ),
-              child: const Text('📤 مشاركة'),
+              child: const Text('مشاركة'),
             ),
             TextButton(
               onPressed: () async {
                 await log.clear();
                 setDialog(() => text = '');
               },
-              child: const Text('🗑️ مسح'),
+              child: const Text('مسح'),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),

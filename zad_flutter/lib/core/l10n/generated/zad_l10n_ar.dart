@@ -536,18 +536,18 @@ class ZadL10nAr extends ZadL10n {
   String get homeBankStopped => 'الاستماع لرسايل البنك وقف — اضغط للإصلاح';
 
   @override
-  String get homeBirthday => 'كل سنة وإنت طيب! 🎂';
+  String get homeBirthday => 'كل سنة وإنت طيب!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'كل سنة وإنت طيب يا $who! 🎂';
+    return 'كل سنة وإنت طيب يا $who!';
   }
 
   @override
   String get homeBirthdayWish => 'زاد بيتمنالك سنة حلوة مليانة خير وراحة بال.';
 
   @override
-  String get homeBirthdayThanks => 'شكراً يا زاد 💚';
+  String get homeBirthdayThanks => 'شكراً يا زاد';
 
   @override
   String get commonHide => 'إخفاء';
@@ -8647,11 +8647,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get homeBankStopped => 'قراءة رسائل البنك وقفت — اضغط للإصلاح';
 
   @override
-  String get homeBirthday => 'كل عام وأنت بخير! 🎂';
+  String get homeBirthday => 'كل عام وأنت بخير!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'كل عام وأنت بخير يا $who! 🎂';
+    return 'كل عام وأنت بخير يا $who!';
   }
 
   @override

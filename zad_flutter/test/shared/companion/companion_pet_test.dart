@@ -10,6 +10,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
@@ -118,7 +119,12 @@ void main() {
     );
     final orb = tester.widget<CompanionOrb>(find.byType(CompanionOrb));
     expect(orb.state, CompanionState.hungry);
-    expect(find.text('🍎'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is ZadAnimIcon && w.kind == ZadAnimKind.apple,
+      ),
+      findsOneWidget,
+    );
     // The unprompted bubble shows, then goes by itself.
     expect(find.byKey(const ValueKey<String>('pet-header-bubble')), findsOne);
     await tester.pump(const Duration(seconds: 6));

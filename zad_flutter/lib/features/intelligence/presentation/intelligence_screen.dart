@@ -23,6 +23,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -60,11 +61,11 @@ Future<void> showIntelligenceScreen(BuildContext context) =>
       MaterialPageRoute<void>(builder: (_) => const IntelligenceScreen()),
     );
 
-const List<String> _quickPrompts = <String>[
-  'حلل مصاريفي 📊',
-  'توقع مصاريف الشهر القادم 🔮',
-  'اقترح وجبة للغداء 🍲',
-  'هل وضعي المالي آمن؟ 💰',
+const List<(String, ZadAnimKind)> _quickPrompts = <(String, ZadAnimKind)>[
+  ('حلل مصاريفي', ZadAnimKind.chart),
+  ('توقع مصاريف الشهر القادم', ZadAnimKind.sparkle),
+  ('اقترح وجبة للغداء', ZadAnimKind.apple),
+  ('هل وضعي المالي آمن؟', ZadAnimKind.money),
 ];
 
 const List<Color> _palette = <Color>[
@@ -308,8 +309,8 @@ class _Hero extends ConsumerWidget {
             const SizedBox(height: ZadSpacing.xs),
             Text(
               typing
-                  ? 'زاد يحلل بياناتك الآن 🧠✨'
-                  : 'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية ⚡',
+                  ? 'زاد يحلل بياناتك الآن'
+                  : 'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية',
               textAlign: TextAlign.center,
               style: ZadType.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
@@ -325,12 +326,13 @@ class _Hero extends ConsumerWidget {
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: ZadSpacing.sm),
                 itemBuilder: (context, i) => ActionChip(
-                  onPressed: () => onPrompt(_quickPrompts[i]),
+                  onPressed: () => onPrompt(_quickPrompts[i].$1),
                   backgroundColor: ZadColors.green800.withValues(alpha: 0.12),
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
+                  avatar: ZadAnimIcon(_quickPrompts[i].$2, size: 18),
                   label: Text(
-                    _quickPrompts[i],
+                    _quickPrompts[i].$1,
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -604,7 +606,7 @@ class _NotEnough extends StatelessWidget {
             ),
             onPressed: onTalk,
             icon: const Icon(ZadIcons.ask, size: 18),
-            label: const Text('تحدث مع زاد الآن 💬'),
+            label: const Text('تحدث مع زاد الآن'),
           ),
         ),
       ],
@@ -869,7 +871,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
               child: OutlinedButton.icon(
                 onPressed: () => unawaited(_generate()),
                 icon: const Icon(ZadIcons.retry, size: 16),
-                label: const Text('تحديث التقرير 🔄'),
+                label: const Text('تحديث التقرير'),
               ),
             ),
           ],
@@ -1218,13 +1220,21 @@ class _DistributionCard extends ConsumerWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(10),
-                child: Text(
-                  '💡 أعلى استهلاك في فئة [${categories.first.key}] بنسبة '
-                  '${(categories.first.value / safeTotal * 100).toInt()}% من '
-                  'إجمالي مصروفاتك',
-                  style: ZadType.bodySmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: <Widget>[
+                    const ZadAnimIcon(ZadAnimKind.sparkle, size: 20),
+                    const SizedBox(width: ZadSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'أعلى استهلاك في فئة [${categories.first.key}] بنسبة '
+                        '${categories.first.value * 100 ~/ safeTotal}% '
+                        'من إجمالي مصروفاتك',
+                        style: ZadType.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

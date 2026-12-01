@@ -831,7 +831,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('🌙 اقفل يومك'), findsOneWidget);
+    expect(find.text('اقفل يومك'), findsOneWidget);
     expect(find.text('اربط البنك عشان أشوف لوحدي'), findsOneWidget);
   });
 

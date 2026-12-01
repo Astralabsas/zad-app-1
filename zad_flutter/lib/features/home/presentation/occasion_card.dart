@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -131,7 +132,13 @@ class _OccasionCardSlotState extends ConsumerState<OccasionCardSlot> {
                         ? 'assets/lottie/lottie_birthday_cake.json'
                         : 'assets/lottie/lottie_confetti_burst.json',
                     repeat: false,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    errorBuilder: (_, _, _) => ZadAnimIcon(
+                      o.kind == OccasionKind.ramadan ||
+                              o.kind == OccasionKind.hijriNewYear
+                          ? ZadAnimKind.moon
+                          : ZadAnimKind.celebrate,
+                      size: 40,
+                    ),
                   ),
                 ),
                 const SizedBox(width: ZadSpacing.md),

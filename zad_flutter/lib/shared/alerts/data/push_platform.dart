@@ -186,7 +186,7 @@ Future<void> _showLocal(PushAlert alert) async {
                 // app up and زاد says it there (AlertsController).
                 const AndroidNotificationAction(
                   kListenActionId,
-                  '🔊 اسمع زاد',
+                  'اسمع زاد',
                   showsUserInterface: true,
                 ),
                 if (alert.sourceUrl != null)
@@ -295,7 +295,7 @@ const String kSharingChannelId = 'zad_family_sharing';
   required List<String> watchers,
   required List<String> places,
 }) => (
-  title: '📍 بتشارك دخولك وخروجك',
+  title: 'بتشارك دخولك وخروجك',
   body:
       '${watchers.isEmpty ? 'حد من العيلة' : watchers.join(' و')} '
       'بيعرف لما تدخل أو تخرج من: ${places.join('، ')}. '
