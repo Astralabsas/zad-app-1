@@ -11,6 +11,7 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_chat_tab.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -89,7 +90,11 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  Future<void> pump(WidgetTester tester, FamilyChatState chat) async {
+  Future<void> pump(
+    WidgetTester tester,
+    FamilyChatState chat, {
+    bool screen = false,
+  }) async {
     final me = _member('m1', FamilyRole.admin);
     final family = Family(
       id: 'f1',
@@ -120,9 +125,11 @@ void main() {
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
             child: child!,
           ),
-          home: Scaffold(
-            body: FamilyChatTab(family: family, me: me),
-          ),
+          home: screen
+              ? const FamilyChatScreen()
+              : Scaffold(
+                  body: FamilyChatTab(family: family, me: me),
+                ),
         ),
       ),
     );
@@ -207,7 +214,7 @@ void main() {
     expect(find.text('2 بيكتبوا…'), findsOneWidget);
   });
 
-  testWidgets('presence: only members the server answered for are drawn', (
+  testWidgets('the header counts only members the server answered for', (
     tester,
   ) async {
     await pump(
@@ -218,13 +225,19 @@ void main() {
           'm3': null, // hidden by the visibility rules
         },
       ),
+      screen: true,
     );
-    expect(find.textContaining('بسمة'), findsOneWidget);
-    expect(find.textContaining('متصل دلوقتي'), findsOneWidget);
-    expect(find.textContaining('جمال'), findsNothing);
+    expect(find.text('واحد متصل دلوقتي'), findsOneWidget);
+    // One dot, on the one member seen: nobody else gets one.
+    expect(
+      find.byKey(const ValueKey<String>('roster-presence-dot')),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('an offline member reads «آخر ظهور»', (tester) async {
+  testWidgets('the header says nothing about presence when nobody is on', (
+    tester,
+  ) async {
     await pump(
       tester,
       FamilyChatState(
@@ -232,8 +245,19 @@ void main() {
           'm2': _now.subtract(const Duration(minutes: 30)),
         },
       ),
+      screen: true,
     );
-    expect(find.textContaining('آخر ظهور'), findsOneWidget);
+    expect(find.textContaining('متصل'), findsNothing);
+  });
+
+  testWidgets('the header says who is typing', (tester) async {
+    await pump(
+      tester,
+      const FamilyChatState(typing: <String>{'m2'}),
+      screen: true,
+    );
+    // The header's line and the conversation's own line.
+    expect(find.text('بسمة بيكتب…'), findsWidgets);
   });
 
   testWidgets('the tab turns the chat sync on, and off with the tab', (

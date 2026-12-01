@@ -11888,11 +11888,59 @@ abstract class ZadL10n {
   /// **'عندك رابط دعوة؟ افتح نافذة الانضمام'**
   String get familyJoinPasteLink;
 
-  /// No description provided for @familyTabChat.
+  /// The family chat card on the family home.
   ///
   /// In ar, this message translates to:
-  /// **'الشات'**
-  String get familyTabChat;
+  /// **'شات العيلة'**
+  String get familyChatCardTitle;
+
+  /// Chat card when there are no messages yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أول رسالة لعيلتك'**
+  String get familyChatCardEmpty;
+
+  /// Prefix of the last message when the viewer sent it.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت'**
+  String get familyChatCardYou;
+
+  /// Chat card preview when the last message has no text.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفق'**
+  String get familyChatCardMedia;
+
+  /// Chat line while a member types.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} بيكتب…'**
+  String familyChatCardTyping(String name);
+
+  /// Chat header: how many members are online.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{واحد متصل دلوقتي} other{{count} متصلين دلوقتي}}'**
+  String familyChatOnlineCount(int count);
+
+  /// Title of the add-person sheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف حد للعيلة'**
+  String get familyAddTitle;
+
+  /// Label under the plus circle in the people row.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get familyAddLabel;
+
+  /// Heading above the section tiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقسام العيلة'**
+  String get familySectionsTitle;
 
   /// No description provided for @familyTabTasks.
   ///
@@ -11923,12 +11971,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الأهداف'**
   String get familyTabGoals;
-
-  /// No description provided for @familyMoreTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كمان للعيلة'**
-  String get familyMoreTitle;
 
   /// No description provided for @familyToolSavings.
   ///

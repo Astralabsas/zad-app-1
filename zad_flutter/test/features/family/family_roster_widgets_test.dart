@@ -2,29 +2,37 @@
 // chips that appear only when the server sent a number.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_characters.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 
+import '../../support/shell_harness.dart';
+
 final DateTime _now = DateTime(2026, 11, 29, 12);
+final ShellHarness _harness = ShellHarness();
 
 Future<void> _pump(WidgetTester t, RosterMember m) async {
   ZadNetworkImage.diskCache = false;
   await t.pumpWidget(
-    MaterialApp(
-      theme: ZadTheme.light(),
-      locale: const Locale('ar'),
-      supportedLocales: ZadL10n.supportedLocales,
-      localizationsDelegates: ZadL10n.localizationsDelegates,
-      home: Scaffold(
-        body: Column(
-          children: <Widget>[
-            RosterAvatar(member: m, online: rosterIsOnline(m, _now)),
-            RosterInfo(member: m, now: _now),
-          ],
+    UncontrolledProviderScope(
+      container: _harness.container('user-1'),
+      child: MaterialApp(
+        theme: ZadTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: ZadL10n.supportedLocales,
+        localizationsDelegates: ZadL10n.localizationsDelegates,
+        home: Scaffold(
+          body: Column(
+            children: <Widget>[
+              RosterAvatar(member: m, online: rosterIsOnline(m, _now)),
+              RosterInfo(member: m, now: _now),
+            ],
+          ),
         ),
       ),
     ),
@@ -46,6 +54,7 @@ RosterMember _m({String? avatar, DateTime? seen, int? missed, int? tasks}) =>
     );
 
 void main() {
+  setUpAll(_harness.open);
   testWidgets('online under 2 minutes; chips show for non-null counts', (
     t,
   ) async {
@@ -74,7 +83,8 @@ void main() {
     t,
   ) async {
     await _pump(t, _m(seen: _now.subtract(const Duration(minutes: 10))));
-    expect(find.text('م'), findsOneWidget);
+    // No photo and no emoji: the member's app character, not a letter.
+    expect(find.byType(FamilyCharacter), findsOneWidget);
     expect(find.textContaining('آخر ظهور'), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('roster-chip-missed')),

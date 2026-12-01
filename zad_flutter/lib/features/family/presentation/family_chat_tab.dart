@@ -109,11 +109,6 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
     return Column(
       children: <Widget>[
         const FamilyChatConsentStrip(),
-        ChatPresenceStrip(
-          members: members,
-          lastSeen: view.chat.lastSeen,
-          now: now,
-        ),
         Expanded(
           child: messages.isEmpty && view.isLoading
               // Scrolls on a short screen: the header takes room.

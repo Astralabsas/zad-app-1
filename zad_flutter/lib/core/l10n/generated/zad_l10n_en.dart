@@ -7172,7 +7172,41 @@ class ZadL10nEn extends ZadL10n {
   String get familyJoinPasteLink => 'Have an invite link? Open the join window';
 
   @override
-  String get familyTabChat => 'Chat';
+  String get familyChatCardTitle => 'Family chat';
+
+  @override
+  String get familyChatCardEmpty => 'Start the family\'s first message';
+
+  @override
+  String get familyChatCardYou => 'You';
+
+  @override
+  String get familyChatCardMedia => 'Attachment';
+
+  @override
+  String familyChatCardTyping(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String familyChatOnlineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online now',
+      one: '1 online now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyAddTitle => 'Add someone to the family';
+
+  @override
+  String get familyAddLabel => 'Add';
+
+  @override
+  String get familySectionsTitle => 'Family sections';
 
   @override
   String get familyTabTasks => 'Tasks';
@@ -7188,9 +7222,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyTabGoals => 'Goals';
-
-  @override
-  String get familyMoreTitle => 'More for the family';
 
   @override
   String get familyToolSavings => 'Savings funds';
