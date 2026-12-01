@@ -3,6 +3,17 @@
 **اقرا الملف ده وبس، وبعدين الملفات اللي في صف دفعتك.** ماتستكشفش المشروع، وماتقراش `CLAUDE_HISTORY.md` ولا `SESSION_LOG.md`.
 اللي تتعلمه ويفيد اللي بعدك ضيفه في «اللي اتعرف» تحت.
 
+## الفريق الحالي (٢٠٢٦-١٢-٠١) — المدير: الجلسة الرئيسية
+| العامل | الشغل | المكان | يكتب في |
+|---|---|---|---|
+| Sonnet A | F2 الرفيق وبار شي إن | worktree `.claude/worktrees/f2` (`feat/f2-companion-shein`) | `zad_flutter/` بس |
+| Sonnet B | F4 البوت: تنفيذ فوري + تراجع | worktree `.claude/worktrees/f4` (`feat/f4-bot-instant`) | `supabase/functions/` (وزرار التراجع لو لزم). قاعدة «ممنوع supabase» تحت مش عليه |
+| Haiku كشّاف | خريطة F3 (ملفات وسطور ومداخل وتستات) | قراية بس في `e25b3` | يرجّع النص للمدير |
+| Haiku مشغّل | هل الدمج مع `origin/main` نضيف + تشغيل التحقق | قراية وتشغيل بس في `e25b3` | يرجّع `EXIT=` |
+
+- كل عامل: اقرا الملف ده وصفّك بس. ممنوع commit/push/merge/deploy، وممنوع أي كتابة على قاعدة الإنتاج. المدير هو اللي بيراجع ويكمّت ويرفع.
+- التقرير قصير: الملفات اللي اتغيرت، `EXIT=`، والناقص، وأي حاجة تتضاف في «اللي اتعرف».
+
 ## قواعد
 - مكوّنات مشتركة بس (`zad_flutter/lib/core/design/components/`): `ZadSheetHero`، `ZadEmptyState`، `ZadScene`، `zad_appear`، `zad_card`، و`ZadArt`/`ZadLottie`. مثال جاهز لنفس الشغل: `lib/features/family/presentation/family_art.dart` واستخدامه في `family_tabs.dart`.
 - `ZadSpacing/ZadType/ZadColors`، RTL، نص جديد في `app_ar.arb` (بـ`@description`) و`app_ar_SA.arb` و`app_en.arb` ثم `flutter gen-l10n`. من غير إيموجي. تقليل الحركة بيثبّت كل حاجة.
