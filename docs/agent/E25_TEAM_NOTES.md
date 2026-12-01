@@ -143,3 +143,17 @@
 - **موجود فعلاً:** «شاهد إعلان وخد محاولة» + زرار الباقات في `attempts_chip.dart` :187-199، `out_of_attempts_card.dart` :58-63، `chat_screen.dart` :658-678، و`paywall_screen.dart` :443. الرئيسية `home_screen.dart` :250-265. الناقص إنهم يبقوا ظاهرين وواضحين مع طلب الذكاء.
 - زادو: `home_screen.dart` :101-123 (`ZadWorldScaffold` + `HomeWorldScene`)، مرسوم كله `CustomPaint` (`shared/orb/presentation/companion_orb.dart` :421؛ blink :337، تلويح في `world_scaffold.dart` :171-208). مفيش صورة ولا Rive لزادو في `assets/` (`assets/rive` فاضي؛ `zad_mascot.dart` مستني `zad_mascot.riv`).
 - **قرار المالك (٢٠٢٦-١٢-٠١):** الاتنين موجودين: زادو المشهد **و**الرفيق الطاير فوق البار، والرفيق حي: يكسر الجدار الرابع في حركاته وكلامه. (يلغي «زادو واحد» للرئيسية.)
+
+## الجولة التانية (بعد دمج F2 وF4 في `fix/affiliate-commission`)
+| العامل | الشغل | المكان |
+|---|---|---|
+| Sonnet C | F5 الإعلانات | `.claude/worktrees/f5` (`feat/f5-ads`) |
+| Sonnet D | F6 زادو في الرئيسية + فقاعة الرفيق اللي بتغطي كارت الفلوس | `.claude/worktrees/f6` (`feat/f6-zado-look`) |
+F3 بعد F6.
+
+## اللي اتعرف (F2/F4)
+- worktree جديد: `mkdir -p zad_flutter/build` و`flutter pub get` قبل `gen-l10n`/`dart format`.
+- `ZadDotPulse` بيعمل `repeat()` من غير تقليل الحركة: لفّه بـ`TickerMode`.
+- أي كلام لزادو على الرئيسية يعدّي على `zadFourthWallProvider` (`hold`/`takenFrom`).
+- تطويل أوصاف أدوات العقل بيوقّع `promptBudget_test`.
+- صورة الشاشات محلياً: `flutter test test/visual/screens_png_test.dart --run-skipped --tags screens-png --dart-define=ZAD_SCREENS=true --update-goldens` (الناتج `test/visual/out/`، ماتكمّتوش).
