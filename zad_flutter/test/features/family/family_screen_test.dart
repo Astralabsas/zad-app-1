@@ -187,6 +187,12 @@ void main() {
 
     await tester.tap(find.text('سارة'));
     await tester.pumpAndSettle();
+    // The profile header is taller now, so the role choices sit further down.
+    await tester.scrollUntilVisible(
+      find.text('الدور في العيلة'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('الدور في العيلة'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('شيله من العيلة'),
