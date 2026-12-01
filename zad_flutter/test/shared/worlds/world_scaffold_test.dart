@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
@@ -156,6 +157,8 @@ void main() {
   });
 
   testWidgets('the loop runs normally', (tester) async {
+    ZadIdleMotion.loops = true;
+    addTearDown(() => ZadIdleMotion.loops = false);
     await tester.pumpWidget(_app(Scaffold(body: world())));
     await tester.pump(const Duration(milliseconds: 500));
     expect((_lastLoop as AnimationController).isAnimating, isTrue);

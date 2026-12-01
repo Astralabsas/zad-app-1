@@ -168,3 +168,4 @@ F3 بعد F6.
 - E14 محتاج باب جديد: `modes_repository` :56-81، `memory_remote` :110 :150، `profile_controller` :151-195، `home_amazon_row:400` (`affiliate_clicks`).
 - E15 قرارات بتتحسب ومابترجعش في أي عرض: trend surge، restock alert، pharmacy shortage (`20261130140000:11`)، تنبيه الشريك. المرشح: `zad_view_pharmacy`/`pantry`/`money`. `zad_view_family_home` من غير قارئ.
 - موديولات `_shared/or` بدون مستدعي: basketMilp، memberWallets، weeklyPatterns، tripFamilyShare، trendSurgeRead، intentBatch، ventGuard، tripReport.
+- (F6) في التستات `ZadIdleMotion.loops = false` من `test/flutter_test_config.dart`: مشهد العالم وزادو واقفين، واللي بيختبر الحركة يشغّلها ويرجّعها بـ`addTearDown`. حركات زادو الذاتية دوال زمن في `shared/orb/presentation/orb_life.dart` (من غير `Timer`).
