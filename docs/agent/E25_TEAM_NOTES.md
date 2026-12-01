@@ -25,6 +25,11 @@
 - (B4) `CompanionOrb` مابيقراش تقليل الحركة لوحده: ابعت `animated: !MediaQuery.disableAnimationsOf(context)`.
 - (B4) خلّي `ZadIdleMotion.loops = true` في تست الشكل عشان تقليل الحركة هو اللي يتختبر (مثال: `test/features/brain/brain_visual_test.dart`).
 
+- (B5) شيت `showModalBottomSheet` من غير `isScrollControlled` حدّه ٩/١٦ من الشاشة: أي رأس مرسوم فيه لازم جواه `SingleChildScrollView`. وأي `ZadEmptyState` تحت رأس شيت في `Column` لازم `Flexible(child: SingleChildScrollView(...))`.
+- (B5) ديالوج `scrollable: true` ماتسيبش جوه محتواه `SingleChildScrollView` تاني. ومحتوى تحميل جوه ديالوج مرسوم = `ZadShimmer` وبس (الرسمة في الرأس).
+- (B5) `test/architecture/arabic_literals_test.dart` واقع من B4: `brain/presentation/staff_screen.dart: 15 → 21` (من B5 مفيش زيادة). شغّله مع أي دفعة.
+- (B5) تست شكل لعدة شيتات مع الكيبورد (`ValueNotifier` للـ`viewInsets` + فحص التركيز): `test/features/scan/scan_visual_test.dart`.
+
 ## خريطة B4 (من الكشّاف، السطور تقريبية)
 - `memory_screen`: تحميل :180 و:338 و:538، فاضي :185 (ZadEmptyState)، خطأ :151، حوار :66، تست `memory_screen_test`.
 - `staff_screen`: تحميل :133، فاضي :112، خطأ :125، تست موجود.

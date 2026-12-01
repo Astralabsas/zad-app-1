@@ -156,6 +156,7 @@ class StaffScreen extends ConsumerWidget {
 
 final DateFormat _day = DateFormat('d/M', 'ar');
 
+// l10n: data-begin (matched against the role name above)
 /// The drawing of the staff member named [role].
 ZadIconArt _staffArt(String role) => switch (role) {
   'أمين المخزن' => ZadIconArt.pantry,
@@ -166,6 +167,7 @@ ZadIconArt _staffArt(String role) => switch (role) {
   'الباحث' => ZadIconArt.folder,
   _ => ZadIconArt.star,
 };
+// l10n: data-end
 
 class _NoteCard extends StatelessWidget {
   const new({required this.note});

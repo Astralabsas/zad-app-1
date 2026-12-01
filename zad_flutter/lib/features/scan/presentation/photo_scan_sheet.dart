@@ -10,7 +10,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -23,6 +25,7 @@ import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the pantry photo.
 Future<void> showPantryPhotoSheet(BuildContext context) =>
@@ -130,18 +133,19 @@ class _Pick extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          isPantry ? 'صوّر المخزن' : 'صوّر علبة الدواء',
-          style: ZadType.titleMedium,
-        ),
-        const SizedBox(height: ZadSpacing.sm),
-        Text(
-          isPantry
-              ? 'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، '
-                    'وأوريهالك تختار منها قبل ما تدخل المخزن.'
-              : 'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة '
-                    'متعبّي تراجعه قبل الحفظ.',
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(
+              isPantry ? ZadIconArt.pantry : ZadIconArt.pill,
+              size: 64,
+            ),
+            title: isPantry ? 'صوّر المخزن' : 'صوّر علبة الدواء',
+            line: isPantry
+                ? 'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، '
+                      'وأوريهالك تختار منها قبل ما تدخل المخزن.'
+                : 'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة '
+                      'متعبّي تراجعه قبل الحفظ.',
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
@@ -167,9 +171,7 @@ class _Working extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(height: ZadSpacing.xl),
-      const CircularProgressIndicator(),
-      const SizedBox(height: ZadSpacing.lg),
+      ZadArtLoading(art: ZadArt.icon(ZadIconArt.camera, size: 64)),
       Text(
         'بقرا الصورة…',
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
@@ -202,17 +204,16 @@ class _Retry extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Icon(ZadIcons.failed, color: accent, size: 20),
-            const SizedBox(width: ZadSpacing.md),
-            Expanded(child: Text(title, style: ZadType.titleSmall)),
-          ],
-        ),
-        const SizedBox(height: ZadSpacing.md),
-        Text(
-          message,
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(
+              kind == PhotoKind.pantry ? ZadIconArt.pantry : ZadIconArt.pill,
+              size: 64,
+            ),
+            title: title,
+            line: message,
+            tint: accent,
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton(
@@ -247,12 +248,14 @@ class _PantryReading extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('لقيت ${view.items.length} صنف', style: ZadType.titleMedium),
-        const SizedBox(height: ZadSpacing.sm),
-        Text(
-          'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة '
-          'المشتريات هيتشال منها.',
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.pantry, size: 64),
+            title: 'لقيت ${view.items.length} صنف',
+            line:
+                'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة '
+                'المشتريات هيتشال منها.',
+          ),
         ),
         const SizedBox(height: ZadSpacing.md),
         ConstrainedBox(

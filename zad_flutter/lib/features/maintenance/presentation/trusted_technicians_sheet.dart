@@ -9,13 +9,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/household/domain/home_emergency.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the sheet; [trade] (a stored value) puts that trade first.
 Future<void> showTrustedTechnicians(BuildContext context, {String? trade}) =>
@@ -121,6 +125,10 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
     if (saved ?? false) await _load();
   }
 
+  /// A state taller than a short screen scrolls under the sheet's head.
+  Widget _scrolls(Widget state) =>
+      Flexible(child: SingleChildScrollView(child: state));
+
   @override
   Widget build(BuildContext context) {
     final items = _items;
@@ -137,9 +145,9 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'فنيين بثق فيهم',
-              style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+              title: 'فنيين بثق فيهم',
             ),
             if (gas) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
@@ -153,24 +161,29 @@ class _SheetState extends ConsumerState<TrustedTechniciansSheet> {
             ],
             const SizedBox(height: ZadSpacing.md),
             if (items == null && !_failed)
-              const Padding(
-                padding: EdgeInsets.all(ZadSpacing.lg),
-                child: Center(child: CircularProgressIndicator()),
+              _scrolls(
+                ZadArtLoading(art: ZadArt.icon(ZadIconArt.wrench, size: 64)),
               )
             else if (_failed)
-              const ZadEmptyState(
-                icon: ZadIcons.failed,
-                title: 'مقدرتش أجيب القايمة',
-                message: 'اتأكد من النت وافتحها تاني.',
-                tone: ZadEmptyTone.problem,
+              _scrolls(
+                ZadEmptyState(
+                  icon: ZadIcons.failed,
+                  art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+                  title: 'مقدرتش أجيب القايمة',
+                  message: 'اتأكد من النت وافتحها تاني.',
+                  tone: ZadEmptyTone.problem,
+                ),
               )
             else if (items!.isEmpty)
-              const ZadEmptyState(
-                icon: Icons.handyman_outlined,
-                title: 'مفيش فنيين لسه',
-                message:
-                    'ضيف السباك والكهربائي اللي بتثق فيهم — وقت الطوارئ '
-                    'هيبقوا قدامك بنقرة من الشات.',
+              _scrolls(
+                ZadEmptyState(
+                  icon: Icons.handyman_outlined,
+                  art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+                  title: 'مفيش فنيين لسه',
+                  message:
+                      'ضيف السباك والكهربائي اللي بتثق فيهم — وقت الطوارئ '
+                      'هيبقوا قدامك بنقرة من الشات.',
+                ),
               )
             else
               Flexible(
@@ -266,73 +279,71 @@ class _AddState extends ConsumerState<_AddTechnicianDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => ZadHeroDialog(
+    art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+    scrollable: true,
     title: Text(
       'فني جديد',
       style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
     ),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          TextField(
-            controller: _name,
-            maxLength: 60,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'الاسم',
-              border: OutlineInputBorder(),
-              counterText: '',
-            ),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        TextField(
+          controller: _name,
+          maxLength: 60,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'الاسم',
+            border: OutlineInputBorder(),
+            counterText: '',
           ),
-          const SizedBox(height: ZadSpacing.md),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            maxLength: 20,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'الرقم',
-              border: OutlineInputBorder(),
-              counterText: '',
-            ),
+        ),
+        const SizedBox(height: ZadSpacing.md),
+        TextField(
+          controller: _phone,
+          keyboardType: TextInputType.phone,
+          maxLength: 20,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(
+            labelText: 'الرقم',
+            border: OutlineInputBorder(),
+            counterText: '',
           ),
-          const SizedBox(height: ZadSpacing.md),
-          Wrap(
-            spacing: ZadSpacing.sm,
-            runSpacing: ZadSpacing.xs,
-            children: <Widget>[
-              for (final t in TechnicianTrade.values)
-                FilterChip(
-                  selected: _trade == t,
-                  onSelected: (_) => setState(() => _trade = t),
-                  label: Text(t.label),
-                ),
-            ],
-          ),
-          const SizedBox(height: ZadSpacing.md),
-          TextField(
-            controller: _notes,
-            maxLength: 120,
-            decoration: const InputDecoration(
-              labelText: 'ملاحظة (اختياري)',
-              hintText: 'بييجي بالليل، شاطر في السخانات…',
-              border: OutlineInputBorder(),
-              counterText: '',
-            ),
-          ),
-          if (_error != null) ...<Widget>[
-            const SizedBox(height: ZadSpacing.sm),
-            Text(
-              _error!,
-              style: ZadType.bodySmall.copyWith(
-                color: ZadColors.terracottaRust,
+        ),
+        const SizedBox(height: ZadSpacing.md),
+        Wrap(
+          spacing: ZadSpacing.sm,
+          runSpacing: ZadSpacing.xs,
+          children: <Widget>[
+            for (final t in TechnicianTrade.values)
+              FilterChip(
+                selected: _trade == t,
+                onSelected: (_) => setState(() => _trade = t),
+                label: Text(t.label),
               ),
-            ),
           ],
+        ),
+        const SizedBox(height: ZadSpacing.md),
+        TextField(
+          controller: _notes,
+          maxLength: 120,
+          decoration: const InputDecoration(
+            labelText: 'ملاحظة (اختياري)',
+            hintText: 'بييجي بالليل، شاطر في السخانات…',
+            border: OutlineInputBorder(),
+            counterText: '',
+          ),
+        ),
+        if (_error != null) ...<Widget>[
+          const SizedBox(height: ZadSpacing.sm),
+          Text(
+            _error!,
+            style: ZadType.bodySmall.copyWith(color: ZadColors.terracottaRust),
+          ),
         ],
-      ),
+      ],
     ),
     actions: <Widget>[
       TextButton(

@@ -22,6 +22,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The own tab.
 class PharmacyOwnSection extends ConsumerWidget {
@@ -114,6 +115,7 @@ class PharmacyOwnSection extends ConsumerWidget {
         if (medicines.isEmpty)
           ZadEmptyState(
             icon: ZadIcons.pharmacy,
+            art: ZadArt.icon(ZadIconArt.pill, size: 64),
             title: view.error != null ? l.phLoadFailed : l.phEmptyTitle,
             message: view.error != null ? l.phPullRetry : l.phEmptyGuide,
             tone: view.error != null ? ZadEmptyTone.problem : ZadEmptyTone.calm,

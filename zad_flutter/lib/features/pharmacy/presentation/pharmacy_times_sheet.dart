@@ -6,14 +6,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
-import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_form_parts.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the times sheet for [medicine].
 Future<void> showDoseTimesSheet(BuildContext context, Medicine medicine) =>
@@ -51,7 +53,7 @@ class _DoseTimesSheetState extends ConsumerState<_DoseTimesSheet> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         ZadSpacing.lg,
         ZadSpacing.lg,
@@ -62,14 +64,11 @@ class _DoseTimesSheetState extends ConsumerState<_DoseTimesSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            l.phTimesTitle(widget.medicine.name),
-            style: ZadType.titleMedium,
-          ),
-          const SizedBox(height: ZadSpacing.xs),
-          Text(
-            l.phTimesHint,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.bell, size: 64),
+            title: l.phTimesTitle(widget.medicine.name),
+            line: l.phTimesHint,
+            tint: ZadWorldColors.pharmacy,
           ),
           const SizedBox(height: ZadSpacing.md),
           DoseTimeChips(times: _times, onChanged: () => setState(() {})),

@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -22,6 +23,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The chip. Draws nothing until there is a real balance to show.
 class AttemptsChip extends ConsumerWidget {
@@ -113,9 +115,10 @@ Future<void> showAttemptsSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'طاقة زاد',
-              style: ZadType.titleMedium.copyWith(color: ZadColors.inkMuted),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.bolt, size: 64),
+              title: 'طاقة زاد',
+              tint: ZadColors.mustardOchre,
             ),
             const SizedBox(height: ZadSpacing.xs),
             // Live: an ad's reward lands here a few seconds after the ad.
