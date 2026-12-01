@@ -40,11 +40,13 @@ import 'package:zad/features/nearby/data/deal_signal.dart';
 import 'package:zad/features/nearby/domain/home_deals.dart';
 import 'package:zad/features/nearby/domain/shein_offers.dart';
 import 'package:zad/features/nearby/domain/store_deals.dart';
+import 'package:zad/features/nearby/presentation/nearby_invite_card.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Rows shown on home; the deals page has the rest.
 const int homeDealsShown = 10;
@@ -263,35 +265,11 @@ class _SearchingCard extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: ZadColors.mint50,
-    shape: zadSquircle(ZadRadii.cardLarge),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => unawaited(ZadScreens.showNearbyDealsScreen(context)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 96),
-        child: Padding(
-          padding: const EdgeInsets.all(ZadSpacing.lg),
-          child: Row(
-            children: <Widget>[
-              const Icon(
-                Icons.travel_explore,
-                size: 40,
-                color: ZadColors.green700,
-              ),
-              const SizedBox(width: ZadSpacing.lg),
-              Expanded(
-                child: Text(
-                  context.l10n.homeDealsSearching,
-                  style: ZadType.titleSmall,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => NearbyInviteCard(
+    art: ZadIconArt.tag,
+    tint: ZadColors.mustardOchre,
+    line: context.l10n.homeDealsSearching,
+    onTap: () => unawaited(ZadScreens.showNearbyDealsScreen(context)),
   );
 }
 

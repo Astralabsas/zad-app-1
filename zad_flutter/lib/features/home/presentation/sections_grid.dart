@@ -4,6 +4,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -572,20 +573,70 @@ class SectionTile extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: ZadSpacing.sm),
-            Text(
-              section.label(context.l10n),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: ZadType.labelMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                // Kotlin's textPrimary: onSurface, ZadNeutralDark.
-                color: const Color(0xFF1F1F14),
-              ),
-            ),
+            _TileName(section.label(context.l10n)),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A tile's name, whole: one line when it fits, else two of near-equal width;
+/// a name still too wide for the tile is drawn smaller, never cut.
+class _TileName extends StatelessWidget {
+  const new(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ZadType.labelMedium.copyWith(
+      fontWeight: FontWeight.w600,
+      // Kotlin's textPrimary: onSurface, ZadNeutralDark.
+      color: const Color(0xFF1F1F14),
+    );
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    final drawn = DefaultTextStyle.of(context).style.merge(style);
+    double widthOf(String text) {
+      painter
+        ..text = TextSpan(text: text, style: drawn)
+        ..layout();
+      return painter.maxIntrinsicWidth;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var width = widthOf(name);
+        final words = name.split(' ');
+        if (width > constraints.maxWidth) {
+          for (var i = 1; i < words.length; i++) {
+            width = math.min(
+              width,
+              math.max(
+                widthOf(words.sublist(0, i).join(' ')),
+                widthOf(words.sublist(i).join(' ')),
+              ),
+            );
+          }
+        }
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(
+            // A pixel of slack, so rounding never wraps a third line.
+            width: width.ceilToDouble() + 1,
+            child: Text(
+              name,
+              maxLines: words.length > 1 ? 2 : 1,
+              textAlign: TextAlign.center,
+              style: style,
+            ),
+          ),
+        );
+      },
     );
   }
 }

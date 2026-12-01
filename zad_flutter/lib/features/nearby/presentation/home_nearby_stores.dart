@@ -18,12 +18,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/components/zad_shop_motion.dart';
-import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/nearby/data/nearby_repository.dart';
+import 'package:zad/features/nearby/presentation/nearby_invite_card.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -75,8 +75,13 @@ class HomeNearbyStores extends ConsumerWidget {
             ),
           ],
         ),
+        // No shops kept yet: one card that leads to where they are found.
         if (stores.isEmpty)
-          _FindCard(onTap: open)
+          NearbyInviteCard(
+            art: ZadIconArt.pin,
+            line: l.homeNearbyFind,
+            onTap: open,
+          )
         else
           SizedBox(
             height: _StoreCard.height,
@@ -93,44 +98,6 @@ class HomeNearbyStores extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// No shops kept yet: one line that leads to where they are found.
-class _FindCard extends StatelessWidget {
-  const new({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: ZadColors.mint50,
-    shape: zadSquircle(ZadRadii.cardLarge),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: Padding(
-          padding: const EdgeInsets.all(ZadSpacing.lg),
-          child: Row(
-            children: <Widget>[
-              ZadIdle(
-                kind: ZadIdleKind.bob,
-                child: ZadArt.icon(ZadIconArt.pin, size: 40),
-              ),
-              const SizedBox(width: ZadSpacing.lg),
-              Expanded(
-                child: Text(
-                  context.l10n.homeNearbyFind,
-                  style: ZadType.titleSmall,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// One shop: a tinted band with its drawing, its kind as a chip that pops,

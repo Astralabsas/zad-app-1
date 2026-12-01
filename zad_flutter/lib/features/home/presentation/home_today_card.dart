@@ -157,6 +157,8 @@ class HomeTodayCard extends ConsumerWidget {
           if (rows.isEmpty)
             ZadEmptyState(
               icon: Icons.check_circle_outline_rounded,
+              // Drawn in the shared halo (ZadHeroArt) by the empty state.
+              art: ZadArt.icon(ZadIconArt.sun, size: 64),
               title: l10n.homeTodayEmpty,
               message: l10n.homeTodayEmptyHint,
             )

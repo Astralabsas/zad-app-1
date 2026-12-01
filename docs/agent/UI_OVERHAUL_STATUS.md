@@ -162,3 +162,7 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 ## E25 دفعة ١ (٢٠٢٦-١٢-٠١، `feat/e25-visual-b1`)
 
 `ZadSheetHero`/`ZadHeroArt` (`core/design/components/zad_sheet_hero.dart`) و`ZadEmptyState(art:)`، متوصّلين بشيتات المصاريف وإقفال اليوم وحد الشهر وبلوكات الرئيسية والاقتراحات والديون والالتزامات. تست: `test/core/design/zad_sheet_hero_test.dart`. **ماتفحصش على جهاز ولا لقطات.** الخطة: `docs/agent/E25_VISUAL_PLAN.md`.
+
+## E25 تلميع الرئيسية (٢٠٢٦-١٢-٠١، `feat/e25-home-polish`)
+
+أسماء «عوالمك» و«معدل الصرف اليومي الآمن» بتظهر كاملة (سطرين، والاسم الأعرض من البلاطة بيصغر) والكارتين نفس الارتفاع؛ «النهارده في بيتك» الفاضي برسمة، وكارتين العروض و«جنبك» الفاضيين بقوا `NearbyInviteCard` (`features/nearby/presentation/nearby_invite_card.dart`). تست: `home_polish_test.dart` و`nearby_invite_card_test.dart`. **ماتفحصش على جهاز ولا لقطات.** المواصفة: `docs/agent/E25_HOME_POLISH.md`.
