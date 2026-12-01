@@ -39,6 +39,9 @@ enum InterstitialBreak {
 
   /// An amount was added to a family savings fund (E7/E13).
   savingsSaved,
+
+  /// A tick on the shopping list left nothing to buy (E13).
+  shoppingDone,
 }
 
 /// The pacing and the showing.

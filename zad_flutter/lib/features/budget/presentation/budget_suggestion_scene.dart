@@ -4,7 +4,7 @@
 /// Three states: [BudgetSuggestionPhase.idle] while a figure is offered,
 /// [BudgetSuggestionPhase.applied] after the apply button,
 /// [BudgetSuggestionPhase.dismissed] after the dismiss button.
-/// Ad point (E13): none.
+/// Ad point (E13): no interstitial (browsing, no completion moment).
 library;
 
 import 'package:flutter/material.dart';
