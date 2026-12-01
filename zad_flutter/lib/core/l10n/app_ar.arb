@@ -3435,6 +3435,30 @@
   "@introHouseholdMany": {
     "description": "Household size chip: seven and up (stored as 7)."
   },
+  "introTraitsQuestion": "إيه اللي بيوصف بيتك؟",
+  "@introTraitsQuestion": {
+    "description": "Introduction screen: title of the optional home-traits question."
+  },
+  "introTraitsHint": "اختياري. اختار اللي ينطبق، أو سيبه.",
+  "@introTraitsHint": {
+    "description": "Introduction screen: hint saying the home-traits question can be skipped."
+  },
+  "introTraitNewlywed": "عرسان جداد",
+  "@introTraitNewlywed": {
+    "description": "Home trait chip: recently married."
+  },
+  "introTraitStudentAbroad": "بدرس بعيد عن بلدي",
+  "@introTraitStudentAbroad": {
+    "description": "Home trait chip: a student living abroad."
+  },
+  "introTraitSingleParent": "بربي ولادي لوحدي",
+  "@introTraitSingleParent": {
+    "description": "Home trait chip: raising children alone."
+  },
+  "introTraitAlone": "في البيت لوحدي",
+  "@introTraitAlone": {
+    "description": "Home trait chip: nobody else in the home."
+  },
   "introPayDayQuestion": "بتقبض يوم كام في الشهر؟",
   "@introPayDayQuestion": {
     "description": "Introduce-yourself: pay day."

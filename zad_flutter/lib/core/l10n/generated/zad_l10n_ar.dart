@@ -4182,6 +4182,24 @@ class ZadL10nAr extends ZadL10n {
   String get introHouseholdMany => '7 أو أكتر';
 
   @override
+  String get introTraitsQuestion => 'إيه اللي بيوصف بيتك؟';
+
+  @override
+  String get introTraitsHint => 'اختياري. اختار اللي ينطبق، أو سيبه.';
+
+  @override
+  String get introTraitNewlywed => 'عرسان جداد';
+
+  @override
+  String get introTraitStudentAbroad => 'بدرس بعيد عن بلدي';
+
+  @override
+  String get introTraitSingleParent => 'بربي ولادي لوحدي';
+
+  @override
+  String get introTraitAlone => 'في البيت لوحدي';
+
+  @override
   String get introPayDayQuestion => 'بتقبض يوم كام في الشهر؟';
 
   @override
@@ -9832,6 +9850,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get introHouseholdMany => '7 أو أكثر';
+
+  @override
+  String get introTraitsQuestion => 'وش يوصف بيتك؟';
+
+  @override
+  String get introTraitsHint => 'اختياري. اختر اللي ينطبق، أو تجاوزه.';
+
+  @override
+  String get introTraitNewlywed => 'عرسان جدد';
+
+  @override
+  String get introTraitStudentAbroad => 'أدرس برا بلدي';
+
+  @override
+  String get introTraitSingleParent => 'أربي عيالي لحالي';
+
+  @override
+  String get introTraitAlone => 'ما معي أحد في البيت';
 
   @override
   String get introPayDayQuestion => 'متى ينزل راتبك في الشهر؟';

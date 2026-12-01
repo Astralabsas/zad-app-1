@@ -171,7 +171,7 @@ const REASONS: Record<string, string> = {
   target_invalid: "المبلغ المستهدف لازم رقم موجب منطقي",
   deadline_invalid: "تاريخ الهدف مش مفهوم",
   unit_invalid: "unit يا money يا count",
-  invalid_trait: "السمة لازم تكون breadwinner أو elder أو alone أو has_minor أو travelling",
+  invalid_trait: "السمة لازم تكون breadwinner أو elder أو alone أو has_minor أو travelling أو newlywed أو student_abroad أو single_parent",
   trait_already_open: "السمة دي مفتوحة بالفعل للفرد ده — اقفلها الأول (trait.end) لو عايز تبدأها من جديد",
   trait_not_open: "مفيش سمة مفتوحة بالاسم ده للفرد ده عشان تتقفل",
   trait_date_invalid: "تاريخ السمة مش مفهوم أو نهايتها قبل بدايتها",

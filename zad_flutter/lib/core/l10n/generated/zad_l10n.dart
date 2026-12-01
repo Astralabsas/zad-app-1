@@ -7346,6 +7346,42 @@ abstract class ZadL10n {
   /// **'7 أو أكتر'**
   String get introHouseholdMany;
 
+  /// Introduction screen: title of the optional home-traits question.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي بيوصف بيتك؟'**
+  String get introTraitsQuestion;
+
+  /// Introduction screen: hint saying the home-traits question can be skipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري. اختار اللي ينطبق، أو سيبه.'**
+  String get introTraitsHint;
+
+  /// Home trait chip: recently married.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرسان جداد'**
+  String get introTraitNewlywed;
+
+  /// Home trait chip: a student living abroad.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدرس بعيد عن بلدي'**
+  String get introTraitStudentAbroad;
+
+  /// Home trait chip: raising children alone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بربي ولادي لوحدي'**
+  String get introTraitSingleParent;
+
+  /// Home trait chip: nobody else in the home.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت لوحدي'**
+  String get introTraitAlone;
+
   /// Introduce-yourself: pay day.
   ///
   /// In ar, this message translates to:

@@ -3,9 +3,13 @@
 --   psql < supabase/sql/tests/events_ledger_scaffold.sql
 --   psql < supabase/migrations/20261121160000_events_ledger.sql
 --   psql < supabase/migrations/20261128120000_household_traits.sql
+--   psql < supabase/migrations/20261128130000_member_facts.sql
+--   psql < supabase/migrations/20261128150000_events_trace_id.sql
+--   psql < supabase/migrations/20261201050000_household_traits_home_kinds.sql
 --   psql < supabase/sql/tests/household_traits_test.sql
 --
--- zad_intent_trait is called directly (the door's own dispatch needs every earlier domain migration). Raises on the first failed check.
+-- zad_intent_trait is called directly, then through the mobile wrapper and the door (the trait domain needs no other
+-- domain migration). Raises on the first failed check.
 
 \set ON_ERROR_STOP on
 do $$ begin
@@ -87,3 +91,35 @@ select pg_temp.check(pg_temp.fails($q$insert into public.zad_household_traits (u
 select pg_temp.check(pg_temp.fails($q$insert into public.zad_household_traits (user_id, member_id, trait, source) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000bb01', 'elder', 'said')$q$), 'member of another user refused (composite fk)');
 select pg_temp.check(pg_temp.fails($q$insert into public.zad_household_traits (user_id, member_id, trait, source, starts_on, ends_on) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000aa01', 'elder', 'said', '2026-02-02', '2026-02-01')$q$), 'ends_on before starts_on refused');
 select pg_temp.check(pg_temp.fails($q$insert into public.zad_household_traits (user_id, member_id, trait, source) values ('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-00000000aa01', 'breadwinner', 'said')$q$), 'partial unique index: one open per member+trait');
+
+-- ── E26a: الأسماء الجديدة ──
+reset role;
+select pg_temp.check((public.zad_intent_trait(:a, 'trait.set', jsonb_build_object('member_id', :ma, 'trait', t, 'source', 'said'), now()) ->> 'ok')::boolean,
+  'new trait accepted: ' || t) from unnest(array['newlywed', 'student_abroad', 'single_parent']) t;
+select pg_temp.check((select count(*) from public.zad_household_traits where member_id = :ma and ends_on is null
+  and trait in ('newlywed', 'student_abroad', 'single_parent')) = 3, 'three new traits are open');
+select pg_temp.check(public.zad_intent_trait(:a, 'trait.set', jsonb_build_object('member_id', :ma, 'trait', 'divorced', 'source', 'said'), now()) ->> 'reason' = 'invalid_trait',
+  'a name outside the eight is still refused');
+
+-- ── E26a: غلاف الموبايل (المستخدم من الـJWT) ──
+select pg_temp.who(:a);
+select pg_temp.check((public.zad_commit_my_intent('trait.set', 'e26a-set-1', jsonb_build_object('member_id', :ma, 'trait', 'alone', 'source', 'said')) ->> 'ok')::boolean,
+  'wrapper allows trait.set for the JWT user');
+select pg_temp.check((select count(*) from public.zad_household_traits where member_id = :ma and trait = 'alone' and ends_on is null) = 1,
+  'wrapper wrote the row');
+select pg_temp.check(public.zad_commit_my_intent('trait.set', 'e26a-set-1', jsonb_build_object('member_id', :ma, 'trait', 'alone', 'source', 'said')) ->> 'duplicate' = 'true',
+  'same client_event_id is a duplicate');
+select pg_temp.check((public.zad_commit_my_intent('trait.end', 'e26a-end-1', jsonb_build_object('member_id', :ma, 'trait', 'alone')) ->> 'ok')::boolean,
+  'wrapper allows trait.end');
+select pg_temp.check((select count(*) from public.zad_household_traits where member_id = :ma and trait = 'alone' and ends_on is null) = 0,
+  'wrapper closed the row');
+select pg_temp.who(:b);
+select pg_temp.check(public.zad_commit_my_intent('trait.set', 'e26a-set-b', jsonb_build_object('member_id', :ma, 'trait', 'alone', 'source', 'said')) ->> 'reason' = 'member_not_in_household',
+  'wrapper: another account cannot set a trait on this member');
+select pg_temp.check(public.zad_commit_my_intent('trait.end', 'e26a-end-b', jsonb_build_object('member_id', :ma, 'trait', 'newlywed')) ->> 'reason' = 'member_not_in_household',
+  'wrapper: another account cannot end a trait of this member');
+reset role;
+select pg_temp.check((select count(*) from public.zad_events where user_id = :a and kind in ('trait.set', 'trait.end') and source = 'manual') = 2,
+  'two manual events for the owner');
+select pg_temp.check(not has_function_privilege('anon', 'public.zad_commit_my_intent(text, text, jsonb, timestamptz, text)', 'execute'), 'anon cannot call the wrapper');
+select pg_temp.check(not has_function_privilege('authenticated', 'public.zad_intent_trait(uuid, text, jsonb, timestamptz)', 'execute'), 'domain function stays closed');

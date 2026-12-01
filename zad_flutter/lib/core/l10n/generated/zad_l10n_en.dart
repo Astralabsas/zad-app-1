@@ -4286,6 +4286,24 @@ class ZadL10nEn extends ZadL10n {
   String get introHouseholdMany => '7 or more';
 
   @override
+  String get introTraitsQuestion => 'What describes your home?';
+
+  @override
+  String get introTraitsHint => 'Optional. Pick what applies, or skip it.';
+
+  @override
+  String get introTraitNewlywed => 'Newly married';
+
+  @override
+  String get introTraitStudentAbroad => 'Studying abroad';
+
+  @override
+  String get introTraitSingleParent => 'Single parent';
+
+  @override
+  String get introTraitAlone => 'Just me at home';
+
+  @override
   String get introPayDayQuestion => 'Which day of the month are you paid?';
 
   @override
