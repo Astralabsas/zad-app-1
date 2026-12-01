@@ -5,7 +5,7 @@ import { askedThisMorning } from "./curiosity.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 import { freshContext, MUTATING_TOOLS, validateRememberOccasion, VALIDATORS } from "./validators.ts";
 import { loadOccasions, momentFallback, morningFacts, occasionLine } from "./voiceMoments.ts";
-import { occasionFromNote, occasionQuestion, parseOccasionAnswer } from "./occasions.ts";
+import { giftOccasion, occasionFromNote, occasionQuestion, parseOccasionAnswer } from "./occasions.ts";
 
 /** قاعدة مزيفة: كل جدول بيرجّع صفوفه لأي فلتر، والـrpc بيرجّع اللي اتحدد له. */
 function fakeSb(tables: Record<string, unknown[]>, rpcs: Record<string, unknown>): SupabaseClient {
@@ -69,7 +69,7 @@ Deno.test("three days before someone's birthday: the occasion and a gift offer, 
   assertEquals(facts.occasions, [{ occasion: "birthday", for: "ماما", md: "10-08", in_days: 3 }]);
   assertEquals(facts.gift_offer, { for: "ماما", amount: 300, currency: "EGP", deadline: "2026-10-08", on: "8 أكتوبر" });
   assertEquals(facts.daily_question_kind, "gift");
-  assertEquals(facts.daily_question, "أحجزلك 300 EGP من المتاح لهدية ماما؟");
+  assertEquals(facts.daily_question, "أحجزلك 300 EGP من المتاح لهدية أو خروجة عشان عيد ميلاد ماما؟");
   assertEquals(facts.daily_question_field, undefined);
 });
 
@@ -238,4 +238,86 @@ Deno.test("a birthday left as a note is promoted in place and not asked again", 
   assertEquals(rows, [{ occasion: "birthday", occasion_for: null, occasion_md: "08-19" }]);
   assertEquals(updates, [{ occasion: "birthday", occasion_md: "08-19", occasion_for: null }]);
   assertEquals(occasionQuestion(rows, [], "2026-11-08"), null);
+});
+
+// E24.7 — «هدية أو خروجة» قبلها بـ٣ أيام، وتجهيز رمضان.
+const morningWith = (occasion: string, forWho: string | null, md: string, budget: unknown = BUDGET) =>
+  morningFacts(
+    fakeSb({ zad_customer_profile: [PROFILE] }, {
+      zad_budget_state: budget,
+      zad_memory_occasions: [{ id: "n", occasion, occasion_for: forWho, occasion_md: md, note: "x" }],
+    }),
+    "u",
+    LOCAL,
+  );
+
+Deno.test("three days before the anniversary: a gift or an outing from the available budget", async () => {
+  const facts = await morningWith("anniversary", null, "10-08");
+  assertEquals(facts.gift_offer, {
+    for: null, occasion: "anniversary", amount: 300, currency: "EGP", deadline: "2026-10-08", on: "8 أكتوبر",
+  });
+  assertEquals(facts.daily_question, "أحجزلك 300 EGP من المتاح لهدية أو خروجة عشان ذكرى جوازكم؟");
+  const asked = askedThisMorning({ sent_at: new Date().toISOString(), facts });
+  assertEquals(asked?.kind, "gift");
+  assertEquals(asked?.occasion, "anniversary");
+  assertEquals(asked?.for, undefined);
+  assertEquals(asked?.amount, 300);
+});
+
+Deno.test("no available number, zero or negative: the occasion without an amount", async () => {
+  for (const available of [undefined, null, 0, -250]) {
+    for (const occasion of ["birthday", "anniversary"]) {
+      const facts = await morningWith(occasion, "ماما", "10-08", { ...BUDGET, available });
+      assertEquals(facts.gift_offer, undefined);
+      assert(facts.daily_question_kind !== "gift");
+      assertEquals((facts.occasions as unknown[]).length, 1);
+    }
+  }
+  assertEquals((await morningWith("birthday", "ماما", "10-08", null)).gift_offer, undefined);
+});
+
+Deno.test("only day three offers money, and never to the birthday's owner", async () => {
+  for (const md of ["10-05", "10-06", "10-07", "10-09"]) {
+    assertEquals((await morningWith("birthday", "ماما", md)).gift_offer, undefined, md);
+  }
+  for (const self of [null, "سارة", "العميل"]) {
+    assertEquals((await morningWith("birthday", self, "10-08")).gift_offer, undefined, String(self));
+  }
+});
+
+Deno.test("someone else's birthday keeps the slot over the anniversary", () => {
+  const own = { occasion: "anniversary" as const, for: null, md: "10-08", in_days: 3 };
+  const mama = { occasion: "birthday" as const, for: "ماما", md: "10-08", in_days: 3 };
+  assertEquals(giftOccasion([own, mama]), mama);
+  assertEquals(giftOccasion([{ ...own, for: "سارة" }], ["سارة"]), own);
+  assertEquals(giftOccasion([{ ...mama, in_days: 0 }]), null);
+});
+
+// 2027-02-08 = ١ رمضان ١٤٤٨ بأم القرى.
+const ramadanMorning = (date: string, budget: unknown) =>
+  morningFacts(fakeSb({ zad_customer_profile: [PROFILE] }, { zad_budget_state: budget }), "u", { ...LOCAL, date });
+
+Deno.test("Ramadan in three days: one preparation line from the available budget", async () => {
+  const facts = await ramadanMorning("2027-02-05", BUDGET);
+  const line = "رمضان بعد ٣ أيام: المتاح عندك 6000 EGP، جهّز على قده وابدأ بالناقص في البيت.";
+  assertEquals(facts.ramadan_prep, { in_days: 3, line });
+  const greeting = momentFallback("morning_greeting", facts);
+  assert(greeting.text.includes(line));
+  assert(greeting.speech.includes(line));
+});
+
+Deno.test("Ramadan in three days without a usable budget: no amount", async () => {
+  const budgets = [null, { ...BUDGET, limit_confirmed: false }, { ...BUDGET, available: 0 }, { ...BUDGET, available: -90 }];
+  for (const budget of budgets) {
+    assertEquals((await ramadanMorning("2027-02-05", budget)).ramadan_prep, {
+      in_days: 3,
+      line: "رمضان بعد ٣ أيام: جهّز الأساسيات الناقصة في البيت بس.",
+    });
+  }
+});
+
+Deno.test("no Ramadan line on any other day", async () => {
+  for (const date of ["2027-01-25", "2027-02-04", "2027-02-06", "2027-02-08", "2026-10-05"]) {
+    assertEquals((await ramadanMorning(date, BUDGET)).ramadan_prep, undefined, date);
+  }
 });

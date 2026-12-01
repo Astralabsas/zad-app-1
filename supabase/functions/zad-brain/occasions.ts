@@ -99,6 +99,22 @@ export function giftSuggestion(available: unknown): number | null {
 }
 
 /**
+ * مناسبة عرض «هدية أو خروجة» قبلها بـ٣ أيام: عيد ميلاد حد تاني الأول، وبعده ذكرى الجواز (for = null ⇒ جوازه هو).
+ * عيد ميلاد العميل نفسه مالوش عرض — المفاجأة ماتروحش لصاحبها.
+ */
+export function giftOccasion(
+  occasions: readonly UpcomingOccasion[],
+  selfNames: readonly string[] = [],
+): UpcomingOccasion | null {
+  const other = (o: UpcomingOccasion) => o.for !== null && !notAnotherPerson(o.for, selfNames);
+  const soon = occasions.filter((o) => o.in_days === 3);
+  const birthday = soon.find((o) => o.occasion === "birthday" && other(o));
+  if (birthday) return birthday;
+  const anniversary = soon.find((o) => o.occasion === "anniversary");
+  return anniversary ? { ...anniversary, for: other(anniversary) ? anniversary.for : null } : null;
+}
+
+/**
  * كيانات person فيها أحياناً العميل نفسه والمساعد (اتقاس ٨/١١ على حساب المالك: «العميل» و«زاد» و«ميرو»)، فخرج
  * «عيد ميلاد زاد امتى؟». دول مش ناس بيتسأل عن عيد ميلادهم.
  */
