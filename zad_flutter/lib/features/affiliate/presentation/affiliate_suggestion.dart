@@ -444,7 +444,9 @@ class _EmptyState extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           TextButton.icon(
-            onPressed: () => unawaited(openAmazonSearch(ref, term)),
+            onPressed: () => unawaited(
+              openAmazonSearch(ref, term, sourceScreen: 'shopping_search'),
+            ),
             icon: const Icon(Icons.search, size: 18),
             label: const Text('ابحث في أمازون'),
           ),

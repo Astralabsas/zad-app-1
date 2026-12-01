@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -263,27 +264,42 @@ class _ViewerState extends State<CampaignStoryViewer>
                       ),
                     ],
                   ),
-                  const Spacer(),
-                  AnimatedSwitcher(
-                    duration: ZadDuration.enter,
-                    switchInCurve: ZadCurves.standard,
-                    child: Column(
-                      key: ValueKey<int>(_index),
-                      children: <Widget>[
-                        Text(slide.emoji, style: ZadType.displayLarge),
-                        const SizedBox(height: ZadSpacing.lg),
-                        Text(
-                          slide.text,
-                          textAlign: TextAlign.center,
-                          style: ZadType.headlineMedium.copyWith(
-                            color: white,
-                            fontWeight: FontWeight.w700,
+                  // A long line at large text scrolls; one that fits leaves
+                  // the swipe up to the story.
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: AnimatedSwitcher(
+                          duration: _still ? Duration.zero : ZadDuration.enter,
+                          switchInCurve: ZadCurves.standard,
+                          child: Column(
+                            key: ValueKey<int>(_index),
+                            children: <Widget>[
+                              ZadHeroArt(
+                                art: Text(
+                                  slide.emoji,
+                                  style: ZadType.displayLarge,
+                                ),
+                                size: ZadSheetHero.compactIn(context)
+                                    ? 96
+                                    : 144,
+                                tint: white,
+                              ),
+                              const SizedBox(height: ZadSpacing.lg),
+                              Text(
+                                slide.text,
+                                textAlign: TextAlign.center,
+                                style: ZadType.headlineMedium.copyWith(
+                                  color: white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   // The thumb zone: the one thing this story asks.
                   const Icon(Icons.keyboard_arrow_up, color: white),
                   FilledButton(

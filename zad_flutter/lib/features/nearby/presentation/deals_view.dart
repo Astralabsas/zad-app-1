@@ -169,7 +169,14 @@ class _DealCard extends ConsumerWidget {
     return ZadCard(
       onTap: () {
         sendDealOpened(ref, item: deal.item, store: deal.store);
-        unawaited(openAmazonLink(deal.url));
+        unawaited(
+          openAmazonLink(
+            deal.url,
+            ref: ref,
+            sourceScreen: 'deals',
+            term: deal.item,
+          ),
+        );
       },
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +226,8 @@ class _DealCard extends ConsumerWidget {
                     style: TextButton.styleFrom(
                       minimumSize: const Size(44, 44),
                     ),
-                    onPressed: () => openAmazonSearch(ref, deal.item),
+                    onPressed: () =>
+                        openAmazonSearch(ref, deal.item, sourceScreen: 'deals'),
                     icon: const Icon(Icons.shopping_cart_outlined, size: 18),
                     label: Text(l.dealsOnAmazon),
                   ),
@@ -233,20 +241,20 @@ class _DealCard extends ConsumerWidget {
   }
 }
 
-class _CodeCard extends StatelessWidget {
+class _CodeCard extends ConsumerWidget {
   const new({required this.code});
 
   final DealCode code;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final percent = code.percent;
     final off = percent != null && percent > 0
         ? l.dealsPercent(dealMoney(percent))
         : '${dealMoney(code.amount ?? 0)} ${code.currency ?? ''}'.trim();
     return ZadCard(
-      onTap: () => openAmazonLink(code.url),
+      onTap: () => openAmazonLink(code.url, ref: ref, sourceScreen: 'deals'),
       child: Row(
         children: <Widget>[
           Expanded(

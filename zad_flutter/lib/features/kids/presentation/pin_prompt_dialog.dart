@@ -12,8 +12,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Asks for the PIN; true once it is set or verified.
 Future<bool> showPinPrompt(BuildContext context) async =>
@@ -110,7 +113,9 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
   @override
   Widget build(BuildContext context) {
     if (_stage == _Stage.askParent) {
-      return AlertDialog(
+      return ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.family, size: 64),
+        scrollable: true,
         title: const Text('وضع الأطفال'),
         content: Text(
           'الخروج من وضع الأطفال محتاج PIN من ولي الأمر. اطلب من بابا أو ماما '
@@ -126,7 +131,9 @@ class _PinPromptDialogState extends ConsumerState<PinPromptDialog> {
       );
     }
     final locked = _lock > Duration.zero;
-    return AlertDialog(
+    return ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.shield, size: 64),
+      scrollable: true,
       title: Text(switch (_stage) {
         _Stage.verify => 'PIN وضع الأطفال',
         _Stage.setupEnter => 'حدّد PIN للخروج من وضع الأطفال',

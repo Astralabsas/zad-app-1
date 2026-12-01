@@ -10,6 +10,8 @@
 ///   * a line is never the same twice running for the same event;
 ///   * silent when the customer turned it off, in kids mode, or when the
 ///     phone asks for reduced motion;
+///   * one voice at a time: while one speaker's line is up, no other speaks
+///     ([ZadFourthWall.hold]);
 ///   * the paywall aside is a deliberate product moment: it is not held back
 ///     by the gap or the session cap, only by the off switch and kids mode.
 ///
@@ -59,6 +61,15 @@ enum FourthWallEvent {
 
   /// On the subscription screen; never pushes a price.
   paywall,
+
+  /// The floating pet hid at the side of the screen and came back.
+  peek,
+
+  /// The customer dragged the floating pet somewhere else.
+  petMoved,
+
+  /// The customer has just logged a transaction on this phone.
+  spendLogged,
 }
 
 /// Decides whether Zado speaks, and what he says.
@@ -79,6 +90,12 @@ class ZadFourthWall {
   /// Most lines in one session.
   static const int maxPerSession = 3;
 
+  /// How long a line is up: no other speaker starts inside it.
+  static const Duration lineTime = Duration(seconds: 6);
+
+  Object? _holder;
+  DateTime? _heldUntil;
+
   final bool Function() _allowed;
   final DateTime Function() _clock;
   final math.Random _random;
@@ -90,11 +107,25 @@ class ZadFourthWall {
   /// Lines said so far this session.
   int get spoken => _spoken;
 
+  /// [by] is speaking now (a line of this engine's or one of its own): the
+  /// others wait [lineTime].
+  void hold(Object by) {
+    _holder = by;
+    _heldUntil = _clock().add(lineTime);
+  }
+
+  /// Whether someone other than [by] is speaking now.
+  bool takenFrom(Object? by) {
+    final until = _heldUntil;
+    return until != null && _holder != by && _clock().isBefore(until);
+  }
+
   /// The line for [event], or null when it does not apply or is held back.
   ///
   /// [count] is the tap count (repeatedPetTap), [away] the time since the pet
   /// last saw the customer (awayHours), [hour] the account's clock 0 to 23
-  /// (clockHour), [name] the pet's name (paywall).
+  /// (clockHour), [name] the pet's name (paywall), [speaker] who will say it
+  /// (a speaker that also calls [hold]; the scene's Zado passes none).
   String? lineFor(
     FourthWallEvent event, {
     required ZadL10n l10n,
@@ -103,6 +134,7 @@ class ZadFourthWall {
     Duration? away,
     int? hour,
     bool reducedMotion = false,
+    Object? speaker,
   }) {
     // Does it apply at all? Not applying never uses up the gap.
     final variants = _variants(event, l10n, name, count, away, hour);
@@ -112,6 +144,7 @@ class ZadFourthWall {
     final now = _clock();
     final paywall = event == FourthWallEvent.paywall;
     if (!paywall) {
+      if (takenFrom(speaker)) return null;
       if (_spoken >= maxPerSession) return null;
       final last = _lastAt;
       if (last != null && now.difference(last) < minGap) return null;
@@ -124,6 +157,7 @@ class ZadFourthWall {
     if (!paywall) {
       _lastAt = now;
       _spoken++;
+      hold(speaker ?? this);
     }
     return variants[i];
   }
@@ -193,6 +227,24 @@ class ZadFourthWall {
           ];
         }
         return null;
+      case FourthWallEvent.peek:
+        return <String>[
+          l.fourthWallPeek1,
+          l.fourthWallPeek2,
+          l.fourthWallPeek3,
+        ];
+      case FourthWallEvent.petMoved:
+        return <String>[
+          l.fourthWallPetMoved1,
+          l.fourthWallPetMoved2,
+          l.fourthWallPetMoved3,
+        ];
+      case FourthWallEvent.spendLogged:
+        return <String>[
+          l.fourthWallSpendLogged1,
+          l.fourthWallSpendLogged2,
+          l.fourthWallSpendLogged3,
+        ];
       case FourthWallEvent.paywall:
         return <String>[
           l.fourthWallPaywall1(name),

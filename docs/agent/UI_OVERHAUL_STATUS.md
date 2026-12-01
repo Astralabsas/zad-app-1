@@ -166,3 +166,7 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 ## E25 تلميع الرئيسية (٢٠٢٦-١٢-٠١، `feat/e25-home-polish`)
 
 أسماء «عوالمك» و«معدل الصرف اليومي الآمن» بتظهر كاملة (سطرين، والاسم الأعرض من البلاطة بيصغر) والكارتين نفس الارتفاع؛ «النهارده في بيتك» الفاضي برسمة، وكارتين العروض و«جنبك» الفاضيين بقوا `NearbyInviteCard` (`features/nearby/presentation/nearby_invite_card.dart`). تست: `home_polish_test.dart` و`nearby_invite_card_test.dart`. **ماتفحصش على جهاز ولا لقطات.** المواصفة: `docs/agent/E25_HOME_POLISH.md`.
+
+## E25 دفعة ٢: العيلة (٢٠٢٦-١٢-٠١، `feat/e25-visual-b2`)
+
+تابات المهام والأعضاء والبقالة والأبناء والأهداف وشيت العضو، وتحميل/فاضي الشات، وشيتات المتابعة وتوزيع المهام، وحوارات العيلة: رسومات `ZadArt` و`ZadSheetHero` و`ZadSlideIn`، والقطع المشتركة في `features/family/presentation/family_art.dart` (رأس الحوار بيختفي مع الكيبورد أو الشاشة القصيرة). هيدر الشات والإيموجي المخزّن أو اللي التستات بتطابقه زي ما هم. تست: `test/features/family/family_visual_test.dart`. **ماتفحصش على جهاز ولا لقطات.**

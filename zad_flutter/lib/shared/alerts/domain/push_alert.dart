@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 
 /// Where a tap on an alert should land.
 enum AlertDestination {
@@ -118,7 +119,9 @@ String? _nonEmpty(String? s) {
 /// tampered value from reaching the browser.
 String? safeSourceUrl(String? url) {
   final u = url?.trim() ?? '';
-  return RegExp(r'^https://\S{4,500}$').hasMatch(u) ? u : null;
+  if (!RegExp(r'^https://\S{4,500}$').hasMatch(u)) return null;
+  // Amazon earns or becomes a tagged search; an unpaid SHEIN link is no link.
+  return commissionUrl(u, null);
 }
 
 /// The offer link a push's `data` carries, or null.

@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/affiliate/data/amazon_app.dart';
@@ -31,6 +32,8 @@ final affiliateProductsProvider = FutureProvider<List<AffiliateProduct>>((
   }
 });
 
+final RegExp _rowId = RegExp(r'^[0-9a-fA-F-]{36}$');
+
 /// Records the click, then opens the product. A browser tab rather than the
 /// Amazon app, which would open its home page and lose the commission
 /// cookie; any handler at all if no browser tab can.
@@ -42,7 +45,8 @@ Future<void> openAffiliateProduct(
   final client = ref.read(supabaseClientProvider);
   try {
     await client.from('affiliate_clicks').insert(<String, dynamic>{
-      'product_id': product.id,
+      // The built-in six have no row: their click is kept without one.
+      'product_id': _rowId.hasMatch(product.id) ? product.id : null,
       'user_id': client.auth.currentUser?.id,
       'source_screen': sourceScreen,
     });
@@ -66,7 +70,8 @@ Future<void> openAffiliateProduct(
 /// browser tab without it, any handler at all as the last resort.
 typedef AmazonOpener = Future<void> Function(Uri uri);
 
-Future<void> _openAmazonUri(Uri uri) async {
+/// The Amazon app, a browser tab, any handler: [AmazonOpener]'s real one.
+Future<void> openAmazonUri(Uri uri) async {
   if (await openInAmazonApp(uri.toString())) return;
   try {
     if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) return;
@@ -81,7 +86,7 @@ Future<void> _openAmazonUri(Uri uri) async {
 }
 
 /// How Amazon links open; a test overrides it to see the URL instead.
-final amazonOpenerProvider = Provider<AmazonOpener>((ref) => _openAmazonUri);
+final amazonOpenerProvider = Provider<AmazonOpener>((ref) => openAmazonUri);
 
 /// Records a click that has no catalogue product behind it (a search or a
 /// built link), by the screen it came from.
@@ -90,57 +95,66 @@ typedef AmazonClickLogger = Future<void> Function(String sourceScreen);
 /// `affiliate_clicks` row with `product_id` null (the column is nullable
 /// since 20261115150000); a test overrides it to record the screen.
 final amazonClickLoggerProvider = Provider<AmazonClickLogger>((ref) {
-  return (sourceScreen) async {
-    final client = ref.read(supabaseClientProvider);
-    await client.from('affiliate_clicks').insert(<String, dynamic>{
-      'user_id': client.auth.currentUser?.id,
-      'source_screen': sourceScreen,
-    });
-  };
+  return (sourceScreen) =>
+      _insertClick(ref.read(supabaseClientProvider), sourceScreen);
 });
 
-/// Fire and forget: never delays the open, never throws.
-void _logClick(WidgetRef ref, String? sourceScreen) {
-  if (sourceScreen == null) return;
+Future<void> _insertClick(SupabaseClient client, String sourceScreen) async {
+  await client.from('affiliate_clicks').insert(<String, dynamic>{
+    'user_id': client.auth.currentUser?.id,
+    'source_screen': sourceScreen,
+  });
+}
+
+/// The same row where there is no `ref`: a tapped notification.
+Future<void> recordShopClick(String sourceScreen) =>
+    _insertClick(Supabase.instance.client, sourceScreen);
+
+/// Records a shop click (Amazon or SHEIN) by the screen it came from. Fire
+/// and forget: never delays the open, never throws.
+void logShopClick(WidgetRef ref, String sourceScreen) {
   try {
     unawaited(
       ref.read(amazonClickLoggerProvider)(sourceScreen).catchError((Object e) {
-        debugPrint('amazon click not recorded: $e');
+        debugPrint('shop click not recorded: $e');
       }),
     );
   } on Object catch (e) {
-    debugPrint('amazon click not recorded: $e');
+    debugPrint('shop click not recorded: $e');
   }
 }
 
-/// Opens a link Zad already built (a «حاجة خلصت» message's button) the same
-/// way: the Amazon app, or a browser tab without it. With a [ref] and a
-/// [sourceScreen] the click is recorded too.
+/// Opens a link Zad did not build here (a deal, a «حاجة خلصت» button, a
+/// recipe's source) through [commissionUrl]: an Amazon link earns or becomes a
+/// tagged search for [term], a SHEIN link does not open. The Amazon app first,
+/// a browser tab without it. An Amazon click is recorded under [sourceScreen];
+/// null when the caller recorded it already.
 Future<void> openAmazonLink(
   String url, {
-  WidgetRef? ref,
-  String? sourceScreen,
+  required WidgetRef ref,
+  required String? sourceScreen,
+  String? term,
 }) async {
-  final uri = Uri.parse(withAmazonTag(url));
-  if (ref != null) {
-    _logClick(ref, sourceScreen);
-    await ref.read(amazonOpenerProvider)(uri);
-    return;
+  final safe = commissionUrl(url, ref.read(accountCountryProvider), term: term);
+  if (safe == null) return;
+  if (sourceScreen != null && isAmazonUrl(safe)) {
+    logShopClick(ref, sourceScreen);
   }
-  await _openAmazonUri(uri);
+  await ref.read(amazonOpenerProvider)(Uri.parse(safe));
 }
 
 /// Kotlin's `AffiliateHelper.open` over `productUrl(asin = null, …)`:
 /// a tagged search for [term] in the account's own store, in a browser tab
-/// when the Amazon app is not there. A [sourceScreen] records the click.
+/// when the Amazon app is not there. The click is recorded under
+/// [sourceScreen].
 Future<void> openAmazonSearch(
   WidgetRef ref,
   String term, {
-  String? sourceScreen,
+  required String sourceScreen,
 }) async {
   final uri = Uri.parse(
     amazonSuggestUrl(term, ref.read(accountCountryProvider)),
   );
-  _logClick(ref, sourceScreen);
+  logShopClick(ref, sourceScreen);
   await ref.read(amazonOpenerProvider)(uri);
 }

@@ -17,7 +17,13 @@ import 'package:zad/shared/chat/domain/agent_screen.dart';
 /// A tool the server already ran.
 class AgentExecuted {
   /// Creates a receipt.
-  const new({required this.tool, required this.summary, this.ok = true});
+  const new({
+    required this.tool,
+    required this.summary,
+    this.ok = true,
+    this.undoId,
+    this.undone = false,
+  });
 
   /// Reads one entry of `executed`.
   static AgentExecuted? fromJson(Object? raw) {
@@ -28,6 +34,8 @@ class AgentExecuted {
       tool: (raw['tool'] as String?) ?? '',
       summary: summary,
       ok: raw['ok'] as bool? ?? true,
+      undoId: raw['undo_id'] as String?,
+      undone: raw['undone'] as bool? ?? false,
     );
   }
 
@@ -39,6 +47,22 @@ class AgentExecuted {
 
   /// Whether it succeeded.
   final bool ok;
+
+  /// The `agent_actions` row `zad_agent_undo` takes back, when the write was
+  /// recorded as one that can be.
+  final String? undoId;
+
+  /// Whether the customer has already taken it back.
+  final bool undone;
+
+  /// The same receipt, taken back.
+  AgentExecuted asUndone() => AgentExecuted(
+    tool: tool,
+    summary: summary,
+    ok: ok,
+    undoId: undoId,
+    undone: true,
+  );
 
   /// Whether this tool changed money the rest of the app is showing.
   ///
@@ -68,6 +92,8 @@ class AgentExecuted {
     'tool': tool,
     'summary': summary,
     'ok': ok,
+    'undo_id': ?undoId,
+    if (undone) 'undone': true,
   };
 }
 

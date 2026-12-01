@@ -1,20 +1,17 @@
 /// «اشتري اللي ناقصك»: Home's one shopping block (E19, owner 2026-11-30).
 ///
-/// It replaces the separate Amazon strip, SHEIN strip and nearby row with one
-/// picture-led carousel:
+/// It replaces the separate Amazon strip and nearby row with one picture-led
+/// carousel (SHEIN has its own bar, home_shein_strip.dart):
 ///
 /// - a card per need (`amazonNeeds`: pantry shortages, then the shopping
 ///   list) with the item's own photo from the server photo path
 ///   (`ZadItemPhoto`, never a client-side key); a tap opens the account's
 ///   tagged Amazon search through `openAmazonSearch`, which also records the
 ///   click as before;
-/// - a card per SHEIN pick (`sheinPicksProvider`, which the server orders by
-///   what the customer needs and what is trending) with the pick's own image;
-///   a tap opens the converted affiliate link the server returned;
 /// - under it the shops near you (the nearby slot), as picture cards too.
 ///
-/// No business logic here: the lists, the order and the links come from the
-/// providers above. A card whose photo is not there yet shows a shimmer under
+/// No business logic here: the list and the links come from the providers
+/// above. A card whose photo is not there yet shows a shimmer under
 /// the art-kit drawing, moving lightly, never a blank. With nothing to show
 /// the block is a designed empty state, not a gap.
 library;
@@ -24,7 +21,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
-import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -33,7 +29,6 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
-import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
@@ -51,32 +46,6 @@ const double _photoHeight = 112;
 /// The card's width.
 const double _cardWidth = 152;
 
-/// One card of the carousel.
-typedef _Entry = ({
-  String title,
-  String chip,
-  Color chipColor,
-  String? photoUrl,
-  String source,
-  String cta,
-  VoidCallback onTap,
-});
-
-/// Needs and picks interleaved (a need, a pick, a need, ...), so neither
-/// store buries the other in a long row.
-List<T> _interleave<T>(List<T> a, List<T> b, {int run = 1}) {
-  final out = <T>[];
-  var i = 0;
-  var j = 0;
-  while (i < a.length || j < b.length) {
-    for (var k = 0; k < run && i < a.length; k++) {
-      out.add(a[i++]);
-    }
-    if (j < b.length) out.add(b[j++]);
-  }
-  return out;
-}
-
 /// The block.
 class HomeShopBlock extends ConsumerWidget {
   /// Creates the block.
@@ -93,41 +62,6 @@ class HomeShopBlock extends ConsumerWidget {
     }
     final l = context.l10n;
     final needs = amazonNeeds(ref);
-    final picks = ref.watch(sheinPicksProvider).value ?? const <SheinPick>[];
-    final openShein = ref.watch(sheinOpenerProvider);
-
-    final needEntries = <_Entry>[
-      for (final n in needs)
-        (
-          title: n.name,
-          chip: n.reason,
-          chipColor: n.reason == l.amazonOut
-              ? ZadColors.terracottaRust
-              : ZadColors.forestEmerald,
-          photoUrl: null,
-          source: l.amazonName,
-          cta: l.shopOrder,
-          onTap: () => unawaited(
-            openAmazonSearch(ref, n.name, sourceScreen: kShopBlockSource),
-          ),
-        ),
-    ];
-    final pickEntries = <_Entry>[
-      for (final p in picks)
-        (
-          title: p.title,
-          chip: '${p.price} ${p.currency}'.trim(),
-          chipColor: ZadColors.forestEmerald,
-          photoUrl: p.imageUrl,
-          source: 'SHEIN',
-          cta: l.sheinBarOpen,
-          onTap: () => unawaited(openShein(p)),
-        ),
-    ];
-    // `photoUrl == null` marks a need card (its photo comes from the server by
-    // name); a pick always has an image (the provider drops those without).
-    final entries = _interleave<_Entry>(needEntries, pickEntries);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
       child: DecoratedBox(
@@ -173,7 +107,7 @@ class HomeShopBlock extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: ZadSpacing.md),
-              if (entries.isEmpty)
+              if (needs.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
                   child: _EmptyShop(),
@@ -190,11 +124,25 @@ class HomeShopBlock extends ConsumerWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        for (var i = 0; i < entries.length; i++) ...<Widget>[
+                        for (var i = 0; i < needs.length; i++) ...<Widget>[
                           if (i > 0) const SizedBox(width: ZadSpacing.sm),
                           ZadSlideIn(
                             index: i,
-                            child: _ShopCard(entry: entries[i], index: i),
+                            child: _ShopCard(
+                              title: needs[i].name,
+                              chip: needs[i].reason,
+                              chipColor: needs[i].reason == l.amazonOut
+                                  ? ZadColors.terracottaRust
+                                  : ZadColors.forestEmerald,
+                              onTap: () => unawaited(
+                                openAmazonSearch(
+                                  ref,
+                                  needs[i].name,
+                                  sourceScreen: kShopBlockSource,
+                                ),
+                              ),
+                              index: i,
+                            ),
                           ),
                         ],
                       ],
@@ -253,46 +201,34 @@ class HomeShopBlock extends ConsumerWidget {
 }
 
 /// One card: the picture, a chip that pops, the title, the store, the button.
-class _ShopCard extends ConsumerWidget {
-  const new({required this.entry, required this.index});
+class _ShopCard extends StatelessWidget {
+  const new({
+    required this.title,
+    required this.chip,
+    required this.chipColor,
+    required this.onTap,
+    required this.index,
+  });
 
-  final _Entry entry;
+  final String title;
+  final String chip;
+  final Color chipColor;
+  final VoidCallback onTap;
   final int index;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final url = entry.photoUrl;
-    final art = _PhotoPlace(index: index);
-    final photo = url == null
-        ? ZadItemPhoto(
-            entry.title,
-            height: _photoHeight,
-            width: _cardWidth,
-            placeholder: art,
-          )
-        : SizedBox(
-            width: _cardWidth,
-            height: _photoHeight,
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                // The shimmer sits under the image and shows until it draws.
-                const ZadShimmer(),
-                ZadNetworkImage(
-                  url,
-                  fallback: art,
-                  fit: BoxFit.cover,
-                  width: _cardWidth,
-                  height: _photoHeight,
-                  semanticLabel: entry.title,
-                ),
-              ],
-            ),
-          );
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final photo = ZadItemPhoto(
+      title,
+      height: _photoHeight,
+      width: _cardWidth,
+      placeholder: _PhotoPlace(index: index),
+    );
     return SizedBox(
       width: _cardWidth,
       child: ZadPressable(
-        onPressed: entry.onTap,
+        onPressed: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: ZadColors.surfaceLow,
@@ -306,7 +242,7 @@ class _ShopCard extends ConsumerWidget {
                 Stack(
                   children: <Widget>[
                     photo,
-                    if (entry.chip.isNotEmpty)
+                    if (chip.isNotEmpty)
                       PositionedDirectional(
                         top: ZadSpacing.sm,
                         start: ZadSpacing.sm,
@@ -325,9 +261,9 @@ class _ShopCard extends ConsumerWidget {
                                 vertical: 3,
                               ),
                               child: Text(
-                                entry.chip,
+                                chip,
                                 style: ZadType.labelSmall.copyWith(
-                                  color: entry.chipColor,
+                                  color: chipColor,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -348,7 +284,7 @@ class _ShopCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        entry.title,
+                        title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: ZadType.bodyMedium.copyWith(
@@ -356,7 +292,7 @@ class _ShopCard extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        entry.source,
+                        l.amazonName,
                         style: ZadType.labelSmall.copyWith(
                           color: ZadColors.inkMuted,
                         ),
@@ -376,7 +312,7 @@ class _ShopCard extends ConsumerWidget {
                               height: 44,
                               child: Center(
                                 child: Text(
-                                  entry.cta,
+                                  l.shopOrder,
                                   style: ZadType.labelLarge.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),

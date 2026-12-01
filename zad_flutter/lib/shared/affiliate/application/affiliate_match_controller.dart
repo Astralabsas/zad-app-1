@@ -141,6 +141,8 @@ final FutureProvider<int> affiliateClickCountProvider =
       final rows = await ref
           .watch(supabaseClientProvider)
           .from('affiliate_clicks')
-          .select('id');
+          .select('id')
+          // The footer counts Amazon's: SHEIN's clicks are `shein_…`.
+          .not('source_screen', 'like', 'shein%');
       return rows.length;
     });

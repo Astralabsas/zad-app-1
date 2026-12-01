@@ -1964,6 +1964,24 @@ abstract class ZadL10n {
   /// **'ماوصلتش — ابعتها تاني'**
   String get chatResend;
 
+  /// Button under a chat receipt that takes back a write Zad already made
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع فيه'**
+  String get chatUndo;
+
+  /// Label of that button after the write was taken back
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعته'**
+  String get chatUndone;
+
+  /// Message when taking a write back was refused or failed
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أرجّعه، ومفيش حاجة اتغيرت'**
+  String get chatUndoFailed;
+
   /// No description provided for @chatStopVoice.
   ///
   /// In ar, this message translates to:
@@ -13568,6 +13586,60 @@ abstract class ZadL10n {
   /// **'صباح بدري، أنا جاهز لو إنت جاهز.'**
   String get fourthWallDawn3;
 
+  /// Zado breaking the fourth wall: Peek, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'بخ! كنت مستخبي ورا حافة الشاشة.'**
+  String get fourthWallPeek1;
+
+  /// Zado breaking the fourth wall: Peek, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورت عليا؟ أنا هنا أهو.'**
+  String get fourthWallPeek2;
+
+  /// Zado breaking the fourth wall: Peek, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلعت من ورا الشاشة، لقيتك لسه قاعد.'**
+  String get fourthWallPeek3;
+
+  /// Zado breaking the fourth wall: PetMoved, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنا؟ ماشي، المنظر من هنا أحلى.'**
+  String get fourthWallPetMoved1;
+
+  /// Zado breaking the fourth wall: PetMoved, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتنقلني؟ طيب قولّي الأول.'**
+  String get fourthWallPetMoved2;
+
+  /// Zado breaking the fourth wall: PetMoved, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، هقعد هنا وأتفرج عليك.'**
+  String get fourthWallPetMoved3;
+
+  /// Zado breaking the fourth wall: SpendLogged, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفتك وإنت بتسجل، كده الحساب مظبوط.'**
+  String get fourthWallSpendLogged1;
+
+  /// Zado breaking the fourth wall: SpendLogged, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجلت قدامي، برافو عليك.'**
+  String get fourthWallSpendLogged2;
+
+  /// Zado breaking the fourth wall: SpendLogged, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تسجل بفهم بيتك أكتر.'**
+  String get fourthWallSpendLogged3;
+
   /// Zado breaking the fourth wall: Paywall, variant 1.
   ///
   /// In ar, this message translates to:
@@ -14117,7 +14189,7 @@ abstract class ZadL10n {
   /// No description provided for @shopSub.
   ///
   /// In ar, this message translates to:
-  /// **'من أمازون وSHEIN وماركتات جنبك، بضغطة'**
+  /// **'من أمازون وماركتات جنبك، بضغطة'**
   String get shopSub;
 
   /// No description provided for @shopOrder.
@@ -14287,6 +14359,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سجّله مرة وزاد يفكّرك بميعاده'**
   String get oblHeroLine;
+
+  /// Family tabs, while the first read is out
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجيب بيانات العيلة…'**
+  String get familyLoading;
 
   /// Family screen: heading of the member's morning digest card.
   ///

@@ -44,6 +44,23 @@ abstract final class ZadEnv {
     defaultValue: 'zad04-21',
   );
 
+  /// The store ids for amazon.ae, amazon.com.tr and amazon.com. Empty until
+  /// the owner joins that programme: such a link then becomes a tagged search
+  /// in the account's own store (`commissionUrl`).
+  static const String amazonAssociateTagAe = String.fromEnvironment(
+    'AMAZON_ASSOCIATE_TAG_AE',
+  );
+
+  /// See [amazonAssociateTagAe].
+  static const String amazonAssociateTagTr = String.fromEnvironment(
+    'AMAZON_ASSOCIATE_TAG_TR',
+  );
+
+  /// See [amazonAssociateTagAe].
+  static const String amazonAssociateTagUs = String.fromEnvironment(
+    'AMAZON_ASSOCIATE_TAG_US',
+  );
+
   /// Where crash reports go (Sentry, org `zad-9u`, project `flutter`). A DSN
   /// is public by design — it ships inside every APK and only lets a client
   /// *send* events — so it defaults here, like the associate tag, and every

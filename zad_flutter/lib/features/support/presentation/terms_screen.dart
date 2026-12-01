@@ -5,10 +5,13 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the terms.
 Future<void> showTermsScreen(BuildContext context) => Navigator.of(context)
@@ -95,39 +98,54 @@ class TermsScreen extends StatelessWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(gradient: ZadColors.canvas),
-    child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('الشروط والأحكام')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, ZadSpacing.xxl),
-        children:
-            <Widget>[
-                  Text(
-                    'شروط الاستخدام واتفاقية المستخدم',
-                    style: ZadType.headlineMedium.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: ZadColors.green700,
-                    ),
-                  ),
-                  const SizedBox(height: ZadSpacing.sm),
-                  Text(
-                    'آخر تحديث: يوليو 2026\n\nمن فضلك اقرأ شروط الاستخدام '
-                    'دي بعناية قبل ما تستخدم تطبيق زاد.',
-                    style: ZadType.bodyMedium.copyWith(
-                      color: ZadColors.inkMuted,
-                    ),
-                  ),
-                  const SizedBox(height: ZadSpacing.xl),
-                  for (final (title, body) in _sections) _Section(title, body),
-                ]
-                .animate(interval: 40.ms)
-                .fadeIn(duration: ZadDuration.enter, curve: ZadCurves.standard)
-                .moveY(begin: 12, curve: ZadCurves.standard),
+  Widget build(BuildContext context) {
+    final blocks = <Widget>[
+      Text(
+        'شروط الاستخدام واتفاقية المستخدم',
+        style: ZadType.headlineMedium.copyWith(
+          fontWeight: FontWeight.w700,
+          color: ZadColors.green700,
+        ),
       ),
-    ),
-  );
+      const SizedBox(height: ZadSpacing.sm),
+      Text(
+        'آخر تحديث: يوليو 2026\n\nمن فضلك اقرأ شروط الاستخدام '
+        'دي بعناية قبل ما تستخدم تطبيق زاد.',
+        style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
+      ),
+      const SizedBox(height: ZadSpacing.xl),
+      for (final (title, body) in _sections) _Section(title, body),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(gradient: ZadColors.canvas),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('الشروط والأحكام')),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, ZadSpacing.xxl),
+          children: <Widget>[
+            Center(
+              child: ZadSheetHero(
+                art: ZadArt.icon(ZadIconArt.shield, size: 64),
+              ),
+            ),
+            const SizedBox(height: ZadSpacing.md),
+            // With reduced motion the text is simply there.
+            if (MediaQuery.disableAnimationsOf(context))
+              ...blocks
+            else
+              ...blocks
+                  .animate(interval: 40.ms)
+                  .fadeIn(
+                    duration: ZadDuration.enter,
+                    curve: ZadCurves.standard,
+                  )
+                  .moveY(begin: 12, curve: ZadCurves.standard),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Section extends StatelessWidget {

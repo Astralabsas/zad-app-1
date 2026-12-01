@@ -6,6 +6,8 @@
 // تسوية الجرعة اتنقلت لباب واحد (ZAD_PLAN ٣.٤): العقل بيكتب، والبوت بيعرض.
 import { type HabitTrial, habitTrialLabels, habitTrialStage, habitTrialText } from "../_shared/habitTrial.ts";
 import { DOSE_SNOOZE_MINUTES, type DoseAction } from "../_shared/doseDoor.ts";
+import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
+import { undoCallbackData, undoResultText } from "../_shared/or/undoPolicy.ts";
 export { DOSE_SNOOZE_MINUTES, type DoseAction, doseAlreadyReply, doseSlots } from "../_shared/doseDoor.ts";
 
 /**
@@ -120,13 +122,33 @@ export function amazonOpenUrl(supabaseUrl: string, url: string): string {
 
 /**
  * التحويل لتطبيق أمازون: أندرويد بياخد intent بالباكدج ولو التطبيق مش متسطب بيرجع لنفس الرابط في المتصفح؛
- * أي تليفون تاني (آيفون) بياخد الرابط نفسه وهو بيفتح التطبيق بنفسه. أمازون بس — مش تحويل مفتوح لأي موقع.
+ * أي تليفون تاني (آيفون) بياخد الرابط نفسه وهو بيفتح التطبيق بنفسه. أمازون بتاج المالك بس — مش تحويل مفتوح.
  */
-export function amazonAppRedirect(url: string | null, userAgent: string | null): string | null {
-  if (!url || url.length > 1000 || !AMAZON_LINK.test(url)) return null;
+export function amazonAppRedirect(url: string | null, userAgent: string | null, env?: Env): string | null {
+  if (!url || url.length > 1000 || !AMAZON_LINK.test(url) || !isOwnerAmazonUrl(url, env)) return null;
+  return appIntent(url, userAgent, AMAZON_APP);
+}
+
+function appIntent(url: string, userAgent: string | null, app: string): string {
   if (!/android/i.test(userAgent ?? "")) return url;
   const rest = url.slice("https://".length);
-  return `intent://${rest}#Intent;scheme=https;package=${AMAZON_APP};S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  return `intent://${rest}#Intent;scheme=https;package=${app};S.browser_fallback_url=${encodeURIComponent(url)};end`;
+}
+
+/** باكدج تطبيق SHEIN على أندرويد (play.google.com/store/apps/details?id=com.zzkko). */
+const SHEIN_APP = "com.zzkko";
+const SHEIN_ONELINK = /^https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(?:\?[^\s#"'<>]*)?$/;
+
+/** زرار SHEIN بيعدّي على البوت زي أمازون. لينك القالب (هوست تاني) بيفضل مباشر. */
+export function sheinOpenUrl(supabaseUrl: string, url: string): string {
+  if (!SHEIN_ONELINK.test(url) || url.length > 1000) return url;
+  return `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/zad-telegram-bot?open=shein&u=${encodeURIComponent(url)}`;
+}
+
+/** التحويل لتطبيق SHEIN: لينك لوحة SHEIN (onelink) بس، بنفس طريقة أمازون. */
+export function sheinAppRedirect(url: string | null, userAgent: string | null): string | null {
+  if (!url || url.length > 1000 || !SHEIN_ONELINK.test(url)) return null;
+  return appIntent(url, userAgent, SHEIN_APP);
 }
 
 /**
@@ -275,13 +297,19 @@ export function mapButtonRow(url: unknown): InlineKeyboardButton[] | null {
  * «🛒 حليب على أمازون» — زرار لكل صنف خلص (zad-brain/restockLink.ts). اللينك بيوصل من
  * realtime_push، فبيتقبل بس لو لينك https لمتجر أمازون؛ ٣ بالكتير.
  */
-export function amazonButtonRows(links: unknown, open: (url: string) => string = (u) => u): InlineKeyboardButton[][] {
+export function amazonButtonRows(
+  links: unknown,
+  open: (url: string) => string = (u) => u,
+  env?: Env,
+): InlineKeyboardButton[][] {
   if (!Array.isArray(links)) return [];
   const rows: InlineKeyboardButton[][] = [];
   for (const l of links) {
     const name = typeof l?.name === "string" ? l.name.trim().slice(0, 40) : "";
     const url = typeof l?.url === "string" ? l.url : "";
     if (!name || url.length > 1000 || !/^https:\/\/www\.amazon\.(eg|sa|ae|com\.tr|com)\/[^\s]*$/.test(url)) continue;
+    // من غير تاج المالك مفيش زرار.
+    if (!isOwnerAmazonUrl(url, env)) continue;
     rows.push([{ text: `🛒 ${name} على أمازون`, url: open(url) }]);
     if (rows.length >= 3) break;
   }
@@ -296,8 +324,10 @@ export function amazonButtonRows(links: unknown, open: (url: string) => string =
 export function amazonLinkButtons(
   body: string,
   open: (url: string) => string = (u) => u,
+  env?: Env,
 ): { text: string; rows: InlineKeyboardButton[][] } {
-  const urls = [...new Set(body.match(/https:\/\/www\.amazon\.(?:eg|sa)\/[^\s]*[?&]tag=[^\s]+/g) ?? [])].slice(0, 3);
+  const urls = [...new Set(body.match(/https:\/\/www\.amazon\.[a-z.]{2,6}\/[^\s]*[?&]tag=[^\s]+/g) ?? [])]
+    .filter((u) => isOwnerAmazonUrl(u, env)).slice(0, 3);
   if (urls.length === 0) return { text: body, rows: [] };
   let text = body;
   for (const url of urls) text = text.split(url).join("");
@@ -307,19 +337,47 @@ export function amazonLinkButtons(
 }
 
 /**
- * لينكات لوحة SHEIN (onelink) في رد زاد كأزرار تحت الرسالة: الزرار بيفتح الرابط برّه الشات، فالـuniversal link يفتح
- * تطبيق SHEIN على أندرويد وiOS لو متثبت وإلا الويب. النص بيفضل نضيف. ٣ أزرار بالكتير.
+ * لينكات SHEIN في رد زاد كأزرار تحت الرسالة. [approved] = اللينكات اللي العقل جابها من القاعدة في اللفة دي
+ * (`shein_links`): دي بس تبقى زرار، وأي لينك SHEIN تاني (مكتوب من الموديل) بيتشال من النص. ٣ أزرار بالكتير.
  */
-export function sheinLinkButtons(body: string): { text: string; rows: InlineKeyboardButton[][] } {
-  // onelink لوحة SHEIN، أو لينك مركّب من قالب المالك على سطر منتج SHEIN اللي بيبعته find_deals («- اسم — SHEIN — https://…»).
-  const composed = [...body.matchAll(/— SHEIN[^\n]*?— (https:\/\/[^\s]+)/g)].map((m) => m[1]).filter((u) => !/^https:\/\/([a-z0-9-]+\.)*shein\.com\//.test(u));
-  const urls = [...new Set([...(body.match(/https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(?:\?[^\s]*)?/g) ?? []), ...composed])].slice(0, 3);
-  if (urls.length === 0) return { text: body, rows: [] };
-  let text = body;
-  for (const url of urls) text = text.split(url).join("");
+export function sheinLinkButtons(
+  body: string,
+  approved: Iterable<string> = [],
+  open: (url: string) => string = (u) => u,
+): { text: string; rows: InlineKeyboardButton[][] } {
+  const ok = new Set(approved);
+  const clean = stripUnapprovedShein(body, ok);
+  const tokens = (clean.match(/https:\/\/[^\s]+/g) ?? []).map((u) => u.replace(/[.,،؛!؟?]+$/u, ""));
+  const urls = [...new Set(tokens.filter((u) => ok.has(u)))].slice(0, 3);
+  if (urls.length === 0) return { text: clean, rows: [] };
+  let text = clean;
+  // الأطول الأول، عشان لينك مايتشالش من جوه لينك أطول.
+  for (const url of [...urls].sort((a, b) => b.length - a.length)) text = text.split(url).join("");
   text = text.replace(/[—:-]\s*(?=\n|$)/g, "").replace(/[ \t]{2,}/g, " ").replace(/ +\n/g, "\n").trim();
-  const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `🛍️ افتحه على SHEIN (${i + 1})` : "🛍️ افتحه على SHEIN", url }]);
+  const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `🛍️ افتحه على SHEIN (${i + 1})` : "🛍️ افتحه على SHEIN", url: open(url) }]);
   return { text, rows };
+}
+
+/**
+ * زرار «ارجع فيه» لكل كتابة اتنفذت فوراً (F4): `undo:<uuid>` من undoPolicy. أكتر من واحدة ⇒ كل زرار برقمها
+ * وأول الإيصال بتاعها، بنفس ترتيب سطور ✅.
+ */
+export function undoRows(executed: ReadonlyArray<{ summary: string; undo_id?: string }>): InlineKeyboardButton[][] {
+  const undoable = executed.filter((e) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.undo_id ?? ""));
+  return undoable.map((e, i) => [{
+    text: undoable.length > 1 ? `↩️ ارجع فيه (${i + 1}): ${e.summary.slice(0, 30)}` : "↩️ ارجع فيه",
+    callback_data: undoCallbackData(e.undo_id!),
+  }]);
+}
+
+/** رد التراجع للعميل، من نتيجة zad_agent_undo_service (null = النداء نفسه وقع). */
+export function undoReply(result: { ok?: boolean; error?: string } | null): string {
+  if (result?.ok) return undoResultText({ ok: true });
+  if (result?.error === "already_undone") return undoResultText({ ok: false, reason: "already_undone" });
+  if (result?.error === "newer_action_exists") {
+    return "فيه تعديل أحدث على نفس الحاجة، فمارجعتش حاجة. ارجع في الأحدث الأول.";
+  }
+  return "معرفتش أرجّعه دلوقتي، ومفيش حاجة اتغيرت.";
 }
 
 /** أقصى عدد زراير تأكيد في لفة واحدة؛ اللي زيادة بيتقال له يتبعت لوحده (رسايل كتير ورا بعض = إزعاج). */
@@ -1078,7 +1136,7 @@ export function dealPhotoUrl(source: DealSource, flyerPrefix = ""): string | nul
 export function lifeEventKeyboard(id: string, offered: boolean, link: unknown): InlineKeyboardButton[][] {
   const url = typeof link === "string" ? link.trim() : "";
   return [
-    ...(/^https:\/\/[^\s]{4,300}$/.test(url) ? [[{ text: "🔗 افتح الرابط", url }]] : []),
+    ...(/^https:\/\/[^\s]{4,300}$/.test(url) && isButtonSafeUrl(url) ? [[{ text: "🔗 افتح الرابط", url }]] : []),
     ...(offered
       ? [[{ text: "✅ سجّله وفكّرني", callback_data: `le:${id}:y` }, { text: "🙅 لأ", callback_data: `le:${id}:n` }]]
       : []),
@@ -1512,7 +1570,7 @@ export function digestCaption(card: DigestCard): string {
 /** زرار رابط الكارت: البوست أو الفيديو أو صفحة العرض. مفيش رابط = مفيش زرار. */
 export function digestButtons(card: DigestCard): InlineKeyboardButton[][] {
   const url = httpsUrl(card.url);
-  if (!url) return [];
+  if (!url || !isButtonSafeUrl(url)) return [];
   const kind = text(card.source, 20);
   return [[{ text: DEAL_LINK_TEXT[kind] ?? "🔗 صفحة العرض", url }]];
 }
@@ -1538,7 +1596,7 @@ export function digestCodesMessage(codes: DigestCode[]): { text: string; rows: I
     const until = typeof c.valid_until === "string" ? c.valid_until.slice(0, 10) : "";
     lines.push(`🎟️ ${store}: ${code} — خصم ${off}${min !== null ? ` على طلب ${min} أو أكتر` : ""}${/^\d{4}-\d{2}-\d{2}$/.test(until) ? ` لحد ${until}` : ""}`);
     const url = httpsUrl(c.source_url);
-    if (url) rows.push([{ text: `${c.source_kind === "youtube" ? "▶️" : "📸"} مصدر كود ${store}`.slice(0, 60), url }]);
+    if (url && isButtonSafeUrl(url)) rows.push([{ text: `${c.source_kind === "youtube" ? "▶️" : "📸"} مصدر كود ${store}`.slice(0, 60), url }]);
   }
   if (!lines.length) return null;
   return { text: `أكواد خصم من صفحات تطبيقاتك (اكتبها زي ما هي — ممكن تكون خلصت):\n${lines.join("\n")}`, rows, count: lines.length };

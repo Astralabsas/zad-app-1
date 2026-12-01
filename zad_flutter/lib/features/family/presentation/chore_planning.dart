@@ -9,15 +9,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
+import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/chore_inputs.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// The admin's "وزّع المهام": asks the server, shows the plan, applies it.
 Future<void> showChorePlanSheet(BuildContext context, WidgetRef ref) async {
@@ -77,28 +83,35 @@ class _ChorePlanSheetState extends ConsumerState<_ChorePlanSheet> {
           child: ListView(
             shrinkWrap: true,
             children: <Widget>[
-              Text(l.chorePlanTitle, style: ZadType.titleMedium),
-              const SizedBox(height: ZadSpacing.xs),
-              Text(
-                l.chorePlanSubtitle,
-                style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+              ZadSheetHero(
+                art: ZadArt.icon(ZadIconArt.calendar, size: 64),
+                tint: ZadWorldColors.family,
+                title: l.chorePlanTitle,
+                line: l.chorePlanSubtitle,
               ),
               const SizedBox(height: ZadSpacing.md),
               if (plan.lines.isEmpty)
                 ZadEmptyState(
+                  art: ZadArt.icon(ZadIconArt.star, size: 64),
                   icon: ZadIcons.chore,
                   title: l.chorePlanEmptyTitle,
                   message: l.chorePlanEmptyMessage,
                 )
               else
-                for (final line in plan.lines)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    minTileHeight: 48,
-                    leading: const Icon(ZadIcons.chore),
-                    title: Text(line.title),
-                    subtitle: Text(l.choreMinutesValue(line.minutes)),
-                    trailing: Text(line.memberName, style: ZadType.labelLarge),
+                for (final (i, line) in plan.lines.indexed)
+                  ZadSlideIn(
+                    index: i,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: 48,
+                      leading: ZadArt.icon(ZadIconArt.star, size: 32),
+                      title: Text(line.title),
+                      subtitle: Text(l.choreMinutesValue(line.minutes)),
+                      trailing: Text(
+                        line.memberName,
+                        style: ZadType.labelLarge,
+                      ),
+                    ),
                   ),
               if (plan.unassigned.isNotEmpty) ...<Widget>[
                 const SizedBox(height: ZadSpacing.sm),
@@ -219,7 +232,9 @@ class _ChorePreferenceDialogState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
+    return ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.calendar, size: 64),
+      tint: ZadWorldColors.family,
       title: Text(l.chorePrefsTitle),
       content: SingleChildScrollView(
         child: Column(

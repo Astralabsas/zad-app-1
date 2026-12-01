@@ -11,9 +11,11 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/data/companion_remote.dart';
 import 'package:zad/shared/companion/data/game_reward_remote.dart';
@@ -46,12 +48,15 @@ void main() {
   var run = 0;
   // Noon in UTC: daytime in every market the tests might fall back to.
   var now = DateTime.utc(2026, 10, 13, 12);
+  // The fourth wall's own clock (its gap and its «one voice»).
+  var wallNow = now;
 
   setUpAll(tzdata.initializeTimeZones);
 
   setUp(() async {
     run++;
     now = DateTime.utc(2026, 10, 13, 12);
+    wallNow = now;
     CompanionHeaderPet.resetNudge();
     dir = await Directory.systemTemp.createTemp('zad_pet');
     Hive.init(dir.path);
@@ -85,6 +90,7 @@ void main() {
         ),
         orbAccessoryProvider.overrideWith(_NoAccessory.new),
         petClockProvider.overrideWithValue(() => now),
+        fourthWallClockProvider.overrideWithValue(() => wallNow),
         accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
         adsAllowedProvider.overrideWithValue(false),
         kidsModeActiveProvider.overrideWithValue(false),
@@ -226,6 +232,149 @@ void main() {
     expect(after.dy, lessThan(before.dy - 200));
     // Kept for the next launch.
     expect(device.get(CompanionFloatingPet.positionKey), isNotNull);
+  });
+
+  testWidgets('with reduced motion the floating pet holds still', (
+    tester,
+  ) async {
+    ZadIdleMotion.loops = true;
+    addTearDown(() => ZadIdleMotion.loops = false);
+    await pump(
+      tester,
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: CompanionFloatingPet(),
+      ),
+    );
+    // Past the first bubble: nothing is left ticking.
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  group('alive over Home', () {
+    const body = ValueKey<String>('pet-floating-body');
+    const bubble = ValueKey<String>('pet-header-bubble');
+
+    String said(WidgetTester tester) => tester
+        .widget<Text>(
+          find.descendant(of: find.byKey(bubble), matching: find.byType(Text)),
+        )
+        .data!;
+
+    CompanionOrb orb(WidgetTester tester) =>
+        tester.widget<CompanionOrb>(find.byType(CompanionOrb));
+
+    double aside(WidgetTester tester) =>
+        tester.widget<Transform>(find.byKey(body)).transform.getTranslation().x;
+
+    Future<ProviderContainer> alive(
+      WidgetTester tester, {
+      bool still = false,
+    }) async {
+      ZadIdleMotion.loops = true;
+      addTearDown(() => ZadIdleMotion.loops = false);
+      unawaited(device.put(CompanionHeaderPet.micHintKey, 'true'));
+      unawaited(device.delete('fourth_wall_enabled'));
+      final container = await pump(
+        tester,
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: still),
+            child: const CompanionFloatingPet(),
+          ),
+        ),
+      );
+      // The opening bubble goes by itself.
+      await tester.pump(const Duration(seconds: 7));
+      expect(find.byKey(bubble), findsNothing);
+      return container;
+    }
+
+    Future<void> leave(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    }
+
+    testWidgets('its eyes go to the touch and come back', (tester) async {
+      await alive(tester);
+      expect(orb(tester).gaze, Offset.zero);
+      await tester.tapAt(const Offset(700, 50));
+      await tester.pump();
+      expect(orb(tester).gaze.dx, greaterThan(0));
+      expect(orb(tester).gaze.dy, lessThan(0));
+      await tester.pump(const Duration(seconds: 2));
+      expect(orb(tester).gaze, Offset.zero);
+      await leave(tester);
+    });
+
+    testWidgets('left alone it speaks and knocks; later it hides and comes '
+        'back with a word', (tester) async {
+      await alive(tester);
+      // Past the engine's gap, whatever was said on opening.
+      wallNow = now.add(const Duration(minutes: 2));
+      // 7s already passed: this lands a second after the quiet is up.
+      await tester.pump(const Duration(seconds: 34));
+      final l = zadL10nArabic;
+      expect(<String>[
+        l.fourthWallLongIdle1,
+        l.fourthWallLongIdle2,
+        l.fourthWallLongIdle3,
+      ], contains(said(tester)));
+      await tester.pump(const Duration(seconds: 7));
+      wallNow = now.add(const Duration(minutes: 5));
+      await tester.pump(const Duration(milliseconds: 32500));
+      await tester.pump(const Duration(milliseconds: 400));
+      // Gone past the side, and quiet while it is.
+      expect(aside(tester).abs(), greaterThan(50));
+      expect(find.byKey(bubble), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(aside(tester), 0);
+      expect(<String>[
+        l.fourthWallPeek1,
+        l.fourthWallPeek2,
+        l.fourthWallPeek3,
+      ], contains(said(tester)));
+      await leave(tester);
+    });
+
+    testWidgets('moved by a finger, it says so', (tester) async {
+      await alive(tester);
+      await tester.drag(
+        find.byKey(const ValueKey<String>('pet-floating-drag')),
+        const Offset(200, -200),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final l = zadL10nArabic;
+      expect(<String>[
+        l.fourthWallPetMoved1,
+        l.fourthWallPetMoved2,
+        l.fourthWallPetMoved3,
+      ], contains(said(tester)));
+      await leave(tester);
+    });
+
+    testWidgets('quiet while the scene Zado is talking', (tester) async {
+      final container = await alive(tester);
+      container.read(zadFourthWallProvider).hold(Object());
+      await tester.tap(find.byType(CompanionOrb));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(bubble), findsNothing);
+      await leave(tester);
+    });
+
+    testWidgets('reduced motion: no gaze, no knock, no word', (tester) async {
+      await alive(tester, still: true);
+      await tester.tapAt(const Offset(700, 50));
+      await tester.pump();
+      expect(orb(tester).gaze, Offset.zero);
+      await tester.pump(CompanionFloatingPet.idleAfter * 2);
+      expect(find.byKey(bubble), findsNothing);
+      expect(aside(tester), 0);
+      expect(tester.hasRunningAnimations, isFalse);
+      await leave(tester);
+    });
   });
 
   testWidgets('the first bubble sends to the mic, once, and a tap opens it', (

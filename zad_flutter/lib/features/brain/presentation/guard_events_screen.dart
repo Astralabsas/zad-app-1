@@ -7,8 +7,10 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -19,6 +21,8 @@ import 'package:zad/features/brain/application/guard_events_controller.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/guard_event.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the screen.
 Future<void> showGuardEvents(BuildContext context) => Navigator.of(context)
@@ -59,6 +63,7 @@ class GuardEventsScreen extends ConsumerWidget {
                 AsyncData(:final value) when value.recent.isEmpty => <Widget>[
                   _empty(
                     icon: ZadIcons.brainHealth,
+                    art: ZadIconArt.shield,
                     title: l.guardEventsEmptyTitle,
                     message: l.guardEventsEmptyBody,
                     tone: ZadEmptyTone.calm,
@@ -68,6 +73,12 @@ class GuardEventsScreen extends ConsumerWidget {
                   _padded(
                     SliverList.list(
                       children: <Widget>[
+                        Center(
+                          child: ZadSheetHero(
+                            art: ZadArt.icon(ZadIconArt.shield, size: 64),
+                          ),
+                        ),
+                        const SizedBox(height: ZadSpacing.md),
                         _SectionTitle(l.guardEventsLast7Days),
                         if (value.countsByReason.isEmpty)
                           ZadCard(
@@ -134,15 +145,20 @@ class GuardEventsScreen extends ConsumerWidget {
                 AsyncError() => <Widget>[
                   _empty(
                     icon: ZadIcons.failed,
+                    art: ZadIconArt.wrench,
                     title: l.guardEventsErrorTitle,
                     message: l.guardEventsErrorBody,
                     tone: ZadEmptyTone.problem,
                   ),
                 ],
                 _ => <Widget>[
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(
+                      child: ZadArtLoading(
+                        art: ZadArt.icon(ZadIconArt.shield, size: 64),
+                      ),
+                    ),
                   ),
                 ],
               },
@@ -166,6 +182,7 @@ class GuardEventsScreen extends ConsumerWidget {
 
   static Widget _empty({
     required IconData icon,
+    required ZadIconArt art,
     required String title,
     required String message,
     required ZadEmptyTone tone,
@@ -173,6 +190,7 @@ class GuardEventsScreen extends ConsumerWidget {
     hasScrollBody: false,
     child: ZadEmptyState(
       icon: icon,
+      art: ZadArt.icon(art, size: 64),
       title: title,
       message: message,
       tone: tone,

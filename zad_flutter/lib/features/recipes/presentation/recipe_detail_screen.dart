@@ -538,7 +538,13 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                       const SizedBox(height: ZadSpacing.lg),
                       if (source != null)
                         OutlinedButton.icon(
-                          onPressed: () => unawaited(openAmazonLink(source)),
+                          onPressed: () => unawaited(
+                            openAmazonLink(
+                              source,
+                              ref: ref,
+                              sourceScreen: 'recipe_source',
+                            ),
+                          ),
                           icon: const Icon(Icons.play_circle_outline, size: 18),
                           label: Text(
                             widget.recipe.sourceHandle == null

@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
@@ -21,6 +22,7 @@ import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/places/data/background_location.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The permissions the proactive brain needs from day one.
 enum EssentialPermission {
@@ -193,12 +195,11 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              l.permSheetTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.shield, size: 64),
+              title: l.permSheetTitle,
+              line: l.permSheetBody,
             ),
-            const SizedBox(height: ZadSpacing.xs),
-            Text(l.permSheetBody),
             const SizedBox(height: ZadSpacing.md),
             for (final p in missing)
               Padding(
@@ -258,7 +259,7 @@ class EssentialPermissionsCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
       child: Card(
         child: ListTile(
-          leading: const Icon(Icons.shield_outlined),
+          leading: ZadArt.icon(ZadIconArt.shield, size: 32),
           title: Text(l.permCardTitle(missing.length)),
           subtitle: Text(l.permCardBody),
           trailing: FilledButton(

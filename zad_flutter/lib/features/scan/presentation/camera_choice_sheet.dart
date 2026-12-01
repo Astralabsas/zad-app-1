@@ -5,8 +5,10 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_shell_colors.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Kotlin's `onSurfaceVariant` / `textSecondary`.
 Color get _textSecondary => ZadColors.inkMuted;
@@ -46,34 +48,15 @@ class _CameraSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Padding(
+    child: SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(22, 0, 22, 28),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text(
-            'زاد الذكي بالكاميرا',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: kShellTextPrimary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            height: 150,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: kShellPrimary,
-              // ZadLuxe.squircle is a plain 20dp rounded rectangle.
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(
-              Icons.camera_alt,
-              size: 36,
-              color: Colors.white.withValues(alpha: 0.4),
-            ),
+          ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.camera, size: 64),
+            title: 'زاد الذكي بالكاميرا',
           ),
           const SizedBox(height: 14),
           Row(

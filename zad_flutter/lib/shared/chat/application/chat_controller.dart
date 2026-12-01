@@ -455,6 +455,34 @@ class ChatController extends Notifier<ChatView> {
     }
   }
 
+  /// Takes back one of the writes under a reply.
+  ///
+  /// The receipt is marked only after the server says the row is back; on a
+  /// refusal or a failure the button stays and this answers false.
+  Future<bool> undo(String messageId, AgentExecuted receipt) async {
+    final actionId = receipt.undoId;
+    if (!ref.mounted || actionId == null || receipt.undone) return false;
+    try {
+      final ok = await ref.read(agentRemoteProvider).undo(actionId);
+      if (!ok || !ref.mounted) return ok;
+      final message = state.messages.firstWhere((m) => m.id == messageId);
+      final updated = message.copyWith(
+        executed: <AgentExecuted>[
+          for (final e in message.executed)
+            if (e.undoId == actionId) e.asUndone() else e,
+        ],
+      );
+      await ref.read(chatRepositoryProvider).save(updated);
+      if (!ref.mounted) return true;
+      _replace(updated);
+      if (receipt.touchedMoney) _refreshMoney();
+      if (receipt.touchedHousehold) _refreshHousehold();
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
   /// Starts the conversation over.
   Future<void> clear() async {
     await ref.read(chatRepositoryProvider).clear();

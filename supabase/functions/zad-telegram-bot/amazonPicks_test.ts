@@ -48,7 +48,7 @@ Deno.test("at most three picks, and each becomes a button the bot accepts", () =
 Deno.test("the reply names the store and carries the disclosure; nothing missing says so plainly", () => {
   const picks = amazonPicks(inv, [], [], [], marketFor("EG", noEnv));
   const text = amazonPicksReply(picks, "www.amazon.eg");
-  assert(text.includes("amazon.eg") && text.includes(AMAZON_DISCLOSURE));
+  assert(text.includes("أمازون مصر") && !text.includes("amazon.eg") && text.includes(AMAZON_DISCLOSURE));
   assert(!text.includes("https://"), "links live in the buttons, not the text");
   const empty = amazonPicksReply([], "www.amazon.sa");
   assert(empty.includes("مفيش حاجة ناقصة") && !empty.includes(AMAZON_DISCLOSURE));

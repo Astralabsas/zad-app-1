@@ -20,6 +20,8 @@ export interface RunContext {
   heard?: string;
   /** رسالة العميل في اللفة دي بس (من غير اللي قبلها). موجودة في لفة الشات بس. */
   said?: string;
+  /** لينكات SHEIN اللي جت من قاعدة البيانات في اللفة دي (find_deals). غيرها مابيتبعتش (commissionLinks.ts). */
+  sheinLinks?: Set<string>;
   counts: Record<string, number>;
   mutationCount: number;
   insightCount: number;

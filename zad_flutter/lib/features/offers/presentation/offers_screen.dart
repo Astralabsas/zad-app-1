@@ -23,6 +23,8 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/offers/application/offers_controller.dart';
 import 'package:zad/features/offers/domain/offers.dart';
 import 'package:zad/features/offers/presentation/offers_scene.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -52,12 +54,18 @@ class OffersScreen extends ConsumerWidget {
         onRefresh: ref.read(offersControllerProvider.notifier).refresh,
         onOpenNearby: () =>
             unawaited(ZadScreens.showNearbyDealsScreen(context)),
-        onOpenLink: (url) => unawaited(_open(context, url)),
+        onOpenLink: (url) => unawaited(_open(context, ref, url)),
       ),
     );
   }
 
-  Future<void> _open(BuildContext context, String url) async {
+  Future<void> _open(BuildContext context, WidgetRef ref, String url) async {
+    // Amazon through the commission gate (the app, our tag, the click).
+    if (isAmazonUrl(url)) {
+      await openAmazonLink(url, ref: ref, sourceScreen: 'offers');
+      return;
+    }
+    if (isSheinUrl(url)) logShopClick(ref, 'shein_offers');
     final messenger = ScaffoldMessenger.maybeOf(context);
     final failed = context.l10n.offersOpenFailed;
     try {

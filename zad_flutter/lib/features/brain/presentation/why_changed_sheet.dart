@@ -12,10 +12,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/mutation_summary.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Kotlin's `BrainMutationEntry`, with the change already put into words.
 typedef BrainMutation = ({
@@ -95,17 +99,10 @@ class _WhyChangedSheet extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'آخر التغييرات',
-              style: ZadType.titleLarge.copyWith(
-                fontWeight: FontWeight.bold,
-                color: scheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى',
-              style: ZadType.bodySmall.copyWith(color: scheme.onSurfaceVariant),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.repeat, size: 64),
+              title: 'آخر التغييرات',
+              line: 'تعديلات زاد الآلية على بياناتك — إيه اتغيّر، وإمتى',
             ),
             const SizedBox(height: 16),
             ...switch (mutations) {
@@ -114,14 +111,13 @@ class _WhyChangedSheet extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Column(
                     children: <Widget>[
-                      Icon(
-                        Icons.history,
-                        size: 36,
-                        color: scheme.onSurfaceVariant,
+                      ZadHeroArt(
+                        art: ZadArt.icon(ZadIconArt.calendar, size: 64),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'مفيش تعديلات آلية مسجلة لسه',
+                        textAlign: TextAlign.center,
                         style: ZadType.bodyMedium.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -136,16 +132,8 @@ class _WhyChangedSheet extends ConsumerWidget {
                   const SizedBox(height: 4),
                 ],
               ],
-              _ => const <Widget>[
-                Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(
-                    child: SizedBox.square(
-                      dimension: 28,
-                      child: CircularProgressIndicator(),
-                    ),
-                  ),
-                ),
+              _ => <Widget>[
+                ZadArtLoading(art: ZadArt.icon(ZadIconArt.receipt, size: 64)),
               ],
             },
             const SizedBox(height: 8),

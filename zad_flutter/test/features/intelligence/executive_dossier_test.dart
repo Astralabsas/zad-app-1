@@ -78,7 +78,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('2. كفاءة إدارة المنزل والعائلة'), findsOneWidget);
-    expect(find.text('📤 مشاركة التقرير'), findsOneWidget);
+    expect(find.text('مشاركة التقرير'), findsOneWidget);
 
     await tester.ensureVisible(find.text('إغلاق التقرير'));
     await tester.pumpAndSettle();

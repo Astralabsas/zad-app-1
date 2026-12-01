@@ -561,7 +561,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const item = String(input?.item_name ?? "").trim().slice(0, 60);
       // العميل طلبها بنفسه: بتعلّي العروض دي بعد كده.
       for (const t of signalTerms(item, store)) await bumpAffinity(sb, userId, "like", t, 0.6);
-      return await findChatDeals(sb, userId, store, item);
+      return await findChatDeals(sb, userId, store, item, Date.now(), ctx.sheinLinks ??= new Set());
     }
 
     case "restock_on_budget": {

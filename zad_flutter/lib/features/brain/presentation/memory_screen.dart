@@ -11,8 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -23,6 +26,8 @@ import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the screen.
 Future<void> showMemoryScreen(BuildContext context) => Navigator.of(context)
@@ -62,10 +67,13 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     required String title,
     required String body,
     required String yes,
+    required ZadIconArt art,
   }) async =>
       await showDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) => ZadHeroDialog(
+          art: ZadArt.icon(art, size: 64),
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: <Widget>[
@@ -90,6 +98,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       title: 'تنسى الملاحظة دي؟',
       body: 'زاد مش هيفتكرها تاني في أي رد جاي.',
       yes: 'انساها',
+      art: ZadIconArt.trash,
     );
     if (!yes || !mounted) return;
     final failure = await ref
@@ -105,6 +114,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
           'هنمسح كل الخروجات المتسجلة (أوقات وصرف ومحلات). المصاريف نفسها '
           'مش هتتمسح.',
       yes: 'امسحها',
+      art: ZadIconArt.pin,
     );
     if (!yes || !mounted) return;
     final failure = await ref
@@ -148,6 +158,12 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(ZadSpacing.gutter),
             children: <Widget>[
+              Center(
+                child: ZadSheetHero(
+                  art: ZadArt.icon(ZadIconArt.brain, size: 64),
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
               if (view.error != null) ...<Widget>[
                 const _Banner(
                   'مقدرتش أجيب آخر نسخة — اللي قدامك آخر حاجة اتحفظت هنا.',
@@ -178,13 +194,11 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 ),
               ),
               if (loading)
-                const Padding(
-                  padding: EdgeInsets.all(ZadSpacing.xl),
-                  child: Center(child: CircularProgressIndicator()),
-                )
+                ZadArtLoading(art: ZadArt.icon(ZadIconArt.folder, size: 64))
               else if (notes.isEmpty)
-                const ZadEmptyState(
+                ZadEmptyState(
                   icon: ZadIcons.memory,
+                  art: ZadArt.icon(ZadIconArt.seed, size: 64),
                   title: 'لسه مفيش ذكريات',
                   message:
                       'زاد هيتعلم عنك تدريجيًا من كلامك واستخدامك للتطبيق.',
@@ -223,9 +237,17 @@ class _Banner extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.all(ZadSpacing.md),
-      child: Text(
-        text,
-        style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
+      child: Row(
+        children: <Widget>[
+          ZadArt.icon(ZadIconArt.bell, size: 32),
+          const SizedBox(width: ZadSpacing.sm),
+          Expanded(
+            child: Text(
+              text,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -260,13 +282,13 @@ class _Line extends StatelessWidget {
 
 class _CardHeader extends StatelessWidget {
   const new({
-    required this.icon,
+    required this.art,
     required this.title,
     required this.subtitle,
     this.action,
   });
 
-  final IconData icon;
+  final ZadIconArt art;
   final String title;
   final String subtitle;
   final Widget? action;
@@ -274,7 +296,7 @@ class _CardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: <Widget>[
-      Icon(icon, color: ZadColors.green700, size: 22),
+      ZadArt.icon(art, size: 32),
       const SizedBox(width: ZadSpacing.sm),
       Expanded(
         child: Column(
@@ -326,7 +348,7 @@ class _ProfileCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           _CardHeader(
-            icon: ZadIcons.profile,
+            art: ZadIconArt.person,
             title: 'إنت مين عند زاد',
             subtitle: 'زاد بيكلمك على أساس ده — عدّله براحتك',
             action: FilledButton.tonalIcon(
@@ -392,7 +414,7 @@ class _HabitsCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const _CardHeader(
-          icon: ZadIcons.habits,
+          art: ZadIconArt.chart,
           title: 'عاداتك وتحركاتك',
           subtitle: 'من صرفك وخروجاتك — من غير أماكن ولا إحداثيات',
         ),

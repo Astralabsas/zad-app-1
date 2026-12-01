@@ -777,6 +777,18 @@
   "chatBusy": "الذكاء الاصطناعي مشغول شوية دلوقتي جرب تاني بعد لحظات.",
   "chatUnexpected": "حصل خطأ غير متوقع.",
   "chatResend": "ماوصلتش — ابعتها تاني",
+  "chatUndo": "ارجع فيه",
+  "@chatUndo": {
+    "description": "Button under a chat receipt that takes back a write Zad already made"
+  },
+  "chatUndone": "رجّعته",
+  "@chatUndone": {
+    "description": "Label of that button after the write was taken back"
+  },
+  "chatUndoFailed": "معرفتش أرجّعه، ومفيش حاجة اتغيرت",
+  "@chatUndoFailed": {
+    "description": "Message when taking a write back was refused or failed"
+  },
   "chatStopVoice": "وقّف الصوت",
   "chatListen": "اسمع الرد",
   "chatReport": "بلّغ عن الرد",
@@ -7436,6 +7448,42 @@
   "@fourthWallDawn3": {
     "description": "Zado breaking the fourth wall: Dawn, variant 3."
   },
+  "fourthWallPeek1": "بخ! كنت مستخبي ورا حافة الشاشة.",
+  "@fourthWallPeek1": {
+    "description": "Zado breaking the fourth wall: Peek, variant 1."
+  },
+  "fourthWallPeek2": "دورت عليا؟ أنا هنا أهو.",
+  "@fourthWallPeek2": {
+    "description": "Zado breaking the fourth wall: Peek, variant 2."
+  },
+  "fourthWallPeek3": "طلعت من ورا الشاشة، لقيتك لسه قاعد.",
+  "@fourthWallPeek3": {
+    "description": "Zado breaking the fourth wall: Peek, variant 3."
+  },
+  "fourthWallPetMoved1": "هنا؟ ماشي، المنظر من هنا أحلى.",
+  "@fourthWallPetMoved1": {
+    "description": "Zado breaking the fourth wall: PetMoved, variant 1."
+  },
+  "fourthWallPetMoved2": "بتنقلني؟ طيب قولّي الأول.",
+  "@fourthWallPetMoved2": {
+    "description": "Zado breaking the fourth wall: PetMoved, variant 2."
+  },
+  "fourthWallPetMoved3": "تمام، هقعد هنا وأتفرج عليك.",
+  "@fourthWallPetMoved3": {
+    "description": "Zado breaking the fourth wall: PetMoved, variant 3."
+  },
+  "fourthWallSpendLogged1": "شفتك وإنت بتسجل، كده الحساب مظبوط.",
+  "@fourthWallSpendLogged1": {
+    "description": "Zado breaking the fourth wall: SpendLogged, variant 1."
+  },
+  "fourthWallSpendLogged2": "اتسجلت قدامي، برافو عليك.",
+  "@fourthWallSpendLogged2": {
+    "description": "Zado breaking the fourth wall: SpendLogged, variant 2."
+  },
+  "fourthWallSpendLogged3": "كل ما تسجل بفهم بيتك أكتر.",
+  "@fourthWallSpendLogged3": {
+    "description": "Zado breaking the fourth wall: SpendLogged, variant 3."
+  },
   "fourthWallPaywall1": "أنا شايفك بتبص على الأسعار، خد وقتك.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",
@@ -7829,7 +7877,7 @@
     "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
   },
   "shopTitle": "اشتري اللي ناقصك",
-  "shopSub": "من أمازون وSHEIN وماركتات جنبك، بضغطة",
+  "shopSub": "من أمازون وماركتات جنبك، بضغطة",
   "shopOrder": "اطلبه",
   "shopNearbyTitle": "جنبك",
   "shopKindMarket": "ماركت",
@@ -7941,6 +7989,10 @@
   "proposalsLoading": "بشوف الطلبات",
   "proposalsLoadingHint": "لحظة واحدة.",
   "oblHeroLine": "سجّله مرة وزاد يفكّرك بميعاده",
+  "familyLoading": "بنجيب بيانات العيلة…",
+  "@familyLoading": {
+    "description": "Family tabs, while the first read is out"
+  },
   "morningDigestTitle": "موجز الصبح",
   "@morningDigestTitle": {
     "description": "Family screen: heading of the member's morning digest card."

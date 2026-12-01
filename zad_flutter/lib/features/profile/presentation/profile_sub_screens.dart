@@ -9,9 +9,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -31,6 +34,8 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sleep/application/sleep_sync.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The page frame of حسابي's sub-screens: the world's tint behind, a plain
@@ -70,6 +75,18 @@ class ProfileSubPage extends StatelessWidget {
     ),
   );
 }
+
+/// The picture at the head of a sub-screen, in the world's colour; a low one
+/// on a short screen.
+Widget _hero(ZadIconArt art) => Center(
+  child: Padding(
+    padding: const EdgeInsets.only(bottom: ZadSpacing.md),
+    child: ZadSheetHero(
+      art: ZadArt.icon(art, size: 64),
+      tint: ZadWorld.profile.color,
+    ),
+  ),
+);
 
 Future<void> _push(BuildContext context, Widget screen) =>
     Navigator.of(context)
@@ -121,16 +138,21 @@ class FamilyManagementScreen extends ConsumerWidget {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: family == null
-              ? const Padding(
-                  padding: EdgeInsets.all(40),
-                  child: KtEmptyState(
-                    icon: Icons.people,
-                    title: 'أنت لست منضماً لأي عائلة حالياً.',
+              ? Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: Column(
+                    children: <Widget>[
+                      _hero(ZadIconArt.family),
+                      const KtEmptyState(
+                        title: 'أنت لست منضماً لأي عائلة حالياً.',
+                      ),
+                    ],
                   ),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    _hero(ZadIconArt.family),
                     HeroGradientCard.banner(
                       padding: const EdgeInsets.all(20),
                       child: Column(
@@ -172,7 +194,12 @@ class FamilyManagementScreen extends ConsumerWidget {
                           ),
                           child: Row(
                             children: <Widget>[
-                              Icon(Icons.person, color: scheme.primary),
+                              ZadArt.icon(
+                                member.role == FamilyRole.admin
+                                    ? ZadIconArt.crown
+                                    : ZadIconArt.person,
+                                size: 32,
+                              ),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
@@ -294,6 +321,7 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              _hero(ZadIconArt.coin),
               ZadListCard(
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -454,7 +482,12 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     unawaited(
       showDialog<void>(
         context: context,
-        builder: (c) => AlertDialog(
+        builder: (c) => ZadHeroDialog(
+          art: ZadArt.icon(
+            ok ? ZadIconArt.receipt : ZadIconArt.wrench,
+            size: 64,
+          ),
+          scrollable: true,
           title: const Text(
             'اختبار',
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -490,12 +523,20 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          'قراءة إشعارات البنك',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: scheme.onSurface,
-          ),
+        Row(
+          children: <Widget>[
+            ZadArt.icon(ZadIconArt.shield, size: 32),
+            const SizedBox(width: ZadSpacing.sm),
+            Expanded(
+              child: Text(
+                'قراءة إشعارات البنك',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
@@ -585,13 +626,16 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
-                        msg.source,
-                        style: ZadType.labelMedium.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onSurface,
+                      Flexible(
+                        child: Text(
+                          msg.source,
+                          style: ZadType.labelMedium.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurface,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: ZadSpacing.sm),
                       Text(
                         msg.reason,
                         style: ZadType.labelSmall.copyWith(color: scheme.error),
@@ -719,6 +763,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              _hero(ZadIconArt.bell),
               // «يا زاد» (always listening) is not built, by the owner's
               // decision (2026-09-29), and the tone picker chose between
               // voices زاد no longer has — both switches did nothing.

@@ -39,6 +39,7 @@ import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
+import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
@@ -170,6 +171,7 @@ class HomeScreen extends ConsumerWidget {
                   },
                 ),
               ),
+              const ZadAppearOnEntry(delayMs: 32, child: HomeSheinStrip()),
               const ZadAppearOnEntry(delayMs: 35, child: HomeShopBlock()),
               HomeSeeMore(children: _more(context, ref)),
             ]),

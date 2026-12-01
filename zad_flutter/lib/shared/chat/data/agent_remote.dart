@@ -96,6 +96,12 @@ abstract interface class AgentRemote {
     required String tool,
     required Map<String, dynamic> input,
   });
+
+  /// Takes back a write the server already made (`zad_agent_undo`).
+  ///
+  /// True only when the row is back: either this call undid it, or it was
+  /// already undone.
+  Future<bool> undo(String actionId);
 }
 
 /// The real agent.
@@ -257,6 +263,16 @@ class SupabaseAgentRemote implements AgentRemote {
       summary: (data['summary'] as String?) ?? '',
       ok: data['ok'] as bool? ?? false,
     );
+  }
+
+  @override
+  Future<bool> undo(String actionId) async {
+    final result = await _client.rpc<dynamic>(
+      'zad_agent_undo',
+      params: <String, dynamic>{'p_action_id': actionId},
+    );
+    return result is Map &&
+        (result['ok'] == true || result['error'] == 'already_undone');
   }
 
   /// The session's token, or the publishable key before anybody signs in.

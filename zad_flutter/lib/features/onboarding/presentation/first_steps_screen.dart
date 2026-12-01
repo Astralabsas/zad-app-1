@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -25,6 +26,8 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/session/product_events.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// The screen.
 class FirstStepsScreen extends ConsumerStatefulWidget {
@@ -166,6 +169,12 @@ class _FirstStepsState extends ConsumerState<FirstStepsScreen>
                   ZadSpacing.lg,
                 ),
                 children: <Widget>[
+                  Center(
+                    child: ZadSheetHero(
+                      art: ZadArt.icon(ZadIconArt.sprout, size: 64),
+                    ),
+                  ),
+                  const SizedBox(height: ZadSpacing.sm),
                   Text(
                     l.firstStepsLead,
                     style: ZadType.bodyMedium.copyWith(

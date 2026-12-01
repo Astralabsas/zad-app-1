@@ -16,7 +16,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
@@ -25,7 +24,6 @@ import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
-import 'package:zad/shared/affiliate/data/amazon_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -366,12 +364,15 @@ class _HomeAmazonRowState extends ConsumerState<HomeAmazonRow> {
                               ?.where((r) => r.name == searchNeeds[i].name)
                               .firstOrNull;
                           unawaited(
-                            _launch(
+                            openAmazonLink(
                               match?.url ??
                                   amazonSuggestUrl(
                                     searchNeeds[i].name,
                                     ref.read(accountCountryProvider),
                                   ),
+                              ref: ref,
+                              sourceScreen: 'home',
+                              term: searchNeeds[i].name,
                             ),
                           );
                         },
@@ -405,19 +406,14 @@ class _HomeAmazonRowState extends ConsumerState<HomeAmazonRow> {
         debugPrint('affiliate click not recorded: $e');
       }
     }
-    await _launch(rec.url);
-  }
-
-  /// The Amazon app, or a browser tab without it (owner, 2026-11-10).
-  Future<void> _launch(String url) async {
-    if (await openInAmazonApp(url)) return;
-    final uri = Uri.parse(url);
-    try {
-      if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) return;
-    } on Object catch (e) {
-      debugPrint('affiliate browser tab failed: $e');
-    }
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!mounted) return;
+    await openAmazonLink(
+      rec.url,
+      ref: ref,
+      // Recorded above with its catalogue row.
+      sourceScreen: rec.productId == null ? 'home' : null,
+      term: rec.name,
+    );
   }
 }
 

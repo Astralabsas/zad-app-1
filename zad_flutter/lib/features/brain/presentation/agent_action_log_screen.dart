@@ -10,8 +10,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -22,6 +25,8 @@ import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/data/agent_actions_repository.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the log.
 Future<void> showAgentActionLog(BuildContext context) => Navigator.of(context)
@@ -61,7 +66,9 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
     // an undo on the server.
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.repeat, size: 64),
+        scrollable: true,
         title: Text(
           'ترجع في «${agentToolLabel(action.toolName, context.l10n)}»؟',
         ),
@@ -116,11 +123,21 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: view.isRefreshing
-                      ? const Center(child: CircularProgressIndicator())
+                      ? Center(
+                          child: ZadArtLoading(
+                            art: ZadArt.icon(ZadIconArt.receipt, size: 64),
+                          ),
+                        )
                       : ZadEmptyState(
                           icon: view.error != null
                               ? ZadIcons.failed
                               : ZadIcons.actionLog,
+                          art: ZadArt.icon(
+                            view.error != null
+                                ? ZadIconArt.wrench
+                                : ZadIconArt.receipt,
+                            size: 64,
+                          ),
                           title: view.error != null
                               ? 'مقدرتش أجيب السجل'
                               : 'لسه مفيش تعديلات',
@@ -132,7 +149,17 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
                               : ZadEmptyTone.calm,
                         ),
                 )
-              else
+              else ...<Widget>[
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: ZadSpacing.md),
+                    child: Center(
+                      child: ZadSheetHero(
+                        art: ZadArt.icon(ZadIconArt.receipt, size: 64),
+                      ),
+                    ),
+                  ),
+                ),
                 SliverPadding(
                   padding: const EdgeInsets.all(ZadSpacing.gutter),
                   sliver: SliverList.separated(
@@ -154,6 +181,7 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
                     },
                   ),
                 ),
+              ],
             ],
           ),
         ),

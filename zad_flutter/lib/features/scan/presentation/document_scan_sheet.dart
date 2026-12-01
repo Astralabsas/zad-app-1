@@ -10,7 +10,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -23,6 +25,7 @@ import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the document photo for [kind].
 Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
@@ -54,6 +57,11 @@ String scheduleText(PrescriptionLine m) {
       : parts.join(' · ');
 }
 
+ZadIconArt _artFor(DocumentKind kind) => switch (kind) {
+  DocumentKind.prescription => ZadIconArt.pill,
+  DocumentKind.timetable => ZadIconArt.school,
+};
+
 /// The sheet.
 class DocumentScanSheet extends ConsumerWidget {
   /// Creates the sheet for [kind].
@@ -74,7 +82,7 @@ class DocumentScanSheet extends ConsumerWidget {
         padding: const EdgeInsets.all(ZadSpacing.xl),
         child: switch (view.stage) {
           ScanStage.idle => _Pick(kind: kind),
-          ScanStage.working => const _Working(),
+          ScanStage.working => _Working(kind: kind),
           ScanStage.unreadable => _Retry(
             kind: kind,
             title: isPrescription
@@ -125,18 +133,16 @@ class _Pick extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          isPrescription ? 'صوّر الروشتة' : 'صوّر جدول الحصص',
-          style: ZadType.titleMedium,
-        ),
-        const SizedBox(height: ZadSpacing.sm),
-        Text(
-          isPrescription
-              ? 'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما '
-                    'تدخل الصيدلية بمواعيدها.'
-              : 'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل '
-                    'أفكّرك بشنطة بكرة.',
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(_artFor(kind), size: 64),
+            title: isPrescription ? 'صوّر الروشتة' : 'صوّر جدول الحصص',
+            line: isPrescription
+                ? 'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما '
+                      'تدخل الصيدلية بمواعيدها.'
+                : 'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل '
+                      'أفكّرك بشنطة بكرة.',
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
@@ -158,15 +164,15 @@ class _Pick extends ConsumerWidget {
 }
 
 class _Working extends StatelessWidget {
-  const new();
+  const new({required this.kind});
+
+  final DocumentKind kind;
 
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(height: ZadSpacing.xl),
-      const CircularProgressIndicator(),
-      const SizedBox(height: ZadSpacing.lg),
+      ZadArtLoading(art: ZadArt.icon(_artFor(kind), size: 64)),
       Text(
         'بقرا الورقة…',
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
@@ -202,17 +208,13 @@ class _Retry extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Icon(ZadIcons.failed, color: accent, size: 20),
-            const SizedBox(width: ZadSpacing.md),
-            Expanded(child: Text(title, style: ZadType.titleSmall)),
-          ],
-        ),
-        const SizedBox(height: ZadSpacing.md),
-        Text(
-          message,
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(_artFor(kind), size: 64),
+            title: title,
+            line: message,
+            tint: accent,
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton(
@@ -276,7 +278,12 @@ class _PrescriptionReview extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('لقيت ${p.medicines.length} دوا', style: ZadType.titleMedium),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.pill, size: 64),
+            title: 'لقيت ${p.medicines.length} دوا',
+          ),
+        ),
         const SizedBox(height: ZadSpacing.sm),
         Container(
           padding: const EdgeInsets.all(ZadSpacing.md),
@@ -372,7 +379,12 @@ class _TimetableReview extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('جدول ${t.days.length} أيام', style: ZadType.titleMedium),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.school, size: 64),
+            title: 'جدول ${t.days.length} أيام',
+          ),
+        ),
         const SizedBox(height: ZadSpacing.md),
         _PersonField(
           label: 'الجدول ده لمين؟',
