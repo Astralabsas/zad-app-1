@@ -8658,6 +8658,24 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get adOrPremiumSubscribe => 'اشترك بريميوم';
+
+  @override
+  String get familyLoungeTitle => 'صالة البيت';
+
+  @override
+  String get familyLoungeInventory => 'أصناف في المخزن';
+
+  @override
+  String get familyLoungeMedicines => 'أدوية ظاهرة ليك';
+
+  @override
+  String get familyLoungeChores => 'مهام مفتوحة';
+
+  @override
+  String get familyLoungeAdults => 'الكبار في البيت';
+
+  @override
+  String get familyLoungeBudget => 'إجمالي ميزانية العيلة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -12474,4 +12492,22 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get adOrPremiumSubscribe => 'اشترك بريميوم';
+
+  @override
+  String get familyLoungeTitle => 'صالة البيت';
+
+  @override
+  String get familyLoungeInventory => 'أصناف في المخزون';
+
+  @override
+  String get familyLoungeMedicines => 'أدوية ظاهرة لك';
+
+  @override
+  String get familyLoungeChores => 'مهام مفتوحة';
+
+  @override
+  String get familyLoungeAdults => 'الكبار في البيت';
+
+  @override
+  String get familyLoungeBudget => 'إجمالي ميزانية العائلة';
 }

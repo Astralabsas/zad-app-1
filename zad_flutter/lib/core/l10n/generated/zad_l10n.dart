@@ -14359,6 +14359,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اشترك بريميوم'**
   String get adOrPremiumSubscribe;
+
+  /// Family screen: title of the living-room card.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالة البيت'**
+  String get familyLoungeTitle;
+
+  /// Living-room card: count of shared pantry items.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف في المخزن'**
+  String get familyLoungeInventory;
+
+  /// Living-room card: count of medicines the viewer may see.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية ظاهرة ليك'**
+  String get familyLoungeMedicines;
+
+  /// Living-room card: count of unfinished chores.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهام مفتوحة'**
+  String get familyLoungeChores;
+
+  /// Living-room card: count of adults in the family.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكبار في البيت'**
+  String get familyLoungeAdults;
+
+  /// Living-room card: the family budget total, adults only.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي ميزانية العيلة'**
+  String get familyLoungeBudget;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

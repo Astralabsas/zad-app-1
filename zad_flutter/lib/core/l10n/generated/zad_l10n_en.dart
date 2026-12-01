@@ -8791,4 +8791,22 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get adOrPremiumSubscribe => 'Go Premium';
+
+  @override
+  String get familyLoungeTitle => 'Family living room';
+
+  @override
+  String get familyLoungeInventory => 'Pantry items';
+
+  @override
+  String get familyLoungeMedicines => 'Medicines you can see';
+
+  @override
+  String get familyLoungeChores => 'Open chores';
+
+  @override
+  String get familyLoungeAdults => 'Adults at home';
+
+  @override
+  String get familyLoungeBudget => 'Family budget total';
 }
