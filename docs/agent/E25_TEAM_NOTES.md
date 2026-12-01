@@ -123,3 +123,23 @@
 - لينكات تتبع شبكات الشركاء (`zad_coupons`) اللي هوستها مش shein بتفضل؛ هوست shein المباشر بيتشال. لينك صفحة محل عادي مش أمازون/SHEIN ماتغيرش.
 - تطبيقات قديمة لسه بتفتح `zad_my_deals` الخام (RPC مابيفلترش)؛ `home_deals` متفلتر من السيرفر.
 - مايجريشن `20261201030000_shein_fallback_country.sql` (فلتر بلد لينك البار) + تستها في CI. ماتطبقتش على الحي. `affiliate_clicks` مااحتاجش تغيير (`product_id` nullable)، وكليكات SHEIN `source_screen = shein_…`.
+
+## خريطة F3 (من الكشّاف ٢٠٢٦-١٢-٠١، تحت `zad_flutter/lib/`)
+- الشاشات: `features/places/presentation/my_places_screen.dart` (٦٥٣؛ التبويبات :262-282، عن طريق `ZadSlots` في `screens_wiring` :275-276)، `features/nearby/presentation/nearby_deals_screen.dart` (٥٤)، `features/offers/presentation/offers_screen.dart` (٢٩٥؛ `OffersWorld` :86).
+- المكرر: `DealsView` (`nearby/deals_view.dart:32`) و`NearbyList` (`nearby/nearby_view.dart:25`).
+- مداخل MyPlaces: `sections_grid` :167، `home_nearby_stores` :57، `appointments_screen` :486، `screens_wiring` :92 :203.
+- مداخل NearbyDeals: `zad_shell` :264 :323، `agent_screen_router` :94، `home_deals_carousel` :273، `offers_screen` :56، `screens_wiring` :127.
+- مداخل Offers: `sections_grid` :282، `home_quick_cards` :45، `home_deals_carousel` :204، `screens_wiring` :128 :217. الدرج (بيانات بس): `zad_chrome` :657 :719.
+- تستات: `places/places_world_test`، `offers/offers_world_test`، `nearby/{nearby_view,nearby_invite_card}_test`، `home/home_quick_cards_test`.
+
+## طلبات المالك الجديدة (٢٠٢٦-١٢-٠١)
+- **F5 الإعلانات (المالك طلب زيادتها):** فيديو أكتر، وإعلان مع طلبات الذكاء، وزرار واضح «شاهد إعلان وخد محاولة» جنبه «اشترك بريميوم». الأرقام المقترحة: فتح بعد غياب ٣٠ دقيقة بحد ٤/يوم؛ interstitial كل ٣ دقايق و٦/ساعة. مفيش إعلان في اللعب ووضع الطفل، والمشترك من غير إعلانات، وفيديو المكافأة باختيار العميل. تبدأ بعد F4.
+- **F6 زادو في الرئيسية (المالك مش عاجبه):** صورة أنضف، أنيميشن وحركات، إبهار بصري؛ زادو واحد، وتقليل الحركة بيثبّته. تبدأ بعد F2 (نفس الملفات).
+
+## خريطة F5/F6 (من الكشّاف، تحت `zad_flutter/lib/`)
+- Interstitial: `shared/ads/domain/interstitial_pacer.dart` :72 فجوة ٤د، :75 ٤/ساعة، :78 بعد rewarded ٥د، :81 إحماء ٢د، :88-91 عقوبات. الاستدعاء `interstitialsProvider.atBreak` (`shared/ads/application/interstitials.dart` :21-45).
+- Gate: `shared/ads/application/ads_policy.dart` :21. App open: `shared/ads/application/app_open.dart` :33 (٤ ساعات)، من `zad_app.dart` :61؛ الوحدة `core/env/zad_env.dart` :101.
+- الذكاء: `shared/ads/presentation/ai_wait_ad.dart` (native مكتوم بعد ١٫٥ث، interstitial بعد ٦ث) ومتوصل في ١٠ أماكن. الـrewarded بضغطة بس (`watch_ad_button.dart`).
+- **موجود فعلاً:** «شاهد إعلان وخد محاولة» + زرار الباقات في `attempts_chip.dart` :187-199، `out_of_attempts_card.dart` :58-63، `chat_screen.dart` :658-678، و`paywall_screen.dart` :443. الرئيسية `home_screen.dart` :250-265. الناقص إنهم يبقوا ظاهرين وواضحين مع طلب الذكاء.
+- زادو: `home_screen.dart` :101-123 (`ZadWorldScaffold` + `HomeWorldScene`)، مرسوم كله `CustomPaint` (`shared/orb/presentation/companion_orb.dart` :421؛ blink :337، تلويح في `world_scaffold.dart` :171-208). مفيش صورة ولا Rive لزادو في `assets/` (`assets/rive` فاضي؛ `zad_mascot.dart` مستني `zad_mascot.riv`).
+- **قرار المالك (٢٠٢٦-١٢-٠١):** الاتنين موجودين: زادو المشهد **و**الرفيق الطاير فوق البار، والرفيق حي: يكسر الجدار الرابع في حركاته وكلامه. (يلغي «زادو واحد» للرئيسية.)
