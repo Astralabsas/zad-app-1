@@ -48,31 +48,35 @@ class HomeMetricsDuo extends StatelessWidget {
     final daily =
         event?.budget.today ??
         safeDailySpend(spendable: spendable, daysLeft: daysLeft);
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: _Metric(
-            label: context.l10n.metricsSafeDaily,
-            value: '${_money(daily < 0 ? 0 : daily)} $currency',
-            caption: event?.caption,
+    // The two cards are as tall as the taller one.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: _Metric(
+              label: context.l10n.metricsSafeDaily,
+              value: '${_money(daily < 0 ? 0 : daily)} $currency',
+              caption: event?.caption,
+            ),
           ),
-        ),
-        const SizedBox(width: ZadSpacing.md),
-        Expanded(
-          child: _Metric(
-            label: payday == null
-                ? context.l10n.metricsToMonthEnd
-                : context.l10n.metricsToPayday,
-            value: context.l10n.metricsDays(daysLeft),
-            caption: payday == null
-                ? null
-                : context.l10n.metricsPaydayOn(
-                    payday!.day,
-                    context.l10n.monthName('m${payday!.month}'),
-                  ),
+          const SizedBox(width: ZadSpacing.md),
+          Expanded(
+            child: _Metric(
+              label: payday == null
+                  ? context.l10n.metricsToMonthEnd
+                  : context.l10n.metricsToPayday,
+              value: context.l10n.metricsDays(daysLeft),
+              caption: payday == null
+                  ? null
+                  : context.l10n.metricsPaydayOn(
+                      payday!.day,
+                      context.l10n.monthName('m${payday!.month}'),
+                    ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -92,7 +96,7 @@ class _Metric extends StatelessWidget {
       children: <Widget>[
         Text(
           label,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: ZadType.labelMedium.copyWith(color: const Color(0xFF6B7280)),
         ),
