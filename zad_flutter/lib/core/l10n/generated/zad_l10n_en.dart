@@ -9850,4 +9850,8 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get medTaskStripEmpty => 'No medicine needs a refill right now.';
+
+  @override
+  String get medTaskUseCard =>
+      'Record the refill from the medicine card so the stock goes up.';
 }

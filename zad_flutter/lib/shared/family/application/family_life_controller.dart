@@ -1074,6 +1074,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// Ticks a chore done (the server pays its reward once), or — an admin
   /// only — reopens it and takes the reward back.
   Future<void> toggleChore(Chore chore) async {
+    // A refill task closes only by recording the refill (the server refuses
+    // the plain tick), so say where instead of failing.
+    if (chore.medicine != null && !chore.isCompleted) {
+      _say(_l.medTaskUseCard);
+      return;
+    }
     try {
       final result = chore.isCompleted
           ? await _remote.reopenChore(chore.id)

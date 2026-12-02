@@ -1316,5 +1316,6 @@
   "medTaskUndone": "انرجع التوريد.",
   "medTaskUndoFailed": "ما قدرت أرجّع التوريد.",
   "medTaskStripTitle": "دواء لازم تجيبه",
-  "medTaskStripEmpty": "ما فيه دواء يحتاج توريد الحين."
+  "medTaskStripEmpty": "ما فيه دواء يحتاج توريد الحين.",
+  "medTaskUseCard": "سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون."
 }

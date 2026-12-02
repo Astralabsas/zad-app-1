@@ -9697,6 +9697,10 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get medTaskStripEmpty => 'مفيش دوا محتاج توريد دلوقتي.';
+
+  @override
+  String get medTaskUseCard =>
+      'سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -13983,4 +13987,8 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get medTaskStripEmpty => 'ما فيه دواء يحتاج توريد الحين.';
+
+  @override
+  String get medTaskUseCard =>
+      'سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.';
 }

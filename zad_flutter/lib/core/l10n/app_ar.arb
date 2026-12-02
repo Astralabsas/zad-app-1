@@ -8434,5 +8434,6 @@
   "medTaskUndone": "اترجع التوريد.",
   "medTaskUndoFailed": "ماقدرتش أرجّع التوريد.",
   "medTaskStripTitle": "دوا محتاج تجيبه",
-  "medTaskStripEmpty": "مفيش دوا محتاج توريد دلوقتي."
+  "medTaskStripEmpty": "مفيش دوا محتاج توريد دلوقتي.",
+  "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن."
 }

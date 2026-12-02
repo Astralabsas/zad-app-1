@@ -16121,6 +16121,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مفيش دوا محتاج توريد دلوقتي.'**
   String get medTaskStripEmpty;
+
+  /// No description provided for @medTaskUseCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.'**
+  String get medTaskUseCard;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

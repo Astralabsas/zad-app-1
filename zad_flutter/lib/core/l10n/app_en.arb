@@ -4007,5 +4007,6 @@
   "medTaskUndone": "The refill was taken back.",
   "medTaskUndoFailed": "Could not take the refill back.",
   "medTaskStripTitle": "Medicine to pick up",
-  "medTaskStripEmpty": "No medicine needs a refill right now."
+  "medTaskStripEmpty": "No medicine needs a refill right now.",
+  "medTaskUseCard": "Record the refill from the medicine card so the stock goes up."
 }
