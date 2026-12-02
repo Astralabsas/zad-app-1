@@ -356,3 +356,11 @@ Deno.test("E28: the prompt asks for utility bills and the four languages; reply 
   assertStringIncludes(system, "Utility bills");
   assertStringIncludes(system, "Turkish or French");
 });
+
+Deno.test("E28: shared text never trains the sender cache (one sender for everyone)", () => {
+  resetSenderCache();
+  for (let i = 0; i < 5; i++) recordSenderOutcome("zad.shared_text", "", "ignore");
+  const r = prefilterNotification({ packageName: "zad.shared_text", title: "", text: "اجتماع بكرة الساعة ٥" });
+  assertEquals(r, null);
+  resetSenderCache();
+});
