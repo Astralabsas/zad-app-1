@@ -13159,6 +13159,36 @@ class ZadL10nArSa extends ZadL10nAr {
       'هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه.';
 
   @override
+  String get profileDoneEmpty => 'ما فيه مهمة انتهت للحين.';
+
+  @override
+  String get profileUpcomingEmpty => 'ما فيه مهام جاية.';
+
+  @override
+  String get profileTreesEmpty =>
+      'ما فيه شجرة تسبيح للحين. أول تسبيحة تزرع شجرة.';
+
+  @override
+  String get profileScoreHint =>
+      'الإنجاز = المهام والالتزامات، وهدف الادخار للكبار، والتسبيح. ما يتقارن بالفلوس أبداً.';
+
+  @override
+  String get profileScoreNone =>
+      'ما فيه شي يتحسب للحين. أول مهمة تبدأ الإنجاز.';
+
+  @override
+  String get familyAddResponsible =>
+      'لما يدخل بالكود، بتتسجّل أنت اللي دعيته وتصير مسؤول عنه، ونوعه وعمره بينحفظون معاه تلقائي.';
+
+  @override
+  String get familyAddBirthYearBad =>
+      'السنة هذي مو صحيحة. اكتب أربع أرقام مثل 2012.';
+
+  @override
+  String get undoChoreAnswered =>
+      'المهمة هذي تم الرد عليها أو انتهت، فما تنفع ترجع فيها.';
+
+  @override
   String get brainWeekTitle => 'تعلّمت هالأسبوع';
 
   @override
