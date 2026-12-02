@@ -14833,6 +14833,180 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماقدرتش أرجع في التكليف. جرّب تاني.'**
   String get choreUndoFailed;
+
+  /// No description provided for @profileTabTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get profileTabTasks;
+
+  /// No description provided for @profileTabTrees.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأشجار'**
+  String get profileTabTrees;
+
+  /// No description provided for @profileTabAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن الفرد'**
+  String get profileTabAbout;
+
+  /// No description provided for @profileDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام المنجزة ({count})'**
+  String profileDoneTitle(String count);
+
+  /// No description provided for @profileUpcomingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام القادمة ({count})'**
+  String profileUpcomingTitle(String count);
+
+  /// No description provided for @profileDoneEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش مهمة اتنجزت.'**
+  String get profileDoneEmpty;
+
+  /// No description provided for @profileUpcomingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مهام جاية.'**
+  String get profileUpcomingEmpty;
+
+  /// No description provided for @profileTreesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش شجرة تسبيح. أول تسبيحة بتزرع شجرة.'**
+  String get profileTreesEmpty;
+
+  /// No description provided for @profileResponsibleBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسؤوله: {name}'**
+  String profileResponsibleBy(String name);
+
+  /// No description provided for @profileAge.
+  ///
+  /// In ar, this message translates to:
+  /// **'{age} سنة'**
+  String profileAge(String age);
+
+  /// No description provided for @profileScoreHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإنجاز = المهام والالتزامات، وهدف الادخار للكبار، والتسبيح. مش مقارنة بالفلوس.'**
+  String get profileScoreHint;
+
+  /// No description provided for @profileScoreNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة تتحسب. أول مهمة بتبدأ الإنجاز.'**
+  String get profileScoreNone;
+
+  /// No description provided for @profileReward.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكافأة: {amount}'**
+  String profileReward(String amount);
+
+  /// No description provided for @profileSpendLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الإنفاق'**
+  String get profileSpendLimit;
+
+  /// No description provided for @profileEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get profileEdit;
+
+  /// No description provided for @profileDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليومي'**
+  String get profileDaily;
+
+  /// No description provided for @profileWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوعي'**
+  String get profileWeekly;
+
+  /// No description provided for @profileRoleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور في العيلة'**
+  String get profileRoleTitle;
+
+  /// No description provided for @profileRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيله من العيلة'**
+  String get profileRemove;
+
+  /// No description provided for @profileRemoveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشيل {name} من العيلة؟'**
+  String profileRemoveAsk(String name);
+
+  /// No description provided for @profileRemoveYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيله'**
+  String get profileRemoveYes;
+
+  /// No description provided for @profileReportAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير العائلة PDF'**
+  String get profileReportAction;
+
+  /// No description provided for @profileRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get profileRetry;
+
+  /// No description provided for @familyAddTraitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرّفنا بيه'**
+  String get familyAddTraitsTitle;
+
+  /// No description provided for @familyAddBirthYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة الميلاد (اختياري)'**
+  String get familyAddBirthYear;
+
+  /// No description provided for @familyAddResponsible.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.'**
+  String get familyAddResponsible;
+
+  /// No description provided for @familyAddKindWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع: {kind}'**
+  String familyAddKindWord(String kind);
+
+  /// No description provided for @familyAddChildNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطفال بيدخلوا من غير أي بند مالي، وإنت اللي بتتابع.'**
+  String get familyAddChildNote;
+
+  /// No description provided for @profilePercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value}٪'**
+  String profilePercent(String value);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

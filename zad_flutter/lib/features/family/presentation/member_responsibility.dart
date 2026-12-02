@@ -30,7 +30,8 @@ const List<String> kMemberKinds = <String>[
   'other',
 ];
 
-String _kindLabel(BuildContext context, String? kind) {
+/// The words for a stored member kind.
+String memberKindLabel(BuildContext context, String? kind) {
   final l = context.l10n;
   return switch (kind) {
     'parent' => l.memberKindParent,
@@ -69,7 +70,7 @@ class MemberResponsibilitySection extends ConsumerWidget {
   String _traitsLabel(BuildContext context) {
     final action = context.l10n.memberTraitsAction;
     if (member.memberKind == null && member.birthYear == null) return action;
-    final kind = _kindLabel(context, member.memberKind);
+    final kind = memberKindLabel(context, member.memberKind);
     final year = member.birthYear == null ? '' : ' · ${member.birthYear}';
     return '$action: $kind$year';
   }
@@ -327,7 +328,7 @@ class _TraitsDialogState extends ConsumerState<_TraitsDialog> {
               for (final k in kMemberKinds)
                 DropdownMenuItem<String?>(
                   value: k,
-                  child: Text(_kindLabel(context, k)),
+                  child: Text(memberKindLabel(context, k)),
                 ),
             ],
             onChanged: (v) => setState(() => _kind = v),

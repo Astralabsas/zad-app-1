@@ -335,6 +335,13 @@ class FamilyLifeRemote {
     'p_clear_birth_year': clearBirthYear,
   });
 
+  /// `zad_view_family_member_scores`: every member's 0–100% score, traits and
+  /// inviter, as the viewer may see them.
+  Future<Map<String, dynamic>> memberScores(String familyId) => _rpc(
+    'zad_view_family_member_scores',
+    <String, dynamic>{'p_family': familyId},
+  );
+
   /// The undo handle of the assignment that made [choreId] (my own action).
   Future<String?> choreAssignActionId(String choreId) async {
     final rows = await _client

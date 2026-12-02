@@ -27,7 +27,7 @@ import 'package:zad/features/family/presentation/family_lounge_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/family/presentation/family_stories.dart';
-import 'package:zad/features/family/presentation/family_tabs.dart';
+import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -460,7 +460,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
               family: family,
               onAdd: () => unawaited(showFamilyAddSheet(context, ref, family)),
               onOpen: (m) => unawaited(
-                showMemberSheet(
+                showMemberProfile(
                   context,
                   member: m,
                   view: view,

@@ -8918,6 +8918,112 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get choreUndoFailed => 'ماقدرتش أرجع في التكليف. جرّب تاني.';
+
+  @override
+  String get profileTabTasks => 'المهام';
+
+  @override
+  String get profileTabTrees => 'الأشجار';
+
+  @override
+  String get profileTabAbout => 'عن الفرد';
+
+  @override
+  String profileDoneTitle(String count) {
+    return 'المهام المنجزة ($count)';
+  }
+
+  @override
+  String profileUpcomingTitle(String count) {
+    return 'المهام القادمة ($count)';
+  }
+
+  @override
+  String get profileDoneEmpty => 'لسه مفيش مهمة اتنجزت.';
+
+  @override
+  String get profileUpcomingEmpty => 'مفيش مهام جاية.';
+
+  @override
+  String get profileTreesEmpty => 'لسه مفيش شجرة تسبيح. أول تسبيحة بتزرع شجرة.';
+
+  @override
+  String profileResponsibleBy(String name) {
+    return 'مسؤوله: $name';
+  }
+
+  @override
+  String profileAge(String age) {
+    return '$age سنة';
+  }
+
+  @override
+  String get profileScoreHint =>
+      'الإنجاز = المهام والالتزامات، وهدف الادخار للكبار، والتسبيح. مش مقارنة بالفلوس.';
+
+  @override
+  String get profileScoreNone => 'لسه مفيش حاجة تتحسب. أول مهمة بتبدأ الإنجاز.';
+
+  @override
+  String profileReward(String amount) {
+    return 'مكافأة: $amount';
+  }
+
+  @override
+  String get profileSpendLimit => 'حد الإنفاق';
+
+  @override
+  String get profileEdit => 'تعديل';
+
+  @override
+  String get profileDaily => 'اليومي';
+
+  @override
+  String get profileWeekly => 'الأسبوعي';
+
+  @override
+  String get profileRoleTitle => 'الدور في العيلة';
+
+  @override
+  String get profileRemove => 'شيله من العيلة';
+
+  @override
+  String profileRemoveAsk(String name) {
+    return 'تشيل $name من العيلة؟';
+  }
+
+  @override
+  String get profileRemoveYes => 'شيله';
+
+  @override
+  String get profileReportAction => 'تقرير العائلة PDF';
+
+  @override
+  String get profileRetry => 'حاول تاني';
+
+  @override
+  String get familyAddTraitsTitle => 'عرّفنا بيه';
+
+  @override
+  String get familyAddBirthYear => 'سنة الميلاد (اختياري)';
+
+  @override
+  String get familyAddResponsible =>
+      'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.';
+
+  @override
+  String familyAddKindWord(String kind) {
+    return 'النوع: $kind';
+  }
+
+  @override
+  String get familyAddChildNote =>
+      'الأطفال بيدخلوا من غير أي بند مالي، وإنت اللي بتتابع.';
+
+  @override
+  String profilePercent(String value) {
+    return '$value٪';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

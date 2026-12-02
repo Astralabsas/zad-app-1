@@ -1,0 +1,194 @@
+// E27b: a member's profile page — the character inside the score ring, the
+// server's score and nothing computed here, the three tabs with real empty
+// states, who looks after the member, and no money for a child.
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:zad/core/data/local/boxes.dart';
+import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_characters.dart';
+import 'package:zad/features/family/presentation/member_profile_page.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/application/family_life_controller.dart';
+import 'package:zad/shared/family/application/member_scores_provider.dart';
+import 'package:zad/shared/family/data/family_repository.dart';
+import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/family/domain/member_score.dart';
+
+import '../../support/fonts.dart';
+import '../../support/quiet_household.dart';
+
+const Family _family = Family(
+  id: 'f1',
+  inviteCode: 'ZAD-1A2B3C4D5E',
+  members: <FamilyMember>[
+    FamilyMember(id: 'm1', userId: 'me', role: FamilyRole.admin, alias: 'بابا'),
+    FamilyMember(
+      id: 'm2',
+      userId: 'hamza',
+      role: FamilyRole.child,
+      alias: 'حمزة',
+      balance: 777000,
+      savingsGoal: 5000000,
+      memberKind: 'child',
+      birthYear: 2015,
+    ),
+    FamilyMember(
+      id: 'm3',
+      userId: 'sara',
+      role: FamilyRole.member,
+      alias: 'سارة',
+    ),
+  ],
+);
+
+class _Family extends FamilyController {
+  @override
+  FamilyView build() =>
+      const FamilyView(status: InFamily(_family), userId: 'me');
+
+  @override
+  Future<void> refresh() async {}
+}
+
+class _Life extends FamilyLifeController {
+  @override
+  FamilyLifeView build() => const FamilyLifeView(
+    isLoading: false,
+    chores: <Chore>[
+      Chore(id: 'c1', assignedTo: 'm2', title: 'يرتب أوضته', isCompleted: true),
+      Chore(id: 'c2', assignedTo: 'm2', title: 'يذاكر'),
+    ],
+  );
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  void setChatVisible({required bool visible}) {}
+}
+
+const FamilyMemberScores _scores = FamilyMemberScores(<String, MemberScore>{
+  'm2': MemberScore(
+    percent: 67,
+    chores: 0.75,
+    tasbiha: 0.5,
+    done: 3,
+    total: 4,
+    trees: 1,
+    invitedByName: 'بابا',
+    iAmResponsible: true,
+  ),
+});
+
+void main() {
+  late Directory dir;
+  late ZadLocalStore store;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('zad_member_profile');
+    Hive.init(dir.path);
+    store = await ZadLocalStore.open();
+  });
+
+  tearDown(() async {
+    await Hive.deleteFromDisk();
+    await dir.delete(recursive: true);
+  });
+
+  Future<void> open(WidgetTester tester, String memberId) async {
+    await loadZadFonts();
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          familyControllerProvider.overrideWith(_Family.new),
+          familyLifeControllerProvider.overrideWith(_Life.new),
+          familyMemberScoresProvider.overrideWith((_) async => _scores),
+          supabaseClientProvider.overrideWithValue(quietSupabase),
+          localStoreProvider.overrideWithValue(store),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          builder: (context, app) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: const TextScaler.linear(1.3),
+            ),
+            child: app!,
+          ),
+          home: MemberProfilePage(
+            memberId: memberId,
+            viewerIsAdmin: true,
+            viewerIsAdult: true,
+            viewerUserId: 'me',
+            showFinancials: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  testWidgets('shows the server score, the tasks and who looks after them', (
+    tester,
+  ) async {
+    await open(tester, 'm2');
+    expect(find.byKey(const ValueKey<String>('profile-score')), findsOneWidget);
+    expect(find.text('67٪'), findsOneWidget);
+    expect(find.text('3/4'), findsOneWidget);
+    expect(find.text('1'), findsWidgets);
+    expect(find.text('مسؤوله: بابا'), findsOneWidget);
+    expect(find.byType(FamilyCharacter), findsOneWidget);
+    // Tasks tab: both lists.
+    expect(find.text('يرتب أوضته'), findsOneWidget);
+    expect(find.text('يذاكر'), findsOneWidget);
+    // A child's money is nowhere on the page.
+    expect(find.textContaining('777'), findsNothing);
+    expect(find.textContaining('5000'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a member the server could not score shows a dash, not zero', (
+    tester,
+  ) async {
+    await open(tester, 'm3');
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text('0٪'), findsNothing);
+    expect(find.textContaining('لسه مفيش حاجة تتحسب'), findsOneWidget);
+    expect(find.textContaining('مسؤوله:'), findsNothing);
+    // Empty states, not blank lists.
+    expect(find.text('لسه مفيش مهمة اتنجزت.'), findsOneWidget);
+    expect(find.text('مفيش مهام جاية.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the trees tab has a real empty state; tabs are 48dp tall', (
+    tester,
+  ) async {
+    await open(tester, 'm3');
+    final tab = find.byKey(const ValueKey<String>('profile-tab-1'));
+    expect(tester.getSize(tab).height, greaterThanOrEqualTo(48));
+    await tester.tap(tab);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('لسه مفيش شجرة تسبيح'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+  });
+}

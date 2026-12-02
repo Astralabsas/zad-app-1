@@ -17,20 +17,22 @@ import 'package:zad/shared/pdf/pdf_text.dart' show monthlyReportFontAsset;
 
 // l10n: data-begin
 /// The report's lines, one per member.
-List<FamilyReportRow> familyReportRows(Family family, FamilyLifeView life) =>
-    <FamilyReportRow>[
-      for (final m in family.members)
-        FamilyReportRow(
-          name: m.alias,
-          role: switch (m.role) {
-            FamilyRole.admin => 'مدير العائلة',
-            FamilyRole.child => 'ابن/ابنة',
-            FamilyRole.member => 'عضو',
-          },
-          score: MemberScore.of(m, chores: life.chores, trees: life.trees),
-          trees: life.treesOf(m.userId).length,
-        ),
-    ];
+List<FamilyReportRow> familyReportRows(
+  Family family,
+  FamilyMemberScores scores,
+) => <FamilyReportRow>[
+  for (final m in family.members)
+    FamilyReportRow(
+      name: m.alias,
+      role: switch (m.role) {
+        FamilyRole.admin => 'مدير العائلة',
+        FamilyRole.child => 'ابن/ابنة',
+        FamilyRole.member => 'عضو',
+      },
+      score: scores.of(m.id),
+      trees: scores.of(m.id).trees,
+    ),
+];
 
 // l10n: data-end
 
@@ -39,8 +41,12 @@ List<FamilyReportRow> familyReportRows(Family family, FamilyLifeView life) =>
 Future<void> shareFamilyReport(WidgetRef ref, Family family) async {
   try {
     final now = DateTime.now();
+    // The scores are the server's; the report never recomputes them.
+    final scores = FamilyMemberScores.tryParse(
+      await ref.read(familyLifeRemoteProvider).memberScores(family.id),
+    );
     final bytes = await buildFamilyReportPdf(
-      familyReportRows(family, ref.read(familyLifeControllerProvider)),
+      familyReportRows(family, scores),
       font: await rootBundle.load(monthlyReportFontAsset),
       issuedOn: now,
     );

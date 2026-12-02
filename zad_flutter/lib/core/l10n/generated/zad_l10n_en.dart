@@ -9054,4 +9054,112 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get choreUndoFailed =>
       'Couldn\'t take the assignment back. Try again.';
+
+  @override
+  String get profileTabTasks => 'Tasks';
+
+  @override
+  String get profileTabTrees => 'Trees';
+
+  @override
+  String get profileTabAbout => 'About';
+
+  @override
+  String profileDoneTitle(String count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String profileUpcomingTitle(String count) {
+    return 'Upcoming ($count)';
+  }
+
+  @override
+  String get profileDoneEmpty => 'Nothing done yet.';
+
+  @override
+  String get profileUpcomingEmpty => 'Nothing coming up.';
+
+  @override
+  String get profileTreesEmpty =>
+      'No tasbiha tree yet. The first tasbiha plants one.';
+
+  @override
+  String profileResponsibleBy(String name) {
+    return 'Looked after by $name';
+  }
+
+  @override
+  String profileAge(String age) {
+    return '$age years old';
+  }
+
+  @override
+  String get profileScoreHint =>
+      'Score = tasks and commitments, an adult\'s savings goal, and tasbiha. Never compared by money.';
+
+  @override
+  String get profileScoreNone =>
+      'Nothing to count yet. The first task starts the score.';
+
+  @override
+  String profileReward(String amount) {
+    return 'Reward: $amount';
+  }
+
+  @override
+  String get profileSpendLimit => 'Spending limit';
+
+  @override
+  String get profileEdit => 'Edit';
+
+  @override
+  String get profileDaily => 'Daily';
+
+  @override
+  String get profileWeekly => 'Weekly';
+
+  @override
+  String get profileRoleTitle => 'Role in the family';
+
+  @override
+  String get profileRemove => 'Remove from the family';
+
+  @override
+  String profileRemoveAsk(String name) {
+    return 'Remove $name from the family?';
+  }
+
+  @override
+  String get profileRemoveYes => 'Remove';
+
+  @override
+  String get profileReportAction => 'Family report PDF';
+
+  @override
+  String get profileRetry => 'Try again';
+
+  @override
+  String get familyAddTraitsTitle => 'Tell us about them';
+
+  @override
+  String get familyAddBirthYear => 'Birth year (optional)';
+
+  @override
+  String get familyAddResponsible =>
+      'When they join with the code, you are recorded as the one who invited them and you look after them. You can set their kind and age from their profile.';
+
+  @override
+  String familyAddKindWord(String kind) {
+    return 'Kind: $kind';
+  }
+
+  @override
+  String get familyAddChildNote =>
+      'Children join with no money items, and you do the following.';
+
+  @override
+  String profilePercent(String value) {
+    return '$value%';
+  }
 }
