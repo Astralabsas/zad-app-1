@@ -190,7 +190,9 @@ Future<void> _showLocal(PushAlert alert) async {
             ? <AndroidNotificationAction>[
                 AndroidNotificationAction(
                   kAppointmentWentActionId,
-                  zadL10nArabic.apptWentYes,
+                  alert.appointmentId!.endsWith(kChildReferenceSuffix)
+                      ? zadL10nArabic.apptWentChildYes
+                      : zadL10nArabic.apptWentYes,
                   showsUserInterface: true,
                 ),
               ]

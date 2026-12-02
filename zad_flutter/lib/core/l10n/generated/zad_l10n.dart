@@ -16301,6 +16301,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.'**
   String get apptWentFailed;
+
+  /// No description provided for @apptWentChildYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه راح'**
+  String get apptWentChildYes;
+
+  /// No description provided for @apptWentChildDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سجلت إنه راح الموعد.'**
+  String get apptWentChildDone;
+
+  /// No description provided for @apptWentChildFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.'**
+  String get apptWentChildFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
