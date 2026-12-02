@@ -2234,6 +2234,9 @@ async function handle(req: Request): Promise<Response> {
           ...corsHeaders(),
           "Content-Type": "audio/pcm",
           "X-Zad-Voice-Provider": upstream.headers.get("X-Zad-Voice-Provider") ?? "gemini",
+          // The voice the client sends back with the reply's later chunks (voice_lock) and the PCM rate for its WAV header.
+          "X-Zad-Voice-Model": upstream.headers.get("X-Zad-Voice-Model") ?? GEMINI_TTS_MODEL,
+          "X-Zad-Voice-Rate": upstream.headers.get("X-Zad-Voice-Rate") ?? "24000",
           "Cache-Control": "no-store",
           "X-Content-Type-Options": "nosniff",
         },
