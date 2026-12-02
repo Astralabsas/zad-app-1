@@ -3,11 +3,11 @@ import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import { confirmAppointmentAttended } from "./appointmentDoor.ts";
 import { DIRECT_INGRESS_TOOLS, NO_SNAPSHOT_INGRESS_TOOLS } from "../zad-brain/ingressTools.ts";
 
-function fake(status: string, moment = "appointment_went_check", owner = "u1") {
+function fake(status: string, moment = "appointment_went_check", owner = "u1", recurrence = "once") {
   const intents: Array<Record<string, unknown>> = [];
   const tables: Record<string, Array<Record<string, unknown>>> = {
-    zad_voice_moments: [{ id: "m1", user_id: owner, moment, facts: { appointment_id: "a1" } }],
-    zad_appointments: [{ id: "a1", user_id: owner, title: "دكتور", status }],
+    zad_voice_moments: [{ id: "m1", user_id: owner, moment, facts: { appointment_id: "a1", starts_at: "2026-12-01T10:00:00+00:00" } }],
+    zad_appointments: [{ id: "a1", user_id: owner, title: "دكتور", status, recurrence }],
   };
   const sb = {
     from: (table: string) => {
@@ -35,6 +35,14 @@ Deno.test("upcoming ⇒ done through the one door", async () => {
   assertEquals(intents[0].rpc, "zad_commit_intent");
   assertEquals(intents[0].kind, "appointment.updated");
   assertEquals(intents[0].payload, { item_id: "a1", patch: { status: "done" } });
+});
+
+Deno.test("recurring ⇒ that occurrence is confirmed, never the series marked done", async () => {
+  const { sb, intents } = fake("upcoming", "appointment_went_check", "u1", "weekly");
+  assertStringIncludes(await confirmAppointmentAttended(sb, "u1", "m1"), "المرة دي");
+  assertEquals(intents.length, 1);
+  assertEquals(intents[0].kind, "appointment.occurrence_confirmed");
+  assertEquals(intents[0].payload, { item_id: "a1", occurrence_at: "2026-12-01T10:00:00+00:00" });
 });
 
 Deno.test("done, cancelled, another user's or another kind of moment ⇒ nothing is written", async () => {

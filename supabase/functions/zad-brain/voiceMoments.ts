@@ -1121,13 +1121,20 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (row.moment.startsWith("appointment_")) {
     const apptId = str(row.facts?.appointment_id, 60);
     if (!apptId) return true;
-    const { data: appt } = await sb.from("zad_appointments").select("status,starts_at").eq("id", apptId).maybeSingle();
-    const a = appt as { status?: string; starts_at?: string } | null;
+    const { data: appt } = await sb.from("zad_appointments").select("status,starts_at,recurrence").eq("id", apptId).maybeSingle();
+    const a = appt as { status?: string; starts_at?: string; recurrence?: string } | null;
     if (a?.status !== "upcoming") return false;
     if (row.moment !== APPOINTMENT_CHECK_MOMENT) return true;
     // «رحت الموعد؟»: نفس الميعاد (ماتأجلش) ولسه جوه الشباك.
     const startsAt = Date.parse(str(row.facts?.starts_at, 40));
-    return Date.parse(a.starts_at ?? "") === startsAt && Date.now() < startsAt + APPOINTMENT_CHECK_WINDOW_MS;
+    if (!(Date.now() < startsAt + APPOINTMENT_CHECK_WINDOW_MS)) return false;
+    if (!a.recurrence || a.recurrence === "once") return Date.parse(a.starts_at ?? "") === startsAt;
+    // المتكرر (20261202230100): الصف ممكن يكون اتنقل، والمرة ممكن تكون اتأكدت — السيرفر هو المرجع.
+    const { data: open, error } = await sb.rpc("zad_appointment_occurrence_open", {
+      p_owner: row.user_id, p_appt: apptId, p_occurrence: str(row.facts?.starts_at, 40),
+    });
+    if (error) throw new Error(`occurrence read failed: ${error.message}`);
+    return open === true;
   }
   // تحدي اتساب بعد ما اللحظة اتسجلت = مفيش احتفال ولا زعل.
   if (row.moment.startsWith("challenge_")) {
@@ -1484,8 +1491,11 @@ export async function processVoiceMoments(
       if (sourceUrl) data.source_url = sourceUrl;
       // التطبيق بيحط تحت الإشعار زرار «أيوه رحت» (push_alert.dart).
       if (deliveryMoment === APPOINTMENT_CHECK_MOMENT) {
-        data.kind = APPOINTMENT_CHECK_MOMENT;
+        // المتكرر بنوع مختلف: نسخة التطبيق القديمة زرارها بيكتب «done» على الصف كله، فمايظهرش لها زرار.
+        const recurring = !!row.facts?.recurrence && row.facts.recurrence !== "once";
+        data.kind = recurring ? "appointment_went_occurrence" : APPOINTMENT_CHECK_MOMENT;
         data.appointment_id = str(row.facts?.appointment_id, 60);
+        if (recurring) data.appointment_at = str(row.facts?.starts_at, 40);
       }
       if (voice) {
         data.voice = "1";

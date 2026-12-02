@@ -20,7 +20,7 @@ export type IntentKind =
   | "obligation.added" | "obligation.updated" | "obligation.deactivated"
   | "maintenance.added" | "maintenance.updated" | "maintenance.deleted"
   | "document.saved" | "document.deleted"
-  | "appointment.added" | "appointment.updated" | "appointment.deleted"
+  | "appointment.added" | "appointment.updated" | "appointment.deleted" | "appointment.occurrence_confirmed"
   | "settings.cycle_start_set" | "settings.market_set" | "settings.emergency_fund_set" | "settings.sleep_set"
   | "settings.sleep_cleared" | "settings.app_flag_set"
   | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped"
@@ -92,6 +92,8 @@ export async function commitIntent(
 
 const REASONS: Record<string, string> = {
   item_not_found: "السجل ده مش موجود عندك",
+  member_not_in_family: "الفرد ده مش من عيلتك",
+  occurrence_unknown: "مش لاقي المرة دي من الميعاد",
   member_not_found: "الفرد ده مش من البيت عندك",
   name_invalid: "اسم الصنف لازم يكون من ٢ لـ١٢٠ حرف",
   qty_not_positive: "الكمية لازم تكون أكبر من صفر",

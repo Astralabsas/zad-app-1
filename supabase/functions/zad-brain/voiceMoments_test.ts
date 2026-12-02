@@ -770,3 +770,36 @@ Deno.test("went check: not sent once done, moved, or after the 15 minutes", asyn
     assertEquals(r.telegram.length + r.push.length, 0);
   }
 });
+
+Deno.test("went check (E29-2): recurring keeps its occurrence after the row advances; the push kind old apps ignore", async () => {
+  const startsAt = new Date(Date.now() - 60_000).toISOString();
+  const run = async (open: boolean) => {
+    const { sb } = fakeSb({
+      zad_voice_moments: [{ id: "w1", user_id: "u1", moment: "appointment_went_check", status: "pending", attempts: 0,
+        created_at: new Date().toISOString(), facts: { appointment_id: "a1", title: "جلسة", starts_at: startsAt, recurrence: "weekly" } }],
+      zad_appointments: [{ id: "a1", status: "upcoming", recurrence: "weekly", starts_at: new Date(Date.now() + 7 * 86400_000).toISOString() }],
+      zad_users: [{ id: "u1", country: "EG" }],
+    });
+    const asked: unknown[] = [];
+    // deno-lint-ignore no-explicit-any
+    (sb as any).rpc = (name: string, args: unknown) => {
+      if (name === "zad_appointment_occurrence_open") asked.push(args);
+      return Promise.resolve({ data: name === "zad_appointment_occurrence_open" ? open : null, error: null });
+    };
+    const push: Array<Record<string, string>> = [];
+    const res = await processVoiceMoments(sb, {
+      compose: () => Promise.resolve("{}"),
+      pushDevice: (_u, _t, _b, data) => { push.push(data); return Promise.resolve("sent"); },
+      pushTelegram: () => Promise.resolve("delivered"),
+    });
+    return { res, push, asked };
+  };
+  const sent = await run(true);
+  assertEquals(sent.res.sent, 1);
+  assertEquals(sent.asked, [{ p_owner: "u1", p_appt: "a1", p_occurrence: startsAt }]);
+  assertEquals(sent.push[0].kind, "appointment_went_occurrence");
+  assertEquals(sent.push[0].appointment_at, startsAt);
+  const confirmed = await run(false);
+  assertEquals(confirmed.res.skipped, 1);
+  assertEquals(confirmed.push, []);
+});

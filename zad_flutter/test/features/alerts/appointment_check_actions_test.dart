@@ -26,6 +26,23 @@ void main() {
     );
   });
 
+  test('a recurring one carries which time was asked about', () {
+    final alert = PushAlert.fromMessage(
+      data: const <String, dynamic>{
+        'kind': 'appointment_went_occurrence',
+        'appointment_id': 'a-1',
+        'appointment_at': '2026-12-02T10:00:00+00:00',
+      },
+    );
+    expect(alert.appointmentId, 'a-1@2026-12-02T10:00:00+00:00');
+    expect(
+      appointmentFromCheckPayload(
+        appointmentCheckPayload(alert.appointmentId!),
+      ),
+      alert.appointmentId,
+    );
+  });
+
   test('only the button answers; a tap opens the home', () {
     ({String? went, AlertDestination? opened}) route(String? action) {
       String? went;
