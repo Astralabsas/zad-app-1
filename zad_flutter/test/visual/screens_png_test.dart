@@ -19,10 +19,13 @@ import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
+import 'package:zad/features/brain/data/brain_lab_remote.dart';
 import 'package:zad/features/brain/data/brain_week_remote.dart';
+import 'package:zad/features/brain/domain/brain_lab.dart';
 import 'package:zad/features/brain/domain/brain_week.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
+import 'package:zad/features/brain/presentation/brain_lab_screen.dart';
 import 'package:zad/features/family/data/family_report_pdf.dart';
 import 'package:zad/features/family/presentation/family_report_share.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
@@ -142,6 +145,50 @@ class _BrainMap extends KnowledgeMapController {
 
   @override
   Future<void> refresh() async {}
+}
+
+class _BrainLab implements BrainLabRemote {
+  @override
+  Future<ResilienceResult> resilience({
+    double oneTimeCost = 0,
+    double monthlyCost = 0,
+    double monthlyIncomeChange = 0,
+  }) async => ResilienceResult.fromJson(const <String, dynamic>{
+    'currency': 'EGP',
+    'verdict': 'tight',
+    'confidence': 'ok',
+    'monthly_surplus_now': 2400,
+    'monthly_surplus_after': 1100,
+    'months': <Object>[],
+    'lowest': <String, dynamic>{'month': '2027-01', 'balance': 1800},
+    'payback_months': 11,
+    'this_month': <String, dynamic>{'verdict': 'noticeable'},
+  });
+
+  @override
+  Future<BasketResult> basket() async =>
+      BasketResult.fromJson(const <String, dynamic>{
+        'currency': 'EGP',
+        'lines': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'item': 'رز',
+            'store': 'كارفور',
+            'qty': 2,
+            'unit_price': 32,
+            'cost': 64,
+          },
+          <String, dynamic>{
+            'item': 'زيت',
+            'store': 'أولاد رجب',
+            'qty': 1,
+            'unit_price': 78,
+            'cost': 78,
+          },
+        ],
+        'unavailable': <String>['زعفران'],
+        'total': 142,
+        'fees': 0,
+      });
 }
 
 class _BrainWeek implements BrainWeekRemote {
@@ -397,6 +444,35 @@ void main() {
     await expectLater(
       find.byType(RepaintBoundary).first,
       matchesGoldenFile('out/17_brain.png'),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+    debugDisableShadows = true;
+  });
+
+  testWidgets('معمل زاد: صمود، أرخص سلة، توزيع المهام', (tester) async {
+    await loadZadFonts();
+    debugDisableShadows = false;
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(1080, 3600);
+    addTearDown(tester.view.reset);
+    final container = harness.container(
+      'user-1',
+      extra: [brainLabRemoteProvider.overrideWithValue(_BrainLab())],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(app(container, const BrainLabScreen()));
+    await tester.enterText(find.byType(TextField).first, '25000');
+    await tester.tap(find.text('احسب'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('احسب من قايمتي'));
+    await tester.pump(const Duration(milliseconds: 300));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await expectLater(
+      find.byType(RepaintBoundary).first,
+      matchesGoldenFile('out/18_brain_lab.png'),
     );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));

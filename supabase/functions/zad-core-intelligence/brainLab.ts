@@ -72,10 +72,11 @@ async function isMinor(sb: SupabaseClient, userId: string): Promise<boolean> {
 }
 
 async function resilience(sb: SupabaseClient, userId: string, input: Row): Promise<Out> {
-  const [{ data: txns, error: txErr }, { data: state, error: stErr }] = await Promise.all([
+  const [{ data: txns, error: txErr }, { data: state, error: stErr }, { data: me }] = await Promise.all([
     sb.from("zad_transactions").select("amount,is_expense,txn_kind,created_at").eq("user_id", userId)
       .gte("created_at", new Date(Date.now() - 95 * 86_400_000).toISOString()).limit(2000),
     sb.rpc("zad_budget_state", { p_user: userId }),
+    sb.from("zad_users").select("currency").eq("id", userId).maybeSingle(),
   ]);
   if (txErr || stErr) return { status: 500, body: { ok: false, reason: "read_failed" } };
   const avg = monthlyAverages((txns ?? []) as Array<{ amount: number | null; is_expense: boolean | null; txn_kind: string | null; created_at: string }>);
@@ -96,7 +97,7 @@ async function resilience(sb: SupabaseClient, userId: string, input: Row): Promi
   return {
     status: 200,
     body: {
-      ok: true, kind: "resilience",
+      ok: true, kind: "resilience", currency: (me as { currency?: string | null } | null)?.currency ?? "",
       averages: { monthly_income: avg.income, monthly_spend: avg.spend, history_days: avg.historyDays },
       opening_balance: Number(st.balance ?? 0),
       this_month: thisMonth,

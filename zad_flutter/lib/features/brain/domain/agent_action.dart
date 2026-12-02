@@ -120,6 +120,7 @@ String agentToolLabel(String tool, [ZadL10n? l]) =>
     _newToolLabel(tool, l ?? zadL10nArabic) ?? _toolLabel(tool);
 
 String? _newToolLabel(String tool, ZadL10n l) => switch (tool) {
+  'family_chore_plan_apply' => l.agentToolFamilyChorePlanApply,
   'set_app_setting' => l.agentToolSetAppSetting,
   'delete_memory' => l.agentToolDeleteMemory,
   'restore_deleted' => l.agentToolRestoreDeleted,

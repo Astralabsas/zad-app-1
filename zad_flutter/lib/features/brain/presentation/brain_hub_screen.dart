@@ -19,6 +19,7 @@ import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_health_screen.dart';
+import 'package:zad/features/brain/presentation/brain_lab_screen.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart'
     show kBrainMemberBand;
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
@@ -75,6 +76,12 @@ class BrainHubScreen extends ConsumerWidget {
         l.brainCardLogTitle,
         l.brainCardLogBody,
         showAgentActionLog,
+      ),
+      _Entry(
+        ZadIcons.lab,
+        l.brainLabCardTitle,
+        l.brainLabCardBody,
+        showBrainLab,
       ),
       _Entry(
         ZadIcons.brainHealth,

@@ -9241,4 +9241,170 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get brainWeekShowLess => 'Show less';
+
+  @override
+  String get brainLabCardTitle => 'Zad\'s lab';
+
+  @override
+  String get brainLabCardBody =>
+      'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
+
+  @override
+  String get brainLabEyebrow => 'Experiments on your real data';
+
+  @override
+  String get brainLabState => 'Calculations only, nothing changes';
+
+  @override
+  String get brainLabNotAllowedTitle => 'The lab is for adults';
+
+  @override
+  String get brainLabNotAllowedBody =>
+      'These numbers belong to the adults of the home.';
+
+  @override
+  String get brainLabFailedTitle => 'Couldn\'t calculate';
+
+  @override
+  String get brainLabFailedBody =>
+      'Check your connection and try again shortly.';
+
+  @override
+  String get brainLabResTitle => 'Can your home afford it?';
+
+  @override
+  String get brainLabResBody =>
+      'Enter an amount you will pay once or every month, and Zad works it out over 6 months from your home\'s real history.';
+
+  @override
+  String get brainLabResOneTime => 'One-time amount';
+
+  @override
+  String get brainLabResMonthly => 'Monthly amount';
+
+  @override
+  String get brainLabResRun => 'Calculate';
+
+  @override
+  String get brainLabResNeedAmount => 'Enter an amount first';
+
+  @override
+  String get brainLabResNoHistoryTitle => 'Not enough activity yet';
+
+  @override
+  String get brainLabResNoHistoryBody =>
+      'Record some income and spending first, and Zad will calculate it.';
+
+  @override
+  String get brainLabVerdictAffordable => 'You can afford it comfortably';
+
+  @override
+  String get brainLabVerdictTight =>
+      'It will be tight, but you will not go under';
+
+  @override
+  String get brainLabVerdictNot =>
+      'You can\'t afford it: the balance goes below zero';
+
+  @override
+  String brainLabResFirstNegative(String month) {
+    return 'The balance first goes below zero in $month';
+  }
+
+  @override
+  String brainLabResLowest(String amount, String month) {
+    return 'Lowest balance: $amount in $month';
+  }
+
+  @override
+  String brainLabResPayback(int months) {
+    return 'The monthly surplus pays it back in $months months';
+  }
+
+  @override
+  String brainLabResDailyCut(String amount) {
+    return 'You would need to save $amount a day to break even';
+  }
+
+  @override
+  String get brainLabResLowHistory =>
+      'Under two months of history, so this is approximate';
+
+  @override
+  String get brainLabResFits => 'This cycle: absorbed without you noticing';
+
+  @override
+  String get brainLabResNoticeable => 'This cycle: you will feel it a little';
+
+  @override
+  String get brainLabResHeavy => 'This cycle: heavy on what is left';
+
+  @override
+  String get brainLabResOver => 'This cycle: more than what is available';
+
+  @override
+  String get brainLabBasketTitle => 'Cheapest basket';
+
+  @override
+  String get brainLabBasketBody =>
+      'Zad splits your shopping list across the stores for the lowest total from prices people reported.';
+
+  @override
+  String get brainLabBasketRun => 'Calculate from my list';
+
+  @override
+  String get brainLabBasketEmptyTitle => 'Your shopping list is empty';
+
+  @override
+  String get brainLabBasketEmptyBody => 'Add things to the list and come back.';
+
+  @override
+  String get brainLabBasketNoPricesTitle => 'Not enough trusted prices';
+
+  @override
+  String get brainLabBasketNoPricesBody =>
+      'Zad only quotes a price once at least three homes reported it.';
+
+  @override
+  String brainLabBasketTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String brainLabBasketLine(String item, int qty, String amount) {
+    return '$item x $qty: $amount';
+  }
+
+  @override
+  String brainLabBasketUnavailable(String items) {
+    return 'No trusted price for $items';
+  }
+
+  @override
+  String get brainLabBasketThin =>
+      'Few prices are available, so the comparison is approximate';
+
+  @override
+  String get brainLabChoreTitle => 'Who does what';
+
+  @override
+  String get brainLabChoreBody =>
+      'Zad proposes how to share the open chores by each person\'s time and taste. You decide.';
+
+  @override
+  String get brainLabChoreRun => 'Propose a split';
+
+  @override
+  String get brainLabChoreApply => 'Apply the split';
+
+  @override
+  String get brainLabChoreApplied =>
+      'Applied. If you change your mind, find it under \"Decisions you can undo\" above.';
+
+  @override
+  String get brainLabChoreNoFamily =>
+      'The split is for a family. Add members from My family first.';
+
+  @override
+  String get agentToolFamilyChorePlanApply => 'Family chore split';
 }

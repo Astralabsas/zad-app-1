@@ -1205,5 +1205,15 @@
   "brainWeekTitle": "تعلّمت هالأسبوع",
   "brainWeekEmptyTitle": "للحين ما تعلّمت شي جديد",
   "brainDecisionsEmptyTitle": "ما فيه قرارات هالأسبوع",
-  "brainWeekUndoConfirmBody": "زاد بيرجّع الشي زي ما كان قبل التعديل. ما راح تقدر ترجع في هالرجوع بعدين."
+  "brainWeekUndoConfirmBody": "زاد بيرجّع الشي زي ما كان قبل التعديل. ما راح تقدر ترجع في هالرجوع بعدين.",
+  "brainLabResNoHistoryTitle": "للحين ما فيه حركات كافية",
+  "brainLabBasketNoPricesBody": "زاد ما يقول سعر إلا لما ثلاثة بيوت على الأقل يبلّغون عنه.",
+  "brainLabNotAllowedBody": "هالأرقام تخص الكبار في البيت.",
+  "brainLabFailedBody": "تأكد من الاتصال وحاول مرة ثانية بعد شوي.",
+  "brainLabVerdictTight": "بيضيّق عليك، بس ما راح تقع",
+  "brainLabVerdictNot": "ما راح تتحمله: الرصيد بينزل تحت الصفر",
+  "brainLabResNoticeable": "على الدورة الحالية: بتحس فيه شوي",
+  "brainLabBasketNoPricesTitle": "ما فيه أسعار موثوقة كافية",
+  "brainLabChoreTitle": "من يسوي وش",
+  "brainLabChoreBody": "زاد يقترح توزيع المهام المفتوحة حسب وقت كل فرد وذوقه. أنت اللي تقرر."
 }

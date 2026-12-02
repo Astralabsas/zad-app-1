@@ -15139,6 +15139,282 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اعرض أقل'**
   String get brainWeekShowLess;
+
+  /// No description provided for @brainLabCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معمل زاد'**
+  String get brainLabCardTitle;
+
+  /// No description provided for @brainLabCardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب قبل ما تقرر: بيتك يستحمل؟ أرخص سلة؟ مين يعمل إيه؟'**
+  String get brainLabCardBody;
+
+  /// No description provided for @brainLabEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجارب من بياناتك الحقيقية'**
+  String get brainLabEyebrow;
+
+  /// No description provided for @brainLabState.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات بس، ومفيش حاجة بتتغير'**
+  String get brainLabState;
+
+  /// No description provided for @brainLabNotAllowedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعمل للكبار بس'**
+  String get brainLabNotAllowedTitle;
+
+  /// No description provided for @brainLabNotAllowedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرقام دي بتخص الكبار في البيت.'**
+  String get brainLabNotAllowedBody;
+
+  /// No description provided for @brainLabFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ماتمش'**
+  String get brainLabFailedTitle;
+
+  /// No description provided for @brainLabFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وجرّب تاني بعد شوية.'**
+  String get brainLabFailedBody;
+
+  /// No description provided for @brainLabResTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتك يستحمل؟'**
+  String get brainLabResTitle;
+
+  /// No description provided for @brainLabResBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ هتدفعه مرة واحدة أو كل شهر، وزاد يحسبها على ٦ شهور من تاريخ بيتك الفعلي.'**
+  String get brainLabResBody;
+
+  /// No description provided for @brainLabResOneTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ مرة واحدة'**
+  String get brainLabResOneTime;
+
+  /// No description provided for @brainLabResMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ كل شهر'**
+  String get brainLabResMonthly;
+
+  /// No description provided for @brainLabResRun.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسب'**
+  String get brainLabResRun;
+
+  /// No description provided for @brainLabResNeedAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مبلغ الأول'**
+  String get brainLabResNeedAmount;
+
+  /// No description provided for @brainLabResNoHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حركات كفاية'**
+  String get brainLabResNoHistoryTitle;
+
+  /// No description provided for @brainLabResNoHistoryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخل ومصاريف الأول، وزاد يحسبها لك.'**
+  String get brainLabResNoHistoryBody;
+
+  /// No description provided for @brainLabVerdictAffordable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستحمله براحة'**
+  String get brainLabVerdictAffordable;
+
+  /// No description provided for @brainLabVerdictTight.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيضيّق عليك، بس مش هتقع'**
+  String get brainLabVerdictTight;
+
+  /// No description provided for @brainLabVerdictNot.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هتستحمله: الرصيد هينزل تحت الصفر'**
+  String get brainLabVerdictNot;
+
+  /// No description provided for @brainLabResFirstNegative.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد يبدأ ينزل تحت الصفر في {month}'**
+  String brainLabResFirstNegative(String month);
+
+  /// No description provided for @brainLabResLowest.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل رصيد: {amount} في {month}'**
+  String brainLabResLowest(String amount, String month);
+
+  /// No description provided for @brainLabResPayback.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفايض الشهري يرجّعها في {months} شهر'**
+  String brainLabResPayback(int months);
+
+  /// No description provided for @brainLabResDailyCut.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج توفّر {amount} في اليوم عشان تتعادل'**
+  String brainLabResDailyCut(String amount);
+
+  /// No description provided for @brainLabResLowHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ أقل من شهرين، فالتوقع تقريبي'**
+  String get brainLabResLowHistory;
+
+  /// No description provided for @brainLabResFits.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الدورة الحالية: يتحمّل من غير ما تحس'**
+  String get brainLabResFits;
+
+  /// No description provided for @brainLabResNoticeable.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الدورة الحالية: هتحس بيه شوية'**
+  String get brainLabResNoticeable;
+
+  /// No description provided for @brainLabResHeavy.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الدورة الحالية: تقيل على باقي الدورة'**
+  String get brainLabResHeavy;
+
+  /// No description provided for @brainLabResOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الدورة الحالية: أكبر من المتاح'**
+  String get brainLabResOver;
+
+  /// No description provided for @brainLabBasketTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرخص سلة'**
+  String get brainLabBasketTitle;
+
+  /// No description provided for @brainLabBasketBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يوزّع قايمة مشترياتك على المحلات بأقل إجمالي من الأسعار اللي بلّغ عنها الناس.'**
+  String get brainLabBasketBody;
+
+  /// No description provided for @brainLabBasketRun.
+  ///
+  /// In ar, this message translates to:
+  /// **'احسب من قايمتي'**
+  String get brainLabBasketRun;
+
+  /// No description provided for @brainLabBasketEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قايمة المشتريات فاضية'**
+  String get brainLabBasketEmptyTitle;
+
+  /// No description provided for @brainLabBasketEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف حاجات للقايمة وارجع جرّب.'**
+  String get brainLabBasketEmptyBody;
+
+  /// No description provided for @brainLabBasketNoPricesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أسعار موثوقة كفاية'**
+  String get brainLabBasketNoPricesTitle;
+
+  /// No description provided for @brainLabBasketNoPricesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مابيقولش سعر إلا لما تلات بيوت على الأقل يبلّغوا عنه.'**
+  String get brainLabBasketNoPricesBody;
+
+  /// No description provided for @brainLabBasketTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي: {amount}'**
+  String brainLabBasketTotal(String amount);
+
+  /// No description provided for @brainLabBasketLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item} × {qty}: {amount}'**
+  String brainLabBasketLine(String item, int qty, String amount);
+
+  /// No description provided for @brainLabBasketUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالقيناش سعر موثوق لـ{items}'**
+  String brainLabBasketUnavailable(String items);
+
+  /// No description provided for @brainLabBasketThin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار المتاحة قليلة، فالمقارنة تقريبية'**
+  String get brainLabBasketThin;
+
+  /// No description provided for @brainLabChoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يعمل إيه'**
+  String get brainLabChoreTitle;
+
+  /// No description provided for @brainLabChoreBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يقترح توزيع المهام المفتوحة حسب وقت كل فرد وذوقه. إنت اللي بتقرر.'**
+  String get brainLabChoreBody;
+
+  /// No description provided for @brainLabChoreRun.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترح توزيع'**
+  String get brainLabChoreRun;
+
+  /// No description provided for @brainLabChoreApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'طبّق التوزيع'**
+  String get brainLabChoreApply;
+
+  /// No description provided for @brainLabChoreApplied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتطبّق. لو غيّرت رأيك هتلاقيه في «قرارات تقدر ترجع فيها» فوق.'**
+  String get brainLabChoreApplied;
+
+  /// No description provided for @brainLabChoreNoFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوزيع للعيلة. ضيف أفراد الأول من عيلتي.'**
+  String get brainLabChoreNoFamily;
+
+  /// No description provided for @agentToolFamilyChorePlanApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع مهام العيلة'**
+  String get agentToolFamilyChorePlanApply;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

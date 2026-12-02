@@ -9102,6 +9102,166 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get brainWeekShowLess => 'اعرض أقل';
+
+  @override
+  String get brainLabCardTitle => 'معمل زاد';
+
+  @override
+  String get brainLabCardBody =>
+      'جرّب قبل ما تقرر: بيتك يستحمل؟ أرخص سلة؟ مين يعمل إيه؟';
+
+  @override
+  String get brainLabEyebrow => 'تجارب من بياناتك الحقيقية';
+
+  @override
+  String get brainLabState => 'حسابات بس، ومفيش حاجة بتتغير';
+
+  @override
+  String get brainLabNotAllowedTitle => 'المعمل للكبار بس';
+
+  @override
+  String get brainLabNotAllowedBody => 'الأرقام دي بتخص الكبار في البيت.';
+
+  @override
+  String get brainLabFailedTitle => 'الحساب ماتمش';
+
+  @override
+  String get brainLabFailedBody => 'اتأكد من النت وجرّب تاني بعد شوية.';
+
+  @override
+  String get brainLabResTitle => 'بيتك يستحمل؟';
+
+  @override
+  String get brainLabResBody =>
+      'اكتب مبلغ هتدفعه مرة واحدة أو كل شهر، وزاد يحسبها على ٦ شهور من تاريخ بيتك الفعلي.';
+
+  @override
+  String get brainLabResOneTime => 'مبلغ مرة واحدة';
+
+  @override
+  String get brainLabResMonthly => 'مبلغ كل شهر';
+
+  @override
+  String get brainLabResRun => 'احسب';
+
+  @override
+  String get brainLabResNeedAmount => 'اكتب مبلغ الأول';
+
+  @override
+  String get brainLabResNoHistoryTitle => 'لسه مفيش حركات كفاية';
+
+  @override
+  String get brainLabResNoHistoryBody =>
+      'سجّل دخل ومصاريف الأول، وزاد يحسبها لك.';
+
+  @override
+  String get brainLabVerdictAffordable => 'تستحمله براحة';
+
+  @override
+  String get brainLabVerdictTight => 'هيضيّق عليك، بس مش هتقع';
+
+  @override
+  String get brainLabVerdictNot => 'مش هتستحمله: الرصيد هينزل تحت الصفر';
+
+  @override
+  String brainLabResFirstNegative(String month) {
+    return 'الرصيد يبدأ ينزل تحت الصفر في $month';
+  }
+
+  @override
+  String brainLabResLowest(String amount, String month) {
+    return 'أقل رصيد: $amount في $month';
+  }
+
+  @override
+  String brainLabResPayback(int months) {
+    return 'الفايض الشهري يرجّعها في $months شهر';
+  }
+
+  @override
+  String brainLabResDailyCut(String amount) {
+    return 'محتاج توفّر $amount في اليوم عشان تتعادل';
+  }
+
+  @override
+  String get brainLabResLowHistory => 'التاريخ أقل من شهرين، فالتوقع تقريبي';
+
+  @override
+  String get brainLabResFits => 'على الدورة الحالية: يتحمّل من غير ما تحس';
+
+  @override
+  String get brainLabResNoticeable => 'على الدورة الحالية: هتحس بيه شوية';
+
+  @override
+  String get brainLabResHeavy => 'على الدورة الحالية: تقيل على باقي الدورة';
+
+  @override
+  String get brainLabResOver => 'على الدورة الحالية: أكبر من المتاح';
+
+  @override
+  String get brainLabBasketTitle => 'أرخص سلة';
+
+  @override
+  String get brainLabBasketBody =>
+      'زاد يوزّع قايمة مشترياتك على المحلات بأقل إجمالي من الأسعار اللي بلّغ عنها الناس.';
+
+  @override
+  String get brainLabBasketRun => 'احسب من قايمتي';
+
+  @override
+  String get brainLabBasketEmptyTitle => 'قايمة المشتريات فاضية';
+
+  @override
+  String get brainLabBasketEmptyBody => 'ضيف حاجات للقايمة وارجع جرّب.';
+
+  @override
+  String get brainLabBasketNoPricesTitle => 'مفيش أسعار موثوقة كفاية';
+
+  @override
+  String get brainLabBasketNoPricesBody =>
+      'زاد مابيقولش سعر إلا لما تلات بيوت على الأقل يبلّغوا عنه.';
+
+  @override
+  String brainLabBasketTotal(String amount) {
+    return 'الإجمالي: $amount';
+  }
+
+  @override
+  String brainLabBasketLine(String item, int qty, String amount) {
+    return '$item × $qty: $amount';
+  }
+
+  @override
+  String brainLabBasketUnavailable(String items) {
+    return 'مالقيناش سعر موثوق لـ$items';
+  }
+
+  @override
+  String get brainLabBasketThin => 'الأسعار المتاحة قليلة، فالمقارنة تقريبية';
+
+  @override
+  String get brainLabChoreTitle => 'مين يعمل إيه';
+
+  @override
+  String get brainLabChoreBody =>
+      'زاد يقترح توزيع المهام المفتوحة حسب وقت كل فرد وذوقه. إنت اللي بتقرر.';
+
+  @override
+  String get brainLabChoreRun => 'اقترح توزيع';
+
+  @override
+  String get brainLabChoreApply => 'طبّق التوزيع';
+
+  @override
+  String get brainLabChoreApplied =>
+      'اتطبّق. لو غيّرت رأيك هتلاقيه في «قرارات تقدر ترجع فيها» فوق.';
+
+  @override
+  String get brainLabChoreNoFamily =>
+      'التوزيع للعيلة. ضيف أفراد الأول من عيلتي.';
+
+  @override
+  String get agentToolFamilyChorePlanApply => 'توزيع مهام العيلة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -13010,4 +13170,36 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get brainWeekUndoConfirmBody =>
       'زاد بيرجّع الشي زي ما كان قبل التعديل. ما راح تقدر ترجع في هالرجوع بعدين.';
+
+  @override
+  String get brainLabNotAllowedBody => 'هالأرقام تخص الكبار في البيت.';
+
+  @override
+  String get brainLabFailedBody => 'تأكد من الاتصال وحاول مرة ثانية بعد شوي.';
+
+  @override
+  String get brainLabResNoHistoryTitle => 'للحين ما فيه حركات كافية';
+
+  @override
+  String get brainLabVerdictTight => 'بيضيّق عليك، بس ما راح تقع';
+
+  @override
+  String get brainLabVerdictNot => 'ما راح تتحمله: الرصيد بينزل تحت الصفر';
+
+  @override
+  String get brainLabResNoticeable => 'على الدورة الحالية: بتحس فيه شوي';
+
+  @override
+  String get brainLabBasketNoPricesTitle => 'ما فيه أسعار موثوقة كافية';
+
+  @override
+  String get brainLabBasketNoPricesBody =>
+      'زاد ما يقول سعر إلا لما ثلاثة بيوت على الأقل يبلّغون عنه.';
+
+  @override
+  String get brainLabChoreTitle => 'من يسوي وش';
+
+  @override
+  String get brainLabChoreBody =>
+      'زاد يقترح توزيع المهام المفتوحة حسب وقت كل فرد وذوقه. أنت اللي تقرر.';
 }
