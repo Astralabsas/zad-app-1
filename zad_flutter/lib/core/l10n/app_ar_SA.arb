@@ -1324,5 +1324,8 @@
   "medTaskUndoFailed": "ما قدرت أرجّع التوريد.",
   "medTaskStripTitle": "دواء لازم تجيبه",
   "medTaskStripEmpty": "ما فيه دواء يحتاج توريد الحين.",
-  "medTaskUseCard": "سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون."
+  "medTaskUseCard": "سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.",
+  "settingsSeasonBody": "من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.",
+  "purchaseRatingTitle": "كيف كانت «{item}»؟",
+  "purchaseRatingDismiss": "مو الحين"
 }

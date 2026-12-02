@@ -14071,4 +14071,16 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get medTaskUseCard =>
       'سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.';
+
+  @override
+  String get settingsSeasonBody =>
+      'من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'كيف كانت «$item»؟';
+  }
+
+  @override
+  String get purchaseRatingDismiss => 'مو الحين';
 }
