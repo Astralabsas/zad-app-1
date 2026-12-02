@@ -101,9 +101,11 @@ begin
   perform zad_entitlement_consume(u, 'brain');
   assert (select chat_left from zad_entitlements where user_id = u) = 16, 'chat 1 + brain 3';
 
+  -- The previous ad is moved to 61 s ago (past the 60 s gap) instead of back 2 min each time, so nine ads
+  -- cannot cross UTC midnight when CI runs in the first minutes of a day.
   -- The ladder: nine ads, the preview always agreeing with the grant.
   for i in 1..9 loop
-    update zad_ad_grants set granted_at = granted_at - interval '2 minutes' where user_id = u;
+    update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = u and granted_at = (select max(granted_at) from zad_ad_grants where user_id = u);
     perform pg_temp.as_user(u);
     p := zad_ad_reward_preview();
     perform pg_temp.as_service();
@@ -116,7 +118,7 @@ begin
   assert got = array['5/0/0','5/1/0','5/1/1','3/0/0','3/0/0','3/0/0','3/0/0','3/0/0','3/0/0'], format('ladder: %s', got);
   select * into e from zad_entitlements where user_id = u;
   assert e.chat_left = 16 + 33 and e.voice_left = 1 + 2 and e.scan_left = 1 + 1, format('after ads: %s', row_to_json(e));
-  update zad_ad_grants set granted_at = granted_at - interval '2 minutes' where user_id = u;
+  update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = u and granted_at = (select max(granted_at) from zad_ad_grants where user_id = u);
   assert zad_ad_reward_grant(u)->>'reason' = 'daily_ad_cap', 'a tenth ad';
 
   -- The refill: the cycle's own back, ad-earned kept on top, kind by kind.
