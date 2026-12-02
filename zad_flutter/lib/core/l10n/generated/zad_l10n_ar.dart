@@ -4912,6 +4912,28 @@ class ZadL10nAr extends ZadL10n {
   String get zadStatusFixBattery => 'فكّ القيود';
 
   @override
+  String get zadStatusFixPaste => 'شارك الرسالة أو الصقها هنا';
+
+  @override
+  String get pasteMessageTitle => 'الصق رسالة البنك';
+
+  @override
+  String get pasteMessageBody =>
+      'انسخ رسالة البنك أو الفاتورة والصقها هنا، أو شاركها لزاد من الرسايل. زاد هيسألك قبل ما يسجل أي حاجة.';
+
+  @override
+  String get pasteMessageHint => 'الصق الرسالة هنا';
+
+  @override
+  String get pasteMessageSend => 'ابعت لزاد';
+
+  @override
+  String get pasteMessageSent => 'وصلت لزاد — هيسألك قبل ما يسجل أي حاجة';
+
+  @override
+  String get pasteMessageFailed => 'ما اتبعتتش — جرّب تاني';
+
+  @override
   String get rescueBankTitle => 'قراءة رسائل البنك وقفت';
 
   @override
@@ -9701,6 +9723,42 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get medTaskUseCard =>
       'سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.';
+
+  @override
+  String get settingsSeasonTitle => 'شكل المواسم';
+
+  @override
+  String get settingsSeasonBody =>
+      'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.';
+
+  @override
+  String get settingsSeasonChristmas => 'الكريسماس';
+
+  @override
+  String get settingsSeasonNewYear => 'رأس السنة';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'كانت إزاي «$item»؟';
+  }
+
+  @override
+  String get purchaseRatingNecessary => 'ضروري';
+
+  @override
+  String get purchaseRatingImpulse => 'شهوة أو اشتريته صدفة';
+
+  @override
+  String get purchaseRatingDisliked => 'ما عجبنيش';
+
+  @override
+  String get purchaseRatingDismiss => 'مش دلوقتي';
+
+  @override
+  String get purchaseRatingFailed => 'ماتسجلش — اتأكد من النت.';
+
+  @override
+  String get purchaseRatingSaved => 'اتسجل، شكراً.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11223,6 +11281,28 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get zadStatusFixBattery => 'فكّ القيود';
+
+  @override
+  String get zadStatusFixPaste => 'شارك الرسالة أو الصقها هنا';
+
+  @override
+  String get pasteMessageTitle => 'الصق رسالة البنك';
+
+  @override
+  String get pasteMessageBody =>
+      'انسخ رسالة البنك أو الفاتورة والصقها هنا، أو شاركها لزاد من الرسايل. زاد بيسألك قبل ما يسجل أي شي.';
+
+  @override
+  String get pasteMessageHint => 'الصق الرسالة هنا';
+
+  @override
+  String get pasteMessageSend => 'أرسل لزاد';
+
+  @override
+  String get pasteMessageSent => 'وصلت لزاد — بيسألك قبل ما يسجل أي شي';
+
+  @override
+  String get pasteMessageFailed => 'ما انرسلت — جرّب مرة ثانية';
 
   @override
   String get rescueBankBody =>
@@ -13991,4 +14071,16 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get medTaskUseCard =>
       'سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.';
+
+  @override
+  String get settingsSeasonBody =>
+      'من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'كيف كانت «$item»؟';
+  }
+
+  @override
+  String get purchaseRatingDismiss => 'مو الحين';
 }

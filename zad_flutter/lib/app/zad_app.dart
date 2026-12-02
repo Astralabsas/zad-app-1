@@ -19,6 +19,7 @@ import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/app_open.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
+import 'package:zad/shared/seasons/season_wash.dart';
 
 /// Whether the app follows the phone's dark mode.
 ///
@@ -136,7 +137,7 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
       // the theme, still wins under it.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: ZadTheme.overlayStyleFor(Theme.of(context).brightness),
-        child: child ?? const SizedBox.shrink(),
+        child: SeasonWash(child: child ?? const SizedBox.shrink()),
       ),
       // The reset link's new-password dialog sits over whichever screen the
       // gate shows (ZAD_PLAN ٠.١٠).

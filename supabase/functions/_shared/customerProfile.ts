@@ -146,6 +146,8 @@ export function customerCard(
     zad_voice: r.zad_voice === "male" ? "male" : "female",
   };
   card.missing_important = IMPORTANT.filter((k) => card[k] === null || card[k] === undefined);
+  // E28-2: وقت البداية سؤالين بس (مصدر الدخل + يوم القبض)، والباقي بيتعلّمه زاد بصمت.
+  card.cold_start_ask = ["income_source", "pay_day"].filter((k) => card[k] === null || card[k] === undefined);
   return card;
 }
 

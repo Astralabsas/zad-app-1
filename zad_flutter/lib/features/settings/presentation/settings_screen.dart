@@ -30,6 +30,8 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/seasons/season_controller.dart';
+import 'package:zad/shared/seasons/season_theme.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -152,6 +154,38 @@ class SettingsScreen extends ConsumerWidget {
                             .read(fourthWallEnabledProvider.notifier)
                             .set(enabled: on),
                       ),
+                      SwitchListTile(
+                        key: const ValueKey<String>('season-look'),
+                        secondary: _tile(ZadIconArt.sprout, color),
+                        title: Text(l.settingsSeasonTitle),
+                        subtitle: Text(l.settingsSeasonBody),
+                        value: ref.watch(
+                          seasonPrefsProvider.select((p) => p.enabled),
+                        ),
+                        onChanged: (on) => ref
+                            .read(seasonPrefsProvider.notifier)
+                            .setEnabled(enabled: on),
+                      ),
+                      if (ref.watch(
+                        seasonPrefsProvider.select((p) => p.enabled),
+                      ))
+                        for (final s in ZadSeason.values)
+                          CheckboxListTile(
+                            key: ValueKey<String>('season-${s.name}'),
+                            title: Text(
+                              s == ZadSeason.christmas
+                                  ? l.settingsSeasonChristmas
+                                  : l.settingsSeasonNewYear,
+                            ),
+                            value: ref.watch(
+                              seasonPrefsProvider.select(
+                                (p) => p.chosen.contains(s),
+                              ),
+                            ),
+                            onChanged: (on) => ref
+                                .read(seasonPrefsProvider.notifier)
+                                .setChosen(s, on: on ?? false),
+                          ),
                       SwitchListTile(
                         key: const ValueKey<String>('food-pattern'),
                         secondary: _tile(ZadIconArt.pot, color),

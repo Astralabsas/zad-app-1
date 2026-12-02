@@ -49,6 +49,7 @@ import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
+import 'package:zad/features/home/presentation/simple_home.dart';
 import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
@@ -65,6 +66,7 @@ import 'package:zad/shared/budget/domain/event_day_budget.dart';
 import 'package:zad/shared/budget/domain/spend_coverage.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
+import 'package:zad/shared/family/domain/home_style.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -101,6 +103,11 @@ class HomeScreen extends ConsumerWidget {
     final phase = homeDayPhaseNow(ref);
     final name = ref.watch(customerCallNameProvider)?.trim() ?? '';
     final named = name.isNotEmpty;
+
+    // A child or an elder: one card and the voice, nothing to type.
+    if (ref.watch(homeStyleProvider) == HomeStyle.simple) {
+      return SimpleHome(onOpenVoice: onOpenVoice, name: name);
+    }
 
     return ZadWorldScaffold(
       world: ZadWorld.home,

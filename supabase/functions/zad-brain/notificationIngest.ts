@@ -6,8 +6,9 @@ import { commitIntent } from "./commitIntent.ts";
 import { CORS_HEADERS } from "./corsHeaders.ts";
 import { type LearnedFormat, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, eventInstant, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
+import { proposeLearnedMoney } from "./learnedMoney.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
-import { type GateVerdict, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, prefilterNotification, proposalFieldsFromVerdict, proposalTitle, recordSenderOutcome, ruleGate, txnKindFor, utilityReminderPlan } from "./notificationGate.ts";
+import { type GateVerdict, type SenderCacheStore, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, hydrateSenderCache, persistSenderOutcome, prefilterNotification, proposalFieldsFromVerdict, proposalTitle, recordSenderOutcome, ruleGate, txnKindFor, utilityReminderPlan } from "./notificationGate.ts";
 import { normalizeClientClassification, sha256Hex } from "./notificationHelpers.ts";
 import { OFFER_SCHEMA, isOfferApp, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
@@ -270,6 +271,22 @@ async function recordNotificationOffer(
   return { offer_id: (row as { id: string }).id };
 }
 
+/** محوّل L2 لكاش المرسل فوق جدول zad_sender_ignore_cache (service role). */
+function senderCacheStore(sb: SupabaseClient): SenderCacheStore {
+  return {
+    async load(userId, key) {
+      const { data } = await sb.from("zad_sender_ignore_cache").select("ignored_count, other_count, last_clean_at").eq("user_id", userId).eq("sender_key", key).maybeSingle();
+      return data ? { ignored: data.ignored_count, other: data.other_count, at: Date.parse(data.last_clean_at) } : null;
+    },
+    async save(userId, key, e) {
+      await sb.from("zad_sender_ignore_cache").upsert({
+        user_id: userId, sender_key: key, ignored_count: e.ignored, other_count: e.other,
+        last_clean_at: new Date(e.at).toISOString(), ignore_until: e.ignoreUntil == null ? null : new Date(e.ignoreUntil).toISOString(),
+      }, { onConflict: "user_id,sender_key" });
+    },
+  };
+}
+
 export async function handleNotificationIngest(sb: SupabaseClient, userId: string, body: any): Promise<Response> {
   const packageName = String(body.package_name ?? "").trim();
   const title = String(body.title ?? "").trim();
@@ -378,7 +395,9 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
   const knownSender = senderKnown(packageName, title, learnedSenders(await learnedFormats(sb)));
   let verdict: GateVerdict | null = null;
   // E28 بند ٧: مرشّح رخيص قبل الموديل (فواتير مرافق، ساعة، شات). مابيحسمش فلوس: بنك معروف أو نص فيه فلوس بيعدّي للموديل.
-  const pre = prefilterNotification({ packageName, title, text });
+  const senderStore = senderCacheStore(sb);
+  await hydrateSenderCache(senderStore, userId, packageName, title);
+  const pre = prefilterNotification({ packageName, title, text, userId });
   if (pre) verdict = pre.verdict;
   try {
     if (pre) throw new Error("prefiltered");
@@ -399,7 +418,8 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
     if ((e as Error)?.message !== "prefiltered") console.warn("[notification_gate] model unavailable:", (e as Error)?.message);
   }
   const gate = decideGate(verdict, knownSender, looksLikeMoneyMoved(rawText), offerSource);
-  recordSenderOutcome(packageName, title, gate);
+  recordSenderOutcome(packageName, title, gate, Date.now(), userId);
+  await persistSenderOutcome(senderStore, userId, packageName, title);
   const gateTag = `gate:${verdict?.kind ?? "unavailable"}:${verdict ? verdict.confidence.toFixed(2) : "-"}${knownSender ? ":known" : ""}`;
   console.log(`[notification_gate] ${packageName} → ${gate} (${gateTag})`);
   if (gate === "ignore") {
@@ -700,6 +720,17 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
   const shouldRetryDelivery = promptDelivery === "retryable_failure" || promptDelivery === "in_flight";
   const proposalNeedsClassification = proposal.status === "needs_classification";
 
+  if (createdProposal && proposalRow.txn_kind && proposalRow.status === "awaiting_confirmation") {
+    // E28: the same money also goes in as a pending learned proposal (source model/bank), so it is visible in
+    // «what I learned» and nothing counts until a human tap. The confirm card above is unchanged.
+    const lm = await proposeLearnedMoney(sb, {
+      userId, ingestEventId: ingestEventId ?? null, dedupeHash, proposalId: proposal.id,
+      txnKind: proposalRow.txn_kind as "expense" | "income" | "transfer", amount: proposalRow.amount,
+      currency: proposalRow.currency, title: proposalRow.title, category: proposalRow.category,
+      merchant: proposalRow.merchant_name, confidence: proposalRow.confidence, fromKnownBank: !!knownSender,
+    });
+    if (!lm.ok) console.warn("[notification_ingest] learned.propose failed:", lm.reason);
+  }
   if (createdProposal) {
     await recordAction(sb, userId, { source: "event", runId: null }, {
       tool: "parse_notification_payload",

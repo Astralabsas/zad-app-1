@@ -522,6 +522,13 @@
   "zadStatusFixAllow": "اسمح",
   "zadStatusFixLocationOn": "شغّل الموقع",
   "zadStatusFixBattery": "فكّ القيود",
+  "zadStatusFixPaste": "شارك الرسالة أو الصقها هنا",
+  "pasteMessageTitle": "الصق رسالة البنك",
+  "pasteMessageBody": "انسخ رسالة البنك أو الفاتورة والصقها هنا، أو شاركها لزاد من الرسايل. زاد بيسألك قبل ما يسجل أي شي.",
+  "pasteMessageHint": "الصق الرسالة هنا",
+  "pasteMessageSend": "أرسل لزاد",
+  "pasteMessageSent": "وصلت لزاد — بيسألك قبل ما يسجل أي شي",
+  "pasteMessageFailed": "ما انرسلت — جرّب مرة ثانية",
   "rescueBankBody": "الجوال قفل زاد في الخلفية، فالدفعات الجديدة ما تتسجل. فعّل الوصول للإشعارات وفكّ قيود البطارية.",
   "rescueLocationTitle": "الموقع انقفل عن زاد",
   "rescueLocationBody": "بدون الموقع تنبيهات المحلات والمناطق ما تشتغل. اسمح فيه مرة ثانية.",
@@ -1317,5 +1324,8 @@
   "medTaskUndoFailed": "ما قدرت أرجّع التوريد.",
   "medTaskStripTitle": "دواء لازم تجيبه",
   "medTaskStripEmpty": "ما فيه دواء يحتاج توريد الحين.",
-  "medTaskUseCard": "سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون."
+  "medTaskUseCard": "سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.",
+  "settingsSeasonBody": "من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.",
+  "purchaseRatingTitle": "كيف كانت «{item}»؟",
+  "purchaseRatingDismiss": "مو الحين"
 }

@@ -5024,6 +5024,29 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusFixBattery => 'Remove limits';
 
   @override
+  String get zadStatusFixPaste => 'Share or paste the message here';
+
+  @override
+  String get pasteMessageTitle => 'Paste the bank message';
+
+  @override
+  String get pasteMessageBody =>
+      'Copy the bank or bill message and paste it here, or share it to Zad from your messages. Zad asks you before saving anything.';
+
+  @override
+  String get pasteMessageHint => 'Paste the message here';
+
+  @override
+  String get pasteMessageSend => 'Send to Zad';
+
+  @override
+  String get pasteMessageSent =>
+      'Zad got it — it will ask you before saving anything';
+
+  @override
+  String get pasteMessageFailed => 'It was not sent — try again';
+
+  @override
   String get rescueBankTitle => 'Bank message reading stopped';
 
   @override
@@ -9854,4 +9877,40 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get medTaskUseCard =>
       'Record the refill from the medicine card so the stock goes up.';
+
+  @override
+  String get settingsSeasonTitle => 'Seasonal look';
+
+  @override
+  String get settingsSeasonBody =>
+      'From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.';
+
+  @override
+  String get settingsSeasonChristmas => 'Christmas';
+
+  @override
+  String get settingsSeasonNewYear => 'New Year';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'How was \"$item\"?';
+  }
+
+  @override
+  String get purchaseRatingNecessary => 'Needed it';
+
+  @override
+  String get purchaseRatingImpulse => 'Impulse or by chance';
+
+  @override
+  String get purchaseRatingDisliked => 'Did not like it';
+
+  @override
+  String get purchaseRatingDismiss => 'Not now';
+
+  @override
+  String get purchaseRatingFailed => 'Not saved — check your connection.';
+
+  @override
+  String get purchaseRatingSaved => 'Saved, thanks.';
 }

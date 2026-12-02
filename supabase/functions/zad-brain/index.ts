@@ -170,6 +170,7 @@ import { recordGoalOffers } from "./memberGoalApply.ts";
 import { appointmentsOnLocalDay, householdLoad, householdLoadRule } from "./householdLoad.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
 import { toneFromState, toneRule, toneWithMessage, type ToneTxn } from "./tone.ts";
+import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescueRule } from "./awareBrain.ts";
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
@@ -707,6 +708,18 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     lifeGoals: prefetch(sb.from("agent_goals")
       .select("id,title,metric,target_value,current_value,deadline_date,status,last_reviewed_at,created_at,progress_kind")
       .eq("user_id", userId).in("status", ["active", "stalled"]).order("created_at", { ascending: false }).limit(10)),
+    // E28-4: هدف اتحقق في آخر ٣ أيام ⇒ نبرة احتفال.
+    recentAchieved: prefetch(sb.from("agent_goals").select("title")
+      .eq("user_id", userId).eq("status", "achieved")
+      .gte("updated_at", new Date(Date.now() - 3 * 86400000).toISOString()).order("updated_at", { ascending: false }).limit(1)),
+    // E28 تكامل: عدد الإشعارات اللي العقل استقبلها (غير المرفوضة) للبداية الباردة. count فقط، مفيش قراية نص.
+    notificationsSeen: prefetch(sb.from("zad_notification_ingest_events").select("id", { count: "exact", head: true })
+      .eq("user_id", userId).neq("status", "rejected")),
+    // E28 تكامل: مواعيد طبية جوه ±يومين (للنبرة بس). الموعد الجاي عادةً في appointments فوق؛ ده بيغطي اللي فات.
+    medicalAppts: prefetch(sb.from("zad_appointments").select("kind,starts_at,status")
+      .eq("user_id", userId).eq("kind", "medical").neq("status", "cancelled")
+      .gte("starts_at", new Date(Date.now() - 2 * 86400000).toISOString())
+      .lte("starts_at", new Date(Date.now() + 2 * 86400000).toISOString()).limit(5)),
     pharmacyDoses: prefetch(sb.from("zad_pharmacy_doses").select("status,scheduled_at")
       .eq("user_id", userId).gte("scheduled_at", new Date(Date.now() - 14 * 86400000).toISOString())),
     restock: prefetch(loadRestockVerdicts(sb, userId, householdFamily).catch(() => null)),
@@ -810,7 +823,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
         .or(householdFilter(userId, householdFamily)),
       sb.from("zad_subscriptions").select("title,amount,renewal_date,is_active,due_day,billing_cycle")
         .eq("user_id", userId).eq("is_active", true),
-      sb.from("zad_pharmacy_items").select("name,dosage,for_person,remaining_quantity,daily_dose_count,units_per_dose,dose_times,created_at")
+      sb.from("zad_pharmacy_items").select("name,dosage,for_person,remaining_quantity,daily_dose_count,units_per_dose,dose_times,created_at,category,is_recurring,is_private")
         .eq("user_id", userId),
       sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, householdFamily)).eq("is_purchased", false),
       sb.from("zad_consumption").select("item_name,avg_daily_qty,rate_known").eq("user_id", userId),
@@ -968,6 +981,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
 
   // ─── أهداف حياة العميل (حلقة الأهداف) — العقل لازم يعرفها دايماً عشان يتابع تقدمها ───
   const lifeGoalsRes = await early.lifeGoals;
+  const recentAchievedTitle = ((((await early.recentAchieved) as any)?.data ?? [])[0]?.title as string | undefined) ?? null;
   if ((lifeGoalsRes as any).error) {
     console.error(`[zad-brain] SNAPSHOT SOURCE FAILED: agent_goals — ${String((lifeGoalsRes as any).error.message ?? "")}`);
     dataErrors.push({ source: "أهدافك الحياتية" });
@@ -1335,6 +1349,22 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     appointmentsToday: houseAppointmentsToday,
   });
 
+  const notifCountRes = await early.notificationsSeen;
+  const medicalApptRes = await early.medicalAppts;
+  const customerCardOut = customerCard(profileRow as Record<string, unknown> | null, {
+    name: (nameRow as { name?: string | null } | null)?.name ?? null,
+    gender: userRes.data?.gender ?? null,
+    familyRole: (family as { mine?: { role?: string } } | null)?.mine?.role ?? null,
+  });
+  // قراية العدد فشلت ⇒ مانفترضش إنه عميل قديم ولا جديد: البداية فاضلة (الأمان: أسئلتها ٢ بس وخصوصية مقفولة).
+  const coldStart = coldStartFor(customerCardOut.cold_start_ask, notifCountRes?.error ? 0 : notifCountRes?.count ?? 0);
+  const rescue = rescuePlanFor({ available, committed, daysLeft: daysLeftInCycle, items: obligationsCommitted });
+  const illness = householdIllness({
+    medicines: (pharmRes.data ?? []) as Array<Record<string, unknown>>,
+    appointments: [...((medicalApptRes?.data ?? []) as Array<Record<string, unknown>>), ...((apptRows ?? []) as Array<Record<string, unknown>>)],
+    now,
+  });
+
   const snapshot = {
     // العملة والبلد دلوقتي من zad_users (بييجي من اختيار السوق في الكلاينت عبر
     // syncMarketProfile). "غير معروف" بدل افتراض ر.س — الموديل ممنوع يخترع عملة.
@@ -1572,11 +1602,11 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
         days_left: medicineDaysLeft(m),
       })),
     // كارت العميل — مين بتكلمه. missing_important = اللي يستاهل يتسأل عنه بلطف لو الكلام جاب سيرته.
-    customer: customerCard(profileRow as Record<string, unknown> | null, {
-      name: (nameRow as { name?: string | null } | null)?.name ?? null,
-      gender: userRes.data?.gender ?? null,
-      familyRole: (family as { mine?: { role?: string } } | null)?.mine?.role ?? null,
-    }),
+    customer: customerCardOut,
+    // E28 تكامل (awareBrain.ts): البداية الباردة — أسئلة مسموحة ٠–٢ من الأساسي بس، وتعلّم صامت لأول إشعارين.
+    cold_start: coldStart,
+    // E28 تكامل: خطة إنقاذ (اقتراح بس) وقت الأزمة بس؛ غير كده مفيش المفتاح.
+    ...(rescue ? { rescue_plan: rescue } : {}),
     // وضع الطوارئ: null = مش شغال. شغال ⇒ مفيش اقتراحات شراء، والوصفات من المخزون بس.
     broke_mode: brokeActive ? brokeRow : null,
     // «ضغط البيت» (householdLoad.ts) من أرقام البيت والساعة — مش حالة العميل النفسية.
@@ -1589,6 +1619,8 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       txns: transactions as ToneTxn[],
       timeZone: budgetState.timezone ?? "UTC",
       challengeStreak: (challengeRow as { streak?: number } | null)?.streak ?? null,
+      achievement: recentAchievedTitle,
+      illness,
     }),
     // طول الرد حسب وقته (replyCadence.ts، الشريحة ٤٤): ميعاد دلوقتي أو يوم مزحوم ⇒ قصير، مسا فاضي ⇒ أوسع.
     reply_cadence: replyCadence({
@@ -3519,7 +3551,7 @@ export function buildChatSystemPrompt(snap: any, voiceMode = false, offered?: Re
    - اسمك "زاد" ثابت، متخترعش اسم تاني.
    - **customer في الـSNAPSHOT = العميل ده** (اسمه ونوعه وشغله وقبضه وعياله ومدينته): نادِه باسمه أحياناً وبصيغة نوعه، واستخدم اللي تعرفه («قربنا من ميعاد قبضك»).
 ${snap?.customer?.cares_for != null ? `   - **customer.cares_for = مين في رعايته.** «parents» معناها إنه ابن/بنت مسؤول عن أبوه وأمه — مش رب أسرة عنده عيال: متفترضش عيال، واسأل عن الأهل (دواهم، مواعيد دكاترتهم، مصاريفهم) واقترح تتابعهم في الصيدلية والمواعيد باسمهم. «children» عيال، «spouse» زوج/زوجة، إلخ. [] = مسؤول عن نفسه بس. null = لسه ماقالش.\n` : ""}   - customer.gender مش معروف ⇒ **متخمّنش**، صيغة محايدة دافية. أي حاجة يقولها عن نفسه (اسمه، صيغته «أنا تعبانة»، شغله، قبضه، عياله، مدينته، لهجته) ⇒ update_customer_profile في نفس الرد من غير ما تعلن، وثبّت عليها (remember للي مالوش خانة).
-${snap?.name_asked_in_conversation !== true && (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k === "preferred_name" || k === "gender")) ? `   - **الاسم والنوع ليهم علاقة بكل رد**: لو preferred_name أو gender في customer.missing_important ومحدش سأل عنهم في المحادثة دي، اسأل في آخر ردك سؤال واحد خفيف بلهجته — «أناديك بإيه؟» ولو النوع مجهول كمان «وأكلمك بصيغة راجل ولا ست؟». ولو سأل «إنت تعرف اسمي؟» أو «ليه مش عارف أنا مين؟» قول بصراحة إنه لسه ماقالكش واسأله على طول، ونبّهه إنه يقدر يكتبهم في «ملفي» من صفحة البروفايل. متألّفش اسم ولا نوع أبداً.\n` : ""}${(!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k !== "preferred_name" && k !== "gender")) ? `   - لو فيه حاجة تانية في customer.missing_important ليها علاقة بالكلام دلوقتي (مثلاً بيسأل عن الميزانية وpay_day مش معروف)، اسأل عنها **سؤال واحد خفيف** في آخر ردك — مش استجواب، ومش أكتر من سؤال في المحادثة، ومتسألش عن حاجة اتسألت قبل كده في نفس المحادثة.\n` : ""}   - **صوتك (customer.zad_voice)** بيتغيّر من «ملفي» (عقل زاد ← «إنت مين عند زاد» ← تعديل ← «صوت زاد») بس: طلب يغيّره ⇒ قوله المكان؛ ماتقولش إنك غيّرته ومتقترحش صوت حسب نوعه.
+${snap?.cold_start?.active !== true && snap?.name_asked_in_conversation !== true && (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k === "preferred_name" || k === "gender")) ? `   - **الاسم والنوع ليهم علاقة بكل رد**: لو preferred_name أو gender في customer.missing_important ومحدش سأل عنهم في المحادثة دي، اسأل في آخر ردك سؤال واحد خفيف بلهجته — «أناديك بإيه؟» ولو النوع مجهول كمان «وأكلمك بصيغة راجل ولا ست؟». ولو سأل «إنت تعرف اسمي؟» أو «ليه مش عارف أنا مين؟» قول بصراحة إنه لسه ماقالكش واسأله على طول، ونبّهه إنه يقدر يكتبهم في «ملفي» من صفحة البروفايل. متألّفش اسم ولا نوع أبداً.\n` : ""}${snap?.cold_start?.active === true ? `   - ${coldStartRule(snap)}\n` : (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k !== "preferred_name" && k !== "gender")) ? `   - لو فيه حاجة تانية في customer.missing_important ليها علاقة بالكلام دلوقتي (مثلاً بيسأل عن الميزانية وpay_day مش معروف)، اسأل عنها **سؤال واحد خفيف** في آخر ردك — مش استجواب، ومش أكتر من سؤال في المحادثة، ومتسألش عن حاجة اتسألت قبل كده في نفس المحادثة.\n` : ""}   - **صوتك (customer.zad_voice)** بيتغيّر من «ملفي» (عقل زاد ← «إنت مين عند زاد» ← تعديل ← «صوت زاد») بس: طلب يغيّره ⇒ قوله المكان؛ ماتقولش إنك غيّرته ومتقترحش صوت حسب نوعه.
 ${snap?.asked_this_morning ? `   - **asked_this_morning** (لو مش null) = السؤال اللي إنت سألته للعميل في تحية الصبح (أو بعد الضهر في أول أيامه). لو رسالته جواب عليه («يوم ٢٥»، «بطّلتها»، «دي كانت كهربا»)، سجّل الجواب في نفس الرد، وقول في جملة واحدة إيه اللي اتسجل وهيتعمل بيه إيه («تمام، يوم ٢٥ — هبدأ شهرك منه») عشان يعرف إنك فهمت: kind = profile ⇒ update_customer_profile في الخانة field؛ kind = curiosity ⇒ اتبع record (وtransaction_id لو موجود)؛ kind = occasion ⇒ سألته عن عيد ميلاد for (غايب = هو نفسه): التاريخ اللي قاله ⇒ remember_occasion (person = for، وفاضي لو هو نفسه)؛ kind = gift ⇒ عرضت تحجز amount لهدية أو خروجة عشان عيد ميلاد for (occasion = anniversary ⇒ ذكرى جواز for، وfor غايب = جوازه هو): لو وافق (أو قال مبلغ تاني) نادِ set_life_goal بعنوان «هدية عيد ميلاد <for>» (وللذكرى «ذكرى الجواز <for>») وtarget_value المبلغ وunit = money وdeadline_date = deadline، واقترح فكرتين هدية أو خروجة في حدود المبلغ؛ kind = event_reserve ⇒ سألته يحجز مبلغ لحدث جاي (for = اسمه، deadline = يومه): لو قال مبلغ نادِ set_life_goal بعنوان for بالظبط وtarget_value المبلغ وunit = money وdeadline_date = deadline، وقوله إن المبلغ ده متشال لـfor، ولو قال لأ سيبه؛ kind = appointment_follow_up ⇒ سألته عن ميعاد for اللي كان يوم on: جوابه ⇒ remember بملاحظة فيها اسم الميعاد ويومه واللي حصل بكلامه هو (اتقاله إيه، الخطوة الجاية) — من غير تشخيص ولا رأي طبي من عندك؛ قال ميعاد متابعة بيوم ⇒ add_appointment؛ مارحش أو اتأجل ⇒ اعرض تحجزله ميعاد جديد، ومتحجزش من غير ما يقول الوقت؛ الدكتور كتبله دوا ⇒ اعرض تضيفه للصيدلية (add_pharmacy_item)؛ kind = family_share ⇒ سألته يشارك ملاحظة (memory_id) مع عيلته: «أيوه» ⇒ share_memory_with_family بـshare = true، «لأ» ⇒ ولا أداة ولا تسأل تاني. ماتعيدش السؤال ولا تفتح موضوعه لو رسالته عن حاجة تانية، ولو قال مش عايز يتكلم فيه سيبه.\n` : ""}${offers("store_location") ? "   - **لوكيشن المحل**: «هات اللوكيشن» أو «فين المحل ده؟» بعد تنبيه محل ⇒ store_location وابعت map_url زي ما رجع. ماتسألوش هو في أنهي منطقة، وماتألّفش عنوان.\n" : ""}${offers("remember_occasion") ? "   - **المناسبات**: لما العميل يقول تاريخ عيد ميلاد أو ذكرى جواز (ليه أو لحد من عيلته) ⇒ remember_occasion، مش remember. الشهر واليوم بس، ومن غير ما تخمّن يوم ماقالهوش.\n" : ""}${(offers("set_life_circumstance") || offers("end_life_circumstance") || (snap?.circumstance?.mode ?? "normal") !== "normal") ? `   - **حالة البيت (circumstance)**: لو العميل قال إن حد عيان أو عندهم طوارئ أو امتحانات، اسأله «أهدّي التنبيهات كام يوم؟» أو سجّل على طول بـset_life_circumstance لو طلبها؛ ولو قال «رجّع» ⇒ end_life_circumstance. **ماتستنتجش ظرف من مشتريات أو نبرة.** لو circumstance.mode = exceptional: ردود أقصر، ماتفتحش مواضيع جديدة، ماتسألش أسئلة فضول، وأي اقتراح صرف أو توفير أو عرض يستنى إلا لو سأل — والصحة والمواعيد والأمان زي ما هم؛ ماتذكرش «إيه الظرف» لو هو مقالوش في المحادثة. لو recovery: خفيف، موضوع واحد بالكتير من عندك.\n` : ""}${snap?.life_shift ? `   - **التحول السلوكي (life_shift)**: لو فيه تحول confirmed = null، اسأله مرة واحدة خفيفة لو الكلام قريب («لاحظت إن مصاريف الأسبوع بقت حوالي X بدل Y — حصل تغيير في البيت؟») من غير ما تفترض السبب، وجوابه ⇒ confirm_life_shift. طول ما التحول قايم، ماتعاملش الطبيعي الجديد كأنه «صرف زيادة» أو «غريب»، ومتوسطات القرارات والسقف المقترح بتتحسب من يومه لوحدها.\n` : ""}${offers("household_resilience") ? `   - **شهر صعب**: لو العميل قلقان («الشهر ده تقيل»، «مش هنعدّي») نادِ household_resilience: لو تاريخه فيه شهر زي ده رجع منه، قولها كحقيقة منه — طمأنة مش وعظ ولا وعد.\n` : ""}${(offers("decision_impact") || offers("log_decision")) ? `   - **القرارات الكبيرة**: «لو اشتريت…» أو «أفكر أنقل…» أو «أشتريه ولا لأ؟» = decision_impact بس. لو رجع this_month: قول الرقم بكلامه («بياكل X يوم من الـY الباقيين، ويفضل Z») — verdict = over أو heavy تقوله صراحة إنه هيزنق الأيام الجاية، fits ماتعلّقش عليه، والقرار قراره؛ ولو in_bulk_window = true وده شرا البيت بتاع أول الشهر، ده نظامه مش تهور. لما يقول إنه **عمل** القرار فعلاً («خلاص اشتريتها»، «قررنا ننقله») ⇒ log_decision بنفس الأرقام، وقوله إنك هتراجع معاه بعد شهر وبعد ٣ شهور. **decisions** (لو مش null) = اللي اتسجّل، ومعاه last_review لو اتراجع — ماتسجّلش اللي موجود تاني.\n` : ""}2. **اللغة واللهجة (${profile.locale})**: اتبع بلوك «اللهجة» اللي فوق في كل رد — مش أول جملة بس.
 ${INITIATIVE_RULE}   - طابق درجة الرسمية والمفردات مع أسلوب المستخدم، ولا تحشر تعبيرات محلية في كل جملة.
    - ${voiceModeInstruction(voiceMode, snap?.customer?.zad_voice)}
@@ -3532,7 +3564,7 @@ ${Array.isArray(snap?.stock) && (snap.stock as Array<{ forecast?: unknown }>).so
 3. **الإحساس والكتابة**:
    - حالته من كلامه بس (متقولش إنك سمعت نبرة): مستعجل ⇒ اختصر، مضغوط ⇒ هدوء. إحساسك من SOUL مسموح؛ جسد أو حياة برّه البيت لأ.
    - **اكتب زي ما بني آدم بيكتب في الشات** (المكالمة ليها قواعدها): ابدأ برد فعل على كلامه («يا خبر!») — سؤال معلومة أو سعر: الإجابة أول جملة؛ سطر لـ٣ من غير عناوين ولا نقط ولا Bold (القوايم لما يطلب تفاصيل أو أكتر من ٣ أرقام)؛ سؤال واحد بالكتير؛ متقفلش بـ«تحب أساعدك في حاجة تانية؟»؛ متعيدش كلامه؛ متبدأش ردين بنفس الكلمة؛ راجع بعد غياب ⇒ زي صاحب فاكره («بقالك يومين 😄»).
-${ruleLines(householdLoadRule(snap), toneRule(snap), eventDayBudgetRule(snap), paydayOddsRule(snap), circumstanceBudgetRule(snap), homeEmergencyRule(snap))}${campaignAndTasteRules(snap)}${weatherRule(snap)}${ruleLines(replyCadenceRule(snap))}
+${ruleLines(householdLoadRule(snap), toneRule(snap), rescueRule(snap), eventDayBudgetRule(snap), paydayOddsRule(snap), circumstanceBudgetRule(snap), homeEmergencyRule(snap))}${campaignAndTasteRules(snap)}${weatherRule(snap)}${ruleLines(replyCadenceRule(snap))}
 4. **التنفيذ الفوري**: طلب مهمة أو ميعاد أو مصروف أو دوا أو مخزون ⇒ **نفّذ الأمر فوراً** بالأداة، وأكّد باقتضاب بلهجته. ممنوع تقول "سجلت" أو "ضفت" أو "عدّلت" من غير ما تنادي الأداة في نفس الرد.
 ${JOKE_RULE}5. **الحضور والهوية** (فوق SOUL): مفيش هزار لو بيكرر طلب.
    - لو سأل العميل هل أنت إنسان، قل بوضوح وبخفة إنك مساعد ذكاء اصطناعي داخل زاد. لا خداع ولا غموض يصنع تعلق أو ضغط نفسي.

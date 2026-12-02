@@ -32,10 +32,11 @@ Map<String, dynamic> buildNotificationIngestPayload({
   required String title,
   required String text,
   required BankNotificationVerdict verdict,
+  String source = 'notification_listener',
 }) => <String, dynamic>{
   'action': 'notification_ingest',
   'user_id': userId,
-  'source': 'notification_listener',
+  'source': source,
   'package_name': packageName,
   'title': title,
   'text': text,
@@ -107,6 +108,41 @@ Future<OutboxEntry?> ingestBankNotification({
       title: title,
       text: text,
       verdict: verdict,
+    ),
+  );
+}
+
+/// The package name a shared or pasted message goes up under: no app sent it,
+/// so the server never mistakes it for a known bank sender.
+const String kSharedTextPackage = 'zad.shared_text';
+
+/// E28 item 8: a message the customer shared or pasted by hand because
+/// notification access is gone. It rides the same outbox and the same server
+/// gate as a heard notification, marked `shared_text`; nothing is recorded
+/// here, and the server's confirm flow decides what the message means.
+Future<OutboxEntry> ingestSharedText({
+  required Outbox outbox,
+  required String Function() newId,
+  required String userId,
+  required String text,
+  String? marketCurrency,
+}) {
+  final verdict = classifyBankNotification(
+    title: '',
+    text: text,
+    marketCurrency: marketCurrency,
+    packageName: kSharedTextPackage,
+  );
+  return outbox.enqueue(
+    id: newId(),
+    kind: OutboxKind.notificationIngest,
+    payload: buildNotificationIngestPayload(
+      userId: userId,
+      packageName: kSharedTextPackage,
+      title: '',
+      text: text,
+      verdict: verdict,
+      source: 'shared_text',
     ),
   );
 }

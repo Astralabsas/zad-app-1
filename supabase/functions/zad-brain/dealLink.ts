@@ -6,7 +6,7 @@
 // ٣. مفيش رابط مضمون ⇒ الرسالة زي ما هي، نص بس.
 
 import { marketFor } from "../_shared/amazonMarket.ts";
-import { commissionUrl, isAmazonUrl, sanitizeCommerceText } from "../_shared/commissionLinks.ts";
+import { commissionAmazonUrl, commissionUrl, isAmazonUrl, sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 import { dropLink, videosForChat } from "./videoLinks.ts";
 
 /**
@@ -21,7 +21,6 @@ export function amazonTag(country: string, env: (k: string) => string | undefine
   return marketFor(country, (k) => env(k)?.trim() || (k === `AMAZON_ASSOCIATE_TAG_${country}` ? legacy : undefined)).tag;
 }
 
-const AMAZON_HOST: Record<string, string> = { EG: "www.amazon.eg", SA: "www.amazon.sa" };
 const AMAZON_STORE = /amazon|أمازون|امازون/i;
 
 /** رقم المنتج في أمازون من رابطه، أو null. */
@@ -56,11 +55,12 @@ export function candidateLink(
   const q = encodeURIComponent(item);
   if (AMAZON_STORE.test(deal.store) || asinOf(deal.product_url)) {
     const tag = amazonTag(country, env);
-    const host = AMAZON_HOST[country];
+    const host = country === "EG" || country === "SA" ? marketFor(country, () => undefined).domain : null;
     if (!tag || !host) return null;
     const asin = asinOf(deal.product_url);
-    const t = encodeURIComponent(tag);
-    return { kind: "amazon", url: asin ? `https://${host}/dp/${asin}?tag=${t}` : `https://${host}/s?k=${q}&tag=${t}` };
+    // الرابط بيتبني من الباب الوحيد (commissionLinks.ts): التاج بتاعنا بيتحط هناك مش هنا.
+    const url = commissionAmazonUrl(asin ? `https://${host}/dp/${asin}` : `https://${host}/s?k=${q}`, { country, env });
+    return url ? { kind: "amazon", url } : null;
   }
   const search = STORE_SEARCH.find((s) => s.country === country && s.store.test(deal.store));
   return search ? { kind: "store_search", url: search.url(q) } : null;

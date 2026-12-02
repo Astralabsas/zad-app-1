@@ -8612,6 +8612,48 @@ abstract class ZadL10n {
   /// **'فكّ القيود'**
   String get zadStatusFixBattery;
 
+  /// No description provided for @zadStatusFixPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الرسالة أو الصقها هنا'**
+  String get zadStatusFixPaste;
+
+  /// No description provided for @pasteMessageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق رسالة البنك'**
+  String get pasteMessageTitle;
+
+  /// No description provided for @pasteMessageBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ رسالة البنك أو الفاتورة والصقها هنا، أو شاركها لزاد من الرسايل. زاد هيسألك قبل ما يسجل أي حاجة.'**
+  String get pasteMessageBody;
+
+  /// No description provided for @pasteMessageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق الرسالة هنا'**
+  String get pasteMessageHint;
+
+  /// No description provided for @pasteMessageSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت لزاد'**
+  String get pasteMessageSend;
+
+  /// No description provided for @pasteMessageSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لزاد — هيسألك قبل ما يسجل أي حاجة'**
+  String get pasteMessageSent;
+
+  /// No description provided for @pasteMessageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما اتبعتتش — جرّب تاني'**
+  String get pasteMessageFailed;
+
   /// No description provided for @rescueBankTitle.
   ///
   /// In ar, this message translates to:
@@ -16127,6 +16169,72 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.'**
   String get medTaskUseCard;
+
+  /// No description provided for @settingsSeasonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل المواسم'**
+  String get settingsSeasonTitle;
+
+  /// No description provided for @settingsSeasonBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.'**
+  String get settingsSeasonBody;
+
+  /// No description provided for @settingsSeasonChristmas.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكريسماس'**
+  String get settingsSeasonChristmas;
+
+  /// No description provided for @settingsSeasonNewYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة'**
+  String get settingsSeasonNewYear;
+
+  /// No description provided for @purchaseRatingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كانت إزاي «{item}»؟'**
+  String purchaseRatingTitle(String item);
+
+  /// No description provided for @purchaseRatingNecessary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضروري'**
+  String get purchaseRatingNecessary;
+
+  /// No description provided for @purchaseRatingImpulse.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهوة أو اشتريته صدفة'**
+  String get purchaseRatingImpulse;
+
+  /// No description provided for @purchaseRatingDisliked.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عجبنيش'**
+  String get purchaseRatingDisliked;
+
+  /// No description provided for @purchaseRatingDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get purchaseRatingDismiss;
+
+  /// No description provided for @purchaseRatingFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — اتأكد من النت.'**
+  String get purchaseRatingFailed;
+
+  /// No description provided for @purchaseRatingSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل، شكراً.'**
+  String get purchaseRatingSaved;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

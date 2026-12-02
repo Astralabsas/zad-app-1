@@ -94,9 +94,21 @@ export function commissionAmazonUrl(raw: string, opts: CommerceOptions = {}): st
   return term ? searchUrl(market, term) : `https://${market.domain}/deals?tag=${encodeURIComponent(market.tag ?? "")}`;
 }
 
+let warnedNoSheinCommission = false;
+/** SHEIN_ONELINK_BASE لسه مااتحطش (خطوة المالك): لينك SHEIN مش معتمد بيتشال، وبنقول مرة واحدة في العملية. */
+function warnNoSheinCommission(env: Env): void {
+  if (warnedNoSheinCommission || env("SHEIN_ONELINK_BASE")?.trim()) return;
+  warnedNoSheinCommission = true;
+  console.warn("shein_no_commission");
+}
+
 /** لينك جاي من بيانات (مش من موديل ولا من قايمة SHEIN المعتمدة): أمازون بعمولتنا، SHEIN مايتبعتش، غيرهم زي ما هو. */
 export function commissionUrl(raw: string, opts: CommerceOptions = {}): string | null {
-  if (isSheinUrl(raw)) return new Set(opts.allowedShein ?? []).has(raw.trim()) ? raw.trim() : null;
+  if (isSheinUrl(raw)) {
+    if (new Set(opts.allowedShein ?? []).has(raw.trim())) return raw.trim();
+    warnNoSheinCommission(opts.env ?? denoEnv);
+    return null;
+  }
   return isAmazonUrl(raw) ? commissionAmazonUrl(raw, opts) : raw;
 }
 
@@ -137,18 +149,21 @@ const isBare = (url: string) => !/^https?:\/\//i.test(url) && !/[\/?]/.test(url)
 const onSheinLine = (line: string) => /—\s*SHEIN/i.test(line);
 
 /** يشيل أي لينك SHEIN مش من القايمة المعتمدة (ومنها لينك وسيط مكتوب على سطر «— SHEIN»). */
-export function stripUnapprovedShein(text: string, allowed: Iterable<string> = []): string {
+export function stripUnapprovedShein(text: string, allowed: Iterable<string> = [], env: Env = denoEnv): string {
   const ok = new Set(allowed);
   return mapLinks(text, (url, line) => {
     if (ok.has(url)) return url;
-    if (isSheinUrl(url)) return isBare(url) ? "SHEIN" : null;
+    if (isSheinUrl(url)) {
+      if (!isBare(url)) warnNoSheinCommission(env);
+      return isBare(url) ? "SHEIN" : null;
+    }
     return onSheinLine(line) && !isAmazonUrl(url) ? null : url;
   });
 }
 
 /** نص رايح للعميل: أمازون بعمولتنا، وSHEIN المعتمد بس. دومين مكتوب لوحده بيبقى اسم من غير لينك. */
 export function sanitizeCommerceText(text: string, opts: CommerceOptions = {}): string {
-  return mapLinks(stripUnapprovedShein(text, opts.allowedShein), (url) => {
+  return mapLinks(stripUnapprovedShein(text, opts.allowedShein, opts.env ?? denoEnv), (url) => {
     if (isSheinUrl(url) || !isAmazonUrl(url)) return url;
     return isBare(url) ? "Amazon" : commissionAmazonUrl(url, opts);
   });

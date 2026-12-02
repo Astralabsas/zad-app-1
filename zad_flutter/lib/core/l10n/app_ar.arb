@@ -4176,6 +4176,13 @@
   "zadStatusFixAllow": "اسمح",
   "zadStatusFixLocationOn": "شغّل الموقع",
   "zadStatusFixBattery": "فكّ القيود",
+  "zadStatusFixPaste": "شارك الرسالة أو الصقها هنا",
+  "pasteMessageTitle": "الصق رسالة البنك",
+  "pasteMessageBody": "انسخ رسالة البنك أو الفاتورة والصقها هنا، أو شاركها لزاد من الرسايل. زاد هيسألك قبل ما يسجل أي حاجة.",
+  "pasteMessageHint": "الصق الرسالة هنا",
+  "pasteMessageSend": "ابعت لزاد",
+  "pasteMessageSent": "وصلت لزاد — هيسألك قبل ما يسجل أي حاجة",
+  "pasteMessageFailed": "ما اتبعتتش — جرّب تاني",
   "rescueBankTitle": "قراءة رسائل البنك وقفت",
   "rescueBankBody": "الموبايل قفل زاد في الخلفية، فالدفعات الجديدة مابتتسجلش. فعّل الوصول للإشعارات وفكّ قيود البطارية.",
   "rescueLocationTitle": "الموقع اتقفل عن زاد",
@@ -8435,5 +8442,23 @@
   "medTaskUndoFailed": "ماقدرتش أرجّع التوريد.",
   "medTaskStripTitle": "دوا محتاج تجيبه",
   "medTaskStripEmpty": "مفيش دوا محتاج توريد دلوقتي.",
-  "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن."
+  "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.",
+  "settingsSeasonTitle": "شكل المواسم",
+  "settingsSeasonBody": "من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.",
+  "settingsSeasonChristmas": "الكريسماس",
+  "settingsSeasonNewYear": "رأس السنة",
+  "purchaseRatingTitle": "كانت إزاي «{item}»؟",
+  "@purchaseRatingTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseRatingNecessary": "ضروري",
+  "purchaseRatingImpulse": "شهوة أو اشتريته صدفة",
+  "purchaseRatingDisliked": "ما عجبنيش",
+  "purchaseRatingDismiss": "مش دلوقتي",
+  "purchaseRatingFailed": "ماتسجلش — اتأكد من النت.",
+  "purchaseRatingSaved": "اتسجل، شكراً."
 }
