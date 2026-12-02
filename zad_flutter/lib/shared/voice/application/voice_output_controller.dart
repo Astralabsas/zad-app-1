@@ -94,13 +94,16 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
 
     // Two chunks ahead, not one: a chunk takes longer to synthesize than to
     // play, so with one in flight every chunk after the first left a gap.
-    final pending = <int, Future<SpokenAudio>>{};
+    final voice = _ReplyVoice();
+    final pending = <int, Future<_Spoken>>{};
     var requested = 0;
     void fetchUpTo(int last) {
       for (; requested <= last && requested < chunks.length; requested++) {
-        pending[requested] = synth.synthesize(
+        pending[requested] = _synthChunk(
+          synth,
           chunks[requested],
-          feelingFrom: chunks.first,
+          chunks.first,
+          voice,
         );
       }
     }
@@ -117,7 +120,8 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
     ({int index, Uint8List wav})? prepared;
     try {
       for (var i = 0; i < chunks.length; i++) {
-        final audio = await pending.remove(i)!;
+        final spoken = await pending.remove(i)!;
+        final audio = spoken.audio;
         fetchUpTo(i + 2);
         if (!ref.mounted || generation != _generation) {
           dropPending();
@@ -129,9 +133,7 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
           provider: audio.provider,
           level: pcmLoudness(audio.pcm),
         );
-        final wav = prepared?.index == i
-            ? prepared!.wav
-            : pcmToWav(smoothPcmEdges(audio.pcm));
+        final wav = prepared?.index == i ? prepared!.wav : _wav(spoken);
         prepared = null;
         // An interrupted play() returns early; the check at the top of the
         // next pass is what stops this run.
@@ -142,7 +144,7 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
           unawaited(
             upcoming.then((a) async {
               if (!ref.mounted || generation != _generation) return;
-              final w = pcmToWav(smoothPcmEdges(a.pcm));
+              final w = _wav(a);
               prepared = (index: next, wav: w);
               await player.prepare(w);
             }, onError: (Object _) {}),
@@ -206,6 +208,8 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
 
     // Every chunk is asked for the moment the reply releases it, a few at
     // once, and played in order.
+    final voice = _ReplyVoice();
+    final timer = Stopwatch()..start();
     final queue = _AudioQueue();
     final slots = _Slots(_inFlight);
     String? first;
@@ -220,9 +224,7 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
             break;
           }
           queue.add(
-            synth
-                .synthesize(text, feelingFrom: first)
-                .whenComplete(slots.release)
+            _synthChunk(synth, text, first, voice).whenComplete(slots.release)
               ..ignore(),
           );
         }
@@ -247,8 +249,17 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
       for (var i = 0; ; i++) {
         final pending = await queue.at(i);
         if (pending == null) break;
-        final audio = await pending.audio;
+        final spoken = await pending.audio;
+        final audio = spoken.audio;
         if (!current()) return;
+        if (i == 0) {
+          // Durations only, no text: where the wait before the first word
+          // goes (this chunk asked for -> audio back -> playing).
+          debugPrint(
+            'voice timing: first audio ready '
+            'after ${timer.elapsedMilliseconds} ms',
+          );
+        }
         if (openerPlaying != null) {
           await openerPlaying;
           openerPlaying = null;
@@ -260,11 +271,15 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
           provider: audio.provider,
           level: pcmLoudness(audio.pcm),
         );
-        final wav = prepared?.index == i
-            ? prepared!.wav
-            : pcmToWav(smoothPcmEdges(audio.pcm));
+        final wav = prepared?.index == i ? prepared!.wav : _wav(spoken);
         prepared = null;
         final playing = player.play(wav);
+        if (i == 0) {
+          debugPrint(
+            'voice timing: first audio playing '
+            'after ${timer.elapsedMilliseconds} ms',
+          );
+        }
         if (player is PreparingVoicePlayer) {
           final next = i + 1;
           unawaited(
@@ -274,7 +289,7 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
                   if (p == null) return;
                   final a = await p.audio;
                   if (!current()) return;
-                  final w = pcmToWav(smoothPcmEdges(a.pcm));
+                  final w = _wav(a);
                   prepared = (index: next, wav: w);
                   await player.prepare(w);
                 })
@@ -314,13 +329,57 @@ class VoiceOutputController extends Notifier<VoiceOutputView> {
   }
 }
 
+/// A chunk with the sample rate it came in.
+typedef _Spoken = ({SpokenAudio audio, int rate});
+
+/// The voice a reply is spoken in: set by whichever chunk comes back first.
+class _ReplyVoice {
+  VoiceLock? lock;
+}
+
+/// One chunk of a reply, in the reply's one voice. A chunk asked for before
+/// the first one is back carries no lock; when the voice that answers is not
+/// the reply's, it is asked again in the reply's voice — a reply never
+/// plays half in one voice and half in another. A chunk that fails once is
+/// asked again in the same voice before giving up.
+Future<_Spoken> _synthChunk(
+  VoiceSynthesizer synth,
+  String text,
+  String? feelingFrom,
+  _ReplyVoice voice,
+) async {
+  if (synth is! LockingVoiceSynthesizer) {
+    return (
+      audio: await synth.synthesize(text, feelingFrom: feelingFrom),
+      rate: 24000,
+    );
+  }
+  Future<LockedAudio> ask() =>
+      synth.synthesizeLocked(text, feelingFrom: feelingFrom, lock: voice.lock);
+  LockedAudio got;
+  try {
+    got = await ask();
+  } on Object {
+    if (voice.lock == null) rethrow;
+    got = await ask();
+  }
+  voice.lock ??= got.lock;
+  if (got.lock != voice.lock) got = await ask();
+  return (audio: got.audio, rate: got.rate);
+}
+
+Uint8List _wav(_Spoken s) => pcmToWav(
+  smoothPcmEdges(s.audio.pcm, sampleRate: s.rate),
+  sampleRate: s.rate,
+);
+
 /// Chunks' audio in reply order, as each request goes out.
 class _AudioQueue {
-  final List<Future<SpokenAudio>> _items = <Future<SpokenAudio>>[];
+  final List<Future<_Spoken>> _items = <Future<_Spoken>>[];
   var _closed = false;
   Completer<void>? _grew;
 
-  void add(Future<SpokenAudio> audio) {
+  void add(Future<_Spoken> audio) {
     _items.add(audio);
     _wake();
   }
@@ -339,7 +398,7 @@ class _AudioQueue {
   /// The [i]th chunk's audio once it has been asked for, or null when the
   /// reply ended before it. A record, not a nested future: `async` would
   /// flatten a nested future and wait for the audio itself.
-  Future<({Future<SpokenAudio> audio})?> at(int i) async {
+  Future<({Future<_Spoken> audio})?> at(int i) async {
     while (i >= _items.length) {
       if (_closed) return null;
       await (_grew ??= Completer<void>()).future;

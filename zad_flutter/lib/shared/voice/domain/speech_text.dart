@@ -3,6 +3,7 @@
 /// `buildSpeechChunks`, same rules.
 library;
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// The longest text one turn speaks (`voice_synthesize` refuses over 1200).
@@ -168,26 +169,59 @@ class SpeechStreamSplitter {
   }
 }
 
-/// [pcm] with its first and last [fadeMs] faded in and out, and an odd
-/// trailing byte dropped.
+/// [pcm] ready to sit next to another chunk: an odd trailing byte dropped,
+/// each end moved to a zero crossing and faded to silence with a raised
+/// cosine.
 ///
 /// A clip that starts or stops mid-wave clicks; one after another, sentence
-/// after sentence, the clicks read as noise. An odd byte count would shift
-/// every sample after it into static.
+/// after sentence, the clicks read as noise. A linear fade still has a corner
+/// where it meets the wave, so the fade is a raised cosine (no corner), and
+/// the end is first moved to the nearest zero crossing within [zeroSearchMs]
+/// so a clip too short to fade still joins its neighbour without a step. An
+/// odd byte count would shift every sample after it into static.
 Uint8List smoothPcmEdges(
   Uint8List pcm, {
   int sampleRate = 24000,
-  int fadeMs = 8,
+  int fadeMs = 12,
+  int zeroSearchMs = 5,
 }) {
   final length = pcm.length - pcm.length % 2;
-  final out = Uint8List.fromList(pcm.sublist(0, length));
-  final samples = length ~/ 2;
+  var out = Uint8List.fromList(pcm.sublist(0, length));
+  var samples = length ~/ 2;
   final fade = sampleRate * fadeMs ~/ 1000;
   // Too short to fade without eating the clip itself.
   if (fade <= 0 || samples < fade * 4) return out;
-  final data = ByteData.sublistView(out);
+  var data = ByteData.sublistView(out);
+
+  // Head and tail at a zero crossing: the first sample whose sign differs
+  // from its successor's (or is zero) within the search window.
+  final window = math.min(sampleRate * zeroSearchMs ~/ 1000, samples ~/ 8);
+  var from = 0;
+  for (var i = 0; i < window; i++) {
+    final a = data.getInt16(i * 2, Endian.little);
+    final b = data.getInt16((i + 1) * 2, Endian.little);
+    if (a == 0 || (a < 0) != (b < 0)) {
+      from = i;
+      break;
+    }
+  }
+  var to = samples;
+  for (var i = samples - 1; i > samples - 1 - window; i--) {
+    final a = data.getInt16(i * 2, Endian.little);
+    final b = data.getInt16((i - 1) * 2, Endian.little);
+    if (a == 0 || (a < 0) != (b < 0)) {
+      to = i + 1;
+      break;
+    }
+  }
+  if (from > 0 || to < samples) {
+    out = Uint8List.fromList(out.sublist(from * 2, to * 2));
+    samples = to - from;
+    data = ByteData.sublistView(out);
+  }
+
   for (var i = 0; i < fade; i++) {
-    final gain = i / fade;
+    final gain = 0.5 * (1 - math.cos(math.pi * i / fade));
     final head = data.getInt16(i * 2, Endian.little);
     data.setInt16(i * 2, (head * gain).round(), Endian.little);
     final t = samples - 1 - i;
