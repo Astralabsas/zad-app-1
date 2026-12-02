@@ -212,3 +212,41 @@ Deno.test("a promise to fix it «in a second» with no tool is a claim; an offer
     assertEquals(unbackedWriteClaim(m, r), false, r);
   }
 });
+
+// E31-أ (٢٠٢٦-١٢-٠٢): الستة دول رجّعوا false على الحارس، يعني «تم» من غير تنفيذ كانت بتوصل للعميل.
+Deno.test("E31: «تم» and passive claims on a write request are caught, even asked as a question", async () => {
+  const { unbackedWriteClaim } = await import("./specialists.ts");
+  const m = "ضيف لبن للقايمة";
+  for (const r of ["تم، اللبن اتضاف للقايمة", "تمت إضافة المصروف", "خلاص ضيفته", "تم ✅", "اتسجل عندي"]) {
+    assert(unbackedWriteClaim(m, r), r);
+  }
+  assert(unbackedWriteClaim("ممكن تضيف لبن للقايمة؟", "ضفتها لك"));
+  assert(unbackedWriteClaim("تقدر تسجل 50 قهوه؟", "تم ✅"));
+  assert(unbackedWriteClaim("بنزين 400", "تم ✅"));
+});
+
+Deno.test("E31: reads, thanks, offers and negations are not write claims", async () => {
+  const { unbackedWriteClaim } = await import("./specialists.ts");
+  for (const [m, r] of [
+    ["اتسجل كام مصروف الشهر ده؟", "اتسجل ٣ مصاريف الشهر ده"],
+    ["وريني المصاريف", "اتسجل عندك ٣ مصاريف"],
+    ["هو اللبن اتضاف؟", "اه، اتضاف امبارح"],
+    ["شكرا", "تم 👌"],
+    ["ضيف لبن", "لسه ما اتضافش، تحب أضيفه؟"],
+    ["ضيف لبن", "تمام، تحب كام علبة؟"],
+  ]) {
+    assertEquals(unbackedWriteClaim(m, r), false, `${m} ⇒ ${r}`);
+  }
+});
+
+Deno.test("E31: a rejected write the reply still claims is named", async () => {
+  const { rejectedWriteNote } = await import("./specialists.ts");
+  const executed = [{ tool: "add_shopping_item", summary: "ضفت «لبن» للقايمة" }];
+  const rejections = [{ tool: "add_shopping_item", input: { item_name: "عيش" } }];
+  const note = rejectedWriteNote("تمام، ضفت اللبن والعيش للقايمة 👌", executed, rejections);
+  assert(note?.includes("عيش"), String(note));
+  // الرد معترف ⇒ مفيش تكرار. واتنجحت في المحاولة التانية ⇒ مفيش ملاحظة.
+  assertEquals(rejectedWriteNote("ضفت اللبن، والعيش ما قدرتش أضيفه", executed, rejections), null);
+  assertEquals(rejectedWriteNote("ضفت العيش 👌", [{ tool: "add_shopping_item", summary: "ضفت «عيش»" }], rejections), null);
+  assertEquals(rejectedWriteNote("ضفت اللبن 👌", executed, [{ tool: "remember", input: {} }]), null);
+});

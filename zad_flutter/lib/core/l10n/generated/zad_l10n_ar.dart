@@ -9759,6 +9759,26 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get purchaseRatingSaved => 'اتسجل، شكراً.';
+
+  @override
+  String get rescuePlanTitle => 'خطة إنقاذ لحد القبض';
+
+  @override
+  String get rescuePlanHint => 'اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.';
+
+  @override
+  String get rescuePlanPayNow => 'ادفع دول الأول';
+
+  @override
+  String get rescuePlanDefer => 'ممكن تتأجل';
+
+  @override
+  String get rescuePlanUncovered => 'محتاجة قرار منك';
+
+  @override
+  String rescuePlanShortfall(String amount) {
+    return 'الناقص: $amount';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14083,4 +14103,24 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get purchaseRatingDismiss => 'مو الحين';
+
+  @override
+  String get rescuePlanTitle => 'خطة إنقاذ لين الراتب';
+
+  @override
+  String get rescuePlanHint => 'اقتراح بس. ما راح يندفع أو يتأجل شي من نفسه.';
+
+  @override
+  String get rescuePlanPayNow => 'ادفع هذي أول';
+
+  @override
+  String get rescuePlanDefer => 'ممكن تتأجل';
+
+  @override
+  String get rescuePlanUncovered => 'تحتاج قرار منك';
+
+  @override
+  String rescuePlanShortfall(String amount) {
+    return 'الناقص: $amount';
+  }
 }

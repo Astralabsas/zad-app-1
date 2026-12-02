@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { coldStartFor, coldStartRule, householdIllness, outflowsFromCommitted, rescuePlanFor, rescueRule } from "./awareBrain.ts";
+import { coldStartFor, coldStartRule, householdIllness, outflowsFromCommitted, rescuePlanFor, rescuePlanForUser, rescueRule } from "./awareBrain.ts";
 import { buildChatSystemPrompt } from "./index.ts";
 import { toneFromState } from "./tone.ts";
 
@@ -95,4 +95,21 @@ Deno.test("illness feeds tone: gentle with the flag, normal without", () => {
   const base = { load: null, circumstanceMode: "normal", txns: [], timeZone: "UTC", now: NOW };
   assertEquals(toneFromState({ ...base, illness: true }).mode, "gentle");
   assertEquals(toneFromState({ ...base, illness: false }).mode, "normal");
+});
+
+Deno.test("rescue_plan action: reads zad_budget_state for the caller only and returns the plan", async () => {
+  const calls: unknown[] = [];
+  const sb = (data: unknown) => ({
+    rpc: (fn: string, args: Record<string, unknown>) => {
+      calls.push([fn, args]);
+      return Promise.resolve({ data, error: null });
+    },
+  });
+  const plan = await rescuePlanForUser(sb({ available: -3000, committed: 7700, days_left: 10, committed_items: items }), "u1");
+  assertEquals(plan, rescuePlanFor({ available: -3000, committed: 7700, daysLeft: 10, items }));
+  assertEquals(plan?.suggestion_only, true);
+  assertEquals(calls, [["zad_budget_state", { p_user: "u1" }]]);
+  assertEquals(await rescuePlanForUser(sb({ available: 500, committed: 7700, days_left: 10, committed_items: items }), "u1"), null);
+  const index = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  assert(index.includes('body.action === "rescue_plan"'));
 });

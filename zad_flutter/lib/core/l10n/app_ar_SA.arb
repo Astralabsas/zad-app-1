@@ -1327,5 +1327,11 @@
   "medTaskUseCard": "سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.",
   "settingsSeasonBody": "من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.",
   "purchaseRatingTitle": "كيف كانت «{item}»؟",
-  "purchaseRatingDismiss": "مو الحين"
+  "purchaseRatingDismiss": "مو الحين",
+  "rescuePlanTitle": "خطة إنقاذ لين الراتب",
+  "rescuePlanHint": "اقتراح بس. ما راح يندفع أو يتأجل شي من نفسه.",
+  "rescuePlanPayNow": "ادفع هذي أول",
+  "rescuePlanDefer": "ممكن تتأجل",
+  "rescuePlanUncovered": "تحتاج قرار منك",
+  "rescuePlanShortfall": "الناقص: {amount}"
 }

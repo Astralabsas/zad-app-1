@@ -16235,6 +16235,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اتسجل، شكراً.'**
   String get purchaseRatingSaved;
+
+  /// Home rescue plan card (E28-3).
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة إنقاذ لحد القبض'**
+  String get rescuePlanTitle;
+
+  /// Home rescue plan card (E28-3).
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
+  String get rescuePlanHint;
+
+  /// Home rescue plan card (E28-3).
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع دول الأول'**
+  String get rescuePlanPayNow;
+
+  /// Home rescue plan card (E28-3).
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن تتأجل'**
+  String get rescuePlanDefer;
+
+  /// Home rescue plan card (E28-3).
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجة قرار منك'**
+  String get rescuePlanUncovered;
+
+  /// Home rescue plan card (E28-3).
+  ///
+  /// In ar, this message translates to:
+  /// **'الناقص: {amount}'**
+  String rescuePlanShortfall(String amount);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

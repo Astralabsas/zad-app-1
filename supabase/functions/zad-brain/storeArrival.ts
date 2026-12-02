@@ -1,4 +1,5 @@
 // Store/restaurant arrival handling (m4.5 pass3b), moved verbatim from index.ts.
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { type SavingsAgreement, savingsAgreementFrom } from "../_shared/savingsAgreement.ts";
@@ -138,7 +139,7 @@ export async function handleStoreArrival(sb: SupabaseClient, userId: string, bod
         .select("store,item_name,price,price_before,source_kind,source_url,valid_until")
         .eq("country", country).gt("expires_at", nowIso).limit(300);
       if (dealsErr) console.error("[store_arrival] deals lookup failed:", dealsErr.message);
-      dealsAtStore = dealsHere(deals as StoredDealRow[] | null, storeName, missing);
+      dealsAtStore = dealsHere(((deals ?? []) as StoredDealRow[]).filter((d) => acceptStoredDeal(d, new Date())), storeName, missing);
     }
   }
 
@@ -225,7 +226,8 @@ async function restaurantArrival(
     .select("store,item_name,price,price_before,source_kind,source_url,valid_until")
     .eq("country", country).gt("expires_at", nowIso).order("found_at", { ascending: false }).limit(300);
   if (dealsErr) console.error("[store_arrival] deals lookup failed:", dealsErr.message);
-  const message = buildRestaurantArrivalMessage(storeName, dealsAtPlace(deals as StoredDealRow[] | null, storeName));
+  const fresh = ((deals ?? []) as StoredDealRow[]).filter((d) => acceptStoredDeal(d, new Date()));
+  const message = buildRestaurantArrivalMessage(storeName, dealsAtPlace(fresh, storeName));
   if (!message) return json({ ok: true, sent: false, reason: "no_deal" });
 
   const task = storeArrivalTask(userId, storeArrivalDescription(storeName, "restaurant"), message.body, body?.store_lat, body?.store_lon, nowIso);

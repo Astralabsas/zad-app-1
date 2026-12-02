@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
@@ -690,7 +691,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
           .gte("timestamp", new Date(Date.now() - WHERE_WINDOW_DAYS * 86_400_000).toISOString())
           .order("timestamp", { ascending: false }).limit(1500),
         /^[A-Z]{2}$/.test(country)
-          ? sb.from("zad_deals").select("store,item_name,price,price_before,valid_until")
+          ? sb.from("zad_deals").select("store,item_name,price,price_before,valid_until,source_kind,source_url")
             .eq("country", country).gt("expires_at", new Date().toISOString()).limit(400)
           : Promise.resolve({ data: [] as WhereDeal[] }),
       ]);
@@ -698,7 +699,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const rows = (reports ?? []) as WhereReport[];
       const homes = await homeMap(sb, rows.map((r) => r.user_id ?? ""));
       const city = (profile as { city?: string | null } | null)?.city ?? null;
-      return describeWhereToBuy(whereToBuy(item, rows, (deals ?? []) as WhereDeal[], Date.now(), homes, city), currency);
+      return describeWhereToBuy(whereToBuy(item, rows, ((deals ?? []) as Array<WhereDeal & { source_kind: string; source_url: string | null }>).filter((d) => acceptStoredDeal(d, new Date())), Date.now(), homes, city), currency);
     }
 
     case "get_nearby_deals": {

@@ -15,6 +15,7 @@ import { itemKey } from "./shared.ts";
 import { codeStoreKey } from "./dealCodes.ts";
 import { fetchPreviewImage, previewableUrl } from "../_shared/pagePreview.ts";
 import { deliveryApp } from "../_shared/deliveryApps.ts";
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { dealRelevance, loadAffinity } from "../_shared/dealRelevance.ts";
 import { upcomingSeason } from "../_shared/season.ts";
 import { upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
@@ -100,8 +101,11 @@ export function pickDigest(
   bought: readonly string[],
   sent: ReadonlySet<string>,
   max = DIGEST_MAX_DEALS,
-  /** من [needs]: اللي هي نية (٥.٩) واللي هي موسم — بيتقال سببها. */
-  tags: { wants?: readonly string[]; season?: readonly string[] } = {},
+  /**
+   * من [needs]: اللي هي نية (٥.٩) واللي هي موسم — بيتقال سببها. listed = اللي في قايمة الشرا أو قرّب يخلص بجد: «need» ليه
+   * بس (من غيرها: needs اللي مش نية ولا موسم). restaurants = محلات المطاعم: وجبتها مش صنف بقالة («بطاطس» ≠ «بطاطس زنجر»).
+   */
+  tags: { wants?: readonly string[]; season?: readonly string[]; listed?: readonly string[]; restaurants?: readonly string[] } = {},
 ): DigestCard[] {
   const scored: Array<DigestCard & { rank: number }> = [];
   for (const r of rows ?? []) {
@@ -111,14 +115,18 @@ export function pickDigest(
     const saving = Number.isFinite(before) && before > price ? Math.round((before - price) / before * 100) : null;
     const key = digestKey(r.store, r.item_name, price);
     if (sent.has(key)) continue;
-    const matched = needs.find((n) => offerMatchesNeed(n, r.item_name));
-    const need = matched !== undefined;
-    const needWhy = !need ? null
-      : tags.wants?.includes(matched) && !tags.season?.includes(matched) ? "want"
-      : tags.season?.includes(matched) && !tags.wants?.includes(matched) ? "season"
-      : "need";
+    const meal = (tags.restaurants ?? []).some((s) => sameStoreName(s, r.store));
+    const matched = meal ? undefined : needs.find((n) => offerMatchesNeed(n, r.item_name));
+    const wanted = matched !== undefined && !!tags.wants?.includes(matched);
+    const seasonal = matched !== undefined && !!tags.season?.includes(matched);
+    const listed = matched !== undefined && (tags.listed ? tags.listed.includes(matched) : !wanted && !seasonal);
+    const needWhy = wanted && !seasonal ? "want"
+      : seasonal && !wanted ? "season"
+      : listed ? "need"
+      : wanted ? "want"
+      : null;
     const favorite = favorites.some((f) => sameStoreName(f, r.store)) && (saving ?? 0) >= FAVORITE_MIN_SAVING;
-    const fire = (saving ?? 0) >= FIRE_MIN_SAVING && bought.some((b) => offerMatchesNeed(b, r.item_name));
+    const fire = !meal && (saving ?? 0) >= FIRE_MIN_SAVING && bought.some((b) => offerMatchesNeed(b, r.item_name));
     const why = needWhy ?? (favorite ? "favorite" : fire ? "fire" : null);
     if (!why) continue;
     const url = typeof r.source_url === "string" && /^https:\/\/\S{4,500}$/.test(r.source_url) ? r.source_url : null;
@@ -279,6 +287,10 @@ interface DealInputs {
   /** من needs: النيات والموسم، عشان سبب الكارت يتقال (٥.٩). */
   wants: string[];
   season: string[];
+  /** من needs: قايمة الشرا واللي قرّب يخلص بس. */
+  listed: string[];
+  /** محلات المطاعم في بلده (zad_deal_seed_stores.kind). */
+  restaurants: string[];
   /** كل التجار اللي البيت دفع لهم في [FAVORITE_WINDOW_DAYS] — للأكواد الذكية. */
   merchants: string[];
   bought: string[];
@@ -320,13 +332,15 @@ async function loadDealInputs(sb: SupabaseClient, userId: string, now: number): 
   const country = dealCountry(user as { country?: string | null; travel_country?: string | null; travel_since?: string | null } | null, now);
   if (!/^[A-Z]{2}$/.test(country)) return null;
   // ٧/١١: نشرات المناطق (الدانوب) بمدينتها — عرض مدينة تانية مايتبعتش (dealsForCity)، والأحدث الأول عشان الـ٤٠٠ مايتقطعوش عشوائي.
-  const [{ data: deals }, { data: paused }, { data: codes }, city] = await Promise.all([
+  const [{ data: deals }, { data: paused }, { data: codes }, city, { data: restaurants }] = await Promise.all([
     sb.from("zad_deals").select("store,item_name,price,price_before,currency,source_kind,source_url,valid_until,city")
       .eq("country", country).gt("expires_at", new Date(now).toISOString()).order("found_at", { ascending: false }).limit(400),
     sb.rpc("zad_deal_paused_sources", { p_days: 14 }),
     sb.from("zad_deal_codes").select("store,store_key,code,discount_percent,discount_amount,currency,min_order,valid_until,source_kind,source_url")
       .eq("country", country).gt("expires_at", new Date(now).toISOString()).order("found_at", { ascending: false }).limit(100),
     customerCity(sb, userId, country).catch(() => ""),
+    sb.from("zad_deal_seed_stores").select("store").eq("country", country).eq("kind", "restaurant")
+      .then((r) => r, () => ({ data: null })),
   ]);
   const pausedKinds = new Set(((paused ?? []) as Array<{ source_kind: string }>).map((r) => r.source_kind));
   const wantNames = ((intents ?? []) as Array<{ item: string | null }>).map((r) => r.item ?? "").filter(Boolean);
@@ -338,15 +352,16 @@ async function loadDealInputs(sb: SupabaseClient, userId: string, now: number): 
       .filter((w) => [w.seasonal_events].flat().some((e) => e?.slug === "back_to_school")).map((w) => w.start_date),
   });
   const affinity = await loadAffinity(sb, userId, now);
+  const listed = [
+    ...((shop ?? []) as Array<{ item_name: string }>).map((r) => r.item_name),
+    ...runningOutNames((home as { state?: unknown } | null)?.state),
+  ].filter(Boolean);
   return {
     country,
     broke,
-    needs: [
-      ...wantNames,
-      ...((shop ?? []) as Array<{ item_name: string }>).map((r) => r.item_name),
-      ...runningOutNames((home as { state?: unknown } | null)?.state),
-      ...seasonNames,
-    ].filter(Boolean),
+    needs: [...wantNames, ...listed, ...seasonNames].filter(Boolean),
+    listed,
+    restaurants: ((restaurants ?? []) as Array<{ store: string }>).map((r) => r.store),
     wants: wantNames,
     season: seasonNames,
     favorites: favoriteStores((txns ?? []) as Array<{ merchant_name: string | null }>),
@@ -354,7 +369,7 @@ async function loadDealInputs(sb: SupabaseClient, userId: string, now: number): 
     bought: ((bought ?? []) as Array<{ item_name: string | null }>).map((r) => r.item_name ?? "").filter(Boolean),
     sent: new Set(((sentRows ?? []) as Array<{ deal_key: string }>).map((r) => r.deal_key)),
     // اللي قال إنه مش بيحبه مايتبعتلوش (dealRelevance.ts).
-    deals: dealsForCity((deals ?? []) as DigestDealRow[], city)
+    deals: dealsForCity(((deals ?? []) as DigestDealRow[]).filter((d) => acceptStoredDeal(d, new Date(now))), city)
       .filter((d) => !pausedKinds.has(d.source_kind) && !dealRelevance({ item: d.item_name, store: d.store }, affinity).blocked)
       .map((d) => ({ ...d, source_url: safeDealUrl(d.source_url, country, d.item_name) })),
     codes: ((codes ?? []) as DigestCodeRow[]).map((c) => ({ ...c, source_url: safeDealUrl(c.source_url, country) })),
@@ -399,7 +414,7 @@ const numOrNull = (v: unknown) => {
  */
 export function pickHomeDeals(
   input: Pick<DealInputs, "broke" | "needs" | "favorites" | "bought" | "deals" | "codes"> & {
-    merchants?: string[]; wants?: string[]; season?: string[];
+    merchants?: string[]; wants?: string[]; season?: string[]; listed?: string[]; restaurants?: string[];
     /** أكواد جت للعميل نفسه في إشعار تطبيق (١٠.١٤، ownOfferCodes) — بتكسب على كود المحل العام وبتطلع الأول. */
     own?: DigestCodeRow[];
   },

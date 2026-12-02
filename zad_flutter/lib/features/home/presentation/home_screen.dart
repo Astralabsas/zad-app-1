@@ -48,6 +48,7 @@ import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
+import 'package:zad/features/home/presentation/rescue_plan_card.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/simple_home.dart';
 import 'package:zad/features/home/presentation/subscribe_pulse_card.dart';
@@ -161,6 +162,8 @@ class HomeScreen extends ConsumerWidget {
             delegate: SliverChildListDelegate(<Widget>[
               _Budget(view: view),
               const HomeCriticalCard(),
+              // E28-3: only while the server says there is a crisis.
+              RescuePlanCard(currency: view.snapshot?.currency),
               // The household's stock, for the father: the server decides
               // (nothing for a minor, a stranger or a failed call).
               const ZadAppearOnEntry(delayMs: 25, child: FamilyStockCard()),

@@ -402,9 +402,11 @@ Deno.test("no channel to reach the customer: the moment is not composed at all",
     pushTelegram: () => { pushed++; return Promise.resolve("delivered"); },
     hasChannel: (_u, o) => { asked.push(o); return Promise.resolve(false); },
   });
-  assertEquals(res, { sent: 0, skipped: 0, failed: 1 });
+  assertEquals(res, { sent: 0, skipped: 1, failed: 0 });
   assertEquals([composed, pushed], [0, 0]);
   assertEquals(asked, [{ device: true, telegram: true }]);
+  assertEquals(updates.at(-1)?.values.status, "skipped");
+  assertEquals(updates.at(-1)?.values.attempts, undefined);
   assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
 });
 
@@ -627,7 +629,7 @@ Deno.test("in-app fallback: no channel + non-dose model moment = not composed an
   const { sb } = fakeSb(pendingDose("morning_greeting").tables);
   let composed = 0;
   const { deps, rows } = inAppDeps({ compose: () => { composed++; return Promise.resolve("{}"); }, hasChannel: () => Promise.resolve(false) });
-  assertEquals((await processVoiceMoments(sb, deps)).failed, 1);
+  assertEquals((await processVoiceMoments(sb, deps)).skipped, 1);
   assertEquals([composed, rows.size], [0, 0]);
 });
 
@@ -670,9 +672,9 @@ Deno.test("in-app fallback: dose moment with no channel writes one generic row, 
   assertEquals(genericDoseInApp("guardian_dose_missed").text, "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل");
 });
 
-Deno.test("in-app fallback: a failing insert on a dose moment with no channel still marks it failed", async () => {
+Deno.test("in-app fallback: a failing insert on a dose moment with no channel still closes it", async () => {
   const { sb, updates } = fakeSb(pendingDose("dose_missed").tables);
   const { deps } = inAppDeps({ hasChannel: () => Promise.resolve(false), notifyInApp: () => Promise.reject(new Error("db down")) });
-  assertEquals((await processVoiceMoments(sb, deps)).failed, 1);
+  assertEquals((await processVoiceMoments(sb, deps)).skipped, 1);
   assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
 });

@@ -4,6 +4,7 @@
 // الاتنين حساب بس: مفيش كتابة ولا فلوس بتتحرك ولا موديل ولا كوتة. القاصر مالوش معمل (مفيش حاجة تخصه فيه).
 // توزيع المهام (chore_plan) له action لوحده من قبل كده.
 
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
 import type { SupabaseClient as SharedClient } from "jsr:@supabase/supabase-js@2";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -128,7 +129,7 @@ async function basket(sb: SupabaseClient, userId: string): Promise<Out> {
       .gte("timestamp", new Date(Date.now() - WHERE_WINDOW_DAYS * 86_400_000).toISOString())
       .order("timestamp", { ascending: false }).limit(1500),
     /^[A-Z]{2}$/.test(country)
-      ? sb.from("zad_deals").select("store,item_name,price,price_before,valid_until").eq("country", country)
+      ? sb.from("zad_deals").select("store,item_name,price,price_before,valid_until,source_kind,source_url").eq("country", country)
         .gt("expires_at", new Date().toISOString()).limit(400)
       : Promise.resolve({ data: [] as WhereDeal[] }),
   ]);
@@ -136,7 +137,7 @@ async function basket(sb: SupabaseClient, userId: string): Promise<Out> {
   const rows = (reports ?? []) as WhereReport[];
   const homes = await homeMap(sb as unknown as SharedClient, rows.map((r) => r.user_id ?? ""));
   const found = new Map<string, WhereToBuy>();
-  for (const it of items) found.set(it.name, whereToBuy(it.name, rows, (deals ?? []) as WhereDeal[], Date.now(), homes, city));
+  for (const it of items) found.set(it.name, whereToBuy(it.name, rows, ((deals ?? []) as Array<WhereDeal & { source_kind: string; source_url: string | null }>).filter((d) => acceptStoredDeal(d, new Date())), Date.now(), homes, city));
   const result = await planBasket(basketInputFrom(items, found, 3));
   return { status: 200, body: { ok: true, kind: "basket", currency, items: items.length, ...basketView(result) } };
 }

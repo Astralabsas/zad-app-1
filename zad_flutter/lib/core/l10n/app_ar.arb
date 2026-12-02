@@ -8460,5 +8460,17 @@
   "purchaseRatingDisliked": "ما عجبنيش",
   "purchaseRatingDismiss": "مش دلوقتي",
   "purchaseRatingFailed": "ماتسجلش — اتأكد من النت.",
-  "purchaseRatingSaved": "اتسجل، شكراً."
+  "purchaseRatingSaved": "اتسجل، شكراً.",
+  "rescuePlanTitle": "خطة إنقاذ لحد القبض",
+  "@rescuePlanTitle": {"description": "Home rescue plan card (E28-3)."},
+  "rescuePlanHint": "اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.",
+  "@rescuePlanHint": {"description": "Home rescue plan card (E28-3)."},
+  "rescuePlanPayNow": "ادفع دول الأول",
+  "@rescuePlanPayNow": {"description": "Home rescue plan card (E28-3)."},
+  "rescuePlanDefer": "ممكن تتأجل",
+  "@rescuePlanDefer": {"description": "Home rescue plan card (E28-3)."},
+  "rescuePlanUncovered": "محتاجة قرار منك",
+  "@rescuePlanUncovered": {"description": "Home rescue plan card (E28-3)."},
+  "rescuePlanShortfall": "الناقص: {amount}",
+  "@rescuePlanShortfall": {"description": "Home rescue plan card (E28-3).", "placeholders": {"amount": {"type": "String"}}}
 }

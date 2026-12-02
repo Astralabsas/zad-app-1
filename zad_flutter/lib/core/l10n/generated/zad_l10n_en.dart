@@ -9913,4 +9913,25 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get purchaseRatingSaved => 'Saved, thanks.';
+
+  @override
+  String get rescuePlanTitle => 'Rescue plan until payday';
+
+  @override
+  String get rescuePlanHint =>
+      'A suggestion only. Nothing is paid or postponed on its own.';
+
+  @override
+  String get rescuePlanPayNow => 'Pay these first';
+
+  @override
+  String get rescuePlanDefer => 'Can wait';
+
+  @override
+  String get rescuePlanUncovered => 'Needs your decision';
+
+  @override
+  String rescuePlanShortfall(String amount) {
+    return 'Short by $amount';
+  }
 }

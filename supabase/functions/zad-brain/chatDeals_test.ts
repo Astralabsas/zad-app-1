@@ -118,3 +118,26 @@ Deno.test("find_deals: SHEIN picks put the needed first, work for any country, a
   assertStringIncludes(text, `- علب تخزين — SHEIN (محتاجه) — ${ONE}`);
   assert(!text.includes("السعودية"));
 });
+
+Deno.test("find_deals: the stored KFC menu-site row never reaches the answer; a flyer row does (E31-هـ)", async () => {
+  const { findChatDeals } = await import("./chatDeals.ts");
+  const fake = (tables: Record<string, unknown[]>) => {
+    const chain = (data: unknown): unknown =>
+      new Proxy({}, {
+        get(_t, prop) {
+          if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve({ data, error: null }).then(res);
+          if (prop === "maybeSingle") return () => chain(Array.isArray(data) ? data[0] ?? null : data);
+          return () => chain(data);
+        },
+      });
+    // deno-lint-ignore no-explicit-any
+    return { from: (t: string) => chain(tables[t] ?? []), rpc: () => chain(null) } as any;
+  };
+  const kfc = {
+    store: "كنتاكي", item_name: "بطاطس زنجر", price: 13, price_before: null, currency: "EGP", source_kind: "search",
+    source_url: "https://arabicmenu.net/kfc-egypt-menu", valid_until: null, city: "",
+  };
+  const answer = (rows: unknown[]) => findChatDeals(fake({ zad_users: [{ country: "EG" }], zad_deals: rows }), "u", "كنتاكي", "");
+  assert(!(await answer([kfc])).includes("بطاطس زنجر"));
+  assertStringIncludes(await answer([{ ...kfc, source_kind: "flyer" }]), "بطاطس زنجر");
+});

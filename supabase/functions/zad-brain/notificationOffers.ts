@@ -75,7 +75,7 @@ const short = (v: unknown, max: number): string | null => {
  * تطبيق شبه محل ممكن يبقى تصيّد — وزاد لو كرره في الشات كـ«عرض جالك» بيديله مصداقيته. لينك برّه القايمة بيتشال، والعميل
  * بيفتح التطبيق نفسه (security-audit ١٢/١١).
  */
-const OFFER_LINK_DOMAINS = [
+export const OFFER_LINK_DOMAINS = [
   "amazon.eg", "amazon.sa", "amazon.ae", "amazon.com", "noon.com", "talabat.com", "hungerstation.com", "jahez.net",
   "careem.com", "mrsool.co", "elmenus.com", "breadfast.com", "instashop.com", "luluhypermarket.com", "nahdionline.com",
   "shein.com", "namshi.com", "temu.com", "aliexpress.com", "jumia.com.eg", "deliveroo.ae", "ubereats.com", "ikea.com",

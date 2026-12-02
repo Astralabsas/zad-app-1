@@ -146,7 +146,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -170,7 +170,7 @@ import { recordGoalOffers } from "./memberGoalApply.ts";
 import { appointmentsOnLocalDay, householdLoad, householdLoadRule } from "./householdLoad.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
 import { toneFromState, toneRule, toneWithMessage, type ToneTxn } from "./tone.ts";
-import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescueRule } from "./awareBrain.ts";
+import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePlanForUser, rescueRule } from "./awareBrain.ts";
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
@@ -3206,6 +3206,9 @@ async function handleAgentTurnInLane(
     reply = WRITE_NOT_DONE_REPLY;
   }
   if (executed.length > 0 && unbackedDeleteClaim(reply, executed.filter((e) => e.ok).map((e) => e.tool))) reply = DELETE_NOT_DONE_REPLY;
+  // E31: كتابة نجحت وواحدة اترفضت والرد قال الاتنين ⇒ المرفوض بيتسمّى.
+  const rejectedNote = executed.length > 0 ? rejectedWriteNote(reply, executed, ctx.rejections) : null;
+  if (rejectedNote) reply = `${reply}\n\n${rejectedNote}`;
   // «تم التحويل من محفظة ولدك لمحفظتك 💸» و«تبي أسجل لك ٥٠٠ ريال كرسوم؟» على رسالة نصب (التقييم الليلي ٢٧/١٠).
   if (executed.length === 0 && transferClaim(reply)) reply = TRANSFER_NOT_DONE_REPLY;
   if (scamMessage(message)) {
@@ -5292,6 +5295,19 @@ async function handleRequest(req: Request): Promise<Response> {
       const conflicts = await bookingCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, body);
       if (!conflicts) return new Response(JSON.stringify({ ok: false, error: "bad_request" }), { status: 400, headers: CORS_HEADERS });
       return new Response(JSON.stringify({ ok: true, conflicts: conflicts.map(({ kind, say }) => ({ kind, say })) }), { headers: CORS_HEADERS });
+    }
+
+    // E28-3: كارت خطة الإنقاذ. قراية بس (اقتراح، مفيش تنفيذ)، من غير موديل ولا خصم. الهوية من JWT بس.
+    if (body.action === "rescue_plan") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      try {
+        const plan = await rescuePlanForUser(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid);
+        return new Response(JSON.stringify({ ok: true, rescue_plan: plan }), { headers: CORS_HEADERS });
+      } catch (e) {
+        console.error("[rescue_plan] failed:", e instanceof Error ? e.message : e);
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
     }
 
     // gate: agent_turn وagent_turn_stream بيعدّوا على openChatCharge/withChargeSettlement جوه handleAgentTurn (الاستريم بينادي handleAgentTurn نفسه).

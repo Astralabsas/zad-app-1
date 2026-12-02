@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { buildRestaurantArrivalMessage, normalizeStoreCategory, placesMatchingArrival } from "./shared.ts";
 import { dealsAtPlace } from "./tasteDeals.ts";
+import { handleStoreArrival } from "./storeArrival.ts";
 
 // ZAD_PLAN ٤.١٨: «انت جنب المطعم» — عروضه السارية بس، ومن غير عرض مفيش رسالة.
 
@@ -36,4 +37,26 @@ Deno.test("restaurant message: the deal with its source and date, nothing at all
   assert(msg?.body.includes("وجبة ١+١ بـ25 بدل 40 لحد 2026-11-07 (حسابهم على إنستجرام)"));
   assert(msg?.body.includes("ممكن يكون خلص"));
   assertEquals(buildRestaurantArrivalMessage("البيك", []), null);
+});
+
+Deno.test("restaurant arrival message: a stored menu-site row sends nothing; a flyer row is said (E31-هـ)", async () => {
+  const run = async (deal: Record<string, unknown>) => {
+    const chain = (data: unknown): unknown =>
+      new Proxy({}, {
+        get(_t, prop) {
+          if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve({ data, error: null }).then(res);
+          if (prop === "maybeSingle") return () => chain(Array.isArray(data) ? data[0] ?? null : data);
+          if (prop === "insert") return () => chain({ id: "task-1" });
+          return () => chain(data);
+        },
+      });
+    const tables: Record<string, unknown[]> = { zad_users: [{ country: "EG" }], zad_deals: [deal] };
+    // deno-lint-ignore no-explicit-any
+    const sb = { from: (t: string) => chain(tables[t] ?? []), rpc: () => chain(null) } as any;
+    const res = await handleStoreArrival(sb, "u", { category: "restaurant", store_name: "كنتاكي" });
+    return await res.json() as { reason?: string; body?: string };
+  };
+  const kfc = row("كنتاكي", "بطاطس زنجر", 13, { source_url: "https://arabicmenu.net/kfc-egypt-menu" });
+  assertEquals((await run(kfc)).reason, "no_deal");
+  assert((await run({ ...kfc, source_kind: "flyer" })).body?.includes("بطاطس زنجر"));
 });
