@@ -11,6 +11,8 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 create schema if not exists auth;
 create table auth.users (id uuid primary key);
+-- سياسة RLS بتاعة 20261202230000 محتاجة الدالة موجودة.
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create table public.family_members (
   id uuid primary key default gen_random_uuid(), family_id uuid not null, user_id uuid, alias text, role text not null default 'member',
   member_kind text, created_at timestamptz not null default now());
