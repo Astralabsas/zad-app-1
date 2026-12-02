@@ -3,16 +3,16 @@
 **اقرا الملف ده وبس، وبعدين الملفات اللي في صف دفعتك.** ماتستكشفش المشروع، وماتقراش `CLAUDE_HISTORY.md` ولا `SESSION_LOG.md`.
 اللي تتعلمه ويفيد اللي بعدك ضيفه في «اللي اتعرف» تحت.
 
-## الفريق الحالي (٢٠٢٦-١٢-٠١) — المدير: الجلسة الرئيسية
-| العامل | الشغل | المكان | يكتب في |
-|---|---|---|---|
-| Sonnet A | F2 الرفيق وبار شي إن | worktree `.claude/worktrees/f2` (`feat/f2-companion-shein`) | `zad_flutter/` بس |
-| Sonnet B | F4 البوت: تنفيذ فوري + تراجع | worktree `.claude/worktrees/f4` (`feat/f4-bot-instant`) | `supabase/functions/` (وزرار التراجع لو لزم). قاعدة «ممنوع supabase» تحت مش عليه |
-| Haiku كشّاف | خريطة F3 (ملفات وسطور ومداخل وتستات) | قراية بس في `e25b3` | يرجّع النص للمدير |
-| Haiku مشغّل | هل الدمج مع `origin/main` نضيف + تشغيل التحقق | قراية وتشغيل بس في `e25b3` | يرجّع `EXIT=` |
+## الفريق الحالي (E26/E15، من ٢٠٢٦-١٢-٠١): ١ Sonnet + ٢ Haiku، المدير الجلسة الرئيسية
+| العامل | الشغل | المكان |
+|---|---|---|
+| Sonnet G | E26c كارت صالة البيت | `.claude/worktrees/e26c` (`feat/e26c-family-lounge`) |
+| Haiku كشّاف | خريطة E26a/E26b (الأنماط، `household_role`، ترتيب الرئيسية) | قراية بس في `f3`، يرجّع النص للمدير |
+| Haiku مشغّل | رسم الشاشات PNG محلياً (`screens_png_test`) وحصر المكسور | `f3`، من غير تعديل كود |
 
-- كل عامل: اقرا الملف ده وصفّك بس. ممنوع commit/push/merge/deploy، وممنوع أي كتابة على قاعدة الإنتاج. المدير هو اللي بيراجع ويكمّت ويرفع.
-- التقرير قصير: الملفات اللي اتغيرت، `EXIT=`، والناقص، وأي حاجة تتضاف في «اللي اتعرف».
+- قبل ما تبدأ: `E25_WIRING_AUDIT.md` (كل شاشة بتقرا منين) وقسم «اللي اتعرف». ماتعيدش الفحص ده.
+- الاستشارة عن طريق المدير: سؤالك أو اكتشافك يرجع في التقرير، والمدير يحطه هنا ويبعته للي محتاجه.
+- المساحة ضيقة: ممنوع أي بناء أو تنزيل. شوف `df -h /workspaces` لو حاجة وقعت.
 
 ## قواعد
 - مكوّنات مشتركة بس (`zad_flutter/lib/core/design/components/`): `ZadSheetHero`، `ZadEmptyState`، `ZadScene`، `zad_appear`، `zad_card`، و`ZadArt`/`ZadLottie`. مثال جاهز لنفس الشغل: `lib/features/family/presentation/family_art.dart` واستخدامه في `family_tabs.dart`.
@@ -168,3 +168,60 @@ F3 بعد F6.
 - E14 محتاج باب جديد: `modes_repository` :56-81، `memory_remote` :110 :150، `profile_controller` :151-195، `home_amazon_row:400` (`affiliate_clicks`).
 - E15 قرارات بتتحسب ومابترجعش في أي عرض: trend surge، restock alert، pharmacy shortage (`20261130140000:11`)، تنبيه الشريك. المرشح: `zad_view_pharmacy`/`pantry`/`money`. `zad_view_family_home` من غير قارئ.
 - موديولات `_shared/or` بدون مستدعي: basketMilp، memberWallets، weeklyPatterns، tripFamilyShare، trendSurgeRead، intentBatch، ventGuard، tripReport.
+- (F6) في التستات `ZadIdleMotion.loops = false` من `test/flutter_test_config.dart`: مشهد العالم وزادو واقفين، واللي بيختبر الحركة يشغّلها ويرجّعها بـ`addTearDown`. حركات زادو الذاتية دوال زمن في `shared/orb/presentation/orb_life.dart` (من غير `Timer`).
+## اللي اتعرف (F5)
+- أي مكان طلب ذكاء بيترفض للرصيد يستعمل `AdOrPremiumActions` (`shared/quota/presentation/`)، مش `WatchAdButton` لوحده. تستاته: لو `adsAllowedProvider` متثبت `false` ثبّت `kidsModeActiveProvider` كمان.
+- شاشة لعبة جديدة: `with AdFreePlay` (`shared/ads/application/play_hold.dart`) عشان مفيش إعلان ملء شاشة وهي مفتوحة.
+
+## قرارات المالك (٢٠٢٦-١٢-٠١، بعد الجولة التانية)
+- `ADMOB_APP_OPEN_UNIT` اتضاف في GitHub Secrets، والدمج في `main` اتطلب (PR #910).
+- الكريسماس ٢٥/١٢: للدول اللي بتحتفل بيه (أمريكا، أوروبا، لبنان…)، ومخفي في الخليج ومصر (رأس السنة والأعياد المحلية بس؛ كريسماس مصر القبطي الموجود زي ما هو).
+- صيانة العربية (E10): **مش مؤجلة** (قرار أحدث ٢٠٢٦-١٢-٠١: مفيش تأجيل لأي حاجة).
+- تاج أمازون السعودية `zad0b-21`: لسه مااتأكدش.
+
+## نتيجة F3 (مش مرفوعة)
+- الصفحة: `zad_flutter/lib/app/places_offers_screen.dart` (`PlacesOffersScreen`، الأقسام `places/offers/nearby`). المداخل: `ZadScreens.showMyPlaces` و`showOffersScreen` و`showNearbyStores`؛ لينك `deals` والدرج `deals` على قسم العروض. اتشال `NearbyDealsScreen` و`showNearbyDealsScreen` و`ZadSlots.dealsView/nearbyList`.
+- تست الصفحة وصورها: `ZAD_SCREENS=1 flutter test test/app/places_offers_screen_test.dart --update-goldens` (الناتج `build/screens/places_offers_*.png`).
+## نتيجة B8 (Sonnet F، ٢٠٢٦-١٢-٠١)
+- مفيش إيموجي في نصوص `lib/` ولا في ردود/إشعارات البوت والعقل. الرسايل الجديدة من غير إيموجي، وبادئة التنفيذ في البوت بقت `اتسجل: ` / `تنفذ: ` (و`botDialect.PREFIXES` بيطابقها)، وأسطر الإيصالات `• ` (عشان `voiceReply` يفضل مايقراهاش بصوت).
+- المتساب عن قصد: `food_emoji`، `pantry_categories`، أعلام `market.dart`، رموز الأطفال، تفاعلات شات العيلة، مفاتيح `achievements`، `tree_emoji` المتخزن (`tasbiha.stageEmoji` ورسمه بقى `ZadArt`)، قارئ `📊` القديم في `family_life`، regex المطابقة (`zadVoice`، `jokeFilter`، `checkInQuestion`، `videoLinks`، `voiceReply`)، برومبتات الموديل (`context.ts`، `chatTools`، برومبت `index.ts`)، علامة `✓` و`↔` النصية. إيموجي المايجريشنز (دوال SQL بتبعت إشعارات) لسه موجود: محتاج مايجريشن.
+- برومبت النبرة (`persona.ts`) وعنوان اللحظة (`voiceMoments`) بقوا «من غير إيموجي».
+
+## B7: الشاشات اللي كان تحميلها دوّارة سادة (بالـgrep)
+- اتلمّعت بـ`ZadArtLoading`: `documents_screen`، `memory_graph_screen`، `family_screen` (موضعين)، `maintenance_screen`، `tasbiha_screen`، `companion_studio_screen`، `prices_screen`، `appointments_screen`، `statement_steps`، `achievements_screen`.
+- فاضل: ديالوجين الانتظار في `profile_screen` (:370 :436)، و`offers_screen` :147 و`nearby/deals_view` :95 (صفحة F3). الدوّارات الصغيرة جوه الزراير مقصودة.
+- التصنيف ده لدوّارة التحميل بس؛ حالات الفاضي/الخطأ السادة مااتحصرتش.
+
+## صور الشاشات (محلي، ٢٠٢٦-١٢-٠١)
+- من `zad_flutter/`: `flutter test test/visual/screens_png_test.dart --run-skipped --update-goldens`، الناتج `test/visual/out/` (مش متتبع).
+- الإطارات السودا حوالين الزراير كانت من رسم ظلال التست مش من التطبيق (`debugDisableShadows`، اتقفلت في التست).
+- مرشح للمراجعة: بيتي رسمة السلة مقصوصة من اليمين؛ عيلتي دايرة التنبيه فوق رأس المشهد؛ الترحيب خط أخضر صغير فوق شمال.
+- مقصود: زادين في الرئيسية (طلب المالك «الاتنين»)، والرفيق بيعوم وبيتسحب، فتغطية فقاعته للكارت مؤقتة.
+
+## خريطة E26a (من الكشّاف)
+- CHECK والأسماء: `20261128120000_household_traits.sql:11` و`zad_intent_trait` :46 (مايجريشن جديد يوسّع الاتنين). آخر `zad_commit_intent`: `20261128150000:8`.
+- `trait.*` **مش** في قايمة غلاف الموبايل `zad_commit_my_intent` (آخر تعريف `20261130100000:257`): لازم تتضاف عشان التعريف يكتبها.
+- TS: `zad-brain/commitIntent.ts:174` نص `invalid_trait`. تست: `sql/tests/household_traits_test.sql` (و`edge-functions.yml:348`).
+- Flutter: `introduce_yourself_screen.dart` :90 :254، `customer_profile.dart:19` (`ProfileOptions.roles`)، `profile_sheet.dart:157`. تست `introduce_yourself_test.dart`.
+
+## خريطة E26b
+- `home_screen.dart`: الترتيب :139-175، «شوف أكتر» `_more` :208-281. تست الترتيب `home_screen_test.dart:542-592`.
+- `zad_view_home` (`20261128190000:216-248`) مابترجعش دور ولا أنماط: الترتيب لازم ييجي من السيرفر في نفس العرض.
+
+## E27 عيلتي وعقل زاد (طلب المالك ٢٠٢٦-١٢-٠١)
+**الفايب:** نفس العوالم الموجودة بالظبط، مش تصميم جديد: مشهد مرسوم فوق (`FamilyScene` / `ZadScene` / `ZadArt`)، عنوان كبير يمين وسطر ملوّن تحته، كروت `ZadWorldCard` بيضا، صف «متصلة بـ» تحت. الشخصيات من `CompanionOrb` (`CompanionPersona`/`CompanionOutfit`). مرجع شكل: `test/visual/out/13_family.png` و`worlds/brain_hub.png` و`worlds/tasbiha.png` (اترسموا محلياً).
+**المرجع للفكرة بس (مش للشكل):** https://claude.ai/artifact/B2SQHgSwDNyFuNGshZ1PEm
+
+### E27a عيلتي (worktree `.claude/worktrees/family-ui`، `feat/e27-family-world`)
+المشكلة: الصفحة مكدسة (٧ تبويبات chips فوق بعض + كارت دعوة/مشاركة/طوارئ + الشات واخد الصفحة).
+- فوق: `FamilyScene` زي ما هو، وجواه أو تحته مباشرة صف «ستوري» لأفراد البيت (من `familyRosterProvider` اللي بيقرا `zad_view_family_roster`): أفاتار كبير، حلقة حواليه، نقطة أونلاين من `last_seen_at` بنفس قواعد `rosterIsOnline`، الاسم. لمسة = بروفايل الفرد. آخر دايرة «+» = إضافة فرد (نفس حوار الدعوة الحالي لحد ما E27c).
+- تحته كارت صالة البيت (`FamilyLoungeCard`، موجود).
+- الشات يبقى **صفحة كاملة لوحدها** (route) من كارت «شات العيلة» فيه آخر رسالة وعدد اللي مااتقراش؛ مش تبويب. نفس `family_chat_tab` جوا الصفحة، أنضف: الهيدر فيه أفاتارات الموجودين و«بيكتب»، والإضافات (صورة/تصويت/طلب/مهمة) ورا زرار + واحد.
+- باقي التبويبات (المهام، البقالة، التسبيح، الأهداف، التقارير…) تبقى شبكة بلاطات عوالم مرسومة (`ZadArt.icon` + اسم + رقم صغير لو موجود) بتفتح كل قسم كصفحة. مفيش chips row.
+- الدعوة/المشاركة/الطوارئ: الطوارئ زرار واضح في الهيدر؛ الدعوة في دايرة +؛ المشاركة جوا شيت الإضافة.
+- مفيش منطق في Dart، مفيش تغيير سيرفر. وضع الطفل: من غير فلوس زي دلوقتي.
+- تستات الشاشة القديمة اللي بتدوّر على chips/tab تتعدّل لنفس السلوك الجديد. أضف `family_world_visual_test` (٣٦٠×٦٤٠ ×١٫٣) و**حدّث `test/visual/screens_png_test.dart`** عشان الصور (13_family و13b) تطلع بالشكل الجديد + صورة للشات.
+
+### E27b بروفايل الفرد زي إنستجرام + تقرير المسؤول + إضافة احترافية (بعد E27a)
+### E27c السيرفر: اللي يضيف يبقى المسؤول (الدعوة تشيل الداعي ونوع الفرد)
+### E27d عقل زاد: **مايتغيرش**، يتزاد عليه بنفس العالم الداكن: أفراد العيلة كعُقد حوالين زادو في الخريطة، «اتعلّمت الأسبوع ده»، قرارات بتراجع، المعمل (محاكاة الصمود + أرخص سلة + توزيع المهام) من الموجود في السيرفر.

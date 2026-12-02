@@ -135,7 +135,7 @@ void main() {
     final memory = _Memory(null);
     final steps = _Steps();
     tester.view
-      ..physicalSize = const Size(1080, 3600)
+      ..physicalSize = const Size(1080, 4400)
       ..devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -197,7 +197,7 @@ void main() {
   Future<_Memory> pumpIntro(WidgetTester tester, {Locale? locale}) async {
     final memory = _Memory(null);
     tester.view
-      ..physicalSize = const Size(1080, 3600)
+      ..physicalSize = const Size(1080, 4400)
       ..devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

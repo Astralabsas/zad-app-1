@@ -122,12 +122,12 @@ export async function closeDayIgnored(sb: SupabaseClient, userId: string): Promi
 }
 
 /** صيغ «اقفل يومك» — بتلف بالتاريخ. كلها نفس السؤال: فيه صرف كاش ماشفتوش؟ */
-export const CLOSE_DAY_TITLES: readonly string[] = ["🌙 اقفل يومك", "🌙 قبل ما تنام", "🌙 آخر اليوم", "🌙 يومك خلص؟"];
+export const CLOSE_DAY_TITLES: readonly string[] = ["اقفل يومك", "قبل ما تنام", "آخر اليوم", "يومك خلص؟"];
 export const CLOSE_DAY_EMPTY: readonly string[] = [
   "النهارده ماشفتش ولا مصروف. صرفت حاجة كاش؟",
   "يوم هادي على الفلوس — ولا فيه حاجة اتدفعت كاش ومعرفتهاش؟",
   "مفيش ولا جنيه عدّى عليا النهارده. لو دفعت حاجة بإيدك قولّي أسجلها.",
-  "لو النهارده فعلاً من غير صرف يبقى برافو عليك 👏 — ولو فيه كاش قولّي.",
+  "لو النهارده فعلاً من غير صرف يبقى برافو عليك — ولو فيه كاش قولّي.",
   "قبل ما اليوم يقفل: فيه أي حاجة اتشرت كاش النهارده؟",
 ];
 export const CLOSE_DAY_SEEN_OPEN: readonly string[] = ["النهارده شفت", "اللي عدّى عليا النهارده", "سجلتلك النهارده", "يومك فيه"];
@@ -521,12 +521,12 @@ export function occasionLine(raw: unknown): { line: string; own: boolean } {
   const birthday = o.occasion !== "anniversary";
   if (o.in_days === 0 && !name) {
     return birthday
-      ? { line: "كل سنة وإنت طيب! 🎂 النهارده عيد ميلادك، يارب سنة حلوة عليك.", own: true }
-      : { line: "كل سنة وإنتو طيبين! 💍 النهارده ذكرى جوازكم.", own: false };
+      ? { line: "كل سنة وإنت طيب! النهارده عيد ميلادك، يارب سنة حلوة عليك.", own: true }
+      : { line: "كل سنة وإنتو طيبين! النهارده ذكرى جوازكم.", own: false };
   }
   const what = birthday ? `عيد ميلاد ${name || "حد عزيز"}` : `ذكرى جواز ${name}`;
   return o.in_days === 0
-    ? { line: `النهارده ${what} 🎂 — ماتنساش تتصل تهنّي.`, own: false }
+    ? { line: `النهارده ${what} — ماتنساش تتصل تهنّي.`, own: false }
     : { line: `فاضل ٣ أيام على ${what}${o.md ? ` (${occasionDateLabel(o.md)})` : ""}.`, own: false };
 }
 
@@ -536,12 +536,12 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
   switch (moment) {
     case RAIN_SOON_MOMENT: {
       const line = str((facts.rain as { line?: unknown } | undefined)?.line, 300) || "فيه احتمال مطر في الساعات الجاية — لو نازل خد شمسية.";
-      return { title: "🌧️ احتمال مطر", text: line, speech: "" };
+      return { title: "احتمال مطر", text: line, speech: "" };
     }
     case "weather_alert": {
       // weatherDrift.ts (ZAD_WEATHER_ALERTS): السطر والرقم من رد Open-Meteo، بيتسجل وقت الفحص.
       const a = facts.alert as { kind?: unknown; line?: unknown } | undefined;
-      const title = a?.kind === "heat" ? "🌡️ حر شديد" : a?.kind === "cold" ? "🥶 برد شديد" : "🌧️ احتمال مطر";
+      const title = a?.kind === "heat" ? "حر شديد" : a?.kind === "cold" ? "برد شديد" : "احتمال مطر";
       return { title, text: str(a?.line, 300) || "الجو هيتغير في الساعات الجاية — خد بالك.", speech: "" };
     }
     case "dose_due": {
@@ -549,20 +549,20 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const schedule = str(facts.schedule_text, 200);
       if (schedule) {
         return {
-          title: `💊 ميعاد ${item}`,
+          title: `ميعاد ${item}`,
           text: `مواعيد أدويتك دلوقتي: ${schedule} — دوس "خدته" لما تاخدهم.`,
           speech: `ميعاد ${item} جه. يلا خدهم، وقولّي لما تخلص.`,
         };
       }
       return {
-        title: `💊 ميعاد ${item}`,
+        title: `ميعاد ${item}`,
         text: `ميعاد ${item} دلوقتي${at ? ` (الساعة ${at})` : ""} — خده ودوس "خدته".`,
         speech: `ميعاد ${item} جه. يلا خده دلوقتي، وقولّي لما تخلص.`,
       };
     }
     case "dose_nudge":
       return {
-        title: `💊 لسه ماخدتش ${item}؟`,
+        title: `لسه ماخدتش ${item}؟`,
         text: `ميعاد ${item}${at ? ` كان الساعة ${at}` : ""} — لما تاخده دوس "خدته" عشان أطمن عليك.`,
         speech: "",
       };
@@ -570,7 +570,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const who = str(facts.member_alias, 40) || "فرد من العيلة";
       const again = facts.again === true;
       return {
-        title: `💊 ${who} فاتته جرعة ${item}`,
+        title: `${who} فاتته جرعة ${item}`,
         text: `${again ? "تاني جرعة تفوت النهارده: " : ""}${who} ماسجلش إنه خد ${item}${at ? ` بتاعة ${at}` : ""}. اطمن عليه.`,
         speech: `${who} لسه ماخدش ${item}${at ? ` بتاعة ${at}` : ""}. ممكن تكلمه تطمن عليه؟`,
       };
@@ -579,7 +579,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const who = str(facts.patient_name, 40) || "فرد من العيلة";
       const med = str(facts.medicine_name, 60) || "الدوا";
       return {
-        title: `💊 ${who} فوّت جرعة ${med}`,
+        title: `${who} فوّت جرعة ${med}`,
         text: `${who} فوّت جرعة ${med}. اطمن عليه.`,
         speech: `${who} فوّت جرعة ${med}. ممكن تكلمه تطمن عليه؟`,
       };
@@ -587,7 +587,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     case "travel_arrived": {
       const where = str(facts.country_name, 40) || (facts.country ? countryNameAr(facts.country) : "") || "هناك";
       return {
-        title: `✈️ حمد الله على السلامة في ${where}`,
+        title: `حمد الله على السلامة في ${where}`,
         text: `شكلك وصلت ${where}! لو عايز، أرشحلك سوبرماركت أو أماكن قريبة فيها اللي بتحبه — قولّي بس.`,
         speech: `حمد الله على السلامة! شكلك وصلت ${where}. عايزني أرشحلك أماكن قريبة فيها الحاجات اللي بتحبها؟`,
       };
@@ -600,25 +600,25 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const at = time ? ` الساعة ${time}` : "";
       return moment === "family_zone_exit"
         ? {
-          title: `📍 ${who} خرج من ${zone}`,
+          title: `${who} خرج من ${zone}`,
           text: `${who} خرج من «${zone}»${at}. لو مش متوقع، كلّمه تطمن عليه.`,
           speech: `${who} خرج من ${zone}${at}. ممكن تكلمه تطمن عليه؟`,
         }
         : {
-          title: `📍 ${who} رجع ${zone}`,
+          title: `${who} رجع ${zone}`,
           text: `${who} رجع «${zone}»${at}.`,
           speech: `اطمن، ${who} رجع ${zone}${at}.`,
         };
     }
     case "dose_missed":
       return {
-        title: `💊 ${item} لسه مستنيك`,
+        title: `${item} لسه مستنيك`,
         text: `عدّت ساعة على ميعاد ${item} ومسجلتش إنك خدته. خده دلوقتي ودوس "خدته".`,
         speech: `إيه ده؟ عدّت ساعة ولسه ماخدتش ${item}؟ كده برضه؟ يلا خده دلوقتي عشان خاطري، وقولي لما تخلص.`,
       };
     case "dose_missed_again":
       return {
-        title: `💊 تاني ${item} فات`,
+        title: `تاني ${item} فات`,
         text: `دي تاني جرعة تفوت النهارده. صحتك أهم حاجة — خد ${item} دلوقتي.`,
         speech: `أنا زعلانة بجد… دي تاني مرة النهارده تنسى ${item}. صحتك تهمني أوي. خده دلوقتي، ماشي؟`,
       };
@@ -628,7 +628,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const mins = typeof facts.minutes_left === "number" ? facts.minutes_left : null;
       const when = at ? `الساعة ${at}` : "قريب";
       return {
-        title: `⏰ ${title} ${when}`,
+        title: `${title} ${when}`,
         text: mins === 0
           ? `ميعاد «${title}» دلوقتي${place ? ` في ${place}` : ""}.`
           : `فاضل${mins !== null ? ` ${mins} دقيقة` : " شوية"} على «${title}»${place ? ` في ${place}` : ""}.`,
@@ -645,7 +645,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         : Array.isArray(facts.stores) && facts.stores.length ? String(facts.stores[0]) : "";
       const amount = `${Math.round(total)}${currency ? ` ${currency}` : ""}`;
       return {
-        title: "🏠 رجعت بالسلامة",
+        title: "رجعت بالسلامة",
         text: `صرفت ${amount} وإنت برّه${where ? ` (أكتر حاجة في ${where})` : ""}.`,
         speech: `رجعت أخيرًا! وحشتني. روحت فين بقى؟ أنا شايفة إنك صرفت ${amount}${where ? ` في ${where}` : ""}… كان يستاهل؟`,
       };
@@ -653,21 +653,21 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     case "challenge_milestone": {
       const streak = Number(facts.streak) || 0;
       return {
-        title: `🔥 ${streak} يوم ورا بعض!`,
+        title: `${streak} يوم ورا بعض!`,
         text: `كمّلت ${streak} يوم تحت سقفك في تحدي التوفير (اليوم ${Number(facts.day) || streak} من ${Number(facts.length_days) || 30}).`,
         speech: `يا سلام! ${streak} يوم ورا بعض تحت السقف! أنا فخورة بيك بجد، كمّل كده ماتوقفش.`,
       };
     }
     case "challenge_completed":
       return {
-        title: "🏆 خلّصت التحدي!",
+        title: "خلّصت التحدي!",
         text: `كسبت ${Number(facts.days_won) || 0} يوم من ${Number(facts.length_days) || 30}، وأطول سلسلة ${Number(facts.best_streak) || 0} يوم.`,
         speech: "مبروووك! خلّصت التحدي كله! أنا مش مصدقة، إنت بطل بجد. نعمل تحدي جديد؟",
       };
     case "challenge_streak_broken": {
       const cur = str(facts.currency, 10);
       return {
-        title: "💔 السلسلة اتقطعت",
+        title: "السلسلة اتقطعت",
         text: `امبارح صرفت ${Math.round(Number(facts.yesterday_spent) || 0)}${cur ? ` ${cur}` : ""} والسقف ${Math.round(Number(facts.daily_cap) || 0)}. النهارده يوم جديد.`,
         speech: `كنت ماشي ${Number(facts.broken_streak) || 0} يوم حلوين… وامبارح عدّيت السقف. زعلت شوية، بس مش مشكلة، النهارده نبدأ سلسلة جديدة سوا.`,
       };
@@ -684,7 +684,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const lines = [
         `صرفت ${money(facts.spent)} الأسبوع ده${last > 0 ? ` (اللي فات ${money(last)})` : ""}.`,
         tops[0]?.name ? `أغلبها راح على ${str(tops[0].name, 40)}: ${money(tops[0].amount)}.` : "",
-        saved > 0 ? `وفّرت ${money(saved)} عن الأسبوع اللي فات 👏` : "",
+        saved > 0 ? `وفّرت ${money(saved)} عن الأسبوع اللي فات` : "",
         wasted.length ? `اتهدر: ${wasted.slice(0, 3).join("، ")}.` : "",
         moment === "weekly_money_reproach" ? "الأسبوع الجاي: حدد سقف يومي والتزم بيه." : "",
       ].filter(Boolean);
@@ -694,7 +694,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         : moment === "weekly_money_reproach"
           ? `بص بقى، لازم نتكلم شوية. الأسبوع ده صرفت ${money(facts.spent)}${top ? `، وأغلبها على ${top}` : ""}${wasted.length ? `، وكمان ${wasted[0]} اتهدر` : ""}. يعني كده؟ الأسبوع الجاي هنظبطها سوا، ماشي؟`
           : `ده أسبوعك يا صاحبي: صرفت ${money(facts.spent)}${top ? `، أغلبها على ${top}` : ""}. خلينا نبص على الأسبوع الجاي سوا.`;
-      return { title: "💸 فين راحت فلوسك الأسبوع ده؟", text: lines.join("\n"), speech };
+      return { title: "فين راحت فلوسك الأسبوع ده؟", text: lines.join("\n"), speech };
     }
     case MONTHLY_STORY_MOMENT: {
       const cur = str(facts.currency, 10);
@@ -714,7 +714,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         "الشهر الجاي: نبص على أكبر فئة سوا.",
       ].filter(Boolean);
       return {
-        title: "📖 حكاية البيت الشهر اللي فات",
+        title: "حكاية البيت الشهر اللي فات",
         text: lines.join("\n"),
         speech: `ده شهرك يا صاحبي: صرفت ${money(facts.spent)}${top ? `، أغلبها على ${top}` : ""}. خلينا نبدأ الشهر الجديد سوا.`,
       };
@@ -723,7 +723,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const mins = Math.round(Number(facts.minutes_to_iftar) || 20);
       const list = Array.isArray(facts.shopping_preview) ? (facts.shopping_preview as unknown[]).map((x) => str(x, 30)).filter(Boolean) : [];
       return {
-        title: `🌙 فاضل ${mins} دقيقة على الفطار`,
+        title: `فاضل ${mins} دقيقة على الفطار`,
         text: list.length ? `تقبّل الله. لو ناقص حاجة للفطار: ${list.slice(0, 3).join("، ")}.` : "تقبّل الله صيامك. ابدأ بتمرة ومية.",
         speech: `تقبّل الله يا حبيبي. فاضل ${mins} دقيقة بس على المغرب، اصبر شوية، وابدأ بتمرة ومية.`,
       };
@@ -735,20 +735,20 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const amount = `${Math.round(Number(h.amount) || 0)}${cur ? ` ${cur}` : ""}`;
       if (h.kind === "snacks") {
         return {
-          title: "🍫 إيه الحلاوة دي؟",
+          title: "إيه الحلاوة دي؟",
           text: `${Number(h.count) || 0} سناكس في الفاتورة (${amount}).`,
           speech: `استنى… ${Number(h.count) || 0} سناكس؟ ده سهرة ولا إيه؟ طيب بس ماتنساش تعزمني.`,
         };
       }
       if (h.kind === "repeat") {
         return {
-          title: `🛒 ${Number(h.count) || 0} ${item}!`,
+          title: `${Number(h.count) || 0} ${item}!`,
           text: `جبت ${Number(h.count) || 0} من ${item} (${amount}).`,
           speech: `${Number(h.count) || 0} ${item}؟ إنت بتجهّز لحرب ولا إيه؟ ماشي، أنا هفكّرك قبل ما يخلصوا.`,
         };
       }
       return {
-        title: "🧾 الفاتورة اتسجلت",
+        title: "الفاتورة اتسجلت",
         text: `أغلى حاجة كانت ${item}: ${amount}.`,
         speech: `سجّلت الفاتورة! أغلى حاجة فيها كانت ${item}… يا ترى كانت تستاهل؟`,
       };
@@ -759,7 +759,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const count = Number(facts.list_count) || 0;
       const why = facts.reason === "broke" ? "وضع الطوارئ" : facts.reason === "challenge" ? "تحدي التوفير" : "الميزانية";
       return {
-        title: "🛒 افتكر اتفاقنا",
+        title: "افتكر اتفاقنا",
         text: `إنت في «${str(facts.store_name, 60) || "منطقة تسوق"}» — ${why}${cap ? `: سقف النهارده ${cap}` : ""}.${count ? ` القايمة فيها ${count} حاجة بس.` : ""}`,
         speech: `استنى استنى! افتكر إننا متفقين نوفّر${facts.reason === "challenge" ? " عشان التحدي" : ""}. ماتشتريش غير اللي في القايمة، ماشي؟`,
       };
@@ -769,7 +769,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const notes = Array.isArray(facts.notes) ? (facts.notes as unknown[]).map((n) => str(n, 120)).filter(Boolean) : [];
       const list = notes.slice(0, 3).join("، و");
       return {
-        title: "📌 افتكرت حاجة!",
+        title: "افتكرت حاجة!",
         text: list ? `إنت جنب «${store}» — كنت قايللي أفكّرك: ${list}.` : `إنت جنب «${store}» — كان عندك حاجة عايز تفتكرها هنا.`,
         speech: list
           ? `استنى استنى! إنت جنب ${store} دلوقتي، مش كنت قايللي أفكّرك ${list}؟ ماتمشيش من غيرها!`
@@ -821,7 +821,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           (dealFact.stock ? "، والميزانية مرتاحة فممكن تخزّن منه" : "") + "."
         : "";
       return {
-        title: occasion.own ? "🎂 كل سنة وإنت طيب" : alert ? "⛈️ صباح الخير — خلي بالك من الجو" : "☀️ صباح الخير",
+        title: occasion.own ? "كل سنة وإنت طيب" : alert ? "صباح الخير — خلي بالك من الجو" : "صباح الخير",
         text: (occasion.line ? `${occasion.line} ` : "") +
           (alert ? `${alert} ` : "") +
           (lines.length ? `صباح الخير! ${lines.join("، ")}.` : occasion.line || alert ? "" : "صباح الخير! يومك سعيد، وأنا معاك لو احتجت حاجة.") +
@@ -837,13 +837,13 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     case "fact_checkin": {
       // P3.1 (ZAD_FACT_INFERENCE): سؤال تأكيد حقيقة مستنتجة، النص جاهز من factQuestionText (القيمة من حقيقة مسجلة).
-      return { title: "💬 سؤال صغير", text: str(facts.question, 300), speech: "" };
+      return { title: "سؤال صغير", text: str(facts.question, 300), speech: "" };
     }
     case "newcomer_question": {
       const ask = str(facts.daily_question, 120);
       const name = str(facts.customer_name, 40);
       return {
-        title: "💬 سؤال صغير",
+        title: "سؤال صغير",
         text: ask,
         speech: `${name ? `${name}، ` : ""}سؤال صغير عشان أظبطلك حاجتك: ${ask}`,
       };
@@ -863,7 +863,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         : bag ? bag
         : med ? (medFor ? `وأول ما تصحى فكّر ${medFor} بـ${med}` : `وأول ما تصحى خد ${med}`) : "";
       return {
-        title: "🌙 تصبح على خير",
+        title: "تصبح على خير",
         text: `تصبح على خير${name ? ` يا ${name}` : ""}${reminder ? ` — ${reminder}` : ""}.`,
         speech: `تصبح على خير${name ? ` يا ${name}` : ""}… نام كويس وارتاح، وأحلام سعيدة. ${reminder ? `${reminder}. ` : ""}أنا مستنياك الصبح.`,
       };
@@ -883,7 +883,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         ? `\nوعندك ${names.join(" و")} يكفوا ${minDays} يوم على الأقل، فركّز في الشرا على الطازة.`
         : "";
       return {
-        title: "💰 ده المرتب؟",
+        title: "ده المرتب؟",
         text: `نزلّك ${amount}${cur ? ` ${cur}` : ""}. لو ده المرتب، ${cycle}${stock}`,
         speech: "",
       };
@@ -909,7 +909,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       // «زاد يسأل عليك» (ZAD_PLAN ١٠.١٢) لو الموديل ماردش: سؤال من غير لوم، والتانية آخر مرة من غير ما تتقال كتهديد.
       const second = Number(facts.step) >= 2;
       return {
-        title: second ? "💛 لسه فاكرك" : "💛 وحشتني",
+        title: second ? "لسه فاكرك" : "وحشتني",
         text: second
           ? "بقالك فترة مش هنا، وأنا لسه فاكرك. لو حابب تكمّل معايا، رسالة واحدة منك كفاية."
           : "بقالي كام يوم ماسمعتش منك — إنت كويس؟ طمّني عليك بكلمة.",
@@ -921,7 +921,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     case "tasbiha_reminder": {
       const streak = typeof facts.streak_days === "number" ? facts.streak_days : 0;
       return {
-        title: "🌱 سبّحت النهارده؟",
+        title: "سبّحت النهارده؟",
         text: streak > 1 ? `سلسلتك ${streak} يوم — ماتقطعهاش، سبّح شوية ونمّي شجرتك.` : "شجرتك مستنياك — سبّح شوية ونمّيها.",
         speech: streak > 1
           ? `هاي! سبّحت النهارده ولا لسه؟ إنت ماشي ${streak} يوم ورا بعض، ماتقطعهاش عليا دلوقتي!`
@@ -930,7 +930,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     default:
       return {
-        title: "💬 زاد",
+        title: "زاد",
         text: str(facts.text, 400) || "زاد عايزة تقولك حاجة.",
         speech: str(facts.text, 320),
       };
@@ -990,7 +990,7 @@ export function buildMomentPrompt(
         `\nالأنسب لو مش متأكدة: ${fallbackEmotion}. الكلام نفسه لازم يطابق الإحساس اللي اخترتيه — ماتبقيش زعلانة في لحظة مالهاش سبب زعل.`
       : `الإحساس المطلوب في اللحظة دي: ${fallbackEmotion} — ${directions[fallbackEmotion]}`,
     "اكتبي رد JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:",
-    '{"title": "عنوان إشعار قصير فيه إيموجي واحد", "text": "نص الإشعار المكتوب، جملة أو اتنين، واضح ومفيد", "emotion": "' + range.join("|") + '", "speech": "' +
+    '{"title": "عنوان إشعار قصير من غير إيموجي", "text": "نص الإشعار المكتوب، جملة أو اتنين، واضح ومفيد", "emotion": "' + range.join("|") + '", "speech": "' +
       (voice
         ? 'الكلام اللي هيتقال بصوتك: جملتين أو تلاتة بلهجة العميل، طبيعي جدًا كأنك بتكلميه على التليفون، من غير إيموجي ولا أرقام بالأرقام"}'
         : '"}'),
@@ -1215,8 +1215,8 @@ export interface VoiceMomentDeps {
  */
 export function genericDoseInApp(moment: string): { title: string; text: string } {
   return moment === "family_dose_missed" || moment === "guardian_dose_missed"
-    ? { title: "💊 جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
-    : { title: "💊 موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
+    ? { title: "جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
+    : { title: "موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
 }
 
 /** صف واحد في التطبيق للحظة (الصف بيتحدد بـdedupe_key، فتكرار المحاولة مابيكرّرش). الفشل هنا مابيكسرش اللحظة. */

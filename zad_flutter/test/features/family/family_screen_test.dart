@@ -11,7 +11,9 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
+import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
@@ -83,7 +85,14 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  Future<void> pump(WidgetTester tester, FamilyStatus status) async {
+  Future<void> pump(
+    WidgetTester tester,
+    FamilyStatus status, {
+    Widget home = const FamilySectionScreen(
+      section: FamilySection.members,
+      showFinancials: true,
+    ),
+  }) async {
     fake = _Family(FamilyView(status: status, userId: 'me'));
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -102,11 +111,7 @@ void main() {
             data: MediaQuery.of(context).copyWith(disableAnimations: true),
             child: child!,
           ),
-          home: const Directionality(
-            textDirection: TextDirection.rtl,
-            // The members tab: the chat tab would open a realtime channel.
-            child: FamilyScreen(initialTab: 2),
-          ),
+          home: Directionality(textDirection: TextDirection.rtl, child: home),
         ),
       ),
     );
@@ -124,7 +129,7 @@ void main() {
   testWidgets(
     'no family: start one, or join once a code is typed — the name is optional',
     (tester) async {
-      await pump(tester, const NoFamily());
+      await pump(tester, const NoFamily(), home: const FamilyScreen());
 
       expect(find.text('إنشاء عائلة جديدة كمدير (Admin)'), findsOneWidget);
       final join = find.ancestor(
@@ -151,7 +156,6 @@ void main() {
   testWidgets('an admin does not manage their own row', (tester) async {
     await pump(tester, InFamily(_family(myRole: 'admin')));
 
-    expect(find.text('عيلة بابا'), findsOneWidget);
     expect(find.text('مدير'), findsOneWidget);
     expect(find.text('ابن/ابنة'), findsOneWidget);
 
@@ -167,7 +171,6 @@ void main() {
   ) async {
     await pump(tester, InFamily(_family(myRole: 'member')));
 
-    expect(find.text('عيلتي'), findsOneWidget, reason: 'no admin to name it');
     expect(find.textContaining('ZAD-'), findsNothing);
 
     await tester.tap(find.text('سارة'));
@@ -184,6 +187,12 @@ void main() {
 
     await tester.tap(find.text('سارة'));
     await tester.pumpAndSettle();
+    // The profile header is taller now, so the role choices sit further down.
+    await tester.scrollUntilVisible(
+      find.text('الدور في العيلة'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('الدور في العيلة'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('شيله من العيلة'),
@@ -213,10 +222,11 @@ void main() {
   });
 
   testWidgets('the chat tools sit behind one named door', (tester) async {
-    await pump(tester, InFamily(_family(myRole: 'admin')));
-
-    await tester.tap(find.text('الشات'));
-    await tester.pumpAndSettle();
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'admin')),
+      home: const FamilyChatScreen(),
+    );
     // The fake server's refusal sits over the composer as a snack bar.
     ScaffoldMessenger.of(tester.element(find.byTooltip('أدوات الشات')))
         .removeCurrentSnackBar();
@@ -236,9 +246,12 @@ void main() {
   });
 
   testWidgets('the empty chat fits a short screen', (tester) async {
-    await pump(tester, InFamily(_family(myRole: 'admin')));
+    await pump(
+      tester,
+      InFamily(_family(myRole: 'admin')),
+      home: const FamilyChatScreen(),
+    );
     await tester.binding.setSurfaceSize(const Size(400, 560));
-    await tester.tap(find.text('الشات'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await unmount(tester);

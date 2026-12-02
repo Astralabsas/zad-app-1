@@ -1,6 +1,6 @@
-/// The App Open ad: one when the customer comes back after four hours or
-/// more away (ZAD_PLAN ١٠.٣ د) — a return, the moment AdMob built this
-/// format for, never in the middle of a task.
+/// The App Open ad: one when the customer comes back after half an hour or
+/// more away (ZAD_PLAN ١٠.٣ د; owner 1/12) — a return, the moment AdMob built
+/// this format for, never in the middle of a task.
 ///
 /// No ad unless every rule allows:
 ///   * the build has an App Open unit (`ADMOB_APP_OPEN_UNIT`; empty = off);
@@ -24,17 +24,28 @@ import 'package:hive_ce/hive.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/app_open_ads.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 
 /// When a return carries an App Open ad. Pure.
 abstract final class AppOpenRule {
   /// Away at least this long.
-  static const Duration minAbsence = Duration(hours: 4);
+  static const Duration minAbsence = Duration(minutes: 30);
 
-  /// Whether a return at [now], the app having left at [leftAt], qualifies.
-  static bool qualifies({required DateTime? leftAt, required DateTime now}) =>
-      leftAt != null && now.difference(leftAt) >= minAbsence;
+  /// The most in one day of the phone's calendar.
+  static const int perDay = 4;
+
+  /// Whether a return at [now], the app having left at [leftAt] and
+  /// [shownToday] ads already shown today, qualifies.
+  static bool qualifies({
+    required DateTime? leftAt,
+    required DateTime now,
+    int shownToday = 0,
+  }) =>
+      leftAt != null &&
+      shownToday < perDay &&
+      now.difference(leftAt) >= minAbsence;
 }
 
 /// Watches the app go and come back.
@@ -51,6 +62,17 @@ class AppOpen with WidgetsBindingObserver {
   bool _busy = false;
 
   static const String _leftKey = 'ads_open_left';
+  static const String _dayKey = 'ads_open_day';
+
+  /// How many showed on [now]'s local day; stored as «yyyy-mm-dd:n».
+  static int _shownOn(Box<String> box, DateTime now) {
+    final parts = (box.get(_dayKey) ?? '').split(':');
+    if (parts.length != 2 || parts.first != _day(now)) return 0;
+    return int.tryParse(parts.last) ?? 0;
+  }
+
+  static String _day(DateTime now) =>
+      now.toLocal().toIso8601String().substring(0, 10);
 
   Box<String>? get _boxOrNull {
     try {
@@ -90,9 +112,15 @@ class AppOpen with WidgetsBindingObserver {
     // before it goes to the background again. A first run has no stamp.
     final hadStamp = box.get(_leftKey) != null;
     unawaited(box.put(_leftKey, '${now.millisecondsSinceEpoch}'));
-    if (!hadStamp || !AppOpenRule.qualifies(leftAt: leftAt, now: now)) {
+    if (!hadStamp ||
+        !AppOpenRule.qualifies(
+          leftAt: leftAt,
+          now: now,
+          shownToday: _shownOn(box, now),
+        )) {
       return false;
     }
+    if (_ref.read(playHoldProvider).playing) return false;
     final ads = _ref.read(appOpenAdsProvider);
     if (!ads.configured || !_ref.read(adsAllowedProvider)) return false;
     _busy = true;
@@ -100,7 +128,10 @@ class AppOpen with WidgetsBindingObserver {
       if (!await _planCarriesAds()) return false;
       if (!_ref.read(adsAllowedProvider)) return false;
       final shown = await ads.loadAndShow();
-      if (shown) _ref.read(interstitialsProvider).rewardedShown();
+      if (shown) {
+        unawaited(box.put(_dayKey, '${_day(now)}:${_shownOn(box, now) + 1}'));
+        _ref.read(interstitialsProvider).rewardedShown();
+      }
       return shown;
     } finally {
       _busy = false;

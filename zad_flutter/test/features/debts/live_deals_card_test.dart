@@ -64,7 +64,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('تحديث من النت 🔄'));
+    await tester.tap(find.text('تحديث من النت'));
     // The functions client awaits real I/O-shaped futures.
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(

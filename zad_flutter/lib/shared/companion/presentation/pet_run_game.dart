@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
@@ -74,7 +75,7 @@ class PetRunGame extends ConsumerStatefulWidget {
 }
 
 class _PetRunGameState extends ConsumerState<PetRunGame>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AdFreePlay {
   late RunGame _game = widget.game ?? RunGame(rng: widget.rng);
   late final GameLoop _loop = GameLoop(this, _step);
   late final AppLeaveWatcher _watcher;

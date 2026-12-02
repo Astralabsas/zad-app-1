@@ -32,15 +32,15 @@ export function petCallMessage(need: PetNeed, name: string): { title: string; bo
   const who = name.trim() || "زادو";
   if (need === "hungry") {
     return {
-      title: `🥺 ${who} مستنيك`,
-      body: `${who} جعان ومستنيك 🥺 لقمة واحدة منك وهيفرح. افتح زاد وأكّله.`,
-      push: `${who} جعان ومستنيك 🥺`,
+      title: `${who} مستنيك`,
+      body: `${who} جعان ومستنيك. لقمة واحدة منك وهيفرح. افتح زاد وأكّله.`,
+      push: `${who} جعان ومستنيك`,
     };
   }
   return {
-    title: `💧 ${who} مستنيك`,
-    body: `${who} عطشان ومستنيك 💧 شربة مية منك وهيرجع يلعب. افتح زاد واسقيه.`,
-    push: `${who} عطشان ومستنيك 💧`,
+    title: `${who} مستنيك`,
+    body: `${who} عطشان ومستنيك. شربة مية منك وهيرجع يلعب. افتح زاد واسقيه.`,
+    push: `${who} عطشان ومستنيك`,
   };
 }
 

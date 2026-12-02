@@ -130,7 +130,7 @@ Deno.test("«I took it» goes through the one atomic dose RPC, slot by slot", as
   const { sb, calls } = fakeSb({ moment });
   // deno-lint-ignore no-explicit-any
   const reply = await settleDoseReminder(sb as any, "u1", MOMENT, "taken");
-  assert(reply.includes("✅"));
+  assert(reply.startsWith("اتسجلت جرعة "));
   const rpcs = calls.filter((c) => c.op === "rpc");
   assertEquals(rpcs.map((c) => c.table), ["zad_log_pharmacy_dose_atomic", "zad_log_pharmacy_dose_atomic"]);
   assertEquals((rpcs[1].payload as { p_item: string; p_scheduled_at: string }).p_item, ITEM_B);

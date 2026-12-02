@@ -20,11 +20,15 @@ import 'package:zad/features/nearby/presentation/nearby_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The "near you" tab.
 class NearbyList extends ConsumerStatefulWidget {
   /// Creates the tab.
-  const new({super.key});
+  const new({this.header, super.key});
+
+  /// Scrolls with the list, above it (the section's drawn street).
+  final Widget? header;
 
   @override
   ConsumerState<NearbyList> createState() => _NearbyListState();
@@ -90,12 +94,15 @@ class _NearbyListState extends ConsumerState<NearbyList> {
         Expanded(
           child: CustomScrollView(
             slivers: <Widget>[
+              if (widget.header case final header?)
+                SliverToBoxAdapter(child: header),
               if (view.snapshot == null || blocked)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: switch (view.access) {
                     LocationAccess.deniedForever => ZadEmptyState(
                       icon: ZadIcons.location,
+                      art: ZadArt.icon(ZadIconArt.pin, size: 64),
                       title: 'الموقع مقفول لزاد',
                       message:
                           'افتحه من الإعدادات لو عايز تشوف المحلات اللي '
@@ -108,6 +115,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                     ),
                     LocationAccess.serviceOff => ZadEmptyState(
                       icon: ZadIcons.location,
+                      art: ZadArt.icon(ZadIconArt.pin, size: 64),
                       title: 'الموقع مقفول في الموبايل',
                       message: 'شغّله، وبعدين دوس «حدّد مكاني».',
                       tone: ZadEmptyTone.waiting,
@@ -116,8 +124,9 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                         child: const Text('افتح إعدادات الموقع'),
                       ),
                     ),
-                    _ => const ZadEmptyState(
+                    _ => ZadEmptyState(
                       icon: ZadIcons.store,
+                      art: ZadArt.icon(ZadIconArt.store, size: 64),
                       title: 'نشوف إيه حواليك؟',
                       message:
                           'دوس «حدّد مكاني». بناخد مكانك مرة واحدة وقت ما '

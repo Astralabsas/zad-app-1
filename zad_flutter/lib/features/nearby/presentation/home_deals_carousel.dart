@@ -270,7 +270,7 @@ class _SearchingCard extends StatelessWidget {
     art: ZadIconArt.tag,
     tint: ZadColors.mustardOchre,
     line: context.l10n.homeDealsSearching,
-    onTap: () => unawaited(ZadScreens.showNearbyDealsScreen(context)),
+    onTap: () => unawaited(ZadScreens.showOffersScreen(context)),
   );
 }
 

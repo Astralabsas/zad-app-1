@@ -58,7 +58,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       }
       const { data: allMembers } = await sb.from("family_members")
         .select("user_id, alias").eq("family_id", fam.family_id);
-      if (!allMembers || allMembers.length < 2) return "العيلة فيها فرد واحد — مفيش حد يتوسّط معاه 😊";
+      if (!allMembers || allMembers.length < 2) return "العيلة فيها فرد واحد — مفيش حد يتوسّط معاه";
       // بالموافقة بس: صرف أي فرد بيبان لو هو وافق إن الأدمن يتابع مصروفه.
       const { data: grants } = await sb.from("zad_family_shares")
         .select("owner_id").eq("viewer_id", userId).eq("family_id", fam.family_id)
@@ -86,9 +86,9 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       // فئات صرفها أكتر من فرد
       const overlaps = Object.entries(byCatUser).filter(([, users]) => Object.keys(users).length >= 2);
       if (overlaps.length === 0) {
-        return `مفيش ازدواج صرف على نفس الفئات بين أفراد العيلة آخر ٣٠ يوم — كل واحد في حتة ✅`;
+        return `مفيش ازدواج صرف على نفس الفئات بين أفراد العيلة آخر ٣٠ يوم — كل واحد في حتة`;
       }
-      const lines = ["🔍 اكتشفت ازدواج صرف على نفس الفئات:"];
+      const lines = ["اكتشفت ازدواج صرف على نفس الفئات:"];
       let totalDup = 0;
       for (const [cat, users] of overlaps.slice(0, 3)) {
         const catTotal = Object.values(users).reduce((a2, b2) => a2 + b2, 0);
@@ -99,7 +99,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         lines.push(`• ${cat} (${Math.round(catTotal)}): ${parts.join(" ↔ ")}`);
       }
       lines.push("");
-      lines.push(`💡 اقتراح التسوية: اتفقوا مين مسؤول عن الفئة دي، والتاني يرجّع نص مشترياته الأخيرة — أو قسموا الفئات بينكم مرة واحدة بدل الازدواج. الإجمالي المتكرر: ~${Math.round(totalDup)}`);
+      lines.push(`اقتراح التسوية: اتفقوا مين مسؤول عن الفئة دي، والتاني يرجّع نص مشترياته الأخيرة — أو قسموا الفئات بينكم مرة واحدة بدل الازدواج. الإجمالي المتكرر: ~${Math.round(totalDup)}`);
       return lines.join("\n");
     }
 
@@ -177,7 +177,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       if (personaMemErr) console.error("financial_persona memory write failed:", personaMemErr);
 
       ctx.counts["monthly_review"] = (ctx.counts["monthly_review"] ?? 0) + 1;
-      return `تمت المراجعة ✅\n\nشخصيتك المالية: **${persona}**\n${personalityNote}\n\nهفتكر ده في كل كلامنا جاي — هقولك قبل ما توقع في نفس الفخ.`;
+      return `تمت المراجعة\n\nشخصيتك المالية: **${persona}**\n${personalityNote}\n\nهفتكر ده في كل كلامنا جاي — هقولك قبل ما توقع في نفس الفخ.`;
     }
     case "salary_plan": {
       // وضع الراتب وصل — خطة ٣ نقاط من الأرقام الحقيقية:
@@ -219,7 +219,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       if (safeDaily != null && safeDaily > 0) {
         points.push(`٢- بعد حجزهم، معدلك الآمن ${safeDaily}/يوم لباقي الشهر`);
       } else {
-        points.push(`٢- ⚠️ الرصيد مش هيغطي الالتزامات — راجعهم قبل ما تصرف`);
+        points.push(`٢- الرصيد مش هيغطي الالتزامات — راجعهم قبل ما تصرف`);
       }
       if (topCat && topCat[1] > 0) {
         points.push(`٣- انتبه لـ"${topCat[0]}": صرفت عليه ${Math.round(topCat[1])} آخر شهر — أكبر فئة عندك`);
@@ -231,7 +231,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       );
       if (salaryMemErr) console.error("salary_plan memory write failed:", salaryMemErr);
 
-      return `💰 الراتب وصل — خطتك للشهر:\n${plan}`;
+      return `الراتب وصل — خطتك للشهر:\n${plan}`;
     }
     case "suggest_challenge": {
       // تحدي توفير شخصي — بيتخزن كتحدي عائلي لو العميل في عيلة، وإلا memory فردية.

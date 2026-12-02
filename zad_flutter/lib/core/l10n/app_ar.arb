@@ -516,7 +516,7 @@
   },
   "groceryOtherItem": "اسم منتج تاني…",
   "commonAdd": "إضافة",
-  "groceryAdded": "أضفت {count} أصناف ✅",
+  "groceryAdded": "أضفت {count} أصناف",
   "@groceryAdded": {
     "placeholders": {
       "count": {
@@ -546,7 +546,7 @@
   "activationFirstItemHint": "ابدأ بصنف متكرر ليتعلم زاد استهلاكك",
   "activationGoal": "حدد أول هدف لبيتك",
   "activationGoalHint": "زاد هيتابعه معاك كل أسبوع",
-  "activationAllSet": "كل حاجة جاهزة! 🎉 جرب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — هيسألك تأكيد ويسجلها.",
+  "activationAllSet": "كل حاجة جاهزة! جرب تقول لزاد \"صرفت ٥٠ بقالة\" بالصوت أو من بوت تليجرام — هيسألك تأكيد ويسجلها.",
   "commonOpen": "فتح",
   "amazonOutOfStock": "خلص من مخزونك",
   "amazonRunningLow": "قارب على النفاد",
@@ -586,7 +586,7 @@
   },
   "amazonSuggest": "اقتراح",
   "amazonDeals": "العروض",
-  "amazonOrder": "🛒 اطلبه",
+  "amazonOrder": "اطلبه",
   "amazonBuyChip": "من أمازون",
   "amazonBuyChipLabel": "اطلب {name} من أمازون",
   "@amazonBuyChipLabel": {
@@ -600,7 +600,7 @@
   "homeOffline": "مفيش اتصال بالإنترنت",
   "homeOfflineHint": "بياناتك بتتحفظ محلياً وهتتزامن أول ما النت يرجع",
   "homeTalkToZad": "كلّم زاد",
-  "homeHello": "أهلاً يا {name}! 👋",
+  "homeHello": "أهلاً يا {name}!",
   "@homeHello": {
     "placeholders": {
       "name": {
@@ -735,7 +735,7 @@
   "@listSeparator": {
     "description": "Joins names in a list: «رز، زيت»."
   },
-  "recipeStagnant": "عندك {names} من فترة وماستخدمتهاش 🤔",
+  "recipeStagnant": "عندك {names} من فترة وماستخدمتهاش",
   "@recipeStagnant": {
     "placeholders": {
       "names": {
@@ -743,7 +743,7 @@
       }
     }
   },
-  "recipeRunningOut": "عندك {names} هيخلص قريب 👀",
+  "recipeRunningOut": "عندك {names} هيخلص قريب",
   "@recipeRunningOut": {
     "placeholders": {
       "names": {
@@ -936,7 +936,7 @@
   "voiceThinking": "بيفكر…",
   "voicePreparing": "بيجهز صوته…",
   "voiceTitle": "مساعد زاد الصوتي",
-  "voiceErrorRetry": "⚠️ {error}\nاضغط المايك وجرّب تاني",
+  "voiceErrorRetry": "{error}\nاضغط المايك وجرّب تاني",
   "@voiceErrorRetry": {
     "placeholders": {
       "error": {
@@ -947,7 +947,7 @@
   "voiceInterruptHint": "زاد بيتكلم… اتكلم في أي وقت تقاطعه",
   "voiceWorking": "يفكر عقل زاد وينفذ طلبك…",
   "voiceListening": "زاد سامعك — اتكلم براحتك",
-  "voiceTapMic": "اضغط المايك وكلّم زاد 🎙️",
+  "voiceTapMic": "اضغط المايك وكلّم زاد",
   "voiceHoldToTalk": "دوس مع الاستمرار واتكلم",
   "voiceReleaseToReply": "بسمعك… سيب عشان أرد",
   "voicePressToInterrupt": "دوس واتكلم عشان تقاطعني",
@@ -1130,26 +1130,26 @@
       }
     }
   },
-  "habitTrialTitle": "🧪 تجربة الأسبوعين",
-  "habitTrialTry": "✅ نجرب أسبوعين",
-  "habitTrialNo": "🙅 لأ شكراً",
-  "habitTrialKeep": "✅ ثبّتها",
-  "habitTrialDrop": "❌ بطّلها",
-  "habitTrialStarted": "يلا بينا ✅ التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.",
+  "habitTrialTitle": "تجربة الأسبوعين",
+  "habitTrialTry": "نجرب أسبوعين",
+  "habitTrialNo": "لأ شكراً",
+  "habitTrialKeep": "ثبّتها",
+  "habitTrialDrop": "بطّلها",
+  "habitTrialStarted": "يلا بينا. التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.",
   "habitTrialDeclined": "تمام، مش هقترحها تاني الفترة دي.",
-  "habitTrialKept": "تمام ✅ ثبّتناها — هفتكرها وأبني عليها.",
+  "habitTrialKept": "تمام، ثبّتناها — هفتكرها وأبني عليها.",
   "habitTrialDropped": "تمام، بطّلناها. شكراً إنك جرّبت.",
   "habitTrialAlready": "تمام، ردك اتسجّل قبل كده.",
   "habitTrialGone": "التجربة دي مابقتش موجودة.",
   "habitTrialFailed": "معلش، ماقدرتش أسجّل ردك دلوقتي — جرّب تاني بعد شوية.",
-  "learningTitle": "🧠 اتعلمت إن",
-  "learningRight": "✅ صح",
-  "learningWrong": "❌ مش صح",
-  "openOfferSource": "🔗 افتح العرض",
+  "learningTitle": "اتعلمت إن",
+  "learningRight": "صح",
+  "learningWrong": "مش صح",
+  "openOfferSource": "افتح العرض",
   "@openOfferSource": {
     "description": "Button on an offer notification: opens the offer's own post or video"
   },
-  "learningKept": "تمام ✅ هفتكرها.",
+  "learningKept": "تمام، هفتكرها.",
   "learningCorrected": "تمام، شكراً إنك صحّحتني — مش هقولها تاني.",
   "learningAlready": "تمام، ردك اتسجّل قبل كده.",
   "learningGone": "الملاحظة دي مابقتش موجودة.",
@@ -1466,7 +1466,7 @@
       }
     }
   },
-  "dealTitle": "العروض المتاحة لنواقصك 🏷️",
+  "dealTitle": "العروض المتاحة لنواقصك",
   "dealLive": "نتيجة بحث حي",
   "dealSubtitle": "عروض حقيقية على الأصناف الناقصة عندك",
   "dealTapRefresh": "اضغط لتحديث النتائج من الإنترنت",
@@ -1474,7 +1474,7 @@
   "dealFailed": "تعذّر البحث الآن — جرّب تحدّث تاني بعد شوية",
   "dealFailedHint": "خدمة البحث مشغولة دلوقتي. دوس تحديث تاني بعد شوية — ولو اتكررت شوف النت.",
   "dealNone": "لا توجد نتائج بحث محددة متوفرة حالياً",
-  "dealRefresh": "تحديث من النت 🔄",
+  "dealRefresh": "تحديث من النت",
   "goalTitle": "إيه أهم هدف لبيتك دلوقتي؟",
   "goalBody": "اختار واحد — زاد هيتابعه معاك كل أسبوع لمدة ٣ شهور، وتقدر تلغيه في أي وقت.",
   "goalSave": "أوفّر مبلغ كل شهر",
@@ -2039,7 +2039,7 @@
   "qtyLeftLittle": "فاضل قليل",
   "qtyLeftHalf": "فاضل نصه",
   "qtyLeftMost": "فاضل كتير",
-  "scanLineToPharmacy": "للصيدلية 💊",
+  "scanLineToPharmacy": "للصيدلية",
   "scanPantryWithMedicines": "اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها، والأدوية هتروح الصيدلية.",
   "scanBankQuestion": "البنك سجّل {amount} من {merchant} قبل كده. الفاتورة دي هي نفس الدفعة؟",
   "@scanBankQuestion": {
@@ -2066,11 +2066,7 @@
   },
   "scanDeductYes": "اخصم وسجّل",
   "scanDeductLinesOnly": "سجّل البنود بس",
-  "dealsTitle": "العروض والمحلات القريبة",
-  "dealsTabDeals": "العروض",
   "dealsTabNearby": "المحلات القريبة",
-  "dealsEmptyTitle": "مفيش عروض لسه",
-  "dealsEmptyBody": "زاد بيدوّر كل أسبوع في صفحات المحلات وتطبيقات التوصيل وفواتير البيوت. أول ما يلاقي حاجة هتظهر هنا.",
   "dealsFailedTitle": "ماقدرناش نجيب العروض",
   "dealsFailedBody": "اتأكد من النت واسحب لتحت عشان تجرب تاني.",
   "dealsCodesHeader": "أكواد خصم",
@@ -2385,9 +2381,9 @@
       }
     }
   },
-  "homeBankOffBanner": "⚠️ قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً",
+  "homeBankOffBanner": "قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً",
   "homeBankStalledHint": "لو هي مفعّلة: اطفيها وشغّلها تاني من الصفحة اللي هتفتح.",
-  "homeLocationOffBanner": "📍 موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح",
+  "homeLocationOffBanner": "موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح",
   "homeLocationLater": "مش دلوقتي",
   "channelCardTitle": "مفيش طريقة أوصلك بيها",
   "channelCardBody": "الإشعارات مقفولة وتليجرام مش مربوط، فمواعيد الدوا والفواتير وتنبيه الميزانية مش هتوصلك. واحدة منهم كفاية.",
@@ -2581,6 +2577,10 @@
     }
   },
   "homeWidgetShortagesEmpty": "مفيش نواقص",
+  "placesOffersTitle": "أماكني وعروضي",
+  "@placesOffersTitle": {
+    "description": "App bar of the one page that holds my places, the offers and the shops nearby."
+  },
   "placesTabMine": "أماكني",
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
   "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.",
@@ -2853,7 +2853,7 @@
   "@notifAlreadyKnew": {
     "description": "Insight dismiss reason: already known."
   },
-  "notifOnAmazon": "🛒 {name} على أمازون",
+  "notifOnAmazon": "{name} على أمازون",
   "@notifOnAmazon": {
     "description": "Notification: button to open a product on Amazon.",
     "placeholders": {
@@ -3435,6 +3435,30 @@
   "@introHouseholdMany": {
     "description": "Household size chip: seven and up (stored as 7)."
   },
+  "introTraitsQuestion": "إيه اللي بيوصف بيتك؟",
+  "@introTraitsQuestion": {
+    "description": "Introduction screen: title of the optional home-traits question."
+  },
+  "introTraitsHint": "اختياري. اختار اللي ينطبق، أو سيبه.",
+  "@introTraitsHint": {
+    "description": "Introduction screen: hint saying the home-traits question can be skipped."
+  },
+  "introTraitNewlywed": "عرسان جداد",
+  "@introTraitNewlywed": {
+    "description": "Home trait chip: recently married."
+  },
+  "introTraitStudentAbroad": "بدرس بعيد عن بلدي",
+  "@introTraitStudentAbroad": {
+    "description": "Home trait chip: a student living abroad."
+  },
+  "introTraitSingleParent": "بربي ولادي لوحدي",
+  "@introTraitSingleParent": {
+    "description": "Home trait chip: raising children alone."
+  },
+  "introTraitAlone": "في البيت لوحدي",
+  "@introTraitAlone": {
+    "description": "Home trait chip: nobody else in the home."
+  },
   "introPayDayQuestion": "بتقبض يوم كام في الشهر؟",
   "@introPayDayQuestion": {
     "description": "Introduce-yourself: pay day."
@@ -3520,19 +3544,19 @@
   "@firstStepsLater": {
     "description": "First steps: skip."
   },
-  "petLinesHungry": "بطني بتصوصو… تأكّلني؟ 🍎\nجعان أوي 🥺 حاجة صغيرة بس\nشامم ريحة أكل؟ لأ ده أنا اللي جعان 😅",
+  "petLinesHungry": "بطني بتصوصو… تأكّلني؟\nجعان أوي. حاجة صغيرة بس\nشامم ريحة أكل؟ لأ ده أنا اللي جعان",
   "@petLinesHungry": {
     "description": "Companion lines, one per row: hungry."
   },
-  "petLinesThirsty": "عطشان… شوية مية؟ 💧\nريقي ناشف 🥵 اسقيني\nكوباية مية واحدة وأبقى زي الفل 💧",
+  "petLinesThirsty": "عطشان… شوية مية؟\nريقي ناشف. اسقيني\nكوباية مية واحدة وأبقى زي الفل",
   "@petLinesThirsty": {
     "description": "Companion lines: thirsty."
   },
-  "petLinesSleepy": "نعسان… 😴 تصبح على خير\nهاااه 🥱 نكمّل بكرة؟\nعيني بتقفل لوحدها… 💤",
+  "petLinesSleepy": "نعسان… تصبح على خير\nهاااه. نكمّل بكرة؟\nعيني بتقفل لوحدها…",
   "@petLinesSleepy": {
     "description": "Companion lines: sleepy."
   },
-  "petLinesSad": "وحشتني… ونسيت أكلي وميتي 🥺\n{name} زعلان شوية… تعالى نقعد سوا 💔",
+  "petLinesSad": "وحشتني… ونسيت أكلي وميتي\n{name} زعلان شوية… تعالى نقعد سوا",
   "@petLinesSad": {
     "description": "Companion lines: sad.",
     "placeholders": {
@@ -3541,7 +3565,7 @@
       }
     }
   },
-  "petLinesHappy": "أنا مبسوط معاك 💚\nشكراً إنك فاكرني 🥰\nإنت أحلى صاحب 🤗",
+  "petLinesHappy": "أنا مبسوط معاك\nشكراً إنك فاكرني\nإنت أحلى صاحب",
   "@petLinesHappy": {
     "description": "Companion lines: happy."
   },
@@ -3549,31 +3573,31 @@
   "@petFirstMicHint": {
     "description": "The pet's first bubble on Home: sends the customer to try the mic."
   },
-  "petLinesIdleLogged": "يومك عامل إيه؟ ✨\nأنا هنا لو احتجتني 💚\nسجّلت النهارده — برافو عليك 👏",
+  "petLinesIdleLogged": "يومك عامل إيه؟\nأنا هنا لو احتجتني\nسجّلت النهارده — برافو عليك",
   "@petLinesIdleLogged": {
     "description": "Companion lines: idle, logged today."
   },
-  "petLinesIdleNotLogged": "سجّلت مصروفاتك النهارده؟ 📝\nمصروف واحد بس وأفرح بيك 🌱",
+  "petLinesIdleNotLogged": "سجّلت مصروفاتك النهارده؟\nمصروف واحد بس وأفرح بيك",
   "@petLinesIdleNotLogged": {
     "description": "Companion lines: idle, nothing logged."
   },
-  "petLinesFed": "يمّ يمّ! 😋\nتسلم إيدك 🍎\nأحلى أكلة 🤤",
+  "petLinesFed": "يمّ يمّ!\nتسلم إيدك\nأحلى أكلة",
   "@petLinesFed": {
     "description": "Companion lines: after a meal."
   },
-  "petLinesFull": "شبعان خلاص 🤭\nمش قادر آكل تاني 😅",
+  "petLinesFull": "شبعان خلاص\nمش قادر آكل تاني",
   "@petLinesFull": {
     "description": "Companion lines: fed while full."
   },
-  "petLinesWatered": "آآه انتعشت! 💧\nكده أحسن بكتير 😌",
+  "petLinesWatered": "آآه انتعشت!\nكده أحسن بكتير",
   "@petLinesWatered": {
     "description": "Companion lines: after a drink."
   },
-  "petLinesNotThirsty": "مش عايز مية دلوقتي 🙈\nشربت كفاية 😄",
+  "petLinesNotThirsty": "مش عايز مية دلوقتي\nشربت كفاية",
   "@petLinesNotThirsty": {
     "description": "Companion lines: watered while not thirsty."
   },
-  "petLinesPetted": "هيهي بتزغزغني 🤭\nكمان! كمان! 🥰\nبحبك 💚",
+  "petLinesPetted": "هيهي بتزغزغني\nكمان! كمان!\nبحبك",
   "@petLinesPetted": {
     "description": "Companion lines: after a pat."
   },
@@ -3602,7 +3626,7 @@
   "@cookNothing": {
     "description": "Cooked sheet: no pantry row matched."
   },
-  "cookDoneSnack": "خصمت {count} من البيت ✅",
+  "cookDoneSnack": "خصمت {count} من البيت",
   "@cookDoneSnack": {
     "description": "After the cooked sheet: snackbar.",
     "placeholders": {
@@ -6183,7 +6207,7 @@
       }
     }
   },
-  "amazonShopEmoji": "🛍️ تسوق من أمازون",
+  "amazonShopEmoji": "تسوق من أمازون",
   "homeCareTitle": "اشتراكاتك وأدويتك",
   "compEyebrow": "المستوى {level}",
   "@compEyebrow": {
@@ -6753,14 +6777,6 @@
   "@offersEmptyMessage": {
     "description": "Empty state guidance of the offers world."
   },
-  "offersNearbyTitle": "عروض المحلات القريبة",
-  "@offersNearbyTitle": {
-    "description": "Row opening the nearby shops and deals screen."
-  },
-  "offersNearbyMessage": "أسعار الأسبوع ومحلات حواليك",
-  "@offersNearbyMessage": {
-    "description": "Subtitle of the nearby deals row."
-  },
   "offersOpenFailed": "ماقدرناش نفتح العرض",
   "@offersOpenFailed": {
     "description": "Snackbar when an offer link cannot be opened."
@@ -6783,13 +6799,29 @@
   "familyCodeLabel": "كود الدعوة",
   "familyCodeHint": "مثال: ZAD-1234",
   "familyJoinPasteLink": "عندك رابط دعوة؟ افتح نافذة الانضمام",
-  "familyTabChat": "الشات",
+  "familyChatCardTitle": "شات العيلة",
+  "@familyChatCardTitle": {"description": "The family chat card on the family home."},
+  "familyChatCardEmpty": "ابدأ أول رسالة لعيلتك",
+  "@familyChatCardEmpty": {"description": "Chat card when there are no messages yet."},
+  "familyChatCardYou": "إنت",
+  "@familyChatCardYou": {"description": "Prefix of the last message when the viewer sent it."},
+  "familyChatCardMedia": "مرفق",
+  "@familyChatCardMedia": {"description": "Chat card preview when the last message has no text."},
+  "familyChatCardTyping": "{name} بيكتب…",
+  "@familyChatCardTyping": {"description": "Chat line while a member types.", "placeholders": {"name": {"type": "String"}}},
+  "familyChatOnlineCount": "{count, plural, =1{واحد متصل دلوقتي} other{{count} متصلين دلوقتي}}",
+  "@familyChatOnlineCount": {"description": "Chat header: how many members are online.", "placeholders": {"count": {"type": "int"}}},
+  "familyAddTitle": "ضيف حد للعيلة",
+  "@familyAddTitle": {"description": "Title of the add-person sheet."},
+  "familyAddLabel": "إضافة",
+  "@familyAddLabel": {"description": "Label under the plus circle in the people row."},
+  "familySectionsTitle": "أقسام العيلة",
+  "@familySectionsTitle": {"description": "Heading above the section tiles."},
   "familyTabTasks": "المهام",
   "familyTabMembers": "الأعضاء",
   "familyTabGroceries": "البقالة",
   "familyTabKids": "الأبناء",
   "familyTabGoals": "الأهداف",
-  "familyMoreTitle": "كمان للعيلة",
   "familyToolSavings": "صناديق التجميع",
   "familyToolAchievements": "الإنجازات والرتب",
   "familyToolTasbiha": "تسبيحة",
@@ -8004,5 +8036,59 @@
   "morningDigestYesterday": "امبارح",
   "@morningDigestYesterday": {
     "description": "Morning digest card: the digest is yesterday's."
-  }
+  },
+  "adOrPremiumSubscribe": "اشترك بريميوم",
+  "@adOrPremiumSubscribe": {
+    "description": "The plans button beside the watch-an-ad button, for a free customer."
+  },
+  "familyLoungeTitle": "صالة البيت",
+  "@familyLoungeTitle": {
+    "description": "Family screen: title of the living-room card."
+  },
+  "familyLoungeInventory": "أصناف في المخزن",
+  "@familyLoungeInventory": {
+    "description": "Living-room card: count of shared pantry items."
+  },
+  "familyLoungeMedicines": "أدوية ظاهرة ليك",
+  "@familyLoungeMedicines": {
+    "description": "Living-room card: count of medicines the viewer may see."
+  },
+  "familyLoungeChores": "مهام مفتوحة",
+  "@familyLoungeChores": {
+    "description": "Living-room card: count of unfinished chores."
+  },
+  "familyLoungeAdults": "الكبار في البيت",
+  "@familyLoungeAdults": {
+    "description": "Living-room card: count of adults in the family."
+  },
+  "familyLoungeBudget": "إجمالي ميزانية العيلة",
+  "@familyLoungeBudget": {
+    "description": "Living-room card: the family budget total, adults only."
+  },
+  "memberScoreLabel": "الإنجاز",
+  "@memberScoreLabel": {"description": "Profile: the 0\u2013100% score under the member's picture."},
+  "memberTasksLabel": "المهام",
+  "@memberTasksLabel": {"description": "Profile: chores done of assigned."},
+  "memberTreesLabel": "الأشجار",
+  "@memberTreesLabel": {"description": "Profile: the member's tasbiha trees."},
+  "memberRoleAdmin": "مدير العائلة",
+  "@memberRoleAdmin": {"description": "Profile: role line."},
+  "memberRoleChild": "ابن/ابنة",
+  "@memberRoleChild": {"description": "Profile: role line."},
+  "memberRoleMember": "عضو",
+  "@memberRoleMember": {"description": "Profile: role line."},
+  "familyReportTile": "تقرير العائلة",
+  "@familyReportTile": {"description": "Section tile: builds the administrator's PDF."},
+  "familyAddWho": "مين هتضيف؟",
+  "@familyAddWho": {"description": "Add sheet: heading over the kind picker."},
+  "familyAddKindDad": "أب",
+  "@familyAddKindDad": {"description": "Add sheet: kind."},
+  "familyAddKindMom": "أم",
+  "@familyAddKindMom": {"description": "Add sheet: kind."},
+  "familyAddKindSon": "ابن",
+  "@familyAddKindSon": {"description": "Add sheet: kind."},
+  "familyAddKindDaughter": "بنت",
+  "@familyAddKindDaughter": {"description": "Add sheet: kind."},
+  "familyAddKindElder": "جد أو جدة",
+  "@familyAddKindElder": {"description": "Add sheet: kind."}
 }

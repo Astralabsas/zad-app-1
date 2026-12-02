@@ -65,7 +65,7 @@ export function decideForecastReport(
   const lines = kinds.map(([k, c]) => LINE[verdict(c)](KIND_AR[k] ?? k, c));
   return {
     send: true,
-    message: `📊 تغطية نطاق التوقعات (آخر ٩٠ يوم)\n\n${lines.join("\n")}`,
+    message: `تغطية نطاق التوقعات (آخر ٩٠ يوم)\n\n${lines.join("\n")}`,
     reason: "ok",
   };
 }

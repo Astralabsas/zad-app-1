@@ -65,11 +65,11 @@ Deno.test("an unanswered message is marked, so the next question does not carry 
 Deno.test("spokenRecord keeps the receipts a turn answered with", () => {
   assertEquals(
     spokenRecord({ reply: "", executed: [{ tool: "add_appointment", summary: "تم تسجيل الميعاد «اصحى»" }], proposals: [] }),
-    "✅ تم تسجيل الميعاد «اصحى»",
+    "• تم تسجيل الميعاد «اصحى»",
   );
   assertEquals(
     spokenRecord({ reply: "تمام", executed: [], proposals: [{ summary: "صرف ٥٠ قهوة" }] }),
-    "تمام\n⏳ مستني تأكيد: صرف ٥٠ قهوة",
+    "تمام\nمستني تأكيد: صرف ٥٠ قهوة",
   );
   assertEquals(spokenRecord({ reply: "  " }), "");
 });

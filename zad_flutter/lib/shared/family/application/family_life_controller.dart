@@ -22,6 +22,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// What the tabs draw.
 class FamilyLifeView {
@@ -118,17 +119,17 @@ class FamilyLifeView {
 }
 
 /// Kotlin's quick replies, in its order.
-const List<(String, String)> kFamilyQuickReplies = <(String, String)>[
-  ('👍', 'تمام'),
-  ('🕒', 'سأصل قريباً'),
-  ('🛒', 'أضف حليب إلى القائمة'),
-  ('🍞', 'أضف خبز إلى القائمة'),
-  ('💰', 'أحتاج مصروف'),
-  ('🍕', 'شو رأيكم نطلب أكل؟'),
-  ('🌟', 'أحسنتم جميعاً!'),
-  ('🙏', 'شكراً جزيلاً'),
-  ('😊', 'الله يسعدكم'),
-  ('🔥', 'استمرار في التسبيحة!'),
+const List<(ZadIconArt, String)> kFamilyQuickReplies = <(ZadIconArt, String)>[
+  (ZadIconArt.heart, 'تمام'),
+  (ZadIconArt.car, 'سأصل قريباً'),
+  (ZadIconArt.cart, 'أضف حليب إلى القائمة'),
+  (ZadIconArt.cart, 'أضف خبز إلى القائمة'),
+  (ZadIconArt.coin, 'أحتاج مصروف'),
+  (ZadIconArt.pot, 'شو رأيكم نطلب أكل؟'),
+  (ZadIconArt.star, 'أحسنتم جميعاً!'),
+  (ZadIconArt.heart, 'شكراً جزيلاً'),
+  (ZadIconArt.sun, 'الله يسعدكم'),
+  (ZadIconArt.beads, 'استمرار في التسبيحة!'),
 ];
 
 /// Holds the family's shared life and changes it.
@@ -511,8 +512,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     final added = await addGrocery(name, quiet: true);
     await _zadSays(
       added
-          ? "تم إضافة '$name' إلى قائمة التسوق بنجاح ✅"
-          : "عذراً، حدث خطأ أثناء إضافة '$name' ❌",
+          ? "تم إضافة '$name' إلى قائمة التسوق بنجاح"
+          : "عذراً، حدث خطأ أثناء إضافة '$name'",
     );
   }
 
@@ -532,7 +533,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (title.isNotEmpty) {
         final ok = await addChore(assignedTo: assignee.id, title: title);
         if (ok) {
-          await _zadSays("تم إضافة مهمة لـ ${assignee.alias}: '$title' ✅");
+          await _zadSays("تم إضافة مهمة لـ ${assignee.alias}: '$title'");
         }
         return;
       }
@@ -548,12 +549,10 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       );
       await _zadSays(
         (answer['text'] as String?) ??
-            'الذكاء الاصطناعي مشغول شوي دلوقتي 🙏 جرب تاني بعد لحظات.',
+            'الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.',
       );
     } on Object {
-      await _zadSays(
-        'الذكاء الاصطناعي مشغول شوي دلوقتي 🙏 جرب تاني بعد لحظات.',
-      );
+      await _zadSays('الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.');
     }
   }
 
@@ -644,7 +643,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         });
         return false;
       }
-      await send('حوّلت لـ${member.alias} مصروف ${_plain(amount)} 💰');
+      await send('حوّلت لـ${member.alias} مصروف ${_plain(amount)}');
       unawaited(ref.read(familyControllerProvider.notifier).refresh());
       return true;
     } on Object {
@@ -660,7 +659,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     List<String> options, {
     Duration? closesIn,
   }) => send(
-    '📊 $question',
+    question,
     type: FamilyMessageType.poll,
     metadata: jsonEncode(<String, dynamic>{
       'question': question,
@@ -929,7 +928,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       }
       final paid = (result['paid'] as num?)?.toDouble() ?? 0;
       if (!chore.isCompleted && paid > 0) {
-        _say('عمل رائع! 🌟 اتضاف $paid للرصيد.');
+        _say('عمل رائع! اتضاف $paid للرصيد.');
       }
       await refresh();
       unawaited(ref.read(familyControllerProvider.notifier).refresh());

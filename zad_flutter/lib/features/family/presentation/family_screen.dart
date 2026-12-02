@@ -13,18 +13,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
-import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/family/presentation/family_chat_header.dart';
-import 'package:zad/features/family/presentation/family_chat_tab.dart';
+import 'package:zad/features/family/presentation/family_add_sheet.dart';
+import 'package:zad/features/family/presentation/family_chat_card.dart';
+import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
+import 'package:zad/features/family/presentation/family_lounge_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
+import 'package:zad/features/family/presentation/family_sections.dart';
+import 'package:zad/features/family/presentation/family_stories.dart';
 import 'package:zad/features/family/presentation/family_tabs.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
@@ -32,7 +34,6 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
-import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -343,18 +344,35 @@ class _ActiveFamily extends ConsumerStatefulWidget {
 }
 
 class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
-  late int _tab = widget.initialTab;
+  @override
+  void initState() {
+    super.initState();
+    // A deep link to one section opens that page over the home.
+    final n = widget.initialTab - 1;
+    if (n >= 0 && n < FamilySection.values.length) {
+      final section = FamilySection.values[n];
+      if (!section.parentOnly || _isParent) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          unawaited(
+            showFamilySection(
+              context,
+              section,
+              showFinancials: widget.showFinancials,
+            ),
+          );
+        });
+      }
+    }
+  }
+
+  bool get _isParent => widget.view.isAdmin && widget.showFinancials;
 
   /// «٣ أفراد · ٢ مهام قدامكم»: the members, then what is waiting — a
   /// parent's money requests first, else the tasks still open. `waiting` is
   /// whether there is anything after the members.
-  (String, bool) _stateLine(
-    ZadL10n l,
-    FamilyLifeView life,
-    int members, {
-    required bool isParent,
-  }) {
-    final requests = isParent
+  (String, bool) _stateLine(ZadL10n l, FamilyLifeView life, int members) {
+    final requests = _isParent
         ? life.messages
               .where(
                 (m) =>
@@ -377,6 +395,11 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
     );
   }
 
+  Future<void> _refresh() async {
+    await ref.read(familyControllerProvider.notifier).refresh();
+    await ref.read(familyLifeControllerProvider.notifier).refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -384,15 +407,9 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
     final view = widget.view;
     final life = ref.watch(familyLifeControllerProvider);
     final me = family.me(view.userId);
-    final isParent = view.isAdmin && widget.showFinancials;
     final owner = familyOwnerAlias(family);
     final title = owner == null ? l.familyHeaderTitle : l.familyTitleOf(owner);
-    final (line, waiting) = _stateLine(
-      l,
-      life,
-      family.members.length,
-      isParent: isParent,
-    );
+    final (line, waiting) = _stateLine(l, life, family.members.length);
 
     // The shared-life controller's one-off messages.
     ref.listen<int>(
@@ -406,70 +423,6 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
       },
     );
 
-    final tabs = <(IconData, String)>[
-      (ZadIcons.ask, l.familyTabChat),
-      (ZadIcons.chore, l.familyTabTasks),
-      (ZadIcons.family, l.familyTabMembers),
-      (ZadIcons.shopping, l.familyTabGroceries),
-      if (isParent) ...<(IconData, String)>[
-        (ZadIcons.wallet, l.familyTabKids),
-        (ZadIcons.savings, l.familyTabGoals),
-      ],
-    ];
-    final tab = _tab.clamp(0, tabs.length - 1);
-    final chips = _TabChips(
-      tabs: tabs,
-      selected: tab,
-      onSelect: (i) => setState(() => _tab = i),
-    );
-    final pose = waiting ? CompanionState.alert : CompanionState.happy;
-
-    if (tab == 0) {
-      // Inside the shell, the shell's own Scaffold already lifts the body
-      // over the keyboard; lifting it here too pushed the input up by the
-      // keyboard's height twice. Only a pushed screen owns the inset.
-      final pushed = ModalRoute.of(context)?.canPop ?? false;
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        resizeToAvoidBottomInset: pushed,
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[
-                ZadWorldColors.tint(ZadWorldColors.family),
-                ZadColors.canvasMid,
-              ],
-            ),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: <Widget>[
-                FamilyChatHeader(
-                  title: title,
-                  stateLine: line,
-                  members: family.members.length,
-                  pose: pose,
-                  onSos: () => unawaited(confirmAndSendSos(context, ref)),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: ZadSpacing.sm),
-                  child: chips,
-                ),
-                Expanded(
-                  child: me == null
-                      ? const Center(child: CircularProgressIndicator())
-                      : FamilyChatTab(family: family, me: me),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: ZadWorldScaffold(
@@ -482,355 +435,69 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           left: _stand.left,
           top: _stand.top,
           size: _stand.size,
-          state: pose,
+          state: waiting ? CompanionState.alert : CompanionState.happy,
         ),
-        onRefresh: tab == 2
-            ? ref.read(familyControllerProvider.notifier).refresh
-            : ref.read(familyLifeControllerProvider.notifier).refresh,
+        onRefresh: _refresh,
+        // The emergency call is always one tap away; the title keeps clear.
+        headerEndInset: 56,
+        overlay: PositionedDirectional(
+          end: ZadSpacing.gutter,
+          top: ZadSpacing.md,
+          child: IconButton(
+            tooltip: l.familyActionSos,
+            onPressed: () => unawaited(confirmAndSendSos(context, ref)),
+            icon: const Icon(ZadIcons.sos),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: Colors.white,
+              backgroundColor: ZadColors.terracottaRust,
+            ),
+          ),
+        ),
         slivers: <Widget>[
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
-              child: chips,
+            child: FamilyStories(
+              family: family,
+              onAdd: () => unawaited(showFamilyAddSheet(context, ref, family)),
+              onOpen: (m) => unawaited(
+                showMemberSheet(
+                  context,
+                  member: m,
+                  view: view,
+                  showFinancials: widget.showFinancials,
+                ),
+              ),
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.sm,
-              ZadSpacing.gutter,
-              0,
+          SliverToBoxAdapter(
+            child: FamilyLoungeCard(
+              showFinancials: widget.showFinancials,
+              onOpen: (s) => unawaited(
+                showFamilySection(
+                  context,
+                  s,
+                  showFinancials: widget.showFinancials,
+                ),
+              ),
             ),
-            sliver: SliverToBoxAdapter(child: _FamilyCard(family: family)),
           ),
-          if (me == null)
-            const SliverToBoxAdapter(
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else
-            switch (tab) {
-              1 => FamilyTasksTab(
+          if (me != null)
+            SliverToBoxAdapter(
+              child: FamilyChatCard(
                 family: family,
-                isAdmin: view.isAdmin,
-                showFinancials: widget.showFinancials,
+                me: me,
+                onOpen: () => unawaited(showFamilyChat(context)),
               ),
-              2 => FamilyMembersTab(
-                family: family,
-                view: view,
-                showFinancials: widget.showFinancials,
-              ),
-              3 => const FamilyGroceriesTab(),
-              4 => FamilyKidsTab(family: family),
-              _ => FamilyGoalsTab(family: family),
-            },
-          if (widget.showFinancials)
-            const SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-              sliver: SliverToBoxAdapter(child: _MoreCard()),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The tabs, as chips that scroll sideways.
-class _TabChips extends StatelessWidget {
-  const new({
-    required this.tabs,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final List<(IconData, String)> tabs;
-  final int selected;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 48,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-      children: <Widget>[
-        for (final (i, (icon, label)) in tabs.indexed)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
-            child: ChoiceChip(
-              avatar: Icon(
-                icon,
-                size: 16,
-                color: selected == i ? Colors.white : ZadColors.slate,
-              ),
-              label: Text(label),
-              selected: selected == i,
-              showCheckmark: false,
-              selectedColor: ZadWorldColors.family,
-              backgroundColor: ZadColors.surface,
-              labelStyle: ZadType.labelLarge.copyWith(
-                color: selected == i ? Colors.white : ZadColors.slate,
-              ),
-              shape: const StadiumBorder(),
-              onSelected: (_) => onSelect(i),
+          SliverToBoxAdapter(
+            child: FamilySectionTiles(
+              family: family,
+              isParent: _isParent,
+              showFinancials: widget.showFinancials,
             ),
-          ),
-      ],
-    ),
-  );
-}
-
-/// Who is in the family and what the family can do from here: invite,
-/// share, SOS and join with another code.
-class _FamilyCard extends ConsumerWidget {
-  const new({required this.family});
-
-  final Family family;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final code = family.inviteCode;
-    final members = family.members;
-    final shown = members.length > 6 ? 7 : members.length;
-    return ZadWorldCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              SizedBox(
-                height: 40,
-                width: shown == 0 ? 0 : (shown - 1) * 28 + 40,
-                child: Stack(
-                  children: <Widget>[
-                    for (final (i, m) in members.take(6).indexed)
-                      PositionedDirectional(
-                        start: i * 28,
-                        child: _PopIn(
-                          index: i,
-                          child: _Avatar(
-                            text: m.alias.characters.firstOrNull ?? '?',
-                          ),
-                        ),
-                      ),
-                    if (members.length > 6)
-                      PositionedDirectional(
-                        start: 6 * 28,
-                        child: _PopIn(
-                          index: 6,
-                          child: _Avatar(
-                            text: '+${members.length - 6}',
-                            strong: true,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: ZadSpacing.md),
-              Expanded(
-                child: Text(
-                  l.familyMembersCount(members.length),
-                  style: ZadType.titleSmall,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: ZadSpacing.md),
-          // Named buttons: bare icons read as decoration (owner, 2026-11-09).
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: _Action(
-                  icon: ZadIcons.invite,
-                  label: l.familyActionInvite,
-                  onTap: () => unawaited(showInviteDialog(context, code)),
-                ),
-              ),
-              const SizedBox(width: ZadSpacing.sm),
-              Expanded(
-                child: _Action(
-                  icon: ZadIcons.share,
-                  label: l.familyActionShare,
-                  onTap: () => unawaited(
-                    SharePlus.instance.share(
-                      ShareParams(
-                        subject: 'مشاركة الدعوة',
-                        text:
-                            '🌱 دعوة للانضمام إلى عائلتي على تطبيق زاد\n\n'
-                            '📲 اضغط على الرابط التالي للانضمام فوراً '
-                            'وفتح التطبيق:\n${inviteLink(code)}\n\n'
-                            '🔑 كود الدعوة المباشر:\n$code',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: ZadSpacing.sm),
-              Expanded(
-                child: _Action(
-                  icon: ZadIcons.sos,
-                  label: l.familyActionSos,
-                  urgent: true,
-                  onTap: () => unawaited(confirmAndSendSos(context, ref)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: ZadSpacing.xs),
-          TextButton.icon(
-            onPressed: () => unawaited(showJoinFamilyDialog(context, ref)),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, 44),
-              foregroundColor: ZadWorldColors.family,
-            ),
-            icon: const Icon(ZadIcons.joinFamily, size: 18),
-            label: Text(l.familyJoinButton),
           ),
         ],
       ),
     );
   }
-}
-
-/// The rest of the family's places — savings funds, achievements, the
-/// tasbiha garden — for a parent (they are money and rank, never kids mode).
-class _MoreCard extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    Widget tool(IconData icon, String label, OpenScreen open) => InkWell(
-      onTap: () => unawaited(open(context)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, color: ZadWorldColors.family),
-            const SizedBox(width: ZadSpacing.md),
-            Expanded(child: Text(label, style: ZadType.bodyLarge)),
-            const Icon(Icons.chevron_left_rounded),
-          ],
-        ),
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(top: ZadSpacing.md),
-      child: ZadWorldCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l.familyMoreTitle, style: ZadType.titleSmall),
-            tool(
-              ZadIcons.savings,
-              l.familyToolSavings,
-              ZadScreens.showFamilySavingsScreen,
-            ),
-            tool(
-              ZadIcons.leaderboard,
-              l.familyToolAchievements,
-              ZadScreens.showAchievementsScreen,
-            ),
-            tool(
-              ZadIcons.tree,
-              l.familyToolTasbiha,
-              ZadScreens.showTasbihaScreen,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A member arriving: each one a beat after the last, and still when the
-/// phone asks for reduced motion.
-class _PopIn extends StatelessWidget {
-  const new({required this.index, required this.child});
-
-  final int index;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween<double>(
-      begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0,
-      end: 1,
-    ),
-    duration: ZadDuration.settle,
-    curve: Interval(index * 0.08, 1, curve: ZadCurves.springy),
-    builder: (_, value, c) => Opacity(
-      opacity: value.clamp(0, 1),
-      child: Transform.scale(scale: value, child: c),
-    ),
-    child: child,
-  );
-}
-
-class _Action extends StatelessWidget {
-  const new({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.urgent = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool urgent;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = urgent ? Colors.white : ZadWorldColors.family;
-    return Material(
-      color: urgent
-          ? ZadColors.terracottaRust
-          : ZadWorldColors.family.withValues(alpha: 0.10),
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(icon, size: 18, color: fg),
-              const SizedBox(width: ZadSpacing.xs),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ZadType.labelLarge.copyWith(color: fg),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Avatar extends StatelessWidget {
-  const new({required this.text, this.strong = false});
-
-  final String text;
-  final bool strong;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 40,
-    height: 40,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: ZadWorldColors.family.withValues(alpha: strong ? 1 : 0.85),
-      border: Border.all(color: Colors.white, width: 2),
-    ),
-    child: Text(text, style: ZadType.labelLarge.copyWith(color: Colors.white)),
-  );
 }

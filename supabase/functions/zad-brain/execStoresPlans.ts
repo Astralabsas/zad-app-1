@@ -280,7 +280,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       const meta = newPollMetadata(input);
       if (!meta) return "مرفوض: التصويت محتاج سؤال (لحد ٢٠٠ حرف) ومن ٢ لـ٦ اختيارات مختلفة (كل واحد لحد ٦٠ حرف).";
       const { error } = await sb.from("chat_messages").insert({
-        family_id: familyId, sender_id: "zad_ai", message: `📊 ${meta.question}`,
+        family_id: familyId, sender_id: "zad_ai", message: `${meta.question}`,
         message_type: "POLL", metadata: JSON.stringify(meta),
       });
       if (error) return `مقدرتش أبعت التصويت: ${error.message}`;

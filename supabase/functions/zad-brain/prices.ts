@@ -84,13 +84,13 @@ export function summarizePriceTrend(
   const avg = values.reduce((a, b) => a + b, 0) / values.length;
   const cur = currency ? ` ${currency}` : "";
   if (values.length < 2) {
-    return `📊 ${itemName}: بلاغ واحد بس آخر ${days} يوم — ${current.toFixed(2)}${cur}. مفيش بيانات كفاية لاتجاه.`;
+    return `${itemName}: بلاغ واحد بس آخر ${days} يوم — ${current.toFixed(2)}${cur}. مفيش بيانات كفاية لاتجاه.`;
   }
   const oldest = values[values.length - 1];
   const change = ((current - oldest) / oldest) * 100;
   const trend = Math.abs(change) < 2 ? "مستقر" : change > 0 ? "صاعد" : "هابط";
   return [
-    `📊 ${itemName} (${values.length} بلاغ من الناس، آخر ${days} يوم):`,
+    `${itemName} (${values.length} بلاغ من الناس، آخر ${days} يوم):`,
     `• آخر سعر: ${current.toFixed(2)}${cur}`,
     `• المتوسط: ${avg.toFixed(2)}${cur}`,
     `• التغيير من أقدم بلاغ: ${change > 0 ? "+" : ""}${change.toFixed(1)}% (${trend})`,
@@ -121,7 +121,7 @@ export function rankDeals(
   }
   const cur = currency ? ` ${currency}` : "";
   return [
-    `🏪 أرخص بلاغات الناس في «${category}» (آخر أسبوع):`,
+    `أرخص بلاغات الناس في «${category}» (آخر أسبوع):`,
     ...deals.map((d) => {
       const where = [d.store_name, d.location].filter((s) => s && String(s).trim()).join("، ") || "مكان مش محدد";
       return `• ${where}: ${d.item_name ?? ""} = ${Number(d.price).toFixed(2)}${cur} (أقل من المتوسط بـ${d.savings.toFixed(0)}%)`;

@@ -35,8 +35,10 @@ void main() {
       tester,
     ) async {
       var deals = 0;
+      var shops = 0;
       var places = 0;
-      ZadScreens.showNearbyDealsScreen = (_) async => deals++;
+      ZadScreens.showOffersScreen = (_) async => deals++;
+      ZadScreens.showNearbyStores = (_) async => shops++;
       ZadScreens.showMyPlaces = (_) async => places++;
       tester.view
         ..physicalSize = const Size(360, 640)
@@ -87,6 +89,8 @@ void main() {
       expect(deals, 2);
       await tester.ensureVisible(find.text(l10n.homeNearbyFind));
       await tester.tap(find.text(l10n.homeNearbyFind));
+      expect(shops, 1);
+      await tester.tap(find.text(l10n.homeNearbySeeAll));
       expect(places, 1);
     });
   }

@@ -29,9 +29,9 @@ const ADD_REQUEST = /(^|\s)(ضيف|ضف|اضف|اضيف|زود|حط|سجل)(\s|$
 
 /** الأدوات اللي بتتجبر، والرد لو اتنفذت — الإيصال (✅) تحته بيقول اللي اتسجل بالظبط. */
 export const FORCED_REPLIES = {
-  add_appointment: "تمام 👌 هفكّرك في وقته.",
-  add_pharmacy_item: "تمام 👌 ضفته.",
-  add_shopping_item: "تمام 👌 ضفته للقايمة.",
+  add_appointment: "تمام، هفكّرك في وقته.",
+  add_pharmacy_item: "تمام، ضفته.",
+  add_shopping_item: "تمام، ضفته للقايمة.",
 } as const;
 export type ForcedTool = keyof typeof FORCED_REPLIES;
 

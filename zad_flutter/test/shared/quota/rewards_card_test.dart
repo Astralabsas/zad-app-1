@@ -5,6 +5,7 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/data/attempts_remote.dart';
@@ -45,6 +46,7 @@ Future<void> _pump(
         attemptsRemoteProvider.overrideWithValue(_Remote(balance)),
         accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
         adsAllowedProvider.overrideWithValue(ads),
+        kidsModeActiveProvider.overrideWithValue(false),
         adRewardPreviewRemoteProvider.overrideWithValue(_Preview()),
       ],
       child: const MaterialApp(

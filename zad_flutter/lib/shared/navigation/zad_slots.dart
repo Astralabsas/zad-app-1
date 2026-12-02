@@ -115,12 +115,6 @@ abstract final class ZadSlots {
   /// `occasion` is the running campaign, marked beside the title.
   static late Widget Function({Campaign? occasion}) homeDealsCarousel;
 
-  /// The deals list, inside «أماكني».
-  static late SlotBuilder dealsView;
-
-  /// The shops near the customer, inside «أماكني».
-  static late SlotBuilder nearbyList;
-
   /// Home's «ماركتات وصيدليات جنبك» bar, from the kept list only.
   static late SlotBuilder homeNearbyStores;
 

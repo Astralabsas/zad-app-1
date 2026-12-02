@@ -114,7 +114,7 @@ export function proposalPushText(p: {
   const verb = p.txn_kind === "income" ? "دخلك" : p.txn_kind === "transfer" ? "اتحوّل" : "اتخصم";
   const who = (p.merchant_name ?? p.title ?? "").trim();
   return {
-    title: amount ? `${verb} ${amount} — إنت؟` : "زاد محتاج رأيك 💭",
+    title: amount ? `${verb} ${amount} — إنت؟` : "زاد محتاج رأيك",
     body: who
       ? `${who}. أكّدها أو قولي مش إنت من هنا.`
       : "في معاملة بنكية مستنية تأكيدك — أكّدها أو قولي مش إنت من هنا.",

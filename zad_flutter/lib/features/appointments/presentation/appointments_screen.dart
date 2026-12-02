@@ -19,6 +19,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -327,9 +328,8 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                 // «صفحة المواعيد غير منظمة»).
                 children: <Widget>[
                   if (_loading && items == null)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Center(child: CircularProgressIndicator()),
+                    ZadArtLoading(
+                      art: ZadArt.icon(ZadIconArt.calendar, size: 64),
                     )
                   else if (_failed && items == null)
                     ZadEmptyState(

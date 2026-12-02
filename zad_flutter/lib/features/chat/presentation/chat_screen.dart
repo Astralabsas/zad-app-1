@@ -23,7 +23,6 @@ import 'package:zad/features/chat/presentation/chat_world_header.dart';
 import 'package:zad/features/chat/presentation/reply_report_button.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
@@ -32,6 +31,7 @@ import 'package:zad/shared/household/domain/home_emergency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -249,7 +249,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           }
                           // The ad sits under the reply, in its own room —
                           // never inside the bubble or by its buttons.
-                          return _adAfter.contains(message.id)
+                          // A refused reply carries the ad and plans
+                          // buttons, so no banner by them.
+                          return _adAfter.contains(message.id) &&
+                                  message.lock == null
                               ? Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
@@ -705,16 +708,23 @@ class ChatLockCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (lock.adCanHelp)
-                WatchAdButton(
-                  onEarned: replyId == null
-                      ? null
-                      : () => unawaited(
-                          ref
-                              .read(chatControllerProvider.notifier)
-                              .resendAfterAd(replyId!),
-                        ),
-                ),
+              AdOrPremiumActions(
+                watchAd: lock.adCanHelp,
+                onEarned: replyId == null
+                    ? null
+                    : () => unawaited(
+                        ref
+                            .read(chatControllerProvider.notifier)
+                            .resendAfterAd(replyId!),
+                      ),
+                premiumKey: 'chat-lock-subscribe',
+                premiumLabel: lock.reason == 'premium_only'
+                    ? context.l10n.chatSubscribeFeature
+                    : null,
+                paidLabel: lock.reason == 'premium_only'
+                    ? context.l10n.chatSubscribeFeature
+                    : context.l10n.chatSubscribeMore,
+              ),
               if (refill != null) ...<Widget>[
                 const SizedBox(height: ZadSpacing.sm),
                 Text(
@@ -723,17 +733,6 @@ class ChatLockCard extends ConsumerWidget {
                   style: ZadType.labelMedium.copyWith(color: ZadColors.slate),
                 ),
               ],
-              const SizedBox(height: ZadSpacing.sm),
-              FilledButton(
-                key: const ValueKey<String>('chat-lock-subscribe'),
-                onPressed: () => ZadScreens.showPaywallScreen(context),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                child: Text(
-                  lock.reason == 'premium_only'
-                      ? context.l10n.chatSubscribeFeature
-                      : context.l10n.chatSubscribeMore,
-                ),
-              ),
             ],
           ),
         ),
@@ -864,7 +863,7 @@ class _Composer extends ConsumerWidget {
               if (voice.stage == VoiceStage.outOfAttempts) ...<Widget>[
                 Padding(
                   padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
-                  child: WatchAdButton(
+                  child: AdOrPremiumActions(
                     onEarned: () => unawaited(
                       ref
                           .read(voiceInputControllerProvider.notifier)

@@ -58,9 +58,9 @@ export function unpackUuid(packed: string): string | null {
 /** "pk:<pending>:<p|t><target>" = اربطها بإشعار/عملية، "ps:<pending>" = سجّلها لوحدها. */
 export function linkKeyboard(pendingId: string, match: BankMatch) {
   return [[
-    { text: "🔗 اربطها (من غير خصم تاني)", callback_data: `pk:${packUuid(pendingId)}:${match.kind === "proposal" ? "p" : "t"}${packUuid(match.id)}` },
-    { text: "🧾 سجّلها لوحدها", callback_data: `ps:${pendingId}` },
-  ], [{ text: "✖️ لأ", callback_data: `c:${pendingId}` }]];
+    { text: "اربطها (من غير خصم تاني)", callback_data: `pk:${packUuid(pendingId)}:${match.kind === "proposal" ? "p" : "t"}${packUuid(match.id)}` },
+    { text: "سجّلها لوحدها", callback_data: `ps:${pendingId}` },
+  ], [{ text: "لأ", callback_data: `c:${pendingId}` }]];
 }
 
 export function parseLinkCallback(data: string): { pendingId: string; targetKind: "proposal" | "transaction"; targetId: string } | null {

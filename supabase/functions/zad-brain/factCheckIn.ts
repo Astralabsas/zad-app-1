@@ -154,7 +154,7 @@ export async function handleFactAnswer(
       const r = await commitIntent(sb, userId, scope, "fact_confirm", { key: f.key }, "profile.fact_set", {
         member_id: f.member_id, key: f.key, value: f.value, source: "said", evidence: "أكّدها العميل بـ«آه» على سؤال التأكيد",
       });
-      return r.ok ? "تمام، سجّلتها عندي 👍" : null;
+      return r.ok ? "تمام، سجّلتها عندي" : null;
     }
     const r = await commitIntent(sb, userId, scope, "fact_deny", { key: f.key }, "profile.fact_deny", { member_id: f.member_id, key: f.key });
     return r.ok ? "ماشي، مش هسألك عن ده تاني." : null;

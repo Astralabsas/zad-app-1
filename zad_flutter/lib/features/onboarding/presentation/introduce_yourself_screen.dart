@@ -12,6 +12,8 @@
 /// already answered.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_card.dart';
@@ -22,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/onboarding/application/first_steps_controller.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
+import 'package:zad/shared/brain/data/household_traits.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
@@ -67,6 +70,15 @@ String _caresLabel(ZadL10n l, String who) => switch (who) {
   _ => who,
 };
 
+/// What a home trait reads as on this screen.
+String _traitLabel(ZadL10n l, String trait) => switch (trait) {
+  'newlywed' => l.introTraitNewlywed,
+  'student_abroad' => l.introTraitStudentAbroad,
+  'single_parent' => l.introTraitSingleParent,
+  'alone' => l.introTraitAlone,
+  _ => trait,
+};
+
 /// The screen.
 class IntroduceYourselfScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
@@ -96,6 +108,10 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
   // How many live at home, the customer counted in. The pantry's forecasts
   // (ZAD_PLAN ١٠.١) scale with it; on 2026-11-12 the live profile had none.
   late int? _householdSize = _start?.householdSize;
+  // Optional: what describes the home. The traits already open, and what
+  // was tapped since; only a tap that differs is written.
+  Set<String> _openTraits = const <String>{};
+  final Map<String, bool> _traitTaps = <String, bool>{};
   bool _saving = false;
   String? _error;
 
@@ -103,6 +119,34 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
   void initState() {
     super.initState();
     _name.addListener(() => setState(() {}));
+    unawaited(_loadTraits());
+  }
+
+  Future<void> _loadTraits() async {
+    try {
+      final open = await ref.read(householdTraitsRepositoryProvider).open();
+      if (mounted) setState(() => _openTraits = open);
+    } on Object catch (error) {
+      // The question is optional: unread traits just show unselected.
+      debugPrint('home traits read failed: $error');
+    }
+  }
+
+  bool _hasTrait(String trait) =>
+      _traitTaps[trait] ?? _openTraits.contains(trait);
+
+  void _toggleTrait(String trait) =>
+      setState(() => _traitTaps[trait] = !_hasTrait(trait));
+
+  static Future<void> _saveTraits(
+    HouseholdTraitsRepository repository,
+    Map<String, bool> changes,
+  ) async {
+    try {
+      await repository.save(changes);
+    } on Object catch (error) {
+      debugPrint('home traits save failed: $error');
+    }
   }
 
   @override
@@ -143,9 +187,20 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
     // The first steps (ZAD_PLAN ٢.٩) follow the introduction, and only it:
     // armed before the save, so the gate finds them when it opens.
     ref.read(firstStepsControllerProvider.notifier).arm();
+    // Taken now: a saved profile closes this screen, and its `ref` with it.
+    final traitChanges = <String, bool>{
+      for (final MapEntry(:key, :value) in _traitTaps.entries)
+        if (value != _openTraits.contains(key)) key: value,
+    };
+    final traits = traitChanges.isEmpty
+        ? null
+        : ref.read(householdTraitsRepositoryProvider);
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .saveProfile(profile);
+    if (failure == null && traits != null) {
+      unawaited(_saveTraits(traits, traitChanges));
+    }
     if (!mounted) return;
     // On success the gate sees a complete profile and opens the app; nothing
     // to do here.
@@ -295,6 +350,19 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
                         '${n.clamp(1, _householdSizes.last)}',
                     },
                     onTap: (n) => setState(() => _householdSize = int.parse(n)),
+                  ),
+                ),
+                _Question(
+                  title: l.introTraitsQuestion,
+                  hint: l.introTraitsHint,
+                  child: _Chips(
+                    options: homeTraitOptions,
+                    label: (t) => _traitLabel(l, t),
+                    selected: <String>{
+                      for (final t in homeTraitOptions)
+                        if (_hasTrait(t)) t,
+                    },
+                    onTap: _toggleTrait,
                   ),
                 ),
                 _Question(

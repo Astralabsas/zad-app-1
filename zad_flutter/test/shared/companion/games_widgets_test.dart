@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/features/companion/presentation/games_hub.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
 import 'package:zad/shared/companion/domain/run_game.dart';
 import 'package:zad/shared/companion/domain/zad_game.dart';
@@ -111,6 +112,21 @@ void main() {
       expect(w.ads.watched, 0);
       // The seeds are still reported: kids play for them too.
       expect(w.client.calls, hasLength(1));
+    });
+
+    testWidgets('full-screen ads wait while the game is on screen', (
+      tester,
+    ) async {
+      final c = await GamesWorld().containerIn(tester);
+      await pumpGame(
+        tester,
+        c,
+        StarCatchGame(name: 'زادو', rng: math.Random(3)),
+        size: _phone,
+      );
+      expect(c.read(playHoldProvider).playing, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(c.read(playHoldProvider).playing, isFalse);
     });
 
     testWidgets('the app leaving pauses the round until resumed', (

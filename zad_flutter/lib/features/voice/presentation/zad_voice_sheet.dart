@@ -25,12 +25,12 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/mascot/presentation/zad_mascot.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/voice/application/zad_voice.dart';
 
@@ -324,7 +324,7 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                   // is transcribed again without the customer speaking twice.
                   if (input.stage == VoiceStage.outOfAttempts) ...<Widget>[
                     const SizedBox(height: 12),
-                    WatchAdButton(
+                    AdOrPremiumActions(
                       onEarned: () => unawaited(
                         ref
                             .read(voiceInputControllerProvider.notifier)

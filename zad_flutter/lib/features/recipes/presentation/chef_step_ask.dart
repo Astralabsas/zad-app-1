@@ -25,6 +25,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 /// What the chef is asked, in the words the model reads. Data, not display
 /// text: it is sent, never shown.
@@ -75,6 +76,8 @@ class _ChefStepAskState extends ConsumerState<ChefStepAsk> {
   String _answer = '';
   String _prompt = '';
   String? _failedMessageId;
+  // The refused reply, when the balance is why, and whether an ad helps.
+  ({String id, bool adCanHelp})? _locked;
   // Bumped on cancel and on every ask, so a stale answer is ignored.
   int _token = 0;
 
@@ -135,6 +138,7 @@ class _ChefStepAskState extends ConsumerState<ChefStepAsk> {
         setState(() {
           _phase = _Phase.failed;
           _fail = _Fail.locked;
+          _locked = (id: last.id, adCanHelp: last.lock!.adCanHelp);
         });
         return;
       }
@@ -191,6 +195,11 @@ class _ChefStepAskState extends ConsumerState<ChefStepAsk> {
         fail: _fail,
         onRetry: () => unawaited(_retry()),
         onClose: _close,
+        watchAd: _locked?.adCanHelp ?? false,
+        onEarned: () {
+          final id = _locked?.id;
+          if (id != null) unawaited(_run((chat) => chat.resendAfterAd(id)));
+        },
       ),
     };
     // A zero-length AnimatedSize re-dirties itself in layout, so reduced
@@ -425,9 +434,17 @@ class _Bubble extends StatelessWidget {
 }
 
 class _FailCard extends StatelessWidget {
-  const new({required this.fail, required this.onRetry, required this.onClose});
+  const new({
+    required this.fail,
+    required this.onRetry,
+    required this.onClose,
+    required this.watchAd,
+    required this.onEarned,
+  });
 
   final _Fail fail;
+  final bool watchAd;
+  final VoidCallback onEarned;
   final VoidCallback onRetry;
   final VoidCallback onClose;
 
@@ -471,6 +488,10 @@ class _FailCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (fail == _Fail.locked) ...<Widget>[
+              const SizedBox(height: ZadSpacing.sm),
+              AdOrPremiumActions(watchAd: watchAd, onEarned: onEarned),
+            ],
             const SizedBox(height: ZadSpacing.sm),
             Row(
               children: <Widget>[

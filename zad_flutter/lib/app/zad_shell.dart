@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/app/account_restore.dart';
 import 'package:zad/app/link/app_link.dart';
+import 'package:zad/app/places_offers_screen.dart';
 import 'package:zad/app/share/share_intake.dart';
 import 'package:zad/app/share/share_router.dart';
 import 'package:zad/app/shell/last_tab.dart';
@@ -43,7 +44,6 @@ import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/kids/presentation/kids_shell.dart';
-import 'package:zad/features/nearby/presentation/nearby_deals_screen.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
 import 'package:zad/features/onboarding/application/tour_controller.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
@@ -261,7 +261,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     unawaited(switch (link.target) {
       AppLinkTarget.pet => showCompanionCareSheet(context),
-      AppLinkTarget.deals => showNearbyDealsScreen(context),
+      AppLinkTarget.deals => showPlacesOffers(
+        context,
+        PlacesOffersSection.offers,
+      ),
       AppLinkTarget.rewards => ZadScreens.showPaywallScreen(context),
       AppLinkTarget.invite => showJoinFamilyDialog(
         context,
@@ -320,7 +323,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       case 'assistant':
         await _openBrain();
       case 'deals':
-        await showNearbyDealsScreen(context);
+        await showPlacesOffers(context, PlacesOffersSection.offers);
       default:
         for (final s in zadSections) {
           if (s.id == id) {

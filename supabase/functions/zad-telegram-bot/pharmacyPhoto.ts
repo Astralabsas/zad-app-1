@@ -99,14 +99,14 @@ export interface BatchMember { userId: string; name: string }
  * ٣ + ٣٦ + ١ + ٩ = ٤٩ بايت، تحت حد تليجرام (٦٤).
  */
 export function batchMedicineKeyboard(batchId: string, who: CaptionPerson, members: readonly BatchMember[]): InlineKeyboardButton[][] {
-  const cancel = { text: "✖️ إلغاء", callback_data: `pb:${batchId}:x` };
+  const cancel = { text: "إلغاء", callback_data: `pb:${batchId}:x` };
   if (who !== null) {
-    const label = who.kind === "self" ? "✅ سجّلهم" : `✅ سجّلهم لـ${who.label}`.slice(0, 40);
+    const label = who.kind === "self" ? "سجّلهم" : `سجّلهم لـ${who.label}`.slice(0, 40);
     return [[{ text: label, callback_data: `pb:${batchId}:${who.kind === "self" ? "s" : "p"}` }, cancel]];
   }
-  const rows: InlineKeyboardButton[][] = [[{ text: "👤 بتوعي", callback_data: `pb:${batchId}:s` }]];
+  const rows: InlineKeyboardButton[][] = [[{ text: "بتوعي", callback_data: `pb:${batchId}:s` }]];
   for (const m of members.slice(0, 3)) {
-    rows.push([{ text: `💊 لـ${m.name}`.slice(0, 40), callback_data: `pb:${batchId}:m${m.userId.slice(0, 8)}` }]);
+    rows.push([{ text: `لـ${m.name}`.slice(0, 40), callback_data: `pb:${batchId}:m${m.userId.slice(0, 8)}` }]);
   }
   rows.push([cancel]);
   return rows;
@@ -137,10 +137,10 @@ export function batchDoneMessage(input: { added: string[]; failed: string[]; mem
   if (n > 0) {
     const what = n === 1 ? `«${input.added[0]}»` : `${n} أدوية`;
     if (input.memberName) {
-      parts.push(`اتسجل ${what} في صيدلية ${input.memberName} ✅`);
+      parts.push(`اتسجل ${what} في صيدلية ${input.memberName}`);
       parts.push(`التذكير هيروح لـ${input.memberName}، وأنا سألت على المواعيد هناك. ولو جرعة فاتت هبلغك.`);
     } else {
-      parts.push(`اتسجل ${what}${input.forLabel ? ` لـ${input.forLabel}` : ""} ✅`);
+      parts.push(`اتسجل ${what}${input.forLabel ? ` لـ${input.forLabel}` : ""}`);
       parts.push(n === 1
         ? "بيتاخد الساعة كام؟ قولّي («٨ الصبح و٨ بالليل») وأفعّل التذكير."
         : "قولّي كل واحد بيتاخد الساعة كام («الأول ٨ الصبح، والتاني بعد الغدا…») وأفعّل التذكير.");

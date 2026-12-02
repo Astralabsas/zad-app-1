@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import * as telegramModule from "./telegram.ts";
+import * as contextModule from "./context.ts";
 import {
   dealPhotoUrl, dealSourceRow,
   normalizeBindingCode, parseDismissCallback, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, reasonForCode, memoryNoteForDismissal,
@@ -302,7 +303,7 @@ const TASK = "f89dc384-81d1-41a7-98d2-ffb6d5c79923";
 Deno.test("proactive keyboard: a reply row that mutes nothing, then an explicit mute row, all under Telegram's 64-byte cap", () => {
   // بلاغ المالك ١١/١١: أي زرار تحت «زادو عطشان» أو «صرفت النهارده» كان بيكتم أيام.
   const rows = proactiveDismissKeyboard(TASK);
-  assertEquals(rows.map((r) => r.map((b) => b.text)), [["👍 تمام", "💬 قولّي أكتر"], ["✏️ الرقم غلط", "🔕 بلاش النوع ده"]]);
+  assertEquals(rows.map((r) => r.map((b) => b.text)), [["تمام", "قولّي أكتر"], ["الرقم غلط", "بلاش النوع ده"]]);
   for (const btn of rows.flat()) assert(new TextEncoder().encode(btn.callback_data!).length <= 64, btn.callback_data);
   // الصف الأول ردود: مابيتقراش كرفض أبداً.
   for (const btn of rows[0]) {
@@ -370,7 +371,7 @@ Deno.test("proactiveDismissReply never claims success when the write failed", ()
 import { doseAlreadyReply } from "./telegram.ts";
 
 Deno.test("a dose answered twice says it is already recorded, not «اتسجلت» again (2026-10-01)", () => {
-  assertEquals(doseAlreadyReply(["كريم بشرة"]), "جرعة كريم بشرة دي متسجلة قبل كده ✅ — مش هتتحسب مرتين.");
+  assertEquals(doseAlreadyReply(["كريم بشرة"]), "جرعة كريم بشرة دي متسجلة قبل كده — مش هتتحسب مرتين.");
   assertEquals(doseAlreadyReply(["كريم بشرة", "كريم بشرة"]).includes("كريم بشرة وكريم"), false);
 });
 
@@ -401,7 +402,7 @@ Deno.test("the admin chat is a whole number or nothing — a group's id is negat
 Deno.test("the map button takes only the link zad-brain builds", () => {
   const { mapButtonRow } = telegramModule;
   const url = "https://www.google.com/maps/search/?api=1&query=30.05123,31.24000";
-  assertEquals(mapButtonRow(url), [{ text: "📍 افتح على الخريطة", url }]);
+  assertEquals(mapButtonRow(url), [{ text: "افتح على الخريطة", url }]);
   for (const bad of [
     undefined, 42, "", "https://evil.example/maps", "http://www.google.com/maps/search/?api=1&query=30.1,31.2",
     "https://www.google.com/maps/search/?api=1&query=30.1,31.2&x=1", "javascript:alert(1)",
@@ -415,8 +416,8 @@ Deno.test("an Amazon button per item that ran out, and only Amazon links", () =>
   const eg = "https://www.amazon.eg/s?k=%D8%AD%D9%84%D9%8A%D8%A8&tag=zad04-21";
   const sa = "https://www.amazon.sa/s?k=x&tag=zad0b-21";
   assertEquals(amazonButtonRows([{ name: "حليب", url: eg }, { name: "قهوة", url: sa }]), [
-    [{ text: "🛒 حليب على أمازون", url: eg }],
-    [{ text: "🛒 قهوة على أمازون", url: sa }],
+    [{ text: "حليب على أمازون", url: eg }],
+    [{ text: "قهوة على أمازون", url: sa }],
   ]);
   assertEquals(amazonButtonRows([
     { name: "x", url: "https://evil.example/s?k=x" }, { name: "x", url: "http://www.amazon.eg/s?k=x" },
@@ -520,7 +521,7 @@ Deno.test("salary buttons round-trip and fit Telegram's 64 bytes", () => {
 });
 
 Deno.test("salary reply says what happened, and a failed write says so", () => {
-  assertEquals(salaryReply({ ok: true, answer: "yes", day: 28 }), "تمام ✅ الدورة بقت بتبدأ يوم 28، والميزانية بتتحسب من النهارده.");
+  assertEquals(salaryReply({ ok: true, answer: "yes", day: 28 }), "تمام، الدورة بقت بتبدأ يوم 28، والميزانية بتتحسب من النهارده.");
   assertEquals(salaryReply({ ok: true, answer: "no", day: 28 }), "تمام، سايب الدورة زي ما هي.");
   assert(salaryReply(null).includes("ماقدرتش"));
   assert(salaryReply({ ok: false, reason: "not_found" } as never).includes("ملفي"));
@@ -542,8 +543,8 @@ Deno.test("deal buttons: add / not interested round-trip, under Telegram's 64-by
 });
 
 Deno.test("deal buttons: the reply says what happened, and a failed write is said", () => {
-  assertEquals(dealReply({ ok: true, answer: "add", item: "زيت" }), "تمام ✅ ضفت «زيت» لقايمتك.");
-  assertEquals(dealReply({ ok: true, answer: "add", item: "زيت", already_listed: true }), "«زيت» كان في قايمتك أصلاً ✅");
+  assertEquals(dealReply({ ok: true, answer: "add", item: "زيت" }), "تمام، ضفت «زيت» لقايمتك.");
+  assertEquals(dealReply({ ok: true, answer: "add", item: "زيت", already_listed: true }), "«زيت» كان في قايمتك أصلاً");
   assertEquals(dealReply({ ok: true, answer: "no", item: "شاي" }), "تمام، مش هعرض عليك «شاي» تاني الشهر ده.");
   assertEquals(dealReply({ ok: false }), "العرض ده مابقاش موجود.");
   assert(dealReply({ ok: true, answer: "wrong", item: "زيت" }).includes("مراجعة العروض"));
@@ -565,7 +566,7 @@ Deno.test("learning buttons: yes/no round-trip, under 64 bytes, junk refused", (
 });
 
 Deno.test("learning reply: says what happened, and says a failed write plainly", () => {
-  assertEquals(learningReply({ ok: true, answer: "yes" }), "تمام ✅ هفتكرها.");
+  assertEquals(learningReply({ ok: true, answer: "yes" }), "تمام، هفتكرها.");
   assertEquals(learningReply({ ok: true, answer: "no" }), "تمام، شكراً إنك صحّحتني — مش هقولها تاني.");
   assertEquals(learningReply({ ok: true, already: true, answer: "no" }), "تمام، ردك اتسجّل قبل كده.");
   assertEquals(learningReply({ ok: false }), "الملاحظة دي مابقتش موجودة.");
@@ -580,7 +581,7 @@ Deno.test("memory check block: numbered notes in order, two buttons each with th
   const b = "1b9c3f6e-1a2b-4c3d-8e9f-0a1b2c3d4e5f";
   const block = memoryCheckBlock([{ id: b, note: "انتقل لبيت جديد", position: 2 }, { id: a, note: "عيد ميلاد العميل: 19 أغسطس", position: 1 }]);
   assertEquals(block.text, "١) عيد ميلاد العميل: 19 أغسطس\n٢) انتقل لبيت جديد");
-  assertEquals(block.rows.map((r) => r.map((x) => x.text)), [["✅ ١ صح", "❌ ١ مش صح"], ["✅ ٢ صح", "❌ ٢ مش صح"]]);
+  assertEquals(block.rows.map((r) => r.map((x) => x.text)), [["١ صح", "١ مش صح"], ["٢ صح", "٢ مش صح"]]);
   assertEquals(parseMemoryCheckCallback(block.rows[1][1].callback_data!), { checkId: b, yes: false });
   assert(block.rows.flat().every((x) => new TextEncoder().encode(x.callback_data!).length <= 64));
   assertEquals(parseMemoryCheckCallback(`hl:${a}:y`), null);
@@ -588,7 +589,7 @@ Deno.test("memory check block: numbered notes in order, two buttons each with th
 });
 
 Deno.test("memory check reply: names the note's number, and says a failed write plainly", () => {
-  assertEquals(memoryCheckReply({ ok: true, answer: "yes", position: 1 }), "تمام ✅ هفضل فاكرها (١).");
+  assertEquals(memoryCheckReply({ ok: true, answer: "yes", position: 1 }), "تمام، هفضل فاكرها (١).");
   assertEquals(memoryCheckReply({ ok: true, answer: "no", position: 3 }), "تمام، شلتها (٣) — شكراً إنك صحّحتني.");
   assertEquals(memoryCheckReply({ ok: true, already: true, answer: "no", position: 2 }), "ردك على دي (٢) اتسجّل قبل كده.");
   assert(memoryCheckReply(null).startsWith("معلش"));
@@ -601,14 +602,14 @@ Deno.test("habit trial (5.4): the proposal and the result carry the table's numb
   const base = { id, kind: "eat_out_less", category: "المطاعم", currency: "EGP", baseline_weekly: "600.00", result_weekly: null };
   const proposed = habitTrialBlock({ ...base, status: "proposed" })!;
   assert(proposed.text.includes("مرة واحدة بس في الأسبوع") && proposed.text.includes("٦٠٠ EGP"));
-  assertEquals(proposed.rows[0].map((b) => b.text), ["✅ نجرب أسبوعين", "🙅 لأ شكراً"]);
+  assertEquals(proposed.rows[0].map((b) => b.text), ["نجرب أسبوعين", "لأ شكراً"]);
   assertEquals(parseHabitTrialCallback(proposed.rows[0][0].callback_data!), { trialId: id, yes: true });
   assertEquals(parseHabitTrialCallback(proposed.rows[0][1].callback_data!), { trialId: id, yes: false });
   assert(proposed.rows[0].every((b) => new TextEncoder().encode(b.callback_data!).length <= 64));
 
   const measured = habitTrialBlock({ ...base, status: "measured", result_weekly: 299.6 })!;
   assert(measured.text.includes("قبل التجربة ٦٠٠ EGP") && measured.text.includes("أثناءها ٣٠٠ EGP"));
-  assertEquals(measured.rows[0].map((b) => b.text), ["✅ ثبّتها", "❌ بطّلها"]);
+  assertEquals(measured.rows[0].map((b) => b.text), ["ثبّتها", "بطّلها"]);
 
   assertEquals(habitTrialBlock({ ...base, status: "active" }), null);
   assertEquals(habitTrialBlock({ ...base, status: "measured" }), null);
@@ -671,9 +672,9 @@ Deno.test("categorising the expense answers «كان على إيه؟» — loggi
 });
 
 Deno.test("deal link (ZAD_PLAN 4.20): a button per source, https only, none for a receipt deal", () => {
-  assertEquals(dealSourceRow({ kind: "youtube", url: "https://www.youtube.com/watch?v=abc123" }), [{ text: "▶️ الفيديو", url: "https://www.youtube.com/watch?v=abc123" }]);
-  assertEquals(dealSourceRow({ kind: "instagram", url: "https://www.instagram.com/p/AbC/" })?.[0].text, "📸 البوست");
-  assertEquals(dealSourceRow({ kind: "search", url: "https://shop.example/offers" })?.[0].text, "🔗 صفحة العرض");
+  assertEquals(dealSourceRow({ kind: "youtube", url: "https://www.youtube.com/watch?v=abc123" }), [{ text: "الفيديو", url: "https://www.youtube.com/watch?v=abc123" }]);
+  assertEquals(dealSourceRow({ kind: "instagram", url: "https://www.instagram.com/p/AbC/" })?.[0].text, "البوست");
+  assertEquals(dealSourceRow({ kind: "search", url: "https://shop.example/offers" })?.[0].text, "صفحة العرض");
   assertEquals(dealSourceRow({ kind: "receipt", url: null }), null);
   assertEquals(dealSourceRow({ kind: "search", url: "http://plain.example" }), null);
   assertEquals(dealSourceRow({ kind: "search", url: "javascript:alert(1)" }), null);
@@ -763,8 +764,8 @@ Deno.test("a pet call's buttons only open the app, and neither can mute it (owne
   const base = "https://x.supabase.co";
   const thirsty = telegramModule.petCallKeyboard("thirsty", base);
   const hungry = telegramModule.petCallKeyboard("hungry", base);
-  assertEquals(thirsty.flat().map((b) => b.text), ["💧 افتح زاد واسقيه", "🎁 شوف عرض النهاردة"]);
-  assertEquals(hungry.flat().map((b) => b.text), ["🍖 افتح زاد وأكّله", "🎁 شوف عرض النهاردة"]);
+  assertEquals(thirsty.flat().map((b) => b.text), ["افتح زاد واسقيه", "شوف عرض النهاردة"]);
+  assertEquals(hungry.flat().map((b) => b.text), ["افتح زاد وأكّله", "شوف عرض النهاردة"]);
   assertEquals(thirsty[0][0].url, `${base}/functions/v1/zad-telegram-bot?open=pet`);
   assertEquals(thirsty[1][0].url, `${base}/functions/v1/zad-telegram-bot?open=deals`);
   for (const b of [...thirsty, ...hungry].flat()) {
@@ -843,7 +844,7 @@ Deno.test("check-in by words (owner 7/11): the buttons are a shortcut, a written
 Deno.test("an amazon link in Zad's reply becomes a button under it (owner, 10/11)", () => {
   const body = "ده لينك أمازون ناو: https://www.amazon.eg/gp/browse.html?node=21869850031&tag=zad04-21 عشان تطلب اللي ناقصك.";
   const out = amazonLinkButtons(body);
-  assertEquals(out.rows, [[{ text: "🛒 افتحه على أمازون", url: "https://www.amazon.eg/gp/browse.html?node=21869850031&tag=zad04-21" }]]);
+  assertEquals(out.rows, [[{ text: "افتحه على أمازون", url: "https://www.amazon.eg/gp/browse.html?node=21869850031&tag=zad04-21" }]]);
   assertEquals(out.text.includes("https://"), false);
   // Without our tag it was not checked by Zad: it stays in the text, no button.
   const untagged = "شوف https://www.amazon.eg/dp/B0CHX3QBCH";
@@ -871,7 +872,7 @@ Deno.test("amazon buttons go through the bot and open the Amazon app on Android"
   assertEquals(amazonAppRedirect(eg, "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"), eg);
   // The reply's buttons use the opener.
   const out = amazonLinkButtons(`خدها من هنا: ${eg}`, (u) => amazonOpenUrl(base, u));
-  assertEquals(out.rows, [[{ text: "🛒 افتحه على أمازون", url: via }]]);
+  assertEquals(out.rows, [[{ text: "افتحه على أمازون", url: via }]]);
 });
 
 // ── ZAD_PLAN ١٠.٧: كل اقتراح في اللفة بزرار ─────────────────────────────────────────────
@@ -935,7 +936,7 @@ Deno.test("the food-profile question: only when nothing is known, at most once i
 Deno.test("sheinLinkButtons turns a SHEIN dashboard link into an open-the-app button and leaves other links alone", () => {
   const link = "https://onelink.shein.com/60/67x9gydalfpz?ismg_ol=4TYBWTPjnSB_01_KOC-C";
   const out = sheinLinkButtons(`- علب تخزين — SHEIN — ${link}\nالسعر على الصفحة`, [link]);
-  assertEquals(out.rows, [[{ text: "🛍️ افتحه على SHEIN", url: link }]]);
+  assertEquals(out.rows, [[{ text: "افتحه على SHEIN", url: link }]]);
   assertEquals(out.text.includes("onelink"), false);
   // A link that did not come from the database in this turn is stripped, dashboard-shaped or not.
   assertEquals(sheinLinkButtons("خد من هنا: https://ar.shein.com/p-1.html"), { text: "خد من هنا", rows: [] });
@@ -944,11 +945,34 @@ Deno.test("sheinLinkButtons turns a SHEIN dashboard link into an open-the-app bu
 Deno.test("sheinLinkButtons also takes a template-composed link on a SHEIN product line, URL-encoded as it came", () => {
   const link = "https://aff.example/go?c=EGCODE&u=https%3A%2F%2Far.shein.com%2Fpdsearch%2F%D9%81";
   const out = sheinLinkButtons(`- بحث فستان — SHEIN — ${link}\nمن غير أسعار`, [link]);
-  assertEquals(out.rows, [[{ text: "🛍️ افتحه على SHEIN", url: link }]]);
+  assertEquals(out.rows, [[{ text: "افتحه على SHEIN", url: link }]]);
   assertEquals(out.text.includes("aff.example"), false);
   // Without the database's approval it is stripped; a link that has nothing to do with SHEIN stays.
   assertEquals(sheinLinkButtons(`- بحث فستان — SHEIN — ${link}`).rows, []);
   assertEquals(sheinLinkButtons("- فستان — SHEIN — https://ar.shein.com/p-1.html").text.includes("shein.com"), false);
   const other = "شوف https://aff.example/go?u=1";
   assertEquals(sheinLinkButtons(other), { text: other, rows: [] });
+});
+
+Deno.test("owner 2026-12-02: «لا قبضت يوم 26» is not approval, it is a cycle-start correction", () => {
+  assertEquals(telegramModule.startsWithNegation("لا قبضت يوم 26"), true);
+  assertEquals(telegramModule.parseYesNoReply("لا قبضت يوم 26"), "no");
+  assertEquals(telegramModule.parseYesNoReply("ماتسجلش"), "no");
+  assertEquals(telegramModule.startsWithNegation("لا أنا قبضت يوم 26 يا زاد"), true);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("لا قبضت يوم 26"), 26);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("المرتب بينزل يوم ٢٧"), 27);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("عدّل بداية الدورة لـ27"), 27);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("أيوه سجله"), null);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("قبضت 5000"), null);
+  const hint = telegramModule.replyIntentHint("لا قبضت يوم 26");
+  assert(hint.includes("pay_day=26") && hint.includes("رفض"));
+  assertEquals(telegramModule.replyIntentHint("سجل ٥٠ قهوة"), "");
+});
+
+Deno.test("owner 2026-12-02: no emoji in bot output", () => {
+  assertEquals(contextModule.stripEmoji("تمام 👍 اتسجل ✅"), "تمام اتسجل");
+  assertEquals(contextModule.stripEmoji("✅ تم 💵 50"), "تم 50");
+  assertEquals(contextModule.stripEmoji("سجلتها لك 👌\nتاني ⚠️ سطر"), "سجلتها لك\nتاني سطر");
+  assertEquals(contextModule.stripEmoji("مفيش إيموجي 12"), "مفيش إيموجي 12");
+  assertEquals(contextModule.clampForTelegram("أهلاً 👋"), "أهلاً");
 });

@@ -12,8 +12,8 @@ Deno.test("what was held reads as one line per kind and guard, newest first", ()
   ]);
   const lines = text.split("\n");
   assertEquals(lines.length, 3);
-  assertEquals(lines[0], "• 📈 زاد بيتوقّع مصروف الأسبوع: ماقولتهاش (3 مرات) — كلامها قدم قبل ما ألاقي وقت مناسب");
-  assertEquals(lines[1], "• 🥛 زاد شايف حاجات هتخلص قريب: لسه مستنية — استنيت الساعة اللي بترد فيها عادة");
+  assertEquals(lines[0], "• زاد بيتوقّع مصروف الأسبوع: ماقولتهاش (3 مرات) — كلامها قدم قبل ما ألاقي وقت مناسب");
+  assertEquals(lines[1], "• زاد شايف حاجات هتخلص قريب: لسه مستنية — استنيت الساعة اللي بترد فيها عادة");
   assert(lines[2].includes("good_night") && lines[2].includes("كان وقت نومك"));
 });
 

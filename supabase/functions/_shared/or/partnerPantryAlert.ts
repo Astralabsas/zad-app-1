@@ -29,7 +29,7 @@ export interface PartnerAlertPort {
   insert(row: { user_id: string; title: string; message: string; bot_push: true; dedupe_key: string }): Promise<string | null>;
 }
 
-export const PARTNER_ALERT_TITLE = "🛒 ناقص في بيت العيلة";
+export const PARTNER_ALERT_TITLE = "ناقص في بيت العيلة";
 
 /** بيرجّع عدد التنبيهات اللي اتبعتت وإحصاء الأسباب. مابيرميش: فشل شريك مايوقفش الباقي. */
 export async function alertPartnersOfShortage(
