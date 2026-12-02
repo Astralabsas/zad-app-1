@@ -20,3 +20,8 @@
    - v2-3: `zad-brain/familyPersona.ts` بيرسونا العيلة خلف `ZAD_FAMILY_PERSONA` (مقفول، صفر توكن): بلوك برومبت + شيل أرقام باقي الأفراد من لقطة الشات (خصوصية م٧.٩).
    - v2-2: `zad-brain/nativeAlarm.ts` أداة `set_native_alarm` (FCM data-only `action:SET_NATIVE_ALARM` لأجهزة العميل) خلف `ZAD_NATIVE_ALARM` (مقفول لحد ما مستقبِل SET_ALARM Intent في Flutter يتشحن). مقفول = الأداة مش في القايمة والمنفّذ بيرفض؛ فشل/مفيش جهاز = `fallback_to_inapp_reminder`. بتقرا `zad_fcm_tokens` بس.
    - v2: `zad-brain/weatherDrift.ts` تنبيه الجو الاستباقي خلف `ZAD_WEATHER_ALERTS` (مقفول: صفر شبكة)، من أول `processDueAgentTasks`: لوكيشن `zad_users` الحديث + Open-Meteo بالساعة للـ٣ ساعات الجاية (مطر > ٤٠٪، حر/برد شديد) ⇒ لحظة `weather_alert` في `zad_voice_moments` (المعالج بيحترم الهدوء والسقف)، ومنع تكرار ٦ ساعات للنوع. مفيش جدول جديد.
+
+## E15: stock_signals (٢٠٢٦-١٢-٠٢)
+- `zad-core-intelligence` action `stock_signals` (`stockSignals.ts`): حالة المخزن بالدورة (`restockVerdict`)، الدوا بالجرعة (`medicineRunOut`)، ترند، توفر الجمهور، ارتفاع الأسعار، فواتير مقابل السنة اللي فاتت، واقتراحات «ضيفه للقايمة» بـ`planMessages` (ميزانية ٣/يوم، الدوا الخالص حرج). قراية بس، القاصر 403.
+- الكتابة الوحيدة: `zad_stock_suggestion_add` (بتسجّل `agent_actions` فـ`zad_agent_undo` يمسح السطر).
+- قياس الدقة والفلاجات: `docs/agent/E15_FORECAST_MEASUREMENT.md`. `ZAD_CALIBRATED_TSB` و`ZAD_SEASONAL_BILLS` مقفولين.

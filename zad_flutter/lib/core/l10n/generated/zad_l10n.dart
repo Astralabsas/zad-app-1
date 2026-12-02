@@ -15450,6 +15450,347 @@ abstract class ZadL10n {
     String currency,
     int days,
   );
+
+  /// No description provided for @stockSignalsCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام بيتك'**
+  String get stockSignalsCardTitle;
+
+  /// No description provided for @stockSignalsCardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن والدوا والأسعار والفواتير، وكل رقم معاه مصدره.'**
+  String get stockSignalsCardBody;
+
+  /// No description provided for @stockSignalsEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام من السيرفر ومعاها مصدرها'**
+  String get stockSignalsEyebrow;
+
+  /// No description provided for @stockSignalsState.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات بس. مفيش حاجة بتتغير غير اللي تضغط عليه'**
+  String get stockSignalsState;
+
+  /// No description provided for @stockSignalsNotAllowedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرقام دي للكبار بس'**
+  String get stockSignalsNotAllowedTitle;
+
+  /// No description provided for @stockSignalsNotAllowedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي أرقام المخزن والفلوس للكبار في البيت.'**
+  String get stockSignalsNotAllowedBody;
+
+  /// No description provided for @stockSignalsFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرقام ماجتش'**
+  String get stockSignalsFailedTitle;
+
+  /// No description provided for @stockSignalsFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وجرّب تاني بعد شوية.'**
+  String get stockSignalsFailedBody;
+
+  /// No description provided for @stockSignalsRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get stockSignalsRetry;
+
+  /// No description provided for @stockSignalsChannelFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم ده ماتقراش دلوقتي، وده مش معناه إن مفيش حاجة. جرّب تاني بعد شوية.'**
+  String get stockSignalsChannelFailed;
+
+  /// No description provided for @stockSignalsSugTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراحات النهارده'**
+  String get stockSignalsSugTitle;
+
+  /// No description provided for @stockSignalsSugBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيعرض {count} اقتراحات في اليوم بالكتير عشان ما يزعجكش. الدوا الخالص بيظهر دايماً.'**
+  String stockSignalsSugBody(int count);
+
+  /// No description provided for @stockSignalsSugEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اقتراح النهارده: مفيش حاجة ناقصة.'**
+  String get stockSignalsSugEmpty;
+
+  /// No description provided for @stockSignalsSugHeld.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} اقتراح مستني لبعدين عشان ما نزعجكش'**
+  String stockSignalsSugHeld(int count);
+
+  /// No description provided for @stockSignalsSugAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيفه للقايمة'**
+  String get stockSignalsSugAdd;
+
+  /// No description provided for @stockSignalsOnList.
+  ///
+  /// In ar, this message translates to:
+  /// **'على القايمة'**
+  String get stockSignalsOnList;
+
+  /// No description provided for @stockSignalsAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضفت {name} للقايمة'**
+  String stockSignalsAdded(String name);
+
+  /// No description provided for @stockSignalsAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} على القايمة أصلاً'**
+  String stockSignalsAlready(String name);
+
+  /// No description provided for @stockSignalsUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get stockSignalsUndo;
+
+  /// No description provided for @stockSignalsUndone.
+  ///
+  /// In ar, this message translates to:
+  /// **'شلت {name} من القايمة'**
+  String stockSignalsUndone(String name);
+
+  /// No description provided for @stockSignalsAddFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أضيفه. جرّب تاني.'**
+  String get stockSignalsAddFailed;
+
+  /// No description provided for @stockSignalsOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص'**
+  String get stockSignalsOut;
+
+  /// No description provided for @stockSignalsSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرب يخلص'**
+  String get stockSignalsSoon;
+
+  /// No description provided for @stockSignalsMedOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا خلص'**
+  String get stockSignalsMedOut;
+
+  /// No description provided for @stockSignalsMedSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا قرب يخلص'**
+  String get stockSignalsMedSoon;
+
+  /// No description provided for @stockSignalsEssential.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضروري'**
+  String get stockSignalsEssential;
+
+  /// No description provided for @stockSignalsRegular.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get stockSignalsRegular;
+
+  /// No description provided for @stockSignalsStockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن: خلص أو قرب يخلص'**
+  String get stockSignalsStockTitle;
+
+  /// No description provided for @stockSignalsStockBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحكم من دورة شرا بيتك مش من تخمين. «ضروري» يعني بيتجاب كتير أو انت قلت إنه أساسي، والباقي بيتجاب لما يخطر.'**
+  String get stockSignalsStockBody;
+
+  /// No description provided for @stockSignalsStockEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أصناف المخزن موجودة. مفيش حاجة قربت تخلص.'**
+  String get stockSignalsStockEmpty;
+
+  /// No description provided for @stockSignalsMedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا: بالجرعة والمدة'**
+  String get stockSignalsMedTitle;
+
+  /// No description provided for @stockSignalsMedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد ÷ جرعات اليوم × وحدات الجرعة، مش معدل استهلاك عام.'**
+  String get stockSignalsMedBody;
+
+  /// No description provided for @stockSignalsMedEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد كل أدويتك يكفي أكتر من أسبوع.'**
+  String get stockSignalsMedEmpty;
+
+  /// No description provided for @stockSignalsMedDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكفي {days} يوم'**
+  String stockSignalsMedDays(int days);
+
+  /// No description provided for @stockSignalsMedNoForecast.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير توقع'**
+  String get stockSignalsMedNoForecast;
+
+  /// No description provided for @stockSignalsMedAsNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الطلب ومن غير جدول جرعات، فمابنتوقعش وقت خلاصه.'**
+  String get stockSignalsMedAsNeeded;
+
+  /// No description provided for @stockSignalsTrendsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي البيوت بتشتريه النهارده'**
+  String get stockSignalsTrendsTitle;
+
+  /// No description provided for @stockSignalsTrendsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام مجمّعة من ٥ بيوت أو أكتر، وصف مش نصيحة شرا.'**
+  String get stockSignalsTrendsBody;
+
+  /// No description provided for @stockSignalsTrendsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قفزة في الشرا النهارده.'**
+  String get stockSignalsTrendsEmpty;
+
+  /// No description provided for @stockSignalsTrendLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item}: {count} مرة النهارده'**
+  String stockSignalsTrendLine(String item, int count);
+
+  /// No description provided for @stockSignalsAudTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناقص ده موجود فين؟'**
+  String get stockSignalsAudTitle;
+
+  /// No description provided for @stockSignalsAudBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتمال إن الصنف موجود في المحل، من ملاحظات الناس آخر ٩٠ يوم.'**
+  String get stockSignalsAudBody;
+
+  /// No description provided for @stockSignalsAudEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش ملاحظات كفاية عن الأصناف الناقصة عندك.'**
+  String get stockSignalsAudEmpty;
+
+  /// No description provided for @stockSignalsAudLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item}: {store} بنسبة {pct}٪'**
+  String stockSignalsAudLine(String item, String store, int pct);
+
+  /// No description provided for @stockSignalsPriceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعار طلعت'**
+  String get stockSignalsPriceTitle;
+
+  /// No description provided for @stockSignalsPriceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسيط آخر ١٤ يوم مقابل وسيط ١٥ لـ٦٠ يوم قبلها.'**
+  String get stockSignalsPriceBody;
+
+  /// No description provided for @stockSignalsPriceEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش صنف سعره طلع بوضوح.'**
+  String get stockSignalsPriceEmpty;
+
+  /// No description provided for @stockSignalsPriceLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item}: +{pct}٪ ({before} ← {recent})'**
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  );
+
+  /// No description provided for @stockSignalsPriceSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {recent} ملاحظة حديثة و{before} قبلها (٣ على الأقل في كل جهة)'**
+  String stockSignalsPriceSource(int recent, int before);
+
+  /// No description provided for @stockSignalsBillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفواتير مقابل السنة اللي فاتت'**
+  String get stockSignalsBillTitle;
+
+  /// No description provided for @stockSignalsBillBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الشهر السنة اللي فاتت، بأرقام فعلية. التوقع الموسمي لسه مقفول لحد ما يتقاس.'**
+  String get stockSignalsBillBody;
+
+  /// No description provided for @stockSignalsBillEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فاتورة مرفق الشهر ده أو اللي فات.'**
+  String get stockSignalsBillEmpty;
+
+  /// No description provided for @stockSignalsBillLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label} {month}: {amount}'**
+  String stockSignalsBillLine(String label, String month, String amount);
+
+  /// No description provided for @stockSignalsBillVs.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الشهر السنة اللي فاتت {last}: {pct}٪'**
+  String stockSignalsBillVs(String last, int pct);
+
+  /// No description provided for @stockSignalsBillNoLastYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فاتورة من نفس الشهر السنة اللي فاتت نقارن بيها.'**
+  String get stockSignalsBillNoLastYear;
+
+  /// No description provided for @agentToolStockSuggestionAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة اقتراح للقايمة'**
+  String get agentToolStockSuggestionAdd;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

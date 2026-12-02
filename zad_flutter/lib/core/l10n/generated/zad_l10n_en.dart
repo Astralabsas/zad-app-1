@@ -9433,4 +9433,219 @@ class ZadL10nEn extends ZadL10n {
   ) {
     return 'Your balance $balance $currency, free to spend $free $currency, $days days left';
   }
+
+  @override
+  String get stockSignalsCardTitle => 'Your home in numbers';
+
+  @override
+  String get stockSignalsCardBody =>
+      'Pantry, medicine, prices and bills, each number with its source.';
+
+  @override
+  String get stockSignalsEyebrow =>
+      'Numbers from the server, with their source';
+
+  @override
+  String get stockSignalsState =>
+      'Calculations only. Nothing changes unless you tap it';
+
+  @override
+  String get stockSignalsNotAllowedTitle => 'These numbers are for adults';
+
+  @override
+  String get stockSignalsNotAllowedBody =>
+      'These are the pantry and money numbers of the adults in the home.';
+
+  @override
+  String get stockSignalsFailedTitle => 'The numbers did not come';
+
+  @override
+  String get stockSignalsFailedBody =>
+      'Check your connection and try again shortly.';
+
+  @override
+  String get stockSignalsRetry => 'Try again';
+
+  @override
+  String get stockSignalsChannelFailed =>
+      'This section could not be read, which is not the same as nothing to show. Try again shortly.';
+
+  @override
+  String get stockSignalsSugTitle => 'Today\'s suggestions';
+
+  @override
+  String stockSignalsSugBody(int count) {
+    return 'Zad shows at most $count suggestions a day so it does not nag. Medicine that ran out always shows.';
+  }
+
+  @override
+  String get stockSignalsSugEmpty =>
+      'No suggestion today: nothing is running short.';
+
+  @override
+  String stockSignalsSugHeld(int count) {
+    return '$count more suggestions held for later so we do not nag';
+  }
+
+  @override
+  String get stockSignalsSugAdd => 'Add to the list';
+
+  @override
+  String get stockSignalsOnList => 'On the list';
+
+  @override
+  String stockSignalsAdded(String name) {
+    return 'Added $name to the list';
+  }
+
+  @override
+  String stockSignalsAlready(String name) {
+    return '$name is already on the list';
+  }
+
+  @override
+  String get stockSignalsUndo => 'Undo';
+
+  @override
+  String stockSignalsUndone(String name) {
+    return 'Took $name off the list';
+  }
+
+  @override
+  String get stockSignalsAddFailed => 'Could not add it. Try again.';
+
+  @override
+  String get stockSignalsOut => 'Out';
+
+  @override
+  String get stockSignalsSoon => 'Running out';
+
+  @override
+  String get stockSignalsMedOut => 'Medicine is out';
+
+  @override
+  String get stockSignalsMedSoon => 'Medicine is running out';
+
+  @override
+  String get stockSignalsEssential => 'Needed';
+
+  @override
+  String get stockSignalsRegular => 'Regular';
+
+  @override
+  String get stockSignalsStockTitle => 'Pantry: out or running out';
+
+  @override
+  String get stockSignalsStockBody =>
+      'Judged from your home\'s buying cycle, not a guess. Needed means you buy it often or marked it a staple; the rest is bought when it comes to mind.';
+
+  @override
+  String get stockSignalsStockEmpty =>
+      'Everything in the pantry is there. Nothing is running out.';
+
+  @override
+  String get stockSignalsMedTitle => 'Medicine: by dose and duration';
+
+  @override
+  String get stockSignalsMedBody =>
+      'Stock ÷ doses a day × units per dose, not a general consumption rate.';
+
+  @override
+  String get stockSignalsMedEmpty =>
+      'Every medicine has more than a week of stock.';
+
+  @override
+  String stockSignalsMedDays(int days) {
+    return 'Lasts $days days';
+  }
+
+  @override
+  String get stockSignalsMedNoForecast => 'No forecast';
+
+  @override
+  String get stockSignalsMedAsNeeded =>
+      'As needed with no dose schedule, so we do not forecast when it runs out.';
+
+  @override
+  String get stockSignalsTrendsTitle => 'What homes are buying today';
+
+  @override
+  String get stockSignalsTrendsBody =>
+      'Pooled numbers from 5 homes or more. A description, not buying advice.';
+
+  @override
+  String get stockSignalsTrendsEmpty => 'No jump in buying today.';
+
+  @override
+  String stockSignalsTrendLine(String item, int count) {
+    return '$item: $count purchases today';
+  }
+
+  @override
+  String get stockSignalsAudTitle => 'Where is what you are short of?';
+
+  @override
+  String get stockSignalsAudBody =>
+      'The chance the item is in stock at the store, from people\'s reports over the last 90 days.';
+
+  @override
+  String get stockSignalsAudEmpty =>
+      'Not enough reports yet about the items you are short of.';
+
+  @override
+  String stockSignalsAudLine(String item, String store, int pct) {
+    return '$item: $store, $pct%';
+  }
+
+  @override
+  String get stockSignalsPriceTitle => 'Prices that rose';
+
+  @override
+  String get stockSignalsPriceBody =>
+      'Median of the last 14 days against the median of the 15 to 60 days before.';
+
+  @override
+  String get stockSignalsPriceEmpty => 'No item has clearly risen in price.';
+
+  @override
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  ) {
+    return '$item: +$pct% ($before → $recent)';
+  }
+
+  @override
+  String stockSignalsPriceSource(int recent, int before) {
+    return 'From $recent recent reports and $before before (at least 3 on each side)';
+  }
+
+  @override
+  String get stockSignalsBillTitle => 'Bills against last year';
+
+  @override
+  String get stockSignalsBillBody =>
+      'The same month last year, actual numbers. The seasonal forecast stays off until it is measured.';
+
+  @override
+  String get stockSignalsBillEmpty => 'No utility bill this month or last.';
+
+  @override
+  String stockSignalsBillLine(String label, String month, String amount) {
+    return '$label $month: $amount';
+  }
+
+  @override
+  String stockSignalsBillVs(String last, int pct) {
+    return 'Same month last year $last: $pct%';
+  }
+
+  @override
+  String get stockSignalsBillNoLastYear =>
+      'No bill from the same month last year to compare with.';
+
+  @override
+  String get agentToolStockSuggestionAdd => 'Added a suggestion to the list';
 }

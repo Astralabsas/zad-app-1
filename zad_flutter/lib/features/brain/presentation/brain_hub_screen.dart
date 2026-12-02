@@ -27,6 +27,7 @@ import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
+import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
@@ -82,6 +83,12 @@ class BrainHubScreen extends ConsumerWidget {
         l.brainLabCardTitle,
         l.brainLabCardBody,
         showBrainLab,
+      ),
+      _Entry(
+        ZadIcons.inventory,
+        l.stockSignalsCardTitle,
+        l.stockSignalsCardBody,
+        showStockSignals,
       ),
       _Entry(
         ZadIcons.brainHealth,
