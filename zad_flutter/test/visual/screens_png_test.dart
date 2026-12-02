@@ -6,6 +6,8 @@
 @Tags(['screens-png'])
 library;
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,11 +18,16 @@ import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/family/data/family_report_pdf.dart';
+import 'package:zad/features/family/presentation/family_report_share.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
+import 'package:zad/shared/family/application/member_scores_provider.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/pdf/pdf_text.dart' show monthlyReportFontAsset;
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../support/fonts.dart';
@@ -90,6 +97,27 @@ Map<String, dynamic> _fakeRoster(DateTime now) => <String, dynamic>{
     },
   ],
 };
+
+const FamilyMemberScores _fakeScores = FamilyMemberScores(<String, MemberScore>{
+  'm1': MemberScore(
+    percent: 72,
+    chores: 0.75,
+    goal: 0.5,
+    tasbiha: 0.8,
+    done: 3,
+    total: 4,
+    trees: 2,
+  ),
+  'm2': MemberScore(
+    percent: 58,
+    chores: 0.5,
+    tasbiha: 0.7,
+    done: 1,
+    total: 2,
+    trees: 1,
+    invitedByName: 'بابا',
+  ),
+});
 
 void main() {
   final harness = ShellHarness();
@@ -208,6 +236,7 @@ void main() {
           ),
         ),
         familyLifeControllerProvider.overrideWith(_Life.new),
+        familyMemberScoresProvider.overrideWith((_) async => _fakeScores),
       ],
     );
     addTearDown(family.dispose);
@@ -234,11 +263,37 @@ void main() {
     await shot('13c_family_chat');
     await back();
 
-    // A person's card, from the stories row.
+    // A person's profile, from the stories row: tasks, trees, about.
     await tester.tap(find.text('بابا').first);
-    await shot('14_member_card');
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot('14_member_profile');
+    await tester.tap(find.byKey(const ValueKey<String>('profile-tab-1')));
+    await shot('14b_member_profile_trees');
+    await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
+    await shot('14c_member_profile_about');
+    await back();
+
+    // The add-member sheet, from the plus circle.
+    await tester.tap(find.text('إضافة').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    await shot('15_family_add_sheet');
     await tester.tapAt(const Offset(180, 30));
     await tester.pump(const Duration(milliseconds: 600));
+
+    // The administrator's family report, as the PDF the share sheet gets
+    // (there is no rasteriser here, so the file itself goes in the artifact).
+    await tester.runAsync(() async {
+      final bytes = await buildFamilyReportPdf(
+        familyReportRows(_fakeFamily, _fakeScores, thisYear: 2026),
+        font: ByteData.sublistView(
+          File(monthlyReportFontAsset).readAsBytesSync(),
+        ),
+        issuedOn: harness.now,
+      );
+      File('test/visual/out/16_family_report.pdf')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(bytes);
+    });
 
     // The members page: the roster with its presence.
     await tester.ensureVisible(find.text('الأعضاء'));
