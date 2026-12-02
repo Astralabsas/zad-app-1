@@ -39,6 +39,7 @@ import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallb
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
 import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion, type ZadVoiceGender, zadVoiceGender } from "../_shared/zadVoice.ts";
 import { voiceReplyEmotion } from "./voiceReply.ts";
+import { agentTurnPayload } from "./turnPayload.ts";
 import {
   parsePurchaseCallback, purchaseDoneLine, purchaseFromPending, purchaseKeyboard, purchaseLinesFromPhoto,
   purchasePreview, type PendingPurchase, type PurchaseLine, type PurchaseMode,
@@ -87,6 +88,7 @@ import {
   undoReply,
   undoRows,
 } from "./telegram.ts";
+import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
 import {
   clampForTelegram, stripEmoji,
@@ -1022,7 +1024,7 @@ async function recordChatTurn(
 }
 
 /** F4: `userText` = كلام العميل من غير بلوكاتنا؛ `confirmWrites` = المصدر مش طلب صريح (إشعار، محوّلة، إعادة). */
-type TurnOrigin = { userText?: string; confirmWrites?: boolean };
+type TurnOrigin = { userText?: string; confirmWrites?: boolean; voiceMode?: boolean };
 
 async function agentTurn(
   userId: string,
@@ -1041,10 +1043,11 @@ async function agentTurn(
       // حقيقية 2026-09-06 راح فيها مبلغ ("اخصم 50 جنيه" ← "مصروف" ← العقل سأل عن
       // المبلغ تاني) لأن الرسالة الأولى عمرها ما وصلت. العقل بيدعمها من زمان
       // (handleAgentTurn بيتحقق من الأدوار وبيقص على ٨) — تليجرام بس ماكانش بيبعت.
-      body: JSON.stringify({
-        action: "agent_turn", user_id: userId, message, source: "telegram", history,
-        user_text: origin.userText, confirm_writes: origin.confirmWrites === true,
-      }),
+      // voice_mode: الرد هيتقال بصوت زاد (فويس نوت وارد) ⇒ نفس تعليمات الصوت والحرارة بتاعة التطبيق.
+      body: JSON.stringify(agentTurnPayload({
+        userId, message, history, userText: origin.userText,
+        confirmWrites: origin.confirmWrites, voiceMode: origin.voiceMode,
+      })),
     });
     if (!res.ok) {
       const bodyText = await res.text().catch(() => "");
@@ -1519,6 +1522,7 @@ async function agentTurnReply(
   text: string,
   recordUser = true,
   confirmWrites = false,
+  voiceMode = false,
 ): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][] }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
@@ -1586,7 +1590,7 @@ async function agentTurnReply(
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
   const history = await loadChatHistory(sb, userId);
-  const { result: turn, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites });
+  const { result: turn, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode });
   // بتتسجل حتى لو اللفة فشلت: العميل قالها فعلاً، والرسالة الجاية محتاجة تشوفها.
   // ده بالظبط سيناريو "اخصم 50 جنيه" ← "مصروف" — الأولى لازم تعيش عشان التانية تفهم.
   if (recordUser) await recordChatTurn(sb, userId, "user", outgoing);
@@ -1862,6 +1866,13 @@ bot.on("message:text", async (ctx) => {
   // تذكير الجرعة ولا اقتراح الإشعار البنكي. دلوقتي الاتنين بيتقفلوا بالكلام كمان.
   // «لا قبضت يوم ٢٦» تصحيح لبداية الدورة مش رفض ولا قبول لكارت: بتروح للوكيل مع تلميح (replyIntentHint).
   const yesNo = parsePaydayCorrectionDay(ctx.message.text) !== null ? null : parseYesNoReply(ctx.message.text);
+  // «لا قبضت يوم ٢٦» مع سجل فلوس معلّق: الأول السجل يتلغي («لا» عادية)، وبعدها التصحيح بيكمّل للوكيل
+  // بمساره وتأكيده العادي، وكله في رد واحد (negatedPayday.ts). مفيش موافقة على السجل أبداً.
+  const noop = { reply: async () => undefined };
+  const negPayday = await cancelThenPlanCorrection(ctx.message.text, [
+    () => handleSpendCallbackText(noop, sb, userId, false),
+    () => handleToolCallbackText(noop, sb, userId, false),
+  ]);
   if (yesNo) {
     const isAffirm = yesNo === "yes";
     if (await handleSpendCallbackText(ctx, sb, userId, isAffirm)) return;
@@ -1905,6 +1916,8 @@ bot.on("message:text", async (ctx) => {
   // رسالة محوّلة = كلام حد تاني (رسالة بنك، عرض…): أي كتابة فلوس منها بكارت تأكيد.
   const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, ctx.message.text, true, !!ctx.message.forward_origin);
   const errorReason = turnReply.errorReason;
+  // لو الوكيل ماردش (مفيش سطور) الإلغاء بيتقال مع رسالة الـholding تحت، مش لوحده.
+  if (negPayday?.cancelled && turnReply.lines.length > 0) turnReply.lines = withCancelNote(turnReply.lines, true);
 
   if (turnReply.lines.length > 0) {
     const body = clampForTelegram(turnReply.lines.join("\n\n"));
@@ -1938,9 +1951,10 @@ bot.on("message:text", async (ctx) => {
     user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text }),
     last_error: (errorReason ?? "").slice(0, 300),
   });
-  const holding = queueErr
+  const holding0 = queueErr
     ? "معلش، مش قادر أرد دلوقتي ومقدرتش أحفظ رسالتك — ابعتها تاني كمان شوية"
     : "معلش، مش قادر أرد دلوقتي. رسالتك محفوظة، وهرد عليك هنا أول ما أرجع — مش محتاج تبعتها تاني.";
+  const holding = negPayday?.cancelled ? `${PENDING_CANCELLED_NOTE}\n${holding0}` : holding0;
   await ctx.reply(holding);
   await recordChatTurn(sb, userId, "assistant", holding);
 });
@@ -1992,7 +2006,7 @@ bot.on("message:voice", async (ctx) => {
   // التفريغ هو الحاجة الوحيدة اللي محتاجينها من voice_agent دلوقتي. النص الناتج بيدخل
   // نفس agentTurnReply اللي الكتابة بتدخله — نفس الأدوات، نفس التحقق، نفس سجل التدقيق،
   // ونفس زر التأكيد على الفلوس. مفيش مسار كتابة تاني اتفتح هنا.
-  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, result.transcript, true, !!ctx.message.forward_origin);
+  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, result.transcript, true, !!ctx.message.forward_origin, true);
 
   if (turnReply.lines.length > 0) {
     const body = clampForTelegram(heard + turnReply.lines.join("\n\n"));

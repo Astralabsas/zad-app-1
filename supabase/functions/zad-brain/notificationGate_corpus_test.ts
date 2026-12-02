@@ -2,7 +2,7 @@
 // اللي بيتقاس هو كل حاجة حوالين الموديل: البنك معروف؟ ولو الموديل وقع، الرسالة بتتسأل ولا بتترمي؟
 // ولو الموديل قال الصح، القرار بيطلع صح؟
 import { assertEquals } from "jsr:@std/assert@1";
-import { decideGate, knownFinancialSender, looksLikeMoneyMoved, ruleGate, type GateKind } from "./notificationGate.ts";
+import { decideGate, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, ruleGate, type GateKind } from "./notificationGate.ts";
 import { judgeBankCase } from "./evals/bankEval.ts";
 import { gatePrompt } from "./notificationGate.ts";
 
@@ -12,6 +12,7 @@ interface Case {
   title: string;
   text: string;
   expect: "money" | "reminder" | "ignore";
+  direction?: "out" | "in" | null;
   knownSender: boolean;
 }
 
@@ -103,5 +104,24 @@ Deno.test("the other ways the same message is written: never dropped, and the mo
     }
   }
   assertEquals(checked >= corpus.filter((c) => c.expect === "money").length, true);
+  assertEquals(wrong, []);
+});
+
+// تحويل لحظي/إنستاباي طالع من حساب العميل (E14): فلوس خرجت مهما قال الموديل — «تحويل» (بين حساباته)
+// أو «ماحاجة مالية» (مايعرفش إنها خصم). المجموعة فيها كل رسالة تحويل لحظي طالع مع اسم البنك، فالاختبار بيمسك
+// أي بنك جديد هيتضاف من غير ما يتكرر الإصلاح.
+Deno.test("an outgoing instant transfer is a debit whatever the model says (BDC, NBE, BanqueMisr, CIB, QNB)", () => {
+  const instant = corpus.filter((c) => c.expect === "money" && c.direction === "out" && /تحويل\s*لحظي/.test(c.text));
+  for (const bank of ["BDC", "NBE", "BanqueMisr", "CIB", "QNB"]) {
+    assertEquals(instant.some((c) => c.title === bank), true, `${bank} is in the corpus`);
+  }
+  const wrong: string[] = [];
+  for (const c of instant) {
+    for (const kind of ["transfer", "other_non_financial"]) {
+      const raw = JSON.stringify({ kind, amount: null, currency: null, counterparty: null, card_last_digits: null, confidence: 0.6 });
+      const verdict = parseGateVerdict(raw, c.text);
+      if (verdict?.kind !== "debit") wrong.push(`${c.id} (model: ${kind}) → ${verdict?.kind ?? "null"}`);
+    }
+  }
   assertEquals(wrong, []);
 });

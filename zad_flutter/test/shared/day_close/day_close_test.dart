@@ -209,10 +209,7 @@ void main() {
       await tester.tap(find.text('تمام كده'));
       await tester.pumpAndSettle();
       expect(remote.closes, <DayCloseOutcome>[DayCloseOutcome.allGood]);
-      expect(
-        find.text('يومك اتقفل +20 نقطة لرفيقك، واتعشى'),
-        findsOneWidget,
-      );
+      expect(find.text('يومك اتقفل +20 نقطة لرفيقك، واتعشى'), findsOneWidget);
       expect(find.text('اقفل يومك'), findsNothing);
     });
 

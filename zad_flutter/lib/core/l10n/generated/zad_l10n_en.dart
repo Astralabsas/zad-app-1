@@ -8601,6 +8601,28 @@ class ZadL10nEn extends ZadL10n {
   String get chefCookIngredients => 'Get the ingredients ready';
 
   @override
+  String get chefCookTimerStart => 'Start timer';
+
+  @override
+  String get chefCookTimerStop => 'Stop timer';
+
+  @override
+  String get chefCookTimerDone => 'Time is up';
+
+  @override
+  String chefCookTimerLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String chefCookPotLabel(int n, int total) {
+    return 'Pot: $n of $total ingredients in';
+  }
+
+  @override
+  String get chefCookStarsLabel => 'Three stars for the cook';
+
+  @override
   String chefCookStepOf(int n, int total) {
     return 'Step $n of $total';
   }
@@ -8897,4 +8919,939 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyAddKindElder => 'Grandparent';
+
+  @override
+  String get choreAssignMinor => 'A minor can\'t hand out chores.';
+
+  @override
+  String get choreAssignNotAllowed =>
+      'Only a family admin or whoever invited the member can assign a chore.';
+
+  @override
+  String get choreAssignInvalidTitle =>
+      'Write the chore\'s name (up to 120 characters).';
+
+  @override
+  String get choreAssignFailed => 'The chore wasn\'t assigned. Try again.';
+
+  @override
+  String choreAssignMessage(String assigner, String assignee, String title) {
+    return '$assigner asked $assignee to do: $title';
+  }
+
+  @override
+  String get choreRespondNotYours => 'This chore is someone else\'s.';
+
+  @override
+  String get choreRespondNotPending => 'This chore was already answered.';
+
+  @override
+  String get choreRespondFailed => 'Couldn\'t save your answer. Try again.';
+
+  @override
+  String get choreSuggestFailed => 'Couldn\'t get Zad\'s suggestion right now.';
+
+  @override
+  String get memberTraitsNotAllowed =>
+      'Only the admin or the member\'s inviter can edit this.';
+
+  @override
+  String get memberTraitsFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get memberTraitsSaved => 'Member details saved.';
+
+  @override
+  String choreCardAssignee(String name) {
+    return 'Assigned to: $name';
+  }
+
+  @override
+  String choreCardMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get choreStatusPending => 'Waiting for an answer';
+
+  @override
+  String get choreStatusAccepted => 'Accepted';
+
+  @override
+  String get choreStatusRejected => 'Declined';
+
+  @override
+  String get choreStatusDone => 'Done';
+
+  @override
+  String get choreCardGone => 'This chore was cancelled.';
+
+  @override
+  String choreCardReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get choreAccept => 'Accept';
+
+  @override
+  String get choreReject => 'Decline';
+
+  @override
+  String get choreRejectReasonLabel => 'Reason (optional)';
+
+  @override
+  String get choreRejectConfirm => 'Decline the chore';
+
+  @override
+  String get choreUndoAssign => 'Take the assignment back';
+
+  @override
+  String memberAssignAction(String name) {
+    return 'Give $name a chore';
+  }
+
+  @override
+  String get memberAssignSheetTitle => 'Assign a chore';
+
+  @override
+  String get memberAssignTitleLabel => 'Chore name';
+
+  @override
+  String get memberAssignSuggest => 'Zad suggests';
+
+  @override
+  String get memberAssignSuggestHint =>
+      'Zad ranks members by load and taste; you decide.';
+
+  @override
+  String get memberAssignNoMembers => 'No members to rank.';
+
+  @override
+  String get memberAssignWho => 'Assigned to';
+
+  @override
+  String get memberAssignSend => 'Assign';
+
+  @override
+  String get memberAssignTitleFirst => 'Write the chore\'s name first.';
+
+  @override
+  String get memberTraitsAction => 'Member details';
+
+  @override
+  String get memberTraitsKindLabel => 'Relation';
+
+  @override
+  String get memberTraitsBirthYear => 'Birth year (optional)';
+
+  @override
+  String get memberTraitsSave => 'Save';
+
+  @override
+  String get memberKindNone => 'Not set';
+
+  @override
+  String get memberKindParent => 'Parent';
+
+  @override
+  String get memberKindSpouse => 'Spouse';
+
+  @override
+  String get memberKindChild => 'Child';
+
+  @override
+  String get memberKindElder => 'Grandparent';
+
+  @override
+  String get memberKindRelative => 'Relative';
+
+  @override
+  String get memberKindOther => 'Other';
+
+  @override
+  String get choreUndoAnswered =>
+      'This assignment was answered or is done, so it can\'t be taken back.';
+
+  @override
+  String get choreUndoFailed =>
+      'Couldn\'t take the assignment back. Try again.';
+
+  @override
+  String get profileTabTasks => 'Tasks';
+
+  @override
+  String get profileTabTrees => 'Trees';
+
+  @override
+  String get profileTabAbout => 'About';
+
+  @override
+  String profileDoneTitle(String count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String profileUpcomingTitle(String count) {
+    return 'Upcoming ($count)';
+  }
+
+  @override
+  String get profileDoneEmpty => 'Nothing done yet.';
+
+  @override
+  String get profileUpcomingEmpty => 'Nothing coming up.';
+
+  @override
+  String get profileTreesEmpty =>
+      'No tasbiha tree yet. The first tasbiha plants one.';
+
+  @override
+  String profileResponsibleBy(String name) {
+    return 'Looked after by $name';
+  }
+
+  @override
+  String profileAge(String age) {
+    return '$age years old';
+  }
+
+  @override
+  String get profileScoreHint =>
+      'Score = tasks and commitments, an adult\'s savings goal, and tasbiha. Never compared by money.';
+
+  @override
+  String get profileScoreNone =>
+      'Nothing to count yet. The first task starts the score.';
+
+  @override
+  String profileReward(String amount) {
+    return 'Reward: $amount';
+  }
+
+  @override
+  String get profileSpendLimit => 'Spending limit';
+
+  @override
+  String get profileEdit => 'Edit';
+
+  @override
+  String get profileDaily => 'Daily';
+
+  @override
+  String get profileWeekly => 'Weekly';
+
+  @override
+  String get profileRoleTitle => 'Role in the family';
+
+  @override
+  String get profileRemove => 'Remove from the family';
+
+  @override
+  String profileRemoveAsk(String name) {
+    return 'Remove $name from the family?';
+  }
+
+  @override
+  String get profileRemoveYes => 'Remove';
+
+  @override
+  String get profileReportAction => 'Family report PDF';
+
+  @override
+  String get profileRetry => 'Try again';
+
+  @override
+  String get familyAddBirthYear => 'Birth year (optional)';
+
+  @override
+  String get familyAddResponsible =>
+      'When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.';
+
+  @override
+  String get familyAddChildNote =>
+      'Children join with no money items, and you do the following.';
+
+  @override
+  String profilePercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get familyAddBirthYearBad =>
+      'That year is not valid. Use four digits like 2012.';
+
+  @override
+  String get undoChoreAnswered =>
+      'This chore was already answered or finished, so it cannot be taken back.';
+
+  @override
+  String get undoChoreFinal =>
+      'Accepting or declining a chore is final, so it cannot be taken back.';
+
+  @override
+  String get familyAddPrepareFailed =>
+      'The invite went out, but the kind and year were not saved. You can add them from the profile after they join.';
+
+  @override
+  String get brainWeekTitle => 'What I learned this week';
+
+  @override
+  String get brainWeekSubtitle =>
+      'What Zad found out about you in the last 7 days. Anything wrong, take it back.';
+
+  @override
+  String get brainWeekEmptyTitle => 'Nothing new learned yet';
+
+  @override
+  String get brainWeekEmptyBody =>
+      'Whenever you talk to Zad or tell it about your home, what it understood shows up here.';
+
+  @override
+  String get brainDecisionsTitle => 'Decisions you can undo';
+
+  @override
+  String get brainDecisionsSubtitle =>
+      'What Zad recorded or changed in the last 7 days. Undoing puts it back as it was.';
+
+  @override
+  String get brainDecisionsEmptyTitle => 'No decisions this week';
+
+  @override
+  String get brainDecisionsEmptyBody =>
+      'Anything Zad records or changes for you shows up here, and you can undo it.';
+
+  @override
+  String get brainWeekFailedTitle => 'Couldn\'t load Zad\'s week';
+
+  @override
+  String get brainWeekFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get brainWeekRetry => 'Try again';
+
+  @override
+  String get brainWeekUndo => 'Undo';
+
+  @override
+  String get brainWeekUndone => 'Undone';
+
+  @override
+  String get brainWeekNotUndoable => 'Can\'t be undone';
+
+  @override
+  String brainWeekUndoConfirmTitle(String label) {
+    return 'Undo \"$label\"?';
+  }
+
+  @override
+  String get brainWeekUndoConfirmBody =>
+      'Zad will put it back as it was before the change. You won\'t be able to undo the undo.';
+
+  @override
+  String get brainWeekUndoKeep => 'Wait';
+
+  @override
+  String brainWeekUndoDone(String label) {
+    return 'Undid \"$label\"';
+  }
+
+  @override
+  String brainWeekShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get brainWeekShowLess => 'Show less';
+
+  @override
+  String get brainLabCardTitle => 'Zad\'s lab';
+
+  @override
+  String get brainLabCardBody =>
+      'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
+
+  @override
+  String get brainLabEyebrow => 'Experiments on your real data';
+
+  @override
+  String get brainLabState => 'Calculations only, nothing changes';
+
+  @override
+  String get brainLabNotAllowedTitle => 'The lab is for adults';
+
+  @override
+  String get brainLabNotAllowedBody =>
+      'These numbers belong to the adults of the home.';
+
+  @override
+  String get brainLabFailedTitle => 'Couldn\'t calculate';
+
+  @override
+  String get brainLabFailedBody =>
+      'Check your connection and try again shortly.';
+
+  @override
+  String get brainLabResTitle => 'Can your home afford it?';
+
+  @override
+  String get brainLabResBody =>
+      'Enter an amount you will pay once or every month, and Zad works it out over 6 months from your home\'s real history.';
+
+  @override
+  String get brainLabResOneTime => 'One-time amount';
+
+  @override
+  String get brainLabResMonthly => 'Monthly amount';
+
+  @override
+  String get brainLabResRun => 'Calculate';
+
+  @override
+  String get brainLabResNeedAmount => 'Enter an amount first';
+
+  @override
+  String get brainLabResNoHistoryTitle => 'Not enough activity yet';
+
+  @override
+  String get brainLabResNoHistoryBody =>
+      'Record some income and spending first, and Zad will calculate it.';
+
+  @override
+  String get brainLabVerdictAffordable => 'You can afford it comfortably';
+
+  @override
+  String get brainLabVerdictTight =>
+      'It will be tight, but you will not go under';
+
+  @override
+  String get brainLabVerdictNot =>
+      'You can\'t afford it: the balance goes below zero';
+
+  @override
+  String brainLabResFirstNegative(String month) {
+    return 'The balance first goes below zero in $month';
+  }
+
+  @override
+  String brainLabResLowest(String amount, String month) {
+    return 'Lowest balance: $amount in $month';
+  }
+
+  @override
+  String brainLabResPayback(int months) {
+    return 'The monthly surplus pays it back in $months months';
+  }
+
+  @override
+  String brainLabResDailyCut(String amount) {
+    return 'You would need to save $amount a day to break even';
+  }
+
+  @override
+  String get brainLabResLowHistory =>
+      'Under two months of history, so this is approximate';
+
+  @override
+  String get brainLabResFits => 'This cycle: absorbed without you noticing';
+
+  @override
+  String get brainLabResNoticeable => 'This cycle: you will feel it a little';
+
+  @override
+  String get brainLabResHeavy => 'This cycle: heavy on what is left';
+
+  @override
+  String get brainLabResOver => 'This cycle: more than what is available';
+
+  @override
+  String get brainLabBasketTitle => 'Cheapest basket';
+
+  @override
+  String get brainLabBasketBody =>
+      'Zad splits your shopping list across the stores for the lowest total from prices people reported.';
+
+  @override
+  String get brainLabBasketRun => 'Calculate from my list';
+
+  @override
+  String get brainLabBasketEmptyTitle => 'Your shopping list is empty';
+
+  @override
+  String get brainLabBasketEmptyBody => 'Add things to the list and come back.';
+
+  @override
+  String get brainLabBasketNoPricesTitle => 'Not enough trusted prices';
+
+  @override
+  String get brainLabBasketNoPricesBody =>
+      'Zad only quotes a price once at least three homes reported it.';
+
+  @override
+  String brainLabBasketTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String brainLabBasketLine(String item, int qty, String amount) {
+    return '$item x $qty: $amount';
+  }
+
+  @override
+  String brainLabBasketUnavailable(String items) {
+    return 'No trusted price for $items';
+  }
+
+  @override
+  String get brainLabBasketThin =>
+      'Few prices are available, so the comparison is approximate';
+
+  @override
+  String get brainLabChoreTitle => 'Who does what';
+
+  @override
+  String get brainLabChoreBody =>
+      'Zad proposes how to share the open chores by each person\'s time and taste. You decide.';
+
+  @override
+  String get brainLabChoreRun => 'Propose a split';
+
+  @override
+  String get brainLabChoreApply => 'Apply the split';
+
+  @override
+  String get brainLabChoreApplied =>
+      'Applied. If you change your mind, find it under \"Decisions you can undo\" above.';
+
+  @override
+  String get brainLabChoreNoFamily =>
+      'The split is for a family. Add members from My family first.';
+
+  @override
+  String get agentToolFamilyChorePlanApply => 'Family chore split';
+
+  @override
+  String get balanceCardOwnLabel => 'Your balance now';
+
+  @override
+  String balanceCardFreeLine(String free, String currency) {
+    return 'Free to spend $free $currency';
+  }
+
+  @override
+  String monthlyLimitSpentCounted(String amount) {
+    return 'Spent, counted in the balance · $amount';
+  }
+
+  @override
+  String get monthlyLimitCycleTransactions => 'This cycle\'s transactions';
+
+  @override
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  ) {
+    return 'Your balance $balance $currency, free to spend $free $currency, $days days left';
+  }
+
+  @override
+  String get stockSignalsCardTitle => 'Your home in numbers';
+
+  @override
+  String get stockSignalsCardBody =>
+      'Pantry, medicine, prices and bills, each number with its source.';
+
+  @override
+  String get stockSignalsEyebrow =>
+      'Numbers from the server, with their source';
+
+  @override
+  String get stockSignalsState =>
+      'Calculations only. Nothing changes unless you tap it';
+
+  @override
+  String get stockSignalsNotAllowedTitle => 'These numbers are for adults';
+
+  @override
+  String get stockSignalsNotAllowedBody =>
+      'These are the pantry and money numbers of the adults in the home.';
+
+  @override
+  String get stockSignalsFailedTitle => 'The numbers did not come';
+
+  @override
+  String get stockSignalsFailedBody =>
+      'Check your connection and try again shortly.';
+
+  @override
+  String get stockSignalsRetry => 'Try again';
+
+  @override
+  String get stockSignalsChannelFailed =>
+      'This section could not be read, which is not the same as nothing to show. Try again shortly.';
+
+  @override
+  String get stockSignalsSugTitle => 'Today\'s suggestions';
+
+  @override
+  String stockSignalsSugBody(int count) {
+    return 'Zad shows at most $count suggestions a day so it does not nag. Medicine that ran out always shows.';
+  }
+
+  @override
+  String get stockSignalsSugEmpty =>
+      'No suggestion today: nothing is running short.';
+
+  @override
+  String stockSignalsSugHeld(int count) {
+    return '$count more suggestions held for later so we do not nag';
+  }
+
+  @override
+  String get stockSignalsSugAdd => 'Add to the list';
+
+  @override
+  String get stockSignalsOnList => 'On the list';
+
+  @override
+  String stockSignalsAdded(String name) {
+    return 'Added $name to the list';
+  }
+
+  @override
+  String stockSignalsAlready(String name) {
+    return '$name is already on the list';
+  }
+
+  @override
+  String get stockSignalsUndo => 'Undo';
+
+  @override
+  String stockSignalsUndone(String name) {
+    return 'Took $name off the list';
+  }
+
+  @override
+  String get stockSignalsAddFailed => 'Could not add it. Try again.';
+
+  @override
+  String get stockSignalsOut => 'Out';
+
+  @override
+  String get stockSignalsSoon => 'Running out';
+
+  @override
+  String get stockSignalsMedOut => 'Medicine is out';
+
+  @override
+  String get stockSignalsMedSoon => 'Medicine is running out';
+
+  @override
+  String get stockSignalsEssential => 'Needed';
+
+  @override
+  String get stockSignalsRegular => 'Regular';
+
+  @override
+  String get stockSignalsStockTitle => 'Pantry: out or running out';
+
+  @override
+  String get stockSignalsStockBody =>
+      'Judged from your home\'s buying cycle, not a guess. Needed means you buy it often or marked it a staple; the rest is bought when it comes to mind.';
+
+  @override
+  String get stockSignalsStockEmpty =>
+      'Everything in the pantry is there. Nothing is running out.';
+
+  @override
+  String get stockSignalsMedTitle => 'Medicine: by dose and duration';
+
+  @override
+  String get stockSignalsMedBody =>
+      'Stock ÷ doses a day × units per dose, not a general consumption rate.';
+
+  @override
+  String get stockSignalsMedEmpty =>
+      'Every medicine has more than a week of stock.';
+
+  @override
+  String stockSignalsMedDays(int days) {
+    return 'Lasts $days days';
+  }
+
+  @override
+  String get stockSignalsMedNoForecast => 'No forecast';
+
+  @override
+  String get stockSignalsMedAsNeeded =>
+      'As needed with no dose schedule, so we do not forecast when it runs out.';
+
+  @override
+  String get stockSignalsTrendsTitle => 'What homes are buying today';
+
+  @override
+  String get stockSignalsTrendsBody =>
+      'Pooled numbers from 5 homes or more. A description, not buying advice.';
+
+  @override
+  String get stockSignalsTrendsEmpty => 'No jump in buying today.';
+
+  @override
+  String stockSignalsTrendLine(String item, int count) {
+    return '$item: $count purchases today';
+  }
+
+  @override
+  String get stockSignalsAudTitle => 'Where is what you are short of?';
+
+  @override
+  String get stockSignalsAudBody =>
+      'The chance the item is in stock at the store, from people\'s reports over the last 90 days.';
+
+  @override
+  String get stockSignalsAudEmpty =>
+      'Not enough reports yet about the items you are short of.';
+
+  @override
+  String stockSignalsAudLine(String item, String store, int pct) {
+    return '$item: $store, $pct%';
+  }
+
+  @override
+  String get stockSignalsPriceTitle => 'Prices that rose';
+
+  @override
+  String get stockSignalsPriceBody =>
+      'Median of the last 14 days against the median of the 15 to 60 days before.';
+
+  @override
+  String get stockSignalsPriceEmpty => 'No item has clearly risen in price.';
+
+  @override
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  ) {
+    return '$item: +$pct% ($before → $recent)';
+  }
+
+  @override
+  String stockSignalsPriceSource(int recent, int before) {
+    return 'From $recent recent reports and $before before (at least 3 on each side)';
+  }
+
+  @override
+  String get stockSignalsBillTitle => 'Bills against last year';
+
+  @override
+  String get stockSignalsBillBody =>
+      'The same month last year, actual numbers. The seasonal forecast stays off until it is measured.';
+
+  @override
+  String get stockSignalsBillEmpty => 'No utility bill this month or last.';
+
+  @override
+  String stockSignalsBillLine(String label, String month, String amount) {
+    return '$label $month: $amount';
+  }
+
+  @override
+  String stockSignalsBillVs(String last, int pct) {
+    return 'Same month last year $last: $pct%';
+  }
+
+  @override
+  String get stockSignalsBillNoLastYear =>
+      'No bill from the same month last year to compare with.';
+
+  @override
+  String get agentToolStockSuggestionAdd => 'Added a suggestion to the list';
+
+  @override
+  String get chefJourneyStock => 'Pantry';
+
+  @override
+  String get chefJourneyAsk => 'Ideas';
+
+  @override
+  String get chefJourneyCook => 'Cook';
+
+  @override
+  String chefJourneyStepLabel(int n, String name) {
+    return 'Stage $n of 3: $name';
+  }
+
+  @override
+  String chefCookNowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes ready from your pantry',
+      one: '1 dish ready from your pantry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyStockTitle => 'Household stock';
+
+  @override
+  String get familyStockItems => 'Items in stock';
+
+  @override
+  String get familyStockLow => 'Running low';
+
+  @override
+  String get familyStockOut => 'Finished';
+
+  @override
+  String get familyStockExpiring => 'Expire within a week';
+
+  @override
+  String get familyStockLowListTitle => 'Closest to running out';
+
+  @override
+  String get familyStockByMember => 'Who holds what';
+
+  @override
+  String get familyStockEmpty =>
+      'The stock is still empty. The first item anyone at home adds will show here.';
+
+  @override
+  String get remoteMemberTitle => 'From afar';
+
+  @override
+  String get remoteBadge => 'Away';
+
+  @override
+  String get remoteAskAction => 'Ask permission';
+
+  @override
+  String get remoteAskPending => 'Request sent. Waiting for their answer.';
+
+  @override
+  String get remoteAskSent =>
+      'Your request was sent. They will get a notification.';
+
+  @override
+  String get remoteAskFailed => 'Could not send the request. Try again.';
+
+  @override
+  String get remoteStockTitle => 'Their stock';
+
+  @override
+  String get remoteStockEmpty => 'No items recorded on their side yet.';
+
+  @override
+  String get remoteMedicinesTitle => 'Their medicines';
+
+  @override
+  String get remoteSpendingTitle => 'Their spending, last 30 days';
+
+  @override
+  String get remoteLockedMedicines =>
+      'Their medicines need their consent before you can see them.';
+
+  @override
+  String get remoteLockedSpending =>
+      'Their spending needs their consent before you can see it.';
+
+  @override
+  String familyStockMemberLine(int items, int low) {
+    return '$items items, $low running low';
+  }
+
+  @override
+  String familyStockLowItem(String name, int qty) {
+    return '$name: $qty left';
+  }
+
+  @override
+  String remoteMedicinesLine(int active, int missed) {
+    return '$active medicines in use, $missed doses missed this week';
+  }
+
+  @override
+  String remoteMedicinesLowLine(int count) {
+    return '$count medicines nearly finished';
+  }
+
+  @override
+  String remoteStockLine(int items, int low) {
+    return '$items items, $low running low';
+  }
+
+  @override
+  String medTaskForPerson(String person) {
+    return 'For $person';
+  }
+
+  @override
+  String medTaskDaysLeft(int count) {
+    return 'What is left lasts $count days';
+  }
+
+  @override
+  String get medTaskNotEnoughToday =>
+      'What is left will not cover today\'s doses';
+
+  @override
+  String get medTaskPharmacyStep => 'Next step: the pharmacy';
+
+  @override
+  String medTaskNearest(String name, int meters) {
+    return '$name, $meters m away';
+  }
+
+  @override
+  String get medTaskNoPharmacy =>
+      'No recent location, so no pharmacy is suggested.';
+
+  @override
+  String get medTaskDoneButton => 'Record the refill';
+
+  @override
+  String get medTaskQtyTitle => 'How much did you get';
+
+  @override
+  String get medTaskQtyLabel => 'Quantity';
+
+  @override
+  String get medTaskQtyInvalid => 'Enter a number from 1 to 10000.';
+
+  @override
+  String get medTaskQtyConfirm => 'Record';
+
+  @override
+  String get medTaskQueued =>
+      'Saved on your phone; it is sent as soon as you are back online.';
+
+  @override
+  String get medTaskRecorded => 'Refill recorded and the stock went up.';
+
+  @override
+  String get medTaskDoneFailed => 'Could not record the refill. Try again.';
+
+  @override
+  String get medTaskUndo => 'Take the refill back';
+
+  @override
+  String get medTaskUndone => 'The refill was taken back.';
+
+  @override
+  String get medTaskUndoFailed => 'Could not take the refill back.';
+
+  @override
+  String get medTaskStripTitle => 'Medicine to pick up';
+
+  @override
+  String get medTaskStripEmpty => 'No medicine needs a refill right now.';
+
+  @override
+  String get medTaskUseCard =>
+      'Record the refill from the medicine card so the stock goes up.';
 }

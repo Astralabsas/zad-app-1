@@ -1,74 +1,64 @@
-// The profile score: 0–100% from chores, an adult's own goal and the tree,
-// only the parts that exist, and never a child's money.
+// The profile score is the server's: this only reads the answer. It is never
+// computed here and a reply never carries a child's money.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zad/shared/family/domain/family.dart';
-import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
 
-FamilyMember _m(FamilyRole role, {double balance = 0, double goal = 0}) =>
-    FamilyMember(
-      id: 'm',
-      userId: 'u',
-      role: role,
-      alias: 'x',
-      balance: balance,
-      savingsGoal: goal,
-    );
-
-Chore _c({required bool done}) => Chore(
-  id: '${done}_${DateTime.now().microsecondsSinceEpoch}',
-  assignedTo: 'm',
-  title: 't',
-  isCompleted: done,
-);
+FamilyMemberScores parse(Object? raw) => FamilyMemberScores.tryParse(raw);
 
 void main() {
-  test('nothing counts yet: no score, not zero', () {
-    final s = MemberScore.of(
-      _m(FamilyRole.member),
-      chores: const [],
-      trees: const [],
-    );
+  test('reads the server score, parts and who looks after the member', () {
+    final all = parse(<String, dynamic>{
+      'ok': true,
+      'members': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'm1',
+          'percent': 54,
+          'chores_done': 1,
+          'chores_total': 3,
+          'chores_part': 0.333,
+          'goal_part': 0.5,
+          'tasbiha_part': 1.0,
+          'trees': 2,
+          'invited_by_name': ' بابا ',
+          'i_am_responsible': true,
+        },
+      ],
+    });
+    final s = all.of('m1');
+    expect(s.percent, 54);
+    expect((s.done, s.total, s.trees), (1, 3, 2));
+    expect(s.goal, 0.5);
+    expect(s.invitedByName, 'بابا');
+    expect(s.iAmResponsible, isTrue);
+  });
+
+  test('nothing counts yet is null, not zero', () {
+    final s = parse(<String, dynamic>{
+      'ok': true,
+      'members': <Map<String, dynamic>>[
+        <String, dynamic>{'id': 'm1', 'percent': null, 'trees': 0},
+      ],
+    }).of('m1');
     expect(s.percent, isNull);
+    expect(s.invitedByName, isNull);
   });
 
-  test('chores alone carry the score', () {
-    final s = MemberScore.of(
-      _m(FamilyRole.member),
-      chores: [_c(done: true), _c(done: false)],
-      trees: const [],
-    );
-    expect(s.percent, 50);
-    expect((s.done, s.total), (1, 2));
-  });
-
-  test('chores, goal and tree weigh 50/25/25', () {
-    final s = MemberScore.of(
-      _m(FamilyRole.member, balance: 50, goal: 100),
-      chores: [_c(done: true)],
-      trees: const [TasbihaTree(userId: 'u', name: 'n', score: 100)],
-    );
-    // 1×.5 + .5×.25 + 1×.25 = .875
-    expect(s.percent, 88);
-  });
-
-  test('a child score ignores balance and goal', () {
-    final s = MemberScore.of(
-      _m(FamilyRole.child, balance: 1000, goal: 10),
-      chores: [_c(done: false)],
-      trees: const [],
-    );
-    expect(s.goal, isNull);
-    expect(s.percent, 0);
-  });
-
-  test('over-achieving a part is capped at 100', () {
-    final s = MemberScore.of(
-      _m(FamilyRole.member, balance: 900, goal: 100),
-      chores: const [],
-      trees: const [],
-    );
-    expect(s.percent, 100);
-  });
+  test(
+    'a refusal or junk reads as empty, and an unknown member as no score',
+    () {
+      for (final raw in <Object?>[
+        null,
+        'x',
+        <String, dynamic>{'ok': false, 'reason': 'not_in_family'},
+        <String, dynamic>{'ok': true, 'members': 3},
+      ]) {
+        expect(parse(raw).byId, isEmpty);
+      }
+      expect(
+        const FamilyMemberScores(<String, MemberScore>{}).of('x').percent,
+        isNull,
+      );
+    },
+  );
 }

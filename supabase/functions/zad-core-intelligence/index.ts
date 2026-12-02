@@ -1,5 +1,7 @@
 // deno-lint-ignore-file
 import { voiceCountry } from "../_shared/dialect.ts";
+import { brainLab } from "./brainLab.ts";
+import { stockSignals } from "./stockSignals.ts";
 import { chorePlan } from "./chorePlan.ts";
 import { buildTicker, countryForLocation } from "./liveTicker.ts";
 import { asksLatest, bingNewsUrl, cacheTtlMs, englishTwin, type GoldQuote, GOOGLE_CONSENT_COOKIE, goldQuotes, googleNewsUrl, isLiveQuery, keepAnswering, latestFirst, marketOf, topicOf, withTwin } from "./searchQuality.ts";
@@ -1186,6 +1188,9 @@ async function transcribeAudio(audioBase64: string, mimeType: string, options: W
         method: "POST",
         headers: { "Authorization": "Bearer " + key },
         body: form,
+        // سقف ٢٥ ثانية: مفتاح معلّق كان بيخلّي الفويس يتأخر لحد ما الـ edge يتقتل. الإلغاء بيترمي
+        // من fetch ويتلقط في catch بتاع transcribeAudio → text:null → رد «لم أتمكن من فهم الصوت».
+        signal: AbortSignal.timeout(25_000),
       });
       const data = await resp.json();
       if (!resp.ok) console.error("[CoreIntel] Whisper HTTP error:", model, resp.status, JSON.stringify(data));
@@ -2145,6 +2150,29 @@ async function handle(req: Request): Promise<Response> {
       return jsonResponse(out.body, out.status);
     }
 
+    // E27d: معمل عقل زاد (brainLab.ts): محاكاة الصمود وأرخص سلة. حساب بس، من غير موديل ومن غير كتابة، فمالوش كوتة.
+    if (action === "brain_lab") {
+      const token = bearerToken(req);
+      const { data: caller, error: authError } = token
+        ? await supabase.auth.getUser(token)
+        : { data: { user: null }, error: new Error("missing token") };
+      if (authError || !caller?.user?.id) return jsonResponse({ error: "unauthorized" }, 401);
+      const out = await brainLab(supabase, caller.user.id, payload);
+      return jsonResponse(out.body, out.status);
+    }
+
+    // E15: أرقام السيرفر في شاشة واحدة (stockSignals.ts): حالة المخزن والدوا، الترندات، توفر الجمهور، ارتفاع الأسعار، فواتير مقابل السنة اللي فاتت،
+    // واقتراحات بميزانية الانتباه. حساب بس، من غير موديل ومن غير كتابة، فمالوش كوتة. «ضيفه للقايمة» بيتم بـzad_stock_suggestion_add (بيتراجع).
+    if (action === "stock_signals") {
+      const token = bearerToken(req);
+      const { data: caller, error: authError } = token
+        ? await supabase.auth.getUser(token)
+        : { data: { user: null }, error: new Error("missing token") };
+      if (authError || !caller?.user?.id) return jsonResponse({ error: "unauthorized" }, 401);
+      const out = await stockSignals(supabase, caller.user.id);
+      return jsonResponse(out.body, out.status);
+    }
+
     if (action === "voice_synthesize") {
       const token = bearerToken(req);
       const { data: caller, error: authError } = token
@@ -2206,6 +2234,9 @@ async function handle(req: Request): Promise<Response> {
           ...corsHeaders(),
           "Content-Type": "audio/pcm",
           "X-Zad-Voice-Provider": upstream.headers.get("X-Zad-Voice-Provider") ?? "gemini",
+          // The voice the client sends back with the reply's later chunks (voice_lock) and the PCM rate for its WAV header.
+          "X-Zad-Voice-Model": upstream.headers.get("X-Zad-Voice-Model") ?? GEMINI_TTS_MODEL,
+          "X-Zad-Voice-Rate": upstream.headers.get("X-Zad-Voice-Rate") ?? "24000",
           "Cache-Control": "no-store",
           "X-Content-Type-Options": "nosniff",
         },

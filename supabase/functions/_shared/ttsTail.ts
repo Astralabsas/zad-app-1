@@ -14,7 +14,8 @@ import { tailCheckSeconds, TTS_SAMPLE_RATE } from "./ttsTrim.ts";
 const WHISPER_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 const WHISPER_MODEL = "whisper-large-v3-turbo";
 /** The customer is waiting for this sentence: a slow check is dropped, not waited for. */
-const TAIL_CHECK_TIMEOUT_MS = 3_000;
+// Time-boxed (was 3 s): a check slower than this costs the first audio more than the tail it might cut. */
+export const TAIL_CHECK_TIMEOUT_MS = 1_500;
 const FADE_MS = 40;
 
 export interface SpokenWord {
@@ -99,11 +100,11 @@ export function pcmToWav(pcm: Uint8Array, sampleRate = TTS_SAMPLE_RATE): Uint8Ar
 }
 
 /** Whisper's words with their start times, or null when it could not be asked. */
-async function whisperWords(pcm: Uint8Array, keys: readonly string[], fetcher: typeof fetch): Promise<SpokenWord[] | null> {
+async function whisperWords(pcm: Uint8Array, keys: readonly string[], fetcher: typeof fetch, sampleRate: number): Promise<SpokenWord[] | null> {
   const signal = AbortSignal.timeout(TAIL_CHECK_TIMEOUT_MS);
   for (const key of keys) {
     const form = new FormData();
-    form.append("file", new Blob([pcmToWav(pcm)], { type: "audio/wav" }), "zad.wav");
+    form.append("file", new Blob([pcmToWav(pcm, sampleRate)], { type: "audio/wav" }), "zad.wav");
     form.append("model", WHISPER_MODEL);
     // No language on purpose: forced to Arabic, Whisper writes a foreign tail in Arabic letters.
     form.append("response_format", "verbose_json");
@@ -139,12 +140,13 @@ export async function cutSpokenTail(
   text: string,
   keys: readonly string[] = groqKeys((n) => Deno.env.get(n)),
   fetcher: typeof fetch = fetch,
+  sampleRate = TTS_SAMPLE_RATE,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (!keys.length || pcm.byteLength / 2 / TTS_SAMPLE_RATE <= tailCheckSeconds(text)) return pcm;
-  const words = await whisperWords(pcm, keys, fetcher);
+  if (!keys.length || pcm.byteLength / 2 / sampleRate <= tailCheckSeconds(text)) return pcm;
+  const words = await whisperWords(pcm, keys, fetcher, sampleRate);
   if (!words) return pcm;
   const start = tailStartSeconds(words, text);
   if (start === null || start <= 0) return pcm;
-  console.warn(`[ttsTail] cut a spoken tail at ${start.toFixed(2)}s of ${(pcm.byteLength / 2 / TTS_SAMPLE_RATE).toFixed(2)}s`);
-  return cutPcmAt(pcm, start);
+  console.warn(`[ttsTail] cut a spoken tail at ${start.toFixed(2)}s of ${(pcm.byteLength / 2 / sampleRate).toFixed(2)}s`);
+  return cutPcmAt(pcm, start, sampleRate);
 }

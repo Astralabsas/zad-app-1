@@ -30,6 +30,7 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
@@ -221,6 +222,7 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final view = ref.watch(knowledgeMapControllerProvider);
+    final members = ref.watch(brainMemberNodesProvider);
     final map = view.map;
     final selected = _selected == null ? null : map.domain(_selected!);
     final inputs = map.inputs;
@@ -312,6 +314,9 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                         lit: _lit(map),
                         label: mapDomainLabel,
                         onSelect: (k) => setState(() => _selected = k),
+                        members: members,
+                        onSelectMember: (_) =>
+                            unawaited(ZadScreens.showFamilyScreen(context)),
                       ),
                       MapDomain(key: MapDomainKey.budget) => _BudgetPanel(
                         key: const ValueKey<String>('budget'),

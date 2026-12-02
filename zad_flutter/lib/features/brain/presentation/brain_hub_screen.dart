@@ -15,13 +15,19 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_health_screen.dart';
+import 'package:zad/features/brain/presentation/brain_lab_screen.dart';
+import 'package:zad/features/brain/presentation/brain_map_stage.dart'
+    show kBrainMemberBand;
+import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
+import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
@@ -73,6 +79,18 @@ class BrainHubScreen extends ConsumerWidget {
         showAgentActionLog,
       ),
       _Entry(
+        ZadIcons.lab,
+        l.brainLabCardTitle,
+        l.brainLabCardBody,
+        showBrainLab,
+      ),
+      _Entry(
+        ZadIcons.inventory,
+        l.stockSignalsCardTitle,
+        l.stockSignalsCardBody,
+        showStockSignals,
+      ),
+      _Entry(
         ZadIcons.brainHealth,
         l.brainCardHealthTitle,
         l.brainCardHealthBody,
@@ -103,6 +121,30 @@ class BrainHubScreen extends ConsumerWidget {
               0,
             ),
             sliver: SliverToBoxAdapter(child: BrainStatsCard()),
+          ),
+          // E27d: added to the page, same world. What Zad learned this week
+          // and what it decided, each with the server's undo.
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              ZadSpacing.gutter,
+              ZadSpacing.lg,
+              ZadSpacing.gutter,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: BrainWeekCard(kind: BrainWeekKind.learned),
+            ),
+          ),
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              ZadSpacing.gutter,
+              ZadSpacing.md,
+              ZadSpacing.gutter,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: BrainWeekCard(kind: BrainWeekKind.decisions),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -140,20 +182,26 @@ class BrainHubScreen extends ConsumerWidget {
 }
 
 /// The map: the whole first screen under the title.
-class _Stage extends StatelessWidget {
+class _Stage extends ConsumerWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(ZadRadii.cardLarge),
-    child: DecoratedBox(
-      decoration: const BoxDecoration(color: ZadPalette.sciFiBg),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height < 700 ? 440 : 520,
-        child: const KnowledgeMapBody(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The family's band under the areas (E27d) adds its own height.
+    final band = ref.watch(brainMemberNodesProvider).isEmpty
+        ? 0.0
+        : kBrainMemberBand;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ZadRadii.cardLarge),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(color: ZadPalette.sciFiBg),
+        child: SizedBox(
+          height: (MediaQuery.sizeOf(context).height < 700 ? 440 : 520) + band,
+          child: const KnowledgeMapBody(),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Entry {

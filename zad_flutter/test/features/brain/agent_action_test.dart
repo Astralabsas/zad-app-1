@@ -159,6 +159,15 @@ void main() {
       UndoFailure.newerActionExists,
     );
     expect(UndoFailure.fromCode('already_undone'), UndoFailure.alreadyUndone);
+    expect(UndoFailure.fromCode('chore_completed'), UndoFailure.choreAnswered);
+    expect(
+      UndoFailure.fromCode('chore_response_final'),
+      UndoFailure.choreResponseFinal,
+    );
+    expect(
+      UndoFailure.fromCode('chore_already_answered'),
+      UndoFailure.choreAnswered,
+    );
     expect(
       UndoFailure.fromCode('action_never_applied'),
       UndoFailure.neverApplied,
@@ -179,5 +188,14 @@ void main() {
     expect(UndoFailure.fromCode('not_authenticated'), UndoFailure.notAllowed);
     expect(UndoFailure.fromCode(null), UndoFailure.unknown);
     expect(UndoFailure.fromCode('whatever'), UndoFailure.unknown);
+  });
+
+  test('every undo failure has words, the chore ones from the ARB files', () {
+    final l = lookupZadL10n(const Locale('ar'));
+    for (final f in UndoFailure.values) {
+      expect(f.text(l).trim(), isNotEmpty, reason: f.name);
+    }
+    expect(UndoFailure.choreAnswered.text(l), l.undoChoreAnswered);
+    expect(UndoFailure.choreResponseFinal.text(l), l.undoChoreFinal);
   });
 }

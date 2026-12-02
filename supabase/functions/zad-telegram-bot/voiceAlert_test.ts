@@ -99,3 +99,45 @@ Deno.test("voice note prompt carries the account accent and the emotion", async 
   assert(prompt.includes("Egyptian"));
   assert(prompt.includes("reproachful"));
 });
+
+Deno.test("edge fade: first and last samples near zero, length kept", async () => {
+  const { fadeEdges } = await import("./voiceAlert.ts");
+  const src = new Int16Array(24000).fill(12000);
+  const out = fadeEdges(src, 24000);
+  assertEquals(out.length, src.length);
+  assert(Math.abs(out[0]) <= 1);
+  assert(Math.abs(out[out.length - 1]) <= 1);
+  // المنتصف ماتغيرش، والفيد ٨ ms دخول (١٩٢ عينة) و٢٠ ms خروج (٤٨٠ عينة).
+  assertEquals(out[12000], 12000);
+  assertEquals(out[191] < 12000 && out[191] > 11000, true);
+  assertEquals(out[src.length - 481], 12000);
+  assertEquals(src[0], 12000); // المصدر ماتلمسش
+});
+
+Deno.test("timeout on a hung key falls straight to the next key", async () => {
+  const calls: string[] = [];
+  const audio = btoa(String.fromCharCode(7, 8));
+  const fetcher = ((_url: string, init: RequestInit) => {
+    const key = (init.headers as Record<string, string>)["x-goog-api-key"];
+    assert(init.signal instanceof AbortSignal);
+    calls.push(key);
+    if (key === "k1") return Promise.reject(new DOMException("timed out", "TimeoutError"));
+    return Promise.resolve(Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: audio } }] } }] }));
+  }) as typeof fetch;
+  const pcm = await synthesizeAlertPcm("تنبيه", ["k1", "k2"], fetcher);
+  assertEquals(Array.from(pcm ?? []), [7, 8]);
+  // k1 مرة واحدة بس (مش على كل الموديلات)، بعدين k2.
+  assertEquals(calls, ["k1", "k2"]);
+});
+
+Deno.test("clamp: values beyond int16 saturate, never wrap", async () => {
+  const { clampInt16 } = await import("./voiceAlert.ts");
+  assertEquals(clampInt16(40000), 32767);
+  assertEquals(clampInt16(-40000), -32768);
+  assertEquals(clampInt16(-123.4), -123);
+  // قبل الفيد، عينة عالية جداً ماتتلفش لعدد سالب.
+  const { fadeEdges } = await import("./voiceAlert.ts");
+  const out = fadeEdges(new Int16Array(1000).fill(32767), 24000);
+  assert(out.every((v, i) => i === 0 || v >= 0));
+  assertEquals(out[500], 32767);
+});

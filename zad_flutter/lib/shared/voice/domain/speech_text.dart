@@ -3,6 +3,7 @@
 /// `buildSpeechChunks`, same rules.
 library;
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// The longest text one turn speaks (`voice_synthesize` refuses over 1200).
@@ -18,7 +19,7 @@ const int chunkTarget = 200;
 /// chunk is back — a 200-character opener was most of the half-minute the
 /// owner waited before Zad said anything. On 2026-09-30 a ~90-character
 /// first chunk still took 6.5 s (function logs), so it is shorter again.
-const int firstChunkTarget = 60;
+const int firstChunkTarget = 40;
 
 /// The reply cleaned for speech: links become «الرابط», markdown marks and
 /// emoji/symbols become spaces (Azure reads an emoji's name aloud), runs of
@@ -69,7 +70,11 @@ List<String> speechChunks(String raw) {
 /// How much of a streamed reply is enough to start talking: the first chunk
 /// goes to the voice as soon as a sentence ends past this many characters, so
 /// Zad starts speaking while the rest of the reply is still arriving.
-const int firstStreamedChunk = 40;
+///
+/// 24, down from 40 (2026-12-02, «بيرد متأخر»): a short opening sentence
+/// («تمام يا ميرو، سجلتها.») is synthesized the moment it ends instead of
+/// waiting for the next sentence to push it past the mark.
+const int firstStreamedChunk = 24;
 
 /// When the first sentence runs past this, the first chunk ends at a comma
 /// instead (one past [firstStreamedChunk]): «يا سيدي عيوني، بس كريم البشرة ده
@@ -164,26 +169,59 @@ class SpeechStreamSplitter {
   }
 }
 
-/// [pcm] with its first and last [fadeMs] faded in and out, and an odd
-/// trailing byte dropped.
+/// [pcm] ready to sit next to another chunk: an odd trailing byte dropped,
+/// each end moved to a zero crossing and faded to silence with a raised
+/// cosine.
 ///
 /// A clip that starts or stops mid-wave clicks; one after another, sentence
-/// after sentence, the clicks read as noise. An odd byte count would shift
-/// every sample after it into static.
+/// after sentence, the clicks read as noise. A linear fade still has a corner
+/// where it meets the wave, so the fade is a raised cosine (no corner), and
+/// the end is first moved to the nearest zero crossing within [zeroSearchMs]
+/// so a clip too short to fade still joins its neighbour without a step. An
+/// odd byte count would shift every sample after it into static.
 Uint8List smoothPcmEdges(
   Uint8List pcm, {
   int sampleRate = 24000,
-  int fadeMs = 8,
+  int fadeMs = 12,
+  int zeroSearchMs = 5,
 }) {
   final length = pcm.length - pcm.length % 2;
-  final out = Uint8List.fromList(pcm.sublist(0, length));
-  final samples = length ~/ 2;
+  var out = Uint8List.fromList(pcm.sublist(0, length));
+  var samples = length ~/ 2;
   final fade = sampleRate * fadeMs ~/ 1000;
   // Too short to fade without eating the clip itself.
   if (fade <= 0 || samples < fade * 4) return out;
-  final data = ByteData.sublistView(out);
+  var data = ByteData.sublistView(out);
+
+  // Head and tail at a zero crossing: the first sample whose sign differs
+  // from its successor's (or is zero) within the search window.
+  final window = math.min(sampleRate * zeroSearchMs ~/ 1000, samples ~/ 8);
+  var from = 0;
+  for (var i = 0; i < window; i++) {
+    final a = data.getInt16(i * 2, Endian.little);
+    final b = data.getInt16((i + 1) * 2, Endian.little);
+    if (a == 0 || (a < 0) != (b < 0)) {
+      from = i;
+      break;
+    }
+  }
+  var to = samples;
+  for (var i = samples - 1; i > samples - 1 - window; i--) {
+    final a = data.getInt16(i * 2, Endian.little);
+    final b = data.getInt16((i - 1) * 2, Endian.little);
+    if (a == 0 || (a < 0) != (b < 0)) {
+      to = i + 1;
+      break;
+    }
+  }
+  if (from > 0 || to < samples) {
+    out = Uint8List.fromList(out.sublist(from * 2, to * 2));
+    samples = to - from;
+    data = ByteData.sublistView(out);
+  }
+
   for (var i = 0; i < fade; i++) {
-    final gain = i / fade;
+    final gain = 0.5 * (1 - math.cos(math.pi * i / fade));
     final head = data.getInt16(i * 2, Endian.little);
     data.setInt16(i * 2, (head * gain).round(), Endian.little);
     final t = samples - 1 - i;

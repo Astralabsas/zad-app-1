@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/presentation/chef_step_ask.dart';
+import 'package:zad/features/recipes/presentation/cook_game_bits.dart';
 
 /// What a step's little scene shows.
 enum CookMotion {
@@ -223,6 +224,10 @@ class _CookAlongViewState extends State<CookAlongView>
                           color: ZadColors.inkMuted,
                         ),
                       ),
+                      CookPot(
+                        ticked: _ticked.length,
+                        total: widget.ingredients.length,
+                      ),
                       const SizedBox(height: ZadSpacing.xs),
                       Wrap(
                         spacing: ZadSpacing.sm,
@@ -319,7 +324,15 @@ class _CookAlongViewState extends State<CookAlongView>
           Positioned.fill(
             child: IgnorePointer(
               child: RepaintBoundary(
-                child: CustomPaint(painter: _ConfettiPainter(_confetti)),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: CustomPaint(painter: _ConfettiPainter(_confetti)),
+                    ),
+                    CookStars(progress: _confetti),
+                  ],
+                ),
               ),
             ),
           ),
@@ -462,6 +475,10 @@ class _StepCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: ZadType.titleMedium.copyWith(height: 1.7),
           ),
+          if (stepMinutesFor(text) case final minutes?) ...<Widget>[
+            const SizedBox(height: ZadSpacing.sm),
+            CookTimerRing(key: ValueKey<String>(text), minutes: minutes),
+          ],
         ],
       ),
     ),

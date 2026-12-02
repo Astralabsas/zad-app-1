@@ -83,8 +83,10 @@ Deno.test("the bar: 95% amount and direction, 90% merchant, and no money dropped
   assertEquals(s.amount.rate, 1);
   assert(s.meetsBar);
 
-  // One wrong direction in 14 is 92.9% — under 95%.
-  const oneWrong = perfect.map((r, i) => (i === 0 ? { ...r, directionOk: false } : r));
+  // Enough wrong directions to fall under 95% at this corpus size (E14 grew it: one wrong in 25 is 96%, so the
+  // count is worked out here, not hard-coded).
+  const wrongNeeded = Math.floor(money.length * 0.05) + 1;
+  const oneWrong = perfect.map((r, i) => (i < wrongNeeded ? { ...r, directionOk: false } : r));
   assertEquals(summarize(money, oneWrong).meetsBar, false);
 
   // A dropped money message fails the night whatever the rates say.

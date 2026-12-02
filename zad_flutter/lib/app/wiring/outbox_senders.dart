@@ -12,6 +12,7 @@ import 'package:zad/features/bank/data/bank_remote.dart';
 import 'package:zad/features/obligations/data/obligations_repository.dart';
 import 'package:zad/features/recipes/data/recipes_repository.dart';
 import 'package:zad/shared/budget/data/category_budgets_store.dart';
+import 'package:zad/shared/family/data/medicine_task_repository.dart';
 import 'package:zad/shared/insights/data/insights_repository.dart';
 import 'package:zad/shared/inventory/data/consumption_observations.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
@@ -60,6 +61,8 @@ Future<void> sendOutboxEntry(Ref ref, OutboxEntry entry) async =>
         await ref.read(pharmacyRepositoryProvider).sendQueuedSnooze(entry),
       OutboxKind.restockPharmacyItem =>
         await ref.read(pharmacyRepositoryProvider).sendQueuedRestock(entry),
+      OutboxKind.medicineTaskDone =>
+        await ref.read(medicineTaskRepositoryProvider).sendQueuedDone(entry),
       OutboxKind.upsertSubscription =>
         await ref.read(subscriptionsRepositoryProvider).sendQueued(entry),
       OutboxKind.recordObservation =>

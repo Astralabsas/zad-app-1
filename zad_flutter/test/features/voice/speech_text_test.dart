@@ -68,14 +68,26 @@ void main() {
       expect(s.add('وفاضلك'), isEmpty);
     });
 
-    test('the first chunk leaves as soon as a sentence ends past 90', () {
+    test('a short opening sentence leaves the moment it ends', () {
+      // 27 characters: past the first mark, so it no longer waits for the
+      // next sentence to be pushed past a longer one.
       final s = SpeechStreamSplitter();
-      expect(first.length, greaterThan(firstStreamedChunk));
-      expect(s.add(first), isEmpty, reason: 'no text after it yet');
-      final out = s.add(' وكمان');
-      expect(out, <String>[first.replaceAll('،', '، ...')]);
-      expect(s.finish(), <String>['وكمان']);
+      expect(s.add('تمام يا ميرو سجلتها لك كده.'), isEmpty);
+      expect(s.add(' وبعدين'), <String>['تمام يا ميرو سجلتها لك كده.']);
+      expect('تمام يا ميرو سجلتها لك كده.'.length, lessThan(40));
     });
+
+    test(
+      'the first chunk leaves as soon as a sentence ends past the first mark',
+      () {
+        final s = SpeechStreamSplitter();
+        expect(first.length, greaterThan(firstStreamedChunk));
+        expect(s.add(first), isEmpty, reason: 'no text after it yet');
+        final out = s.add(' وكمان');
+        expect(out, <String>[first.replaceAll('،', '، ...')]);
+        expect(s.finish(), <String>['وكمان']);
+      },
+    );
 
     test('a long first sentence is heard from its comma', () {
       // The owner's reply of 2026-09-30, a 75-character question: its

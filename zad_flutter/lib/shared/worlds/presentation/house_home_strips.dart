@@ -19,22 +19,26 @@ class _Strip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (lines.isEmpty) return const SizedBox.shrink();
-    return Padding(
+    // One line that scrolls sideways: a wrapping strip grew to several rows
+    // of chips and took the top of the page from the content under it.
+    return SingleChildScrollView(
       key: Key(keyName),
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(
         horizontal: ZadSpacing.md,
         vertical: ZadSpacing.xs,
       ),
-      child: Wrap(
-        spacing: ZadSpacing.sm,
-        runSpacing: ZadSpacing.xs,
+      child: Row(
         children: <Widget>[
           for (final line in lines)
-            Chip(
-              label: Text(line.text, maxLines: 1, overflow: TextOverflow.fade),
-              backgroundColor: line.alert
-                  ? ZadColors.terracottaRust.withValues(alpha: 0.12)
-                  : null,
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
+              child: Chip(
+                label: Text(line.text, maxLines: 1),
+                backgroundColor: line.alert
+                    ? ZadColors.terracottaRust.withValues(alpha: 0.12)
+                    : null,
+              ),
             ),
         ],
       ),

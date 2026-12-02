@@ -73,6 +73,7 @@ class ChefWorldScene extends CustomPainter {
     required this.cooking,
     this.react = const AlwaysStoppedAnimation<double>(0),
     this.reaction = ChefReaction.none,
+    this.hour = 12,
   }) : super(repaint: Listenable.merge(<Listenable>[loop, react]));
 
   /// The slow loop.
@@ -86,6 +87,10 @@ class ChefWorldScene extends CustomPainter {
 
   /// Which reaction runs.
   final ChefReaction reaction;
+
+  /// The hour of the day (0 to 23): the window's sky and the light in the
+  /// room follow it.
+  final int hour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -113,8 +118,98 @@ class ChefWorldScene extends CustomPainter {
       ..translate(_potDx, 0);
     _pot(canvas, t, r);
     canvas.restore();
+    _floaters(canvas, t);
     if (reaction == ChefReaction.taste || reaction == ChefReaction.toss) {
       _sparkles(canvas, r);
+    }
+    _daylight(canvas);
+  }
+
+  // The window's sky, by the hour.
+  Color get _sky => switch (hour) {
+    >= 5 && < 8 => const Color(0xFFFFD3B0),
+    >= 8 && < 17 => const Color(0xFFBEE3F5),
+    >= 17 && < 20 => const Color(0xFFFFB27A),
+    _ => const Color(0xFF2B3A67),
+  };
+
+  // The light that falls on the whole room: peach at dawn, gold at dusk,
+  // a cool dim at night with the lamp still warm over the stove.
+  void _daylight(Canvas canvas) {
+    final room = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(6, 4, 418, 196),
+      const Radius.circular(22),
+    );
+    final tint = switch (hour) {
+      >= 5 && < 8 => const Color(0x26FFB27A),
+      >= 17 && < 20 => const Color(0x2EFF8A3D),
+      >= 8 && < 17 => const Color(0x00000000),
+      _ => const Color(0x40233468),
+    };
+    canvas
+      ..save()
+      ..clipRRect(room);
+    if (tint.a > 0) canvas.drawRect(room.outerRect, Paint()..color = tint);
+    final night = hour >= 20 || hour < 5;
+    // The lamp's pool of warm light over the stove.
+    canvas
+      ..drawCircle(
+        const Offset(300, 120),
+        night ? 120 : 90,
+        Paint()
+          ..shader =
+              RadialGradient(
+                colors: <Color>[
+                  const Color(0xFFFFD27A)
+                      .withValues(alpha: night ? 0.34 : 0.14),
+                  const Color(0x00FFD27A),
+                ],
+              ).createShader(
+                Rect.fromCircle(center: const Offset(300, 120), radius: 120),
+              ),
+      )
+      ..restore();
+  }
+
+  // Four ingredients drift up and sideways round the pot, never the same
+  // way twice in a loop: a tomato, a carrot, a leaf, an egg.
+  void _floaters(Canvas canvas, double t) {
+    const items = <(Color, double, double, int)>[
+      (Color(0xFFE5473C), 236, 0.0, 0),
+      (Color(0xFFFF8A2B), 392, 0.27, 1),
+      (Color(0xFF6FBF4A), 330, 0.55, 2),
+      (Color(0xFFFFF3D6), 214, 0.8, 3),
+    ];
+    final k = cooking ? 1.0 : 0.6;
+    for (final (color, x, phase, kind) in items) {
+      final p = worldFall(t, phase: phase);
+      final y = 178 - p * 150 * k;
+      final dx = math.sin((p + phase) * math.pi * 2) * 9;
+      final a = math.sin(p * math.pi).clamp(0.0, 1.0);
+      final c = Offset(x + dx, y);
+      final paint = Paint()..color = color.withValues(alpha: 0.9 * a);
+      switch (kind) {
+        case 0:
+          canvas.drawCircle(c, 6, paint);
+        case 1:
+          canvas.drawRRect(
+            RRect.fromRectAndRadius(
+              Rect.fromCenter(center: c, width: 14, height: 5),
+              const Radius.circular(3),
+            ),
+            paint,
+          );
+        case 2:
+          canvas.drawOval(
+            Rect.fromCenter(center: c, width: 12, height: 6),
+            paint,
+          );
+        default:
+          canvas.drawOval(
+            Rect.fromCenter(center: c, width: 9, height: 12),
+            paint,
+          );
+      }
     }
   }
 
@@ -140,7 +235,7 @@ class ChefWorldScene extends CustomPainter {
     canvas
       ..drawRRect(
         RRect.fromRectAndRadius(win, const Radius.circular(8)),
-        Paint()..color = const Color(0xFFBEE3F5),
+        Paint()..color = _sky,
       )
       ..save()
       ..clipRRect(RRect.fromRectAndRadius(win, const Radius.circular(8)));
@@ -434,7 +529,7 @@ class ChefWorldScene extends CustomPainter {
 
   @override
   bool shouldRepaint(ChefWorldScene old) =>
-      old.cooking != cooking || old.reaction != reaction;
+      old.cooking != cooking || old.reaction != reaction || old.hour != hour;
 }
 
 /// Zado's apron, drawn over his body (the toque is his outfit).
@@ -480,7 +575,10 @@ class _ApronPainter extends CustomPainter {
 class ChefKitchenStage extends ConsumerStatefulWidget {
   /// Creates the stage. [cooking] is whether an answer is being cooked;
   /// [mood] is Zado's resting mood.
-  const new({required this.cooking, required this.mood, super.key});
+  const new({required this.cooking, required this.mood, this.hour, super.key});
+
+  /// The hour that lights the room; the clock's when null.
+  final int? hour;
 
   /// Whether the chef is thinking.
   final bool cooking;
@@ -588,6 +686,7 @@ class _ChefKitchenStageState extends ConsumerState<ChefKitchenStage>
                             cooking: widget.cooking,
                             react: _react,
                             reaction: _reaction,
+                            hour: widget.hour ?? DateTime.now().hour,
                           ),
                           s,
                         ),

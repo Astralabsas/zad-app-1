@@ -543,9 +543,9 @@ void main() {
       // The turn was dropped, not left to land in the main chat.
       expect(chat.discarded, 1);
       expect(
-        ProviderScope.containerOf(
-          tester.element(find.byType(ChefStepAsk)),
-        ).read(chatControllerProvider).messages,
+        ProviderScope.containerOf(tester.element(find.byType(ChefStepAsk)))
+            .read(chatControllerProvider)
+            .messages,
         isEmpty,
       );
     });

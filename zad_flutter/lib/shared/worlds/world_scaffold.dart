@@ -297,13 +297,20 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
   Widget _header(BuildContext context, bool back, CompanionLook look) {
     final l = context.l10n;
     final w = widget.world;
+    // The heavy Arabic title paints taller than its 39dp line box (its
+    // ascenders overshoot upward), and the overshoot grows with the user's
+    // text scale while a fixed gap does not: at 1.3 the top of the greeting
+    // was cut (owner's phone, 2026-12-02). The gap grows with the scale.
+    final overshoot =
+        MediaQuery.textScalerOf(context).scale(ZadType.worldTitle.fontSize!) -
+        ZadType.worldTitle.fontSize!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             ZadSpacing.gutter,
-            ZadSpacing.md,
+            ZadSpacing.lg + overshoot * 0.3,
             ZadSpacing.gutter + widget.headerEndInset,
             0,
           ),

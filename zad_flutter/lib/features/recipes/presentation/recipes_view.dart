@@ -23,6 +23,8 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_dish_plate.dart';
+import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
 import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
 import 'package:zad/features/recipes/presentation/chef_picks_row.dart';
 import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
@@ -74,8 +76,7 @@ class RecipesView extends ConsumerWidget {
 
     return ZadWorldScaffold(
       world: ZadWorld.chef,
-      // The household page owns the back button (its app bar).
-      showBack: false,
+      // The chef is a page of its own: back shows when the route can pop.
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,
       stateLine: stateLine,
@@ -143,6 +144,24 @@ class RecipesView extends ConsumerWidget {
             )
           : null,
       slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            ZadSpacing.gutter,
+            ZadSpacing.md,
+            ZadSpacing.gutter,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: ChefJourneyStrip(
+              stage: !hasStock
+                  ? 0
+                  : suggestions == null
+                  ? 1
+                  : 2,
+              readyNow: suggestions?.fromPantry.length ?? 0,
+            ),
+          ),
+        ),
         if (view.error != null)
           _Note(
             icon: ZadIcons.failed,
@@ -454,40 +473,14 @@ class _RecipeCard extends ConsumerWidget {
   }
 }
 
-/// The card's picture: the photograph, or the drawn dish on a warm gradient.
+/// The card's picture: see [ChefDishPicture].
 class _DishPhoto extends StatelessWidget {
   const new({required this.recipe});
 
   final Recipe recipe;
 
   @override
-  Widget build(BuildContext context) {
-    final glyph = DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[ZadWorldColors.chef, Color(0xFFFF9A5C)],
-        ),
-      ),
-      child: Center(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(ZadSpacing.md),
-            child: dishArt(recipe.name, 64),
-          ),
-        ),
-      ),
-    );
-    final url = recipe.imageUrl ?? recipe.thumbUrl;
-    return url == null
-        ? glyph
-        : ZadNetworkImage(url, fit: BoxFit.cover, fallback: glyph);
-  }
+  Widget build(BuildContext context) => ChefDishPicture(recipe: recipe);
 }
 
 /// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.

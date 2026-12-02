@@ -187,18 +187,12 @@ void main() {
 
     await tester.tap(find.text('سارة'));
     await tester.pumpAndSettle();
-    // The profile header is taller now, so the role choices sit further down.
-    await tester.scrollUntilVisible(
-      find.text('الدور في العيلة'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
+    // The role choices live on the About tab, below the header.
+    await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.text('الدور في العيلة'));
     expect(find.text('الدور في العيلة'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('شيله من العيلة'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await _scrollTo(tester, find.text('شيله من العيلة'));
     expect(find.text('شيله من العيلة'), findsOneWidget);
     await unmount(tester);
   });
@@ -256,4 +250,14 @@ void main() {
     expect(tester.takeException(), isNull);
     await unmount(tester);
   });
+}
+
+/// Drags the page's scrollable in steps until [target] is built. The profile
+/// body is a lazy ListView, so an off-screen child does not exist yet and
+/// scrollUntilVisible cannot start from it. Bounded so a missing widget fails.
+Future<void> _scrollTo(WidgetTester tester, Finder target) async {
+  for (var i = 0; i < 20 && target.evaluate().isEmpty; i++) {
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+  }
 }

@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/period/budget_period.dart';
 
 /// The hero balance card.
@@ -37,6 +38,7 @@ class ZadBalanceCard extends StatelessWidget {
     required this.period,
     required this.now,
     this.committed = 0,
+    this.balance,
     this.onTap,
     this.onSetBudget,
     this.onQuickExpense,
@@ -68,6 +70,13 @@ class ZadBalanceCard extends StatelessWidget {
   /// Obligations falling due before the period ends. Already out of
   /// [spendable]; shown so the difference is explained rather than mysterious.
   final double committed;
+
+  /// The actual balance, the server's `remaining`.
+  ///
+  /// When given it is the big number and [spendable] drops to a line under it
+  /// («المتاح للصرف الحر»), so the reserved money is never mistaken for money
+  /// that vanished. Null keeps the card leading with [spendable].
+  final double? balance;
 
   /// The account's currency, shown as given — `ج.م`, `ر.س`.
   final String currency;
@@ -136,7 +145,14 @@ class ZadBalanceCard extends StatelessWidget {
       onLongPress: onQuickExpense,
       semanticLabel: amount == null
           ? 'لسه محددتش ميزانيتك'
-          : 'المتاح ${_money(amount)} $currency، باقي $daysLeft يوم',
+          : balance == null
+          ? 'المتاح ${_money(amount)} $currency، باقي $daysLeft يوم'
+          : context.l10n.balanceCardSemantics(
+              _money(balance!),
+              _money(amount),
+              currency,
+              daysLeft,
+            ),
       child: DecoratedBox(
         decoration: const BoxDecoration(boxShadow: ZadElevation.hero),
         child: ZadSquircleClip(
@@ -161,6 +177,7 @@ class ZadBalanceCard extends StatelessWidget {
                     else ...<Widget>[
                       _Header(
                         isCalendarMonth: period.isCalendarMonth,
+                        ownBalance: balance != null,
                         onEdit: onEditBalance,
                       ),
                       const SizedBox(height: ZadSpacing.md),
@@ -168,7 +185,7 @@ class ZadBalanceCard extends StatelessWidget {
                         children: <Widget>[
                           Expanded(
                             child: _Figure(
-                              amount: amount,
+                              amount: balance ?? amount,
                               currency: currency,
                               isConfirmed: !isStale,
                             ),
@@ -180,6 +197,19 @@ class ZadBalanceCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      if (balance != null) ...<Widget>[
+                        const SizedBox(height: ZadSpacing.xs),
+                        Text(
+                          context.l10n.balanceCardFreeLine(
+                            _money(amount),
+                            currency,
+                          ),
+                          key: const ValueKey<String>('balance-free-line'),
+                          style: ZadType.labelLarge.copyWith(
+                            color: ZadColors.mint100,
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: ZadSpacing.lg),
                       // The month's detail sits on one pane of frosted glass
                       // over the glows (ZAD_PLAN ٢.٥): one blur pass, never
@@ -264,7 +294,14 @@ class _NoBudgetYet extends StatelessWidget {
 /// the other — Kotlin's header, word for word except the label, which says
 /// which period the figure belongs to.
 class _Header extends StatelessWidget {
-  const new({required this.isCalendarMonth, this.onEdit});
+  const new({
+    required this.isCalendarMonth,
+    this.ownBalance = false,
+    this.onEdit,
+  });
+
+  /// The big figure is the balance, not the spendable part of it.
+  final bool ownBalance;
 
   /// Whether this period is a plain calendar month. The label has to say so:
   /// telling somebody "دورة الراتب" when the app does not know their payday
@@ -289,7 +326,11 @@ class _Header extends StatelessWidget {
       const SizedBox(width: ZadSpacing.sm),
       Expanded(
         child: Text(
-          isCalendarMonth ? 'المتاح هذا الشهر' : 'المتاح في دورة الراتب',
+          ownBalance
+              ? context.l10n.balanceCardOwnLabel
+              : isCalendarMonth
+              ? 'المتاح هذا الشهر'
+              : 'المتاح في دورة الراتب',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: ZadType.labelLarge.copyWith(

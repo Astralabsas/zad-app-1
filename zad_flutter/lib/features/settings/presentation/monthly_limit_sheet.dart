@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -201,11 +202,22 @@ class _CycleExpenses extends ConsumerWidget {
         .rows
         .where((t) => t.kind == TxnKind.expense)
         .toList();
-    final total = expenses.fold<double>(0, (sum, t) => sum + t.amount);
+    // One «spent» number for the whole app: the server's, the one the balance
+    // is computed from (since the balance anchor when one is set). Summing the
+    // listed rows here gave a second, different figure (E25_WIRING_AUDIT).
+    final spent = ref.watch(budgetControllerProvider).snapshot?.spent ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text('المصروف · ${_shown(total)}', style: ZadType.titleSmall),
+        Text(
+          context.l10n.monthlyLimitSpentCounted(_shown(spent)),
+          style: ZadType.titleSmall,
+        ),
+        const SizedBox(height: ZadSpacing.xs),
+        Text(
+          context.l10n.monthlyLimitCycleTransactions,
+          style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+        ),
         const SizedBox(height: ZadSpacing.sm),
         if (expenses.isEmpty)
           ZadEmptyState(

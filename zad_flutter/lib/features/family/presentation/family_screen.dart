@@ -27,7 +27,7 @@ import 'package:zad/features/family/presentation/family_lounge_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/family/presentation/family_stories.dart';
-import 'package:zad/features/family/presentation/family_tabs.dart';
+import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -35,6 +35,7 @@ import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -460,7 +461,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
               family: family,
               onAdd: () => unawaited(showFamilyAddSheet(context, ref, family)),
               onOpen: (m) => unawaited(
-                showMemberSheet(
+                showMemberProfile(
                   context,
                   member: m,
                   view: view,
@@ -481,6 +482,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
               ),
             ),
           ),
+          const SliverToBoxAdapter(child: FamilyStockCard()),
           if (me != null)
             SliverToBoxAdapter(
               child: FamilyChatCard(

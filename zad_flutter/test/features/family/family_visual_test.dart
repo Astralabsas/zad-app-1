@@ -21,6 +21,7 @@ import 'package:zad/features/family/presentation/family_chat_tab.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_tabs.dart';
+import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
@@ -258,7 +259,7 @@ void main() {
     await pump(
       tester,
       (context, _) => TextButton(
-        onPressed: () => showMemberSheet(
+        onPressed: () => showMemberProfile(
           context,
           member: _family.members[1],
           view: const FamilyView(status: InFamily(_family), userId: 'me'),

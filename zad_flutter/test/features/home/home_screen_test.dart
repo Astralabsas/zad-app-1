@@ -401,55 +401,52 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
   }
 
-  testWidgets(
-    'the greeting and the scene come first, then the money; '
-    'tapping Zado opens the voice',
-    (tester) async {
-      final container = containerWith();
-      addTearDown(container.dispose);
-      var voice = 0;
-      await tester.binding.setSurfaceSize(const Size(412, 2400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: ZadTheme.light(),
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(body: HomeScreen(onOpenVoice: () => voice++)),
-            ),
+  testWidgets('the greeting and the scene come first, then the money; '
+      'tapping Zado opens the voice', (tester) async {
+    final container = containerWith();
+    addTearDown(container.dispose);
+    var voice = 0;
+    await tester.binding.setSurfaceSize(const Size(412, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: HomeScreen(onOpenVoice: () => voice++)),
           ),
         ),
-      );
-      await tester.pump(Duration.zero);
-      await tester.pump(const Duration(milliseconds: 600));
+      ),
+    );
+    await tester.pump(Duration.zero);
+    await tester.pump(const Duration(milliseconds: 600));
 
-      final scene = tester.getTopLeft(find.byType(CompanionOrb).first);
-      final title = tester.getTopLeft(
-        find
-            .descendant(
-              of: find.byType(CustomScrollView),
-              matching: find.byType(Text),
-            )
-            .first,
-      );
-      final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
-      expect(title.dy, lessThan(scene.dy));
-      expect(scene.dy, lessThan(balance.dy));
-      expect(
-        find.byType(DailyBriefCard).evaluate().isEmpty ||
-            tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,
-        isTrue,
-      );
+    final scene = tester.getTopLeft(find.byType(CompanionOrb).first);
+    final title = tester.getTopLeft(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
+    expect(title.dy, lessThan(scene.dy));
+    expect(scene.dy, lessThan(balance.dy));
+    expect(
+      find.byType(DailyBriefCard).evaluate().isEmpty ||
+          tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,
+      isTrue,
+    );
 
-      await tester.tap(find.byType(CompanionOrb).first, warnIfMissed: false);
-      await tester.pump();
-      expect(voice, 1);
-      // Let the reaction timers finish.
-      await tester.pump(const Duration(seconds: 5));
-    },
-  );
+    await tester.tap(find.byType(CompanionOrb).first, warnIfMissed: false);
+    await tester.pump();
+    expect(voice, 1);
+    // Let the reaction timers finish.
+    await tester.pump(const Duration(seconds: 5));
+  });
 
   testWidgets('the cached figure is on screen in the first frame', (
     tester,
@@ -464,8 +461,10 @@ void main() {
     expect(find.byType(ZadBalanceCard), findsOneWidget);
     // The cached number, marked "≈" because the offline refresh never
     // confirmed it — present either way, and never waited for.
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
-    expect(find.text('المتاح في دورة الراتب'), findsOneWidget);
+    // The big number is the balance; what is free to spend sits under it.
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
+    expect(find.text('رصيدك الحالي'), findsOneWidget);
+    expect(find.text('المتاح للصرف الحر 3,620.5 ج.م'), findsOneWidget);
   });
 
   testWidgets(
@@ -878,7 +877,7 @@ void main() {
 
     await pumpHome(tester, container);
 
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
     expect(find.text('≈ 0'), findsNothing);
     expect(find.text('0'), findsNothing);
   });
@@ -896,7 +895,7 @@ void main() {
     // The number is still there. A failed refresh is a reason to say it is not
     // confirmed, never a reason to replace it with an error — so it reads
     // "≈", as Kotlin's unconfirmed figure does.
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
     expect(container.read(budgetControllerProvider).isStale, isTrue);
   });
 

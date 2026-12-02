@@ -156,3 +156,46 @@ Deno.test("money is rounded to the nearest piastre, never down: 0.29 does not fi
   assertEquals(plan.buy, []);
   assertEquals(plan.essentialsShort, ["x"]);
 });
+
+Deno.test("disliked items are never suggested, even essentials, and are not reported short", () => {
+  const plan = planRestock([
+    { id: "bad-rice", price: 10, tier: "essential", daysLeft: 0, rating: "disliked" },
+    { id: "bad-oil", price: 10, tier: "important", daysLeft: 0, rating: "disliked" },
+    { id: "ok", price: 10, tier: "important", daysLeft: 5 },
+  ], 1000);
+
+  assertEquals(plan.buy, ["ok"]);
+  assertEquals(plan.skip, ["bad-rice", "bad-oil"]);
+  assertEquals(plan.spent, 10);
+  assertEquals(plan.essentialsShort, []);
+});
+
+Deno.test("necessary outranks unrated, and impulse ranks below unrated", () => {
+  const base = { price: 50, tier: "important" as const, daysLeft: 2 };
+  // Budget fits one: necessary wins over a plain item with the same tier and urgency.
+  assertEquals(
+    planRestock([{ id: "plain", ...base }, { id: "need", ...base, rating: "necessary" }], 50).buy,
+    ["need"],
+  );
+  // Impulse loses to a plain item even when the impulse one is more urgent.
+  assertEquals(
+    planRestock([
+      { id: "whim", ...base, daysLeft: 0, rating: "impulse" },
+      { id: "plain", ...base, daysLeft: 1 },
+    ], 50).buy,
+    ["plain"],
+  );
+  // The tier still dominates: a necessary luxury does not beat a plain important item.
+  assertEquals(
+    planRestock([
+      { id: "plain", price: 50, tier: "important", daysLeft: 2 },
+      { id: "need-lux", price: 50, tier: "luxury", daysLeft: 2, rating: "necessary" },
+    ], 50).buy,
+    ["plain"],
+  );
+});
+
+Deno.test("null rating behaves as unrated", () => {
+  const a = planRestock([{ id: "x", price: 5, tier: "luxury", daysLeft: 1, rating: null }], 5);
+  assertEquals(a.buy, ["x"]);
+});

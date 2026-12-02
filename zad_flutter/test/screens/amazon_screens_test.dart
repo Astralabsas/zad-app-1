@@ -254,7 +254,15 @@ void main() {
         final card = find.byKey(
           const ValueKey<String>('recipe-card-مكرونة بالصلصة والجبنة'),
         );
-        await tester.ensureVisible(card);
+        // The list is lazy and the chef page now has a journey strip above
+        // it, so the card may not be built yet: scroll the page until it is.
+        await tester.scrollUntilVisible(
+          card,
+          200,
+          scrollable: find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axis == Axis.vertical,
+          ).first,
+        );
         await tester.pump();
         await tester.tap(card);
         await tester.pump(const Duration(seconds: 1));

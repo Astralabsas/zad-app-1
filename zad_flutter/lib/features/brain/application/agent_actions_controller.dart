@@ -92,6 +92,15 @@ class AgentActionsController extends Notifier<AgentActionsView> {
     return outcome;
   }
 
+  /// The brain page's weekly lists took an action back: show the log as the
+  /// repository now has it, and refresh whatever shows [table].
+  void afterUndoElsewhere(String? table) {
+    state = AgentActionsView(
+      items: ref.read(agentActionsRepositoryProvider).cached(),
+    );
+    _refreshTouched(table);
+  }
+
   /// Asks the screen that owns the restored table to look again.
   ///
   /// Invalidated rather than refreshed, as the chat does after a tool: nothing

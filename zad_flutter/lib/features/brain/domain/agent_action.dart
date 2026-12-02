@@ -120,6 +120,8 @@ String agentToolLabel(String tool, [ZadL10n? l]) =>
     _newToolLabel(tool, l ?? zadL10nArabic) ?? _toolLabel(tool);
 
 String? _newToolLabel(String tool, ZadL10n l) => switch (tool) {
+  'family_chore_plan_apply' => l.agentToolFamilyChorePlanApply,
+  'stock_suggestion_add' => l.agentToolStockSuggestionAdd,
   'set_app_setting' => l.agentToolSetAppSetting,
   'delete_memory' => l.agentToolDeleteMemory,
   'restore_deleted' => l.agentToolRestoreDeleted,
@@ -217,6 +219,12 @@ enum UndoFailure {
   /// The server has no way to restore it.
   notUndoable('ده مينفعش يترجع فيه'),
 
+  /// A chore assignment the assignee already answered, or that is done.
+  choreAnswered(),
+
+  /// Accepting or declining a chore is final.
+  choreResponseFinal(),
+
   /// The row it wrote is gone.
   targetMissing('الحاجة دي اتمسحت أو مش موجودة دلوقتي'),
 
@@ -229,15 +237,25 @@ enum UndoFailure {
   /// Anything else.
   unknown('معرفتش أرجع فيه، جرب تاني');
 
-  new(this.message);
+  new([this.message = '']);
 
-  /// What the customer reads.
+  /// What the customer reads. Empty for the chore failures, whose words live
+  /// in the ARB files: read them through [text].
   final String message;
+
+  /// What the customer reads, in their language.
+  String text(ZadL10n l) => switch (this) {
+    choreAnswered => l.undoChoreAnswered,
+    choreResponseFinal => l.undoChoreFinal,
+    _ => message,
+  };
 
   /// Reads the function's `error` code.
   static UndoFailure fromCode(String? code) => switch (code) {
     'newer_action_exists' => newerActionExists,
     'already_undone' => alreadyUndone,
+    'chore_already_answered' || 'chore_completed' => choreAnswered,
+    'chore_response_final' => choreResponseFinal,
     'action_never_applied' => neverApplied,
     'action_not_undoable' ||
     'table_not_undoable' ||

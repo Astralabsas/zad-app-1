@@ -12,6 +12,7 @@ import {
   shortageMessage,
 } from "../_shared/or/pharmacyShortage.ts";
 import { localHourIn, quietWindowOf } from "../zad-brain/shared.ts";
+import { runMedicineTasks, type TaskRow } from "./medicineTasks.ts";
 import { googleNearbyAny, googlePlacesKeys, type NearbyPlace } from "../zad-core-intelligence/googlePlaces.ts";
 
 interface Candidate {
@@ -110,6 +111,27 @@ Deno.serve(async (req) => {
       stats.failed = (stats.failed ?? 0) + 1;
       console.error("[pharmacy-shortage] household failed:", (e as Error).message);
     }
+  }
+  // سلسلة الدوا: مهمة لمسؤول واحد (السيرفر بيحدده)، بعد ما إشعارات E10 خلصت. فشلها مايوقعش E10.
+  try {
+    const tasks = await sb.rpc("zad_medicine_task_candidates", { p_limit: 200 });
+    if (tasks.error) throw new Error(tasks.error.message);
+    Object.assign(stats, await runMedicineTasks((tasks.data ?? []) as TaskRow[], {
+      nowMs: now,
+      nearby: (lat, lon) => nearbyPharmacies(sb, lat, lon),
+      open: async (itemId, meta, message) => {
+        const r = await sb.rpc("zad_medicine_task_open", { p_item: itemId, p_meta: meta, p_message: message });
+        if (r.error) throw new Error(r.error.message);
+        return r.data as { ok: boolean; duplicate?: boolean; reason?: string };
+      },
+      push: async (userId, title, message, dedupeKey) => {
+        const n = await sb.from("app_notifications").insert({ user_id: userId, title, message, bot_push: true, dedupe_key: dedupeKey });
+        if (n.error && n.error.code !== "23505") throw new Error(n.error.message);
+      },
+    }));
+  } catch (e) {
+    stats.task_scan_failed = 1;
+    console.error("[pharmacy-shortage] medicine tasks:", (e as Error).message);
   }
   console.log("[pharmacy-shortage]", JSON.stringify(stats));
   return json({ ok: true, ...stats });

@@ -69,7 +69,7 @@ const NOT_A_UTILITY = /station|بنزين|بنزينة|محطة|وقود|fuel|pe
 const BILL_CATEGORY = /^(ال)?فواتير$|^فاتورة$/;
 
 const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-const isSpend = (t: BillTxn) => !(t.txn_kind === "income" || t.is_expense === false) && (!t.txn_kind || t.txn_kind === "expense");
+export const isSpend = (t: BillTxn) => !(t.txn_kind === "income" || t.is_expense === false) && (!t.txn_kind || t.txn_kind === "expense");
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
