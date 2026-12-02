@@ -9,9 +9,8 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
-    show pdfSafeText, pdfWords;
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/pdf/pdf_text.dart' show pdfSafeText, pdfWords;
 
 /// One line of the report.
 class FamilyReportRow {

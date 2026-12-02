@@ -10,11 +10,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/features/family/data/family_report_pdf.dart';
-import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
-    show monthlyReportFontAsset;
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/pdf/pdf_text.dart' show monthlyReportFontAsset;
 
 // l10n: data-begin
 /// The report's lines, one per member.

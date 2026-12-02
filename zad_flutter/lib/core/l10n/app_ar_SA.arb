@@ -1190,5 +1190,7 @@
   "familyLoungeMedicines": "أدوية ظاهرة لك",
   "familyLoungeChores": "مهام مفتوحة",
   "familyLoungeAdults": "الكبار في البيت",
-  "familyLoungeBudget": "إجمالي ميزانية العائلة"
+  "familyLoungeBudget": "إجمالي ميزانية العائلة",
+  "familyChatCardYou": "أنت",
+  "familyChatOnlineCount": "{count, plural, =1{واحد متصل الحين} other{{count} متصلين الحين}}"
 }
