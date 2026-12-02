@@ -23,6 +23,7 @@ import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -629,6 +630,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 if (_analyzing) ...<Widget>[
                   const SizedBox(height: 16),
                   const ZadAiWaitAd(),
+                ],
+                // The empty room under the buttons (owner 2/12): one inline ad
+                // while nothing is being read, set apart from the buttons so it
+                // is never tapped by mistake. Not on the medicine scanner.
+                if (!_analyzing && !pharmacy) ...<Widget>[
+                  const SizedBox(height: 32),
+                  const ZadInlineAd(),
                 ],
                 const SizedBox(height: 24),
               ],
