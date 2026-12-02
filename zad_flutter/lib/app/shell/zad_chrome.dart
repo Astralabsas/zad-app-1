@@ -168,8 +168,12 @@ class ZadTopHeader extends StatelessWidget {
                             return Stack(
                               alignment: AlignmentDirectional.centerStart,
                               children: <Widget>[
+                                // Out first, then in: both at once drew
+                                // «زاد» and
+                                // the start of the tab's name on top of each
+                                // other («زادية», owner's phone, 2026-12-02).
                                 Opacity(
-                                  opacity: 1 - p,
+                                  opacity: (1 - 2 * t).clamp(0.0, 1.0),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: AlignmentDirectional.centerStart,
