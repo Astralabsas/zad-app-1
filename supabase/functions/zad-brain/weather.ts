@@ -399,7 +399,9 @@ export function askedClothesKeys(rows: ReadonlyArray<{ facts?: unknown }> | null
 /** ساعة تتحسب مطر: احتمال ≥ ٥٠٪، أو ≥ نص مم متوقع. */
 export const RAIN_SOON_PCT = 50;
 export const RAIN_SOON_MM = 0.5;
-/** بنبص كام ساعة لقدام من ساعة الفحص. الفحص كل ٣ ساعات (٩، ١٢، ٣، ٦)، فأربعة بتغطي الفجوة. */
+/** مطر تقيل (يستاهل يتقال في ساعات الهدوء): ساعة واحدة فيها ٤ مم أو أكتر. */
+export const RAIN_HEAVY_HOUR_MM = 4;
+/** بنبص كام ساعة لقدام من ساعة الفحص (الفحص كل ساعة). */
 export const RAIN_SOON_AHEAD_HOURS = 4;
 
 export interface RainSoon {
@@ -410,6 +412,8 @@ export interface RainSoon {
   /** مجموع المم في الشباك. */
   mm: number;
   line: string;
+  /** تقيل: ساعة فيها [RAIN_HEAVY_HOUR_MM] أو الشباك كله [HEAVY_RAIN_MM]. */
+  heavy: boolean;
 }
 
 /** ساعة محلية ⇒ «الساعة ٣ العصر». */
@@ -434,6 +438,7 @@ export function rainSoon(
   const when = from <= localHour ? "دلوقتي" : `من حوالي ${hourPhrase(from)}`;
   return {
     from_hour: from, pct, mm,
+    heavy: window.some(([, , x]) => x >= RAIN_HEAVY_HOUR_MM) || mm >= HEAVY_RAIN_MM,
     line: `فيه احتمال مطر في ${w.place} ${when}${pct > 0 ? ` (${pct}٪)` : ""} — لو نازل خد شمسية، وشيل الغسيل من البلكونة.`,
   };
 }
