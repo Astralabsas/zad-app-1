@@ -9779,6 +9779,21 @@ class ZadL10nAr extends ZadL10n {
   String rescuePlanShortfall(String amount) {
     return 'الناقص: $amount';
   }
+
+  @override
+  String get apptWentYes => 'أيوه رحت';
+
+  @override
+  String get apptWentTitle => 'مواعيدي';
+
+  @override
+  String get apptWentDone => 'تمام، سجلت إن الميعاد تم.';
+
+  @override
+  String get apptWentGone => 'الميعاد ده اتلغى أو مش موجود، فماغيرتش حاجة.';
+
+  @override
+  String get apptWentFailed => 'معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14123,4 +14138,10 @@ class ZadL10nArSa extends ZadL10nAr {
   String rescuePlanShortfall(String amount) {
     return 'الناقص: $amount';
   }
+
+  @override
+  String get apptWentGone => 'الموعد هذا انلغى أو ما هو موجود، فما غيّرت شي.';
+
+  @override
+  String get apptWentFailed => 'المعذرة، ما قدرت أسجّل — اضغط «تم» من مواعيدي.';
 }

@@ -9934,4 +9934,21 @@ class ZadL10nEn extends ZadL10n {
   String rescuePlanShortfall(String amount) {
     return 'Short by $amount';
   }
+
+  @override
+  String get apptWentYes => 'Yes, I went';
+
+  @override
+  String get apptWentTitle => 'My appointments';
+
+  @override
+  String get apptWentDone => 'Done, the appointment is marked as attended.';
+
+  @override
+  String get apptWentGone =>
+      'This appointment was cancelled or no longer exists, so nothing changed.';
+
+  @override
+  String get apptWentFailed =>
+      'Sorry, I couldn\'t record that — press “Done” in My appointments.';
 }

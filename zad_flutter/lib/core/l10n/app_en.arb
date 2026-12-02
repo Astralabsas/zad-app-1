@@ -4033,5 +4033,10 @@
   "rescuePlanDefer": "Can wait",
   "rescuePlanUncovered": "Needs your decision",
   "rescuePlanShortfall": "Short by {amount}",
-  "@rescuePlanShortfall": {"placeholders": {"amount": {"type": "String"}}}
+  "@rescuePlanShortfall": {"placeholders": {"amount": {"type": "String"}}},
+  "apptWentYes": "Yes, I went",
+  "apptWentTitle": "My appointments",
+  "apptWentDone": "Done, the appointment is marked as attended.",
+  "apptWentGone": "This appointment was cancelled or no longer exists, so nothing changed.",
+  "apptWentFailed": "Sorry, I couldn't record that — press “Done” in My appointments."
 }

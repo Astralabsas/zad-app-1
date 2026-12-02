@@ -8472,5 +8472,10 @@
   "rescuePlanUncovered": "محتاجة قرار منك",
   "@rescuePlanUncovered": {"description": "Home rescue plan card (E28-3)."},
   "rescuePlanShortfall": "الناقص: {amount}",
-  "@rescuePlanShortfall": {"description": "Home rescue plan card (E28-3).", "placeholders": {"amount": {"type": "String"}}}
+  "@rescuePlanShortfall": {"description": "Home rescue plan card (E28-3).", "placeholders": {"amount": {"type": "String"}}},
+  "apptWentYes": "أيوه رحت",
+  "apptWentTitle": "مواعيدي",
+  "apptWentDone": "تمام، سجلت إن الميعاد تم.",
+  "apptWentGone": "الميعاد ده اتلغى أو مش موجود، فماغيرتش حاجة.",
+  "apptWentFailed": "معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي."
 }

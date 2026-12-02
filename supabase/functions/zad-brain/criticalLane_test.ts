@@ -9,7 +9,7 @@ import {
 } from "./voiceMoments.ts";
 
 const CRITICAL_MOMENTS = [...DOSE_MOMENTS, "appointment_soon", ...FAMILY_ZONE_MOMENTS, "family_dose_missed",
-  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"];
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed", "appointment_went_check"];
 /** مهام: تذكير طلبه العميل («فكّرني») ومتابعة الدوا. */
 const CRITICAL_TASKS = ["reminder", "med_followup"];
 

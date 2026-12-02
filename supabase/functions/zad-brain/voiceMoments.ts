@@ -199,6 +199,13 @@ export const MEDICINE_NAMED_MOMENTS: ReadonlySet<string> = new Set([...DOSE_MOME
  */
 export const URGENT_MOMENTS: ReadonlySet<string> = new Set(["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]);
 
+/**
+ * «رحت الموعد؟» (20261202220000): لصاحب الميعاد الطبي من وقت الميعاد ولمدة ١٥ دقيقة، قبل ما التصعيد يتبعت. قالب
+ * ثابت، مابيتمسكش، وبزرار تأكيد واحد (تليجرام والتطبيق).
+ */
+export const APPOINTMENT_CHECK_MOMENT = "appointment_went_check";
+const APPOINTMENT_CHECK_WINDOW_MS = 15 * 60_000;
+
 /** نطاقات الأولاد (20261003110000): خرج من نطاق جوه مواعيده، ورجع بعدها. */
 export const FAMILY_ZONE_MOMENTS: ReadonlySet<string> = new Set(["family_zone_exit", "family_zone_back"]);
 
@@ -657,6 +664,11 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           : `فاكر ميعاد ${title}؟ ${mins !== null && mins <= 90 ? `فاضل ${mins} دقيقة بس` : `هو ${when}`}${place ? ` في ${place}` : ""}. يلا جهّز نفسك، وماتتأخرش عليا!`,
       };
     }
+    case APPOINTMENT_CHECK_MOMENT: {
+      const title = str(facts.title, 120) || "ميعادك";
+      const text = `ميعاد «${title}»: رحت الموعد؟`;
+      return { title: "رحت الموعد؟", text, speech: text };
+    }
     case "back_home_spent": {
       const total = typeof facts.spent_total === "number" ? facts.spent_total : 0;
       const currency = str(facts.currency, 10);
@@ -1109,8 +1121,13 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (row.moment.startsWith("appointment_")) {
     const apptId = str(row.facts?.appointment_id, 60);
     if (!apptId) return true;
-    const { data: appt } = await sb.from("zad_appointments").select("status").eq("id", apptId).maybeSingle();
-    return (appt as { status?: string } | null)?.status === "upcoming";
+    const { data: appt } = await sb.from("zad_appointments").select("status,starts_at").eq("id", apptId).maybeSingle();
+    const a = appt as { status?: string; starts_at?: string } | null;
+    if (a?.status !== "upcoming") return false;
+    if (row.moment !== APPOINTMENT_CHECK_MOMENT) return true;
+    // «رحت الموعد؟»: نفس الميعاد (ماتأجلش) ولسه جوه الشباك.
+    const startsAt = Date.parse(str(row.facts?.starts_at, 40));
+    return Date.parse(a.starts_at ?? "") === startsAt && Date.now() < startsAt + APPOINTMENT_CHECK_WINDOW_MS;
   }
   // تحدي اتساب بعد ما اللحظة اتسجلت = مفيش احتفال ولا زعل.
   if (row.moment.startsWith("challenge_")) {
@@ -1428,7 +1445,9 @@ export async function processVoiceMoments(
       let composed: ComposedMoment | null = null;
       let composedBy = "model";
       // السؤال قواعد مش موديل (newcomer.ts): القالب هو الرسالة، من غير نداء يصرف من كوتة الـ٢٠ طلب.
-      if (!TEMPLATE_MOMENTS.has(deliveryMoment) && !URGENT_MOMENTS.has(deliveryMoment)) try {
+      const fixedText = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ||
+        deliveryMoment === APPOINTMENT_CHECK_MOMENT;
+      if (!fixedText) try {
         let recent: string[] = [];
         try {
           const { data: past } = await sb.from("zad_voice_moments").select("delivery")
@@ -1455,7 +1474,7 @@ export async function processVoiceMoments(
       }
       if (!composed) {
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
-        composedBy = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ? "template" : "fallback";
+        composedBy = fixedText ? "template" : "fallback";
       }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
@@ -1463,6 +1482,11 @@ export async function processVoiceMoments(
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
       if (sourceUrl) data.source_url = sourceUrl;
+      // التطبيق بيحط تحت الإشعار زرار «أيوه رحت» (push_alert.dart).
+      if (deliveryMoment === APPOINTMENT_CHECK_MOMENT) {
+        data.kind = APPOINTMENT_CHECK_MOMENT;
+        data.appointment_id = str(row.facts?.appointment_id, 60);
+      }
       if (voice) {
         data.voice = "1";
         data.speech = composed.speech || composed.text;
@@ -1481,7 +1505,7 @@ export async function processVoiceMoments(
           : await deps.pushTelegram(
             row.user_id, composed.title, composed.text, voice, deliveryMoment,
             composed.speech || composed.text, emotion,
-            DOSE_MOMENTS.has(deliveryMoment) || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
+            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
           );
 
@@ -2132,7 +2156,7 @@ export function tooSoonAfterLast(moment: string, lastSentMs: number | null, nowM
  * ميعاد العميل — وقت هو اللي حدده، زي الجرعة بالظبط.
  */
 export const NEVER_HELD_MOMENTS: ReadonlySet<string> = new Set([
-  ...DOSE_MOMENTS, "appointment_soon",
+  ...DOSE_MOMENTS, "appointment_soon", APPOINTMENT_CHECK_MOMENT,
   // ابنك خرج من المدرسة (20261003110000) خبر أمان مش دردشة: مايستناش ٢٠ دقيقة ولا الهدوء
   // ولا السقف. الشباك نفسه (ساعات الدراسة) ولي الأمر هو اللي حدده.
   ...FAMILY_ZONE_MOMENTS,
