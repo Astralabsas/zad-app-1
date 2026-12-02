@@ -269,6 +269,14 @@ const cfg = () => {
   };
 };
 
+/** Free-text temperature of a voice_mode turn (app voice and Telegram voice replies): steadier and shorter. */
+export const VOICE_TEMPERATURE = 0.2;
+export const TEXT_TEMPERATURE = 0.4;
+/** The free-text temperature a turn uses: lower when the reply will be spoken. */
+export function turnTemperature(voiceMode: boolean): number {
+  return voiceMode ? VOICE_TEMPERATURE : TEXT_TEMPERATURE;
+}
+
 // ============================================================
 // المدخل الموحد
 // ============================================================
@@ -299,6 +307,9 @@ export async function callModel(opts: {
   /** اسم أداة لازم الموديل ينادِيها (جيميناي: `mode: ANY` عليها بس؛ جروك: `tool_choice`). لمحاولة
    *  تانية بعد لفة الرسالة فيها طلب واضح والموديل رد بكلام من غير أداة (index.ts، forcedLogRetry). */
   forceTool?: string;
+  /** Sampling temperature for free text (default 0.4). A structured decision is always 0.
+   *  Voice turns pass VOICE_TEMPERATURE: a spoken reply must not wander. */
+  temperature?: number;
 }): Promise<ModelReply> {
   const { provider } = cfg();
   if (provider !== "gemini") {
@@ -650,6 +661,7 @@ async function sendGemini(o: {
   timeoutMs?: number;
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
+  temperature?: number;
 }, retriedWithoutThinkingConfig = false, withDummySignatures = false): Promise<ModelReply> {
   const timeoutMs = o.timeoutMs ?? GEMINI_CALL_TIMEOUT_MS;
   const contents = buildGeminiContents(o.history, withDummySignatures);
@@ -674,7 +686,7 @@ async function sendGemini(o: {
     generationConfig: {
       maxOutputTokens: o.maxTokens ?? 1500,
       // القرار نفس الإجابة كل مرة لنفس الرسالة، مش تنويع.
-      temperature: o.responseSchema ? 0 : 0.4,
+      temperature: o.responseSchema ? 0 : (o.temperature ?? TEXT_TEMPERATURE),
       // See callModel's `thinking` docblock: thought tokens are billed against
       // maxOutputTokens, so leaving this unset let the model think itself out of an
       // answer. The lite models in the chain report 0 thought tokens either way; this is
@@ -895,6 +907,7 @@ async function sendGroq(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number; groqSystem?: string; groqTools?: ToolDef[];
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
+  temperature?: number;
 }): Promise<ModelReply> {
   o = fitForGroq({ ...o, system: o.groqSystem ?? o.system, tools: o.groqTools ?? o.tools });
   // تفكير gpt-oss «low» + إجابة JSON صغيرة: أقل من ٥٠٠ كان بيرجع فاضي (نفس قياس core-intelligence).
@@ -944,6 +957,7 @@ async function sendOpenAICompatible(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number;
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
+  temperature?: number;
 }, override?: { key: string; baseUrl: string; who: string }): Promise<ModelReply> {
   const { key, baseUrl } = override ?? cfg();
   const who = override?.who ?? "openai_compatible";
@@ -985,7 +999,7 @@ async function sendOpenAICompatible(o: {
     body: JSON.stringify({
       model: o.model,
       max_tokens: o.maxTokens ?? 1500,
-      temperature: o.responseSchema || forced ? 0 : 0.4,
+      temperature: o.responseSchema || forced ? 0 : (o.temperature ?? TEXT_TEMPERATURE),
       // قايمة أدوات فاضية مالهاش لازمة، وفيه مزوّدين بيرفضوها ("[] is too short").
       ...(o.tools.length > 0 ? {
         tools: o.tools.map((t) => ({
@@ -1083,6 +1097,7 @@ export async function streamGeminiTurn(opts: {
   tools: ToolDef[];
   history: Turn[];
   maxTokens?: number;
+  temperature?: number;
   onText: (delta: string) => void;
   timeoutMs?: number;
 }): Promise<ModelReply> {
@@ -1105,7 +1120,7 @@ export async function streamGeminiTurn(opts: {
     }],
     generationConfig: {
       maxOutputTokens: opts.maxTokens ?? 1500,
-      temperature: 0.4,
+      temperature: opts.temperature ?? TEXT_TEMPERATURE,
       ...(sendThinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   });

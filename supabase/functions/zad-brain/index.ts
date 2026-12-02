@@ -80,7 +80,7 @@ import { explainData, explainSystem, isExplainTopic } from "./explain.ts";
 import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../zad-support/email.ts";
 import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receiptSummary, runsImmediately } from "./immediateWrite.ts";
 import { CONFIRM_REQUIRED_TOOLS, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
-import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, Turn, ToolDef } from "./callModel.ts";
+import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded } from "./familyMedicine.ts";
@@ -2217,6 +2217,7 @@ export function groqToolsFor<T extends ToolDef>(tools: T[], hinted: string[], me
 async function callAgentModel(
   system: string, tools: ToolDef[], history: Turn[], message: string, turn: number, groqSystem?: string,
   sink?: StreamSink,
+  temperature?: number,
 ) {
   const hinted = intentToolHints(message, priorAssistantText(history));
   const narrowed = CHAT_TOOLS.filter((t) => hinted.includes(t.name));
@@ -2224,13 +2225,13 @@ async function callAgentModel(
   // Groq من التعريفات الأصلية: بيقرر الخفيف بنفسه، وread_house وlog_transaction يفضلوا كاملين.
   const groqTools = groqToolsFor(tools, hinted, message);
   tools = lazyToolsForCall(tools, hinted, called, history, mentionsLifeFact(message)) ?? toolsForCall(tools, hinted, called, turn, mentionsLifeFact(message));
-  const plain = () => callModel({ model: MODEL_ROUTINE, system, tools, history, maxTokens: 1200, groqSystem, groqTools });
+  const plain = () => callModel({ model: MODEL_ROUTINE, system, tools, history, maxTokens: 1200, groqSystem, groqTools, temperature });
   // بث حقيقي (تشخيص زاد ٢.٢): أول لفة بس، ولما الرسالة مش بتشير لأداة — رسالة فيها تلميح
   // أداة ممكن تتعاد بأدوات أضيق تحت، والنص اللي اتبث كان هيتشال. أي فشل في البث ⇒ النداء العادي.
   const mode = firstCallMode(turn, !!sink, narrowed.length);
   const out = sink ? trackSink(sink) : null;
   const streamCall = (sys: string, onText: (d: string) => void, fallback: () => ReturnType<typeof plain>) =>
-    streamGeminiTurn({ model: MODEL_ROUTINE, system: sys, tools, history, maxTokens: 1200, onText, timeoutMs: STREAM_TIMEOUT_MS })
+    streamGeminiTurn({ model: MODEL_ROUTINE, system: sys, tools, history, maxTokens: 1200, temperature, onText, timeoutMs: STREAM_TIMEOUT_MS })
       .catch((e) => {
         console.warn("[agent_turn] streaming fell back:", (e as Error)?.message ?? e);
         return fallback();
@@ -2255,7 +2256,7 @@ async function callAgentModel(
     // stream_reset: whatever already reached the client belongs to the reply being replaced.
     out?.resetIfEmitted();
     const retryArgs = {
-      model: MODEL_ROUTINE, system: system + note, tools: retryTools, history, maxTokens: 1200,
+      model: MODEL_ROUTINE, system: system + note, tools: retryTools, history, maxTokens: 1200, temperature,
       groqSystem: groqSystem ? groqSystem + note : undefined,
     };
     const retryPlain = () => callModel(retryArgs);
@@ -2822,7 +2823,7 @@ async function handleAgentTurnInLane(
   for (let turn = 0; turn < MAX_AGENT_TURNS; turn++) {
     let reply;
     try {
-      reply = await callAgentModel(systemPrompt, scopedTools, history, message, turn, groqSystem, onText);
+      reply = await callAgentModel(systemPrompt, scopedTools, history, message, turn, groqSystem, onText, turnTemperature(body.voice_mode === true));
       // الوقت من بداية اللفة لحد آخر نداء موديل في اللفة دي (الفرق بين علامتين = الزمن بتاعها).
       turnClock.lap(`model_${turn}`);
       calls.loops++;
@@ -2866,7 +2867,7 @@ async function handleAgentTurnInLane(
       try {
         const again = await callModel({
           model: MODEL_ROUTINE, system: systemPrompt + WIDEN_NOTE, tools: CHAT_TOOLS, history, maxTokens: 1200,
-          groqSystem: groqSystem ? groqSystem + WIDEN_NOTE : undefined,
+          temperature: turnTemperature(body.voice_mode === true), groqSystem: groqSystem ? groqSystem + WIDEN_NOTE : undefined,
         });
         inputTokens += again.usage.inTok;
         outputTokens += again.usage.outTok;
@@ -3146,6 +3147,7 @@ async function handleAgentTurnInLane(
       const answer = await callModel({
         model: MODEL_ROUTINE, system: systemPrompt + ANSWER_FROM_RESULTS_NOTE, tools: [],
         history: historyForAnswer(history), maxTokens: 1200,
+        temperature: turnTemperature(body.voice_mode === true),
       });
       inputTokens += answer.usage.inTok;
       outputTokens += answer.usage.outTok;
