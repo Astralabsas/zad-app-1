@@ -3279,6 +3279,9 @@ async function handleAgentTurnInLane(
   return new Response(JSON.stringify({
     ok: true,
     reply,
+    // Stage times of the turn in ms (snapshot_ms, model_N_ms, tools_N_ms, total_ms): numbers only, no text of the
+    // customer's. The streaming frame adds first_text_ms; the voice client adds its own stages to measure the wait.
+    timings: turnClock.done(),
     executed: visibleReceipts(executed),
     proposals,
     // أوامر واجهة التطبيق — ZadViewModel بينفذها محلياً (فتح شاشة/تظليل عنصر).
@@ -5523,10 +5526,13 @@ async function handleAgentTurnStream(sb: SupabaseClient, userId: string, body: a
     async start(controller) {
       let streamed = "";
       let payload: any = null;
+      const startedMs = Date.now();
+      let firstTextMs: number | null = null;
       try {
         const normal = await handleAgentTurn(sb, userId, { ...body, message: body.message }, {
           text: (delta) => {
             streamed += delta;
+            firstTextMs ??= Date.now() - startedMs;
             controller.enqueue(frame({ t: delta }));
           },
           status: (status) => controller.enqueue(frame({ status })),
@@ -5549,7 +5555,10 @@ async function handleAgentTurnStream(sb: SupabaseClient, userId: string, body: a
       const rest = streamTail(streamed, finalReply);
       const CHUNK = 24; // ~كلمة ونص عربي
       for (let i = 0; i < rest.length; i += CHUNK) controller.enqueue(frame({ t: rest.slice(i, i + CHUNK) }));
-      controller.enqueue(frame({ done: true, ...payload, reply: finalReply }));
+      // When the first words left the server, and when the stream ended — the two numbers a spoken reply waits on.
+      const timings = { ...(payload?.timings ?? {}), first_text_ms: firstTextMs, stream_total_ms: Date.now() - startedMs };
+      console.log(`[agent_turn_stream] timings ${JSON.stringify(timings)}`);
+      controller.enqueue(frame({ done: true, ...payload, timings, reply: finalReply }));
       controller.close();
     },
   });

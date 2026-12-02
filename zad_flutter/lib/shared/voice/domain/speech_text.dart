@@ -18,7 +18,7 @@ const int chunkTarget = 200;
 /// chunk is back — a 200-character opener was most of the half-minute the
 /// owner waited before Zad said anything. On 2026-09-30 a ~90-character
 /// first chunk still took 6.5 s (function logs), so it is shorter again.
-const int firstChunkTarget = 60;
+const int firstChunkTarget = 40;
 
 /// The reply cleaned for speech: links become «الرابط», markdown marks and
 /// emoji/symbols become spaces (Azure reads an emoji's name aloud), runs of
@@ -69,7 +69,11 @@ List<String> speechChunks(String raw) {
 /// How much of a streamed reply is enough to start talking: the first chunk
 /// goes to the voice as soon as a sentence ends past this many characters, so
 /// Zad starts speaking while the rest of the reply is still arriving.
-const int firstStreamedChunk = 40;
+///
+/// 24, down from 40 (2026-12-02, «بيرد متأخر»): a short opening sentence
+/// («تمام يا ميرو، سجلتها.») is synthesized the moment it ends instead of
+/// waiting for the next sentence to push it past the mark.
+const int firstStreamedChunk = 24;
 
 /// When the first sentence runs past this, the first chunk ends at a comma
 /// instead (one past [firstStreamedChunk]): «يا سيدي عيوني، بس كريم البشرة ده
