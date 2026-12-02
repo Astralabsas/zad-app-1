@@ -23,6 +23,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
 import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
 import 'package:zad/features/recipes/presentation/chef_picks_row.dart';
 import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
@@ -74,8 +75,7 @@ class RecipesView extends ConsumerWidget {
 
     return ZadWorldScaffold(
       world: ZadWorld.chef,
-      // The household page owns the back button (its app bar).
-      showBack: false,
+      // The chef is a page of its own: back shows when the route can pop.
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,
       stateLine: stateLine,
@@ -143,6 +143,24 @@ class RecipesView extends ConsumerWidget {
             )
           : null,
       slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            ZadSpacing.gutter,
+            ZadSpacing.md,
+            ZadSpacing.gutter,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: ChefJourneyStrip(
+              stage: !hasStock
+                  ? 0
+                  : suggestions == null
+                  ? 1
+                  : 2,
+              readyNow: suggestions?.fromPantry.length ?? 0,
+            ),
+          ),
+        ),
         if (view.error != null)
           _Note(
             icon: ZadIcons.failed,

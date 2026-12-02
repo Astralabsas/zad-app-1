@@ -34,7 +34,8 @@ Future<void> _pump(WidgetTester tester, HouseholdSection section) async {
   ZadSlots.pantryView = ({shortagesFirst = false}) => body;
   ZadSlots.shoppingListView = () => body;
   ZadSlots.pharmacyView = () => body;
-  ZadSlots.recipesView = () => body;
+  ZadSlots.recipesView = () =>
+      const SizedBox.expand(key: Key('chef-page-body'));
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
@@ -84,15 +85,20 @@ void main() {
   ) async {
     await _pump(tester, HouseholdSection.pantry);
     final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    for (final label in <String>[
-      l.householdPantry,
-      l.householdShopping,
-      l.householdPharmacy,
-      l.householdRecipes,
-    ]) {
-      final chip = find.widgetWithText(ChoiceChip, label);
+    final labels = <(Type, String)>[
+      (ChoiceChip, l.householdPantry),
+      (ChoiceChip, l.householdShopping),
+      (ChoiceChip, l.householdPharmacy),
+      (ActionChip, l.worldLabelChef),
+    ];
+    for (final (type, label) in labels) {
+      final chip = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(type),
+      );
       expect(chip, findsOneWidget, reason: '$label is in the row');
-      tester.widget<ChoiceChip>(chip).onSelected!(true);
+      // Bring it in the way a thumb would: a sideways drag on the row.
+      await tester.ensureVisible(chip);
       for (var i = 0; i < 4; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -104,14 +110,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('opening on the chef scrolls its chip into view', (tester) async {
-    await _pump(tester, HouseholdSection.recipes);
+  testWidgets('selecting a section scrolls its chip into view', (tester) async {
+    await _pump(tester, HouseholdSection.pantry);
     final l = tester.element(find.byType(HouseholdScreen)).l10n;
-    final r = tester.getRect(
-      find.widgetWithText(ChoiceChip, l.householdRecipes),
-    );
+    final chip = find.widgetWithText(ChoiceChip, l.householdPharmacy);
+    tester.widget<ChoiceChip>(chip).onSelected!(true);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final r = tester.getRect(chip);
     expect(r.left, greaterThanOrEqualTo(0));
     expect(r.right, lessThanOrEqualTo(360));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the chef opens as a page of its own with a way back', (
+    tester,
+  ) async {
+    await _pump(tester, HouseholdSection.pantry);
+    final l = tester.element(find.byType(HouseholdScreen)).l10n;
+    final chip = find.ancestor(
+      of: find.text(l.worldLabelChef),
+      matching: find.byType(ActionChip),
+    );
+    await tester.ensureVisible(chip);
+    await tester.pump(const Duration(milliseconds: 400));
+    tester.widget<ActionChip>(chip).onPressed!();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const Key('chef-page-body')), findsOneWidget);
+    expect(
+      find.byType(HouseholdScreen, skipOffstage: false),
+      findsOneWidget,
+      reason: 'still below',
+    );
+    Navigator.of(tester.element(find.byKey(const Key('chef-page-body')))).pop();
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byKey(const Key('chef-page-body')), findsNothing);
   });
 }

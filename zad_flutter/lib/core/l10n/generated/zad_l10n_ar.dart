@@ -9499,6 +9499,33 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get agentToolStockSuggestionAdd => 'إضافة اقتراح للقايمة';
+
+  @override
+  String get chefJourneyStock => 'المخزن';
+
+  @override
+  String get chefJourneyAsk => 'الاقتراحات';
+
+  @override
+  String get chefJourneyCook => 'الطبخ';
+
+  @override
+  String chefJourneyStepLabel(int n, String name) {
+    return 'المرحلة $n من ٣: $name';
+  }
+
+  @override
+  String chefCookNowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طبقاً جاهزاً من مخزنك',
+      few: '$count أطباق جاهزة من مخزنك',
+      two: 'طبقان جاهزان من مخزنك',
+      one: 'طبق واحد جاهز من مخزنك',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

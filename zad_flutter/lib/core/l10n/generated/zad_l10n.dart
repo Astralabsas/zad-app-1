@@ -15791,6 +15791,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'إضافة اقتراح للقايمة'**
   String get agentToolStockSuggestionAdd;
+
+  /// No description provided for @chefJourneyStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن'**
+  String get chefJourneyStock;
+
+  /// No description provided for @chefJourneyAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراحات'**
+  String get chefJourneyAsk;
+
+  /// No description provided for @chefJourneyCook.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبخ'**
+  String get chefJourneyCook;
+
+  /// No description provided for @chefJourneyStepLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرحلة {n} من ٣: {name}'**
+  String chefJourneyStepLabel(int n, String name);
+
+  /// No description provided for @chefCookNowCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{طبق واحد جاهز من مخزنك} =2{طبقان جاهزان من مخزنك} few{{count} أطباق جاهزة من مخزنك} other{{count} طبقاً جاهزاً من مخزنك}}'**
+  String chefCookNowCount(int count);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

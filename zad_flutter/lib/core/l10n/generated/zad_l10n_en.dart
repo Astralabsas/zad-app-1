@@ -9648,4 +9648,29 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get agentToolStockSuggestionAdd => 'Added a suggestion to the list';
+
+  @override
+  String get chefJourneyStock => 'Pantry';
+
+  @override
+  String get chefJourneyAsk => 'Ideas';
+
+  @override
+  String get chefJourneyCook => 'Cook';
+
+  @override
+  String chefJourneyStepLabel(int n, String name) {
+    return 'Stage $n of 3: $name';
+  }
+
+  @override
+  String chefCookNowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes ready from your pantry',
+      one: '1 dish ready from your pantry',
+    );
+    return '$_temp0';
+  }
 }

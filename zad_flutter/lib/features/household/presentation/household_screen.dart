@@ -21,14 +21,34 @@ import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the household on [section], as its own page — how Home's glance
 /// cards and the knowledge map reach one section directly.
+///
+/// The chef is not a section: it opens as a page of its own ([showChefPage]),
+/// so every way in (the chip, Home, the agent, the world links) lands on the
+/// same independent page.
 Future<void> showHouseholdSection(
   BuildContext context,
   HouseholdSection section,
-) => Navigator.of(context).push<void>(
-  MaterialPageRoute<void>(
-    builder: (_) => HouseholdScreen(initialSection: section),
-  ),
-);
+) => section == HouseholdSection.recipes
+    ? showChefPage(context)
+    : Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => HouseholdScreen(initialSection: section),
+        ),
+      );
+
+/// Opens شيف زاد as its own page, with its own back button.
+Future<void> showChefPage(BuildContext context) =>
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.transparent,
+          body: DecoratedBox(
+            decoration: BoxDecoration(gradient: ZadColors.canvas),
+            child: SafeArea(bottom: false, child: ZadSlots.recipesView()),
+          ),
+        ),
+      ),
+    );
 
 /// The household screen.
 class HouseholdScreen extends StatefulWidget {
@@ -52,7 +72,11 @@ class HouseholdScreen extends StatefulWidget {
 }
 
 class _HouseholdScreenState extends State<HouseholdScreen> {
-  late HouseholdSection _section = widget.initialSection;
+  // The chef has a page of its own, never a body in this stack.
+  late HouseholdSection _section =
+      widget.initialSection == HouseholdSection.recipes
+      ? HouseholdSection.pantry
+      : widget.initialSection;
 
   // One key per chip, so the chosen one can be scrolled into view: on a
   // narrow phone the row is wider than the screen and the last chip (the
@@ -83,9 +107,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
   /// Sections opened so far. Each one fetches when it first builds, so a
   /// section is built on first visit rather than all at once — opening
   /// the pantry should not also query every medicine's dose history.
-  late final Set<HouseholdSection> _opened = <HouseholdSection>{
-    widget.initialSection,
-  };
+  late final Set<HouseholdSection> _opened = <HouseholdSection>{_section};
 
   void _open(HouseholdSection section) {
     setState(() {
@@ -102,7 +124,6 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
       (HouseholdSection.pantry, ZadWorld.inv, l.householdPantry),
       (HouseholdSection.shopping, ZadWorld.shop, l.householdShopping),
       (HouseholdSection.pharmacy, ZadWorld.ph, l.householdPharmacy),
-      (HouseholdSection.recipes, ZadWorld.chef, l.householdRecipes),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(gradient: ZadColors.canvas),
@@ -171,6 +192,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                         ),
                       for (final (world, label, open)
                           in <(ZadWorld, String, OpenScreen)>[
+                            (ZadWorld.chef, l.worldLabelChef, showChefPage),
                             (
                               ZadWorld.prices,
                               l.householdPrices,
@@ -227,7 +249,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                               ZadSlots.shoppingListView(),
                             HouseholdSection.pharmacy =>
                               ZadSlots.pharmacyView(),
-                            HouseholdSection.recipes => ZadSlots.recipesView(),
+                            HouseholdSection.recipes => const SizedBox.shrink(),
                           }
                         else
                           const SizedBox.shrink(),

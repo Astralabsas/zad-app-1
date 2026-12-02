@@ -8332,5 +8332,12 @@
   "stockSignalsBillVs": "نفس الشهر السنة اللي فاتت {last}: {pct}٪",
   "@stockSignalsBillVs": {"placeholders": {"last": {"type": "String"}, "pct": {"type": "int"}}},
   "stockSignalsBillNoLastYear": "مفيش فاتورة من نفس الشهر السنة اللي فاتت نقارن بيها.",
-  "agentToolStockSuggestionAdd": "إضافة اقتراح للقايمة"
+  "agentToolStockSuggestionAdd": "إضافة اقتراح للقايمة",
+  "chefJourneyStock": "المخزن",
+  "chefJourneyAsk": "الاقتراحات",
+  "chefJourneyCook": "الطبخ",
+  "chefJourneyStepLabel": "المرحلة {n} من ٣: {name}",
+  "@chefJourneyStepLabel": {"placeholders": {"n": {"type": "int"}, "name": {"type": "String"}}},
+  "chefCookNowCount": "{count, plural, =1{طبق واحد جاهز من مخزنك} =2{طبقان جاهزان من مخزنك} few{{count} أطباق جاهزة من مخزنك} other{{count} طبقاً جاهزاً من مخزنك}}",
+  "@chefCookNowCount": {"placeholders": {"count": {"type": "int"}}}
 }

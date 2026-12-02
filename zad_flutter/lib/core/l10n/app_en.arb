@@ -3925,5 +3925,12 @@
   "stockSignalsBillVs": "Same month last year {last}: {pct}%",
   "@stockSignalsBillVs": {"placeholders": {"last": {"type": "String"}, "pct": {"type": "int"}}},
   "stockSignalsBillNoLastYear": "No bill from the same month last year to compare with.",
-  "agentToolStockSuggestionAdd": "Added a suggestion to the list"
+  "agentToolStockSuggestionAdd": "Added a suggestion to the list",
+  "chefJourneyStock": "Pantry",
+  "chefJourneyAsk": "Ideas",
+  "chefJourneyCook": "Cook",
+  "chefJourneyStepLabel": "Stage {n} of 3: {name}",
+  "@chefJourneyStepLabel": {"placeholders": {"n": {"type": "int"}, "name": {"type": "String"}}},
+  "chefCookNowCount": "{count, plural, =1{1 dish ready from your pantry} other{{count} dishes ready from your pantry}}",
+  "@chefCookNowCount": {"placeholders": {"count": {"type": "int"}}}
 }

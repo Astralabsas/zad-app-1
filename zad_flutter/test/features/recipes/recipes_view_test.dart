@@ -312,6 +312,9 @@ void main() {
   testWidgets('a complete recipe has nothing to add', (tester) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
+    // The journey strip sits above the cards now, so the card is scrolled to.
+    await tester.ensureVisible(find.text('شكشوكة').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('شكشوكة').last);
     await tester.pumpAndSettle();
 
