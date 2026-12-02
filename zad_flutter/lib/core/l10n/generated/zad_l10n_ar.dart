@@ -9031,6 +9031,77 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get familyAddPrepareFailed =>
       'الدعوة اتبعتت، بس النوع والسنة ماتسجّلوش. تقدر تضيفهم من بروفايله بعد ما يدخل.';
+
+  @override
+  String get brainWeekTitle => 'اتعلّمت الأسبوع ده';
+
+  @override
+  String get brainWeekSubtitle =>
+      'اللي زاد عرفه عنك في آخر ٧ أيام. أي حاجة غلط، ارجع فيها.';
+
+  @override
+  String get brainWeekEmptyTitle => 'لسه ماتعلّمتش حاجة جديدة';
+
+  @override
+  String get brainWeekEmptyBody =>
+      'كل ما تكلّم زاد أو تحكيله عن بيتك، هتلاقي اللي فهمه هنا.';
+
+  @override
+  String get brainDecisionsTitle => 'قرارات تقدر ترجع فيها';
+
+  @override
+  String get brainDecisionsSubtitle =>
+      'اللي زاد سجّله أو عدّله في آخر ٧ أيام. الرجوع بيرجّع الحاجة زي ما كانت.';
+
+  @override
+  String get brainDecisionsEmptyTitle => 'مفيش قرارات الأسبوع ده';
+
+  @override
+  String get brainDecisionsEmptyBody =>
+      'أي حاجة زاد يسجّلها أو يعدّلها لك هتظهر هنا، وتقدر ترجع فيها.';
+
+  @override
+  String get brainWeekFailedTitle => 'مقدرتش أجيب أسبوع زاد';
+
+  @override
+  String get brainWeekFailedBody => 'اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get brainWeekRetry => 'جرّب تاني';
+
+  @override
+  String get brainWeekUndo => 'ارجع فيها';
+
+  @override
+  String get brainWeekUndone => 'اترجع فيها';
+
+  @override
+  String get brainWeekNotUndoable => 'ماتتراجعش';
+
+  @override
+  String brainWeekUndoConfirmTitle(String label) {
+    return 'ترجع في «$label»؟';
+  }
+
+  @override
+  String get brainWeekUndoConfirmBody =>
+      'زاد هيرجّع الحاجة زي ما كانت قبل التعديل. مش هتقدر ترجع في الرجوع ده بعدين.';
+
+  @override
+  String get brainWeekUndoKeep => 'استنى';
+
+  @override
+  String brainWeekUndoDone(String label) {
+    return 'رجعت في «$label»';
+  }
+
+  @override
+  String brainWeekShowAll(int count) {
+    return 'اعرض الكل ($count)';
+  }
+
+  @override
+  String get brainWeekShowLess => 'اعرض أقل';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -12926,4 +12997,17 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get choreUndoAnswered =>
       'هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه.';
+
+  @override
+  String get brainWeekTitle => 'تعلّمت هالأسبوع';
+
+  @override
+  String get brainWeekEmptyTitle => 'للحين ما تعلّمت شي جديد';
+
+  @override
+  String get brainDecisionsEmptyTitle => 'ما فيه قرارات هالأسبوع';
+
+  @override
+  String get brainWeekUndoConfirmBody =>
+      'زاد بيرجّع الشي زي ما كان قبل التعديل. ما راح تقدر ترجع في هالرجوع بعدين.';
 }

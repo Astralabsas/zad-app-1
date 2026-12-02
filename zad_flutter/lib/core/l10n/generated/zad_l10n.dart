@@ -15019,6 +15019,126 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الدعوة اتبعتت، بس النوع والسنة ماتسجّلوش. تقدر تضيفهم من بروفايله بعد ما يدخل.'**
   String get familyAddPrepareFailed;
+
+  /// No description provided for @brainWeekTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعلّمت الأسبوع ده'**
+  String get brainWeekTitle;
+
+  /// No description provided for @brainWeekSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد عرفه عنك في آخر ٧ أيام. أي حاجة غلط، ارجع فيها.'**
+  String get brainWeekSubtitle;
+
+  /// No description provided for @brainWeekEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماتعلّمتش حاجة جديدة'**
+  String get brainWeekEmptyTitle;
+
+  /// No description provided for @brainWeekEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ما تكلّم زاد أو تحكيله عن بيتك، هتلاقي اللي فهمه هنا.'**
+  String get brainWeekEmptyBody;
+
+  /// No description provided for @brainDecisionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرارات تقدر ترجع فيها'**
+  String get brainDecisionsTitle;
+
+  /// No description provided for @brainDecisionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد سجّله أو عدّله في آخر ٧ أيام. الرجوع بيرجّع الحاجة زي ما كانت.'**
+  String get brainDecisionsSubtitle;
+
+  /// No description provided for @brainDecisionsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قرارات الأسبوع ده'**
+  String get brainDecisionsEmptyTitle;
+
+  /// No description provided for @brainDecisionsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي حاجة زاد يسجّلها أو يعدّلها لك هتظهر هنا، وتقدر ترجع فيها.'**
+  String get brainDecisionsEmptyBody;
+
+  /// No description provided for @brainWeekFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أجيب أسبوع زاد'**
+  String get brainWeekFailedTitle;
+
+  /// No description provided for @brainWeekFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وجرّب تاني.'**
+  String get brainWeekFailedBody;
+
+  /// No description provided for @brainWeekRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get brainWeekRetry;
+
+  /// No description provided for @brainWeekUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع فيها'**
+  String get brainWeekUndo;
+
+  /// No description provided for @brainWeekUndone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترجع فيها'**
+  String get brainWeekUndone;
+
+  /// No description provided for @brainWeekNotUndoable.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتتراجعش'**
+  String get brainWeekNotUndoable;
+
+  /// No description provided for @brainWeekUndoConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترجع في «{label}»؟'**
+  String brainWeekUndoConfirmTitle(String label);
+
+  /// No description provided for @brainWeekUndoConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد هيرجّع الحاجة زي ما كانت قبل التعديل. مش هتقدر ترجع في الرجوع ده بعدين.'**
+  String get brainWeekUndoConfirmBody;
+
+  /// No description provided for @brainWeekUndoKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى'**
+  String get brainWeekUndoKeep;
+
+  /// No description provided for @brainWeekUndoDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجعت في «{label}»'**
+  String brainWeekUndoDone(String label);
+
+  /// No description provided for @brainWeekShowAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض الكل ({count})'**
+  String brainWeekShowAll(int count);
+
+  /// No description provided for @brainWeekShowLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض أقل'**
+  String get brainWeekShowLess;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

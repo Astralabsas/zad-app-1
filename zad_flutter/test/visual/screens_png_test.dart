@@ -18,6 +18,11 @@ import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/brain/application/knowledge_map_controller.dart';
+import 'package:zad/features/brain/data/brain_week_remote.dart';
+import 'package:zad/features/brain/domain/brain_week.dart';
+import 'package:zad/features/brain/domain/knowledge_map.dart';
+import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
 import 'package:zad/features/family/data/family_report_pdf.dart';
 import 'package:zad/features/family/presentation/family_report_share.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
@@ -118,6 +123,64 @@ const FamilyMemberScores _fakeScores = FamilyMemberScores(<String, MemberScore>{
     invitedByName: 'بابا',
   ),
 });
+
+class _BrainMap extends KnowledgeMapController {
+  @override
+  KnowledgeMapView build() => KnowledgeMapView(
+    map: buildKnowledgeMap(
+      const MapInputs(
+        limit: 5000,
+        committed: 1200,
+        available: 3300,
+        subscriptions: <MapLine>[MapLine('نتفليكس', 200, detail: '200/شهر')],
+        lowPantry: <MapStock>[MapStock('لبن', '1 علبة')],
+      ),
+    ),
+    currency: 'EGP',
+  );
+
+  @override
+  Future<void> refresh() async {}
+}
+
+class _BrainWeek implements BrainWeekRemote {
+  @override
+  Future<BrainWeek> fetch({int days = 7}) async => BrainWeek(
+    learned: <BrainWeekItem>[
+      BrainWeekItem(
+        id: 'l1',
+        toolName: 'remember',
+        source: 'app_chat',
+        status: 'applied',
+        createdAt: DateTime.utc(2026, 12, 1, 18),
+        undoable: true,
+        summary: 'حفظت إنك بتحب الشاي بالنعناع',
+        targetTable: 'zad_memory',
+      ),
+      BrainWeekItem(
+        id: 'l2',
+        toolName: 'update_customer_profile',
+        source: 'telegram',
+        status: 'applied',
+        createdAt: DateTime.utc(2026, 11, 30, 9),
+        undoable: false,
+        summary: 'حدّثت ملفك',
+      ),
+    ],
+    decisions: <BrainWeekItem>[
+      BrainWeekItem(
+        id: 'd1',
+        toolName: 'log_transaction',
+        source: 'telegram',
+        status: 'applied',
+        createdAt: DateTime.utc(2026, 12, 1, 12),
+        undoable: true,
+        summary: 'سجّلت مصروف بقالة',
+        targetTable: 'zad_transactions',
+      ),
+    ],
+  );
+}
 
 void main() {
   final harness = ShellHarness();
@@ -306,6 +369,33 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
     // The binding checks this is back before the test ends.
+    debugDisableShadows = true;
+  });
+
+  testWidgets('عقل زاد: اتعلّمت الأسبوع ده وقرارات بتراجع', (tester) async {
+    await loadZadFonts();
+    debugDisableShadows = false;
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(1080, 4200);
+    addTearDown(tester.view.reset);
+    final container = harness.container(
+      'user-1',
+      extra: [
+        knowledgeMapControllerProvider.overrideWith(_BrainMap.new),
+        brainWeekRemoteProvider.overrideWithValue(_BrainWeek()),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(app(container, const BrainHubScreen()));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
+    await expectLater(
+      find.byType(RepaintBoundary).first,
+      matchesGoldenFile('out/17_brain.png'),
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
     debugDisableShadows = true;
   });
 }

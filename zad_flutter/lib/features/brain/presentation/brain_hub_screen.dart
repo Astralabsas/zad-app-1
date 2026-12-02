@@ -18,6 +18,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_health_screen.dart';
+import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
@@ -103,6 +104,30 @@ class BrainHubScreen extends ConsumerWidget {
               0,
             ),
             sliver: SliverToBoxAdapter(child: BrainStatsCard()),
+          ),
+          // E27d: added to the page, same world. What Zad learned this week
+          // and what it decided, each with the server's undo.
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              ZadSpacing.gutter,
+              ZadSpacing.lg,
+              ZadSpacing.gutter,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: BrainWeekCard(kind: BrainWeekKind.learned),
+            ),
+          ),
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              ZadSpacing.gutter,
+              ZadSpacing.md,
+              ZadSpacing.gutter,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: BrainWeekCard(kind: BrainWeekKind.decisions),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(

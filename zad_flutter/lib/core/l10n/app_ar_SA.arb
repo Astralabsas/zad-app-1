@@ -1201,5 +1201,9 @@
   "choreCardGone": "هذي المهمة انلغت.",
   "memberAssignSuggestHint": "زاد يرتّب الأفراد حسب الحِمل والتفضيلات، والقرار لك.",
   "memberAssignNoMembers": "ما فيه أفراد نرتّبهم.",
-  "choreUndoAnswered": "هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه."
+  "choreUndoAnswered": "هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه.",
+  "brainWeekTitle": "تعلّمت هالأسبوع",
+  "brainWeekEmptyTitle": "للحين ما تعلّمت شي جديد",
+  "brainDecisionsEmptyTitle": "ما فيه قرارات هالأسبوع",
+  "brainWeekUndoConfirmBody": "زاد بيرجّع الشي زي ما كان قبل التعديل. ما راح تقدر ترجع في هالرجوع بعدين."
 }

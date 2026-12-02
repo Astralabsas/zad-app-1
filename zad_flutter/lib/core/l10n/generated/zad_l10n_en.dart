@@ -9170,4 +9170,75 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get familyAddPrepareFailed =>
       'The invite went out, but the kind and year were not saved. You can add them from the profile after they join.';
+
+  @override
+  String get brainWeekTitle => 'What I learned this week';
+
+  @override
+  String get brainWeekSubtitle =>
+      'What Zad found out about you in the last 7 days. Anything wrong, take it back.';
+
+  @override
+  String get brainWeekEmptyTitle => 'Nothing new learned yet';
+
+  @override
+  String get brainWeekEmptyBody =>
+      'Whenever you talk to Zad or tell it about your home, what it understood shows up here.';
+
+  @override
+  String get brainDecisionsTitle => 'Decisions you can undo';
+
+  @override
+  String get brainDecisionsSubtitle =>
+      'What Zad recorded or changed in the last 7 days. Undoing puts it back as it was.';
+
+  @override
+  String get brainDecisionsEmptyTitle => 'No decisions this week';
+
+  @override
+  String get brainDecisionsEmptyBody =>
+      'Anything Zad records or changes for you shows up here, and you can undo it.';
+
+  @override
+  String get brainWeekFailedTitle => 'Couldn\'t load Zad\'s week';
+
+  @override
+  String get brainWeekFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get brainWeekRetry => 'Try again';
+
+  @override
+  String get brainWeekUndo => 'Undo';
+
+  @override
+  String get brainWeekUndone => 'Undone';
+
+  @override
+  String get brainWeekNotUndoable => 'Can\'t be undone';
+
+  @override
+  String brainWeekUndoConfirmTitle(String label) {
+    return 'Undo \"$label\"?';
+  }
+
+  @override
+  String get brainWeekUndoConfirmBody =>
+      'Zad will put it back as it was before the change. You won\'t be able to undo the undo.';
+
+  @override
+  String get brainWeekUndoKeep => 'Wait';
+
+  @override
+  String brainWeekUndoDone(String label) {
+    return 'Undid \"$label\"';
+  }
+
+  @override
+  String brainWeekShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get brainWeekShowLess => 'Show less';
 }
