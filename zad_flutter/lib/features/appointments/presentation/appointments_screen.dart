@@ -176,7 +176,19 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
   }
 
   Future<void> _setStatus(Appointment a, String status) async {
-    await ref.read(appointmentsRepositoryProvider).setStatus(a.id, status);
+    final repository = ref.read(appointmentsRepositoryProvider);
+    // «تم» on a recurring one is about this time only: `done` would end the
+    // whole series.
+    if (status == 'done' && a.recurrence != 'once') {
+      await repository.confirmOccurrence(a.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('سجلت المرة دي، والميعاد لسه متكرر.')),
+        );
+      }
+    } else {
+      await repository.setStatus(a.id, status);
+    }
     await _afterWrite();
   }
 

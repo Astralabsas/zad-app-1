@@ -78,6 +78,9 @@ class PushAlert {
       appointmentId:
           data['kind'] == kAppointmentCheckKind && appointment.isNotEmpty
           ? appointment
+          : data['kind'] == kAppointmentOccurrenceKind && appointment.isNotEmpty
+          // A recurring one carries which time was asked about.
+          ? '$appointment@${(data['appointment_at'] as String? ?? '').trim()}'
           : null,
     );
   }
@@ -172,6 +175,10 @@ String? withoutSourceLink(String? payload) {
 
 /// `data.kind` of zad-brain's «رحت الموعد؟» push.
 const String kAppointmentCheckKind = 'appointment_went_check';
+
+/// The same question about one time of a recurring appointment. A kind of its
+/// own, so an app that would write `done` over the series shows no button.
+const String kAppointmentOccurrenceKind = 'appointment_went_occurrence';
 
 /// Its one button, «أيوه رحت».
 const String kAppointmentWentActionId = 'zad_appointment_went';
