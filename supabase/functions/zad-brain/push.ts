@@ -285,6 +285,7 @@ export async function pushToTelegram(
           // عرض الصبح (ZAD_PLAN ٤.٢٠): [🛒 ضيفه لقايمتي] [🙅 مش مهتم].
           : moment === "morning_greeting" ? { deal_moment_id: doseMomentId }
           : moment === "appointment_went_check" ? { appointment_moment_id: doseMomentId }
+          : moment === "child_appointment_check" ? { appointment_moment_id: doseMomentId, appointment_child: true }
           : { dose_moment_id: doseMomentId }
           : {}),
         ...(mapUrl ? { map_url: mapUrl } : {}),

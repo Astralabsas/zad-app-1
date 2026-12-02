@@ -81,6 +81,9 @@ class PushAlert {
           : data['kind'] == kAppointmentOccurrenceKind && appointment.isNotEmpty
           // A recurring one carries which time was asked about.
           ? '$appointment@${(data['appointment_at'] as String? ?? '').trim()}'
+          : data['kind'] == kAppointmentChildKind && appointment.isNotEmpty
+          ? '$appointment@${(data['appointment_at'] as String? ?? '').trim()}'
+                '$kChildReferenceSuffix'
           : null,
     );
   }
@@ -179,6 +182,12 @@ const String kAppointmentCheckKind = 'appointment_went_check';
 /// The same question about one time of a recurring appointment. A kind of its
 /// own, so an app that would write `done` over the series shows no button.
 const String kAppointmentOccurrenceKind = 'appointment_went_occurrence';
+
+/// The question to the adult responsible for a minor: «`<name>` راح الموعد؟».
+const String kAppointmentChildKind = 'appointment_went_child';
+
+/// Ends the reference of a minor's appointment; the adult cannot read its row.
+const String kChildReferenceSuffix = '@child';
 
 /// Its one button, «أيوه رحت».
 const String kAppointmentWentActionId = 'zad_appointment_went';

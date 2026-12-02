@@ -308,14 +308,19 @@ class AlertsController extends Notifier<AlertsView> {
   Future<void> _went(String appointmentId) async {
     ref.read(shellNavigationProvider.notifier).open(ShellTab.home);
     final l10n = ref.read(zadL10nProvider);
+    final child = appointmentId.endsWith(kChildReferenceSuffix);
     String reply;
     try {
       final done = await ref
           .read(appointmentAnswersProvider)
           .went(appointmentId);
-      reply = done ? l10n.apptWentDone : l10n.apptWentGone;
+      reply = !done
+          ? l10n.apptWentGone
+          : child
+          ? l10n.apptWentChildDone
+          : l10n.apptWentDone;
     } on Object {
-      reply = l10n.apptWentFailed;
+      reply = child ? l10n.apptWentChildFailed : l10n.apptWentFailed;
     }
     if (!ref.mounted) return;
     await ref

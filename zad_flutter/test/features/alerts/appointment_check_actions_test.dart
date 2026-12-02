@@ -43,6 +43,17 @@ void main() {
     );
   });
 
+  test("a minor's appointment is marked as theirs, with its time", () {
+    final alert = PushAlert.fromMessage(
+      data: const <String, dynamic>{
+        'kind': 'appointment_went_child',
+        'appointment_id': 'a-1',
+        'appointment_at': '2026-12-02T10:00:00+00:00',
+      },
+    );
+    expect(alert.appointmentId, 'a-1@2026-12-02T10:00:00+00:00@child');
+  });
+
   test('only the button answers; a tap opens the home', () {
     ({String? went, AlertDestination? opened}) route(String? action) {
       String? went;

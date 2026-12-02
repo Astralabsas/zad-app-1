@@ -56,3 +56,14 @@ Deno.test("the bot can reach it by agent_execute", () => {
   assertEquals(DIRECT_INGRESS_TOOLS.has("confirm_appointment_attended"), true);
   assertEquals(NO_SNAPSHOT_INGRESS_TOOLS.has("confirm_appointment_attended"), true);
 });
+
+Deno.test("a minor's appointment (E29-3): only a confirmation through the door, from the asked adult's own moment", async () => {
+  const { sb, intents } = fake("upcoming", "child_appointment_check");
+  assertStringIncludes(await confirmAppointmentAttended(sb, "u1", "m1"), "راح ميعاد");
+  assertEquals(intents.length, 1);
+  assertEquals(intents[0].kind, "appointment.occurrence_confirmed");
+  assertEquals(intents[0].payload, { item_id: "a1", occurrence_at: "2026-12-01T10:00:00+00:00" });
+  const other = fake("upcoming", "child_appointment_check", "u2");
+  await confirmAppointmentAttended(other.sb, "u1", "m1");
+  assertEquals(other.intents.length, 0);
+});

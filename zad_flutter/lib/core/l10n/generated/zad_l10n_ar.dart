@@ -9794,6 +9794,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get apptWentFailed => 'معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.';
+
+  @override
+  String get apptWentChildYes => 'أيوه راح';
+
+  @override
+  String get apptWentChildDone => 'تمام، سجلت إنه راح الموعد.';
+
+  @override
+  String get apptWentChildFailed =>
+      'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14144,4 +14154,14 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get apptWentFailed => 'المعذرة، ما قدرت أسجّل — اضغط «تم» من مواعيدي.';
+
+  @override
+  String get apptWentChildYes => 'نعم، راح';
+
+  @override
+  String get apptWentChildDone => 'تمام، سجلت إنه راح الموعد.';
+
+  @override
+  String get apptWentChildFailed =>
+      'المعذرة، ما قدرت أسجّل — اضغط الزر مرة ثانية بعد شوي.';
 }

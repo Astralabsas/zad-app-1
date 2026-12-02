@@ -9951,4 +9951,14 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get apptWentFailed =>
       'Sorry, I couldn\'t record that — press “Done” in My appointments.';
+
+  @override
+  String get apptWentChildYes => 'Yes, they went';
+
+  @override
+  String get apptWentChildDone => 'Done, recorded that they went.';
+
+  @override
+  String get apptWentChildFailed =>
+      'Sorry, I couldn\'t record that — try again in a little while.';
 }
