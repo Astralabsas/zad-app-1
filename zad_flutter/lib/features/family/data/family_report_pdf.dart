@@ -20,6 +20,8 @@ class FamilyReportRow {
     required this.role,
     required this.score,
     required this.trees,
+    this.detail,
+    this.weekly,
   });
 
   /// The member's name.
@@ -33,6 +35,14 @@ class FamilyReportRow {
 
   /// Trees they hold.
   final int trees;
+
+  /// «ابن أو بنت · ١٠ سنة» — what the family said about them; null when
+  /// nothing was said.
+  final String? detail;
+
+  /// The newest weekly line the parent digest wrote about a child (no
+  /// amounts); null for an adult or a week with no digest.
+  final String? weekly;
 }
 
 // l10n: data-begin
@@ -98,6 +108,10 @@ Future<Uint8List> buildFamilyReportPdf(
   return doc.save();
 }
 
+/// « · هدف الادخار ٥٠٪»: a part of the score, only when it exists.
+String _part(String label, double? v) =>
+    v == null ? '' : ' · $label ${(v.clamp(0, 1) * 100).round()}%';
+
 pw.Widget _row(FamilyReportRow r) {
   final p = r.score.percent;
   return pw.Container(
@@ -124,14 +138,26 @@ pw.Widget _row(FamilyReportRow r) {
             pw.Container(height: 6, width: 480 * (p ?? 0) / 100, color: _green),
           ],
         ),
+        if (r.detail != null) ...<pw.Widget>[
+          pw.SizedBox(height: 4),
+          _t(r.detail!, size: 10, color: _muted),
+        ],
         pw.SizedBox(height: 6),
         _t(
           // l10n: data-begin
-          'المهام ${r.score.done} من ${r.score.total} · الأشجار ${r.trees}',
+          'المهام ${r.score.done} من ${r.score.total} · الأشجار ${r.trees}'
+          '${_part('هدف الادخار', r.score.goal)}'
+          '${_part('التسبيح', r.score.tasbiha)}',
           // l10n: data-end
           size: 10,
           color: _muted,
         ),
+        if (r.weekly != null) ...<pw.Widget>[
+          pw.SizedBox(height: 4),
+          // l10n: data-begin
+          _t('الأسبوع: ${r.weekly}', size: 10),
+          // l10n: data-end
+        ],
       ],
     ),
   );
