@@ -1,6 +1,6 @@
 // بوابة إشعارات البنوك: الضجيج مايتحولش لأسئلة «إيداع ولا خصم».
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, txnKindFor } from "./notificationGate.ts";
+import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, prefilterNotification, proposalFieldsFromVerdict, recordSenderOutcome, resetSenderCache, ruleGate, txnKindFor, utilityBillType, utilityReminderPlan } from "./notificationGate.ts";
 
 Deno.test("known banks and wallets are recognised from the sender name or the package", () => {
   assertEquals(knownFinancialSender("com.google.android.apps.messaging", "CIB"), "cib");
@@ -236,4 +236,123 @@ Deno.test("BDC instant transfer out is a debit even when the model says transfer
   for (const s of ["BDC", "NBE", "BanqueMisr", "CIB", "QNB"]) {
     assertEquals(typeof knownFinancialSender("com.google.android.apps.messaging", s), "string", s);
   }
+});
+
+// ───────── E28: مرافق + مرشّح قبل الموديل + لغات (مصر، السعودية، الإمارات، تركيا، كندا، ساعة أندرويد) ─────────
+const NOW = new Date("2026-12-02T09:00:00Z");
+
+const utilityCases: { id: string; pkg: string; title: string; text: string; type: "internet" | "gas" | "electricity" | "water" }[] = [
+  { id: "eg-we-internet", pkg: "com.google.android.apps.messaging", title: "WE", text: "فاتورة الانترنت الارضي لشهر 12 بقيمة 340 جنيه مستحقة السداد قبل 10/12/2026", type: "internet" },
+  { id: "eg-gas", pkg: "com.google.android.apps.messaging", title: "تاون جاس", text: "فاتورة الغاز الطبيعي مستحقة بقيمة 85 جنيه. برجاء السداد قبل 15/12/2026", type: "gas" },
+  { id: "eg-electric", pkg: "com.google.android.apps.messaging", title: "الكهرباء", text: "فاتورة الكهرباء لشهر نوفمبر 612 جنيه، آخر موعد للسداد 20/12/2026", type: "electricity" },
+  { id: "eg-water", pkg: "com.google.android.apps.messaging", title: "مياه القاهرة", text: "فاتورة المياه مستحقة بمبلغ 120 جنيه، يرجى السداد", type: "water" },
+  { id: "sa-sec", pkg: "com.google.android.apps.messaging", title: "SEC", text: "فاتورة الكهرباء رقم 1234 بمبلغ 430 ريال مستحقة السداد بتاريخ 2026-12-12", type: "electricity" },
+  { id: "ae-dewa", pkg: "com.google.android.apps.messaging", title: "DEWA", text: "Your DEWA bill of AED 540 is due on 18/12/2026. Please pay before the due date.", type: "electricity" },
+  { id: "tr-igdas", pkg: "com.google.android.apps.messaging", title: "IGDAS", text: "Doğalgaz faturanız 410 TL, son ödeme tarihi 12.12.2026. Fatura borcunuz vardır, vade yaklaşıyor.", type: "gas" },
+  { id: "tr-ttnet", pkg: "com.google.android.apps.messaging", title: "Türk Telekom", text: "İnternet faturanız 389 TL oluşturuldu, son ödeme tarihi 14.12.2026 (vade).", type: "internet" },
+  { id: "ca-enbridge", pkg: "com.google.android.apps.messaging", title: "Enbridge", text: "Your natural gas bill of $120.50 is due on 2026-12-20. Pay by the due date to avoid fees.", type: "gas" },
+  { id: "ca-rogers", pkg: "com.google.android.apps.messaging", title: "Rogers", text: "Your internet bill of $95 is ready. Amount payable by 2026-12-15.", type: "internet" },
+  { id: "ca-hydro-fr", pkg: "com.google.android.apps.messaging", title: "Hydro-Québec", text: "Votre facture d'électricité de 142,30 $ est à payer avant le 20/12/2026 (échéance).", type: "electricity" },
+];
+
+Deno.test("E28: utility bills (internet, gas, electricity, water) in 5 markets are a bill_reminder with the utility type", () => {
+  for (const c of utilityCases) {
+    assertEquals(utilityBillType(`${c.title} ${c.text}`), c.type, c.id);
+    const pre = prefilterNotification({ packageName: c.pkg, title: c.title, text: c.text }, NOW);
+    assertEquals(pre?.decision, "reminder", c.id);
+    assertEquals(pre?.verdict.kind, "bill_reminder", c.id);
+    assertEquals(pre?.utility?.type, c.type, c.id);
+    // the model path agrees: whatever the model said for a due utility bill, it ends as a reminder with the type
+    for (const kind of ["other_non_financial", "promo_or_ad", "bill_reminder"]) {
+      const v = parseGateVerdict(JSON.stringify({ kind, amount: null, currency: null, counterparty: null, card_last_digits: null, confidence: 0.8 }), `${c.title} ${c.text}`);
+      assertEquals(v?.kind, "bill_reminder", `${c.id} (model: ${kind})`);
+      assertEquals(v?.utility, c.type, c.id);
+      assertEquals(decideGate(v, null), "reminder", c.id);
+    }
+  }
+});
+
+Deno.test("E28: a utility bill that was already paid or debited is money, never a silent reminder", () => {
+  for (const text of [
+    "تم سداد فاتورة الكهرباء بمبلغ 612 جنيه من حسابكم",
+    "Your electricity bill of AED 540 has been paid. Thank you for your payment.",
+    "Doğalgaz faturanız ödendi, 410 TL çekildi.",
+    "Votre facture d'électricité de 142,30 $ a été payée. Merci pour votre paiement.",
+  ]) {
+    assertEquals(utilityBillType(text), null, text);
+    assertEquals(prefilterNotification({ packageName: "com.google.android.apps.messaging", title: "x", text }, NOW)?.decision === "reminder", false, text);
+  }
+});
+
+Deno.test("E28: the reminder is 3 days before the due date, or today when closer, and absent without a date", () => {
+  assertEquals(utilityReminderPlan("فاتورة الكهرباء مستحقة 20/12/2026", NOW)?.remindOn, "2026-12-17");
+  assertEquals(utilityReminderPlan("فاتورة الكهرباء مستحقة 04/12/2026", NOW)?.remindOn, "2026-12-02");
+  assertEquals(utilityReminderPlan("فاتورة الكهرباء مستحقة 01/12/2026", NOW)?.remindOn, "2026-12-02");
+  assertEquals(utilityReminderPlan("فاتورة المياه مستحقة بمبلغ ٣٠٠ جنيه", NOW), { type: "water", dueDate: null, remindOn: null });
+  assertEquals(utilityReminderPlan("فاتورة الكهرباء مستحقة ٢٠/١٢/٢٠٢٦", NOW)?.dueDate, "2026-12-20");
+  assertEquals(utilityReminderPlan("Your DEWA bill is due on 31/02/2026", NOW)?.dueDate, null);
+});
+
+Deno.test("E28: an Android clock notification is dropped before the model, even with digits in it", () => {
+  for (const [pkg, title, text] of [
+    ["com.google.android.deskclock", "Alarm", "07:30 Wake up"],
+    ["com.sec.android.app.clockpackage", "منبه", "المنبه 6:45 ص"],
+    ["com.android.deskclock", "Timer", "Timer 10:00 expired"],
+  ]) {
+    const pre = prefilterNotification({ packageName: pkg, title, text }, NOW);
+    assertEquals(pre?.decision, "ignore", pkg);
+    assertEquals(pre?.reason, "system_clock", pkg);
+  }
+});
+
+Deno.test("E28: money-shaped text and known banks always reach the model (the pre-filter never decides money)", () => {
+  assertEquals(prefilterNotification({ packageName: "com.whatsapp", title: "Ahmed", text: "حولتلك 500 جنيه" }, NOW), null);
+  assertEquals(prefilterNotification({ packageName: "com.google.android.apps.messaging", title: "CIB", text: "تم خصم 100 جنيه" }, NOW), null);
+  assertEquals(prefilterNotification({ packageName: "com.google.android.deskclock", title: "RBC", text: "Purchase CAD 45.20 at Tim Hortons" }, NOW), null);
+  assertEquals(prefilterNotification({ packageName: "com.whatsapp", title: "Mom", text: "جيبي عيش وانت جاي" }, NOW)?.reason, "chat_app");
+});
+
+Deno.test("E28: per-sender cache skips the model only after 3 clean ignores and never for a sender that once mattered", () => {
+  resetSenderCache();
+  const input = { packageName: "com.example.game", title: "Game", text: "Your daily reward is waiting" };
+  assertEquals(prefilterNotification(input, NOW), null);
+  for (let i = 0; i < 2; i++) recordSenderOutcome(input.packageName, input.title, "ignore", NOW.getTime());
+  assertEquals(prefilterNotification(input, NOW), null);
+  recordSenderOutcome(input.packageName, input.title, "ignore", NOW.getTime());
+  assertEquals(prefilterNotification(input, NOW)?.reason, "sender_cache");
+  // an unknown sender whose text looks like money still goes to the model
+  assertEquals(prefilterNotification({ ...input, text: "Charged $45 to your card" }, NOW), null);
+  // one non-ignore outcome poisons the cache for that sender
+  recordSenderOutcome(input.packageName, input.title, "ask", NOW.getTime());
+  assertEquals(prefilterNotification(input, NOW), null);
+  // a known bank is never cached
+  for (let i = 0; i < 5; i++) recordSenderOutcome("com.rbc.mobile", "RBC", "ignore", NOW.getTime());
+  assertEquals(prefilterNotification({ packageName: "com.rbc.mobile", title: "RBC", text: "Your statement is ready" }, NOW), null);
+  resetSenderCache();
+});
+
+Deno.test("E28: Turkish, English and French bank notifications are recognised as money and canadian/turkish senders are known", () => {
+  const texts: [string, string, string][] = [
+    ["Garanti BBVA", "Kartınızla MIGROS'ta 245,90 TL harcama yapılmıştır. Bakiye 1.200 TL", "TRY"],
+    ["Ziraat", "Hesabınızdan 1.500 TL havale çekildi", "TRY"],
+    ["RBC", "RBC: Purchase of $45.20 CAD at TIM HORTONS on your card ending 4321", "CAD"],
+    ["Desjardins", "Achat de 67,40 $ chez METRO sur votre carte se terminant par 8765", "CAD"],
+    ["TD Bank", "Interac e-Transfer: virement de 200 $ reçu de Marie. Dépôt effectué.", "CAD"],
+  ];
+  for (const [title, text] of texts.map(([t, x]) => [t, x])) {
+    assert(knownFinancialSender("", title) !== null, title);
+    assert(looksLikeMoneyMoved(text), title);
+    assertEquals(ruleGate(text), null, title);
+    assertEquals(decideGate(null, knownFinancialSender("", title), true), "ask", title);
+  }
+  // failed / codes are removed by the fixed rules in the new languages
+  assertEquals(ruleGate("Achat refusé : fonds insuffisants sur votre carte"), "failed_or_pending_transaction");
+  assertEquals(ruleGate("Doğrulama kodunuz 482913. Kimseyle paylaşmayın."), "informational_only");
+  assertEquals(ruleGate("Votre code de vérification est 482913"), "informational_only");
+});
+
+Deno.test("E28: the prompt asks for utility bills and the four languages; reply wording is not in the gate", () => {
+  const { system } = gatePrompt({ packageName: "x", title: "t", text: "t", knownSender: null });
+  assertStringIncludes(system, "Utility bills");
+  assertStringIncludes(system, "Turkish or French");
 });
