@@ -9784,4 +9784,70 @@ class ZadL10nEn extends ZadL10n {
   String remoteStockLine(int items, int low) {
     return '$items items, $low running low';
   }
+
+  @override
+  String medTaskForPerson(String person) {
+    return 'For $person';
+  }
+
+  @override
+  String medTaskDaysLeft(int count) {
+    return 'What is left lasts $count days';
+  }
+
+  @override
+  String get medTaskNotEnoughToday =>
+      'What is left will not cover today\'s doses';
+
+  @override
+  String get medTaskPharmacyStep => 'Next step: the pharmacy';
+
+  @override
+  String medTaskNearest(String name, int meters) {
+    return '$name, $meters m away';
+  }
+
+  @override
+  String get medTaskNoPharmacy =>
+      'No recent location, so no pharmacy is suggested.';
+
+  @override
+  String get medTaskDoneButton => 'Record the refill';
+
+  @override
+  String get medTaskQtyTitle => 'How much did you get';
+
+  @override
+  String get medTaskQtyLabel => 'Quantity';
+
+  @override
+  String get medTaskQtyInvalid => 'Enter a number from 1 to 10000.';
+
+  @override
+  String get medTaskQtyConfirm => 'Record';
+
+  @override
+  String get medTaskQueued =>
+      'Saved on your phone; it is sent as soon as you are back online.';
+
+  @override
+  String get medTaskRecorded => 'Refill recorded and the stock went up.';
+
+  @override
+  String get medTaskDoneFailed => 'Could not record the refill. Try again.';
+
+  @override
+  String get medTaskUndo => 'Take the refill back';
+
+  @override
+  String get medTaskUndone => 'The refill was taken back.';
+
+  @override
+  String get medTaskUndoFailed => 'Could not take the refill back.';
+
+  @override
+  String get medTaskStripTitle => 'Medicine to pick up';
+
+  @override
+  String get medTaskStripEmpty => 'No medicine needs a refill right now.';
 }

@@ -18,6 +18,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/family/presentation/medicine_task_panel.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 /// The card.
@@ -67,6 +68,8 @@ class ChoreAssignCard extends ConsumerWidget {
                   ),
                 ],
               )
+            : chore.medicine != null
+            ? MedicineTaskPanel(chore: chore, meId: me.id, members: members)
             : _Body(chore: chore, me: me, members: members),
       ),
     );

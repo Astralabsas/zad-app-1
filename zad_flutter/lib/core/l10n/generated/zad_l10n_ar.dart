@@ -9634,6 +9634,69 @@ class ZadL10nAr extends ZadL10n {
   String remoteStockLine(int items, int low) {
     return '$items صنف، منها $low قربت تخلص';
   }
+
+  @override
+  String medTaskForPerson(String person) {
+    return 'لـ$person';
+  }
+
+  @override
+  String medTaskDaysLeft(int count) {
+    return 'الباقي يكفي $count يوم';
+  }
+
+  @override
+  String get medTaskNotEnoughToday => 'الباقي مايكفيش جرعات النهارده';
+
+  @override
+  String get medTaskPharmacyStep => 'الخطوة اللي بعدها: الصيدلية';
+
+  @override
+  String medTaskNearest(String name, int meters) {
+    return '$name، على بعد $meters متر';
+  }
+
+  @override
+  String get medTaskNoPharmacy => 'مفيش موقع حديث ليك، فماقترحتش صيدلية.';
+
+  @override
+  String get medTaskDoneButton => 'سجّل التوريد';
+
+  @override
+  String get medTaskQtyTitle => 'الكمية اللي جبتها';
+
+  @override
+  String get medTaskQtyLabel => 'الكمية';
+
+  @override
+  String get medTaskQtyInvalid => 'اكتب رقم من ١ لـ١٠٠٠٠.';
+
+  @override
+  String get medTaskQtyConfirm => 'سجّل';
+
+  @override
+  String get medTaskQueued => 'اتسجّل على جهازك وهيتبعت أول ما النت يرجع.';
+
+  @override
+  String get medTaskRecorded => 'اتسجّل التوريد وزاد الدوا في المخزن.';
+
+  @override
+  String get medTaskDoneFailed => 'ماقدرتش أسجّل التوريد. جرّب تاني.';
+
+  @override
+  String get medTaskUndo => 'ارجع في التوريد';
+
+  @override
+  String get medTaskUndone => 'اترجع التوريد.';
+
+  @override
+  String get medTaskUndoFailed => 'ماقدرتش أرجّع التوريد.';
+
+  @override
+  String get medTaskStripTitle => 'دوا محتاج تجيبه';
+
+  @override
+  String get medTaskStripEmpty => 'مفيش دوا محتاج توريد دلوقتي.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -13857,4 +13920,67 @@ class ZadL10nArSa extends ZadL10nAr {
   String remoteStockLine(int items, int low) {
     return '$items صنف، منها $low قاربت تخلص';
   }
+
+  @override
+  String medTaskForPerson(String person) {
+    return 'لـ$person';
+  }
+
+  @override
+  String medTaskDaysLeft(int count) {
+    return 'اللي باقي يكفي $count يوم';
+  }
+
+  @override
+  String get medTaskNotEnoughToday => 'اللي باقي ما يكفي جرعات اليوم';
+
+  @override
+  String get medTaskPharmacyStep => 'الخطوة اللي بعدها: الصيدلية';
+
+  @override
+  String medTaskNearest(String name, int meters) {
+    return '$name، على بعد $meters متر';
+  }
+
+  @override
+  String get medTaskNoPharmacy => 'ما عندي موقع حديث لك، فما اقترحت صيدلية.';
+
+  @override
+  String get medTaskDoneButton => 'سجّل التوريد';
+
+  @override
+  String get medTaskQtyTitle => 'الكمية اللي جبتها';
+
+  @override
+  String get medTaskQtyLabel => 'الكمية';
+
+  @override
+  String get medTaskQtyInvalid => 'اكتب رقم من ١ إلى ١٠٠٠٠.';
+
+  @override
+  String get medTaskQtyConfirm => 'سجّل';
+
+  @override
+  String get medTaskQueued => 'انحفظ على جوالك وبينرسل أول ما يرجع النت.';
+
+  @override
+  String get medTaskRecorded => 'انسجل التوريد وزاد الدواء في المخزون.';
+
+  @override
+  String get medTaskDoneFailed => 'ما قدرت أسجل التوريد. حاول مرة ثانية.';
+
+  @override
+  String get medTaskUndo => 'ارجع عن التوريد';
+
+  @override
+  String get medTaskUndone => 'انرجع التوريد.';
+
+  @override
+  String get medTaskUndoFailed => 'ما قدرت أرجّع التوريد.';
+
+  @override
+  String get medTaskStripTitle => 'دواء لازم تجيبه';
+
+  @override
+  String get medTaskStripEmpty => 'ما فيه دواء يحتاج توريد الحين.';
 }

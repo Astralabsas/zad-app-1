@@ -11,6 +11,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:zad/shared/family/domain/family_chat_state.dart';
+import 'package:zad/shared/family/domain/medicine_task.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 
 /// A chat message's kind, as `chat_messages.message_type` stores it.
@@ -380,6 +381,7 @@ class Chore {
     this.assignedBy,
     this.response = ChoreResponse.accepted,
     this.responseReason,
+    this.medicine,
   });
 
   /// Reads a `family_chores` row.
@@ -395,7 +397,15 @@ class Chore {
     assignedBy: json['assigned_by'] as String?,
     response: ChoreResponse.fromWire(json['response_status'] as String?),
     responseReason: json['response_reason'] as String?,
+    medicine: MedicineTask.tryParse(
+      json['source_kind'] as String?,
+      json['source_meta'],
+    ),
   );
+
+  /// Set when the server opened this chore to refill a medicine: the pack,
+  /// the days left and the nearest pharmacies (E27c pilot chain).
+  final MedicineTask? medicine;
 
   /// The row id.
   final String id;

@@ -16007,6 +16007,120 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{items} صنف، منها {low} قربت تخلص'**
   String remoteStockLine(int items, int low);
+
+  /// No description provided for @medTaskForPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{person}'**
+  String medTaskForPerson(String person);
+
+  /// No description provided for @medTaskDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي يكفي {count} يوم'**
+  String medTaskDaysLeft(int count);
+
+  /// No description provided for @medTaskNotEnoughToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي مايكفيش جرعات النهارده'**
+  String get medTaskNotEnoughToday;
+
+  /// No description provided for @medTaskPharmacyStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة اللي بعدها: الصيدلية'**
+  String get medTaskPharmacyStep;
+
+  /// No description provided for @medTaskNearest.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، على بعد {meters} متر'**
+  String medTaskNearest(String name, int meters);
+
+  /// No description provided for @medTaskNoPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش موقع حديث ليك، فماقترحتش صيدلية.'**
+  String get medTaskNoPharmacy;
+
+  /// No description provided for @medTaskDoneButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل التوريد'**
+  String get medTaskDoneButton;
+
+  /// No description provided for @medTaskQtyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية اللي جبتها'**
+  String get medTaskQtyTitle;
+
+  /// No description provided for @medTaskQtyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get medTaskQtyLabel;
+
+  /// No description provided for @medTaskQtyInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم من ١ لـ١٠٠٠٠.'**
+  String get medTaskQtyInvalid;
+
+  /// No description provided for @medTaskQtyConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل'**
+  String get medTaskQtyConfirm;
+
+  /// No description provided for @medTaskQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل على جهازك وهيتبعت أول ما النت يرجع.'**
+  String get medTaskQueued;
+
+  /// No description provided for @medTaskRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل التوريد وزاد الدوا في المخزن.'**
+  String get medTaskRecorded;
+
+  /// No description provided for @medTaskDoneFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أسجّل التوريد. جرّب تاني.'**
+  String get medTaskDoneFailed;
+
+  /// No description provided for @medTaskUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع في التوريد'**
+  String get medTaskUndo;
+
+  /// No description provided for @medTaskUndone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترجع التوريد.'**
+  String get medTaskUndone;
+
+  /// No description provided for @medTaskUndoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أرجّع التوريد.'**
+  String get medTaskUndoFailed;
+
+  /// No description provided for @medTaskStripTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوا محتاج تجيبه'**
+  String get medTaskStripTitle;
+
+  /// No description provided for @medTaskStripEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دوا محتاج توريد دلوقتي.'**
+  String get medTaskStripEmpty;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

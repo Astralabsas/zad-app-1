@@ -23,6 +23,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
+import 'package:zad/shared/family/application/medicine_tasks_controller.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -55,6 +56,9 @@ const Map<String, String> kLiveTables = <String, String>{
 const Set<String> kHouseholdTables = <String>{
   'zad_inventory',
   'zad_shopping_list',
+  // The chores: the medicine refill task the server opens for the guardian,
+  // and its answer, reach the card and the pharmacy screen as they happen.
+  'family_chores',
 };
 
 /// Where change events come from.
@@ -216,6 +220,13 @@ Future<void> refreshAfterLiveChange(Ref ref, String table) async {
             .refreshGroceries();
       } else if (ref.exists(shoppingControllerProvider)) {
         await ref.read(shoppingControllerProvider.notifier).refresh();
+      }
+    case 'family_chores':
+      if (ref.exists(familyLifeControllerProvider)) {
+        await ref.read(familyLifeControllerProvider.notifier).refresh();
+      }
+      if (ref.exists(medicineTasksControllerProvider)) {
+        await ref.read(medicineTasksControllerProvider.notifier).refresh();
       }
     case 'zad_pharmacy_items' || 'zad_pharmacy_doses':
       if (ref.exists(pharmacyControllerProvider)) {

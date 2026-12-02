@@ -15,6 +15,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_tasks_strip.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_family.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_family_state.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_form_openers.dart';
@@ -165,6 +166,7 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                 if (member != null)
                   FamilyMemberSection(member: member)
                 else ...<Widget>[
+                  const MedicineTasksStrip(),
                   const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
                 ],
