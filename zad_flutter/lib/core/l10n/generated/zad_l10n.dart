@@ -8612,6 +8612,48 @@ abstract class ZadL10n {
   /// **'فكّ القيود'**
   String get zadStatusFixBattery;
 
+  /// No description provided for @zadStatusFixPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الرسالة أو الصقها هنا'**
+  String get zadStatusFixPaste;
+
+  /// No description provided for @pasteMessageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق رسالة البنك'**
+  String get pasteMessageTitle;
+
+  /// No description provided for @pasteMessageBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ رسالة البنك أو الفاتورة والصقها هنا، أو شاركها لزاد من الرسايل. زاد هيسألك قبل ما يسجل أي حاجة.'**
+  String get pasteMessageBody;
+
+  /// No description provided for @pasteMessageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق الرسالة هنا'**
+  String get pasteMessageHint;
+
+  /// No description provided for @pasteMessageSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت لزاد'**
+  String get pasteMessageSend;
+
+  /// No description provided for @pasteMessageSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لزاد — هيسألك قبل ما يسجل أي حاجة'**
+  String get pasteMessageSent;
+
+  /// No description provided for @pasteMessageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما اتبعتتش — جرّب تاني'**
+  String get pasteMessageFailed;
+
   /// No description provided for @rescueBankTitle.
   ///
   /// In ar, this message translates to:

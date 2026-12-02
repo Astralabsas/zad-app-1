@@ -9,14 +9,47 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/app/share/share_intake.dart';
 import 'package:zad/app/share/share_router.dart';
+import 'package:zad/shared/bank/data/notification_ingest.dart';
+import 'package:zad/shared/bank/domain/bank_notification.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('a shared message is sent marked shared_text, with no confidence', () {
+    final payload = buildNotificationIngestPayload(
+      userId: 'u1',
+      packageName: kSharedTextPackage,
+      title: '',
+      text: 'تم خصم 250 جنيه',
+      verdict: classifyBankNotification(title: '', text: 'تم خصم 250 جنيه'),
+      source: 'shared_text',
+    );
+    expect(payload['source'], 'shared_text');
+    expect(payload['action'], 'notification_ingest');
+    expect(payload['package_name'], kSharedTextPackage);
+  });
+
   group('routeFor', () {
-    test('text is a chat draft', () {
+    test('plain text is a chat draft', () {
       expect(
-        routeFor(const SharedItem(text: 'تم خصم 250 جنيه')),
+        routeFor(const SharedItem(text: 'اكتبلي قائمة مشتريات للأسبوع')),
+        ShareRoute.chat,
+      );
+    });
+
+    test(
+      'text that reads like a bank message goes to the notification gate',
+      () {
+        expect(
+          routeFor(const SharedItem(text: 'تم خصم 250 جنيه')),
+          ShareRoute.notification,
+        );
+      },
+    );
+
+    test('a login code stays a draft, never a notification', () {
+      expect(
+        routeFor(const SharedItem(text: 'رمز التحقق OTP 123456')),
         ShareRoute.chat,
       );
     });

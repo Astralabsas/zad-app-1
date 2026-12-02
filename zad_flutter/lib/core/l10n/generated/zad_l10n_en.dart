@@ -5024,6 +5024,29 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusFixBattery => 'Remove limits';
 
   @override
+  String get zadStatusFixPaste => 'Share or paste the message here';
+
+  @override
+  String get pasteMessageTitle => 'Paste the bank message';
+
+  @override
+  String get pasteMessageBody =>
+      'Copy the bank or bill message and paste it here, or share it to Zad from your messages. Zad asks you before saving anything.';
+
+  @override
+  String get pasteMessageHint => 'Paste the message here';
+
+  @override
+  String get pasteMessageSend => 'Send to Zad';
+
+  @override
+  String get pasteMessageSent =>
+      'Zad got it — it will ask you before saving anything';
+
+  @override
+  String get pasteMessageFailed => 'It was not sent — try again';
+
+  @override
   String get rescueBankTitle => 'Bank message reading stopped';
 
   @override

@@ -17,6 +17,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
+import 'package:zad/features/home/presentation/paste_message_sheet.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/features/statement/presentation/statement_import_screen.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -45,6 +46,9 @@ Future<void> openShared(
       await navigator.push<void>(
         MaterialPageRoute<void>(builder: (_) => const ChatScreen()),
       );
+    case ShareRoute.notification:
+      final sent = await forwardSharedMessage(ref, item.text!);
+      say(sent ? l10n.pasteMessageSent : l10n.pasteMessageFailed);
     case ShareRoute.statement:
       final bytes = await _bytes(item);
       if (bytes == null) {
