@@ -9723,6 +9723,19 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get medTaskUseCard =>
       'سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.';
+
+  @override
+  String get settingsSeasonTitle => 'شكل المواسم';
+
+  @override
+  String get settingsSeasonBody =>
+      'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.';
+
+  @override
+  String get settingsSeasonChristmas => 'الكريسماس';
+
+  @override
+  String get settingsSeasonNewYear => 'رأس السنة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

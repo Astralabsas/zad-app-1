@@ -4015,5 +4015,9 @@
   "medTaskUndoFailed": "Could not take the refill back.",
   "medTaskStripTitle": "Medicine to pick up",
   "medTaskStripEmpty": "No medicine needs a refill right now.",
-  "medTaskUseCard": "Record the refill from the medicine card so the stock goes up."
+  "medTaskUseCard": "Record the refill from the medicine card so the stock goes up.",
+  "settingsSeasonTitle": "Seasonal look",
+  "settingsSeasonBody": "From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.",
+  "settingsSeasonChristmas": "Christmas",
+  "settingsSeasonNewYear": "New Year"
 }

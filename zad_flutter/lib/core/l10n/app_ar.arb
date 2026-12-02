@@ -8442,5 +8442,9 @@
   "medTaskUndoFailed": "ماقدرتش أرجّع التوريد.",
   "medTaskStripTitle": "دوا محتاج تجيبه",
   "medTaskStripEmpty": "مفيش دوا محتاج توريد دلوقتي.",
-  "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن."
+  "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.",
+  "settingsSeasonTitle": "شكل المواسم",
+  "settingsSeasonBody": "من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.",
+  "settingsSeasonChristmas": "الكريسماس",
+  "settingsSeasonNewYear": "رأس السنة"
 }

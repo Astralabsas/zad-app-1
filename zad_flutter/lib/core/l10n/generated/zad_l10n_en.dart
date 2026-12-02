@@ -9877,4 +9877,17 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get medTaskUseCard =>
       'Record the refill from the medicine card so the stock goes up.';
+
+  @override
+  String get settingsSeasonTitle => 'Seasonal look';
+
+  @override
+  String get settingsSeasonBody =>
+      'From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.';
+
+  @override
+  String get settingsSeasonChristmas => 'Christmas';
+
+  @override
+  String get settingsSeasonNewYear => 'New Year';
 }

@@ -16169,6 +16169,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.'**
   String get medTaskUseCard;
+
+  /// No description provided for @settingsSeasonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل المواسم'**
+  String get settingsSeasonTitle;
+
+  /// No description provided for @settingsSeasonBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.'**
+  String get settingsSeasonBody;
+
+  /// No description provided for @settingsSeasonChristmas.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكريسماس'**
+  String get settingsSeasonChristmas;
+
+  /// No description provided for @settingsSeasonNewYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة'**
+  String get settingsSeasonNewYear;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
