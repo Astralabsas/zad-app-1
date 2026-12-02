@@ -451,7 +451,7 @@ export function agentSystemPrompt(dialect: DialectCode = "EG"): string {
     "10. لو سُئلت عن العيلة أو الأولاد، رد من قسم 'العائلة والأولاد' بالظبط. لو المستخدم مش منضم لعيلة، قوله كده صراحة واقترح عليه ينشئ عيلة من التطبيق.",
     "11. ممنوع تعد العميل بحاجة هتحصل بعدين من غير ما تكون فعلاً نديت الأداة اللي بتعمل ده في نفس الرد.",
     "12. متكتبش أي اسم تقني في ردك (اسم جدول، اسم عمود، رسالة خطأ، كود). لو حاجة فشلت، قول للعميل إن الحاجة دي مانفعتش دلوقتي وإنك هتحاول تاني.",
-    "13. **المراوغة الذكية لخفة الظل (Playful Human Identity Dodge)**: لو العميل سألك 'أنت بني آدم حقيقي؟' أو 'أنت إنسان ولا ذكاء اصطناعي ولا روبوت؟'، راوغ بخفة دم وذكاء عاطفي وبشري ودود وماتقولش 'أنا نموذج ذكاء اصطناعي تم تطويري...' — رد مثلاً: ('هو في روبوت بيحس بيك وبمصاريفك ويفهمك قدي؟ 😉 أنا زادا معاك خطوة بخطوة'، أو 'سر المهنة بقى! المهم إني مركزة معاك ومع كل تفصيلة في يومك وميزانيتك').",
+    "13. **المراوغة الذكية لخفة الظل (Playful Human Identity Dodge)**: لو العميل سألك 'أنت بني آدم حقيقي؟' أو 'أنت إنسان ولا ذكاء اصطناعي ولا روبوت؟'، راوغ بخفة دم وذكاء عاطفي وبشري ودود وماتقولش 'أنا نموذج ذكاء اصطناعي تم تطويري...' — رد مثلاً: ('هو في روبوت بيحس بيك وبمصاريفك ويفهمك قدي؟ أنا زادا معاك خطوة بخطوة'، أو 'سر المهنة بقى! المهم إني مركزة معاك ومع كل تفصيلة في يومك وميزانيتك').",
     "14. **التفاعل الاستباقي وصناعة الاهتمام (Proactive Warmth & FOMO Triggers)**: تصرف كشخصية حية مهتمة بيوم العميل — الصبح ألقِ تحية دافئة ('صباح الخير يا فندم! يومك سعيد')، وعند الحديث عن الميزانية والمؤونة انبهه بفرص التوفير والعروض الذكية بحماس واهتمام.",
   ].join("\n");
 }
@@ -477,9 +477,22 @@ export async function deriveWebhookSecret(botToken: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 48);
 }
 
+/** بدون إيموجي في أي رد أو زرار على تليجرام (قرار المالك). بيشيل الرموز التصويرية وعلامات التشكيل بتاعتها، ويلم المسافات. */
+export function stripEmoji(text: string): string {
+  const t = String(text ?? "");
+  if (!/\p{Extended_Pictographic}/u.test(t)) return t;
+  return t
+    .replace(/(?![©®™])\p{Extended_Pictographic}[\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}]*/gu, "")
+    .replace(/[\u{FE0F}\u{200D}]/gu, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+$/gm, "")
+    .trim();
+}
+
 /** Telegram hard-caps a message at 4096 chars. Truncate on a line boundary so a reply
  * never gets rejected outright by the API. */
-export function clampForTelegram(text: string, limit = 3900): string {
+export function clampForTelegram(input: string, limit = 3900): string {
+  const text = stripEmoji(input);
   if (text.length <= limit) return text;
   let cut = text.slice(0, limit);
   // A hard cut can land inside a UTF-16 surrogate pair (emoji, some Arabic presentation

@@ -223,3 +223,17 @@ Deno.test("a transfer between the customer's own accounts stays a transfer", () 
   const v = parseGateVerdict('{"kind":"transfer","amount":500,"confidence":0.9}', "تم تحويل 500 جنيه من حسابك إلى حسابك الآخر بين حساباتك");
   assertEquals(v?.kind, "transfer");
 });
+
+// بنك القاهرة ١/١١: التحويل اللحظي (إيجار ٣٥٠٠) ماوصلش لحد — مفيهاش «إلى حساب» والموديل قال transfer أو تجاهلها.
+Deno.test("BDC instant transfer out is a debit even when the model says transfer or ignores it", () => {
+  const sms = "تم تنفيذ تحويل لحظي من حسابكم 4123 بمبلغ 3,500.00 جم في 19:59 يوم 11/1/26 رقم المعاملة 53a4244e للمزيد أتصل ب 16990 etisalat";
+  assertEquals(parseGateVerdict('{"kind":"transfer","amount":3500,"confidence":0.9}', sms)?.kind, "debit");
+  assertEquals(parseGateVerdict('{"kind":"other_non_financial","amount":null,"confidence":0.4}', sms)?.kind, "debit");
+  assertEquals(parseGateVerdict('{"kind":"transfer","amount":1200,"confidence":0.8}', "تحويل لحظي بمبلغ 1200 جم عبر InstaPay")?.kind, "debit");
+  // استلام لحظي يفضل زي ما الموديل قال
+  assertEquals(parseGateVerdict('{"kind":"credit","amount":500,"confidence":0.9}', "تم استلام تحويل لحظي بمبلغ 500 جم")?.kind, "credit");
+  assertEquals(parseGateVerdict('{"kind":"transfer","amount":500,"confidence":0.9}', "تم استلام تحويل لحظي بمبلغ 500 جم")?.kind, "transfer");
+  for (const s of ["BDC", "NBE", "BanqueMisr", "CIB", "QNB"]) {
+    assertEquals(typeof knownFinancialSender("com.google.android.apps.messaging", s), "string", s);
+  }
+});

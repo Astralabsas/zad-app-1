@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import * as telegramModule from "./telegram.ts";
+import * as contextModule from "./context.ts";
 import {
   dealPhotoUrl, dealSourceRow,
   normalizeBindingCode, parseDismissCallback, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, reasonForCode, memoryNoteForDismissal,
@@ -951,4 +952,27 @@ Deno.test("sheinLinkButtons also takes a template-composed link on a SHEIN produ
   assertEquals(sheinLinkButtons("- فستان — SHEIN — https://ar.shein.com/p-1.html").text.includes("shein.com"), false);
   const other = "شوف https://aff.example/go?u=1";
   assertEquals(sheinLinkButtons(other), { text: other, rows: [] });
+});
+
+Deno.test("owner 2026-12-02: «لا قبضت يوم 26» is not approval, it is a cycle-start correction", () => {
+  assertEquals(telegramModule.startsWithNegation("لا قبضت يوم 26"), true);
+  assertEquals(telegramModule.parseYesNoReply("لا قبضت يوم 26"), "no");
+  assertEquals(telegramModule.parseYesNoReply("ماتسجلش"), "no");
+  assertEquals(telegramModule.startsWithNegation("لا أنا قبضت يوم 26 يا زاد"), true);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("لا قبضت يوم 26"), 26);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("المرتب بينزل يوم ٢٧"), 27);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("عدّل بداية الدورة لـ27"), 27);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("أيوه سجله"), null);
+  assertEquals(telegramModule.parsePaydayCorrectionDay("قبضت 5000"), null);
+  const hint = telegramModule.replyIntentHint("لا قبضت يوم 26");
+  assert(hint.includes("pay_day=26") && hint.includes("رفض"));
+  assertEquals(telegramModule.replyIntentHint("سجل ٥٠ قهوة"), "");
+});
+
+Deno.test("owner 2026-12-02: no emoji in bot output", () => {
+  assertEquals(contextModule.stripEmoji("تمام 👍 اتسجل ✅"), "تمام اتسجل");
+  assertEquals(contextModule.stripEmoji("✅ تم 💵 50"), "تم 50");
+  assertEquals(contextModule.stripEmoji("سجلتها لك 👌\nتاني ⚠️ سطر"), "سجلتها لك\nتاني سطر");
+  assertEquals(contextModule.stripEmoji("مفيش إيموجي 12"), "مفيش إيموجي 12");
+  assertEquals(contextModule.clampForTelegram("أهلاً 👋"), "أهلاً");
 });

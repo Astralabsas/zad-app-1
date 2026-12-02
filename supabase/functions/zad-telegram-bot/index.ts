@@ -83,13 +83,13 @@ import {
   learningKeyboard, parseLearningCallback, learningReply,
   memoryCheckBlock, parseMemoryCheckCallback, memoryCheckReply, type MemoryCheck,
   habitTrialBlock, parseHabitTrialCallback, habitTrialReply, type HabitTrial,
-  parseAmountWrongCallback, parseDoseReply, parseYesNoReply, type TransactionProposalDecision, doseSlots,
+  parseAmountWrongCallback, parseDoseReply, parseYesNoReply, replyIntentHint, parsePaydayCorrectionDay, type TransactionProposalDecision, doseSlots,
   undoReply,
   undoRows,
 } from "./telegram.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
 import {
-  clampForTelegram,
+  clampForTelegram, stripEmoji,
   confirmSpendMessage, deriveWebhookSecret, money, receiptWallet,
   isolate, sanitizeName,
 } from "./context.ts";
@@ -146,8 +146,8 @@ function toGrammyKeyboard(rows: InlineKeyboardButton[][]): InlineKeyboard {
     row.forEach((btn, i) => {
       // زر رابط مقابل زر callback. من غير الفرع ده، btn.url بيتجاهَل و
       // kb.text بتتنادى بـcallback_data = undefined فالزر بيطلع ميت.
-      if (btn.url) kb.url(btn.text, btn.url);
-      else kb.text(btn.text, btn.callback_data ?? "");
+      if (btn.url) kb.url(stripEmoji(btn.text), btn.url);
+      else kb.text(stripEmoji(btn.text), btn.callback_data ?? "");
       if (i < row.length - 1) kb.row();
     });
     kb.row();
@@ -307,8 +307,8 @@ async function sendTelegramMessage(chatId: number, text: string, keyboard?: Inli
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
-      text,
-      ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+      text: stripEmoji(text),
+      ...(keyboard ? { reply_markup: { inline_keyboard: keyboard.map((r) => r.map((b) => ({ ...b, text: stripEmoji(b.text) }))) } } : {}),
     }),
   });
   const result = await response.json().catch(() => null) as { ok?: boolean } | null;
@@ -1198,6 +1198,13 @@ interface AnalyzeReceiptResult {
 // module still loads and the GET probe can explain the misconfiguration. No request is
 // ever routed to this bot in that state — Deno.serve short-circuits below.
 const bot = new Bot(BOT_CONFIGURED ? BOT_TOKEN : "0:placeholder");
+// بدون إيموجي في أي رد (ctx.reply وغيره): نص الرسالة والكابشن بس.
+bot.api.config.use((prev, method, payload, signal) => {
+  const p = payload as Record<string, unknown>;
+  if (p && typeof p.text === "string") p.text = stripEmoji(p.text);
+  if (p && typeof p.caption === "string") p.caption = stripEmoji(p.caption);
+  return prev(method, payload, signal);
+});
 
 // ── لهجة رسايل البوت الثابتة (botDialect.ts) ─────────────────────────────────
 // كل رسالة طالعة من البوت (ctx.reply وغيره عبر grammY) بتعدّي على localizeBotText بلهجة الشات:
@@ -1524,6 +1531,7 @@ async function agentTurnReply(
   // طلب جديد تماماً والسؤال لسه معلّق ("سجل ٥٠ قهوة"). السياق بيدّي النموذج القدرة
   // يربط، والتعليمات بتقوله يتجاهل لو مفيش علاقة. الجزم بيغلط، الاختيار لأ.
   let outgoing = text;
+  const intentHint = replyIntentHint(text);
   const { data: openQ } = await sb.from("zad_insights")
     .select("id,title,body,about_item,created_at")
     .eq("user_id", userId)
@@ -1571,6 +1579,9 @@ async function agentTurnReply(
     const block = pendingConfirmsBlock(waiting as Array<{ amount: number | null; title: string | null; txn_kind: string | null }>, cur);
     if (block) outgoing = outgoing === text ? block + text : outgoing.slice(0, outgoing.length - text.length) + block + text;
   }
+
+  // قبل الرسالة نفسها مش قبل بلوك السؤال (عدّاد السؤال المعلّق بيدوّر على أول الرسالة).
+  if (intentHint) outgoing = outgoing.slice(0, outgoing.length - text.length) + intentHint + text;
 
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
@@ -1849,7 +1860,8 @@ bot.on("message:text", async (ctx) => {
   // ٢٠٢٦-٠٩-٢٥: الـregex القديم كان بـ`\b` فمكانش بيشوف أي رد عربي خالص (parseYesNoReply
   // في telegram.ts فيها السبب بالتفصيل)، وكان بيدوّر على المصروف المكتوب والأداة بس — لا
   // تذكير الجرعة ولا اقتراح الإشعار البنكي. دلوقتي الاتنين بيتقفلوا بالكلام كمان.
-  const yesNo = parseYesNoReply(ctx.message.text);
+  // «لا قبضت يوم ٢٦» تصحيح لبداية الدورة مش رفض ولا قبول لكارت: بتروح للوكيل مع تلميح (replyIntentHint).
+  const yesNo = parsePaydayCorrectionDay(ctx.message.text) !== null ? null : parseYesNoReply(ctx.message.text);
   if (yesNo) {
     const isAffirm = yesNo === "yes";
     if (await handleSpendCallbackText(ctx, sb, userId, isAffirm)) return;

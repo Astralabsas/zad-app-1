@@ -1336,7 +1336,7 @@ const YES_RE = new RegExp(
   "iu",
 );
 const NO_RE = new RegExp(
-  String.raw`^\s*(?:لا|لأ|لاء|لاا|لع|إلغاء|الغاء|الغي|ألغي|رفض|ارفض|غلط|استنى|استني|بعدين|no|nope|cancel|stop|wait|later)` + WORD_END,
+  String.raw`^\s*(?:لا|لأ|لاء|لاا|لع|إلغاء|الغاء|الغي|ألغي|رفض|ارفض|ماتسجلش|متسجلش|ما\s*تسجلش|بلاش|غلط|استنى|استني|بعدين|no|nope|cancel|stop|wait|later)` + WORD_END,
   "iu",
 );
 
@@ -1349,6 +1349,56 @@ export function parseYesNoReply(text: string): "yes" | "no" | null {
   if (NO_RE.test(t)) return "no";
   if (YES_RE.test(t)) return "yes";
   return null;
+}
+
+/** الرسالة بتبدأ بنفي («لا قبضت يوم ٢٦»، «مش دي»، «ماتسجلش»): مش موافقة على أي حاجة معلّقة، مهما طالت. */
+const NEGATION_START_RE = new RegExp(
+  String.raw`^\s*(?:لا|لأ|لاء|لاا|لع|مش|مو|ماتسجلش|متسجلش|ما\s*تسجلش|بلاش|no|nope)` + WORD_END, "iu",
+);
+export function startsWithNegation(text: string): boolean {
+  return NEGATION_START_RE.test(String(text ?? ""));
+}
+
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function westernDigits(t: string): string {
+  return t.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+}
+
+const PAYDAY_WORD_RE = /قبض(?:ت|نا|ني|وا)|استلم(?:ت|نا)\s+(?:ال)?(?:مرتب|راتب)|(?:ال)?(?:مرتب|راتب)\s+(?:ب)?(?:ينزل|نزل|يجي|بييجي|بيجي|بينزلي|بيدخل|يدخل)|بداية\s+(?:ال)?(?:دورة|شهر)|بدايه\s+(?:ال)?دوره|يوم\s+(?:ال)?(?:قبض|مرتب|راتب)/u;
+
+/**
+ * يوم القبض/بداية الدورة من رسالة حرة («لا قبضت يوم ٢٦»، «المرتب بينزل يوم 27»، «عدّل بداية الدورة لـ27»).
+ * null لو الرسالة مش عن القبض أو مفيش يوم من ١ لـ٣١.
+ */
+export function parsePaydayCorrectionDay(text: string): number | null {
+  const t = westernDigits(String(text ?? ""));
+  if (!PAYDAY_WORD_RE.test(t)) return null;
+  const pick = (re: RegExp) => {
+    const m = t.match(re);
+    const n = m ? Number(m[1]) : NaN;
+    return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null;
+  };
+  return pick(/يوم\s*(\d{1,2})(?!\d)/u) ?? pick(/(?:^|\s)(?:ل|لـ)\s*(\d{1,2})(?!\d)/u) ?? pick(/(?:^|\D)(\d{1,2})(?!\d)/u);
+}
+
+/**
+ * تلميح للموديل قبل الرسالة: النفي مش موافقة، وكلام القبض تصحيح لبداية الدورة (نفس مسار update_customer_profile.pay_day
+ * اللي بيظبط cycle_start_day) مش رد على كارت تسجيل معلّق. فاضي لو مفيش حاجة تتنبّه عليها.
+ */
+export function replyIntentHint(text: string): string {
+  const day = parsePaydayCorrectionDay(text);
+  const neg = startsWithNegation(text);
+  if (day === null && !neg) return "";
+  const lines = ["=== تنبيه قراية الرسالة ==="];
+  if (neg) lines.push("الرسالة بتبدأ بنفي: ده **رفض** لأي سؤال «أسجّل ولا لأ» أو كارت تسجيل معلّق. ماتسجّلش المصروف ده ولا تعرض كارت تأكيد ليه.");
+  if (day !== null) {
+    lines.push(
+      `العميل بيقول إن يوم القبض/بداية الدورة هو يوم ${day}. ده تصحيح لبداية الدورة: نفّذ update_customer_profile بـpay_day=${day} ` +
+      `(بيظبط بداية الدورة)، ورد بجملة قصيرة إن الدورة بقت من يوم ${day}.`,
+    );
+  }
+  lines.push("=== نهاية التنبيه ===\n");
+  return lines.join("\n");
 }
 
 // «أخدته» / «مخدتش» صريحة عن الجرعة — بتتقرا حتى لو الرسالة أطول شوية («خدت الدوا الحمدلله»).
