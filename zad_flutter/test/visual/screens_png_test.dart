@@ -32,6 +32,7 @@ import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/cook_along.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart' as chef_ui;
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -616,6 +617,28 @@ void main() {
     tester.view.physicalSize = const Size(1080, 1920);
     await tester.pump(const Duration(milliseconds: 300));
     await shot('19b_chef_small_phone');
+
+    // Cooking mode: the pot with one ingredient in, a timed step's ring.
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pumpWidget(
+      app(
+        chef,
+        Scaffold(
+          body: SafeArea(
+            child: CookAlongView(
+              recipeName: 'شكشوكة',
+              ingredients: const <String>['بيض', 'طماطم', 'فلفل'],
+              steps: const <String>['قطّع الطماطم', 'اطبخ ٥ دقايق', 'قدّم'],
+              onFinish: () {},
+              onExit: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('بيض'));
+    await shot('19c_chef_cooking');
 
     // Unmount and let timers drain so the test ends clean.
     await tester.pumpWidget(const SizedBox());
