@@ -116,11 +116,11 @@ class DishPlatePainter extends CustomPainter {
       ..scale(s)
       // Soft shadow under the plate, pushed away from the light.
       ..drawOval(
-      Rect.fromCenter(center: const Offset(53, 82), width: 84, height: 16),
-      Paint()
-        ..color = const Color(0x33000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-    );
+        Rect.fromCenter(center: const Offset(53, 82), width: 84, height: 16),
+        Paint()
+          ..color = const Color(0x33000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
     const c = Offset(50, 56);
     // The plate seen from a little above: a squashed disc.
     final plate = Rect.fromCenter(center: c, width: 88, height: 60);
@@ -190,8 +190,8 @@ class DishPlatePainter extends CustomPainter {
       final a = i * 2.4;
       canvas.drawOval(
         Rect.fromCenter(
-          center: c +
-              Offset(math.cos(a) * (6 + i % 5 * 3), math.sin(a) * 6 - 4),
+          center:
+              c + Offset(math.cos(a) * (6 + i % 5 * 3), math.sin(a) * 6 - 4),
           width: 4,
           height: 1.8,
         ),
@@ -233,10 +233,7 @@ class DishPlatePainter extends CustomPainter {
       );
       canvas
         ..drawRRect(body, Paint()..color = const Color(0xFFB5622F))
-        ..drawRRect(
-          body.deflate(2),
-          Paint()..color = const Color(0xFFD98348),
-        );
+        ..drawRRect(body.deflate(2), Paint()..color = const Color(0xFFD98348));
       final mark = Paint()
         ..color = _ink.withValues(alpha: 0.55)
         ..strokeWidth = 1.6
@@ -249,11 +246,7 @@ class DishPlatePainter extends CustomPainter {
     // A lemon wedge and a tomato.
     canvas
       ..drawArc(
-        Rect.fromCenter(
-          center: c + const Offset(24, 6),
-          width: 14,
-          height: 14,
-        ),
+        Rect.fromCenter(center: c + const Offset(24, 6), width: 14, height: 14),
         0,
         math.pi,
         true,
