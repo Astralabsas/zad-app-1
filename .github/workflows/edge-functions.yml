@@ -101,6 +101,10 @@ jobs:
         working-directory: supabase/functions/zad-telegram-bot
         run: deno test --allow-all
 
+      - name: Test zad-pharmacy-shortage
+        working-directory: supabase/functions/zad-pharmacy-shortage
+        run: deno test --allow-all
+
       - name: Test admob-ssv
         working-directory: supabase/functions/admob-ssv
         run: deno test --allow-all
