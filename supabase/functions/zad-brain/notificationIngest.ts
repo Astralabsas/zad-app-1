@@ -7,7 +7,7 @@ import { CORS_HEADERS } from "./corsHeaders.ts";
 import { type LearnedFormat, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, eventInstant, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
-import { type GateVerdict, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, proposalFieldsFromVerdict, proposalTitle, ruleGate, txnKindFor } from "./notificationGate.ts";
+import { type GateVerdict, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, prefilterNotification, proposalFieldsFromVerdict, proposalTitle, recordSenderOutcome, ruleGate, txnKindFor, utilityReminderPlan } from "./notificationGate.ts";
 import { normalizeClientClassification, sha256Hex } from "./notificationHelpers.ts";
 import { OFFER_SCHEMA, isOfferApp, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
@@ -377,7 +377,11 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
   // ── بوابة «فلوس اتحركت فعلاً؟» (notificationGate.ts) — قبل أي سؤال أو اقتراح. ──
   const knownSender = senderKnown(packageName, title, learnedSenders(await learnedFormats(sb)));
   let verdict: GateVerdict | null = null;
+  // E28 بند ٧: مرشّح رخيص قبل الموديل (فواتير مرافق، ساعة، شات). مابيحسمش فلوس: بنك معروف أو نص فيه فلوس بيعدّي للموديل.
+  const pre = prefilterNotification({ packageName, title, text });
+  if (pre) verdict = pre.verdict;
   try {
+    if (pre) throw new Error("prefiltered");
     const g = gatePrompt({ packageName, title, text, knownSender });
     // حد أقصى للبوابة كلها: السلسلة ممكن تمشي على ٧ موديلات × ٢٠ ث، والصف متسجل "received"
     // قبل النداء — طلب بيموت في النص كان بيسيبه كده للأبد. تقرير ما بعد النشر ٢٠٢٦-٠٩-٢٨: ١٠
@@ -392,9 +396,10 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
     ]).finally(() => clearTimeout(gateTimer));
     verdict = parseGateVerdict(reply.text ?? "", rawText);
   } catch (e) {
-    console.warn("[notification_gate] model unavailable:", (e as Error)?.message);
+    if ((e as Error)?.message !== "prefiltered") console.warn("[notification_gate] model unavailable:", (e as Error)?.message);
   }
   const gate = decideGate(verdict, knownSender, looksLikeMoneyMoved(rawText), offerSource);
+  recordSenderOutcome(packageName, title, gate);
   const gateTag = `gate:${verdict?.kind ?? "unavailable"}:${verdict ? verdict.confidence.toFixed(2) : "-"}${knownSender ? ":known" : ""}`;
   console.log(`[notification_gate] ${packageName} → ${gate} (${gateTag})`);
   if (gate === "ignore") {
@@ -403,13 +408,15 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
   }
   if (gate === "reminder" && verdict) {
     // تذكير دفع جاي — مش معاملة. ملاحظة في «رؤى زاد» بدل سؤال «إيداع ولا خصم».
-    const what = verdict.kind === "installment_due" ? "قسط" : verdict.kind === "subscription_renewal" ? "تجديد اشتراك" : "فاتورة";
+    const utilityName: Record<string, string> = { internet: "إنترنت", gas: "غاز", electricity: "كهربا", water: "مية" };
+    const plan = pre?.utility ?? utilityReminderPlan(`${title} ${text}`);
+    const what = verdict.kind === "installment_due" ? "قسط" : verdict.kind === "subscription_renewal" ? "تجديد اشتراك" : plan ? `فاتورة ${utilityName[plan.type] ?? ""}`.trim() : "فاتورة";
     const who = verdict.counterparty ?? knownSender ?? packageName;
     const money = verdict.amount ? ` بـ${verdict.amount}${verdict.currency ? ` ${verdict.currency}` : ""}` : "";
     await sb.from("zad_insights").upsert({
       user_id: userId, kind: "insight", surface: "home_card", priority: "normal",
       title: `${what} جاي`,
-      body: `${who}: ${what}${money} مستحق قريب. لو التزام ثابت، قولي أسجّله عشان يتحسب من المتاح.`,
+      body: `${who}: ${what}${money} مستحق ${plan?.dueDate ? `يوم ${plan.dueDate}` : "قريب"}. لو التزام ثابت، قولي أسجّله عشان يتحسب من المتاح.`,
       dedupe_key: `notif_reminder_${dedupeHash.slice(0, 24)}`,
       status: "pending", updated_at: new Date().toISOString(),
     }, { onConflict: "user_id,dedupe_key" });
