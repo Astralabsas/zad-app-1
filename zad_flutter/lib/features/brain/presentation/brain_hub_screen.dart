@@ -15,9 +15,12 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_health_screen.dart';
+import 'package:zad/features/brain/presentation/brain_map_stage.dart'
+    show kBrainMemberBand;
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
@@ -165,20 +168,26 @@ class BrainHubScreen extends ConsumerWidget {
 }
 
 /// The map: the whole first screen under the title.
-class _Stage extends StatelessWidget {
+class _Stage extends ConsumerWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(ZadRadii.cardLarge),
-    child: DecoratedBox(
-      decoration: const BoxDecoration(color: ZadPalette.sciFiBg),
-      child: SizedBox(
-        height: MediaQuery.sizeOf(context).height < 700 ? 440 : 520,
-        child: const KnowledgeMapBody(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The family's band under the areas (E27d) adds its own height.
+    final band = ref.watch(brainMemberNodesProvider).isEmpty
+        ? 0.0
+        : kBrainMemberBand;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ZadRadii.cardLarge),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(color: ZadPalette.sciFiBg),
+        child: SizedBox(
+          height: (MediaQuery.sizeOf(context).height < 700 ? 440 : 520) + band,
+          child: const KnowledgeMapBody(),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Entry {

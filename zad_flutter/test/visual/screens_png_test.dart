@@ -34,6 +34,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
 import 'package:zad/shared/pdf/pdf_text.dart' show monthlyReportFontAsset;
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 
 import '../support/fonts.dart';
 import '../support/shell_harness.dart';
@@ -383,6 +384,9 @@ void main() {
       extra: [
         knowledgeMapControllerProvider.overrideWith(_BrainMap.new),
         brainWeekRemoteProvider.overrideWithValue(_BrainWeek()),
+        familyRosterProvider.overrideWith(
+          (_) async => FamilyRoster.tryParse(_fakeRoster(harness.now)),
+        ),
       ],
     );
     addTearDown(container.dispose);
