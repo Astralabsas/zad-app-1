@@ -10,16 +10,6 @@ import 'package:zad/shared/worlds/world_scene.dart';
 const Color _line = Color(0xFFC68216);
 const Color _fill = Color(0xFFF5B93A);
 
-/// What the curve draws when there are too few months to draw: a calm climb.
-const List<double> kStatementSampleCurve = <double>[
-  0.12,
-  0.3,
-  0.24,
-  0.5,
-  0.66,
-  0.9,
-];
-
 /// Paints the curve through [series] (0..1, oldest first).
 class StatementWorldScene extends CustomPainter {
   /// Creates the painter. [draw] runs 0..1 once, as the curve draws itself.
@@ -38,6 +28,7 @@ class StatementWorldScene extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     paintWorldGround(canvas, ZadWorldColors.statement);
+    if (series.length < 2) return;
     final pts = _points();
     final path = _smooth(pts);
     final t = Curves.easeOut.transform(draw.value);
@@ -83,14 +74,13 @@ class StatementWorldScene extends CustomPainter {
   }
 
   List<Offset> _points() {
-    final s = series.length >= 2 ? series : kStatementSampleCurve;
     const left = 190.0;
     const right = 408.0;
     return <Offset>[
-      for (var i = 0; i < s.length; i++)
+      for (var i = 0; i < series.length; i++)
         Offset(
-          left + (right - left) * i / (s.length - 1),
-          190 - 140 * s[i].clamp(0.0, 1.0),
+          left + (right - left) * i / (series.length - 1),
+          190 - 140 * series[i].clamp(0.0, 1.0),
         ),
     ];
   }
