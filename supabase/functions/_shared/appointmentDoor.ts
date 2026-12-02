@@ -11,6 +11,14 @@ export async function confirmAppointmentAttended(
   const { data: momentRow } = await sb.from("zad_voice_moments").select("moment,facts")
     .eq("id", momentId).eq("user_id", userId).maybeSingle();
   const moment = momentRow as { moment: string; facts: Record<string, unknown> } | null;
+  // ميعاد قاصر (E29-3): الصف مش بتاع البالغ، ومين مسموح له بيقرره الباب في القاعدة. صف تأكيد بس.
+  if (moment?.moment === "child_appointment_check") {
+    const c = await commitIntent(sb, userId, scope, "confirm_appointment_attended", { momentId }, "appointment.occurrence_confirmed", {
+      item_id: String(moment.facts?.appointment_id ?? ""), occurrence_at: String(moment.facts?.starts_at ?? ""),
+    });
+    if (!c.ok) return `مرفوض: ${refusalText(c.reason).replace(/^مرفوض:\s*/, "")}`;
+    return `تمام، سجلت إن ${String(moment.facts?.child_name ?? "الصغير")} راح ميعاد «${String(moment.facts?.title ?? "")}».`;
+  }
   const id = moment?.moment === "appointment_went_check" ? String(moment.facts?.appointment_id ?? "") : "";
   const { data: row } = id
     ? await sb.from("zad_appointments").select("title,status,recurrence").eq("id", id).eq("user_id", userId).maybeSingle()

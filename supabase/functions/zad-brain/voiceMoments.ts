@@ -197,7 +197,14 @@ export const MEDICINE_NAMED_MOMENTS: ReadonlySet<string> = new Set([...DOSE_MOME
  * E29 (20261202210000): «عاجل» ماتأكدش في ١٥ دقيقة ⇒ الطرف المربوط التاني، مرة واحدة. قالب ثابت من غير موديل (مفيش
  * كوتة تمنعه)، مابيتمسكش، ونص إشعار التطبيق عام.
  */
-export const URGENT_MOMENTS: ReadonlySet<string> = new Set(["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]);
+export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed",
+  // E29-3 (20261203000000): ميعاد قاصر — سؤال المسؤول، وبعده إخطار بالغ تاني.
+  "child_appointment_check", "urgent_child_appointment_unconfirmed",
+]);
+
+/** «<الاسم> راح الموعد؟» للمسؤول عن القاصر، بزرار تأكيد واحد. */
+export const CHILD_CHECK_MOMENT = "child_appointment_check";
 
 /**
  * «رحت الموعد؟» (20261202220000): لصاحب الميعاد الطبي من وقت الميعاد ولمدة ١٥ دقيقة، قبل ما التصعيد يتبعت. قالب
@@ -610,6 +617,19 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const title = str(facts.title, 120) || "ميعاد طبي";
       const text = `ميعاد «${title}»${person ? ` (${person})` : ""}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
       return { title: "ميعاد طبي من غير تأكيد", text, speech: text };
+    }
+    case CHILD_CHECK_MOMENT: {
+      const child = str(facts.child_name, 40) || "الصغير";
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}»${at ? ` الساعة ${at}` : ""}: ${child} راح الموعد؟`;
+      return { title: `${child} راح الموعد؟`, text, speech: text };
+    }
+    case "urgent_child_appointment_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const child = str(facts.child_name, 40) || "الصغير";
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}» بتاع ${child}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: `ميعاد ${child} من غير تأكيد`, text, speech: text };
     }
     case "travel_arrived": {
       const where = str(facts.country_name, 40) || (facts.country ? countryNameAr(facts.country) : "") || "هناك";
@@ -1271,6 +1291,9 @@ export function genericDoseInApp(moment: string): { title: string; text: string 
   if (moment === "urgent_appointment_unconfirmed") {
     return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد مهم في العيلة لسه من غير تأكيد — اطمن على المسؤول عنه" };
   }
+  if (moment === CHILD_CHECK_MOMENT || moment === "urgent_child_appointment_unconfirmed") {
+    return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد في العيلة محتاج تأكيد — اطمن" };
+  }
   return moment === "family_dose_missed" || moment === "guardian_dose_missed"
     ? { title: "جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
     : { title: "موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
@@ -1497,6 +1520,12 @@ export async function processVoiceMoments(
         data.appointment_id = str(row.facts?.appointment_id, 60);
         if (recurring) data.appointment_at = str(row.facts?.starts_at, 40);
       }
+      // نوع خاص: ميعاد القاصر مش في صفوف البالغ، والنسخ القديمة ماتعرضلوش زرار.
+      if (deliveryMoment === CHILD_CHECK_MOMENT) {
+        data.kind = "appointment_went_child";
+        data.appointment_id = str(row.facts?.appointment_id, 60);
+        data.appointment_at = str(row.facts?.starts_at, 40);
+      }
       if (voice) {
         data.voice = "1";
         data.speech = composed.speech || composed.text;
@@ -1515,7 +1544,7 @@ export async function processVoiceMoments(
           : await deps.pushTelegram(
             row.user_id, composed.title, composed.text, voice, deliveryMoment,
             composed.speech || composed.text, emotion,
-            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
+            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
           );
 

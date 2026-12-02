@@ -3937,7 +3937,7 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const payload = await req.json();
-      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
+      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, appointment_child, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
         // اختياري: حدث حياة (٢.٨) — زرار الرابط و[سجّله وفكّرني] [لأ] لو فيه ميعاد جاي.
         life_event_id?: string; life_event_offer?: boolean; life_event_link?: unknown;
         user_id?: string; title?: string; body?: string; dismiss_task_id?: string;
@@ -3949,6 +3949,7 @@ Deno.serve(async (req: Request) => {
         dose_moment_id?: string;
         // اختياري: «رحت الموعد؟» — معرّف اللحظة، بيتحوّل لزرار «أيوه رحت».
         appointment_moment_id?: string;
+        appointment_child?: boolean;
         // اختياري: «اقفل يومك» — معرّف اللحظة، بيتحوّل لأزرارها الـ٣.
         close_day_moment_id?: string;
         // اختياري: «ده المرتب؟» — معرّف اللحظة، بيتحوّل لزرارين.
@@ -4028,7 +4029,7 @@ Deno.serve(async (req: Request) => {
       const keyboard = lifeRows.length
         ? lifeRows
         : appointment_moment_id && /^[0-9a-fA-F-]{36}$/.test(appointment_moment_id)
-        ? appointmentCheckKeyboard(appointment_moment_id)
+        ? appointmentCheckKeyboard(appointment_moment_id, appointment_child === true)
         : dose_moment_id && /^[0-9a-fA-F-]{36}$/.test(dose_moment_id)
         ? doseKeyboard(dose_moment_id)
         : closeDay

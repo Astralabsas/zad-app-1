@@ -803,3 +803,49 @@ Deno.test("went check (E29-2): recurring keeps its occurrence after the row adva
   assertEquals(confirmed.res.skipped, 1);
   assertEquals(confirmed.push, []);
 });
+
+// E29-3: ميعاد قاصر.
+async function runChild(moment: string, channel = true) {
+  const startsAt = new Date(Date.now() - 60_000).toISOString();
+  const { sb } = fakeSb({
+    zad_voice_moments: [{ id: "k1", user_id: "dad", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(),
+      facts: { child_user_id: "kid", child_name: "يوسف", primary_name: "خالو", appointment_id: "a1", title: "دكتور", starts_at: startsAt } }],
+    zad_users: [{ id: "dad", country: "EG" }],
+  });
+  sb.rpc = (name: string) => Promise.resolve({ data: name === "zad_urgent_still_relevant", error: null });
+  const push: Array<{ user: string; title: string; data: Record<string, string> }> = [];
+  const telegram: Array<string | undefined> = [];
+  const inApp: string[] = [];
+  let composed = 0;
+  await processVoiceMoments(sb, {
+    compose: () => { composed++; return Promise.resolve("{}"); },
+    pushDevice: (user, title, _b, data) => { push.push({ user, title, data }); return Promise.resolve("sent"); },
+    pushTelegram: (_u, _t, _x, _v, _m, _s, _e, id) => { telegram.push(id); return Promise.resolve("delivered"); },
+    hasChannel: () => Promise.resolve(channel),
+    notifyInApp: (_u, t, text) => { inApp.push(`${t} ${text}`); return Promise.resolve(); },
+    timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    now: () => Date.now(),
+  });
+  return { push, telegram, inApp, composed, startsAt };
+}
+
+Deno.test("child check (E29-3): asks the adult with a kind old apps ignore and a Telegram button", async () => {
+  const r = await runChild("child_appointment_check");
+  assertEquals(r.composed, 0);
+  assertEquals(r.push[0].user, "dad");
+  assertEquals(r.push[0].title, "يوسف راح الموعد؟");
+  assertEquals(r.push[0].data.kind, "appointment_went_child");
+  assertEquals(r.push[0].data.appointment_at, r.startsAt);
+  assertEquals(r.telegram, ["k1"]);
+});
+
+Deno.test("child escalation (E29-3): names the responsible, no button, generic in-app text", async () => {
+  const r = await runChild("urgent_child_appointment_unconfirmed");
+  assertEquals(r.push[0].data.kind, undefined);
+  assertEquals(r.telegram, [undefined]);
+  for (const moment of ["child_appointment_check", "urgent_child_appointment_unconfirmed"]) {
+    const quiet = await runChild(moment, false);
+    assertEquals(quiet.inApp.length, 1, moment);
+    for (const secret of ["يوسف", "دكتور", "خالو"]) assert(!quiet.inApp[0].includes(secret), `${moment}: ${secret}`);
+  }
+});
