@@ -304,6 +304,18 @@ begin
 end;
 $$;
 
+-- عدّ بالمصري (للنص اللي بيرجع من zad_family_chore_suggest بس): ١ مهمة، ٢ مهمتين، ٣–١٠ مهام، بعد كده مهمة. نفس الفكرة للدقايق.
+create or replace function public.zad_ar_chores(n integer) returns text language sql immutable as $$
+  select case when n = 1 then 'مهمة' when n = 2 then 'مهمتين'
+              when n between 3 and 10 then n || ' مهام' else n || ' مهمة' end;
+$$;
+create or replace function public.zad_ar_minutes(n integer) returns text language sql immutable as $$
+  select case when n = 1 then 'دقيقة' when n = 2 then 'دقيقتين'
+              when n between 3 and 10 then n || ' دقايق' else n || ' دقيقة' end;
+$$;
+revoke all on function public.zad_ar_chores(integer) from public, anon, authenticated;
+revoke all on function public.zad_ar_minutes(integer) from public, anon, authenticated;
+
 -- ── اقتراح مين ياخد المهمة (قراية بس، الأب/المنظّم هو اللي بيقرر) ───────────────
 -- الترتيب: الأخف حِمل الأول. الحِمل = (دقايق مفتوحة + دقايق المهمة) ÷ دقايق الأسبوع المتاحة (family_chore_preferences،
 -- الافتراضي ١٢٠). «مابيحبهاش» بتزود ١، و«بيحبها» بتنقص ٠٫٢٥. القاصر ظاهر بـcan_get_reward = false.
@@ -327,7 +339,7 @@ begin
   with load as (
     select m.id, m.alias, m.role, m.user_id,
            count(c.id)::int as open_count,
-           coalesce(sum(coalesce(c.minutes, 15)), 0)::int as open_minutes,
+           coalesce(sum(coalesce(c.minutes, 15)) filter (where c.id is not null), 0)::int as open_minutes,
            coalesce(p.minutes_per_week, 120) as capacity,
            exists (select 1 from unnest(coalesce(p.likes, '{}')) l where lower(btrim(l)) = v_title) as liked,
            exists (select 1 from unnest(coalesce(p.dislikes, '{}')) d where lower(btrim(d)) = v_title) as disliked
@@ -352,8 +364,8 @@ begin
                   when s.liked then 'بيحب المهمة دي' else '' end
              || case when s.disliked or s.liked then '، ' else '' end
              || case when s.open_count = 0 then 'مفيش عليه حاجة دلوقتي'
-                     else 'عليه ' || s.open_count || ' مهام مفتوحة (' || s.open_minutes
-                          || ' دقيقة من ' || s.capacity || ' في الأسبوع)' end
+                     else 'عليه ' || public.zad_ar_chores(s.open_count) || ' مفتوحة ('
+                          || public.zad_ar_minutes(s.open_minutes) || ' من ' || s.capacity || ' في الأسبوع)' end
          ) order by s.score, s.open_minutes, s.id), '[]'::jsonb)
     into v_out from scored s;
   return v_out;

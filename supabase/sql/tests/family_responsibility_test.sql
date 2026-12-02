@@ -221,6 +221,13 @@ begin
   if (r -> 0 ->> 'member_id') <> 'c0000000-0000-0000-0000-0000000000c1' then raise exception 'lightest first (the child has nothing open): %', r; end if;
   if (r -> 0 ->> 'can_get_reward')::boolean then raise exception 'minor flagged as reward-eligible: %', r; end if;
   if (r -> 3 ->> 'member_id') <> 'a0000000-0000-0000-0000-0000000000a1' then raise exception 'heaviest last: %', r; end if;
+  -- أرقام كل فرد من بيانات الاختبار: حمزة 0/0، عمو 1/5، سارة 1/20، بابا 1/60 (المرفوضة مابتتعدّش لحد).
+  if (select jsonb_agg(jsonb_build_array(e ->> 'alias', e -> 'open_count', e -> 'open_minutes') order by ord) from jsonb_array_elements(r) with ordinality x(e, ord))
+     <> '[["حمزة",0,0],["عمو",1,5],["سارة",1,20],["بابا",1,60]]'::jsonb then
+    raise exception 'ranking numbers: %', r;
+  end if;
+  if (r -> 0 ->> 'reason') <> 'مفيش عليه حاجة دلوقتي' then raise exception 'idle reason: %', r; end if;
+  if (r -> 1 ->> 'reason') <> 'عليه مهمة مفتوحة (5 دقايق من 120 في الأسبوع)' then raise exception 'singular reason: %', r; end if;
   if coalesce(r -> 0 ->> 'reason', '') = '' then raise exception 'no reason text: %', r; end if;
 end $$;
 -- «مابيحبهاش» بتزق الفرد لآخر الترتيب.
