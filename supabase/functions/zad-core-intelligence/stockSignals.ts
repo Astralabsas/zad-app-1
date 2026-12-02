@@ -237,7 +237,7 @@ export async function stockSignals(sb: SupabaseClient, userId: string, now = new
       .gte("observed_at", new Date(now.getTime() - 400 * DAY).toISOString()).limit(4000),
     sb.from("zad_pharmacy_items").select("name,remaining_quantity,daily_dose_count,units_per_dose,is_recurring").eq("user_id", userId).limit(200),
     user.currency
-      ? sb.from("price_index").select("item_name,price,timestamp").eq("currency", user.currency)
+      ? sb.from("zad_crowd_price_index").select("item_name,price,timestamp").eq("currency", user.currency)
         .gte("timestamp", new Date(now.getTime() - PRICE_BASE_DAYS * DAY).toISOString()).limit(4000)
       : Promise.resolve({ data: [], error: null }),
     sb.from("zad_transactions").select("amount,is_expense,txn_kind,category,title,merchant_name,currency,created_at").eq("user_id", userId)

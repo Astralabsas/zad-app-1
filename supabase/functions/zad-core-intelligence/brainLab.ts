@@ -124,7 +124,7 @@ async function basket(sb: SupabaseClient, userId: string): Promise<Out> {
   const country = (me as { country?: string | null } | null)?.country ?? "";
   const city = (profile as { city?: string | null } | null)?.city ?? null;
   const [{ data: reports, error: repErr }, { data: deals }] = await Promise.all([
-    sb.from("price_index").select("item_name,store_name,price,timestamp,user_id,location")
+    sb.from("zad_crowd_price_index").select("item_name,store_name,price,timestamp,user_id,location")
       .eq("source", "crowdsource").eq("currency", currency).not("store_name", "is", null)
       .gte("timestamp", new Date(Date.now() - WHERE_WINDOW_DAYS * 86_400_000).toISOString())
       .order("timestamp", { ascending: false }).limit(1500),

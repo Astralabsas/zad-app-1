@@ -514,7 +514,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const since = new Date(Date.now() - days * 86400000).toISOString();
       // بعملة العميل بس — price_index فيه بلاغات من كل الأسواق.
       const { data: prices, error } = await sb
-        .from("price_index")
+        .from("zad_crowd_price_index")
         .select("price, timestamp, user_id")
         .ilike("item_name", `%${String(item_name).trim()}%`)
         .eq("currency", snap?.currency ?? "")
@@ -686,7 +686,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       ]);
       const country = dealCountry(me as { country?: string | null; travel_country?: string | null; travel_since?: string | null } | null, Date.now());
       const [{ data: reports, error: repErr }, { data: deals }] = await Promise.all([
-        sb.from("price_index").select("item_name,store_name,price,timestamp,user_id,location")
+        sb.from("zad_crowd_price_index").select("item_name,store_name,price,timestamp,user_id,location")
           .eq("source", "crowdsource").eq("currency", currency).not("store_name", "is", null)
           .gte("timestamp", new Date(Date.now() - WHERE_WINDOW_DAYS * 86_400_000).toISOString())
           .order("timestamp", { ascending: false }).limit(1500),
@@ -707,7 +707,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       if (!item_category) return "المفروض تحط item_category";
       const threshold = Math.max(0, Number(input.savings_threshold) || 10);
       const { data: deals, error } = await sb
-        .from("price_index")
+        .from("zad_crowd_price_index")
         .select("item_name, price, location, store_name, user_id")
         .eq("item_category", item_category)
         .eq("currency", snap?.currency ?? "")
