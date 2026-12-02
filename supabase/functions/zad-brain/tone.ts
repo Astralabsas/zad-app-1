@@ -96,6 +96,10 @@ export function toneFromState(input: {
   txns: readonly ToneTxn[];
   timeZone: string;
   challengeStreak?: number | null;
+  /** E28-4: حد في البيت تعبان (دوا شغال أو موعد علاج) ⇒ لطف، زيه زي الضغط. */
+  illness?: boolean | null;
+  /** E28-4: إنجاز جديد (هدف اتحقق) ⇒ احتفال، بعد اللطف والهدوء مش قبلهم. */
+  achievement?: string | null;
   now?: Date;
 }): Tone {
   const now = input.now ?? new Date();
@@ -107,11 +111,13 @@ export function toneFromState(input: {
   if (input.circumstanceMode === "exceptional") reasons.push("البيت في ظرف طارئ");
   else if (input.circumstanceMode === "recovery") reasons.push("البيت لسه خارج من ظرف");
   if (input.load?.level === "high") reasons.push(...input.load.reasons);
+  if (input.illness) reasons.push("حد في البيت تعبان");
   if (reasons.length) return { mode: "gentle", reasons };
 
   if (unusual) {
     return { mode: "calm", reasons: [`صرف النهارده ${unusual.today} واليوم العادي حوالي ${unusual.typical}`] };
   }
+  if (input.achievement) return { mode: "proud", reasons: [`إنجاز جديد: ${input.achievement}`] };
   if (quiet >= 2) return { mode: "proud", reasons: [`${quiet} أيام ورا بعض من غير صرف غير الفواتير والأقساط`] };
   if (streak >= 3) return { mode: "proud", reasons: [`سلسلة تحدي التوفير ${streak} أيام`] };
   if (input.load?.level === "easy") return { mode: "warm", reasons: input.load.reasons };

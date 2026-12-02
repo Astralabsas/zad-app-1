@@ -707,6 +707,10 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     lifeGoals: prefetch(sb.from("agent_goals")
       .select("id,title,metric,target_value,current_value,deadline_date,status,last_reviewed_at,created_at,progress_kind")
       .eq("user_id", userId).in("status", ["active", "stalled"]).order("created_at", { ascending: false }).limit(10)),
+    // E28-4: هدف اتحقق في آخر ٣ أيام ⇒ نبرة احتفال.
+    recentAchieved: prefetch(sb.from("agent_goals").select("title")
+      .eq("user_id", userId).eq("status", "achieved")
+      .gte("updated_at", new Date(Date.now() - 3 * 86400000).toISOString()).order("updated_at", { ascending: false }).limit(1)),
     pharmacyDoses: prefetch(sb.from("zad_pharmacy_doses").select("status,scheduled_at")
       .eq("user_id", userId).gte("scheduled_at", new Date(Date.now() - 14 * 86400000).toISOString())),
     restock: prefetch(loadRestockVerdicts(sb, userId, householdFamily).catch(() => null)),
@@ -968,6 +972,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
 
   // ─── أهداف حياة العميل (حلقة الأهداف) — العقل لازم يعرفها دايماً عشان يتابع تقدمها ───
   const lifeGoalsRes = await early.lifeGoals;
+  const recentAchievedTitle = ((((await early.recentAchieved) as any)?.data ?? [])[0]?.title as string | undefined) ?? null;
   if ((lifeGoalsRes as any).error) {
     console.error(`[zad-brain] SNAPSHOT SOURCE FAILED: agent_goals — ${String((lifeGoalsRes as any).error.message ?? "")}`);
     dataErrors.push({ source: "أهدافك الحياتية" });
@@ -1589,6 +1594,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       txns: transactions as ToneTxn[],
       timeZone: budgetState.timezone ?? "UTC",
       challengeStreak: (challengeRow as { streak?: number } | null)?.streak ?? null,
+      achievement: recentAchievedTitle,
     }),
     // طول الرد حسب وقته (replyCadence.ts، الشريحة ٤٤): ميعاد دلوقتي أو يوم مزحوم ⇒ قصير، مسا فاضي ⇒ أوسع.
     reply_cadence: replyCadence({
