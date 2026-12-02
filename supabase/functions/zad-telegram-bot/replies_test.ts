@@ -5,11 +5,47 @@
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
-  doseKeyboard, parseAmountWrongCallback, parseDoseCallback, parseDoseReply, parseYesNoReply,
-  transactionProposalKeyboard,
+  doseKeyboard, parseAmountWrongCallback, parseDoseCallback, parseDoseReply, parsePaydayCorrectionDay,
+  parseYesNoReply, startsWithNegation, transactionProposalKeyboard,
 } from "./telegram.ts";
 
 const UUID = "3f2a1c4e-9b8d-4e7a-a1b2-c3d4e5f60718";
+
+Deno.test("a leading negation is never approval, even with affirmative-looking words after it", () => {
+  for (const s of ["لا قبضت يوم 26", "لأ بقبض يوم ٢٦", "لا مش عايز", "لا أيوه سجل", "لأ ماشي", "لا، تمام"]) {
+    assertEquals(startsWithNegation(s), true, s);
+    assertEquals(parseYesNoReply(s), "no", s);
+  }
+  assertEquals(startsWithNegation("ماتسجلش"), true);
+  assertEquals(parseYesNoReply("ماتسجلش"), "no");
+});
+
+Deno.test("affirmative replies stay approval", () => {
+  for (const s of ["اه سجل", "ايوه", "أيوه", "تمام"]) {
+    assertEquals(startsWithNegation(s), false, s);
+    assertEquals(parseYesNoReply(s), "yes", s);
+  }
+});
+
+Deno.test("bare negation cancels", () => {
+  assertEquals(parseYesNoReply("لا"), "no");
+  assertEquals(parseYesNoReply("لا مش عايز"), "no");
+});
+
+Deno.test("قبضت / بقبض يوم N is a cycle-day correction (any N, Arabic-Indic digits too)", () => {
+  assertEquals(parsePaydayCorrectionDay("قبضت يوم 26"), 26);
+  assertEquals(parsePaydayCorrectionDay("لا قبضت يوم 26"), 26);
+  assertEquals(parsePaydayCorrectionDay("لأ بقبض يوم ٢٦"), 26);
+  assertEquals(parsePaydayCorrectionDay("بقبض يوم 1"), 1);
+  assertEquals(parsePaydayCorrectionDay("قبضت يوم ٣١"), 31);
+  assertEquals(parsePaydayCorrectionDay("قبضت يوم 32"), null);
+  assertEquals(parsePaydayCorrectionDay("قبضت 5000"), null);
+  // a bare yes/no has no day, so the payday path never swallows it
+  assertEquals(parsePaydayCorrectionDay("اه سجل"), null);
+  assertEquals(parsePaydayCorrectionDay("ايوه"), null);
+  assertEquals(parsePaydayCorrectionDay("لا"), null);
+  assertEquals(parsePaydayCorrectionDay("لا مش عايز"), null);
+});
 
 Deno.test("السبب الجذري: \\b مابيشوفش حد بعد الحروف العربي", () => {
   const old = /^\s*(لا|أيوه)\b/i;
