@@ -86,6 +86,53 @@ const Family _fakeFamily = Family(
   ],
 );
 
+/// The two E26d views the family screen and a profile ask for; the rest of the
+/// world RPCs keep getting the roster.
+Map<String, dynamic> _fakeWorldRpc(String fn, DateTime now) => switch (fn) {
+  'zad_view_family_stock' => <String, dynamic>{
+    'ok': true,
+    'view': 'family_stock',
+    'items': 14,
+    'low': 3,
+    'out': 1,
+    'expiring_7d': 2,
+    'low_items': <Map<String, dynamic>>[
+      <String, dynamic>{'name': 'رز', 'quantity': 1, 'owner_id': 'user-1'},
+      <String, dynamic>{'name': 'زيت', 'quantity': 1, 'owner_id': 'user-1'},
+    ],
+    'members': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'user_id': 'user-1',
+        'is_me': true,
+        'items': 9,
+        'low': 2,
+      },
+      <String, dynamic>{'user_id': 'kid', 'is_me': false, 'items': 5, 'low': 1},
+    ],
+  },
+  'zad_view_remote_member' => <String, dynamic>{
+    'ok': true,
+    'view': 'remote_member',
+    'remote': true,
+    'kind': 'adult',
+    'sections': <String>['stock', 'medicines'],
+    'locked': <String>['spending'],
+    'askable': <String>['spending'],
+    'pending': <String>[],
+    'currency': 'CAD',
+    'stock': <String, dynamic>{
+      'items': 4,
+      'low': 1,
+      'low_items': <Map<String, dynamic>>[
+        <String, dynamic>{'name': 'لبن', 'quantity': 0},
+      ],
+    },
+    'medicines': <String, dynamic>{'active': 2, 'low': 1, 'missed_7d': 1},
+    'spending': null,
+  },
+  _ => _fakeRoster(now),
+};
+
 Map<String, dynamic> _fakeRoster(DateTime now) => <String, dynamic>{
   'ok': true,
   'members': <Map<String, dynamic>>[
@@ -267,12 +314,8 @@ class _Kitchen extends PantryController {
   Future<void> refresh({bool force = false}) async {}
 }
 
-InventoryItem _stock(String name, double qty) => InventoryItem(
-  id: name,
-  userId: 'user-1',
-  itemName: name,
-  quantity: qty,
-);
+InventoryItem _stock(String name, double qty) =>
+    InventoryItem(id: name, userId: 'user-1', itemName: name, quantity: qty);
 
 final List<InventoryItem> _kitchen = <InventoryItem>[
   _stock('بيض', 6),
@@ -425,7 +468,7 @@ void main() {
       'user-1',
       extra: [
         worldRpcProvider.overrideWithValue(
-          (fn, params) async => _fakeRoster(harness.now),
+          (fn, params) async => _fakeWorldRpc(fn, harness.now),
         ),
       ],
     );
@@ -474,6 +517,17 @@ void main() {
     await shot('14b_member_profile_trees');
     await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
     await shot('14c_member_profile_about');
+    await back();
+
+    // The away member's card (E26d) on another person's profile: the tag,
+    // stock, medicines, the locked spending and the ask button.
+    await tester.tap(find.text('سارة').first);
+    await tester.pump(const Duration(milliseconds: 600));
+    final remoteCard = find.byKey(const ValueKey<String>('remote-member'));
+    if (remoteCard.evaluate().isNotEmpty) {
+      await tester.ensureVisible(remoteCard);
+    }
+    await shot('14d_member_remote_card');
     await back();
 
     // The add-member sheet, from the plus circle.

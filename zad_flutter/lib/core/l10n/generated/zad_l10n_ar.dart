@@ -9578,6 +9578,21 @@ class ZadL10nAr extends ZadL10n {
   String get remoteMemberTitle => 'من بعيد';
 
   @override
+  String get remoteBadge => 'بعيد';
+
+  @override
+  String get remoteAskAction => 'اطلب الإذن';
+
+  @override
+  String get remoteAskPending => 'الطلب اتبعت. مستني رده.';
+
+  @override
+  String get remoteAskSent => 'بعتنا طلبك. هيوصله إشعار.';
+
+  @override
+  String get remoteAskFailed => 'مقدرتش أبعت الطلب. جرّب تاني.';
+
+  @override
   String get remoteStockTitle => 'مخزنه';
 
   @override
@@ -13784,6 +13799,21 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get remoteMemberTitle => 'من بعيد';
+
+  @override
+  String get remoteBadge => 'بعيد';
+
+  @override
+  String get remoteAskAction => 'اطلب الإذن';
+
+  @override
+  String get remoteAskPending => 'الطلب انرسل. بانتظار رده.';
+
+  @override
+  String get remoteAskSent => 'أرسلنا طلبك. بيوصله إشعار.';
+
+  @override
+  String get remoteAskFailed => 'ما قدرت أرسل الطلب. جرّب مرة ثانية.';
 
   @override
   String get remoteStockTitle => 'مخزنه';

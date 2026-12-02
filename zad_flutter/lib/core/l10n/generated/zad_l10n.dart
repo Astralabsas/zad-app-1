@@ -15912,6 +15912,36 @@ abstract class ZadL10n {
   /// **'من بعيد'**
   String get remoteMemberTitle;
 
+  /// Member profile: small tag on a member who is away (student abroad, travelling).
+  ///
+  /// In ar, this message translates to:
+  /// **'بعيد'**
+  String get remoteBadge;
+
+  /// Remote member card: ask the member to share the locked parts, through the consent flow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الإذن'**
+  String get remoteAskAction;
+
+  /// Remote member card: a request is waiting for the member's answer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلب اتبعت. مستني رده.'**
+  String get remoteAskPending;
+
+  /// Snackbar after the consent request was sent.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعتنا طلبك. هيوصله إشعار.'**
+  String get remoteAskSent;
+
+  /// Snackbar when the consent request failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أبعت الطلب. جرّب تاني.'**
+  String get remoteAskFailed;
+
   /// Remote member card: stock section.
   ///
   /// In ar, this message translates to:

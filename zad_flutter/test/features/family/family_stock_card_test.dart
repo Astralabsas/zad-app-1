@@ -9,6 +9,8 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_stock_card.dart';
+import 'package:zad/shared/family/data/family_shares_remote.dart';
+import 'package:zad/shared/family/domain/family_share.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../../support/fonts.dart';
@@ -61,11 +63,18 @@ Map<String, Object?> _stock({int items = 12}) => <String, Object?>{
 Map<String, Object?> _remote({
   List<String> sections = const <String>['stock', 'medicines', 'spending'],
   List<String> locked = const <String>[],
+  List<String> askable = const <String>[],
+  List<String> pending = const <String>[],
+  String kind = 'adult',
+  bool remote = true,
   int items = 4,
 }) => <String, Object?>{
   'ok': true,
   'view': 'remote_member',
-  'kind': 'adult',
+  'kind': kind,
+  'remote': remote,
+  'askable': askable,
+  'pending': pending,
   'sections': sections,
   'locked': locked,
   'currency': 'CAD',
@@ -89,7 +98,26 @@ Map<String, Object?> _remote({
       : null,
 };
 
+class _FakeShares implements FamilySharesRemote {
+  final List<Set<FamilyShareScope>> asked = <Set<FamilyShareScope>>[];
+  final List<String> owners = <String>[];
+
+  @override
+  Future<({int requested, String? status})> request(
+    String ownerId,
+    Set<FamilyShareScope> scopes,
+  ) async {
+    owners.add(ownerId);
+    asked.add(scopes);
+    return (requested: scopes.length, status: 'pending');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 void main() {
+  final shares = _FakeShares();
   Future<void> pump(
     WidgetTester tester,
     Widget card,
@@ -105,6 +133,7 @@ void main() {
         overrides: [
           nowProvider.overrideWithValue(() => _now),
           worldRpcProvider.overrideWithValue((fn, p) async => answer(fn)),
+          familySharesRemoteProvider.overrideWithValue(shares),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),
@@ -194,5 +223,73 @@ void main() {
       (_) => <String, Object?>{'ok': false},
     );
     expect(find.byKey(const ValueKey<String>('remote-member')), findsNothing);
+  });
+
+  testWidgets('remote card: the away tag, and nothing for a member not away', (
+    t,
+  ) async {
+    await pump(t, const RemoteMemberCard(userId: 'u2'), (_) => _remote());
+    expect(find.byKey(const ValueKey<String>('remote-badge')), findsOneWidget);
+    expect(find.text('بعيد'), findsOneWidget);
+    await pump(
+      t,
+      const RemoteMemberCard(userId: 'u2'),
+      (_) => _remote(remote: false),
+    );
+    expect(find.byKey(const ValueKey<String>('remote-member')), findsNothing);
+  });
+
+  testWidgets('remote card: ask permission sends the locked parts', (t) async {
+    shares.asked.clear();
+    await pump(
+      t,
+      const RemoteMemberCard(userId: 'u2'),
+      (_) => _remote(
+        sections: <String>['stock'],
+        locked: <String>['medicines', 'spending'],
+        askable: <String>['medicines', 'spending'],
+      ),
+    );
+    final ask = find.byKey(const ValueKey<String>('remote-ask'));
+    expect(ask, findsOneWidget);
+    expect(t.getSize(ask).height, greaterThanOrEqualTo(44));
+    await t.ensureVisible(ask);
+    await t.tap(ask);
+    await t.pump();
+    expect(shares.owners, <String>['u2']);
+    expect(shares.asked.single, <FamilyShareScope>{
+      FamilyShareScope.medicines,
+      FamilyShareScope.spending,
+    });
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('remote card: pending says so, a child has no ask button', (
+    t,
+  ) async {
+    await pump(
+      t,
+      const RemoteMemberCard(userId: 'u2'),
+      (_) => _remote(
+        sections: <String>['stock'],
+        locked: <String>['spending'],
+        pending: <String>['spending'],
+      ),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('remote-ask-pending')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('remote-ask')), findsNothing);
+    await pump(
+      t,
+      const RemoteMemberCard(userId: 'u2'),
+      (_) => _remote(
+        kind: 'child',
+        sections: <String>['stock'],
+        locked: <String>['medicines'],
+      ),
+    );
+    expect(find.byKey(const ValueKey<String>('remote-ask')), findsNothing);
   });
 }

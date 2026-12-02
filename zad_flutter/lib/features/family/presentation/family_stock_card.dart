@@ -15,6 +15,8 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/family/data/family_shares_remote.dart';
+import 'package:zad/shared/family/domain/family_share.dart';
 import 'package:zad/shared/worlds/application/family_stock_views.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -184,7 +186,8 @@ class RemoteMemberCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (userId.isEmpty) return const SizedBox.shrink();
     final v = ref.watch(remoteMemberViewProvider(userId)).value;
-    if (v == null) return const SizedBox.shrink();
+    // Only a member the server flagged as away gets this card.
+    if (v == null || !v.isRemote) return const SizedBox.shrink();
     final l = context.l10n;
     final cur = v.currency == null ? '' : ' ${v.currency}';
 
@@ -220,6 +223,23 @@ class RemoteMemberCard extends ConsumerWidget {
               const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Text(l.remoteMemberTitle, style: ZadType.titleMedium),
+              ),
+              Container(
+                key: const ValueKey<String>('remote-badge'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZadSpacing.sm,
+                  vertical: ZadSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: ZadWorldColors.family.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  l.remoteBadge,
+                  style: ZadType.labelMedium.copyWith(
+                    color: ZadWorldColors.family,
+                  ),
+                ),
               ),
             ],
           ),
@@ -270,8 +290,60 @@ class RemoteMemberCard extends ConsumerWidget {
             section(ZadIconArt.coin, l.remoteSpendingTitle, <Widget>[
               waits(l.remoteLockedSpending),
             ]),
+          if (v.pending.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: ZadSpacing.sm),
+              child: Text(
+                l.remoteAskPending,
+                key: const ValueKey<String>('remote-ask-pending'),
+                style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+              ),
+            ),
+          if (v.askable.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: ZadSpacing.sm),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  key: const ValueKey<String>('remote-ask'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(96, 48),
+                  ),
+                  onPressed: () => _ask(context, ref, v.askable),
+                  child: Text(l.remoteAskAction),
+                ),
+              ),
+            ),
         ],
       ),
     );
+  }
+
+  /// The existing consent flow (`zad_family_request_share`): the server
+  /// decides who may ask and for what; this only sends the locked parts.
+  Future<void> _ask(
+    BuildContext context,
+    WidgetRef ref,
+    Set<String> parts,
+  ) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    String say;
+    try {
+      await ref.read(familySharesRemoteProvider).request(
+        userId,
+        <FamilyShareScope>{
+          for (final p in parts)
+            if (FamilyShareScope.fromWire(p) case final FamilyShareScope s) s,
+        },
+      );
+      say = l.remoteAskSent;
+    } on Object {
+      say = l.remoteAskFailed;
+    }
+    ref
+      ..invalidate(remoteMemberViewProvider(userId))
+      ..invalidate(familySharesProvider);
+    messenger?.showSnackBar(SnackBar(content: Text(say)));
   }
 }

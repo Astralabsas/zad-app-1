@@ -128,6 +128,9 @@ class RemoteMemberView {
     required this.stockItems,
     required this.stockLow,
     required this.lowItems,
+    this.isRemote = false,
+    this.pending = const <String>{},
+    this.askable = const <String>{},
     this.currency,
     this.medicinesActive,
     this.medicinesLow,
@@ -153,6 +156,9 @@ class RemoteMemberView {
       isChild: raw['kind'] == 'child',
       sections: set(raw['sections']),
       locked: set(raw['locked']),
+      isRemote: raw['remote'] == true,
+      pending: set(raw['pending']),
+      askable: set(raw['askable']),
       currency: (raw['currency'] as String?)?.trim(),
       stockItems: stock is Map ? (stock['items'] as num?)?.toInt() ?? 0 : 0,
       stockLow: stock is Map ? (stock['low'] as num?)?.toInt() ?? 0 : 0,
@@ -185,6 +191,15 @@ class RemoteMemberView {
 
   /// The parts waiting for the member's consent.
   final Set<String> locked;
+
+  /// The server flagged this member as away (a student abroad, travelling).
+  final bool isRemote;
+
+  /// Locked parts this viewer already asked for, waiting for the member.
+  final Set<String> pending;
+
+  /// Locked parts this viewer may ask for now (never for a child).
+  final Set<String> askable;
 
   /// The member's own currency, for the spending numbers.
   final String? currency;

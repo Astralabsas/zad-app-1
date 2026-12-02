@@ -9725,6 +9725,22 @@ class ZadL10nEn extends ZadL10n {
   String get remoteMemberTitle => 'From afar';
 
   @override
+  String get remoteBadge => 'Away';
+
+  @override
+  String get remoteAskAction => 'Ask permission';
+
+  @override
+  String get remoteAskPending => 'Request sent. Waiting for their answer.';
+
+  @override
+  String get remoteAskSent =>
+      'Your request was sent. They will get a notification.';
+
+  @override
+  String get remoteAskFailed => 'Could not send the request. Try again.';
+
+  @override
   String get remoteStockTitle => 'Their stock';
 
   @override
