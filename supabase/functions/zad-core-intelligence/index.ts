@@ -1188,6 +1188,9 @@ async function transcribeAudio(audioBase64: string, mimeType: string, options: W
         method: "POST",
         headers: { "Authorization": "Bearer " + key },
         body: form,
+        // سقف ٢٥ ثانية: مفتاح معلّق كان بيخلّي الفويس يتأخر لحد ما الـ edge يتقتل. الإلغاء بيترمي
+        // من fetch ويتلقط في catch بتاع transcribeAudio → text:null → رد «لم أتمكن من فهم الصوت».
+        signal: AbortSignal.timeout(25_000),
       });
       const data = await resp.json();
       if (!resp.ok) console.error("[CoreIntel] Whisper HTTP error:", model, resp.status, JSON.stringify(data));

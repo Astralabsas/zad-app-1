@@ -32,6 +32,8 @@ export function speechLimitForMoment(moment: unknown): number {
     ? STORY_SPEECH_MAX_CHARS : ALERT_SPEECH_MAX_CHARS;
 }
 const PCM_SAMPLE_RATE = 24_000;
+/** سقف كل محاولة TTS على مفتاح/موديل (١٠ ثواني). */
+export const TTS_ATTEMPT_TIMEOUT_MS = 10_000;
 
 /** طلب realtime_push عايز فويس؟ `true` صريحة بس — أي قيمة تانية = نص بس زي الأول. */
 export function wantsVoice(payload: unknown): boolean {
@@ -64,9 +66,29 @@ export function alertSpeechText(title: string, body: string, maxChars = ALERT_SP
   return (lastStop > maxChars * 0.5 ? cut.slice(0, lastStop + 1) : cut).trim();
 }
 
-/** PCM 16-bit little-endian mono → MP3. */
-export function pcmToMp3(pcm: Uint8Array, sampleRate = PCM_SAMPLE_RATE, kbps = 48): Uint8Array<ArrayBuffer> {
-  const samples = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.byteLength / 2));
+/** سقف int16 بالقص، مش بالالتفاف: قيمة فوق 32767 بتبقى 32767 مش عدد سالب مشوّه. */
+export function clampInt16(v: number): number {
+  return Math.max(-32768, Math.min(32767, Math.round(v)));
+}
+
+/**
+ * فيد خطي عند البداية والنهاية (٨ ms دخول، ٢٠ ms خروج) عشان مايبقاش فيه قفزة من/لصفر
+ * في أول الفويس وآخره (ده اللي بيسمّع «طقطقة»). بيرجّع نسخة جديدة بنفس الطول.
+ */
+export function fadeEdges(samples: Int16Array, sampleRate = PCM_SAMPLE_RATE): Int16Array {
+  const out = new Int16Array(samples);
+  const n = out.length;
+  const fadeIn = Math.min(n, Math.round(sampleRate * 0.008));
+  const fadeOut = Math.min(n, Math.round(sampleRate * 0.02));
+  for (let i = 0; i < fadeIn; i++) out[i] = clampInt16(out[i] * (i / fadeIn));
+  for (let j = 0; j < fadeOut; j++) out[n - 1 - j] = clampInt16(out[n - 1 - j] * (j / fadeOut));
+  return out;
+}
+
+/** PCM 16-bit little-endian mono → MP3 (فيد على الحواف، ٦٤ kbps). */
+export function pcmToMp3(pcm: Uint8Array, sampleRate = PCM_SAMPLE_RATE, kbps = 64): Uint8Array<ArrayBuffer> {
+  const raw = new Int16Array(pcm.buffer, pcm.byteOffset, Math.floor(pcm.byteLength / 2));
+  const samples = fadeEdges(raw, sampleRate);
   const encoder = new Mp3Encoder(1, sampleRate, kbps);
   const chunks: Uint8Array[] = [];
   for (let i = 0; i < samples.length; i += 1152) {
@@ -107,6 +129,8 @@ export async function synthesizeAlertPcm(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: "POST",
+            // مفتاح معلّق بياخد ١٠ ثواني بالكتير، وبعدين بنجرّب المفتاح اللي بعده (مش باقي الموديلات عليه).
+            signal: AbortSignal.timeout(TTS_ATTEMPT_TIMEOUT_MS),
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKeys[ki] },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
@@ -134,8 +158,10 @@ export async function synthesizeAlertPcm(
         // Gemini sometimes keeps speaking after the text (ttsTrim.ts): the tail goes before the MP3.
         const heard = await cutSpokenTail(Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0)), text);
         return trimRunawaySpeech(heard, text);
-      } catch (_e) {
-        attempts.push(`k${ki}/${model}:threw`);
+      } catch (e) {
+        attempts.push(`k${ki}/${model}:${(e as Error)?.name === "TimeoutError" ? "timeout" : "threw"}`);
+        // مفتاح اتعلّق → المفتاح اللي بعده علطول، من غير ما نجرّب الموديلات التانية على نفس المفتاح.
+        if ((e as Error)?.name === "TimeoutError") break;
       }
     }
   }
