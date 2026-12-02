@@ -1041,6 +1041,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     FamilyMember member, {
     String? kind,
     int? birthYear,
+    bool clearKind = false,
+    bool clearBirthYear = false,
   }) async {
     final family = _family;
     if (family == null) return false;
@@ -1050,6 +1052,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         memberId: member.id,
         kind: kind,
         birthYear: birthYear,
+        clearKind: clearKind,
+        clearBirthYear: clearBirthYear,
       );
       if (result['ok'] != true) {
         _say(switch (result['reason']) {

@@ -56,6 +56,25 @@ begin
     raise exception 'optional input wiped the kind';
   end if;
 end $$;
+-- المسح صريح: الأعلام بتفضّي القيمة، وnull لوحدها بتسيبها.
+do $$
+declare r jsonb;
+begin
+  r := public.zad_family_set_member_traits('f0000000-0000-0000-0000-00000000000f', 'c0000000-0000-0000-0000-0000000000c1', null, null, true, false);
+  if not (r ->> 'ok')::boolean then raise exception 'clear kind %', r; end if;
+  if (select member_kind from public.family_members where id = 'c0000000-0000-0000-0000-0000000000c1') is not null then raise exception 'kind not cleared'; end if;
+  if (select birth_year from public.family_members where id = 'c0000000-0000-0000-0000-0000000000c1') <> 2014 then raise exception 'year wiped by clear_kind'; end if;
+  perform public.zad_family_set_member_traits('f0000000-0000-0000-0000-00000000000f', 'c0000000-0000-0000-0000-0000000000c1', 'child', 2015, false, true);
+  if (select member_kind || coalesce(birth_year::text, 'null') from public.family_members where id = 'c0000000-0000-0000-0000-0000000000c1') <> 'childnull' then
+    raise exception 'set kind + clear year wrong';
+  end if;
+  -- ولما الاتنين: الفاضي بيغلب. وبعدها نرجّع السنة للباقي.
+  perform public.zad_family_set_member_traits('f0000000-0000-0000-0000-00000000000f', 'c0000000-0000-0000-0000-0000000000c1', 'elder', 2000, true, true);
+  if exists (select 1 from public.family_members where id = 'c0000000-0000-0000-0000-0000000000c1' and (member_kind is not null or birth_year is not null)) then
+    raise exception 'both not cleared';
+  end if;
+  perform public.zad_family_set_member_traits('f0000000-0000-0000-0000-00000000000f', 'c0000000-0000-0000-0000-0000000000c1', 'child', 2014);
+end $$;
 -- عمو (عضو عادي، مش مسؤول عن حد) مايعدّلش. وسارة مش بتعدّل لنفسها عن طريق update مباشر.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}', false);
 do $$ begin
@@ -117,6 +136,7 @@ do $$ begin
 end $$;
 -- المسؤول غير الأدمن: سارة دعت عمو في الحقيقة هنا؛ نخلّيها المسؤولة عنه ونجرب.
 reset role;
+select set_config('request.jwt.claims', '{}', false);
 update public.family_members set invited_by = '00000000-0000-0000-0000-0000000000b1' where id = 'e0000000-0000-0000-0000-0000000000e1';
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', false);
@@ -132,6 +152,7 @@ end $$;
 -- القاصر مايسندش (حتى لو هو اللي دعا حد).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', false);
 reset role;
+select set_config('request.jwt.claims', '{}', false);
 update public.family_members set invited_by = '00000000-0000-0000-0000-0000000000c1' where id = 'b0000000-0000-0000-0000-0000000000b1';
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', false);
@@ -141,6 +162,7 @@ do $$ begin
   end if;
 end $$;
 reset role;
+select set_config('request.jwt.claims', '{}', false);
 update public.family_members set invited_by = '00000000-0000-0000-0000-0000000000a1' where id = 'b0000000-0000-0000-0000-0000000000b1';
 set role authenticated;
 
@@ -259,15 +281,20 @@ begin
   if not (public.zad_agent_undo(v_act) ->> 'ok')::boolean then raise exception 'self assign could not be undone'; end if;
 
   r := public.zad_family_chore_assign('f0000000-0000-0000-0000-00000000000f', 'a0000000-0000-0000-0000-0000000000a1', 'مهمة خلصت', null, 5);
-  v_chore := (r ->> 'chore_id')::uuid;
-  select id into v_act from public.agent_actions where target_id = v_chore and tool_name = 'family_chore_assign';
-  reset role;
-  update public.family_chores set is_completed = true where id = v_chore;
-  set role authenticated;
-  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
+  perform set_config('t.chore', r ->> 'chore_id', false);
+end $$;
+reset role;
+select set_config('request.jwt.claims', '{}', false);
+update public.family_chores set is_completed = true where id = current_setting('t.chore')::uuid;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
+do $$
+declare v_act uuid;
+begin
+  select id into v_act from public.agent_actions where target_id = current_setting('t.chore')::uuid and tool_name = 'family_chore_assign';
   if public.zad_agent_undo(v_act) ->> 'error' <> 'chore_completed' then raise exception 'undid a completed chore'; end if;
 end $$;
--- تراجع الرد: سارة تتراجع عن قبولها فترجع pending.
+-- الرد نهائي: القبول والرفض مايتراجعوش.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', false);
 do $$
 declare r jsonb; v_chore uuid; v_act uuid;
@@ -275,8 +302,18 @@ begin
   select id into v_chore from public.family_chores where title = 'كنس الصالة';
   select id into v_act from public.agent_actions where target_id = v_chore and tool_name = 'family_chore_respond';
   r := public.zad_agent_undo(v_act);
-  if not (r ->> 'ok')::boolean then raise exception 'undo respond: %', r; end if;
-  if (select response_status from public.family_chores where id = v_chore) <> 'pending' then raise exception 'respond undo did not restore pending'; end if;
+  if r ->> 'error' <> 'chore_response_final' then raise exception 'undid an accept: %', r; end if;
+  if (select response_status from public.family_chores where id = v_chore) <> 'accepted' then raise exception 'accept changed'; end if;
+end $$;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', false);
+do $$
+declare r jsonb; v_chore uuid; v_act uuid;
+begin
+  select id into v_chore from public.family_chores where title = 'ترتيب الأوضة';
+  select id into v_act from public.agent_actions where target_id = v_chore and tool_name = 'family_chore_respond';
+  r := public.zad_agent_undo(v_act);
+  if r ->> 'error' <> 'chore_response_final' then raise exception 'undid a reject: %', r; end if;
+  if (select response_status from public.family_chores where id = v_chore) <> 'rejected' then raise exception 'reject changed'; end if;
 end $$;
 -- غريب مايتراجعش في عيلتنا (الفعل مش بتاعه أصلاً).
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}', false);

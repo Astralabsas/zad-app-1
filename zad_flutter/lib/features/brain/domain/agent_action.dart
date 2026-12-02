@@ -220,6 +220,9 @@ enum UndoFailure {
   /// A chore assignment the assignee already answered, or that is done.
   choreAnswered('المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها'),
 
+  /// Accepting or declining a chore is final.
+  choreResponseFinal('قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه'),
+
   /// The row it wrote is gone.
   targetMissing('الحاجة دي اتمسحت أو مش موجودة دلوقتي'),
 
@@ -242,6 +245,7 @@ enum UndoFailure {
     'newer_action_exists' => newerActionExists,
     'already_undone' => alreadyUndone,
     'chore_already_answered' || 'chore_completed' => choreAnswered,
+    'chore_response_final' => choreResponseFinal,
     'action_never_applied' => neverApplied,
     'action_not_undoable' ||
     'table_not_undoable' ||

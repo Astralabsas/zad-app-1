@@ -161,6 +161,10 @@ void main() {
     expect(UndoFailure.fromCode('already_undone'), UndoFailure.alreadyUndone);
     expect(UndoFailure.fromCode('chore_completed'), UndoFailure.choreAnswered);
     expect(
+      UndoFailure.fromCode('chore_response_final'),
+      UndoFailure.choreResponseFinal,
+    );
+    expect(
       UndoFailure.fromCode('chore_already_answered'),
       UndoFailure.choreAnswered,
     );

@@ -317,17 +317,22 @@ class FamilyLifeRemote {
     ];
   }
 
-  /// `zad_family_set_member_traits`: kind and birth year; either may be null.
+  /// `zad_family_set_member_traits`: kind and birth year; null keeps, and the
+  /// clear flags empty them.
   Future<Map<String, dynamic>> setMemberTraits({
     required String familyId,
     required String memberId,
     String? kind,
     int? birthYear,
+    bool clearKind = false,
+    bool clearBirthYear = false,
   }) => _rpc('zad_family_set_member_traits', <String, dynamic>{
     'p_family': familyId,
     'p_member': memberId,
     'p_kind': kind,
     'p_birth_year': birthYear,
+    'p_clear_kind': clearKind,
+    'p_clear_birth_year': clearBirthYear,
   });
 
   /// The undo handle of the assignment that made [choreId] (my own action).

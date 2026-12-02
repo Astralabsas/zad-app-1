@@ -380,6 +380,9 @@ export function undoReply(result: { ok?: boolean; error?: string } | null): stri
   if (result?.error === "chore_already_answered" || result?.error === "chore_completed") {
     return "المهمة دي اتردّ عليها أو خلصت، فمارجعتش حاجة.";
   }
+  if (result?.error === "chore_response_final") {
+    return "قبول المهمة أو رفضها نهائي، فمارجعتش حاجة.";
+  }
   return "معرفتش أرجّعه دلوقتي، ومفيش حاجة اتغيرت.";
 }
 

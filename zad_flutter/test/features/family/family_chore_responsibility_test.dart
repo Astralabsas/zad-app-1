@@ -67,6 +67,20 @@ class _Life extends FamilyLifeController {
   }
 
   @override
+  Future<bool> setMemberTraits(
+    FamilyMember member, {
+    String? kind,
+    int? birthYear,
+    bool clearKind = false,
+    bool clearBirthYear = false,
+  }) async {
+    calls.add(
+      'traits:${kind ?? ''}:${birthYear ?? ''}:$clearKind:$clearBirthYear',
+    );
+    return true;
+  }
+
+  @override
   Future<bool> assignChore({
     required FamilyMember assignee,
     required String title,
@@ -141,6 +155,38 @@ FamilyMessage get _message => const FamilyMessage(
 );
 
 void main() {
+  testWidgets('«غير محدد» and an empty year clear the stored values', (
+    t,
+  ) async {
+    final life = await _pump(
+      t,
+      chores: const <Chore>[],
+      body: (f) => const MemberResponsibilitySection(
+        member: FamilyMember(
+          id: 'b',
+          userId: 'ub',
+          role: FamilyRole.member,
+          alias: 'سارة',
+          invitedBy: 'ua',
+          memberKind: 'child',
+          birthYear: 2014,
+        ),
+        viewerIsAdmin: true,
+        viewerIsAdult: true,
+        viewerUserId: 'ua',
+      ),
+    );
+    await t.tap(find.textContaining('بيانات الفرد'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('ابن أو بنت').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('غير محدد').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), '');
+    await t.tap(find.text('حفظ'));
+    await t.pumpAndSettle();
+    expect(life, <String>['traits:::true:true']);
+  });
   testWidgets('the assignee sees accept and decline, 44dp tall', (t) async {
     final life = await _pump(
       t,

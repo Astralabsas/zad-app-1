@@ -135,10 +135,12 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 
 -- ── سمات الفرد ──────────────────────────────────────────────────────────────
--- كل المدخلات اختيارية: null = سيب اللي موجود. أدمن العيلة أو المسؤول عن الفرد.
+-- كل المدخلات اختيارية: null = سيب اللي موجود. المسح صريح: p_clear_kind / p_clear_birth_year = true (بتغلب على القيمة).
+-- أدمن العيلة أو المسؤول عن الفرد.
 
 create or replace function public.zad_family_set_member_traits(
-  p_family uuid, p_member uuid, p_kind text default null, p_birth_year integer default null)
+  p_family uuid, p_member uuid, p_kind text default null, p_birth_year integer default null,
+  p_clear_kind boolean default false, p_clear_birth_year boolean default false)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_uid uuid := auth.uid();
@@ -164,7 +166,8 @@ begin
 
   perform set_config('zad.family_traits', 'on', true);
   update public.family_members
-     set member_kind = coalesce(p_kind, member_kind), birth_year = coalesce(p_birth_year, birth_year)
+     set member_kind = case when coalesce(p_clear_kind, false) then null else coalesce(p_kind, member_kind) end,
+         birth_year = case when coalesce(p_clear_birth_year, false) then null else coalesce(p_birth_year, birth_year) end
    where id = p_member and family_id = p_family;
   perform set_config('zad.family_traits', '', true);
 
@@ -433,6 +436,11 @@ begin
     else format('t.%I = $2', v_owner_col)
   end;
 
+  -- رد المستلم (قبول أو رفض) نهائي: مايتراجعش أبداً. التراجع للإسناد اللي لسه pending بس.
+  if v_act.tool_name = 'family_chore_respond' then
+    return jsonb_build_object('ok', false, 'error', 'chore_response_final');
+  end if;
+
   -- إسناد مهمة (E27c): مايتراجعش بعد ما المستلم رد أو المهمة خلصت، عشان الإسناد مايتمسحش من تحت إيده.
   -- الإسناد لنفسك (accepted من أول لحظة) بيتراجع طول ما المهمة ماخلصتش.
   if v_act.target_table = 'family_chores' and v_act.tool_name = 'family_chore_assign' then
@@ -561,8 +569,8 @@ revoke all on function public.zad_family_members_traits_guard() from public, ano
 revoke all on function public.zad_family_chores_response_guard() from public, anon, authenticated;
 revoke all on function public.zad_family_i_am_responsible(uuid, uuid) from public, anon, authenticated;
 
-revoke all on function public.zad_family_set_member_traits(uuid, uuid, text, integer) from public, anon;
-grant execute on function public.zad_family_set_member_traits(uuid, uuid, text, integer) to authenticated;
+revoke all on function public.zad_family_set_member_traits(uuid, uuid, text, integer, boolean, boolean) from public, anon;
+grant execute on function public.zad_family_set_member_traits(uuid, uuid, text, integer, boolean, boolean) to authenticated;
 revoke all on function public.zad_family_chore_assign(uuid, uuid, text, text, integer) from public, anon;
 grant execute on function public.zad_family_chore_assign(uuid, uuid, text, text, integer) to authenticated;
 revoke all on function public.zad_family_chore_respond(uuid, boolean, text) from public, anon;

@@ -24,6 +24,8 @@ create table public.agent_actions (
   result_summary text, created_at timestamptz not null default now(), undone_at timestamptz,
   seq bigint generated always as identity, trace_id text);
 alter table public.agent_actions enable row level security;
+-- زي الحي (20260809180000): العميل بيقرا صفوفه بس.
+create policy user_reads_own_agent_actions on public.agent_actions for select using (auth.uid() = user_id);
 create table public.zad_trash (
   id bigserial primary key, table_name text, row_id uuid, user_id uuid, row_data jsonb,
   deleted_at timestamptz default now(), restored_at timestamptz);

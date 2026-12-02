@@ -298,6 +298,9 @@ class _TraitsDialogState extends ConsumerState<_TraitsDialog> {
           widget.member,
           kind: _kind,
           birthYear: int.tryParse(_year.text.trim()),
+          // «غير محدد» and an empty year are an explicit clear.
+          clearKind: _kind == null,
+          clearBirthYear: int.tryParse(_year.text.trim()) == null,
         );
     if (!mounted) return;
     if (ok) {
