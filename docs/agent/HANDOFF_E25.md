@@ -4,6 +4,8 @@
 **المكان:** worktree `.claude/worktrees/family-ui`، فرع `feat/e27c-responsibility`، **PR draft #912 لـmain** (مرفوع بالكامل، حوالي ٣٠ كومِت). ماحدش دمج حاجة؛ الدمج بكلمة «ادمج» من المالك بس. الـCI كان pending وقت الكتابة: اتأكد منه (`gh pr checks 912`) قبل أي حاجة.
 **قواعد التشغيل (المالك زهق من حرق الكوتة):** ماتنزّلش عمال Sonnet جداد من غير ما المالك يقول. Haiku للشغل الصغير بس. أي عامل جديد يقرا القسم ده والمكان اللي بيشتغل فيه فقط، وماياخدش شرايح اتقفلت. تستات: ملف ملف بـ`timeout 300`، وflutter على `/home/codespace/flutter/bin/flutter`، وdeno على `~/.deno/bin/deno`. لا بناء ولا محاكي. الـ`git pull --rebase` بيرفض لو فيه تعديلات غير متكمّتة: استعمل `git fetch` + push عادي.
 
+**فخ CI (اتكرر مرتين):** `zad_flutter/lib/core/generated/zad_views.g.dart` ماينفعش يتعمل له `dart format` ولا يتنسّق بإيد. الـCI (`flutter-pr-check.yml`، خطوة «Generated view models are up to date») بيقارن بمخرجات `deno run -A tool/gen_views/gen_views.ts --check`. بعد أي ميجريشن بيغيّر `zad_view_*` شغّل من `zad_flutter`: `~/.deno/bin/deno run -A tool/gen_views/gen_views.ts` وكمّت الملف زي ما هو. أي `dart format` على كل الملفات المتغيرة يكسره.
+
 **اتقفل النهارده (كله على #912، كل واحدة بتستاتها EXIT=0 محلياً، والـCI هو الحكم):**
 - E27b: بروفايل الفرد (سكور من السيرفر `zad_view_family_member_scores`، صفحة بروفايل، تقرير PDF، شيت إضافة فرد، دعوات معلّقة `family_pending_invites` بتحفظ النوع وسنة الميلاد).
 - E27d: عقل زاد (اتعلّمت الأسبوع ده + قرارات بتتراجع، أفراد العيلة كعُقد، خطة المهام بتتراجع، المعمل `brain_lab`: الصمود وأرخص سلة وتوزيع المهام).
