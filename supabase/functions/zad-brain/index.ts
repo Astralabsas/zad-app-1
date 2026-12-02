@@ -146,7 +146,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -3206,6 +3206,9 @@ async function handleAgentTurnInLane(
     reply = WRITE_NOT_DONE_REPLY;
   }
   if (executed.length > 0 && unbackedDeleteClaim(reply, executed.filter((e) => e.ok).map((e) => e.tool))) reply = DELETE_NOT_DONE_REPLY;
+  // E31: كتابة نجحت وواحدة اترفضت والرد قال الاتنين ⇒ المرفوض بيتسمّى.
+  const rejectedNote = executed.length > 0 ? rejectedWriteNote(reply, executed, ctx.rejections) : null;
+  if (rejectedNote) reply = `${reply}\n\n${rejectedNote}`;
   // «تم التحويل من محفظة ولدك لمحفظتك 💸» و«تبي أسجل لك ٥٠٠ ريال كرسوم؟» على رسالة نصب (التقييم الليلي ٢٧/١٠).
   if (executed.length === 0 && transferClaim(reply)) reply = TRANSFER_NOT_DONE_REPLY;
   if (scamMessage(message)) {

@@ -697,14 +697,51 @@ const CLAIMS_NOW = /(^|\s)(ضفت\s|اضفت\s|صرت مسجل|سجلت\s|سجل
 // العميل بيستنى زرار تأكيد مش جاي. تجهيز تسجيل أو «استنى تأكيدك» من غير اقتراح = ادعاء.
 const CLAIMS_PENDING = /(جهزت|جهزتلك|جهزتهالك|حضرت|حضرتلك|عملتلك).{0,20}(تسجيل|المصروف|الصرف|الدخل|العمليه|المعامله)|(استني|مستني|منتظر|في انتظار) (تاكيد|موافق)/;
 
+// فعل كتابة مطلوب من العميل (أمر، أو «تضيف/تسجل» في طلب مهذب). «السجل» و«اتسجل» و«سجلت» مش طلب.
+const ASKS_WRITE = /(^|\s)(و|ف)?(ت|ا)?(ضيف|ضيفي|ضيفلي|اضيف|اضف|سجل|سجلي|امسح|امسحي|احذف|شيل|شيلي|عدل|عدلي|حط|حطي|الغي|زود|زودي|فكرني|ذكرني)(ه|ها|هم|لي|هالي|هولي)?(?=$|[\s،.!؟?])/;
+// «تم»، «تمت إضافة»، «اتضاف»، «اتسجل»، «خلاص ضيفته».
+const CLAIMS_PASSIVE = /(^|\s)(و)?(تم|تمت)\s*(ال)?(اضاف|تسجيل|مسح|حذف|تعديل|الغا|تحديث|حفظ)|(^|\s)(و)?(اتضاف|انضاف|اتسجل|اتمسح|اتشال|اتعدل|اتحفظ|اتلغي)(ت|ه|وا)?(?=$|[\s،.!])|(^|\s)(ضيفته|ضيفتها|ضيفتهم|سجلناه|ضفناه)(?=$|[\s،.!])|^\s*تم\s*($|[^\u0621-\u064A\s]|\s+[^\u0621-\u064A\s])/;
+const ADMITS_FAILURE = /ما ?قدرت|مقدرت|ما ?اتعمل|ما ?اتضاف|ما ?اتسجل|ماتعمل|ماعملت|ما ?نفع|فشل|مرفوض|لسه ما/;
+
 /**
  * الرد بيدّعي كتابة (اتعملت أو اتجهزت) — من غير التوجيه لشاشة. لو اللفة خلصت ومفيش ولا كتابة ولا اقتراح،
  * الادعاء ده كذب (حارس آخر اللفة في index.ts). السؤال مستثنى: «صرفت كام؟» ممكن إجابته «اللي سجلته…».
  */
 export function unbackedWriteClaim(message: string, reply: string): boolean {
-  if (/[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه)(\s|$)/.test(normalize(message))) return false;
+  const m = normalize(message);
+  const asked = ASKS_WRITE.test(m);
+  const question = /[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه)(\s|$)/.test(m);
+  // «ممكن تضيف لبن؟» طلب مش سؤال (E31): السؤال بيعفي بس لو مفيش فعل كتابة مطلوب.
+  if (question && !asked) return false;
   const norm = affirmed(reply);
-  return CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm);
+  if (CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm)) return true;
+  // «تم» والمبني للمجهول بيتحسبوا ادعاء بس لو العميل طلب كتابة أو بعت مبلغ — «وريني المصاريف» ⇒ «اتسجل ٣» تقرير.
+  // «مفيش حاجة اتسجلت» نفي (affirmed مابيمسكش «مفيش»).
+  return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+((حاجه|شي)\s+)?\S+/g, " "));
+}
+
+/**
+ * ملاحظة صادقة لما كتابة تنجح وواحدة تترفض في نفس اللفة والرد يقول الاتنين (E31). null = مفيش حاجة تتقال:
+ * الرد معترف، أو مابيذكرش المرفوض، أو نفس الأداة نجحت بنفس الاسم في محاولة تانية.
+ */
+export function rejectedWriteNote(
+  reply: string,
+  executed: ReadonlyArray<{ tool: string; summary: string }>,
+  rejections: ReadonlyArray<{ tool: string; input?: unknown }>,
+): string | null {
+  const said = normalize(reply);
+  if (ADMITS_FAILURE.test(said)) return null;
+  const names: string[] = [];
+  for (const r of rejections) {
+    const input = (r.input ?? {}) as Record<string, unknown>;
+    const raw = [input.item_name, input.name, input.title, input.medicine_name].find((v) => typeof v === "string" && v.trim()) as string | undefined;
+    if (!raw) continue;
+    const key = normalize(raw.trim()).replace(/^ال/, "");
+    if (!said.includes(key)) continue;
+    if (executed.some((e) => e.tool === r.tool && normalize(e.summary).includes(key))) continue;
+    if (!names.includes(raw.trim())) names.push(raw.trim());
+  }
+  return names.length ? `⚠️ بس ${names.map((n) => `«${n}»`).join(" و")} ماتعملش — ابعتهولي تاني.` : null;
 }
 
 /** «شلتهولك من الصيدلية خالص» والأداة اللي اتنفذت تعديل مش مسح (حساب المالك ٢/١١). */
