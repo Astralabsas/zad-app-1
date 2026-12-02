@@ -35,3 +35,10 @@ returns boolean language sql stable security definer set search_path = public, p
   select auth.uid() is not null and exists (
     select 1 from public.family_members a join public.family_members b on b.family_id = a.family_id
      where a.user_id = auth.uid() and a.role = 'admin' and b.user_id = p_target and b.role = 'child'); $$;
+-- تكملة 20261202080000: بيت الفرد وسماته (E26a) بنفس أعمدة 20261121160000 و20261128120000.
+create table public.zad_household_members (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null, display_name text not null, kind text not null,
+  linked_user_id uuid, archived_at timestamptz, unique (id, user_id));
+create table public.zad_household_traits (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null, member_id uuid not null, trait text not null,
+  starts_on date not null default current_date, ends_on date, source text not null default 'said');
