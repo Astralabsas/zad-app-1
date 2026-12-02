@@ -4026,5 +4026,12 @@
   "purchaseRatingDisliked": "Did not like it",
   "purchaseRatingDismiss": "Not now",
   "purchaseRatingFailed": "Not saved — check your connection.",
-  "purchaseRatingSaved": "Saved, thanks."
+  "purchaseRatingSaved": "Saved, thanks.",
+  "rescuePlanTitle": "Rescue plan until payday",
+  "rescuePlanHint": "A suggestion only. Nothing is paid or postponed on its own.",
+  "rescuePlanPayNow": "Pay these first",
+  "rescuePlanDefer": "Can wait",
+  "rescuePlanUncovered": "Needs your decision",
+  "rescuePlanShortfall": "Short by {amount}",
+  "@rescuePlanShortfall": {"placeholders": {"amount": {"type": "String"}}}
 }

@@ -65,6 +65,22 @@ export function rescuePlanFor(input: {
   return { ...plan, suggestion_only: true };
 }
 
+/** أكشن `rescue_plan`: نفس حساب اللقطة من zad_budget_state بس، قراية من غير كتابة ولا موديل. */
+export async function rescuePlanForUser(
+  // deno-lint-ignore no-explicit-any
+  sb: { rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: { message: string } | null }> },
+  userId: string,
+): Promise<ReturnType<typeof rescuePlanFor>> {
+  const { data, error } = await sb.rpc("zad_budget_state", { p_user: userId });
+  if (error) throw new Error(error.message);
+  return rescuePlanFor({
+    available: data?.available ?? null,
+    committed: data?.committed ?? 0,
+    daysLeft: data?.days_left ?? 0,
+    items: data?.committed_items ?? [],
+  });
+}
+
 export function rescueRule(snap: { rescue_plan?: Partial<RescuePlan> | null } | null | undefined): string {
   const p = snap?.rescue_plan;
   if (!p?.crisis) return "";

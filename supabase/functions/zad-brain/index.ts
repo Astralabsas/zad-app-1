@@ -170,7 +170,7 @@ import { recordGoalOffers } from "./memberGoalApply.ts";
 import { appointmentsOnLocalDay, householdLoad, householdLoadRule } from "./householdLoad.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
 import { toneFromState, toneRule, toneWithMessage, type ToneTxn } from "./tone.ts";
-import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescueRule } from "./awareBrain.ts";
+import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePlanForUser, rescueRule } from "./awareBrain.ts";
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
@@ -5292,6 +5292,19 @@ async function handleRequest(req: Request): Promise<Response> {
       const conflicts = await bookingCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, body);
       if (!conflicts) return new Response(JSON.stringify({ ok: false, error: "bad_request" }), { status: 400, headers: CORS_HEADERS });
       return new Response(JSON.stringify({ ok: true, conflicts: conflicts.map(({ kind, say }) => ({ kind, say })) }), { headers: CORS_HEADERS });
+    }
+
+    // E28-3: كارت خطة الإنقاذ. قراية بس (اقتراح، مفيش تنفيذ)، من غير موديل ولا خصم. الهوية من JWT بس.
+    if (body.action === "rescue_plan") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      try {
+        const plan = await rescuePlanForUser(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid);
+        return new Response(JSON.stringify({ ok: true, rescue_plan: plan }), { headers: CORS_HEADERS });
+      } catch (e) {
+        console.error("[rescue_plan] failed:", e instanceof Error ? e.message : e);
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
     }
 
     // gate: agent_turn وagent_turn_stream بيعدّوا على openChatCharge/withChargeSettlement جوه handleAgentTurn (الاستريم بينادي handleAgentTurn نفسه).
