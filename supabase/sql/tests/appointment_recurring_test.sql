@@ -65,11 +65,12 @@ select pg_temp.appt(20);
 update zad_appointments set starts_at = now() + interval '3 days 7 minutes';
 select pg_temp.check(zad_enqueue_urgent_unconfirmed() = 0, 'rescheduled: nothing');
 rollback;
--- كل ساعة وإتنقل: نفس القاعدة، والمرة الواحدة المتقفلة ولا حاجة.
+-- «كل ساعة» برا الاتنين (مايسألش ويصعّد كل ساعة)، والمرة الواحدة المتقفلة ولا حاجة.
 begin;
-select pg_temp.appt(80, 'hourly');
+select pg_temp.appt(20, 'hourly');
 select zad_enqueue_appointment_moments();
-select pg_temp.check(zad_enqueue_urgent_unconfirmed() = 1, 'hourly advanced two steps');
+select pg_temp.check(zad_enqueue_urgent_unconfirmed() = 0, 'hourly: not escalated');
+select pg_temp.check(zad_enqueue_appointment_went_check() = 0, 'hourly: not asked');
 rollback;
 begin;
 select pg_temp.appt(20, 'once');

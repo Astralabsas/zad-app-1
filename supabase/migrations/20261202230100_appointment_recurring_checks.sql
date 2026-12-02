@@ -114,7 +114,7 @@ begin
       cross join lateral (select (r.facts ->> 'starts_at')::timestamptz as at) o
       left join public.zad_users u on u.id = a.user_id
      where r.moment = 'appointment_soon' and r.created_at > now() - interval '8 days'
-       and a.kind = 'medical'
+       and a.kind = 'medical' and a.recurrence <> 'hourly'
        and o.at <= now() - c_wait
        and o.at > now() - c_window
        and public.zad_urgent_is_adult(a.user_id)
@@ -164,7 +164,7 @@ begin
       cross join lateral (select (r.facts ->> 'starts_at')::timestamptz as at) o
       left join public.zad_users u on u.id = a.user_id
      where r.moment = 'appointment_soon' and r.created_at > now() - interval '8 days'
-       and a.kind = 'medical'
+       and a.kind = 'medical' and a.recurrence <> 'hourly'
        and o.at <= now()
        and o.at > now() - c_window
        and public.zad_urgent_is_adult(a.user_id)
