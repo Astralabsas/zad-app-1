@@ -2200,6 +2200,25 @@ async function momentTimeZone(sb: SupabaseClient, row: VoiceMomentRow): Promise<
   }
 }
 
+/** تنبيهات تتقال للصاحي حتى في ساعات هدوءه (E31-د). */
+const AWAKE_OVERRIDES_QUIET: ReadonlySet<string> = new Set([RAIN_SOON_MOMENT, "weather_alert"]);
+/** فتح التطبيق أو كتب لزاد في المدة دي = صاحي. */
+const AWAKE_WINDOW_MS = 30 * 60_000;
+
+/** نشط من [sinceMs]؟ عكس [cameBackSince]: قراية فشلت = مش متأكدين إنه صاحي، فالهدوء يفضل. */
+async function activeSince(sb: SupabaseClient, userId: string, sinceMs: number): Promise<boolean> {
+  const since = new Date(sinceMs).toISOString();
+  try {
+    const [opened, said] = await Promise.all([
+      sb.from("zad_product_events").select("id").eq("user_id", userId).eq("name", "app_open").gte("at", since).limit(1),
+      sb.from("zad_chat_turns").select("id").eq("user_id", userId).eq("role", "user").gte("created_at", since).limit(1),
+    ]);
+    return (opened.data ?? []).length > 0 || (said.data ?? []).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 async function holdMoment(
   sb: SupabaseClient, row: VoiceMomentRow, nowMs: number, timeZoneOf: (row: VoiceMomentRow) => Promise<string>,
 ): Promise<MomentHold | null> {
@@ -2224,7 +2243,9 @@ async function holdMoment(
   } catch { /* الافتراضي */ }
   // مطر تقيل بس هو اللي يستاهل يصحّي حد؛ الخفيف يستنى فحص الصبح.
   const critical = row.moment === RAIN_SOON_MOMENT && (row.facts?.rain as { heavy?: unknown } | undefined)?.heavy === true;
-  if (isQuietHourIn(hour, quiet) && !critical && !SPOKEN_IN_QUIET_HOURS.has(row.moment)) return "quiet_hours";
+  const asleep = isQuietHourIn(hour, quiet) && !critical && !SPOKEN_IN_QUIET_HOURS.has(row.moment) &&
+    !(AWAKE_OVERRIDES_QUIET.has(row.moment) && await activeSince(sb, row.user_id, nowMs - AWAKE_WINDOW_MS));
+  if (asleep) return "quiet_hours";
   // اتقال كام النهارده بتوقيته، من غير الجرعات والمواعيد. فشل العدّ = مايمنعش.
   let sentToday = 0;
   try {
@@ -2259,7 +2280,8 @@ async function holdMoment(
   }
   // حالة البيت: فشل القراية = عادي (loadCircumstance مابيرميش).
   const circumstance = await loadCircumstance(sb, row.user_id, nowMs);
-  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet, critical);
+  // وصل هنا في ساعات الهدوء = تقيل أو صاحي أو بيتقال فيها أصلاً.
+  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet, critical || isQuietHourIn(hour, quiet) && AWAKE_OVERRIDES_QUIET.has(row.moment));
 }
 
 /**

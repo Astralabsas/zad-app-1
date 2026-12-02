@@ -70,7 +70,8 @@ function fakeDb(rows: Array<Record<string, unknown>>, rainHours: Array<[number, 
     const filters: Array<(r: Record<string, unknown>) => boolean> = [];
     const hits = () => (tables[table] ?? []).filter((r) => filters.every((f) => f(r)));
     const q: Record<string, unknown> = {
-      select: () => q, gte: () => q, or: () => q, order: () => q, in: () => q, is: () => q, not: () => q, lt: () => q,
+      select: () => q, or: () => q,
+      gte: (k: string, v: string) => { filters.push((r) => !(k in r) || String(r[k]) >= v); return q; }, order: () => q, in: () => q, is: () => q, not: () => q, lt: () => q,
       insert: () => Promise.resolve({ error: null }),
       eq: (k: string, v: unknown) => { filters.push((r) => !(k in r) || r[k] === v); return q; },
       like: (k: string, v: string) => { filters.push((r) => String(r[k] ?? "").startsWith(v.replace(/%$/, ""))); return q; },
@@ -87,7 +88,7 @@ function fakeDb(rows: Array<Record<string, unknown>>, rainHours: Array<[number, 
     return q;
   };
   // deno-lint-ignore no-explicit-any
-  return { sb: { from, rpc: () => Promise.resolve({ data: null, error: null }) } as any, updates };
+  return { tables, sb: { from, rpc: () => Promise.resolve({ data: null, error: null }) } as any, updates };
 }
 
 const PENDING = {
@@ -180,4 +181,19 @@ Deno.test("rain: no channel, checked every hour, writes one in-app row a day", a
     assert(updates.some((u) => u.status === "skipped" && u.error === "no channel (not composed)"));
   }
   assertEquals(keys, ["rain_soon:2026-11-15", "rain_soon:2026-11-15"]);
+});
+
+// E31-د: اللي لسه فاتح التطبيق أو بيكلّم زاد صاحي — نافذة نومه المتعلّمة مابتحبسش عنه المطر الخفيف.
+Deno.test("rain at night: someone active in the last half hour is awake and gets light rain; an old open is not", async () => {
+  for (const [table, row, sent] of [
+    ["zad_product_events", { user_id: "u1", name: "app_open", at: new Date(NIGHT - 10 * 60_000).toISOString() }, 1],
+    ["zad_chat_turns", { user_id: "u1", role: "user", created_at: new Date(NIGHT - 5 * 60_000).toISOString() }, 1],
+    ["zad_product_events", { user_id: "u1", name: "app_open", at: new Date(NIGHT - 2 * 3600_000).toISOString() }, 0],
+    ["zad_product_events", { user_id: "u2", name: "app_open", at: new Date(NIGHT - 10 * 60_000).toISOString() }, 0],
+  ] as const) {
+    const db = fakeDb([{ ...NIGHT_ROW }], [[3, 60, 0.6]]);
+    db.tables[table] = [row];
+    const { res } = await run(db.sb, NIGHT);
+    assertEquals(res.sent, sent, `${table} ${JSON.stringify(row)}`);
+  }
 });
