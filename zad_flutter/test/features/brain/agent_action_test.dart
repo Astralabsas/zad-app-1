@@ -159,6 +159,11 @@ void main() {
       UndoFailure.newerActionExists,
     );
     expect(UndoFailure.fromCode('already_undone'), UndoFailure.alreadyUndone);
+    expect(UndoFailure.fromCode('chore_completed'), UndoFailure.choreAnswered);
+    expect(
+      UndoFailure.fromCode('chore_already_answered'),
+      UndoFailure.choreAnswered,
+    );
     expect(
       UndoFailure.fromCode('action_never_applied'),
       UndoFailure.neverApplied,

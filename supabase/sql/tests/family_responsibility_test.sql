@@ -238,6 +238,35 @@ begin
   if exists (select 1 from public.family_chores where id = v_chore) then raise exception 'undo left the chore'; end if;
   if (select status from public.agent_actions where id = v_act) <> 'undone' then raise exception 'action not marked undone'; end if;
 end $$;
+-- مايتراجعش بعد رد المستلم، ولا بعد ما المهمة خلصت. والإسناد لنفسك بيتراجع.
+do $$
+declare r jsonb; v_chore uuid; v_act uuid;
+begin
+  r := public.zad_family_chore_assign('f0000000-0000-0000-0000-00000000000f', 'b0000000-0000-0000-0000-0000000000b1', 'مهمة اتردّ عليها', null, 5);
+  v_chore := (r ->> 'chore_id')::uuid;
+  select id into v_act from public.agent_actions where target_id = v_chore and tool_name = 'family_chore_assign';
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', false);
+  perform public.zad_family_chore_respond(v_chore, true, null);
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
+  r := public.zad_agent_undo(v_act);
+  if r ->> 'error' <> 'chore_already_answered' then raise exception 'undid an answered assign: %', r; end if;
+  if not exists (select 1 from public.family_chores where id = v_chore) then raise exception 'chore vanished'; end if;
+
+  r := public.zad_family_chore_assign('f0000000-0000-0000-0000-00000000000f', 'a0000000-0000-0000-0000-0000000000a1', 'مهمة لنفسي', null, 5);
+  v_chore := (r ->> 'chore_id')::uuid;
+  select id into v_act from public.agent_actions where target_id = v_chore and tool_name = 'family_chore_assign';
+  if (select response_status from public.family_chores where id = v_chore) <> 'accepted' then raise exception 'self assign not accepted'; end if;
+  if not (public.zad_agent_undo(v_act) ->> 'ok')::boolean then raise exception 'self assign could not be undone'; end if;
+
+  r := public.zad_family_chore_assign('f0000000-0000-0000-0000-00000000000f', 'a0000000-0000-0000-0000-0000000000a1', 'مهمة خلصت', null, 5);
+  v_chore := (r ->> 'chore_id')::uuid;
+  select id into v_act from public.agent_actions where target_id = v_chore and tool_name = 'family_chore_assign';
+  reset role;
+  update public.family_chores set is_completed = true where id = v_chore;
+  set role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', false);
+  if public.zad_agent_undo(v_act) ->> 'error' <> 'chore_completed' then raise exception 'undid a completed chore'; end if;
+end $$;
 -- تراجع الرد: سارة تتراجع عن قبولها فترجع pending.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', false);
 do $$

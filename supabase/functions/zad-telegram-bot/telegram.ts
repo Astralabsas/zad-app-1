@@ -377,6 +377,9 @@ export function undoReply(result: { ok?: boolean; error?: string } | null): stri
   if (result?.error === "newer_action_exists") {
     return "فيه تعديل أحدث على نفس الحاجة، فمارجعتش حاجة. ارجع في الأحدث الأول.";
   }
+  if (result?.error === "chore_already_answered" || result?.error === "chore_completed") {
+    return "المهمة دي اتردّ عليها أو خلصت، فمارجعتش حاجة.";
+  }
   return "معرفتش أرجّعه دلوقتي، ومفيش حاجة اتغيرت.";
 }
 

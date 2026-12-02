@@ -433,6 +433,25 @@ begin
     else format('t.%I = $2', v_owner_col)
   end;
 
+  -- إسناد مهمة (E27c): مايتراجعش بعد ما المستلم رد أو المهمة خلصت، عشان الإسناد مايتمسحش من تحت إيده.
+  -- الإسناد لنفسك (accepted من أول لحظة) بيتراجع طول ما المهمة ماخلصتش.
+  if v_act.target_table = 'family_chores' and v_act.tool_name = 'family_chore_assign' then
+    declare
+      v_chore public.family_chores%rowtype;
+      v_self boolean := (v_act.new_state ->> 'assigned_to') is not distinct from (v_act.new_state ->> 'assigned_by');
+    begin
+      select * into v_chore from public.family_chores where id = v_act.target_id;
+      if found then
+        if v_chore.is_completed then
+          return jsonb_build_object('ok', false, 'error', 'chore_completed');
+        end if;
+        if not v_self and (v_chore.response_status <> 'pending' or v_chore.responded_at is not null) then
+          return jsonb_build_object('ok', false, 'error', 'chore_already_answered');
+        end if;
+      end if;
+    end;
+  end if;
+
   select count(*) into v_newer from public.agent_actions
    where user_id = v_uid
      and target_table = v_act.target_table

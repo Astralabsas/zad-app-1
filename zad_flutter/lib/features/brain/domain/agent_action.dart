@@ -217,6 +217,9 @@ enum UndoFailure {
   /// The server has no way to restore it.
   notUndoable('ده مينفعش يترجع فيه'),
 
+  /// A chore assignment the assignee already answered, or that is done.
+  choreAnswered('المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها'),
+
   /// The row it wrote is gone.
   targetMissing('الحاجة دي اتمسحت أو مش موجودة دلوقتي'),
 
@@ -238,6 +241,7 @@ enum UndoFailure {
   static UndoFailure fromCode(String? code) => switch (code) {
     'newer_action_exists' => newerActionExists,
     'already_undone' => alreadyUndone,
+    'chore_already_answered' || 'chore_completed' => choreAnswered,
     'action_never_applied' => neverApplied,
     'action_not_undoable' ||
     'table_not_undoable' ||
