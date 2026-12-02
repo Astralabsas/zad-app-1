@@ -29,12 +29,19 @@ import 'package:zad/features/brain/presentation/brain_lab_screen.dart';
 import 'package:zad/features/family/data/family_report_pdf.dart';
 import 'package:zad/features/family/presentation/family_report_share.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
+import 'package:zad/features/recipes/application/chef_picks_providers.dart';
+import 'package:zad/features/recipes/application/recipes_controller.dart';
+import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/recipes_view.dart' as chef_ui;
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/member_scores_provider.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/pdf/pdf_text.dart' show monthlyReportFontAsset;
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
@@ -229,6 +236,78 @@ class _BrainWeek implements BrainWeekRemote {
     ],
   );
 }
+
+// The chef: a pantry with three things in it, and one answer from the chef.
+// Asking is a tap, so the fake never calls the server.
+class _Chef extends RecipesController {
+  new(this.initial);
+
+  final RecipesView initial;
+
+  @override
+  RecipesView build() => initial;
+
+  @override
+  Future<void> ask({bool fresh = false, bool week = false}) async {}
+
+  @override
+  Future<void> rate(Recipe recipe, {required bool liked}) async {}
+}
+
+class _Kitchen extends PantryController {
+  new(this.items);
+
+  final List<InventoryItem> items;
+
+  @override
+  PantryView build() => PantryView(items: items);
+
+  @override
+  Future<void> refresh({bool force = false}) async {}
+}
+
+InventoryItem _stock(String name, double qty) => InventoryItem(
+  id: name,
+  userId: 'user-1',
+  itemName: name,
+  quantity: qty,
+);
+
+final List<InventoryItem> _kitchen = <InventoryItem>[
+  _stock('بيض', 6),
+  _stock('طماطم', 3),
+  _stock('عدس', 1),
+];
+
+ChefSuggestions _chefAnswer(DateTime at) => ChefSuggestions(
+  text: 'عندك بيض وطماطم وعدس — ابدأ بالشكشوكة.',
+  fetchedAt: at,
+  pantrySignature: pantrySignature(_kitchen),
+  recipes: const <Recipe>[
+    Recipe(
+      name: 'شكشوكة',
+      prepMinutes: 15,
+      costEstimate: 20,
+      used: <String>['بيض', 'طماطم'],
+      steps: <String>['قطّع الطماطم', 'شوّحها', 'ضيف البيض', 'قدّم'],
+      fromInventory: true,
+      chefSecret: 'رشة سكر على الطماطم بتكسر الحموضة',
+    ),
+    Recipe(
+      name: 'شوربة عدس',
+      prepMinutes: 40,
+      costEstimate: 18,
+      used: <String>['عدس'],
+      steps: <String>['اغسل العدس', 'اسلقه', 'اخلطه', 'قدّم'],
+      fromInventory: true,
+    ),
+    Recipe(
+      name: 'مكرونة بالصلصة',
+      missing: <String>['مكرونة', 'جبنة'],
+      steps: <String>['اسلق', 'اعمل الصلصة', 'قلّب', 'قدّم'],
+    ),
+  ],
+);
 
 void main() {
   final harness = ShellHarness();
@@ -486,6 +565,59 @@ void main() {
       find.byType(RepaintBoundary).first,
       matchesGoldenFile('out/18_brain_lab.png'),
     );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
+    debugDisableShadows = true;
+  });
+
+  testWidgets('شيف زاد: المطبخ، الخطوات الثلاث، وأفكار من المخزن', (
+    tester,
+  ) async {
+    await loadZadFonts();
+    debugDisableShadows = false;
+    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.reset);
+    final root = harness.container('user-1');
+    addTearDown(root.dispose);
+    // The chef's recipes, pantry and picks are fakes. They sit on a child
+    // container, because the harness already overrides the pantry.
+    final chef = ProviderContainer(
+      parent: root,
+      overrides: [
+        recipesControllerProvider.overrideWith(
+          () => _Chef(RecipesView(suggestions: _chefAnswer(harness.now))),
+        ),
+        pantryControllerProvider.overrideWith(() => _Kitchen(_kitchen)),
+        chefPicksProvider.overrideWithValue(const []),
+        // No ad SDK in a test: the banner under the answer stays off.
+        adsAllowedProvider.overrideWithValue(false),
+      ],
+    );
+    addTearDown(chef.dispose);
+
+    Future<void> shot(String name) async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      await expectLater(
+        find.byType(RepaintBoundary).first,
+        matchesGoldenFile('out/$name.png'),
+      );
+    }
+
+    await tester.pumpWidget(
+      app(chef, const Scaffold(body: chef_ui.RecipesView())),
+    );
+    await shot('19_chef');
+
+    // The same page on the smallest phone the owner uses (360x640 at 3x):
+    // the journey strip must be on screen above the answer.
+    tester.view.physicalSize = const Size(1080, 1920);
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot('19b_chef_small_phone');
+
+    // Unmount and let timers drain so the test ends clean.
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
     debugDisableShadows = true;
