@@ -325,6 +325,18 @@ void main() {
       await shot('${n++}_$name');
     }
 
+    // «بيتي» on the smallest phone the owner uses (360x640) at text scale
+    // 1.3, where the scene, the strip and the chip row once covered the
+    // content: the content must start high and every chip must be in reach.
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot('12b_household_small_phone');
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pump(const Duration(milliseconds: 300));
+
     // Family with two people, then the member card of the admin.
     // The roster RPC must sit on the root container (the provider that reads
     // it is resolved there). The family override goes on a child, because the

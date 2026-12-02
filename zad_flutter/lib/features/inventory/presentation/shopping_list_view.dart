@@ -476,7 +476,9 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
       onRefresh: controller.refresh,
       // The add row docks in its own strip under the list (the thumb zone),
       // so it never covers a line.
-      dockHeight: 72,
+      // The field grows with the text size, so the strip does too.
+      dockHeight:
+          72 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
       overlay: Positioned(
         left: 0,
         right: 0,

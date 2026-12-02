@@ -12,13 +12,11 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/household/presentation/household_world_scene.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
-import 'package:zad/shared/worlds/world_scene.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the household on [section], as its own page — how Home's glance
@@ -56,6 +54,32 @@ class HouseholdScreen extends StatefulWidget {
 class _HouseholdScreenState extends State<HouseholdScreen> {
   late HouseholdSection _section = widget.initialSection;
 
+  // One key per chip, so the chosen one can be scrolled into view: on a
+  // narrow phone the row is wider than the screen and the last chip (the
+  // chef) sat past the edge, out of sight.
+  final Map<HouseholdSection, GlobalKey> _chipKeys =
+      <HouseholdSection, GlobalKey>{
+        for (final s in HouseholdSection.values) s: GlobalKey(),
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    _revealChip();
+  }
+
+  void _revealChip() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final ctx = _chipKeys[_section]?.currentContext;
+    if (!mounted || ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: 0.5,
+      duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+          ? Duration.zero
+          : const Duration(milliseconds: 250),
+    );
+  });
+
   /// Sections opened so far. Each one fetches when it first builds, so a
   /// section is built on first visit rather than all at once — opening
   /// the pantry should not also query every medicine's dose history.
@@ -63,10 +87,13 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
     widget.initialSection,
   };
 
-  void _open(HouseholdSection section) => setState(() {
-    _section = section;
-    _opened.add(section);
-  });
+  void _open(HouseholdSection section) {
+    setState(() {
+      _section = section;
+      _opened.add(section);
+    });
+    _revealChip();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,10 +113,9 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
           bottom: false,
           child: Column(
             children: <Widget>[
-              // The scene is decoration: a short window (split screen, a
-              // small phone) keeps the chips and the world instead.
-              if (MediaQuery.sizeOf(context).height >= 640)
-                const WorldSceneCanvas(scene: HouseholdWorldScene.new),
+              // No scene here: each section paints its own and scrolls it
+              // away, and a second fixed one on top of it pushed the content
+              // off a small phone (owner, 2026-12-02).
               const HouseViewStrip(),
               // The four sections are worlds of their own (each paints its
               // own scene and title), so this is only the way between them:
@@ -97,81 +123,84 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
               // household feeds that used to sit in the app bar.
               SizedBox(
                 height: 56,
-                child: ListView(
+                child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
                     horizontal: ZadSpacing.sm,
                     vertical: ZadSpacing.xs,
                   ),
-                  children: <Widget>[
-                    if (!widget.embedded)
-                      IconButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        tooltip: l.worldBack,
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                          foregroundColor: ZadColors.ink,
-                        ),
-                      ),
-                    for (final (section, world, label) in sections)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: ZadSpacing.sm,
-                        ),
-                        child: ChoiceChip(
-                          avatar: ZadArt.icon(world.art, size: 20),
-                          label: Text(label, maxLines: 1, softWrap: false),
-                          selected: _section == section,
-                          showCheckmark: false,
-                          selectedColor: world.color.withValues(alpha: 0.18),
-                          side: BorderSide(
-                            color: _section == section
-                                ? world.color
-                                : ZadColors.hairline,
-                            width: 1.5,
+                  child: Row(
+                    children: <Widget>[
+                      if (!widget.embedded)
+                        IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          tooltip: l.worldBack,
+                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                          style: IconButton.styleFrom(
+                            minimumSize: const Size(44, 44),
+                            foregroundColor: ZadColors.ink,
                           ),
-                          labelStyle: ZadType.labelLarge.copyWith(
-                            color: _section == section
-                                ? world.color
-                                : ZadColors.slate,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          shape: const StadiumBorder(),
-                          onSelected: (_) => _open(section),
                         ),
-                      ),
-                    for (final (world, label, open)
-                        in <(ZadWorld, String, OpenScreen)>[
-                          (
-                            ZadWorld.prices,
-                            l.householdPrices,
-                            ZadScreens.showPricesScreen,
+                      for (final (section, world, label) in sections)
+                        Padding(
+                          key: _chipKeys[section],
+                          padding: const EdgeInsetsDirectional.only(
+                            end: ZadSpacing.sm,
                           ),
-                          (
-                            ZadWorld.family,
-                            l.householdFamily,
-                            (c) => ZadScreens.showFamilyScreen(c),
+                          child: ChoiceChip(
+                            avatar: ZadArt.icon(world.art, size: 20),
+                            label: Text(label, maxLines: 1, softWrap: false),
+                            selected: _section == section,
+                            showCheckmark: false,
+                            selectedColor: world.color.withValues(alpha: 0.18),
+                            side: BorderSide(
+                              color: _section == section
+                                  ? world.color
+                                  : ZadColors.hairline,
+                              width: 1.5,
+                            ),
+                            labelStyle: ZadType.labelLarge.copyWith(
+                              color: _section == section
+                                  ? world.color
+                                  : ZadColors.slate,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            shape: const StadiumBorder(),
+                            onSelected: (_) => _open(section),
                           ),
-                        ])
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: ZadSpacing.sm,
                         ),
-                        child: ActionChip(
-                          avatar: ZadArt.icon(world.art, size: 20),
-                          label: Text(label, maxLines: 1, softWrap: false),
-                          labelStyle: ZadType.labelLarge.copyWith(
-                            color: world.color,
-                            fontWeight: FontWeight.w800,
+                      for (final (world, label, open)
+                          in <(ZadWorld, String, OpenScreen)>[
+                            (
+                              ZadWorld.prices,
+                              l.householdPrices,
+                              ZadScreens.showPricesScreen,
+                            ),
+                            (
+                              ZadWorld.family,
+                              l.householdFamily,
+                              (c) => ZadScreens.showFamilyScreen(c),
+                            ),
+                          ])
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            end: ZadSpacing.sm,
                           ),
-                          side: BorderSide(color: world.color, width: 1.5),
-                          backgroundColor: ZadColors.surface,
-                          shape: const StadiumBorder(),
-                          onPressed: () => unawaited(open(context)),
+                          child: ActionChip(
+                            avatar: ZadArt.icon(world.art, size: 20),
+                            label: Text(label, maxLines: 1, softWrap: false),
+                            labelStyle: ZadType.labelLarge.copyWith(
+                              color: world.color,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            side: BorderSide(color: world.color, width: 1.5),
+                            backgroundColor: ZadColors.surface,
+                            shape: const StadiumBorder(),
+                            onPressed: () => unawaited(open(context)),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Expanded(
