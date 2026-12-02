@@ -461,8 +461,10 @@ void main() {
     expect(find.byType(ZadBalanceCard), findsOneWidget);
     // The cached number, marked "≈" because the offline refresh never
     // confirmed it — present either way, and never waited for.
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
-    expect(find.text('المتاح في دورة الراتب'), findsOneWidget);
+    // The big number is the balance; what is free to spend sits under it.
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
+    expect(find.text('رصيدك الحالي'), findsOneWidget);
+    expect(find.text('المتاح للصرف الحر 3,620.5 ج.م'), findsOneWidget);
   });
 
   testWidgets(
@@ -875,7 +877,7 @@ void main() {
 
     await pumpHome(tester, container);
 
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
     expect(find.text('≈ 0'), findsNothing);
     expect(find.text('0'), findsNothing);
   });
@@ -893,7 +895,7 @@ void main() {
     // The number is still there. A failed refresh is a reason to say it is not
     // confirmed, never a reason to replace it with an error — so it reads
     // "≈", as Kotlin's unconfirmed figure does.
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
     expect(container.read(budgetControllerProvider).isStale, isTrue);
   });
 

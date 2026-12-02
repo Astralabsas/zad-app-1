@@ -1223,5 +1223,10 @@
   "profileScoreNone": "ما فيه شي يتحسب للحين. أول مهمة تبدأ الإنجاز.",
   "familyAddResponsible": "لما يدخل بالكود، بتتسجّل أنت اللي دعيته وتصير مسؤول عنه، ونوعه وعمره بينحفظون معاه تلقائي.",
   "familyAddBirthYearBad": "السنة هذي مو صحيحة. اكتب أربع أرقام مثل 2012.",
-  "undoChoreAnswered": "المهمة هذي تم الرد عليها أو انتهت، فما تنفع ترجع فيها."
+  "undoChoreAnswered": "المهمة هذي تم الرد عليها أو انتهت، فما تنفع ترجع فيها.",
+  "balanceCardOwnLabel": "رصيدك الحالي",
+  "balanceCardFreeLine": "المتاح للصرف الحر {free} {currency}",
+  "monthlyLimitSpentCounted": "المصروف المحسوب في الرصيد · {amount}",
+  "monthlyLimitCycleTransactions": "معاملات الدورة",
+  "balanceCardSemantics": "رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم"
 }

@@ -9262,6 +9262,32 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get agentToolFamilyChorePlanApply => 'توزيع مهام العيلة';
+
+  @override
+  String get balanceCardOwnLabel => 'رصيدك الحالي';
+
+  @override
+  String balanceCardFreeLine(String free, String currency) {
+    return 'المتاح للصرف الحر $free $currency';
+  }
+
+  @override
+  String monthlyLimitSpentCounted(String amount) {
+    return 'المصروف المحسوب في الرصيد · $amount';
+  }
+
+  @override
+  String get monthlyLimitCycleTransactions => 'معاملات الدورة';
+
+  @override
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  ) {
+    return 'رصيدك $balance $currency، المتاح للصرف الحر $free $currency، باقي $days يوم';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -13232,4 +13258,30 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get brainLabChoreBody =>
       'زاد يقترح توزيع المهام المفتوحة حسب وقت كل فرد وذوقه. أنت اللي تقرر.';
+
+  @override
+  String get balanceCardOwnLabel => 'رصيدك الحالي';
+
+  @override
+  String balanceCardFreeLine(String free, String currency) {
+    return 'المتاح للصرف الحر $free $currency';
+  }
+
+  @override
+  String monthlyLimitSpentCounted(String amount) {
+    return 'المصروف المحسوب في الرصيد · $amount';
+  }
+
+  @override
+  String get monthlyLimitCycleTransactions => 'معاملات الدورة';
+
+  @override
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  ) {
+    return 'رصيدك $balance $currency، المتاح للصرف الحر $free $currency، باقي $days يوم';
+  }
 }

@@ -399,6 +399,7 @@ class _Budget extends ConsumerWidget {
             minOpacity: 1,
             child: ZadBalanceCard(
               spendable: spendable,
+              balance: view.balance,
               spent: snapshot.spent,
               openingBalance: snapshot.openingBalance,
               committed: snapshot.committed,

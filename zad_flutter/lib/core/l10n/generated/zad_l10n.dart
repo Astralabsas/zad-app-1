@@ -15415,6 +15415,41 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'توزيع مهام العيلة'**
   String get agentToolFamilyChorePlanApply;
+
+  /// No description provided for @balanceCardOwnLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك الحالي'**
+  String get balanceCardOwnLabel;
+
+  /// No description provided for @balanceCardFreeLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح للصرف الحر {free} {currency}'**
+  String balanceCardFreeLine(String free, String currency);
+
+  /// No description provided for @monthlyLimitSpentCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف المحسوب في الرصيد · {amount}'**
+  String monthlyLimitSpentCounted(String amount);
+
+  /// No description provided for @monthlyLimitCycleTransactions.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاملات الدورة'**
+  String get monthlyLimitCycleTransactions;
+
+  /// No description provided for @balanceCardSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  );
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

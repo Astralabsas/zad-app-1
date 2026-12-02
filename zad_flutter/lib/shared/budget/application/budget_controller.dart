@@ -52,6 +52,12 @@ class BudgetView {
     return base == null ? null : base - pendingSpend;
   }
 
+  /// The actual balance (the server's `remaining`), queued spending off.
+  double? get balance {
+    final base = snapshot?.remaining;
+    return base == null ? null : base - pendingSpend;
+  }
+
   /// A copy with the given fields replaced.
   BudgetView copyWith({
     BudgetSnapshot? snapshot,

@@ -9407,4 +9407,30 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get agentToolFamilyChorePlanApply => 'Family chore split';
+
+  @override
+  String get balanceCardOwnLabel => 'Your balance now';
+
+  @override
+  String balanceCardFreeLine(String free, String currency) {
+    return 'Free to spend $free $currency';
+  }
+
+  @override
+  String monthlyLimitSpentCounted(String amount) {
+    return 'Spent, counted in the balance · $amount';
+  }
+
+  @override
+  String get monthlyLimitCycleTransactions => 'This cycle\'s transactions';
+
+  @override
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  ) {
+    return 'Your balance $balance $currency, free to spend $free $currency, $days days left';
+  }
 }

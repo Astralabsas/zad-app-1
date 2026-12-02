@@ -3849,5 +3849,13 @@
   "brainLabChoreApply": "Apply the split",
   "brainLabChoreApplied": "Applied. If you change your mind, find it under \"Decisions you can undo\" above.",
   "brainLabChoreNoFamily": "The split is for a family. Add members from My family first.",
-  "agentToolFamilyChorePlanApply": "Family chore split"
+  "agentToolFamilyChorePlanApply": "Family chore split",
+  "balanceCardOwnLabel": "Your balance now",
+  "balanceCardFreeLine": "Free to spend {free} {currency}",
+  "@balanceCardFreeLine": {"placeholders": {"free": {"type": "String"}, "currency": {"type": "String"}}},
+  "monthlyLimitSpentCounted": "Spent, counted in the balance · {amount}",
+  "@monthlyLimitSpentCounted": {"placeholders": {"amount": {"type": "String"}}},
+  "monthlyLimitCycleTransactions": "This cycle's transactions",
+  "balanceCardSemantics": "Your balance {balance} {currency}, free to spend {free} {currency}, {days} days left",
+  "@balanceCardSemantics": {"placeholders": {"balance": {"type": "String"}, "free": {"type": "String"}, "currency": {"type": "String"}, "days": {"type": "int"}}}
 }

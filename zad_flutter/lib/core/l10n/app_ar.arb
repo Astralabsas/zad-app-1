@@ -8256,5 +8256,13 @@
   "brainLabChoreApply": "طبّق التوزيع",
   "brainLabChoreApplied": "اتطبّق. لو غيّرت رأيك هتلاقيه في «قرارات تقدر ترجع فيها» فوق.",
   "brainLabChoreNoFamily": "التوزيع للعيلة. ضيف أفراد الأول من عيلتي.",
-  "agentToolFamilyChorePlanApply": "توزيع مهام العيلة"
+  "agentToolFamilyChorePlanApply": "توزيع مهام العيلة",
+  "balanceCardOwnLabel": "رصيدك الحالي",
+  "balanceCardFreeLine": "المتاح للصرف الحر {free} {currency}",
+  "@balanceCardFreeLine": {"placeholders": {"free": {"type": "String"}, "currency": {"type": "String"}}},
+  "monthlyLimitSpentCounted": "المصروف المحسوب في الرصيد · {amount}",
+  "@monthlyLimitSpentCounted": {"placeholders": {"amount": {"type": "String"}}},
+  "monthlyLimitCycleTransactions": "معاملات الدورة",
+  "balanceCardSemantics": "رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم",
+  "@balanceCardSemantics": {"placeholders": {"balance": {"type": "String"}, "free": {"type": "String"}, "currency": {"type": "String"}, "days": {"type": "int"}}}
 }
