@@ -1,6 +1,7 @@
 // One ad with every photo scan (owner, 15/11): while the AI reads the
 // photograph on the camera screen there is one inline ad under the status;
-// before the photo and once the reading is back there is none.
+// before the photo and once the reading is back there is no wait ad, only the
+// idle one under the buttons (owner 2/12, never on the medicine scanner).
 
 import 'dart:async';
 import 'dart:convert';
@@ -14,6 +15,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/scan/presentation/camera_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
@@ -126,5 +128,27 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ZadAiWaitAd), findsNothing);
+  });
+
+  testWidgets('one ad under the buttons while idle, none while reading', (
+    tester,
+  ) async {
+    final scanner = await open(tester, CameraMode.inventory);
+    expect(find.byType(ZadInlineAd), findsOneWidget);
+
+    await tester.tap(find.text('   مسح المخزون'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(ZadInlineAd), findsNothing);
+
+    scanner.gate.complete();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(ZadInlineAd), findsOneWidget);
+  });
+
+  testWidgets('the medicine scanner has no idle ad', (tester) async {
+    await open(tester, CameraMode.pharmacy);
+    expect(find.byType(ZadInlineAd), findsNothing);
   });
 }
