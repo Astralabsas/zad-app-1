@@ -9,6 +9,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { codeStoreKey } from "./dealCodes.ts";
 import { isGroceryTerm } from "../_shared/groceryLexicon.ts";
 import { offerValue } from "../_shared/or/offerValue.ts";
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
 import { itemKey } from "./shared.ts";
 import { customerCity, dealCountry, dealsForCity, runningOutNames } from "./tasteDeals.ts";
@@ -368,7 +369,8 @@ export async function findChatDeals(
     .then((r) => r, () => ({ data: null }));
   if (error) return "مقدرتش أقرا العروض دلوقتي — قول للعميل كده بصراحة.";
   const pausedKinds = new Set(((paused ?? []) as Array<{ source_kind: string }>).map((r) => r.source_kind));
-  const rows = dealsForCity((deals ?? []) as ChatDealRow[], city).filter((d) => !pausedKinds.has(d.source_kind));
+  const fresh = ((deals ?? []) as ChatDealRow[]).filter((d) => acceptStoredDeal(d, new Date(now)));
+  const rows = dealsForCity(fresh, city).filter((d) => !pausedKinds.has(d.source_kind));
   const found = matchChatDeals(rows, (codes ?? []) as ChatCodeRow[], store, item);
   // SHEIN للخليج بس (المالك ١١/١١): السعودية والإمارات؛ مصر على أمازون.
   // ٢٩/١١: لكل الدول. الخليج بيتقيّد على عروض بلده، وباقي الدول (مصر…) على لينك اللوحة العالمي.

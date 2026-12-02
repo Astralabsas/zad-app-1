@@ -47,6 +47,7 @@ async function callerCountry(req: Request, userId: unknown): Promise<string | nu
 }
 import { googleNearbyAny, googlePlacesKeys } from "./googlePlaces.ts";
 import { dealRelevance, loadAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
+import { acceptOffer, acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { cseCaps, type SearchPurpose, takeCse } from "./cseBudget.ts";
 import { DEAL_SEARCH_CACHE_MS, dealSearchCacheKey, refused, SOURCE_REST_MS, withoutResting } from "./sourcePool.ts";
 import { tiktokDealHits, tiktokDealsPrompt, tiktokQuery, withPriceFromPercent } from "./tiktokDeals.ts";
@@ -1557,8 +1558,13 @@ async function dealsFromWebSearch(
 ): Promise<{ deals: ReturnType<typeof readDeals>; sources: string[] } | null> {
   const perItem = await Promise.all(items.map((item) => webSearchSnippets(dealQuery(item, location), 4, country, undefined, "deals")));
   const seen = new Set<string>();
-  const hits = perItem.flat().filter((h) => !seen.has(h.url) && seen.add(h.url)).slice(0, 16);
-  if (hits.length === 0) return null;
+  const found = perItem.flat().filter((h) => !seen.has(h.url) && seen.add(h.url));
+  if (found.length === 0) return null;
+  // البحث الحي مابيرجعش تاريخ صلاحية، فالمصدر لازم يبقى محل أو تطبيق معروف وطازة (dealFreshness.ts). لقينا نتايج
+  // ومفيش منها ينفع = إجابة فاضية، مش null: null بيودّي للبحث اللي بعده من غير البوابة دي.
+  const now = new Date();
+  const hits = found.filter((h) => acceptOffer({ texts: [h.title, h.snippet], url: h.url, published: h.published }, now)).slice(0, 16);
+  if (hits.length === 0) return { deals: [], sources: [] };
   const { system, user } = dealsFromHitsPrompt(items, location, hits);
   const parsed = await callJsonModel(system, user, 1200, "routine");
   if (parsed === null) return null;
@@ -2410,9 +2416,9 @@ async function handle(req: Request): Promise<Response> {
               const names = ((stores ?? []) as Array<{ store: string }>).map((r) => r.store);
               if (names.length) {
                 const { data: dealRows } = await supabase.from("zad_deals")
-                  .select("store,item_name,price,price_before,currency,city,source_url").eq("country", dealCountry).in("store", names)
+                  .select("store,item_name,price,price_before,currency,city,source_kind,source_url,valid_until").eq("country", dealCountry).in("store", names)
                   .gt("expires_at", new Date().toISOString()).limit(200);
-                liveDeals = rankByRelevance(chefDeals((dealRows ?? []) as ChefDealRow[], String((place as { city?: string } | null)?.city ?? "")), affinity);
+                liveDeals = rankByRelevance(chefDeals(((dealRows ?? []) as Array<ChefDealRow & { source_kind: string; valid_until: string | null }>).filter((d) => acceptStoredDeal(d, new Date())), String((place as { city?: string } | null)?.city ?? "")), affinity);
               }
             }
           } catch (e) {
@@ -3423,7 +3429,7 @@ async function handle(req: Request): Promise<Response> {
           if (!answer.ok || !answer.content) continue;
           read++;
           const parsed = fillMarketCurrency((() => { try { return JSON.parse(answer.content!); } catch { return null; } })(), currency);
-          const videoDeals = readStoreDeals(parsed, [{ title: video.title, url: video.url, snippet: "" }], currency, new Date());
+          const videoDeals = readStoreDeals(parsed, [{ title: video.title, url: video.url, snippet: "", published: video.published_at }], currency, new Date());
           const videoCodes = readDealCodes(parsed, video.url, new Date());
           if (videoDeals.length === 0 && videoCodes.length === 0) logEmptyDealRead("youtube", store, video.title, answer.content, parsed);
           deals.push(...videoDeals);
@@ -3520,7 +3526,7 @@ async function handle(req: Request): Promise<Response> {
           read++;
           const raw = (() => { try { return JSON.parse(answer.content!); } catch { return null; } })();
           const parsed = fillMarketCurrency(withPriceFromPercent(raw), currency);
-          deals.push(...readStoreDeals(parsed, [hit], currency, new Date()));
+          deals.push(...readStoreDeals(parsed, [{ ...hit, published: tiktokPostedAt(hit.url) ?? undefined }], currency, new Date()));
           codes.push(...readDealCodes(parsed, hit.url, new Date()));
           // From the video's own id: a pick older than two weeks is no longer a trend.
           const pick = readSocialPick(raw, hit.url, tiktokPostedAt(hit.url));
@@ -3594,7 +3600,7 @@ async function handle(req: Request): Promise<Response> {
           if (!answer.ok || !answer.content) continue;
           read++;
           const parsed = fillMarketCurrency((() => { try { return JSON.parse(answer.content!); } catch { return null; } })(), currency);
-          const postDeals = readStoreDeals(parsed, [{ title: post.caption.slice(0, 120), url: post.permalink, snippet: "" }], currency, new Date());
+          const postDeals = readStoreDeals(parsed, [{ title: post.caption.slice(0, 120), url: post.permalink, snippet: "", published: post.timestamp ?? undefined, official: via === "account" }], currency, new Date());
           const postCodes = readDealCodes(parsed, post.permalink, new Date());
           const pick = readSocialPick(parsed, post.permalink, post.timestamp, post.likes);
           // The store's own account was vetted for followers; a hashtag post needs its own likes.
@@ -3719,7 +3725,7 @@ async function handle(req: Request): Promise<Response> {
         // عملة النشرة الرسمية معروفة من الموقع نفسه: أول قراية حية (٧/١١، نشرة جدة) رجّعت صفر بعد الفلترة، والريال
         // مكتوب في النشرات برموز مالهاش حصر (⃁ الجديد، ﷼، SR، ر.س). فكل عرض بياخد عملة الموقع.
         const raw = officialFlyerDeals(parsed).map((d) => ({ ...d, currency: site.currency }));
-        const deals = readStoreDeals({ deals: raw }, [{ title: `نشرة ${site.store}: ${label}`, url: pdfUrl, snippet: "" }], site.currency, now);
+        const deals = readStoreDeals({ deals: raw }, [{ title: `نشرة ${site.store}: ${label}`, url: pdfUrl, snippet: "", official: true }], site.currency, now);
         if (raw.length > 0 && deals.length === 0) console.warn("[official_flyers] every deal dropped:", JSON.stringify(raw.slice(0, 3)));
         return jsonResponse({ ok: true, store: site.store, country: site.country, currency: site.currency, raw: raw.length, deals, source: "flyer", kind: isImage ? "image" : "pdf" });
       }
@@ -3776,7 +3782,7 @@ async function handle(req: Request): Promise<Response> {
         });
         if (!answer.ok || !answer.content) return jsonResponse({ ok: false, reason: "no_model" });
         const parsed = (() => { try { return JSON.parse(answer.content!); } catch { return null; } })();
-        const deals = readStoreDeals(parsed, [{ title: `نشرة ${store}`, url: imageUrl, snippet: "" }], currency, new Date());
+        const deals = readStoreDeals(parsed, [{ title: `نشرة ${store}`, url: imageUrl, snippet: "", official: true }], currency, new Date());
         return jsonResponse({ ok: true, deals, source: "flyer" });
       }
 

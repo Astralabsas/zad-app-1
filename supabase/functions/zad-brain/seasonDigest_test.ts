@@ -208,3 +208,16 @@ Deno.test("ownOffersOpenedBy: a tap on a store's card opens his live, unopened o
   assertEquals(ownOffersOpenedBy(rows, "", now), []);
   assertEquals(ownOffersOpenedBy(rows, "Carrefour", now), []);
 });
+
+Deno.test("«need» only for what is on the list or running out; a restaurant meal is not the grocery item", () => {
+  const kfc = row({ store: "كنتاكي", item_name: "بطاطس زنجر", price: 13, price_before: null, source_kind: "search" });
+  const potato = row({ item_name: "بطاطس 1 كيلو", price: 13, price_before: null });
+  const tags = { listed: ["بطاطس"], restaurants: ["كنتاكي"] };
+  assertEquals(pickDigest([kfc], ["بطاطس"], [], [], new Set(), 4, tags), []);
+  assertEquals(pickDigest([{ ...kfc, price_before: 30 }], ["بطاطس"], [], ["بطاطس"], new Set(), 4, tags), [], "nor a fire deal");
+  assertEquals(pickDigest([potato], ["بطاطس"], [], [], new Set(), 4, tags).map((c) => c.why), ["need"]);
+  // احتياج مش في القايمة ولا قرّب يخلص (نية وموسم مع بعض) مابيتقالش عليه «من قايمتك».
+  assertEquals(pickDigest([potato], ["بطاطس"], [], [], new Set(), 4, { listed: [], wants: ["بطاطس"], season: ["بطاطس"] }).map((c) => c.why), ["want"]);
+  assertEquals(pickDigest([potato], ["بطاطس"], [], [], new Set(), 4, { listed: [] }), []);
+  assertEquals(pickHomeDeals({ broke: true, needs: ["بطاطس"], listed: ["بطاطس"], restaurants: ["كنتاكي"], favorites: [], bought: [], deals: [kfc], codes: [] }).cards, []);
+});

@@ -16,6 +16,7 @@ import { asinOf, withDealLink } from "./dealLink.ts";
 import { countryNameAr, type DealHere, itemKey, sameStore, travelContext } from "./shared.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { meaningfulWords, offerMatchesNeed, stapleGroup, stapleHead } from "./productIdentity.ts";
 import { MAX_INTENT_ITEMS, openIntents } from "./purchaseIntent.ts";
 import { haversineKm, type Trip, tripCost, tripEatsSaving, usableFuel } from "./tripCost.ts";
@@ -828,7 +829,9 @@ export async function loadTasteDeal(sb: SupabaseClient, userId: string, now = Da
     // فشل قراية البوابة = من غير إيقاف (العرض لسه بمصدره وتاريخه و«ممكن يكون خلص»).
     if (pausedErr) console.warn("[taste_deal] paused sources read failed:", pausedErr.message);
     const paused = new Set(((pausedRows ?? []) as Array<{ source_kind: string }>).map((r) => r.source_kind));
-    const stored = withoutPausedSources(dealsForCity(storedAll as Array<StoredDealRow & { city?: string | null }> | null, await cityRead), paused);
+    // البوابة قبل المدينة: صف مدينته المرفوض مايخفيش صف البلد السليم.
+    const fresh = ((storedAll ?? []) as Array<StoredDealRow & { city?: string | null }>).filter((r) => acceptStoredDeal(r, new Date(now)));
+    const stored = withoutPausedSources(dealsForCity(fresh, await cityRead), paused);
     // النية الأول: عرض على حاجة قال إنه عايزها يغلب محله المعتاد على حاجة من القايمة.
     const pick = (raw: unknown): TasteDeal | null => {
       const wanted = wants.length ? pickDeal(raw, wants, favorites, skip, nearby, false, brands, stockable, runningOut) : null;

@@ -68,7 +68,7 @@ Deno.test("only deals with an item, a store and a positive price are kept", () =
 // ── store_deals (ZAD_PLAN 4.3) ──────────────────────────────────────────────
 
 const storeHits = [
-  { title: "عروض كيو", url: "https://example.sa/q-offers", snippet: "زيت عافية ١.٥ لتر 21.95 ريال بدل 27.50" },
+  { title: "عروض كيو", url: "https://www.nahdionline.com/q-offers", snippet: "زيت عافية ١.٥ لتر 21.95 ريال بدل 27.50" },
   { title: "منتدى", url: "http://insecure.example/x", snippet: "رز 40 ريال" },
 ];
 const oct26 = new Date("2026-10-26T04:00:00Z");
@@ -82,7 +82,7 @@ Deno.test("store deals: each offer carries the https result it was read from", (
     ],
   }, storeHits, "SAR", oct26);
   assertEquals(deals.length, 1);
-  assertEquals(deals[0].source_url, "https://example.sa/q-offers");
+  assertEquals(deals[0].source_url, "https://www.nahdionline.com/q-offers");
   assertEquals(deals[0].price_before, 27.5);
   assertEquals(deals[0].valid_until, "2026-10-31T23:59:59.000Z");
 });
@@ -215,7 +215,7 @@ Deno.test("a video naming another country is not read for this one (Carrefour Mo
 });
 
 Deno.test("a post with no spelled currency keeps its deal; another country's is still refused (8/11)", () => {
-  const hit = [{ title: "بوست", url: "https://www.instagram.com/p/x/", snippet: "" }];
+  const hit = [{ title: "بوست", url: "https://www.instagram.com/p/x/", snippet: "", official: true }];
   const now = new Date("2026-11-08T00:00:00Z");
   const read = (currency: string) =>
     readStoreDeals(fillMarketCurrency({ deals: [{ item: "وجبة دجاج", price: 39, currency, source: 1 }] }, "SAR"), hit, "SAR", now).length;
@@ -232,7 +232,7 @@ Deno.test("social prompts take any written price but still forbid guessing", () 
 });
 
 Deno.test("a monthly instalment is never stored as a price (8/11)", () => {
-  const hit = [{ title: "بوست", url: "https://www.instagram.com/p/x/", snippet: "" }];
+  const hit = [{ title: "بوست", url: "https://www.instagram.com/p/x/", snippet: "", official: true }];
   const now = new Date("2026-11-08T00:00:00Z");
   const names = (item: string) => readStoreDeals({ deals: [{ item, price: 299.75, currency: "QAR", source: 1 }] }, hit, "QAR", now).length;
   assertEquals(names("Hisense UHD TV 75 (installment offer)"), 0);
