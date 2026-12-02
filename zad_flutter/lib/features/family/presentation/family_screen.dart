@@ -26,6 +26,7 @@ import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_lounge_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
+import 'package:zad/features/family/presentation/family_stock_card.dart';
 import 'package:zad/features/family/presentation/family_stories.dart';
 import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -481,6 +482,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
               ),
             ),
           ),
+          const SliverToBoxAdapter(child: FamilyStockCard()),
           if (me != null)
             SliverToBoxAdapter(
               child: FamilyChatCard(

@@ -9548,6 +9548,77 @@ class ZadL10nAr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get familyStockTitle => 'مخزن البيت';
+
+  @override
+  String get familyStockItems => 'أصناف في المخزن';
+
+  @override
+  String get familyStockLow => 'قربت تخلص';
+
+  @override
+  String get familyStockOut => 'خلصت';
+
+  @override
+  String get familyStockExpiring => 'تنتهي خلال أسبوع';
+
+  @override
+  String get familyStockLowListTitle => 'الأقرب للخلاص';
+
+  @override
+  String get familyStockByMember => 'عند مين';
+
+  @override
+  String get familyStockEmpty =>
+      'المخزن لسه فاضي. أول ما حد في البيت يضيف صنف هتلاقيه هنا.';
+
+  @override
+  String get remoteMemberTitle => 'من بعيد';
+
+  @override
+  String get remoteStockTitle => 'مخزنه';
+
+  @override
+  String get remoteStockEmpty => 'مفيش أصناف مسجلة عنده لسه.';
+
+  @override
+  String get remoteMedicinesTitle => 'أدويته';
+
+  @override
+  String get remoteSpendingTitle => 'صرفه آخر ٣٠ يوم';
+
+  @override
+  String get remoteLockedMedicines => 'أدويته محتاجة موافقته قبل ما تظهر ليك.';
+
+  @override
+  String get remoteLockedSpending => 'صرفه محتاج موافقته قبل ما يظهر ليك.';
+
+  @override
+  String familyStockMemberLine(int items, int low) {
+    return '$items صنف، منها $low قربت تخلص';
+  }
+
+  @override
+  String familyStockLowItem(String name, int qty) {
+    return '$name: باقي $qty';
+  }
+
+  @override
+  String remoteMedicinesLine(int active, int missed) {
+    return '$active دوا شغّال، $missed جرعة فاتت الأسبوع ده';
+  }
+
+  @override
+  String remoteMedicinesLowLine(int count) {
+    return '$count دوا قارب على الخلاص';
+  }
+
+  @override
+  String remoteStockLine(int items, int low) {
+    return '$items صنف، منها $low قربت تخلص';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -13685,4 +13756,75 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get stockSignalsBillNoLastYear =>
       'ما فيه فاتورة من نفس الشهر السنة الماضية نقارن فيها.';
+
+  @override
+  String get familyStockTitle => 'مخزن البيت';
+
+  @override
+  String get familyStockItems => 'أصناف في المخزون';
+
+  @override
+  String get familyStockLow => 'قاربت تخلص';
+
+  @override
+  String get familyStockOut => 'خلصت';
+
+  @override
+  String get familyStockExpiring => 'تنتهي خلال أسبوع';
+
+  @override
+  String get familyStockLowListTitle => 'الأقرب للخلاص';
+
+  @override
+  String get familyStockByMember => 'عند من';
+
+  @override
+  String get familyStockEmpty =>
+      'المخزون فاضي حالياً. أول ما أحد في البيت يضيف صنفاً بتلقاه هنا.';
+
+  @override
+  String get remoteMemberTitle => 'من بعيد';
+
+  @override
+  String get remoteStockTitle => 'مخزنه';
+
+  @override
+  String get remoteStockEmpty => 'ما فيه أصناف مسجلة عنده للحين.';
+
+  @override
+  String get remoteMedicinesTitle => 'أدويته';
+
+  @override
+  String get remoteSpendingTitle => 'صرفه آخر ٣٠ يوم';
+
+  @override
+  String get remoteLockedMedicines => 'أدويته تحتاج موافقته قبل ما تظهر لك.';
+
+  @override
+  String get remoteLockedSpending => 'صرفه يحتاج موافقته قبل ما يظهر لك.';
+
+  @override
+  String familyStockMemberLine(int items, int low) {
+    return '$items صنف، منها $low قاربت تخلص';
+  }
+
+  @override
+  String familyStockLowItem(String name, int qty) {
+    return '$name: باقي $qty';
+  }
+
+  @override
+  String remoteMedicinesLine(int active, int missed) {
+    return '$active دوا شغّال، $missed جرعة فاتت هذا الأسبوع';
+  }
+
+  @override
+  String remoteMedicinesLowLine(int count) {
+    return '$count دوا قارب على الخلاص';
+  }
+
+  @override
+  String remoteStockLine(int items, int low) {
+    return '$items صنف، منها $low قاربت تخلص';
+  }
 }

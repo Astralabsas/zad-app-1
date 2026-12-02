@@ -9695,4 +9695,77 @@ class ZadL10nEn extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get familyStockTitle => 'Household stock';
+
+  @override
+  String get familyStockItems => 'Items in stock';
+
+  @override
+  String get familyStockLow => 'Running low';
+
+  @override
+  String get familyStockOut => 'Finished';
+
+  @override
+  String get familyStockExpiring => 'Expire within a week';
+
+  @override
+  String get familyStockLowListTitle => 'Closest to running out';
+
+  @override
+  String get familyStockByMember => 'Who holds what';
+
+  @override
+  String get familyStockEmpty =>
+      'The stock is still empty. The first item anyone at home adds will show here.';
+
+  @override
+  String get remoteMemberTitle => 'From afar';
+
+  @override
+  String get remoteStockTitle => 'Their stock';
+
+  @override
+  String get remoteStockEmpty => 'No items recorded on their side yet.';
+
+  @override
+  String get remoteMedicinesTitle => 'Their medicines';
+
+  @override
+  String get remoteSpendingTitle => 'Their spending, last 30 days';
+
+  @override
+  String get remoteLockedMedicines =>
+      'Their medicines need their consent before you can see them.';
+
+  @override
+  String get remoteLockedSpending =>
+      'Their spending needs their consent before you can see it.';
+
+  @override
+  String familyStockMemberLine(int items, int low) {
+    return '$items items, $low running low';
+  }
+
+  @override
+  String familyStockLowItem(String name, int qty) {
+    return '$name: $qty left';
+  }
+
+  @override
+  String remoteMedicinesLine(int active, int missed) {
+    return '$active medicines in use, $missed doses missed this week';
+  }
+
+  @override
+  String remoteMedicinesLowLine(int count) {
+    return '$count medicines nearly finished';
+  }
+
+  @override
+  String remoteStockLine(int items, int low) {
+    return '$items items, $low running low';
+  }
 }

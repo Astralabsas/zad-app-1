@@ -24,6 +24,7 @@ import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_report_share.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/features/family/presentation/family_stock_card.dart';
 import 'package:zad/features/family/presentation/family_tabs.dart'
     show SpendLimitBar, familyTreeArt;
 import 'package:zad/features/family/presentation/member_responsibility.dart';
@@ -151,6 +152,10 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
               score: score,
             ),
           ),
+          if (!isMe && member.userId.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            RemoteMemberCard(userId: member.userId),
+          ],
           const SizedBox(height: ZadSpacing.md),
           Row(
             children: <Widget>[

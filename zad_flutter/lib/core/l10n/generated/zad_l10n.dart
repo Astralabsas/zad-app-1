@@ -15857,6 +15857,126 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{طبق واحد جاهز من مخزنك} =2{طبقان جاهزان من مخزنك} few{{count} أطباق جاهزة من مخزنك} other{{count} طبقاً جاهزاً من مخزنك}}'**
   String chefCookNowCount(int count);
+
+  /// Family screen: title of the household stock card (for the father).
+  ///
+  /// In ar, this message translates to:
+  /// **'مخزن البيت'**
+  String get familyStockTitle;
+
+  /// Stock card: all items.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصناف في المخزن'**
+  String get familyStockItems;
+
+  /// Stock card: items almost finished.
+  ///
+  /// In ar, this message translates to:
+  /// **'قربت تخلص'**
+  String get familyStockLow;
+
+  /// Stock card: items at zero.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get familyStockOut;
+
+  /// Stock card: items expiring in 7 days.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي خلال أسبوع'**
+  String get familyStockExpiring;
+
+  /// Stock card: heading of the low items list.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقرب للخلاص'**
+  String get familyStockLowListTitle;
+
+  /// Stock card: heading of the per-member split.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند مين'**
+  String get familyStockByMember;
+
+  /// Stock card: real empty state.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن لسه فاضي. أول ما حد في البيت يضيف صنف هتلاقيه هنا.'**
+  String get familyStockEmpty;
+
+  /// Member profile: card title for a member who is away.
+  ///
+  /// In ar, this message translates to:
+  /// **'من بعيد'**
+  String get remoteMemberTitle;
+
+  /// Remote member card: stock section.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخزنه'**
+  String get remoteStockTitle;
+
+  /// Remote member card: empty stock.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أصناف مسجلة عنده لسه.'**
+  String get remoteStockEmpty;
+
+  /// Remote member card: medicines section.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويته'**
+  String get remoteMedicinesTitle;
+
+  /// Remote member card: spending section.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفه آخر ٣٠ يوم'**
+  String get remoteSpendingTitle;
+
+  /// Remote member card: medicines waiting for consent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويته محتاجة موافقته قبل ما تظهر ليك.'**
+  String get remoteLockedMedicines;
+
+  /// Remote member card: spending waiting for consent.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفه محتاج موافقته قبل ما يظهر ليك.'**
+  String get remoteLockedSpending;
+
+  /// Stock card: one member's items and how many are low.
+  ///
+  /// In ar, this message translates to:
+  /// **'{items} صنف، منها {low} قربت تخلص'**
+  String familyStockMemberLine(int items, int low);
+
+  /// Stock card: a low item and its quantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: باقي {qty}'**
+  String familyStockLowItem(String name, int qty);
+
+  /// Remote member card: medicines numbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'{active} دوا شغّال، {missed} جرعة فاتت الأسبوع ده'**
+  String remoteMedicinesLine(int active, int missed);
+
+  /// Remote member card: medicines running low.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دوا قارب على الخلاص'**
+  String remoteMedicinesLowLine(int count);
+
+  /// Remote member card: stock numbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'{items} صنف، منها {low} قربت تخلص'**
+  String remoteStockLine(int items, int low);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
