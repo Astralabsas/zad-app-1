@@ -8601,6 +8601,28 @@ class ZadL10nEn extends ZadL10n {
   String get chefCookIngredients => 'Get the ingredients ready';
 
   @override
+  String get chefCookTimerStart => 'Start timer';
+
+  @override
+  String get chefCookTimerStop => 'Stop timer';
+
+  @override
+  String get chefCookTimerDone => 'Time is up';
+
+  @override
+  String chefCookTimerLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String chefCookPotLabel(int n, int total) {
+    return 'Pot: $n of $total ingredients in';
+  }
+
+  @override
+  String get chefCookStarsLabel => 'Three stars for the cook';
+
+  @override
   String chefCookStepOf(int n, int total) {
     return 'Step $n of $total';
   }

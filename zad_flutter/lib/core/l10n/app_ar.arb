@@ -7816,6 +7816,29 @@
   "chefCookFinish": "خلصنا الطبخ",
   "chefCookExit": "خروج من الطبخ",
   "chefCookIngredients": "جهّز المقادير",
+  "chefCookTimerStart": "شغّل المؤقت",
+  "chefCookTimerStop": "وقّف المؤقت",
+  "chefCookTimerDone": "الوقت خلص",
+  "chefCookTimerLeft": "فاضل {time}",
+  "@chefCookTimerLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chefCookPotLabel": "القدر: نزل {n} من {total} من المقادير",
+  "@chefCookPotLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chefCookStarsLabel": "٣ نجوم للطباخ الشاطر",
   "chefCookStepOf": "الخطوة {n} من {total}",
   "@chefCookStepOf": {
     "placeholders": {

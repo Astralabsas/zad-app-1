@@ -8483,6 +8483,28 @@ class ZadL10nAr extends ZadL10n {
   String get chefCookIngredients => 'جهّز المقادير';
 
   @override
+  String get chefCookTimerStart => 'شغّل المؤقت';
+
+  @override
+  String get chefCookTimerStop => 'وقّف المؤقت';
+
+  @override
+  String get chefCookTimerDone => 'الوقت خلص';
+
+  @override
+  String chefCookTimerLeft(String time) {
+    return 'فاضل $time';
+  }
+
+  @override
+  String chefCookPotLabel(int n, int total) {
+    return 'القدر: نزل $n من $total من المقادير';
+  }
+
+  @override
+  String get chefCookStarsLabel => '٣ نجوم للطباخ الشاطر';
+
+  @override
   String chefCookStepOf(int n, int total) {
     return 'الخطوة $n من $total';
   }
@@ -13185,6 +13207,28 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefCookIngredients => 'جهّز المقادير';
+
+  @override
+  String get chefCookTimerStart => 'شغّل المؤقت';
+
+  @override
+  String get chefCookTimerStop => 'وقّف المؤقت';
+
+  @override
+  String get chefCookTimerDone => 'الوقت خلص';
+
+  @override
+  String chefCookTimerLeft(String time) {
+    return 'فاضل $time';
+  }
+
+  @override
+  String chefCookPotLabel(int n, int total) {
+    return 'القدر: نزل $n من $total من المقادير';
+  }
+
+  @override
+  String get chefCookStarsLabel => '٣ نجوم للطباخ الشاطر';
 
   @override
   String chefCookStepOf(int n, int total) {

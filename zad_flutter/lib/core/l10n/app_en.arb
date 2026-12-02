@@ -3545,6 +3545,29 @@
   "chefCookFinish": "We're done cooking",
   "chefCookExit": "Leave cooking",
   "chefCookIngredients": "Get the ingredients ready",
+  "chefCookTimerStart": "Start timer",
+  "chefCookTimerStop": "Stop timer",
+  "chefCookTimerDone": "Time is up",
+  "chefCookTimerLeft": "{time} left",
+  "@chefCookTimerLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chefCookPotLabel": "Pot: {n} of {total} ingredients in",
+  "@chefCookPotLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chefCookStarsLabel": "Three stars for the cook",
   "chefCookStepOf": "Step {n} of {total}",
   "@chefCookStepOf": {
     "placeholders": {

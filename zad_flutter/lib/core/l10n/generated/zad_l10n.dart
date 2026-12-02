@@ -14048,6 +14048,42 @@ abstract class ZadL10n {
   /// **'جهّز المقادير'**
   String get chefCookIngredients;
 
+  /// No description provided for @chefCookTimerStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل المؤقت'**
+  String get chefCookTimerStart;
+
+  /// No description provided for @chefCookTimerStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف المؤقت'**
+  String get chefCookTimerStop;
+
+  /// No description provided for @chefCookTimerDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت خلص'**
+  String get chefCookTimerDone;
+
+  /// No description provided for @chefCookTimerLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {time}'**
+  String chefCookTimerLeft(String time);
+
+  /// No description provided for @chefCookPotLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القدر: نزل {n} من {total} من المقادير'**
+  String chefCookPotLabel(int n, int total);
+
+  /// No description provided for @chefCookStarsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'٣ نجوم للطباخ الشاطر'**
+  String get chefCookStarsLabel;
+
   /// No description provided for @chefCookStepOf.
   ///
   /// In ar, this message translates to:
