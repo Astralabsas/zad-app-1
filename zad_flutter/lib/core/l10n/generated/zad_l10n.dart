@@ -14972,12 +14972,6 @@ abstract class ZadL10n {
   /// **'حاول تاني'**
   String get profileRetry;
 
-  /// No description provided for @familyAddTraitsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'عرّفنا بيه'**
-  String get familyAddTraitsTitle;
-
   /// No description provided for @familyAddBirthYear.
   ///
   /// In ar, this message translates to:
@@ -14990,12 +14984,6 @@ abstract class ZadL10n {
   /// **'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.'**
   String get familyAddResponsible;
 
-  /// No description provided for @familyAddKindWord.
-  ///
-  /// In ar, this message translates to:
-  /// **'النوع: {kind}'**
-  String familyAddKindWord(String kind);
-
   /// No description provided for @familyAddChildNote.
   ///
   /// In ar, this message translates to:
@@ -15007,6 +14995,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{value}٪'**
   String profilePercent(String value);
+
+  /// No description provided for @familyAddBirthYearBad.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.'**
+  String get familyAddBirthYearBad;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

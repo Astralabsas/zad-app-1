@@ -401,55 +401,52 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
   }
 
-  testWidgets(
-    'the greeting and the scene come first, then the money; '
-    'tapping Zado opens the voice',
-    (tester) async {
-      final container = containerWith();
-      addTearDown(container.dispose);
-      var voice = 0;
-      await tester.binding.setSurfaceSize(const Size(412, 2400));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: ZadTheme.light(),
-            home: Directionality(
-              textDirection: TextDirection.rtl,
-              child: Scaffold(body: HomeScreen(onOpenVoice: () => voice++)),
-            ),
+  testWidgets('the greeting and the scene come first, then the money; '
+      'tapping Zado opens the voice', (tester) async {
+    final container = containerWith();
+    addTearDown(container.dispose);
+    var voice = 0;
+    await tester.binding.setSurfaceSize(const Size(412, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: HomeScreen(onOpenVoice: () => voice++)),
           ),
         ),
-      );
-      await tester.pump(Duration.zero);
-      await tester.pump(const Duration(milliseconds: 600));
+      ),
+    );
+    await tester.pump(Duration.zero);
+    await tester.pump(const Duration(milliseconds: 600));
 
-      final scene = tester.getTopLeft(find.byType(CompanionOrb).first);
-      final title = tester.getTopLeft(
-        find
-            .descendant(
-              of: find.byType(CustomScrollView),
-              matching: find.byType(Text),
-            )
-            .first,
-      );
-      final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
-      expect(title.dy, lessThan(scene.dy));
-      expect(scene.dy, lessThan(balance.dy));
-      expect(
-        find.byType(DailyBriefCard).evaluate().isEmpty ||
-            tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,
-        isTrue,
-      );
+    final scene = tester.getTopLeft(find.byType(CompanionOrb).first);
+    final title = tester.getTopLeft(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
+    expect(title.dy, lessThan(scene.dy));
+    expect(scene.dy, lessThan(balance.dy));
+    expect(
+      find.byType(DailyBriefCard).evaluate().isEmpty ||
+          tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,
+      isTrue,
+    );
 
-      await tester.tap(find.byType(CompanionOrb).first, warnIfMissed: false);
-      await tester.pump();
-      expect(voice, 1);
-      // Let the reaction timers finish.
-      await tester.pump(const Duration(seconds: 5));
-    },
-  );
+    await tester.tap(find.byType(CompanionOrb).first, warnIfMissed: false);
+    await tester.pump();
+    expect(voice, 1);
+    // Let the reaction timers finish.
+    await tester.pump(const Duration(seconds: 5));
+  });
 
   testWidgets('the cached figure is on screen in the first frame', (
     tester,

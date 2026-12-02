@@ -9002,19 +9002,11 @@ class ZadL10nAr extends ZadL10n {
   String get profileRetry => 'حاول تاني';
 
   @override
-  String get familyAddTraitsTitle => 'عرّفنا بيه';
-
-  @override
   String get familyAddBirthYear => 'سنة الميلاد (اختياري)';
 
   @override
   String get familyAddResponsible =>
       'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.';
-
-  @override
-  String familyAddKindWord(String kind) {
-    return 'النوع: $kind';
-  }
 
   @override
   String get familyAddChildNote =>
@@ -9024,6 +9016,10 @@ class ZadL10nAr extends ZadL10n {
   String profilePercent(String value) {
     return '$value٪';
   }
+
+  @override
+  String get familyAddBirthYearBad =>
+      'السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

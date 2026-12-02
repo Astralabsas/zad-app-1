@@ -8172,12 +8172,10 @@
   "profileRemoveYes": "شيله",
   "profileReportAction": "تقرير العائلة PDF",
   "profileRetry": "حاول تاني",
-  "familyAddTraitsTitle": "عرّفنا بيه",
   "familyAddBirthYear": "سنة الميلاد (اختياري)",
   "familyAddResponsible": "لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.",
-  "familyAddKindWord": "النوع: {kind}",
-  "@familyAddKindWord": {"placeholders": {"kind": {"type": "String"}}},
   "familyAddChildNote": "الأطفال بيدخلوا من غير أي بند مالي، وإنت اللي بتتابع.",
   "profilePercent": "{value}٪",
-  "@profilePercent": {"placeholders": {"value": {"type": "String"}}}
+  "@profilePercent": {"placeholders": {"value": {"type": "String"}}},
+  "familyAddBirthYearBad": "السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012."
 }

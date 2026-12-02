@@ -9140,19 +9140,11 @@ class ZadL10nEn extends ZadL10n {
   String get profileRetry => 'Try again';
 
   @override
-  String get familyAddTraitsTitle => 'Tell us about them';
-
-  @override
   String get familyAddBirthYear => 'Birth year (optional)';
 
   @override
   String get familyAddResponsible =>
       'When they join with the code, you are recorded as the one who invited them and you look after them. You can set their kind and age from their profile.';
-
-  @override
-  String familyAddKindWord(String kind) {
-    return 'Kind: $kind';
-  }
 
   @override
   String get familyAddChildNote =>
@@ -9162,4 +9154,8 @@ class ZadL10nEn extends ZadL10n {
   String profilePercent(String value) {
     return '$value%';
   }
+
+  @override
+  String get familyAddBirthYearBad =>
+      'That year is not valid. Use four digits like 2012.';
 }

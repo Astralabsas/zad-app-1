@@ -3766,10 +3766,9 @@
   "profileRemoveYes": "Remove",
   "profileReportAction": "Family report PDF",
   "profileRetry": "Try again",
-  "familyAddTraitsTitle": "Tell us about them",
   "familyAddBirthYear": "Birth year (optional)",
   "familyAddResponsible": "When they join with the code, you are recorded as the one who invited them and you look after them. You can set their kind and age from their profile.",
-  "familyAddKindWord": "Kind: {kind}",
   "familyAddChildNote": "Children join with no money items, and you do the following.",
-  "profilePercent": "{value}%"
+  "profilePercent": "{value}%",
+  "familyAddBirthYearBad": "That year is not valid. Use four digits like 2012."
 }

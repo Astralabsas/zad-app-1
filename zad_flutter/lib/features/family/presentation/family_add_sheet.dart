@@ -3,8 +3,11 @@
 /// the server makes whoever adds a person their guardian (E27c) it is the
 /// same invite the family card used to hold.
 ///
-/// The «who are you adding?» pick is local only: it words the share text and
-/// nothing is sent to the server. E27c makes the kind a real server field.
+/// The «who are you adding?» pick and the optional birth year word the invite
+/// and say which `member_kind` the person is expected to be. The server holds
+/// no pending invitee: whoever joins with the code is recorded as invited by
+/// the one who issued it (E27c), and their kind and birth year are saved from
+/// their profile once they are in (`zad_family_set_member_traits`).
 library;
 
 import 'dart:async';
@@ -26,6 +29,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/world_card.dart';
 
 /// What kind of person is being added.
 enum FamilyAddKind {
@@ -43,6 +47,24 @@ enum FamilyAddKind {
 
   /// Grandparent.
   elder,
+}
+
+/// The `family_members.member_kind` a [FamilyAddKind] stands for.
+String memberKindOf(FamilyAddKind k) => switch (k) {
+  FamilyAddKind.dad || FamilyAddKind.mom => 'parent',
+  FamilyAddKind.son || FamilyAddKind.daughter => 'child',
+  FamilyAddKind.elder => 'elder',
+};
+
+/// The birth year typed, or null when empty; [birthYearValid] says whether a
+/// non-empty entry is a real year.
+int? parseBirthYear(String text) => int.tryParse(text.trim());
+
+/// Whether [text] is empty (it is optional) or a plausible year up to [now].
+bool birthYearValid(String text, DateTime now) {
+  if (text.trim().isEmpty) return true;
+  final y = parseBirthYear(text);
+  return y != null && y >= 1900 && y <= now.year;
 }
 
 CompanionLook _lookOf(FamilyAddKind k) => switch (k) {
@@ -162,82 +184,163 @@ Future<void> showFamilyAddSheet(
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (host) {
-    var kind = FamilyAddKind.dad;
-    return StatefulBuilder(
-      builder: (sheet, setState) {
-        final l = sheet.l10n;
-        String kindWord() => switch (kind) {
-          FamilyAddKind.dad => l.familyAddKindDad,
-          FamilyAddKind.mom => l.familyAddKindMom,
-          FamilyAddKind.son => l.familyAddKindSon,
-          FamilyAddKind.daughter => l.familyAddKindDaughter,
-          FamilyAddKind.elder => l.familyAddKindElder,
-        };
-        final code = family.inviteCode;
-        Widget row(IconData icon, String label, VoidCallback run) => ListTile(
-          minTileHeight: 56,
-          leading: Icon(icon, color: ZadWorldColors.family),
-          title: Text(label, style: ZadType.bodyLarge),
-          trailing: Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
-          onTap: () {
-            Navigator.of(sheet).pop();
-            run();
-          },
-        );
-        return SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ZadSpacing.gutter,
-                ),
-                child: ZadSheetHero(
-                  art: ZadArt.icon(ZadIconArt.family, size: 64),
-                  tint: ZadWorldColors.family,
-                  title: l.familyAddTitle,
-                ),
-              ),
-              FamilyKindPicker(
-                selected: kind,
-                onPick: (k) => setState(() => kind = k),
-              ),
-              const SizedBox(height: ZadSpacing.sm),
-              row(
-                ZadIcons.invite,
-                l.familyActionInvite,
-                () => unawaited(showInviteDialog(context, code)),
-              ),
-              row(
-                ZadIcons.share,
-                l.familyActionShare,
-                () => unawaited(
-                  SharePlus.instance.share(
-                    ShareParams(
-                      // l10n: data-begin
-                      subject: 'مشاركة الدعوة',
-                      text:
-                          'دعوة (${kindWord()}) للانضمام إلى '
-                          'عائلتي على تطبيق زاد\n\n'
-                          'اضغط على الرابط التالي للانضمام فوراً '
-                          'وفتح التطبيق:\n${inviteLink(code)}\n\n'
-                          'كود الدعوة المباشر:\n$code',
-                      // l10n: data-end
-                    ),
-                  ),
-                ),
-              ),
-              row(
-                ZadIcons.joinFamily,
-                l.familyJoinButton,
-                () => unawaited(showJoinFamilyDialog(context, ref)),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  },
+  builder: (host) => _FamilyAddBody(family: family, ref: ref, host: context),
 );
+
+class _FamilyAddBody extends StatefulWidget {
+  const new({required this.family, required this.ref, required this.host});
+
+  final Family family;
+  final WidgetRef ref;
+
+  /// The page under the sheet: dialogs opened after the sheet closes use it.
+  final BuildContext host;
+
+  @override
+  State<_FamilyAddBody> createState() => _FamilyAddBodyState();
+}
+
+class _FamilyAddBodyState extends State<_FamilyAddBody> {
+  FamilyAddKind _kind = FamilyAddKind.dad;
+  final TextEditingController _year = TextEditingController();
+
+  @override
+  void dispose() {
+    _year.dispose();
+    super.dispose();
+  }
+
+  bool get _isChild =>
+      _kind == FamilyAddKind.son || _kind == FamilyAddKind.daughter;
+
+  String _kindWord(ZadL10n l) => switch (_kind) {
+    FamilyAddKind.dad => l.familyAddKindDad,
+    FamilyAddKind.mom => l.familyAddKindMom,
+    FamilyAddKind.son => l.familyAddKindSon,
+    FamilyAddKind.daughter => l.familyAddKindDaughter,
+    FamilyAddKind.elder => l.familyAddKindElder,
+  };
+
+  void _close(VoidCallback run) {
+    Navigator.of(context).pop();
+    run();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final code = widget.family.inviteCode;
+    final now = DateTime.now();
+    final yearOk = birthYearValid(_year.text, now);
+    final year = yearOk ? parseBirthYear(_year.text) : null;
+    Widget row(IconData icon, String label, VoidCallback run) => ListTile(
+      minTileHeight: 56,
+      leading: Icon(icon, color: ZadWorldColors.family),
+      title: Text(label, style: ZadType.bodyLarge),
+      trailing: Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
+      onTap: () => _close(run),
+    );
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(
+        bottom: ZadSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+            child: ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.family, size: 64),
+              tint: ZadWorldColors.family,
+              title: l.familyAddTitle,
+            ),
+          ),
+          FamilyKindPicker(
+            selected: _kind,
+            onPick: (k) => setState(() => _kind = k),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ZadSpacing.gutter,
+              ZadSpacing.md,
+              ZadSpacing.gutter,
+              0,
+            ),
+            child: TextField(
+              key: const ValueKey<String>('family-add-birth-year'),
+              controller: _year,
+              keyboardType: TextInputType.number,
+              textDirection: TextDirection.ltr,
+              maxLength: 4,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l.familyAddBirthYear,
+                counterText: '',
+                errorText: yearOk ? null : l.familyAddBirthYearBad,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ZadSpacing.gutter,
+              ZadSpacing.sm,
+              ZadSpacing.gutter,
+              ZadSpacing.sm,
+            ),
+            child: ZadWorldCard(
+              child: Text(
+                _isChild
+                    ? '${l.familyAddResponsible}\n${l.familyAddChildNote}'
+                    : l.familyAddResponsible,
+                key: const ValueKey<String>('family-add-note'),
+                style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+            child: FilledButton.icon(
+              key: const ValueKey<String>('family-add-send'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                backgroundColor: ZadWorldColors.family,
+              ),
+              icon: const Icon(ZadIcons.share, size: 20),
+              label: Text(l.familyActionShare),
+              onPressed: !yearOk
+                  ? null
+                  : () => _close(
+                      () => unawaited(
+                        SharePlus.instance.share(
+                          ShareParams(
+                            // l10n: data-begin
+                            subject: 'مشاركة الدعوة',
+                            text:
+                                'دعوة (${_kindWord(l)}'
+                                '${year == null ? '' : '، مواليد $year'}) '
+                                'للانضمام إلى عائلتي على تطبيق زاد\n\n'
+                                'اضغط على الرابط التالي للانضمام فوراً '
+                                'وفتح التطبيق:\n${inviteLink(code)}\n\n'
+                                'كود الدعوة المباشر:\n$code',
+                            // l10n: data-end
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+          row(
+            ZadIcons.invite,
+            l.familyActionInvite,
+            () => unawaited(showInviteDialog(widget.host, code)),
+          ),
+          row(
+            ZadIcons.joinFamily,
+            l.familyJoinButton,
+            () => unawaited(showJoinFamilyDialog(widget.host, widget.ref)),
+          ),
+        ],
+      ),
+    );
+  }
+}
