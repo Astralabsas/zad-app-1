@@ -9890,4 +9890,27 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get settingsSeasonNewYear => 'New Year';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'How was \"$item\"?';
+  }
+
+  @override
+  String get purchaseRatingNecessary => 'Needed it';
+
+  @override
+  String get purchaseRatingImpulse => 'Impulse or by chance';
+
+  @override
+  String get purchaseRatingDisliked => 'Did not like it';
+
+  @override
+  String get purchaseRatingDismiss => 'Not now';
+
+  @override
+  String get purchaseRatingFailed => 'Not saved — check your connection.';
+
+  @override
+  String get purchaseRatingSaved => 'Saved, thanks.';
 }

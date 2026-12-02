@@ -16193,6 +16193,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'رأس السنة'**
   String get settingsSeasonNewYear;
+
+  /// No description provided for @purchaseRatingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كانت إزاي «{item}»؟'**
+  String purchaseRatingTitle(String item);
+
+  /// No description provided for @purchaseRatingNecessary.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضروري'**
+  String get purchaseRatingNecessary;
+
+  /// No description provided for @purchaseRatingImpulse.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهوة أو اشتريته صدفة'**
+  String get purchaseRatingImpulse;
+
+  /// No description provided for @purchaseRatingDisliked.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما عجبنيش'**
+  String get purchaseRatingDisliked;
+
+  /// No description provided for @purchaseRatingDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get purchaseRatingDismiss;
+
+  /// No description provided for @purchaseRatingFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — اتأكد من النت.'**
+  String get purchaseRatingFailed;
+
+  /// No description provided for @purchaseRatingSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل، شكراً.'**
+  String get purchaseRatingSaved;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

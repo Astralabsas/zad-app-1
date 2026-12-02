@@ -9736,6 +9736,29 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get settingsSeasonNewYear => 'رأس السنة';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'كانت إزاي «$item»؟';
+  }
+
+  @override
+  String get purchaseRatingNecessary => 'ضروري';
+
+  @override
+  String get purchaseRatingImpulse => 'شهوة أو اشتريته صدفة';
+
+  @override
+  String get purchaseRatingDisliked => 'ما عجبنيش';
+
+  @override
+  String get purchaseRatingDismiss => 'مش دلوقتي';
+
+  @override
+  String get purchaseRatingFailed => 'ماتسجلش — اتأكد من النت.';
+
+  @override
+  String get purchaseRatingSaved => 'اتسجل، شكراً.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

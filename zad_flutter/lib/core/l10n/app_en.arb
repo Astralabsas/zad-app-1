@@ -4019,5 +4019,12 @@
   "settingsSeasonTitle": "Seasonal look",
   "settingsSeasonBody": "From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.",
   "settingsSeasonChristmas": "Christmas",
-  "settingsSeasonNewYear": "New Year"
+  "settingsSeasonNewYear": "New Year",
+  "purchaseRatingTitle": "How was \"{item}\"?",
+  "purchaseRatingNecessary": "Needed it",
+  "purchaseRatingImpulse": "Impulse or by chance",
+  "purchaseRatingDisliked": "Did not like it",
+  "purchaseRatingDismiss": "Not now",
+  "purchaseRatingFailed": "Not saved — check your connection.",
+  "purchaseRatingSaved": "Saved, thanks."
 }

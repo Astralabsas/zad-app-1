@@ -20,6 +20,7 @@ import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/purchase_rating_row.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
@@ -143,6 +144,8 @@ class _GroceryPurchaseDialog extends ConsumerStatefulWidget {
 class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
   final TextEditingController _name = TextEditingController();
   final Set<String> _added = <String>{};
+  String? _lastAdded;
+  final Set<String> _ratingClosed = <String>{};
 
   @override
   void dispose() {
@@ -152,7 +155,10 @@ class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
 
   void _add(String name) {
     unawaited(ref.read(groceryPurchasePromptProvider.notifier).add(name));
-    setState(() => _added.add(name));
+    setState(() {
+      _added.add(name);
+      _lastAdded = name;
+    });
   }
 
   @override
@@ -247,6 +253,17 @@ class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
                   ),
                 ],
               ),
+              if (_lastAdded != null &&
+                  !_ratingClosed.contains(_lastAdded)) ...<Widget>[
+                const SizedBox(height: 8),
+                KeyedSubtree(
+                  key: ValueKey<String>('rating_for_$_lastAdded'),
+                  child: PurchaseRatingRow(
+                    itemName: _lastAdded!,
+                    onClose: () => _ratingClosed.add(_lastAdded!),
+                  ),
+                ),
+              ],
               if (_added.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 8),
                 Text(

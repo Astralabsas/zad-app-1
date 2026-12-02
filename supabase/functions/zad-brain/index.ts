@@ -1357,7 +1357,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     familyRole: (family as { mine?: { role?: string } } | null)?.mine?.role ?? null,
   });
   // قراية العدد فشلت ⇒ مانفترضش إنه عميل قديم ولا جديد: البداية فاضلة (الأمان: أسئلتها ٢ بس وخصوصية مقفولة).
-  const coldStart = coldStartFor(customerCardOut.missing_important, notifCountRes?.error ? 0 : notifCountRes?.count ?? 0);
+  const coldStart = coldStartFor(customerCardOut.cold_start_ask, notifCountRes?.error ? 0 : notifCountRes?.count ?? 0);
   const rescue = rescuePlanFor({ available, committed, daysLeft: daysLeftInCycle, items: obligationsCommitted });
   const illness = householdIllness({
     medicines: (pharmRes.data ?? []) as Array<Record<string, unknown>>,

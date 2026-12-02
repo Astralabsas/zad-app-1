@@ -8446,5 +8446,19 @@
   "settingsSeasonTitle": "شكل المواسم",
   "settingsSeasonBody": "من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.",
   "settingsSeasonChristmas": "الكريسماس",
-  "settingsSeasonNewYear": "رأس السنة"
+  "settingsSeasonNewYear": "رأس السنة",
+  "purchaseRatingTitle": "كانت إزاي «{item}»؟",
+  "@purchaseRatingTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseRatingNecessary": "ضروري",
+  "purchaseRatingImpulse": "شهوة أو اشتريته صدفة",
+  "purchaseRatingDisliked": "ما عجبنيش",
+  "purchaseRatingDismiss": "مش دلوقتي",
+  "purchaseRatingFailed": "ماتسجلش — اتأكد من النت.",
+  "purchaseRatingSaved": "اتسجل، شكراً."
 }
