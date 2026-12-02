@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/features/family/presentation/family_chat_extras.dart';
+import 'package:zad/features/family/presentation/family_chore_card.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -355,6 +356,11 @@ class _MessageRow extends ConsumerWidget {
         alias: isAi ? 'زاد' : alias,
         myId: me.id,
         canClose: isMe || me.role == FamilyRole.admin,
+      ),
+      FamilyMessageType.choreAssign => ChoreAssignCard(
+        message: message,
+        me: me,
+        members: members,
       ),
       FamilyMessageType.image || FamilyMessageType.file => _AttachmentMessage(
         message: message,

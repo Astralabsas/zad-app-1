@@ -51,6 +51,9 @@ class FamilyMember {
     this.weeklyLimit,
     this.lastSeenAt,
     this.avatarEmoji,
+    this.invitedBy,
+    this.memberKind,
+    this.birthYear,
   });
 
   /// Reads a `family_members` row.
@@ -68,10 +71,22 @@ class FamilyMember {
       final String e when e.isNotEmpty => e,
       _ => null,
     },
+    invitedBy: json['invited_by'] as String?,
+    memberKind: json['member_kind'] as String?,
+    birthYear: (json['birth_year'] as num?)?.toInt(),
   );
 
   /// The row id.
   final String id;
+
+  /// The account that invited them (the responsible adult), when known.
+  final String? invitedBy;
+
+  /// parent, spouse, child, elder, relative or other; null when nobody said.
+  final String? memberKind;
+
+  /// Year of birth, when somebody said.
+  final int? birthYear;
 
   /// The account.
   final String userId;
@@ -117,6 +132,9 @@ class FamilyMember {
     'weekly_limit': weeklyLimit,
     'last_seen_at': lastSeenAt?.toIso8601String(),
     'avatar_emoji': avatarEmoji,
+    'invited_by': invitedBy,
+    'member_kind': memberKind,
+    'birth_year': birthYear,
   };
 }
 

@@ -1192,5 +1192,14 @@
   "familyLoungeAdults": "الكبار في البيت",
   "familyLoungeBudget": "إجمالي ميزانية العائلة",
   "familyChatCardYou": "أنت",
-  "familyChatOnlineCount": "{count, plural, =1{واحد متصل الحين} other{{count} متصلين الحين}}"
+  "familyChatOnlineCount": "{count, plural, =1{واحد متصل الحين} other{{count} متصلين الحين}}",
+  "choreAssignInvalidTitle": "اكتب اسم المهمة (حتى ١٢٠ حرف).",
+  "choreRespondNotYours": "هذي مهمة شخص ثاني.",
+  "choreRespondNotPending": "هذي المهمة تم الرد عليها من قبل.",
+  "choreSuggestFailed": "ما قدرت أجيب اقتراح زاد الحين.",
+  "memberTraitsNotAllowed": "تعديل هذي البيانات للمسؤول فقط.",
+  "choreCardGone": "هذي المهمة انلغت.",
+  "memberAssignSuggestHint": "زاد يرتّب الأفراد حسب الحِمل والتفضيلات، والقرار لك.",
+  "memberAssignNoMembers": "ما فيه أفراد نرتّبهم.",
+  "choreUndoAnswered": "هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه."
 }

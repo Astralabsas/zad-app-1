@@ -911,6 +911,162 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     }
   }
 
+  // ── E27c: handing a chore over ─────────────────────────────────────────────
+  //
+  // Every decision (who may hand it over, no money, the answer, the undo) is
+  // the server's. These only call it, say its answer in the customer's words
+  // and post the chat card.
+
+  /// Hands [title] to [assignee], posts the card in the chat, and reads the
+  /// chores again. True when the server accepted it.
+  Future<bool> assignChore({
+    required FamilyMember assignee,
+    required String title,
+    String? due,
+    int? minutes,
+  }) async {
+    final family = _family;
+    final me = _me;
+    if (family == null || me == null) return false;
+    try {
+      final result = await _remote.assignChore(
+        familyId: family.id,
+        assigneeMemberId: assignee.id,
+        title: title,
+        due: due,
+        minutes: minutes,
+      );
+      if (result['ok'] != true) {
+        _say(switch (result['reason']) {
+          'minor_cannot_assign' => _l.choreAssignMinor,
+          'not_allowed' => _l.choreAssignNotAllowed,
+          'invalid_title' => _l.choreAssignInvalidTitle,
+          _ => _l.choreAssignFailed,
+        });
+        return false;
+      }
+      final choreId = result['chore_id'] as String?;
+      if (choreId != null) {
+        // The card itself is a chat message; the chore's state lives in the
+        // chore, so the card never goes stale.
+        await send(
+          _l.choreAssignMessage(me.alias, assignee.alias, title.trim()),
+          type: FamilyMessageType.choreAssign,
+          metadata: jsonEncode(<String, dynamic>{'chore_id': choreId}),
+        );
+      }
+      await refresh();
+      return true;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
+  /// The assignee's answer to a handed-over chore.
+  Future<bool> respondToChore(
+    Chore chore, {
+    required bool accept,
+    String? reason,
+  }) async {
+    try {
+      final result = await _remote.respondChore(
+        chore.id,
+        accept: accept,
+        reason: reason,
+      );
+      if (result['ok'] != true) {
+        _say(switch (result['reason']) {
+          'not_yours' => _l.choreRespondNotYours,
+          'not_pending' => _l.choreRespondNotPending,
+          _ => _l.choreRespondFailed,
+        });
+        await refresh();
+        return false;
+      }
+      await refresh();
+      return true;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
+  /// Takes back the hand-over that made [chore] (via `zad_agent_undo`).
+  /// True when it worked; the server's refusal is said otherwise.
+  Future<bool> undoChoreAssign(Chore chore) async {
+    try {
+      final actionId = await _remote.choreAssignActionId(chore.id);
+      final result = actionId == null
+          ? <String, dynamic>{'error': 'no_action_to_undo'}
+          : await _remote.undoAction(actionId);
+      await refresh();
+      if (result['ok'] == true) return true;
+      _say(switch (result['error']) {
+        'chore_already_answered' || 'chore_completed' => _l.choreUndoAnswered,
+        _ => _l.choreUndoFailed,
+      });
+      return false;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
+  /// The members ranked for [title], in the server's words; null (and said)
+  /// when it could not be read. Nothing is assigned.
+  Future<List<ChoreSuggestion>?> suggestForChore(
+    String title, {
+    int? minutes,
+  }) async {
+    final family = _family;
+    if (family == null) return null;
+    try {
+      final rows = await _remote.suggestChore(
+        familyId: family.id,
+        title: title,
+        minutes: minutes,
+      );
+      return <ChoreSuggestion>[
+        for (final r in rows) ChoreSuggestion.fromJson(r),
+      ];
+    } on Object {
+      _say(_l.choreSuggestFailed);
+      return null;
+    }
+  }
+
+  /// Sets a member's kind and birth year (the server decides who may).
+  Future<bool> setMemberTraits(
+    FamilyMember member, {
+    String? kind,
+    int? birthYear,
+  }) async {
+    final family = _family;
+    if (family == null) return false;
+    try {
+      final result = await _remote.setMemberTraits(
+        familyId: family.id,
+        memberId: member.id,
+        kind: kind,
+        birthYear: birthYear,
+      );
+      if (result['ok'] != true) {
+        _say(switch (result['reason']) {
+          'not_allowed' => _l.memberTraitsNotAllowed,
+          _ => _l.memberTraitsFailed,
+        });
+        return false;
+      }
+      unawaited(ref.read(familyControllerProvider.notifier).refresh());
+      _say(_l.memberTraitsSaved);
+      return true;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
   /// Ticks a chore done (the server pays its reward once), or — an admin
   /// only — reopens it and takes the reward back.
   Future<void> toggleChore(Chore chore) async {

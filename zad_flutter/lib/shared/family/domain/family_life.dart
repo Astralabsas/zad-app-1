@@ -31,7 +31,11 @@ enum FamilyMessageType {
   image('IMAGE'),
 
   /// A document in the family's private storage.
-  file('FILE');
+  file('FILE'),
+
+  /// A chore handed to a member; `metadata` is `{"chore_id": "<uuid>"}` and
+  /// the card reads the chore's own state (E27c).
+  choreAssign('CHORE_ASSIGN');
 
   new(this.wireName);
 
@@ -304,6 +308,62 @@ class SchoolSlot {
   final String? room;
 }
 
+/// Where a handed-over chore stands, as `family_chores.response_status` says.
+enum ChoreResponse {
+  /// Waiting for the assignee.
+  pending('pending'),
+
+  /// Taken.
+  accepted('accepted'),
+
+  /// Turned down; it went back to whoever handed it over.
+  rejected('rejected');
+
+  new(this.wireName);
+
+  /// The stored value.
+  final String wireName;
+
+  /// Reads a stored value; old rows and anything unknown are accepted.
+  static ChoreResponse fromWire(String? value) => values.firstWhere(
+    (r) => r.wireName == value,
+    orElse: () => ChoreResponse.accepted,
+  );
+}
+
+/// One member in `zad_family_chore_suggest`'s answer: the server ranks, and
+/// words the reason; the phone shows both and the father decides.
+@immutable
+class ChoreSuggestion {
+  /// Creates a suggestion.
+  const new({
+    required this.memberId,
+    required this.alias,
+    required this.reason,
+    this.canGetReward = true,
+  });
+
+  /// Reads one element of the answer.
+  factory fromJson(Map<String, dynamic> json) => ChoreSuggestion(
+    memberId: json['member_id'] as String,
+    alias: (json['alias'] as String?) ?? '',
+    reason: (json['reason'] as String?) ?? '',
+    canGetReward: (json['can_get_reward'] as bool?) ?? true,
+  );
+
+  /// The `family_members` row.
+  final String memberId;
+
+  /// What the family calls them.
+  final String alias;
+
+  /// The server's own words for why they rank here.
+  final String reason;
+
+  /// False for a minor; nothing money-related is shown for them.
+  final bool canGetReward;
+}
+
 /// One chore.
 @immutable
 class Chore {
@@ -317,6 +377,9 @@ class Chore {
     this.isCompleted = false,
     this.createdAt,
     this.minutes,
+    this.assignedBy,
+    this.response = ChoreResponse.accepted,
+    this.responseReason,
   });
 
   /// Reads a `family_chores` row.
@@ -329,10 +392,22 @@ class Chore {
     isCompleted: (json['is_completed'] as bool?) ?? false,
     createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
     minutes: (json['minutes'] as num?)?.toInt(),
+    assignedBy: json['assigned_by'] as String?,
+    response: ChoreResponse.fromWire(json['response_status'] as String?),
+    responseReason: json['response_reason'] as String?,
   );
 
   /// The row id.
   final String id;
+
+  /// The member row that handed it over (E27c); null for older chores.
+  final String? assignedBy;
+
+  /// Whether the assignee accepted it (`response_status`; the server decides).
+  final ChoreResponse response;
+
+  /// Why the assignee turned it down, when they said.
+  final String? responseReason;
 
   /// How long it takes, in minutes (م٥.٢); null when nobody said.
   final int? minutes;

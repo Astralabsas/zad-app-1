@@ -268,6 +268,85 @@ class FamilyLifeRemote {
     'p_plan': plan,
   });
 
+  /// `zad_family_chore_assign` (E27c): hands a chore to a member, pending
+  /// their answer. The server checks who may, and never attaches money.
+  Future<Map<String, dynamic>> assignChore({
+    required String familyId,
+    required String assigneeMemberId,
+    required String title,
+    String? due,
+    int? minutes,
+  }) => _rpc('zad_family_chore_assign', <String, dynamic>{
+    'p_family': familyId,
+    'p_assignee_member': assigneeMemberId,
+    'p_title': title,
+    'p_due': due,
+    'p_minutes': minutes,
+  });
+
+  /// `zad_family_chore_respond`: the assignee takes or turns down a chore.
+  Future<Map<String, dynamic>> respondChore(
+    String choreId, {
+    required bool accept,
+    String? reason,
+  }) => _rpc('zad_family_chore_respond', <String, dynamic>{
+    'p_chore': choreId,
+    'p_accept': accept,
+    'p_reason': reason,
+  });
+
+  /// `zad_family_chore_suggest`: the members ranked for a chore, with the
+  /// server's words for each. Reads only.
+  Future<List<Map<String, dynamic>>> suggestChore({
+    required String familyId,
+    required String title,
+    int? minutes,
+  }) async {
+    final result = await _client.rpc<dynamic>(
+      'zad_family_chore_suggest',
+      params: <String, dynamic>{
+        'p_family': familyId,
+        'p_title': title,
+        'p_minutes': minutes,
+      },
+    );
+    if (result is! List) throw StateError('chore_suggest answered $result');
+    return <Map<String, dynamic>>[
+      for (final r in result)
+        if (r is Map) Map<String, dynamic>.from(r),
+    ];
+  }
+
+  /// `zad_family_set_member_traits`: kind and birth year; either may be null.
+  Future<Map<String, dynamic>> setMemberTraits({
+    required String familyId,
+    required String memberId,
+    String? kind,
+    int? birthYear,
+  }) => _rpc('zad_family_set_member_traits', <String, dynamic>{
+    'p_family': familyId,
+    'p_member': memberId,
+    'p_kind': kind,
+    'p_birth_year': birthYear,
+  });
+
+  /// The undo handle of the assignment that made [choreId] (my own action).
+  Future<String?> choreAssignActionId(String choreId) async {
+    final rows = await _client
+        .from('agent_actions')
+        .select('id')
+        .eq('target_table', 'family_chores')
+        .eq('target_id', choreId)
+        .eq('tool_name', 'family_chore_assign')
+        .eq('status', 'applied')
+        .limit(1);
+    return rows.isEmpty ? null : rows.first['id'] as String?;
+  }
+
+  /// `zad_agent_undo` for one action; the function answers `{ok, error}`.
+  Future<Map<String, dynamic>> undoAction(String actionId) =>
+      _rpc('zad_agent_undo', <String, dynamic>{'p_action_id': actionId});
+
   /// `zad_complete_chore` — pays the reward once.
   Future<Map<String, dynamic>> completeChore(String choreId) =>
       _rpc('zad_complete_chore', <String, dynamic>{'p_chore': choreId});

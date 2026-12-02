@@ -14551,6 +14551,288 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'جد أو جدة'**
   String get familyAddKindElder;
+
+  /// No description provided for @choreAssignMinor.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاصر مايكلّفش حد بمهمة.'**
+  String get choreAssignMinor;
+
+  /// No description provided for @choreAssignNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكليف لمسؤول العيلة أو اللي دعا الفرد بس.'**
+  String get choreAssignNotAllowed;
+
+  /// No description provided for @choreAssignInvalidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم المهمة (لحد ١٢٠ حرف).'**
+  String get choreAssignInvalidTitle;
+
+  /// No description provided for @choreAssignFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهمة ماتكلّفتش. جرّب تاني.'**
+  String get choreAssignFailed;
+
+  /// No description provided for @choreAssignMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'{assigner} كلّف {assignee} بمهمة: {title}'**
+  String choreAssignMessage(String assigner, String assignee, String title);
+
+  /// No description provided for @choreRespondNotYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي مهمة حد تاني.'**
+  String get choreRespondNotYours;
+
+  /// No description provided for @choreRespondNotPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهمة دي اتردّ عليها قبل كده.'**
+  String get choreRespondNotPending;
+
+  /// No description provided for @choreRespondFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أسجّل ردّك. جرّب تاني.'**
+  String get choreRespondFailed;
+
+  /// No description provided for @choreSuggestFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أجيب اقتراح زاد دلوقتي.'**
+  String get choreSuggestFailed;
+
+  /// No description provided for @memberTraitsNotAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البيانات دي للمسؤول بس.'**
+  String get memberTraitsNotAllowed;
+
+  /// No description provided for @memberTraitsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات ماتحفظتش. جرّب تاني.'**
+  String get memberTraitsFailed;
+
+  /// No description provided for @memberTraitsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت بيانات الفرد.'**
+  String get memberTraitsSaved;
+
+  /// No description provided for @choreCardAssignee.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكلّف: {name}'**
+  String choreCardAssignee(String name);
+
+  /// No description provided for @choreCardMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String choreCardMinutes(String minutes);
+
+  /// No description provided for @choreStatusPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني الرد'**
+  String get choreStatusPending;
+
+  /// No description provided for @choreStatusAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقبلت'**
+  String get choreStatusAccepted;
+
+  /// No description provided for @choreStatusRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترفضت'**
+  String get choreStatusRejected;
+
+  /// No description provided for @choreStatusDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get choreStatusDone;
+
+  /// No description provided for @choreCardGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهمة دي اتلغت.'**
+  String get choreCardGone;
+
+  /// No description provided for @choreCardReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب: {reason}'**
+  String choreCardReason(String reason);
+
+  /// No description provided for @choreAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقبل'**
+  String get choreAccept;
+
+  /// No description provided for @choreReject.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرفض'**
+  String get choreReject;
+
+  /// No description provided for @choreRejectReasonLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض (اختياري)'**
+  String get choreRejectReasonLabel;
+
+  /// No description provided for @choreRejectConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفض المهمة'**
+  String get choreRejectConfirm;
+
+  /// No description provided for @choreUndoAssign.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارجع في التكليف'**
+  String get choreUndoAssign;
+
+  /// No description provided for @memberAssignAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّف {name} بمهمة'**
+  String memberAssignAction(String name);
+
+  /// No description provided for @memberAssignSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكليف بمهمة'**
+  String get memberAssignSheetTitle;
+
+  /// No description provided for @memberAssignTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المهمة'**
+  String get memberAssignTitleLabel;
+
+  /// No description provided for @memberAssignSuggest.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح زاد'**
+  String get memberAssignSuggest;
+
+  /// No description provided for @memberAssignSuggestHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيرتّب الأفراد حسب الحِمل والتفضيلات، والقرار ليك.'**
+  String get memberAssignSuggestHint;
+
+  /// No description provided for @memberAssignNoMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أفراد نرتّبهم.'**
+  String get memberAssignNoMembers;
+
+  /// No description provided for @memberAssignWho.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكلّف'**
+  String get memberAssignWho;
+
+  /// No description provided for @memberAssignSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلّفه'**
+  String get memberAssignSend;
+
+  /// No description provided for @memberAssignTitleFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم المهمة الأول.'**
+  String get memberAssignTitleFirst;
+
+  /// No description provided for @memberTraitsAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الفرد'**
+  String get memberTraitsAction;
+
+  /// No description provided for @memberTraitsKindLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة القرابة'**
+  String get memberTraitsKindLabel;
+
+  /// No description provided for @memberTraitsBirthYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة الميلاد (اختياري)'**
+  String get memberTraitsBirthYear;
+
+  /// No description provided for @memberTraitsSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get memberTraitsSave;
+
+  /// No description provided for @memberKindNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get memberKindNone;
+
+  /// No description provided for @memberKindParent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أب أو أم'**
+  String get memberKindParent;
+
+  /// No description provided for @memberKindSpouse.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوج أو زوجة'**
+  String get memberKindSpouse;
+
+  /// No description provided for @memberKindChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابن أو بنت'**
+  String get memberKindChild;
+
+  /// No description provided for @memberKindElder.
+  ///
+  /// In ar, this message translates to:
+  /// **'جد أو جدة'**
+  String get memberKindElder;
+
+  /// No description provided for @memberKindRelative.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريب'**
+  String get memberKindRelative;
+
+  /// No description provided for @memberKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر'**
+  String get memberKindOther;
+
+  /// No description provided for @choreUndoAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكليف ده اتردّ عليه أو خلص، فمينفعش ترجع فيه.'**
+  String get choreUndoAnswered;
+
+  /// No description provided for @choreUndoFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أرجع في التكليف. جرّب تاني.'**
+  String get choreUndoFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

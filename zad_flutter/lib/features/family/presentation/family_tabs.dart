@@ -26,6 +26,7 @@ import 'package:zad/features/family/presentation/family_art.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/features/family/presentation/member_responsibility.dart';
 import 'package:zad/features/family/presentation/morning_digest_card.dart';
 import 'package:zad/features/family/presentation/parent_report_section.dart';
 import 'package:zad/features/family/presentation/school_timetable_editor.dart';
@@ -921,6 +922,15 @@ class _MemberSheet extends ConsumerWidget {
               currency: currency,
               followsAutomatically:
                   viewerIsAdmin && member.role == FamilyRole.child,
+            ),
+          ],
+          if (viewerIsAdult) ...<Widget>[
+            const SizedBox(height: ZadSpacing.xl),
+            MemberResponsibilitySection(
+              member: member,
+              viewerIsAdmin: viewerIsAdmin,
+              viewerIsAdult: viewerIsAdult,
+              viewerUserId: viewerUserId,
             ),
           ],
           if (viewerIsAdmin && member.role == FamilyRole.child) ...<Widget>[

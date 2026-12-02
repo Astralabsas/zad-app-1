@@ -58,7 +58,8 @@ class SupabaseFamilyRemote implements FamilyRemote {
   static const String _groups = 'family_groups';
   static const String _memberColumns =
       'id, user_id, role, alias, family_id, balance, savings_goal, '
-      'daily_limit, weekly_limit, last_seen_at, avatar_emoji';
+      'daily_limit, weekly_limit, last_seen_at, avatar_emoji, '
+      'invited_by, member_kind, birth_year';
 
   @override
   Future<Map<String, dynamic>?> fetchMyMembership({required String userId}) =>

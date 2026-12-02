@@ -8897,4 +8897,161 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyAddKindElder => 'Grandparent';
+
+  @override
+  String get choreAssignMinor => 'A minor can\'t hand out chores.';
+
+  @override
+  String get choreAssignNotAllowed =>
+      'Only a family admin or whoever invited the member can assign a chore.';
+
+  @override
+  String get choreAssignInvalidTitle =>
+      'Write the chore\'s name (up to 120 characters).';
+
+  @override
+  String get choreAssignFailed => 'The chore wasn\'t assigned. Try again.';
+
+  @override
+  String choreAssignMessage(String assigner, String assignee, String title) {
+    return '$assigner asked $assignee to do: $title';
+  }
+
+  @override
+  String get choreRespondNotYours => 'This chore is someone else\'s.';
+
+  @override
+  String get choreRespondNotPending => 'This chore was already answered.';
+
+  @override
+  String get choreRespondFailed => 'Couldn\'t save your answer. Try again.';
+
+  @override
+  String get choreSuggestFailed => 'Couldn\'t get Zad\'s suggestion right now.';
+
+  @override
+  String get memberTraitsNotAllowed =>
+      'Only the admin or the member\'s inviter can edit this.';
+
+  @override
+  String get memberTraitsFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get memberTraitsSaved => 'Member details saved.';
+
+  @override
+  String choreCardAssignee(String name) {
+    return 'Assigned to: $name';
+  }
+
+  @override
+  String choreCardMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get choreStatusPending => 'Waiting for an answer';
+
+  @override
+  String get choreStatusAccepted => 'Accepted';
+
+  @override
+  String get choreStatusRejected => 'Declined';
+
+  @override
+  String get choreStatusDone => 'Done';
+
+  @override
+  String get choreCardGone => 'This chore was cancelled.';
+
+  @override
+  String choreCardReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get choreAccept => 'Accept';
+
+  @override
+  String get choreReject => 'Decline';
+
+  @override
+  String get choreRejectReasonLabel => 'Reason (optional)';
+
+  @override
+  String get choreRejectConfirm => 'Decline the chore';
+
+  @override
+  String get choreUndoAssign => 'Take the assignment back';
+
+  @override
+  String memberAssignAction(String name) {
+    return 'Give $name a chore';
+  }
+
+  @override
+  String get memberAssignSheetTitle => 'Assign a chore';
+
+  @override
+  String get memberAssignTitleLabel => 'Chore name';
+
+  @override
+  String get memberAssignSuggest => 'Zad suggests';
+
+  @override
+  String get memberAssignSuggestHint =>
+      'Zad ranks members by load and taste; you decide.';
+
+  @override
+  String get memberAssignNoMembers => 'No members to rank.';
+
+  @override
+  String get memberAssignWho => 'Assigned to';
+
+  @override
+  String get memberAssignSend => 'Assign';
+
+  @override
+  String get memberAssignTitleFirst => 'Write the chore\'s name first.';
+
+  @override
+  String get memberTraitsAction => 'Member details';
+
+  @override
+  String get memberTraitsKindLabel => 'Relation';
+
+  @override
+  String get memberTraitsBirthYear => 'Birth year (optional)';
+
+  @override
+  String get memberTraitsSave => 'Save';
+
+  @override
+  String get memberKindNone => 'Not set';
+
+  @override
+  String get memberKindParent => 'Parent';
+
+  @override
+  String get memberKindSpouse => 'Spouse';
+
+  @override
+  String get memberKindChild => 'Child';
+
+  @override
+  String get memberKindElder => 'Grandparent';
+
+  @override
+  String get memberKindRelative => 'Relative';
+
+  @override
+  String get memberKindOther => 'Other';
+
+  @override
+  String get choreUndoAnswered =>
+      'This assignment was answered or is done, so it can\'t be taken back.';
+
+  @override
+  String get choreUndoFailed =>
+      'Couldn\'t take the assignment back. Try again.';
 }

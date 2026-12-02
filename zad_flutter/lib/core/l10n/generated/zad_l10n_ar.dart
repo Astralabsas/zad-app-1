@@ -8764,6 +8764,160 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyAddKindElder => 'جد أو جدة';
+
+  @override
+  String get choreAssignMinor => 'القاصر مايكلّفش حد بمهمة.';
+
+  @override
+  String get choreAssignNotAllowed =>
+      'التكليف لمسؤول العيلة أو اللي دعا الفرد بس.';
+
+  @override
+  String get choreAssignInvalidTitle => 'اكتب اسم المهمة (لحد ١٢٠ حرف).';
+
+  @override
+  String get choreAssignFailed => 'المهمة ماتكلّفتش. جرّب تاني.';
+
+  @override
+  String choreAssignMessage(String assigner, String assignee, String title) {
+    return '$assigner كلّف $assignee بمهمة: $title';
+  }
+
+  @override
+  String get choreRespondNotYours => 'دي مهمة حد تاني.';
+
+  @override
+  String get choreRespondNotPending => 'المهمة دي اتردّ عليها قبل كده.';
+
+  @override
+  String get choreRespondFailed => 'ماقدرتش أسجّل ردّك. جرّب تاني.';
+
+  @override
+  String get choreSuggestFailed => 'مقدرتش أجيب اقتراح زاد دلوقتي.';
+
+  @override
+  String get memberTraitsNotAllowed => 'تعديل البيانات دي للمسؤول بس.';
+
+  @override
+  String get memberTraitsFailed => 'البيانات ماتحفظتش. جرّب تاني.';
+
+  @override
+  String get memberTraitsSaved => 'اتحفظت بيانات الفرد.';
+
+  @override
+  String choreCardAssignee(String name) {
+    return 'المكلّف: $name';
+  }
+
+  @override
+  String choreCardMinutes(String minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get choreStatusPending => 'مستني الرد';
+
+  @override
+  String get choreStatusAccepted => 'اتقبلت';
+
+  @override
+  String get choreStatusRejected => 'اترفضت';
+
+  @override
+  String get choreStatusDone => 'خلصت';
+
+  @override
+  String get choreCardGone => 'المهمة دي اتلغت.';
+
+  @override
+  String choreCardReason(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String get choreAccept => 'أقبل';
+
+  @override
+  String get choreReject => 'أرفض';
+
+  @override
+  String get choreRejectReasonLabel => 'سبب الرفض (اختياري)';
+
+  @override
+  String get choreRejectConfirm => 'ارفض المهمة';
+
+  @override
+  String get choreUndoAssign => 'ارجع في التكليف';
+
+  @override
+  String memberAssignAction(String name) {
+    return 'كلّف $name بمهمة';
+  }
+
+  @override
+  String get memberAssignSheetTitle => 'تكليف بمهمة';
+
+  @override
+  String get memberAssignTitleLabel => 'اسم المهمة';
+
+  @override
+  String get memberAssignSuggest => 'اقتراح زاد';
+
+  @override
+  String get memberAssignSuggestHint =>
+      'زاد بيرتّب الأفراد حسب الحِمل والتفضيلات، والقرار ليك.';
+
+  @override
+  String get memberAssignNoMembers => 'مفيش أفراد نرتّبهم.';
+
+  @override
+  String get memberAssignWho => 'المكلّف';
+
+  @override
+  String get memberAssignSend => 'كلّفه';
+
+  @override
+  String get memberAssignTitleFirst => 'اكتب اسم المهمة الأول.';
+
+  @override
+  String get memberTraitsAction => 'بيانات الفرد';
+
+  @override
+  String get memberTraitsKindLabel => 'صلة القرابة';
+
+  @override
+  String get memberTraitsBirthYear => 'سنة الميلاد (اختياري)';
+
+  @override
+  String get memberTraitsSave => 'حفظ';
+
+  @override
+  String get memberKindNone => 'غير محدد';
+
+  @override
+  String get memberKindParent => 'أب أو أم';
+
+  @override
+  String get memberKindSpouse => 'زوج أو زوجة';
+
+  @override
+  String get memberKindChild => 'ابن أو بنت';
+
+  @override
+  String get memberKindElder => 'جد أو جدة';
+
+  @override
+  String get memberKindRelative => 'قريب';
+
+  @override
+  String get memberKindOther => 'آخر';
+
+  @override
+  String get choreUndoAnswered =>
+      'التكليف ده اتردّ عليه أو خلص، فمينفعش ترجع فيه.';
+
+  @override
+  String get choreUndoFailed => 'ماقدرتش أرجع في التكليف. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11638,6 +11792,20 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyJoinPasteLink => 'عندك رابط دعوة؟ افتح نافذة الانضمام';
 
   @override
+  String get familyChatCardYou => 'أنت';
+
+  @override
+  String familyChatOnlineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متصلين الحين',
+      one: 'واحد متصل الحين',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get familyFollowStarted => 'بدأت المتابعة.';
 
   @override
@@ -12616,4 +12784,33 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLoungeBudget => 'إجمالي ميزانية العائلة';
+
+  @override
+  String get choreAssignInvalidTitle => 'اكتب اسم المهمة (حتى ١٢٠ حرف).';
+
+  @override
+  String get choreRespondNotYours => 'هذي مهمة شخص ثاني.';
+
+  @override
+  String get choreRespondNotPending => 'هذي المهمة تم الرد عليها من قبل.';
+
+  @override
+  String get choreSuggestFailed => 'ما قدرت أجيب اقتراح زاد الحين.';
+
+  @override
+  String get memberTraitsNotAllowed => 'تعديل هذي البيانات للمسؤول فقط.';
+
+  @override
+  String get choreCardGone => 'هذي المهمة انلغت.';
+
+  @override
+  String get memberAssignSuggestHint =>
+      'زاد يرتّب الأفراد حسب الحِمل والتفضيلات، والقرار لك.';
+
+  @override
+  String get memberAssignNoMembers => 'ما فيه أفراد نرتّبهم.';
+
+  @override
+  String get choreUndoAnswered =>
+      'هذا التكليف تم الرد عليه أو انتهى، فما ينفع ترجع فيه.';
 }
