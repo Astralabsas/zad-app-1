@@ -3767,10 +3767,11 @@
   "profileReportAction": "Family report PDF",
   "profileRetry": "Try again",
   "familyAddBirthYear": "Birth year (optional)",
-  "familyAddResponsible": "When they join with the code, you are recorded as the one who invited them and you look after them. You can set their kind and age from their profile.",
+  "familyAddResponsible": "When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.",
   "familyAddChildNote": "Children join with no money items, and you do the following.",
   "profilePercent": "{value}%",
   "familyAddBirthYearBad": "That year is not valid. Use four digits like 2012.",
   "undoChoreAnswered": "This chore was already answered or finished, so it cannot be taken back.",
-  "undoChoreFinal": "Accepting or declining a chore is final, so it cannot be taken back."
+  "undoChoreFinal": "Accepting or declining a chore is final, so it cannot be taken back.",
+  "familyAddPrepareFailed": "The invite went out, but the kind and year were not saved. You can add them from the profile after they join."
 }

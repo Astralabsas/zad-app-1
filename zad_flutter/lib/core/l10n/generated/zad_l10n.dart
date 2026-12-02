@@ -14981,7 +14981,7 @@ abstract class ZadL10n {
   /// No description provided for @familyAddResponsible.
   ///
   /// In ar, this message translates to:
-  /// **'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.'**
+  /// **'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه، ونوعه وسنه بيتسجلوا معاه تلقائي.'**
   String get familyAddResponsible;
 
   /// No description provided for @familyAddChildNote.
@@ -15013,6 +15013,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه'**
   String get undoChoreFinal;
+
+  /// No description provided for @familyAddPrepareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوة اتبعتت، بس النوع والسنة ماتسجّلوش. تقدر تضيفهم من بروفايله بعد ما يدخل.'**
+  String get familyAddPrepareFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

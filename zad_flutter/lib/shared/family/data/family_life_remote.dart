@@ -342,6 +342,18 @@ class FamilyLifeRemote {
     <String, dynamic>{'p_family': familyId},
   );
 
+  /// `zad_family_invite_prepare`: records the kind and birth year chosen for
+  /// the person about to be invited; the server applies them when they join.
+  Future<Map<String, dynamic>> prepareInvite({
+    required String familyId,
+    String? kind,
+    int? birthYear,
+  }) => _rpc('zad_family_invite_prepare', <String, dynamic>{
+    'p_family': familyId,
+    'p_kind': kind,
+    'p_birth_year': birthYear,
+  });
+
   /// The undo handle of the assignment that made [choreId] (my own action).
   Future<String?> choreAssignActionId(String choreId) async {
     final rows = await _client

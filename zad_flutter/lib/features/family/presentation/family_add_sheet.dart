@@ -25,6 +25,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/family/application/family_format.dart';
+import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -221,8 +222,28 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
     FamilyAddKind.elder => l.familyAddKindElder,
   };
 
-  void _close(VoidCallback run) {
+  /// Records the kind and year with the server (it applies them when the
+  /// person joins), then closes the sheet and runs [run]. A failure does not
+  /// stop the invite: it says the details were not saved.
+  Future<void> _close(VoidCallback run) async {
+    final messenger = ScaffoldMessenger.of(widget.host);
+    final failed = ZadL10n.of(context).familyAddPrepareFailed;
+    var saved = false;
+    try {
+      final answer = await widget.ref
+          .read(familyLifeRemoteProvider)
+          .prepareInvite(
+            familyId: widget.family.id,
+            kind: memberKindOf(_kind),
+            birthYear: parseBirthYear(_year.text),
+          );
+      saved = answer['ok'] == true;
+    } on Object {
+      saved = false;
+    }
+    if (!mounted) return;
     Navigator.of(context).pop();
+    if (!saved) messenger.showSnackBar(SnackBar(content: Text(failed)));
     run();
   }
 
@@ -238,7 +259,7 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
       leading: Icon(icon, color: ZadWorldColors.family),
       title: Text(label, style: ZadType.bodyLarge),
       trailing: Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
-      onTap: () => _close(run),
+      onTap: () => unawaited(_close(run)),
     );
     return SingleChildScrollView(
       padding: EdgeInsets.only(
@@ -309,20 +330,22 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
               label: Text(l.familyActionShare),
               onPressed: !yearOk
                   ? null
-                  : () => _close(
-                      () => unawaited(
-                        SharePlus.instance.share(
-                          ShareParams(
-                            // l10n: data-begin
-                            subject: 'مشاركة الدعوة',
-                            text:
-                                'دعوة (${_kindWord(l)}'
-                                '${year == null ? '' : '، مواليد $year'}) '
-                                'للانضمام إلى عائلتي على تطبيق زاد\n\n'
-                                'اضغط على الرابط التالي للانضمام فوراً '
-                                'وفتح التطبيق:\n${inviteLink(code)}\n\n'
-                                'كود الدعوة المباشر:\n$code',
-                            // l10n: data-end
+                  : () => unawaited(
+                      _close(
+                        () => unawaited(
+                          SharePlus.instance.share(
+                            ShareParams(
+                              // l10n: data-begin
+                              subject: 'مشاركة الدعوة',
+                              text:
+                                  'دعوة (${_kindWord(l)}'
+                                  '${year == null ? '' : '، مواليد $year'}) '
+                                  'للانضمام إلى عائلتي على تطبيق زاد\n\n'
+                                  'اضغط على الرابط التالي للانضمام فوراً '
+                                  'وفتح التطبيق:\n${inviteLink(code)}\n\n'
+                                  'كود الدعوة المباشر:\n$code',
+                              // l10n: data-end
+                            ),
                           ),
                         ),
                       ),

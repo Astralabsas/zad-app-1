@@ -9144,7 +9144,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyAddResponsible =>
-      'When they join with the code, you are recorded as the one who invited them and you look after them. You can set their kind and age from their profile.';
+      'When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.';
 
   @override
   String get familyAddChildNote =>
@@ -9166,4 +9166,8 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get undoChoreFinal =>
       'Accepting or declining a chore is final, so it cannot be taken back.';
+
+  @override
+  String get familyAddPrepareFailed =>
+      'The invite went out, but the kind and year were not saved. You can add them from the profile after they join.';
 }

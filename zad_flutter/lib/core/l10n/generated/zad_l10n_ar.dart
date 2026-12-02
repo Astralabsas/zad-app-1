@@ -9006,7 +9006,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyAddResponsible =>
-      'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.';
+      'لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه، ونوعه وسنه بيتسجلوا معاه تلقائي.';
 
   @override
   String get familyAddChildNote =>
@@ -9027,6 +9027,10 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get undoChoreFinal => 'قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه';
+
+  @override
+  String get familyAddPrepareFailed =>
+      'الدعوة اتبعتت، بس النوع والسنة ماتسجّلوش. تقدر تضيفهم من بروفايله بعد ما يدخل.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

@@ -8173,11 +8173,12 @@
   "profileReportAction": "تقرير العائلة PDF",
   "profileRetry": "حاول تاني",
   "familyAddBirthYear": "سنة الميلاد (اختياري)",
-  "familyAddResponsible": "لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه. تقدر تحدد نوعه وسنه من بروفايله.",
+  "familyAddResponsible": "لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه، ونوعه وسنه بيتسجلوا معاه تلقائي.",
   "familyAddChildNote": "الأطفال بيدخلوا من غير أي بند مالي، وإنت اللي بتتابع.",
   "profilePercent": "{value}٪",
   "@profilePercent": {"placeholders": {"value": {"type": "String"}}},
   "familyAddBirthYearBad": "السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.",
   "undoChoreAnswered": "المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها",
-  "undoChoreFinal": "قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه"
+  "undoChoreFinal": "قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه",
+  "familyAddPrepareFailed": "الدعوة اتبعتت، بس النوع والسنة ماتسجّلوش. تقدر تضيفهم من بروفايله بعد ما يدخل."
 }
