@@ -8,10 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/family/presentation/family_stock_card.dart';
 import 'package:zad/shared/family/data/family_shares_remote.dart';
 import 'package:zad/shared/family/domain/family_share.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 
 import '../../support/fonts.dart';
 

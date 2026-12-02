@@ -72,6 +72,7 @@ import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
+import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -138,7 +139,8 @@ class HomeScreen extends ConsumerWidget {
       momentLine: () => _momentLine(context, ref),
       // The first screen, in the published world's order (owner): the
       // greeting and the scene (the scaffold's header), the
-      // money, «عوالمك», «النهارده في بيتك», the family and زاد's brief, the
+      // money, the household's stock (for the father, when the server sends
+      // it), «عوالمك», «النهارده في بيتك», the family and زاد's brief, the
       // tasbih and the offers. The rest is under «شوف أكتر».
       slivers: <Widget>[
         SliverPadding(
@@ -152,6 +154,9 @@ class HomeScreen extends ConsumerWidget {
             delegate: SliverChildListDelegate(<Widget>[
               _Budget(view: view),
               const HomeCriticalCard(),
+              // The household's stock, for the father: the server decides
+              // (nothing for a minor, a stranger or a failed call).
+              const ZadAppearOnEntry(delayMs: 25, child: FamilyStockCard()),
               const ZadAppearOnEntry(delayMs: 25, child: _WorldsCard()),
               const SizedBox(height: ZadSpacing.lg),
               const ZadAppearOnEntry(delayMs: 25, child: HomeTodayCard()),
