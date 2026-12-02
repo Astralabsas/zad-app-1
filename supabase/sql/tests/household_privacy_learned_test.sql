@@ -193,6 +193,7 @@ select pg_temp.server();
 select pg_temp.srv('aaaaaaaa-0000-0000-0000-00000000000a', 'learned.propose', 'lp:2', 'bank', jsonb_build_object('intent_kind', 'money.logged', 'intent_payload', '{"amount":9}'::jsonb, 'summary', 'عملية ٩'));
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a');
 select pg_temp.check((pg_temp.mine('learned.reject', 'lr:1', jsonb_build_object('pending_id', (select id::text from public.zad_learned_pending where status = 'pending'))) ->> 'ok')::boolean, 'reject');
+reset role;
 select pg_temp.check((select count(*) = 0 from public.zad_transactions where amount = 9), 'rejected money never written');
 select pg_temp.check((public.zad_what_i_learned() -> 'pending') = '[]'::jsonb, 'rejected is not pending');
 -- أنوّي مرفوضة من الباب: النية الأصلية لو اترفضت ما بتتأكدش (المعلّق بيفضل)
@@ -245,7 +246,9 @@ create temp table old_end as select id from public.agent_actions where tool_name
 grant select on old_end to authenticated;
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a');
 select pg_temp.check(public.zad_agent_undo((select id from old_end)) ->> 'error' = 'trait_reopened', 'undo of an end is refused when the trait was reopened');
+reset role;
 select pg_temp.check((select count(*) = 1 from public.zad_household_traits where ends_on is null), 'still exactly one open');
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a');
 -- تراجع فتح جديد = مسح الصف
 select pg_temp.check((public.zad_agent_undo() ->> 'ok')::boolean, 'undo the new set deletes the row');
 reset role;

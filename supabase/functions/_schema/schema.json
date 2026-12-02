@@ -1277,6 +1277,14 @@
     "source",
     "until"
   ],
+  "zad_sender_ignore_cache": [
+    "ignore_until",
+    "ignored_count",
+    "last_clean_at",
+    "other_count",
+    "sender_key",
+    "user_id"
+  ],
   "zad_social_picks": [
     "country",
     "discount_percent",

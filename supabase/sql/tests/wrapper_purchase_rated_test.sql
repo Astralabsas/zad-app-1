@@ -15,7 +15,7 @@ select pg_temp.check((public.zad_commit_my_intent('purchase.rated', 'rate:wrappe
 select pg_temp.check((public.zad_commit_my_intent('purchase.rated', 'rate:wrapper:2',
   '{"item_name":"رز","rating":"not_a_rating"}') ->> 'ok')::boolean is not true, 'a bad rating is still refused');
 select pg_temp.check((public.zad_commit_my_intent('purchase.received', 'purchase.received:cccccccc-0000-0000-0000-0000000000b1',
-  '{"purchase":{"id":"cccccccc-0000-0000-0000-0000-0000000000b1","amount":20,"title":"طلب"}}') ->> 'ok')::boolean, 'purchase.received survives the reissue');
+  '{"purchase":{"id":"cccccccc-0000-0000-0000-0000000000b1","amount":20,"title":"طلب"}}') ->> 'ok')::boolean, 'purchase.received survives the reissue');
 select pg_temp.check((public.zad_commit_my_intent('not.a.kind', 'x:1', '{}') ->> 'ok')::boolean is not true, 'unknown kinds are still refused');
 
 select 'wrapper_purchase_rated_test ok';

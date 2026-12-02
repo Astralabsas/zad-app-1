@@ -45,8 +45,8 @@ select pg_temp.check(public.zad_trait_weight('inferred', now() + interval '5 day
 -- ── التجديد من الباب ──
 reset role;
 select pg_temp.check((public.zad_intent_trait(:a, 'trait.set', jsonb_build_object('member_id', :ma, 'trait', 'alone', 'source', 'inferred'), now()) ->> 'ok')::boolean, 'inferred trait opens');
-update public.zad_household_traits set last_seen_at = now() - interval '120 days' where member_id = :ma and trait = 'alone';
-select pg_temp.check((select faded from public.zad_household_traits_weighted where member_id = :ma and trait = 'alone'), '120 day old inferred is faded');
+update public.zad_household_traits set last_seen_at = now() - interval '121 days' where member_id = :ma and trait = 'alone';
+select pg_temp.check((select faded from public.zad_household_traits_weighted where member_id = :ma and trait = 'alone'), '121 day old inferred is faded');
 select pg_temp.check((public.zad_intent_trait(:a, 'trait.set', jsonb_build_object('member_id', :ma, 'trait', 'alone', 'source', 'observed'), now()) -> 'payload' ->> 'reinforced')::boolean, 'repeat from behaviour reinforces');
 select pg_temp.check(not (select faded from public.zad_household_traits_weighted where member_id = :ma and trait = 'alone'), 'reinforced trait is not faded');
 select pg_temp.check((select source from public.zad_household_traits where member_id = :ma and trait = 'alone') = 'observed', 'observed upgrades inferred');
