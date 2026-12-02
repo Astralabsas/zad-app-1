@@ -1,7 +1,7 @@
 # E31 moments (branch feat/e31-moments)
 
 ## Done
-- Steps 1-3 coded (voiceMoments.ts, weather.ts, 20261202180000_rain_every_hour.sql) with deno tests.
+- Code, migration 20261202180000, deno tests, SQL test + CI line.
 
 ## Root cause
 - No channel: `processVoiceMoments` (voiceMoments.ts, `hasChannel` block) writes status `failed`, error `no channel (not composed)`.
@@ -11,6 +11,8 @@
 ## Verified (EXIT codes)
 - zad-brain `deno check index.ts` EXIT=0; `deno test --allow-all` EXIT=0 (2053 passed).
 
+- Scratch SQL (zadpg): rain_every_hour_test EXIT=0, without the new migration EXIT=1, old rain_soon_test EXIT=0.
+
 ## Remaining
-- Scratch SQL test for hourly rain + line in .github/workflows/edge-functions.yml.
-- Note: eval in 20261024231500 counts `no_channel` only where status='failed'; will now read 0.
+- Nothing in this slice. Not pushed, no PR. CI and production unverified.
+- Open: eval in 20261024231500 counts `no_channel` only where status='failed'; now reads 0.
