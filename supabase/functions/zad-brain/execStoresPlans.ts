@@ -23,6 +23,14 @@ import { newPollMetadata } from "./familyPolls.ts";
 import { execFamilyRelay, supabaseRelayPort } from "./execFamilyRelay.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
+/** رد «ساهم بسعر»: مايقولش «دخل أسعار الجمهور» غير لو دخل فعلاً (E31/E32). */
+export function reportPriceReply(res: { ok?: boolean; reason?: string; duplicate?: boolean }, shared: boolean): string {
+  if (res.reason === "private_category") return "مرفوض: أسعار الدوا والصحة خاصة، مابتتسجلش في أسعار الناس.";
+  if (res.ok !== true) return `مرفوض: ${res.reason ?? "البلاغ ما اتسجلش"}`;
+  if (res.duplicate) return "status=duplicate — البلاغ ده متسجّل قبل كده.";
+  return shared ? "status=saved — السعر دخل أسعار الجمهور، شكراً ليه." : "status=saved — السعر اتحفظ عندك بس، ومش بيتشارك مع الناس.";
+}
+
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execStoresPlans(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
   const { callCoreIntel, addLinesThroughDoor, executeTool, LOCATION_MAX_AGE_MS, MAX_SEARCHES_PER_TURN, HOUSE_SECTIONS_ON_REQUEST } = deps;
@@ -469,10 +477,12 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       });
       if (error) return `مرفوض: ${error.message}`;
       const res = (data ?? {}) as { ok?: boolean; reason?: string; duplicate?: boolean };
-      if (res.ok !== true) return `مرفوض: ${res.reason ?? "البلاغ ما اتسجلش"}`;
+      if (res.ok !== true) return reportPriceReply(res, false);
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: null, new: { item: input.item, price: input.price, store: input.store ?? null } });
-      return res.duplicate ? "status=duplicate — البلاغ ده متسجّل قبل كده." : "status=saved — السعر دخل أسعار الجمهور، شكراً ليه.";
+      // E32: قاصر أو قافل المشاركة = السعر عنده بس. قراية فشلت = مانقولش إنه اتشارك.
+      const { data: shared } = res.duplicate ? { data: false } : await sb.rpc("zad_crowd_allowed", { p_who: userId });
+      return reportPriceReply(res, shared === true);
     }
     case "clear_place_visits": {
       // ZAD_PLAN ١٠.٢(أ): «مسح الزيارات» من شاشة الذاكرة بالكلام — صفوفه هو بس.

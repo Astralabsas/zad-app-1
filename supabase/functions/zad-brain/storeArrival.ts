@@ -119,7 +119,7 @@ export async function handleStoreArrival(sb: SupabaseClient, userId: string, bod
     const currency = (me as { currency?: string | null } | null)?.currency ?? null;
     // مدينة «ملفي» — البلاغات بقت بتشيل مدينة صاحبها (20261011260000)؛ مدينة تانية مش «هنا».
     const city = (profile as { city?: string | null } | null)?.city ?? null;
-    const { data: reports, error: seenErr } = await sb.from("price_index")
+    const { data: reports, error: seenErr } = await sb.from("zad_crowd_price_index")
       .select("item_name,store_name,timestamp,price,currency,user_id,location")
       .eq("source", "crowdsource").not("store_name", "is", null)
       .gte("timestamp", new Date(Date.now() - 30 * 86_400_000).toISOString())

@@ -16,6 +16,7 @@ const ROOT = new URL("../../../", import.meta.url);
 const KNOWN: Record<string, string> = {
   shopping_recommendations: "كاتبه zad-market-intelligence اتشال 2026-09-05؛ الشاشة بتخبيه لما يفضى. مسحه قرار المالك.",
   shared_grocery_list: "اتقاعد 2026-10-11 (20261011140000): صفوفه المفتوحة اتنقلت لقايمة البيت والتطبيق بطّل يكتب. مسحه قرار.",
+  zad_crowd_price_index: "view فوق price_index (20261202200000) من غير القاصر واللي قفل المشاركة والصحة؛ الكتابة في price_index.",
 };
 
 async function readAll(dir: URL, ext: string[], out: string[] = []): Promise<string[]> {

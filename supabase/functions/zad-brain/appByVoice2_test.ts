@@ -112,3 +112,10 @@ Deno.test("each new action comes with the words a customer uses for it", () => {
   for (const [msg, tool] of cases) assert(intentToolHints(msg).includes(tool), `${msg} ⇒ ${tool}: ${intentToolHints(msg)}`);
   assertEquals(intentToolHints("دفعت 50 قهوة").includes("mark_subscription_paid"), false);
 });
+
+Deno.test("a reported price is only said to be shared when it is", async () => {
+  const { reportPriceReply } = await import("./execStoresPlans.ts");
+  assert(reportPriceReply({ ok: true }, true).includes("أسعار الجمهور"));
+  assert(!reportPriceReply({ ok: true }, false).includes("أسعار الجمهور"));
+  assert(reportPriceReply({ ok: false, reason: "private_category" }, false).startsWith("مرفوض: أسعار الدوا"));
+});
