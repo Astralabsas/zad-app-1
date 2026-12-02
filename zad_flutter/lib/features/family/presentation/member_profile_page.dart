@@ -269,15 +269,27 @@ class _Header extends StatelessWidget {
           kind: member.role == FamilyRole.child ? 'child' : 'adult',
           role: member.role.wireName,
         );
-    Widget figure(String key, String value, String label) => Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(value, key: ValueKey<String>(key), style: ZadType.titleLarge),
-        Text(
-          label,
-          style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-        ),
-      ],
+    Widget figure(String key, String value, String label) => Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            value,
+            key: ValueKey<String>(key),
+            style: ZadType.titleLarge,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+          ),
+        ],
+      ),
     );
     final birth = member.birthYear;
     final bio = <String>[
@@ -317,7 +329,6 @@ class _Header extends StatelessWidget {
             const SizedBox(width: ZadSpacing.lg),
             Expanded(
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: <Widget>[
                   figure(
                     'profile-score',

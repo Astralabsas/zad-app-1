@@ -103,10 +103,16 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  Future<void> open(WidgetTester tester, String memberId) async {
+  Future<void> open(
+    WidgetTester tester,
+    String memberId, {
+    Size size = const Size(360, 800),
+    FamilyMemberScores scores = _scores,
+  }) async {
     await loadZadFonts();
     tester.view
-      ..physicalSize = const Size(360, 800)
+      ..physicalSize = size
+
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -115,7 +121,7 @@ void main() {
           ...quietOrbOverrides,
           familyControllerProvider.overrideWith(_Family.new),
           familyLifeControllerProvider.overrideWith(_Life.new),
-          familyMemberScoresProvider.overrideWith((_) async => _scores),
+          familyMemberScoresProvider.overrideWith((_) async => scores),
           supabaseClientProvider.overrideWithValue(quietSupabase),
           localStoreProvider.overrideWithValue(store),
         ],
@@ -189,6 +195,32 @@ void main() {
     expect(find.textContaining('لسه مفيش شجرة تسبيح'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey<String>('profile-tab-2')));
     await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the header fits a 360x640 phone at text scale 1.3', (
+    tester,
+  ) async {
+    const wide = FamilyMemberScores(<String, MemberScore>{
+      'm2': MemberScore(
+        percent: 100,
+        chores: 1,
+        tasbiha: 1,
+        done: 128,
+        total: 128,
+        trees: 128,
+        invitedByName: 'عبدالرحمن محمد عبدالله الشريف',
+        iAmResponsible: true,
+      ),
+    });
+    await open(
+      tester,
+      'm2',
+      size: const Size(360, 640),
+      scores: wide,
+    );
+    expect(find.byKey(const ValueKey<String>('profile-score')), findsOneWidget);
+    // Any RenderFlex overflow is reported here as a test failure.
     expect(tester.takeException(), isNull);
   });
 }
