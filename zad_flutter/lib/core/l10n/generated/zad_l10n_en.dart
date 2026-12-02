@@ -9961,4 +9961,15 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get apptWentChildFailed =>
       'Sorry, I couldn\'t record that — try again in a little while.';
+
+  @override
+  String get familyChatSosAck => 'I saw it, I\'m on it';
+
+  @override
+  String familyChatSosAcked(String name) {
+    return '$name confirmed seeing the call';
+  }
+
+  @override
+  String get familyChatSosAckFailed => 'Couldn\'t record that. Try again.';
 }

@@ -16319,6 +16319,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.'**
   String get apptWentChildFailed;
+
+  /// No description provided for @familyChatSosAck.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا شفت النداء وهتابع'**
+  String get familyChatSosAck;
+
+  /// No description provided for @familyChatSosAcked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أكد إنه شاف النداء'**
+  String familyChatSosAcked(String name);
+
+  /// No description provided for @familyChatSosAckFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أسجّل التأكيد. جرّب تاني.'**
+  String get familyChatSosAckFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -849,3 +849,17 @@ Deno.test("child escalation (E29-3): names the responsible, no button, generic i
     for (const secret of ["يوسف", "دكتور", "خالو"]) assert(!quiet.inApp[0].includes(secret), `${moment}: ${secret}`);
   }
 });
+
+Deno.test("unacknowledged SOS (E29): fixed text naming the sender, opens the family chat, Telegram button", async () => {
+  const facts = { sender_name: "يوسف", sender_user_id: "kid", message_id: "m1" };
+  const t = momentFallback("urgent_sos_unacked", facts);
+  assertStringIncludes(t.title, "يوسف");
+  assertStringIncludes(t.text, "يوسف");
+  const r = await runChild("urgent_sos_unacked");
+  assertEquals(r.composed, 0);
+  assertEquals(r.push[0].data.route, "family");
+  assertEquals(r.telegram, ["k1"]);
+  const quiet = await runChild("urgent_sos_unacked", false);
+  assertEquals(quiet.inApp.length, 1);
+  assert(!quiet.inApp[0].includes("يوسف"));
+});

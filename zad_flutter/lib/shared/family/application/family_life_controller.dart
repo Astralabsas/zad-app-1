@@ -36,6 +36,7 @@ class FamilyLifeView {
     this.schoolToday = const <SchoolSlot>[],
     this.childrenSpending = const <String, ChildSpending>{},
     this.chat = const FamilyChatState(),
+    this.sosAcks = const <String, String>{},
     this.suggestion,
     this.isSuggesting = false,
     this.isLoading = true,
@@ -67,6 +68,9 @@ class FamilyLifeView {
   /// Presence, typing and receipts, from the server's last answer.
   final FamilyChatState chat;
 
+  /// Who confirmed seeing an SOS: message id to the adult's user id.
+  final Map<String, String> sosAcks;
+
   /// A goal زاد suggested, waiting for an admin.
   final GoalSuggestion? suggestion;
 
@@ -96,6 +100,7 @@ class FamilyLifeView {
     List<SchoolSlot>? schoolToday,
     Map<String, ChildSpending>? childrenSpending,
     FamilyChatState? chat,
+    Map<String, String>? sosAcks,
     GoalSuggestion? suggestion,
     bool clearSuggestion = false,
     bool? isSuggesting,
@@ -110,6 +115,7 @@ class FamilyLifeView {
     schoolToday: schoolToday ?? this.schoolToday,
     childrenSpending: childrenSpending ?? this.childrenSpending,
     chat: chat ?? this.chat,
+    sosAcks: sosAcks ?? this.sosAcks,
     suggestion: clearSuggestion ? null : (suggestion ?? this.suggestion),
     isSuggesting: isSuggesting ?? this.isSuggesting,
     isLoading: isLoading ?? this.isLoading,
@@ -331,6 +337,23 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       state = state.copyWith(chat: FamilyChatState.fromJson(answer));
     } on Object {
       // The ticks keep their last value; the next poll tries again.
+    }
+    await _readSosAcks(family.id);
+  }
+
+  Future<void> _readSosAcks(String familyId) async {
+    // Only a family with a call on screen has anything to ask about.
+    if (!state.messages.any((m) => m.type == FamilyMessageType.sos)) return;
+    try {
+      final rows = await _remote.sosAcks(familyId);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        sosAcks: <String, String>{
+          for (final r in rows) '${r['message_id']}': '${r['user_id']}',
+        },
+      );
+    } on Object {
+      // The button stays; the next poll tries again.
     }
   }
 
@@ -677,6 +700,23 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// The SOS call.
   Future<bool> sendSos() =>
       send('الرجاء الانتباه، حالة طوارئ!', type: FamilyMessageType.sos);
+
+  /// «I saw it» on someone's SOS: it stops the escalation to another adult.
+  Future<void> ackSos(FamilyMessage sos) async {
+    final family = _family;
+    if (family == null) return;
+    try {
+      final result = await _remote.ackSos(sos.id);
+      if (!ref.mounted) return;
+      if (result['ok'] != true) {
+        _say(zadL10nArabic.familyChatSosAckFailed);
+        return;
+      }
+      await _readSosAcks(family.id);
+    } on Object {
+      _say(zadL10nArabic.familyChatSosAckFailed);
+    }
+  }
 
   /// An admin's decision on a request. On approval the server adds an
   /// allowance to the sender's balance or takes a purchase off it (refusing a

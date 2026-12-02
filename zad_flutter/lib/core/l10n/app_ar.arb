@@ -8480,5 +8480,9 @@
   "apptWentFailed": "معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.",
   "apptWentChildYes": "أيوه راح",
   "apptWentChildDone": "تمام، سجلت إنه راح الموعد.",
-  "apptWentChildFailed": "معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية."
+  "apptWentChildFailed": "معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.",
+  "familyChatSosAck": "أنا شفت النداء وهتابع",
+  "familyChatSosAcked": "{name} أكد إنه شاف النداء",
+  "@familyChatSosAcked": {"placeholders": {"name": {"type": "String"}}},
+  "familyChatSosAckFailed": "مقدرتش أسجّل التأكيد. جرّب تاني."
 }

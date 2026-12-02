@@ -286,6 +286,7 @@ export async function pushToTelegram(
           : moment === "morning_greeting" ? { deal_moment_id: doseMomentId }
           : moment === "appointment_went_check" ? { appointment_moment_id: doseMomentId }
           : moment === "child_appointment_check" ? { appointment_moment_id: doseMomentId, appointment_child: true }
+          : moment === "urgent_sos_unacked" ? { sos_moment_id: doseMomentId }
           : { dose_moment_id: doseMomentId }
           : {}),
         ...(mapUrl ? { map_url: mapUrl } : {}),
