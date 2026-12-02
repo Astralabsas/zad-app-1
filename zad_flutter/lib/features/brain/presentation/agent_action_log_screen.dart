@@ -96,7 +96,7 @@ class _AgentActionLogScreenState extends ConsumerState<AgentActionLogScreen> {
     if (outcome == null || !mounted) return;
     final message = switch (outcome) {
       Undone() => 'رجعت في «${agentToolLabel(action.toolName, context.l10n)}»',
-      UndoRefused(:final failure) => failure.message,
+      UndoRefused(:final failure) => failure.text(context.l10n),
     };
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()

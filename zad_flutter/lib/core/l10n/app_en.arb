@@ -3770,5 +3770,7 @@
   "familyAddResponsible": "When they join with the code, you are recorded as the one who invited them and you look after them. You can set their kind and age from their profile.",
   "familyAddChildNote": "Children join with no money items, and you do the following.",
   "profilePercent": "{value}%",
-  "familyAddBirthYearBad": "That year is not valid. Use four digits like 2012."
+  "familyAddBirthYearBad": "That year is not valid. Use four digits like 2012.",
+  "undoChoreAnswered": "This chore was already answered or finished, so it cannot be taken back.",
+  "undoChoreFinal": "Accepting or declining a chore is final, so it cannot be taken back."
 }

@@ -8177,5 +8177,7 @@
   "familyAddChildNote": "الأطفال بيدخلوا من غير أي بند مالي، وإنت اللي بتتابع.",
   "profilePercent": "{value}٪",
   "@profilePercent": {"placeholders": {"value": {"type": "String"}}},
-  "familyAddBirthYearBad": "السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012."
+  "familyAddBirthYearBad": "السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.",
+  "undoChoreAnswered": "المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها",
+  "undoChoreFinal": "قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه"
 }

@@ -9158,4 +9158,12 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get familyAddBirthYearBad =>
       'That year is not valid. Use four digits like 2012.';
+
+  @override
+  String get undoChoreAnswered =>
+      'This chore was already answered or finished, so it cannot be taken back.';
+
+  @override
+  String get undoChoreFinal =>
+      'Accepting or declining a chore is final, so it cannot be taken back.';
 }

@@ -15001,6 +15001,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.'**
   String get familyAddBirthYearBad;
+
+  /// No description provided for @undoChoreAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها'**
+  String get undoChoreAnswered;
+
+  /// No description provided for @undoChoreFinal.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه'**
+  String get undoChoreFinal;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -218,10 +218,10 @@ enum UndoFailure {
   notUndoable('ده مينفعش يترجع فيه'),
 
   /// A chore assignment the assignee already answered, or that is done.
-  choreAnswered('المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها'),
+  choreAnswered(),
 
   /// Accepting or declining a chore is final.
-  choreResponseFinal('قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه'),
+  choreResponseFinal(),
 
   /// The row it wrote is gone.
   targetMissing('الحاجة دي اتمسحت أو مش موجودة دلوقتي'),
@@ -235,10 +235,18 @@ enum UndoFailure {
   /// Anything else.
   unknown('معرفتش أرجع فيه، جرب تاني');
 
-  new(this.message);
+  new([this.message = '']);
 
-  /// What the customer reads.
+  /// What the customer reads. Empty for the chore failures, whose words live
+  /// in the ARB files: read them through [text].
   final String message;
+
+  /// What the customer reads, in their language.
+  String text(ZadL10n l) => switch (this) {
+    choreAnswered => l.undoChoreAnswered,
+    choreResponseFinal => l.undoChoreFinal,
+    _ => message,
+  };
 
   /// Reads the function's `error` code.
   static UndoFailure fromCode(String? code) => switch (code) {

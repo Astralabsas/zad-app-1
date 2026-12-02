@@ -9020,6 +9020,13 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get familyAddBirthYearBad =>
       'السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.';
+
+  @override
+  String get undoChoreAnswered =>
+      'المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها';
+
+  @override
+  String get undoChoreFinal => 'قبول المهمة أو رفضها نهائي، فمينفعش ترجع فيه';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
