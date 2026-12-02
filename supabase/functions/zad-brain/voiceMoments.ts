@@ -193,6 +193,12 @@ export const DOSE_MOMENTS: ReadonlySet<string> = new Set([
  */
 export const MEDICINE_NAMED_MOMENTS: ReadonlySet<string> = new Set([...DOSE_MOMENTS, "family_dose_missed", "guardian_dose_missed"]);
 
+/**
+ * E29 (20261202210000): «عاجل» ماتأكدش في ١٥ دقيقة ⇒ الطرف المربوط التاني، مرة واحدة. قالب ثابت من غير موديل (مفيش
+ * كوتة تمنعه)، مابيتمسكش، ونص إشعار التطبيق عام.
+ */
+export const URGENT_MOMENTS: ReadonlySet<string> = new Set(["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]);
+
 /** نطاقات الأولاد (20261003110000): خرج من نطاق جوه مواعيده، ورجع بعدها. */
 export const FAMILY_ZONE_MOMENTS: ReadonlySet<string> = new Set(["family_zone_exit", "family_zone_back"]);
 
@@ -583,6 +589,20 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         text: `${who} فوّت جرعة ${med}. اطمن عليه.`,
         speech: `${who} فوّت جرعة ${med}. ممكن تكلمه تطمن عليه؟`,
       };
+    }
+    case "urgent_dose_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const child = str(facts.subject_name, 40) || "الطفل";
+      const med = str(facts.medicine_name, 120) || "الدوا";
+      const text = `${med} بتاع ${child}${at ? ` (الساعة ${at})` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: `جرعة ${child} من غير تأكيد`, text, speech: text };
+    }
+    case "urgent_appointment_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const person = str(facts.subject_name, 40);
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}»${person ? ` (${person})` : ""}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: "ميعاد طبي من غير تأكيد", text, speech: text };
     }
     case "travel_arrived": {
       const where = str(facts.country_name, 40) || (facts.country ? countryNameAr(facts.country) : "") || "هناك";
@@ -1135,6 +1155,13 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
     ]);
     return !((pd ?? []).length > 0 || (dl ?? []).length > 0);
   }
+  // E29: اتأكد بعدها، أو المستلم مابقاش مسموح له = مفيش إخطار. السيرفر هو المرجع (zad_urgent_still_relevant)؛
+  // خطأ القراية بيترمي عشان المحاولة تتعاد، ومابيتبعتش من غير تأكيد.
+  if (URGENT_MOMENTS.has(row.moment)) {
+    const { data, error } = await sb.rpc("zad_urgent_still_relevant", { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
+    if (error) throw new Error(`urgent relevance read failed: ${error.message}`);
+    return data === true;
+  }
   // رجع بلده (أو راح بلد تالتة) قبل ما الترحيب يتبعت = مفيش ترحيب.
   if (row.moment === "travel_arrived") {
     const country = str(row.facts?.country, 2);
@@ -1214,6 +1241,12 @@ export interface VoiceMomentDeps {
  * لحظات ولي الأمر/العيلة ليها صيغة تانية.
  */
 export function genericDoseInApp(moment: string): { title: string; text: string } {
+  if (moment === "urgent_dose_unconfirmed") {
+    return { title: "جرعة من غير تأكيد", text: "فيه جرعة لسه من غير تأكيد في العيلة — اطمن على المسؤول عنها" };
+  }
+  if (moment === "urgent_appointment_unconfirmed") {
+    return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد مهم في العيلة لسه من غير تأكيد — اطمن على المسؤول عنه" };
+  }
   return moment === "family_dose_missed" || moment === "guardian_dose_missed"
     ? { title: "جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
     : { title: "موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
@@ -1372,7 +1405,7 @@ export async function processVoiceMoments(
           if (deps.notifyInApp && TEMPLATE_MOMENTS.has(deliveryMoment)) {
             const tpl = momentFallback(deliveryMoment, row.facts ?? {});
             await inAppFallback(deps, oncePerDay(row), tpl.title, tpl.text);
-          } else if (deps.notifyInApp && MEDICINE_NAMED_MOMENTS.has(deliveryMoment)) {
+          } else if (deps.notifyInApp && (MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment))) {
             // تنبيه دوا مايضيعش: نص ثابت عام من غير موديل ولا اسم دوا.
             const g = genericDoseInApp(deliveryMoment);
             await inAppFallback(deps, row, g.title, g.text);
@@ -1395,7 +1428,7 @@ export async function processVoiceMoments(
       let composed: ComposedMoment | null = null;
       let composedBy = "model";
       // السؤال قواعد مش موديل (newcomer.ts): القالب هو الرسالة، من غير نداء يصرف من كوتة الـ٢٠ طلب.
-      if (!TEMPLATE_MOMENTS.has(deliveryMoment)) try {
+      if (!TEMPLATE_MOMENTS.has(deliveryMoment) && !URGENT_MOMENTS.has(deliveryMoment)) try {
         let recent: string[] = [];
         try {
           const { data: past } = await sb.from("zad_voice_moments").select("delivery")
@@ -1422,7 +1455,7 @@ export async function processVoiceMoments(
       }
       if (!composed) {
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
-        composedBy = TEMPLATE_MOMENTS.has(deliveryMoment) ? "template" : "fallback";
+        composedBy = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ? "template" : "fallback";
       }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
@@ -1463,7 +1496,9 @@ export async function processVoiceMoments(
       }).eq("id", row.id);
       if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
-        const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) ? genericDoseInApp(deliveryMoment) : composed;
+        const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
+          ? genericDoseInApp(deliveryMoment)
+          : composed;
         await inAppFallback(deps, oncePerDay(row), inApp.title, inApp.text);
       }
       if (delivered) {
@@ -2104,6 +2139,7 @@ export const NEVER_HELD_MOMENTS: ReadonlySet<string> = new Set([
   // فرد في البيت فاتته جرعة: ولي الأمر يعرف دلوقتي، مش الصبح (ZAD_PLAN ١.٣، الحارة الحرجة).
   // كان بيتمسك بالهدوء والسقف زي أي دردشة.
   "family_dose_missed",
+  ...URGENT_MOMENTS,
 ]);
 
 /** مابتتعدّش في السقف ولا في المسافة: اللي مابيتمسكش، وردود شات تليجرام بالصوت (رد مش تنبيه). */

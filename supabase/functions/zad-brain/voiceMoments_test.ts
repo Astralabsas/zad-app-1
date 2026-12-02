@@ -334,7 +334,7 @@ Deno.test("the prompt carries what was said last time, to be avoided", () => {
   assert(!none.user.includes("ماتكرريش"));
 });
 
-import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks } from "./voiceMoments.ts";
+import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks, NEVER_HELD_MOMENTS } from "./voiceMoments.ts";
 
 Deno.test("a guardian's missed-dose alert: only with consent, and only while the dose is still missing (2026-10-01)", async () => {
   const row = {
@@ -677,4 +677,54 @@ Deno.test("in-app fallback: a failing insert on a dose moment with no channel st
   const { deps } = inAppDeps({ hasChannel: () => Promise.resolve(false), notifyInApp: () => Promise.reject(new Error("db down")) });
   assertEquals((await processVoiceMoments(sb, deps)).skipped, 1);
   assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
+});
+
+// E29-1 (20261202210000): الإخطار العاجل للطرف التاني.
+const urgentRow = (moment: string) => ({
+  id: "e1", user_id: "dad", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(), dedupe_key: "urgent:1",
+  facts: { primary_name: "ماما", subject_name: "يوسف", medicine_name: "أوجمنتين", title: "دكتور الأطفال", scheduled_at: new Date().toISOString() },
+});
+
+async function runUrgent(moment: string, relevant: boolean, channel = true) {
+  const { sb, updates } = fakeSb({ zad_voice_moments: [urgentRow(moment)], zad_users: [{ id: "dad", country: "EG" }] });
+  sb.rpc = (name: string) => Promise.resolve({ data: name === "zad_urgent_still_relevant" ? relevant : null, error: null });
+  const sent: string[] = [];
+  const inApp: string[] = [];
+  let composed = 0;
+  const res = await processVoiceMoments(sb, {
+    compose: () => { composed++; return Promise.resolve("{}"); },
+    pushDevice: (u, _t, body) => { sent.push(`${u}:${body}`); return Promise.resolve("sent"); },
+    pushTelegram: () => Promise.resolve("not_bound"),
+    hasChannel: () => Promise.resolve(channel),
+    notifyInApp: (_u, t, text) => { inApp.push(`${t} ${text}`); return Promise.resolve(); },
+    timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    now: () => Date.now(),
+  });
+  return { res, sent, inApp, composed, updates };
+}
+
+Deno.test("urgent (E29): template without a model call, never held, sent to the viewer on the moment", async () => {
+  for (const moment of ["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]) {
+    assert(NEVER_HELD_MOMENTS.has(moment));
+    const r = await runUrgent(moment, true);
+    assertEquals(r.res.sent, 1, moment);
+    assertEquals(r.composed, 0);
+    assertStringIncludes(r.sent[0], "dad:");
+    assertStringIncludes(r.sent[0], "المسؤولية لسه عند ماما");
+  }
+});
+
+Deno.test("urgent (E29): confirmed or no longer permitted ⇒ nothing is sent", async () => {
+  const r = await runUrgent("urgent_dose_unconfirmed", false);
+  assertEquals(r.res.skipped, 1);
+  assertEquals(r.sent, []);
+  assertEquals(r.inApp, []);
+});
+
+Deno.test("urgent (E29): the in-app row never names the medicine, the child or the appointment", async () => {
+  for (const moment of ["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]) {
+    const r = await runUrgent(moment, true, false);
+    assertEquals(r.inApp.length, 1, moment);
+    for (const secret of ["أوجمنتين", "يوسف", "دكتور", "ماما"]) assert(!r.inApp[0].includes(secret), `${moment}: ${secret}`);
+  }
 });
