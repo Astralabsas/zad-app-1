@@ -13,7 +13,11 @@ export const MAX_PUBLISHED_AGE_DAYS = 30;
 const OLDEST_YEAR = 2010;
 
 /** مواقع المحلات نفسها اللي في الكود (dealLink.ts STORE_SEARCH وofficialFlyers.ts)، فوق دومينات notificationOffers. */
-const STORE_DOMAINS = ["carrefouregypt.com", "carrefourksa.com", "spinneys-egypt.com", "danube.sa", "seoudisupermarket.com"];
+const STORE_DOMAINS = [
+  "carrefouregypt.com", "carrefourksa.com", "spinneys-egypt.com", "danube.sa", "seoudisupermarket.com",
+  // قايمة المالك (٢٠٢٦-١٢-٠٢): توصيل وسوبرماركت مصر والسعودية، فوق اللي في OFFER_LINK_DOMAINS.
+  "ananinja.com", "ninja.sa", "keeta.com", "mykeeta.com", "toyou.io", "panda.com.sa", "tamimimarkets.com", "kazyon.com", "jarir.com",
+];
 
 /**
  * أنواع مصدر هي نفسها المحل أو شريك أو سعر من فواتير العملاء. instagram: أكونت المحل بيعدّي من غير تاريخ، والهاشتاج

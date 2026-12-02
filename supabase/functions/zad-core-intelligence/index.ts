@@ -55,7 +55,7 @@ import { isFreshPick, PICK_MIN_LIKES, readSocialPick, type SocialPick, tiktokPos
 import { readWeekTrends, weekTrendHits, weekTrendsPrompt, weekTrendsQuery } from "./weekTrends.ts";
 import { brochureEntries, imageEntries, MAX_FLYERS_PER_SITE, OFFICIAL_FLYER_SITES, OFFICIAL_FLYER_UA, officialFlyerDeals, officialFlyerPrompt, robotsAllows, siteForPdf } from "./officialFlyers.ts";
 import { apifyTokens, flyerLinkSample, renderPageWithApify } from "./apifyPool.ts";
-import { fillMarketCurrency, DEAL_SEARCH_TIMEOUT_MS, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
+import { fillMarketCurrency, dealQuery, dealsFromHitsPrompt, dealSearchItems, readDeals, readReverseCity, readStoreDeals, reverseCityUrl, sameCurrency, cleanCity, searchStoreName, storeDealsPrompt, storeDealsQuery, videoDealsPrompt, youtubeDealVideos, instagramDealPosts, postDealsPrompt, flyerDealsPrompt, readDealCodes, type DealCode } from "./liveDeals.ts";
 import { fuelPricePrompt, fuelPriceQuery, readFuelPrice } from "./fuelPrice.ts";
 import {
   exchangeLongLivedToken, instagramAccountPosts, instagramHandles, instagramHashtagPosts, metaAppKeys, MIN_STORE_FOLLOWERS, instagramProbe, instagramTokenInfo, storeHashtag, tokenDaysLeft, tokenNeedsRefresh,
@@ -3332,21 +3332,11 @@ async function handle(req: Request): Promise<Response> {
         // تفضيلات العميل قبل ما العرض يوصل لزادو أو لإشعار (dealRelevance.ts): اللي قال إنه مش بيحبه بيتشال، واللي بيحبه يطلع فوق.
         const affinity = user_id ? await loadAffinity(supabase as never, user_id) : [];
         const relevant = <T extends { item?: unknown; store?: unknown }>(list: T[]) => rankByRelevance(list, affinity);
-        const systemPrompt = "أنت باحث عروض تسوق حقيقي. ابحث في الويب عن أحدث العروض والتخفيضات الفعلية المتاحة الآن من متاجر ومحلات سوبرماركت معروفة في المنطقة المحددة للأصناف المطلوبة. لا تخترع أي متجر أو سعر أو نسبة خصم أبداً — إذا لم تجد عرضاً حقيقياً موثقاً لصنف معين، تجاهله تماماً. أجب فقط بمصفوفة JSON بدون أي نص إضافي بالشكل: [{\"item\":\"\",\"store\":\"\",\"price\":0.0,\"discount_percent\":0.0,\"note\":\"\"}]. إذا لم تجد أي عروض حقيقية لأي صنف، أرجع مصفوفة فارغة [].";
-        const userPrompt = "المنطقة: " + (location || "السعودية") + " | الأصناف المطلوب البحث عن عروض لها: " + items.join("، ");
-        // Google-grounded Gemini first (10 keys), compound-mini only when it did not answer.
-        const grounded = await logged(user_id, action, "callGroundedJson", { args: [systemPrompt, userPrompt] }, () => callGroundedJson(systemPrompt, userPrompt));
-        if (grounded.ok && Array.isArray(grounded.parsed)) {
-          return jsonResponse({ deals: relevant(grounded.parsed as Array<{ item?: unknown; store?: unknown }>), sources: [], ok: true, source: "gemini_google_search" });
-        }
-        // Grounding out of quota: the ordinary search chain, read by the ordinary model pool.
+        // البحث الحي بالموديل (Gemini grounded وgroq/compound) مقفول بقرار المالك (٢٠٢٦-١٢-٠٢): مابيرجعش رابط مصدر
+        // وتاريخ لكل عرض، فبوابة الحداثة مابتغطيهوش. يرجع لما رده يشيل الاتنين. البحث العادي نتايجه بتعدّي البوابة.
         const searched = await logged(user_id, action, "dealsFromWebSearch", { args: [items] }, () => dealsFromWebSearch(items, String(location ?? ""), payload?.country));
-        if (searched !== null) {
-          return jsonResponse({ deals: relevant(searched.deals as Array<{ item?: unknown; store?: unknown }>), sources: searched.sources, ok: true, source: "web_search" });
-        }
-        const result = await logged(user_id, action, "callCompoundSearch", { args: [systemPrompt, userPrompt] }, () => callCompoundSearch(systemPrompt, userPrompt, 1500, DEAL_SEARCH_TIMEOUT_MS));
-        const deals = Array.isArray(result?.parsed) ? result.parsed : [];
-        return jsonResponse({ deals: relevant(deals as Array<{ item?: unknown; store?: unknown }>), sources: result?.executedTools || [], ok: result?.ok !== false });
+        if (searched === null) return jsonResponse({ deals: [], sources: [], ok: false });
+        return jsonResponse({ deals: relevant(searched.deals as Array<{ item?: unknown; store?: unknown }>), sources: searched.sources, ok: true, source: "web_search" });
       }
 
       // ──────────────────────────────────────────────

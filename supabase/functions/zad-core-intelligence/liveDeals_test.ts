@@ -240,3 +240,11 @@ Deno.test("a monthly instalment is never stored as a price (8/11)", () => {
   assertEquals(names("Hisense UHD TV 75"), 1);
   assert(postDealsPrompt("كيو", "قطر", "QAR", "x", "2026-11-08").system.includes("القسط الشهري مش سعر"));
 });
+
+// قرار المالك ٢٠٢٦-١٢-٠٢: البحث الحي بالموديل (grounded/compound) مابيرجعش رابط وتاريخ لكل عرض ⇒ مقفول.
+Deno.test("fetch_live_deals only uses the gated web search, never a model-side search", async () => {
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const start = src.indexOf('case "fetch_live_deals"');
+  const body = src.slice(start, src.indexOf('case "store_deals"', start));
+  assertEquals([start > 0, body.includes("dealsFromWebSearch("), /callGroundedJson\(|callCompoundSearch\(/.test(body)], [true, true, false]);
+});

@@ -15,7 +15,8 @@ as $$
     'careem.com', 'mrsool.co', 'elmenus.com', 'breadfast.com', 'instashop.com', 'luluhypermarket.com',
     'nahdionline.com', 'shein.com', 'namshi.com', 'temu.com', 'aliexpress.com', 'jumia.com.eg', 'deliveroo.ae',
     'ubereats.com', 'ikea.com', 'extra.com', 'xcite.com', 'sharafdg.com', 'btech.com',
-    'carrefouregypt.com', 'carrefourksa.com', 'spinneys-egypt.com', 'danube.sa', 'seoudisupermarket.com'
+    'carrefouregypt.com', 'carrefourksa.com', 'spinneys-egypt.com', 'danube.sa', 'seoudisupermarket.com',
+    'ananinja.com', 'ninja.sa', 'keeta.com', 'mykeeta.com', 'toyou.io', 'panda.com.sa', 'tamimimarkets.com', 'kazyon.com', 'jarir.com'
   ]
 $$;
 
