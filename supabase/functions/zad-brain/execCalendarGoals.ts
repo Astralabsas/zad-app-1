@@ -188,6 +188,11 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       });
       const cost = changed.expected_cost as number | null | undefined;
       const reserved = input.expected_cost === undefined ? "" : cost ? ` وحجزت ${cost} من المتاح لحد الميعاد.` : " وشلت الحجز.";
+      // «تم» على المتكرر: القاعدة (20261203010000) بتأكد المرة وبتسيب الحالة 'upcoming'.
+      if (patch.status === "done" && a.status === "upcoming") {
+        const others = Object.keys(doorPatch).length > 1 ? " وباقي التعديلات اتطبقت." : "";
+        return `سجلت إن المرة دي من ميعاد «${String(a.title ?? b.title)}» تمت. الميعاد متكرر ولسه مستمر.${others}${reserved}`;
+      }
       return `تم تعديل الميعاد «${b.title}».${reserved}`;
     }
     case "delete_appointment": {
