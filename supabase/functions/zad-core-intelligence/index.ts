@@ -1,6 +1,7 @@
 // deno-lint-ignore-file
 import { voiceCountry } from "../_shared/dialect.ts";
 import { brainLab } from "./brainLab.ts";
+import { stockSignals } from "./stockSignals.ts";
 import { chorePlan } from "./chorePlan.ts";
 import { buildTicker, countryForLocation } from "./liveTicker.ts";
 import { asksLatest, bingNewsUrl, cacheTtlMs, englishTwin, type GoldQuote, GOOGLE_CONSENT_COOKIE, goldQuotes, googleNewsUrl, isLiveQuery, keepAnswering, latestFirst, marketOf, topicOf, withTwin } from "./searchQuality.ts";
@@ -2154,6 +2155,18 @@ async function handle(req: Request): Promise<Response> {
         : { data: { user: null }, error: new Error("missing token") };
       if (authError || !caller?.user?.id) return jsonResponse({ error: "unauthorized" }, 401);
       const out = await brainLab(supabase, caller.user.id, payload);
+      return jsonResponse(out.body, out.status);
+    }
+
+    // E15: أرقام السيرفر في شاشة واحدة (stockSignals.ts): حالة المخزن والدوا، الترندات، توفر الجمهور، ارتفاع الأسعار، فواتير مقابل السنة اللي فاتت،
+    // واقتراحات بميزانية الانتباه. حساب بس، من غير موديل ومن غير كتابة، فمالوش كوتة. «ضيفه للقايمة» بيتم بـzad_stock_suggestion_add (بيتراجع).
+    if (action === "stock_signals") {
+      const token = bearerToken(req);
+      const { data: caller, error: authError } = token
+        ? await supabase.auth.getUser(token)
+        : { data: { user: null }, error: new Error("missing token") };
+      if (authError || !caller?.user?.id) return jsonResponse({ error: "unauthorized" }, 401);
+      const out = await stockSignals(supabase, caller.user.id);
       return jsonResponse(out.body, out.status);
     }
 
