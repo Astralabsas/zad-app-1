@@ -88,6 +88,7 @@ import {
   undoReply,
   undoRows,
 } from "./telegram.ts";
+import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
 import {
   clampForTelegram, stripEmoji,
@@ -1865,6 +1866,13 @@ bot.on("message:text", async (ctx) => {
   // تذكير الجرعة ولا اقتراح الإشعار البنكي. دلوقتي الاتنين بيتقفلوا بالكلام كمان.
   // «لا قبضت يوم ٢٦» تصحيح لبداية الدورة مش رفض ولا قبول لكارت: بتروح للوكيل مع تلميح (replyIntentHint).
   const yesNo = parsePaydayCorrectionDay(ctx.message.text) !== null ? null : parseYesNoReply(ctx.message.text);
+  // «لا قبضت يوم ٢٦» مع سجل فلوس معلّق: الأول السجل يتلغي («لا» عادية)، وبعدها التصحيح بيكمّل للوكيل
+  // بمساره وتأكيده العادي، وكله في رد واحد (negatedPayday.ts). مفيش موافقة على السجل أبداً.
+  const noop = { reply: async () => undefined };
+  const negPayday = await cancelThenPlanCorrection(ctx.message.text, [
+    () => handleSpendCallbackText(noop, sb, userId, false),
+    () => handleToolCallbackText(noop, sb, userId, false),
+  ]);
   if (yesNo) {
     const isAffirm = yesNo === "yes";
     if (await handleSpendCallbackText(ctx, sb, userId, isAffirm)) return;
@@ -1908,6 +1916,8 @@ bot.on("message:text", async (ctx) => {
   // رسالة محوّلة = كلام حد تاني (رسالة بنك، عرض…): أي كتابة فلوس منها بكارت تأكيد.
   const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, ctx.message.text, true, !!ctx.message.forward_origin);
   const errorReason = turnReply.errorReason;
+  // لو الوكيل ماردش (مفيش سطور) الإلغاء بيتقال مع رسالة الـholding تحت، مش لوحده.
+  if (negPayday?.cancelled && turnReply.lines.length > 0) turnReply.lines = withCancelNote(turnReply.lines, true);
 
   if (turnReply.lines.length > 0) {
     const body = clampForTelegram(turnReply.lines.join("\n\n"));
@@ -1941,9 +1951,10 @@ bot.on("message:text", async (ctx) => {
     user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text }),
     last_error: (errorReason ?? "").slice(0, 300),
   });
-  const holding = queueErr
+  const holding0 = queueErr
     ? "معلش، مش قادر أرد دلوقتي ومقدرتش أحفظ رسالتك — ابعتها تاني كمان شوية"
     : "معلش، مش قادر أرد دلوقتي. رسالتك محفوظة، وهرد عليك هنا أول ما أرجع — مش محتاج تبعتها تاني.";
+  const holding = negPayday?.cancelled ? `${PENDING_CANCELLED_NOTE}\n${holding0}` : holding0;
   await ctx.reply(holding);
   await recordChatTurn(sb, userId, "assistant", holding);
 });
