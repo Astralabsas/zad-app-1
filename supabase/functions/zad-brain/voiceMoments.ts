@@ -78,7 +78,7 @@ export async function rainSoonFacts(
     .like("dedupe_key", `${RAIN_SOON_MOMENT}:${local.date}:%`).limit(1);
   if (sentToday && (sentToday as unknown[]).length > 0) return "already warned today";
   const hit = rainSoon(await morningWeather(sb, userId, local, null, nowMs), local.date, Number(local.time.slice(0, 2)));
-  return hit ? { rain: { from_hour: hit.from_hour, pct: hit.pct, mm: hit.mm, line: hit.line } } : "no rain ahead";
+  return hit ? { rain: { from_hour: hit.from_hour, pct: hit.pct, mm: hit.mm, heavy: hit.heavy, line: hit.line } } : "no rain ahead";
 }
 
 /** آخر كام «اقفل يومك» محدش رد عليهم ⇒ السؤال كل [CLOSE_DAY_QUIET_EVERY] ليالي بدل كل ليلة. */
@@ -1219,6 +1219,13 @@ export function genericDoseInApp(moment: string): { title: string; text: string 
     : { title: "موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
 }
 
+/** المطر بيتفحص كل ساعة بمفتاح لكل ساعة؛ إشعار التطبيق بتاعه مفتاحه اليوم، فمايتكررش. */
+function oncePerDay(row: VoiceMomentRow): VoiceMomentRow {
+  return row.moment === RAIN_SOON_MOMENT
+    ? { ...row, dedupe_key: `${RAIN_SOON_MOMENT}:${str(row.facts?.local_date, 10)}` }
+    : row;
+}
+
 /** صف واحد في التطبيق للحظة (الصف بيتحدد بـdedupe_key، فتكرار المحاولة مابيكرّرش). الفشل هنا مابيكسرش اللحظة. */
 async function inAppFallback(deps: VoiceMomentDeps, row: VoiceMomentRow, title: string, text: string): Promise<void> {
   if (!deps.notifyInApp || !text.trim()) return;
@@ -1283,6 +1290,18 @@ export async function processVoiceMoments(
           continue;
         }
       }
+      // المطر بيتحسب قبل الحراس: الهدوء محتاج يعرف تقيل ولا خفيف.
+      if (row.moment === RAIN_SOON_MOMENT && !("rain" in (row.facts ?? {}))) {
+        const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC", new Date(now()));
+        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now());
+        if (typeof rain === "string") {
+          await sb.from("zad_voice_moments").update({ status: "skipped", error: rain }).eq("id", row.id);
+          result.skipped++;
+          continue;
+        }
+        row.facts = { ...(row.facts ?? {}), ...rain };
+        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
+      }
       // قبل الصياغة: لحظة مش هتتقال مالهاش لازمة تصرف نداء موديل.
       const held = await holdMoment(sb, row, now(), deps.timeZoneOf ?? ((r) => momentTimeZone(sb, r)));
       if (held) {
@@ -1326,17 +1345,6 @@ export async function processVoiceMoments(
           console.warn("[voice_moments] good night facts failed:", (e as Error)?.message);
         }
       }
-      if (row.moment === RAIN_SOON_MOMENT && !("rain" in (row.facts ?? {}))) {
-        const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC", new Date(now()));
-        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now());
-        if (typeof rain === "string") {
-          await sb.from("zad_voice_moments").update({ status: "skipped", error: rain }).eq("id", row.id);
-          result.skipped++;
-          continue;
-        }
-        row.facts = { ...(row.facts ?? {}), ...rain };
-        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
-      }
       // السؤال التاني في أول ٧٢ ساعة: بيتحسب وقت الإرسال (ممكن يكون اتجاوب الصبح)، ومن غير ناقصة مفيش لحظة.
       if (row.moment === NEWCOMER_MOMENT && !("daily_question" in (row.facts ?? {}))) {
         const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC");
@@ -1363,16 +1371,17 @@ export async function processVoiceMoments(
           // لحظة نصها قالب (من غير موديل) نقدر نكتبها في التطبيق من غير صياغة. الباقي مالوش نص من غير نداء موديل، فمابيتكتبش.
           if (deps.notifyInApp && TEMPLATE_MOMENTS.has(deliveryMoment)) {
             const tpl = momentFallback(deliveryMoment, row.facts ?? {});
-            await inAppFallback(deps, row, tpl.title, tpl.text);
+            await inAppFallback(deps, oncePerDay(row), tpl.title, tpl.text);
           } else if (deps.notifyInApp && MEDICINE_NAMED_MOMENTS.has(deliveryMoment)) {
             // تنبيه دوا مايضيعش: نص ثابت عام من غير موديل ولا اسم دوا.
             const g = genericDoseInApp(deliveryMoment);
             await inAppFallback(deps, row, g.title, g.text);
           }
           await sb.from("zad_voice_moments").update({
-            status: "failed", attempts: row.attempts + 1, error: "no channel (not composed)",
+            // `skipped` مش `failed`: مفيش حاجة تتعاد. نص الخطأ ثابت — zad_loop_guard بيدوّر على 'no channel%'.
+            status: "skipped", error: "no channel (not composed)",
           }).eq("id", row.id);
-          result.failed++;
+          result.skipped++;
           continue;
         }
       }
@@ -1455,7 +1464,7 @@ export async function processVoiceMoments(
       if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) ? genericDoseInApp(deliveryMoment) : composed;
-        await inAppFallback(deps, row, inApp.title, inApp.text);
+        await inAppFallback(deps, oncePerDay(row), inApp.title, inApp.text);
       }
       if (delivered) {
         result.sent++;
@@ -2144,10 +2153,10 @@ export function silentAccountHold(moment: string, silent: boolean): MomentHold |
 /** قرار نقي: `null` = اتقال، وإلا سبب التخطي. */
 export function momentGate(
   moment: string, localHour: number, sentToday: number, appointmentsToday = 0, circumstance: CircumstanceMode = "normal",
-  quiet: QuietWindow = DEFAULT_QUIET,
+  quiet: QuietWindow = DEFAULT_QUIET, critical = false,
 ): MomentHold | null {
   if (NEVER_HELD_MOMENTS.has(moment)) return null;
-  if (isQuietHourIn(localHour, quiet) && !SPOKEN_IN_QUIET_HOURS.has(moment)) return "quiet_hours";
+  if (isQuietHourIn(localHour, quiet) && !critical && !SPOKEN_IN_QUIET_HOURS.has(moment)) return "quiet_hours";
   if (circumstance !== "normal" && CIRCUMSTANCE_OPTIONAL_MOMENTS.has(moment)) return "circumstance";
   if (BUSY_DAY_OPTIONAL_MOMENTS.has(moment) && appointmentsToday >= BUSY_DAY_APPOINTMENTS) return "busy_day";
   if (sentToday >= attentionBudget(circumstance).voiceCap) return "daily_cap";
@@ -2213,7 +2222,9 @@ async function holdMoment(
     const sleep = u as { sleep_bed?: string | null; sleep_wake?: string | null } | null;
     quiet = quietWindowOf(sleep?.sleep_bed, sleep?.sleep_wake);
   } catch { /* الافتراضي */ }
-  if (isQuietHourIn(hour, quiet) && !SPOKEN_IN_QUIET_HOURS.has(row.moment)) return "quiet_hours";
+  // مطر تقيل بس هو اللي يستاهل يصحّي حد؛ الخفيف يستنى فحص الصبح.
+  const critical = row.moment === RAIN_SOON_MOMENT && (row.facts?.rain as { heavy?: unknown } | undefined)?.heavy === true;
+  if (isQuietHourIn(hour, quiet) && !critical && !SPOKEN_IN_QUIET_HOURS.has(row.moment)) return "quiet_hours";
   // اتقال كام النهارده بتوقيته، من غير الجرعات والمواعيد. فشل العدّ = مايمنعش.
   let sentToday = 0;
   try {
@@ -2248,7 +2259,7 @@ async function holdMoment(
   }
   // حالة البيت: فشل القراية = عادي (loadCircumstance مابيرميش).
   const circumstance = await loadCircumstance(sb, row.user_id, nowMs);
-  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet);
+  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet, critical);
 }
 
 /**

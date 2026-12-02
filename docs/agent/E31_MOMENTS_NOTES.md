@@ -1,7 +1,7 @@
 # E31 moments (branch feat/e31-moments)
 
 ## Done
-- Investigation only, no code change yet.
+- Steps 1-3 coded (voiceMoments.ts, weather.ts, 20261202180000_rain_every_hour.sql) with deno tests.
 
 ## Root cause
 - No channel: `processVoiceMoments` (voiceMoments.ts, `hasChannel` block) writes status `failed`, error `no channel (not composed)`.
@@ -9,11 +9,8 @@
 - Rain: `zad_enqueue_rain_soon` (20261115010000) enqueues only at local 9,12,15,18; `holdMoment` would also skip any night row as `quiet_hours`.
 
 ## Verified (EXIT codes)
-- None yet.
+- zad-brain `deno check index.ts` EXIT=0; `deno test --allow-all` EXIT=0 (2053 passed).
 
 ## Remaining
-1. No channel => status `skipped`, SAME error string (zad_loop_guard matches `error like 'no channel%'`).
-2. New migration > 20261202170000: enqueue rain every hour; keep child/travel exclusion and one-per-day.
-3. Processor: compute rain before holdMoment; in quiet hours only heavy rain passes; one in-app row per day for rain.
-4. Deno tests, scratch SQL test + line in .github/workflows/edge-functions.yml.
-- Note: view/eval in 20261024231500 counts `no_channel` only where status='failed'; will read 0 after step 1.
+- Scratch SQL test for hourly rain + line in .github/workflows/edge-functions.yml.
+- Note: eval in 20261024231500 counts `no_channel` only where status='failed'; will now read 0.
