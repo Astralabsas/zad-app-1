@@ -728,3 +728,45 @@ Deno.test("urgent (E29): the in-app row never names the medicine, the child or t
     for (const secret of ["أوجمنتين", "يوسف", "دكتور", "ماما"]) assert(!r.inApp[0].includes(secret), `${moment}: ${secret}`);
   }
 });
+
+// «رحت الموعد؟» (20261202220000)
+async function runWent(appointment: Record<string, unknown>, startsAt: string) {
+  const { sb, updates } = fakeSb({
+    zad_voice_moments: [{ id: "w1", user_id: "u1", moment: "appointment_went_check", status: "pending", attempts: 0,
+      created_at: new Date().toISOString(), facts: { appointment_id: "a1", title: "دكتور", starts_at: startsAt } }],
+    zad_appointments: [{ id: "a1", status: "upcoming", starts_at: startsAt, ...appointment }],
+    zad_users: [{ id: "u1", country: "EG" }],
+  });
+  const push: Array<Record<string, string>> = [];
+  const telegram: Array<{ text: string; id?: string }> = [];
+  let composed = 0;
+  const res = await processVoiceMoments(sb, {
+    compose: () => { composed++; return Promise.resolve("{}"); },
+    pushDevice: (_u, _t, _b, data) => { push.push(data); return Promise.resolve("sent"); },
+    pushTelegram: (_u, _t, text, _v, _m, _s, _e, id) => { telegram.push({ text, id }); return Promise.resolve("delivered"); },
+  });
+  return { res, push, telegram, composed, updates };
+}
+
+Deno.test("went check: fixed question to the owner, with the confirm button's ids on both channels", async () => {
+  const r = await runWent({}, new Date(Date.now() - 60_000).toISOString());
+  assertEquals(r.composed, 0);
+  assertEquals(r.res.sent, 1);
+  assertStringIncludes(r.telegram[0].text, "رحت الموعد؟");
+  assertEquals(r.telegram[0].id, "w1");
+  assertEquals(r.push[0].kind, "appointment_went_check");
+  assertEquals(r.push[0].appointment_id, "a1");
+});
+
+Deno.test("went check: not sent once done, moved, or after the 15 minutes", async () => {
+  const now = new Date(Date.now() - 60_000).toISOString();
+  const cases = [
+    await runWent({ status: "done" }, now),
+    await runWent({ starts_at: new Date(Date.now() + 3600_000).toISOString() }, now),
+    await runWent({}, new Date(Date.now() - 16 * 60_000).toISOString()),
+  ];
+  for (const r of cases) {
+    assertEquals(r.res.skipped, 1);
+    assertEquals(r.telegram.length + r.push.length, 0);
+  }
+});

@@ -16271,6 +16271,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الناقص: {amount}'**
   String rescuePlanShortfall(String amount);
+
+  /// No description provided for @apptWentYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه رحت'**
+  String get apptWentYes;
+
+  /// No description provided for @apptWentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيدي'**
+  String get apptWentTitle;
+
+  /// No description provided for @apptWentDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سجلت إن الميعاد تم.'**
+  String get apptWentDone;
+
+  /// No description provided for @apptWentGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد ده اتلغى أو مش موجود، فماغيرتش حاجة.'**
+  String get apptWentGone;
+
+  /// No description provided for @apptWentFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.'**
+  String get apptWentFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -120,3 +120,14 @@ Deno.test("a close-day moment id rides as close_day_moment_id, a dose's as dose_
   assertEquals(dose.dose_moment_id, "m-dose");
   assertEquals(dose.close_day_moment_id, undefined);
 });
+
+Deno.test("a went-check moment id rides as appointment_moment_id, not a dose's", async () => {
+  const seen: { url?: string; init?: RequestInit }[] = [];
+  await withEnv({ ZAD_REALTIME_PUSH_SECRET: SECRET, SUPABASE_URL: BASE }, async () => {
+    const f = fakeFetch(200, '{"ok":true,"delivered":true}', seen);
+    await pushToTelegram("u", "رحت الموعد؟", "نص", f, undefined, true, "appointment_went_check", "كلام", undefined, "m-went");
+  });
+  const body = JSON.parse(String(seen[0].init?.body));
+  assertEquals(body.appointment_moment_id, "m-went");
+  assertEquals(body.dose_moment_id, undefined);
+});

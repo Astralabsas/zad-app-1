@@ -1333,5 +1333,7 @@
   "rescuePlanPayNow": "ادفع هذي أول",
   "rescuePlanDefer": "ممكن تتأجل",
   "rescuePlanUncovered": "تحتاج قرار منك",
-  "rescuePlanShortfall": "الناقص: {amount}"
+  "rescuePlanShortfall": "الناقص: {amount}",
+  "apptWentGone": "الموعد هذا انلغى أو ما هو موجود، فما غيّرت شي.",
+  "apptWentFailed": "المعذرة، ما قدرت أسجّل — اضغط «تم» من مواعيدي."
 }

@@ -40,6 +40,7 @@ class PushAlert {
     this.habitTrial,
     this.houseLearningId,
     this.sourceUrl,
+    this.appointmentId,
   });
 
   /// Reads a message: the notification block when there is one, the data
@@ -53,6 +54,7 @@ class PushAlert {
     final trial = (data['trial_id'] as String? ?? '').trim();
     final stage = habitTrialStageFor(data['stage'] as String?);
     final learning = (data['learning_id'] as String? ?? '').trim();
+    final appointment = (data['appointment_id'] as String? ?? '').trim();
     return PushAlert(
       title: (notificationTitle ?? data['title'] as String? ?? '').trim(),
       body: (notificationBody ?? data['body'] as String? ?? '').trim(),
@@ -73,6 +75,10 @@ class PushAlert {
           ? learning
           : null,
       sourceUrl: sourceUrlFromData(data),
+      appointmentId:
+          data['kind'] == kAppointmentCheckKind && appointment.isNotEmpty
+          ? appointment
+          : null,
     );
   }
 
@@ -104,6 +110,10 @@ class PushAlert {
   /// The offer's own post or video (`data.source_url`, https only): a tap on
   /// the notification opens it (ZAD_PLAN ٤.٢٢).
   final String? sourceUrl;
+
+  /// A medical appointment Zad asks «رحت الموعد؟» about — the notification
+  /// then carries one confirm button.
+  final String? appointmentId;
 
   /// Worth showing at all.
   bool get isShowable => title.isNotEmpty || body.isNotEmpty;
@@ -159,6 +169,24 @@ String? withoutSourceLink(String? payload) {
   final rest = end < 0 ? '' : payload.substring(end + 1);
   return rest.isEmpty ? null : rest;
 }
+
+/// `data.kind` of zad-brain's «رحت الموعد؟» push.
+const String kAppointmentCheckKind = 'appointment_went_check';
+
+/// Its one button, «أيوه رحت».
+const String kAppointmentWentActionId = 'zad_appointment_went';
+
+const String _appointmentPayloadPrefix = 'appt_went:';
+
+/// The payload of a «رحت الموعد؟» notification.
+String appointmentCheckPayload(String appointmentId) =>
+    '$_appointmentPayloadPrefix$appointmentId';
+
+/// The appointment a payload asks about, or null.
+String? appointmentFromCheckPayload(String? payload) =>
+    payload == null || !payload.startsWith(_appointmentPayloadPrefix)
+    ? null
+    : _nonEmpty(payload.substring(_appointmentPayloadPrefix.length));
 
 /// The voice moment notification's «اسمع زاد» button.
 const String kListenActionId = 'zad_listen';

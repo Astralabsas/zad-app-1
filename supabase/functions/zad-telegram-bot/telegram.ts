@@ -1039,6 +1039,18 @@ export function parseDoseCallback(data: string): { momentId: string; action: Dos
   return { momentId: parts[1], action };
 }
 
+// ── «رحت الموعد؟» (20261202220000): زرار تأكيد واحد ─────────────────────────
+
+export function appointmentCheckKeyboard(momentId: string): InlineKeyboardButton[][] {
+  return [[{ text: "أيوه رحت", callback_data: `wn:${momentId}` }]];
+}
+
+/** "wn:<uuid>" */
+export function parseAppointmentCheckCallback(data: string): { momentId: string } | null {
+  const m = /^wn:([0-9a-fA-F-]{36})$/.exec(data);
+  return m ? { momentId: m[1] } : null;
+}
+
 // ── «اقفل يومك» (20261019140000) ───────────────────────────────────────────
 //
 // رسالة الليل من zad-brain (لحظة close_day) بأزرارها. أي زرار = اليوم اتقفل
