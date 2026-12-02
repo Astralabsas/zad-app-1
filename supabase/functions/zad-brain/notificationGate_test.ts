@@ -1,6 +1,6 @@
 // بوابة إشعارات البنوك: الضجيج مايتحولش لأسئلة «إيداع ولا خصم».
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, prefilterNotification, proposalFieldsFromVerdict, recordSenderOutcome, resetSenderCache, ruleGate, txnKindFor, utilityBillType, utilityReminderPlan } from "./notificationGate.ts";
+import { type SenderCacheStore, decideGate, GATE_RESPONSE_SCHEMA, gatePrompt, knownFinancialSender, looksLikeMoneyMoved, parseGateVerdict, hydrateSenderCache, persistSenderOutcome, prefilterNotification, proposalFieldsFromVerdict, recordSenderOutcome, resetSenderCache, ruleGate, txnKindFor, utilityBillType, utilityReminderPlan } from "./notificationGate.ts";
 
 Deno.test("known banks and wallets are recognised from the sender name or the package", () => {
   assertEquals(knownFinancialSender("com.google.android.apps.messaging", "CIB"), "cib");
@@ -362,5 +362,78 @@ Deno.test("E28: shared text never trains the sender cache (one sender for everyo
   for (let i = 0; i < 5; i++) recordSenderOutcome("zad.shared_text", "", "ignore");
   const r = prefilterNotification({ packageName: "zad.shared_text", title: "", text: "اجتماع بكرة الساعة ٥" });
   assertEquals(r, null);
+  resetSenderCache();
+});
+
+// ── E28-7: L2 (persisted) sender ignore cache through an injected store ──
+function fakeStore() {
+  const rows = new Map<string, { ignored: number; other: number; at: number; ignoreUntil: number | null }>();
+  const store: SenderCacheStore = {
+    load: (u, k) => Promise.resolve(rows.get(`${u}|${k}`) ?? null),
+    save: (u, k, e) => { rows.set(`${u}|${k}`, { ...e }); return Promise.resolve(); },
+  };
+  return { rows, store };
+}
+const U = "user-1";
+const game = { packageName: "com.example.game", title: "Game", text: "Your daily reward is waiting", userId: U };
+async function outcome(store: SenderCacheStore, pkg: string, title: string, d: "ignore" | "ask", at: number) {
+  await hydrateSenderCache(store, U, pkg, title, at);
+  recordSenderOutcome(pkg, title, d, at, U);
+  await persistSenderOutcome(store, U, pkg, title);
+}
+
+Deno.test("E28-7: 3 clean ignores persist and survive a simulated cold start", async () => {
+  resetSenderCache();
+  const { rows, store } = fakeStore();
+  for (let i = 0; i < 3; i++) await outcome(store, game.packageName, game.title, "ignore", NOW.getTime());
+  assertEquals(rows.size, 1);
+  const saved = [...rows.values()][0];
+  assertEquals(saved.ignored, 3);
+  assertEquals(saved.ignoreUntil, NOW.getTime() + 7 * 86400000);
+  resetSenderCache(); // cold start: L1 gone
+  assertEquals(prefilterNotification(game, NOW), null);
+  await hydrateSenderCache(store, U, game.packageName, game.title, NOW.getTime());
+  assertEquals(prefilterNotification(game, NOW)?.reason, "sender_cache");
+  // another user does not inherit it
+  assertEquals(prefilterNotification({ ...game, userId: "user-2" }, NOW), null);
+  // expired after 7 days
+  resetSenderCache();
+  const later = new Date(NOW.getTime() + 8 * 86400000);
+  await hydrateSenderCache(store, U, game.packageName, game.title, later.getTime());
+  assertEquals(prefilterNotification(game, later), null);
+  resetSenderCache();
+});
+
+Deno.test("E28-7: shared text and known banks never reach the store", async () => {
+  resetSenderCache();
+  const { rows, store } = fakeStore();
+  for (let i = 0; i < 5; i++) await outcome(store, "zad.shared_text", "", "ignore", NOW.getTime());
+  for (let i = 0; i < 5; i++) await outcome(store, "com.rbc.mobile", "RBC", "ignore", NOW.getTime());
+  assertEquals(rows.size, 0);
+  resetSenderCache();
+});
+
+Deno.test("E28-7: a money-looking notification from a cached sender is re-evaluated and poisons the persisted entry", async () => {
+  resetSenderCache();
+  const { rows, store } = fakeStore();
+  for (let i = 0; i < 3; i++) await outcome(store, game.packageName, game.title, "ignore", NOW.getTime());
+  resetSenderCache();
+  await hydrateSenderCache(store, U, game.packageName, game.title, NOW.getTime());
+  assertEquals(prefilterNotification({ ...game, text: "Charged $45 to your card" }, NOW), null); // goes to the model
+  await outcome(store, game.packageName, game.title, "ask", NOW.getTime());
+  assertEquals([...rows.values()][0].ignoreUntil, null);
+  resetSenderCache();
+  await hydrateSenderCache(store, U, game.packageName, game.title, NOW.getTime());
+  assertEquals(prefilterNotification(game, NOW), null);
+  resetSenderCache();
+});
+
+Deno.test("E28-7: a failing store never breaks the gate", async () => {
+  resetSenderCache();
+  const bad: SenderCacheStore = { load: () => Promise.reject(new Error("down")), save: () => Promise.reject(new Error("down")) };
+  await hydrateSenderCache(bad, U, game.packageName, game.title, NOW.getTime());
+  recordSenderOutcome(game.packageName, game.title, "ignore", NOW.getTime(), U);
+  await persistSenderOutcome(bad, U, game.packageName, game.title);
+  assertEquals(prefilterNotification(game, NOW), null);
   resetSenderCache();
 });
