@@ -52,3 +52,11 @@ Deno.test("without a current date only a store, an app, a flyer or a partner pas
   assertEquals(isTrustedDealUrl("https://evil-talabat.com/x"), false);
   assertEquals(isTrustedDealUrl("http://www.talabat.com/x"), false);
 });
+
+Deno.test("the owner's official delivery and supermarket domains are trusted", () => {
+  for (const d of ["ananinja.com", "ninja.sa", "keeta.com", "mykeeta.com", "hungerstation.com", "mrsool.co", "talabat.com", "elmenus.com", "jahez.net", "toyou.io",
+    "amazon.sa", "amazon.eg", "noon.com", "shein.com", "carrefourksa.com", "carrefouregypt.com", "panda.com.sa", "danube.sa", "tamimimarkets.com",
+    "luluhypermarket.com", "spinneys-egypt.com", "kazyon.com", "btech.com", "jarir.com", "extra.com"]) {
+    if (!isTrustedDealUrl(`https://www.${d}/offer`)) throw new Error(`not trusted: ${d}`);
+  }
+});
