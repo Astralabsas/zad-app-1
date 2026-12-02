@@ -23,6 +23,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_dish_plate.dart';
 import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
 import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
 import 'package:zad/features/recipes/presentation/chef_picks_row.dart';
@@ -472,40 +473,14 @@ class _RecipeCard extends ConsumerWidget {
   }
 }
 
-/// The card's picture: the photograph, or the drawn dish on a warm gradient.
+/// The card's picture: see [ChefDishPicture].
 class _DishPhoto extends StatelessWidget {
   const new({required this.recipe});
 
   final Recipe recipe;
 
   @override
-  Widget build(BuildContext context) {
-    final glyph = DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[ZadWorldColors.chef, Color(0xFFFF9A5C)],
-        ),
-      ),
-      child: Center(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(ZadSpacing.md),
-            child: dishArt(recipe.name, 64),
-          ),
-        ),
-      ),
-    );
-    final url = recipe.imageUrl ?? recipe.thumbUrl;
-    return url == null
-        ? glyph
-        : ZadNetworkImage(url, fit: BoxFit.cover, fallback: glyph);
-  }
+  Widget build(BuildContext context) => ChefDishPicture(recipe: recipe);
 }
 
 /// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.
