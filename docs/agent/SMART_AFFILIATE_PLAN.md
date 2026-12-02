@@ -19,4 +19,6 @@
 - **الأمان:** الترشيح اقتراح بضغطة، مفيش شراء ولا صرف صامت. ميزانية الانتباه بتحكم عدد الاقتراحات. الطفل والقاصر مايشوفوش ترشيحات مالية.
 
 ## الحالة
-مواصفة بس. مفيش كود اتكتب بعد. الأساس الموجود: `amazon-creators-search`، `affiliate-price-refresh`، `shein-link-converter`، `zad_affiliate_offers`، وترشيح الريستوك (`AMAZON_AFFILIATE.md`). الشريحة الأولى المقترحة: دالة الباب الواحد للروابط + حارس التست، قبل أي ترشيح جديد.
+- **الباب (شريحة A1): اتعمل.** `_shared/commissionLinks.ts` هو الباب الوحيد، وحارسه `_shared/commissionDoor_test.ts` (بيفشل لو ملف جديد بنى رابط `amazon.*` أو `shein` بإيده؛ فيه تست تحوّر). `zad-brain/dealLink.ts` بقى يبني رابط أمازون من الباب. لما `SHEIN_ONELINK_BASE` مش متحطة، أي رابط SHEIN مش معتمد بيتشال ويتسجل `shein_no_commission` مرة في العملية.
+- **معلّق على المالك:** تحويل هدف SHEIN (منتج/بحث) لـonelink من `SHEIN_ONELINK_BASE` **مااتعملش**. `shein.ts` بيقول إن onelink بيطلع من لوحة SHEIN ومافيش طريقة معروفة نركّبه بيها من هدف. محتاج المالك يحدد الشكل الحقيقي قبل أي كود، ومنخترعش.
+- **المحرك (الترشيح السياقي): ماابتدّاش.** الأساس الموجود: `amazon-creators-search`، `affiliate-price-refresh`، `shein-link-converter`، `zad_affiliate_offers`، وترشيح الريستوك (`AMAZON_AFFILIATE.md`).

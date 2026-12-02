@@ -27,7 +27,7 @@ Deno.test("an amazon product link keeps its item and carries the tag", () => {
   );
   assertEquals(
     candidateLink({ item: "زيت عباد الشمس", store: "أمازون" }, "SA", noEnv)?.url,
-    `https://www.amazon.sa/s?k=${encodeURIComponent("زيت عباد الشمس")}&tag=zad0b-21`,
+    `https://www.amazon.sa/s?k=${encodeURIComponent("زيت عباد الشمس").replaceAll("%20", "+")}&tag=zad0b-21`, // الباب بيرمّز المسافة +,
   );
 });
 
