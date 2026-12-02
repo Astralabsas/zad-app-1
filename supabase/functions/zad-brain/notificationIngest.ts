@@ -6,6 +6,7 @@ import { commitIntent } from "./commitIntent.ts";
 import { CORS_HEADERS } from "./corsHeaders.ts";
 import { type LearnedFormat, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, eventInstant, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
+import { proposeLearnedMoney } from "./learnedMoney.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
 import { type GateVerdict, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, prefilterNotification, proposalFieldsFromVerdict, proposalTitle, recordSenderOutcome, ruleGate, txnKindFor, utilityReminderPlan } from "./notificationGate.ts";
 import { normalizeClientClassification, sha256Hex } from "./notificationHelpers.ts";
@@ -700,6 +701,17 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
   const shouldRetryDelivery = promptDelivery === "retryable_failure" || promptDelivery === "in_flight";
   const proposalNeedsClassification = proposal.status === "needs_classification";
 
+  if (createdProposal && proposalRow.txn_kind && proposalRow.status === "awaiting_confirmation") {
+    // E28: the same money also goes in as a pending learned proposal (source model/bank), so it is visible in
+    // «what I learned» and nothing counts until a human tap. The confirm card above is unchanged.
+    const lm = await proposeLearnedMoney(sb, {
+      userId, ingestEventId: ingestEventId ?? null, dedupeHash, proposalId: proposal.id,
+      txnKind: proposalRow.txn_kind as "expense" | "income" | "transfer", amount: proposalRow.amount,
+      currency: proposalRow.currency, title: proposalRow.title, category: proposalRow.category,
+      merchant: proposalRow.merchant_name, confidence: proposalRow.confidence, fromKnownBank: !!knownSender,
+    });
+    if (!lm.ok) console.warn("[notification_ingest] learned.propose failed:", lm.reason);
+  }
   if (createdProposal) {
     await recordAction(sb, userId, { source: "event", runId: null }, {
       tool: "parse_notification_payload",
