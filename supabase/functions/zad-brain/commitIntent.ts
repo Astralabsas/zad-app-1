@@ -25,7 +25,8 @@ export type IntentKind =
   | "settings.sleep_cleared" | "settings.app_flag_set"
   | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped"
   | "trait.set" | "trait.end"
-  | "profile.fact_set" | "profile.fact_forget" | "profile.fact_asked" | "profile.fact_deny";
+  | "profile.fact_set" | "profile.fact_forget" | "profile.fact_asked" | "profile.fact_deny"
+  | "purchase.rated";
 export type IntentSource = "manual" | "receipt" | "bank" | "model" | "cron";
 
 export type CommitResult =
@@ -101,6 +102,7 @@ const REASONS: Record<string, string> = {
   expiry_before_purchase: "تاريخ الصلاحية قبل النهارده — اتأكد من العميل",
   amount_invalid: "الكمية المستعملة لازم تكون أكبر من صفر",
   amount_too_large: "الكمية المستعملة كبيرة بشكل مش منطقي",
+  rating_unknown: "التصنيف لازم يكون ضروري أو شهوة أو ما عجبنيش",
   restock_mode_unknown: "النوع يا staple يا occasional",
   already_purchased: "السطر ده اتشطب من القايمة قبل كده",
   member_not_granted: "الفرد ده مش في العيلة أو مش موافق إنك تتابع أدويته",

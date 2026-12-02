@@ -6,11 +6,21 @@ export const TIER_WEIGHT: Record<Tier, number> = {
   luxury: 1,
 };
 
+// تصنيف تجربة الشراء من العميل (zad_purchase_ratings): ضروري / شهوة أو صدفة / ما عجبنيش.
+export type PurchaseRating = "necessary" | "impulse" | "disliked";
+
+export const RATING_MULTIPLIER: Record<PurchaseRating, number> = {
+  necessary: 3,
+  impulse: 0.3,
+  disliked: 0,
+};
+
 export interface RestockItem {
   id: string;
   price: number;
   tier: Tier;
   daysLeft: number;
+  rating?: PurchaseRating | null;
 }
 
 export interface RestockPlan {
@@ -54,7 +64,7 @@ export function planRestock(
 
   const essentials = items
     .map((item, index) => ({ item, index }))
-    .filter(({ item }) => item.tier === "essential")
+    .filter(({ item }) => item.tier === "essential" && item.rating !== "disliked")
     .sort((a, b) => {
       if (a.item.daysLeft !== b.item.daysLeft) {
         return a.item.daysLeft - b.item.daysLeft;
@@ -75,7 +85,8 @@ export function planRestock(
   }
 
   const candidates = items.filter((item) =>
-    item.tier === "important" || item.tier === "luxury"
+    (item.tier === "important" || item.tier === "luxury") &&
+    item.rating !== "disliked"
   );
   const candidateTotal = candidates.reduce(
     (total, item) => total + toCents(item.price),
@@ -89,7 +100,8 @@ export function planRestock(
     const cost = toCents(item.price);
     if (cost > capacity) return;
 
-    const value = TIER_WEIGHT[item.tier] * urgency(item.daysLeft);
+    const multiplier = item.rating ? RATING_MULTIPLIER[item.rating] : 1;
+    const value = TIER_WEIGHT[item.tier] * multiplier * urgency(item.daysLeft);
     const row = new Uint8Array(capacity + 1);
     for (let available = capacity; available >= cost; available -= 1) {
       const candidate = values[available - cost] + value;
