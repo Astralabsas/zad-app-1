@@ -1,6 +1,6 @@
 # Zad Privacy Policy
 
-**Version 4.0. Last updated: November 10, 2026.**
+**Version 4.0. Last updated: December 3, 2026.**
 Developer: AstraLabs. Contact: astralabs.supp@gmail.com
 
 Zad is a household money and home assistant. This policy explains what Zad collects, why, who
@@ -20,18 +20,24 @@ feature):
   it can record a purchase for you. Bank messages usually reach your phone inside your messaging
   app's notification, so Zad reads that app's notifications too and keeps only the ones that look
   like a bank or payment message. A notification Zad cannot classify on the phone is sent to our
-  server to be classified, and is kept only if it is a transaction. Zad never reads bank logins,
-  card numbers, PINs, CVV codes or one-time passwords. It ignores OTP messages.
+  server to be classified, and is kept only if it is a transaction. Zad never asks for bank
+  logins, PINs, CVV codes or one-time passwords, and ignores OTP messages. Full card numbers are masked
+  before storage (see section 3).
 - **Booking, travel and document notices (separate switches, off until you turn them on).** If you
   turn them on, Zad can also read a doctor-booking notice (to add an appointment), a flight notice
   (to add a trip) and a government-service notice such as Absher (to add a document due date). Each
   has its own switch. Zad keeps only the extracted fields (date, time, place) and deletes the raw
   notification text right after extraction. These notices are never shared with advertisers, are
   never used to choose or target ads, and never reach Google AdMob.
-- **Location.** Used for nearby shops and local prices (one approximate fix when you ask), and, only
-  if you turn on store-arrival reminders, **in the background**, so Zad can remind you of your list
-  when you arrive at a shop you saved. Background location is used only for those saved places. You
-  can turn it off in Zad or in Android settings at any time.
+- **Location.** Asked only after an in-app explanation that you accept or decline. While the app is
+  open: a reading when you open nearby shops or tap a button that needs your location. A point rounded
+  to about 100 m is sent to our server, kept as your last location, and sent to map and weather
+  services (Google Places, LocationIQ, OpenStreetMap, Open-Meteo). A place you save for a child is
+  stored at the exact point and sent to the child's phone. **In the background, even when the app is
+  closed**, only if you turn on street alerts or agree to a family member's places: the phone watches
+  those areas, and our server receives the shop you pass, the times you left and returned home, an
+  approximate point when shops are looked up, or the "entered" and "left" events for a family place.
+  You can turn it off in Zad or in Android settings at any time.
 - **Camera and photos.** Used for scanning receipts, pantry items, medicines, documents and
   bank statements that you choose to photograph.
 - **Microphone.** Used only while you hold the voice button to speak to Zad.
@@ -43,16 +49,63 @@ diagnostics, approximate usage of features, and your IP address. Crash reports a
 personal data or screenshots.
 
 **Advertising data.** On the free plan, Google AdMob collects the advertising ID and device data to
-show and measure ads (see section 3).
+show and measure ads (see section 6).
 
-## 2. How we use it
+## 2. Health-related data
+
+Zad is a household organiser, not a medical service.
+
+- **Pharmacy list:** medicine name, active ingredient, category, dosage, quantity and unit, doses per
+  day, dose times, expiry date, price, who it is for, and whether you marked it private.
+- **Dose records:** when a dose was due and whether and when it was taken.
+- **Medicine photos:** a photo of a box you scan is sent to an AI service to read it.
+- **Appointments:** including medical ones you add, or read from a booking notice if you turned that
+  switch on.
+- **Sleep window:** usual bedtime and wake time estimated from when the screen is locked and unlocked.
+  On by default; you can turn it off in Zad. The screen times stay on your phone; only the bedtime,
+  wake time and number of nights are sent.
+- **What you tell the assistant:** health details you say, type or photograph may be kept in your chat
+  and the assistant's memory of your household.
+
+**Why:** dose reminders, running-low and expiry alerts, appointment reminders, answering you.
+**Who can see it:** you; other adults in your family can see your medicines unless you mark one
+private; a family member you allow to follow your medicines.
+**Who processes it:** Supabase; the AI services below (can include medicine names, doses and dose
+times); the voice service for spoken replies; search services receive a medicine's name and your
+country when you ask its price; Telegram if you link it. Zad does not put health records in its ad
+requests.
+
+## 3. Financial data
+
+- **Money records:** income and expenses (amount, title, category, merchant, bank or wallet name,
+  currency, date), budgets and limits, salary day, savings goals and funds, debts, bills, instalments
+  and subscriptions.
+- **Bank and payment notifications** (only with notification access): title and text of the
+  notifications treated as bank or payment messages, stored after masking IBANs, full card numbers,
+  phone numbers, email addresses and long numbers. The last four digits of a card may be kept.
+- **Receipts and statements:** a photo or file you choose is sent to an AI service to read its lines.
+- **Purchases in Zad:** Google Play subscription and purchase records; Zad never receives your card
+  number from Google Play.
+
+Zad does not connect to your bank account.
+**Why:** to record and categorise spending, warn about limits and due dates, answer money questions.
+**Who can see it:** you, and family members only for what you share or allow.
+**Who processes it:** Supabase; Google Play (purchases); the AI services below (can include amounts,
+merchants, bank names, balances, debts and the text of a bank message the phone could not read);
+Telegram if you link it. Zad does not put financial records in its ad requests, and does not sell them.
+
+**AI services.** Google Gemini API (chat, photos, documents, voice). If it is unavailable, text and
+speech-to-text may go to Groq. Spoken replies may be generated by Gemini or Microsoft Azure Speech.
+Photos and files are not sent to Groq.
+
+## 4. How we use it
 
 To run the features you use; to record and categorise your spending; to remind you; to answer you
 through the assistant; to keep your family's shared data in sync; to prevent abuse and enforce
 usage limits; to fix crashes; to process purchases; and, on the free plan, to show ads. We do not
 sell your personal data.
 
-## 3. Who processes your data
+## 5. Who processes your data
 
 | Service | What it does | What it receives |
 |---|---|---|
@@ -64,7 +117,8 @@ sell your personal data.
 | **Google Play Billing** | Subscriptions and purchases | Purchase details; Zad never sees your card |
 | **Firebase Cloud Messaging** | Push notifications | A device token |
 | **Sentry** | Crash reporting | Crash data, device and app version, no personal data |
-| **Google Places** | Nearby shops | An approximate location when you ask |
+| **Google Places, LocationIQ, OpenStreetMap** | Nearby shops, and your city's name | An approximate location |
+| **Open-Meteo** | Weather | An approximate location or city |
 | **Tavily, Microsoft Bing, Google Custom Search** | Finding prices, offers and recipes | Product, store and city names. Never your identity |
 | **Telegram** | Only if you link Zad's Telegram bot | The messages, photos and voice notes you send the bot, under Telegram's own policy |
 | **Amazon Associates and other affiliate programs** | Product suggestions | Nothing from your account. Amazon sees you only if you open its link |
@@ -77,14 +131,14 @@ you would not want reviewed. See Google's Gemini API terms for details.
 Public content Zad reads to suggest recipes and offers (for example public TikTok, Instagram and
 YouTube posts found through search) contains none of your data.
 
-## 4. Ads
+## 6. Ads
 
 The free plan shows ads from Google AdMob: rewarded ads you choose to watch for extra messages,
 voice or images, and occasional full-screen ads at natural pauses. Paid plans show no ads. Child
 accounts and kids mode show no ads at all. Where the law requires it, Google's consent form asks
 for your choice before any ad. You can reset or delete your advertising ID in Android settings.
 
-## 5. Family and children
+## 7. Family and children
 
 Zad is for adults (18 and over). An adult can create a family and invite members. A parent may add
 a **child member**, who signs in to their own account inside the family, and may also turn on
@@ -99,29 +153,29 @@ own phone**. The child's phone shows a permanent notice while it is on, and eith
 it. Zad sends only "entered" and "left" events. It does not store the child's route or position.
 Zad does not offer location tracking of any adult.
 
-## 6. Retention and deletion
+## 8. Retention and deletion
 
 Your data stays while your account is active. To delete your account: **Zad → My account → Delete
 account**, or email astralabs.supp@gmail.com with the subject "Delete my account".
 
 After a deletion request your account is closed at once and stops receiving messages. You have
-**14 days** to restore it by signing in again. After 14 days, your account and data are erased. A
+**14 days** to restore it by signing in again. After 14 days, your account and the data linked to it are erased by a daily job. A
 minimal record that a deletion happened (no amounts and no text) is kept for security. Backups are
 overwritten within 30 days. Data that the law requires us to keep is kept only as long as required.
 
-## 7. Security
+## 9. Security
 
 Data is sent over encrypted connections. Each table on our server is protected by access rules so
 that only you, and family members you share with, can read your data. Secret keys stay on the
 server and never ship in the app.
 
-## 8. Your rights
+## 10. Your rights
 
 You can see and correct your data in the app, export it, withdraw any permission in Android
 settings, unlink Telegram, and delete your account. For anything else, email
 astralabs.supp@gmail.com. We answer within 30 days.
 
-## 9. Changes
+## 11. Changes
 
 If this policy changes, we will update the date above and tell you in the app before the change
 affects you.

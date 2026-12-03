@@ -97,8 +97,9 @@ class StreetAlertsController extends Notifier<StreetAlertsView> {
   }
 
   /// On, after the customer read why. Asks for location, then "all the
-  /// time", then takes one fix and registers round it.
-  Future<void> turnOn() async {
+  /// time" (each only after [consent] says yes), then takes one fix and
+  /// registers round it.
+  Future<void> turnOn({required LocationConsent consent}) async {
     final engine = ref.read(placeEngineProvider);
     if (engine == null || state.busy) return;
     state = StreetAlertsView(busy: true, homeLearned: state.homeLearned);
@@ -106,12 +107,19 @@ class StreetAlertsController extends Notifier<StreetAlertsView> {
     final always = ref.read(backgroundLocationProvider);
 
     var access = await source.access();
-    if (access == LocationAccess.denied) access = await source.request();
+    if (access == LocationAccess.denied) {
+      // A no leaves the switch as it was: nothing was asked of the system.
+      if (!await consent(LocationUse.foreground)) return await _declined();
+      access = await source.request();
+    }
     if (access != LocationAccess.granted) {
       return _settle(StreetAlertsStatus.needsLocation);
     }
-    if (!await always.granted() && !await always.request()) {
-      return _settle(StreetAlertsStatus.needsAlways);
+    if (!await always.granted()) {
+      if (!await consent(LocationUse.background)) return await _declined();
+      if (!await always.request()) {
+        return _settle(StreetAlertsStatus.needsAlways);
+      }
     }
     var fix = await source.current();
     if (fix == null) {
@@ -165,14 +173,22 @@ class StreetAlertsController extends Notifier<StreetAlertsView> {
 
   /// The screen that fixes [StreetAlertsStatus.needsAlways] or
   /// [StreetAlertsStatus.needsLocation].
-  Future<void> openSettings() async {
-    if (state.status == StreetAlertsStatus.needsLocation &&
+  Future<void> openSettings({required LocationConsent consent}) async {
+    final needsLocation = state.status == StreetAlertsStatus.needsLocation;
+    if (needsLocation &&
         await ref.read(locationSourceProvider).access() ==
             LocationAccess.serviceOff) {
       await ref.read(locationSourceProvider).openLocationSettings();
       return;
     }
+    // The system page grants the permission too, so it is disclosed first.
+    final use = needsLocation ? LocationUse.foreground : LocationUse.background;
+    if (!await consent(use)) return;
     await ref.read(backgroundLocationProvider).openSettings();
+  }
+
+  Future<void> _declined() async {
+    if (ref.mounted) await reload();
   }
 
   void _settle(StreetAlertsStatus status) {

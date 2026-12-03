@@ -32,10 +32,17 @@ class _Phone implements LocationSource {
   Fix? last;
   Fix? fresh;
 
+  LocationAccess accessIs = LocationAccess.granted;
+  int asked = 0;
+
   @override
-  Future<LocationAccess> access() async => LocationAccess.granted;
+  Future<LocationAccess> access() async => accessIs;
   @override
-  Future<LocationAccess> request() async => LocationAccess.granted;
+  Future<LocationAccess> request() async {
+    asked++;
+    return accessIs = LocationAccess.granted;
+  }
+
   @override
   Future<Fix?> lastKnown() async => last;
   @override
@@ -47,10 +54,17 @@ class _Phone implements LocationSource {
 }
 
 class _Always implements BackgroundLocationAccess {
+  bool on = true;
+  int asked = 0;
+
   @override
-  Future<bool> granted() async => true;
+  Future<bool> granted() async => on;
   @override
-  Future<bool> request() async => true;
+  Future<bool> request() async {
+    asked++;
+    return on = true;
+  }
+
   @override
   Future<void> openSettings() async {}
 }
@@ -60,16 +74,18 @@ void main() {
   final now = DateTime.utc(2026, 11, 20, 12);
   late _Engine engine;
   late _Phone phone;
+  late _Always always;
   late ProviderContainer c;
 
   setUp(() {
     engine = _Engine();
     phone = _Phone();
+    always = _Always();
     c = ProviderContainer(
       overrides: [
         placeEngineProvider.overrideWithValue(engine),
         locationSourceProvider.overrideWithValue(phone),
-        backgroundLocationProvider.overrideWithValue(_Always()),
+        backgroundLocationProvider.overrideWithValue(always),
         nowProvider.overrideWithValue(() => now),
         accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
       ],
@@ -79,13 +95,17 @@ void main() {
 
   test('a recent last fix stands in when no new fix comes', () async {
     phone.last = (at: spot, takenAt: now.subtract(const Duration(minutes: 5)));
-    await c.read(streetAlertsControllerProvider.notifier).turnOn();
+    await c
+        .read(streetAlertsControllerProvider.notifier)
+        .turnOn(consent: (_) async => true);
     expect(engine.enabledAt, <GeoPoint>[spot]);
   });
 
   test('an old last fix is no fix: nothing registered, noFix said', () async {
     phone.last = (at: spot, takenAt: now.subtract(const Duration(hours: 3)));
-    await c.read(streetAlertsControllerProvider.notifier).turnOn();
+    await c
+        .read(streetAlertsControllerProvider.notifier)
+        .turnOn(consent: (_) async => true);
     expect(engine.enabledAt, isEmpty);
     expect(
       c.read(streetAlertsControllerProvider).status,
@@ -100,7 +120,56 @@ void main() {
         at: const GeoPoint(1, 1),
         takenAt: now.subtract(const Duration(days: 2)),
       );
-    await c.read(streetAlertsControllerProvider.notifier).turnOn();
+    await c
+        .read(streetAlertsControllerProvider.notifier)
+        .turnOn(consent: (_) async => true);
     expect(engine.enabledAt, <GeoPoint>[spot]);
+  });
+
+  test('a no to the disclosure asks the system nothing', () async {
+    phone
+      ..accessIs = LocationAccess.denied
+      ..fresh = (at: spot, takenAt: now);
+    always.on = false;
+    final shown = <LocationUse>[];
+    await c
+        .read(streetAlertsControllerProvider.notifier)
+        .turnOn(
+          consent: (use) async {
+            shown.add(use);
+            return false;
+          },
+        );
+    expect(shown, <LocationUse>[LocationUse.foreground]);
+    expect(phone.asked, 0);
+    expect(always.asked, 0);
+    expect(engine.enabledAt, isEmpty);
+    expect(
+      c.read(streetAlertsControllerProvider).status,
+      StreetAlertsStatus.off,
+    );
+  });
+
+  test('background is disclosed on its own, and a no stops there', () async {
+    phone
+      ..accessIs = LocationAccess.denied
+      ..fresh = (at: spot, takenAt: now);
+    always.on = false;
+    final shown = <LocationUse>[];
+    await c
+        .read(streetAlertsControllerProvider.notifier)
+        .turnOn(
+          consent: (use) async {
+            shown.add(use);
+            return use == LocationUse.foreground;
+          },
+        );
+    expect(shown, <LocationUse>[
+      LocationUse.foreground,
+      LocationUse.background,
+    ]);
+    expect(phone.asked, 1);
+    expect(always.asked, 0);
+    expect(engine.enabledAt, isEmpty);
   });
 }

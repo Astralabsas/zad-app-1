@@ -10046,4 +10046,25 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyLinksFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get locationDiscloseTitle => 'Zad needs your location';
+
+  @override
+  String get locationDiscloseBody =>
+      'Zad reads your phone\'s location when you open \"Near you\" or tap a button that needs it, to show nearby shops and pharmacies, to turn on street alerts, and to save a place you set for your children.\n\nWho receives it: an approximate point (about 100 m) goes to Zad\'s server and is kept as your last location, to map services (Google Places, LocationIQ, OpenStreetMap) and to a weather service (Open-Meteo). The AI assistant (Google Gemini or Groq) may receive your city and the names of nearby shops. If you save where you are as a place for your child, the exact point is stored and sent to their phone.\n\nThis permission is only while the app is open. Background use has its own separate permission.';
+
+  @override
+  String get locationDiscloseBackgroundTitle =>
+      'Location all the time, even when the app is closed';
+
+  @override
+  String get locationDiscloseBackgroundBody =>
+      'Zad uses your phone\'s location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Children\'s places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad\'s server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".';
+
+  @override
+  String get locationDiscloseAccept => 'I agree';
+
+  @override
+  String get locationDiscloseDecline => 'No thanks';
 }

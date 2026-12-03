@@ -20,6 +20,7 @@ import 'package:zad/features/nearby/presentation/nearby_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// The "near you" tab.
@@ -54,7 +55,9 @@ class _NearbyListState extends ConsumerState<NearbyList> {
   }
 
   Future<void> _locate(NearbyController controller) async {
-    await controller.locate();
+    await controller.locate(
+      consent: (use) async => mounted && await discloseLocation(context, use),
+    );
     if (!mounted) return;
     final v = ref.read(nearbyControllerProvider);
     if (v.error != null || v.noFix) return;
