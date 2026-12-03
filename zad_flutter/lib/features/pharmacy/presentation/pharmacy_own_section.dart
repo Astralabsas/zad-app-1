@@ -56,15 +56,7 @@ class PharmacyOwnSection extends ConsumerWidget {
         if ((daysTo(m) ?? -1) >= 0 && daysTo(m)! <= 30) m,
     ];
     final expired = medicines.where((m) => (daysTo(m) ?? 0) < 0).length;
-    final low = medicines
-        .where(
-          (m) =>
-              !m.isFinishedCourse &&
-              (m.isOutOfStock ||
-                  m.isRunningOut ||
-                  (m.daysOfSupplyLeft ?? 99) <= 5),
-        )
-        .length;
+    final low = medicines.where((m) => m.needsRestock).length;
     final currency = ref.watch(
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );

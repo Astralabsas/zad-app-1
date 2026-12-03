@@ -9746,9 +9746,6 @@ class ZadL10nEn extends ZadL10n {
   String get familyStockLowListTitle => 'Closest to running out';
 
   @override
-  String get familyStockByMember => 'Who holds what';
-
-  @override
   String get familyStockEmpty =>
       'The stock is still empty. The first item anyone at home adds will show here.';
 
@@ -9790,11 +9787,6 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get remoteLockedSpending =>
       'Their spending needs their consent before you can see it.';
-
-  @override
-  String familyStockMemberLine(int items, int low) {
-    return '$items items, $low running low';
-  }
 
   @override
   String familyStockLowItem(String name, int qty) {

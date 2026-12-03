@@ -155,7 +155,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  testWidgets('stock card: counts, low items and who holds what', (t) async {
+  testWidgets('stock card: the home as one — counts and low items, no split', (
+    t,
+  ) async {
     await pump(
       t,
       const FamilyStockCard(),
@@ -164,7 +166,8 @@ void main() {
     expect(find.byKey(const ValueKey<String>('family-stock')), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('رز: باقي 1'), findsOneWidget);
-    expect(find.text('سارة'), findsOneWidget);
+    expect(find.text('سارة'), findsNothing);
+    expect(find.text('عند مين'), findsNothing);
     expect(t.takeException(), isNull);
   });
 

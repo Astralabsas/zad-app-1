@@ -9596,9 +9596,6 @@ class ZadL10nAr extends ZadL10n {
   String get familyStockLowListTitle => 'الأقرب للخلاص';
 
   @override
-  String get familyStockByMember => 'عند مين';
-
-  @override
   String get familyStockEmpty =>
       'المخزن لسه فاضي. أول ما حد في البيت يضيف صنف هتلاقيه هنا.';
 
@@ -9637,11 +9634,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get remoteLockedSpending => 'صرفه محتاج موافقته قبل ما يظهر ليك.';
-
-  @override
-  String familyStockMemberLine(int items, int low) {
-    return '$items صنف، منها $low قربت تخلص';
-  }
 
   @override
   String familyStockLowItem(String name, int qty) {
@@ -14309,9 +14301,6 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyStockLowListTitle => 'الأقرب للخلاص';
 
   @override
-  String get familyStockByMember => 'عند من';
-
-  @override
   String get familyStockEmpty =>
       'المخزون فاضي حالياً. أول ما أحد في البيت يضيف صنفاً بتلقاه هنا.';
 
@@ -14350,11 +14339,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get remoteLockedSpending => 'صرفه يحتاج موافقته قبل ما يظهر لك.';
-
-  @override
-  String familyStockMemberLine(int items, int low) {
-    return '$items صنف، منها $low قاربت تخلص';
-  }
 
   @override
   String familyStockLowItem(String name, int qty) {

@@ -266,7 +266,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
       zado: const ZadWorldZado(left: 60, top: 50, size: 140),
       showBack: false,
       onRefresh: _load,
-      dockHeight: 80,
+      floatClearance: 80,
       overlay: Positioned(
         right: ZadSpacing.lg,
         bottom: ZadSpacing.md,

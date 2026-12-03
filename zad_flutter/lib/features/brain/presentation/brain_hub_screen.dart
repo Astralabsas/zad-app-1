@@ -46,10 +46,10 @@ class BrainHubScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    // What the map draws: its areas and the family under them.
-    final nodes =
-        ref.watch(knowledgeMapControllerProvider).map.domains.length +
-        ref.watch(brainMemberNodesProvider).length;
+    final nodes = drawnNodeCount(
+      ref.watch(knowledgeMapControllerProvider).map,
+      ref.watch(brainMemberNodesProvider).length,
+    );
     final entries = <_Entry>[
       _Entry(
         ZadIcons.assistant,
