@@ -83,7 +83,7 @@ import { CONFIRM_REQUIRED_TOOLS, freshContext, latinDigits, occurredAtIso, looks
 import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
-import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded } from "./familyMedicine.ts";
+import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
 import { type HoldCode, heldMessagesSummary, agentTaskNotice, buildRestaurantArrivalMessage, buildStoreArrivalMessage, dailyCapDecision, attentionDecisions, capPostponeUntil, outlivesShelf, responsiveHourDecision, pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, decideOnBrainFailure, postponeForQuietHours, postponeForSuppression, DUPLICATE_PROPOSAL_WINDOW_MS, hasRecentMutatingRun, normalizeBrainTrigger, normalizeDoseTimes, normalizeStoreCategory, pickDuplicateProposalSibling, sanitizeItemHints, sanitizeStoreName, storeArrivalBlock, storeArrivalDescription, summarizeProactiveScan, localNowContext, quietWindowOf, resolveLocalIso, matchMedicineByName, placesMatchingArrival, placeReminderDedupeKey, doseAdherence, pickCrossChannelTwin, twinEnrichment, seenHereItems, type SeenHere, type StoreCategory, cheaperHereItems, type CheaperHere, normalizeForPerson, pharmacyIsRecurring, entityRecallText, itemKey, type MemoryEntity, normalizeMemoryEntities, resolveValidUntil, travelContext } from "./shared.ts";
 import { itemsForStore, storeArrivalTask, storeLocationFrom } from "./storeFit.ts";
 import { refreshDueHomeStates, saveHomeState } from "./homeState.ts";
@@ -2911,6 +2911,18 @@ async function handleAgentTurnInLane(
         }
         toolResults.push({ id: call.id, name: call.name, content: pricelessResult(added, failed) });
         continue;
+      }
+      // «لمين الدوا؟» على تليجرام بأزرار: الإضافة بتستنى الاختيار (البوت: pharmacyPhoto.ts whoKeyboard).
+      // في التطبيق الأداة نفسها بترفض بالسؤال والموديل يسأله بالكلام (execInventoryPharmacy).
+      if (call.name === "add_pharmacy_item" && declaredSource === "telegram") {
+        const ask = await whoQuestion(sb, userId, call.input);
+        const v = ask ? await validateTool(call.name, call.input, snap, ctx) : null;
+        if (ask && v?.ok) {
+          ctx.counts[call.name] = (ctx.counts[call.name] ?? 0) + 1;
+          proposals.push({ tool: call.name, input: call.input, summary: ask });
+          toolResults.push({ id: call.id, name: call.name, content: "status=awaiting_user_choice (لمين الدوا — الأزرار تحت الرد، ولسه ماتسجلش)" });
+          continue;
+        }
       }
       // F4: طلب العميل الصريح بيتنفذ دلوقتي ومعاه «ارجع فيه» (immediateWrite.ts).
       if (CONFIRM_REQUIRED_TOOLS.includes(call.name) && explicit(call.name, call.input, deletesInRound)) {

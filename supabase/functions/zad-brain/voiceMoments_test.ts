@@ -894,3 +894,14 @@ Deno.test("sleeping recipient (E31-د): the alert still reaches them, and only u
     assertEquals(pushed[0].includes("لأن بابا نايم"), !!relayedFrom);
   }
 });
+
+Deno.test("a relative's reminder says whose medicine it is, in the template and in the in-app line", () => {
+  const facts = { item_name: "Concor", person: "تيتا", scheduled_at: "2026-10-25T08:00:00.000Z", time_zone: "UTC" };
+  for (const moment of ["dose_due", "dose_missed", "dose_missed_again"]) {
+    const m = momentFallback(moment, facts);
+    assert(m.text.includes("دوا تيتا") && m.text.includes("Concor"), m.text);
+    assert(genericDoseInApp(moment, facts).text.includes("تيتا"));
+    assert(!genericDoseInApp(moment, facts).text.includes("Concor"));
+  }
+  assert(!momentFallback("dose_due", { item_name: "Concor" }).text.includes("تيتا"));
+});

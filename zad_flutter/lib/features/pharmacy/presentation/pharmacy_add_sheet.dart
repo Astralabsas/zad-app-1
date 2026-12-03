@@ -16,6 +16,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_draft.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_extras.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_for_whom.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_form_parts.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_scan_row.dart';
@@ -57,7 +58,7 @@ class MedicineFormSheet extends ConsumerStatefulWidget {
 
 class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
   final TextEditingController _name = TextEditingController();
-  final TextEditingController _qty = TextEditingController(text: '10');
+  final TextEditingController _qty = TextEditingController();
   final TextEditingController _daily = TextEditingController();
   final TextEditingController _price = TextEditingController();
   final TextEditingController _ingredient = TextEditingController();
@@ -200,7 +201,12 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
             ),
             const SizedBox(height: ZadSpacing.md),
             if (widget.own) ...<Widget>[
+              ForWhomChips(
+                selected: _forPerson.text,
+                onPick: (name) => setState(() => _forPerson.text = name),
+              ),
               TextField(
+                onChanged: (_) => setState(() {}),
                 controller: _forPerson,
                 maxLength: 40,
                 decoration: InputDecoration(

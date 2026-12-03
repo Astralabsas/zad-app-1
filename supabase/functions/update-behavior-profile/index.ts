@@ -34,7 +34,7 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
   }
   try {
-    // Get all active users (those with transactions)
+    // Get all active users: money (transactions) or the home alone (inventory observations, E33)
     const { data: users, error: userError } = await supabase
       .from("zad_transactions")
       .select("user_id")
@@ -42,7 +42,17 @@ Deno.serve(async (req: Request) => {
       .limit(1000);
 
     if (userError) throw userError;
-    const userIds = [...new Set((users || []).map(u => u.user_id).filter(Boolean))];
+    // E33: حساب من غير معاملات لسه له سمات مش فلوس. على صفحات: كل حساب له قرايات كتير.
+    const observers: Array<{ user_id: string | null }> = [];
+    for (let from = 0; from < 20_000; from += 1000) {
+      const { data, error } = await supabase.from("zad_inventory_observations").select("user_id")
+        .gte("observed_at", new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString())
+        .order("observed_at", { ascending: false }).range(from, from + 999);
+      if (error) throw error;
+      observers.push(...(data ?? []));
+      if ((data ?? []).length < 1000) break;
+    }
+    const userIds = [...new Set([...(users || []), ...observers].map(u => u.user_id).filter(Boolean))] as string[];
 
     console.log(`[BehaviorProfile] Processing ${userIds.length} users`);
 
@@ -51,14 +61,19 @@ Deno.serve(async (req: Request) => {
 
     for (const userId of userIds) {
       // Get last 90 days of transactions
-      const { data: txns } = await supabase
+      const { data: txnRows, error: txnError } = await supabase
         .from("zad_transactions")
         .select("*")
         .eq("user_id", userId)
         .gte("created_at", new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString())
         .limit(500);
 
-      if (!txns?.length) continue;
+      // قراية فشلت مش «من غير معاملات»: مانلمسش الحساب.
+      if (txnError) {
+        errors.push({ user_id: userId, message: txnError.message });
+        continue;
+      }
+      const txns = txnRows ?? [];
 
       // Calculate avg_weekly_spending
       const totalSpent = txns.filter(t => t.is_expense).reduce((sum, t) => sum + (t.amount || 0), 0);
@@ -122,8 +137,8 @@ Deno.serve(async (req: Request) => {
       ]);
       const habitTxns = txns as Array<{ amount: number | null; merchant_name: string | null; category: string | null; created_at: string | null; is_expense: boolean | null }>;
 
-      // Upsert profile
-      const { error: upsertError } = await supabase.from("user_behavior_profile").upsert({
+      // Upsert profile — ملف الفلوس بس للي عنده معاملات: متوسط صرف صفر لحساب ماسجلش حاجة رقم مخترع.
+      const { error: upsertError } = !txns.length ? { error: null } : await supabase.from("user_behavior_profile").upsert({
         favorite_stores: favoriteStores(habitTxns, tz),
         // ١٠.١ الشريحة ٤هـ: إيقاع البيت كله (شهري بالجملة بعد القبض / أسبوعي / كل كام يوم) جنب مواعيده.
         shopping_rhythm: (() => {

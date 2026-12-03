@@ -11,6 +11,7 @@
 // كان هيتضاف جديد من غير تأكيد.
 
 import type { InlineKeyboardButton } from "./telegram.ts";
+import type { WhoOption } from "../_shared/familyMembers.ts";
 
 export interface PhotoMedicine {
   name: string;
@@ -90,36 +91,86 @@ export function batchMedicineMessage(meds: readonly PhotoMedicine[], who: Captio
   return `${head}\n${lines.join("\n")}\n\n${whoLine}${known}`;
 }
 
-/** فرد ممكن الدوا يروحله (من familyMedicineCandidates، الموافقين بس). */
-export interface BatchMember { userId: string; name: string }
+/** أقصى أزرار أشخاص تحت سؤال «لمين». */
+export const WHO_OPTIONS_MAX = 8;
+
+/** بصمة ثابتة للاسم (FNV-1a): callback_data محدود بـ٦٤ بايت، وترتيب القايمة ممكن يتغير بين السؤال والضغطة. */
+export function nameKey(name: string): string {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(name.trim().toLowerCase())) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+/** m<أول ٨> = فرد موافق، n<بصمة> = اسم من غير تطبيق. */
+const optionCode = (o: WhoOption) => (o.userId ? `m${o.userId.slice(0, 8)}` : `n${nameKey(o.name)}`);
+
+const personRows = (prefix: string, options: readonly WhoOption[]): InlineKeyboardButton[][] =>
+  options.slice(0, WHO_OPTIONS_MAX).map((o) => [{ text: `لـ${o.name}`.slice(0, 40), callback_data: `${prefix}:${optionCode(o)}` }]);
+
+/** الضغطة ⇒ مدخلات add_pharmacy_item. null = الاختيار مابقاش موجود. */
+export function whoTarget(choice: BatchChoice, options: readonly WhoOption[]): Record<string, unknown> | null {
+  // «بتوعي» بتتقال صراحة: خانة فاضية العقل بيعتبرها «لسه مش معروف».
+  if (choice.kind === "self") return { for_person: "أنا" };
+  if (choice.kind === "member") {
+    const match = options.filter((o) => o.userId?.toLowerCase().startsWith(choice.prefix));
+    return match.length === 1 ? { for_member_id: match[0].userId } : null;
+  }
+  if (choice.kind === "named") {
+    const match = options.find((o) => !o.userId && nameKey(o.name) === choice.key);
+    return match ? { for_person: match.name } : null;
+  }
+  return null;
+}
+
+/** «لمين؟» تحت دوا اتقال في رسالة كتابة/صوت (الاقتراح محفوظ في telegram_pending_tools). */
+export function whoKeyboard(pendingId: string, options: readonly WhoOption[]): InlineKeyboardButton[][] {
+  return [
+    [{ text: "ليا", callback_data: `pw:${pendingId}:s` }],
+    ...personRows(`pw:${pendingId}`, options),
+    [{ text: "إلغاء", callback_data: `pw:${pendingId}:x` }],
+  ];
+}
+
+export function parseWhoCallback(data: string): { pendingId: string; choice: BatchChoice } | null {
+  const m = data.match(/^pw:([0-9a-fA-F-]{36}):(.+)$/);
+  const parsed = m ? parseBatchCallback(`pb:${m[1]}:${m[2]}`) : null;
+  return parsed ? { pendingId: parsed.batchId, choice: parsed.choice } : null;
+}
 
 /**
- * الأزرار: لو الكابشن قال لمين ⇒ «سجّلهم» واحد. لو مقالش ⇒ «بتوعي» وزرار لكل فرد موافق (٣ بالكتير).
- * `pb:<batch>:<t>` — s = العميل نفسه، p = اللي الكابشن قاله (for_person على الصفوف)، m<أول ٨> = فرد، x = إلغاء.
+ * الأزرار: لو الكابشن قال لمين ⇒ «سجّلهم» واحد. لو مقالش ⇒ «بتوعي» وزرار لكل شخص و«حد تاني».
+ * `pb:<batch>:<t>` — s = العميل نفسه، p = اللي الكابشن قاله (for_person على الصفوف)، m/n = شخص، o = حد تاني، x = إلغاء.
  * ٣ + ٣٦ + ١ + ٩ = ٤٩ بايت، تحت حد تليجرام (٦٤).
  */
-export function batchMedicineKeyboard(batchId: string, who: CaptionPerson, members: readonly BatchMember[]): InlineKeyboardButton[][] {
+export function batchMedicineKeyboard(batchId: string, who: CaptionPerson, options: readonly WhoOption[]): InlineKeyboardButton[][] {
   const cancel = { text: "إلغاء", callback_data: `pb:${batchId}:x` };
   if (who !== null) {
     const label = who.kind === "self" ? "سجّلهم" : `سجّلهم لـ${who.label}`.slice(0, 40);
     return [[{ text: label, callback_data: `pb:${batchId}:${who.kind === "self" ? "s" : "p"}` }, cancel]];
   }
   const rows: InlineKeyboardButton[][] = [[{ text: "بتوعي", callback_data: `pb:${batchId}:s` }]];
-  for (const m of members.slice(0, 3)) {
-    rows.push([{ text: `لـ${m.name}`.slice(0, 40), callback_data: `pb:${batchId}:m${m.userId.slice(0, 8)}` }]);
-  }
+  rows.push(...personRows(`pb:${batchId}`, options));
+  rows.push([{ text: "حد تاني", callback_data: `pb:${batchId}:o` }]);
   rows.push([cancel]);
   return rows;
 }
 
-export type BatchChoice = { kind: "self" } | { kind: "caption" } | { kind: "member"; prefix: string } | { kind: "cancel" };
+export type BatchChoice =
+  | { kind: "self" }
+  | { kind: "caption" }
+  | { kind: "member"; prefix: string }
+  | { kind: "named"; key: string }
+  | { kind: "other" }
+  | { kind: "cancel" };
 
-/** "pb:<uuid>:<s|p|x|m+8hex>" — أي حاجة تانية null. */
+/** "pb:<uuid>:<s|p|o|x|m+8hex|n+8hex>" — أي حاجة تانية null. */
 export function parseBatchCallback(data: string): { batchId: string; choice: BatchChoice } | null {
-  const m = data.match(/^pb:([0-9a-fA-F-]{36}):(s|p|x|m[0-9a-fA-F]{8})$/);
+  const m = data.match(/^pb:([0-9a-fA-F-]{36}):(s|p|o|x|[mn][0-9a-fA-F]{8})$/);
   if (!m) return null;
   const t = m[2];
   const choice: BatchChoice = t === "s" ? { kind: "self" } : t === "p" ? { kind: "caption" } : t === "x" ? { kind: "cancel" }
+    : t === "o" ? { kind: "other" }
+    : t[0] === "n" ? { kind: "named", key: t.slice(1).toLowerCase() }
     : { kind: "member", prefix: t.slice(1).toLowerCase() };
   return { batchId: m[1], choice };
 }
@@ -131,7 +182,7 @@ export function routedMemberName(summary: string | undefined): string | null {
 }
 
 /** الرد بعد التسجيل: كام اتسجل وفين، وسؤال المواعيد مرة واحدة (أو إن صاحب الصيدلية هو اللي هيتسأل). */
-export function batchDoneMessage(input: { added: string[]; failed: string[]; memberName: string | null; forLabel: string | null }): string {
+export function batchDoneMessage(input: { added: string[]; failed: string[]; memberName: string | null; forLabel: string | null; timed?: boolean }): string {
   const n = input.added.length;
   const parts: string[] = [];
   if (n > 0) {
@@ -141,7 +192,7 @@ export function batchDoneMessage(input: { added: string[]; failed: string[]; mem
       parts.push(`التذكير هيروح لـ${input.memberName}، وأنا سألت على المواعيد هناك. ولو جرعة فاتت هبلغك.`);
     } else {
       parts.push(`اتسجل ${what}${input.forLabel ? ` لـ${input.forLabel}` : ""}`);
-      parts.push(n === 1
+      if (!input.timed) parts.push(n === 1
         ? "بيتاخد الساعة كام؟ قولّي («٨ الصبح و٨ بالليل») وأفعّل التذكير."
         : "قولّي كل واحد بيتاخد الساعة كام («الأول ٨ الصبح، والتاني بعد الغدا…») وأفعّل التذكير.");
     }

@@ -64,10 +64,13 @@ class DoseTile extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                slot.medicine.name,
-                style: ZadType.titleSmall.copyWith(color: fg),
-              ),
+              // Whose dose it is is part of the name: two people's doses sit
+              // in one list.
+              Text(switch (slot.medicine.forPerson) {
+                final p? when p.trim().isNotEmpty =>
+                  '${slot.medicine.name} · ${context.l10n.phForPerson(p)}',
+                _ => slot.medicine.name,
+              }, style: ZadType.titleSmall.copyWith(color: fg)),
               Text(
                 status,
                 style: ZadType.labelSmall.copyWith(

@@ -11,7 +11,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { normalizeForPerson } from "./shared.ts";
-import { type FamilyCandidate, familyMedicineCandidates, pickKinMember } from "../_shared/familyMembers.ts";
+import { type FamilyCandidate, familyMedicineCandidates, medicineWhoOptions, pickKinMember } from "../_shared/familyMembers.ts";
 
 export interface MedicineHolder {
   /** الحساب اللي الدوا هيتكتب في صيدليته. */
@@ -56,6 +56,29 @@ export async function medicineHolder(
   return member
     ? { ownerId: member.userId, forPerson: null, memberName: member.name }
     : { ownerId: senderId, forPerson, memberName: null };
+}
+
+/**
+ * الدوا الجديد من غير «لمين» والبيت فيه غير العميل ⇒ سؤال، مش تخمين. العميل نفسه بيتقال صراحة («أنا»)،
+ * فمجرد إن الخانة فاضية مش معناه «ليا». null = مفيش داعي نسأل.
+ */
+export async function whoQuestion(
+  sb: SupabaseClient,
+  senderId: string,
+  input: { name?: unknown; for_person?: unknown; for_member_id?: unknown },
+): Promise<string | null> {
+  const said = (v: unknown) => typeof v === "string" && v.trim().length > 0;
+  if (said(input.for_person) || said(input.for_member_id)) return null;
+  let options: string[];
+  try {
+    options = (await medicineWhoOptions(sb, senderId)).map((o) => o.name);
+  } catch (e) {
+    console.warn("[family_medicine] who options read failed:", (e as Error)?.message);
+    return null;
+  }
+  if (options.length === 0) return null;
+  const med = String(input.name ?? "").trim().slice(0, 60);
+  return `لمين دوا «${med}»؟ ليك إنت، ولا ${options.slice(0, 8).join("، ولا ")}، ولا حد تاني؟`;
 }
 
 /** أقصى عدد أسماء في رسالة الفرد — الفاتورة الواحدة ممكن تبقى ١٠ أدوية. */

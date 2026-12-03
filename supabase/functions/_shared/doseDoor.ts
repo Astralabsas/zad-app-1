@@ -87,6 +87,17 @@ export async function settleDoseReminder(
   if (itemIds.length === 0 || !scheduledAt) {
     return "التذكير ده قديم ومش مربوط بدوا محدد — سجّل الجرعة من صفحة الصيدلية في التطبيق.";
   }
+  // دوا قريب (20261204000000): facts من السيرفر فيها صاحب الصف واسم الشخص. المسؤول بيرد، والكتابة على حساب صاحب
+  // الدوا — بعد ما السيرفر يأكد إنه لسه المسؤول.
+  const person = typeof moment.facts?.person === "string" ? moment.facts.person : "";
+  const owner = typeof moment.facts?.owner_id === "string" ? moment.facts.owner_id : userId;
+  if (owner !== userId) {
+    const { data: recipient, error } = await sb.rpc("zad_dose_recipient", { p_owner: owner, p_person: person });
+    if (error || recipient !== userId) {
+      return `مرفوض: مقدرتش أتأكد إنك لسه المسؤول عن دوا ${person} — ماتسجلش.`;
+    }
+  }
+  const whose = person ? ` (دوا ${person})` : "";
   // تذكير المجموعة (20260926120000) فيه خانة كل دوا لوحده؛ القديم فيه خانة واحدة للكل.
   const slotOf = doseSlots(moment.facts, scheduledAt);
 
@@ -95,7 +106,7 @@ export async function settleDoseReminder(
     // نفس الجرعة لحد ما الوقت يعدّي، وبعدها بيبعت تذكير واحد جديد. من الباب (م٢.٥)، دوا دوا في خانته.
     // تكرار (ضغطة تانية على نفس الزرار) مش فشل: الصف اتكتب في الأولى.
     for (const itemId of itemIds) {
-      const r = await snoozeDose(sb, userId, itemId, slotOf(itemId), DOSE_SNOOZE_MINUTES, scope);
+      const r = await snoozeDose(sb, owner, itemId, slotOf(itemId), DOSE_SNOOZE_MINUTES, scope);
       if (!r.ok) {
         console.error("[dose] snooze failed:", itemId, r.reason);
         return "معلش، مقدرتش أأجّل التذكير — هفضل أفكّرك زي ما هو.";
@@ -112,11 +123,11 @@ export async function settleDoseReminder(
     // scheduled_at) بيخليه الإجابة الوحيدة على الجرعة دي، و`zad_enqueue_missed_doses` بيعتبره إجابة فبيبطّل «فاتتك
     // الجرعة». units = 0 لأن مفيش حاجة خرجت من العلبة. إجابة تانية (dose_already_logged) معناها إن الجرعة
     // اتجاوب عليها قبل كده — مش فشل.
-    const { data: items } = await sb.from("zad_pharmacy_items").select("id,name").eq("user_id", userId).in("id", itemIds);
+    const { data: items } = await sb.from("zad_pharmacy_items").select("id,name").eq("user_id", owner).in("id", itemIds);
     const nameOf = new Map(((items ?? []) as Array<{ id: string; name: string }>).map((i) => [i.id, i.name]));
     for (const itemId of itemIds) {
       const keyed: AuditScope = scope.eventKey ? { ...scope, eventKey: `${itemId}:${scope.eventKey}` } : scope;
-      const r = await commitIntent(sb, userId, keyed, "skip_dose", { itemId, momentId }, "pharmacy.dose_skipped", {
+      const r = await commitIntent(sb, owner, keyed, "skip_dose", { itemId, momentId }, "pharmacy.dose_skipped", {
         item_id: itemId, scheduled_at: slotOf(itemId),
       });
       if (!r.ok && r.reason !== "dose_already_logged") {
@@ -129,7 +140,7 @@ export async function settleDoseReminder(
   } else {
     for (const itemId of itemIds) {
       const { data: result, error } = await sb.rpc("zad_log_pharmacy_dose_atomic", {
-        p_user: userId,
+        p_user: owner,
         p_item: itemId,
         // الخانة الزمنية بتاعة التذكير نفسه، مش دلوقتي: الفهرس الفريد
         // (user_id, item_id, scheduled_at) بيخلي ضغطتين على نفس الزر عملية واحدة،
@@ -150,7 +161,7 @@ export async function settleDoseReminder(
     }
   }
   if (names.length === 0 && already.length > 0 && failed.length === 0) {
-    return doseAlreadyReply(already);
+    return doseAlreadyReply(already) + whose;
   }
   if (names.length === 0) {
     return "معلش، مقدرتش أسجّل ده دلوقتي — ماتسجلش، جرّب من صفحة الصيدلية في التطبيق.";
@@ -159,7 +170,7 @@ export async function settleDoseReminder(
   await sb.from("zad_voice_moments")
     .update({ status: "sent", error: null })
     .eq("id", momentId).eq("user_id", userId);
-  const label = names.join(" و");
+  const label = names.join(" و") + whose;
   const partial = failed.length > 0 ? " — بس فيه دوا مقدرتش أسجله، راجع صفحة الصيدلية." : "";
   return action === "skipped"
     ? `تمام، سجّلت إنك مخدتش جرعة ${label} المرة دي، ومش هعاتبك عليها. الجرعة الجاية هفكّرك بيها في ميعادها${partial}`

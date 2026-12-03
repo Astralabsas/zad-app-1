@@ -33,6 +33,8 @@ insert into public.zad_rate_gate values (:me, 3);
 insert into public.zad_support_access_log (user_id, admin_chat, action) values (:me, 987654321, 'lookup');
 insert into public.zad_chat_turns (user_id, role, text) select :me::uuid, 'user', 'رسالة ' || g from generate_series(1, 2005) g;
 insert into public.zad_chat_turns (user_id, role, text) values (:other, 'user', 'سر الجار');
+insert into public.zad_household_twin (user_id, trait, key, value)
+  values (:me, 'staple', 'لبن', '{"item":"لبن"}'), (:other, 'staple', 'رز', '{"item":"رز"}');
 
 -- as the signed-in customer, through PostgREST's role
 set role authenticated;
@@ -42,6 +44,8 @@ reset role;
 
 select pg_temp.check((select j ->> 'user_id' from out) = :me, 'the export is about me');
 select pg_temp.check((select jsonb_array_length(j -> 'data' -> 'zad_transactions') from out) = 2, 'my two transactions');
+select pg_temp.check((select jsonb_array_length(j -> 'data' -> 'zad_household_twin') = 1
+                         and j -> 'data' -> 'zad_household_twin' -> 0 ->> 'key' = 'لبن' from out), 'my household twin, and only mine');
 select pg_temp.check(not (select (j -> 'data')::text like '%مش بتاعي%' or (j -> 'data')::text like '%سر الجار%' from out), 'nothing of the neighbour');
 select pg_temp.check((select (j -> 'data' -> 'zad_users' -> 0 ->> 'currency') from out) = 'EGP', 'my account row');
 select pg_temp.check(not (select (j)::text like '%sekrit%' or j::text like '%play-token%' or j::text like '%fcm-a%' from out), 'no secret column leaks');

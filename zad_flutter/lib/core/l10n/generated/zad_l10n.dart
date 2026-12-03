@@ -9602,6 +9602,84 @@ abstract class ZadL10n {
   /// **'اسم الدواء'**
   String get phFieldName;
 
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين المسؤول عن التذكير؟'**
+  String get phCareTitle;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الجرعة والجرعة الفايتة بيروحوا للمسؤول، ومكتوب فيهم دوا مين. من غير اختيار بيفضلوا عندك.'**
+  String get phCareHint;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية {person}'**
+  String phCareFor(String person);
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني موافقته — التذكير عندك لحد ما يوافق'**
+  String get phCarePending;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'وافق — التذكير بيروحله'**
+  String get phCareAccepted;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض — التذكير عندك'**
+  String get phCareDeclined;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'{owner} طلب إنك تبقى المسؤول عن تذكيرات أدوية {person}'**
+  String phCareRequest(String owner, String person);
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت المسؤول عن تذكيرات أدوية {person}'**
+  String phCareMine(String person);
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'رب الأسرة'**
+  String get phCareOwner;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق'**
+  String get phCareAccept;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هقدر'**
+  String get phCareReject;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هقدر أكمّل'**
+  String get phCareStop;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش — اتأكد من النت وجرّب تاني'**
+  String get phCareFailed;
+
   /// Field.
   ///
   /// In ar, this message translates to:
@@ -16263,7 +16341,7 @@ abstract class ZadL10n {
   /// Home rescue plan card (E28-3).
   ///
   /// In ar, this message translates to:
-  /// **'اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
+  /// **'اقتراح بس. دوس على البند تفتحه وتقرر؛ مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
   String get rescuePlanHint;
 
   /// Home rescue plan card (E28-3).
@@ -16817,6 +16895,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'شاهد أكتر، خد أكتر'**
   String get adCardMore;
+
+  /// No description provided for @pricesPrivateRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
+  String pricesPrivateRefused(String item);
 
   /// No description provided for @familyLinksMeds.
   ///
