@@ -1,4 +1,4 @@
--- الإعلان بيدّي اللي خلص (20261203100000_ad_reward_by_kind): رسايل = ٥، صوت = ١، صورة = ١؛ من غير حد
+-- الإعلان بيدّي اللي خلص (20261203120000_ad_reward_by_kind): رسايل = ٥، صوت = ١، صورة = ١؛ من غير حد
 -- يومي؛ فاصل الدقيقة ومنع الأطفال زي ما هم؛ من غير نوع = السلّم القديم؛ والمعاينة بتقول نفس المنحة.
 --
 --   psql < supabase/sql/tests/scratch_scaffold.sql
@@ -42,7 +42,7 @@ language sql stable as $$ select date_trunc('week', p_at at time zone p_tz) at t
 \i supabase/migrations/20261028020000_three_voice_questions_a_day.sql
 \i supabase/migrations/20261103230000_free_voice_six.sql
 \i supabase/migrations/20261110210000_two_hour_quota_ad_ladder.sql
-\i supabase/migrations/20261203100000_ad_reward_by_kind.sql
+\i supabase/migrations/20261203120000_ad_reward_by_kind.sql
 
 create or replace function pg_temp.as_user(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, false) $$;

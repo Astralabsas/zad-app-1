@@ -26,7 +26,7 @@
 - الكتابة الوحيدة: `zad_stock_suggestion_add` (بتسجّل `agent_actions` فـ`zad_agent_undo` يمسح السطر).
 - قياس الدقة والفلاجات: `docs/agent/E15_FORECAST_MEASUREMENT.md`. `ZAD_CALIBRATED_TSB` و`ZAD_SEASONAL_BILLS` مقفولين.
 
-## الإعلان لما الحصة تخلص (قرار المالك ٣/١٢، ميجريشن `20261203100000_ad_reward_by_kind`)
+## الإعلان لما الحصة تخلص (قرار المالك ٣/١٢، ميجريشن `20261203120000_ad_reward_by_kind`)
 
 - **المنحة:** `zad_ad_reward_grant(user, kind)` و`zad_ad_reward_preview(kind)`: chat = ٥ رسايل، voice = ١، scan = ١. `kind` فاضي = سلّم `zad_ad_ladder` (تطبيق قديم والأزرار العامة).
 - **مفيش سقف يومي لإعلانات المكافأة** (لا للنوع ولا عام). الباقي: توقيع SSV، منحة واحدة لكل `transaction_id`، ٦٠ ثانية بين منحتين، ومنع الأطفال.
