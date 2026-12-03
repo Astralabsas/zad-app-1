@@ -1,5 +1,7 @@
 package com.aistudio.zad.banklistener
 
+import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -166,6 +168,23 @@ class ZadBankListenerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
     }
 
     private fun openPermissionSettings() {
+        // Android 11+: Zad's own switch, not the list of every app
+        // (owner, 2026-12-03).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val own = ComponentName(context, ZadNotificationListenerService::class.java)
+            val detail = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(
+                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                    own.flattenToString(),
+                )
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try {
+                context.startActivity(detail)
+                return
+            } catch (_: ActivityNotFoundException) {
+                // A phone without that page: the list below.
+            }
+        }
         val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
