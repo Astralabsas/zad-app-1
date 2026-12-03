@@ -16194,10 +16194,28 @@ abstract class ZadL10n {
   /// **'شكل المواسم'**
   String get settingsSeasonTitle;
 
+  /// No description provided for @eidDateApprox.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.'**
+  String get eidDateApprox;
+
+  /// No description provided for @widgetSeasonApprox.
+  ///
+  /// In ar, this message translates to:
+  /// **'{line} (تقريباً، حسب رؤية الهلال)'**
+  String widgetSeasonApprox(String line);
+
+  /// No description provided for @settingsSeasonCountry.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبات البلد اللي إنت فيها'**
+  String get settingsSeasonCountry;
+
   /// No description provided for @settingsSeasonBody.
   ///
   /// In ar, this message translates to:
-  /// **'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.'**
+  /// **'ألوان هادية من نفسها: من ٢٥ ديسمبر لـ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي إنت فيها. اقفله لو مش عايزه.'**
   String get settingsSeasonBody;
 
   /// No description provided for @settingsSeasonChristmas.

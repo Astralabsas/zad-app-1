@@ -212,6 +212,15 @@ class CampaignBanner extends StatelessWidget {
                                 color: white.withValues(alpha: 0.9),
                               ),
                             ),
+                            if (c.isEid) ...<Widget>[
+                              const SizedBox(height: ZadSpacing.xs),
+                              Text(
+                                context.l10n.eidDateApprox,
+                                style: ZadType.labelSmall.copyWith(
+                                  color: white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

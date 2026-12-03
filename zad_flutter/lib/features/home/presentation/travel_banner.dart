@@ -12,9 +12,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/market/application/network_country.dart';
 import 'package:zad/shared/market/application/switch_market.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
+
+export 'package:zad/shared/market/application/network_country.dart'
+    show networkCountryProvider;
 
 const MethodChannel _channel = MethodChannel('zad/travel');
 const String _dismissedKey = 'dismissed_travel_country';
@@ -23,18 +27,6 @@ const String _dismissedKey = 'dismissed_travel_country';
 final detectedCountryProvider = FutureProvider<String?>((ref) async {
   try {
     return await _channel.invokeMethod<String>('detectCountry');
-  } on Object {
-    return null;
-  }
-});
-
-/// The mobile network's country alone — null on Wi-Fi without a SIM. Unlike
-/// [detectedCountryProvider] it never falls back to the phone's language: a
-/// trip must not come from a phone set to English (US) in Cairo.
-final networkCountryProvider = FutureProvider<String?>((ref) async {
-  try {
-    final code = await _channel.invokeMethod<String>('networkCountry');
-    return code == null || code.isEmpty ? null : code;
   } on Object {
     return null;
   }

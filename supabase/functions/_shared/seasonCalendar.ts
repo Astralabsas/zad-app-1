@@ -26,6 +26,8 @@ export interface CalendarSeason {
   kids_only?: boolean;
   /** التاريخ تقريبي. */
   approx?: boolean;
+  /** يتأكد برؤية الهلال الرسمية، ولازم يتقال كده للعميل. */
+  sighting?: boolean;
 }
 
 export interface UpcomingCalendarSeason extends CalendarSeason {
@@ -97,12 +99,12 @@ export function seasonsOfYear(country: string, year: number): CalendarSeason[] {
       });
     } else if (month === 10) {
       out.push({
-        key: "eid_fitr", name: "عيد الفطر", on: iso(on), needs: ["هدوم عيد", "كحك", "بسكويت"],
+        key: "eid_fitr", name: "عيد الفطر", on: iso(on), approx: true, sighting: true, needs: ["هدوم عيد", "كحك", "بسكويت"],
         saving: "حدد مبلغ العيدية والهدوم من دلوقتي، والكحك أرخص لو اتعمل أو اتحجز بدري.",
       });
     } else {
       out.push({
-        key: "eid_adha", name: "عيد الأضحى", on: iso(on), needs: ["لحمة", "فريزر أكياس"],
+        key: "eid_adha", name: "عيد الأضحى", on: iso(on), approx: true, sighting: true, needs: ["لحمة", "فريزر أكياس"],
         saving: "الأضحية بتغلى كل ما العيد يقرب: الحجز بدري أرخص، ولو مش هتضحّي قارن سعر اللحمة قبلها بأسبوعين.",
       });
     }
@@ -177,6 +179,6 @@ export function seasonDueToday(country: string | null | undefined, localDate: st
 export function seasonPlanInstruction(seasons: readonly UpcomingCalendarSeason[]): string {
   if (seasons.length === 0) return "";
   return "مواسم جاية (لو جه سياقها، اقترح خطة شرا وتوفير من غير ضغط، ومن غير افتراض إنه بيحتفل بيها): " + seasons.map((s) =>
-    `${s.name} بعد ${s.approx ? "حوالي " : ""}${s.in_days} يوم${s.needs.length ? ` (${s.needs.join("، ")})` : ""}: ${s.saving}`
+    `${s.name} بعد ${s.approx ? "حوالي " : ""}${s.in_days} يوم${s.sighting ? " (التاريخ تقريبي حسب رؤية الهلال الرسمية، قول كده لو ذكرته)" : ""}${s.needs.length ? ` (${s.needs.join("، ")})` : ""}: ${s.saving}`
   ).join(" | ");
 }
