@@ -326,7 +326,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 32500));
       await tester.pump(const Duration(milliseconds: 400));
       // Gone past the side, and quiet while it is.
-      expect(aside(tester).abs(), greaterThan(50));
+      expect(aside(tester).abs(), greaterThan(40));
       expect(find.byKey(bubble), findsNothing);
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));

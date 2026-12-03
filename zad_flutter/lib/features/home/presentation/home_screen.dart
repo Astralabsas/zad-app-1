@@ -162,6 +162,9 @@ class HomeScreen extends ConsumerWidget {
             delegate: SliverChildListDelegate(<Widget>[
               _Budget(view: view),
               const HomeCriticalCard(),
+              // On the page itself, not under «شوف أكتر»: the permissions,
+              // the ad and the chef were never found there (owner, 3/12).
+              const ZadStatusCard(),
               // E28-3: only while the server says there is a crisis.
               RescuePlanCard(currency: view.snapshot?.currency),
               // The household's stock, for the father: the server decides
@@ -174,6 +177,13 @@ class HomeScreen extends ConsumerWidget {
               const HomeFamilyStrip(),
               // «موجز زاد النهارده»: the brain says what matters today.
               const ZadAppearOnEntry(delayMs: 50, child: DailyBriefCard()),
+              // One native ad (owner, 15/11), between two reading sections —
+              // never beside a task or a button (owner 11/11). It takes no
+              // room until an ad loads, and none for subscribers, kids or
+              // where ads are off.
+              const ZadNativeAd(templateType: TemplateType.medium),
+              // شيف زاد: the last recipes asked for, a tap to ask.
+              ZadAppearOnEntry(delayMs: 45, child: ZadSlots.homeChefSection()),
               const ZadAppearOnEntry(delayMs: 25, child: TasbihaHomeSlot()),
               ZadAppearOnEntry(
                 delayMs: 30,
@@ -239,11 +249,6 @@ class HomeScreen extends ConsumerWidget {
     const TripCardSlot(),
     const GroceryPurchasePromptHost(),
     const HomeOfflineBanner(),
-    // One status block: «حالة زاد» (every permission and whether it
-    // works now, each broken one with its fix; one green line when
-    // all is well) and, under it, «جهّز زاد لبيتك» while a setup
-    // step is left.
-    const ZadStatusCard(),
     const HomeViewStrip(),
     const HomeActivationSlot(),
     // 1. Live prices at the top (owner, 2026-11-09).
@@ -254,13 +259,6 @@ class HomeScreen extends ConsumerWidget {
     // «حكايات زاد», the occasion's story, when it has one.
     const ZadAppearOnEntry(child: CampaignStoriesStrip()),
     const FxExcludedNotice(),
-    // One native ad (owner, 15/11), between two reading sections —
-    // never beside a task or a button (owner 11/11). It takes no
-    // room until an ad loads, and none for subscribers, kids or
-    // where ads are off.
-    const ZadNativeAd(templateType: TemplateType.medium),
-    // شيف زاد: the last recipes asked for, a tap to ask.
-    ZadAppearOnEntry(delayMs: 45, child: ZadSlots.homeChefSection()),
     // Out of attempts: the ad button where it can be found, then
     // «مكافآت زاد». OutOfAttemptsCard must stay immediately before
     // RewardsCard.

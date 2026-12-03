@@ -468,8 +468,9 @@ class QuestScene extends StatelessWidget {
                 );
               },
             ),
-            PositionedDirectional(
-              start: ZadSpacing.lg,
+            // Physical sides, as the field is: «left» stays on the left in RTL.
+            Positioned(
+              left: ZadSpacing.lg,
               bottom: ZadSpacing.lg,
               child: _HoldButton(
                 key: const ValueKey<String>('quest-left'),
@@ -478,8 +479,8 @@ class QuestScene extends StatelessWidget {
                 onDir: ({required down}) => onDir(down ? -1 : 0),
               ),
             ),
-            PositionedDirectional(
-              end: ZadSpacing.lg,
+            Positioned(
+              right: ZadSpacing.lg,
               bottom: ZadSpacing.lg,
               child: _HoldButton(
                 key: const ValueKey<String>('quest-right'),

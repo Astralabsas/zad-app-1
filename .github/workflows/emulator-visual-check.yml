@@ -2,7 +2,8 @@ name: Emulator visual check
 
 # Cloud only. The codespace never builds an APK or runs an emulator (32 GB disk);
 # this is where that happens. Manual: Actions → Emulator visual check → Run workflow.
-# Output: screenshots of the welcome, الرئيسية، فلوسي، بيتي، عيلتي + the debug APK.
+# Output: a screenshot of every screen the tour visits (screenshots), the logcat and
+# the findings (diagnostics) + the debug APK.
 on:
   workflow_dispatch:
 
@@ -16,7 +17,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -67,16 +68,20 @@ jobs:
           ram-size: 3072M
           heap-size: 512M
           working-directory: zad_flutter
-          script: >
-            flutter drive
-            --driver=test_driver/integration_test.dart
-            --target=integration_test/visual_check_test.dart
+          script: bash ../.github/scripts/visual_check.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screenshots
           path: zad_flutter/screenshots/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics
+          path: zad_flutter/diag/
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4

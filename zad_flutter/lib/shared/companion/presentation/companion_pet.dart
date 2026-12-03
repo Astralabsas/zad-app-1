@@ -73,6 +73,7 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
     this.size = 56,
     this.bubbleBeside = false,
     this.onOpenVoice,
+    this.onTalking,
     this.gaze = Offset.zero,
     super.key,
   });
@@ -90,6 +91,9 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// Opens the mic. Given, the pet's very first bubble on this phone sends
   /// the customer to try it, and a tap on that bubble opens it.
   final VoidCallback? onOpenVoice;
+
+  /// Told when its bubble opens (true) and closes (false).
+  final ValueChanged<bool>? onTalking;
 
   /// The device-box flag: the first-mic bubble was said once.
   static const String micHintKey = 'pet_mic_hint_seen';
@@ -333,9 +337,12 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     );
     setState(() => _line = line);
     _bubble.show();
+    widget.onTalking?.call(true);
     _hide?.cancel();
     _hide = Timer(const Duration(seconds: 5), () {
-      if (mounted) _bubble.hide();
+      if (!mounted) return;
+      _bubble.hide();
+      widget.onTalking?.call(false);
     });
   }
 
@@ -403,6 +410,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
   void _open(CompanionState mood) {
     _hide?.cancel();
     _bubble.hide();
+    widget.onTalking?.call(false);
     unawaited(HapticFeedback.selectionClick());
     if (_micHint && widget.onOpenVoice != null) {
       _micHint = false;
@@ -584,7 +592,7 @@ Color _moodGlow(CompanionState mood) => switch (mood) {
 /// setting off and with reduced motion.
 class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.size = 92, this.onOpenVoice, super.key});
+  const new({this.size = 72, this.onOpenVoice, super.key});
 
   /// Its box.
   final double size;
@@ -622,6 +630,11 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
 
   double _lean = 0;
   bool _dragging = false;
+  bool _talking = false;
+
+  /// How much of its box a quiet pet at a side keeps off the screen: full on
+  /// the page it stood on the balance and the cards (render, 2026-12-03).
+  static const double _tuck = 0.45;
 
   final GlobalKey<_CompanionHeaderPetState> _pet =
       GlobalKey<_CompanionHeaderPetState>();
@@ -822,6 +835,9 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
           // Clear of the bottom bar's edge: it stood on «نهارك سعيد».
           (c.maxHeight - box - _bottomClear).clamp(0.0, double.infinity),
         );
+        // At a side and quiet, it only peeks; it comes out to talk or move.
+        final side = _at.dx < 0.1 ? -1 : (_at.dx > 0.9 ? 1 : 0);
+        final tucked = side != 0 && !_dragging && !_talking;
         return Stack(
           children: <Widget>[
             Positioned(
@@ -830,82 +846,97 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
               width: box,
               height: box,
               // While Home is read it tucks into the nearer side, peeking.
-              child: ZadStepsAside(
-                offset: Offset(_at.dx < 0.5 ? -0.3 : 0.3, 0),
-                awayOpacity: 0.6,
-                child: GestureDetector(
-                  key: const ValueKey<String>('pet-floating-drag'),
-                  behavior: HitTestBehavior.translucent,
-                  onPanUpdate: (d) => _move(d, room),
-                  onPanEnd: (_) => _drop(),
-                  onPanCancel: _drop,
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge(<Listenable>[_bob, _hop, _act]),
-                    builder: (_, child) {
-                      final bob = _dragging
-                          ? 0.0
-                          : -4 + 8 * Curves.easeInOut.transform(_bob.value);
-                      // A hop on landing: up and back, a small squash.
-                      final hop = math.sin(_hop.value * math.pi);
-                      final breathe = 0.85 + 0.15 * _bob.value;
-                      final t = _act.value;
-                      // Two knocks: twice up against the glass.
-                      final knock = _hiding
-                          ? 0.0
-                          : math.max(0, math.sin(t * math.pi * 4)).toDouble();
-                      // Out past the nearer side, a beat, and back.
-                      final gone = _hiding
-                          ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
-                          : 0.0;
-                      final aside = (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
-                      return Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: <Widget>[
-                          // The glow on the floor, in the mood's colour.
-                          Positioned(
-                            bottom: 0,
-                            child: IgnorePointer(
-                              child: Container(
-                                width: widget.size * 0.8 * breathe,
-                                height: ZadSpacing.md,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    ZadRadii.card,
-                                  ),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: glow.withValues(alpha: 0.55),
-                                      blurRadius: 18,
-                                      spreadRadius: 2,
+              child: AnimatedSlide(
+                offset: Offset(tucked ? side * _tuck : 0, 0),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : ZadDuration.quick,
+                curve: ZadCurves.standard,
+                child: ZadStepsAside(
+                  offset: Offset(tucked ? 0 : (_at.dx < 0.5 ? -0.3 : 0.3), 0),
+                  awayOpacity: 0.6,
+                  child: GestureDetector(
+                    key: const ValueKey<String>('pet-floating-drag'),
+                    behavior: HitTestBehavior.translucent,
+                    onPanUpdate: (d) => _move(d, room),
+                    onPanEnd: (_) => _drop(),
+                    onPanCancel: _drop,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge(<Listenable>[
+                        _bob,
+                        _hop,
+                        _act,
+                      ]),
+                      builder: (_, child) {
+                        final bob = _dragging
+                            ? 0.0
+                            : -4 + 8 * Curves.easeInOut.transform(_bob.value);
+                        // A hop on landing: up and back, a small squash.
+                        final hop = math.sin(_hop.value * math.pi);
+                        final breathe = 0.85 + 0.15 * _bob.value;
+                        final t = _act.value;
+                        // Two knocks: twice up against the glass.
+                        final knock = _hiding
+                            ? 0.0
+                            : math.max(0, math.sin(t * math.pi * 4)).toDouble();
+                        // Out past the nearer side, a beat, and back.
+                        final gone = _hiding
+                            ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
+                            : 0.0;
+                        final aside =
+                            (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
+                        return Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: <Widget>[
+                            // The glow on the floor, in the mood's colour.
+                            Positioned(
+                              bottom: 0,
+                              child: IgnorePointer(
+                                child: Container(
+                                  width: widget.size * 0.8 * breathe,
+                                  height: ZadSpacing.md,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      ZadRadii.card,
                                     ),
-                                  ],
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: glow.withValues(alpha: 0.55),
+                                        blurRadius: 18,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Transform.translate(
-                            key: const ValueKey<String>('pet-floating-body'),
-                            offset: Offset(aside, bob - 18 * hop),
-                            child: Transform.rotate(
-                              angle: _lean,
-                              child: Transform.scale(
-                                scale: _dragging
-                                    ? 1.12
-                                    : 1 + 0.06 * hop + 0.22 * knock,
-                                child: child,
+                            Transform.translate(
+                              key: const ValueKey<String>('pet-floating-body'),
+                              offset: Offset(aside, bob - 18 * hop),
+                              child: Transform.rotate(
+                                angle: _lean,
+                                child: Transform.scale(
+                                  scale: _dragging
+                                      ? 1.12
+                                      : 1 + 0.06 * hop + 0.22 * knock,
+                                  child: child,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
-                    child: CompanionHeaderPet(
-                      key: _pet,
-                      gaze: _gaze,
-                      size: widget.size,
-                      bubbleBeside: true,
-                      onOpenVoice: widget.onOpenVoice,
+                          ],
+                        );
+                      },
+                      child: CompanionHeaderPet(
+                        key: _pet,
+                        gaze: _gaze,
+                        size: widget.size,
+                        bubbleBeside: true,
+                        onOpenVoice: widget.onOpenVoice,
+                        onTalking: (v) {
+                          if (mounted) setState(() => _talking = v);
+                        },
+                      ),
                     ),
                   ),
                 ),
