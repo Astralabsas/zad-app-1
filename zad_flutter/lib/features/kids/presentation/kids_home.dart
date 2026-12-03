@@ -27,6 +27,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -158,6 +159,16 @@ class KidsHome extends ConsumerWidget {
       );
     }
     final life = ref.watch(familyLifeControllerProvider);
+    // «عمل رائع! اتضاف…» and why a tick did not go through.
+    ref.listen<int>(
+      familyLifeControllerProvider.select((v) => v.noticeSerial),
+      (_, _) {
+        final notice = ref.read(familyLifeControllerProvider).notice;
+        if (notice == null) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(notice)));
+      },
+    );
     final currency = familyCurrency(ref);
     final chores = life.chores.where((c) => c.assignedTo == me.id).toList();
     final recent = life.messages.length > 3
@@ -232,6 +243,8 @@ class KidsHome extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 18),
+          const _PlayCard(),
           const SizedBox(height: 18),
           _BalanceCard(member: me, messages: life.messages, currency: currency),
           const SizedBox(height: 22),
@@ -325,6 +338,47 @@ class KidsHome extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Zado himself on the child's page, and the way into his games (owner,
+/// 2026-12-03: a child's mode with no Zado to play with).
+class _PlayCard extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(28),
+      gradient: const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: <Color>[Color(0xFFBFE3FF), Color(0xFFE6F7D9)],
+      ),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(ZadSpacing.lg),
+      child: Column(
+        children: <Widget>[
+          const CompanionHeaderPet(size: 150),
+          const SizedBox(height: ZadSpacing.sm),
+          FilledButton.icon(
+            key: const ValueKey<String>('kids-play'),
+            style: FilledButton.styleFrom(
+              backgroundColor: _kidsPrimary,
+              shape: const StadiumBorder(),
+              minimumSize: const Size.fromHeight(56),
+            ),
+            onPressed: () => unawaited(ZadScreens.showGamesHub(context)),
+            icon: const ZadAnimIcon(ZadAnimKind.celebrate, size: 26),
+            label: Text(
+              context.l10n.kidsPlayWithZado,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -573,14 +627,14 @@ class _SchoolRow extends StatelessWidget {
   );
 }
 
-class _ChoreRow extends StatelessWidget {
+class _ChoreRow extends ConsumerWidget {
   const new({required this.chore, required this.currency});
 
   final Chore chore;
   final String currency;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
     padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
     child: DecoratedBox(
       decoration: BoxDecoration(
@@ -654,6 +708,22 @@ class _ChoreRow extends StatelessWidget {
                 ],
               ),
             ),
+            // Reopening a finished chore is a parent's: no button for it.
+            if (!chore.isCompleted)
+              FilledButton(
+                key: ValueKey<String>('kids-chore-done-${chore.id}'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF22C55E),
+                  shape: const StadiumBorder(),
+                  minimumSize: const Size(0, 48),
+                ),
+                onPressed: () => unawaited(
+                  ref
+                      .read(familyLifeControllerProvider.notifier)
+                      .toggleChore(chore),
+                ),
+                child: Text(context.l10n.kidsChoreDone),
+              ),
           ],
         ),
       ),

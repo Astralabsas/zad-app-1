@@ -13352,6 +13352,18 @@ abstract class ZadL10n {
   /// **'تسوق {category} من متجرك'**
   String storeChipLabel(String category);
 
+  /// No description provided for @kidsPlayWithZado.
+  ///
+  /// In ar, this message translates to:
+  /// **'العب مع زادو'**
+  String get kidsPlayWithZado;
+
+  /// No description provided for @kidsChoreDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّصتها'**
+  String get kidsChoreDone;
+
   /// No description provided for @kidsSchoolToday.
   ///
   /// In ar, this message translates to:
