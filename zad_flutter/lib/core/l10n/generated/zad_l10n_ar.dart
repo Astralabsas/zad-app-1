@@ -284,7 +284,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get paywallBillingNote =>
-      'يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
+      'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
 
   @override
   String get paywallStayFree => 'أو كمّل على المجاني';
@@ -307,6 +307,20 @@ class ZadL10nAr extends ZadL10n {
   @override
   String paywallAttemptsPerMonth(int count) {
     return '$count محاولة في الشهر';
+  }
+
+  @override
+  String get paywallPeriodMonthly => 'شهري';
+
+  @override
+  String get paywallPeriodYearly => 'سنوي';
+
+  @override
+  String get paywallAutoRenewYearly => 'اشتراك سنوي تجديد تلقائي';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price في السنة';
   }
 
   @override

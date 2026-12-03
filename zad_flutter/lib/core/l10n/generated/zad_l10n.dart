@@ -599,7 +599,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallBillingNote.
   ///
   /// In ar, this message translates to:
-  /// **'يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.'**
+  /// **'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.'**
   String get paywallBillingNote;
 
   /// No description provided for @paywallStayFree.
@@ -637,6 +637,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count} محاولة في الشهر'**
   String paywallAttemptsPerMonth(int count);
+
+  /// No description provided for @paywallPeriodMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get paywallPeriodMonthly;
+
+  /// No description provided for @paywallPeriodYearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوي'**
+  String get paywallPeriodYearly;
+
+  /// No description provided for @paywallAutoRenewYearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراك سنوي تجديد تلقائي'**
+  String get paywallAutoRenewYearly;
+
+  /// Play's formatted price, per year.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} في السنة'**
+  String paywallPricePerYear(String price);
 
   /// Play's formatted price, per month.
   ///

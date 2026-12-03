@@ -17,6 +17,11 @@ class _FakeStore implements PlayStore {
   final List<String> consumed = <String>[];
   final List<String?> boughtFor = <String?>[];
 
+  /// Base plans per product, in Play's order; empty = one product, no plan.
+  List<(String, String)> basePlans = <(String, String)>[];
+  final Map<ProductDetails, String> _planOf = <ProductDetails, String>{};
+  final List<String?> boughtPlans = <String?>[];
+
   @override
   Stream<List<PurchaseDetails>> get purchases => stream.stream;
 
@@ -26,23 +31,40 @@ class _FakeStore implements PlayStore {
   @override
   Future<void> restore() async => stream.add(owned);
 
+  ProductDetails _details(String id, String price) => ProductDetails(
+    id: id,
+    title: id,
+    description: '',
+    price: price,
+    rawPrice: 0,
+    currencyCode: 'USD',
+  );
+
   @override
-  Future<List<ProductDetails>> products(Set<String> ids) async =>
-      <ProductDetails>[
-        for (final id in ids.where(onPlay.contains))
-          ProductDetails(
-            id: id,
-            title: id,
-            description: '',
-            price: r'US$13.99',
-            rawPrice: 13.99,
-            currencyCode: 'USD',
-          ),
+  Future<List<ProductDetails>> products(Set<String> ids) async {
+    if (basePlans.isEmpty) {
+      return <ProductDetails>[
+        for (final id in ids.where(onPlay.contains)) _details(id, r'US$13.99'),
       ];
+    }
+    final found = <ProductDetails>[];
+    for (final id in ids.where(onPlay.contains)) {
+      for (final (plan, price) in basePlans) {
+        final product = _details(id, price);
+        _planOf[product] = plan;
+        found.add(product);
+      }
+    }
+    return found;
+  }
+
+  @override
+  String? basePlanOf(ProductDetails product) => _planOf[product];
 
   @override
   Future<bool> buy(ProductDetails product, {required String? accountId}) async {
     boughtFor.add(accountId);
+    boughtPlans.add(_planOf[product]);
     return true;
   }
 
@@ -110,6 +132,25 @@ _billing(
 Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
+  test('each period shows and buys its own base plan', () async {
+    // Yearly listed first: taking Play's first would charge a year.
+    final store = _FakeStore()
+      ..basePlans = <(String, String)>[
+        ('yearly', r'US$139.99'),
+        ('monthly', r'US$13.99'),
+      ];
+    final (:billing, sent: _, results: _) = _billing(store);
+    const id = 'zad_sub_plus_monthly';
+
+    expect(await billing.prices(<String>{id}), {id: r'US$13.99'});
+    expect(await billing.prices(<String>{id}, period: BillingPeriod.yearly), {
+      id: r'US$139.99',
+    });
+    await billing.buy(id);
+    await billing.buy(id, period: BillingPeriod.yearly);
+    expect(store.boughtPlans, <String>['monthly', 'yearly']);
+  });
+
   test(
     'on start, a plan paid in an earlier session is granted and acknowledged',
     () async {

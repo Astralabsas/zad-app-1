@@ -154,7 +154,7 @@
   "paywallHeadline": "اختر خطة زاد المناسبة لعائلتك",
   "paywallSubhead": "من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.",
   "paywallSafePayment": "دفع آمن ومحمي",
-  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
+  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
   "paywallStayFree": "أو كمّل على المجاني",
   "paywallFreeTerms": "كل ساعتين: ٢٠ رسالة و٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.",
   "paywallFromPlay": "من Google Play",
@@ -174,6 +174,18 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "paywallPeriodMonthly": "شهري",
+  "paywallPeriodYearly": "سنوي",
+  "paywallAutoRenewYearly": "اشتراك سنوي تجديد تلقائي",
+  "paywallPricePerYear": "{price} في السنة",
+  "@paywallPricePerYear": {
+    "description": "Play's formatted price, per year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
       }
     }
   },
