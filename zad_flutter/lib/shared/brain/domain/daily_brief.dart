@@ -10,6 +10,7 @@
 library;
 
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/shared/affiliate/domain/buy_item.dart';
 import 'package:zad/shared/inventory/domain/consumption_rate.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
@@ -175,7 +176,11 @@ class BriefItem {
     this.why,
     this.dose,
     this.needs = const <FamilyNeed>[],
+    this.buy = const <BuyItem>[],
   });
+
+  /// The things the line names as missing or running out, to buy.
+  final List<BuyItem> buy;
 
   /// «ليه؟» — where the line came from; null when there is nothing to add.
   final BriefWhy? why;
@@ -301,12 +306,15 @@ List<BriefItem> dailyBrief({
   // An item with a forecast is said once, with its day, not again as «ناقصك».
   // One bought every couple of months is neither (ZAD_PLAN ٣.١٠).
   final short = <String>[];
+  final shortBuy = <BuyItem>[];
+  final runningBuy = <String, String?>{};
   BriefWhy? shortWhy;
   final runningOut = <(String, int, bool, double, double)>[];
   for (final g in groupPantry(pantry)) {
     if (g.isOccasional) continue;
     final left = _daysLeft(g, rates);
     if (left != null && left.days <= runOutWithinDays) {
+      runningBuy[g.name] = g.members.first.category;
       runningOut.add((
         g.name,
         left.days,
@@ -316,6 +324,7 @@ List<BriefItem> dailyBrief({
       ));
     } else if (g.isLow) {
       short.add(g.name);
+      shortBuy.add((name: g.name, category: g.members.first.category));
       shortWhy ??= BriefWhy(
         BriefWhyKind.shortage,
         name: g.name,
@@ -334,6 +343,7 @@ List<BriefItem> dailyBrief({
         title: 'ناقصك $named$more',
         detail: 'افتح بيتي وضيفهم لقايمة التسوق',
         why: shortWhy,
+        buy: shortBuy,
       ),
     );
   }
@@ -360,6 +370,10 @@ List<BriefItem> dailyBrief({
           left: runningOut.first.$4,
           perDay: runningOut.first.$5,
         ),
+        // Soonest first, as the title names them.
+        buy: <BuyItem>[
+          for (final r in runningOut) (name: r.$1, category: runningBuy[r.$1]),
+        ],
       ),
     );
   }

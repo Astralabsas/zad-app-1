@@ -15,8 +15,11 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/affiliate/domain/buy_item.dart';
+import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
+import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -130,13 +133,13 @@ class HomeCriticalCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pantry = ref.watch(
-      pantryControllerProvider.select(
-        (v) => v.shortages
-            .where((s) => s.priority == ShoppingPriority.high)
-            .length,
-      ),
-    );
+    final critical = <Shortage>[
+      for (final s in ref.watch(
+        pantryControllerProvider.select((v) => v.shortages),
+      ))
+        if (s.priority == ShoppingPriority.high) s,
+    ];
+    final pantry = critical.length;
     final today = ref.read(nowProvider)();
     final meds = ref.watch(
       pharmacyControllerProvider.select(
@@ -186,6 +189,13 @@ class HomeCriticalCard extends ConsumerWidget {
                     HouseholdSection.pantry,
                   ),
                 ),
+              AmazonNamedBuys(
+                items: <BuyItem>[
+                  for (final s in critical)
+                    (name: s.item.itemName, category: s.item.category),
+                ],
+                sourceScreen: 'home_critical',
+              ),
               if (meds > 0)
                 _Line(
                   text: l10n.homeCriticalMeds(meds),
