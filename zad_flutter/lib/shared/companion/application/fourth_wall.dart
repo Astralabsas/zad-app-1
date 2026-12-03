@@ -39,6 +39,12 @@ const Duration awayMin = Duration(hours: 6);
 /// Away this long or more is the sleep moment's, not an aside.
 const Duration awayMax = Duration(hours: 48);
 
+/// No game invite from this account-clock hour…
+const int quietFromHour = 23;
+
+/// …until this one: the server's default quiet hours.
+const int quietUntilHour = 7;
+
 /// What Zado can comment on.
 enum FourthWallEvent {
   /// A burst of taps on the pet (`tapBurstMin` or more).
@@ -70,6 +76,9 @@ enum FourthWallEvent {
 
   /// The customer has just logged a transaction on this phone.
   spendLogged,
+
+  /// Zado asks the customer to come and play; never in the quiet hours.
+  gameInvite,
 }
 
 /// Decides whether Zado speaks, and what he says.
@@ -124,8 +133,9 @@ class ZadFourthWall {
   ///
   /// [count] is the tap count (repeatedPetTap), [away] the time since the pet
   /// last saw the customer (awayHours), [hour] the account's clock 0 to 23
-  /// (clockHour), [name] the pet's name (paywall), [speaker] who will say it
-  /// (a speaker that also calls [hold]; the scene's Zado passes none).
+  /// (clockHour and gameInvite), [name] the pet's name (paywall), [speaker]
+  /// who will say it (a speaker that also calls [hold]; the scene's Zado
+  /// passes none).
   String? lineFor(
     FourthWallEvent event, {
     required ZadL10n l10n,
@@ -244,6 +254,15 @@ class ZadFourthWall {
           l.fourthWallSpendLogged1,
           l.fourthWallSpendLogged2,
           l.fourthWallSpendLogged3,
+        ];
+      case FourthWallEvent.gameInvite:
+        if (hour == null || hour < quietUntilHour || hour >= quietFromHour) {
+          return null;
+        }
+        return <String>[
+          l.fourthWallGameInvite1,
+          l.fourthWallGameInvite2,
+          l.fourthWallGameInvite3,
         ];
       case FourthWallEvent.paywall:
         return <String>[

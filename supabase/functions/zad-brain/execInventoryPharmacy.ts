@@ -185,7 +185,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       if (isServiceLine(medName)) {
         return `مرفوض: «${medName.slice(0, 60)}» سطر رسوم أو توصيل أو حساب في الفاتورة، مش دوا — ماتسجلوش، وماتسألش عن ميعاده.`;
       }
-      const doseTimes = normalizeDoseTimes(input.dose_times, input.daily_dose_count, input.times_explicit);
+      const doseTimes = normalizeDoseTimes(input.dose_times, input.times_explicit);
 
       // Idempotent by (user, medicine name). On 2026-08-15 this account held six pharmacy
       // rows for two medicines — "اجمانتين" and "سبروفار" written three times each inside
@@ -276,11 +276,11 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
           });
         }
         return `اتسجل "${medName}"${forMember} — التذكير هيروح لـ${holder.memberName}، ولو جرعة فاتت هبلغك.` +
-          (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : "");
+          (doseTimes ? ` المواعيد: ${doseTimes}.` : notice ? ` مواعيده لسه — سألت ${holder.memberName} عليها.` : " من غير مواعيد لسه، فمفيش تذكير لحد ما تتحدد — ماتخترعش ميعاد.");
       }
       return doseTimes
         ? `اتسجل "${medName}" — المواعيد: ${doseTimes}. التذكير هيشتغل بعد أول فتح للتطبيق.`
-        : `اتسجل "${medName}" في الصيدلية`;
+        : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.`;
     }
     case "update_pharmacy_item": {
       const spoken = String(input.name).trim().toLowerCase();
@@ -292,8 +292,8 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       if (input.remaining_quantity !== undefined) patch.remaining_quantity = input.remaining_quantity;
       if (typeof input.is_recurring === "boolean") patch.is_recurring = input.is_recurring;
       if (input.dose_times !== undefined) {
-        const normalized = normalizeDoseTimes(input.dose_times, input.daily_dose_count, input.times_explicit);
-        if (normalized === null) return `مرفوض: مواعيد الجرعات مش مفهومة — لازم تكون بصيغة HH:MM مفصولة بفاصلة.`;
+        const normalized = normalizeDoseTimes(input.dose_times, input.times_explicit);
+        if (normalized === null) return `مرفوض: مواعيد الجرعات مش واضحة — اسأل العميل بياخده الساعة كام بالظبط (HH:MM)، ولو قال ساعة بالليل ابعت times_explicit=true. ماتخترعش ميعاد.`;
         patch.dose_times = normalized;
         patch.daily_dose_count = normalized.split(",").length;
       } else if (input.daily_dose_count !== undefined) {

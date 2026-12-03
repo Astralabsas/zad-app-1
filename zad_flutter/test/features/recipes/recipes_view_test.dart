@@ -15,6 +15,8 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
+import 'package:zad/features/recipes/presentation/chef_world_scene.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart' as ui;
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -251,9 +253,17 @@ void main() {
 
     expect(find.text('عندك بيض وطماطم — ابدأ بالشكشوكة.'), findsOneWidget);
     // The picks row sits above the groups; scroll down to them.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
-    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('من مخزونك'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('من مخزونك'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('وجبات تانية'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('وجبات تانية'), findsOneWidget);
     // Each recipe is on a pick card and on its list card.
     expect(find.text('مكتملة'), findsWidgets);
@@ -261,6 +271,24 @@ void main() {
     expect(find.text('اقتراحات جديدة'), findsOneWidget);
     // Current: no note that the pantry has moved on.
     expect(find.textContaining('مخزنك اتغيّر'), findsNothing);
+  });
+
+  testWidgets('the recipes come before the small kitchen and its journey', (
+    tester,
+  ) async {
+    await pump(tester, pantry: _kitchen, suggestions: _answer(), height: 12000);
+    await tester.pump();
+    final stage = find.byType(ChefKitchenStage);
+    final lastRecipe = tester.getBottomLeft(
+      find.byKey(const ValueKey<String>('recipe-card-مكرونة بالصلصة')),
+    );
+    expect(tester.getTopLeft(stage).dy, greaterThan(lastRecipe.dy));
+    expect(
+      tester.getTopLeft(find.byType(ChefJourneyStrip)).dy,
+      greaterThan(tester.getTopLeft(stage).dy),
+    );
+    final page = tester.getSize(find.byType(CustomScrollView)).width;
+    expect(tester.getSize(stage).width, lessThan(page * 0.7));
   });
 
   testWidgets('«اقتراحات جديدة» asks for new ones, not the cached answer', (

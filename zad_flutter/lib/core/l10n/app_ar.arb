@@ -5039,14 +5039,9 @@
   "@phFieldTimesOptional": {
     "description": "Label."
   },
-  "phTimesSuggested": "لسه مفيش مواعيد مضافة — مقترح: {times}",
-  "@phTimesSuggested": {
-    "description": "Hint.",
-    "placeholders": {
-      "times": {
-        "type": "String"
-      }
-    }
+  "phTimesNone": "من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.",
+  "@phTimesNone": {
+    "description": "Hint."
   },
   "phFieldAmount": "المبلغ",
   "@phFieldAmount": {
@@ -7492,6 +7487,18 @@
   "fourthWallSpendLogged3": "كل ما تسجل بفهم بيتك أكتر.",
   "@fourthWallSpendLogged3": {
     "description": "Zado breaking the fourth wall: SpendLogged, variant 3."
+  },
+  "fourthWallGameInvite1": "تيجي نلعب دور سوا؟ دوس هنا.",
+  "@fourthWallGameInvite1": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 1."
+  },
+  "fourthWallGameInvite2": "أنا فاضي ومستنيك في لعبة، دوس هنا.",
+  "@fourthWallGameInvite2": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 2."
+  },
+  "fourthWallGameInvite3": "عندي لعبة حلوة، تلعب معايا؟ دوس هنا.",
+  "@fourthWallGameInvite3": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 3."
   },
   "fourthWallPaywall1": "أنا شايفك بتبص على الأسعار، خد وقتك.",
   "@fourthWallPaywall1": {

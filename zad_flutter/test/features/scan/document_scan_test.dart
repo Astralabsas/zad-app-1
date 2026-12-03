@@ -63,7 +63,7 @@ class _Pharmacy extends PharmacyController {
     required String name,
     required int quantity,
     required String unit,
-    required int dailyDoseCount,
+    required int? dailyDoseCount,
     String? doseTimes,
     DateTime? expiryDate,
     double price = 0,
@@ -104,7 +104,6 @@ final _prescription = ScannedPrescription.fromJson(const <String, dynamic>{
       'strength': '5 mg',
       'instructions': 'مرة يومياً',
       'times_per_day': 1,
-      'suggested_times': '09:00',
     },
     <String, dynamic>{'name': ''},
     'noise',
@@ -161,10 +160,15 @@ void main() {
       'starts at zero, never a count the paper did not give', () {
     final course = pharmacyRowFor(_prescription.medicines[0]);
     expect(course.quantity, 14);
+    // These times are the ones written on the paper.
     expect(course.doseTimes, '09:00,21:00');
     expect(course.isRecurring, isFalse);
     expect(course.dosage, '1 g — كل ١٢ ساعة لمدة ٧ أيام');
     final ongoing = pharmacyRowFor(_prescription.medicines[2]);
+    // A frequency without clock times on the paper reminds nobody.
+    expect(ongoing.doseTimes, isNull);
+    expect(ongoing.dailyDoseCount, 1);
+    expect(pharmacyRowFor(_prescription.medicines[1]).dailyDoseCount, isNull);
     expect(ongoing.quantity, 0);
     expect(ongoing.isRecurring, isTrue);
     expect(pharmacyRowFor(_prescription.medicines[1]).doseTimes, isNull);

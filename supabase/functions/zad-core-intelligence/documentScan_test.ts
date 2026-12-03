@@ -1,8 +1,8 @@
 // الروشتة وجدول الحصص: الموديل بينقل، والكود بيتحقق — مفيش جرعة متخمّنة ولا يوم مش مفهوم.
 import { assertEquals } from "jsr:@std/assert@1";
-import { doseTimesFor, normalizePrescription, normalizeTimetable, weekdayOf } from "./documentScan.ts";
+import { normalizePrescription, normalizeTimetable, weekdayOf } from "./documentScan.ts";
 
-Deno.test("prescription: what is written becomes a line, with suggested times from the written frequency", () => {
+Deno.test("prescription: what is written becomes a line; a frequency never becomes clock times", () => {
   const p = normalizePrescription({
     patient_name: "عمر أحمد", doctor: "د. سامي", date: "2026-10-04",
     medicines: [
@@ -13,12 +13,23 @@ Deno.test("prescription: what is written becomes a line, with suggested times fr
   });
   assertEquals(p.patient_name, "عمر أحمد");
   assertEquals(p.date, "2026-10-04");
-  assertEquals(p.medicines[0].suggested_times, "09:00,21:00");
+  assertEquals(p.medicines[0].suggested_times, null, "twice a day, no clock times on the paper");
   assertEquals(p.medicines[0].course_doses, 14);
   assertEquals(p.medicines[1].times_per_day, null, "as needed has no schedule, whatever the model wrote");
   assertEquals(p.medicines[1].suggested_times, null);
   assertEquals(p.medicines[2].times_per_day, 1, "Arabic digits are read");
   assertEquals(p.medicines[2].course_doses, null, "no duration written: a chronic medicine, not a course");
+});
+
+Deno.test("prescription: only clock times written on the paper are carried", () => {
+  const p = normalizePrescription({
+    medicines: [
+      { name: "Concor", times_per_day: 2, clock_times: ["20:00", "8:00", "later"] },
+      { name: "Panadol", as_needed: true, clock_times: ["08:00"] },
+      { name: "Ce...x", legible: false, clock_times: ["08:00"] },
+    ],
+  });
+  assertEquals(p.medicines.map((m) => m.suggested_times), ["08:00,20:00", null, null]);
 });
 
 Deno.test("prescription: an illegible line keeps its words but gets no schedule; nonsense is dropped", () => {
@@ -37,15 +48,6 @@ Deno.test("prescription: an illegible line keeps its words but gets no schedule;
   assertEquals(p.medicines[1].times_per_day, null, "nine times a day is not a frequency we schedule");
   assertEquals(p.date, null, "only YYYY-MM-DD");
   assertEquals(normalizePrescription(null).medicines, []);
-});
-
-Deno.test("prescription: suggested times for one to four doses, none beyond", () => {
-  assertEquals(doseTimesFor(1, false), "09:00");
-  assertEquals(doseTimesFor(3, false), "08:00,14:00,20:00");
-  assertEquals(doseTimesFor(4, false), "08:00,12:00,16:00,20:00");
-  assertEquals(doseTimesFor(5, false), null);
-  assertEquals(doseTimesFor(2, true), null);
-  assertEquals(doseTimesFor(null, false), null);
 });
 
 Deno.test("timetable: Arabic and English day names, periods in order, breaks and blanks skipped", () => {

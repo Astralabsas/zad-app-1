@@ -14,7 +14,12 @@ import 'package:zad/shared/worlds/domain/family_roster.dart';
 @immutable
 class BrainMemberNode {
   /// Creates a node.
-  const new({required this.id, required this.name, required this.online});
+  const new({
+    required this.id,
+    required this.name,
+    required this.online,
+    required this.face,
+  });
 
   /// `family_members.id`.
   final String id;
@@ -25,19 +30,19 @@ class BrainMemberNode {
   /// Seen in the app a moment ago.
   final bool online;
 
-  /// The letter in the disc.
-  String get initial =>
-      name.isEmpty ? '' : String.fromCharCode(name.runes.first);
+  /// Who the disc draws.
+  final RosterMember face;
 
   @override
   bool operator ==(Object other) =>
       other is BrainMemberNode &&
       other.id == id &&
       other.name == name &&
-      other.online == online;
+      other.online == online &&
+      other.face.avatar == face.avatar;
 
   @override
-  int get hashCode => Object.hash(id, name, online);
+  int get hashCode => Object.hash(id, name, online, face.avatar);
 }
 
 /// The family's nodes; empty with no family, no roster, or while it loads.
@@ -51,6 +56,7 @@ final Provider<List<BrainMemberNode>> brainMemberNodesProvider =
           BrainMemberNode(
             id: m.id,
             name: m.name.split(' ').first,
+            face: m,
             online:
                 m.lastSeenAt != null &&
                 now.difference(m.lastSeenAt!) < kOnlineWindow,

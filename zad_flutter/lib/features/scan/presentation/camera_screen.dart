@@ -19,6 +19,7 @@ import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
@@ -838,6 +839,15 @@ class _MedicineConfirmDialog extends StatelessWidget {
           if (med.dosage?.trim().isNotEmpty ?? false) ...<Widget>[
             const SizedBox(height: 8),
             Text(med.dosage!, style: text.bodySmall),
+          ],
+          // Saving these sets reminders, so they are shown before the tap.
+          if (med.doseTimes case final times?) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              '${context.l10n.phFieldTimesOptional}: '
+              '${times.replaceAll(',', '، ')}',
+              style: text.bodySmall,
+            ),
           ],
           if (expiry != null) ...<Widget>[
             const SizedBox(height: 8),

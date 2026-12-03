@@ -441,7 +441,7 @@
   "phHintPeople": "ماما، بابا، يوسف…",
   "phFieldDosageNote": "الجرعة (مثال: بعد الأكل)",
   "phFieldTimesOptional": "مواعيد الجرعة (اختياري)",
-  "phTimesSuggested": "للحين ما فيه مواعيد مضافة — المقترح: {times}",
+  "phTimesNone": "بدون مواعيد ما راح أذكّرك — اختر المواعيد بنفسك.",
   "phFieldAmount": "المبلغ",
   "phFieldAmountCur": "المبلغ ({currency})",
   "phMoreDetails": "تفاصيل إضافية (اختياري)",
@@ -1069,6 +1069,18 @@
   "fourthWallSpendLogged1": "شفتك وأنت تسجل، كذا الحساب مضبوط.",
   "fourthWallSpendLogged2": "انسجلت قدامي، كفو.",
   "fourthWallSpendLogged3": "كل ما تسجل أفهم بيتك أكثر.",
+  "fourthWallGameInvite1": "تجي نلعب سوا؟ اضغط هنا.",
+  "@fourthWallGameInvite1": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 1."
+  },
+  "fourthWallGameInvite2": "أنا فاضي وأنتظرك في لعبة، اضغط هنا.",
+  "@fourthWallGameInvite2": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 2."
+  },
+  "fourthWallGameInvite3": "عندي لعبة حلوة، تلعب معي؟ اضغط هنا.",
+  "@fourthWallGameInvite3": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 3."
+  },
   "fourthWallPaywall1": "أشوفك تطالع الأسعار، خذ وقتك.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",

@@ -47,7 +47,7 @@ class FamilyPharmacyRepository {
     required String target,
     required String name,
     required String unit,
-    required int dailyDoseCount,
+    required int? dailyDoseCount,
     required String doseTimes,
     required double unitsPerDose,
     required int remainingQuantity,

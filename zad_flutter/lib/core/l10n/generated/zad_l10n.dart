@@ -9629,8 +9629,8 @@ abstract class ZadL10n {
   /// Hint.
   ///
   /// In ar, this message translates to:
-  /// **'لسه مفيش مواعيد مضافة — مقترح: {times}'**
-  String phTimesSuggested(String times);
+  /// **'من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.'**
+  String get phTimesNone;
 
   /// Field.
   ///
@@ -13741,6 +13741,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'كل ما تسجل بفهم بيتك أكتر.'**
   String get fourthWallSpendLogged3;
+
+  /// Zado breaking the fourth wall: GameInvite, variant 1.
+  ///
+  /// In ar, this message translates to:
+  /// **'تيجي نلعب دور سوا؟ دوس هنا.'**
+  String get fourthWallGameInvite1;
+
+  /// Zado breaking the fourth wall: GameInvite, variant 2.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا فاضي ومستنيك في لعبة، دوس هنا.'**
+  String get fourthWallGameInvite2;
+
+  /// Zado breaking the fourth wall: GameInvite, variant 3.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي لعبة حلوة، تلعب معايا؟ دوس هنا.'**
+  String get fourthWallGameInvite3;
 
   /// Zado breaking the fourth wall: Paywall, variant 1.
   ///

@@ -133,7 +133,7 @@ class PharmacyController extends Notifier<PharmacyView> {
     required String name,
     required int quantity,
     required String unit,
-    required int dailyDoseCount,
+    required int? dailyDoseCount,
     String? doseTimes,
     DateTime? expiryDate,
     double price = 0,
@@ -151,7 +151,12 @@ class PharmacyController extends Notifier<PharmacyView> {
       category: category,
       unit: unit,
       doseTimes: doseTimes,
-      dailyDoseCount: dailyDoseCount,
+      // Times printed without a count: the count is how many there are.
+      dailyDoseCount:
+          dailyDoseCount ??
+          (parseDoseTimes(doseTimes).isEmpty
+              ? null
+              : parseDoseTimes(doseTimes).length),
       remainingQuantity: quantity,
       expiryDate: expiryDate,
     );

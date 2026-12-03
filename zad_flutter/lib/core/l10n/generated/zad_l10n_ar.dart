@@ -5621,9 +5621,7 @@ class ZadL10nAr extends ZadL10n {
   String get phFieldTimesOptional => 'مواعيد الجرعة (اختياري)';
 
   @override
-  String phTimesSuggested(String times) {
-    return 'لسه مفيش مواعيد مضافة — مقترح: $times';
-  }
+  String get phTimesNone => 'من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.';
 
   @override
   String get phFieldAmount => 'المبلغ';
@@ -8266,6 +8264,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get fourthWallSpendLogged3 => 'كل ما تسجل بفهم بيتك أكتر.';
+
+  @override
+  String get fourthWallGameInvite1 => 'تيجي نلعب دور سوا؟ دوس هنا.';
+
+  @override
+  String get fourthWallGameInvite2 => 'أنا فاضي ومستنيك في لعبة، دوس هنا.';
+
+  @override
+  String get fourthWallGameInvite3 => 'عندي لعبة حلوة، تلعب معايا؟ دوس هنا.';
 
   @override
   String fourthWallPaywall1(String name) {
@@ -12158,9 +12165,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get phFieldTimesOptional => 'مواعيد الجرعة (اختياري)';
 
   @override
-  String phTimesSuggested(String times) {
-    return 'للحين ما فيه مواعيد مضافة — المقترح: $times';
-  }
+  String get phTimesNone => 'بدون مواعيد ما راح أذكّرك — اختر المواعيد بنفسك.';
 
   @override
   String get phFieldAmount => 'المبلغ';
@@ -13635,6 +13640,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get fourthWallSpendLogged3 => 'كل ما تسجل أفهم بيتك أكثر.';
+
+  @override
+  String get fourthWallGameInvite1 => 'تجي نلعب سوا؟ اضغط هنا.';
+
+  @override
+  String get fourthWallGameInvite2 => 'أنا فاضي وأنتظرك في لعبة، اضغط هنا.';
+
+  @override
+  String get fourthWallGameInvite3 => 'عندي لعبة حلوة، تلعب معي؟ اضغط هنا.';
 
   @override
   String fourthWallPaywall1(String name) {

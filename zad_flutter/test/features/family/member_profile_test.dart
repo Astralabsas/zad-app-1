@@ -12,7 +12,6 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/family/presentation/family_characters.dart';
 import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -21,6 +20,7 @@ import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/worlds/presentation/family_characters.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -112,7 +112,6 @@ void main() {
     await loadZadFonts();
     tester.view
       ..physicalSize = size
-
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -213,12 +212,7 @@ void main() {
         iAmResponsible: true,
       ),
     });
-    await open(
-      tester,
-      'm2',
-      size: const Size(360, 640),
-      scores: wide,
-    );
+    await open(tester, 'm2', size: const Size(360, 640), scores: wide);
     expect(find.byKey(const ValueKey<String>('profile-score')), findsOneWidget);
     // Any RenderFlex overflow is reported here as a test failure.
     expect(tester.takeException(), isNull);

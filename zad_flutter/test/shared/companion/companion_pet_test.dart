@@ -25,16 +25,27 @@ import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/domain/orb_accessory.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/settings/application/settings_controller.dart';
+import 'package:zad/shared/settings/domain/account_settings.dart';
 
 import 'companion_fakes.dart';
 
 class _NoAccessory extends OrbAccessoryController {
   @override
   OrbAccessory build() => OrbAccessory.none;
+}
+
+class _Settings extends SettingsController {
+  new({required this.petCalls});
+  final bool petCalls;
+  @override
+  SettingsView build() =>
+      SettingsView(settings: AccountSettings(petCallsEnabled: petCalls));
 }
 
 class _NoWire implements GameRewardClient {
@@ -68,9 +79,17 @@ void main() {
   // its own box in its own temp dir.
   tearDownAll(() => dir.delete(recursive: true).ignore());
 
-  Future<ProviderContainer> pump(WidgetTester tester, Widget child) async {
+  Future<ProviderContainer> pump(
+    WidgetTester tester,
+    Widget child, {
+    bool? petCalls,
+  }) async {
     final container = ProviderContainer(
       overrides: [
+        if (petCalls != null)
+          settingsControllerProvider.overrideWith(
+            () => _Settings(petCalls: petCalls),
+          ),
         localStoreProvider.overrideWithValue(
           ZadLocalStore(
             outbox: device,
@@ -241,6 +260,79 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await tester.pump(const Duration(seconds: 1));
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  group('an invite to play', () {
+    const bubble = ValueKey<String>('pet-header-bubble');
+    final l = zadL10nArabic;
+    final invites = <String>[
+      l.fourthWallGameInvite1,
+      l.fourthWallGameInvite2,
+      l.fourthWallGameInvite3,
+    ];
+
+    Finder invite() =>
+        find.byWidgetPredicate((w) => w is Text && invites.contains(w.data));
+
+    Future<void> open(WidgetTester tester, {bool calls = true}) async {
+      CompanionHeaderPet.resetNudge();
+      unawaited(device.put(CompanionHeaderPet.micHintKey, 'true'));
+      unawaited(device.delete('fourth_wall_enabled'));
+      // Back from a day away it says that instead: not this test's matter.
+      unawaited(device.delete(CompanionHeaderPet.lastSeenKey));
+      unawaited(
+        device.put(
+          'pet_care_user-1',
+          jsonEncode(PetCare(fedAt: now, wateredAt: now).toJson()),
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await pump(
+        tester,
+        const Align(alignment: Alignment.topLeft, child: CompanionHeaderPet()),
+        petCalls: calls,
+      );
+    }
+
+    testWidgets('once a day, and a tap opens the games', (tester) async {
+      var opened = 0;
+      ZadScreens.showGamesHub = (_) async => opened++;
+      await open(tester);
+      expect(invite(), findsOneWidget);
+      await tester.tap(find.byKey(bubble));
+      await tester.pump();
+      expect(opened, 1);
+
+      // Later the same day: quiet.
+      await tester.pump(const Duration(seconds: 6));
+      now = now.add(const Duration(hours: 2));
+      wallNow = now;
+      await open(tester);
+      expect(invite(), findsNothing);
+
+      // The next day: again.
+      await tester.pump(const Duration(seconds: 6));
+      now = now.add(const Duration(days: 1));
+      wallNow = now;
+      await open(tester);
+      expect(invite(), findsOneWidget);
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('not with the pet calls switched off', (tester) async {
+      await open(tester, calls: false);
+      expect(invite(), findsNothing);
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('not in the quiet hours', (tester) async {
+      // 23:30 in Cairo.
+      now = DateTime.utc(2026, 10, 13, 20, 30);
+      wallNow = now;
+      await open(tester);
+      expect(invite(), findsNothing);
+      await tester.pump(const Duration(seconds: 6));
+    });
   });
 
   group('alive over Home', () {

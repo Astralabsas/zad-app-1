@@ -29,7 +29,7 @@ typedef ScannedMedicine = ({
   int quantity,
   String unit,
   DateTime? expiryDate,
-  int dailyDoseCount,
+  int? dailyDoseCount,
   String? doseTimes,
 });
 
@@ -126,8 +126,11 @@ ScannedMedicine? medicineFrom(Map<String, dynamic> data) {
     quantity: (med['quantity'] as num?)?.toInt() ?? 1,
     unit: med['unit'] as String? ?? 'قرص',
     expiryDate: expiry is String ? packExpiry(expiry) : null,
-    dailyDoseCount: (med['daily_dose_count'] as num?)?.toInt() ?? 1,
-    doseTimes: times is List ? times.join(',') : med['dose_times'] as String?,
+    // Only what the pack prints; nothing read stays null, never once a day.
+    dailyDoseCount: (med['daily_dose_count'] as num?)?.toInt(),
+    doseTimes: times is List
+        ? (times.isEmpty ? null : times.join(','))
+        : med['dose_times'] as String?,
   );
 }
 
