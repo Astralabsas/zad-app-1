@@ -260,6 +260,27 @@ class AuthConsentRow extends StatelessWidget {
   }
 }
 
+/// Something that went right, in words, above the button: the same place and
+/// type as [AuthErrorText], in the brand colour instead of the error one.
+class AuthNoticeText extends StatelessWidget {
+  /// Creates the text.
+  const new({required this.text, super.key});
+
+  /// The notice, already in the customer's language.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: ZadSpacing.sm),
+    child: Text(
+      text,
+      style: ZadType.bodySmall.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+}
+
 /// A failure in words, above the button.
 class AuthErrorText extends StatelessWidget {
   /// Creates the text.

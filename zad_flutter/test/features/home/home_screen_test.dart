@@ -448,6 +448,22 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('bank operations waiting for a yes show on the page, '
+      'not under «شوف أكتر»', (tester) async {
+    final proposals = ZadSlots.homeProposalsSection;
+    ZadSlots.homeProposalsSection = () =>
+        const SizedBox(key: ValueKey<String>('proposals'), height: 20);
+    addTearDown(() => ZadSlots.homeProposalsSection = proposals);
+    final container = containerWith();
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+
+    // Nothing is opened: under «شوف أكتر» it is not built until the fold is
+    // tapped (openSeeMore is never called here).
+    expect(find.byKey(const ValueKey<String>('proposals')), findsOneWidget);
+  });
+
   testWidgets('the cached figure is on screen in the first frame', (
     tester,
   ) async {
