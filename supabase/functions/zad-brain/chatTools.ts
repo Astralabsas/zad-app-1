@@ -256,7 +256,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         unit: { type: "string", description: "وحدة العبوة زي ما اتقالت أو اتكتبت في الفاتورة: قرص، كبسولة، شريط، علبة، زجاجة، مل، بخاخ، نقطة، كريم، كيس، أمبول" },
         quantity: { type: "number", description: "الكمية المتاحة عنده" },
         category: { type: "string", enum: ["عام", "مسكن", "مضاد حيوي", "فيتامين", "مزمن"] },
-        for_person: { type: "string", description: "لو الدوا لحد تاني غير العميل (أمه، أبوه، ابنه…) اكتب اسمه زي ما العميل قاله («ماما»، «يوسف»). فاضي = العميل نفسه. لو الشخص فرد في عيلته عنده حساب ووافق على متابعة أدويته، النظام بيسجّله في صيدليته هو والتذكير بيروحله — قول اللي رجع في النتيجة بالظبط." },
+        for_person: { type: "string", description: "لو الدوا لحد تاني غير العميل (أمه، أبوه، ابنه…) اكتب اسمه زي ما العميل قاله («ماما»، «يوسف»). لو العميل قال صراحة إنه ليه هو («دوايا») ابعت \"أنا\". لو ماقالش لمين أو مش متأكد، سيبها فاضية وماتخمنش: النظام هيسأل لو البيت فيه غيره. لو الشخص فرد في عيلته عنده حساب ووافق على متابعة أدويته، النظام بيسجّله في صيدليته هو والتذكير بيروحله — قول اللي رجع في النتيجة بالظبط." },
         is_recurring: { type: "boolean", description: RECURRING_HINT },
       },
       required: ["name"],
@@ -285,6 +285,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         dose_times: { type: "string", description: "HH:MM مفصولة بفاصلة — الساعات اللي العميل نطقها بس" },
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً" },
         is_recurring: { type: "boolean", description: RECURRING_HINT },
+        for_person: { type: "string", description: "دوا مين لو العميل قال (\"أنا\" = بتاعه)" },
       }, required: ["name"],
     },
   },
@@ -329,6 +330,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         name: { type: "string", description: "اسم الدواء زي ما قاله العميل" },
+        for_person: { type: "string", description: "دوا مين لو العميل قال (\"أنا\" = بتاعه)" },
       },
       required: ["name"],
     },
@@ -343,6 +345,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         name: { type: "string", description: "اسم الدواء زي ما قاله العميل" },
+        for_person: { type: "string", description: "دوا مين لو العميل قال (\"أنا\" = بتاعه)" },
       },
       required: ["name"],
     },

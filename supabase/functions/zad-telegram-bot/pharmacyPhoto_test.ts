@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
 import {
   batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, NEW_MEDICINES_MAX, parseBatchCallback,
-  routedMemberName, splitPhotoMedicines,
+  nameKey, parseWhoCallback, routedMemberName, splitPhotoMedicines, whoKeyboard, whoTarget,
 } from "./pharmacyPhoto.ts";
 
 Deno.test("a medicine already in the pharmacy is topped up; a new one waits for the button", () => {
@@ -59,11 +59,11 @@ Deno.test("one message and one confirm for the whole receipt", () => {
   assertEquals(batchMedicineKeyboard(BATCH, { kind: "self" }, []).flat()[0].callback_data, `pb:${BATCH}:s`);
 });
 
-Deno.test("no caption: «mine», one button per consenting member (3 at most), and every callback fits 64 bytes", () => {
-  const members = [1, 2, 3, 4].map((i) => ({ userId: `${i}${i}${i}${i}aaaa-0000-0000-0000-000000000000`, name: `فرد ${i}` }));
-  const kb = batchMedicineKeyboard(BATCH, null, members);
+Deno.test("no caption: «mine», a button per person with or without the app, «someone else», all within 64 bytes", () => {
+  const options = [{ userId: "1111aaaa-0000-0000-0000-000000000000", name: "فرد 1" }, { name: "تيتا" }];
+  const kb = batchMedicineKeyboard(BATCH, null, options);
   const data = kb.flat().map((b) => b.callback_data!);
-  assertEquals(data, [`pb:${BATCH}:s`, `pb:${BATCH}:m1111aaaa`, `pb:${BATCH}:m2222aaaa`, `pb:${BATCH}:m3333aaaa`, `pb:${BATCH}:x`]);
+  assertEquals(data, [`pb:${BATCH}:s`, `pb:${BATCH}:m1111aaaa`, `pb:${BATCH}:n${nameKey("تيتا")}`, `pb:${BATCH}:o`, `pb:${BATCH}:x`]);
   for (const d of data) assert(new TextEncoder().encode(d).length <= 64, d);
   assertStringIncludes(batchMedicineMessage(meds, null, 0), "دول لمين؟");
 });
@@ -96,4 +96,18 @@ Deno.test("the done message asks for the times once — or says the member was a
   assert(!hers.includes("الساعة كام"), hers);
   assertStringIncludes(hers, "ماتسجلش: «C»");
   assertStringIncludes(batchDoneMessage({ added: ["A"], failed: [], memberName: null, forLabel: "تيتا" }), "اتسجل «A» لـتيتا");
+});
+
+Deno.test("the press resolves to explicit tool input, and a vanished person resolves to nothing", () => {
+  const options = [{ userId: "1111aaaa-0000-0000-0000-000000000000", name: "منى" }, { name: "تيتا" }];
+  const press = (data: string) => whoTarget(parseWhoCallback(data)!.choice, options);
+  const data = whoKeyboard(BATCH, options).flat().map((b) => b.callback_data!);
+  for (const d of data) assert(new TextEncoder().encode(d).length <= 64, d);
+  assertEquals(data.slice(0, 3).map(press), [
+    { for_person: "أنا" },
+    { for_member_id: options[0].userId },
+    { for_person: "تيتا" },
+  ]);
+  assertEquals(press(`pw:${BATCH}:n00000000`), null);
+  assertEquals(parseWhoCallback(`pb:${BATCH}:s`), null);
 });

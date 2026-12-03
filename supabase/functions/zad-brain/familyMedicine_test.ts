@@ -206,3 +206,41 @@ Deno.test("one notice for a whole receipt: one times question for all of them", 
   assertEquals(memberNoticeNames(undefined, "A"), { names: ["A"], untimed: [] });
   assertEquals(memberNoticeNames({ names: ["A", "B"], untimed: ["B", "Z"] }, "B"), { names: ["A", "B"], untimed: ["B"] });
 });
+
+// ── «لمين؟» (طلب المالك ٢٠٢٦-١٢-٠٣) ──────────────────────────────────────────
+
+Deno.test("no person said and the home has someone else: nothing is written and the question names them", async () => {
+  const t = family();
+  t.zad_pharmacy_items.push({ id: "m1", user_id: SON, name: "Concor", for_person: "تيتا" });
+  const { sb, inserts } = fakeSb(t, []);
+  const r = String(await add(sb, { name: "Vonaspire 20 MG" }));
+  assertStringIncludes(r, "مرفوض: لمين دوا «Vonaspire 20 MG»؟");
+  assertStringIncludes(r, "تيتا");
+  assertEquals(pharmacyRows(inserts).length, 0);
+});
+
+Deno.test("«أنا» said outright goes to the sender; a home of one is never asked", async () => {
+  const mine = fakeSb(family(), []);
+  await add(mine.sb, { name: "Vonaspire 20 MG", for_person: "أنا" });
+  assertEquals(pharmacyRows(mine.inserts).map((r) => [r.user_id, r.for_person]), [[SON, null]]);
+  const alone = fakeSb({ family_members: [], zad_customer_profile: [], zad_pharmacy_items: [] }, []);
+  await add(alone.sb, { name: "Vonaspire 20 MG" });
+  assertEquals(pharmacyRows(alone.inserts).length, 1);
+});
+
+Deno.test("the same medicine for two people: a change without a name touches neither", async () => {
+  const t = family();
+  t.zad_pharmacy_items.push(
+    { id: "m1", user_id: SON, name: "Concor", for_person: null, dose_times: null },
+    { id: "m2", user_id: SON, name: "Concor", for_person: "تيتا", dose_times: null },
+  );
+  const { sb } = fakeSb(t, []);
+  const run = (input: Row) =>
+    // deno-lint-ignore no-explicit-any
+    runTool(sb as any, SON, "update_pharmacy_item", input, {}, freshContext(SON), { source: "telegram", runId: null });
+  const r = String(await run({ name: "Concor", dose_times: "08:00", times_explicit: true }));
+  assertStringIncludes(r, "أكتر من شخص");
+  assertEquals(t.zad_pharmacy_items.map((m) => m.dose_times), [null, null]);
+  await run({ name: "Concor", dose_times: "08:00", times_explicit: true, for_person: "تيتا" });
+  assertEquals(t.zad_pharmacy_items.map((m) => m.dose_times), [null, "08:00"]);
+});

@@ -155,3 +155,22 @@ Deno.test("muting the night question renews one memory row instead of adding one
   assert(await muteCheckin(again.sb as any, "u1"));
   assertEquals(again.calls.map((c) => `${c.table}:${c.op}`), ["zad_memory:update"]);
 });
+
+Deno.test("a relative's dose: only the confirmed responsible writes, and on the medicine owner's account", async () => {
+  const facts = { ...moment.facts, item_ids: [ITEM_A], person: "تيتا", owner_id: "head" };
+  const press = async (recipient: string) => {
+    const { sb, calls } = fakeSb({ moment: { ...moment, facts } });
+    const rpc = sb.rpc;
+    sb.rpc = (fn: string, args: unknown) =>
+      fn === "zad_dose_recipient" ? Promise.resolve({ data: recipient as unknown as never, error: null }) : rpc(fn, args);
+    // deno-lint-ignore no-explicit-any
+    const reply = await settleDoseReminder(sb as any, "u1", MOMENT, "taken");
+    return { reply, writes: calls.filter((c) => c.table === "zad_log_pharmacy_dose_atomic") };
+  };
+  const ok = await press("u1");
+  assertEquals(ok.writes.map((c) => (c.payload as { p_user: string }).p_user), ["head"]);
+  assert(ok.reply.includes("دوا تيتا"), ok.reply);
+  const stale = await press("someone-else");
+  assertEquals(stale.writes, []);
+  assert(stale.reply.startsWith("مرفوض"), stale.reply);
+});

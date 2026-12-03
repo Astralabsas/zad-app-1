@@ -863,3 +863,14 @@ Deno.test("unacknowledged SOS (E29): fixed text naming the sender, opens the fam
   assertEquals(quiet.inApp.length, 1);
   assert(!quiet.inApp[0].includes("يوسف"));
 });
+
+Deno.test("a relative's reminder says whose medicine it is, in the template and in the in-app line", () => {
+  const facts = { item_name: "Concor", person: "تيتا", scheduled_at: "2026-10-25T08:00:00.000Z", time_zone: "UTC" };
+  for (const moment of ["dose_due", "dose_missed", "dose_missed_again"]) {
+    const m = momentFallback(moment, facts);
+    assert(m.text.includes("دوا تيتا") && m.text.includes("Concor"), m.text);
+    assert(genericDoseInApp(moment, facts).text.includes("تيتا"));
+    assert(!genericDoseInApp(moment, facts).text.includes("Concor"));
+  }
+  assert(!momentFallback("dose_due", { item_name: "Concor" }).text.includes("تيتا"));
+});

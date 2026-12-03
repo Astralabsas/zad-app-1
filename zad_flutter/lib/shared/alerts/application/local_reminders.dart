@@ -163,6 +163,14 @@ int _stableId(String key) {
 Iterable<Medicine> medicinesToRemind(List<Medicine> medicines) =>
     medicines.where((m) => m.isScheduled);
 
+/// The line of a dose alarm. A relative's medicine starts with whose it is.
+String doseAlarmBody(Medicine m) {
+  final person = m.forPerson?.trim() ?? '';
+  final whose = person.isEmpty ? '' : '$person: ';
+  return '$whose'
+      'حان موعد جرعة ${m.name}';
+}
+
 /// Schedules and cancels the local reminders.
 class LocalReminders {
   /// Wraps a provider container's reader.
@@ -299,7 +307,7 @@ class LocalReminders {
           await _plugin.zonedSchedule(
             id: id,
             title: 'موعد الدواء',
-            body: 'حان موعد جرعة ${m.name}',
+            body: doseAlarmBody(m),
             scheduledDate: at,
             notificationDetails: _details(
               _doseChannel,

@@ -5609,6 +5609,52 @@ class ZadL10nAr extends ZadL10n {
   String get phFieldName => 'اسم الدواء';
 
   @override
+  String get phCareTitle => 'مين المسؤول عن التذكير؟';
+
+  @override
+  String get phCareHint =>
+      'تذكير الجرعة والجرعة الفايتة بيروحوا للمسؤول، ومكتوب فيهم دوا مين. من غير اختيار بيفضلوا عندك.';
+
+  @override
+  String phCareFor(String person) {
+    return 'أدوية $person';
+  }
+
+  @override
+  String get phCarePending => 'مستني موافقته — التذكير عندك لحد ما يوافق';
+
+  @override
+  String get phCareAccepted => 'وافق — التذكير بيروحله';
+
+  @override
+  String get phCareDeclined => 'رفض — التذكير عندك';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner طلب إنك تبقى المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'إنت المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String get phCareOwner => 'رب الأسرة';
+
+  @override
+  String get phCareAccept => 'أوافق';
+
+  @override
+  String get phCareReject => 'مش هقدر';
+
+  @override
+  String get phCareStop => 'مش هقدر أكمّل';
+
+  @override
+  String get phCareFailed => 'ماتحفظش — اتأكد من النت وجرّب تاني';
+
+  @override
   String get phFieldForWhom => 'لمين؟ (سيبها فاضية لو ليك)';
 
   @override
@@ -12150,6 +12196,52 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get phFieldName => 'اسم الدواء';
+
+  @override
+  String get phCareTitle => 'مين المسؤول عن التذكير؟';
+
+  @override
+  String get phCareHint =>
+      'تذكير الجرعة والجرعة الفايتة يروحون للمسؤول، ومكتوب فيهم دواء مين. بدون اختيار يبقون عندك.';
+
+  @override
+  String phCareFor(String person) {
+    return 'أدوية $person';
+  }
+
+  @override
+  String get phCarePending => 'ننتظر موافقته — التذكير عندك لين يوافق';
+
+  @override
+  String get phCareAccepted => 'وافق — التذكير يروح له';
+
+  @override
+  String get phCareDeclined => 'رفض — التذكير عندك';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner طلب إنك تكون المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'أنت المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String get phCareOwner => 'رب الأسرة';
+
+  @override
+  String get phCareAccept => 'أوافق';
+
+  @override
+  String get phCareReject => 'ما أقدر';
+
+  @override
+  String get phCareStop => 'ما أقدر أكمل';
+
+  @override
+  String get phCareFailed => 'ما انحفظ — تأكد من النت وجرب مرة ثانية';
 
   @override
   String get phFieldForWhom => 'لمن؟ (خلها فاضية لو لك)';

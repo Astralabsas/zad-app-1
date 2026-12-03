@@ -5703,6 +5703,53 @@ class ZadL10nEn extends ZadL10n {
   String get phFieldName => 'Medicine name';
 
   @override
+  String get phCareTitle => 'Who gets the reminders?';
+
+  @override
+  String get phCareHint =>
+      'Dose and missed-dose reminders go to that person and say whose medicine it is. With no choice they stay with you.';
+
+  @override
+  String phCareFor(String person) {
+    return '$person\'s medicines';
+  }
+
+  @override
+  String get phCarePending =>
+      'Waiting for a yes — reminders stay with you until then';
+
+  @override
+  String get phCareAccepted => 'Accepted — reminders go there';
+
+  @override
+  String get phCareDeclined => 'Declined — reminders stay with you';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner asked you to look after the reminders for $person\'s medicines';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'You look after the reminders for $person\'s medicines';
+  }
+
+  @override
+  String get phCareOwner => 'The head of the family';
+
+  @override
+  String get phCareAccept => 'Accept';
+
+  @override
+  String get phCareReject => 'I can\'t';
+
+  @override
+  String get phCareStop => 'Stop looking after it';
+
+  @override
+  String get phCareFailed => 'Not saved — check the connection and try again';
+
+  @override
   String get phFieldForWhom => 'For whom? (leave empty if it is yours)';
 
   @override
