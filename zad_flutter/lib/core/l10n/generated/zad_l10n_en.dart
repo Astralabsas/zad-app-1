@@ -6619,6 +6619,17 @@ class ZadL10nEn extends ZadL10n {
       'No privacy choices are available right now';
 
   @override
+  String get crowdSharingTitle => 'Share your prices with the crowd';
+
+  @override
+  String get crowdSharingBody =>
+      'The prices you report and items on your shopping list feed the cheapest prices and the trends. Medicine and health items never do. If you turn it off, your data drops out of the shared numbers from the next refresh. Nothing is deleted.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'Couldn\'t save that just now. Try again when you\'re online.';
+
+  @override
   String get settingsTermsTitle => 'Terms and conditions';
 
   @override

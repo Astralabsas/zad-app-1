@@ -11060,6 +11060,24 @@ abstract class ZadL10n {
   /// **'مفيش اختيارات خصوصية متاحة دلوقتي'**
   String get settingsAdsUnavailable;
 
+  /// Privacy row on settings: switch that lets the prices the customer reports, and their shopping-list items, feed the shared cheapest-price and trend numbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك أسعارك في الأسعار المجمّعة'**
+  String get crowdSharingTitle;
+
+  /// Subtitle of crowdSharingTitle. Says what is shared, what never is, and what turning it off does. Nothing is deleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار اللي بتبلّغ عنها وأصناف قايمة شرايك بتدخل في أرخص الأسعار والترندات. الدوا والصحة مابيدخلوش أبداً. لو قفلته، بياناتك بتختفي من الأرقام المجمّعة من أول تحديث، ومابتتمسحش.'**
+  String get crowdSharingBody;
+
+  /// Snackbar when the crowd-sharing switch could not be saved on the server. The switch stays where the server left it.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نحفظ الاختيار ده دلوقتي. جرّب تاني لما يبقى فيه نت.'**
+  String get crowdSharingSaveFailed;
+
   /// No description provided for @settingsTermsTitle.
   ///
   /// In ar, this message translates to:
