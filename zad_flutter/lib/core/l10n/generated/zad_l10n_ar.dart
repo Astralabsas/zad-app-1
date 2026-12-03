@@ -5621,9 +5621,7 @@ class ZadL10nAr extends ZadL10n {
   String get phFieldTimesOptional => 'مواعيد الجرعة (اختياري)';
 
   @override
-  String phTimesSuggested(String times) {
-    return 'لسه مفيش مواعيد مضافة — مقترح: $times';
-  }
+  String get phTimesNone => 'من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.';
 
   @override
   String get phFieldAmount => 'المبلغ';
@@ -12166,9 +12164,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get phFieldTimesOptional => 'مواعيد الجرعة (اختياري)';
 
   @override
-  String phTimesSuggested(String times) {
-    return 'للحين ما فيه مواعيد مضافة — المقترح: $times';
-  }
+  String get phTimesNone => 'بدون مواعيد ما راح أذكّرك — اختر المواعيد بنفسك.';
 
   @override
   String get phFieldAmount => 'المبلغ';

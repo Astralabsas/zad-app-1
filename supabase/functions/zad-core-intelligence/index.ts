@@ -27,7 +27,7 @@ import { normalizeStatement, STATEMENT_PROMPT, statementMimeOk } from "./stateme
 import { mealSuggestionsCacheKey, mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
 import { receiptPaymentMethod, receiptPurchaseDate } from "./receiptDate.ts";
 import { RECEIPT_SYSTEM_PROMPT } from "./receiptPrompt.ts";
-import { inventoryPrompt, medicinePrompt } from "./visionPrompts.ts";
+import { inventoryPrompt, medicinePrompt, medicineSchedule } from "./visionPrompts.ts";
 import { meterFor, openGate, scanCameBackEmpty, settleCharge } from "./meter.ts";
 
 /**
@@ -2854,8 +2854,7 @@ async function handle(req: Request): Promise<Response> {
               quantity: typeof med.quantity === "number" && med.quantity > 0 ? Math.round(med.quantity) : 1,
               unit: typeof med.unit === "string" && med.unit.trim() ? med.unit.trim() : "قرص",
               expiry_date: typeof med.expiry_date === "string" && med.expiry_date.trim() ? med.expiry_date.trim() : null,
-              daily_dose_count: typeof med.daily_dose_count === "number" && med.daily_dose_count > 0 ? Math.round(med.daily_dose_count) : 1,
-              suggested_times: Array.isArray(med.suggested_times) ? med.suggested_times : ["09:00"],
+              ...medicineSchedule(med),
             };
             return jsonResponse({ medicine: normalized });
           } catch (e) {

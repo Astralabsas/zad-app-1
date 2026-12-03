@@ -9629,8 +9629,8 @@ abstract class ZadL10n {
   /// Hint.
   ///
   /// In ar, this message translates to:
-  /// **'لسه مفيش مواعيد مضافة — مقترح: {times}'**
-  String phTimesSuggested(String times);
+  /// **'من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.'**
+  String get phTimesNone;
 
   /// Field.
   ///

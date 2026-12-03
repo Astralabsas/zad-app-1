@@ -46,20 +46,6 @@ const List<String> kMedicineUnits = <String>[
 ];
 // l10n: data-end
 
-/// Kotlin's `suggestDoseTimes`: the doses spread over 08:00–22:00.
-String suggestDoseTimes(int count) {
-  if (count <= 0) return '';
-  if (count == 1) return '09:00';
-  const start = 8 * 60;
-  const end = 22 * 60;
-  final step = (end - start) ~/ (count - 1);
-  String two(int n) => n.toString().padLeft(2, '0');
-  return <String>[
-    for (var i = 0; i < count; i++)
-      '${two((start + step * i) ~/ 60)}:${two((start + step * i) % 60)}',
-  ].join(', ');
-}
-
 /// Kotlin's monthly cost: what the pharmacy took from the budget this
 /// period, or the boxes' prices added up, whichever is more.
 double pharmacyMonthlyCost(

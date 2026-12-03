@@ -144,6 +144,22 @@ void main() {
       expect(m.doseTimes, '08:00,16:00');
     });
 
+    test('a box with no printed schedule reads as none, never once a day', () {
+      for (final extra in <Map<String, dynamic>>[
+        <String, dynamic>{},
+        <String, dynamic>{
+          'daily_dose_count': null,
+          'suggested_times': <String>[],
+        },
+      ]) {
+        final m = medicineFrom(<String, dynamic>{
+          'medicine': <String, dynamic>{'name': 'جلوكوفاج', ...extra},
+        })!;
+        expect(m.dailyDoseCount, isNull);
+        expect(m.doseTimes, isNull);
+      }
+    });
+
     test('a month-only expiry is the last day of that month', () {
       expect(packExpiry('2027-02'), DateTime.utc(2027, 2, 28));
       expect(packExpiry('2028-02'), DateTime.utc(2028, 2, 29));
