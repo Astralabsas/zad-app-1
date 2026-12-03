@@ -25,9 +25,13 @@ const ZadHouseView _view = ZadHouseView(
   nextAppointment: ViewNextAppointment(title: 'دكتور الأسنان', startsAt: null),
 );
 
-Future<void> _pump(WidgetTester tester, HouseholdSection section) async {
+Future<void> _pump(
+  WidgetTester tester,
+  HouseholdSection section, {
+  Size size = const Size(360, 640),
+}) async {
   tester.view
-    ..physicalSize = const Size(360, 640)
+    ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   const body = SizedBox.expand(key: Key('section-body'));
@@ -107,6 +111,40 @@ void main() {
       expect(r.right, lessThanOrEqualTo(360), reason: '$label cut on right');
       expect(r.height, greaterThanOrEqualTo(44));
     }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the chef chip is on screen at 360x800 without a scroll', (
+    tester,
+  ) async {
+    await _pump(tester, HouseholdSection.pantry, size: const Size(360, 800));
+    final l = tester.element(find.byType(HouseholdScreen)).l10n;
+    final chef = find.ancestor(
+      of: find.text(l.worldLabelChef),
+      matching: find.byType(ActionChip),
+    );
+    expect(chef, findsOneWidget);
+    // No ensureVisible and no drag: it must already sit inside the screen.
+    final r = tester.getRect(chef);
+    expect(r.left, greaterThanOrEqualTo(0), reason: 'chef cut on the left');
+    expect(r.right, lessThanOrEqualTo(360), reason: 'chef cut on the right');
+    expect(r.top, greaterThanOrEqualTo(0));
+    expect(r.bottom, lessThanOrEqualTo(800));
+    // Right after the pantry chip, before shopping: the row's tree order.
+    final order = tester
+        .widgetList<Widget>(
+          find.byWidgetPredicate((w) => w is ChoiceChip || w is ActionChip),
+        )
+        .map((w) {
+          final label = w is ChoiceChip ? w.label : (w as ActionChip).label;
+          return (label as Text).data;
+        })
+        .toList();
+    expect(order.take(3).toList(), <String?>[
+      l.householdPantry,
+      l.worldLabelChef,
+      l.householdShopping,
+    ]);
     expect(tester.takeException(), isNull);
   });
 
