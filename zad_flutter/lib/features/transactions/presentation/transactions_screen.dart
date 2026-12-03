@@ -126,7 +126,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
         backgroundColor: Colors.transparent,
         body: ZadWorldScaffold(
           world: ZadWorld.tx,
-          eyebrow: l.txWorldEyebrow(view.rows.length),
+          // A failed load with nothing in hand shows the error alone, not
+          // «لسه مفيش معاملات» above it.
+          eyebrow: view.isEmpty && view.error != null
+              ? null
+              : l.txWorldEyebrow(view.rows.length),
           title: l.worldLabelTx,
           stateLine: l.txWorldState(itself),
           scene: (loop) => TransactionsWorldScene(loop, _print),

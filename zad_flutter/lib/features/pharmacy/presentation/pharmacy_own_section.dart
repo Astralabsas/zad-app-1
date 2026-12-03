@@ -70,6 +70,9 @@ class PharmacyOwnSection extends ConsumerWidget {
     );
     final periodRows = ref.watch(transactionsControllerProvider).rows;
     final cost = pharmacyMonthlyCost(medicines, periodRows);
+    // No price anywhere (boxes at zero, no health spending): the card is
+    // hidden rather than showing a 0.
+    final showCost = cost > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -79,11 +82,15 @@ class PharmacyOwnSection extends ConsumerWidget {
         ),
         PharmacyOverview(
           adherence: view.adherence,
-          costLabel: switch (pharmacyCostKind(medicines, periodRows)) {
-            PharmacyCostKind.spending => l.phCostSpending,
-            PharmacyCostKind.boxes => l.phCostBoxes,
-          },
-          costValue: '${pharmacyMoney(cost)} $currency'.trim(),
+          costLabel: !showCost
+              ? null
+              : switch (pharmacyCostKind(medicines, periodRows)) {
+                  PharmacyCostKind.spending => l.phCostSpending,
+                  PharmacyCostKind.boxes => l.phCostBoxes,
+                },
+          costValue: showCost
+              ? '${pharmacyMoney(cost)} $currency'.trim()
+              : null,
           total: medicines.length,
           low: low,
           expired: expired,

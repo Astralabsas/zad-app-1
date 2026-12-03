@@ -173,6 +173,32 @@ Medicine _m(
   'unit': 'قرص',
 });
 
+Future<void> _pumpOverview(
+  WidgetTester tester,
+  List<Medicine> medicines,
+) async {
+  await tester.binding.setSurfaceSize(const Size(420, 2400));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...quietOrbOverrides,
+        accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+        nowProvider.overrideWithValue(() => _now),
+        pc.pharmacyControllerProvider.overrideWith(
+          () => QuietPharmacy(
+            pc.PharmacyView(medicines: medicines, adherence: 90),
+          ),
+        ),
+        budgetControllerProvider.overrideWith(_Budget.new),
+        transactionsControllerProvider.overrideWith(_Txns.new),
+        familyControllerProvider.overrideWith(_NoFamily.new),
+      ],
+      child: _shell(),
+    ),
+  );
+  await tester.pump();
+}
+
 void main() {
   setUpAll(() async {
     tz_data.initializeTimeZones();
@@ -320,6 +346,22 @@ void main() {
     await tester.tap(find.text('الكمية محتاجة تأكيد'));
     await tester.pumpAndSettle();
     expect(find.text('الجرعة الواحدة كام قرص؟'), findsOneWidget);
+  });
+
+  testWidgets('no medicine has a price: the boxes cost card is hidden', (
+    tester,
+  ) async {
+    await _pumpOverview(tester, <Medicine>[_m('1'), _m('2')]);
+
+    expect(find.text('أسعار علب الأدوية'), findsNothing);
+    // The rest of the overview stays.
+    expect(find.text('90%'), findsOneWidget);
+  });
+
+  testWidgets('a priced medicine shows the boxes cost card', (tester) async {
+    await _pumpOverview(tester, <Medicine>[_m('1', price: 80), _m('2')]);
+
+    expect(find.text('أسعار علب الأدوية'), findsOneWidget);
   });
 
   testWidgets('a box photographed opens the add form filled in', (
