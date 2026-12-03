@@ -14603,6 +14603,21 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String twinEvidenceWeekly(int count, int total) {
+    return '$count من $total أيام تسوّق كانت بهاليوم';
+  }
+
+  @override
+  String twinEvidenceSeason(int count) {
+    return '$count سنين كان هالموسم فيها أعلى من المعتاد';
+  }
+
+  @override
+  String twinEvidenceTransport(int count) {
+    return '$count أيام تسجّل فيها هالمصروف';
+  }
+
+  @override
   String get twinWrongBody =>
       'بنخفيها ٣٠ يوم. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.';
 
