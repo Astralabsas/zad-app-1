@@ -22,6 +22,7 @@ import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/battery_settings.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 
 /// The phone maker, lower case, or null. A provider so tests say the answer.
 final Provider<Future<String?> Function()> phoneMakerProvider =
@@ -114,7 +115,9 @@ class _RescueCardState extends ConsumerState<RescueCard> {
     final source = ref.read(locationSourceProvider);
     switch (_location) {
       case LocationAccess.denied:
-        await source.request();
+        if (await discloseLocation(context, LocationUse.foreground)) {
+          await source.request();
+        }
       case LocationAccess.deniedForever:
         await source.openSettings();
       case LocationAccess.serviceOff:

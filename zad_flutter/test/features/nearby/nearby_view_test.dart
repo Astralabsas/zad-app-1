@@ -25,7 +25,8 @@ class _Nearby extends NearbyController {
   NearbyView build() => initial;
 
   @override
-  Future<void> locate() async => calls.add('locate');
+  Future<void> locate({required LocationConsent consent}) async =>
+      calls.add('locate');
 
   @override
   Future<void> openSettings() async => calls.add('settings');

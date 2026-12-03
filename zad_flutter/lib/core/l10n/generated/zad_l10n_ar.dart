@@ -9903,6 +9903,27 @@ class ZadL10nAr extends ZadL10n {
   String get familyLinksFailed => 'ماتمتش. جرّبوا تاني.';
 
   @override
+  String get locationDiscloseTitle => 'زاد محتاج يعرف مكانك';
+
+  @override
+  String get locationDiscloseBody =>
+      'زاد بياخد مكان موبايلك لما تفتح «حواليك» أو تدوس على زرار محتاج المكان، عشان يعرض المحلات والصيدليات القريبة، ويشغّل تنبيهات الشارع، ويحفظ مكان تحدده لأولادك.\n\nمين بيوصله: نقطة تقريبية (حوالي ١٠٠ متر) بتروح لسيرفر زاد وبتتحفظ كآخر مكان ليك، ولخدمات الخرايط (Google Places وLocationIQ وOpenStreetMap)، وللطقس (Open-Meteo). المساعد الذكي (Google Gemini أو Groq) ممكن يوصله اسم مدينتك وأسامي المحلات القريبة. ولو حفظت مكانك كمكان لابنك، النقطة بتتحفظ بدقتها وبتوصل لموبايله.\n\nالإذن ده وانت فاتح التطبيق بس. الخلفية ليها إذن تاني لوحده.';
+
+  @override
+  String get locationDiscloseBackgroundTitle =>
+      'الموقع طول الوقت، حتى والتطبيق مقفول';
+
+  @override
+  String get locationDiscloseBackgroundBody =>
+      'زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».';
+
+  @override
+  String get locationDiscloseAccept => 'موافق';
+
+  @override
+  String get locationDiscloseDecline => 'مش موافق';
+
+  @override
   String get staplesTitle => 'عادات شرا لاحظها زاد';
 
   @override
@@ -9953,6 +9974,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get staplesNotSaved => 'ماتسجلتش. جرّب تاني.';
+
+  @override
+  String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';
+
+  @override
+  String get sleepDiscloseBody =>
+      'لو وافقت، موبايلك هيسجّل أوقات قفل وفتح الشاشة بالليل، وهو مقفول كمان، عشان زاد مايبعتش تنبيهات وإنت نايم. اللحظات دي بتفضل على موبايلك؛ اللي بيروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر تقفله في أي وقت وساعتها بيتمسح اللي اتعلّمه.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14369,6 +14397,27 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyLinksFailed => 'ما تمت. جربوا مرة ثانية.';
 
   @override
+  String get locationDiscloseTitle => 'زاد يحتاج يعرف موقعك';
+
+  @override
+  String get locationDiscloseBody =>
+      'زاد ياخذ موقع جوالك لما تفتح «حواليك» أو تضغط زر يحتاج الموقع، عشان يعرض المحلات والصيدليات القريبة، ويشغّل تنبيهات الشارع، ويحفظ مكان تحدده لعيالك.\n\nمين يوصله: نقطة تقريبية (حوالي ١٠٠ متر) تروح لسيرفر زاد وتنحفظ كآخر موقع لك، ولخدمات الخرائط (Google Places وLocationIQ وOpenStreetMap)، وللطقس (Open-Meteo). المساعد الذكي (Google Gemini أو Groq) ممكن يوصله اسم مدينتك وأسماء المحلات القريبة. ولو حفظت موقعك كمكان لولدك، النقطة تنحفظ بدقتها وتوصل لجواله.\n\nهذا الإذن وأنت فاتح التطبيق بس. الخلفية لها إذن ثاني لحاله.';
+
+  @override
+  String get locationDiscloseBackgroundTitle =>
+      'الموقع طول الوقت، حتى والتطبيق مقفل';
+
+  @override
+  String get locationDiscloseBackgroundBody =>
+      'زاد يستخدم موقع جوالك في الخلفية، حتى والتطبيق مقفل أو ما تستخدمه، عشان:\n• تنبيهات الشارع: يذكّرك بنواقصك وأنت قريب من سوبرماركت أو صيدلية، ويعرف متى طلعت ورجعت البيت.\n• أماكن العيال: لو وافقت على المتابعة، اللي يتابعك يعرف إنك دخلت أو طلعت من مكان حدده.\n\nمين يوصله: سيرفر زاد ياخذ اسم وموقع المحل اللي تمر عليه، ووقت طلعتك ورجعتك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرائط (Google Places وLocationIQ وOpenStreetMap) تاخذ النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف طلعاتك وأسماء المحلات. اللي يتابعك يوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الجوال في أي وقت. في الخطوة الجاية اختر «السماح طول الوقت».';
+
+  @override
+  String get locationDiscloseAccept => 'موافق';
+
+  @override
+  String get locationDiscloseDecline => 'مو موافق';
+
+  @override
   String get staplesBody => 'من أيام شرائك فقط، والثقة تقل إذا وقفت العادة.';
 
   @override
@@ -14385,4 +14434,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String staplesWrongBody(String item) {
     return 'زاد ما راح يعتبر $item شي تشتريه بانتظام مرة ثانية.';
   }
+
+  @override
+  String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';
+
+  @override
+  String get sleepDiscloseBody =>
+      'إذا وافقت، جوالك بيسجّل أوقات قفل وفتح الشاشة بالليل، حتى والتطبيق مقفل، عشان زاد ما يرسل تنبيهات وإنت نايم. هذي اللحظات تبقى في جوالك؛ اللي يروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر توقفه أي وقت وينمسح اللي تعلّمه.';
 }

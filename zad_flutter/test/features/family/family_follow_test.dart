@@ -398,6 +398,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('موافق، كمّل'));
       await tester.pumpAndSettle();
+      // "All the time" has its own disclosure before the system is asked.
+      expect(always.asked, 0);
+      await tester.tap(find.text('موافق'));
+      await tester.pumpAndSettle();
       expect(remote.calls, <String>['answer l1 true', 'myZones']);
       expect(always.asked, 1);
     },

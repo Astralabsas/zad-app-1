@@ -41,6 +41,7 @@ import 'package:zad/features/places/presentation/places_orbit.dart';
 import 'package:zad/features/places/presentation/places_world_scene.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
@@ -387,7 +388,11 @@ class _NoOutings extends ConsumerWidget {
                   : () => unawaited(
                       ref
                           .read(streetAlertsControllerProvider.notifier)
-                          .turnOn(),
+                          .turnOn(
+                            consent: (use) async =>
+                                context.mounted &&
+                                await discloseLocation(context, use),
+                          ),
                     ),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: Text(context.l10n.placesOutingsTurnOn),

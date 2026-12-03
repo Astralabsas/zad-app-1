@@ -27,6 +27,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
 import 'package:zad/shared/places/data/background_location.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 
 /// Where «مش دلوقتي» was last tapped on this device, or null. A provider so
 /// tests say the answer.
@@ -141,14 +142,20 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
         case ZadStatusFix.askNotifications:
           await ZadScreens.askNotifications(ref);
         case ZadStatusFix.askLocation:
-          await source.request();
+          if (await discloseLocation(context, LocationUse.foreground)) {
+            await source.request();
+          }
         case ZadStatusFix.openLocationSettings:
           await source.openLocationSettings();
         case ZadStatusFix.openAppSettings:
           await source.openSettings();
         case ZadStatusFix.askBackground:
           final always = ref.read(backgroundLocationProvider);
-          if (!await always.request()) await always.openSettings();
+          if (mounted &&
+              await discloseLocation(context, LocationUse.background) &&
+              !await always.request()) {
+            await always.openSettings();
+          }
         case ZadStatusFix.askBattery:
           await ref.read(batteryExemptionRequestProvider)();
         case ZadStatusFix.pasteMessage:

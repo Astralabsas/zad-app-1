@@ -4,7 +4,7 @@ import { googleNearbyAny, googlePlacesKeys } from "./googlePlaces.ts";
 // مفتاح. بيتنادى من CI بعد كل نشر (مفتاح service role) عشان «المفتاح اتحط؟ وشغال؟» تبقى
 // إجابة مقاسة مش تخمين. كل الشبكة بتتحقن عشان يتختبر من غير نداءات حقيقية.
 
-import { aiDataTier, freeGeminiKeys, geminiKeys as geminiKeyPool, groqKeys as groqKeyPool, MAX_KEYS } from "../_shared/keyPool.ts";
+import { aiDataTier, freeGeminiKeys, geminiKeys as geminiKeyPool, groqKeys as groqKeyPool, MAX_KEYS, freeAfterPaidKeys } from "../_shared/keyPool.ts";
 
 export interface ProbeResult {
   configured: boolean;
@@ -169,7 +169,7 @@ export async function providerHealth(env: Env, envNames: string[], fetchImpl: ty
     // ٨.٢: "free" = داتا العملاء رايحة للطبقة المجانية، اللي شروطها بتمنع البيانات الشخصية.
     ai_data_tier: aiDataTier(env),
     // المالك ١٢/١١: المجاني بيشيل الشات لما المدفوع يخلص (zad-brain/callModel.ts، ZAD_FREE_AFTER_PAID).
-    free_after_paid: aiDataTier(env) === "paid" && (env("ZAD_FREE_AFTER_PAID") ?? "").trim() === "1",
+    free_after_paid: freeAfterPaidKeys(env).length > 0,
     gemini_pool: rest.slice(0, geminiKeys.length),
     groq_pool: rest.slice(geminiKeys.length, geminiKeys.length + groqKeys.length),
     // فاضي لو مفيش مدفوع (المجاني هو gemini_pool ساعتها).

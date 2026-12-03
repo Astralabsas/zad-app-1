@@ -21,7 +21,9 @@ import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/data/background_location.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// The permissions the proactive brain needs from day one.
@@ -84,8 +86,13 @@ Future<T?> _try<T>(Future<T> Function() read) async {
 }
 
 /// Asks for one permission; the system dialog (or settings page) only opens
-/// from here, after the explanation the customer just read.
-Future<void> requestEssential(WidgetRef ref, EssentialPermission p) async {
+/// from here, after the explanation the customer just read. Location also
+/// takes its own disclosure with a yes or no; a no asks nothing.
+Future<void> requestEssential(
+  BuildContext context,
+  WidgetRef ref,
+  EssentialPermission p,
+) async {
   switch (p) {
     case EssentialPermission.notifications:
       await ref.read(enableNotificationsProvider)();
@@ -95,6 +102,7 @@ Future<void> requestEssential(WidgetRef ref, EssentialPermission p) async {
       await ref.read(batteryExemptionRequestProvider)();
     case EssentialPermission.locationAlways:
       final always = ref.read(backgroundLocationProvider);
+      if (!await discloseLocation(context, LocationUse.background)) return;
       if (!await always.request()) await always.openSettings();
   }
 }
@@ -222,7 +230,7 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton(
                               onPressed: () =>
-                                  unawaited(requestEssential(ref, p)),
+                                  unawaited(requestEssential(context, ref, p)),
                               child: Text(l.permEnable),
                             ),
                           ),

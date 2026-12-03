@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/notifications/application/smart_notifications.dart';
@@ -61,6 +62,9 @@ void main() {
         ProviderScope(
           overrides: [localStoreProvider.overrideWithValue(store)],
           child: const MaterialApp(
+            locale: Locale('ar'),
+            supportedLocales: ZadL10n.supportedLocales,
+            localizationsDelegates: ZadL10n.localizationsDelegates,
             home: Directionality(
               textDirection: TextDirection.rtl,
               child: AssistantAlertsScreen(),
@@ -106,6 +110,26 @@ void main() {
       expect(switchOf(tester, 'تنبيهات تخطي الميزانية'), isFalse);
       expect(
         AlertPrefs(store.device).isEnabledUnlessOff(AlertPrefs.budgetOverrun),
+        isFalse,
+      );
+    });
+
+    testWidgets('sleep learning is off, and a no to the disclosure keeps it', (
+      tester,
+    ) async {
+      await pump(tester);
+      expect(switchOf(tester, 'زاد يتعلّم مواعيد نومي'), isFalse);
+      final row = find.ancestor(
+        of: find.text('زاد يتعلّم مواعيد نومي'),
+        matching: find.byType(AlertSwitchItem),
+      );
+      tester.widget<AlertSwitchItem>(row).onChanged(true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('مش موافق'));
+      await tester.pumpAndSettle();
+      expect(switchOf(tester, 'زاد يتعلّم مواعيد نومي'), isFalse);
+      expect(
+        AlertPrefs(store.device).isEnabled(AlertPrefs.learnSleep),
         isFalse,
       );
     });

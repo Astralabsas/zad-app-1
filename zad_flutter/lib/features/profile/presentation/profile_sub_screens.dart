@@ -747,6 +747,31 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
     if (mounted) setState(() => _soundTitle = t);
   }
 
+  /// What is read from the screen, what leaves the phone, and a yes or no.
+  Future<bool> _agreeToSleepLearning() async {
+    final agreed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialog) => AlertDialog(
+        scrollable: true,
+        icon: const Icon(Icons.bedtime_outlined),
+        title: Text(dialog.l10n.sleepDiscloseTitle),
+        content: Text(dialog.l10n.sleepDiscloseBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(dialog.l10n.locationDiscloseDecline),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(dialog.l10n.locationDiscloseAccept),
+          ),
+        ],
+      ),
+    );
+    return agreed ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -833,8 +858,11 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                     'من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش '
                     'تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي '
                     'بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.',
-                checked: prefs.isEnabledUnlessOff(AlertPrefs.learnSleep),
-                onChanged: (v) {
+                checked: on(AlertPrefs.learnSleep),
+                onChanged: (v) async {
+                  // Turning it on needs a yes to the disclosure first.
+                  if (v && !await _agreeToSleepLearning()) return;
+                  if (!mounted) return;
                   set(AlertPrefs.learnSleep, v: v);
                   unawaited(ref.read(sleepSyncProvider).setEnabled(enabled: v));
                 },

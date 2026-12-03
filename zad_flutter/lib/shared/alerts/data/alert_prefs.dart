@@ -37,8 +37,8 @@ class AlertPrefs {
   /// «النطق الصوتي للإشعارات والجرعات».
   static const String voiceSpokenAlerts = 'alert_voice_spoken_alerts';
 
-  /// «زاد يتعلّم مواعيد نومي من قفل الشاشة» (slice 37) — on unless turned
-  /// off: the owner chose screen-lock times as the main, unobtrusive source.
+  /// «زاد يتعلّم مواعيد نومي من قفل الشاشة» (slice 37) — off until the
+  /// customer turns it on after the disclosure (owner, 2026-12-03).
   static const String learnSleep = 'alert_learn_sleep';
 
   /// «"يا زاد" — الاستماع المستمر».
