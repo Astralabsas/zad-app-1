@@ -4160,5 +4160,6 @@
   "adCardGives": "This ad gives you {reward}",
   "adCardMore": "Watch more, get more",
   "pricesPrivateRefused": "The price for “{item}” was not shared: medicine and health prices are private and are never shown to others.",
-  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}}
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "weekdayShort": "{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} d7{Sun} other{}}"
 }

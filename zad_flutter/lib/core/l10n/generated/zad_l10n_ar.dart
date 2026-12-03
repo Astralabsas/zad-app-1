@@ -10156,6 +10156,21 @@ class ZadL10nAr extends ZadL10n {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.';
   }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'اتنين',
+      'd2': 'تلات',
+      'd3': 'أربع',
+      'd4': 'خميس',
+      'd5': 'جمعة',
+      'd6': 'سبت',
+      'd7': 'حد',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14789,5 +14804,20 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد.';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'اثنين',
+      'd2': 'ثلاثاء',
+      'd3': 'أربعاء',
+      'd4': 'خميس',
+      'd5': 'جمعة',
+      'd6': 'سبت',
+      'd7': 'أحد',
+      'other': '',
+    });
+    return '$_temp0';
   }
 }

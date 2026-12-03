@@ -8630,5 +8630,14 @@
   },
   "adCardMore": "شاهد أكتر، خد أكتر",
   "pricesPrivateRefused": "سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.",
-  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}}
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "weekdayShort": "{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}",
+  "@weekdayShort": {
+    "description": "A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

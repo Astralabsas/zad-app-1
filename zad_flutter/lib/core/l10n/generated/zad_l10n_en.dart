@@ -10319,4 +10319,19 @@ class ZadL10nEn extends ZadL10n {
   String pricesPrivateRefused(String item) {
     return 'The price for “$item” was not shared: medicine and health prices are private and are never shown to others.';
   }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Mon',
+      'd2': 'Tue',
+      'd3': 'Wed',
+      'd4': 'Thu',
+      'd5': 'Fri',
+      'd6': 'Sat',
+      'd7': 'Sun',
+      'other': '',
+    });
+    return '$_temp0';
+  }
 }

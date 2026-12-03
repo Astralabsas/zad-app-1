@@ -16901,6 +16901,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
   String pricesPrivateRefused(String item);
+
+  /// A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}'**
+  String weekdayShort(String day);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

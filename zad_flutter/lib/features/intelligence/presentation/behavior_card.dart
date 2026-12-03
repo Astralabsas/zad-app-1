@@ -14,6 +14,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/domain/spending_series.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -95,7 +96,11 @@ class BehaviorCard extends ConsumerWidget {
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (v, _) => Text(
-                              week[v.toInt()].$1.substring(0, 2),
+                              // The list is Saturday first; the string
+                              // takes DateTime.weekday (Monday 1).
+                              context.l10n.weekdayShort(
+                                'd${(v.toInt() + 5) % 7 + 1}',
+                              ),
                               style: ZadType.labelSmall,
                             ),
                           ),
