@@ -4760,24 +4760,6 @@ abstract class ZadL10n {
   /// **'شعار زاد'**
   String get introLogoLabel;
 
-  /// Ad button: this ad is one step of three; step in Arabic digits.
-  ///
-  /// In ar, this message translates to:
-  /// **'شاهد إعلان — {step} من ٣'**
-  String adWatchStep(String step);
-
-  /// Under the ad button: the third ad opens the attempt.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعلان ده بيكمّل التلاتة ويفتح {attempts}'**
-  String adThirdOpens(String attempts);
-
-  /// Under the ad button: progress toward the attempt.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل ٣ إعلانات = {attempts} — شفت {seen} من ٣'**
-  String adThreeForOne(String attempts, String seen);
-
   /// No description provided for @appointmentGuardTitle.
   ///
   /// In ar, this message translates to:
@@ -6409,30 +6391,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'السلة فاضية — ضيف اللي ناقصك'**
   String get shoppingBasketEmpty;
-
-  /// Ad button: what one ad gives.
-  ///
-  /// In ar, this message translates to:
-  /// **'شاهد إعلان وخد {reward}'**
-  String adWatchFor(String reward);
-
-  /// Under the ad button before the first ad of the day.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعلان التاني بيزوّد سؤال صوتي، والتالت صورة كمان'**
-  String get adLadderFirst;
-
-  /// Under the ad button after the first ad.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإعلان التالت بيدّي صورة كمان'**
-  String get adLadderSecond;
-
-  /// Under the ad button from the third ad on.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل إعلان بعد كده = {messages}'**
-  String adLadderAfter(String messages);
 
   /// Ad reward piece: one voice question.
   ///
@@ -16661,6 +16619,54 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لو وافقت، موبايلك هيسجّل أوقات قفل وفتح الشاشة بالليل، وهو مقفول كمان، عشان زاد مايبعتش تنبيهات وإنت نايم. اللحظات دي بتفضل على موبايلك؛ اللي بيروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر تقفله في أي وقت وساعتها بيتمسح اللي اتعلّمه.'**
   String get sleepDiscloseBody;
+
+  /// No description provided for @adSheetWatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد إعلان وكمّل'**
+  String get adSheetWatch;
+
+  /// No description provided for @adSheetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعلان واحد، وطلبك يتبعت لوحده من غير ما تعيده.'**
+  String get adSheetBody;
+
+  /// No description provided for @adSheetConfirming.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنأكد المكافأة، وبعدها نبعت طلبك…'**
+  String get adSheetConfirming;
+
+  /// No description provided for @adSheetLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة لسه ما وصلتش لرصيدك.'**
+  String get adSheetLate;
+
+  /// No description provided for @adSheetCheckAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد تاني'**
+  String get adSheetCheckAgain;
+
+  /// No description provided for @adCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد إعلان وخد محاولات'**
+  String get adCardTitle;
+
+  /// No description provided for @adCardGives.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعلان ده بيدّيك {reward}'**
+  String adCardGives(String reward);
+
+  /// No description provided for @adCardMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاهد أكتر، خد أكتر'**
+  String get adCardMore;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

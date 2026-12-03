@@ -9,6 +9,8 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 
 /// How long after the ad the request is tried: SSV usually lands within a few
@@ -44,6 +46,28 @@ Future<T> retryAfterAd<T>({
     }
   }
   throw StateError('unreachable');
+}
+
+/// [retryAfterAd] for a controller that keeps its refusal in its state
+/// instead of throwing it: [run] sends again, [error] reads what it was left
+/// with. The state already says how it ended, so nothing is thrown.
+Future<void> retryStateAfterAd({
+  required Future<void> Function() run,
+  required Object? Function() error,
+  List<Duration> delays = adRetryDelays,
+}) async {
+  try {
+    await retryAfterAd<void>(
+      delays: delays,
+      run: () async {
+        await run();
+        final left = error();
+        if (left != null) Error.throwWithStackTrace(left, StackTrace.current);
+      },
+    );
+  } on Object catch (e) {
+    debugPrint('[ads] still refused after the ad: $e');
+  }
 }
 
 Future<void> _wait(Duration d) => Future<void>.delayed(d);

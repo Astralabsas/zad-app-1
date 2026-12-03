@@ -28,9 +28,11 @@ import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
@@ -175,6 +177,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       await _read(bytes);
     } on Object catch (error) {
       _failed(error, bytes);
+      // Not awaited: the retry waits for this read to be over.
+      if (_refusedImage != null && mounted) {
+        unawaited(
+          offerAdThenRetry(
+            context,
+            AdKind.scan,
+            () => _retryRefused(delays: const <Duration>[Duration.zero]),
+          ),
+        );
+      }
     }
   }
 
@@ -195,7 +207,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   }
 
   /// After the ad: reads the kept photo again, once the reward has landed.
-  Future<void> _retryRefused() async {
+  Future<void> _retryRefused({List<Duration> delays = adRetryDelays}) async {
     final bytes = _refusedImage;
     final mode = _refusedMode;
     if (bytes == null || mode == null || _analyzing) return;
@@ -206,7 +218,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _status = _analyzingText;
     });
     try {
-      await retryAfterAd<void>(run: () => _read(bytes));
+      await retryAfterAd<void>(delays: delays, run: () => _read(bytes));
     } on Object catch (error) {
       _failed(error, bytes);
     }
@@ -622,6 +634,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                 if (_refusedImage != null) ...<Widget>[
                   const SizedBox(height: 12),
                   AdOrPremiumActions(
+                    kind: AdKind.scan,
                     onEarned: () => unawaited(_retryRefused()),
                   ),
                 ],

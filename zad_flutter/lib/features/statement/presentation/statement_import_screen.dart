@@ -31,7 +31,11 @@ import 'package:zad/features/statement/presentation/statement_world_scene.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/merchant_categories.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
@@ -160,7 +164,23 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     }
   }
 
-  Future<void> _scan(String name, Uint8List bytes) async {
+  /// The file the server refused for want of attempts, kept so an ad can pay
+  /// for it without picking it again.
+  ({String name, Uint8List bytes})? _refused;
+
+  /// After the ad: the kept file again.
+  Future<void> _retryRefused({List<Duration> delays = adRetryDelays}) async {
+    final refused = _refused;
+    if (refused == null || _reading) return;
+    await _scan(refused.name, refused.bytes, delays: delays);
+  }
+
+  /// Reads [bytes]; [delays] is set when an ad has just paid for it.
+  Future<void> _scan(
+    String name,
+    Uint8List bytes, {
+    List<Duration>? delays,
+  }) async {
     if (bytes.length > _maxScanBytes) {
       setState(
         () => _error =
@@ -172,17 +192,22 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     setState(() {
       _error = null;
       _reading = true;
+      _refused = null;
     });
+    var outOfAttempts = false;
     String? error;
     ScannedStatement? scanned;
     try {
-      final json = await ref
+      Future<Map<String, dynamic>?> read() => ref
           .read(statementReaderProvider)
           .read(
             userId: userId,
             bytes: bytes,
             mimeType: statementMimeType(name),
           );
+      final json = await (delays == null
+          ? read()
+          : retryAfterAd(delays: delays, run: read));
       scanned = json == null
           ? null
           : readScannedStatement(
@@ -195,14 +220,16 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
             'ملف PDF من تطبيق البنك';
       }
     } on Object catch (e) {
+      final refusal = serverRefusal(e);
+      outOfAttempts = refusal?.outOfAttempts ?? false;
       error =
-          serverRefusal(e)?.message ??
-          'مقدرتش أوصل للسيرفر — اتأكد من النت وجرّب تاني';
+          refusal?.message ?? 'مقدرتش أوصل للسيرفر — اتأكد من النت وجرّب تاني';
     }
     if (!mounted) return;
     setState(() {
       _reading = false;
       _error = error;
+      if (outOfAttempts) _refused = (name: name, bytes: bytes);
       if (scanned != null) {
         _scanned = scanned;
         _scans++;
@@ -215,6 +242,15 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
         _step = 2;
       }
     });
+    if (outOfAttempts && delays == null) {
+      unawaited(
+        offerAdThenRetry(
+          context,
+          AdKind.scan,
+          () => _retryRefused(delays: const <Duration>[Duration.zero]),
+        ),
+      );
+    }
   }
 
   void _preview() {
@@ -377,6 +413,15 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
                     reading: _reading,
                     onPick: _pick,
                   ),
+                  // The balance ran out: an ad pays for the file already
+                  // picked.
+                  if (_refused != null) ...<Widget>[
+                    const SizedBox(height: ZadSpacing.md),
+                    AdOrPremiumActions(
+                      kind: AdKind.scan,
+                      onEarned: () => unawaited(_retryRefused()),
+                    ),
+                  ],
                   const SizedBox(height: ZadSpacing.md),
                   StatementBreakdown(month: monthBreakdown(all, zone, now)),
                 ],

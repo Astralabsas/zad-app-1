@@ -217,8 +217,8 @@ void main() {
           overrides: [
             scanControllerProvider.overrideWith(() => fake),
             adsAllowedProvider.overrideWithValue(true),
-            adRewardPreviewProvider.overrideWith(
-              (ref) async =>
+            adKindPreviewProvider.overrideWith(
+              (ref, kind) async =>
                   const AdRewardPreview(available: true, boxBonus: 1),
             ),
           ],

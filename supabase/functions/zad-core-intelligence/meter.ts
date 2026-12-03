@@ -84,6 +84,11 @@ export const NO_IMAGES_NOW_MESSAGE =
 export const NO_VOICE_NOW_MESSAGE =
   "خلصت أسئلتك الصوتية (٣ كل ساعتين) — بترجع لوحدها، أو شاهد إعلان وخد سؤال صوتي زيادة. وتقدر تكتب سؤالك عادي.";
 
+// سقف أمان للتصوير (قرار المالك ٢٠٢٦-١٢-٠٣): ١٥ صورة في اليوم للحساب حتى مع الإعلانات والباقات، عشان
+// فاتورة موديل الرؤية. بيتعدّ في bucket لوحده بعد الخصم، فالطلب المرفوض مابيتحسبش.
+export const PHOTOS_PER_DAY = 15;
+export const PHOTO_DAY_MESSAGE = "وصلت لحد التصوير النهارده (١٥ صورة) — بيرجع بكرة. تقدر تكتب البيانات بإيدك.";
+
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
 export interface GateResult {
@@ -112,6 +117,13 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter): Promise<
     };
   }
   if (!meter.kind) return {};
+  const photoCapped = { refusal: { status: 429, body: { error: "daily_cap", message: PHOTO_DAY_MESSAGE } } };
+  if (meter.kind === "scan") {
+    // قبل الخصم: اللي وصل للسقف ورصيده صفر مايتقالوش «شاهد إعلان».
+    const { data: used, error: usedErr } = await rpc("zad_photos_today", { p_user: userId });
+    if (usedErr) console.error("[meter] zad_photos_today failed:", usedErr.message);
+    if (!usedErr && typeof used === "number" && used >= PHOTOS_PER_DAY) return photoCapped;
+  }
 
   const { data, error } = await rpc("zad_entitlement_consume", { p_user: userId, p_kind: meter.kind, p_tz: "UTC" });
   if (error) {
@@ -139,6 +151,17 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter): Promise<
         },
       },
     };
+  }
+  if (meter.kind === "scan") {
+    const { data: taken, error: takeErr } = await rpc("zad_rate_take", {
+      p_user: userId, p_bucket: "photo_day", p_per_minute: 1000, p_per_day: PHOTOS_PER_DAY,
+    });
+    if (takeErr) console.error("[meter] photo_day take failed, letting the call through:", takeErr.message);
+    // طلبين في نفس اللحظة على آخر صورة: الخصم بيرجع.
+    if (!takeErr && (taken as { ok?: boolean } | null)?.ok === false) {
+      if (c.reason === "quota") await rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
+      return photoCapped;
+    }
   }
   // 'quota' بس معناها إن فيه خصم حصل؛ media_pass و unlimited مابيخصموش.
   if (c.reason !== "quota") return {};

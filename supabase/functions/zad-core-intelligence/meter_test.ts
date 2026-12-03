@@ -75,7 +75,11 @@ Deno.test("a scan spends two attempts through consume, keyed on the caller", asy
   const g = await openGate(db.rpc, "u1", meterFor("analyze_receipt")!);
   assertEquals(g, { charged: "scan" });
   assertEquals(db.calls[0].args, { p_user: "u1", p_bucket: "vision", p_per_minute: 6, p_per_day: 100 });
-  assertEquals(db.calls[1].args, { p_user: "u1", p_kind: "scan", p_tz: "UTC" });
+  assertEquals(db.calls.map((c) => c.fn), [
+    "zad_rate_take", "zad_photos_today", "zad_entitlement_consume", "zad_rate_take", "zad_energy_open",
+  ]);
+  assertEquals(db.calls[2].args, { p_user: "u1", p_kind: "scan", p_tz: "UTC" });
+  assertEquals(db.calls[3].args, { p_user: "u1", p_bucket: "photo_day", p_per_minute: 1000, p_per_day: 15 });
 });
 
 Deno.test("not enough attempts: 402 no_attempts with the balance, before any model call", async () => {
@@ -189,4 +193,12 @@ Deno.test("a failed done is retried once so the cron never refunds a delivered r
   const db = fakeRpc({ zad_energy_done: { data: null, error: { message: "boom" } } });
   await settleCharge(db.rpc, { charged: "scan", chargeId: "led-2" }, "u1", false);
   assertEquals(db.calls.filter((c) => c.fn === "zad_energy_done").length, 2);
+});
+
+Deno.test("15 photos a day: refused before anything is charged", async () => {
+  const db = fakeRpc({ zad_rate_take: { data: { ok: true } }, zad_photos_today: { data: 15 } });
+  const g = await openGate(db.rpc, "u1", meterFor("analyze_receipt")!);
+  assertEquals(g.refusal?.status, 429);
+  assertEquals(g.refusal?.body.error, "daily_cap");
+  assertEquals(g.charged, undefined);
 });

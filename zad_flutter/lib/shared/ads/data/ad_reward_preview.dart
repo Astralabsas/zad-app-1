@@ -6,8 +6,10 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 /// The next ad, as the server sees it.
 @immutable
@@ -80,8 +82,8 @@ class AdRewardPreview {
 
 /// The server side, behind an interface for tests.
 abstract interface class AdRewardPreviewRemote {
-  /// `zad_ad_reward_preview()`.
-  Future<AdRewardPreview?> preview();
+  /// `zad_ad_reward_preview(p_kind)`; without [kind], the ladder's next step.
+  Future<AdRewardPreview?> preview({AdKind? kind});
 }
 
 /// The real implementation.
@@ -92,8 +94,11 @@ class SupabaseAdRewardPreviewRemote implements AdRewardPreviewRemote {
   final SupabaseClient _client;
 
   @override
-  Future<AdRewardPreview?> preview() async {
-    final r = await _client.rpc<dynamic>('zad_ad_reward_preview');
+  Future<AdRewardPreview?> preview({AdKind? kind}) async {
+    final r = await _client.rpc<dynamic>(
+      'zad_ad_reward_preview',
+      params: <String, dynamic>{if (kind != null) 'p_kind': kind.name},
+    );
     return r is Map
         ? AdRewardPreview.fromJson(Map<String, dynamic>.from(r))
         : null;
@@ -111,6 +116,22 @@ final FutureProvider<AdRewardPreview?> adRewardPreviewProvider =
     FutureProvider.autoDispose<AdRewardPreview?>((ref) async {
       try {
         return await ref.watch(adRewardPreviewRemoteProvider).preview();
+      } on Object catch (e) {
+        debugPrint('[ads] preview failed: $e');
+        return null;
+      }
+    });
+
+/// The next ad that pays for one kind.
+final FutureProviderFamily<AdRewardPreview?, AdKind> adKindPreviewProvider =
+    FutureProvider.autoDispose.family<AdRewardPreview?, AdKind>((
+      ref,
+      kind,
+    ) async {
+      try {
+        return await ref
+            .watch(adRewardPreviewRemoteProvider)
+            .preview(kind: kind);
       } on Object catch (e) {
         debugPrint('[ads] preview failed: $e');
         return null;

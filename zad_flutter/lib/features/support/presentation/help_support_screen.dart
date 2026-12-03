@@ -23,6 +23,10 @@ import 'package:zad/features/support/data/support_assistant.dart';
 import 'package:zad/features/support/data/support_tickets.dart';
 import 'package:zad/features/support/presentation/support_scene.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 
 /// Opens the support screen.
 Future<void> showHelpSupportScreen(BuildContext context) =>
@@ -86,21 +90,48 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     setState(() {
       _messages.add((text: text, isUser: true));
       _ticketSent = false;
+    });
+    await _ask(text);
+  }
+
+  /// The question refused for want of attempts, until it is answered.
+  String? _refused;
+
+  /// The refused question again, after the ad: the new answer takes the
+  /// refusal's place.
+  Future<void> _askAgain() async {
+    final question = _refused;
+    if (question == null || _typing || !mounted) return;
+    if (_messages.lastOrNull?.isUser == false) _messages.removeLast();
+    await _ask(question, afterAd: true);
+  }
+
+  Future<void> _ask(String text, {bool afterAd = false}) async {
+    setState(() {
       _typing = true;
+      _refused = null;
     });
     _toBottom();
-    final answer = await ref.read(supportAssistantProvider).ask(text);
+    var out = false;
+    final answer = await ref
+        .read(supportAssistantProvider)
+        .ask(text, onOutOfAttempts: () => out = true);
     if (!mounted) return;
     setState(() {
       _messages.add((text: answer, isUser: false));
       _typing = false;
-      // The fallback is the failure text, not an answer: no ad on it.
-      if (answer != SupportAssistant.fallback) {
+      if (out) _refused = text;
+      // The fallback is the failure text, not an answer: no ad on it. Nor
+      // beside the buttons of a refusal.
+      if (!out && answer != SupportAssistant.fallback) {
         _adAt = _messages.length - 1;
         _answers++;
       }
     });
     _toBottom();
+    if (out && !afterAd) {
+      await offerAdThenRetry(context, AdKind.chat, _askAgain);
+    }
   }
 
   bool get _showAd => !_typing && _adAt == _messages.length - 1;
@@ -361,11 +392,23 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
               horizontal: ZadSpacing.lg,
               vertical: ZadSpacing.lg,
             ),
-            itemCount: _messages.length + (_typing || _showAd ? 1 : 0),
+            itemCount:
+                _messages.length +
+                (_typing || _showAd || _refused != null ? 1 : 0),
             separatorBuilder: (_, _) => const SizedBox(height: ZadSpacing.md),
             itemBuilder: (context, i) => i == _messages.length
                 ? (_typing
                       ? const _Typing()
+                      : _refused != null
+                      ? AdOrPremiumActions(
+                          kind: AdKind.chat,
+                          onEarned: () => unawaited(
+                            Future<void>.delayed(
+                              adRetryDelays.first,
+                              _askAgain,
+                            ),
+                          ),
+                        )
                       : ZadInlineAd(key: ValueKey<int>(_answers)))
                 : _Bubble(_messages[i])
                       .animate()

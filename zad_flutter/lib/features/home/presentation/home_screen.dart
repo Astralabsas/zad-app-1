@@ -59,6 +59,7 @@ import 'package:zad/features/home/presentation/urgent_recipe_card.dart';
 import 'package:zad/features/home/presentation/who_are_you_card.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/data/upcoming_outings.dart';
@@ -72,6 +73,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/call_name.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
@@ -165,6 +167,14 @@ class HomeScreen extends ConsumerWidget {
               // On the page itself, not under «شوف أكتر»: the permissions,
               // the ad and the chef were never found there (owner, 3/12).
               const ZadStatusCard(),
+              // The voluntary rewarded ad (owner, 3/12): under the money,
+              // nothing for a child, a subscriber or where ads are off.
+              // Always the five messages here (owner, 3/12); the sheet that
+              // opens when something runs out pays for that kind.
+              const WatchAdButton(
+                kind: AdKind.chat,
+                margin: EdgeInsets.only(bottom: ZadSpacing.lg),
+              ),
               // E28-3: only while the server says there is a crisis.
               RescuePlanCard(currency: view.snapshot?.currency),
               // The household's stock, for the father: the server decides

@@ -12,6 +12,7 @@ import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
@@ -27,7 +28,7 @@ class _Ads implements RewardedAds {
   Future<void> preload() async {}
 
   @override
-  Future<RewardedOutcome> watch({required String userId}) async {
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
     watched++;
     return RewardedOutcome.dismissed;
   }
@@ -35,7 +36,7 @@ class _Ads implements RewardedAds {
 
 class _Preview implements AdRewardPreviewRemote {
   @override
-  Future<AdRewardPreview?> preview() async =>
+  Future<AdRewardPreview?> preview({AdKind? kind}) async =>
       const AdRewardPreview(available: true, reward: 5);
 }
 
@@ -99,7 +100,7 @@ Future<_Ads> _pump(
 }
 
 void main() {
-  testWidgets('free: the two side by side, the ad only on a tap', (
+  testWidgets('free: the card over the plans, the ad only on a tap', (
     tester,
   ) async {
     var plans = 0;
@@ -109,7 +110,7 @@ void main() {
     final watch = tester.getRect(find.byKey(_watch));
     final premium = tester.getRect(find.byKey(_premium));
     expect(watch.overlaps(premium), isFalse);
-    expect((watch.center.dy - premium.center.dy).abs(), lessThan(1));
+    expect(premium.top, greaterThan(watch.bottom));
     expect(ads.watched, 0);
 
     await tester.tap(find.byKey(_premium));
@@ -121,7 +122,7 @@ void main() {
   });
 
   testWidgets('large text: stacked, nothing overflows', (tester) async {
-    await _pump(tester, scale: 1.3);
+    await _pump(tester, scale: 1.3, width: 320);
     final watch = tester.getRect(find.byKey(_watch));
     final premium = tester.getRect(find.byKey(_premium));
     expect(premium.top, greaterThan(watch.bottom));
