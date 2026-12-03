@@ -15948,12 +15948,6 @@ abstract class ZadL10n {
   /// **'الأقرب للخلاص'**
   String get familyStockLowListTitle;
 
-  /// Stock card: heading of the per-member split.
-  ///
-  /// In ar, this message translates to:
-  /// **'عند مين'**
-  String get familyStockByMember;
-
   /// Stock card: real empty state.
   ///
   /// In ar, this message translates to:
@@ -16031,12 +16025,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صرفه محتاج موافقته قبل ما يظهر ليك.'**
   String get remoteLockedSpending;
-
-  /// Stock card: one member's items and how many are low.
-  ///
-  /// In ar, this message translates to:
-  /// **'{items} صنف، منها {low} قربت تخلص'**
-  String familyStockMemberLine(int items, int low);
 
   /// Stock card: a low item and its quantity.
   ///

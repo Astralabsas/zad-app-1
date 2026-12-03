@@ -18,7 +18,6 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/data/family_shares_remote.dart';
 import 'package:zad/shared/family/domain/family_share.dart';
 import 'package:zad/shared/worlds/application/family_stock_views.dart';
-import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -61,8 +60,9 @@ class _Stat extends StatelessWidget {
   );
 }
 
-/// The household's stock for the father: the counts, what is closest to
-/// running out, and who holds what. Draws nothing without an answer (a minor).
+/// The household's stock for the father, as one home: the counts and what is
+/// closest to running out (no per-member split, owner 2026-12-03). Draws
+/// nothing without an answer (a minor).
 class FamilyStockCard extends ConsumerWidget {
   /// Creates it.
   const new({super.key});
@@ -72,12 +72,6 @@ class FamilyStockCard extends ConsumerWidget {
     final stock = ref.watch(familyStockProvider).value;
     if (stock == null) return const SizedBox.shrink();
     final l = context.l10n;
-    final roster = ref.watch(familyRosterProvider).value;
-    String nameOf(String userId) {
-      final m = roster?.members.where((x) => x.userId == userId).firstOrNull;
-      return (m == null || m.name.isEmpty) ? '' : m.name;
-    }
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         ZadSpacing.gutter,
@@ -139,30 +133,6 @@ class FamilyStockCard extends ConsumerWidget {
                       ),
                   ],
                 ),
-              ],
-              if (stock.members.length > 1) ...<Widget>[
-                const SizedBox(height: ZadSpacing.sm),
-                Text(l.familyStockByMember, style: ZadType.labelLarge),
-                for (final m in stock.members)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: Text(
-                            nameOf(m.userId),
-                            style: ZadType.bodyMedium,
-                          ),
-                        ),
-                        Text(
-                          l.familyStockMemberLine(m.items, m.low),
-                          style: ZadType.bodySmall.copyWith(
-                            color: ZadColors.inkMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
               ],
             ],
           ],

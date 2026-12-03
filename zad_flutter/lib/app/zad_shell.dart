@@ -483,6 +483,17 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                   onNotifications: () =>
                       unawaited(showNotificationCenter(context)),
                   onAvatar: () => unawaited(showProfileScreen(context)),
+                  // رفيق زاد has one place, Home's title line: floating over
+                  // the page it covered the balance and the cards (owner,
+                  // 2026-12-03). Its moments (a level, waking up, «+10 ⭐»)
+                  // play from there.
+                  pet: _tab == ZadNavDestination.home
+                      ? CompanionMoments(
+                          child: CompanionDockedPet(
+                            onOpenVoice: () => unawaited(_openVoice()),
+                          ),
+                        )
+                      : null,
                   balance: const AttemptsChip(),
                   season: const SeasonHeaderLayer(),
                   fold: _fold,
@@ -497,24 +508,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                     onNotification: _onScroll,
                     child: ZadScrollAwayScope(
                       resetWhenChanged: _tab,
-                      child: Stack(
-                        children: <Widget>[
-                          Positioned.fill(child: _tabStack()),
-                          // رفيق زاد floats over the bar on Home, beside the
-                          // Zado of Home's scene (owner, 2026-12-01: both); its
-                          // moments (a level, waking up, «+10 ⭐») play over it.
-                          // It roams the whole body; empty room lets taps
-                          // through.
-                          if (_tab == ZadNavDestination.home)
-                            Positioned.fill(
-                              child: CompanionMoments(
-                                child: CompanionFloatingPet(
-                                  onOpenVoice: () => unawaited(_openVoice()),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                      child: _tabStack(),
                     ),
                   ),
                 ),

@@ -314,9 +314,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
             state: next == null ? CompanionState.idle : CompanionState.happy,
           ),
           onRefresh: _load,
-          // «ميعاد جديد» docks under the list (the thumb zone), so it never
-          // covers a row.
-          dockHeight: 80,
+          // «ميعاد جديد» floats over the list (the thumb zone); the room after
+          // it lets the last row come clear.
+          floatClearance: 80,
           overlay: Positioned(
             right: 16,
             bottom: 12,
