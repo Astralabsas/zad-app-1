@@ -18,6 +18,14 @@ API = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications
 BASE_PLAN = "monthly"
 OPTION = "buy"
 
+# Yearly base plan on the same three subscriptions (owner, 2026-12-03).
+YEARLY_PLAN = "yearly"
+YEARLY = {
+    "zad_sub_basic_monthly": "89.99",
+    "zad_sub_plus_monthly": "139.99",
+    "zad_sub_ultra_monthly": "189.99",
+}
+
 # id, USD, Arabic title, English title
 SUBS = [
     ("zad_sub_basic_monthly", "8.99", "زاد الأساسية", "Zad Basic"),
@@ -96,21 +104,12 @@ def subscription(play, pid, usd, ar, en, apply):
         if not apply:
             return "missing"
         conv = play.prices(usd)
-        other = conv["convertedOtherRegionsPrice"]
         body = {
             "packageName": PACKAGE,
             "productId": pid,
             "listings": listings(ar, en, sub=True),
-            "basePlans": [{
-                "basePlanId": BASE_PLAN,
-                # legacyCompatible: what older billing queries return for the product.
-                "autoRenewingBasePlanType": {"billingPeriodDuration": "P1M", "legacyCompatible": True},
-                "regionalConfigs": [
-                    {"regionCode": code, "price": v["price"], "newSubscriberAvailability": True}
-                    for code, v in conv["convertedRegionPrices"].items()
-                ],
-                "otherRegionsConfig": {**other, "newSubscriberAvailability": True},
-            }],
+            # legacyCompatible: what older billing queries return for the product.
+            "basePlans": [base_plan(BASE_PLAN, "P1M", conv, legacy=True)],
         }
         query = urlencode({"productId": pid, "regionsVersion.version": conv["regionVersion"]["version"]})
         found = play.call("POST", f"subscriptions?{query}", body)
@@ -122,6 +121,48 @@ def subscription(play, pid, usd, ar, en, apply):
     if not apply:
         return f"base plan {plan.get('state')}"
     play.call("POST", f"subscriptions/{pid}/basePlans/{BASE_PLAN}:activate", {})
+    return "created/activated"
+
+
+def base_plan(plan_id, period, conv, legacy):
+    return {
+        "basePlanId": plan_id,
+        "autoRenewingBasePlanType": {
+            "billingPeriodDuration": period,
+            **({"legacyCompatible": True} if legacy else {}),
+        },
+        "regionalConfigs": [
+            {"regionCode": code, "price": v["price"], "newSubscriberAvailability": True}
+            for code, v in conv["convertedRegionPrices"].items()
+        ],
+        "otherRegionsConfig": {**conv["convertedOtherRegionsPrice"], "newSubscriberAvailability": True},
+    }
+
+
+def yearly(play, pid, usd, apply):
+    found = play.call("GET", f"subscriptions/{pid}", missing_ok=True)
+    if found is None:
+        return "subscription missing"
+    plans = found.get("basePlans", [])
+    plan = next((p for p in plans if p.get("basePlanId") == YEARLY_PLAN), None)
+    if plan is None:
+        if not apply:
+            return "missing"
+        conv = play.prices(usd)
+        # A patch replaces the list, so the existing plans go back as they are.
+        body = {
+            "packageName": PACKAGE,
+            "productId": pid,
+            "basePlans": plans + [base_plan(YEARLY_PLAN, "P1Y", conv, legacy=False)],
+        }
+        query = urlencode({"updateMask": "basePlans", "regionsVersion.version": conv["regionVersion"]["version"]})
+        found = play.call("PATCH", f"subscriptions/{pid}?{query}", body)
+        plan = next(p for p in found["basePlans"] if p.get("basePlanId") == YEARLY_PLAN)
+    if plan.get("state") == "ACTIVE":
+        return "active"
+    if not apply:
+        return f"base plan {plan.get('state')}"
+    play.call("POST", f"subscriptions/{pid}/basePlans/{YEARLY_PLAN}:activate", {})
     return "created/activated"
 
 
@@ -172,6 +213,8 @@ def main():
         for kind, rows in (("subscription/monthly", SUBS), ("one-time", ONE_TIME)):
             for pid, usd, ar, _ in rows:
                 print(f"{kind:22} {pid:26} ${usd:>6}  {ar}")
+        for pid, usd in YEARLY.items():
+            print(f"{'base plan/yearly':22} {pid:26} ${usd:>6}")
         print(f"\n{len(SUBS)} subscriptions + {len(ONE_TIME)} one-time. Nothing was sent.")
         return
     key = os.path.expanduser(os.environ.get("PLAY_SA_KEY", ""))
@@ -187,6 +230,12 @@ def main():
             except Exception as e:  # one refused product must not hide the rest
                 failed += 1
                 print(f"{pid:26} FAILED: {e}")
+    for pid, usd in YEARLY.items():
+        try:
+            print(f"{pid + ':yearly':34} {yearly(play, pid, usd, apply)}")
+        except Exception as e:
+            failed += 1
+            print(f"{pid + ':yearly':34} FAILED: {e}")
     sys.exit(1 if failed else 0)
 
 
