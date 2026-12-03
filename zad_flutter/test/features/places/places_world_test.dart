@@ -105,6 +105,31 @@ void main() {
     expect(find.byTooltip('إلغاء التذكير'), findsNWidgets(2));
   });
 
+  testWidgets('the add button steps aside while the page is read down', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(393, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(status: StreetAlertsStatus.off));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    double shown() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text('تذكير بمكان'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+    expect(shown(), 1);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(shown(), 0);
+  });
+
   testWidgets('screenshot', (tester) async {
     await loadZadFonts();
     _tall(tester, dpr: 2);

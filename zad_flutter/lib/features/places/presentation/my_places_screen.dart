@@ -28,6 +28,7 @@ import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -257,92 +258,104 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
     final l = context.l10n;
     final alerts = ref.watch(streetAlertsControllerProvider);
     final alertsOn = alerts.status == StreetAlertsStatus.on;
-    return ZadWorldScaffold(
-      world: ZadWorld.places,
-      eyebrow: l.placesWorldEyebrow(_visits.length),
-      title: l.worldLabelPlaces,
-      stateLine: l.placesWorldState(_reminders.length, alertsOn ? 'on' : 'off'),
-      scene: (loop) => PlacesWorldScene(loop, alertsOn: alertsOn),
-      zado: const ZadWorldZado(left: 60, top: 50, size: 140),
-      showBack: false,
-      onRefresh: _load,
-      floatClearance: 80,
-      overlay: Positioned(
-        right: ZadSpacing.lg,
-        bottom: ZadSpacing.md,
-        child: FloatingActionButton.extended(
-          heroTag: 'places-add',
-          onPressed: () => unawaited(_add()),
-          icon: const Icon(ZadIcons.add),
-          label: const Text('تذكير بمكان'),
+    // The button steps aside while the page is read down, as on the other
+    // pages with one: it stayed put over the battery card's button.
+    return ZadScrollAwayScope(
+      child: ZadWorldScaffold(
+        world: ZadWorld.places,
+        eyebrow: l.placesWorldEyebrow(_visits.length),
+        title: l.worldLabelPlaces,
+        stateLine: l.placesWorldState(
+          _reminders.length,
+          alertsOn ? 'on' : 'off',
         ),
-      ),
-      slivers: <Widget>[
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-          sliver: SliverList.list(
-            children: <Widget>[
-              const SizedBox(height: ZadSpacing.md),
-              // Without it no reminder here can ever fire: nothing knows the
-              // customer has reached the shop.
-              const StreetAlertsSection(),
-              const SizedBox(height: ZadSpacing.lg),
-              ZadAppearOnEntry(
-                child: _PlaceReminders(
-                  reminders: _reminders,
-                  onCancel: (r) => unawaited(_cancel(r)),
-                ),
-              ),
-              const SizedBox(height: ZadSpacing.lg),
-              const KeepAliveGuide(),
-              const SizedBox(height: ZadSpacing.lg),
-              ZadAppearOnEntry(
-                delayMs: 80,
-                child: _Section(
-                  art: ZadIconArt.pin,
-                  title: 'اتعلّمت من خروجاتك',
-                  child: habits.isEmpty
-                      ? Text(
-                          _loading ? 'بنشوف خروجاتك…' : _stillLearning,
-                          style: ZadType.bodySmall.copyWith(
-                            color: ZadColors.inkMuted,
-                          ),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            PlacesOrbit(habits: habits, onOpen: _openHabit),
-                            const SizedBox(height: ZadSpacing.lg),
-                            PlaceHabitCards(habits: habits, onOpen: _openHabit),
-                          ],
-                        ),
-                ),
-              ),
-              const SizedBox(height: ZadSpacing.lg),
-              ZadAppearOnEntry(
-                delayMs: 160,
-                child: _Section(
-                  art: ZadIconArt.store,
-                  title: 'خروجاتك',
-                  child: _visits.isEmpty
-                      ? const _NoOutings()
-                      : Column(
-                          children: <Widget>[
-                            for (final v in _visits.take(10))
-                              _VisitCard(
-                                when: _whenLabel(v),
-                                away: _awayLabel(v),
-                                spent: _spentLabel(v),
-                                onDelete: () => unawaited(_forget(v)),
-                              ),
-                          ],
-                        ),
-                ),
-              ),
-            ],
+        scene: (loop) => PlacesWorldScene(loop, alertsOn: alertsOn),
+        zado: const ZadWorldZado(left: 60, top: 50, size: 140),
+        showBack: false,
+        onRefresh: _load,
+        floatClearance: 80,
+        overlay: Positioned(
+          right: ZadSpacing.lg,
+          bottom: ZadSpacing.md,
+          child: ZadStepsAside(
+            child: FloatingActionButton.extended(
+              heroTag: 'places-add',
+              onPressed: () => unawaited(_add()),
+              icon: const Icon(ZadIcons.add),
+              label: const Text('تذكير بمكان'),
+            ),
           ),
         ),
-      ],
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+            sliver: SliverList.list(
+              children: <Widget>[
+                const SizedBox(height: ZadSpacing.md),
+                // Without it no reminder here can ever fire: nothing knows the
+                // customer has reached the shop.
+                const StreetAlertsSection(),
+                const SizedBox(height: ZadSpacing.lg),
+                ZadAppearOnEntry(
+                  child: _PlaceReminders(
+                    reminders: _reminders,
+                    onCancel: (r) => unawaited(_cancel(r)),
+                  ),
+                ),
+                const SizedBox(height: ZadSpacing.lg),
+                const KeepAliveGuide(),
+                const SizedBox(height: ZadSpacing.lg),
+                ZadAppearOnEntry(
+                  delayMs: 80,
+                  child: _Section(
+                    art: ZadIconArt.pin,
+                    title: 'اتعلّمت من خروجاتك',
+                    child: habits.isEmpty
+                        ? Text(
+                            _loading ? 'بنشوف خروجاتك…' : _stillLearning,
+                            style: ZadType.bodySmall.copyWith(
+                              color: ZadColors.inkMuted,
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              PlacesOrbit(habits: habits, onOpen: _openHabit),
+                              const SizedBox(height: ZadSpacing.lg),
+                              PlaceHabitCards(
+                                habits: habits,
+                                onOpen: _openHabit,
+                              ),
+                            ],
+                          ),
+                  ),
+                ),
+                const SizedBox(height: ZadSpacing.lg),
+                ZadAppearOnEntry(
+                  delayMs: 160,
+                  child: _Section(
+                    art: ZadIconArt.store,
+                    title: 'خروجاتك',
+                    child: _visits.isEmpty
+                        ? const _NoOutings()
+                        : Column(
+                            children: <Widget>[
+                              for (final v in _visits.take(10))
+                                _VisitCard(
+                                  when: _whenLabel(v),
+                                  away: _awayLabel(v),
+                                  spent: _spentLabel(v),
+                                  onDelete: () => unawaited(_forget(v)),
+                                ),
+                            ],
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
