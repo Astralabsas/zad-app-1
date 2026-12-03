@@ -16257,7 +16257,7 @@ abstract class ZadL10n {
   /// Home rescue plan card (E28-3).
   ///
   /// In ar, this message translates to:
-  /// **'اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
+  /// **'اقتراح بس. دوس على البند تفتحه وتقرر؛ مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
   String get rescuePlanHint;
 
   /// Home rescue plan card (E28-3).
@@ -16811,6 +16811,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'شاهد أكتر، خد أكتر'**
   String get adCardMore;
+
+  /// No description provided for @pricesPrivateRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
+  String pricesPrivateRefused(String item);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

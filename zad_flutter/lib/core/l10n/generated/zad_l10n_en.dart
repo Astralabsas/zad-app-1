@@ -9916,7 +9916,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get rescuePlanHint =>
-      'A suggestion only. Nothing is paid or postponed on its own.';
+      'A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.';
 
   @override
   String get rescuePlanPayNow => 'Pay these first';
@@ -10264,4 +10264,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get adCardMore => 'Watch more, get more';
+
+  @override
+  String pricesPrivateRefused(String item) {
+    return 'The price for “$item” was not shared: medicine and health prices are private and are never shown to others.';
+  }
 }

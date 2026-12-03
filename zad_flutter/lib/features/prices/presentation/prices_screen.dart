@@ -482,6 +482,16 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   children: <Widget>[
                     _MineCard(value: contributions),
                     const SizedBox(height: ZadSpacing.lg),
+                    for (final q in view.queued.where(
+                      (q) => q.privateCategory,
+                    )) ...<Widget>[
+                      _PrivateReportCard(
+                        item: q.item,
+                        onDismiss: () =>
+                            unawaited(controller.dismissReport(q.id)),
+                      ),
+                      const SizedBox(height: ZadSpacing.lg),
+                    ],
                     _CheapestNearYou(
                       view: view,
                       location: _location,
@@ -562,6 +572,36 @@ class _FirstReportButton extends StatelessWidget {
           ),
         ],
       ),
+    ),
+  );
+}
+
+/// A report the server will not share: health and medicine stay private.
+class _PrivateReportCard extends StatelessWidget {
+  const new({required this.item, required this.onDismiss});
+
+  final String item;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) => ZadWorldCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          context.l10n.pricesPrivateRefused(item),
+          style: ZadType.bodyMedium.copyWith(color: ZadColors.ink),
+        ),
+        const SizedBox(height: ZadSpacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: onDismiss,
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            child: Text(context.l10n.commonOk),
+          ),
+        ),
+      ],
     ),
   );
 }

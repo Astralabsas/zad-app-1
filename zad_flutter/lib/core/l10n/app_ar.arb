@@ -8428,7 +8428,7 @@
   "purchaseRatingSaved": "اتسجل، شكراً.",
   "rescuePlanTitle": "خطة إنقاذ لحد القبض",
   "@rescuePlanTitle": {"description": "Home rescue plan card (E28-3)."},
-  "rescuePlanHint": "اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.",
+  "rescuePlanHint": "اقتراح بس. دوس على البند تفتحه وتقرر؛ مفيش حاجة هتتدفع أو تتأجل من نفسها.",
   "@rescuePlanHint": {"description": "Home rescue plan card (E28-3)."},
   "rescuePlanPayNow": "ادفع دول الأول",
   "@rescuePlanPayNow": {"description": "Home rescue plan card (E28-3)."},
@@ -8550,5 +8550,7 @@
       }
     }
   },
-  "adCardMore": "شاهد أكتر، خد أكتر"
+  "adCardMore": "شاهد أكتر، خد أكتر",
+  "pricesPrivateRefused": "سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.",
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}}
 }
