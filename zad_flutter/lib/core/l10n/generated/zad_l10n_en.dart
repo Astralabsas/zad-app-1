@@ -10334,4 +10334,10 @@ class ZadL10nEn extends ZadL10n {
     });
     return '$_temp0';
   }
+
+  @override
+  String get schoolLoadFailed => 'Could not load the school timetable';
+
+  @override
+  String get commonRetry => 'Try again';
 }

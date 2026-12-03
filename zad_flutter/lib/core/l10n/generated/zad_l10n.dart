@@ -16907,6 +16907,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}'**
   String weekdayShort(String day);
+
+  /// School timetable card: the week could not be read (not a save failure).
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أحمّل جدول المدرسة'**
+  String get schoolLoadFailed;
+
+  /// Button: read again after a failed load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get commonRetry;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -10171,6 +10171,12 @@ class ZadL10nAr extends ZadL10n {
     });
     return '$_temp0';
   }
+
+  @override
+  String get schoolLoadFailed => 'ماقدرتش أحمّل جدول المدرسة';
+
+  @override
+  String get commonRetry => 'جرّب تاني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14820,4 +14826,10 @@ class ZadL10nArSa extends ZadL10nAr {
     });
     return '$_temp0';
   }
+
+  @override
+  String get schoolLoadFailed => 'ما قدرت أحمّل جدول المدرسة';
+
+  @override
+  String get commonRetry => 'جرّب مرة ثانية';
 }

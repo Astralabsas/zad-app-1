@@ -8639,5 +8639,13 @@
         "type": "String"
       }
     }
+  },
+  "schoolLoadFailed": "ماقدرتش أحمّل جدول المدرسة",
+  "@schoolLoadFailed": {
+    "description": "School timetable card: the week could not be read (not a save failure)."
+  },
+  "commonRetry": "جرّب تاني",
+  "@commonRetry": {
+    "description": "Button: read again after a failed load."
   }
 }
