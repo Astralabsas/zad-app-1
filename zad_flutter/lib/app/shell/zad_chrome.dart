@@ -295,7 +295,9 @@ class _LargeTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    // Room under the line box: Cairo paints the dots of a final «ي» below
+    // it, and the folding header clips there.
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[

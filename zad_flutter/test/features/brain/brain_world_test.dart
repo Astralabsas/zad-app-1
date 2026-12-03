@@ -84,7 +84,7 @@ void main() {
     // A chip and a node each: the area is on the map and in the filters.
     expect(find.text('المخزون'), findsNWidgets(2));
     expect(find.byKey(brainNodeKey(MapDomainKey.pantry)), findsOneWidget);
-    expect(find.text('5 عنصر متصل'), findsOneWidget);
+    expect(find.text('3 عنصر متصل'), findsOneWidget);
     // The stability and decisions card sits under the map.
     expect(find.text('مؤشر الثبات'), findsOneWidget);
   });

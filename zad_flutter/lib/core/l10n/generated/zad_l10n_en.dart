@@ -10134,14 +10134,31 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String staplesWrongBody(String item) {
-    return 'Zad will not treat $item as something you buy regularly again.';
+    return 'It will be hidden for 30 days and $item will not be suggested. It may show again after that, and you can bring it back any time.';
   }
 
   @override
   String get staplesWrongYes => 'Yes, wrong';
 
   @override
-  String get staplesWrongSaid => 'Removed';
+  String get staplesWrongSaid => 'Hidden for 30 days';
+
+  @override
+  String get staplesUndo => 'Undo';
+
+  @override
+  String get staplesMutedTitle => 'Hidden for now';
+
+  @override
+  String staplesMutedLine(String item, String date) {
+    return '$item: may show again from $date';
+  }
+
+  @override
+  String get staplesRestore => 'Bring back';
+
+  @override
+  String get staplesRestored => 'Brought back';
 
   @override
   String get staplesNotSaved => 'That was not saved. Try again.';

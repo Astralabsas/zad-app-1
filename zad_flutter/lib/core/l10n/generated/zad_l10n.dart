@@ -16617,7 +16617,7 @@ abstract class ZadL10n {
   /// No description provided for @staplesWrongBody.
   ///
   /// In ar, this message translates to:
-  /// **'زاد مش هيعتبر {item} حاجة بتشتريها بانتظام تاني.'**
+  /// **'هنخبّيها ٣٠ يوم ومش هنقترح {item}. بعدها ممكن تظهر تاني، وتقدر ترجّعها في أي وقت.'**
   String staplesWrongBody(String item);
 
   /// No description provided for @staplesWrongYes.
@@ -16629,8 +16629,38 @@ abstract class ZadL10n {
   /// No description provided for @staplesWrongSaid.
   ///
   /// In ar, this message translates to:
-  /// **'تمام، شلتها'**
+  /// **'تمام، خبّيتها ٣٠ يوم'**
   String get staplesWrongSaid;
+
+  /// No description provided for @staplesUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get staplesUndo;
+
+  /// No description provided for @staplesMutedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متخبّية مؤقتاً'**
+  String get staplesMutedTitle;
+
+  /// No description provided for @staplesMutedLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item}: ممكن ترجع تظهر من {date}'**
+  String staplesMutedLine(String item, String date);
+
+  /// No description provided for @staplesRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعها'**
+  String get staplesRestore;
+
+  /// No description provided for @staplesRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعتها'**
+  String get staplesRestored;
 
   /// No description provided for @staplesNotSaved.
   ///

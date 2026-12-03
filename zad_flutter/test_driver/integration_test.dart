@@ -1,15 +1,6 @@
-// Driver for integration_test/visual_check_test.dart: saves every screenshot
-// the test takes into zad_flutter/screenshots/. Cloud only (emulator-visual-check.yml).
+// Driver for integration_test/visual_check_test.dart. The screenshots are
+// taken by .github/scripts/visual_check.sh. Cloud only (emulator-visual-check.yml).
 
-import 'dart:io';
+import 'package:integration_test/integration_test_driver.dart';
 
-import 'package:integration_test/integration_test_driver_extended.dart';
-
-Future<void> main() => integrationDriver(
-  onScreenshot: (name, bytes, [args]) async {
-    final file = File('screenshots/$name.png');
-    await file.create(recursive: true);
-    await file.writeAsBytes(bytes);
-    return true;
-  },
-);
+Future<void> main() => integrationDriver();

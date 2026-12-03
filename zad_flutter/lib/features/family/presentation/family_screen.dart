@@ -440,11 +440,12 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           state: waiting ? CompanionState.alert : CompanionState.happy,
         ),
         onRefresh: _refresh,
-        // The emergency call is always one tap away; the title keeps clear.
-        headerEndInset: 56,
+        // The emergency call is always one tap away, in its own strip at the
+        // bottom: floating at the top it covered the title and the cards.
+        dockHeight: 64,
         overlay: PositionedDirectional(
           end: ZadSpacing.gutter,
-          top: ZadSpacing.md,
+          bottom: ZadSpacing.sm,
           child: IconButton(
             tooltip: l.familyActionSos,
             onPressed: () => unawaited(confirmAndSendSos(context, ref)),

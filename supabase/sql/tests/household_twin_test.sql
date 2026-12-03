@@ -1,4 +1,4 @@
--- E33-1 (20261203050000): zad_household_twin. بعد سلسلة household_privacy + المايجريشن.
+-- E33-1 (20261203050000 + 20261203090000): zad_household_twin. بعد سلسلة household_privacy + المايجريشنين.
 -- أ = صاحب البيت، ب = حساب تاني، ج = قاصر.
 \set ON_ERROR_STOP on
 
@@ -54,21 +54,39 @@ select pg_temp.check((pg_temp.verdict((select id from ids where key = 'رز'), '
 select pg_temp.check((select verdict from public.zad_my_staples where item = 'رز') = 'right', 'right shown');
 select pg_temp.check((pg_temp.verdict((select id from ids where key = 'لبن'), 'wrong', 'v2') ->> 'ok')::boolean, 'wrong');
 select pg_temp.check(not exists (select 1 from public.zad_my_staples where item = 'لبن'), 'wrong is gone');
-select pg_temp.check(pg_temp.verdict((select id from ids where key = 'لبن'), 'right', 'v3') ->> 'reason' = 'twin_marked_wrong', 'wrong is final');
+select pg_temp.check(pg_temp.verdict((select id from ids where key = 'لبن'), 'right', 'v3') ->> 'reason' = 'twin_marked_wrong', 'muted: clear it first');
 select pg_temp.check(pg_temp.verdict((select id from ids where key = 'سكر'), 'maybe', 'v4') ->> 'reason' = 'bad_verdict', 'verdict values');
 select pg_temp.check(pg_temp.verdict(null, 'wrong', 'v5') ->> 'reason' = 'twin_not_found', 'no row');
+-- المكتومة معروضة بتاريخ رجوعها، وتكرار «غلط» مابيطوّلش ولا بيتعد مرتين.
+select pg_temp.check((select count(*) = 1 and bool_and(m.item = 'لبن'
+    and m.muted_until = (t.user_override ->> 'at')::timestamptz + interval '30 days' and m.muted_until > now() + interval '29 days')
+  from public.zad_my_muted_staples m join public.zad_household_twin t using (id)), 'muted for 30 days');
+select pg_temp.check((pg_temp.verdict((select id from ids where key = 'لبن'), 'wrong', 'v2b') ->> 'ok')::boolean, 'wrong again');
+-- التراجع: بترجع فوراً، ومابتتعدش.
+select pg_temp.check((pg_temp.verdict((select id from ids where key = 'لبن'), 'clear', 'c1') ->> 'ok')::boolean, 'undo');
+select pg_temp.check(exists (select 1 from public.zad_my_staples where item = 'لبن' and verdict is null), 'back at once');
+select pg_temp.check((select count(*) from public.zad_my_muted_staples) = 0, 'not muted any more');
+select pg_temp.check((select wrong_times = 0 and user_override is null from public.zad_household_twin
+  where key = 'لبن' and user_id = auth.uid()), 'an undone tap is not counted');
+-- «تراجع» على «صح» مابيشيلهاش.
+select pg_temp.check((pg_temp.verdict((select id from ids where key = 'رز'), 'clear', 'c2') ->> 'ok')::boolean, 'clear on right');
+select pg_temp.check((select verdict from public.zad_my_staples where item = 'رز') = 'right', 'right stays');
+select pg_temp.check((pg_temp.verdict((select id from ids where key = 'لبن'), 'wrong', 'v2c') ->> 'ok')::boolean, 'wrong after undo');
 select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000b');
 select pg_temp.check((select count(*) from public.zad_my_staples) = 1, 'another account sees only its own');
+select pg_temp.check((select count(*) from public.zad_my_muted_staples) = 0, 'nor another account''s muted');
+select pg_temp.check(pg_temp.verdict((select id from ids where key = 'لبن'), 'clear', 'c3') ->> 'reason' = 'twin_not_found', 'nor clear it');
 select pg_temp.check(pg_temp.verdict((select id from ids where key = 'سكر'), 'wrong', 'v6') ->> 'reason' = 'twin_not_found', 'not another account''s');
 reset role;
 select set_config('request.jwt.claims', '', false);
 
--- العامل تاني: «غلط» مابتتكتبش ولا بتتمسح، و«صح» بتتحدّث أرقامها وتفضل «صح»، واللي دليله راح ومالوش رأي بيتمسح.
+-- العامل تاني: المكتومة أرقامها بتتحدّث ورأي العميل زي ما هو وتفضل متستخبية، و«صح» تفضل «صح»، واللي دليله راح ومالوش رأي بيتمسح.
 create temp table before_wrong as select * from public.zad_household_twin where key = 'لبن' and user_id = 'aaaaaaaa-0000-0000-0000-00000000000a';
 select public.zad_twin_write_staples('aaaaaaaa-0000-0000-0000-00000000000a', jsonb_build_array(
   pg_temp.row_of('لبن', 3, current_date, 0.9), pg_temp.row_of('رز', 20, current_date, 0.75)));
-select pg_temp.check((select to_jsonb(t) from public.zad_household_twin t join before_wrong b using (id))
-  = (select to_jsonb(b) from before_wrong b), 'wrong is never rewritten');
+select pg_temp.check((select t.user_override = b.user_override and t.wrong_times = 1 and t.value ->> 'cycle_days' = '3'
+  from public.zad_household_twin t join before_wrong b using (id)), 'a muted trait is refreshed, the verdict kept');
+select pg_temp.check(not exists (select 1 from public.zad_my_staples where key = 'لبن' and user_id = 'aaaaaaaa-0000-0000-0000-00000000000a'), 'still hidden');
 select pg_temp.check((select value ->> 'cycle_days' = '20' and user_override ->> 'verdict' = 'right'
   from public.zad_household_twin where key = 'رز'), 'right survives a refresh');
 select pg_temp.check((select string_agg(key, ',' order by key) from public.zad_household_twin
@@ -76,6 +94,35 @@ select pg_temp.check((select string_agg(key, ',' order by key) from public.zad_h
 select public.zad_twin_write_staples('aaaaaaaa-0000-0000-0000-00000000000a', '[]'::jsonb);
 select pg_temp.check((select count(*) from public.zad_household_twin where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a') = 2, 'verdicts are kept');
 select pg_temp.check(pg_temp.fails($q$select public.zad_twin_write_staples('aaaaaaaa-0000-0000-0000-00000000000a', null)$q$), 'null is not empty');
+
+-- المدة خلصت (٣١ يوم): من غير استنتاج جديد بعدها مابترجعش، ومعاه بترجع من غير رأي.
+update public.zad_household_twin
+   set user_override = user_override || jsonb_build_object('at', now() - interval '31 days'),
+       computed_at = now() - interval '2 days'
+ where key = 'لبن' and user_id = 'aaaaaaaa-0000-0000-0000-00000000000a';
+set role authenticated;
+select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a');
+select pg_temp.check((select count(*) from public.zad_my_muted_staples) = 0, 'the mute is over');
+select pg_temp.check(not exists (select 1 from public.zad_my_staples where item = 'لبن'), 'old inference does not come back');
+reset role;
+select public.zad_twin_write_staples('aaaaaaaa-0000-0000-0000-00000000000a', jsonb_build_array(pg_temp.row_of('لبن', 7, current_date, 0.9)));
+set role authenticated;
+select pg_temp.check(exists (select 1 from public.zad_my_staples where item = 'لبن' and verdict is null), 'fresh inference shows it again');
+reset role;
+select pg_temp.check((select wrong_count = 1 from public.zad_twin_verdict_counts where trait = 'staple'), 'an expired wrong still counts');
+-- «غلط» تانية بعد المدة = كتم جديد ومرة تانية في القياس. وتراجعها بيشيلها هي بس.
+set role authenticated;
+select pg_temp.check((pg_temp.verdict((select id from ids where key = 'لبن'), 'wrong', 'w2') ->> 'ok')::boolean, 'wrong a second time');
+select pg_temp.check((select count(*) from public.zad_my_muted_staples) = 1, 'muted again');
+reset role;
+select pg_temp.check((select wrong_count = 2 from public.zad_twin_verdict_counts where trait = 'staple'), 'two wrongs');
+set role authenticated;
+select pg_temp.check((pg_temp.verdict((select id from ids where key = 'لبن'), 'clear', 'c4') ->> 'ok')::boolean, 'undo the second');
+reset role;
+select set_config('request.jwt.claims', '', false);
+-- اللي اتقال عليه «غلط» قبل كده مابيتمسحش من العامل.
+select public.zad_twin_write_staples('aaaaaaaa-0000-0000-0000-00000000000a', '[]'::jsonb);
+select pg_temp.check((select count(*) from public.zad_household_twin where user_id = 'aaaaaaaa-0000-0000-0000-00000000000a') = 2, 'the history is kept');
 
 -- القياس.
 select pg_temp.check((select right_count = 1 and wrong_count = 1 from public.zad_twin_verdict_counts where trait = 'staple'), 'right vs wrong');
