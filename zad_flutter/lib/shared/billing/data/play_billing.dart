@@ -57,6 +57,16 @@ abstract final class ZadPlayProducts {
   };
 }
 
+/// A subscription's base plan: how often Play charges for it. [name] is the
+/// base plan id in the Play Console.
+enum BillingPeriod {
+  /// Base plan `monthly`.
+  monthly,
+
+  /// Base plan `yearly`.
+  yearly,
+}
+
 /// How a purchase attempt ended, in words the paywall shows.
 enum BillingOutcome {
   /// Play took over; the result arrives on [PlayBilling.results].
@@ -94,8 +104,11 @@ abstract interface class PlayStore {
   /// Re-reports every owned purchase on [purchases], as `restored`.
   Future<void> restore();
 
-  /// The products Play knows among [ids].
+  /// The products Play knows among [ids] — a subscription once per base plan.
   Future<List<ProductDetails>> products(Set<String> ids);
+
+  /// The base plan [product] sells; null for a one-time product.
+  String? basePlanOf(ProductDetails product);
 
   /// Opens Play's payment sheet. [accountId] ties the purchase to the Zad
   /// account that made it.
@@ -265,10 +278,13 @@ class PlayBilling {
   /// Play's own price for each of [ids], formatted in the phone's store
   /// currency («US$13.99», «EGP 699.99»); empty when Play cannot say. The
   /// screen shows only what Play will charge — never a price of its own.
-  Future<Map<String, String>> prices(Set<String> ids) async {
+  Future<Map<String, String>> prices(
+    Set<String> ids, {
+    BillingPeriod period = BillingPeriod.monthly,
+  }) async {
     try {
       if (!await _store.isAvailable()) return const <String, String>{};
-      final found = await _store.products(ids);
+      final found = await _products(ids, period);
       return <String, String>{for (final d in found) d.id: d.price};
     } on Object catch (e) {
       debugPrint('[billing] prices failed: $e');
@@ -276,12 +292,28 @@ class PlayBilling {
     }
   }
 
+  /// The products among [ids] that charge every [period], and the one-time
+  /// ones. A subscription comes back once per base plan, so taking Play's
+  /// first would charge whichever plan it listed first.
+  Future<List<ProductDetails>> _products(
+    Set<String> ids,
+    BillingPeriod period,
+  ) async => <ProductDetails>[
+    for (final product in await _store.products(ids))
+      if (_store.basePlanOf(product) case final plan
+          when plan == null || plan == period.name)
+        product,
+  ];
+
   /// Starts buying [productId].
-  Future<BillingOutcome> buy(String productId) async {
+  Future<BillingOutcome> buy(
+    String productId, {
+    BillingPeriod period = BillingPeriod.monthly,
+  }) async {
     try {
       if (!await _store.isAvailable()) return BillingOutcome.unavailable;
       _listen();
-      final found = await _store.products(<String>{productId});
+      final found = await _products(<String>{productId}, period);
       if (found.isEmpty) return BillingOutcome.notOnPlay;
       final started = await _store.buy(found.first, accountId: _currentUser());
       return started ? BillingOutcome.started : BillingOutcome.failed;
@@ -314,6 +346,14 @@ class PluginPlayStore implements PlayStore {
   @override
   Future<List<ProductDetails>> products(Set<String> ids) async =>
       (await _iap.queryProductDetails(ids)).productDetails;
+
+  @override
+  String? basePlanOf(ProductDetails product) {
+    if (product is! GooglePlayProductDetails) return null;
+    final index = product.subscriptionIndex;
+    if (index == null) return null;
+    return product.productDetails.subscriptionOfferDetails?[index].basePlanId;
+  }
 
   @override
   Future<bool> buy(ProductDetails product, {required String? accountId}) =>

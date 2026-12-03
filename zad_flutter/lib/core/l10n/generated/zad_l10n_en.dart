@@ -288,7 +288,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get paywallBillingNote =>
-      'Payment and monthly renewal go securely through your Google Play account, and you can cancel any time from the store.';
+      'Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.';
 
   @override
   String get paywallStayFree => 'Or stay on the free plan';
@@ -311,6 +311,20 @@ class ZadL10nEn extends ZadL10n {
   @override
   String paywallAttemptsPerMonth(int count) {
     return '$count attempts a month';
+  }
+
+  @override
+  String get paywallPeriodMonthly => 'Monthly';
+
+  @override
+  String get paywallPeriodYearly => 'Yearly';
+
+  @override
+  String get paywallAutoRenewYearly => 'Yearly, renews automatically';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price a year';
   }
 
   @override
