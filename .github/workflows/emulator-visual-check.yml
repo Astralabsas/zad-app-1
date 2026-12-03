@@ -67,16 +67,20 @@ jobs:
           ram-size: 3072M
           heap-size: 512M
           working-directory: zad_flutter
-          script: >
-            flutter drive
-            --driver=test_driver/integration_test.dart
-            --target=integration_test/visual_check_test.dart
+          script: bash ../.github/scripts/visual_check.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: screenshots
           path: zad_flutter/screenshots/
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics
+          path: zad_flutter/diag/
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
