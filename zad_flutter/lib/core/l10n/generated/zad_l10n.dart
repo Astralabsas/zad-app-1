@@ -16650,6 +16650,102 @@ abstract class ZadL10n {
   /// **'ماتسجلتش. جرّب تاني.'**
   String get staplesNotSaved;
 
+  /// No description provided for @twinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجات تانية لاحظها زاد'**
+  String get twinTitle;
+
+  /// No description provided for @twinBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من اللي متسجل عندك بس، والثقة بتقل لو العادة اتغيّرت.'**
+  String get twinBody;
+
+  /// No description provided for @twinEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش دليل كفاية.'**
+  String get twinEmpty;
+
+  /// No description provided for @twinConsumption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{item}: بيخلص منه حوالي {amount} في الأسبوع'**
+  String twinConsumption(String item, String amount);
+
+  /// No description provided for @twinWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرا البيت بيتكرر يوم {day}'**
+  String twinWeekly(String day);
+
+  /// No description provided for @twinSeason.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف البقالة بيزيد حوالي {percent}٪ في {season, select, winter{الشتا} spring{الربيع} summer{الصيف} other{الخريف}}'**
+  String twinSeason(String season, int percent);
+
+  /// No description provided for @twinCommitment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة شهرية متكررة: {name}، حوالي {amount}'**
+  String twinCommitment(String name, String amount);
+
+  /// No description provided for @twinTransport.
+  ///
+  /// In ar, this message translates to:
+  /// **'{mode, select, fuel{بتدفع بنزين} ride{بتدفع لتاكسي أو تطبيق عربيات} other{بتدفع مواصلات عامة}} (حوالي {count} في الشهر)'**
+  String twinTransport(String mode, int count);
+
+  /// No description provided for @twinWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪'**
+  String twinWhy(String evidence, int window, String date, int confidence);
+
+  /// No description provided for @twinEvidenceUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مرات الكمية قلّت في المخزن'**
+  String twinEvidenceUse(int count);
+
+  /// No description provided for @twinEvidenceRepurchase.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير من {count} مرات شرا ورا بعض'**
+  String twinEvidenceRepurchase(int count);
+
+  /// No description provided for @twinEvidenceWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من {total} أيام شرا كانت في اليوم ده'**
+  String twinEvidenceWeekly(int count, int total);
+
+  /// No description provided for @twinEvidenceSeason.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} سنين الموسم ده كان أعلى من المعتاد'**
+  String twinEvidenceSeason(int count);
+
+  /// No description provided for @twinEvidenceCommitment.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دفعات بينها شهر تقريباً'**
+  String twinEvidenceCommitment(int count);
+
+  /// No description provided for @twinEvidenceTransport.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أيام اتسجل فيها الصرف ده'**
+  String twinEvidenceTransport(int count);
+
+  /// No description provided for @twinWrongBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنخبّيها ٣٠ يوم. بعدها ممكن تظهر تاني، وتقدر ترجّعها في أي وقت.'**
+  String get twinWrongBody;
+
   /// No description provided for @sleepDiscloseTitle.
   ///
   /// In ar, this message translates to:

@@ -19,6 +19,8 @@ const KNOWN: Record<string, string> = {
   zad_crowd_price_index: "view فوق price_index (20261202200000) من غير القاصر واللي قفل المشاركة والصحة؛ الكتابة في price_index.",
   zad_my_staples: "view فوق zad_household_twin (20261203050000)؛ الكاتب zad_twin_write_staples.",
   zad_my_muted_staples: "view فوق zad_household_twin (20261203090000)؛ الكاتب zad_twin_apply_verdict من الباب.",
+  zad_my_traits: "view فوق zad_household_twin (20261203130000)؛ الكاتب zad_twin_write_traits.",
+  zad_my_muted_traits: "view فوق zad_household_twin (20261203130000)؛ الكاتب zad_twin_apply_verdict من الباب.",
 };
 
 async function readAll(dir: URL, ext: string[], out: string[] = []): Promise<string[]> {

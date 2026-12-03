@@ -10153,6 +10153,91 @@ class ZadL10nEn extends ZadL10n {
   String get staplesNotSaved => 'That was not saved. Try again.';
 
   @override
+  String get twinTitle => 'Other things Zad noticed';
+
+  @override
+  String get twinBody =>
+      'From what you have recorded only. Confidence drops if the habit changes.';
+
+  @override
+  String get twinEmpty => 'Not enough evidence yet.';
+
+  @override
+  String twinConsumption(String item, String amount) {
+    return '$item: about $amount used a week';
+  }
+
+  @override
+  String twinWeekly(String day) {
+    return 'Home shopping repeats on $day';
+  }
+
+  @override
+  String twinSeason(String season, int percent) {
+    String _temp0 = intl.Intl.selectLogic(season, {
+      'winter': 'winter',
+      'spring': 'spring',
+      'summer': 'summer',
+      'other': 'autumn',
+    });
+    return 'Grocery spending rises about $percent% in $_temp0';
+  }
+
+  @override
+  String twinCommitment(String name, String amount) {
+    return 'A monthly payment: $name, about $amount';
+  }
+
+  @override
+  String twinTransport(String mode, int count) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'fuel': 'You pay for fuel',
+      'ride': 'You pay for taxis or ride apps',
+      'other': 'You pay for public transport',
+    });
+    return '$_temp0 (about $count a month)';
+  }
+
+  @override
+  String twinWhy(String evidence, int window, String date, int confidence) {
+    return 'Why: $evidence in the last $window days, last on $date. Zad is $confidence% sure';
+  }
+
+  @override
+  String twinEvidenceUse(int count) {
+    return 'the stock went down $count times';
+  }
+
+  @override
+  String twinEvidenceRepurchase(int count) {
+    return 'an estimate from $count repeat purchases';
+  }
+
+  @override
+  String twinEvidenceWeekly(int count, int total) {
+    return '$count of $total shopping days fell on this day';
+  }
+
+  @override
+  String twinEvidenceSeason(int count) {
+    return 'this season ran above usual in $count years';
+  }
+
+  @override
+  String twinEvidenceCommitment(int count) {
+    return '$count payments about a month apart';
+  }
+
+  @override
+  String twinEvidenceTransport(int count) {
+    return 'this spend was recorded on $count days';
+  }
+
+  @override
+  String get twinWrongBody =>
+      'It will be hidden for 30 days. It may show again after that, and you can bring it back any time.';
+
+  @override
   String get sleepDiscloseTitle => 'Let Zad learn your sleep times?';
 
   @override

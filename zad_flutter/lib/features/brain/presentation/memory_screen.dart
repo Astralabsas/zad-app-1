@@ -133,12 +133,18 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     if (mounted) _say(failure?.message ?? 'اتمسحت خروجاتك');
   }
 
-  Future<void> _judge(Staple staple, {required bool right}) async {
+  /// "Right" or "wrong" on a staple or another trait; [wrongBody] is what
+  /// "wrong" asks before it hides it.
+  Future<void> _judge(
+    String id, {
+    required bool right,
+    required String wrongBody,
+  }) async {
     final l = context.l10n;
     if (!right) {
       final yes = await _confirm(
         title: l.staplesWrongTitle,
-        body: l.staplesWrongBody(staple.item),
+        body: wrongBody,
         yes: l.staplesWrongYes,
         art: ZadIconArt.trash,
       );
@@ -146,7 +152,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     }
     var saved = true;
     try {
-      await ref.read(staplesRemoteProvider).judge(staple.id, right: right);
+      await ref.read(staplesRemoteProvider).judge(id, right: right);
     } on Object catch (error) {
       debugPrint('staple verdict not saved: $error');
       saved = false;
@@ -163,7 +169,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         action: SnackBarAction(
           label: l.staplesUndo,
           onPressed: () {
-            if (mounted) unawaited(_restore(staple.id));
+            if (mounted) unawaited(_restore(id));
           },
         ),
       );
@@ -187,7 +193,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
 
   void _rereadStaples() => ref
     ..invalidate(staplesProvider)
-    ..invalidate(mutedStaplesProvider);
+    ..invalidate(mutedStaplesProvider)
+    ..invalidate(twinTraitsProvider)
+    ..invalidate(mutedTwinTraitsProvider);
 
   Future<void> _editProfile(CustomerProfile? current) async {
     final edited = await showProfileSheet(context, current);
@@ -256,7 +264,24 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 staples: ref.watch(staplesProvider),
                 muted: ref.watch(mutedStaplesProvider),
                 zone: zone,
-                onJudge: _judge,
+                onJudge: (s, {required right}) => _judge(
+                  s.id,
+                  right: right,
+                  wrongBody: context.l10n.staplesWrongBody(s.item),
+                ),
+                onRestore: _restore,
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              _TraitsCard(
+                traits: ref.watch(twinTraitsProvider),
+                muted: ref.watch(mutedTwinTraitsProvider),
+                currency: view.currency,
+                zone: zone,
+                onJudge: (t, {required right}) => _judge(
+                  t.id,
+                  right: right,
+                  wrongBody: context.l10n.twinWrongBody,
+                ),
                 onRestore: _restore,
               ),
               const SizedBox(height: ZadSpacing.xl),
@@ -590,29 +615,10 @@ class _StaplesCard extends StatelessWidget {
                   ),
                   style: quiet,
                 ),
-                Wrap(
-                  spacing: ZadSpacing.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    if (s.confirmed)
-                      Text(l.staplesConfirmed, style: quiet)
-                    else
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size(44, 44),
-                        ),
-                        onPressed: () => unawaited(onJudge(s, right: true)),
-                        child: Text(l.staplesRight),
-                      ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 44),
-                        foregroundColor: ZadColors.terracottaRust,
-                      ),
-                      onPressed: () => unawaited(onJudge(s, right: false)),
-                      child: Text(l.staplesWrong),
-                    ),
-                  ],
+                _Verdict(
+                  confirmed: s.confirmed,
+                  onJudge: ({required right}) =>
+                      unawaited(onJudge(s, right: right)),
                 ),
               ],
             ],
@@ -625,28 +631,224 @@ class _StaplesCard extends StatelessWidget {
             const SizedBox(height: ZadSpacing.md),
             Text(l.staplesMutedTitle, style: ZadType.labelLarge),
             for (final m in list)
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      l.staplesMutedLine(
-                        m.item,
-                        DateFormat(
-                          'd MMMM',
-                          context.dateLocale,
-                        ).format(tz.TZDateTime.from(m.until.toUtc(), zone)),
-                      ),
-                      style: quiet,
-                    ),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 44),
-                    ),
-                    onPressed: () => unawaited(onRestore(m.id)),
-                    child: Text(l.staplesRestore),
-                  ),
-                ],
+              _MutedRow(
+                label: m.item,
+                until: m.until,
+                zone: zone,
+                onRestore: () => unawaited(onRestore(m.id)),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Right" and "wrong" under one finding.
+class _Verdict extends StatelessWidget {
+  const new({required this.confirmed, required this.onJudge});
+
+  final bool confirmed;
+  final void Function({required bool right}) onJudge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Wrap(
+      spacing: ZadSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        if (confirmed)
+          Text(
+            l.staplesConfirmed,
+            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          )
+        else
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            onPressed: () => onJudge(right: true),
+            child: Text(l.staplesRight),
+          ),
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            foregroundColor: ZadColors.terracottaRust,
+          ),
+          onPressed: () => onJudge(right: false),
+          child: Text(l.staplesWrong),
+        ),
+      ],
+    );
+  }
+}
+
+/// One muted finding, with when it may return and "bring back".
+class _MutedRow extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.until,
+    required this.zone,
+    required this.onRestore,
+  });
+
+  final String label;
+  final DateTime until;
+  final tz.Location zone;
+  final VoidCallback onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            l.staplesMutedLine(
+              label,
+              DateFormat(
+                'd MMMM',
+                context.dateLocale,
+              ).format(tz.TZDateTime.from(until.toUtc(), zone)),
+            ),
+            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          ),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+          onPressed: onRestore,
+          child: Text(l.staplesRestore),
+        ),
+      ],
+    );
+  }
+}
+
+/// E33-2: the other things the server derived, each with why, and the same
+/// "right" or "wrong" as the staples.
+class _TraitsCard extends StatelessWidget {
+  const new({
+    required this.traits,
+    required this.muted,
+    required this.currency,
+    required this.zone,
+    required this.onJudge,
+    required this.onRestore,
+  });
+
+  final AsyncValue<List<TwinTrait>> traits;
+  final AsyncValue<List<MutedTrait>> muted;
+  final String? currency;
+  final tz.Location zone;
+  final Future<void> Function(TwinTrait trait, {required bool right}) onJudge;
+  final Future<void> Function(String id) onRestore;
+
+  /// What was found, in a sentence.
+  String _line(BuildContext context, String kind, Map<String, dynamic> v) {
+    final l = context.l10n;
+    return switch (kind) {
+      'consumption' => l.twinConsumption(
+        v['item'] as String,
+        '${_money((v['per_week'] as num).toDouble())} '
+                '${v['unit'] ?? ''}'
+            .trim(),
+      ),
+      'weekly_rhythm' => l.twinWeekly(_weekday(context, v)),
+      'season_rhythm' => l.twinSeason(
+        v['season'] as String,
+        (v['extra_pct'] as num).toInt(),
+      ),
+      'commitment' => l.twinCommitment(
+        v['name'] as String,
+        '${_money((v['amount'] as num).toDouble())} ${currency ?? ''}'.trim(),
+      ),
+      _ => l.twinTransport(
+        v['mode'] as String,
+        (v['per_month'] as num).toInt(),
+      ),
+    };
+  }
+
+  // 7 January 2024 was a Sunday, the server's weekday 0.
+  String _weekday(BuildContext context, Map<String, dynamic> v) => DateFormat(
+    'EEEE',
+    context.dateLocale,
+  ).format(DateTime(2024, 1, 7 + (v['weekday'] as num).toInt()));
+
+  String _why(BuildContext context, TwinTrait t) {
+    final l = context.l10n;
+    final evidence = switch (t.kind) {
+      'consumption' when t.value['from'] == 'use' => l.twinEvidenceUse(
+        t.evidence,
+      ),
+      'consumption' => l.twinEvidenceRepurchase(t.evidence),
+      'weekly_rhythm' => l.twinEvidenceWeekly(
+        t.evidence,
+        (t.value['days_total'] as num).toInt(),
+      ),
+      'season_rhythm' => l.twinEvidenceSeason(t.evidence),
+      'commitment' => l.twinEvidenceCommitment(t.evidence),
+      _ => l.twinEvidenceTransport(t.evidence),
+    };
+    return l.twinWhy(
+      evidence,
+      t.windowDays,
+      DateFormat(
+        t.kind == 'season_rhythm' ? 'MMMM y' : 'd MMMM',
+        context.dateLocale,
+      ).format(t.lastSeen),
+      t.confidencePct,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final quiet = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
+    return ZadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _CardHeader(
+            art: ZadIconArt.chart,
+            title: l.twinTitle,
+            subtitle: l.twinBody,
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          ...switch (traits) {
+            AsyncValue(hasError: true) => <Widget>[
+              Text(l.staplesFailed, style: quiet),
+            ],
+            AsyncValue(value: final List<TwinTrait> list) when list.isEmpty =>
+              <Widget>[Text(l.twinEmpty, style: quiet)],
+            AsyncValue(value: final List<TwinTrait> list) => <Widget>[
+              for (final t in list) ...<Widget>[
+                Text(
+                  _line(context, t.kind, t.value),
+                  style: ZadType.bodyMedium,
+                ),
+                const SizedBox(height: ZadSpacing.xs),
+                Text(_why(context, t), style: quiet),
+                _Verdict(
+                  confirmed: t.confirmed,
+                  onJudge: ({required right}) =>
+                      unawaited(onJudge(t, right: right)),
+                ),
+              ],
+            ],
+            _ => const <Widget>[LinearProgressIndicator()],
+          },
+          if (muted.hasError && !traits.hasError)
+            Text(l.staplesFailed, style: quiet),
+          if (muted.value case final List<MutedTrait> list
+              when list.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            Text(l.staplesMutedTitle, style: ZadType.labelLarge),
+            for (final m in list)
+              _MutedRow(
+                label: _line(context, m.kind, m.value),
+                until: m.until,
+                zone: zone,
+                onRestore: () => unawaited(onRestore(m.id)),
               ),
           ],
         ],
