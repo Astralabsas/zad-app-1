@@ -9972,4 +9972,78 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyChatSosAckFailed => 'Couldn\'t record that. Try again.';
+
+  @override
+  String get familyLinksTitle => 'Linked homes';
+
+  @override
+  String get familyLinksNote =>
+      'Linking opens no data: your home sees nothing of theirs, and they see nothing of yours.';
+
+  @override
+  String get familyLinksCreate => 'Create a link code';
+
+  @override
+  String get familyLinksEnter => 'I have a link code';
+
+  @override
+  String get familyLinksCodeLabel => 'Link code';
+
+  @override
+  String get familyLinksLink => 'Link the two homes';
+
+  @override
+  String get familyLinksOtherHome => 'A linked home';
+
+  @override
+  String familyLinksWithName(String name) {
+    return '$name\'s home';
+  }
+
+  @override
+  String get familyLinksWaiting =>
+      'Waiting for the other home. The code works once, for 7 days.';
+
+  @override
+  String get familyLinksCopy => 'Copy the code';
+
+  @override
+  String get familyLinksCopied => 'Code copied';
+
+  @override
+  String get familyLinksUnlink => 'Unlink';
+
+  @override
+  String get familyLinksDropCode => 'Cancel the code';
+
+  @override
+  String get familyLinksUnlinkAsk => 'Unlink from this home?';
+
+  @override
+  String get familyLinksInvalidCode => 'That code isn\'t right.';
+
+  @override
+  String get familyLinksUsedCode =>
+      'That code was already used or cancelled. Ask for a new one.';
+
+  @override
+  String get familyLinksExpiredCode =>
+      'That code has expired. Ask for a new one.';
+
+  @override
+  String get familyLinksSelf =>
+      'That\'s your own home\'s code. Send it to the other home.';
+
+  @override
+  String get familyLinksAlready => 'These two homes are already linked.';
+
+  @override
+  String get familyLinksTooMany => 'Too many tries. Try again later.';
+
+  @override
+  String get familyLinksTooManyCodes =>
+      'Too many codes are waiting. Cancel one first.';
+
+  @override
+  String get familyLinksFailed => 'That didn\'t go through. Try again.';
 }
