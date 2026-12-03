@@ -44,6 +44,10 @@ related:
 - Sonnet: المحاكي في GitHub Actions (آخر ٥ تشغيلات واقعة) ومراجعة الشاشات (12، 13، 19، 30). فرع `fix/emulator-check`، worktree `emulator`.
 - Haiku ١: جرد 24 و26. Haiku ٢: جرد 8 و18. قراية بس، وبعدهم يتبنوا بالترتيب ده.
 
+**نتيجة جرد 24 و26 (جاهزة للبناء):**
+- 24: البوابة `_shared/commissionLinks.ts` (`commissionUrl`, `sanitizeCommerceText`). مش بيعدّي منها: ملخصات الأدوات في `zad-telegram-bot/index.ts` (~1621، 1675–1694، 1839، 1932، 2021)، و`click_url` بتاع DCM (`sync-dcm-offers`, `get-user-deals`)، وفتح الخام في `home_shein_strip.dart:119` و`home_deals_carousel.dart:543`.
+- 26: `rescue_plan_card.dart` مفيهوش `AdOrPremiumActions`. و`zad_ad_reward_grant` مابيتأكدش من الباقة على السيرفر (على التطبيق بس).
+
 **قفل الخطة:** البند مايبقاش ✅ غير لما يتبني ويتأكد. ترتيب الكود الناقص: 18، 24، 26، 8، وبعدهم 4، 6، 7.1، 10، 14، 15، 16، 17، 22، 23. و3 و27 و28 محتاجين موبايل المالك.
 
 **اللي بعد كده:** اقفل 45 (توافق Play)، وبعده مشاركة الإشعارات (40)، ودمج المنتجات (41)، وعرض الدقة والترندات (42)، وباقي E33 (7.x).
