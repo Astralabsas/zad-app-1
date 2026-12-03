@@ -1,25 +1,23 @@
-// Opens the screens the owner reviews by eye — the welcome, then الرئيسية،
-// فلوسي، بيتي، عيلتي — on a real Android emulator and screenshots each.
+// Walks the app's screens on a real Android emulator (test/support/screen_tour.dart).
 // Runs only in .github/workflows/emulator-visual-check.yml (cloud); never
-// build or run an emulator in the codespace. No server: same offline world as
-// test/app/shell_walkthrough_test.dart.
+// build or run an emulator in the codespace. No server.
+//
+// Pictures are taken by the host, not the app: each «ZADSHOT|name» line asks
+// .github/scripts/visual_check.sh for an `adb screencap`, so what was already
+// photographed survives an emulator that dies half way.
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
-import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/wiring/zad_wiring.dart';
-import 'package:zad/app/zad_shell.dart';
-import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 
+import '../test/support/screen_tour.dart';
 import '../test/support/shell_harness.dart';
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   final harness = ShellHarness();
 
   setUpAll(() async {
@@ -27,55 +25,21 @@ void main() {
     wireZad();
     tz_data.initializeTimeZones();
     await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
     await harness.open();
   });
 
-  Future<void> shot(WidgetTester tester, String name) async {
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 150));
+  testWidgets('every screen, photographed', (tester) async {
+    final tour = ScreenTour(tester, harness, (name) async {
+      debugPrintSynchronously('ZADSHOT|$name');
+      // The host needs the frame to stay while it captures.
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+    });
+    await tour.run();
+    debugPrintSynchronously('ZADVISITED|${tour.visited.join(',')}');
+    for (final finding in tour.findings) {
+      debugPrintSynchronously('ZADFINDING|$finding');
     }
-    await binding.takeScreenshot(name);
-  }
-
-  Widget app(ProviderContainer container, Widget home) =>
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: ZadTheme.light(),
-          locale: const Locale('ar'),
-          home: Directionality(textDirection: TextDirection.rtl, child: home),
-        ),
-      );
-
-  testWidgets('welcome, الرئيسية، فلوسي، بيتي، عيلتي', (tester) async {
-    await binding.convertFlutterSurfaceToImage();
-
-    final container = harness.container('user-1');
-    addTearDown(container.dispose);
-
-    // The welcome: what a phone that has never seen Zad is shown first.
-    await tester.pumpWidget(app(container, const IntroScreen()));
-    await shot(tester, '00_welcome');
-    for (var page = 1; page <= 3; page++) {
-      final next = find.byType(FilledButton);
-      if (next.evaluate().isEmpty) break;
-      await tester.tap(next.first, warnIfMissed: false);
-      await shot(tester, '0${page}_welcome_page_$page');
-    }
-
-    await tester.pumpWidget(app(container, const ZadShell()));
-    await shot(tester, '10_home');
-
-    ZadBottomNavBar bar() =>
-        tester.widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar));
-    var n = 11;
-    for (final (tab, name) in <(ZadNavDestination, String)>[
-      (ZadNavDestination.money, 'money'),
-      (ZadNavDestination.inventory, 'inventory'),
-      (ZadNavDestination.family, 'family'),
-    ]) {
-      bar().onNavigate(tab);
-      await shot(tester, '${n++}_$name');
-    }
-  });
+    expect(tour.findings, isEmpty, reason: tour.findings.join('\n'));
+  }, timeout: const Timeout(Duration(minutes: 25)));
 }
