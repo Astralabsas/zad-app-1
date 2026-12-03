@@ -2,8 +2,10 @@ name: Emulator visual check
 
 # Cloud only. The codespace never builds an APK or runs an emulator (32 GB disk);
 # this is where that happens. Manual: Actions → Emulator visual check → Run workflow.
-# Output: a screenshot of every screen the tour visits (screenshots), the logcat and
-# the findings (diagnostics) + the debug APK.
+# First the customer journeys (zad_flutter/test/support/journeys.dart: tap, type,
+# check; ZADJOURNEY lines in diagnostics), then the screen tour.
+# Output: a screenshot of every journey step and every screen the tour visits
+# (screenshots), the logcat and the findings (diagnostics) + the debug APK.
 on:
   workflow_dispatch:
 
@@ -84,7 +86,9 @@ jobs:
           path: zad_flutter/diag/
           if-no-files-found: warn
 
+      # A failed journey or screen must not cost the APK.
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: app-debug-apk
           path: zad_flutter/build/app/outputs/flutter-apk/app-debug.apk

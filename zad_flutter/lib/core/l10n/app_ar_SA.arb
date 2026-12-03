@@ -1069,6 +1069,18 @@
   "fourthWallSpendLogged1": "شفتك وأنت تسجل، كذا الحساب مضبوط.",
   "fourthWallSpendLogged2": "انسجلت قدامي، كفو.",
   "fourthWallSpendLogged3": "كل ما تسجل أفهم بيتك أكثر.",
+  "fourthWallGameInvite1": "تجي نلعب سوا؟ اضغط هنا.",
+  "@fourthWallGameInvite1": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 1."
+  },
+  "fourthWallGameInvite2": "أنا فاضي وأنتظرك في لعبة، اضغط هنا.",
+  "@fourthWallGameInvite2": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 2."
+  },
+  "fourthWallGameInvite3": "عندي لعبة حلوة، تلعب معي؟ اضغط هنا.",
+  "@fourthWallGameInvite3": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 3."
+  },
   "fourthWallPaywall1": "أشوفك تطالع الأسعار، خذ وقتك.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",
@@ -1287,7 +1299,6 @@
   "familyStockOut": "خلصت",
   "familyStockExpiring": "تنتهي خلال أسبوع",
   "familyStockLowListTitle": "الأقرب للخلاص",
-  "familyStockByMember": "عند من",
   "familyStockEmpty": "المخزون فاضي حالياً. أول ما أحد في البيت يضيف صنفاً بتلقاه هنا.",
   "remoteMemberTitle": "من بعيد",
   "remoteBadge": "بعيد",
@@ -1301,7 +1312,6 @@
   "remoteSpendingTitle": "صرفه آخر ٣٠ يوم",
   "remoteLockedMedicines": "أدويته تحتاج موافقته قبل ما تظهر لك.",
   "remoteLockedSpending": "صرفه يحتاج موافقته قبل ما يظهر لك.",
-  "familyStockMemberLine": "{items} صنف، منها {low} قاربت تخلص",
   "familyStockLowItem": "{name}: باقي {qty}",
   "remoteMedicinesLine": "{active} دوا شغّال، {missed} جرعة فاتت هذا الأسبوع",
   "remoteMedicinesLowLine": "{count} دوا قارب على الخلاص",

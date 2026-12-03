@@ -134,6 +134,17 @@ void main() {
     expect(w.lineFor(FourthWallEvent.paywall, l10n: l10n), isNull);
   });
 
+  test('the game invite never speaks in the quiet hours', () {
+    for (var hour = 0; hour < 24; hour++) {
+      final line = make().lineFor(
+        FourthWallEvent.gameInvite,
+        l10n: l10n,
+        hour: hour,
+      );
+      expect(line == null, hour < 7 || hour >= 23, reason: '$hour');
+    }
+  });
+
   test('no line carries an emoji', () {
     final emoji = RegExp(
       r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]',
@@ -147,7 +158,8 @@ void main() {
           name: 'زادو',
           count: 9,
           away: const Duration(hours: 10),
-          hour: 2,
+          // The invite is silent at night.
+          hour: e == FourthWallEvent.gameInvite ? 12 : 2,
         );
         expect(line, isNotNull);
         expect(line, isNot(matches(emoji)));

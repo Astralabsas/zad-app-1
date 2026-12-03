@@ -196,6 +196,12 @@ class Medicine {
     return remaining <= (perDay * units).ceil();
   }
 
+  /// What the pharmacy page and the brain map count as «قرب يخلص»: out, about
+  /// to run out, or five days of supply or less — not a finished course.
+  bool get needsRestock =>
+      !isFinishedCourse &&
+      (isOutOfStock || isRunningOut || (daysOfSupplyLeft ?? 99) <= 5);
+
   /// A copy with the given fields replaced.
   Medicine copyWith({
     String? name,

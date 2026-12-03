@@ -94,6 +94,20 @@ void main() {
 
     expect(find.text('زاد لسه بيتعلم عنك'), findsOneWidget);
     expect(find.text('الكل'), findsNothing);
+    // Nothing drawn, so the eyebrow counts nothing, not the budget hub.
+    expect(find.text('لسه مفيش عناصر'), findsOneWidget);
+    expect(find.text('1 عنصر متصل'), findsNothing);
+  });
+
+  testWidgets('a ceiling with nothing committed has no stability index', (
+    tester,
+  ) async {
+    await pump(tester, const MapInputs(limit: 1000, available: 1000));
+
+    expect(find.text('مؤشر الثبات'), findsOneWidget);
+    expect(find.text('100%'), findsNothing);
+    expect(find.text('مستقر'), findsNothing);
+    expect(find.text('—'), findsNWidgets(2));
   });
 
   testWidgets('a chip dims the areas it does not touch', (tester) async {

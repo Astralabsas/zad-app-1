@@ -14,6 +14,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_world.dart';
@@ -232,6 +233,42 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   }, skip: !shoot);
+
+  testWidgets('360dp: فلوسي has no camera of its own; pushed, it keeps one', (
+    tester,
+  ) async {
+    await _phone(tester);
+    final overrides = <Override>[
+      budgetControllerProvider.overrideWith(_Budget.new),
+      settingsControllerProvider.overrideWith(_Settings.new),
+      categoryBudgetsProvider.overrideWith(_Ceilings.new),
+      obligationsControllerProvider.overrideWith(_Obligations.new),
+      subscriptionsControllerProvider.overrideWith(_Subs.new),
+      modesControllerProvider.overrideWith(QuietModes.new),
+      localStoreProvider.overrideWithValue(store),
+      supabaseClientProvider.overrideWithValue(quietSupabase),
+      transactionsControllerProvider.overrideWith(
+        () => _Txns(const <ZadTransaction>[]),
+      ),
+    ];
+    const world = Scaffold(body: BudgetWorld(showBack: false));
+    await tester.pumpWidget(_app(world, overrides));
+    await tester.pump(const Duration(milliseconds: 900));
+    // As a tab the shell's bar holds the camera.
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byIcon(ZadIcons.scan), findsNothing);
+    // The list runs to the bottom: no reserved strip over the bar.
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 800);
+
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push<void>(MaterialPageRoute<void>(builder: (_) => world));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(find.byIcon(ZadIcons.scan), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('screenshot: the budget world', (tester) async {
     await _phone(tester);

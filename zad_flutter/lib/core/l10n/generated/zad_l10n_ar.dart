@@ -8266,6 +8266,15 @@ class ZadL10nAr extends ZadL10n {
   String get fourthWallSpendLogged3 => 'كل ما تسجل بفهم بيتك أكتر.';
 
   @override
+  String get fourthWallGameInvite1 => 'تيجي نلعب دور سوا؟ دوس هنا.';
+
+  @override
+  String get fourthWallGameInvite2 => 'أنا فاضي ومستنيك في لعبة، دوس هنا.';
+
+  @override
+  String get fourthWallGameInvite3 => 'عندي لعبة حلوة، تلعب معايا؟ دوس هنا.';
+
+  @override
   String fourthWallPaywall1(String name) {
     return 'أنا شايفك بتبص على الأسعار، خد وقتك.';
   }
@@ -9587,9 +9596,6 @@ class ZadL10nAr extends ZadL10n {
   String get familyStockLowListTitle => 'الأقرب للخلاص';
 
   @override
-  String get familyStockByMember => 'عند مين';
-
-  @override
   String get familyStockEmpty =>
       'المخزن لسه فاضي. أول ما حد في البيت يضيف صنف هتلاقيه هنا.';
 
@@ -9628,11 +9634,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get remoteLockedSpending => 'صرفه محتاج موافقته قبل ما يظهر ليك.';
-
-  @override
-  String familyStockMemberLine(int items, int low) {
-    return '$items صنف، منها $low قربت تخلص';
-  }
 
   @override
   String familyStockLowItem(String name, int qty) {
@@ -13677,6 +13678,15 @@ class ZadL10nArSa extends ZadL10nAr {
   String get fourthWallSpendLogged3 => 'كل ما تسجل أفهم بيتك أكثر.';
 
   @override
+  String get fourthWallGameInvite1 => 'تجي نلعب سوا؟ اضغط هنا.';
+
+  @override
+  String get fourthWallGameInvite2 => 'أنا فاضي وأنتظرك في لعبة، اضغط هنا.';
+
+  @override
+  String get fourthWallGameInvite3 => 'عندي لعبة حلوة، تلعب معي؟ اضغط هنا.';
+
+  @override
   String fourthWallPaywall1(String name) {
     return 'أشوفك تطالع الأسعار، خذ وقتك.';
   }
@@ -14321,9 +14331,6 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyStockLowListTitle => 'الأقرب للخلاص';
 
   @override
-  String get familyStockByMember => 'عند من';
-
-  @override
   String get familyStockEmpty =>
       'المخزون فاضي حالياً. أول ما أحد في البيت يضيف صنفاً بتلقاه هنا.';
 
@@ -14362,11 +14369,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get remoteLockedSpending => 'صرفه يحتاج موافقته قبل ما يظهر لك.';
-
-  @override
-  String familyStockMemberLine(int items, int low) {
-    return '$items صنف، منها $low قاربت تخلص';
-  }
 
   @override
   String familyStockLowItem(String name, int qty) {

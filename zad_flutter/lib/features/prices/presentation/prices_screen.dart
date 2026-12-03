@@ -471,7 +471,7 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   : CompanionState.idle,
             ),
             onRefresh: controller.refresh,
-            dockHeight: 80,
+            floatClearance: 80,
             overlay: report,
             slivers: <Widget>[
               SliverPadding(

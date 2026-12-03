@@ -40,6 +40,7 @@ import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
 /// Opens [member]'s profile as a page.

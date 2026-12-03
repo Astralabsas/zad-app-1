@@ -12,6 +12,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
@@ -181,6 +182,51 @@ ChefSuggestions _chefAnswer(DateTime at) => ChefSuggestions(
   ],
 );
 
+/// The tour's family roster, as the server's door would answer it. Also the
+/// journeys' (test/support/journeys.dart).
+Override tourRosterOverride(ShellHarness harness) => worldRpcProvider
+    .overrideWithValue((fn, params) async => _fakeRoster(harness.now));
+
+/// The tour's family of two, with their scores.
+List<Override> get tourFamilyOverrides => <Override>[
+  familyControllerProvider.overrideWith(
+    () => _Family(
+      const FamilyView(status: InFamily(_fakeFamily), userId: 'user-1'),
+    ),
+  ),
+  familyLifeControllerProvider.overrideWith(_Life.new),
+  familyMemberScoresProvider.overrideWith((_) async => _fakeScores),
+];
+
+/// The tour's one chef answer, already on the page.
+Override tourChefOverride(ShellHarness harness) =>
+    recipesControllerProvider.overrideWith(
+      () => _Chef(RecipesView(suggestions: _chefAnswer(harness.now))),
+    );
+
+/// The app's frame around [home], Arabic.
+Widget tourApp(ProviderContainer container, Widget home) =>
+    UncontrolledProviderScope(
+      container: container,
+      child: RepaintBoundary(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+          localizationsDelegates: const <LocalizationsDelegate<Object>>[
+            ZadL10n.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) =>
+              SeasonWash(child: child ?? const SizedBox.shrink()),
+          home: home,
+        ),
+      ),
+    );
+
 /// Walks the screens, handing each one to [capture] under an ASCII name.
 class ScreenTour {
   /// [capture] saves what is on screen now.
@@ -335,54 +381,20 @@ class ScreenTour {
     }
   }
 
-  Widget _app(ProviderContainer container, Widget home) =>
-      UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: ZadTheme.light(),
-            locale: const Locale('ar'),
-            supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-            localizationsDelegates: const <LocalizationsDelegate<Object>>[
-              ZadL10n.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            builder: (context, child) =>
-                SeasonWash(child: child ?? const SizedBox.shrink()),
-            home: home,
-          ),
-        ),
-      );
-
   /// The whole walk; [familyOnly] skips to the family pages (widget test).
   Future<void> run({bool familyOnly = false}) async {
     final root = harness.container(
       'user-1',
-      extra: [
-        worldRpcProvider.overrideWithValue(
-          (fn, params) async => _fakeRoster(harness.now),
-        ),
-      ],
+      extra: [tourRosterOverride(harness)],
     );
     // The family, pantry and chef sit on a child: the harness already
     // overrides some of them on the root.
     final container = ProviderContainer(
       parent: root,
       overrides: [
-        familyControllerProvider.overrideWith(
-          () => _Family(
-            const FamilyView(status: InFamily(_fakeFamily), userId: 'user-1'),
-          ),
-        ),
-        familyLifeControllerProvider.overrideWith(_Life.new),
-        familyMemberScoresProvider.overrideWith((_) async => _fakeScores),
+        ...tourFamilyOverrides,
         pantryControllerProvider.overrideWith(() => _Kitchen(_pantry)),
-        recipesControllerProvider.overrideWith(
-          () => _Chef(RecipesView(suggestions: _chefAnswer(harness.now))),
-        ),
+        tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),
       ],
@@ -391,7 +403,7 @@ class ScreenTour {
     FlutterError.onError = _onError;
     try {
       if (familyOnly) {
-        await tester.pumpWidget(_app(container, const ZadShell()));
+        await tester.pumpWidget(tourApp(container, const ZadShell()));
         await _settle();
         await _dismissOverlays();
       } else {
@@ -413,7 +425,7 @@ class ScreenTour {
   Future<void> _welcome(ProviderContainer container) async {
     _step = 'welcome';
     visited.add('welcome');
-    await tester.pumpWidget(_app(container, const IntroScreen()));
+    await tester.pumpWidget(tourApp(container, const IntroScreen()));
     await _shot('welcome_1');
     for (var page = 2; page <= 4; page++) {
       final next = find.byType(ZadPrimaryButton);
@@ -428,7 +440,7 @@ class ScreenTour {
 
   Future<void> _tabs(ProviderContainer container) async {
     _step = 'first_run';
-    await tester.pumpWidget(_app(container, const ZadShell()));
+    await tester.pumpWidget(tourApp(container, const ZadShell()));
     await _settle();
     await _shot('first_run');
     await _dismissOverlays();

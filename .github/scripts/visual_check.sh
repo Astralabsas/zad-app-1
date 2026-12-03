@@ -22,7 +22,7 @@ flutter drive \
   --target=integration_test/visual_check_test.dart
 code=$?
 echo "flutter drive exit=$code"
-grep -ao 'ZAD\(VISITED\|FINDING\)|.*' diag/logcat.txt > diag/findings.txt || true
+grep -ao 'ZAD\(VISITED\|FINDING\|JOURNEY\)|.*' diag/logcat.txt > diag/findings.txt || true
 cat diag/findings.txt
 echo "screenshots: $(ls screenshots | wc -l)"
 pgrep -af qemu-system > /dev/null || echo "emulator process is gone"
