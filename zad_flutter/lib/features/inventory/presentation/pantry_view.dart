@@ -29,6 +29,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/inventory/domain/pantry_categories.dart';
 import 'package:zad/features/inventory/presentation/pantry_starter_card.dart';
 import 'package:zad/features/inventory/presentation/pantry_world_scene.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/brain/domain/guard_reason_label.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -556,6 +557,9 @@ class _PantryViewState extends ConsumerState<PantryView> {
                   expiring: expiring.length,
                   ok: math.max(0, all.length - attention.length),
                 ),
+                // After the group of items, with the legend and clear space
+                // between it and the − / + buttons.
+                const ZadNativeAd(gap: ZadSpacing.lg),
               ],
             ),
           ),

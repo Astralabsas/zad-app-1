@@ -23,12 +23,6 @@ enum InterstitialBreak {
   /// An expense or income was saved and its sheet closed.
   saved,
 
-  /// An AI request was sent and Zad is working; the full-screen ad covers
-  /// the wait (owner 15/11). Paced by InterstitialPacer like every break —
-  /// 3 min gap, 6 per hour — never every request; AdMob forbids an
-  /// interstitial after every action.
-  aiWait,
-
   /// A scanned receipt was saved (owner 11/11: an ad with every scan).
   scanSaved,
 
@@ -171,7 +165,7 @@ final interstitialsProvider = Provider<Interstitials>((ref) {
 /// Warms the interstitial when a full screen opens. Closing a screen is not
 /// an ad break any more (owner 15/11): an ad after back felt like a
 /// punishment for moving around the app, and AdMob forbids an interstitial
-/// after every action. The breaks are a save, a scan and a long AI wait.
+/// after every action. The breaks are the [InterstitialBreak] values.
 class InterstitialRouteObserver extends NavigatorObserver {
   /// Creates it.
   new(this._interstitials);

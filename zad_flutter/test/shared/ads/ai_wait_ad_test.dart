@@ -1,7 +1,6 @@
-// Owner 15/11 (approved plan): a quick answer shows no ad, a slow one shows
-// the native ad, a long one also reports one aiWait break (the pacer decides
-// the full-screen ad) — never on a rebuild, and nothing at all when ads are
-// not allowed (kids mode, paid plan).
+// Owner 15/11: a quick answer shows no ad, a slow one shows the native ad.
+// A wait never opens a full-screen ad, however long (policy), and nothing at
+// all shows when ads are not allowed (kids mode, paid plan).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +43,7 @@ class _Breaks implements Interstitials {
 
 void main() {
   late _Breaks breaks;
+  late _FakeAds fake;
 
   Future<void> mount(
     WidgetTester tester, {
@@ -55,7 +55,7 @@ void main() {
         overrides: [
           adsAllowedProvider.overrideWithValue(allowed),
           interstitialsProvider.overrideWithValue(breaks),
-          interstitialAdsProvider.overrideWithValue(_FakeAds()),
+          interstitialAdsProvider.overrideWithValue(fake),
         ],
         child: MaterialApp(home: Scaffold(body: child)),
       ),
@@ -63,7 +63,10 @@ void main() {
     await tester.pump();
   }
 
-  setUp(() => breaks = _Breaks());
+  setUp(() {
+    breaks = _Breaks();
+    fake = _FakeAds();
+  });
 
   testWidgets('a quick answer shows no ad and reports no break', (
     tester,
@@ -78,9 +81,7 @@ void main() {
     expect(breaks.kinds, isEmpty);
   });
 
-  testWidgets('a slow wait draws the ad but reports no break yet', (
-    tester,
-  ) async {
+  testWidgets('a slow wait draws the ad', (tester) async {
     await mount(tester, allowed: true);
     final ad = find.byWidgetPredicate(
       (w) => w is ZadNativeAd || w is ZadInlineAd,
@@ -89,32 +90,20 @@ void main() {
     await tester.pump(ZadAiWaitAd.nativeAfter);
     // Google's test native unit in debug; the inline banner if it fails.
     expect(ad, findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    expect(breaks.kinds, isEmpty);
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('a long wait opens no full-screen ad', (tester) async {
+    await mount(tester, allowed: true);
+    await tester.pump(const Duration(seconds: 60));
     expect(breaks.kinds, isEmpty);
+    expect(fake.shown, 0);
+    await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a long wait reports exactly one aiWait break', (tester) async {
-    await mount(tester, allowed: true);
-    await tester.pump(ZadAiWaitAd.fullScreenAfter);
-    expect(breaks.kinds, <InterstitialBreak>[InterstitialBreak.aiWait]);
-  });
-
-  testWidgets('rebuilds do not report again', (tester) async {
-    await mount(tester, allowed: true);
-    await mount(tester, allowed: true);
-    await tester.pump(ZadAiWaitAd.fullScreenAfter);
-    await tester.pump(const Duration(seconds: 20));
-    expect(breaks.kinds, hasLength(1));
-  });
-
-  testWidgets('nothing is reported or drawn when ads are not allowed', (
-    tester,
-  ) async {
+  testWidgets('nothing is drawn when ads are not allowed', (tester) async {
     await mount(tester, allowed: false);
-    await tester.pump(ZadAiWaitAd.fullScreenAfter);
+    await tester.pump(const Duration(seconds: 10));
     expect(breaks.kinds, isEmpty);
     expect(tester.getSize(find.byType(ZadAiWaitAd)), Size.zero);
   });
