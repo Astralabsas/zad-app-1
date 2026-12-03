@@ -342,8 +342,10 @@ Future<void> _medicine(_Journey j, ProviderContainer container) async {
   await j.step('open add medicine', () async {
     await j.tap(find.byTooltip(l.phAdd), 'the add medicine button');
   });
-  await j.step('type only the name', () async {
+  // The quantity starts empty: nothing is invented for the customer.
+  await j.step('type the name and the quantity', () async {
     await j.type(j.field(l.phFieldName), name, 'the medicine name field');
+    await j.type(j.field(l.phFieldQty), '20', 'the quantity field');
   });
   await j.step('save', () async {
     await j.tap(find.widgetWithText(FilledButton, l.phSave), 'save');
