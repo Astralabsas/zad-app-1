@@ -16337,6 +16337,138 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مقدرتش أسجّل التأكيد. جرّب تاني.'**
   String get familyChatSosAckFailed;
+
+  /// No description provided for @familyLinksTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيوت مربوطة'**
+  String get familyLinksTitle;
+
+  /// No description provided for @familyLinksNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.'**
+  String get familyLinksNote;
+
+  /// No description provided for @familyLinksCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود ربط'**
+  String get familyLinksCreate;
+
+  /// No description provided for @familyLinksEnter.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي كود ربط'**
+  String get familyLinksEnter;
+
+  /// No description provided for @familyLinksCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الربط'**
+  String get familyLinksCodeLabel;
+
+  /// No description provided for @familyLinksLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط البيتين'**
+  String get familyLinksLink;
+
+  /// No description provided for @familyLinksOtherHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت مربوط'**
+  String get familyLinksOtherHome;
+
+  /// No description provided for @familyLinksWithName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت {name}'**
+  String familyLinksWithName(String name);
+
+  /// No description provided for @familyLinksWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني البيت التاني — الكود صالح ٧ أيام ولمرة واحدة'**
+  String get familyLinksWaiting;
+
+  /// No description provided for @familyLinksCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ الكود'**
+  String get familyLinksCopy;
+
+  /// No description provided for @familyLinksCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود اتنسخ'**
+  String get familyLinksCopied;
+
+  /// No description provided for @familyLinksUnlink.
+  ///
+  /// In ar, this message translates to:
+  /// **'فك الربط'**
+  String get familyLinksUnlink;
+
+  /// No description provided for @familyLinksDropCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي الكود'**
+  String get familyLinksDropCode;
+
+  /// No description provided for @familyLinksUnlinkAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفك الربط مع البيت ده؟'**
+  String get familyLinksUnlinkAsk;
+
+  /// No description provided for @familyLinksInvalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده مش صحيح.'**
+  String get familyLinksInvalidCode;
+
+  /// No description provided for @familyLinksUsedCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده اتستعمل أو اتلغى. اطلبوا كود جديد.'**
+  String get familyLinksUsedCode;
+
+  /// No description provided for @familyLinksExpiredCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده انتهى. اطلبوا كود جديد.'**
+  String get familyLinksExpiredCode;
+
+  /// No description provided for @familyLinksSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده كود بيتكم. ابعتوه للبيت التاني.'**
+  String get familyLinksSelf;
+
+  /// No description provided for @familyLinksAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيتين مربوطين خلاص.'**
+  String get familyLinksAlready;
+
+  /// No description provided for @familyLinksTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كتير. جربوا بعد شوية.'**
+  String get familyLinksTooMany;
+
+  /// No description provided for @familyLinksTooManyCodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه أكواد كتير مستنية. الغوا واحد الأول.'**
+  String get familyLinksTooManyCodes;
+
+  /// No description provided for @familyLinksFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتمتش. جرّبوا تاني.'**
+  String get familyLinksFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

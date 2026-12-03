@@ -9815,6 +9815,78 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyChatSosAckFailed => 'مقدرتش أسجّل التأكيد. جرّب تاني.';
+
+  @override
+  String get familyLinksTitle => 'بيوت مربوطة';
+
+  @override
+  String get familyLinksNote =>
+      'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.';
+
+  @override
+  String get familyLinksCreate => 'اعمل كود ربط';
+
+  @override
+  String get familyLinksEnter => 'عندي كود ربط';
+
+  @override
+  String get familyLinksCodeLabel => 'كود الربط';
+
+  @override
+  String get familyLinksLink => 'اربط البيتين';
+
+  @override
+  String get familyLinksOtherHome => 'بيت مربوط';
+
+  @override
+  String familyLinksWithName(String name) {
+    return 'بيت $name';
+  }
+
+  @override
+  String get familyLinksWaiting =>
+      'مستني البيت التاني — الكود صالح ٧ أيام ولمرة واحدة';
+
+  @override
+  String get familyLinksCopy => 'انسخ الكود';
+
+  @override
+  String get familyLinksCopied => 'الكود اتنسخ';
+
+  @override
+  String get familyLinksUnlink => 'فك الربط';
+
+  @override
+  String get familyLinksDropCode => 'الغي الكود';
+
+  @override
+  String get familyLinksUnlinkAsk => 'تفك الربط مع البيت ده؟';
+
+  @override
+  String get familyLinksInvalidCode => 'الكود ده مش صحيح.';
+
+  @override
+  String get familyLinksUsedCode =>
+      'الكود ده اتستعمل أو اتلغى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksExpiredCode => 'الكود ده انتهى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksSelf => 'ده كود بيتكم. ابعتوه للبيت التاني.';
+
+  @override
+  String get familyLinksAlready => 'البيتين مربوطين خلاص.';
+
+  @override
+  String get familyLinksTooMany => 'محاولات كتير. جربوا بعد شوية.';
+
+  @override
+  String get familyLinksTooManyCodes =>
+      'فيه أكواد كتير مستنية. الغوا واحد الأول.';
+
+  @override
+  String get familyLinksFailed => 'ماتمتش. جرّبوا تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
