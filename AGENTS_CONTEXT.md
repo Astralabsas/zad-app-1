@@ -62,6 +62,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 - السقالة (`supabase/sql/tests/*_scaffold.sql`) بتعيد شكل الجداول **زي الحي**: اقرا `information_schema` و`pg_constraint` بـSELECT بس.
 - Mutation check: التست الجديد لازم يوقع لو الميجريشن بتاعته اتشالت.
 - Flutter: `flutter analyze` (لازم «No issues found!») و`flutter test`. **ممنوع `flutter build` والمحاكي والـSDK داخل الكودسبيس** (المساحة): البناء والسكرين شوتس في `emulator-visual-check.yml` بالسحابة. اقرا `EXIT=` الحقيقي، مش آخر سطر في `| tail`.
+- رحلات العميل (ضغط وكتابة وتأكيد النتيجة): `zad_flutter/test/support/journeys.dart`. محلياً `flutter test test/app/journeys_test.dart`، ونفسها بتتصوّر على المحاكي في `emulator-visual-check.yml` (سطور `ZADJOURNEY` في artifact الـdiagnostics).
 
 ## قواعد مابتتكسرش
 
