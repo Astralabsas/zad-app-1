@@ -440,9 +440,9 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           state: waiting ? CompanionState.alert : CompanionState.happy,
         ),
         onRefresh: _refresh,
-        // The emergency call is always one tap away, in its own strip at the
-        // bottom: floating at the top it covered the title and the cards.
-        dockHeight: 64,
+        // The emergency call is always one tap away, at the bottom corner:
+        // floating at the top it covered the title.
+        floatClearance: 64,
         overlay: PositionedDirectional(
           end: ZadSpacing.gutter,
           bottom: ZadSpacing.sm,

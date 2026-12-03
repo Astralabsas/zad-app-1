@@ -78,8 +78,7 @@ class ZadTopHeader extends StatelessWidget {
   /// The screen's title.
   final String title;
 
-  /// رفيق زاد, perched at the end of the title line on the header's rule
-  /// (Home only).
+  /// رفيق زاد, docked at the end of the title line (Home only).
   final Widget? pet;
 
   /// The attempts balance (`AttemptsChip`), before the avatar. Shown on
@@ -286,7 +285,7 @@ class _Folded extends StatelessWidget {
   }
 }
 
-/// The 26sp title on its own line, and the companion on the rule.
+/// The 26sp title on its own line, and the companion at its end.
 class _LargeTitle extends StatelessWidget {
   const new({required this.title, this.pet});
 
@@ -315,9 +314,9 @@ class _LargeTitle extends StatelessWidget {
             ),
           ),
         ),
-        // Down by the bottom padding, so it sits on the rule.
-        if (pet case final pet?)
-          Transform.translate(offset: const Offset(0, 14), child: pet),
+        // Inside the row, which grows to hold it: pushed down past it, the
+        // fold's clip cut it and a tap there missed.
+        ?pet,
       ],
     ),
   );

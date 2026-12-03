@@ -197,17 +197,9 @@ void main() {
           isActive: false,
         ),
       ],
+      // The pantry page's short list (`PantryView.lowStock`), taken as is.
       pantry: const <InventoryItem>[
-        // Its own threshold: since ZAD_PLAN ١٠.١ slice 3 one carton with
-        // none set is stocked, not low.
-        InventoryItem(
-          id: 'i1',
-          userId: 'u',
-          itemName: 'لبن',
-          quantity: 1,
-          lowStockThreshold: 2,
-        ),
-        InventoryItem(id: 'i2', userId: 'u', itemName: 'رز', quantity: 9),
+        InventoryItem(id: 'i1', userId: 'u', itemName: 'لبن', quantity: 1),
       ],
       shopping: const <ShoppingItem>[
         ShoppingItem(id: 'h1', userId: 'u', itemName: 'عيش'),
@@ -257,5 +249,19 @@ void main() {
     // An appliance with no cost says its category instead of "0".
     expect(cached.maintenance.single.detail, 'أجهزة');
     expect(cached.insights.single.title, contains('نتفليكس'));
+  });
+
+  test('a medicine the pharmacy page calls low is on the map too', () {
+    // Ten pills at two a day: five days, «قرب يخلص» on the pharmacy page.
+    const medicine = Medicine(
+      id: 'm',
+      userId: 'u',
+      name: 'كونكور',
+      dailyDoseCount: 2,
+      remainingQuantity: 10,
+      unit: 'قرص',
+    );
+    expect(medicine.isRunningOut, isFalse);
+    expect(medicine.needsRestock, isTrue);
   });
 }

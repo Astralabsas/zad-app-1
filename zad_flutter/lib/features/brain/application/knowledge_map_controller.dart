@@ -10,7 +10,7 @@ import 'package:zad/features/brain/data/knowledge_map_repository.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
-import 'package:zad/shared/inventory/data/inventory_repository.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/shopping_list_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
@@ -49,13 +49,14 @@ MapInputs mapInputsFrom({
       for (final d in extras.debts)
         MapLine(d.name, d.amount, detail: 'فاضل ${_n(d.amount)}'),
     ],
+    // [pantry] is the pantry page's own short list (a staple's brands as one
+    // stock), so the node cannot say another number than its headline.
     lowPantry: <MapStock>[
       for (final i in pantry)
-        if (i.isLowStock && !i.isOccasional)
-          MapStock(
-            i.itemName,
-            '${formatQuantity(i.quantity)} ${i.unit ?? ''}'.trim(),
-          ),
+        MapStock(
+          i.itemName,
+          '${formatQuantity(i.quantity)} ${i.unit ?? ''}'.trim(),
+        ),
     ],
     pendingShopping: <MapStock>[
       for (final s in shopping)
@@ -64,7 +65,7 @@ MapInputs mapInputsFrom({
     ],
     lowPharmacy: <MapStock>[
       for (final m in medicines)
-        if (!m.isFinishedCourse && (m.isRunningOut || m.isOutOfStock))
+        if (m.needsRestock)
           MapStock(
             m.name,
             'فاضل ${m.remainingQuantity ?? 0} ${m.unit ?? ''}'.trim(),
@@ -115,7 +116,7 @@ class KnowledgeMapController extends Notifier<KnowledgeMapView> {
     mapInputsFrom(
       budget: ref.read(budgetRepositoryProvider).cached(),
       subscriptions: ref.read(subscriptionsRepositoryProvider).cached(),
-      pantry: ref.read(inventoryRepositoryProvider).cached(),
+      pantry: ref.read(pantryControllerProvider).lowStock,
       shopping: ref.read(shoppingListRepositoryProvider).cached(),
       medicines: ref.read(pharmacyRepositoryProvider).cached(),
       extras: extras,

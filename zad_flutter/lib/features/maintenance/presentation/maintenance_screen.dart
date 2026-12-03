@@ -341,7 +341,7 @@ class MaintenanceWorld extends StatelessWidget {
           state: overdue > 0 ? CompanionState.idle : CompanionState.happy,
         ),
         onRefresh: onRefresh,
-        dockHeight: 80,
+        floatClearance: 80,
         overlay: Positioned(
           right: ZadSpacing.lg,
           bottom: ZadSpacing.md,

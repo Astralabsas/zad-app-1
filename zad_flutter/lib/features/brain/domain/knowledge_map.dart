@@ -243,6 +243,10 @@ class KnowledgeMap {
   /// What it was drawn from.
   final MapInputs inputs;
 
+  /// No ceiling and nothing in any area: the map draws no node at all.
+  bool get isBlank =>
+      (inputs.limit ?? 0) <= 0 && domains.every((d) => d.count == 0);
+
   /// Areas plus everything in them.
   int get nodeCount => domains.length + domains.fold(0, (s, d) => s + d.count);
 

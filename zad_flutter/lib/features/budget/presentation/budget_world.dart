@@ -150,8 +150,8 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
             size: 140,
             state: tight ? CompanionState.alert : CompanionState.happy,
           ),
-          // The two ways in sit under the list, in the thumb zone.
-          dockHeight: 80,
+          // The way in floats over the list, in the thumb zone.
+          floatClearance: 80,
           overlay: PositionedDirectional(
             end: ZadSpacing.lg,
             bottom: ZadSpacing.md,
@@ -159,16 +159,20 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  FloatingActionButton.small(
-                    heroTag: 'finances-scan',
-                    onPressed: () =>
-                        unawaited(ZadScreens.openZadCamera(context)),
-                    tooltip: l.txScanReceipt,
-                    backgroundColor: ZadColors.surface,
-                    foregroundColor: ZadColors.green800,
-                    child: const Icon(ZadIcons.scan),
-                  ),
-                  const SizedBox(width: ZadSpacing.md),
+                  // The shell's bar has the camera under this tab; only the
+                  // pushed page, which has no bar, needs its own.
+                  if (ModalRoute.of(context)?.canPop ?? false) ...<Widget>[
+                    FloatingActionButton.small(
+                      heroTag: 'finances-scan',
+                      onPressed: () =>
+                          unawaited(ZadScreens.openZadCamera(context)),
+                      tooltip: l.txScanReceipt,
+                      backgroundColor: ZadColors.surface,
+                      foregroundColor: ZadColors.green800,
+                      child: const Icon(ZadIcons.scan),
+                    ),
+                    const SizedBox(width: ZadSpacing.md),
+                  ],
                   FloatingActionButton.extended(
                     heroTag: 'finances-add',
                     onPressed: () =>

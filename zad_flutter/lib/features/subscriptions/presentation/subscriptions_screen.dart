@@ -495,7 +495,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
                   : CompanionState.idle,
             ),
             onRefresh: () => controller.refresh(force: true),
-            dockHeight: 80,
+            floatClearance: 80,
             overlay: fab,
             slivers: slivers,
           ),

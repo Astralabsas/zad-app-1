@@ -33,6 +33,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as ph;
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/world_links.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -280,9 +281,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('the add button sits below the list and covers no row', (
-      tester,
-    ) async {
+    testWidgets('the list runs behind the add button, no band, and the end '
+        'comes clear of it', (tester) async {
       final many = <InventoryItem>[
         for (var i = 0; i < 14; i++)
           InventoryItem(
@@ -296,15 +296,26 @@ void main() {
       await pumpInv(tester, stock: many);
       final fab = tester.getRect(find.byType(FloatingActionButton));
       final scroll = tester.getRect(find.byType(CustomScrollView));
-      expect(scroll.bottom, lessThanOrEqualTo(fab.top));
-      // Scrolled to the end, the last rows are still clear of the button.
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
-      await tester.pump(const Duration(milliseconds: 600));
-      for (final e
-          in find.byKey(const ValueKey<String>('pantry-card-m13')).evaluate()) {
-        final r = tester.getRect(find.byWidget(e.widget));
-        expect(r.overlaps(fab), isFalse);
+      expect(scroll.bottom, 640);
+      expect(scroll.bottom, greaterThan(fab.bottom));
+      // To the very end (a drag past it would leave it overscrolled); twice,
+      // as the extent grows while rows are built.
+      final pos = tester
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position;
+      for (var i = 0; i < 3; i++) {
+        pos.jumpTo(pos.maxScrollExtent);
+        await tester.pump(const Duration(milliseconds: 600));
       }
+      final last = tester.getRect(find.byType(ZadWorldLinks));
+      expect(last.bottom, lessThanOrEqualTo(fab.top));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });
