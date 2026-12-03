@@ -29,11 +29,12 @@ class PharmacyOverview extends StatelessWidget {
   /// The last seven days' taken share, or null before a first dose.
   final int? adherence;
 
-  /// What the cost figure is.
-  final String costLabel;
+  /// What the cost figure is, or null to hide the cost card (no price to
+  /// show: a zero there read as a broken figure).
+  final String? costLabel;
 
-  /// The cost, with its currency.
-  final String costValue;
+  /// The cost, with its currency. Only shown with [costLabel].
+  final String? costValue;
 
   /// Every medicine.
   final int total;
@@ -74,14 +75,16 @@ class PharmacyOverview extends StatelessWidget {
                   },
                 ),
               ),
-              const SizedBox(width: ZadSpacing.md),
-              Expanded(
-                child: _Stat(
-                  label: costLabel,
-                  value: costValue,
-                  color: ZadColors.ink,
+              if (costLabel != null && costValue != null) ...<Widget>[
+                const SizedBox(width: ZadSpacing.md),
+                Expanded(
+                  child: _Stat(
+                    label: costLabel!,
+                    value: costValue!,
+                    color: ZadColors.ink,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -26,12 +26,13 @@ import '../../support/quiet_household.dart';
 final DateTime _at = DateTime.utc(2026, 9, 20, 10);
 
 class _Txns extends TransactionsController {
-  new(this.rows);
+  new(this.rows, {this.error});
 
   final List<ZadTransaction> rows;
+  final Object? error;
 
   @override
-  TransactionsView build() => TransactionsView(rows: rows);
+  TransactionsView build() => TransactionsView(rows: rows, error: error);
 
   @override
   Future<void> refresh({bool force = false}) async {}
@@ -68,6 +69,7 @@ void main() {
     bool still = false,
     double height = 1400,
     List<ZadTransaction>? rows,
+    Object? error,
   }) async {
     tester.view
       ..physicalSize = Size(360, height)
@@ -81,6 +83,7 @@ void main() {
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           transactionsControllerProvider.overrideWith(
             () => _Txns(
+              error: error,
               rows ??
                   <ZadTransaction>[
                     _row('1', 'قهوة'),
@@ -140,6 +143,25 @@ void main() {
     await tester.pump();
     expect(find.text('قهوة'), findsNothing);
     expect(find.text('سوبرماركت'), findsOneWidget);
+  });
+
+  testWidgets('an empty list that failed to load shows only the error', (
+    tester,
+  ) async {
+    await pump(tester, rows: <ZadTransaction>[], error: 'network');
+
+    expect(find.text('مقدرتش أجيب المعاملات'), findsOneWidget);
+    expect(find.text('لسه مفيش معاملات'), findsNothing);
+    expect(find.text('مفيش معاملات الفترة دي'), findsNothing);
+  });
+
+  testWidgets('an empty list with no error says there is nothing yet', (
+    tester,
+  ) async {
+    await pump(tester, rows: <ZadTransaction>[]);
+
+    expect(find.text('لسه مفيش معاملات'), findsOneWidget);
+    expect(find.text('مقدرتش أجيب المعاملات'), findsNothing);
   });
 
   testWidgets('a tap on a row offers edit and delete; edit opens the sheet', (
