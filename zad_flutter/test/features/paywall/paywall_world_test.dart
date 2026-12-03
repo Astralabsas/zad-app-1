@@ -47,6 +47,10 @@ class _Store implements PlayStore {
             ),
       ];
 
+  /// One-time-shaped products: the fake has no base plans.
+  @override
+  String? basePlanOf(ProductDetails product) => null;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }

@@ -154,7 +154,7 @@
   "paywallHeadline": "اختر خطة زاد المناسبة لعائلتك",
   "paywallSubhead": "من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.",
   "paywallSafePayment": "دفع آمن ومحمي",
-  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
+  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
   "paywallStayFree": "أو كمّل على المجاني",
   "paywallFreeTerms": "كل ساعتين: ٢٠ رسالة و٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.",
   "paywallFromPlay": "من Google Play",
@@ -174,6 +174,18 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "paywallPeriodMonthly": "شهري",
+  "paywallPeriodYearly": "سنوي",
+  "paywallAutoRenewYearly": "اشتراك سنوي تجديد تلقائي",
+  "paywallPricePerYear": "{price} في السنة",
+  "@paywallPricePerYear": {
+    "description": "Play's formatted price, per year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
       }
     }
   },
@@ -8480,5 +8492,50 @@
   "apptWentFailed": "معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.",
   "apptWentChildYes": "أيوه راح",
   "apptWentChildDone": "تمام، سجلت إنه راح الموعد.",
-  "apptWentChildFailed": "معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية."
+  "apptWentChildFailed": "معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.",
+  "familyChatSosAck": "أنا شفت النداء وهتابع",
+  "familyChatSosAcked": "{name} أكد إنه شاف النداء",
+  "@familyChatSosAcked": {"placeholders": {"name": {"type": "String"}}},
+  "familyChatSosAckFailed": "مقدرتش أسجّل التأكيد. جرّب تاني.",
+  "familyLinksTitle": "بيوت مربوطة",
+  "familyLinksNote": "الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.",
+  "familyLinksCreate": "اعمل كود ربط",
+  "familyLinksEnter": "عندي كود ربط",
+  "familyLinksCodeLabel": "كود الربط",
+  "familyLinksLink": "اربط البيتين",
+  "familyLinksOtherHome": "بيت مربوط",
+  "familyLinksWithName": "بيت {name}",
+  "@familyLinksWithName": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksWaiting": "مستني البيت التاني — الكود صالح ٧ أيام ولمرة واحدة",
+  "familyLinksCopy": "انسخ الكود",
+  "familyLinksCopied": "الكود اتنسخ",
+  "familyLinksUnlink": "فك الربط",
+  "familyLinksDropCode": "الغي الكود",
+  "familyLinksUnlinkAsk": "تفك الربط مع البيت ده؟",
+  "familyLinksInvalidCode": "الكود ده مش صحيح.",
+  "familyLinksUsedCode": "الكود ده اتستعمل أو اتلغى. اطلبوا كود جديد.",
+  "familyLinksExpiredCode": "الكود ده انتهى. اطلبوا كود جديد.",
+  "familyLinksSelf": "ده كود بيتكم. ابعتوه للبيت التاني.",
+  "familyLinksAlready": "البيتين مربوطين خلاص.",
+  "familyLinksTooMany": "محاولات كتير. جربوا بعد شوية.",
+  "familyLinksTooManyCodes": "فيه أكواد كتير مستنية. الغوا واحد الأول.",
+  "familyLinksFailed": "ماتمتش. جرّبوا تاني.",
+  "staplesTitle": "عادات شرا لاحظها زاد",
+  "staplesBody": "من أيام شراك بس، والثقة بتقل لو العادة وقفت.",
+  "staplesEmpty": "لسه مفيش: محتاج ٣ أيام شرا على الأقل لنفس الصنف وبمسافات متقاربة.",
+  "staplesFailed": "ماقدرتش أقرا العادات دلوقتي.",
+  "staplesLine": "بتشتري {item} كل {days} يوم تقريباً",
+  "@staplesLine": {"placeholders": {"item": {"type": "String"}, "days": {"type": "int"}}},
+  "staplesWhy": "ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪",
+  "@staplesWhy": {"placeholders": {"count": {"type": "int"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
+  "staplesRight": "صح",
+  "staplesWrong": "غلط",
+  "staplesConfirmed": "قلت إنها صح",
+  "staplesRightSaid": "تمام، سجلتها",
+  "staplesWrongTitle": "العادة دي غلط؟",
+  "staplesWrongBody": "زاد مش هيعتبر {item} حاجة بتشتريها بانتظام تاني.",
+  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
+  "staplesWrongYes": "أيوه، غلط",
+  "staplesWrongSaid": "تمام، شلتها",
+  "staplesNotSaved": "ماتسجلتش. جرّب تاني."
 }

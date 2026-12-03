@@ -284,7 +284,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get paywallBillingNote =>
-      'يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
+      'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
 
   @override
   String get paywallStayFree => 'أو كمّل على المجاني';
@@ -307,6 +307,20 @@ class ZadL10nAr extends ZadL10n {
   @override
   String paywallAttemptsPerMonth(int count) {
     return '$count محاولة في الشهر';
+  }
+
+  @override
+  String get paywallPeriodMonthly => 'شهري';
+
+  @override
+  String get paywallPeriodYearly => 'سنوي';
+
+  @override
+  String get paywallAutoRenewYearly => 'اشتراك سنوي تجديد تلقائي';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price في السنة';
   }
 
   @override
@@ -9804,6 +9818,141 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get apptWentChildFailed =>
       'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.';
+
+  @override
+  String get familyChatSosAck => 'أنا شفت النداء وهتابع';
+
+  @override
+  String familyChatSosAcked(String name) {
+    return '$name أكد إنه شاف النداء';
+  }
+
+  @override
+  String get familyChatSosAckFailed => 'مقدرتش أسجّل التأكيد. جرّب تاني.';
+
+  @override
+  String get familyLinksTitle => 'بيوت مربوطة';
+
+  @override
+  String get familyLinksNote =>
+      'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.';
+
+  @override
+  String get familyLinksCreate => 'اعمل كود ربط';
+
+  @override
+  String get familyLinksEnter => 'عندي كود ربط';
+
+  @override
+  String get familyLinksCodeLabel => 'كود الربط';
+
+  @override
+  String get familyLinksLink => 'اربط البيتين';
+
+  @override
+  String get familyLinksOtherHome => 'بيت مربوط';
+
+  @override
+  String familyLinksWithName(String name) {
+    return 'بيت $name';
+  }
+
+  @override
+  String get familyLinksWaiting =>
+      'مستني البيت التاني — الكود صالح ٧ أيام ولمرة واحدة';
+
+  @override
+  String get familyLinksCopy => 'انسخ الكود';
+
+  @override
+  String get familyLinksCopied => 'الكود اتنسخ';
+
+  @override
+  String get familyLinksUnlink => 'فك الربط';
+
+  @override
+  String get familyLinksDropCode => 'الغي الكود';
+
+  @override
+  String get familyLinksUnlinkAsk => 'تفك الربط مع البيت ده؟';
+
+  @override
+  String get familyLinksInvalidCode => 'الكود ده مش صحيح.';
+
+  @override
+  String get familyLinksUsedCode =>
+      'الكود ده اتستعمل أو اتلغى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksExpiredCode => 'الكود ده انتهى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksSelf => 'ده كود بيتكم. ابعتوه للبيت التاني.';
+
+  @override
+  String get familyLinksAlready => 'البيتين مربوطين خلاص.';
+
+  @override
+  String get familyLinksTooMany => 'محاولات كتير. جربوا بعد شوية.';
+
+  @override
+  String get familyLinksTooManyCodes =>
+      'فيه أكواد كتير مستنية. الغوا واحد الأول.';
+
+  @override
+  String get familyLinksFailed => 'ماتمتش. جرّبوا تاني.';
+
+  @override
+  String get staplesTitle => 'عادات شرا لاحظها زاد';
+
+  @override
+  String get staplesBody => 'من أيام شراك بس، والثقة بتقل لو العادة وقفت.';
+
+  @override
+  String get staplesEmpty =>
+      'لسه مفيش: محتاج ٣ أيام شرا على الأقل لنفس الصنف وبمسافات متقاربة.';
+
+  @override
+  String get staplesFailed => 'ماقدرتش أقرا العادات دلوقتي.';
+
+  @override
+  String staplesLine(String item, int days) {
+    return 'بتشتري $item كل $days يوم تقريباً';
+  }
+
+  @override
+  String staplesWhy(int count, int window, String date, int confidence) {
+    return 'ليه: $count أيام شرا مختلفة في آخر $window يوم، وآخر مرة $date. ثقة زاد $confidence٪';
+  }
+
+  @override
+  String get staplesRight => 'صح';
+
+  @override
+  String get staplesWrong => 'غلط';
+
+  @override
+  String get staplesConfirmed => 'قلت إنها صح';
+
+  @override
+  String get staplesRightSaid => 'تمام، سجلتها';
+
+  @override
+  String get staplesWrongTitle => 'العادة دي غلط؟';
+
+  @override
+  String staplesWrongBody(String item) {
+    return 'زاد مش هيعتبر $item حاجة بتشتريها بانتظام تاني.';
+  }
+
+  @override
+  String get staplesWrongYes => 'أيوه، غلط';
+
+  @override
+  String get staplesWrongSaid => 'تمام، شلتها';
+
+  @override
+  String get staplesNotSaved => 'ماتسجلتش. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14164,4 +14313,76 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get apptWentChildFailed =>
       'المعذرة، ما قدرت أسجّل — اضغط الزر مرة ثانية بعد شوي.';
+
+  @override
+  String get familyChatSosAck => 'شفت النداء وبتابع';
+
+  @override
+  String familyChatSosAcked(String name) {
+    return '$name أكد إنه شاف النداء';
+  }
+
+  @override
+  String get familyChatSosAckFailed => 'ما قدرت أسجّل التأكيد. جرّب مرة ثانية.';
+
+  @override
+  String get familyLinksNote =>
+      'الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.';
+
+  @override
+  String get familyLinksCreate => 'سوّ كود ربط';
+
+  @override
+  String get familyLinksWaiting =>
+      'بانتظار البيت الثاني — الكود صالح ٧ أيام ولمرة وحدة';
+
+  @override
+  String get familyLinksDropCode => 'ألغِ الكود';
+
+  @override
+  String get familyLinksUnlinkAsk => 'تبي تفك الربط مع هذا البيت؟';
+
+  @override
+  String get familyLinksInvalidCode => 'الكود هذا مو صحيح.';
+
+  @override
+  String get familyLinksUsedCode =>
+      'الكود هذا انستخدم أو انلغى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksExpiredCode => 'الكود هذا انتهى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksSelf => 'هذا كود بيتكم. أرسلوه للبيت الثاني.';
+
+  @override
+  String get familyLinksAlready => 'البيتين مربوطين من قبل.';
+
+  @override
+  String get familyLinksTooMany => 'محاولات كثيرة. جربوا بعد شوي.';
+
+  @override
+  String get familyLinksTooManyCodes =>
+      'فيه أكواد كثيرة تنتظر. ألغوا واحد أول.';
+
+  @override
+  String get familyLinksFailed => 'ما تمت. جربوا مرة ثانية.';
+
+  @override
+  String get staplesBody => 'من أيام شرائك فقط، والثقة تقل إذا وقفت العادة.';
+
+  @override
+  String get staplesEmpty =>
+      'للحين ما فيه: يحتاج ٣ أيام شراء على الأقل لنفس الصنف وبمسافات متقاربة.';
+
+  @override
+  String get staplesFailed => 'ما قدرت أقرأ العادات الحين.';
+
+  @override
+  String get staplesWrongTitle => 'هذي العادة غلط؟';
+
+  @override
+  String staplesWrongBody(String item) {
+    return 'زاد ما راح يعتبر $item شي تشتريه بانتظام مرة ثانية.';
+  }
 }

@@ -172,6 +172,7 @@ class StockSuggestion {
     required this.name,
     required this.reason,
     required this.essential,
+    this.source,
   });
 
   /// The item or medicine.
@@ -182,6 +183,9 @@ class StockSuggestion {
 
   /// Needed rather than impulse.
   final bool essential;
+
+  /// Why, when it comes from a household staple.
+  final String? source;
 }
 
 /// The whole answer.
@@ -281,6 +285,7 @@ class StockSignals {
               name: _s(m['name']),
               reason: _s(m['reason']),
               essential: m['essential'] == true,
+              source: m['source'] is String ? m['source'] as String : null,
             ),
     ),
     suggestionsDeferred: _i(j['suggestions_deferred']) ?? 0,

@@ -66,6 +66,18 @@ class FamilyLifeRemote {
     });
   }
 
+  /// Who confirmed seeing each SOS (`zad_sos_acks`, the family's rows only).
+  Future<List<Map<String, dynamic>>> sosAcks(String familyId) => _client
+      .from('zad_sos_acks')
+      .select('message_id, user_id')
+      .eq('family_id', familyId)
+      .order('acked_at', ascending: false)
+      .limit(100);
+
+  /// `zad_sos_ack`: «I saw it» on an SOS; the server decides who may.
+  Future<Map<String, dynamic>> ackSos(String messageId) =>
+      _rpc('zad_sos_ack', <String, dynamic>{'p_message': messageId});
+
   /// `zad_family_typing_set`: «بيكتب…» on or off. The only way to write it.
   Future<void> setTyping(String familyId, {required bool typing}) async {
     await _rpc('zad_family_typing_set', <String, dynamic>{

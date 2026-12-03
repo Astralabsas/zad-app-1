@@ -201,7 +201,12 @@ export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
   "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed",
   // E29-3 (20261203000000): ميعاد قاصر — سؤال المسؤول، وبعده إخطار بالغ تاني.
   "child_appointment_check", "urgent_child_appointment_unconfirmed",
+  // E29 (20261203020000): نداء طوارئ محدش أكده.
+  "urgent_sos_unacked",
 ]);
+
+/** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
+export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
 
 /** «<الاسم> راح الموعد؟» للمسؤول عن القاصر، بزرار تأكيد واحد. */
 export const CHILD_CHECK_MOMENT = "child_appointment_check";
@@ -630,6 +635,11 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const title = str(facts.title, 120) || "ميعاد طبي";
       const text = `ميعاد «${title}» بتاع ${child}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
       return { title: `ميعاد ${child} من غير تأكيد`, text, speech: text };
+    }
+    case SOS_UNACKED_MOMENT: {
+      const who = str(facts.sender_name, 40) || "حد من العيلة";
+      const text = `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} ولسه محدش أكد إنه شافه. كلّمه دلوقتي واطمن، وبعدها أكد إنك شفت النداء.`;
+      return { title: `نداء ${who} من غير رد`, text, speech: text };
     }
     case "travel_arrived": {
       const where = str(facts.country_name, 40) || (facts.country ? countryNameAr(facts.country) : "") || "هناك";
@@ -1294,6 +1304,9 @@ export function genericDoseInApp(moment: string): { title: string; text: string 
   if (moment === CHILD_CHECK_MOMENT || moment === "urgent_child_appointment_unconfirmed") {
     return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد في العيلة محتاج تأكيد — اطمن" };
   }
+  if (moment === SOS_UNACKED_MOMENT) {
+    return { title: "نداء طوارئ من غير رد", text: "فيه نداء طوارئ في العيلة لسه من غير رد — افتح شات العيلة" };
+  }
   return moment === "family_dose_missed" || moment === "guardian_dose_missed"
     ? { title: "جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
     : { title: "موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
@@ -1526,6 +1539,8 @@ export async function processVoiceMoments(
         data.appointment_id = str(row.facts?.appointment_id, 60);
         data.appointment_at = str(row.facts?.starts_at, 40);
       }
+      // لمسة الإشعار تفتح شات العيلة: زرار التأكيد تحت النداء نفسه.
+      if (deliveryMoment === SOS_UNACKED_MOMENT) data.route = "family";
       if (voice) {
         data.voice = "1";
         data.speech = composed.speech || composed.text;
@@ -1544,7 +1559,7 @@ export async function processVoiceMoments(
           : await deps.pushTelegram(
             row.user_id, composed.title, composed.text, voice, deliveryMoment,
             composed.speech || composed.text, emotion,
-            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
+            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || deliveryMoment === SOS_UNACKED_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
           );
 

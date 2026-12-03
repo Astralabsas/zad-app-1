@@ -599,7 +599,7 @@ abstract class ZadL10n {
   /// No description provided for @paywallBillingNote.
   ///
   /// In ar, this message translates to:
-  /// **'يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.'**
+  /// **'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.'**
   String get paywallBillingNote;
 
   /// No description provided for @paywallStayFree.
@@ -637,6 +637,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count} محاولة في الشهر'**
   String paywallAttemptsPerMonth(int count);
+
+  /// No description provided for @paywallPeriodMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get paywallPeriodMonthly;
+
+  /// No description provided for @paywallPeriodYearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوي'**
+  String get paywallPeriodYearly;
+
+  /// No description provided for @paywallAutoRenewYearly.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراك سنوي تجديد تلقائي'**
+  String get paywallAutoRenewYearly;
+
+  /// Play's formatted price, per year.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} في السنة'**
+  String paywallPricePerYear(String price);
 
   /// Play's formatted price, per month.
   ///
@@ -16319,6 +16343,246 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.'**
   String get apptWentChildFailed;
+
+  /// No description provided for @familyChatSosAck.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا شفت النداء وهتابع'**
+  String get familyChatSosAck;
+
+  /// No description provided for @familyChatSosAcked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أكد إنه شاف النداء'**
+  String familyChatSosAcked(String name);
+
+  /// No description provided for @familyChatSosAckFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أسجّل التأكيد. جرّب تاني.'**
+  String get familyChatSosAckFailed;
+
+  /// No description provided for @familyLinksTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيوت مربوطة'**
+  String get familyLinksTitle;
+
+  /// No description provided for @familyLinksNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.'**
+  String get familyLinksNote;
+
+  /// No description provided for @familyLinksCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل كود ربط'**
+  String get familyLinksCreate;
+
+  /// No description provided for @familyLinksEnter.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي كود ربط'**
+  String get familyLinksEnter;
+
+  /// No description provided for @familyLinksCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الربط'**
+  String get familyLinksCodeLabel;
+
+  /// No description provided for @familyLinksLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط البيتين'**
+  String get familyLinksLink;
+
+  /// No description provided for @familyLinksOtherHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت مربوط'**
+  String get familyLinksOtherHome;
+
+  /// No description provided for @familyLinksWithName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت {name}'**
+  String familyLinksWithName(String name);
+
+  /// No description provided for @familyLinksWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني البيت التاني — الكود صالح ٧ أيام ولمرة واحدة'**
+  String get familyLinksWaiting;
+
+  /// No description provided for @familyLinksCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ الكود'**
+  String get familyLinksCopy;
+
+  /// No description provided for @familyLinksCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود اتنسخ'**
+  String get familyLinksCopied;
+
+  /// No description provided for @familyLinksUnlink.
+  ///
+  /// In ar, this message translates to:
+  /// **'فك الربط'**
+  String get familyLinksUnlink;
+
+  /// No description provided for @familyLinksDropCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغي الكود'**
+  String get familyLinksDropCode;
+
+  /// No description provided for @familyLinksUnlinkAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفك الربط مع البيت ده؟'**
+  String get familyLinksUnlinkAsk;
+
+  /// No description provided for @familyLinksInvalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده مش صحيح.'**
+  String get familyLinksInvalidCode;
+
+  /// No description provided for @familyLinksUsedCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده اتستعمل أو اتلغى. اطلبوا كود جديد.'**
+  String get familyLinksUsedCode;
+
+  /// No description provided for @familyLinksExpiredCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود ده انتهى. اطلبوا كود جديد.'**
+  String get familyLinksExpiredCode;
+
+  /// No description provided for @familyLinksSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده كود بيتكم. ابعتوه للبيت التاني.'**
+  String get familyLinksSelf;
+
+  /// No description provided for @familyLinksAlready.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيتين مربوطين خلاص.'**
+  String get familyLinksAlready;
+
+  /// No description provided for @familyLinksTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كتير. جربوا بعد شوية.'**
+  String get familyLinksTooMany;
+
+  /// No description provided for @familyLinksTooManyCodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه أكواد كتير مستنية. الغوا واحد الأول.'**
+  String get familyLinksTooManyCodes;
+
+  /// No description provided for @familyLinksFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتمتش. جرّبوا تاني.'**
+  String get familyLinksFailed;
+
+  /// No description provided for @staplesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادات شرا لاحظها زاد'**
+  String get staplesTitle;
+
+  /// No description provided for @staplesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أيام شراك بس، والثقة بتقل لو العادة وقفت.'**
+  String get staplesBody;
+
+  /// No description provided for @staplesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش: محتاج ٣ أيام شرا على الأقل لنفس الصنف وبمسافات متقاربة.'**
+  String get staplesEmpty;
+
+  /// No description provided for @staplesFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أقرا العادات دلوقتي.'**
+  String get staplesFailed;
+
+  /// No description provided for @staplesLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتشتري {item} كل {days} يوم تقريباً'**
+  String staplesLine(String item, int days);
+
+  /// No description provided for @staplesWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪'**
+  String staplesWhy(int count, int window, String date, int confidence);
+
+  /// No description provided for @staplesRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'صح'**
+  String get staplesRight;
+
+  /// No description provided for @staplesWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلط'**
+  String get staplesWrong;
+
+  /// No description provided for @staplesConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلت إنها صح'**
+  String get staplesConfirmed;
+
+  /// No description provided for @staplesRightSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سجلتها'**
+  String get staplesRightSaid;
+
+  /// No description provided for @staplesWrongTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادة دي غلط؟'**
+  String get staplesWrongTitle;
+
+  /// No description provided for @staplesWrongBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مش هيعتبر {item} حاجة بتشتريها بانتظام تاني.'**
+  String staplesWrongBody(String item);
+
+  /// No description provided for @staplesWrongYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، غلط'**
+  String get staplesWrongYes;
+
+  /// No description provided for @staplesWrongSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، شلتها'**
+  String get staplesWrongSaid;
+
+  /// No description provided for @staplesNotSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلتش. جرّب تاني.'**
+  String get staplesNotSaved;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
