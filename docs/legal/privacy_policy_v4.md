@@ -31,7 +31,7 @@ feature):
   never used to choose or target ads, and never reach Google AdMob.
 - **Location.** Asked only after an in-app explanation that you accept or decline. While the app is
   open: a reading when you open nearby shops or tap a button that needs your location. A point rounded
-  to about 100 m is sent to our server, kept as your last location, and sent to map and weather
+  to about 100 m is sent to our server, kept as your last location (never for a child account), and sent to map and weather
   services (Google Places, LocationIQ, OpenStreetMap, Open-Meteo). A place you save for a child is
   stored at the exact point and sent to the child's phone. **In the background, even when the app is
   closed**, only if you turn on street alerts or agree to a family member's places: the phone watches
@@ -62,7 +62,7 @@ Zad is a household organiser, not a medical service.
 - **Appointments:** including medical ones you add, or read from a booking notice if you turned that
   switch on.
 - **Sleep window:** usual bedtime and wake time estimated from when the screen is locked and unlocked.
-  On by default; you can turn it off in Zad. The screen times stay on your phone; only the bedtime,
+  Off unless you turn it on in Zad, after an explanation you accept; turning it off clears what was learned. The screen times stay on your phone; only the bedtime,
   wake time and number of nights are sent.
 - **What you tell the assistant:** health details you say, type or photograph may be kept in your chat
   and the assistant's memory of your household.
@@ -123,10 +123,7 @@ sell your personal data.
 | **Telegram** | Only if you link Zad's Telegram bot | The messages, photos and voice notes you send the bot, under Telegram's own policy |
 | **Amazon Associates and other affiliate programs** | Product suggestions | Nothing from your account. Amazon sees you only if you open its link |
 
-**About the free Gemini API.** Zad uses Google's Gemini API on terms under which Google may use the
-content sent to it to improve Google's products, and human reviewers may read it. For that reason
-Zad sends only what the request needs, and you should not put information in chat or photos that
-you would not want reviewed. See Google's Gemini API terms for details.
+**About the Gemini API.** Zad sends your requests to Google's Gemini API on a paid (billed) project. Under Google's terms for paid services, Google does not use that content to improve its products, and keeps it for a limited period to detect abuse. Zad sends only what each request needs. See Google's Gemini API terms for details.
 
 Public content Zad reads to suggest recipes and offers (for example public TikTok, Instagram and
 YouTube posts found through search) contains none of your data.
@@ -150,7 +147,7 @@ For child members and in kids mode: no ads and no advertising ID. The child sees
 **School zones** (optional): a parent can ask to be told when a child leaves a place the parent set,
 such as school, during the hours the parent set. It works only after the **child agrees on their
 own phone**. The child's phone shows a permanent notice while it is on, and either side can stop
-it. Zad sends only "entered" and "left" events. It does not store the child's route or position.
+it. Zad sends only "entered" and "left" events. It does not store the child's route or position, and the server keeps no last location for a child account.
 Zad does not offer location tracking of any adult.
 
 ## 8. Retention and deletion
@@ -177,5 +174,4 @@ astralabs.supp@gmail.com. We answer within 30 days.
 
 ## 11. Changes
 
-If this policy changes, we will update the date above and tell you in the app before the change
-affects you.
+If this policy changes, we will update the effective date at the top of this page, and if the change is material we will let you know through the contact channels available to us or with an app update.

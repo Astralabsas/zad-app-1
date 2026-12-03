@@ -10134,4 +10134,11 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get staplesNotSaved => 'That was not saved. Try again.';
+
+  @override
+  String get sleepDiscloseTitle => 'Let Zad learn your sleep times?';
+
+  @override
+  String get sleepDiscloseBody =>
+      'If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad\'s server. You can turn it off at any time, which clears what was learned.';
 }

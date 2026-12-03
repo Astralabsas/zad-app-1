@@ -39,7 +39,7 @@ Deno.test("with a paid key, the free keys get their own probe and never leak", a
   assertEquals((report.gemini_pool as unknown[]).length, 1);
   assertEquals((report.groq_pool as unknown[]).length, 1);
   assertEquals((report.free_pool as Array<{ ok: boolean }>).map((p) => p.ok), [true, false]);
-  assertEquals(report.free_after_paid, true);
+  assertEquals(report.free_after_paid, false);
   const text = JSON.stringify(report);
   assert(!text.includes("free-1") && !text.includes("free-7") && !text.includes("paid-1"));
 });

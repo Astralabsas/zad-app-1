@@ -16619,6 +16619,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتسجلتش. جرّب تاني.'**
   String get staplesNotSaved;
+
+  /// No description provided for @sleepDiscloseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يتعلّم مواعيد نومك؟'**
+  String get sleepDiscloseTitle;
+
+  /// No description provided for @sleepDiscloseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو وافقت، موبايلك هيسجّل أوقات قفل وفتح الشاشة بالليل، وهو مقفول كمان، عشان زاد مايبعتش تنبيهات وإنت نايم. اللحظات دي بتفضل على موبايلك؛ اللي بيروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر تقفله في أي وقت وساعتها بيتمسح اللي اتعلّمه.'**
+  String get sleepDiscloseBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

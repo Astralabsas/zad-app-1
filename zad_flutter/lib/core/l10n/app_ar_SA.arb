@@ -1366,5 +1366,7 @@
   "staplesFailed": "ما قدرت أقرأ العادات الحين.",
   "staplesWrongTitle": "هذي العادة غلط؟",
   "staplesWrongBody": "زاد ما راح يعتبر {item} شي تشتريه بانتظام مرة ثانية.",
-  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}}
+  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
+  "sleepDiscloseTitle": "زاد يتعلّم مواعيد نومك؟",
+  "sleepDiscloseBody": "إذا وافقت، جوالك بيسجّل أوقات قفل وفتح الشاشة بالليل، حتى والتطبيق مقفل، عشان زاد ما يرسل تنبيهات وإنت نايم. هذي اللحظات تبقى في جوالك؛ اللي يروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر توقفه أي وقت وينمسح اللي تعلّمه."
 }

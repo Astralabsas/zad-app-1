@@ -16,10 +16,10 @@ Package `com.aistudio.zad.wrtqvx`. Prepared 2026-12-03 from the code. Paths are 
 **"Shared" rule used here.** Google does not count transfers to service providers that process data for
 us, or transfers the user starts or clearly agrees to, as "shared". Supabase, Gemini, Groq, Azure,
 Google Places, LocationIQ, Open-Meteo, OpenStreetMap, Sentry, FCM and Telegram are treated as that.
-AdMob is declared as shared. **[U]** Gemini on a free-tier key lets Google use content to improve its
-products, which is not a service-provider relationship: if production can use a free key
-(`supabase/functions/_shared/keyPool.ts`: no `ZAD_PAID_KEY_*`, or `ZAD_FREE_AFTER_PAID=1`), declare the
-data sent to AI as **shared**. Overpass (OpenStreetMap) is a public service with no contract **[U]**.
+AdMob is declared as shared. Gemini is called with paid keys only (`ZAD_PAID_KEY_*`, confirmed set in
+production by the owner, 2026-12-03), and there is no free-key fallback for customer data
+(`supabase/functions/_shared/keyPool.ts`, `freeAfterPaidKeys`). If the paid keys are ever removed, the
+free ones take over and this answer becomes wrong. Overpass (OpenStreetMap) is a public service with no contract **[U]**.
 
 Deletion for every row: removed with the account after 14 days, except what is listed at the end.
 
@@ -40,7 +40,7 @@ AM account management.
 | Purchase history | Yes (Play purchases and the user's spending records) | No | Optional | AF, AM | `supabase/functions/verify-purchase/index.ts`, `zad_flutter/lib/core/data/commit_my_intent.dart` |
 | Other financial info (income, debts, bills, balances, bank names, card last 4) | Yes | No (see rule) | Optional | AF, PE | tables `zad_transactions`, `zad_debts`, `zad_obligations`, `zad_transaction_proposals`; `supabase/functions/zad-brain/notificationIngest.ts` |
 | Health info (medicines, doses, medical appointments) | Yes | No (see rule); visible to family adults unless private | Optional | AF | tables `zad_pharmacy_items`, `zad_pharmacy_doses`, `zad_dose_log`; `supabase/migrations/20261128190000_visibility_matrix.sql` |
-| Health/fitness: sleep window | Yes (bed and wake time) | No | Optional, **on by default** | AF | `zad_flutter/lib/shared/sleep/application/sleep_sync.dart` |
+| Health/fitness: sleep window | Yes (bed and wake time) | No | Optional, off by default | AF | `zad_flutter/lib/shared/sleep/application/sleep_sync.dart` |
 | SMS or MMS / Other messages (bank notification title and text, read through notification access) | Yes **[U]**: choose the category; no SMS permission is used | No (see rule) | Optional | AF | `zad_flutter/packages/zad_bank_listener/`, `supabase/functions/zad-brain/notificationIngest.ts`, `supabase/functions/zad-brain/redact.ts` |
 | Other in-app messages (family chat, assistant chat) | Yes | No | Optional | AF, PE | table `chat_messages`, `supabase/functions/zad-brain/index.ts` |
 | Photos | Yes (receipts, pantry, medicine boxes, documents, avatar, chat images) | No (see rule) | Optional | AF | `supabase/functions/zad-core-intelligence/index.ts` (`analyze_*`), `zad_flutter/lib/shared/profile/application/profile_controller.dart` |

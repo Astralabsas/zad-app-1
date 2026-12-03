@@ -26,7 +26,7 @@
 import { evalKeyOrder, internalKeyOrder, keyOrder, type Lane, paidReservedCount, reservedCount } from "./keyLanes.ts";
 import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
 import { recordRound, routesAfterBreaker } from "./engineBreaker.ts";
-import { freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys } from "../_shared/keyPool.ts";
+import { freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys, freeAfterPaidKeys } from "../_shared/keyPool.ts";
 export type ToolCall = { id: string; name: string; input: any; thoughtSignature?: string };
 
 export type Turn =
@@ -66,10 +66,8 @@ const EVAL_KEY = (Deno.env.get("ZAD_EVAL_KEY") ?? "").trim();
 const INTERNAL_KEYS: string[] = paidGeminiKeys((n) => Deno.env.get(n)).length > 0
   ? freeGeminiKeys((n) => Deno.env.get(n))
   : [];
-// المالك ١٢/١١: لما المدفوع يخلص على السلسلة كلها، السلسلة تتجرب تاني على المجاني قبل جروك — استقرار البداية.
-// بيرجع في قرار ٨.٢ (المدفوع لوحده لداتا العملاء)، فهو مفتاح صريح: `ZAD_FREE_AFTER_PAID=1`. سياسة الخصوصية v4
-// بتقول إن جيميناي المجاني ممكن جوجل تستخدم محتواه. من غير المفتاح، السلوك زي ما كان.
-const FREE_AFTER_PAID = INTERNAL_KEYS.length > 0 && (Deno.env.get("ZAD_FREE_AFTER_PAID") ?? "").trim() === "1";
+// المجاني بعد المدفوع: مقفول في keyPool.ts (freeAfterPaidKeys)، فالفرع اللي تحت مابيتنفذش.
+const FREE_AFTER_PAID = freeAfterPaidKeys((n) => Deno.env.get(n)).length > 0;
 // تهدئة لكل موديل على المجاني لوحده: تهدئة المدفوع ماتمنعش المجاني من المحاولة.
 const freeCooldownUntil = new Map<string, number>();
 // آخر مرة المدفوع اتقال عليه «خلص» (429) أو اترفض: لحد الوقت ده الطلبات اللي لاقية موديلاته في التهدئة

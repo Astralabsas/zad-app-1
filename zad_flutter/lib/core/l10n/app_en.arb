@@ -4091,5 +4091,7 @@
   "staplesWrongBody": "Zad will not treat {item} as something you buy regularly again.",
   "staplesWrongYes": "Yes, wrong",
   "staplesWrongSaid": "Removed",
-  "staplesNotSaved": "That was not saved. Try again."
+  "staplesNotSaved": "That was not saved. Try again.",
+  "sleepDiscloseTitle": "Let Zad learn your sleep times?",
+  "sleepDiscloseBody": "If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad's server. You can turn it off at any time, which clears what was learned."
 }

@@ -9974,6 +9974,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get staplesNotSaved => 'ماتسجلتش. جرّب تاني.';
+
+  @override
+  String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';
+
+  @override
+  String get sleepDiscloseBody =>
+      'لو وافقت، موبايلك هيسجّل أوقات قفل وفتح الشاشة بالليل، وهو مقفول كمان، عشان زاد مايبعتش تنبيهات وإنت نايم. اللحظات دي بتفضل على موبايلك؛ اللي بيروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر تقفله في أي وقت وساعتها بيتمسح اللي اتعلّمه.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14427,4 +14434,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String staplesWrongBody(String item) {
     return 'زاد ما راح يعتبر $item شي تشتريه بانتظام مرة ثانية.';
   }
+
+  @override
+  String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';
+
+  @override
+  String get sleepDiscloseBody =>
+      'إذا وافقت، جوالك بيسجّل أوقات قفل وفتح الشاشة بالليل، حتى والتطبيق مقفل، عشان زاد ما يرسل تنبيهات وإنت نايم. هذي اللحظات تبقى في جوالك؛ اللي يروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر توقفه أي وقت وينمسح اللي تعلّمه.';
 }
