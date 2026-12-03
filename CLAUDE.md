@@ -7,6 +7,8 @@
 المقاسة، والنشر، وقواعد الواجهة والترجمة، وقناة البنك) في [`docs/agent/CLAUDE_HISTORY.md`](./docs/agent/CLAUDE_HISTORY.md).
 **ماتقراهاش كلها.** دوّر بـgrep على العنوان اللي محتاجه واقرا الجزء ده بس. ونفس الكلام على `ZAD_OR_PLAN.md` و`SESSION_LOG.md`.
 
+**قايمة كل اللي باقي قبل الإطلاق (ابدأ من هنا):** [`docs/agent/ZAD_REMAINING.md`](./docs/agent/ZAD_REMAINING.md). اقرا «دلوقتي» وقسم الجلسة الجديدة، وحدّثها مع كل شريحة.
+
 **الخطة الشغالة:** [`docs/agent/ZAD_FAMILY_PLAN.md`](./docs/agent/ZAD_FAMILY_PLAN.md). اقرا قسم «دلوقتي» بس وكمّل منه.
 
 ## 🚫 ممنوع البناء والمحاكي داخل الكودسبيس (Zero Local Builds — قرار المالك ٢٠٢٦-١١-٢٩)
