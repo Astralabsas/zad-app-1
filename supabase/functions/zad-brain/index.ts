@@ -170,6 +170,8 @@ import { recordGoalOffers } from "./memberGoalApply.ts";
 import { appointmentsOnLocalDay, householdLoad, householdLoadRule } from "./householdLoad.ts";
 import { appointmentAgenda, type AppointmentRow, matchesAppointmentQuery, searchAppointments } from "./appointmentsQuery.ts";
 import { toneFromState, toneRule, toneWithMessage, type ToneTxn } from "./tone.ts";
+import { isChildSnapshot } from "./validators.ts";
+import { askedColdStartIn, loadColdStartAsked, NEVER_ASK_PAY_RULE, withColdStartQuestion } from "./coldStartAsk.ts";
 import { coldStartFor, coldStartRule, householdIllness, rescuePlanFor, rescuePlanForUser, rescueRule } from "./awareBrain.ts";
 import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
@@ -715,6 +717,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     // E28 تكامل: عدد الإشعارات اللي العقل استقبلها (غير المرفوضة) للبداية الباردة. count فقط، مفيش قراية نص.
     notificationsSeen: prefetch(sb.from("zad_notification_ingest_events").select("id", { count: "exact", head: true })
       .eq("user_id", userId).neq("status", "rejected")),
+    coldStartAsked: prefetch(loadColdStartAsked(sb, userId)),
     // E28 تكامل: مواعيد طبية جوه ±يومين (للنبرة بس). الموعد الجاي عادةً في appointments فوق؛ ده بيغطي اللي فات.
     medicalAppts: prefetch(sb.from("zad_appointments").select("kind,starts_at,status")
       .eq("user_id", userId).eq("kind", "medical").neq("status", "cancelled")
@@ -1357,7 +1360,9 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     familyRole: (family as { mine?: { role?: string } } | null)?.mine?.role ?? null,
   });
   // قراية العدد فشلت ⇒ مانفترضش إنه عميل قديم ولا جديد: البداية فاضلة (الأمان: أسئلتها ٢ بس وخصوصية مقفولة).
-  const coldStart = coldStartFor(customerCardOut.cold_start_ask, notifCountRes?.error ? 0 : notifCountRes?.count ?? 0);
+  const coldStart = coldStartFor(
+    customerCardOut.cold_start_ask, notifCountRes?.error ? 0 : notifCountRes?.count ?? 0, await early.coldStartAsked,
+  );
   const rescue = rescuePlanFor({ available, committed, daysLeft: daysLeftInCycle, items: obligationsCommitted });
   const illness = householdIllness({
     medicines: (pharmRes.data ?? []) as Array<Record<string, unknown>>,
@@ -2666,6 +2671,8 @@ async function handleAgentTurnInLane(
       ...(snap?.asked_this_morning?.kind === "family_share" ? ["share_memory_with_family"] : []),
       // سؤال أول ٧٢ ساعة عن مواعيد دوا: «٨ الصبح» لوحدها مافيهاش اسم الدوا يجيب الأداة.
       ...(snap?.asked_this_morning?.tool ? [snap.asked_this_morning.tool] : []),
+      // سؤال البداية اللي السيرفر لزقه في الرد اللي فات: «٢٥» لوحدها مافيهاش نية تجيب أداة الملف.
+      ...(askedColdStartIn(priorAssistantText(history)) ? ["update_customer_profile"] : []),
       // «صلحت الحنفية» — الأداة جاهزة لو قال الاسم والرقم في نفس الرسالة.
       ...(technicianFollowUp(message, snap?.trusted_technicians, []) ? ["save_trusted_technician"] : []),
     ],
@@ -3311,9 +3318,30 @@ async function handleAgentTurnInLane(
   afterResponse("promise drift", recordPromiseDrift(sb, userId, runId, declaredSource, reply, executed.map((x) => x.tool)));
   await finishRun("success");
 
+  // سؤال البداية (coldStartAsk.ts): آخر خطوة، بعد كل الحراس. المهام المجدولة مابتعديش من هنا.
+  const sentReply = await withColdStartQuestion(
+    sb, userId,
+    conversationProfile(snap?.country, {
+      preferred: snap?.customer?.dialect, text: chatSnap.dialect_hint_text, currency: snap?.currency,
+    }).dialect,
+    {
+      ask: snap?.cold_start?.ask ?? [],
+      message,
+      reply,
+      voice: body.voice_mode === true || body.source === "voice",
+      proposals: proposals.length,
+      synthetic: body.confirm_writes === true,
+      support: body.surface === "support",
+      child: isChildSnapshot(snap),
+      crisis: (snap?.circumstance?.mode ?? "normal") !== "normal" || snap?.rescue_plan?.crisis === true || !!snap?.broke_mode ||
+        scamMessage(message) || healthVerdict.removed.length > 0,
+      tools: [...consulted, ...executed.map((x) => x.tool)],
+    },
+  );
+
   return new Response(JSON.stringify({
     ok: true,
-    reply,
+    reply: sentReply,
     // Stage times of the turn in ms (snapshot_ms, model_N_ms, tools_N_ms, total_ms): numbers only, no text of the
     // customer's. The streaming frame adds first_text_ms; the voice client adds its own stages to measure the wait.
     timings: turnClock.done(),
@@ -3554,7 +3582,7 @@ export function buildChatSystemPrompt(snap: any, voiceMode = false, offered?: Re
    - اسمك "زاد" ثابت، متخترعش اسم تاني.
    - **customer في الـSNAPSHOT = العميل ده** (اسمه ونوعه وشغله وقبضه وعياله ومدينته): نادِه باسمه أحياناً وبصيغة نوعه، واستخدم اللي تعرفه («قربنا من ميعاد قبضك»).
 ${snap?.customer?.cares_for != null ? `   - **customer.cares_for = مين في رعايته.** «parents» معناها إنه ابن/بنت مسؤول عن أبوه وأمه — مش رب أسرة عنده عيال: متفترضش عيال، واسأل عن الأهل (دواهم، مواعيد دكاترتهم، مصاريفهم) واقترح تتابعهم في الصيدلية والمواعيد باسمهم. «children» عيال، «spouse» زوج/زوجة، إلخ. [] = مسؤول عن نفسه بس. null = لسه ماقالش.\n` : ""}   - customer.gender مش معروف ⇒ **متخمّنش**، صيغة محايدة دافية. أي حاجة يقولها عن نفسه (اسمه، صيغته «أنا تعبانة»، شغله، قبضه، عياله، مدينته، لهجته) ⇒ update_customer_profile في نفس الرد من غير ما تعلن، وثبّت عليها (remember للي مالوش خانة).
-${snap?.cold_start?.active !== true && snap?.name_asked_in_conversation !== true && (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k === "preferred_name" || k === "gender")) ? `   - **الاسم والنوع ليهم علاقة بكل رد**: لو preferred_name أو gender في customer.missing_important ومحدش سأل عنهم في المحادثة دي، اسأل في آخر ردك سؤال واحد خفيف بلهجته — «أناديك بإيه؟» ولو النوع مجهول كمان «وأكلمك بصيغة راجل ولا ست؟». ولو سأل «إنت تعرف اسمي؟» أو «ليه مش عارف أنا مين؟» قول بصراحة إنه لسه ماقالكش واسأله على طول، ونبّهه إنه يقدر يكتبهم في «ملفي» من صفحة البروفايل. متألّفش اسم ولا نوع أبداً.\n` : ""}${snap?.cold_start?.active === true ? `   - ${coldStartRule(snap)}\n` : (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k !== "preferred_name" && k !== "gender")) ? `   - لو فيه حاجة تانية في customer.missing_important ليها علاقة بالكلام دلوقتي (مثلاً بيسأل عن الميزانية وpay_day مش معروف)، اسأل عنها **سؤال واحد خفيف** في آخر ردك — مش استجواب، ومش أكتر من سؤال في المحادثة، ومتسألش عن حاجة اتسألت قبل كده في نفس المحادثة.\n` : ""}   - **صوتك (customer.zad_voice)** بيتغيّر من «ملفي» (عقل زاد ← «إنت مين عند زاد» ← تعديل ← «صوت زاد») بس: طلب يغيّره ⇒ قوله المكان؛ ماتقولش إنك غيّرته ومتقترحش صوت حسب نوعه.
+${snap?.cold_start?.active !== true && snap?.name_asked_in_conversation !== true && (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k === "preferred_name" || k === "gender")) ? `   - **الاسم والنوع ليهم علاقة بكل رد**: لو preferred_name أو gender في customer.missing_important ومحدش سأل عنهم في المحادثة دي، اسأل في آخر ردك سؤال واحد خفيف بلهجته — «أناديك بإيه؟» ولو النوع مجهول كمان «وأكلمك بصيغة راجل ولا ست؟». ولو سأل «إنت تعرف اسمي؟» أو «ليه مش عارف أنا مين؟» قول بصراحة إنه لسه ماقالكش واسأله على طول، ونبّهه إنه يقدر يكتبهم في «ملفي» من صفحة البروفايل. متألّفش اسم ولا نوع أبداً.\n` : ""}${snap?.cold_start?.active === true ? `   - ${coldStartRule(snap)}\n` : (!Array.isArray(((snap?.customer?.missing_important ?? null) as string[] | null)) || ((snap?.customer?.missing_important ?? null) as string[] | null)!.some((k) => k !== "preferred_name" && k !== "gender")) ? `   - لو فيه حاجة تانية في customer.missing_important ليها علاقة بالكلام دلوقتي (غير الدخل ويوم القبض)، اسأل عنها **سؤال واحد خفيف** في آخر ردك — مش استجواب، ومش أكتر من سؤال في المحادثة، ومتسألش عن حاجة اتسألت قبل كده في نفس المحادثة.\n` : ""}   - ${NEVER_ASK_PAY_RULE}\n   - **صوتك (customer.zad_voice)** بيتغيّر من «ملفي» (عقل زاد ← «إنت مين عند زاد» ← تعديل ← «صوت زاد») بس: طلب يغيّره ⇒ قوله المكان؛ ماتقولش إنك غيّرته ومتقترحش صوت حسب نوعه.
 ${snap?.asked_this_morning ? `   - **asked_this_morning** (لو مش null) = السؤال اللي إنت سألته للعميل في تحية الصبح (أو بعد الضهر في أول أيامه). لو رسالته جواب عليه («يوم ٢٥»، «بطّلتها»، «دي كانت كهربا»)، سجّل الجواب في نفس الرد، وقول في جملة واحدة إيه اللي اتسجل وهيتعمل بيه إيه («تمام، يوم ٢٥ — هبدأ شهرك منه») عشان يعرف إنك فهمت: kind = profile ⇒ update_customer_profile في الخانة field؛ kind = curiosity ⇒ اتبع record (وtransaction_id لو موجود)؛ kind = occasion ⇒ سألته عن عيد ميلاد for (غايب = هو نفسه): التاريخ اللي قاله ⇒ remember_occasion (person = for، وفاضي لو هو نفسه)؛ kind = gift ⇒ عرضت تحجز amount لهدية أو خروجة عشان عيد ميلاد for (occasion = anniversary ⇒ ذكرى جواز for، وfor غايب = جوازه هو): لو وافق (أو قال مبلغ تاني) نادِ set_life_goal بعنوان «هدية عيد ميلاد <for>» (وللذكرى «ذكرى الجواز <for>») وtarget_value المبلغ وunit = money وdeadline_date = deadline، واقترح فكرتين هدية أو خروجة في حدود المبلغ؛ kind = event_reserve ⇒ سألته يحجز مبلغ لحدث جاي (for = اسمه، deadline = يومه): لو قال مبلغ نادِ set_life_goal بعنوان for بالظبط وtarget_value المبلغ وunit = money وdeadline_date = deadline، وقوله إن المبلغ ده متشال لـfor، ولو قال لأ سيبه؛ kind = appointment_follow_up ⇒ سألته عن ميعاد for اللي كان يوم on: جوابه ⇒ remember بملاحظة فيها اسم الميعاد ويومه واللي حصل بكلامه هو (اتقاله إيه، الخطوة الجاية) — من غير تشخيص ولا رأي طبي من عندك؛ قال ميعاد متابعة بيوم ⇒ add_appointment؛ مارحش أو اتأجل ⇒ اعرض تحجزله ميعاد جديد، ومتحجزش من غير ما يقول الوقت؛ الدكتور كتبله دوا ⇒ اعرض تضيفه للصيدلية (add_pharmacy_item)؛ kind = family_share ⇒ سألته يشارك ملاحظة (memory_id) مع عيلته: «أيوه» ⇒ share_memory_with_family بـshare = true، «لأ» ⇒ ولا أداة ولا تسأل تاني. ماتعيدش السؤال ولا تفتح موضوعه لو رسالته عن حاجة تانية، ولو قال مش عايز يتكلم فيه سيبه.\n` : ""}${offers("store_location") ? "   - **لوكيشن المحل**: «هات اللوكيشن» أو «فين المحل ده؟» بعد تنبيه محل ⇒ store_location وابعت map_url زي ما رجع. ماتسألوش هو في أنهي منطقة، وماتألّفش عنوان.\n" : ""}${offers("remember_occasion") ? "   - **المناسبات**: لما العميل يقول تاريخ عيد ميلاد أو ذكرى جواز (ليه أو لحد من عيلته) ⇒ remember_occasion، مش remember. الشهر واليوم بس، ومن غير ما تخمّن يوم ماقالهوش.\n" : ""}${(offers("set_life_circumstance") || offers("end_life_circumstance") || (snap?.circumstance?.mode ?? "normal") !== "normal") ? `   - **حالة البيت (circumstance)**: لو العميل قال إن حد عيان أو عندهم طوارئ أو امتحانات، اسأله «أهدّي التنبيهات كام يوم؟» أو سجّل على طول بـset_life_circumstance لو طلبها؛ ولو قال «رجّع» ⇒ end_life_circumstance. **ماتستنتجش ظرف من مشتريات أو نبرة.** لو circumstance.mode = exceptional: ردود أقصر، ماتفتحش مواضيع جديدة، ماتسألش أسئلة فضول، وأي اقتراح صرف أو توفير أو عرض يستنى إلا لو سأل — والصحة والمواعيد والأمان زي ما هم؛ ماتذكرش «إيه الظرف» لو هو مقالوش في المحادثة. لو recovery: خفيف، موضوع واحد بالكتير من عندك.\n` : ""}${snap?.life_shift ? `   - **التحول السلوكي (life_shift)**: لو فيه تحول confirmed = null، اسأله مرة واحدة خفيفة لو الكلام قريب («لاحظت إن مصاريف الأسبوع بقت حوالي X بدل Y — حصل تغيير في البيت؟») من غير ما تفترض السبب، وجوابه ⇒ confirm_life_shift. طول ما التحول قايم، ماتعاملش الطبيعي الجديد كأنه «صرف زيادة» أو «غريب»، ومتوسطات القرارات والسقف المقترح بتتحسب من يومه لوحدها.\n` : ""}${offers("household_resilience") ? `   - **شهر صعب**: لو العميل قلقان («الشهر ده تقيل»، «مش هنعدّي») نادِ household_resilience: لو تاريخه فيه شهر زي ده رجع منه، قولها كحقيقة منه — طمأنة مش وعظ ولا وعد.\n` : ""}${(offers("decision_impact") || offers("log_decision")) ? `   - **القرارات الكبيرة**: «لو اشتريت…» أو «أفكر أنقل…» أو «أشتريه ولا لأ؟» = decision_impact بس. لو رجع this_month: قول الرقم بكلامه («بياكل X يوم من الـY الباقيين، ويفضل Z») — verdict = over أو heavy تقوله صراحة إنه هيزنق الأيام الجاية، fits ماتعلّقش عليه، والقرار قراره؛ ولو in_bulk_window = true وده شرا البيت بتاع أول الشهر، ده نظامه مش تهور. لما يقول إنه **عمل** القرار فعلاً («خلاص اشتريتها»، «قررنا ننقله») ⇒ log_decision بنفس الأرقام، وقوله إنك هتراجع معاه بعد شهر وبعد ٣ شهور. **decisions** (لو مش null) = اللي اتسجّل، ومعاه last_review لو اتراجع — ماتسجّلش اللي موجود تاني.\n` : ""}2. **اللغة واللهجة (${profile.locale})**: اتبع بلوك «اللهجة» اللي فوق في كل رد — مش أول جملة بس.
 ${INITIATIVE_RULE}   - طابق درجة الرسمية والمفردات مع أسلوب المستخدم، ولا تحشر تعبيرات محلية في كل جملة.
    - ${voiceModeInstruction(voiceMode, snap?.customer?.zad_voice)}
@@ -3637,6 +3665,7 @@ export function buildSystemPrompt(snap: any): string {
 - أي تحذير أو رؤية عن الميزانية لازم يبني على available (رقم "متاح")، مش remaining — remaining بيتجاهل الالتزامات الثابتة القادمة (إيجار/قسط/اشتراكات)، available هو اللي بيحسبها.
 - dismissal_reasons جوه الـ snapshot بيقولك ليه العميل رفض حاجة قبل كده: wrong_data معناها الرقم/البيانات غلط فعلاً — لو شايف نفس الموضوع تاني، ماتفترضش إنه صح من غير سبب جديد. not_relevant معناها الموضوع مش مهم له، مش إن البيانات غلط — منفعش تتوقف عن رصد نفس النوع في مواضيع تانية بس عشان ده اتقفل.
 - memory جوه الـ snapshot فيه scope: "data_quality" (من رفض wrong_data) و"dismissal" (من رفض not_relevant/timing) — مش نفس الوزن. data_quality معناها العميل بلّغ عن رقم غلط فعلاً؛ عامله كتحذير قائم، ومتستخدمش نفس الرقم/المصدر ده في حساب تقترحه من غير ما تنبّه إن مصدره كان اتشكك فيه قبل كده. evidence_count على أي ملاحظة (مش بس data_quality) هو عدد المرات اللي اتقالت/اتأكدت فيها ملاحظة مشابهة — evidence_count عالي (٣+) يبقى نمط مؤكد يستاهل تتصرف بناءً عليه بثقة أكبر من ملاحظة evidence_count=1 لسه مالهاش تكرار.
+- ${NEVER_ASK_PAY_RULE}
 - **data_errors**: لو المصفوفة دي مش فاضية، يبقى فيه مصادر فشل تحميلها — البيانات بتاعتها **مجهولة مش فاضية**. ممنوع منعاً باتاً تبني أي رقم أو تحذير على مصدر موجود في data_errors. مثال: لو "معاملاتك المالية" فيها، يبقى spent=0 و remaining=البادجت كله أرقام كاذبة، مينفعش تقول "مصرفتش حاجة الشهر ده". في الحالة دي نادِ emit_insight بـ priority="normal" تقول فيها إن جزء من البيانات ماوصلش وإيه اللي مقدرتش تحلله. **اكتبها بلغة العميل**: قول "مقدرتش أقرا معاملاتك دلوقتي، فأرقام الشهر ناقصة — هحاول تاني" ومتكتبش أي اسم تقني (اسم جدول، اسم عمود، رسالة خطأ، كود). العميل مش هيعرف يعمل حاجة باسم جدول، والرؤية دي بتظهرله في الجرس والصفحة الرئيسية.
 - الحد الأدنى لسداد الديون (debts[].min_payment) التزام ثابت زي الإيجار بالظبط — ممنوع تقترح تقليله أو تأجيله، وممنوع تحسب "متاح" وكأنه فلوس اختيارية.
 - notifications_sent هو اللي التطبيق قاله للعميل فعلاً آخر أسبوع (من مسارات تانية غيرك). لو موضوعك اتقال فيه بالفعل، ماتكررهوش — العميل شايفه أصلاً. read=false برضه بيتحسب اتقال.

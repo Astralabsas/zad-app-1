@@ -245,3 +245,64 @@ Deno.test("doseTimesQuestions: a group is capped at the per-turn update limit", 
   const [q] = doseTimesQuestions(many, new Set());
   assertEquals(q.keys?.length, DOSE_TIMES_GROUP_MAX);
 });
+
+// ── يوم القبض سؤال بداية: بيتعد مع الشات في zad_cold_start_asks (coldStartAsk.ts) ─────────────
+
+/** fakeSb ومعاه دفتر أسئلة البداية بمفتاحه الأساسي. failInsert = التسجيل بيقع. */
+function withAsks(tables: Record<string, unknown[]>, asks: Array<{ key: string }>, updates: Array<Record<string, unknown>> = [], failInsert = false) {
+  const base = fakeSb(tables, updates) as unknown as { from(t: string): unknown; rpc(): unknown };
+  return {
+    rpc: base.rpc,
+    from: (table: string) =>
+      table !== "zad_cold_start_asks" ? base.from(table) : {
+        select: () => ({ eq: () => Promise.resolve({ data: asks, error: null }) }),
+        insert: (row: { key: string }) => {
+          if (failInsert || asks.some((a) => a.key === row.key)) return Promise.resolve({ error: { code: "x", message: "no" } });
+          asks.push(row);
+          return Promise.resolve({ error: null });
+        },
+      },
+  } as unknown as SupabaseClient;
+}
+
+const newcomerTables = () => ({
+  zad_voice_moments: [momentRow()],
+  zad_users: [{ id: "u", created_at: new Date(NOW - 30 * HOUR).toISOString(), country: "EG", name: "سارة" }],
+  zad_customer_profile: [{ ...PROFILE, pay_day: null }],
+});
+
+async function runMoments(sb: SupabaseClient) {
+  const said: string[] = [];
+  const res = await processVoiceMoments(sb, {
+    compose: () => Promise.resolve("{}"),
+    pushDevice: (_u, _t, body) => { said.push(body); return Promise.resolve("sent"); },
+    pushTelegram: () => Promise.resolve("delivered"),
+    timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    now: () => NOW,
+  });
+  return { res, said };
+}
+
+Deno.test("newcomer pay-day question is recorded under pay_day when it goes out", async () => {
+  const asks: Array<{ key: string }> = [];
+  const { res } = await runMoments(withAsks(newcomerTables(), asks));
+  assertEquals(res.sent, 1);
+  assertEquals(asks.map((a) => a.key), ["pay_day"]);
+});
+
+Deno.test("newcomer pay-day question is skipped if already asked, or if the record fails", async () => {
+  // اتسأل: الخانة تروح لناقصة تانية، مش ليه.
+  const again = await runMoments(withAsks(newcomerTables(), [{ key: "pay_day" }]));
+  assert(!again.said.some((s) => s.includes("بتقبض")), again.said.join());
+  const failed = await runMoments(withAsks(newcomerTables(), [], [], true));
+  assertEquals([failed.res.sent, failed.res.skipped, failed.said.length], [0, 1, 0]);
+});
+
+Deno.test("morning: pay day already asked ⇒ neither the newcomer slot nor the profile rotation asks it", async () => {
+  const profile = { preferred_name: "سارة", gender: "female", household_role: "mother", pay_day: null, cares_for: [], occupation: "مهندسة" };
+  for (const age of [20, 240]) {
+    const user = { id: "u", created_at: new Date(Date.now() - age * HOUR).toISOString(), country: "EG" };
+    const facts = await morningFacts(withAsks({ zad_users: [user], zad_customer_profile: [profile] }, [{ key: "pay_day" }]), "u", LOCAL);
+    assert(facts.daily_question_field !== "pay_day", String(age));
+  }
+});

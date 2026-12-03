@@ -31,6 +31,7 @@ import { budgetComfortable } from "./householdLoad.ts";
 import { familyTime, type FamilyTime, isWeekendEve, weekendOuting, type WeekendOuting } from "./familyTime.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { claimColdStartAsk, loadColdStartAsked, releaseColdStartAsk } from "./coldStartAsk.ts";
 import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newcomerFacts, newcomerQuestion, type NewcomerMed, type NewcomerQuestion } from "./newcomer.ts";
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
@@ -1452,6 +1453,23 @@ export async function processVoiceMoments(
         // تتحفظ: asked_this_morning في الشات ومنع التكرار في السؤال الجاي بيقروا منها.
         await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
       }
+      // سؤال يوم القبض (صباح الخير أو أول ٧٢ ساعة) بيتسجل قبل ما يتبعت؛ لو التسجيل فشل مايتبعتش.
+      let payDayClaimed = false;
+      if (row.facts?.daily_question_kind === "profile" && row.facts.daily_question_field === "pay_day" && !row.facts.cold_start_claimed) {
+        payDayClaimed = await claimColdStartAsk(sb, row.user_id, "pay_day", "moment");
+        if (!payDayClaimed && row.moment === NEWCOMER_MOMENT) {
+          await sb.from("zad_voice_moments").update({ status: "skipped", error: "pay day already asked" }).eq("id", row.id);
+          result.skipped++;
+          continue;
+        }
+        if (payDayClaimed) {
+          row.facts = { ...row.facts, cold_start_claimed: true };
+        } else {
+          const { daily_question: _q, daily_question_kind: _k, daily_question_field: _f, newcomer: _n, ...rest } = row.facts;
+          row.facts = rest;
+        }
+        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
+      }
       const voice = !TEXT_ONLY_MOMENTS.has(deliveryMoment);
       // قبل نداء الموديل: لو مفيش ولا قناة تقدر توصل اللحظة دي، مانصيغهاش ونرميها.
       if (deps.hasChannel) {
@@ -1469,6 +1487,9 @@ export async function processVoiceMoments(
             // تنبيه دوا مايضيعش: نص ثابت عام من غير موديل ولا اسم دوا.
             const g = genericDoseInApp(deliveryMoment);
             await inAppFallback(deps, row, g.title, g.text);
+          }
+          if (payDayClaimed && !(deps.notifyInApp && TEMPLATE_MOMENTS.has(deliveryMoment))) {
+            await releaseColdStartAsk(sb, row.user_id, "pay_day");
           }
           await sb.from("zad_voice_moments").update({
             // `skipped` مش `failed`: مفيش حاجة تتعاد. نص الخطأ ثابت — zad_loop_guard بيدوّر على 'no channel%'.
@@ -1572,6 +1593,7 @@ export async function processVoiceMoments(
         delivery: { device, telegram, composed_by: composedBy, title: composed.title, text: composed.text.slice(0, 300), ...(voice ? { emotion } : {}) },
         error: delivered ? null : "no channel delivered",
       }).eq("id", row.id);
+      if (!delivered && !deps.notifyInApp && payDayClaimed) await releaseColdStartAsk(sb, row.user_id, "pay_day");
       if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
@@ -1711,9 +1733,13 @@ export async function morningFacts(
   const asked = await loadAskHistory(sb, userId);
   const nowMs = Date.now();
   // undefined = the read failed: ask nothing rather than ask what may be known.
+  // يوم القبض سؤال بداية: مرة واحدة للأبد من أي قناة (zad_cold_start_asks). قراية فشلت = اتسأل.
+  const coldAsked = await loadColdStartAsked(sb, userId);
+  const payDayAsked = !coldAsked || coldAsked.includes("pay_day");
   const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp
     ? null
-    : dailyQuestion(profile, local.date, (field) => mayAsk(profileAskKey(field), asked, nowMs));
+    : dailyQuestion(profile, local.date, (field) =>
+      !(field === "pay_day" && payDayAsked) && mayAsk(profileAskKey(field), asked, nowMs));
   // الملف كامل ⇒ الخانة فاضية لحاجة زاد لاحظها في حساباته (curiosity.ts). سؤال واحد في اليوم في الحالتين.
   // الملف كامل ⇒ سؤال عن مناسبة ناقصة والفضول بيتبادلوا يوم بيوم؛ اللي عنده حاجة ياخد اليوم لو التاني فاضي.
   const occasionAsk = profile === undefined || !asked || ask || gift || bigEvent || followUp || quiet
@@ -1959,6 +1985,8 @@ export async function newcomerAsk(
     ]);
     if (profile === undefined || meds === undefined || asked === undefined) return null;
     const history = await loadAskHistory(sb, userId);
+    const coldAsked = await loadColdStartAsked(sb, userId);
+    if (!coldAsked || coldAsked.includes("pay_day")) asked.add("newcomer:pay_day");
     return newcomerQuestion({
       profile,
       country: user?.country ?? null,
