@@ -23,6 +23,7 @@ const CASCADE_ON_LIVE: string[] = [
   "zad_learned_pending.member_id",
   "zad_member_facts.member_id",
   "zad_memory.member_id",
+  "zad_household_twin.member_id", // الصف عليه user_id بيتمسح cascade
   "zad_purchase_ratings.member_id",
 ];
 
@@ -34,6 +35,7 @@ const KEPT: Record<string, string> = {
   "zad_deletion_audit.owner_id": "سجل المسح (معرفات ومواعيد بس)؛ row_delete بيتمسح بعد ١٨٠ يوم",
   "price_index.user_id": "set null على الحي: سعر مجهول صاحبه",
   "zad_crowd_price_index.user_id": "view فوق price_index",
+  "zad_my_staples.user_id": "view فوق zad_household_twin اللي بيتمسح cascade",
   "seasonal_events.created_by": "set null على الحي: مناسبة العيلة بتفضل",
   "sinking_funds.created_by": "set null على الحي: صندوق العيلة بيفضل",
   "zad_household_members.linked_user_id": "set null على الحي: الفرد صف في بيت حساب تاني",
