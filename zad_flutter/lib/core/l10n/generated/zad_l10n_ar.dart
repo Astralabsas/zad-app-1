@@ -6556,6 +6556,17 @@ class ZadL10nAr extends ZadL10n {
   String get settingsAdsUnavailable => 'مفيش اختيارات خصوصية متاحة دلوقتي';
 
   @override
+  String get crowdSharingTitle => 'شارك أسعارك في الأسعار المجمّعة';
+
+  @override
+  String get crowdSharingBody =>
+      'الأسعار اللي بتبلّغ عنها وأصناف قايمة شرايك بتدخل في أرخص الأسعار والترندات. الدوا والصحة مابيدخلوش أبداً. لو قفلته، بياناتك بتختفي من الأرقام المجمّعة من أول تحديث، ومابتتمسحش.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'مقدرناش نحفظ الاختيار ده دلوقتي. جرّب تاني لما يبقى فيه نت.';
+
+  @override
   String get settingsTermsTitle => 'الشروط والأحكام';
 
   @override
@@ -12638,6 +12649,17 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get settingsAdsUnavailable => 'ما فيه اختيارات خصوصية متاحة الحين';
+
+  @override
+  String get crowdSharingTitle => 'شارك أسعارك في الأسعار المجمّعة';
+
+  @override
+  String get crowdSharingBody =>
+      'الأسعار اللي تبلّغ عنها وأصناف قايمة تسوقك تدخل في أرخص الأسعار والترندات. الأدوية والصحة ما تدخل أبداً. إذا أوقفته، بياناتك تختفي من الأرقام المجمّعة من أول تحديث، وما تنحذف.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.';
 
   @override
   String get homeTodayTitle => 'اليوم في بيتك';

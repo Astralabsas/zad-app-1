@@ -25,6 +25,7 @@ import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
+import 'package:zad/shared/crowd/application/crowd_sharing_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -262,6 +263,29 @@ class SettingsScreen extends ConsumerWidget {
                   ZadWorldGroup(
                     title: l.settingsGroupPrivacy,
                     children: <Widget>[
+                      SwitchListTile(
+                        key: const ValueKey<String>('crowd-sharing'),
+                        secondary: _tile(ZadIconArt.shield, color),
+                        title: Text(l.crowdSharingTitle),
+                        subtitle: Text(l.crowdSharingBody),
+                        // The server's value, and nothing until it has
+                        // answered: a switch that shows "off" before the
+                        // truth is known would be a lie in the other direction.
+                        value: ref.watch(
+                          crowdSharingControllerProvider.select(
+                            (s) => s.sharing ?? false,
+                          ),
+                        ),
+                        onChanged:
+                            ref.watch(
+                              crowdSharingControllerProvider.select(
+                                (s) => s.sharing == null || s.saving,
+                              ),
+                            )
+                            ? null
+                            : (on) =>
+                                  unawaited(_setCrowdSharing(context, ref, on)),
+                      ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.noads,
                         color: color,
@@ -303,6 +327,21 @@ class SettingsScreen extends ConsumerWidget {
     if (!await AdsSdk.showPrivacyOptions()) {
       messenger?.showSnackBar(SnackBar(content: Text(none)));
     }
+  }
+
+  /// Stores the crowd-sharing choice. When the server did not keep it, the
+  /// switch stays where the server left it and the customer is told why.
+  static Future<void> _setCrowdSharing(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.crowdSharingSaveFailed;
+    final kept = await ref
+        .read(crowdSharingControllerProvider.notifier)
+        .setSharing(on: on);
+    if (!kept) messenger?.showSnackBar(SnackBar(content: Text(failed)));
   }
 
   /// What the cycle currently does, in words rather than a bare number.
