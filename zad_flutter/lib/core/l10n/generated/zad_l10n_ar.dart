@@ -9818,7 +9818,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyLinksNote =>
-      'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.';
+      'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'اعمل كود ربط';
@@ -10103,6 +10103,32 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get adCardMore => 'شاهد أكتر، خد أكتر';
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية اتفتحتلك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'مفيش أدوية تتعرض لسه.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'حد من البيت التاني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14480,7 +14506,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLinksNote =>
-      'الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.';
+      'الربط لحاله ما يفتح أي بيانات. أدويتك ما يشوفها إلا اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'سوّ كود ربط';
@@ -14684,4 +14710,30 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get adCardMore => 'شاهد أكثر، خذ أكثر';
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'ما يشوف أحد إلا اللي تفتح له بنفسك. يشوف الاسم والجرعة والمواعيد بس، لا مخزونك ولا صرفك. والدواء الخاص يبقى خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية انفتحت لك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'ما فيه أدوية للعرض للحين.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'أحد من البيت الثاني';
 }

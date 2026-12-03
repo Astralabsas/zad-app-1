@@ -16359,7 +16359,7 @@ abstract class ZadL10n {
   /// No description provided for @familyLinksNote.
   ///
   /// In ar, this message translates to:
-  /// **'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.'**
+  /// **'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.'**
   String get familyLinksNote;
 
   /// No description provided for @familyLinksCreate.
@@ -16811,6 +16811,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'شاهد أكتر، خد أكتر'**
   String get adCardMore;
+
+  /// No description provided for @familyLinksMeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يشوف أدويتي'**
+  String get familyLinksMeds;
+
+  /// No description provided for @familyLinksMedsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.'**
+  String get familyLinksMedsNote;
+
+  /// No description provided for @familyLinksMedsShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية اتفتحتلك'**
+  String get familyLinksMedsShared;
+
+  /// No description provided for @familyLinksMedsFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String familyLinksMedsFrom(String name);
+
+  /// No description provided for @familyLinksMedsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية تتعرض لسه.'**
+  String get familyLinksMedsNone;
+
+  /// No description provided for @familyLinksMedsFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{name}'**
+  String familyLinksMedsFor(String name);
+
+  /// No description provided for @familyLinksSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من البيت التاني'**
+  String get familyLinksSomeone;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

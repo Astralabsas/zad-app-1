@@ -31,6 +31,19 @@ class _Remote implements FamilyLinksRemote {
   Future<void> accept(String code) => _call('accept $code');
   @override
   Future<void> revoke(String linkId) => _call('revoke $linkId');
+
+  LinkMedicines meds = (
+    people: <String, List<LinkPerson>>{},
+    sharedWithMe: <({String? owner, List<SharedMedicine> medicines})>[],
+  );
+  @override
+  Future<LinkMedicines> medicines() async => meds;
+  @override
+  Future<void> shareMedicines(
+    String linkId,
+    String userId, {
+    required bool on,
+  }) => _call('share $linkId $userId $on');
 }
 
 const HomeLink _linked = (id: 'l1', active: true, name: 'Nour', code: null);
@@ -122,6 +135,56 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Unlink'));
     await tester.pumpAndSettle();
     expect(remote.calls, <String>['revoke l1']);
+  });
+
+  testWidgets('medicines open only on a tap on one named person', (
+    tester,
+  ) async {
+    final remote = _Remote((canManage: false, links: <HomeLink>[_linked]))
+      ..meds = (
+        people: <String, List<LinkPerson>>{
+          'l1': <LinkPerson>[(userId: 'u2', name: 'Sami', shared: false)],
+        },
+        sharedWithMe: <({String? owner, List<SharedMedicine> medicines})>[
+          (
+            owner: 'Nour',
+            medicines: <SharedMedicine>[
+              (name: 'Panadol', dosage: null, times: '09:00', forPerson: null),
+            ],
+          ),
+        ],
+      );
+    await pump(tester, remote);
+    expect(find.text('Panadol · 09:00'), findsOneWidget);
+    expect(remote.calls, isEmpty);
+
+    await tester.tap(find.text('Who sees my medicines'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isFalse,
+    );
+    await tester.tap(find.text('Sami'));
+    await tester.pumpAndSettle();
+    expect(remote.calls, <String>['share l1 u2 true']);
+  });
+
+  test('reads the medicine answer', () {
+    final read = linkMedicinesFromJson(<String, dynamic>{
+      'links': <dynamic>[
+        <String, dynamic>{
+          'link_id': 'l1',
+          'people': <dynamic>[
+            <String, dynamic>{'user_id': 'u2', 'name': 'Sami', 'shared': true},
+          ],
+        },
+      ],
+      'shared_with_me': <dynamic>[],
+    });
+    expect(read.people['l1'], <LinkPerson>[
+      (userId: 'u2', name: 'Sami', shared: true),
+    ]);
+    expect(read.sharedWithMe, isEmpty);
   });
 
   testWidgets('a refusal says why', (tester) async {

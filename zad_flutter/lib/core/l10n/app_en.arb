@@ -4048,7 +4048,7 @@
   "familyChatSosAcked": "{name} confirmed seeing the call",
   "familyChatSosAckFailed": "Couldn't record that. Try again.",
   "familyLinksTitle": "Linked homes",
-  "familyLinksNote": "Linking opens no data: your home sees nothing of theirs, and they see nothing of yours.",
+  "familyLinksNote": "Linking alone opens no data. Only the people you pick by name can see your medicines.",
   "familyLinksCreate": "Create a link code",
   "familyLinksEnter": "I have a link code",
   "familyLinksCodeLabel": "Link code",
@@ -4136,5 +4136,12 @@
   "adSheetCheckAgain": "Check again",
   "adCardTitle": "Watch an ad, get attempts",
   "adCardGives": "This ad gives you {reward}",
-  "adCardMore": "Watch more, get more"
+  "adCardMore": "Watch more, get more",
+  "familyLinksMeds": "Who sees my medicines",
+  "familyLinksMedsNote": "Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.",
+  "familyLinksMedsShared": "Medicines opened to you",
+  "familyLinksMedsFrom": "From {name}",
+  "familyLinksMedsNone": "No medicines to show yet.",
+  "familyLinksMedsFor": "For {name}",
+  "familyLinksSomeone": "Someone from the other home"
 }

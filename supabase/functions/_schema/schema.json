@@ -2066,5 +2066,13 @@
     "confidence_pct",
     "verdict",
     "computed_at"
+  ],
+  "zad_home_link_med_shares": [
+    "created_at",
+    "link_id",
+    "owner_family",
+    "owner_id",
+    "viewer_family",
+    "viewer_id"
   ]
 }
