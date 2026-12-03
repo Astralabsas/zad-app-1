@@ -176,6 +176,8 @@ class QueuedReport {
     required this.refused,
     this.store,
     this.city,
+    this.id = '',
+    this.privateCategory = false,
   });
 
   /// The item.
@@ -193,6 +195,13 @@ class QueuedReport {
   /// Whether the server refused it for good (a dead letter), rather than it
   /// waiting for a network.
   final bool refused;
+
+  /// The queue entry, to dismiss it by.
+  final String id;
+
+  /// Refused as `private_category`: health and medicine prices are never
+  /// shared with the crowd.
+  final bool privateCategory;
 }
 
 String? _text(Object? raw) {
