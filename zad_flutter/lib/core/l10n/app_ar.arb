@@ -8529,7 +8529,7 @@
   "@familyChatSosAcked": {"placeholders": {"name": {"type": "String"}}},
   "familyChatSosAckFailed": "مقدرتش أسجّل التأكيد. جرّب تاني.",
   "familyLinksTitle": "بيوت مربوطة",
-  "familyLinksNote": "الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.",
+  "familyLinksNote": "الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.",
   "familyLinksCreate": "اعمل كود ربط",
   "familyLinksEnter": "عندي كود ربط",
   "familyLinksCodeLabel": "كود الربط",
@@ -8630,5 +8630,17 @@
   },
   "adCardMore": "شاهد أكتر، خد أكتر",
   "pricesPrivateRefused": "سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.",
-  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}}
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "familyLinksMeds": "مين يشوف أدويتي",
+  "familyLinksMedsNote": "محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.",
+  "familyLinksMedsShared": "أدوية اتفتحتلك",
+  "familyLinksMedsFrom": "من {name}",
+  "@familyLinksMedsFrom": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksMedsNone": "مفيش أدوية تتعرض لسه.",
+  "familyLinksMedsFor": "لـ{name}",
+  "@familyLinksMedsFor": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksSomeone": "حد من البيت التاني",
+  "urgentRelayTitle": "لو نايم، بلّغ حد صاحي كمان بالعاجل",
+  "urgentRelayNote": "العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.",
+  "urgentRelayFailed": "ماتحفظش. جرّب تاني."
 }

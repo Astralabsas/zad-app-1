@@ -16443,7 +16443,7 @@ abstract class ZadL10n {
   /// No description provided for @familyLinksNote.
   ///
   /// In ar, this message translates to:
-  /// **'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.'**
+  /// **'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.'**
   String get familyLinksNote;
 
   /// No description provided for @familyLinksCreate.
@@ -16901,6 +16901,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
   String pricesPrivateRefused(String item);
+
+  /// No description provided for @familyLinksMeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يشوف أدويتي'**
+  String get familyLinksMeds;
+
+  /// No description provided for @familyLinksMedsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.'**
+  String get familyLinksMedsNote;
+
+  /// No description provided for @familyLinksMedsShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية اتفتحتلك'**
+  String get familyLinksMedsShared;
+
+  /// No description provided for @familyLinksMedsFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String familyLinksMedsFrom(String name);
+
+  /// No description provided for @familyLinksMedsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية تتعرض لسه.'**
+  String get familyLinksMedsNone;
+
+  /// No description provided for @familyLinksMedsFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{name}'**
+  String familyLinksMedsFor(String name);
+
+  /// No description provided for @familyLinksSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من البيت التاني'**
+  String get familyLinksSomeone;
+
+  /// No description provided for @urgentRelayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نايم، بلّغ حد صاحي كمان بالعاجل'**
+  String get urgentRelayTitle;
+
+  /// No description provided for @urgentRelayNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.'**
+  String get urgentRelayNote;
+
+  /// No description provided for @urgentRelayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get urgentRelayFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

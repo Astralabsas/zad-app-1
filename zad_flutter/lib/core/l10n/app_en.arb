@@ -4070,7 +4070,7 @@
   "familyChatSosAcked": "{name} confirmed seeing the call",
   "familyChatSosAckFailed": "Couldn't record that. Try again.",
   "familyLinksTitle": "Linked homes",
-  "familyLinksNote": "Linking opens no data: your home sees nothing of theirs, and they see nothing of yours.",
+  "familyLinksNote": "Linking alone opens no data. Only the people you pick by name can see your medicines.",
   "familyLinksCreate": "Create a link code",
   "familyLinksEnter": "I have a link code",
   "familyLinksCodeLabel": "Link code",
@@ -4160,5 +4160,15 @@
   "adCardGives": "This ad gives you {reward}",
   "adCardMore": "Watch more, get more",
   "pricesPrivateRefused": "The price for “{item}” was not shared: medicine and health prices are private and are never shown to others.",
-  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}}
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "familyLinksMeds": "Who sees my medicines",
+  "familyLinksMedsNote": "Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.",
+  "familyLinksMedsShared": "Medicines opened to you",
+  "familyLinksMedsFrom": "From {name}",
+  "familyLinksMedsNone": "No medicines to show yet.",
+  "familyLinksMedsFor": "For {name}",
+  "familyLinksSomeone": "Someone from the other home",
+  "urgentRelayTitle": "If I'm asleep, also tell someone awake",
+  "urgentRelayNote": "Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.",
+  "urgentRelayFailed": "That wasn't saved. Try again."
 }

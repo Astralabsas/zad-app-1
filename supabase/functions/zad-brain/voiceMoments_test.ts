@@ -864,6 +864,37 @@ Deno.test("unacknowledged SOS (E29): fixed text naming the sender, opens the fam
   assert(!quiet.inApp[0].includes("يوسف"));
 });
 
+Deno.test("sleeping recipient (E31-د): the alert still reaches them, and only urgent ones ask for a copy", async () => {
+  for (const [moment, relayedFrom, expected] of [
+    ["urgent_sos_unacked", null, ["zad_urgent_still_relevant", "zad_urgent_relay"]],
+    // النسخة نفسها: فحصها الخاص، ومابتتنقلش تاني.
+    ["urgent_sos_unacked", "dad", ["zad_urgent_relay_relevant"]],
+    ["child_appointment_check", null, ["zad_urgent_still_relevant"]],
+  ] as const) {
+    const { sb } = fakeSb({
+      zad_voice_moments: [{ id: "k1", user_id: "u", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(),
+        facts: { sender_name: "يوسف", message_id: "m1", ...(relayedFrom ? { relayed_from: relayedFrom, relayed_from_name: "بابا" } : {}) } }],
+      zad_users: [{ id: "u", country: "EG" }],
+    });
+    const calls: string[] = [];
+    // نسخة السيرفر واقعة: اللحظة الأصلية لازم تتبعت برضه.
+    sb.rpc = (name: string) => {
+      calls.push(name);
+      return Promise.resolve(name === "zad_urgent_relay" ? { data: null, error: { message: "down" } } : { data: true, error: null });
+    };
+    const pushed: string[] = [];
+    await processVoiceMoments(sb, {
+      compose: () => Promise.resolve("{}"),
+      pushDevice: (_u, _t, body) => { pushed.push(body); return Promise.resolve("sent"); },
+      pushTelegram: () => Promise.resolve("delivered"),
+      timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    });
+    assertEquals(calls.filter((c) => c.startsWith("zad_urgent")), [...expected]);
+    assertEquals(pushed.length, 1);
+    assertEquals(pushed[0].includes("لأن بابا نايم"), !!relayedFrom);
+  }
+});
+
 Deno.test("a relative's reminder says whose medicine it is, in the template and in the in-app line", () => {
   const facts = { item_name: "Concor", person: "تيتا", scheduled_at: "2026-10-25T08:00:00.000Z", time_zone: "UTC" };
   for (const moment of ["dose_due", "dose_missed", "dose_missed_again"]) {

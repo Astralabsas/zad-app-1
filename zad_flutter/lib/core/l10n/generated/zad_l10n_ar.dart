@@ -9866,7 +9866,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyLinksNote =>
-      'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.';
+      'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'اعمل كود ربط';
@@ -10156,6 +10156,42 @@ class ZadL10nAr extends ZadL10n {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.';
   }
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية اتفتحتلك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'مفيش أدوية تتعرض لسه.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'حد من البيت التاني';
+
+  @override
+  String get urgentRelayTitle => 'لو نايم، بلّغ حد صاحي كمان بالعاجل';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ماتحفظش. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14581,7 +14617,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLinksNote =>
-      'الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.';
+      'الربط لحاله ما يفتح أي بيانات. أدويتك ما يشوفها إلا اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'سوّ كود ربط';
@@ -14790,4 +14826,40 @@ class ZadL10nArSa extends ZadL10nAr {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد.';
   }
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'ما يشوف أحد إلا اللي تفتح له بنفسك. يشوف الاسم والجرعة والمواعيد بس، لا مخزونك ولا صرفك. والدواء الخاص يبقى خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية انفتحت لك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'ما فيه أدوية للعرض للحين.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'أحد من البيت الثاني';
+
+  @override
+  String get urgentRelayTitle => 'إذا كنت نايم، بلّغ أحد صاحي بالعاجل بعد';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو موعد بدون تأكيد، ونداء طوارئ). يوصلك زي ما هو، ونسخة لفرد صاحي من العائلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ما انحفظ. جرّب مرة ثانية.';
 }
