@@ -976,3 +976,16 @@ Deno.test("owner 2026-12-02: no emoji in bot output", () => {
   assertEquals(contextModule.stripEmoji("مفيش إيموجي 12"), "مفيش إيموجي 12");
   assertEquals(contextModule.clampForTelegram("أهلاً 👋"), "أهلاً");
 });
+
+Deno.test("tool summaries pass the commission door before the customer sees them", () => {
+  const env = (n: string) => n === "AMAZON_ASSOCIATE_TAG_AE" ? "mine-ae" : undefined;
+  const turn = telegramModule.commerceTurn({
+    executed: [{ tool: "a", summary: "ضفت: https://www.amazon.ae/x?tag=other-21" }],
+    proposals: [{ tool: "b", summary: "اطلب — https://ar.shein.com/p-1.html", input: {} }],
+    shein_links: [] as string[],
+  }, env);
+  assertEquals(turn.executed[0].summary, "ضفت: https://www.amazon.ae/x?tag=mine-ae");
+  assertEquals(turn.proposals[0].summary, "اطلب");
+  const ok = "https://onelink.shein.com/1/abc";
+  assertEquals(telegramModule.commerceSummary(`افتح: ${ok}`, [ok], env), `افتح: ${ok}`);
+});

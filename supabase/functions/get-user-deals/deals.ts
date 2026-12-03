@@ -2,6 +2,8 @@
  * get-user-deals' rules, kept pure for the tests: which country a customer gets, and the two lists.
  */
 
+import { commissionTrackedUrl } from "../_shared/commissionLinks.ts";
+
 export const TRENDING_LIMIT = 10;
 export const COUPONS_LIMIT = 100;
 
@@ -49,7 +51,12 @@ function byValue(a: DealRow, b: DealRow): number {
 export function shapeDeals(rows: DealRow[], country: string | null) {
   const own = country ? rows.filter((r) => r.country_code === country) : [];
   const fallback = own.length ? null : "global";
-  const shown = own.length ? [...own, ...rows.filter((r) => r.country_code === "GLOBAL")] : rows.filter((r) => r.country_code === "GLOBAL");
+  // Every link leaves through the commission door, rows stored before it included.
+  const shown = (own.length ? [...own, ...rows.filter((r) => r.country_code === "GLOBAL")] : rows.filter((r) => r.country_code === "GLOBAL"))
+    .flatMap((r) => {
+      const url = commissionTrackedUrl(r.click_url, { country });
+      return url ? [{ ...r, click_url: url }] : [];
+    });
   return {
     country,
     fallback,

@@ -112,6 +112,15 @@ export function commissionUrl(raw: string, opts: CommerceOptions = {}): string |
   return isAmazonUrl(raw) ? commissionAmazonUrl(raw, opts) : raw;
 }
 
+/**
+ * لينك من شبكة أفلييت (DCM): تحويل تتبع من طرف تالت مابيتلمسش (النسبة جواه، حتى لو شايل صفحة المتجر)،
+ * واللي هوسته أمازون أو SHEIN مباشرة بيعدّي على commissionUrl.
+ */
+export function commissionTrackedUrl(raw: string, opts: CommerceOptions = {}): string | null {
+  const labels = (parse(raw)?.hostname ?? "").split(".");
+  return isAmazonUrl(raw) || labels.some((l) => l.includes("shein")) ? commissionUrl(raw, opts) : raw;
+}
+
 /** لينك أمازون https لمتجر عليه تاج المالك لنفس المتجر. */
 export function isOwnerAmazonUrl(raw: string, env: Env = denoEnv): boolean {
   if (!raw.startsWith("https://")) return false;

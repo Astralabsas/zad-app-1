@@ -14,6 +14,8 @@
  *                         offer's terms are accepted in the panel.
  */
 
+import { commissionTrackedUrl } from "../_shared/commissionLinks.ts";
+
 export const TRENDING_PER_COUNTRY = 5;
 
 export type Offer = {
@@ -154,6 +156,11 @@ export function trackingLinkOf(data: unknown): { url: string } | { reason: "need
   return { reason: /terms and conditions/i.test(String(d?.message ?? "")) ? "needs_terms" : "no_link" };
 }
 
+/** The tracked link through the commission door (a direct Amazon or SHEIN link never passes untagged). */
+function gated(link: string | undefined, country: string): string | null {
+  return link ? commissionTrackedUrl(link, { country }) : null;
+}
+
 /** One row per target country, or one 'GLOBAL' row for an offer that targets none. */
 export function offerRows(
   offers: Offer[],
@@ -174,7 +181,7 @@ export function offerRows(
         title: o.title,
         code: null,
         category: categories.get(o.id) ?? null,
-        click_url: links.get(o.id) ?? null,
+        click_url: gated(links.get(o.id), cc),
         logo_url: logos.get(o.id) ?? null,
         payout_percent: o.payoutPercent,
         payout_flat: o.payoutFlat,
