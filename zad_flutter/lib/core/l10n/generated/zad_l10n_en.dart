@@ -8383,6 +8383,17 @@ class ZadL10nEn extends ZadL10n {
       'Every entry helps me know your home better.';
 
   @override
+  String get fourthWallGameInvite1 => 'Fancy a quick game with me? Tap here.';
+
+  @override
+  String get fourthWallGameInvite2 =>
+      'I am free and a game is waiting, tap here.';
+
+  @override
+  String get fourthWallGameInvite3 =>
+      'I have a fun game, will you play? Tap here.';
+
+  @override
   String fourthWallPaywall1(String name) {
     return 'I see you looking at the prices, take your time.';
   }
