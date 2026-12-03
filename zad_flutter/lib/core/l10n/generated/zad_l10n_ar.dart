@@ -284,7 +284,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get paywallBillingNote =>
-      'يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
+      'يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.';
 
   @override
   String get paywallStayFree => 'أو كمّل على المجاني';
@@ -307,6 +307,20 @@ class ZadL10nAr extends ZadL10n {
   @override
   String paywallAttemptsPerMonth(int count) {
     return '$count محاولة في الشهر';
+  }
+
+  @override
+  String get paywallPeriodMonthly => 'شهري';
+
+  @override
+  String get paywallPeriodYearly => 'سنوي';
+
+  @override
+  String get paywallAutoRenewYearly => 'اشتراك سنوي تجديد تلقائي';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price في السنة';
   }
 
   @override
@@ -9908,6 +9922,58 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get locationDiscloseDecline => 'مش موافق';
+
+  @override
+  String get staplesTitle => 'عادات شرا لاحظها زاد';
+
+  @override
+  String get staplesBody => 'من أيام شراك بس، والثقة بتقل لو العادة وقفت.';
+
+  @override
+  String get staplesEmpty =>
+      'لسه مفيش: محتاج ٣ أيام شرا على الأقل لنفس الصنف وبمسافات متقاربة.';
+
+  @override
+  String get staplesFailed => 'ماقدرتش أقرا العادات دلوقتي.';
+
+  @override
+  String staplesLine(String item, int days) {
+    return 'بتشتري $item كل $days يوم تقريباً';
+  }
+
+  @override
+  String staplesWhy(int count, int window, String date, int confidence) {
+    return 'ليه: $count أيام شرا مختلفة في آخر $window يوم، وآخر مرة $date. ثقة زاد $confidence٪';
+  }
+
+  @override
+  String get staplesRight => 'صح';
+
+  @override
+  String get staplesWrong => 'غلط';
+
+  @override
+  String get staplesConfirmed => 'قلت إنها صح';
+
+  @override
+  String get staplesRightSaid => 'تمام، سجلتها';
+
+  @override
+  String get staplesWrongTitle => 'العادة دي غلط؟';
+
+  @override
+  String staplesWrongBody(String item) {
+    return 'زاد مش هيعتبر $item حاجة بتشتريها بانتظام تاني.';
+  }
+
+  @override
+  String get staplesWrongYes => 'أيوه، غلط';
+
+  @override
+  String get staplesWrongSaid => 'تمام، شلتها';
+
+  @override
+  String get staplesNotSaved => 'ماتسجلتش. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14343,4 +14409,22 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get locationDiscloseDecline => 'مو موافق';
+
+  @override
+  String get staplesBody => 'من أيام شرائك فقط، والثقة تقل إذا وقفت العادة.';
+
+  @override
+  String get staplesEmpty =>
+      'للحين ما فيه: يحتاج ٣ أيام شراء على الأقل لنفس الصنف وبمسافات متقاربة.';
+
+  @override
+  String get staplesFailed => 'ما قدرت أقرأ العادات الحين.';
+
+  @override
+  String get staplesWrongTitle => 'هذي العادة غلط؟';
+
+  @override
+  String staplesWrongBody(String item) {
+    return 'زاد ما راح يعتبر $item شي تشتريه بانتظام مرة ثانية.';
+  }
 }

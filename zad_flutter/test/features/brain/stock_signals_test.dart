@@ -151,6 +151,13 @@ const Map<String, dynamic> _full = <String, dynamic>{
       'reason': 'medicine_soon',
       'essential': true,
     },
+    <String, dynamic>{
+      'name': 'لبن',
+      'reason': 'soon',
+      'essential': false,
+      'staple': true,
+      'source': 'بتشتريه كل ٧ يوم تقريباً، وآخر مرة من ٨ يوم',
+    },
     <String, dynamic>{'name': 'عيش', 'reason': 'out', 'essential': true},
   ],
   'suggestions_deferred': 2,
@@ -249,6 +256,11 @@ void main() {
     expect(find.text('أرقام بيتك'), findsOneWidget);
     // stock: status, necessity, and what the verdict was computed from
     expect(find.text('الكمية صفر في المخزن'), findsOneWidget);
+    // E33-1: a staple suggestion says why
+    expect(
+      find.text('بتشتريه كل ٧ يوم تقريباً، وآخر مرة من ٨ يوم'),
+      findsOneWidget,
+    );
     expect(
       find.text('دورة الشرا ٢١ يوم (تقدير من نوع الصنف)، وآخر شرا من ١٨ يوم'),
       findsOneWidget,
@@ -357,7 +369,7 @@ void main() {
     expect(repo.undone, <String>['act-1']);
     expect(actions.touched, <String?>['zad_shopping_list']);
     expect(find.text('شلت عيش من القايمة'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'ضيفه للقايمة'), findsNWidgets(2));
+    expect(find.widgetWithText(FilledButton, 'ضيفه للقايمة'), findsNWidgets(3));
   });
 
   testWidgets('an item already on the list offers no undo', (tester) async {

@@ -154,7 +154,7 @@
   "paywallHeadline": "اختر خطة زاد المناسبة لعائلتك",
   "paywallSubhead": "من غير إعلانات، برصيد محاولات أكبر، ومكان محجوز وقت الزحمة — والدفع عبر متجر Google Play الرسمي.",
   "paywallSafePayment": "دفع آمن ومحمي",
-  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك الشهري بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
+  "paywallBillingNote": "يتم الدفع وتجديد الاشتراك بأمان عبر حساب Google Play الخاص بك، مع إمكانية الإلغاء في أي وقت من متجر التطبيقات.",
   "paywallStayFree": "أو كمّل على المجاني",
   "paywallFreeTerms": "كل ساعتين: ٢٠ رسالة و٣ أسئلة صوتية وصورتين، وتسجيل المصاريف مجاني دايماً. التحليل العميق بـ٣ رسايل.",
   "paywallFromPlay": "من Google Play",
@@ -174,6 +174,18 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "paywallPeriodMonthly": "شهري",
+  "paywallPeriodYearly": "سنوي",
+  "paywallAutoRenewYearly": "اشتراك سنوي تجديد تلقائي",
+  "paywallPricePerYear": "{price} في السنة",
+  "@paywallPricePerYear": {
+    "description": "Play's formatted price, per year.",
+    "placeholders": {
+      "price": {
+        "type": "String"
       }
     }
   },
@@ -8513,5 +8525,23 @@
   "locationDiscloseBackgroundTitle": "الموقع طول الوقت، حتى والتطبيق مقفول",
   "locationDiscloseBackgroundBody": "زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».",
   "locationDiscloseAccept": "موافق",
-  "locationDiscloseDecline": "مش موافق"
+  "locationDiscloseDecline": "مش موافق",
+  "staplesTitle": "عادات شرا لاحظها زاد",
+  "staplesBody": "من أيام شراك بس، والثقة بتقل لو العادة وقفت.",
+  "staplesEmpty": "لسه مفيش: محتاج ٣ أيام شرا على الأقل لنفس الصنف وبمسافات متقاربة.",
+  "staplesFailed": "ماقدرتش أقرا العادات دلوقتي.",
+  "staplesLine": "بتشتري {item} كل {days} يوم تقريباً",
+  "@staplesLine": {"placeholders": {"item": {"type": "String"}, "days": {"type": "int"}}},
+  "staplesWhy": "ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪",
+  "@staplesWhy": {"placeholders": {"count": {"type": "int"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
+  "staplesRight": "صح",
+  "staplesWrong": "غلط",
+  "staplesConfirmed": "قلت إنها صح",
+  "staplesRightSaid": "تمام، سجلتها",
+  "staplesWrongTitle": "العادة دي غلط؟",
+  "staplesWrongBody": "زاد مش هيعتبر {item} حاجة بتشتريها بانتظام تاني.",
+  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
+  "staplesWrongYes": "أيوه، غلط",
+  "staplesWrongSaid": "تمام، شلتها",
+  "staplesNotSaved": "ماتسجلتش. جرّب تاني."
 }

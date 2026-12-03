@@ -288,7 +288,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get paywallBillingNote =>
-      'Payment and monthly renewal go securely through your Google Play account, and you can cancel any time from the store.';
+      'Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.';
 
   @override
   String get paywallStayFree => 'Or stay on the free plan';
@@ -311,6 +311,20 @@ class ZadL10nEn extends ZadL10n {
   @override
   String paywallAttemptsPerMonth(int count) {
     return '$count attempts a month';
+  }
+
+  @override
+  String get paywallPeriodMonthly => 'Monthly';
+
+  @override
+  String get paywallPeriodYearly => 'Yearly';
+
+  @override
+  String get paywallAutoRenewYearly => 'Yearly, renews automatically';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price a year';
   }
 
   @override
@@ -10067,4 +10081,57 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get locationDiscloseDecline => 'No thanks';
+
+  @override
+  String get staplesTitle => 'Buying habits Zad noticed';
+
+  @override
+  String get staplesBody =>
+      'From your purchase days only. Confidence drops if the habit stops.';
+
+  @override
+  String get staplesEmpty =>
+      'None yet: it takes at least 3 purchase days of the same item, evenly spaced.';
+
+  @override
+  String get staplesFailed => 'Could not read the habits right now.';
+
+  @override
+  String staplesLine(String item, int days) {
+    return 'You buy $item about every $days days';
+  }
+
+  @override
+  String staplesWhy(int count, int window, String date, int confidence) {
+    return 'Why: $count different purchase days in the last $window days, last on $date. Zad is $confidence% sure';
+  }
+
+  @override
+  String get staplesRight => 'Right';
+
+  @override
+  String get staplesWrong => 'Wrong';
+
+  @override
+  String get staplesConfirmed => 'You said this is right';
+
+  @override
+  String get staplesRightSaid => 'Noted';
+
+  @override
+  String get staplesWrongTitle => 'Is this habit wrong?';
+
+  @override
+  String staplesWrongBody(String item) {
+    return 'Zad will not treat $item as something you buy regularly again.';
+  }
+
+  @override
+  String get staplesWrongYes => 'Yes, wrong';
+
+  @override
+  String get staplesWrongSaid => 'Removed';
+
+  @override
+  String get staplesNotSaved => 'That was not saved. Try again.';
 }

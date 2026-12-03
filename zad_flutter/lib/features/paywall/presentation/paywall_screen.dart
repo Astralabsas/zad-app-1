@@ -121,8 +121,10 @@ class _PaywallState extends ConsumerState<PaywallScreen>
   StreamSubscription<BillingResult>? _results;
   bool _buying = false;
 
-  /// Play's price per product, once Play answers.
+  /// Play's price per product for [_period], once Play answers.
   Map<String, String> _prices = const <String, String>{};
+
+  BillingPeriod _period = BillingPeriod.monthly;
 
   @override
   void initState() {
@@ -131,12 +133,24 @@ class _PaywallState extends ConsumerState<PaywallScreen>
   }
 
   Future<void> _loadPrices() async {
+    final period = _period;
     final prices = await ref.read(playBillingProvider).prices(<String>{
       ZadPlayProducts.basic,
       ZadPlayProducts.plus,
       ZadPlayProducts.ultra,
+    }, period: period);
+    // The other period may have been picked while Play was answering.
+    if (mounted && period == _period) setState(() => _prices = prices);
+  }
+
+  void _pickPeriod(BillingPeriod period) {
+    if (period == _period) return;
+    // The old period's prices must never sit under the new one's words.
+    setState(() {
+      _period = period;
+      _prices = const <String, String>{};
     });
-    if (mounted && prices.isNotEmpty) setState(() => _prices = prices);
+    unawaited(_loadPrices());
   }
 
   /// The glow, the shimmer and the button's beat.
@@ -189,7 +203,7 @@ class _PaywallState extends ConsumerState<PaywallScreen>
           .showSnackBar(SnackBar(content: Text(r.message)));
       if (r.granted) Navigator.of(context).maybePop();
     });
-    final outcome = await billing.buy(_productId);
+    final outcome = await billing.buy(_productId, period: _period);
     if (!mounted) return;
     setState(() => _buying = false);
     switch (outcome) {
@@ -381,12 +395,30 @@ class _PaywallState extends ConsumerState<PaywallScreen>
           ],
         ),
       ),
+      const SizedBox(height: ZadSpacing.md),
+      SegmentedButton<BillingPeriod>(
+        key: const ValueKey<String>('billing-period'),
+        showSelectedIcon: false,
+        segments: <ButtonSegment<BillingPeriod>>[
+          ButtonSegment<BillingPeriod>(
+            value: BillingPeriod.monthly,
+            label: Text(l.paywallPeriodMonthly),
+          ),
+          ButtonSegment<BillingPeriod>(
+            value: BillingPeriod.yearly,
+            label: Text(l.paywallPeriodYearly),
+          ),
+        ],
+        selected: <BillingPeriod>{_period},
+        onSelectionChanged: (picked) => _pickPeriod(picked.first),
+      ),
       for (final plan in _Plan.values)
         Padding(
           padding: const EdgeInsets.only(top: ZadSpacing.md),
           child: _PlanCard(
             plan: plan,
             price: _prices[plan.productId],
+            period: _period,
             selected: plan == _selected,
             pulse: _pulse,
             onTap: () => _pick(plan),
@@ -488,12 +520,16 @@ class _PlanCard extends StatelessWidget {
     required this.selected,
     required this.pulse,
     required this.onTap,
+    required this.period,
     this.price,
   });
 
   final _Plan plan;
 
-  /// What Play will charge a month, in the store's currency; null until Play
+  final BillingPeriod period;
+
+  /// What Play will charge each [period], in the store's currency; null until
+  /// Play
   /// answers (or off Play), and then no price is shown at all.
   final String? price;
   final bool selected;
@@ -603,7 +639,9 @@ class _PlanCard extends StatelessWidget {
                 ),
                 if (price case final p?)
                   Text(
-                    context.l10n.paywallPricePerMonth(p),
+                    period == BillingPeriod.yearly
+                        ? context.l10n.paywallPricePerYear(p)
+                        : context.l10n.paywallPricePerMonth(p),
                     key: ValueKey<String>('price-${plan.name}'),
                     style: ZadType.labelLarge.copyWith(
                       fontWeight: FontWeight.w800,
@@ -628,7 +666,9 @@ class _PlanCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  context.l10n.paywallAutoRenew,
+                  period == BillingPeriod.yearly
+                      ? context.l10n.paywallAutoRenewYearly
+                      : context.l10n.paywallAutoRenew,
                   textAlign: TextAlign.end,
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),

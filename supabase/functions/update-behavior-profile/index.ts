@@ -4,6 +4,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { observedWeeks } from "./profileMath.ts";
 import { favoriteStores, householdRhythm, itemCycles, loadFactCycles, shoppingRhythm } from "./habits.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem } from "../_shared/restockCycle.ts";
+import { STAPLE_WINDOW_DAYS, stapleTraits } from "./staples.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -95,12 +96,13 @@ Deno.serve(async (req: Request) => {
         ? await supabase.from("family_members").select("user_id").eq("family_id", familyId)
         : { data: [] as Array<{ user_id: string }> };
       const homeUsers = [...new Set([userId, ...((members ?? []) as Array<{ user_id: string | null }>).map((m) => m.user_id).filter((x): x is string => !!x)])];
-      const [{ data: pantry }, { data: obs }] = await Promise.all([
+      const [{ data: pantry, error: pantryError }, { data: obs, error: obsError }] = await Promise.all([
         supabase.from("zad_inventory").select("item_name,quantity,low_stock_threshold,category,restock_mode,restock_cycle_days,created_at")
           .or(familyId ? `user_id.eq.${userId},family_id.eq.${familyId}` : `user_id.eq.${userId}`).limit(300),
         supabase.from("zad_inventory_observations").select("item_name,observed_at")
           .in("user_id", homeUsers).in("source", [...PURCHASE_SOURCES])
-          .gte("observed_at", new Date(Date.now() - 240 * 86_400_000).toISOString()).limit(2000),
+          .gte("observed_at", new Date(Date.now() - STAPLE_WINDOW_DAYS * 86_400_000).toISOString())
+          .order("observed_at", { ascending: false }).limit(2000),
       ]);
       const habitTxns = txns as Array<{ amount: number | null; merchant_name: string | null; category: string | null; created_at: string | null; is_expense: boolean | null }>;
 
@@ -126,6 +128,17 @@ Deno.serve(async (req: Request) => {
         console.error(`[BehaviorProfile] Upsert failed for ${userId}: ${upsertError.message}`);
         errors.push({ user_id: userId, message: upsertError.message });
         continue;
+      }
+      // E33-1: السلع الأساسية للبيت (zad_household_twin). قراية فشلت = مانلمسش السمات: فاضي مش معناه «مفيش دليل».
+      if (!pantryError && !obsError) {
+        const { error: twinError } = await supabase.rpc("zad_twin_write_staples", {
+          p_user: userId,
+          p_rows: stapleTraits(obs ?? [], pantry ?? []),
+        });
+        if (twinError) {
+          console.error(`[BehaviorProfile] twin write failed for ${userId}: ${twinError.message}`);
+          errors.push({ user_id: userId, message: twinError.message });
+        }
       }
       successCount++;
     }
