@@ -32,3 +32,20 @@ Deno.test("no rows for the country (Egypt, measured 2026-11-01) ⇒ GLOBAL only,
   assertEquals([out.fallback, out.trending_deals.length, out.available_coupons.length], ["global", 1, 1]);
   assertEquals(shapeDeals([], null).fallback, "global");
 });
+
+Deno.test("links leave through the commission door: direct shein dropped, direct amazon tagged, tracking kept", () => {
+  Deno.env.set("AMAZON_ASSOCIATE_TAG_AE", "mine-ae");
+  try {
+    const out = shapeDeals([
+      row({ external_id: "a", store: "A", click_url: "https://www.amazon.ae/x?tag=other-21" }),
+      row({ external_id: "b", store: "B", click_url: "https://ar.shein.com/p-1.html" }),
+      row({ external_id: "c", store: "C", click_url: "https://t/aff_c?offer_id=1" }),
+    ], "AE");
+    assertEquals(out.available_coupons.map((r) => r.click_url), [
+      "https://www.amazon.ae/x?tag=mine-ae",
+      "https://t/aff_c?offer_id=1",
+    ]);
+  } finally {
+    Deno.env.delete("AMAZON_ASSOCIATE_TAG_AE");
+  }
+});

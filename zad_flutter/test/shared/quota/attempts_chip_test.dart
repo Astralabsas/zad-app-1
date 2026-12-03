@@ -8,6 +8,7 @@ import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/data/attempts_remote.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 
@@ -37,7 +38,7 @@ AttemptsBalance _free({int left = 2, DateTime? next, int adLeft = 0}) =>
 
 class _Preview implements AdRewardPreviewRemote {
   @override
-  Future<AdRewardPreview?> preview() async =>
+  Future<AdRewardPreview?> preview({AdKind? kind}) async =>
       const AdRewardPreview(available: true, reward: 2);
 }
 
@@ -213,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('attempts-chip')));
     await tester.pumpAndSettle();
-    expect(find.text('شاهد إعلان وخد رسالتين'), findsOneWidget);
+    expect(find.text('الإعلان ده بيدّيك رسالتين'), findsOneWidget);
 
     await tester.pumpWidget(_host(_FakeRemote(_free())));
     await tester.pumpAndSettle();

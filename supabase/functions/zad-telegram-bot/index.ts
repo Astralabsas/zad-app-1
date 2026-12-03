@@ -87,6 +87,8 @@ import {
   parseAmountWrongCallback, parseDoseReply, parseYesNoReply, replyIntentHint, parsePaydayCorrectionDay, type TransactionProposalDecision, doseSlots,
   undoReply,
   undoRows,
+  commerceSummary,
+  commerceTurn,
 } from "./telegram.ts";
 import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
 import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
@@ -1091,7 +1093,7 @@ async function agentConfirm(userId: string, tool: string, input: Record<string, 
       return { ok: false };
     }
     const data = await res.json() as { ok?: boolean; summary?: string };
-    return { ok: data.ok === true, summary: data.summary };
+    return { ok: data.ok === true, summary: data.summary && commerceSummary(data.summary) };
   } catch (error) {
     console.error("agentConfirm failed:", error);
     return { ok: false };
@@ -1113,7 +1115,7 @@ async function agentExecute(userId: string, tool: string, input: Record<string, 
       return { ok: false };
     }
     const data = await res.json() as { ok?: boolean; summary?: string };
-    return { ok: data.ok === true, summary: data.summary };
+    return { ok: data.ok === true, summary: data.summary && commerceSummary(data.summary) };
   } catch (error) {
     console.error("agentExecute failed:", error);
     return { ok: false };
@@ -1590,7 +1592,9 @@ async function agentTurnReply(
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
   const history = await loadChatHistory(sb, userId);
-  const { result: turn, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode });
+  const { result, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode });
+  // ملخصات الأدوات بتتعرض وبتتحفظ (telegram_pending_tools) بعد باب العمولة.
+  const turn = result && commerceTurn(result);
   // بتتسجل حتى لو اللفة فشلت: العميل قالها فعلاً، والرسالة الجاية محتاجة تشوفها.
   // ده بالظبط سيناريو "اخصم 50 جنيه" ← "مصروف" — الأولى لازم تعيش عشان التانية تفهم.
   if (recordUser) await recordChatTurn(sb, userId, "user", outgoing);

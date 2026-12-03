@@ -6,7 +6,7 @@
 // جوجل هي اللي بتنادي، والتوقيع بمفتاحها هو اللي بيميّز نداءها عن أي نداء تاني.
 //
 // الحساب اتفتح ٢٠٢٦-١٠-١٣، والتطبيق بيعرض الإعلان من «شاهد وخد» (WatchAdButton) وبيحط
-// user_id في custom_data. المنحة من هنا بس: zad_ad_reward_grant مقفولة على service_role.
+// user_id في custom_data، وبعده «:chat|voice|scan» لو الإعلان لحصة خلصت. المنحة من هنا بس: zad_ad_reward_grant مقفولة على service_role.
 //
 // التسجيل:
 //   AdMob → Ad unit → Server-side verification → Callback URL:
@@ -22,9 +22,11 @@ import {
   isOurAdUnit,
   pickKey,
   rewardedUnits,
+  rewardKind,
   signedContent,
   type VerifierKey,
 } from "./verify.ts";
+import { redeemReward } from "./redeem.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -120,30 +122,12 @@ Deno.serve(async (req: Request) => {
 
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-  // transaction_id فريد من AdMob لكل مكافأة. الإدراج المشروط هو حارس التكرار:
-  // نفس الـcallback بيتبعت أكتر من مرة عن قصد لو ردّنا اتأخر.
-  const { error: dupErr } = await sb.from("zad_ad_ssv_receipts").insert({
-    transaction_id: txId, user_id: userId, ad_unit: p.get("ad_unit"),
-    reward_amount: Number(p.get("reward_amount") ?? 0) || null,
+  const result = await redeemReward(sb, {
+    txId,
+    userId,
+    kind: rewardKind(p.get("custom_data")),
+    adUnit: p.get("ad_unit"),
+    rewardAmount: Number(p.get("reward_amount") ?? 0) || null,
   });
-  if (dupErr) {
-    // 23505 = unique_violation ⇒ اتمنحت قبل كده. رد 200 عشان AdMob ما تعيدش.
-    if ((dupErr as { code?: string }).code === "23505") {
-      return new Response("duplicate", { status: 200 });
-    }
-    console.error("ssv receipt insert failed:", dupErr);
-    return new Response("receipt failed", { status: 500 });
-  }
-
-  const { data, error } = await sb.rpc("zad_ad_reward_grant", { p_user: userId });
-  if (error) {
-    // الإيصال اتكتب قبل المنح؛ لو فضل، إعادة AdMob هتترفض «duplicate» والعميل يخسر مكافأة
-    // اتفرج عليها. نشيله عشان الإعادة تمنح. (فشل الشيل نفسه بيتسجل — ساعتها بس بتضيع.)
-    console.error("zad_ad_reward_grant failed, releasing the receipt so AdMob's retry grants:", error);
-    const { error: relErr } = await sb.from("zad_ad_ssv_receipts").delete().eq("transaction_id", txId);
-    if (relErr) console.error("ssv receipt release failed — this reward is lost:", txId, relErr);
-    return new Response("grant failed", { status: 500 });
-  }
-  console.log("admob-ssv granted:", txId, JSON.stringify(data));
-  return new Response("ok", { status: 200 });
+  return new Response(result.body, { status: result.status });
 });

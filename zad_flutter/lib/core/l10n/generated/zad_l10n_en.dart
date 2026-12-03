@@ -2726,21 +2726,6 @@ class ZadL10nEn extends ZadL10n {
   String get introLogoLabel => 'Zad logo';
 
   @override
-  String adWatchStep(String step) {
-    return 'Watch an ad — $step of 3';
-  }
-
-  @override
-  String adThirdOpens(String attempts) {
-    return 'This ad completes three and opens $attempts';
-  }
-
-  @override
-  String adThreeForOne(String attempts, String seen) {
-    return 'Every 3 ads = $attempts — $seen of 3 watched';
-  }
-
-  @override
   String get appointmentGuardTitle => 'Before I save it:';
 
   @override
@@ -3722,23 +3707,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get shoppingBasketEmpty => 'The basket is empty — add what you need';
-
-  @override
-  String adWatchFor(String reward) {
-    return 'Watch an ad for $reward';
-  }
-
-  @override
-  String get adLadderFirst =>
-      'The second ad adds a voice question, the third an image too';
-
-  @override
-  String get adLadderSecond => 'The third ad gives an image too';
-
-  @override
-  String adLadderAfter(String messages) {
-    return 'Every ad after that = $messages';
-  }
 
   @override
   String get rewardVoiceOne => 'a voice question';
@@ -6651,6 +6619,17 @@ class ZadL10nEn extends ZadL10n {
       'No privacy choices are available right now';
 
   @override
+  String get crowdSharingTitle => 'Share your prices with the crowd';
+
+  @override
+  String get crowdSharingBody =>
+      'The prices you report and items on your shopping list feed the cheapest prices and the trends. Medicine and health items never do. If you turn it off, your data drops out of the shared numbers from the next refresh. Nothing is deleted.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'Couldn\'t save that just now. Try again when you\'re online.';
+
+  @override
   String get settingsTermsTitle => 'Terms and conditions';
 
   @override
@@ -8144,6 +8123,12 @@ class ZadL10nEn extends ZadL10n {
   String storeChipLabel(String category) {
     return 'Shop $category in your store';
   }
+
+  @override
+  String get kidsPlayWithZado => 'Play with Zado';
+
+  @override
+  String get kidsChoreDone => 'Done';
 
   @override
   String get kidsSchoolToday => 'Today\'s school timetable';
@@ -10169,4 +10154,31 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get sleepDiscloseBody =>
       'If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad\'s server. You can turn it off at any time, which clears what was learned.';
+
+  @override
+  String get adSheetWatch => 'Watch an ad and carry on';
+
+  @override
+  String get adSheetBody => 'One ad, and your request is sent again by itself.';
+
+  @override
+  String get adSheetConfirming =>
+      'Confirming the reward, then sending your request…';
+
+  @override
+  String get adSheetLate => 'The reward has not reached your balance yet.';
+
+  @override
+  String get adSheetCheckAgain => 'Check again';
+
+  @override
+  String get adCardTitle => 'Watch an ad, get attempts';
+
+  @override
+  String adCardGives(String reward) {
+    return 'This ad gives you $reward';
+  }
+
+  @override
+  String get adCardMore => 'Watch more, get more';
 }

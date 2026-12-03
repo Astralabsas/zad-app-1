@@ -19,7 +19,10 @@ class _Assistant implements SupportAssistant {
   final String reply;
 
   @override
-  Future<String> ask(String question) async => reply;
+  Future<String> ask(
+    String question, {
+    void Function()? onOutOfAttempts,
+  }) async => reply;
 }
 
 void main() {

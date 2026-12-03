@@ -8,6 +8,8 @@
 /// box's reading is handed to the add form, filled in, and saved from there.
 library;
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
@@ -74,9 +76,32 @@ class PhotoScanController extends Notifier<PhotoScanView> {
   @override
   PhotoScanView build() => const PhotoScanView();
 
+  /// The picture whose reading failed, kept so an ad can pay for it.
+  ({PhotoKind kind, Uint8List image})? _failed;
+
+  /// Whether the reading on screen was already sent again after an ad.
+  bool get retriedAfterAd => _retried;
+  bool _retried = false;
+
   /// Takes a photograph and has it read as [kind].
-  Future<void> scan(PhotoKind kind, ReceiptImageSource source) async {
+  Future<void> scan(PhotoKind kind, ReceiptImageSource source) =>
+      _scan(kind, () => ref.read(receiptCameraProvider).capture(source));
+
+  /// Reads the picture that failed again; nothing without one.
+  Future<void> retryRefused() async {
+    final failed = _failed;
+    if (failed == null || state.stage != ScanStage.failed) return;
+    await _scan(failed.kind, () async => failed.image, afterAd: true);
+  }
+
+  Future<void> _scan(
+    PhotoKind kind,
+    Future<Uint8List?> Function() take, {
+    bool afterAd = false,
+  }) async {
     if (!ref.mounted || state.isWorking) return;
+    _failed = null;
+    _retried = afterAd;
 
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) {
@@ -88,8 +113,9 @@ class PhotoScanController extends Notifier<PhotoScanView> {
     }
 
     state = const PhotoScanView(stage: ScanStage.working);
+    Uint8List? image;
     try {
-      final image = await ref.read(receiptCameraProvider).capture(source);
+      image = await take();
       if (!ref.mounted) return;
       if (image == null) {
         state = const PhotoScanView();
@@ -115,6 +141,7 @@ class PhotoScanController extends Notifier<PhotoScanView> {
       }
     } on Object catch (error) {
       if (!ref.mounted) return;
+      if (image != null) _failed = (kind: kind, image: image);
       state = PhotoScanView(stage: ScanStage.failed, error: error);
     }
   }

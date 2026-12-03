@@ -33,6 +33,8 @@ import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
@@ -746,6 +748,44 @@ void main() {
       // One question and its real answer; the locked pair is gone.
       expect(messages.map((m) => m.text), <String>['سؤال', 'أهلاً']);
       expect(messages.last.lock, isNull);
+    });
+
+    test(
+      'a refused turn raises the ad sheet once; its resend does not',
+      () async {
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final raised = <OutOfAttempts>[];
+        container.listen(outOfAttemptsSignalProvider, (_, next) {
+          if (next != null) raised.add(next);
+        });
+        final controller = container.read(chatControllerProvider.notifier);
+        final sent = controller.send('سؤال');
+        await answer(capped);
+        await sent;
+        expect(raised.single.kind, AdKind.chat);
+        expect(agent.turns, 1);
+
+        // The reward granted: the same question once, and even refused again it
+        // asks for no second sheet and sends nothing more.
+        final resent = raised.single.resend();
+        await until(() => agent.turns == 2);
+        await answer(capped);
+        await resent;
+        expect(agent.sentMessage, 'سؤال');
+        expect(agent.turns, 2);
+        expect(raised, hasLength(1));
+      },
+    );
+
+    test('where ads are not allowed no sheet is raised', () async {
+      final container = containerWith(ads: false);
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      expect(container.read(outOfAttemptsSignalProvider), isNull);
     });
 
     test('the reward not there yet: asks once more, then stops', () async {

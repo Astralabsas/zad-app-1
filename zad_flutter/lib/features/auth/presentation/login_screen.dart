@@ -152,6 +152,8 @@ class _SignInViewState extends ConsumerState<_SignInView> {
             ),
           ),
           if (form.failure case final failure?) AuthErrorText(failure: failure),
+          // What went right after the form was sent (the reset link, say).
+          if (form.notice case final notice?) AuthNoticeText(text: notice),
           const SizedBox(height: ZadSpacing.sm),
           ZadPrimaryButton(
             text: l.authSignInButton,

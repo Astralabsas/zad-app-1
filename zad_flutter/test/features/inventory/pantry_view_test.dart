@@ -10,6 +10,8 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/inventory/domain/pantry_categories.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart'
     as pantry;
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -19,6 +21,7 @@ import 'package:zad/shared/inventory/domain/inventory_rules.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/worlds/world_card.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -107,6 +110,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(
@@ -146,10 +150,12 @@ void main() {
       WidgetTester tester, {
       QuietShopping? shopping,
       List<HouseholdSection>? opened,
+      bool ads = false,
     }) => tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(ads),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(
@@ -181,6 +187,29 @@ void main() {
         ),
       ),
     );
+
+    testWidgets('one native ad, well below the − and + of the last row', (
+      tester,
+    ) async {
+      await pump(tester, ads: true);
+      await tester.pump();
+      expect(find.byType(ZadNativeAd), findsOneWidget);
+      final top = tester.getTopLeft(find.byType(ZadNativeAd)).dy;
+      for (final icon in <IconData>[Icons.add, Icons.remove]) {
+        // The floating add button is not a row control.
+        for (final e
+            in find
+                .descendant(
+                  of: find.byType(ZadWorldCard),
+                  matching: find.byIcon(icon),
+                )
+                .evaluate()) {
+          final box = e.renderObject! as RenderBox;
+          final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+          expect(top - bottom, greaterThanOrEqualTo(32));
+        }
+      }
+    });
 
     testWidgets('a category chip keeps only its rows', (tester) async {
       await pump(tester);
@@ -270,6 +299,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...quietOrbOverrides,
+            adsAllowedProvider.overrideWithValue(false),
             nowProvider.overrideWithValue(() => _now),
             accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
             pantry.pantryControllerProvider.overrideWith(() => pantryCtl),
@@ -356,6 +386,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(() => pantryCtl),
@@ -393,6 +424,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...quietOrbOverrides,
+            adsAllowedProvider.overrideWithValue(false),
             nowProvider.overrideWithValue(() => late),
             householdMembersProvider.overrideWith((ref) async => members),
             accountTimeZoneProvider.overrideWithValue('Asia/Riyadh'),
@@ -426,6 +458,33 @@ void main() {
       await tester.tap(f);
       await tester.pumpAndSettle();
     }
+
+    testWidgets('on a 360x640 phone, with the keyboard up, the save and '
+        'cancel buttons stay inside the dialog', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openAdd(tester);
+
+      final dialog = find.byType(Dialog);
+      void expectButtonsInside() {
+        final box = tester.getRect(dialog);
+        for (final button in <Finder>[
+          find.widgetWithText(FilledButton, 'حفظ'),
+          find.byType(OutlinedButton),
+        ]) {
+          final rect = tester.getRect(button);
+          expect(rect.top, greaterThanOrEqualTo(box.top));
+          expect(rect.bottom, lessThanOrEqualTo(box.bottom));
+        }
+      }
+
+      expectButtonsInside();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pumpAndSettle();
+      expectButtonsInside();
+      tester.view.resetViewInsets();
+    });
 
     testWidgets('«أسبوع» stores today + 7 in the account zone', (tester) async {
       final pantryCtl = await openAdd(tester);
@@ -530,6 +589,7 @@ void main() {
             key: UniqueKey(),
             overrides: [
               ...quietOrbOverrides,
+              adsAllowedProvider.overrideWithValue(false),
               nowProvider.overrideWithValue(() => late),
               accountTimeZoneProvider.overrideWithValue('Asia/Riyadh'),
               pantry.pantryControllerProvider.overrideWith(() => pantryCtl),

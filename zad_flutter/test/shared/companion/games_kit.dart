@@ -19,6 +19,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/domain/orb_accessory.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 import 'companion_fakes.dart';
 
@@ -64,7 +65,7 @@ class FakeRewarded implements RewardedAds {
   Future<void> preload() async => preloads++;
 
   @override
-  Future<RewardedOutcome> watch({required String userId}) async {
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
     watched++;
     return outcome;
   }

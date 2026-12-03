@@ -12,6 +12,7 @@ import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
@@ -82,6 +83,7 @@ void main() {
     WidgetTester tester,
     ReceiptType type, {
     List<RestockProposal> pharmacy = const <RestockProposal>[],
+    bool ads = false,
   }) async {
     fake = _Scan(
       ScanView(
@@ -98,7 +100,7 @@ void main() {
           ...quietOrbOverrides,
           scanControllerProvider.overrideWith(() => fake),
           // The sheet carries a native ad slot now; none here.
-          adsAllowedProvider.overrideWithValue(false),
+          adsAllowedProvider.overrideWithValue(ads),
           kidsModeActiveProvider.overrideWithValue(false),
         ],
         child: MaterialApp(
@@ -113,6 +115,19 @@ void main() {
       ),
     );
   }
+
+  testWidgets('the ad sits below every action, with clear space', (
+    tester,
+  ) async {
+    await pump(tester, ReceiptType.grocery, ads: true);
+    final last = tester.getBottomLeft(
+      find.widgetWithText(TextButton, 'صوّر تاني'),
+    );
+    final ad = find.byType(ZadNativeAd);
+    expect(ad, findsOneWidget);
+    expect(tester.getTopLeft(ad).dy, greaterThanOrEqualTo(last.dy));
+    expect(tester.widget<ZadNativeAd>(ad).gap, greaterThanOrEqualTo(32));
+  });
 
   testWidgets('a grocery receipt offers its lines to the pantry', (
     tester,
@@ -217,8 +232,8 @@ void main() {
           overrides: [
             scanControllerProvider.overrideWith(() => fake),
             adsAllowedProvider.overrideWithValue(true),
-            adRewardPreviewProvider.overrideWith(
-              (ref) async =>
+            adKindPreviewProvider.overrideWith(
+              (ref, kind) async =>
                   const AdRewardPreview(available: true, boxBonus: 1),
             ),
           ],

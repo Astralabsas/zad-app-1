@@ -30,6 +30,7 @@ import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/mascot/presentation/zad_mascot.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/voice/application/zad_voice.dart';
@@ -40,6 +41,8 @@ Future<void> showZadVoiceSheet(BuildContext context) =>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      // The sheet draws its own handle (white, on the dark sheet).
+      showDragHandle: false,
       backgroundColor: ZadPalette.voiceDarkSheetBg,
       barrierColor: Colors.black.withValues(alpha: 0.70),
       shape: const RoundedRectangleBorder(
@@ -95,6 +98,9 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
 
   /// The last turn this sheet sent failed.
   bool _turnFailed = false;
+
+  /// The reply that was refused for want of attempts, while it is on screen.
+  String? _lockedReplyId;
 
   @override
   void dispose() {
@@ -152,8 +158,14 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
         // The chat controller speaks a good reply itself (viaVoice). A failed
         // turn has nothing to say — and must not fall back on the last one.
         final after = ref.read(chatControllerProvider);
+        final last = after.messages.lastOrNull;
+        final locked =
+            last != null && !last.isUser && (last.lock?.adCanHelp ?? false);
         setState(() {
-          _awaitingTurn = false;
+          // A refused turn is sent again after the ad: its answer is still
+          // this sheet's to show.
+          _awaitingTurn = locked;
+          _lockedReplyId = locked ? last.id : null;
           _turnFailed = after.error != null;
           if (!_turnFailed) _answers++;
           _reply = _turnFailed
@@ -325,6 +337,7 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                   if (input.stage == VoiceStage.outOfAttempts) ...<Widget>[
                     const SizedBox(height: 12),
                     AdOrPremiumActions(
+                      kind: AdKind.voice,
                       onEarned: () => unawaited(
                         ref
                             .read(voiceInputControllerProvider.notifier)
@@ -365,6 +378,18 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
                     // 2026-11-14 its answers carried no ad (owner: «أي طلب
                     // ذكاء فيه إعلان»). Takes no room until an ad loads.
                     ZadInlineAd(key: ValueKey<int>(_answers)),
+                    // The way back to the ad once its sheet was closed.
+                    if (_lockedReplyId case final id?) ...<Widget>[
+                      const SizedBox(height: 12),
+                      AdOrPremiumActions(
+                        kind: AdKind.chat,
+                        onEarned: () => unawaited(
+                          ref
+                              .read(chatControllerProvider.notifier)
+                              .resendAfterAd(id, viaVoice: true),
+                        ),
+                      ),
+                    ],
                   ],
                   const SizedBox(height: 16),
                   Semantics(

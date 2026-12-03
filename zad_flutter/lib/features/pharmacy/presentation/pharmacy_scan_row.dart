@@ -13,8 +13,10 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -52,17 +54,18 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
   }
 
   /// After the ad: the kept photo again, once the reward has landed.
-  Future<void> _retryRefused() async {
+  Future<void> _retryRefused({List<Duration> delays = adRetryDelays}) async {
     final userId = ref.read(signedInUserIdProvider)();
     final image = _refusedImage;
     if (userId == null || image == null || _scanning) return;
-    await _read(userId, image, afterAd: true);
+    await _read(userId, image, afterAd: true, delays: delays);
   }
 
   Future<void> _read(
     String userId,
     Uint8List image, {
     required bool afterAd,
+    List<Duration> delays = adRetryDelays,
   }) async {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
@@ -75,7 +78,9 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
     Future<ScannedMedicine?> read() =>
         ref.read(visionScannerProvider).medicine(userId: userId, image: image);
     try {
-      final result = await (afterAd ? retryAfterAd(run: read) : read());
+      final result = await (afterAd
+          ? retryAfterAd(delays: delays, run: read)
+          : read());
       if (!mounted) return;
       if (result != null && result.name.trim().isNotEmpty) {
         widget.onRead(result);
@@ -90,6 +95,15 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
           _refusedImage = image;
           _refusedMessage = refusal.message;
         });
+        if (!afterAd) {
+          unawaited(
+            offerAdThenRetry(
+              context,
+              AdKind.scan,
+              () => _retryRefused(delays: const <Duration>[Duration.zero]),
+            ),
+          );
+        }
       } else {
         messenger?.showSnackBar(unclear);
       }
@@ -148,7 +162,10 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
             style: ZadType.bodySmall,
           ),
         const SizedBox(height: ZadSpacing.sm),
-        AdOrPremiumActions(onEarned: () => unawaited(_retryRefused())),
+        AdOrPremiumActions(
+          kind: AdKind.scan,
+          onEarned: () => unawaited(_retryRefused()),
+        ),
       ],
       // One ad with the box scan (owner 15/11), under the disabled scan
       // button while the AI reads.
