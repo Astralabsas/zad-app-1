@@ -45,9 +45,15 @@ class PluginBackgroundLocation implements BackgroundLocationAccess {
   @override
   Future<bool> granted() => Permission.locationAlways.isGranted;
 
+  /// Android answers "all the time" with a silent no until while-in-use is
+  /// granted, which dropped the customer on the app's settings page to find it
+  /// alone (owner, 2026-12-03). So that is asked first; already granted, it
+  /// shows nothing.
   @override
-  Future<bool> request() async =>
-      (await Permission.locationAlways.request()).isGranted;
+  Future<bool> request() async {
+    if (!(await Permission.locationWhenInUse.request()).isGranted) return false;
+    return (await Permission.locationAlways.request()).isGranted;
+  }
 
   @override
   Future<void> openSettings() async {
