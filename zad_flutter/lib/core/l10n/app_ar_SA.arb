@@ -1341,5 +1341,18 @@
   "apptWentChildFailed": "المعذرة، ما قدرت أسجّل — اضغط الزر مرة ثانية بعد شوي.",
   "familyChatSosAck": "شفت النداء وبتابع",
   "familyChatSosAcked": "{name} أكد إنه شاف النداء",
-  "familyChatSosAckFailed": "ما قدرت أسجّل التأكيد. جرّب مرة ثانية."
+  "familyChatSosAckFailed": "ما قدرت أسجّل التأكيد. جرّب مرة ثانية.",
+  "familyLinksNote": "الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.",
+  "familyLinksCreate": "سوّ كود ربط",
+  "familyLinksWaiting": "بانتظار البيت الثاني — الكود صالح ٧ أيام ولمرة وحدة",
+  "familyLinksInvalidCode": "الكود هذا مو صحيح.",
+  "familyLinksUsedCode": "الكود هذا انستخدم أو انلغى. اطلبوا كود جديد.",
+  "familyLinksExpiredCode": "الكود هذا انتهى. اطلبوا كود جديد.",
+  "familyLinksSelf": "هذا كود بيتكم. أرسلوه للبيت الثاني.",
+  "familyLinksAlready": "البيتين مربوطين من قبل.",
+  "familyLinksTooMany": "محاولات كثيرة. جربوا بعد شوي.",
+  "familyLinksTooManyCodes": "فيه أكواد كثيرة تنتظر. ألغوا واحد أول.",
+  "familyLinksUnlinkAsk": "تبي تفك الربط مع هذا البيت؟",
+  "familyLinksDropCode": "ألغِ الكود",
+  "familyLinksFailed": "ما تمت. جربوا مرة ثانية."
 }

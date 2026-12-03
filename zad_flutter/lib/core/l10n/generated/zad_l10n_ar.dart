@@ -14258,4 +14258,47 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyChatSosAckFailed => 'ما قدرت أسجّل التأكيد. جرّب مرة ثانية.';
+
+  @override
+  String get familyLinksNote =>
+      'الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.';
+
+  @override
+  String get familyLinksCreate => 'سوّ كود ربط';
+
+  @override
+  String get familyLinksWaiting =>
+      'بانتظار البيت الثاني — الكود صالح ٧ أيام ولمرة وحدة';
+
+  @override
+  String get familyLinksDropCode => 'ألغِ الكود';
+
+  @override
+  String get familyLinksUnlinkAsk => 'تبي تفك الربط مع هذا البيت؟';
+
+  @override
+  String get familyLinksInvalidCode => 'الكود هذا مو صحيح.';
+
+  @override
+  String get familyLinksUsedCode =>
+      'الكود هذا انستخدم أو انلغى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksExpiredCode => 'الكود هذا انتهى. اطلبوا كود جديد.';
+
+  @override
+  String get familyLinksSelf => 'هذا كود بيتكم. أرسلوه للبيت الثاني.';
+
+  @override
+  String get familyLinksAlready => 'البيتين مربوطين من قبل.';
+
+  @override
+  String get familyLinksTooMany => 'محاولات كثيرة. جربوا بعد شوي.';
+
+  @override
+  String get familyLinksTooManyCodes =>
+      'فيه أكواد كثيرة تنتظر. ألغوا واحد أول.';
+
+  @override
+  String get familyLinksFailed => 'ما تمت. جربوا مرة ثانية.';
 }
