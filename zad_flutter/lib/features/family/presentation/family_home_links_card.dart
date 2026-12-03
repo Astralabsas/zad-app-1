@@ -120,6 +120,53 @@ class _CardState extends ConsumerState<FamilyHomeLinksCard> {
     await _run((r) => r.revoke(link.id));
   }
 
+  /// The owner's explicit tap: one switch per named adult of that home.
+  Future<void> _pickMedicineViewers(String linkId) => showDialog<void>(
+    context: context,
+    builder: (c) => Consumer(
+      builder: (c, ref, _) {
+        final l = c.l10n;
+        final people =
+            ref.watch(familyLinkMedicinesProvider).value?.people[linkId] ??
+            const <LinkPerson>[];
+        return AlertDialog(
+          scrollable: true,
+          title: Text(l.familyLinksMeds),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(l.familyLinksMedsNote, style: ZadType.bodySmall),
+              for (final person in people)
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(person.name ?? l.familyLinksSomeone),
+                  value: person.shared,
+                  onChanged: (on) async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final failed = context.l10n.familyLinksFailed;
+                    try {
+                      await ref
+                          .read(familyLinksRemoteProvider)
+                          .shareMedicines(linkId, person.userId, on: on);
+                    } on Object {
+                      messenger.showSnackBar(SnackBar(content: Text(failed)));
+                    }
+                    if (c.mounted) ref.invalidate(familyLinkMedicinesProvider);
+                  },
+                ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(c).pop(),
+              child: Text(MaterialLocalizations.of(c).closeButtonLabel),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
   Future<void> _copy(String code) async {
     final messenger = ScaffoldMessenger.of(context);
     final copied = context.l10n.familyLinksCopied;
@@ -134,6 +181,10 @@ class _CardState extends ConsumerState<FamilyHomeLinksCard> {
       return const SizedBox.shrink();
     }
     final l = context.l10n;
+    // Absent while loading or refused: nothing about medicines is drawn.
+    final meds = data.links.any((link) => link.active)
+        ? ref.watch(familyLinkMedicinesProvider).value
+        : null;
     final muted = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
     final style = TextButton.styleFrom(
       minimumSize: const Size(44, 44),
@@ -164,6 +215,12 @@ class _CardState extends ConsumerState<FamilyHomeLinksCard> {
                 ),
               Text(l.familyLinksWaiting, style: muted),
             ],
+            if (link.active && (meds?.people.containsKey(link.id) ?? false))
+              TextButton(
+                style: style,
+                onPressed: () => unawaited(_pickMedicineViewers(link.id)),
+                child: Text(l.familyLinksMeds),
+              ),
             if (data.canManage)
               Wrap(
                 spacing: ZadSpacing.sm,
@@ -203,6 +260,29 @@ class _CardState extends ConsumerState<FamilyHomeLinksCard> {
             Text(l.familyLinksTitle, style: ZadType.titleSmall),
             Text(l.familyLinksNote, style: muted),
             for (final link in data.links) row(link),
+            if (meds != null && meds.sharedWithMe.isNotEmpty) ...<Widget>[
+              const SizedBox(height: ZadSpacing.sm),
+              Text(l.familyLinksMedsShared, style: ZadType.titleSmall),
+              for (final share in meds.sharedWithMe) ...<Widget>[
+                Text(
+                  l.familyLinksMedsFrom(share.owner ?? l.familyLinksSomeone),
+                  style: muted,
+                ),
+                if (share.medicines.isEmpty)
+                  Text(l.familyLinksMedsNone, style: muted),
+                for (final m in share.medicines)
+                  Text(
+                    <String>[
+                      m.name,
+                      ?m.dosage,
+                      ?m.times,
+                      if (m.forPerson != null)
+                        l.familyLinksMedsFor(m.forPerson!),
+                    ].join(' · '),
+                    style: ZadType.bodyLarge,
+                  ),
+              ],
+            ],
             if (data.canManage)
               Wrap(
                 spacing: ZadSpacing.sm,

@@ -186,6 +186,16 @@ export const DOSE_MOMENTS: ReadonlySet<string> = new Set([
   "dose_due", "dose_nudge", "dose_missed", "dose_missed_again",
 ]);
 
+/** تذكير جرعة لدوا حد غير العميل: اسمه. غير كده "". */
+export function relativePerson(moment: string, facts: Record<string, unknown> | null | undefined): string {
+  return DOSE_MOMENTS.has(moment) && typeof facts?.person === "string" ? facts.person.trim().slice(0, 60) : "";
+}
+
+/** صاحب صف الدوا: facts.owner_id لما التذكير رايح للمسؤول، وإلا صاحب اللحظة. */
+function doseOwner(row: VoiceMomentRow): string {
+  return str(row.facts?.owner_id, 60) || row.user_id;
+}
+
 /**
  * لحظات بتسمّي دوا — حراسة الاسم الحقيقي (mentionsRealMedicine) بتشتغل عليها كلها. أوسع من
  * DOSE_MOMENTS: تنبيه ولي الأمر (family_dose_missed، 20261001140000) بيسمّي دوا الفرد، بس
@@ -204,6 +214,32 @@ export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
   // E29 (20261203020000): نداء طوارئ محدش أكده.
   "urgent_sos_unacked",
 ]);
+
+/**
+ * E31-د (20261203190000): العاجل بس بيتعمل منه نسخة لصاحي لو المستلم نايم وموافق من قبل. المستلم الأصلي لحظته زي ما
+ * هي. السيرفر (zad_urgent_relay) هو اللي بيقرر كل حاجة.
+ */
+export const URGENT_RELAY_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed", "urgent_child_appointment_unconfirmed", "urgent_sos_unacked",
+]);
+
+/** مابيرميش أبداً: فشل النسخة مايأخرش اللحظة الأصلية. */
+export async function relayIfAsleep(sb: SupabaseClient, row: VoiceMomentRow): Promise<void> {
+  if (!URGENT_RELAY_MOMENTS.has(row.moment) || row.facts?.relayed_from) return;
+  try {
+    const { error } = await sb.rpc("zad_urgent_relay", { p_moment: row.id });
+    if (error) console.warn(`[voice_moments] urgent relay failed for ${row.id}:`, error.message);
+  } catch (e) {
+    console.warn(`[voice_moments] urgent relay threw for ${row.id}:`, (e as Error)?.message);
+  }
+}
+
+/** النسخة بتقول إنها وصلت ليه: الأصلي نايم. */
+export function relayNote<T extends { text: string; speech?: string }>(composed: T, facts: Record<string, unknown> | null | undefined): T {
+  if (!facts?.relayed_from) return composed;
+  const note = `وصلك إنت كمان لأن ${str(facts.relayed_from_name, 40) || "فرد من العيلة"} نايم دلوقتي. `;
+  return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
+}
 
 /** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
 export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
@@ -558,6 +594,16 @@ export function occasionLine(raw: unknown): { line: string; own: boolean } {
 export function momentFallback(moment: string, facts: Record<string, unknown>): ComposedMoment {
   const item = str(facts.item_name) || "الدوا";
   const at = spokenTime(facts.scheduled_at ?? facts.starts_at, str(facts.time_zone, 40) || undefined);
+  const person = relativePerson(moment, facts);
+  if (person) {
+    // دوا قريب (20261204000000): قالب ثابت بيقول دوا مين. مفيش «خده» للي بيقرا — هو مش بتاعه.
+    const when = at ? ` (الساعة ${at})` : "";
+    const schedule = str(facts.schedule_text, 200);
+    const text = moment === "dose_due"
+      ? `دوا ${person}: ميعاد ${schedule || item + when} دلوقتي — لما يتاخد دوس "خدته".`
+      : `دوا ${person}: ${item}${when} لسه ماتسجلش إنه اتاخد. اطمن، ولو اتاخد دوس "خدته".`;
+    return { title: `دوا ${person}`, text, speech: text };
+  }
   switch (moment) {
     case RAIN_SOON_MOMENT: {
       const line = str((facts.rain as { line?: unknown } | undefined)?.line, 300) || "فيه احتمال مطر في الساعات الجاية — لو نازل خد شمسية.";
@@ -1212,7 +1258,9 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   // E29: اتأكد بعدها، أو المستلم مابقاش مسموح له = مفيش إخطار. السيرفر هو المرجع (zad_urgent_still_relevant)؛
   // خطأ القراية بيترمي عشان المحاولة تتعاد، ومابيتبعتش من غير تأكيد.
   if (URGENT_MOMENTS.has(row.moment)) {
-    const { data, error } = await sb.rpc("zad_urgent_still_relevant", { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
+    // نسخة لصاحي (E31-د) ليها فحصها: الموافقة، وصلاحيته، والموقف الأصلي لسه مفتوح.
+    const check = row.facts?.relayed_from ? "zad_urgent_relay_relevant" : "zad_urgent_still_relevant";
+    const { data, error } = await sb.rpc(check, { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
     if (error) throw new Error(`urgent relevance read failed: ${error.message}`);
     return data === true;
   }
@@ -1246,6 +1294,13 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
     return !(await closeDayIgnored(sb, row.user_id)) || closeDayAskToday(date);
   }
   if (!row.moment.startsWith("dose_")) return true;
+  // المسؤولية اتلغت بعد ما اللحظة اتسجلت = مفيش تذكير. خطأ القراية بيترمي عشان المحاولة تتعاد.
+  const owner = doseOwner(row);
+  if (owner !== row.user_id) {
+    const { data, error } = await sb.rpc("zad_dose_recipient", { p_owner: owner, p_person: str(row.facts?.person, 60) });
+    if (error) throw new Error(`dose recipient read failed: ${error.message}`);
+    if (data !== row.user_id) return false;
+  }
   // لحظات الجرعة من السيرفر (20260915001000): item_ids + scheduled_at. لو اتسجل إنه خد أي دوا منهم
   // بعد ما اللحظة اتسجلت، مفيش زعل.
   const itemIds = Array.isArray(row.facts?.item_ids) ? (row.facts!.item_ids as unknown[]).map((v) => str(v, 60)).filter(Boolean) : [];
@@ -1253,8 +1308,8 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (itemIds.length > 0 && slot) {
     const since = new Date(new Date(slot).getTime() - 3 * 3600_000).toISOString();
     const [{ data: pd }, { data: dl }] = await Promise.all([
-      sb.from("zad_pharmacy_doses").select("id").eq("user_id", row.user_id).in("item_id", itemIds).eq("status", "taken").gte("taken_at", since).limit(1),
-      sb.from("zad_dose_log").select("id").eq("user_id", row.user_id).in("pharmacy_item_id", itemIds).gte("taken_at", since).limit(1),
+      sb.from("zad_pharmacy_doses").select("id").eq("user_id", owner).in("item_id", itemIds).eq("status", "taken").gte("taken_at", since).limit(1),
+      sb.from("zad_dose_log").select("id").eq("user_id", owner).in("pharmacy_item_id", itemIds).gte("taken_at", since).limit(1),
     ]);
     return !((pd ?? []).length > 0 || (dl ?? []).length > 0);
   }
@@ -1294,7 +1349,9 @@ export interface VoiceMomentDeps {
  * نص إشعار التطبيق للحظة دوا: ثابت وعام، من غير اسم دوا ولا اسم شخص ولا تفاصيل صحية (صف جدول عادي).
  * لحظات ولي الأمر/العيلة ليها صيغة تانية.
  */
-export function genericDoseInApp(moment: string): { title: string; text: string } {
+export function genericDoseInApp(moment: string, facts?: Record<string, unknown> | null): { title: string; text: string } {
+  const person = relativePerson(moment, facts);
+  if (person) return { title: `موعد دوا ${person}`, text: `فيه جرعة لـ${person} مستنية — راجع الصيدلية أو اطمن عليه` };
   if (moment === "urgent_dose_unconfirmed") {
     return { title: "جرعة من غير تأكيد", text: "فيه جرعة لسه من غير تأكيد في العيلة — اطمن على المسؤول عنها" };
   }
@@ -1366,6 +1423,7 @@ export async function processVoiceMoments(
         result.skipped++;
         continue;
       }
+      await relayIfAsleep(sb, row);
       // لحظة جت ورا لحظة تانية على طول: تستنى اللفة الجاية بدل ما تتقال ورا بعض.
       if (!NEVER_HELD_MOMENTS.has(row.moment)) {
         // المنسّق ٢ (_shared/outbound.ts): آخر حاجة طلعت للعميل من أي مصدر — مهمة من العقل أو
@@ -1456,7 +1514,7 @@ export async function processVoiceMoments(
       // قبل نداء الموديل: لو مفيش ولا قناة تقدر توصل اللحظة دي، مانصيغهاش ونرميها.
       if (deps.hasChannel) {
         const reachable = await deps.hasChannel(row.user_id, {
-          device: !TELEGRAM_ONLY_MOMENTS.has(deliveryMoment),
+          device: !TELEGRAM_ONLY_MOMENTS.has(deliveryMoment) || doseOwner(row) !== row.user_id,
           // تليجرام بيتجرّب كمان لو الموبايل فشل (تحت)، فمعاه كل لحظة مش «موبايل بس» قناة.
           telegram: !DEVICE_ONLY_MOMENTS.has(deliveryMoment),
         }).catch(() => true);
@@ -1467,7 +1525,7 @@ export async function processVoiceMoments(
             await inAppFallback(deps, oncePerDay(row), tpl.title, tpl.text);
           } else if (deps.notifyInApp && (MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment))) {
             // تنبيه دوا مايضيعش: نص ثابت عام من غير موديل ولا اسم دوا.
-            const g = genericDoseInApp(deliveryMoment);
+            const g = genericDoseInApp(deliveryMoment, row.facts);
             await inAppFallback(deps, row, g.title, g.text);
           }
           await sb.from("zad_voice_moments").update({
@@ -1489,6 +1547,7 @@ export async function processVoiceMoments(
       let composedBy = "model";
       // السؤال قواعد مش موديل (newcomer.ts): القالب هو الرسالة، من غير نداء يصرف من كوتة الـ٢٠ طلب.
       const fixedText = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ||
+        !!relativePerson(deliveryMoment, row.facts) ||
         deliveryMoment === APPOINTMENT_CHECK_MOMENT;
       if (!fixedText) try {
         let recent: string[] = [];
@@ -1519,6 +1578,7 @@ export async function processVoiceMoments(
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
         composedBy = fixedText ? "template" : "fallback";
       }
+      composed = relayNote(composed, row.facts);
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };
@@ -1546,7 +1606,8 @@ export async function processVoiceMoments(
         data.speech = composed.speech || composed.text;
         data.emotion = emotion;
       }
-      const device = TELEGRAM_ONLY_MOMENTS.has(deliveryMoment)
+      // المسؤول مالوش منبه على موبايله لدوا مش في حسابه، فتذكير الميعاد بيروح له على الموبايل كمان.
+      const device = TELEGRAM_ONLY_MOMENTS.has(deliveryMoment) && doseOwner(row) === row.user_id
         ? "telegram_only"
         : await deps.pushDevice(row.user_id, composed.title, composed.text, data, voice);
       // لحظة نصية بتروح الموبايل بس عادةً، لكن لو الموبايل ما وصلش تتجرّب على تليجرام بدل ما تضيع.
@@ -1575,7 +1636,7 @@ export async function processVoiceMoments(
       if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
-          ? genericDoseInApp(deliveryMoment)
+          ? genericDoseInApp(deliveryMoment, row.facts)
           : composed;
         await inAppFallback(deps, oncePerDay(row), inApp.title, inApp.text);
       }

@@ -9602,6 +9602,84 @@ abstract class ZadL10n {
   /// **'اسم الدواء'**
   String get phFieldName;
 
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين المسؤول عن التذكير؟'**
+  String get phCareTitle;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الجرعة والجرعة الفايتة بيروحوا للمسؤول، ومكتوب فيهم دوا مين. من غير اختيار بيفضلوا عندك.'**
+  String get phCareHint;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية {person}'**
+  String phCareFor(String person);
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني موافقته — التذكير عندك لحد ما يوافق'**
+  String get phCarePending;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'وافق — التذكير بيروحله'**
+  String get phCareAccepted;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض — التذكير عندك'**
+  String get phCareDeclined;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'{owner} طلب إنك تبقى المسؤول عن تذكيرات أدوية {person}'**
+  String phCareRequest(String owner, String person);
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت المسؤول عن تذكيرات أدوية {person}'**
+  String phCareMine(String person);
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'رب الأسرة'**
+  String get phCareOwner;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق'**
+  String get phCareAccept;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هقدر'**
+  String get phCareReject;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هقدر أكمّل'**
+  String get phCareStop;
+
+  /// Responsible for a relative's medicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش — اتأكد من النت وجرّب تاني'**
+  String get phCareFailed;
+
   /// Field.
   ///
   /// In ar, this message translates to:
@@ -16365,7 +16443,7 @@ abstract class ZadL10n {
   /// No description provided for @familyLinksNote.
   ///
   /// In ar, this message translates to:
-  /// **'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.'**
+  /// **'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.'**
   String get familyLinksNote;
 
   /// No description provided for @familyLinksCreate.
@@ -16823,6 +16901,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
   String pricesPrivateRefused(String item);
+
+  /// No description provided for @familyLinksMeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يشوف أدويتي'**
+  String get familyLinksMeds;
+
+  /// No description provided for @familyLinksMedsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.'**
+  String get familyLinksMedsNote;
+
+  /// No description provided for @familyLinksMedsShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية اتفتحتلك'**
+  String get familyLinksMedsShared;
+
+  /// No description provided for @familyLinksMedsFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String familyLinksMedsFrom(String name);
+
+  /// No description provided for @familyLinksMedsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية تتعرض لسه.'**
+  String get familyLinksMedsNone;
+
+  /// No description provided for @familyLinksMedsFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{name}'**
+  String familyLinksMedsFor(String name);
+
+  /// No description provided for @familyLinksSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من البيت التاني'**
+  String get familyLinksSomeone;
+
+  /// No description provided for @urgentRelayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نايم، بلّغ حد صاحي كمان بالعاجل'**
+  String get urgentRelayTitle;
+
+  /// No description provided for @urgentRelayNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.'**
+  String get urgentRelayNote;
+
+  /// No description provided for @urgentRelayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get urgentRelayFailed;
 
   /// Car maintenance.
   ///

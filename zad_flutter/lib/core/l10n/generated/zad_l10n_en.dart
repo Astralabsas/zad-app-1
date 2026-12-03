@@ -5703,6 +5703,53 @@ class ZadL10nEn extends ZadL10n {
   String get phFieldName => 'Medicine name';
 
   @override
+  String get phCareTitle => 'Who gets the reminders?';
+
+  @override
+  String get phCareHint =>
+      'Dose and missed-dose reminders go to that person and say whose medicine it is. With no choice they stay with you.';
+
+  @override
+  String phCareFor(String person) {
+    return '$person\'s medicines';
+  }
+
+  @override
+  String get phCarePending =>
+      'Waiting for a yes — reminders stay with you until then';
+
+  @override
+  String get phCareAccepted => 'Accepted — reminders go there';
+
+  @override
+  String get phCareDeclined => 'Declined — reminders stay with you';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner asked you to look after the reminders for $person\'s medicines';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'You look after the reminders for $person\'s medicines';
+  }
+
+  @override
+  String get phCareOwner => 'The head of the family';
+
+  @override
+  String get phCareAccept => 'Accept';
+
+  @override
+  String get phCareReject => 'I can\'t';
+
+  @override
+  String get phCareStop => 'Stop looking after it';
+
+  @override
+  String get phCareFailed => 'Not saved — check the connection and try again';
+
+  @override
   String get phFieldForWhom => 'For whom? (leave empty if it is yours)';
 
   @override
@@ -9978,7 +10025,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyLinksNote =>
-      'Linking opens no data: your home sees nothing of theirs, and they see nothing of yours.';
+      'Linking alone opens no data. Only the people you pick by name can see your medicines.';
 
   @override
   String get familyLinksCreate => 'Create a link code';
@@ -10272,6 +10319,42 @@ class ZadL10nEn extends ZadL10n {
   String pricesPrivateRefused(String item) {
     return 'The price for “$item” was not shared: medicine and health prices are private and are never shown to others.';
   }
+
+  @override
+  String get familyLinksMeds => 'Who sees my medicines';
+
+  @override
+  String get familyLinksMedsNote =>
+      'Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.';
+
+  @override
+  String get familyLinksMedsShared => 'Medicines opened to you';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'No medicines to show yet.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'Someone from the other home';
+
+  @override
+  String get urgentRelayTitle => 'If I\'m asleep, also tell someone awake';
+
+  @override
+  String get urgentRelayNote =>
+      'Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.';
+
+  @override
+  String get urgentRelayFailed => 'That wasn\'t saved. Try again.';
 
   @override
   String get carsTitle => 'Cars';

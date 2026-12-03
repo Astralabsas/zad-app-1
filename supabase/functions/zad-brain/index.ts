@@ -83,7 +83,7 @@ import { CONFIRM_REQUIRED_TOOLS, freshContext, latinDigits, occurredAtIso, looks
 import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
-import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded } from "./familyMedicine.ts";
+import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
 import { type HoldCode, heldMessagesSummary, agentTaskNotice, buildRestaurantArrivalMessage, buildStoreArrivalMessage, dailyCapDecision, attentionDecisions, capPostponeUntil, outlivesShelf, responsiveHourDecision, pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, decideOnBrainFailure, postponeForQuietHours, postponeForSuppression, DUPLICATE_PROPOSAL_WINDOW_MS, hasRecentMutatingRun, normalizeBrainTrigger, normalizeDoseTimes, normalizeStoreCategory, pickDuplicateProposalSibling, sanitizeItemHints, sanitizeStoreName, storeArrivalBlock, storeArrivalDescription, summarizeProactiveScan, localNowContext, quietWindowOf, resolveLocalIso, matchMedicineByName, placesMatchingArrival, placeReminderDedupeKey, doseAdherence, pickCrossChannelTwin, twinEnrichment, seenHereItems, type SeenHere, type StoreCategory, cheaperHereItems, type CheaperHere, normalizeForPerson, pharmacyIsRecurring, entityRecallText, itemKey, type MemoryEntity, normalizeMemoryEntities, resolveValidUntil, travelContext } from "./shared.ts";
 import { itemsForStore, storeArrivalTask, storeLocationFrom } from "./storeFit.ts";
 import { refreshDueHomeStates, saveHomeState } from "./homeState.ts";
@@ -180,6 +180,8 @@ import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } fro
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
 import { FORCED_REPLIES, forcedIntentTool } from "./forcedIntent.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
+import { rankMemoryForMessage } from "./memoryRank.ts";
+export { rankMemoryForMessage };
 import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, planOnBudget, type PricePaid } from "./restockBudget.ts";
 import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
 import { bankTwinMergedReply } from "./bankTwin.ts";
@@ -426,47 +428,6 @@ export function memoryForSnapshot(m: MemoryRow) {
     ...(m.shared_by ? { shared_by: m.shared_by } : {}),
     ...temporalFields(m),
   };
-}
-
-/**
- * استرجاع ذاكرة مرتبط بالرسالة — deterministic بدون LLM:
- * كل ملاحظة بتاخد نتيجة = (عدد الكلمات المشتركة مع الرسالة × 2) + confidence + evidence
- * + مكافأة حداثة صغيرة. الملاحظات اللي ملهاش علاقة بتفضل موجودة لكن ورا المرتبطة.
- * كلمات التوقف مستبعدة عشان «هو انا قلتلك ايه» مايرجعش كل حاجة.
- *
- * بند 31.4 — الحداثة: ملاحظة اتفكرت النهاردة أوزن من نفس الملاحظة قبل شهرين، حتى لو
- * نفس التطابق اللفظي بالظبط. تدهور خطي على 30 يوم لحد صفر — بعد شهر الحداثة مالهاش
- * أي أثر تاني، مش إنها بتبقى سالبة أو بتمسح النتيجة. last_seen اختياري (بعض القراءات
- * القديمة أو استدعاءات الاختبار ممكن ماتبعتوش) — غيابه معناه صفر مكافأة، مش استبعاد.
- */
-export function rankMemoryForMessage(
-  memory: Array<{ id: string; scope: string; note: string; confidence: number; evidence_count?: number; last_seen?: string | null }>,
-  message: string,
-  limit = 12,
-): typeof memory {
-  if (!memory.length) return memory;
-  const STOP = new Set(["من", "في", "على", "عن", "الى", "إلى", "هذا", "هذه", "ذلك", "اللي", "الذى",
-    "انا", "أنا", "انت", "أنت", "هو", "هي", "ما", "مش", "لا", "ايه", "إيه", "ازاي", "فين", "كده",
-    "the", "a", "an", "is", "of", "to", "in", "and", "or"]);
-  const words = message.toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 3 && !STOP.has(w));
-  const wordSet = new Set(words);
-  const now = Date.now();
-  const RECENCY_WINDOW_MS = 30 * 86400000;
-  const scored = memory.map((m) => {
-    const noteWords = m.note.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/);
-    let overlap = 0;
-    for (const w of noteWords) if (wordSet.has(w)) overlap++;
-    const lastSeenMs = m.last_seen ? Date.parse(m.last_seen) : NaN;
-    const recencyBonus = Number.isFinite(lastSeenMs)
-      ? Math.max(0, 1 - (now - lastSeenMs) / RECENCY_WINDOW_MS)
-      : 0;
-    const score = overlap * 2 + m.confidence + Math.min(m.evidence_count ?? 0, 5) * 0.2 + recencyBonus;
-    return { m, score };
-  });
-  return scored.sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.m);
 }
 
 const SKILL_KEYS = new Set([
@@ -2950,6 +2911,18 @@ async function handleAgentTurnInLane(
         }
         toolResults.push({ id: call.id, name: call.name, content: pricelessResult(added, failed) });
         continue;
+      }
+      // «لمين الدوا؟» على تليجرام بأزرار: الإضافة بتستنى الاختيار (البوت: pharmacyPhoto.ts whoKeyboard).
+      // في التطبيق الأداة نفسها بترفض بالسؤال والموديل يسأله بالكلام (execInventoryPharmacy).
+      if (call.name === "add_pharmacy_item" && declaredSource === "telegram") {
+        const ask = await whoQuestion(sb, userId, call.input);
+        const v = ask ? await validateTool(call.name, call.input, snap, ctx) : null;
+        if (ask && v?.ok) {
+          ctx.counts[call.name] = (ctx.counts[call.name] ?? 0) + 1;
+          proposals.push({ tool: call.name, input: call.input, summary: ask });
+          toolResults.push({ id: call.id, name: call.name, content: "status=awaiting_user_choice (لمين الدوا — الأزرار تحت الرد، ولسه ماتسجلش)" });
+          continue;
+        }
       }
       // F4: طلب العميل الصريح بيتنفذ دلوقتي ومعاه «ارجع فيه» (immediateWrite.ts).
       if (CONFIRM_REQUIRED_TOOLS.includes(call.name) && explicit(call.name, call.input, deletesInRound)) {

@@ -162,6 +162,20 @@ export function normalizeForPerson(raw: unknown): string | null {
   return name;
 }
 
+/**
+ * أدوية «لمين» المقصود: for_person فاضي = الكل، «أنا» = اللي من غير اسم، وغير كده اسم الشخص.
+ */
+export function medicinesOfPerson<T extends { for_person?: string | null }>(rows: readonly T[], raw: unknown): T[] {
+  if (typeof raw !== "string" || !raw.trim()) return [...rows];
+  const who = (normalizeForPerson(raw) ?? "").toLowerCase();
+  return rows.filter((r) => (normalizeForPerson(r.for_person) ?? "").toLowerCase() === who);
+}
+
+/** «كونكور (ماما)» — الأسماء المتشابهة لازم تتقال ومعاها بتاعة مين. */
+export function medicineLabel(row: { name: string; for_person?: string | null }): string {
+  return `${row.name} — ${row.for_person?.trim() || "بتاعك"}`;
+}
+
 export function sanitizeStoreName(raw: unknown): string {
   return cleanText(raw, 60);
 }

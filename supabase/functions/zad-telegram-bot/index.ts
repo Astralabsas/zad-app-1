@@ -45,10 +45,11 @@ import {
   purchasePreview, type PendingPurchase, type PurchaseLine, type PurchaseMode,
 } from "./purchasePhoto.ts";
 import {
-  batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, parseBatchCallback, routedMemberName,
-  splitPhotoMedicines,
+  batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, parseBatchCallback, parseWhoCallback,
+  routedMemberName, splitPhotoMedicines, whoKeyboard, whoTarget,
 } from "./pharmacyPhoto.ts";
-import { familyMedicineCandidates } from "../_shared/familyMembers.ts";
+import { ambiguousPerson, familyMedicineCandidates, medicineWhoOptions } from "../_shared/familyMembers.ts";
+import { medicinesOfPerson, normalizeForPerson } from "../zad-brain/shared.ts";
 import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
 import { priorDaysMap } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -1635,8 +1636,22 @@ async function agentTurnReply(
   let pendingId: string | undefined;
   let toolPendingId: string | undefined;
   const followUps: ConfirmFollowUp[] = [];
+  const whoAsks: ConfirmFollowUp[] = [];
   let currency: string | null = null;
   for (const proposal of ordered) {
+    if (isWhoAsk(proposal.tool, proposal.input)) {
+      const { data: row, error } = await sb.from("telegram_pending_tools").insert({
+        user_id: userId, chat_id: chatId, tool: proposal.tool, input: proposal.input, summary: proposal.summary,
+      }).select("id").single();
+      if (error || !row) {
+        console.error("pending who insert failed:", error);
+        lines.push(`${proposal.summary} — ردّ عليّ بالاسم.`);
+        continue;
+      }
+      const options = await medicineWhoOptions(sb, userId).catch(() => []);
+      whoAsks.push({ text: proposal.summary, keyboard: whoKeyboard((row as { id: string }).id, options) });
+      continue;
+    }
     let confirm: { text: string; keyboard: InlineKeyboardButton[][]; spendId?: string; toolId?: string } | null;
     if (proposal.tool === "log_transaction") {
       currency ??= String((await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle()).data?.currency ?? "غير معروف");
@@ -1698,7 +1713,14 @@ async function agentTurnReply(
     lines.push(`${extra.summary} — ابعتها في رسالة لوحدها عشان أقدر أحط ليها زر تأكيد.`);
   }
   if (followUps.length > 0) lines.push(`وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
+  followUps.push(...whoAsks);
+  if (lines.length === 0) lines.push("محتاج أعرف الأول لمين.");
   return { lines, pendingId, toolPendingId, followUps, sheinLinks: turn.shein_links, undo: undoRows(turn.executed ?? []) };
+}
+
+/** اقتراح دوا من غير «لمين» (zad-brain agent_turn) = سؤال بأزرار، مش تأكيد. */
+function isWhoAsk(tool: string, input: Record<string, unknown> | null | undefined): boolean {
+  return tool === "add_pharmacy_item" && !input?.for_person && !input?.for_member_id;
 }
 
 /** كيبورد رسالة الرد: تأكيد (لو فيه) وبعده زراير «ارجع فيه» للي اتنفذ. */
@@ -1806,11 +1828,12 @@ async function handleToolCallbackText(
     .eq("user_id", userId)
     .eq("status", "pending")
     .order("created_at", { ascending: false })
-    .limit(1);
+    .limit(5);
+  // سؤال «لمين الدوا؟» مش «أيوه/لا»: بيتجاوب بزراره أو بكلام يوصل العقل.
   const row = (rows as {
     id: string; user_id: string; tool: string; input: Record<string, unknown>;
     summary: string; status: string; expires_at: string;
-  }[] | null)?.[0];
+  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input));
   if (!row || row.user_id !== userId) return false;
 
   if (!isAffirm) {
@@ -1884,10 +1907,19 @@ bot.on("message:text", async (ctx) => {
   }
   const doseReply = parseDoseReply(ctx.message.text);
   if (yesNo || doseReply) {
-    const [dose, proposal] = await Promise.all([openDoseMoment(sb, userId), yesNo ? openProposal(sb, userId) : null]);
+    const [doses, proposal] = await Promise.all([openDoseMoments(sb, userId), yesNo ? openProposal(sb, userId) : null]);
+    const dose = doses[0];
     // «لا» لوحدها ممكن تبقى على الجرعة أو على الإشعار البنكي — بتروح للي اتبعت آخر.
     // «أخدته» / «مخدتش» عن الدوا بس، مهما كان فيه اقتراح.
     const toDose = dose && (doseReply || !proposal || dose.sentAt >= proposal.createdAt);
+    if (toDose && doses.length > 1) {
+      // تذكيرين مفتوحين لشخصين مختلفين: «أخدته» لوحدها ماتقولش مين — بالأزرار، مايتخمّنش.
+      await ctx.reply("تقصد جرعة مين؟ دوس على زرار صاحبها.");
+      for (const d of doses) {
+        await sendTelegramMessage(ctx.chat.id, `${d.person ? `دوا ${d.person}` : "دواك"}: ${d.names}`, doseKeyboard(d.id));
+      }
+      return;
+    }
     if (toDose) {
       const action = doseReply ?? (yesNo === "yes" ? "taken" : "skipped");
       await ctx.reply(await settleDose(sb, userId, dose.id, action));
@@ -1939,6 +1971,7 @@ bot.on("message:text", async (ctx) => {
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // رد فيه إحساس (تشجيع، قلق، عتاب خفيف) ⇒ بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
       runInBackground(maybeVoiceReply(sb, userId, ctx.chat.id, turnReply.lines.join("\n\n"), false));
+      for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     }
     return;
   }
@@ -2028,6 +2061,7 @@ bot.on("message:voice", async (ctx) => {
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // بعت فويس ⇒ الرد يتقال بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
       runInBackground(maybeVoiceReply(sb, userId, ctx.chat.id, turnReply.lines.join("\n\n"), true));
+      for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     }
     return;
   }
@@ -2265,13 +2299,20 @@ bot.on("message:photo", async (ctx) => {
     // المعروف يدخل مع الشرا، والجديد بتأكيد واحد للفاتورة كلها (قرار المالك ١٣/١١ — كانت رسالة لكل دوا):
     // دوا جديد بيفتح تذكيرات، فمايتضافش من غير ضغطة. ولمين من الكابشن («دا دوا مامتي»)، ولو مقالش
     // الأزرار بتسأل — والعقل (add_pharmacy_item) هو اللي بيقرر صيدلية مين.
-    const { data: meds } = await sb.from("zad_pharmacy_items").select("name").eq("user_id", userId);
-    const { known, fresh } = splitPhotoMedicines(
-      result.items,
-      ((meds ?? []) as Array<{ name: string | null }>).map((m) => m.name ?? ""),
+    let who = captionPerson(ctx.message.caption);
+    // «دوا بنتي» وعنده بنتين ⇒ نسأل، مانختارش.
+    if (who?.kind === "person") {
+      const members = await familyMedicineCandidates(sb, userId).catch(() => []);
+      if (ambiguousPerson(normalizeForPerson(who.label) ?? who.label, members)) who = null;
+    }
+    const { data: meds } = await sb.from("zad_pharmacy_items").select("name,for_person").eq("user_id", userId);
+    // «موجود» = موجود عند نفس الشخص: نفس الدوا لماما مش معناه إنه عند بابا.
+    const owned = medicinesOfPerson(
+      (meds ?? []) as Array<{ name: string | null; for_person: string | null }>,
+      who === null ? null : who.kind === "self" ? "أنا" : who.label,
     );
+    const { known, fresh } = splitPhotoMedicines(result.items, owned.map((m) => m.name ?? ""));
     if (fresh.length > 0) {
-      const who = captionPerson(ctx.message.caption);
       const batchId = crypto.randomUUID();
       const { error: medErr } = await sb.from("telegram_pending_pharmacy").insert(fresh.map((med) => ({
         user_id: userId, chat_id: ctx.chat.id, name: med.name, unit: med.unit, quantity: med.quantity,
@@ -2281,11 +2322,9 @@ bot.on("message:photo", async (ctx) => {
       if (medErr) {
         console.error("photo pharmacy pending insert failed:", medErr.message);
       } else {
-        const members = who === null
-          ? (await familyMedicineCandidates(sb, userId).catch(() => [])).filter((m) => m.granted)
-          : [];
+        const options = who === null ? await medicineWhoOptions(sb, userId).catch(() => []) : [];
         await ctx.reply(batchMedicineMessage(fresh, who, known.length), {
-          reply_markup: toGrammyKeyboard(batchMedicineKeyboard(batchId, who, members)),
+          reply_markup: toGrammyKeyboard(batchMedicineKeyboard(batchId, who, options)),
         });
       }
     }
@@ -2472,7 +2511,11 @@ async function settleDose(_sb: SupabaseClient, userId: string, momentId: string,
  * آخر تذكير جرعة اتبعت للعميل من ٣ ساعات ومحدش رد عليه — عشان «أخدته» / «لا» المكتوبة
  * تتربط بيه. «محدش رد» = مفيش صف في `zad_pharmacy_doses` للخانة دي لأي دوا فيها.
  */
-async function openDoseMoment(sb: SupabaseClient, userId: string): Promise<{ id: string; sentAt: number } | null> {
+async function openDoseMoments(
+  sb: SupabaseClient, userId: string,
+): Promise<Array<{ id: string; sentAt: number; person: string; names: string }>> {
+  // آخر تذكير مفتوح لكل شخص (facts.person فاضي = العميل نفسه).
+  const open = new Map<string, { id: string; sentAt: number; person: string; names: string }>();
   const since = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
   const { data } = await sb.from("zad_voice_moments")
     .select("id,facts,sent_at,created_at")
@@ -2489,16 +2532,23 @@ async function openDoseMoment(sb: SupabaseClient, userId: string): Promise<{ id:
     const slotOf = doseSlots(row.facts, scheduledAt);
     const { data: answered } = await sb.from("zad_pharmacy_doses")
       .select("item_id,scheduled_at")
-      .eq("user_id", userId).in("item_id", ids);
+      // معرّفات الأدوية من لحظة السيرفر نفسها؛ دوا قريب جرعاته على حساب صاحبه مش حساب اللي بيرد.
+      .in("item_id", ids);
     const done = new Set(((answered ?? []) as Array<{ item_id: string; scheduled_at: string | null }>)
       .filter((a) => a.scheduled_at)
       .map((a) => `${a.item_id}|${new Date(a.scheduled_at!).getTime()}`));
     // مفتوح لو أي دوا في التذكير لسه ماتجاوبش عليه في خانته.
     if (ids.some((id) => !done.has(`${id}|${new Date(slotOf(id)).getTime()}`))) {
-      return { id: row.id, sentAt: new Date(row.sent_at ?? row.created_at).getTime() };
+      const person = typeof row.facts?.person === "string" ? row.facts.person : "";
+      if (!open.has(person)) {
+        open.set(person, {
+          id: row.id, sentAt: new Date(row.sent_at ?? row.created_at).getTime(), person,
+          names: String(row.facts?.item_name ?? "الدوا"),
+        });
+      }
     }
   }
-  return null;
+  return [...open.values()];
 }
 
 /** آخر اقتراح معاملة بنكية لسه مستني قرار (نفس الحالات اللي الأزرار بتشتغل عليها). */
@@ -3094,20 +3144,25 @@ bot.on("callback_query:data", async (ctx) => {
       return;
     }
 
-    let target: Record<string, unknown> = {};
+    if (pharmacyBatch.choice.kind === "other") {
+      await sb.from("telegram_pending_pharmacy").update({ status: "cancelled" })
+        .eq("batch_id", pharmacyBatch.batchId).eq("user_id", userId).eq("status", "pending");
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+      await ctx.reply("ماسجلتش حاجة. ابعت الصورة تاني واكتب في التعليق «دوا» وبعدها اسمه، زي «دوا تيتا».");
+      return;
+    }
+    let target: Record<string, unknown> | null;
     let forLabel: string | null = null;
-    if (pharmacyBatch.choice.kind === "caption" && open[0].for_person) {
-      target = { for_person: open[0].for_person };
+    if (pharmacyBatch.choice.kind === "caption") {
       forLabel = open[0].for_person;
-    } else if (pharmacyBatch.choice.kind === "member") {
-      const prefix = pharmacyBatch.choice.prefix;
-      const match = (await familyMedicineCandidates(sb, userId).catch(() => []))
-        .filter((m) => m.granted && m.userId.toLowerCase().startsWith(prefix));
-      if (match.length !== 1) {
-        await ctx.reply("مقدرتش ألاقي الفرد ده في عيلتك، أو مابقاش موافق إنك تتابع أدويته. سجّلهم «بتوعي» أو ابعت الصورة تاني.");
-        return;
-      }
-      target = { for_member_id: match[0].userId };
+      target = forLabel ? { for_person: forLabel } : null;
+    } else {
+      target = whoTarget(pharmacyBatch.choice, await medicineWhoOptions(sb, userId).catch(() => []));
+      forLabel = typeof target?.for_person === "string" && pharmacyBatch.choice.kind === "named" ? target.for_person : null;
+    }
+    if (!target) {
+      await ctx.reply("مقدرتش أعرف ده مين دلوقتي. ابعت الصورة تاني.");
+      return;
     }
 
     const { data: claimedRows, error: claimError } = await sb.from("telegram_pending_pharmacy")
@@ -3142,6 +3197,56 @@ bot.on("callback_query:data", async (ctx) => {
     }
     if (failed.length === 0) await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
     await ctx.reply(batchDoneMessage({ added, failed, memberName, forLabel }));
+    return;
+  }
+
+  // «لمين الدوا؟» بعد رسالة كتابة أو صوت: الإضافة بتحصل بعد الاختيار بس.
+  const whoPress = parseWhoCallback(data);
+  if (whoPress) {
+    const { data: pendingRow } = await sb.from("telegram_pending_tools")
+      .select("id,tool,input,status,expires_at")
+      .eq("id", whoPress.pendingId).eq("user_id", userId).maybeSingle();
+    const row = pendingRow as {
+      id: string; tool: string; input: Record<string, unknown>; status: string; expires_at: string;
+    } | null;
+    if (!row || row.tool !== "add_pharmacy_item") {
+      await ctx.reply("الطلب ده مش موجود أو مش بتاعك.");
+      return;
+    }
+    if (row.status !== "pending") {
+      await ctx.reply("الطلب ده اتعامل معاه قبل كده.");
+      return;
+    }
+    const expired = new Date(row.expires_at) < new Date();
+    if (whoPress.choice.kind === "cancel" || expired) {
+      await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", row.id);
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+      await ctx.reply(expired ? "الطلب ده انتهت صلاحيته — ابعته تاني." : "تمام، ملغي");
+      return;
+    }
+    const target = whoTarget(whoPress.choice, await medicineWhoOptions(sb, userId).catch(() => []));
+    if (!target) {
+      await ctx.reply("مقدرتش أعرف ده مين دلوقتي. قولّي اسمه في رسالة.");
+      return;
+    }
+    const { data: claimed } = await sb.from("telegram_pending_tools")
+      .update({ status: "confirmed" }).eq("id", row.id).eq("status", "pending").select("id");
+    if (!claimed?.length) return;
+    const res = await agentExecute(userId, row.tool, { ...row.input, ...target });
+    if (!res.ok) {
+      console.error("telegram who add_pharmacy through zad-brain failed:", (res.summary ?? "no summary").slice(0, 300));
+      await sb.from("telegram_pending_tools").update({ status: "pending" }).eq("id", row.id);
+      await ctx.reply("معلش، التسجيل فشل — جرب تاني.");
+      return;
+    }
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    await ctx.reply(batchDoneMessage({
+      added: [String(row.input.name ?? "الدوا")],
+      failed: [],
+      memberName: routedMemberName(res.summary),
+      forLabel: whoPress.choice.kind === "named" ? String(target.for_person) : null,
+      timed: typeof row.input.dose_times === "string" && !!res.summary?.includes("المواعيد:"),
+    }));
     return;
   }
 

@@ -5023,6 +5023,76 @@
   "@phFieldName": {
     "description": "Field."
   },
+  "phCareTitle": "مين المسؤول عن التذكير؟",
+  "@phCareTitle": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareHint": "تذكير الجرعة والجرعة الفايتة بيروحوا للمسؤول، ومكتوب فيهم دوا مين. من غير اختيار بيفضلوا عندك.",
+  "@phCareHint": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareFor": "أدوية {person}",
+  "@phCareFor": {
+    "description": "Responsible for a relative's medicines.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "phCarePending": "مستني موافقته — التذكير عندك لحد ما يوافق",
+  "@phCarePending": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareAccepted": "وافق — التذكير بيروحله",
+  "@phCareAccepted": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareDeclined": "رفض — التذكير عندك",
+  "@phCareDeclined": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareRequest": "{owner} طلب إنك تبقى المسؤول عن تذكيرات أدوية {person}",
+  "@phCareRequest": {
+    "description": "Responsible for a relative's medicines.",
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "phCareMine": "إنت المسؤول عن تذكيرات أدوية {person}",
+  "@phCareMine": {
+    "description": "Responsible for a relative's medicines.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "phCareOwner": "رب الأسرة",
+  "@phCareOwner": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareAccept": "أوافق",
+  "@phCareAccept": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareReject": "مش هقدر",
+  "@phCareReject": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareStop": "مش هقدر أكمّل",
+  "@phCareStop": {
+    "description": "Responsible for a relative's medicines."
+  },
+  "phCareFailed": "ماتحفظش — اتأكد من النت وجرّب تاني",
+  "@phCareFailed": {
+    "description": "Responsible for a relative's medicines."
+  },
   "phFieldForWhom": "لمين؟ (سيبها فاضية لو ليك)",
   "@phFieldForWhom": {
     "description": "Field."
@@ -8459,7 +8529,7 @@
   "@familyChatSosAcked": {"placeholders": {"name": {"type": "String"}}},
   "familyChatSosAckFailed": "مقدرتش أسجّل التأكيد. جرّب تاني.",
   "familyLinksTitle": "بيوت مربوطة",
-  "familyLinksNote": "الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.",
+  "familyLinksNote": "الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.",
   "familyLinksCreate": "اعمل كود ربط",
   "familyLinksEnter": "عندي كود ربط",
   "familyLinksCodeLabel": "كود الربط",
@@ -8561,6 +8631,18 @@
   "adCardMore": "شاهد أكتر، خد أكتر",
   "pricesPrivateRefused": "سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.",
   "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "familyLinksMeds": "مين يشوف أدويتي",
+  "familyLinksMedsNote": "محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.",
+  "familyLinksMedsShared": "أدوية اتفتحتلك",
+  "familyLinksMedsFrom": "من {name}",
+  "@familyLinksMedsFrom": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksMedsNone": "مفيش أدوية تتعرض لسه.",
+  "familyLinksMedsFor": "لـ{name}",
+  "@familyLinksMedsFor": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksSomeone": "حد من البيت التاني",
+  "urgentRelayTitle": "لو نايم، بلّغ حد صاحي كمان بالعاجل",
+  "urgentRelayNote": "العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.",
+  "urgentRelayFailed": "ماتحفظش. جرّب تاني.",
   "carsTitle": "العربيات",
   "@carsTitle": {
     "description": "Car maintenance."

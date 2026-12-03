@@ -5609,6 +5609,52 @@ class ZadL10nAr extends ZadL10n {
   String get phFieldName => 'اسم الدواء';
 
   @override
+  String get phCareTitle => 'مين المسؤول عن التذكير؟';
+
+  @override
+  String get phCareHint =>
+      'تذكير الجرعة والجرعة الفايتة بيروحوا للمسؤول، ومكتوب فيهم دوا مين. من غير اختيار بيفضلوا عندك.';
+
+  @override
+  String phCareFor(String person) {
+    return 'أدوية $person';
+  }
+
+  @override
+  String get phCarePending => 'مستني موافقته — التذكير عندك لحد ما يوافق';
+
+  @override
+  String get phCareAccepted => 'وافق — التذكير بيروحله';
+
+  @override
+  String get phCareDeclined => 'رفض — التذكير عندك';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner طلب إنك تبقى المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'إنت المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String get phCareOwner => 'رب الأسرة';
+
+  @override
+  String get phCareAccept => 'أوافق';
+
+  @override
+  String get phCareReject => 'مش هقدر';
+
+  @override
+  String get phCareStop => 'مش هقدر أكمّل';
+
+  @override
+  String get phCareFailed => 'ماتحفظش — اتأكد من النت وجرّب تاني';
+
+  @override
   String get phFieldForWhom => 'لمين؟ (سيبها فاضية لو ليك)';
 
   @override
@@ -9820,7 +9866,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyLinksNote =>
-      'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.';
+      'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'اعمل كود ربط';
@@ -10110,6 +10156,42 @@ class ZadL10nAr extends ZadL10n {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.';
   }
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية اتفتحتلك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'مفيش أدوية تتعرض لسه.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'حد من البيت التاني';
+
+  @override
+  String get urgentRelayTitle => 'لو نايم، بلّغ حد صاحي كمان بالعاجل';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ماتحفظش. جرّب تاني.';
 
   @override
   String get carsTitle => 'العربيات';
@@ -12305,6 +12387,52 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get phFieldName => 'اسم الدواء';
+
+  @override
+  String get phCareTitle => 'مين المسؤول عن التذكير؟';
+
+  @override
+  String get phCareHint =>
+      'تذكير الجرعة والجرعة الفايتة يروحون للمسؤول، ومكتوب فيهم دواء مين. بدون اختيار يبقون عندك.';
+
+  @override
+  String phCareFor(String person) {
+    return 'أدوية $person';
+  }
+
+  @override
+  String get phCarePending => 'ننتظر موافقته — التذكير عندك لين يوافق';
+
+  @override
+  String get phCareAccepted => 'وافق — التذكير يروح له';
+
+  @override
+  String get phCareDeclined => 'رفض — التذكير عندك';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner طلب إنك تكون المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'أنت المسؤول عن تذكيرات أدوية $person';
+  }
+
+  @override
+  String get phCareOwner => 'رب الأسرة';
+
+  @override
+  String get phCareAccept => 'أوافق';
+
+  @override
+  String get phCareReject => 'ما أقدر';
+
+  @override
+  String get phCareStop => 'ما أقدر أكمل';
+
+  @override
+  String get phCareFailed => 'ما انحفظ — تأكد من النت وجرب مرة ثانية';
 
   @override
   String get phFieldForWhom => 'لمن؟ (خلها فاضية لو لك)';
@@ -14637,7 +14765,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLinksNote =>
-      'الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.';
+      'الربط لحاله ما يفتح أي بيانات. أدويتك ما يشوفها إلا اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'سوّ كود ربط';
@@ -14846,6 +14974,42 @@ class ZadL10nArSa extends ZadL10nAr {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد.';
   }
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'ما يشوف أحد إلا اللي تفتح له بنفسك. يشوف الاسم والجرعة والمواعيد بس، لا مخزونك ولا صرفك. والدواء الخاص يبقى خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية انفتحت لك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'ما فيه أدوية للعرض للحين.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'أحد من البيت الثاني';
+
+  @override
+  String get urgentRelayTitle => 'إذا كنت نايم، بلّغ أحد صاحي بالعاجل بعد';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو موعد بدون تأكيد، ونداء طوارئ). يوصلك زي ما هو، ونسخة لفرد صاحي من العائلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ما انحفظ. جرّب مرة ثانية.';
 
   @override
   String get carsTitle => 'السيارات';

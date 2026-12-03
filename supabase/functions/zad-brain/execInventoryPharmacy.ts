@@ -3,8 +3,8 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
-import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded } from "./familyMedicine.ts";
-import { normalizeDoseTimes, matchMedicineByName, normalizeForPerson, pharmacyIsRecurring } from "./shared.ts";
+import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
+import { normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring } from "./shared.ts";
 import { pickPantryMatch, staleEmptyOtherUnitRows, type PantryRow } from "./pantryMatch.ts";
 import { consumeReply, matchConsumeRow, openedNote, openedOnlyReply, openOnly, quantityAfter, usedInRowUnits, type ConsumeRow } from "./consumeItem.ts";
 import { recordAction } from "./audit.ts";
@@ -199,6 +199,8 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       // medicine. Fill in whatever the new call knows and leave the rest alone.
       // نفس الدوا لشخصين (ليا ولماما) دوايين مش تكرار — المفتاح الاسم + لمين.
       // «لماما» وماما فرد في العيلة وموافقة على المتابعة ⇒ صيدليتها هي (familyMedicine.ts، قرار المالك ١٣/١١).
+      const ask = await whoQuestion(sb, userId, input);
+      if (ask) return `مرفوض: ${ask} ماتخمنش: اسأل العميل، ونادي الأداة تاني بـfor_person (لو ليه هو ابعت "أنا").`;
       const holder = await medicineHolder(sb, userId, input);
       if ("refused" in holder) return `مرفوض: ${holder.refused}`;
       const medOwner = holder.ownerId;
@@ -285,7 +287,13 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
     case "update_pharmacy_item": {
       const spoken = String(input.name).trim().toLowerCase();
       const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
-      const before = (items ?? []).find((row: any) => row.name.trim().toLowerCase().includes(spoken) || spoken.includes(row.name.trim().toLowerCase()));
+      const hits = medicinesOfPerson((items ?? []) as any[], input.for_person)
+        .filter((row: any) => row.name.trim().toLowerCase().includes(spoken) || spoken.includes(row.name.trim().toLowerCase()));
+      // نفس الدوا عند شخصين: التعديل على الأول كان ممكن يغيّر مواعيد حد تاني.
+      if (new Set(hits.map((row: any) => normalizeForPerson(row.for_person) ?? "")).size > 1) {
+        return `مرفوض: "${input.name}" مسجل لأكتر من شخص (${hits.map(medicineLabel).join("، ")}) — اسأل العميل يقصد بتاع مين وابعت for_person.`;
+      }
+      const before = hits[0];
       if (!before) return `مرفوض: مفيش دواء اسمه "${input.name}" في قايمة العميل.`;
       const patch: Record<string, unknown> = {};
       if (input.dosage !== undefined) patch.dosage = String(input.dosage).trim();
@@ -362,14 +370,17 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       // الشات يرجع كلام بس، لأن مسار الوكيل بيسبق البروتوكول القديم ومابيقعش عليه.
       const spoken = String(input.name ?? "").trim();
       const { data: items } = await sb.from("zad_pharmacy_items")
-        .select("id,name,remaining_quantity,unit,daily_dose_count").eq("user_id", userId);
-      const rows = (items ?? []) as Array<{ id: string; name: string; remaining_quantity: number; unit: string | null; daily_dose_count: number | null }>;
+        .select("id,name,remaining_quantity,unit,daily_dose_count,for_person").eq("user_id", userId);
+      const rows = medicinesOfPerson(
+        (items ?? []) as Array<{ id: string; name: string; remaining_quantity: number; unit: string | null; daily_dose_count: number | null; for_person: string | null }>,
+        input.for_person,
+      );
       // مطابقة صارمة: دوا واحد واضح أو مفيش. تسجيل الجرعة على الدوا الغلط غلط طبي،
       // فالتخمين ممنوع — والرد بيسمّي الأدوية المسجّلة فعلاً عشان الموديل يردّ من
       // الجدول مش من خياله (matchMedicineByName في shared.ts).
       const { item: match, ambiguous } = matchMedicineByName(rows, spoken);
       if (ambiguous) {
-        return `مرفوض: "${spoken}" بيطابق أكتر من دوا (${ambiguous.join("، ")}) — اسأل العميل يحدد أنهي واحد بالاسم كامل قبل ما تسجّل.`;
+        return `مرفوض: "${spoken}" بيطابق أكتر من دوا (${rows.filter((r) => ambiguous.includes(r.name)).map(medicineLabel).join("، ")}) — اسأل العميل يحدد أنهي واحد بالاسم كامل وبتاع مين (for_person) قبل ما تسجّل.`;
       }
       if (!match) {
         const registered = rows.map((r) => r.name).join("، ");
@@ -410,12 +421,12 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       // مايدّيش الموديل أي id لأدوية الصيدلية.
       const spoken = String(input.name ?? "").trim();
       const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
-      const rows = (items ?? []) as Array<{ id: string; name: string }>;
+      const rows = medicinesOfPerson((items ?? []) as Array<{ id: string; name: string; for_person: string | null }>, input.for_person);
       // نفس المطابقة الصارمة بتاعة log_pharmacy_dose. كانت «جزء من الاسم في أي اتجاه، وأول
       // واحد»: «مضاد» كانت بتمسح «مضاد حيوي» والعميل عنده «مضاد للالتهاب» كمان.
       const { item: match, ambiguous } = matchMedicineByName(rows, spoken);
       if (ambiguous) {
-        return `مرفوض: "${spoken}" بيطابق أكتر من دوا (${ambiguous.join("، ")}) — اسأل العميل أنهي واحد بالاسم كامل قبل ما تحذف.`;
+        return `مرفوض: "${spoken}" بيطابق أكتر من دوا (${rows.filter((r) => ambiguous.includes(r.name)).map(medicineLabel).join("، ")}) — اسأل العميل أنهي واحد بالاسم كامل وبتاع مين (for_person) قبل ما تحذف.`;
       }
       if (!match) {
         return rows.length === 0

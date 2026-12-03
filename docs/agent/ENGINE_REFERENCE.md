@@ -34,3 +34,14 @@
 - **التطبيق:** `offerAdForRefusal` (`shared/quota/presentation/out_of_attempts_sheet.dart`) هو الشيت الوحيد: الإعلان بالضغطة بس، وبعد تأكيد السيرفر (`ads_today` زاد) الطلب بيتبعت مرة واحدة. الشات والمايك بيعلّوا `outOfAttemptsSignalProvider` والـ`OutOfAttemptsHost` في الشل بيفتحه. **أي طلب جديد مدفوع بحصة لازم يعدّي على واحد من الاتنين.**
 - **المدخل الواحد للإعلان** هو كارت `WatchAdButton` (`shared/ads/presentation/watch_ad_button.dart`): زادو جنبه، «شاهد إعلان وخد محاولات»، الإعلان ده بيدّي إيه، و«شاهد أكتر، خد أكتر». على الرئيسية تحت الرصيد، وفي كل مكان المحاولات بتخلص، وكبير في الشيت. مفيش كلام عن سلّم الإعلانات في الواجهة.
 - تست: `ad_reward_by_kind_test.sql` و`test/shared/quota/out_of_attempts_sheet_test.dart`.
+
+## دفعة ٤ (٢٠٢٦-١٢-٠٣)
+
+- **أدوية البيت المربوط** (`20261203180000`): مقفولة افتراضياً. `zad_home_link_meds_set(link, viewer, on)` ضغطة صاحب الدوا لشخص واحد، و`zad_home_link_meds()` القراية الوحيدة (اسم وجرعة ومواعيد ولمين؛ من غير مخزون ولا سعر ولا خاص). كارت «بيوت مربوطة».
+- **العاجل لصاحي** (`20261203190000`): opt-in (`zad_urgent_relay_set`)، المُرسِل بينادي `zad_urgent_relay` للحظات العاجلة الأربعة؛ النايم لحظته زي ما هي. الزرار في «تنبيهات المساعد».
+- **قياس الفلاجين** (`zad-brain/flagCompare.ts`، قراية بس): `cd supabase/functions && SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… deno run -A zad-brain/flagCompare.ts`. الخيارات في أول الملف. الهجين بيعيد ترتيب الـ١٢ المرشحين بس، فالقياس على الترتيب و`hitsDropped`.
+## أدوية قريب مالوش التطبيق (ميجريشن `20261204000000_relative_care`)
+
+- الشخص هو `zad_pharmacy_items.for_person` (نص حر). الفورم والشات والبوت بيختاروا منه، ولو مش واضح **بيسألوا** (`medicineWhoOptions` / `whoQuestion` / أزرار `pw:` في البوت). مافيش تخمين.
+- `zad_relative_care`: مسؤول واحد بالغ من نفس العيلة لكل (صاحب الحساب، شخص). رب الأسرة بيختار (`zad_relative_set_responsible`)، والمختار لازم يوافق (`zad_relative_respond`)، ولحد ما يوافق التذكير عند رب الأسرة. القراءة `zad_view_relatives`. القاصر مابيشوفش حاجة.
+- المستلم `zad_dose_recipient`؛ تذكير الجرعة بيقول دوا مين ومابيجمعش شخصين، و`facts.owner_id` بيخلي تسجيل الجرعة على حساب صاحب الدوا (`_shared/doseDoor.ts`). الدوا `is_private` مابيطلعش من عند صاحبه.
