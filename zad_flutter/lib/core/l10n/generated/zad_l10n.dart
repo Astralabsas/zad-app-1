@@ -16494,6 +16494,42 @@ abstract class ZadL10n {
   /// **'ماتمتش. جرّبوا تاني.'**
   String get familyLinksFailed;
 
+  /// No description provided for @locationDiscloseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد محتاج يعرف مكانك'**
+  String get locationDiscloseTitle;
+
+  /// No description provided for @locationDiscloseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بياخد مكان موبايلك لما تفتح «حواليك» أو تدوس على زرار محتاج المكان، عشان يعرض المحلات والصيدليات القريبة، ويشغّل تنبيهات الشارع، ويحفظ مكان تحدده لأولادك.\n\nمين بيوصله: نقطة تقريبية (حوالي ١٠٠ متر) بتروح لسيرفر زاد وبتتحفظ كآخر مكان ليك، ولخدمات الخرايط (Google Places وLocationIQ وOpenStreetMap)، وللطقس (Open-Meteo). المساعد الذكي (Google Gemini أو Groq) ممكن يوصله اسم مدينتك وأسامي المحلات القريبة. ولو حفظت مكانك كمكان لابنك، النقطة بتتحفظ بدقتها وبتوصل لموبايله.\n\nالإذن ده وانت فاتح التطبيق بس. الخلفية ليها إذن تاني لوحده.'**
+  String get locationDiscloseBody;
+
+  /// No description provided for @locationDiscloseBackgroundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع طول الوقت، حتى والتطبيق مقفول'**
+  String get locationDiscloseBackgroundTitle;
+
+  /// No description provided for @locationDiscloseBackgroundBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».'**
+  String get locationDiscloseBackgroundBody;
+
+  /// No description provided for @locationDiscloseAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get locationDiscloseAccept;
+
+  /// No description provided for @locationDiscloseDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش موافق'**
+  String get locationDiscloseDecline;
+
   /// No description provided for @staplesTitle.
   ///
   /// In ar, this message translates to:
@@ -16613,6 +16649,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتسجلتش. جرّب تاني.'**
   String get staplesNotSaved;
+
+  /// No description provided for @sleepDiscloseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يتعلّم مواعيد نومك؟'**
+  String get sleepDiscloseTitle;
+
+  /// No description provided for @sleepDiscloseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو وافقت، موبايلك هيسجّل أوقات قفل وفتح الشاشة بالليل، وهو مقفول كمان، عشان زاد مايبعتش تنبيهات وإنت نايم. اللحظات دي بتفضل على موبايلك؛ اللي بيروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر تقفله في أي وقت وساعتها بيتمسح اللي اتعلّمه.'**
+  String get sleepDiscloseBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

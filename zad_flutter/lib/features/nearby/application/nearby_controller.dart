@@ -140,13 +140,17 @@ class NearbyController extends Notifier<NearbyView> {
     await _lookUp(last.at);
   }
 
-  /// The customer's tap: ask if need be, take one fix, look around it.
-  Future<void> locate() async {
+  /// The customer's tap: ask if need be (only after [consent] says yes),
+  /// take one fix, look around it.
+  Future<void> locate({required LocationConsent consent}) async {
     if (state.isLocating || !ref.mounted) return;
     final source = ref.read(locationSourceProvider);
 
     var access = await source.access();
-    if (access == LocationAccess.denied) access = await source.request();
+    if (access == LocationAccess.denied &&
+        await consent(LocationUse.foreground)) {
+      access = await source.request();
+    }
     if (!ref.mounted) return;
     state = state.copyWith(access: access, noFix: false, clearError: true);
     // A tap with location off goes where it can be switched on; nothing
@@ -208,7 +212,8 @@ class NearbyController extends Notifier<NearbyView> {
     state = state.copyWith(access: access);
     if (access == LocationAccess.granted && _sentToSettings) {
       _sentToSettings = false;
-      await locate();
+      // Already granted: nothing will be asked.
+      await locate(consent: (_) async => false);
     }
   }
 

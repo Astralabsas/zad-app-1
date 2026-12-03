@@ -31,6 +31,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/child_zones.dart';
 import 'package:zad/shared/places/data/background_location.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -59,14 +60,26 @@ String locationDisclosure(String asker) =>
     'في الخطوة الجاية اختار «السماح طول الوقت».';
 
 /// While-in-use, then "all the time": what zones need to fire with the app
-/// closed. True when both are granted.
-Future<bool> _askLocationAlways(WidgetRef ref) async {
+/// closed. Each is disclosed first, on [context]; a no asks nothing. True when
+/// both are granted.
+Future<bool> _askLocationAlways(BuildContext context, WidgetRef ref) async {
   final source = ref.read(locationSourceProvider);
-  var access = await source.access();
-  if (access == LocationAccess.denied) access = await source.request();
-  if (access != LocationAccess.granted) return false;
   final always = ref.read(backgroundLocationProvider);
-  return await always.granted() || await always.request();
+  var access = await source.access();
+  if (access == LocationAccess.denied) {
+    if (!context.mounted ||
+        !await discloseLocation(context, LocationUse.foreground)) {
+      return false;
+    }
+    access = await source.request();
+  }
+  if (access != LocationAccess.granted) return false;
+  if (await always.granted()) return true;
+  if (!context.mounted ||
+      !await discloseLocation(context, LocationUse.background)) {
+    return false;
+  }
+  return await always.request();
 }
 
 /// The child's phone catching up after a yes or a stop. Failing is said, not
@@ -134,6 +147,8 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
       ),
     );
     if (agreed != true || !context.mounted) return;
+    // The card's own row goes once answered; the navigator stays.
+    final host = Navigator.of(context, rootNavigator: true).context;
     try {
       await ref.read(familySharesRemoteProvider).answer(share.id, accept: true);
       ref.invalidate(familySharesProvider);
@@ -141,7 +156,8 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
       if (context.mounted) _say(context, 'مقدرتش أوصل للسيرفر. جرّب تاني.');
       return;
     }
-    final always = await _askLocationAlways(ref);
+    if (!host.mounted) return;
+    final always = await _askLocationAlways(host, ref);
     final synced = await _syncZones(ref);
     if (!context.mounted) return;
     _say(
@@ -945,7 +961,11 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
     });
     final source = ref.read(locationSourceProvider);
     var access = await source.access();
-    if (access == LocationAccess.denied) access = await source.request();
+    if (access == LocationAccess.denied &&
+        mounted &&
+        await discloseLocation(context, LocationUse.foreground)) {
+      access = await source.request();
+    }
     final fix = access == LocationAccess.granted
         ? await source.current() ?? await source.lastKnown()
         : null;

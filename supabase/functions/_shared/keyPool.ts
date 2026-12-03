@@ -78,12 +78,10 @@ export function groqKeys(env: Env): string[] {
 }
 
 /**
- * المالك ١٢/١١: لما المدفوع يخلص، المجاني يشيل قبل جروك/Azure — استقرار البداية. مفتاح صريح لأنه بيرجع
- * في قرار ٨.٢ (المدفوع لوحده لداتا العملاء): `ZAD_FREE_AFTER_PAID=1`، ومن غير مدفوع مالوش معنى.
- * المفاتيح اللي بتتجرب بعد المدفوع، أو [] لو المفتاح مقفول.
+ * مقفول بقرار المالك (٢٠٢٦-١٢-٠٣، توافق Google Play): داتا العميل ماتروحش لمفتاح جيميناي مجاني حتى لو المدفوع خلص
+ * (شروط المجاني بتسمح لجوجل تستخدم المحتوى، وسياسة الخصوصية بتقول إن ده مابيحصلش). `ZAD_FREE_AFTER_PAID` مابقاش
+ * بيعمل حاجة؛ المدفوع لما يخلص السلسلة بتكمّل على جروك.
  */
-export function freeAfterPaidKeys(env: Env): string[] {
-  if (paidGeminiKeys(env).length === 0) return [];
-  if ((env("ZAD_FREE_AFTER_PAID") ?? "").trim() !== "1") return [];
-  return freeGeminiKeys(env);
+export function freeAfterPaidKeys(_env: Env): string[] {
+  return [];
 }

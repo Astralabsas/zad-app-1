@@ -246,7 +246,28 @@ void main() {
       expect(find.text('الوصول للإشعارات'), findsNothing);
       await t.tap(find.text('اسمح'));
       await t.pumpAndSettle();
+      expect(phone.calls, isEmpty, reason: 'disclosed first');
+      await t.tap(find.text('موافق'));
+      await t.pumpAndSettle();
       expect(phone.calls, ['request']);
+    });
+
+    testWidgets('location lost: a no to the disclosure asks nothing', (
+      t,
+    ) async {
+      await pumpApp(
+        t,
+        app(
+          state: _flowing,
+          location: LocationAccess.denied,
+          locationNeeded: true,
+        ),
+      );
+      await t.tap(find.text('اسمح'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('مش موافق'));
+      await t.pumpAndSettle();
+      expect(phone.calls, isEmpty);
     });
   });
 }

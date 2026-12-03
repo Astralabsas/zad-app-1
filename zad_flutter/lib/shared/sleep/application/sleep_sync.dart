@@ -30,9 +30,7 @@ class SleepSync {
   Future<void> sync() async {
     final client = _ref.read(supabaseClientProvider);
     if (client.auth.currentUser == null) return;
-    final on = _ref
-        .read(alertPrefsProvider)
-        .isEnabledUnlessOff(AlertPrefs.learnSleep);
+    final on = _ref.read(alertPrefsProvider).isEnabled(AlertPrefs.learnSleep);
     final listener = _ref.read(bankListenerProvider);
     try {
       // The service records only while this is on; off also wipes it.

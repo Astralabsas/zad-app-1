@@ -14,6 +14,8 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/places/application/street_alerts_controller.dart';
+import 'package:zad/shared/nearby/data/location_source.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
 /// Street alerts: on, off, and what is missing when it is on but cannot work.
@@ -60,6 +62,9 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
     await notifier.setCommute(on: on);
   }
 
+  Future<bool> _consent(LocationUse use) async =>
+      mounted && await discloseLocation(context, use);
+
   Future<void> _toggle(bool on) async {
     final controller = ref.read(streetAlertsControllerProvider.notifier);
     if (!on) {
@@ -78,7 +83,7 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
       ),
       builder: (_) => const _WhySheet(),
     );
-    if (agreed ?? false) await controller.turnOn();
+    if (agreed ?? false) await controller.turnOn(consent: _consent);
   }
 
   @override
@@ -185,9 +190,11 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
                       ZadSpacing.md,
                     ),
                     child: FilledButton(
-                      onPressed: ref
-                          .read(streetAlertsControllerProvider.notifier)
-                          .openSettings,
+                      onPressed: () => unawaited(
+                        ref
+                            .read(streetAlertsControllerProvider.notifier)
+                            .openSettings(consent: _consent),
+                      ),
                       child: Text(fix),
                     ),
                   ),
