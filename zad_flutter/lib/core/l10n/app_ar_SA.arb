@@ -1354,5 +1354,11 @@
   "familyLinksTooManyCodes": "فيه أكواد كثيرة تنتظر. ألغوا واحد أول.",
   "familyLinksUnlinkAsk": "تبي تفك الربط مع هذا البيت؟",
   "familyLinksDropCode": "ألغِ الكود",
-  "familyLinksFailed": "ما تمت. جربوا مرة ثانية."
+  "familyLinksFailed": "ما تمت. جربوا مرة ثانية.",
+  "staplesBody": "من أيام شرائك فقط، والثقة تقل إذا وقفت العادة.",
+  "staplesEmpty": "للحين ما فيه: يحتاج ٣ أيام شراء على الأقل لنفس الصنف وبمسافات متقاربة.",
+  "staplesFailed": "ما قدرت أقرأ العادات الحين.",
+  "staplesWrongTitle": "هذي العادة غلط؟",
+  "staplesWrongBody": "زاد ما راح يعتبر {item} شي تشتريه بانتظام مرة ثانية.",
+  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}}
 }

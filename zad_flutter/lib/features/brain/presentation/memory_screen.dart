@@ -20,6 +20,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
@@ -123,6 +125,35 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     if (mounted) _say(failure?.message ?? 'اتمسحت خروجاتك');
   }
 
+  Future<void> _judge(Staple staple, {required bool right}) async {
+    final l = context.l10n;
+    if (!right) {
+      final yes = await _confirm(
+        title: l.staplesWrongTitle,
+        body: l.staplesWrongBody(staple.item),
+        yes: l.staplesWrongYes,
+        art: ZadIconArt.trash,
+      );
+      if (!yes || !mounted) return;
+    }
+    var saved = true;
+    try {
+      await ref.read(staplesRemoteProvider).judge(staple.id, right: right);
+    } on Object catch (error) {
+      debugPrint('staple verdict not saved: $error');
+      saved = false;
+    }
+    if (!mounted) return;
+    if (saved) ref.invalidate(staplesProvider);
+    _say(
+      !saved
+          ? l.staplesNotSaved
+          : right
+          ? l.staplesRightSaid
+          : l.staplesWrongSaid,
+    );
+  }
+
   Future<void> _editProfile(CustomerProfile? current) async {
     final edited = await showProfileSheet(context, current);
     if (edited == null || !mounted) return;
@@ -153,7 +184,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: const Text('زاد عارف عني إيه')),
         body: RefreshIndicator(
-          onRefresh: ref.read(memoryControllerProvider.notifier).refresh,
+          onRefresh: () {
+            ref.invalidate(staplesProvider);
+            return ref.read(memoryControllerProvider.notifier).refresh();
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(ZadSpacing.gutter),
@@ -181,6 +215,11 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 currency: view.currency,
                 clearing: view.clearingOutings,
                 onClearOutings: _clearOutings,
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              _StaplesCard(
+                staples: ref.watch(staplesProvider),
+                onJudge: _judge,
               ),
               const SizedBox(height: ZadSpacing.xl),
               Padding(
@@ -455,6 +494,87 @@ class _HabitsCard extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// E33-1: what the server derived about the household's staples, each with
+/// why, and the customer's "right" or "wrong".
+class _StaplesCard extends StatelessWidget {
+  const new({required this.staples, required this.onJudge});
+
+  final AsyncValue<List<Staple>> staples;
+  final Future<void> Function(Staple staple, {required bool right}) onJudge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final muted = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
+    return ZadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _CardHeader(
+            art: ZadIconArt.seed,
+            title: l.staplesTitle,
+            subtitle: l.staplesBody,
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          ...switch (staples) {
+            AsyncValue(hasError: true) => <Widget>[
+              Text(l.staplesFailed, style: muted),
+            ],
+            AsyncValue(value: final List<Staple> list) when list.isEmpty =>
+              <Widget>[Text(l.staplesEmpty, style: muted)],
+            AsyncValue(value: final List<Staple> list) => <Widget>[
+              for (final s in list) ...<Widget>[
+                Text(
+                  l.staplesLine(s.item, s.cycleDays),
+                  style: ZadType.bodyMedium,
+                ),
+                const SizedBox(height: ZadSpacing.xs),
+                Text(
+                  l.staplesWhy(
+                    s.evidenceDays,
+                    s.windowDays,
+                    DateFormat(
+                      'd MMMM',
+                      context.dateLocale,
+                    ).format(s.lastBought),
+                    s.confidencePct,
+                  ),
+                  style: muted,
+                ),
+                Wrap(
+                  spacing: ZadSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    if (s.confirmed)
+                      Text(l.staplesConfirmed, style: muted)
+                    else
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                        ),
+                        onPressed: () => unawaited(onJudge(s, right: true)),
+                        child: Text(l.staplesRight),
+                      ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                        foregroundColor: ZadColors.terracottaRust,
+                      ),
+                      onPressed: () => unawaited(onJudge(s, right: false)),
+                      child: Text(l.staplesWrong),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+            _ => const <Widget>[LinearProgressIndicator()],
+          },
+        ],
+      ),
+    );
+  }
 }
 
 /// «لحد ٩ أكتوبر» for a temporary note: the last day it holds, in the

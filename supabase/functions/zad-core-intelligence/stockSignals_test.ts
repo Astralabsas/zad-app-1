@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { billComparison, medicineRows, priceRises, stockRows, stockSignals, suggestionsFrom, SUGGESTION_BUDGET } from "./stockSignals.ts";
+import { billComparison, medicineRows, priceRises, stockRows, stapleSuggestion, stockSignals, suggestionsFrom, SUGGESTION_BUDGET } from "./stockSignals.ts";
 
 const NOW = Date.UTC(2026, 11, 2, 12);
 const day = (back: number) => new Date(NOW - back * 86_400_000).toISOString();
@@ -90,4 +90,55 @@ Deno.test("a minor gets nothing (403) and nothing is read", async () => {
 Deno.test("an unknown minor check fails closed", async () => {
   const sb = { rpc: () => Promise.resolve({ data: null, error: { message: "x" } }), from: () => { throw new Error("must not read"); } };
   assertEquals((await stockSignals(sb as never, "u1", new Date(NOW))).status, 403);
+});
+
+const staple = (item: string, back: number, cycle = 7, confidence = 100) => ({ key: item, item, cycle_days: cycle, confidence_pct: confidence, last_bought: day(back).slice(0, 10) });
+
+Deno.test("staple: exactly one, the surest then the most overdue, with its why", () => {
+  const s = stapleSuggestion([staple("رز", 20, 7, 50), staple("لبن", 8), staple("عيش", 12)], [], [], [], [], NOW);
+  assertEquals(s, { id: "staple:عيش", name: "عيش", reason: "soon", essential: false, staple: true, source: "بتشتريه كل ٧ يوم تقريباً، وآخر مرة من ١٢ يوم" });
+});
+
+Deno.test("staple: nothing when not due, in stock, on the list, already suggested, or bought since", () => {
+  const due = [staple("لبن", 8)];
+  assertEquals(stapleSuggestion([staple("لبن", 2)], [], [], [], [], NOW), null);
+  assertEquals(stapleSuggestion(due, [{ item_name: "لبن", quantity: 1 }], [], [], [], NOW), null);
+  assertEquals(stapleSuggestion(due, [], ["لَبن "], [], [], NOW), null);
+  assertEquals(stapleSuggestion(due, [], [], [{ name: "لبن", status: "out", necessity: "regular", source: "" }], [], NOW), null);
+  assertEquals(stapleSuggestion(due, [], [], [], [{ item_name: "لبن", observed_at: day(1) }], NOW), null);
+  assertEquals(stapleSuggestion(due, [{ item_name: "لبن", quantity: 0 }], [], [], [], NOW)?.name, "لبن");
+});
+
+Deno.test("staple: goes through the same attention budget", () => {
+  const stock = ["أ", "ب", "ج"].map((name) => ({ name, status: "out" as const, necessity: "essential" as const, source: "" }));
+  const one = stapleSuggestion([staple("لبن", 8)], [], [], stock, [], NOW);
+  const full = suggestionsFrom(stock, [], SUGGESTION_BUDGET, one);
+  assertEquals([full.shown.some((s) => s.staple), full.deferred], [false, 1]);
+  assertEquals(suggestionsFrom([], [], SUGGESTION_BUDGET, one).shown.map((s) => [s.name, s.staple]), [["لبن", true]]);
+});
+
+/** PostgREST على قد الدالة: كل جدول بيرجّع صفوفه، وأي فلتر بيتجاهل. */
+const tables = (rows: Record<string, unknown[]>, broken: string[] = []) => ({
+  rpc: (fn: string) => Promise.resolve({ data: fn === "zad_is_minor_user" ? false : null, error: null }),
+  from: (name: string) => {
+    const result = broken.includes(name) ? { data: null, error: { message: "x" } } : { data: rows[name] ?? [], error: null };
+    // deno-lint-ignore no-explicit-any
+    const q: any = new Proxy({}, {
+      get: (_t, prop) =>
+        prop === "then"
+          ? (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok)
+          : prop === "maybeSingle"
+          ? () => Promise.resolve({ data: null, error: null })
+          : () => q,
+    });
+    return q;
+  },
+});
+
+Deno.test("staple: wired into stock_signals; an unreadable list means no staple offer", async () => {
+  const rows = { zad_my_staples: [staple("لبن", 8)] };
+  const out = await stockSignals(tables(rows) as never, "u1", new Date(NOW));
+  assertEquals((out.body.suggestions as Array<{ name: string; staple?: boolean }>).map((s) => [s.name, s.staple]), [["لبن", true]]);
+  const blind = await stockSignals(tables(rows, ["zad_shopping_list"]) as never, "u1", new Date(NOW));
+  assertEquals([blind.status, blind.body.suggestions], [200, []]);
 });
