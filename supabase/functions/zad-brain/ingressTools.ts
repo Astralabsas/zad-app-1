@@ -8,7 +8,7 @@ export const DIRECT_INGRESS_TOOLS = new Set([
   "add_inventory_item", "update_inventory_qty", "delete_inventory_item",
   "add_pharmacy_item", "update_pharmacy_item", "delete_pharmacy_item",
   "add_shopping_item", "complete_shopping_item", "delete_shopping_item",
-  "answer_dose_reminder", "mute_checkin",
+  "answer_dose_reminder", "mute_checkin", "confirm_appointment_attended",
 ]);
 // زرار في تليجرام مستني رد (ZAD_PLAN ٣.٤): الأدوات دي بتقرا اللي محتاجاه بنفسها، فمالهاش لقطة البيت كلها.
-export const NO_SNAPSHOT_INGRESS_TOOLS = new Set(["answer_dose_reminder", "mute_checkin"]);
+export const NO_SNAPSHOT_INGRESS_TOOLS = new Set(["answer_dose_reminder", "mute_checkin", "confirm_appointment_attended"]);

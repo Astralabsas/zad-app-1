@@ -42,6 +42,10 @@ abstract interface class AppointmentsRemote {
   /// Sets the status of [id] and returns the row, or null when it is gone.
   Future<Map<String, dynamic>?> setStatusReturning(String id, String status);
 
+  /// Records that this time of a recurring appointment happened, as tapped at
+  /// [tappedAt]. The appointment itself is not touched.
+  Future<void> confirmOccurrence(String id, DateTime tappedAt);
+
   /// Deletes [id].
   Future<void> remove(String id);
 
@@ -133,6 +137,24 @@ class SupabaseAppointmentsRemote implements AppointmentsRemote {
   }
 
   @override
+  Future<void> confirmOccurrence(String id, DateTime tappedAt) async {
+    try {
+      await commitMyIntent(
+        _client,
+        kind: 'appointment.occurrence_confirmed',
+        clientEventId: 'appointment_occurrence:$id:${newTraceId()}',
+        payload: <String, dynamic>{'item_id': id},
+        occurredAt: tappedAt,
+      );
+    } on ServerRefusal catch (e) {
+      // Deleted or cancelled meanwhile: there is no visit left to record.
+      if (e.reason != 'item_not_found' && e.reason != 'appt_not_upcoming') {
+        rethrow;
+      }
+    }
+  }
+
+  @override
   Future<void> remove(String id) async {
     try {
       await commitMyIntent(
@@ -220,6 +242,8 @@ class AppointmentsRepository {
           // The server's row wins once it is there.
           rows.putIfAbsent(id, () => Map<String, dynamic>.of(e.payload));
         case OutboxKind.setAppointmentStatus:
+          // A confirmed visit leaves the series as it is.
+          if (e.payload['status'] == _attended) continue;
           if (rows[id] case final row?) {
             rows[id] = <String, dynamic>{...row, 'status': e.payload['status']};
           }
@@ -299,10 +323,24 @@ class AppointmentsRepository {
     payload: <String, dynamic>{'id': id, 'status': status},
   );
 
+  static const String _attended = 'attended';
+
+  /// «تم» on a recurring appointment: this time happened, the series stays.
+  Future<void> confirmOccurrence(String id) => _outbox().enqueue(
+    id: 'appointment_occurrence:$id',
+    kind: OutboxKind.setAppointmentStatus,
+    payload: <String, dynamic>{
+      'id': id,
+      'status': _attended,
+      'at': DateTime.now().toUtc().toIso8601String(),
+    },
+  );
+
   /// Deletes [id]. An add of it still waiting is simply never sent.
   Future<void> remove(String id) async {
     await _outbox().discard(outboxIdFor(id));
     await _outbox().discard(statusOutboxIdFor(id));
+    await _outbox().discard('appointment_occurrence:$id');
     await _cache.delete('$_prefix$id');
     await _outbox().enqueue(
       id: deleteOutboxIdFor(id),
@@ -329,6 +367,10 @@ class AppointmentsRepository {
   Future<void> sendQueuedStatus(OutboxEntry entry) async {
     final id = entry.payload['id'] as String;
     final want = entry.payload['status'] as String;
+    if (want == _attended) {
+      final at = DateTime.parse(entry.payload['at'] as String);
+      return await _remote.confirmOccurrence(id, at);
+    }
     final stored = await _remote.setStatusReturning(id, want);
     // Deleted meanwhile (by the brain, or another phone): nothing to change.
     if (stored == null) {

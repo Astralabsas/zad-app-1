@@ -1333,5 +1333,13 @@
   "rescuePlanPayNow": "ادفع هذي أول",
   "rescuePlanDefer": "ممكن تتأجل",
   "rescuePlanUncovered": "تحتاج قرار منك",
-  "rescuePlanShortfall": "الناقص: {amount}"
+  "rescuePlanShortfall": "الناقص: {amount}",
+  "apptWentGone": "الموعد هذا انلغى أو ما هو موجود، فما غيّرت شي.",
+  "apptWentFailed": "المعذرة، ما قدرت أسجّل — اضغط «تم» من مواعيدي.",
+  "apptWentChildYes": "نعم، راح",
+  "apptWentChildDone": "تمام، سجلت إنه راح الموعد.",
+  "apptWentChildFailed": "المعذرة، ما قدرت أسجّل — اضغط الزر مرة ثانية بعد شوي.",
+  "familyChatSosAck": "شفت النداء وبتابع",
+  "familyChatSosAcked": "{name} أكد إنه شاف النداء",
+  "familyChatSosAckFailed": "ما قدرت أسجّل التأكيد. جرّب مرة ثانية."
 }

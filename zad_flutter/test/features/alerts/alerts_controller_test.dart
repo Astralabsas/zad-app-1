@@ -12,10 +12,12 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/alerts/data/notification_permission.dart';
 import 'package:zad/features/alerts/data/push_registrar.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
+import 'package:zad/shared/alerts/data/appointment_answers.dart';
 import 'package:zad/shared/alerts/data/habit_trial_answers.dart';
 import 'package:zad/shared/alerts/data/house_learning_answers.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
@@ -40,6 +42,7 @@ class _Platform extends SilentPushPlatform {
   void Function(String)? spoke;
   void Function(HabitTrialRef, {required bool yes})? habited;
   void Function(String, {required bool yes})? learned;
+  void Function(String)? went;
   final List<PushAlert> shown = <PushAlert>[];
 
   @override
@@ -55,9 +58,11 @@ class _Platform extends SilentPushPlatform {
     void Function(String speech)? onSpeak,
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
+    void Function(String appointmentId)? onWent,
   }) async {
     habited = onHabit;
     learned = onLearning;
+    went = onWent;
     alerted = onAlert;
     opened = onOpened;
     answered = onAnswer;
@@ -83,6 +88,19 @@ class _Learnings implements HouseLearningAnswers {
     required bool yes,
   }) async {
     calls.add((learningId, yes));
+    if (fail) throw StateError('offline');
+    return next;
+  }
+}
+
+class _Appointments implements AppointmentAnswers {
+  final List<String> calls = <String>[];
+  bool next = true;
+  bool fail = false;
+
+  @override
+  Future<bool> went(String appointmentId) async {
+    calls.add(appointmentId);
     if (fail) throw StateError('offline');
     return next;
   }
@@ -179,6 +197,7 @@ void main() {
   late _Platform platform;
   late _Answers answers;
   late _Learnings learnings;
+  late _Appointments appointments;
   late _Permission permission;
   late ProviderContainer container;
   late Outbox outbox;
@@ -197,6 +216,7 @@ void main() {
     platform = _Platform();
     answers = _Answers();
     learnings = _Learnings();
+    appointments = _Appointments();
     permission = _Permission(starting);
     outbox = Outbox(box: box, send: (_) async {});
     synth = _Synth();
@@ -224,6 +244,7 @@ void main() {
         pushPlatformProvider.overrideWithValue(platform),
         habitTrialAnswersProvider.overrideWithValue(answers),
         houseLearningAnswersProvider.overrideWithValue(learnings),
+        appointmentAnswersProvider.overrideWithValue(appointments),
         proposalsControllerProvider.overrideWith(_Proposals.new),
         notificationPermissionProvider.overrideWithValue(permission),
         voiceSynthesizerProvider.overrideWithValue(synth),
@@ -422,6 +443,26 @@ void main() {
       );
     },
   );
+
+  test('«أيوه رحت» marks the appointment and says what happened', () async {
+    await build(AlertPermission.granted);
+    await container.read(alertsControllerProvider.notifier).start();
+
+    platform.went!('a-1');
+    await pumpEventQueue();
+    expect(appointments.calls, <String>['a-1']);
+    expect(platform.shown.single.body, zadL10nArabic.apptWentDone);
+
+    appointments.next = false;
+    platform.went!('a-2');
+    await pumpEventQueue();
+    expect(platform.shown.last.body, zadL10nArabic.apptWentGone);
+
+    appointments.fail = true;
+    platform.went!('a-3');
+    await pumpEventQueue();
+    expect(platform.shown.last.body, zadL10nArabic.apptWentFailed);
+  });
 
   test(
     '«صح / مش صح» answers the learning with the session and says what happened',

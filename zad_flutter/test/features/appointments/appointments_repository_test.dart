@@ -11,6 +11,12 @@ import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/features/appointments/data/appointments_repository.dart';
 
 class _Remote implements AppointmentsRemote {
+  final List<String> confirmed = <String>[];
+
+  @override
+  Future<void> confirmOccurrence(String id, DateTime tappedAt) async =>
+      confirmed.add(id);
+
   final Map<String, Map<String, dynamic>> rows =
       <String, Map<String, dynamic>>{};
   bool offline = false;
@@ -235,6 +241,20 @@ void main() {
     await outbox.flush();
     expect(outbox.entries(), isEmpty);
     expect(repo.view(), isEmpty);
+  });
+
+  test('«تم» on a recurring one confirms the time, not the series', () async {
+    remote.rows['t1'] = <String, dynamic>{
+      ..._brainRow('t1', 'جلسة', '2026-10-30T06:00:00Z'),
+      'recurrence': 'weekly',
+    };
+    await repo.refresh(now: now);
+    await repo.confirmOccurrence('t1');
+    expect(repo.view()!.single.status, 'upcoming', reason: 'while queued');
+    await outbox.flush();
+    expect(remote.confirmed, <String>['t1']);
+    expect(remote.rows['t1']!['status'], 'upcoming');
+    expect(outbox.entries(), isEmpty);
   });
 
   test('another account on the device sees none of it', () async {

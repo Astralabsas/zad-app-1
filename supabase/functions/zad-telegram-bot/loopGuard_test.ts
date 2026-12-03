@@ -5,7 +5,7 @@
 // التاني بيتقفل بـclaimUpdate في index.ts (بيلمس الداتابيز فمش هنا).
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { isHumanUpdate, parseDoseCallback, doseKeyboard, DOSE_MOMENTS } from "./telegram.ts";
+import { appointmentCheckKeyboard, isHumanUpdate, sosAckKeyboard, sosAckReply, parseSosAckCallback, parseAppointmentCheckCallback, parseDoseCallback, doseKeyboard, DOSE_MOMENTS } from "./telegram.ts";
 
 Deno.test("رسالة من بني آدم بتعدّي", () => {
   assert(isHumanUpdate({ update_id: 1, message: { from: { is_bot: false } } }));
@@ -67,4 +67,21 @@ Deno.test("كل لحظات الدوا بتاخد زرار — مش dose_due بس
     assert(DOSE_MOMENTS.has(m), m);
   }
   assertEquals(DOSE_MOMENTS.has("appointment_soon"), false);
+});
+
+Deno.test("«رحت الموعد؟»: one button, and its callback reads back", () => {
+  const rows = appointmentCheckKeyboard(UUID);
+  assertEquals(rows.flat().length, 1);
+  assertEquals(parseAppointmentCheckCallback(rows[0][0].callback_data!), { momentId: UUID });
+  assertEquals(parseDoseCallback(rows[0][0].callback_data!), null);
+  assertEquals(parseAppointmentCheckCallback("wn:not-a-uuid"), null);
+});
+
+Deno.test("SOS acknowledgement (E29): one explicit button, and the reply never claims a refused write", () => {
+  const rows = sosAckKeyboard(UUID);
+  assertEquals(parseSosAckCallback(rows[0][0].callback_data!), { momentId: UUID });
+  assertEquals(parseSosAckCallback("sk:not-a-uuid"), null);
+  assert(sosAckReply({ ok: true, name: "يوسف" }).includes("يوسف"));
+  assert(sosAckReply({ ok: false, reason: "not_allowed" }).startsWith("معلش"));
+  assert(sosAckReply(null).startsWith("معلش"));
 });

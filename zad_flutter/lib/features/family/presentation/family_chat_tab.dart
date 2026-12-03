@@ -345,7 +345,12 @@ class _MessageRow extends ConsumerWidget {
     final alias = sender?.alias ?? 'Zad AI';
     final picture = sender?.avatarEmoji;
     final bubble = switch (message.type) {
-      FamilyMessageType.sos => _SosBubble(message: message, alias: alias),
+      FamilyMessageType.sos => _SosBubble(
+        message: message,
+        alias: alias,
+        me: me,
+        members: members,
+      ),
       FamilyMessageType.purchaseRequest => _RequestBubble(
         message: message,
         alias: alias,
@@ -738,57 +743,103 @@ class _TextBubble extends ConsumerWidget {
   }
 }
 
-class _SosBubble extends StatelessWidget {
-  const new({required this.message, required this.alias});
+class _SosBubble extends ConsumerWidget {
+  const new({
+    required this.message,
+    required this.alias,
+    required this.me,
+    required this.members,
+  });
 
   final FamilyMessage message;
   final String alias;
+  final FamilyMember me;
+  final List<FamilyMember> members;
 
   @override
-  Widget build(BuildContext context) => FractionallySizedBox(
-    widthFactor: 0.9,
-    alignment: AlignmentDirectional.centerStart,
-    child: Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: ZadColors.terracottaRust.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: ZadColors.terracottaRust.withValues(alpha: 0.3),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ackedBy = ref.watch(
+      familyLifeControllerProvider.select((v) => v.sosAcks[message.id]),
+    );
+    final at = message.createdAt;
+    // Another adult, while the call is still recent; the server checks again.
+    final canAck =
+        ackedBy == null &&
+        message.senderId != me.id &&
+        me.role != FamilyRole.child &&
+        at != null &&
+        ref.read(nowProvider)().difference(at) < const Duration(hours: 2);
+    return FractionallySizedBox(
+      widthFactor: 0.9,
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: ZadColors.terracottaRust.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: ZadColors.terracottaRust.withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: <Widget>[
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: ZadColors.terracottaRust,
+              child: const Icon(ZadIcons.sos, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: ZadSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'نداء طوارئ من $alias!',
+                    style: ZadType.titleSmall.copyWith(
+                      color: ZadColors.terracottaRust,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(message.message, style: ZadType.bodyMedium),
+                  const SizedBox(height: ZadSpacing.xs),
+                  Text(
+                    _time(message.createdAt),
+                    style: ZadType.labelSmall.copyWith(
+                      color: ZadColors.inkMuted,
+                    ),
+                  ),
+                  if (canAck)
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ZadColors.terracottaRust,
+                        minimumSize: const Size(44, 44),
+                      ),
+                      onPressed: () => unawaited(
+                        ref
+                            .read(familyLifeControllerProvider.notifier)
+                            .ackSos(message),
+                      ),
+                      child: Text(context.l10n.familyChatSosAck),
+                    ),
+                  if (ackedBy != null)
+                    Text(
+                      context.l10n.familyChatSosAcked(
+                        members
+                                .where((m) => m.userId == ackedBy)
+                                .firstOrNull
+                                ?.alias ??
+                            '',
+                      ),
+                      style: ZadType.labelMedium,
+                    ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
-      child: Row(
-        children: <Widget>[
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: ZadColors.terracottaRust,
-            child: const Icon(ZadIcons.sos, color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: ZadSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'نداء طوارئ من $alias!',
-                  style: ZadType.titleSmall.copyWith(
-                    color: ZadColors.terracottaRust,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(message.message, style: ZadType.bodyMedium),
-                const SizedBox(height: ZadSpacing.xs),
-                Text(
-                  _time(message.createdAt),
-                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 class _RequestBubble extends ConsumerWidget {

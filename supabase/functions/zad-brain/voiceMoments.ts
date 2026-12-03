@@ -197,7 +197,26 @@ export const MEDICINE_NAMED_MOMENTS: ReadonlySet<string> = new Set([...DOSE_MOME
  * E29 (20261202210000): «عاجل» ماتأكدش في ١٥ دقيقة ⇒ الطرف المربوط التاني، مرة واحدة. قالب ثابت من غير موديل (مفيش
  * كوتة تمنعه)، مابيتمسكش، ونص إشعار التطبيق عام.
  */
-export const URGENT_MOMENTS: ReadonlySet<string> = new Set(["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]);
+export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed",
+  // E29-3 (20261203000000): ميعاد قاصر — سؤال المسؤول، وبعده إخطار بالغ تاني.
+  "child_appointment_check", "urgent_child_appointment_unconfirmed",
+  // E29 (20261203020000): نداء طوارئ محدش أكده.
+  "urgent_sos_unacked",
+]);
+
+/** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
+export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
+
+/** «<الاسم> راح الموعد؟» للمسؤول عن القاصر، بزرار تأكيد واحد. */
+export const CHILD_CHECK_MOMENT = "child_appointment_check";
+
+/**
+ * «رحت الموعد؟» (20261202220000): لصاحب الميعاد الطبي من وقت الميعاد ولمدة ١٥ دقيقة، قبل ما التصعيد يتبعت. قالب
+ * ثابت، مابيتمسكش، وبزرار تأكيد واحد (تليجرام والتطبيق).
+ */
+export const APPOINTMENT_CHECK_MOMENT = "appointment_went_check";
+const APPOINTMENT_CHECK_WINDOW_MS = 15 * 60_000;
 
 /** نطاقات الأولاد (20261003110000): خرج من نطاق جوه مواعيده، ورجع بعدها. */
 export const FAMILY_ZONE_MOMENTS: ReadonlySet<string> = new Set(["family_zone_exit", "family_zone_back"]);
@@ -604,6 +623,24 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const text = `ميعاد «${title}»${person ? ` (${person})` : ""}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
       return { title: "ميعاد طبي من غير تأكيد", text, speech: text };
     }
+    case CHILD_CHECK_MOMENT: {
+      const child = str(facts.child_name, 40) || "الصغير";
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}»${at ? ` الساعة ${at}` : ""}: ${child} راح الموعد؟`;
+      return { title: `${child} راح الموعد؟`, text, speech: text };
+    }
+    case "urgent_child_appointment_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const child = str(facts.child_name, 40) || "الصغير";
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}» بتاع ${child}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: `ميعاد ${child} من غير تأكيد`, text, speech: text };
+    }
+    case SOS_UNACKED_MOMENT: {
+      const who = str(facts.sender_name, 40) || "حد من العيلة";
+      const text = `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} ولسه محدش أكد إنه شافه. كلّمه دلوقتي واطمن، وبعدها أكد إنك شفت النداء.`;
+      return { title: `نداء ${who} من غير رد`, text, speech: text };
+    }
     case "travel_arrived": {
       const where = str(facts.country_name, 40) || (facts.country ? countryNameAr(facts.country) : "") || "هناك";
       return {
@@ -656,6 +693,11 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           ? `يلا! ميعاد ${title} دلوقتي${place ? ` في ${place}` : ""}.`
           : `فاكر ميعاد ${title}؟ ${mins !== null && mins <= 90 ? `فاضل ${mins} دقيقة بس` : `هو ${when}`}${place ? ` في ${place}` : ""}. يلا جهّز نفسك، وماتتأخرش عليا!`,
       };
+    }
+    case APPOINTMENT_CHECK_MOMENT: {
+      const title = str(facts.title, 120) || "ميعادك";
+      const text = `ميعاد «${title}»: رحت الموعد؟`;
+      return { title: "رحت الموعد؟", text, speech: text };
     }
     case "back_home_spent": {
       const total = typeof facts.spent_total === "number" ? facts.spent_total : 0;
@@ -1109,8 +1151,20 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (row.moment.startsWith("appointment_")) {
     const apptId = str(row.facts?.appointment_id, 60);
     if (!apptId) return true;
-    const { data: appt } = await sb.from("zad_appointments").select("status").eq("id", apptId).maybeSingle();
-    return (appt as { status?: string } | null)?.status === "upcoming";
+    const { data: appt } = await sb.from("zad_appointments").select("status,starts_at,recurrence").eq("id", apptId).maybeSingle();
+    const a = appt as { status?: string; starts_at?: string; recurrence?: string } | null;
+    if (a?.status !== "upcoming") return false;
+    if (row.moment !== APPOINTMENT_CHECK_MOMENT) return true;
+    // «رحت الموعد؟»: نفس الميعاد (ماتأجلش) ولسه جوه الشباك.
+    const startsAt = Date.parse(str(row.facts?.starts_at, 40));
+    if (!(Date.now() < startsAt + APPOINTMENT_CHECK_WINDOW_MS)) return false;
+    if (!a.recurrence || a.recurrence === "once") return Date.parse(a.starts_at ?? "") === startsAt;
+    // المتكرر (20261202230100): الصف ممكن يكون اتنقل، والمرة ممكن تكون اتأكدت — السيرفر هو المرجع.
+    const { data: open, error } = await sb.rpc("zad_appointment_occurrence_open", {
+      p_owner: row.user_id, p_appt: apptId, p_occurrence: str(row.facts?.starts_at, 40),
+    });
+    if (error) throw new Error(`occurrence read failed: ${error.message}`);
+    return open === true;
   }
   // تحدي اتساب بعد ما اللحظة اتسجلت = مفيش احتفال ولا زعل.
   if (row.moment.startsWith("challenge_")) {
@@ -1246,6 +1300,12 @@ export function genericDoseInApp(moment: string): { title: string; text: string 
   }
   if (moment === "urgent_appointment_unconfirmed") {
     return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد مهم في العيلة لسه من غير تأكيد — اطمن على المسؤول عنه" };
+  }
+  if (moment === CHILD_CHECK_MOMENT || moment === "urgent_child_appointment_unconfirmed") {
+    return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد في العيلة محتاج تأكيد — اطمن" };
+  }
+  if (moment === SOS_UNACKED_MOMENT) {
+    return { title: "نداء طوارئ من غير رد", text: "فيه نداء طوارئ في العيلة لسه من غير رد — افتح شات العيلة" };
   }
   return moment === "family_dose_missed" || moment === "guardian_dose_missed"
     ? { title: "جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
@@ -1428,7 +1488,9 @@ export async function processVoiceMoments(
       let composed: ComposedMoment | null = null;
       let composedBy = "model";
       // السؤال قواعد مش موديل (newcomer.ts): القالب هو الرسالة، من غير نداء يصرف من كوتة الـ٢٠ طلب.
-      if (!TEMPLATE_MOMENTS.has(deliveryMoment) && !URGENT_MOMENTS.has(deliveryMoment)) try {
+      const fixedText = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ||
+        deliveryMoment === APPOINTMENT_CHECK_MOMENT;
+      if (!fixedText) try {
         let recent: string[] = [];
         try {
           const { data: past } = await sb.from("zad_voice_moments").select("delivery")
@@ -1455,7 +1517,7 @@ export async function processVoiceMoments(
       }
       if (!composed) {
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
-        composedBy = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ? "template" : "fallback";
+        composedBy = fixedText ? "template" : "fallback";
       }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
@@ -1463,6 +1525,22 @@ export async function processVoiceMoments(
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
       if (sourceUrl) data.source_url = sourceUrl;
+      // التطبيق بيحط تحت الإشعار زرار «أيوه رحت» (push_alert.dart).
+      if (deliveryMoment === APPOINTMENT_CHECK_MOMENT) {
+        // المتكرر بنوع مختلف: نسخة التطبيق القديمة زرارها بيكتب «done» على الصف كله، فمايظهرش لها زرار.
+        const recurring = !!row.facts?.recurrence && row.facts.recurrence !== "once";
+        data.kind = recurring ? "appointment_went_occurrence" : APPOINTMENT_CHECK_MOMENT;
+        data.appointment_id = str(row.facts?.appointment_id, 60);
+        if (recurring) data.appointment_at = str(row.facts?.starts_at, 40);
+      }
+      // نوع خاص: ميعاد القاصر مش في صفوف البالغ، والنسخ القديمة ماتعرضلوش زرار.
+      if (deliveryMoment === CHILD_CHECK_MOMENT) {
+        data.kind = "appointment_went_child";
+        data.appointment_id = str(row.facts?.appointment_id, 60);
+        data.appointment_at = str(row.facts?.starts_at, 40);
+      }
+      // لمسة الإشعار تفتح شات العيلة: زرار التأكيد تحت النداء نفسه.
+      if (deliveryMoment === SOS_UNACKED_MOMENT) data.route = "family";
       if (voice) {
         data.voice = "1";
         data.speech = composed.speech || composed.text;
@@ -1481,7 +1559,7 @@ export async function processVoiceMoments(
           : await deps.pushTelegram(
             row.user_id, composed.title, composed.text, voice, deliveryMoment,
             composed.speech || composed.text, emotion,
-            DOSE_MOMENTS.has(deliveryMoment) || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
+            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || deliveryMoment === SOS_UNACKED_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
           );
 
@@ -2132,7 +2210,7 @@ export function tooSoonAfterLast(moment: string, lastSentMs: number | null, nowM
  * ميعاد العميل — وقت هو اللي حدده، زي الجرعة بالظبط.
  */
 export const NEVER_HELD_MOMENTS: ReadonlySet<string> = new Set([
-  ...DOSE_MOMENTS, "appointment_soon",
+  ...DOSE_MOMENTS, "appointment_soon", APPOINTMENT_CHECK_MOMENT,
   // ابنك خرج من المدرسة (20261003110000) خبر أمان مش دردشة: مايستناش ٢٠ دقيقة ولا الهدوء
   // ولا السقف. الشباك نفسه (ساعات الدراسة) ولي الأمر هو اللي حدده.
   ...FAMILY_ZONE_MOMENTS,

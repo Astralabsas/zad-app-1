@@ -6,6 +6,7 @@ import type { ToolDeps } from "./execDeps.ts";
 import { latinDigits } from "./validators.ts";
 import { heldMessagesSummary, normalizeForPerson, normalizeMemoryEntities, resolveValidUntil } from "./shared.ts";
 import { isDoseAction, muteCheckin, settleDoseReminder } from "../_shared/doseDoor.ts";
+import { confirmAppointmentAttended } from "../_shared/appointmentDoor.ts";
 import { productNameKey } from "./productIdentity.ts";
 import { recordAction, writeRows } from "./audit.ts";
 import { insightExpiry } from "./attention.ts";
@@ -109,6 +110,12 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       const momentId = String(input.moment_id ?? "");
       if (!/^[0-9a-fA-F-]{36}$/.test(momentId) || !isDoseAction(input.action)) return "مرفوض: تذكير أو رد مش مفهوم";
       return await settleDoseReminder(sb, userId, momentId, input.action, scope);
+    }
+
+    case "confirm_appointment_attended": {
+      const momentId = String(input.moment_id ?? "");
+      if (!/^[0-9a-fA-F-]{36}$/.test(momentId)) return "مرفوض: تذكير مش مفهوم";
+      return await confirmAppointmentAttended(sb, userId, momentId, scope);
     }
 
     case "mute_checkin": {

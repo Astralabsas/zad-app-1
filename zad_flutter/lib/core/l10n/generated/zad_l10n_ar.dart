@@ -9793,6 +9793,42 @@ class ZadL10nAr extends ZadL10n {
   String rescuePlanShortfall(String amount) {
     return 'الناقص: $amount';
   }
+
+  @override
+  String get apptWentYes => 'أيوه رحت';
+
+  @override
+  String get apptWentTitle => 'مواعيدي';
+
+  @override
+  String get apptWentDone => 'تمام، سجلت إن الميعاد تم.';
+
+  @override
+  String get apptWentGone => 'الميعاد ده اتلغى أو مش موجود، فماغيرتش حاجة.';
+
+  @override
+  String get apptWentFailed => 'معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.';
+
+  @override
+  String get apptWentChildYes => 'أيوه راح';
+
+  @override
+  String get apptWentChildDone => 'تمام، سجلت إنه راح الموعد.';
+
+  @override
+  String get apptWentChildFailed =>
+      'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.';
+
+  @override
+  String get familyChatSosAck => 'أنا شفت النداء وهتابع';
+
+  @override
+  String familyChatSosAcked(String name) {
+    return '$name أكد إنه شاف النداء';
+  }
+
+  @override
+  String get familyChatSosAckFailed => 'مقدرتش أسجّل التأكيد. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14137,4 +14173,31 @@ class ZadL10nArSa extends ZadL10nAr {
   String rescuePlanShortfall(String amount) {
     return 'الناقص: $amount';
   }
+
+  @override
+  String get apptWentGone => 'الموعد هذا انلغى أو ما هو موجود، فما غيّرت شي.';
+
+  @override
+  String get apptWentFailed => 'المعذرة، ما قدرت أسجّل — اضغط «تم» من مواعيدي.';
+
+  @override
+  String get apptWentChildYes => 'نعم، راح';
+
+  @override
+  String get apptWentChildDone => 'تمام، سجلت إنه راح الموعد.';
+
+  @override
+  String get apptWentChildFailed =>
+      'المعذرة، ما قدرت أسجّل — اضغط الزر مرة ثانية بعد شوي.';
+
+  @override
+  String get familyChatSosAck => 'شفت النداء وبتابع';
+
+  @override
+  String familyChatSosAcked(String name) {
+    return '$name أكد إنه شاف النداء';
+  }
+
+  @override
+  String get familyChatSosAckFailed => 'ما قدرت أسجّل التأكيد. جرّب مرة ثانية.';
 }

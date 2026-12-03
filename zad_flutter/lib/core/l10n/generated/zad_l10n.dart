@@ -16295,6 +16295,72 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الناقص: {amount}'**
   String rescuePlanShortfall(String amount);
+
+  /// No description provided for @apptWentYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه رحت'**
+  String get apptWentYes;
+
+  /// No description provided for @apptWentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيدي'**
+  String get apptWentTitle;
+
+  /// No description provided for @apptWentDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سجلت إن الميعاد تم.'**
+  String get apptWentDone;
+
+  /// No description provided for @apptWentGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد ده اتلغى أو مش موجود، فماغيرتش حاجة.'**
+  String get apptWentGone;
+
+  /// No description provided for @apptWentFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلش، ماقدرتش أسجّل ده — دوس «تم» من مواعيدي.'**
+  String get apptWentFailed;
+
+  /// No description provided for @apptWentChildYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه راح'**
+  String get apptWentChildYes;
+
+  /// No description provided for @apptWentChildDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سجلت إنه راح الموعد.'**
+  String get apptWentChildDone;
+
+  /// No description provided for @apptWentChildFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلش، ماقدرتش أسجّل ده — دوس الزرار تاني بعد شوية.'**
+  String get apptWentChildFailed;
+
+  /// No description provided for @familyChatSosAck.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا شفت النداء وهتابع'**
+  String get familyChatSosAck;
+
+  /// No description provided for @familyChatSosAcked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أكد إنه شاف النداء'**
+  String familyChatSosAcked(String name);
+
+  /// No description provided for @familyChatSosAckFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أسجّل التأكيد. جرّب تاني.'**
+  String get familyChatSosAckFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
