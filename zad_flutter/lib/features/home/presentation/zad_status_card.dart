@@ -23,6 +23,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/domain/zad_status.dart';
 import 'package:zad/features/home/presentation/paste_message_sheet.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
@@ -138,7 +139,11 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
     try {
       switch (fix) {
         case ZadStatusFix.openBankSettings:
-          await ref.read(bankAccessControllerProvider.notifier).openSettings();
+          final bank = ref.read(bankAccessControllerProvider.notifier);
+          if (ref.read(bankAccessControllerProvider).granted ||
+              await discloseBankReading(context)) {
+            await bank.openSettings();
+          }
         case ZadStatusFix.askNotifications:
           await ZadScreens.askNotifications(ref);
         case ZadStatusFix.askLocation:

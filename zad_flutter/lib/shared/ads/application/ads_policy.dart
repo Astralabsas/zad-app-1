@@ -2,9 +2,10 @@
 /// placement asks before it loads anything (income plan 2026-10-11, §3).
 ///
 /// No ads:
-///   * in kids mode — Google Play's Families policy; the server refuses an
-///     ad reward to a child account too (`zad_ad_reward_grant`,
-///     'kids_no_ads'), so a modified app gains nothing;
+///   * on a child's account (with or without the PIN) and in kids mode —
+///     Google Play's Families policy; the server refuses an ad reward to a
+///     child account too (`zad_ad_reward_grant`, 'kids_no_ads'), so a
+///     modified app gains nothing;
 ///   * on a plan without ads (`ads_enabled` false, every paid tier);
 ///   * signed out.
 ///
@@ -20,6 +21,8 @@ import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 /// Ads may show.
 final adsAllowedProvider = Provider<bool>((ref) {
   if (ref.watch(sessionControllerProvider) == null) return false;
+  // A child's account stays ad-free after a parent's PIN lifts the lock.
+  if (ref.watch(isChildRoleProvider)) return false;
   if (ref.watch(kidsModeActiveProvider)) return false;
   final balance = ref.watch(attemptsBalanceProvider).value;
   // Unknown plan (offline, older server): the free default, which shows ads.

@@ -53,8 +53,11 @@ related:
 • رسايله في الوقت اللي بترد فيه، مش الصبح بدري ولا نص الليل.
 
 الخصوصية
-• بياناتك على حسابك بس، ومش بتتباع. تقدر تمسح حسابك وكل بياناته من الإعدادات.
+• بياناتك على حسابك بس، ومش بتتباع. تقدر تمسح حسابك وبياناته من «حسابي».
 • قراية الإشعارات بتتقفل من إعدادات الموبايل في أي وقت.
+• الموقع اختياري: زاد بيجمع بيانات الموقع عشان تنبيهات الشارع (يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت) وأماكن الأولاد، حتى والتطبيق مقفول، ولو إنت شغّلتهم بس.
+
+تنبيه صحي: زاد منظّم للبيت، مش جهاز طبي، وما بيشخّصش ولا بيعالج ولا بيشفي ولا بيمنع أي مرض. ارجع للدكتور أو الصيدلي في أي نصيحة طبية أو تشخيص أو علاج.
 
 زاد بيشتغل في مصر والسعودية ودول الخليج، بالعملة واللهجة والمواسم بتاعة كل بلد. المجاني فيه محاولات كل يوم، وتقدر تزوّدها بإعلان أو باشتراك.
 
@@ -91,8 +94,11 @@ An assistant that learns your home
 • Its messages arrive at the hours you usually reply, not at dawn or midnight.
 
 Privacy
-• Your data stays on your account and is never sold. Delete your account and all its data from Settings.
+• Your data stays on your account and is never sold. Delete your account and its data from My account.
 • Notification access can be turned off in your phone's settings at any time.
+• Location is optional: Zad collects location data to enable street alerts (reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave and return home) and your children's places, even when the app is closed or not in use, only if you turn them on.
+
+Health notice: Zad is a household organiser. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis, or treatment.
 
 Zad works in Egypt, Saudi Arabia and the Gulf, with each country's currency, dialect and seasons. The free plan includes daily attempts; add more by watching an ad or subscribing. The app is in Arabic and English.
 
@@ -127,6 +133,9 @@ Aile
 Gizlilik
 • Verileriniz yalnızca hesabınızdadır ve satılmaz. Hesabınızı ve tüm verilerini Ayarlar'dan silebilirsiniz.
 • Bildirim erişimini telefon ayarlarından istediğiniz zaman kapatabilirsiniz.
+• Konum isteğe bağlıdır: Zad, yalnızca siz açarsanız, sokak uyarıları ve çocuklarınızın yerleri için uygulama kapalıyken veya kullanılmıyorken de konum verisi toplar.
+
+Sağlık uyarısı: Zad bir ev düzenleyicisidir. Tıbbi cihaz değildir; hiçbir hastalığı teşhis, tedavi etmez, iyileştirmez veya önlemez. Tıbbi tavsiye, teşhis veya tedavi için bir sağlık uzmanına danışın.
 
 Zad şu anda Mısır, Suudi Arabistan ve Körfez ülkeleri için tasarlanmıştır.
 

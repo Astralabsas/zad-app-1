@@ -3,13 +3,18 @@
 /// copied, not summarised.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/legal/legal_urls.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -115,6 +120,17 @@ class TermsScreen extends StatelessWidget {
       ),
       const SizedBox(height: ZadSpacing.xl),
       for (final (title, body) in _sections) _Section(title, body),
+      // Play wants the privacy policy reachable from inside the app.
+      TextButton.icon(
+        onPressed: () => unawaited(
+          launchUrl(
+            Uri.parse(kPrivacyPolicyUrl),
+            mode: LaunchMode.externalApplication,
+          ),
+        ),
+        icon: const Icon(Icons.open_in_new),
+        label: Text(context.l10n.consentPrivacyLink),
+      ),
     ];
     return DecoratedBox(
       decoration: BoxDecoration(gradient: ZadColors.canvas),

@@ -20,6 +20,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/domain/rescue.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/battery_settings.dart';
+import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -111,6 +112,16 @@ class _RescueCardState extends ConsumerState<RescueCard> {
     if (mounted) await _read();
   }
 
+  Future<void> _fixBank() async {
+    final bank = ref.read(bankAccessControllerProvider.notifier);
+    // Access never given (or taken back) is disclosed before it is asked.
+    if (!ref.read(bankAccessControllerProvider).granted &&
+        !await discloseBankReading(context)) {
+      return;
+    }
+    await _do(bank.openSettings);
+  }
+
   Future<void> _fixLocation() async {
     final source = ref.read(locationSourceProvider);
     switch (_location) {
@@ -174,13 +185,7 @@ class _RescueCardState extends ConsumerState<RescueCard> {
                   children: <Widget>[
                     _Fix(
                       label: l10n.rescueOpenListener,
-                      onPressed: () => unawaited(
-                        _do(
-                          () => ref
-                              .read(bankAccessControllerProvider.notifier)
-                              .openSettings(),
-                        ),
-                      ),
+                      onPressed: () => unawaited(_fixBank()),
                     ),
                     _Fix(
                       label: l10n.rescueBattery,
