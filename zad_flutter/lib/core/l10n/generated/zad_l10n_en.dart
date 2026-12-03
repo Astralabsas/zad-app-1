@@ -5715,9 +5715,7 @@ class ZadL10nEn extends ZadL10n {
   String get phFieldTimesOptional => 'Dose times (optional)';
 
   @override
-  String phTimesSuggested(String times) {
-    return 'No times yet — suggested: $times';
-  }
+  String get phTimesNone => 'No times, no reminders — pick the times yourself.';
 
   @override
   String get phFieldAmount => 'Amount';

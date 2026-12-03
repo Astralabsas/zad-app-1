@@ -55,7 +55,32 @@ const MEDICINE_REST = "Carefully examine the medicine packaging, box, blister pa
   "5. `quantity`: Number of pills/units in the pack (integer, default 1). " +
   "6. `unit`: Unit in Arabic (e.g. 'قرص', 'حبة', 'كبسولة', 'مل', 'بخاخ', 'نقطة', 'كريم', 'كيس', 'أمبول', 'علبة'). " +
   "7. `expiry_date`: Expiry date in YYYY-MM-DD or YYYY-MM format if visible on pack, or null. " +
-  "8. `daily_dose_count`: Recommended daily dose frequency if stated (e.g. 1, 2, 3), default 1. " +
-  "9. `suggested_times`: Array of 24-hour time strings (e.g. ['08:00', '20:00']). " +
+  // دوا: مفيش تخمين جدول (مريض سكر حقيقي). العدد والمواعيد بينقلوا من المطبوع بس.
+  "8. `daily_dose_count`: how many doses a day, ONLY if literally printed on the label or prescription, else null. " +
+  "9. `suggested_times`: clock times as 24-hour strings, ONLY the times literally printed on the label or prescription, else []. " +
+  "NEVER recommend, infer or invent a dose schedule: not from the medicine name, not from what is usual, " +
+  "and never turn a frequency ('twice a day') into clock times. " +
   "Return ONLY a JSON object: " +
-  "{\"name\":\"\",\"active_ingredient\":\"\",\"dosage\":\"\",\"category\":\"مسكن\",\"quantity\":20,\"unit\":\"قرص\",\"expiry_date\":null,\"daily_dose_count\":1,\"suggested_times\":[\"08:00\"]}";
+  "{\"name\":\"\",\"active_ingredient\":\"\",\"dosage\":\"\",\"category\":\"مسكن\",\"quantity\":20,\"unit\":\"قرص\",\"expiry_date\":null,\"daily_dose_count\":null,\"suggested_times\":[]}";
+
+/** خانتين الجدول من رد الموديل: المقروء الصالح بس. مفيش ⇒ null و[] — ولا «مرة» ولا ٠٩:٠٠ من عندنا. */
+export function medicineSchedule(med: { daily_dose_count?: unknown; suggested_times?: unknown }): {
+  daily_dose_count: number | null;
+  suggested_times: string[];
+} {
+  const n = med.daily_dose_count;
+  return {
+    daily_dose_count: typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 24 ? n : null,
+    suggested_times: clockTimes(med.suggested_times),
+  };
+}
+
+/** HH:MM صالحة بس، من غير تكرار وبالترتيب. */
+export function clockTimes(raw: unknown): string[] {
+  const out = new Set<string>();
+  for (const t of Array.isArray(raw) ? raw : []) {
+    const m = typeof t === "string" ? /^\s*(\d{1,2}):(\d{2})\s*$/.exec(t) : null;
+    if (m && Number(m[1]) <= 23 && Number(m[2]) <= 59) out.add(`${m[1].padStart(2, "0")}:${m[2]}`);
+  }
+  return [...out].sort();
+}

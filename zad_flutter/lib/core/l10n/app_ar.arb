@@ -5039,14 +5039,9 @@
   "@phFieldTimesOptional": {
     "description": "Label."
   },
-  "phTimesSuggested": "لسه مفيش مواعيد مضافة — مقترح: {times}",
-  "@phTimesSuggested": {
-    "description": "Hint.",
-    "placeholders": {
-      "times": {
-        "type": "String"
-      }
-    }
+  "phTimesNone": "من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.",
+  "@phTimesNone": {
+    "description": "Hint."
   },
   "phFieldAmount": "المبلغ",
   "@phFieldAmount": {

@@ -94,6 +94,23 @@ class _Box implements VisionScanner {
   });
 }
 
+/// A pack that prints no schedule at all.
+class _BareBox extends _Box {
+  @override
+  Future<ScannedMedicine?> medicine({
+    required String userId,
+    required Uint8List image,
+  }) async => medicineFrom(<String, dynamic>{
+    'medicine': <String, dynamic>{
+      'name': 'جلوكوفاج',
+      'quantity': 30,
+      'unit': 'قرص',
+      'daily_dose_count': null,
+      'suggested_times': <String>[],
+    },
+  });
+}
+
 /// A box that is still being read until [gate] completes.
 class _SlowBox extends _Box {
   final gate = Completer<void>();
@@ -117,7 +134,7 @@ class _Adding extends QuietPharmacy {
     required String name,
     required int quantity,
     required String unit,
-    required int dailyDoseCount,
+    required int? dailyDoseCount,
     String? doseTimes,
     DateTime? expiryDate,
     double price = 0,
@@ -205,11 +222,6 @@ void main() {
     await initializeDateFormatting('ar');
   });
   setUp(() => ZadScreens.worldScreen = (_) => null);
-
-  test('the doses spread over the waking day', () {
-    expect(suggestDoseTimes(1), '09:00');
-    expect(suggestDoseTimes(3), '08:00, 15:00, 22:00');
-  });
 
   test('days of supply are never guessed', () {
     expect(_m('a').daysOfSupplyLeft, 10);
@@ -426,6 +438,51 @@ void main() {
         'for': 'ماما',
       },
     ]);
+  });
+
+  testWidgets('a pack with no printed schedule saves no times and no count: '
+      'nothing the customer did not choose can remind them', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(420, 2400));
+    final pharmacy = _Adding();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          nowProvider.overrideWithValue(() => _now),
+          signedInUserIdProvider.overrideWithValue(() => 'u'),
+          receiptCameraProvider.overrideWithValue(_Camera()),
+          visionScannerProvider.overrideWithValue(_BareBox()),
+          pc.pharmacyControllerProvider.overrideWith(() => pharmacy),
+          budgetControllerProvider.overrideWith(_Budget.new),
+          transactionsControllerProvider.overrideWith(_Txns.new),
+          familyControllerProvider.overrideWith(_NoFamily.new),
+        ],
+        child: _shell(),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.byTooltip('إضافة'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('مسح العبوة بالكاميرا'));
+    await tester.tap(find.text('مسح العبوة بالكاميرا'));
+    await tester.pumpAndSettle();
+
+    final daily = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'جرعات اليوم'),
+    );
+    expect(daily.controller!.text, isEmpty);
+    expect(
+      find.text('من غير مواعيد مش هفكّرك — اختار المواعيد بنفسك.'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('حفظ'));
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(pharmacy.added.single['daily'], isNull);
+    expect(pharmacy.added.single['times'], isNull);
   });
 
   test('saved times are the server shape: valid, padded, once, in order', () {

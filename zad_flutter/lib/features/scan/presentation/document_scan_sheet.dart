@@ -20,6 +20,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/document_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
@@ -48,8 +49,9 @@ Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
   );
 }
 
-/// What a schedule line says, in words.
-String scheduleText(PrescriptionLine m) {
+/// What a schedule line says, in words. [noTimes] is added when the paper
+/// gave no clock times, so nothing will remind until they are chosen.
+String scheduleText(PrescriptionLine m, {required String noTimes}) {
   if (!m.legible) return 'مش واضحة في الصورة — صحّحها أو شيلها';
   if (m.asNeeded) return 'عند اللزوم — من غير مواعيد';
   final parts = <String>[
@@ -57,9 +59,9 @@ String scheduleText(PrescriptionLine m) {
     if (m.suggestedTimes case final t?) t.replaceAll(',', '، '),
     if (m.durationDays case final d?) 'لمدة $d يوم',
   ];
-  return parts.isEmpty
-      ? 'المرات مش مكتوبة — حددها في الصيدلية'
-      : parts.join(' · ');
+  if (parts.isEmpty) return 'المرات مش مكتوبة — حددها في الصيدلية';
+  if (m.suggestedTimes == null) parts.add(noTimes);
+  return parts.join(' · ');
 }
 
 ZadIconArt _artFor(DocumentKind kind) => switch (kind) {
@@ -358,7 +360,7 @@ class _PrescriptionReview extends ConsumerWidget {
             subtitle: Text(
               <String>[
                 if (m.instructions case final t? when t.isNotEmpty) '«$t»',
-                scheduleText(m),
+                scheduleText(m, noTimes: context.l10n.phTimesNone),
               ].join('\n'),
               style: ZadType.labelSmall.copyWith(
                 color: m.legible
