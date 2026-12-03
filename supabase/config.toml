@@ -25,6 +25,10 @@ verify_jwt = false
 [functions.delete-account]
 verify_jwt = true
 
+# كرون مسح ملفات الحسابات المتمسحة: مفيش JWT، والحارس هيدر ZAD-PROACTIVE-CRON-SECRET جوه الدالة.
+[functions.account-storage-purge]
+verify_jwt = false
+
 [functions.zad-telegram-bot]
 verify_jwt = false
 
