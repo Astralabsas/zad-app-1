@@ -10290,4 +10290,14 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyLinksSomeone => 'Someone from the other home';
+
+  @override
+  String get urgentRelayTitle => 'If I\'m asleep, also tell someone awake';
+
+  @override
+  String get urgentRelayNote =>
+      'Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.';
+
+  @override
+  String get urgentRelayFailed => 'That wasn\'t saved. Try again.';
 }

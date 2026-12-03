@@ -205,6 +205,32 @@ export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
   "urgent_sos_unacked",
 ]);
 
+/**
+ * E31-د (20261203190000): العاجل بس بيتعمل منه نسخة لصاحي لو المستلم نايم وموافق من قبل. المستلم الأصلي لحظته زي ما
+ * هي. السيرفر (zad_urgent_relay) هو اللي بيقرر كل حاجة.
+ */
+export const URGENT_RELAY_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed", "urgent_child_appointment_unconfirmed", "urgent_sos_unacked",
+]);
+
+/** مابيرميش أبداً: فشل النسخة مايأخرش اللحظة الأصلية. */
+export async function relayIfAsleep(sb: SupabaseClient, row: VoiceMomentRow): Promise<void> {
+  if (!URGENT_RELAY_MOMENTS.has(row.moment) || row.facts?.relayed_from) return;
+  try {
+    const { error } = await sb.rpc("zad_urgent_relay", { p_moment: row.id });
+    if (error) console.warn(`[voice_moments] urgent relay failed for ${row.id}:`, error.message);
+  } catch (e) {
+    console.warn(`[voice_moments] urgent relay threw for ${row.id}:`, (e as Error)?.message);
+  }
+}
+
+/** النسخة بتقول إنها وصلت ليه: الأصلي نايم. */
+export function relayNote<T extends { text: string; speech?: string }>(composed: T, facts: Record<string, unknown> | null | undefined): T {
+  if (!facts?.relayed_from) return composed;
+  const note = `وصلك إنت كمان لأن ${str(facts.relayed_from_name, 40) || "فرد من العيلة"} نايم دلوقتي. `;
+  return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
+}
+
 /** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
 export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
 
@@ -1212,7 +1238,9 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   // E29: اتأكد بعدها، أو المستلم مابقاش مسموح له = مفيش إخطار. السيرفر هو المرجع (zad_urgent_still_relevant)؛
   // خطأ القراية بيترمي عشان المحاولة تتعاد، ومابيتبعتش من غير تأكيد.
   if (URGENT_MOMENTS.has(row.moment)) {
-    const { data, error } = await sb.rpc("zad_urgent_still_relevant", { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
+    // نسخة لصاحي (E31-د) ليها فحصها: الموافقة، وصلاحيته، والموقف الأصلي لسه مفتوح.
+    const check = row.facts?.relayed_from ? "zad_urgent_relay_relevant" : "zad_urgent_still_relevant";
+    const { data, error } = await sb.rpc(check, { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
     if (error) throw new Error(`urgent relevance read failed: ${error.message}`);
     return data === true;
   }
@@ -1366,6 +1394,7 @@ export async function processVoiceMoments(
         result.skipped++;
         continue;
       }
+      await relayIfAsleep(sb, row);
       // لحظة جت ورا لحظة تانية على طول: تستنى اللفة الجاية بدل ما تتقال ورا بعض.
       if (!NEVER_HELD_MOMENTS.has(row.moment)) {
         // المنسّق ٢ (_shared/outbound.ts): آخر حاجة طلعت للعميل من أي مصدر — مهمة من العقل أو
@@ -1519,6 +1548,7 @@ export async function processVoiceMoments(
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
         composedBy = fixedText ? "template" : "fallback";
       }
+      composed = relayNote(composed, row.facts);
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };

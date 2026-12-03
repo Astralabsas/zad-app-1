@@ -10129,6 +10129,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyLinksSomeone => 'حد من البيت التاني';
+
+  @override
+  String get urgentRelayTitle => 'لو نايم، بلّغ حد صاحي كمان بالعاجل';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ماتحفظش. جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14736,4 +14746,14 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLinksSomeone => 'أحد من البيت الثاني';
+
+  @override
+  String get urgentRelayTitle => 'إذا كنت نايم، بلّغ أحد صاحي بالعاجل بعد';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو موعد بدون تأكيد، ونداء طوارئ). يوصلك زي ما هو، ونسخة لفرد صاحي من العائلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ما انحفظ. جرّب مرة ثانية.';
 }

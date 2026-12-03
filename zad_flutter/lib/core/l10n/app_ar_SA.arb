@@ -1414,5 +1414,8 @@
   "familyLinksMedsFrom": "من {name}",
   "familyLinksMedsNone": "ما فيه أدوية للعرض للحين.",
   "familyLinksMedsFor": "لـ{name}",
-  "familyLinksSomeone": "أحد من البيت الثاني"
+  "familyLinksSomeone": "أحد من البيت الثاني",
+  "urgentRelayTitle": "إذا كنت نايم، بلّغ أحد صاحي بالعاجل بعد",
+  "urgentRelayNote": "العاجل بس (جرعة أو موعد بدون تأكيد، ونداء طوارئ). يوصلك زي ما هو، ونسخة لفرد صاحي من العائلة مسموح له يعرف.",
+  "urgentRelayFailed": "ما انحفظ. جرّب مرة ثانية."
 }

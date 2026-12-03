@@ -16853,6 +16853,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'حد من البيت التاني'**
   String get familyLinksSomeone;
+
+  /// No description provided for @urgentRelayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نايم، بلّغ حد صاحي كمان بالعاجل'**
+  String get urgentRelayTitle;
+
+  /// No description provided for @urgentRelayNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.'**
+  String get urgentRelayNote;
+
+  /// No description provided for @urgentRelayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get urgentRelayFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -8559,5 +8559,8 @@
   "familyLinksMedsNone": "مفيش أدوية تتعرض لسه.",
   "familyLinksMedsFor": "لـ{name}",
   "@familyLinksMedsFor": {"placeholders": {"name": {"type": "String"}}},
-  "familyLinksSomeone": "حد من البيت التاني"
+  "familyLinksSomeone": "حد من البيت التاني",
+  "urgentRelayTitle": "لو نايم، بلّغ حد صاحي كمان بالعاجل",
+  "urgentRelayNote": "العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.",
+  "urgentRelayFailed": "ماتحفظش. جرّب تاني."
 }

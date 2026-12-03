@@ -2074,5 +2074,10 @@
     "owner_id",
     "viewer_family",
     "viewer_id"
+  ],
+  "zad_urgent_relay_consent": [
+    "enabled",
+    "updated_at",
+    "user_id"
   ]
 }

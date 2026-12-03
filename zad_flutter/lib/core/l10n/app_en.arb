@@ -4143,5 +4143,8 @@
   "familyLinksMedsFrom": "From {name}",
   "familyLinksMedsNone": "No medicines to show yet.",
   "familyLinksMedsFor": "For {name}",
-  "familyLinksSomeone": "Someone from the other home"
+  "familyLinksSomeone": "Someone from the other home",
+  "urgentRelayTitle": "If I'm asleep, also tell someone awake",
+  "urgentRelayNote": "Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.",
+  "urgentRelayFailed": "That wasn't saved. Try again."
 }
