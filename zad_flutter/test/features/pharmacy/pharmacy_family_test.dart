@@ -182,6 +182,11 @@ void main() {
       'فيتامين د',
     );
     await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'الكمية المتبقية'),
+      '10',
+    );
+    await tester.pump();
     await tester.ensureVisible(find.text('حفظ'));
     await tester.tap(find.text('حفظ'));
     await tester.pumpAndSettle();
@@ -308,6 +313,11 @@ void main() {
     await tester.tap(find.text('دوا لـماما'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'اسم الدواء'), 'س');
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'الكمية المتبقية'),
+      '10',
+    );
     await tester.pump();
     await tester.ensureVisible(find.text('حفظ'));
     await tester.tap(find.text('حفظ'));

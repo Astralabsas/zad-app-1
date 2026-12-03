@@ -1340,7 +1340,7 @@
   "purchaseRatingTitle": "كيف كانت «{item}»؟",
   "purchaseRatingDismiss": "مو الحين",
   "rescuePlanTitle": "خطة إنقاذ لين الراتب",
-  "rescuePlanHint": "اقتراح بس. ما راح يندفع أو يتأجل شي من نفسه.",
+  "rescuePlanHint": "اقتراح بس. اضغط على البند تفتحه وتقرر؛ ما راح يندفع أو يتأجل شي من نفسه.",
   "rescuePlanPayNow": "ادفع هذي أول",
   "rescuePlanDefer": "ممكن تتأجل",
   "rescuePlanUncovered": "تحتاج قرار منك",
@@ -1417,5 +1417,6 @@
   "adSheetLate": "المكافأة للحين ما وصلت لرصيدك.",
   "adSheetBody": "إعلان واحد، وطلبك يترسل لحاله بدون ما تعيده.",
   "adSheetCheckAgain": "تأكد مرة ثانية",
-  "adSheetConfirming": "نتأكد من المكافأة، وبعدها نرسل طلبك…"
+  "adSheetConfirming": "نتأكد من المكافأة، وبعدها نرسل طلبك…",
+  "pricesPrivateRefused": "سعر «{item}» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد."
 }

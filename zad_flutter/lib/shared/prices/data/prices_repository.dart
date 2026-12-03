@@ -216,14 +216,22 @@ class PricesRepository {
           store: e.payload['store'] as String?,
           city: e.payload['city'] as String?,
           refused: e.state == OutboxState.dead,
+          id: e.id,
+          privateCategory:
+              e.state == OutboxState.dead &&
+              (e.lastError?.endsWith(': private_category') ?? false),
         ),
   ];
 
+  /// Drops a refused report the customer has read about.
+  Future<void> dismissReport(String id) => _outbox().discard(id);
+
   /// Sends one queued report.
   ///
-  /// `invalid_input` and `invalid_currency` are the server saying it will
-  /// never take this report: a [ServerRefusal], which the outbox dead-letters
-  /// at once. `too_many` is an hour's limit, and waits like a failed network.
+  /// `invalid_input`, `invalid_currency` and `private_category` are the server
+  /// saying it will never take this report: a [ServerRefusal], which the
+  /// outbox dead-letters at once. `too_many` is an hour's limit, and waits like
+  /// a failed network.
   Future<void> sendQueuedReport(OutboxEntry entry) async {
     final p = entry.payload;
     final answer = await _remote.report(

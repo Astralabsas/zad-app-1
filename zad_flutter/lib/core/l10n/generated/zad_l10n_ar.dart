@@ -9762,7 +9762,8 @@ class ZadL10nAr extends ZadL10n {
   String get rescuePlanTitle => 'خطة إنقاذ لحد القبض';
 
   @override
-  String get rescuePlanHint => 'اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.';
+  String get rescuePlanHint =>
+      'اقتراح بس. دوس على البند تفتحه وتقرر؛ مفيش حاجة هتتدفع أو تتأجل من نفسها.';
 
   @override
   String get rescuePlanPayNow => 'ادفع دول الأول';
@@ -10104,6 +10105,11 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get adCardMore => 'شاهد أكتر، خد أكتر';
+
+  @override
+  String pricesPrivateRefused(String item) {
+    return 'سعر «$item» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14437,7 +14443,8 @@ class ZadL10nArSa extends ZadL10nAr {
   String get rescuePlanTitle => 'خطة إنقاذ لين الراتب';
 
   @override
-  String get rescuePlanHint => 'اقتراح بس. ما راح يندفع أو يتأجل شي من نفسه.';
+  String get rescuePlanHint =>
+      'اقتراح بس. اضغط على البند تفتحه وتقرر؛ ما راح يندفع أو يتأجل شي من نفسه.';
 
   @override
   String get rescuePlanPayNow => 'ادفع هذي أول';
@@ -14686,4 +14693,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get adCardMore => 'شاهد أكثر، خذ أكثر';
+
+  @override
+  String pricesPrivateRefused(String item) {
+    return 'سعر «$item» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد.';
+  }
 }

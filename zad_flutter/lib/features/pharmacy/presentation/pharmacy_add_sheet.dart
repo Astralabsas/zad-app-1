@@ -57,7 +57,7 @@ class MedicineFormSheet extends ConsumerStatefulWidget {
 
 class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
   final TextEditingController _name = TextEditingController();
-  final TextEditingController _qty = TextEditingController(text: '10');
+  final TextEditingController _qty = TextEditingController();
   final TextEditingController _daily = TextEditingController();
   final TextEditingController _price = TextEditingController();
   final TextEditingController _ingredient = TextEditingController();
