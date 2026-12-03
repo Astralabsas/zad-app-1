@@ -594,8 +594,8 @@ void main() {
     expect(find.text('ماما'), findsOneWidget);
     expect(find.text('متصل دلوقتي'), findsOneWidget);
     expect(find.byType(TasbihaHomeSlot), findsOneWidget);
-    // Everything else is closed.
-    expect(find.byType(ZadStatusCard), findsNothing);
+    // The permissions block is on the page; the rest is closed.
+    expect(find.byType(ZadStatusCard), findsOneWidget);
 
     await openSeeMore(tester);
     expect(find.byType(HomeTodayCard), findsOneWidget);

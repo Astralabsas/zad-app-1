@@ -129,10 +129,12 @@ class SortArrows extends StatelessWidget {
         key: ValueKey<String>('sort-${m.name}'),
         constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
         onPressed: () => onMove(m),
-        icon: Icon(icon),
+        icon: Icon(icon, textDirection: TextDirection.ltr),
       ),
     );
     return Wrap(
+      // Directions on a board, not reading order: left is left in Arabic too.
+      textDirection: TextDirection.ltr,
       alignment: WrapAlignment.center,
       spacing: ZadSpacing.md,
       children: <Widget>[

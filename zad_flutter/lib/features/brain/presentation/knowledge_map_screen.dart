@@ -89,7 +89,10 @@ class KnowledgeMapScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nodes = ref.watch(knowledgeMapControllerProvider).map.nodeCount;
+    // What the map draws: its areas and the family under them.
+    final nodes =
+        ref.watch(knowledgeMapControllerProvider).map.domains.length +
+        ref.watch(brainMemberNodesProvider).length;
     return Scaffold(
       backgroundColor: ZadWorldColors.darkBottom,
       body: DecoratedBox(
@@ -353,11 +356,12 @@ class BrainStatsCard extends ConsumerWidget {
     final map = ref.watch(knowledgeMapControllerProvider).map;
     final inputs = map.inputs;
     final limit = inputs.limit ?? 0;
+    // No ceiling, no index: nothing is drawn rather than a made-up number.
     final ratio = limit > 0
         ? ((limit - inputs.committed) / limit).clamp(0.1, 1.0)
-        : 0.85;
-    final stability = (ratio * 100).toInt().clamp(10, 100);
-    final stable = stability >= 75;
+        : 0.0;
+    final stability = (ratio * 100).toInt();
+    final stable = limit <= 0 || stability >= 75;
     final tone = stable ? _emerald : _amber;
     final solid = map.edges.where((e) => e.solid).length;
     return DecoratedBox(
@@ -379,7 +383,7 @@ class BrainStatsCard extends ConsumerWidget {
                     painter: _GaugePainter(stability / 100, tone),
                     child: Center(
                       child: Text(
-                        '$stability%',
+                        limit > 0 ? '$stability%' : '—',
                         style: ZadType.labelSmall.copyWith(
                           color: _text,
                           fontWeight: FontWeight.w800,
@@ -398,7 +402,11 @@ class BrainStatsCard extends ConsumerWidget {
                         style: ZadType.labelSmall.copyWith(color: _textDim),
                       ),
                       Text(
-                        stable ? l.brainTelemetryStable : l.brainTelemetryAlert,
+                        limit <= 0
+                            ? '—'
+                            : stable
+                            ? l.brainTelemetryStable
+                            : l.brainTelemetryAlert,
                         style: ZadType.titleSmall.copyWith(
                           color: tone,
                           fontWeight: FontWeight.w800,
@@ -426,11 +434,15 @@ class BrainStatsCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              l.brainTelemetryLinks(solid, map.edges.length),
-              style: ZadType.labelSmall.copyWith(color: _textDim),
-            ),
+            // «0/0» beside a drawn map reads as broken: say it only when
+            // there is a link to count.
+            if (map.edges.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                l.brainTelemetryLinks(solid, map.edges.length),
+                style: ZadType.labelSmall.copyWith(color: _textDim),
+              ),
+            ],
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
