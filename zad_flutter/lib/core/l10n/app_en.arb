@@ -4170,5 +4170,14 @@
   "familyLinksSomeone": "Someone from the other home",
   "urgentRelayTitle": "If I'm asleep, also tell someone awake",
   "urgentRelayNote": "Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.",
-  "urgentRelayFailed": "That wasn't saved. Try again."
+  "urgentRelayFailed": "That wasn't saved. Try again.",
+  "pantryMergeAction": "Same as another item? Merge",
+  "pantryMergeTitle": "Which item is “{item}” the same as?",
+  "@pantryMergeTitle": {"placeholders": {"item": {"type": "String"}}},
+  "pantryMergeKeepTitle": "Which name should stay?",
+  "pantryMergeKeepBody": "“{a}” and “{b}” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.",
+  "@pantryMergeKeepBody": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "pantryMergeDone": "Merged into “{item}”",
+  "@pantryMergeDone": {"placeholders": {"item": {"type": "String"}}},
+  "pantryMergeFailed": "Nothing was merged. Check your connection and try again."
 }

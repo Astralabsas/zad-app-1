@@ -10192,6 +10192,30 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get urgentRelayFailed => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get pantryMergeAction => 'ده نفس صنف تاني؟ ادمجهم';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return '«$item» هو نفس إيه؟';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'تسمّيهم إيه؟';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '«$a» و«$b» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'اتدمجوا في «$item»';
+  }
+
+  @override
+  String get pantryMergeFailed => 'الدمج مااتعملش. اتأكد من النت وجرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14862,4 +14886,28 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get urgentRelayFailed => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get pantryMergeAction => 'هذا نفس صنف ثاني؟ ادمجهم';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return '«$item» هو نفس إيش؟';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'وش تسمّيهم؟';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '«$a» و«$b» بيصيرون صنف واحد في المخزون وقائمة المشتريات، والكميات تنجمع. ما فيه تراجع بعد الدمج.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'اندمجوا في «$item»';
+  }
+
+  @override
+  String get pantryMergeFailed => 'ما تم الدمج. تأكد من النت وحاول مرة ثانية.';
 }

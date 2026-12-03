@@ -1441,5 +1441,11 @@
   "familyLinksSomeone": "أحد من البيت الثاني",
   "urgentRelayTitle": "إذا كنت نايم، بلّغ أحد صاحي بالعاجل بعد",
   "urgentRelayNote": "العاجل بس (جرعة أو موعد بدون تأكيد، ونداء طوارئ). يوصلك زي ما هو، ونسخة لفرد صاحي من العائلة مسموح له يعرف.",
-  "urgentRelayFailed": "ما انحفظ. جرّب مرة ثانية."
+  "urgentRelayFailed": "ما انحفظ. جرّب مرة ثانية.",
+  "pantryMergeAction": "هذا نفس صنف ثاني؟ ادمجهم",
+  "pantryMergeTitle": "«{item}» هو نفس إيش؟",
+  "pantryMergeKeepTitle": "وش تسمّيهم؟",
+  "pantryMergeKeepBody": "«{a}» و«{b}» بيصيرون صنف واحد في المخزون وقائمة المشتريات، والكميات تنجمع. ما فيه تراجع بعد الدمج.",
+  "pantryMergeDone": "اندمجوا في «{item}»",
+  "pantryMergeFailed": "ما تم الدمج. تأكد من النت وحاول مرة ثانية."
 }

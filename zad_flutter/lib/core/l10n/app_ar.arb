@@ -8642,5 +8642,14 @@
   "familyLinksSomeone": "حد من البيت التاني",
   "urgentRelayTitle": "لو نايم، بلّغ حد صاحي كمان بالعاجل",
   "urgentRelayNote": "العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.",
-  "urgentRelayFailed": "ماتحفظش. جرّب تاني."
+  "urgentRelayFailed": "ماتحفظش. جرّب تاني.",
+  "pantryMergeAction": "ده نفس صنف تاني؟ ادمجهم",
+  "pantryMergeTitle": "«{item}» هو نفس إيه؟",
+  "@pantryMergeTitle": {"placeholders": {"item": {"type": "String"}}},
+  "pantryMergeKeepTitle": "تسمّيهم إيه؟",
+  "pantryMergeKeepBody": "«{a}» و«{b}» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.",
+  "@pantryMergeKeepBody": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "pantryMergeDone": "اتدمجوا في «{item}»",
+  "@pantryMergeDone": {"placeholders": {"item": {"type": "String"}}},
+  "pantryMergeFailed": "الدمج مااتعملش. اتأكد من النت وجرّب تاني."
 }

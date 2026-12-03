@@ -16961,6 +16961,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتحفظش. جرّب تاني.'**
   String get urgentRelayFailed;
+
+  /// No description provided for @pantryMergeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده نفس صنف تاني؟ ادمجهم'**
+  String get pantryMergeAction;
+
+  /// No description provided for @pantryMergeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{item}» هو نفس إيه؟'**
+  String pantryMergeTitle(String item);
+
+  /// No description provided for @pantryMergeKeepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسمّيهم إيه؟'**
+  String get pantryMergeKeepTitle;
+
+  /// No description provided for @pantryMergeKeepBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{a}» و«{b}» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.'**
+  String pantryMergeKeepBody(String a, String b);
+
+  /// No description provided for @pantryMergeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدمجوا في «{item}»'**
+  String pantryMergeDone(String item);
+
+  /// No description provided for @pantryMergeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدمج مااتعملش. اتأكد من النت وجرّب تاني.'**
+  String get pantryMergeFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -10355,4 +10355,29 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get urgentRelayFailed => 'That wasn\'t saved. Try again.';
+
+  @override
+  String get pantryMergeAction => 'Same as another item? Merge';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return 'Which item is “$item” the same as?';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'Which name should stay?';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '“$a” and “$b” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'Merged into “$item”';
+  }
+
+  @override
+  String get pantryMergeFailed =>
+      'Nothing was merged. Check your connection and try again.';
 }
