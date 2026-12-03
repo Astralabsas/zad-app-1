@@ -48,6 +48,10 @@ related:
 - 24: البوابة `_shared/commissionLinks.ts` (`commissionUrl`, `sanitizeCommerceText`). مش بيعدّي منها: ملخصات الأدوات في `zad-telegram-bot/index.ts` (~1621، 1675–1694، 1839، 1932، 2021)، و`click_url` بتاع DCM (`sync-dcm-offers`, `get-user-deals`)، وفتح الخام في `home_shein_strip.dart:119` و`home_deals_carousel.dart:543`.
 - 26: `rescue_plan_card.dart` مفيهوش `AdOrPremiumActions`. و`zad_ad_reward_grant` مابيتأكدش من الباقة على السيرفر (على التطبيق بس).
 
+**نتيجة جرد 8 و18 (جاهزة للبناء):**
+- 8: السيرفر فيه `zad_set_crowd_sharing`/`zad_crowd_sharing` (20261202200000) والتطبيق مابيناديهمش. الحد الحالي ٣ بيوت (`crowdFloor.ts` + `20261011250000`) مش ٢٠. ومفيش سطر في الخصوصية.
+- 18: غسلة `shared/seasons/season_theme.dart` (`ZadSeason`) فيها الكريسماس ورأس السنة بس. عيد الميلاد القبطي ليه حملة في `app_campaigns` ومالوش غسلة. رمضان ليه حملة وأيام هجرية (`occasion.dart`) ومالوش غسلة. (`const new(` صيغة Dart سليمة هنا.)
+
 **قفل الخطة:** البند مايبقاش ✅ غير لما يتبني ويتأكد. ترتيب الكود الناقص: 18، 24، 26، 8، وبعدهم 4، 6، 7.1، 10، 14، 15، 16، 17، 22، 23. و3 و27 و28 محتاجين موبايل المالك.
 
 **اللي بعد كده:** اقفل 45 (توافق Play)، وبعده مشاركة الإشعارات (40)، ودمج المنتجات (41)، وعرض الدقة والترندات (42)، وباقي E33 (7.x).
