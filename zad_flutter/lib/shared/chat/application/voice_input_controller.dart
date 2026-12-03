@@ -13,7 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/chat/data/transcriber.dart';
 import 'package:zad/shared/chat/data/voice_recorder.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 
 /// Where the microphone is.
@@ -177,6 +179,14 @@ class VoiceInputController extends Notifier<VoiceInputView> {
             ? VoiceStage.outOfAttempts
             : VoiceStage.failed,
       );
+      if (state.stage == VoiceStage.outOfAttempts) {
+        ref
+            .read(outOfAttemptsSignalProvider.notifier)
+            .raise(
+              AdKind.voice,
+              () => transcribeAgain(delays: const <Duration>[Duration.zero]),
+            );
+      }
     }
   }
 

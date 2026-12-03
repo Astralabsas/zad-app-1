@@ -15,6 +15,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/chat/data/transcriber.dart';
 import 'package:zad/shared/chat/data/voice_recorder.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 class _FakeRecorder implements VoiceRecorder {
   bool permitted = true;
@@ -333,6 +335,30 @@ void main() {
         VoiceStage.outOfAttempts,
       );
     });
+
+    test(
+      'a refused clip raises the ad sheet once; its resend does not',
+      () async {
+        transcriber.failWith = refusal;
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final raised = <OutOfAttempts>[];
+        container.listen(outOfAttemptsSignalProvider, (_, next) {
+          if (next != null) raised.add(next);
+        });
+        final controller = container.read(
+          voiceInputControllerProvider.notifier,
+        );
+        await controller.start();
+        await controller.stopAndTranscribe();
+        expect(raised.single.kind, AdKind.voice);
+
+        await raised.single.resend();
+        // The first try and one more, still refused: nothing else on its own.
+        expect(transcriber.calls, 2);
+        expect(raised, hasLength(1));
+      },
+    );
 
     test('nothing to retry when the clip was never refused', () async {
       final container = containerWith();

@@ -120,11 +120,46 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final sections = <(HouseholdSection, ZadWorld, String)>[
-      (HouseholdSection.pantry, ZadWorld.inv, l.householdPantry),
-      (HouseholdSection.shopping, ZadWorld.shop, l.householdShopping),
-      (HouseholdSection.pharmacy, ZadWorld.ph, l.householdPharmacy),
-    ];
+    Widget sectionChip(
+      HouseholdSection section,
+      ZadWorld world,
+      String label,
+    ) => Padding(
+      key: _chipKeys[section],
+      padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
+      child: ChoiceChip(
+        avatar: ZadArt.icon(world.art, size: 20),
+        label: Text(label, maxLines: 1, softWrap: false),
+        selected: _section == section,
+        showCheckmark: false,
+        selectedColor: world.color.withValues(alpha: 0.18),
+        side: BorderSide(
+          color: _section == section ? world.color : ZadColors.hairline,
+          width: 1.5,
+        ),
+        labelStyle: ZadType.labelLarge.copyWith(
+          color: _section == section ? world.color : ZadColors.slate,
+          fontWeight: FontWeight.w800,
+        ),
+        shape: const StadiumBorder(),
+        onSelected: (_) => _open(section),
+      ),
+    );
+    Widget actionChip(ZadWorld world, String label, OpenScreen open) => Padding(
+      padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
+      child: ActionChip(
+        avatar: ZadArt.icon(world.art, size: 20),
+        label: Text(label, maxLines: 1, softWrap: false),
+        labelStyle: ZadType.labelLarge.copyWith(
+          color: world.color,
+          fontWeight: FontWeight.w800,
+        ),
+        side: BorderSide(color: world.color, width: 1.5),
+        backgroundColor: ZadColors.surface,
+        shape: const StadiumBorder(),
+        onPressed: () => unawaited(open(context)),
+      ),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(gradient: ZadColors.canvas),
       child: Scaffold(
@@ -162,65 +197,34 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                             foregroundColor: ZadColors.ink,
                           ),
                         ),
-                      for (final (section, world, label) in sections)
-                        Padding(
-                          key: _chipKeys[section],
-                          padding: const EdgeInsetsDirectional.only(
-                            end: ZadSpacing.sm,
-                          ),
-                          child: ChoiceChip(
-                            avatar: ZadArt.icon(world.art, size: 20),
-                            label: Text(label, maxLines: 1, softWrap: false),
-                            selected: _section == section,
-                            showCheckmark: false,
-                            selectedColor: world.color.withValues(alpha: 0.18),
-                            side: BorderSide(
-                              color: _section == section
-                                  ? world.color
-                                  : ZadColors.hairline,
-                              width: 1.5,
-                            ),
-                            labelStyle: ZadType.labelLarge.copyWith(
-                              color: _section == section
-                                  ? world.color
-                                  : ZadColors.slate,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            shape: const StadiumBorder(),
-                            onSelected: (_) => _open(section),
-                          ),
-                        ),
-                      for (final (world, label, open)
-                          in <(ZadWorld, String, OpenScreen)>[
-                            (ZadWorld.chef, l.worldLabelChef, showChefPage),
-                            (
-                              ZadWorld.prices,
-                              l.householdPrices,
-                              ZadScreens.showPricesScreen,
-                            ),
-                            (
-                              ZadWorld.family,
-                              l.householdFamily,
-                              (c) => ZadScreens.showFamilyScreen(c),
-                            ),
-                          ])
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            end: ZadSpacing.sm,
-                          ),
-                          child: ActionChip(
-                            avatar: ZadArt.icon(world.art, size: 20),
-                            label: Text(label, maxLines: 1, softWrap: false),
-                            labelStyle: ZadType.labelLarge.copyWith(
-                              color: world.color,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            side: BorderSide(color: world.color, width: 1.5),
-                            backgroundColor: ZadColors.surface,
-                            shape: const StadiumBorder(),
-                            onPressed: () => unawaited(open(context)),
-                          ),
-                        ),
+                      // The chef sits right after the pantry: past the third
+                      // chip on a 360dp phone it was off the edge, unfindable.
+                      sectionChip(
+                        HouseholdSection.pantry,
+                        ZadWorld.inv,
+                        l.householdPantry,
+                      ),
+                      actionChip(ZadWorld.chef, l.worldLabelChef, showChefPage),
+                      sectionChip(
+                        HouseholdSection.shopping,
+                        ZadWorld.shop,
+                        l.householdShopping,
+                      ),
+                      sectionChip(
+                        HouseholdSection.pharmacy,
+                        ZadWorld.ph,
+                        l.householdPharmacy,
+                      ),
+                      actionChip(
+                        ZadWorld.prices,
+                        l.householdPrices,
+                        ZadScreens.showPricesScreen,
+                      ),
+                      actionChip(
+                        ZadWorld.family,
+                        l.householdFamily,
+                        (c) => ZadScreens.showFamilyScreen(c),
+                      ),
                     ],
                   ),
                 ),

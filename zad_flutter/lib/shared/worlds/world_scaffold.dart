@@ -286,7 +286,13 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
         tone: widget.tone,
         child: Stack(
           children: <Widget>[
-            Positioned.fill(bottom: widget.dockHeight, child: scroll),
+            // A pushed page has no app bar above it: without this its back
+            // arrow and title drew under the clock and battery (emulator,
+            // 2026-12-03). A tab sits under the shell header already.
+            Positioned.fill(
+              bottom: widget.dockHeight,
+              child: SafeArea(top: back, bottom: false, child: scroll),
+            ),
             ?widget.overlay,
           ],
         ),

@@ -22,6 +22,7 @@ import 'package:zad/features/budget/presentation/budget_categories.dart';
 import 'package:zad/features/budget/presentation/budget_suggestion.dart';
 import 'package:zad/features/budget/presentation/budget_transactions_section.dart';
 import 'package:zad/features/budget/presentation/budget_world_scene.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -194,6 +195,10 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
                   MoneyStatusCard(currency: currency),
                   BudgetAvailableCard(view: budget, currency: currency),
                   const SizedBox(height: ZadSpacing.md),
+                  // The one ad of the money tab, between two sections that
+                  // are only read: neither has a button on the edge it
+                  // shares with the ad.
+                  const ZadInlineAd(),
                   BudgetSummaryCard(
                     income: income,
                     spent: spent,

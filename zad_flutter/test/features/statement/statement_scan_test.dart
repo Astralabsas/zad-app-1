@@ -20,7 +20,9 @@ import 'package:zad/features/statement/domain/statement_import.dart';
 import 'package:zad/features/statement/presentation/statement_import_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/merchant_categories.dart';
 
@@ -174,6 +176,9 @@ void main() {
         overrides: [
           ...quietOrbOverrides,
           adsAllowedProvider.overrideWithValue(false),
+          // The refusal's ad-or-plans buttons read these.
+          kidsModeActiveProvider.overrideWithValue(false),
+          attemptsBalanceProvider.overrideWith((ref) async => null),
           statementReaderProvider.overrideWithValue(reader),
           merchantCategoriesProvider.overrideWithValue(_NoCorrections()),
           signedInUserIdProvider.overrideWithValue(() => 'u1'),

@@ -31,7 +31,9 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
@@ -157,6 +159,28 @@ class ChatController extends Notifier<ChatView> {
       history: history,
       viaVoice: viaVoice,
     );
+    _sayIfOut(placeholder.id, viaVoice: viaVoice);
+  }
+
+  /// True while [resendAfterAd] sends: that refusal raises no new sheet.
+  bool _afterAd = false;
+
+  /// Opens the ad sheet for a fresh turn refused for want of attempts.
+  void _sayIfOut(String replyId, {required bool viaVoice}) {
+    if (!ref.mounted || _afterAd) return;
+    final reply = state.messages.lastOrNull;
+    if (reply == null || reply.id != replyId) return;
+    if (!(reply.lock?.adCanHelp ?? false)) return;
+    ref
+        .read(outOfAttemptsSignalProvider.notifier)
+        .raise(
+          AdKind.chat,
+          () => resendAfterAd(
+            replyId,
+            viaVoice: viaVoice,
+            delays: const <Duration>[Duration.zero],
+          ),
+        );
   }
 
   /// Sends a failed message again, without making the customer retype it.
@@ -182,6 +206,7 @@ class ChatController extends Notifier<ChatView> {
   /// ([retryAfterAd]).
   Future<void> resendAfterAd(
     String lockedReplyId, {
+    bool viaVoice = false,
     List<Duration> delays = adRetryDelays,
     Future<void> Function(Duration)? wait,
   }) async {
@@ -207,7 +232,12 @@ class ChatController extends Notifier<ChatView> {
               .where((m) => m.id != ask.id && m.id != replyId)
               .toList(),
         );
-        await send(text);
+        _afterAd = true;
+        try {
+          await send(text, viaVoice: viaVoice);
+        } finally {
+          _afterAd = false;
+        }
         if (!ref.mounted) return null;
         final reply = state.messages.lastOrNull;
         if (reply != null && !reply.isUser) replyId = reply.id;

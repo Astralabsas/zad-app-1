@@ -3,7 +3,7 @@ import {
   apiUrl, categoryByOffer, countriesByOffer, dataOf, logoByOffer, markTrending, offerRows, offersOf, storeOf,
   trackingLinkOf,
 } from "./hasoffers.ts";
-import { couponRows } from "./dcm.ts";
+import { couponRows, mapCoupon } from "./dcm.ts";
 
 const SYNCED = "2026-11-01T09:00:00.000Z";
 // Shapes copied from real answers on 2026-11-01 (trimmed).
@@ -83,4 +83,28 @@ Deno.test("the API key is a query parameter, ids[] repeated", () => {
   const u = new URL(apiUrl("dcm", "K", "Affiliate_Offer", "getCategories", { "ids[]": ["1", "2"] }));
   assertEquals(u.host, "dcm.api.hasoffers.com");
   assertEquals(u.searchParams.getAll("ids[]"), ["1", "2"]);
+});
+
+Deno.test("direct store links go through the commission door before they are stored", () => {
+  Deno.env.set("AMAZON_ASSOCIATE_TAG_AE", "mine-ae");
+  try {
+    const offers = offersOf(findAll);
+    const rows = offerRows(offers, new Map([["685", ["AE"]], ["194", ["AE"]]]), new Map(), new Map(),
+      new Map([["685", "https://www.amazon.ae/x"], ["194", "https://ar.shein.com/p-1.html"]]), SYNCED);
+    const url = (id: string) => rows.find((r) => r.external_id === id)?.click_url;
+    assertEquals(url("685"), "https://www.amazon.ae/x?tag=mine-ae");
+    assertEquals(url("194"), null);
+
+    const coupon = (web_link: string) =>
+      couponRows({ IdPK: "x", brand: "B", countries: "UAE", web_link }, 0, SYNCED);
+    assertEquals(coupon("https://www.amazon.ae/x")?.[0].click_url, "https://www.amazon.ae/x?tag=mine-ae");
+    assertEquals(coupon("https://ar.shein.com/p-1.html"), null);
+
+    const deal = mapCoupon({
+      brand: "Amazon", coupon_desc: "Rice 5kg for 20 AED", countries: "UAE", web_link: "https://www.amazon.ae/x",
+    }, 0);
+    assertEquals(deal.ok && deal.payload.source_url, "https://www.amazon.ae/x?tag=mine-ae");
+  } finally {
+    Deno.env.delete("AMAZON_ASSOCIATE_TAG_AE");
+  }
 });

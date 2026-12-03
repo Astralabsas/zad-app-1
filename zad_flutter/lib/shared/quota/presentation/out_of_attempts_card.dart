@@ -3,8 +3,7 @@
 /// The rewarded-ad button lived only in the attempts sheet behind the small
 /// chip, in a locked chat and on the paywall — nothing on home said where to
 /// get an attempt back. This card shows when the balance is low or empty,
-/// with [AdOrPremiumActions]: the rewarded ad (three ads = one attempt) beside
-/// the plans.
+/// with [AdOrPremiumActions]: the rewarded ad and the plans.
 /// The ad hides itself for subscribers, kids and where ads are off.
 library;
 

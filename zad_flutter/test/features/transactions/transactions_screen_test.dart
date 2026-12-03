@@ -14,11 +14,14 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/transactions/presentation/edit_transaction_sheet.dart';
 import 'package:zad/features/transactions/presentation/transactions_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/world_card.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -70,6 +73,7 @@ void main() {
     double height = 1400,
     List<ZadTransaction>? rows,
     Object? error,
+    bool ads = false,
   }) async {
     tester.view
       ..physicalSize = Size(360, height)
@@ -79,6 +83,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(ads),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 20, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           transactionsControllerProvider.overrideWith(
@@ -113,6 +118,47 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
   }
+
+  test('an ad after the 4th row and after the 14th, never a third', () {
+    expect(
+      <int>[
+        for (var i = 0; i < 60; i++)
+          if (txAdAfter(i)) i,
+      ],
+      <int>[3, 13],
+    );
+  });
+
+  testWidgets('two ads at most in a long list, between the cards', (
+    tester,
+  ) async {
+    final many = <ZadTransaction>[
+      for (var i = 0; i < 30; i++) _row('$i', 'صف $i'),
+    ];
+    await pump(tester, height: 6000, rows: many, ads: true);
+    expect(find.byType(ZadNativeAd), findsNWidgets(2));
+    final first = tester.getTopLeft(find.byType(ZadNativeAd).first).dy;
+    expect(first, greaterThan(tester.getTopLeft(find.text('صف 3')).dy));
+    expect(first, lessThan(tester.getTopLeft(find.text('صف 4')).dy));
+    expect(
+      find.ancestor(
+        of: find.byType(ZadNativeAd),
+        matching: find.byType(ZadWorldCard),
+      ),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('no ad where ads are not allowed', (tester) async {
+    await pump(
+      tester,
+      height: 6000,
+      rows: <ZadTransaction>[for (var i = 0; i < 30; i++) _row('$i', 'صف $i')],
+    );
+    expect(find.byType(ZadNativeAd), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('the four filters keep what their names say', (tester) async {
     await pump(tester);

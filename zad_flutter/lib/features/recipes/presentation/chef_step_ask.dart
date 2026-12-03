@@ -25,6 +25,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 /// What the chef is asked, in the words the model reads. Data, not display
@@ -78,6 +79,8 @@ class _ChefStepAskState extends ConsumerState<ChefStepAsk> {
   String? _failedMessageId;
   // The refused reply, when the balance is why, and whether an ad helps.
   ({String id, bool adCanHelp})? _locked;
+  // The refused question is being sent again from the ad sheet.
+  bool _sentElsewhere = false;
   // Bumped on cancel and on every ask, so a stale answer is ignored.
   int _token = 0;
 
@@ -169,6 +172,22 @@ class _ChefStepAskState extends ConsumerState<ChefStepAsk> {
 
   @override
   Widget build(BuildContext context) {
+    // The ad sheet sends the refused question again itself; a locked card
+    // follows that turn and shows its answer.
+    if (_sentElsewhere || (_phase == _Phase.failed && _fail == _Fail.locked)) {
+      ref.listen(chatControllerProvider.select((v) => v.isAwaitingReply), (
+        _,
+        awaiting,
+      ) {
+        if (awaiting && _phase == _Phase.failed && _fail == _Fail.locked) {
+          _sentElsewhere = true;
+          setState(() => _phase = _Phase.waiting);
+        } else if (!awaiting && _sentElsewhere) {
+          _sentElsewhere = false;
+          if (_phase == _Phase.waiting) _settle();
+        }
+      });
+    }
     final l = context.l10n;
     final body = switch (_phase) {
       _Phase.idle => Align(
@@ -490,7 +509,11 @@ class _FailCard extends StatelessWidget {
             ),
             if (fail == _Fail.locked) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
-              AdOrPremiumActions(watchAd: watchAd, onEarned: onEarned),
+              AdOrPremiumActions(
+                kind: AdKind.chat,
+                watchAd: watchAd,
+                onEarned: onEarned,
+              ),
             ],
             const SizedBox(height: ZadSpacing.sm),
             Row(

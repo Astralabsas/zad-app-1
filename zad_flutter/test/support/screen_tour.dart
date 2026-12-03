@@ -18,6 +18,7 @@ import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
@@ -356,8 +357,8 @@ class ScreenTour {
         ),
       );
 
-  /// The whole walk.
-  Future<void> run() async {
+  /// The whole walk; [familyOnly] skips to the family pages (widget test).
+  Future<void> run({bool familyOnly = false}) async {
     final root = harness.container(
       'user-1',
       extra: [
@@ -389,9 +390,15 @@ class ScreenTour {
     final previous = FlutterError.onError;
     FlutterError.onError = _onError;
     try {
-      await _welcome(container);
-      await _tabs(container);
-      await _pages();
+      if (familyOnly) {
+        await tester.pumpWidget(_app(container, const ZadShell()));
+        await _settle();
+        await _dismissOverlays();
+      } else {
+        await _welcome(container);
+        await _tabs(container);
+        await _pages();
+      }
       await _familyPages();
       _step = 'unmount';
       await tester.pumpWidget(const SizedBox());
@@ -657,9 +664,14 @@ class ScreenTour {
       await _home();
     }
 
+    // The chat card and the section tiles sit under the fold on a phone:
+    // built, but offstage until _tap scrolls to them.
     await onFamily(
       'family_chat',
-      find.byKey(const ValueKey<String>('family-chat-card')),
+      find.byKey(
+        const ValueKey<String>('family-chat-card'),
+        skipOffstage: false,
+      ),
     );
     await onFamily(
       'member_admin',
@@ -672,6 +684,16 @@ class ScreenTour {
       next: find.byKey(const ValueKey<String>('profile-tab-2')),
     );
     await onFamily('family_add', find.text('إضافة'));
-    await onFamily('family_members', find.text('الأعضاء'));
+    await onFamily(
+      'family_members',
+      find.descendant(
+        of: find.byType(FamilySectionTiles, skipOffstage: false),
+        matching: find.text(
+          zadL10nArabic.familyTabMembers,
+          skipOffstage: false,
+        ),
+        skipOffstage: false,
+      ),
+    );
   }
 }

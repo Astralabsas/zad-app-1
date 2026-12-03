@@ -16,6 +16,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
@@ -240,6 +241,7 @@ void main() {
         _app(
           const Scaffold(body: PantryView()),
           overrides: [
+            adsAllowedProvider.overrideWithValue(false),
             nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 25, 9)),
             accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
             pantry.pantryControllerProvider.overrideWith(

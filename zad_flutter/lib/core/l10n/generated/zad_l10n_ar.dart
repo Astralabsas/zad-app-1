@@ -2664,21 +2664,6 @@ class ZadL10nAr extends ZadL10n {
   String get introLogoLabel => 'شعار زاد';
 
   @override
-  String adWatchStep(String step) {
-    return 'شاهد إعلان — $step من ٣';
-  }
-
-  @override
-  String adThirdOpens(String attempts) {
-    return 'الإعلان ده بيكمّل التلاتة ويفتح $attempts';
-  }
-
-  @override
-  String adThreeForOne(String attempts, String seen) {
-    return 'كل ٣ إعلانات = $attempts — شفت $seen من ٣';
-  }
-
-  @override
   String get appointmentGuardTitle => 'قبل ما أسجّله:';
 
   @override
@@ -3652,23 +3637,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get shoppingBasketEmpty => 'السلة فاضية — ضيف اللي ناقصك';
-
-  @override
-  String adWatchFor(String reward) {
-    return 'شاهد إعلان وخد $reward';
-  }
-
-  @override
-  String get adLadderFirst =>
-      'الإعلان التاني بيزوّد سؤال صوتي، والتالت صورة كمان';
-
-  @override
-  String get adLadderSecond => 'الإعلان التالت بيدّي صورة كمان';
-
-  @override
-  String adLadderAfter(String messages) {
-    return 'كل إعلان بعد كده = $messages';
-  }
 
   @override
   String get rewardVoiceOne => 'سؤال صوتي';
@@ -6556,6 +6524,17 @@ class ZadL10nAr extends ZadL10n {
   String get settingsAdsUnavailable => 'مفيش اختيارات خصوصية متاحة دلوقتي';
 
   @override
+  String get crowdSharingTitle => 'شارك أسعارك في الأسعار المجمّعة';
+
+  @override
+  String get crowdSharingBody =>
+      'الأسعار اللي بتبلّغ عنها وأصناف قايمة شرايك بتدخل في أرخص الأسعار والترندات. الدوا والصحة مابيدخلوش أبداً. لو قفلته، بياناتك بتختفي من الأرقام المجمّعة من أول تحديث، ومابتتمسحش.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'مقدرناش نحفظ الاختيار ده دلوقتي. جرّب تاني لما يبقى فيه نت.';
+
+  @override
   String get settingsTermsTitle => 'الشروط والأحكام';
 
   @override
@@ -8040,6 +8019,12 @@ class ZadL10nAr extends ZadL10n {
   String storeChipLabel(String category) {
     return 'تسوق $category من متجرك';
   }
+
+  @override
+  String get kidsPlayWithZado => 'العب مع زادو';
+
+  @override
+  String get kidsChoreDone => 'خلّصتها';
 
   @override
   String get kidsSchoolToday => 'جدول المدرسة النهارده';
@@ -9998,6 +9983,32 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get sleepDiscloseBody =>
       'لو وافقت، موبايلك هيسجّل أوقات قفل وفتح الشاشة بالليل، وهو مقفول كمان، عشان زاد مايبعتش تنبيهات وإنت نايم. اللحظات دي بتفضل على موبايلك؛ اللي بيروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر تقفله في أي وقت وساعتها بيتمسح اللي اتعلّمه.';
+
+  @override
+  String get adSheetWatch => 'شاهد إعلان وكمّل';
+
+  @override
+  String get adSheetBody => 'إعلان واحد، وطلبك يتبعت لوحده من غير ما تعيده.';
+
+  @override
+  String get adSheetConfirming => 'بنأكد المكافأة، وبعدها نبعت طلبك…';
+
+  @override
+  String get adSheetLate => 'المكافأة لسه ما وصلتش لرصيدك.';
+
+  @override
+  String get adSheetCheckAgain => 'اتأكد تاني';
+
+  @override
+  String get adCardTitle => 'شاهد إعلان وخد محاولات';
+
+  @override
+  String adCardGives(String reward) {
+    return 'الإعلان ده بيدّيك $reward';
+  }
+
+  @override
+  String get adCardMore => 'شاهد أكتر، خد أكتر';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -10708,11 +10719,6 @@ class ZadL10nArSa extends ZadL10nAr {
   String get diagMomentSkipped => 'تأجلت أو انشالت (هدوء أو حد اليوم)';
 
   @override
-  String adThirdOpens(String attempts) {
-    return 'هالإعلان يكمّل الثلاثة ويفتح $attempts';
-  }
-
-  @override
   String get appointmentGuardAsk => 'تسجّله كذا ولا تغيّر الوقت؟';
 
   @override
@@ -10982,11 +10988,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get shoppingBasketEmpty => 'السلة فاضية — أضف اللي ناقصك';
-
-  @override
-  String adLadderAfter(String messages) {
-    return 'كل إعلان بعدها = $messages';
-  }
 
   @override
   String get tickerError =>
@@ -12655,6 +12656,17 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get settingsAdsUnavailable => 'ما فيه اختيارات خصوصية متاحة الحين';
+
+  @override
+  String get crowdSharingTitle => 'شارك أسعارك في الأسعار المجمّعة';
+
+  @override
+  String get crowdSharingBody =>
+      'الأسعار اللي تبلّغ عنها وأصناف قايمة تسوقك تدخل في أرخص الأسعار والترندات. الأدوية والصحة ما تدخل أبداً. إذا أوقفته، بياناتك تختفي من الأرقام المجمّعة من أول تحديث، وما تنحذف.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.';
 
   @override
   String get homeTodayTitle => 'اليوم في بيتك';
@@ -14478,4 +14490,27 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get sleepDiscloseBody =>
       'إذا وافقت، جوالك بيسجّل أوقات قفل وفتح الشاشة بالليل، حتى والتطبيق مقفل، عشان زاد ما يرسل تنبيهات وإنت نايم. هذي اللحظات تبقى في جوالك؛ اللي يروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر توقفه أي وقت وينمسح اللي تعلّمه.';
+
+  @override
+  String get adSheetBody => 'إعلان واحد، وطلبك يترسل لحاله بدون ما تعيده.';
+
+  @override
+  String get adSheetConfirming => 'نتأكد من المكافأة، وبعدها نرسل طلبك…';
+
+  @override
+  String get adSheetLate => 'المكافأة للحين ما وصلت لرصيدك.';
+
+  @override
+  String get adSheetCheckAgain => 'تأكد مرة ثانية';
+
+  @override
+  String get adCardTitle => 'شف إعلان وخذ محاولات';
+
+  @override
+  String adCardGives(String reward) {
+    return 'هالإعلان يعطيك $reward';
+  }
+
+  @override
+  String get adCardMore => 'شاهد أكثر، خذ أكثر';
 }

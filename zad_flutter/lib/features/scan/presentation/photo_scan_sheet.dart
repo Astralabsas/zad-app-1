@@ -7,6 +7,8 @@
 /// the count and the times in the same form they would have typed them into.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,8 +23,11 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/scan/application/photo_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -74,6 +79,16 @@ class PhotoScanSheet extends ConsumerWidget {
     });
 
     final isPantry = kind == PhotoKind.pantry;
+    // Out of attempts: the ad sheet opens by itself, and the same picture is
+    // read again once the reward is in.
+    ref.listen(photoScanControllerProvider.select((v) => v.error), (_, error) {
+      final controller = ref.read(photoScanControllerProvider.notifier);
+      if (controller.retriedAfterAd) return;
+      if (!(serverRefusal(error)?.outOfAttempts ?? false)) return;
+      unawaited(
+        offerAdThenRetry(context, AdKind.scan, controller.retryRefused),
+      );
+    });
     // The balance or the pace, said as the server said it (meter.ts).
     final refusal = serverRefusal(view.error);
     return Padding(
@@ -108,7 +123,25 @@ class PhotoScanSheet extends ConsumerWidget {
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
-                const AdOrPremiumActions(),
+                AdOrPremiumActions(
+                  kind: AdKind.scan,
+                  onEarned: () {
+                    final controller = ref.read(
+                      photoScanControllerProvider.notifier,
+                    );
+                    final container = ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    );
+                    unawaited(
+                      retryStateAfterAd(
+                        run: controller.retryRefused,
+                        error: () =>
+                            container.read(photoScanControllerProvider).error,
+                      ),
+                    );
+                  },
+                ),
               ],
             ],
           ),

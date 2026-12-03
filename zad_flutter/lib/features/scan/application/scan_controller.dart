@@ -237,6 +237,25 @@ class ScanController extends Notifier<ScanView> {
   Future<void> scan(ReceiptImageSource source) =>
       _read(() => ref.read(receiptCameraProvider).capture(source));
 
+  /// The picture whose reading failed, kept so an ad can pay for it without
+  /// a second shot.
+  ({Uint8List image, String mimeType})? _failed;
+
+  /// Whether the reading on screen was already sent again after an ad.
+  bool get retriedAfterAd => _retried;
+  bool _retried = false;
+
+  /// Reads the picture that failed again; nothing without one.
+  Future<void> retryRefused() async {
+    final failed = _failed;
+    if (failed == null || state.stage != ScanStage.failed) return;
+    await _read(
+      () async => failed.image,
+      mimeType: failed.mimeType,
+      afterAd: true,
+    );
+  }
+
   /// Has a picture that is already here read — one shared to Zad from
   /// another app (ZAD_PLAN ٣.٣).
   Future<void> scanImage(Uint8List image, {String mimeType = 'image/jpeg'}) =>
@@ -245,8 +264,11 @@ class ScanController extends Notifier<ScanView> {
   Future<void> _read(
     Future<Uint8List?> Function() take, {
     String mimeType = 'image/jpeg',
+    bool afterAd = false,
   }) async {
     if (!ref.mounted || state.isWorking) return;
+    _failed = null;
+    _retried = afterAd;
 
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) {
@@ -259,8 +281,9 @@ class ScanController extends Notifier<ScanView> {
 
     state = const ScanView(stage: ScanStage.working);
 
+    Uint8List? image;
     try {
-      final image = await take();
+      image = await take();
       if (!ref.mounted) return;
       // Backed out of the picker. Not a failure and not worth a message —
       // the screen goes back to where it was.
@@ -284,6 +307,7 @@ class ScanController extends Notifier<ScanView> {
       );
     } on Object catch (error) {
       if (!ref.mounted) return;
+      if (image != null) _failed = (image: image, mimeType: mimeType);
       state = ScanView(stage: ScanStage.failed, error: error);
     }
   }

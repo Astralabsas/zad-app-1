@@ -1,5 +1,5 @@
-/// The two ways to get more of Zad, side by side (owner 1/12): «شاهد إعلان
-/// وخد محاولة» ([WatchAdButton]) and «اشترك بريميوم». Every place an AI
+/// The two ways to get more of Zad (owner 1/12): the rewarded-ad card
+/// ([WatchAdButton]) with «اشترك بريميوم» under it. Every place an AI
 /// request runs out of attempts uses this one widget.
 ///
 /// The ad plays on the customer's tap only; [WatchAdButton] hides itself for
@@ -19,6 +19,7 @@ import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 /// The pair.
 class AdOrPremiumActions extends ConsumerWidget {
@@ -30,8 +31,12 @@ class AdOrPremiumActions extends ConsumerWidget {
     this.paidLabel,
     this.premiumKey = 'ad-or-premium-subscribe',
     this.onPremium,
+    this.kind,
     super.key,
   });
+
+  /// Passed to [WatchAdButton.kind]: what ran out here.
+  final AdKind? kind;
 
   /// Passed to [WatchAdButton.onEarned].
   final VoidCallback? onEarned;
@@ -84,6 +89,6 @@ class AdOrPremiumActions extends ConsumerWidget {
             ),
           );
     if (!watchAd) return premium ?? const SizedBox.shrink();
-    return WatchAdButton(onEarned: onEarned, beside: premium);
+    return WatchAdButton(onEarned: onEarned, beside: premium, kind: kind);
   }
 }
