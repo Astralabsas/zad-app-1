@@ -41,7 +41,7 @@ AM account management.
 | Other financial info (income, debts, bills, balances, bank names, card last 4) | Yes | No (see rule) | Optional | AF, PE | tables `zad_transactions`, `zad_debts`, `zad_obligations`, `zad_transaction_proposals`; `supabase/functions/zad-brain/notificationIngest.ts` |
 | Health info (medicines, doses, medical appointments) | Yes | No (see rule); visible to family adults unless private | Optional | AF | tables `zad_pharmacy_items`, `zad_pharmacy_doses`, `zad_dose_log`; `supabase/migrations/20261128190000_visibility_matrix.sql` |
 | Health/fitness: sleep window | Yes (bed and wake time) | No | Optional, off by default | AF | `zad_flutter/lib/shared/sleep/application/sleep_sync.dart` |
-| SMS or MMS / Other messages (bank notification title and text, read through notification access) | Yes **[U]**: choose the category; no SMS permission is used | No (see rule) | Optional | AF | `zad_flutter/packages/zad_bank_listener/`, `supabase/functions/zad-brain/notificationIngest.ts`, `supabase/functions/zad-brain/redact.ts` |
+| SMS or MMS / Other messages (title and text of bank, amount-carrying, shopping-offer and appointment / government / result / parcel notifications, read through notification access; a masked copy is kept until account deletion) | Yes **[U]**: choose the category; no SMS permission is used | No (see rule) | Optional | AF | `zad_flutter/packages/zad_bank_listener/`, `supabase/functions/zad-brain/notificationIngest.ts`, `supabase/functions/zad-brain/redact.ts` |
 | Other in-app messages (family chat, assistant chat) | Yes | No | Optional | AF, PE | table `chat_messages`, `supabase/functions/zad-brain/index.ts` |
 | Photos | Yes (receipts, pantry, medicine boxes, documents, avatar, chat images) | No (see rule) | Optional | AF | `supabase/functions/zad-core-intelligence/index.ts` (`analyze_*`), `zad_flutter/lib/shared/profile/application/profile_controller.dart` |
 | Voice or sound recordings | Yes (push-to-talk) **[U]**: whether audio is kept anywhere | No | Optional | AF | `zad_flutter/pubspec.yaml` (`record`), `supabase/functions/zad-core-intelligence/index.ts` |
@@ -56,18 +56,31 @@ AM account management.
 | Crash logs, diagnostics | Yes (Sentry, only if a DSN is built in; no PII, no screenshots) | No | Required | AN | `zad_flutter/lib/app/bootstrap.dart` |
 | Device or other IDs (FCM token, advertising ID) | Yes | Yes (advertising ID, AdMob) | Required (no ads on paid and child accounts) | AF, AD, FR | `zad_flutter/pubspec.yaml` (`firebase_messaging`, `google_mobile_ads`), `zad_flutter/lib/shared/ads/` |
 
-## Not removed automatically by account deletion
+## Kept after account deletion
 
-Found by comparing `zad_purge_due_accounts` with the live foreign keys (SELECT only, 2026-12-03):
-`zad_user_budget`, `zad_energy_ledger`, `zad_bandit_state`, `zad_bandit_shown`, `zad_goal_offers`,
-`zad_support_access_log`, `family_groups.created_by`; `price_index`, `sinking_funds`, `seasonal_events`
-keep rows with the user set to null; files in the `avatars` and `family-chat` storage buckets;
-`zad_deletion_audit` and `zad_account_deletions` by design. No account had been purged yet on that date,
-so the purge has not been observed end to end **[U]**.
+Since `supabase/migrations/20261203080000_account_purge_complete.sql` (#931) the purge removes the budget row,
+bandit / energy / goal-offer rows, support-access log, trash and (through `account-storage-purge`) the user's
+files in `avatars` and `family-chat`. Kept by design (`supabase/functions/_schema/account_purge_test.ts`):
+data the family still shares, `price_index` rows with the user set to null, `zad_deletion_audit` and
+`zad_account_deletions`. The purge has not been observed end to end on production **[U]**.
 
-## Other Play declarations
+## Other Play declarations (owner, Play Console > App content)
 
-- Background location needs its own Play Console declaration and a video showing the in-app disclosure
-  (`zad_flutter/lib/shared/places/presentation/location_disclosure.dart`).
-- Health apps declaration: medicines and dose reminders **[U]** (owner to file).
-- Financial features declaration **[U]** (owner to file).
+Option names read from Google's help pages on 2026-12-03.
+
+- **Health apps declaration** (support.google.com/googleplay/android-developer/answer/14738291): tick
+  *Medication and Treatment Management* (medicines, dose reminders), *Healthcare Services and Management*
+  **[U]** (medical appointments) and *Sleep Management* (opt-in sleep window). Not a medical device.
+  Nutrition / Emergency categories (recipes, emergency card, SOS) are the owner's call **[U]**.
+- **Health disclaimer**: non-device health apps must say so in the store description and remind users to
+  consult a healthcare professional (answer/16679511). Both are in `docs/agent/PLAY_STORE_LISTING.md`.
+- **Financial features declaration** (answer/13849271), required from every developer: Zad lends nothing,
+  moves no money and holds none. It tracks spending and answers money questions, so the closest option is
+  *Financial advice* or *Other* **[U]** (owner's call; do not tick loan, wallet or banking options).
+- **Background location** (answer/9799150): declare one feature only, with a video of 30 seconds or less
+  showing the in-app disclosure and the system prompt. See `docs/agent/PLAY_CONSOLE_BACKGROUND_LOCATION.md`.
+- **Account deletion URL** (answer/13327111): `https://astralabshq.vercel.app/delete-account.html`. It
+  must load before it is submitted (it answered 404 on 2026-12-03).
+- **Advertising ID**: declare yes (AdMob). **Ads**: yes.
+- **Target audience**: the policy says 18+. Parents can add child member accounts, so choosing the audience
+  is a legal call for the owner **[U]** (Families policy applies if any child age group is ticked).

@@ -82,7 +82,21 @@ void main() {
 
     await tap(find.text('افتح معلومات التطبيق').first);
     expect(listener.detailsOpened, 1);
+    // The disclosure comes first: a no opens nothing, a yes opens the page.
+    Future<void> answer(Finder button) async {
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: find.byType(AlertDialog), matching: button),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
     await tap(find.text('افتح الإذن').first);
+    await answer(find.byType(TextButton));
+    expect(listener.permissionOpened, 0);
+    await tap(find.text('افتح الإذن').first);
+    await answer(find.byType(FilledButton));
     expect(listener.permissionOpened, 1);
   });
 

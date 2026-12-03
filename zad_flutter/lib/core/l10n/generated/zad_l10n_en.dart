@@ -7772,7 +7772,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get permBankWhy =>
-      'Zad reads the notifications bank and payment messages arrive in, to record purchases for you, and keeps only the ones that look like a transaction.';
+      'Zad reads bank and payment notifications to record purchases for you. Before you turn it on you will see exactly what is read and who receives it.';
 
   @override
   String get permBatteryTitle => 'Background work';
@@ -10045,6 +10045,17 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyLinksFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get bankDiscloseTitle => 'Zad needs to read your notifications';
+
+  @override
+  String get bankDiscloseBody =>
+      '\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. Zad checks them on the phone to record your spending and remind you of what concerns you.\n\nSent to Zad\'s server (title and text): bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept until you delete your account.\n\nWho receives it: Zad\'s server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone\'s settings at any time.';
+
+  @override
+  String get pharmacyNotMedical =>
+      'Zad is a household organiser, not a medical device: it does not diagnose, treat, cure or prevent any condition. Ask your doctor or pharmacist before any decision about medicine.';
 
   @override
   String get locationDiscloseTitle => 'Zad needs your location';

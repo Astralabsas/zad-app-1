@@ -12881,7 +12881,7 @@ abstract class ZadL10n {
   /// No description provided for @permBankWhy.
   ///
   /// In ar, this message translates to:
-  /// **'زاد بيقرا الإشعارات اللي بتوصلك من البنك ورسايل الدفع عشان يسجّل المشتريات عنك، وبيحتفظ بس بالإشعارات اللي شكلها معاملة.'**
+  /// **'زاد بيقرا إشعارات البنك والدفع عشان يسجّل المشتريات عنك. قبل ما تفعّله هتشوف بالظبط إيه اللي بيتقرا ومين بيوصله.'**
   String get permBankWhy;
 
   /// No description provided for @permBatteryTitle.
@@ -16481,6 +16481,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتمتش. جرّبوا تاني.'**
   String get familyLinksFailed;
+
+  /// No description provided for @bankDiscloseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد محتاج يقرا إشعاراتك'**
+  String get bankDiscloseTitle;
+
+  /// No description provided for @bankDiscloseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن «قراءة الإشعارات» بيخلي زاد يشوف إشعارات موبايلك كلها، حتى والتطبيق مقفول. زاد بيفحصها على الموبايل عشان يسجّل مصروفك ويفكّرك باللي يخصك.\n\nاللي بيتبعت لسيرفر زاد (العنوان والنص): إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسايل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والمصالح الحكومية والنتايج (ومنها نتايج التحاليل) والشحنات. وبتتحفظ منه نسخة متغطي فيها أرقام الحسابات والكروت لحد ما تمسح حسابك.\n\nمين بيوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. مش بنبيعه ولا بنستخدمه في الإعلانات. أكواد التأكيد (OTP) بيتجاهلها.\n\nتقدر تقفل الإذن من إعدادات الموبايل في أي وقت.'**
+  String get bankDiscloseBody;
+
+  /// No description provided for @pharmacyNotMedical.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد منظّم للبيت، مش جهاز طبي: ما بيشخّصش ولا بيعالج ولا بيمنع أي مرض. اسأل الدكتور أو الصيدلي قبل أي قرار يخص الدوا.'**
+  String get pharmacyNotMedical;
 
   /// No description provided for @locationDiscloseTitle.
   ///

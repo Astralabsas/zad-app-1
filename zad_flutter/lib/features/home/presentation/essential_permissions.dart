@@ -21,6 +21,7 @@ import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -86,8 +87,9 @@ Future<T?> _try<T>(Future<T> Function() read) async {
 }
 
 /// Asks for one permission; the system dialog (or settings page) only opens
-/// from here, after the explanation the customer just read. Location also
-/// takes its own disclosure with a yes or no; a no asks nothing.
+/// from here, after the explanation the customer just read. Location and
+/// notification access also take their own disclosure with a yes or no; a no
+/// asks nothing.
 Future<void> requestEssential(
   BuildContext context,
   WidgetRef ref,
@@ -97,7 +99,9 @@ Future<void> requestEssential(
     case EssentialPermission.notifications:
       await ref.read(enableNotificationsProvider)();
     case EssentialPermission.bankReading:
-      await ref.read(bankAccessControllerProvider.notifier).openSettings();
+      final bank = ref.read(bankAccessControllerProvider.notifier);
+      if (!await discloseBankReading(context)) return;
+      await bank.openSettings();
     case EssentialPermission.battery:
       await ref.read(batteryExemptionRequestProvider)();
     case EssentialPermission.locationAlways:

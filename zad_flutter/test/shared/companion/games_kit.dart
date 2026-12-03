@@ -138,6 +138,7 @@ class GamesWorld {
         petClockProvider.overrideWithValue(() => now),
         accountTimeZoneProvider.overrideWithValue(zone),
         kidsModeActiveProvider.overrideWithValue(kids),
+        isChildRoleProvider.overrideWithValue(kids),
         attemptsBalanceProvider.overrideWith((ref) async => null),
         rewardedAdsProvider.overrideWithValue(ads),
         gameRewardRepositoryProvider.overrideWithValue(

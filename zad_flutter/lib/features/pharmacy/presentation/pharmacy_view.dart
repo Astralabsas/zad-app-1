@@ -13,7 +13,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_tasks_strip.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_family.dart';
@@ -170,6 +172,13 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                   const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
                 ],
+                // Play's health policy: not a medical device, ask a doctor.
+                const SizedBox(height: ZadSpacing.md),
+                Text(
+                  l.pharmacyNotMedical,
+                  textAlign: TextAlign.center,
+                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+                ),
               ],
             ),
           ),
