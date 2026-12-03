@@ -60,6 +60,21 @@ class _Staples implements StaplesRemote {
   final List<String> judged = <String>[];
   List<MutedStaple> muted = <MutedStaple>[];
 
+  List<TwinTrait> traits = <TwinTrait>[];
+  List<MutedTrait> mutedTraits = <MutedTrait>[];
+
+  @override
+  Future<List<TwinTrait>> fetchTraits() async {
+    if (broken) throw Exception('offline');
+    return traits;
+  }
+
+  @override
+  Future<List<MutedTrait>> fetchMutedTraits() async {
+    if (broken) throw Exception('offline');
+    return mutedTraits;
+  }
+
   @override
   Future<List<MutedStaple>> fetchMuted() async {
     if (broken) throw Exception('offline');
@@ -84,6 +99,10 @@ class _Staples implements StaplesRemote {
   Future<void> judge(String id, {required bool right}) async {
     if (refuse) throw Exception('refused');
     judged.add('$id:${right ? 'right' : 'wrong'}');
+    if (traits.any((t) => t.id == id)) {
+      if (!right) traits = <TwinTrait>[];
+      return;
+    }
     staples = <Staple>[
       for (final s in staples)
         if (s.id != id) s else if (right) _milk(confirmed: true),
@@ -108,6 +127,16 @@ MutedStaple _mutedMilk() => MutedStaple(
   id: 't1',
   item: 'لبن',
   until: DateTime.utc(2026, 11, 2, 22, 30),
+);
+
+TwinTrait _trait(String kind, Map<String, dynamic> value) => TwinTrait(
+  id: 'x-$kind',
+  kind: kind,
+  value: value,
+  evidence: 4,
+  windowDays: 90,
+  lastSeen: DateTime(2026, 9, 28),
+  confidencePct: 60,
 );
 
 const _note = MemoryNote(
@@ -490,6 +519,114 @@ void main() {
     staples = _Staples()..broken = true;
     await tester.pumpWidget(const SizedBox());
     await pumpStaples(tester);
-    expect(find.text('ماقدرتش أقرا العادات دلوقتي.'), findsOneWidget);
+    // Both cards: the staples and the other traits.
+    expect(find.text('ماقدرتش أقرا العادات دلوقتي.'), findsNWidgets(2));
+  });
+
+  Future<void> pumpTraits(WidgetTester tester) async {
+    await pump(tester, const MemorySnapshot());
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('حاجات تانية لاحظها زاد'), 200);
+  }
+
+  testWidgets('every kind of trait is said with why', (tester) async {
+    staples.traits = <TwinTrait>[
+      _trait('consumption', <String, dynamic>{
+        'item': 'لبن',
+        'per_week': 3.5,
+        'unit': 'لتر',
+        'from': 'use',
+      }),
+      _trait('consumption', <String, dynamic>{
+        'item': 'رز',
+        'per_week': 1,
+        'unit': null,
+        'from': 'repurchase',
+      }),
+      _trait('weekly_rhythm', <String, dynamic>{
+        'weekday': 5,
+        'days_total': 11,
+      }),
+      _trait('season_rhythm', <String, dynamic>{
+        'season': 'summer',
+        'extra_pct': 40,
+      }),
+      _trait('commitment', <String, dynamic>{'name': 'النت', 'amount': 300}),
+      _trait('transport', <String, dynamic>{'mode': 'ride', 'per_month': 5}),
+    ];
+    // Taller than a phone: six findings, all on one page.
+    tester.view
+      ..physicalSize = const Size(1080, 8000)
+      ..devicePixelRatio = 2;
+    await pumpTraits(tester);
+    for (final line in <String>[
+      'لبن: بيخلص منه حوالي 3.5 لتر في الأسبوع',
+      'رز: بيخلص منه حوالي 1 في الأسبوع',
+      'شرا البيت بيتكرر يوم الجمعة',
+      'صرف البقالة بيزيد حوالي 40٪ في الصيف',
+      'دفعة شهرية متكررة: النت، حوالي 300 EGP',
+      'بتدفع لتاكسي أو تطبيق عربيات (حوالي 5 في الشهر)',
+    ]) {
+      expect(find.text(line), findsOneWidget, reason: line);
+    }
+    for (final why in <String>[
+      '4 مرات الكمية قلّت في المخزن',
+      'تقدير من 4 مرات شرا ورا بعض',
+      '4 من 11 أيام شرا كانت في اليوم ده',
+      '4 سنين الموسم ده كان أعلى من المعتاد',
+      '4 دفعات بينها شهر تقريباً',
+      '4 أيام اتسجل فيها الصرف ده',
+    ]) {
+      expect(find.textContaining('ليه: $why'), findsOneWidget, reason: why);
+    }
+    expect(find.text('صح'), findsNWidgets(6));
+    expect(find.text('غلط'), findsNWidgets(6));
+  });
+
+  testWidgets('a trait takes "wrong" like a staple, and can be brought back', (
+    tester,
+  ) async {
+    staples
+      ..traits = <TwinTrait>[
+        _trait('transport', <String, dynamic>{'mode': 'fuel', 'per_month': 3}),
+      ]
+      ..mutedTraits = <MutedTrait>[
+        MutedTrait(
+          id: 'm1',
+          kind: 'commitment',
+          value: const <String, dynamic>{'name': 'الجيم', 'amount': 200},
+          until: DateTime.utc(2026, 11, 2, 22, 30),
+        ),
+      ];
+    await pumpTraits(tester);
+    expect(
+      find.text(
+        'دفعة شهرية متكررة: الجيم، حوالي 200 EGP: ممكن ترجع تظهر من 3 نوفمبر',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('غلط'));
+    await tester.tap(find.text('غلط'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('هنخبّيها ٣٠ يوم. بعدها'),
+      findsOneWidget,
+      reason: 'no word about suggesting an item',
+    );
+    await tester.tap(find.text('أيوه، غلط'));
+    await tester.pumpAndSettle();
+    expect(staples.judged, <String>['x-transport:wrong']);
+    expect(find.textContaining('بتدفع بنزين'), findsNothing);
+
+    await tester.ensureVisible(find.text('رجّعها'));
+    await tester.tap(find.text('رجّعها'));
+    await tester.pumpAndSettle();
+    expect(staples.judged.last, 'm1:clear');
+  });
+
+  testWidgets('no other traits yet says so', (tester) async {
+    await pumpTraits(tester);
+    expect(find.text('لسه مفيش دليل كفاية.'), findsOneWidget);
   });
 }

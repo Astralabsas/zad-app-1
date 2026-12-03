@@ -9989,6 +9989,91 @@ class ZadL10nAr extends ZadL10n {
   String get staplesNotSaved => 'ماتسجلتش. جرّب تاني.';
 
   @override
+  String get twinTitle => 'حاجات تانية لاحظها زاد';
+
+  @override
+  String get twinBody =>
+      'من اللي متسجل عندك بس، والثقة بتقل لو العادة اتغيّرت.';
+
+  @override
+  String get twinEmpty => 'لسه مفيش دليل كفاية.';
+
+  @override
+  String twinConsumption(String item, String amount) {
+    return '$item: بيخلص منه حوالي $amount في الأسبوع';
+  }
+
+  @override
+  String twinWeekly(String day) {
+    return 'شرا البيت بيتكرر يوم $day';
+  }
+
+  @override
+  String twinSeason(String season, int percent) {
+    String _temp0 = intl.Intl.selectLogic(season, {
+      'winter': 'الشتا',
+      'spring': 'الربيع',
+      'summer': 'الصيف',
+      'other': 'الخريف',
+    });
+    return 'صرف البقالة بيزيد حوالي $percent٪ في $_temp0';
+  }
+
+  @override
+  String twinCommitment(String name, String amount) {
+    return 'دفعة شهرية متكررة: $name، حوالي $amount';
+  }
+
+  @override
+  String twinTransport(String mode, int count) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'fuel': 'بتدفع بنزين',
+      'ride': 'بتدفع لتاكسي أو تطبيق عربيات',
+      'other': 'بتدفع مواصلات عامة',
+    });
+    return '$_temp0 (حوالي $count في الشهر)';
+  }
+
+  @override
+  String twinWhy(String evidence, int window, String date, int confidence) {
+    return 'ليه: $evidence في آخر $window يوم، وآخر مرة $date. ثقة زاد $confidence٪';
+  }
+
+  @override
+  String twinEvidenceUse(int count) {
+    return '$count مرات الكمية قلّت في المخزن';
+  }
+
+  @override
+  String twinEvidenceRepurchase(int count) {
+    return 'تقدير من $count مرات شرا ورا بعض';
+  }
+
+  @override
+  String twinEvidenceWeekly(int count, int total) {
+    return '$count من $total أيام شرا كانت في اليوم ده';
+  }
+
+  @override
+  String twinEvidenceSeason(int count) {
+    return '$count سنين الموسم ده كان أعلى من المعتاد';
+  }
+
+  @override
+  String twinEvidenceCommitment(int count) {
+    return '$count دفعات بينها شهر تقريباً';
+  }
+
+  @override
+  String twinEvidenceTransport(int count) {
+    return '$count أيام اتسجل فيها الصرف ده';
+  }
+
+  @override
+  String get twinWrongBody =>
+      'هنخبّيها ٣٠ يوم. بعدها ممكن تظهر تاني، وتقدر ترجّعها في أي وقت.';
+
+  @override
   String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';
 
   @override
@@ -14509,6 +14594,70 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get staplesRestored => 'رجعتها';
+
+  @override
+  String get twinTitle => 'أشياء ثانية لاحظها زاد';
+
+  @override
+  String get twinBody => 'من اللي مسجل عندك بس، والثقة تقل إذا تغيرت العادة.';
+
+  @override
+  String get twinEmpty => 'للحين ما فيه دليل كافي.';
+
+  @override
+  String twinConsumption(String item, String amount) {
+    return '$item: يخلص منه تقريباً $amount في الأسبوع';
+  }
+
+  @override
+  String twinWeekly(String day) {
+    return 'شراء البيت يتكرر يوم $day';
+  }
+
+  @override
+  String twinSeason(String season, int percent) {
+    String _temp0 = intl.Intl.selectLogic(season, {
+      'winter': 'الشتاء',
+      'spring': 'الربيع',
+      'summer': 'الصيف',
+      'other': 'الخريف',
+    });
+    return 'مصروف البقالة يزيد تقريباً $percent٪ في $_temp0';
+  }
+
+  @override
+  String twinTransport(String mode, int count) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'fuel': 'تدفع بنزين',
+      'ride': 'تدفع لتاكسي أو تطبيق توصيل ركاب',
+      'other': 'تدفع مواصلات عامة',
+    });
+    return '$_temp0 (تقريباً $count في الشهر)';
+  }
+
+  @override
+  String twinEvidenceUse(int count) {
+    return '$count مرات نقصت فيها الكمية بالمخزون';
+  }
+
+  @override
+  String twinEvidenceWeekly(int count, int total) {
+    return '$count من $total أيام تسوّق كانت بهاليوم';
+  }
+
+  @override
+  String twinEvidenceSeason(int count) {
+    return '$count سنين كان هالموسم فيها أعلى من المعتاد';
+  }
+
+  @override
+  String twinEvidenceTransport(int count) {
+    return '$count أيام تسجّل فيها هالمصروف';
+  }
+
+  @override
+  String get twinWrongBody =>
+      'بنخفيها ٣٠ يوم. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.';
 
   @override
   String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';

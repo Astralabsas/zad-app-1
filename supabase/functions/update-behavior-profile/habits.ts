@@ -75,7 +75,7 @@ export interface ShoppingRhythm {
   shopping_days: number;
 }
 
-const GROCERY = /بقال|سوبر|ماركت|هايبر|خضار|فاكه|لحوم|البان|مخبز|grocery|supermarket/i;
+export const GROCERY = /بقال|سوبر|ماركت|هايبر|خضار|فاكه|لحوم|البان|مخبز|grocery|supermarket/i;
 
 /** مشاوير الشرا: مصروف في فئة أكل/بقالة، أو في محل من المحلات المفضلة لو مفيش فئة. */
 export function shoppingRhythm(txns: readonly HabitTxn[], tz: string): ShoppingRhythm {

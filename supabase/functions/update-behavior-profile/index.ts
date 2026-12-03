@@ -5,10 +5,26 @@ import { observedWeeks } from "./profileMath.ts";
 import { favoriteStores, householdRhythm, itemCycles, loadFactCycles, shoppingRhythm } from "./habits.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem } from "../_shared/restockCycle.ts";
 import { STAPLE_WINDOW_DAYS, stapleTraits } from "./staples.ts";
+import { behaviourTraits, CONSUMPTION_WINDOW_DAYS, type Reading, SEASON_WINDOW_DAYS, type TwinTxn } from "./traits.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+/** معاملات E33-2 (لحد ٥ صفحات، PostgREST بيقف عند ١٠٠٠ صف). null = القراية فشلت. */
+async function twinHistory(userId: string): Promise<TwinTxn[] | null> {
+  const since = new Date(Date.now() - SEASON_WINDOW_DAYS * 86_400_000).toISOString();
+  const out: TwinTxn[] = [];
+  for (let from = 0; from < 5000; from += 1000) {
+    const { data, error } = await supabase.from("zad_transactions")
+      .select("created_at,amount,category,merchant_name,title,is_expense,txn_kind")
+      .eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: false }).range(from, from + 999);
+    if (error) return null;
+    out.push(...(data ?? []) as TwinTxn[]);
+    if ((data ?? []).length < 1000) break;
+  }
+  return out;
+}
 
 Deno.serve(async (req: Request) => {
   // verify_jwt = false والدالة شغالة بمفتاح الخدمة على كل العملاء — من غير الحارس ده أي
@@ -97,7 +113,7 @@ Deno.serve(async (req: Request) => {
         : { data: [] as Array<{ user_id: string }> };
       const homeUsers = [...new Set([userId, ...((members ?? []) as Array<{ user_id: string | null }>).map((m) => m.user_id).filter((x): x is string => !!x)])];
       const [{ data: pantry, error: pantryError }, { data: obs, error: obsError }] = await Promise.all([
-        supabase.from("zad_inventory").select("item_name,quantity,low_stock_threshold,category,restock_mode,restock_cycle_days,created_at")
+        supabase.from("zad_inventory").select("item_name,quantity,unit,low_stock_threshold,category,restock_mode,restock_cycle_days,created_at")
           .or(familyId ? `user_id.eq.${userId},family_id.eq.${familyId}` : `user_id.eq.${userId}`).limit(300),
         supabase.from("zad_inventory_observations").select("item_name,observed_at")
           .in("user_id", homeUsers).in("source", [...PURCHASE_SOURCES])
@@ -130,14 +146,35 @@ Deno.serve(async (req: Request) => {
         continue;
       }
       // E33-1: السلع الأساسية للبيت (zad_household_twin). قراية فشلت = مانلمسش السمات: فاضي مش معناه «مفيش دليل».
-      if (!pantryError && !obsError) {
-        const { error: twinError } = await supabase.rpc("zad_twin_write_staples", {
-          p_user: userId,
-          p_rows: stapleTraits(obs ?? [], pantry ?? []),
-        });
+      const staples = !pantryError && !obsError ? stapleTraits(obs ?? [], pantry ?? []) : null;
+      if (staples) {
+        const { error: twinError } = await supabase.rpc("zad_twin_write_staples", { p_user: userId, p_rows: staples });
         if (twinError) {
           console.error(`[BehaviorProfile] twin write failed for ${userId}: ${twinError.message}`);
           errors.push({ user_id: userId, message: twinError.message });
+        }
+      }
+      // E33-2: باقي السمات (traits.ts). الاستهلاك محتاج كل القرايات، مش الشرا بس.
+      const { data: readings, error: readingsError } = await supabase.from("zad_inventory_observations")
+        .select("user_id,item_name,qty,observed_at,source").in("user_id", homeUsers)
+        .gte("observed_at", new Date(Date.now() - CONSUMPTION_WINDOW_DAYS * 86_400_000).toISOString())
+        .order("observed_at", { ascending: false }).limit(1000);
+      const behaviour = behaviourTraits({
+        txns: await twinHistory(userId),
+        purchases: obsError ? null : obs ?? [],
+        readings: readingsError ? null : (readings ?? []) as Reading[],
+        pantry: pantryError ? null : pantry ?? [],
+        staples,
+      }, tz);
+      if (behaviour.kinds.length) {
+        const { error: traitsError } = await supabase.rpc("zad_twin_write_traits", {
+          p_user: userId,
+          p_traits: behaviour.kinds,
+          p_rows: behaviour.rows,
+        });
+        if (traitsError) {
+          console.error(`[BehaviorProfile] traits write failed for ${userId}: ${traitsError.message}`);
+          errors.push({ user_id: userId, message: traitsError.message });
         }
       }
       successCount++;

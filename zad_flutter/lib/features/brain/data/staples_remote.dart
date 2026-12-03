@@ -87,13 +87,106 @@ class MutedStaple {
   final DateTime until;
 }
 
-/// Reads the staples and records a verdict.
+/// E33-2: one other thing the server derived about the household
+/// (`zad_my_traits`): how fast a staple runs out, a shopping day, a season, a
+/// monthly payment or how they pay to get around.
+@immutable
+class TwinTrait {
+  /// Creates one.
+  const new({
+    required this.id,
+    required this.kind,
+    required this.value,
+    required this.evidence,
+    required this.windowDays,
+    required this.lastSeen,
+    required this.confidencePct,
+    this.confirmed = false,
+  });
+
+  /// Reads a `zad_my_traits` row.
+  factory fromJson(Map<String, dynamic> j) => TwinTrait(
+    id: j['id'] as String,
+    kind: j['trait'] as String,
+    value: Map<String, dynamic>.from(j['value'] as Map),
+    evidence: (j['evidence_count'] as num).toInt(),
+    windowDays: (j['window_days'] as num).toInt(),
+    lastSeen: DateTime.parse(j['last_seen'] as String),
+    confidencePct: (j['confidence_pct'] as num).toInt(),
+    confirmed: j['verdict'] == 'right',
+  );
+
+  /// The trait row.
+  final String id;
+
+  /// `consumption`, `weekly_rhythm`, `season_rhythm`, `commitment` or
+  /// `transport`.
+  final String kind;
+
+  /// What was found, as the server wrote it.
+  final Map<String, dynamic> value;
+
+  /// How many observations stand behind it.
+  final int evidence;
+
+  /// The days looked back over.
+  final int windowDays;
+
+  /// The last day it was seen.
+  final DateTime lastSeen;
+
+  /// How sure the server is today.
+  final int confidencePct;
+
+  /// The customer said "right".
+  final bool confirmed;
+}
+
+/// A trait the customer called wrong, hidden until [until].
+@immutable
+class MutedTrait {
+  /// Creates one.
+  const new({
+    required this.id,
+    required this.kind,
+    required this.value,
+    required this.until,
+  });
+
+  /// Reads a `zad_my_muted_traits` row.
+  factory fromJson(Map<String, dynamic> j) => MutedTrait(
+    id: j['id'] as String,
+    kind: j['trait'] as String,
+    value: Map<String, dynamic>.from(j['value'] as Map),
+    until: DateTime.parse(j['muted_until'] as String),
+  );
+
+  /// The trait row.
+  final String id;
+
+  /// As [TwinTrait.kind].
+  final String kind;
+
+  /// As [TwinTrait.value].
+  final Map<String, dynamic> value;
+
+  /// When it may show again.
+  final DateTime until;
+}
+
+/// Reads the staples and traits, and records a verdict.
 abstract interface class StaplesRemote {
   /// The staples, surest first.
   Future<List<Staple>> fetch();
 
   /// The muted ones, the next to return first.
   Future<List<MutedStaple>> fetchMuted();
+
+  /// The other traits, by kind then surest first.
+  Future<List<TwinTrait>> fetchTraits();
+
+  /// The muted ones, the next to return first.
+  Future<List<MutedTrait>> fetchMutedTraits();
 
   /// "Right" or "wrong" on one. "Wrong" mutes it for a while. Throws when not
   /// saved.
@@ -128,6 +221,27 @@ class SupabaseStaplesRemote implements StaplesRemote {
         .order('muted_until', ascending: true)
         .limit(40);
     return <MutedStaple>[for (final r in rows) MutedStaple.fromJson(r)];
+  }
+
+  @override
+  Future<List<TwinTrait>> fetchTraits() async {
+    final rows = await _client
+        .from('zad_my_traits')
+        .select()
+        .order('trait', ascending: true)
+        .order('confidence_pct')
+        .limit(60);
+    return <TwinTrait>[for (final r in rows) TwinTrait.fromJson(r)];
+  }
+
+  @override
+  Future<List<MutedTrait>> fetchMutedTraits() async {
+    final rows = await _client
+        .from('zad_my_muted_traits')
+        .select()
+        .order('muted_until', ascending: true)
+        .limit(40);
+    return <MutedTrait>[for (final r in rows) MutedTrait.fromJson(r)];
   }
 
   @override
@@ -166,5 +280,19 @@ final FutureProvider<List<Staple>> staplesProvider =
 final FutureProvider<List<MutedStaple>> mutedStaplesProvider =
     FutureProvider.autoDispose<List<MutedStaple>>(
       (ref) => ref.watch(staplesRemoteProvider).fetchMuted(),
+      retry: (_, _) => null,
+    );
+
+/// The other traits, read with [staplesProvider].
+final FutureProvider<List<TwinTrait>> twinTraitsProvider =
+    FutureProvider.autoDispose<List<TwinTrait>>(
+      (ref) => ref.watch(staplesRemoteProvider).fetchTraits(),
+      retry: (_, _) => null,
+    );
+
+/// The muted traits, read with [staplesProvider].
+final FutureProvider<List<MutedTrait>> mutedTwinTraitsProvider =
+    FutureProvider.autoDispose<List<MutedTrait>>(
+      (ref) => ref.watch(staplesRemoteProvider).fetchMutedTraits(),
       retry: (_, _) => null,
     );
