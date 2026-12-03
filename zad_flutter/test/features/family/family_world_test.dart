@@ -23,7 +23,6 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
-import 'package:zad/shared/worlds/world_links.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 import '../../support/fonts.dart';
@@ -197,8 +196,8 @@ void main() {
     }
   });
 
-  testWidgets('360dp: SOS stays 48dp at the bottom corner, over a page with '
-      'no reserved band, and the end comes clear of it', (tester) async {
+  testWidgets('360dp: SOS is 48dp beside the title, part of the page, over '
+      'no text', (tester) async {
     await pump(
       tester,
       const FamilyScreen(),
@@ -210,25 +209,24 @@ void main() {
       ..devicePixelRatio = 2;
     await tester.pumpAndSettle();
 
-    final sos = tester.getRect(
-      find.ancestor(
-        of: find.byIcon(ZadIcons.sos),
-        matching: find.byType(IconButton),
-      ),
+    Finder button() => find.ancestor(
+      of: find.byIcon(ZadIcons.sos),
+      matching: find.byType(IconButton),
     );
+    final sos = tester.getRect(button());
     expect(sos.shortestSide, greaterThanOrEqualTo(48));
-    expect(sos.bottom, greaterThan(780 - 48), reason: 'in the thumb zone');
-    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 780);
-    expect(
-      sos.overlaps(tester.getRect(find.text('عيلة بابا'))),
-      isFalse,
-      reason: 'clear of the title',
-    );
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -6000));
+    expect(sos.bottom, lessThan(780 / 2), reason: 'on the first screen');
+    for (final text in find.byType(Text).evaluate()) {
+      final box = text.renderObject! as RenderBox;
+      final rect = box.localToGlobal(Offset.zero) & box.size;
+      expect(sos.overlaps(rect), isFalse, reason: (text.widget as Text).data);
+    }
+    // It leaves with the title: nothing floats over what is read next.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(
-      tester.getRect(find.byType(ZadWorldLinks)).bottom,
-      lessThanOrEqualTo(sos.top),
+      button().evaluate().isEmpty || tester.getRect(button()).top < sos.top,
+      isTrue,
     );
     expect(tester.takeException(), isNull);
   });
