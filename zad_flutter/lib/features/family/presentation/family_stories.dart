@@ -19,11 +19,11 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The row.
 class FamilyStories extends ConsumerWidget {

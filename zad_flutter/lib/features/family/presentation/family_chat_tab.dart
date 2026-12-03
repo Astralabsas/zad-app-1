@@ -24,12 +24,15 @@ import 'package:zad/features/family/presentation/family_chat_extras.dart';
 import 'package:zad/features/family/presentation/family_chore_card.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
+import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The longest message a child can send.
 const int kMinorMessageLimit = 1000;
@@ -343,7 +346,6 @@ class _MessageRow extends ConsumerWidget {
     final isAi = message.isFromZad;
     final sender = members.where((m) => m.id == message.senderId).firstOrNull;
     final alias = sender?.alias ?? 'Zad AI';
-    final picture = sender?.avatarEmoji;
     final bubble = switch (message.type) {
       FamilyMessageType.sos => _SosBubble(
         message: message,
@@ -402,20 +404,17 @@ class _MessageRow extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               if (!isMe && !isAi) ...<Widget>[
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: ZadWorldColors.family.withValues(alpha: 0.2),
-                  // The member's own emoji when they picked one (a child does,
-                  // from the kids' home); otherwise the first letter.
-                  child: picture != null
-                      ? Text(picture, style: const TextStyle(fontSize: 18))
-                      : Text(
-                          alias.characters.firstOrNull ?? '?',
-                          style: ZadType.labelLarge.copyWith(
-                            color: ZadWorldColors.family,
-                          ),
-                        ),
-                ),
+                if (sender case final from?)
+                  RosterAvatar(
+                    member: familyFace(
+                      from,
+                      ref.watch(familyRosterProvider).value?.byId(from.id),
+                    ),
+                    size: 32,
+                  )
+                else
+                  // Someone who has left the family: no face to show.
+                  const SizedBox(width: 32),
                 const SizedBox(width: ZadSpacing.sm),
               ],
               Flexible(child: bubble),

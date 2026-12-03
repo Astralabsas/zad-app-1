@@ -3470,6 +3470,18 @@
   "fourthWallSpendLogged1": "I saw you log that, the numbers are straight.",
   "fourthWallSpendLogged2": "Logged right in front of me, well done.",
   "fourthWallSpendLogged3": "Every entry helps me know your home better.",
+  "fourthWallGameInvite1": "Fancy a quick game with me? Tap here.",
+  "@fourthWallGameInvite1": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 1."
+  },
+  "fourthWallGameInvite2": "I am free and a game is waiting, tap here.",
+  "@fourthWallGameInvite2": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 2."
+  },
+  "fourthWallGameInvite3": "I have a fun game, will you play? Tap here.",
+  "@fourthWallGameInvite3": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 3."
+  },
   "fourthWallPaywall1": "I see you looking at the prices, take your time.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",

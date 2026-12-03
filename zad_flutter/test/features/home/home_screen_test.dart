@@ -61,6 +61,7 @@ import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 import 'package:zad/shared/worlds/world_scene.dart' show ScaledScene;
 
 import '../../support/fonts.dart';
@@ -615,6 +616,14 @@ void main() {
     }
     expect(find.text('ماما'), findsOneWidget);
     expect(find.text('متصل دلوقتي'), findsOneWidget);
+    // The same faces as the family tab, and the status is never cut off.
+    expect(find.byType(RosterAvatar), findsNWidgets(2));
+    final strip = find.byKey(const ValueKey<String>('home-family-strip'));
+    for (final t in tester.widgetList<Text>(
+      find.descendant(of: strip, matching: find.byType(Text)),
+    )) {
+      if (t.data!.startsWith('آخر ظهور')) expect(t.maxLines, isNull);
+    }
     expect(find.byType(TasbihaHomeSlot), findsOneWidget);
     // The permissions block is on the page; the rest is closed.
     expect(find.byType(ZadStatusCard), findsOneWidget);
