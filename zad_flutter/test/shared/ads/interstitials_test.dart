@@ -72,21 +72,21 @@ void main() {
     await Hive.deleteFromDisk();
   });
 
-  test('every AI wait is a break, and the pacer alone decides', () async {
+  test('a break only shows when the pacer allows it', () async {
     final i = container.read(interstitialsProvider);
     now = now.add(const Duration(minutes: 3)); // past the run's first minutes
 
-    expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
     expect(ads.shown, 1);
 
-    // The next wait a minute later: too soon after the last ad.
+    // The next break a minute later: too soon after the last ad.
     now = now.add(const Duration(minutes: 1));
-    expect(await i.atBreak(InterstitialBreak.aiWait), isFalse);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isFalse);
     expect(ads.shown, 1);
 
     // Well after: shows again.
     now = now.add(const Duration(minutes: 10));
-    expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
     expect(ads.shown, 2);
   });
 
@@ -94,9 +94,9 @@ void main() {
     final i = container.read(interstitialsProvider);
     now = now.add(const Duration(minutes: 3));
     container.read(playHoldProvider).enter();
-    expect(await i.atBreak(InterstitialBreak.aiWait), isFalse);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isFalse);
     container.read(playHoldProvider).leave();
-    expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
     expect(ads.shown, 1);
   });
 

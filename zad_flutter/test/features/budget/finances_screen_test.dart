@@ -12,11 +12,14 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/budget/presentation/budget_available_card.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/features/obligations/presentation/obligations_section.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
@@ -146,6 +149,7 @@ void main() {
     Size size = const Size(400, 2400),
     bool still = false,
     bool embedded = false,
+    bool ads = false,
   }) async {
     tester.view
       ..physicalSize = size
@@ -154,6 +158,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(ads),
           budgetControllerProvider.overrideWith(() => _Budget(view)),
           settingsControllerProvider.overrideWith(_Settings.new),
           transactionsControllerProvider.overrideWith(_Txns.new),
@@ -179,6 +184,23 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('one inline ad, between what is available and the summary', (
+    tester,
+  ) async {
+    await pumpFinances(tester, ads: true);
+    expect(find.byType(ZadInlineAd), findsOneWidget);
+    final y = tester.getTopLeft(find.byType(ZadInlineAd)).dy;
+    expect(
+      y,
+      greaterThan(tester.getTopLeft(find.byType(BudgetAvailableCard)).dy),
+    );
+    expect(
+      y,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(BudgetSummaryCard)).dy),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('shows obligations, the summary and the category cards', (
     tester,

@@ -549,11 +549,6 @@ class _ReadingState extends ConsumerState<_Reading> {
               ),
             ),
           ],
-          // One small native ad between the lines and the button (E22). It
-          // takes no room until an ad loads, none in kids mode or where ads
-          // are off, and it sits inside the sheet's scroll, so the save
-          // button is never pushed out of reach.
-          const ZadNativeAd(),
         ],
 
         const SizedBox(height: ZadSpacing.xl),
@@ -586,6 +581,10 @@ class _ReadingState extends ConsumerState<_Reading> {
           onPressed: busy ? null : controller.reset,
           child: const Text('صوّر تاني'),
         ),
+        // One small native ad, below every action with clear space so it is
+        // never tapped for a button. It takes no room until an ad loads, and
+        // there is none in kids mode or where ads are off.
+        if (receipt.type.isPurchase) const ZadNativeAd(gap: ZadSpacing.xxl),
       ],
     );
   }

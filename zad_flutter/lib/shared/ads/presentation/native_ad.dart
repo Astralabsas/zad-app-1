@@ -3,6 +3,9 @@
 /// the SDK with its own «Ad» badge and AdChoices, never dressed up as one of
 /// Zad's cards.
 ///
+/// A failed load is tried again ([AdRetry]), and a loaded ad is kept alive
+/// when it scrolls out of a list.
+///
 /// It takes no room until an ad has loaded, and nothing loads unless
 /// [adsAllowedProvider] allows ads, the build has a native unit, and the
 /// consent the SDK holds lets it ask for one. [nativeAdAfter] says where a
@@ -19,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/ad_retry.dart';
 import 'package:zad/shared/ads/data/ad_revenue.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 
@@ -37,7 +41,15 @@ class ZadNativeAd extends ConsumerStatefulWidget {
   /// Creates it. [templateType] picks Google's template (the medium one
   /// carries a video MediaView); [onFailed] hears a failed load, and when it
   /// is given the caller owns the logging.
-  const new({super.key, this.templateType = TemplateType.small, this.onFailed});
+  const new({
+    super.key,
+    this.templateType = TemplateType.small,
+    this.onFailed,
+    this.gap = ZadSpacing.xs,
+  });
+
+  /// Clear space above and below a loaded ad.
+  final double gap;
 
   /// Google's template the ad is drawn with.
   final TemplateType templateType;
@@ -49,9 +61,18 @@ class ZadNativeAd extends ConsumerStatefulWidget {
   ConsumerState<ZadNativeAd> createState() => _ZadNativeAdState();
 }
 
-class _ZadNativeAdState extends ConsumerState<ZadNativeAd> {
+class _ZadNativeAdState extends ConsumerState<ZadNativeAd>
+    with AutomaticKeepAliveClientMixin {
   NativeAd? _ad;
   bool _asked = false;
+  final AdRetry _retry = AdRetry();
+
+  @override
+  bool get wantKeepAlive => _ad != null;
+
+  void _retryLater() {
+    if (mounted) _retry.schedule(() => unawaited(_load()));
+  }
 
   bool get _medium => widget.templateType == TemplateType.medium;
 
@@ -95,6 +116,7 @@ class _ZadNativeAdState extends ConsumerState<ZadNativeAd> {
             onFailed(e);
           }
           unawaited(ad.dispose());
+          _retryLater();
         },
       ),
     );
@@ -103,23 +125,26 @@ class _ZadNativeAdState extends ConsumerState<ZadNativeAd> {
     } on Object catch (e) {
       debugPrint('[ads] native load threw: $e');
       unawaited(ad.dispose());
+      _retryLater();
     }
   }
 
   @override
   void dispose() {
+    _retry.cancel();
     unawaited(_ad?.dispose());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (!ref.watch(adsAllowedProvider)) return const SizedBox.shrink();
     if (!_asked) unawaited(_load());
     final ad = _ad;
     if (ad == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
+      padding: EdgeInsets.symmetric(vertical: widget.gap),
       child: ConstrainedBox(
         // Google's small template: 90–200 high; the medium one 320–400.
         constraints: _medium
