@@ -16,7 +16,7 @@ export function layeredEnabled(get: (k: string) => string | undefined): boolean 
 const LAYER_OF = { essential: "need", important: "goal", luxury: "luxury" } as const;
 
 /** نفس planOnBudget بس بالحل ذي الطبقات. بيرمي لو النتيجة مش صالحة (المنادي بيرجع للقديم). */
-async function layeredPlan(candidates: ReadonlyArray<Candidate>, budget: number, solve?: SolveFn): Promise<BudgetPlan> {
+export async function layeredPlan(candidates: ReadonlyArray<Candidate>, budget: number, solve?: SolveFn): Promise<BudgetPlan> {
   const priced = candidates.filter((c) => c.price !== null);
   const items: LayeredItem[] = priced.map((c, i) => ({
     id: String(i),
