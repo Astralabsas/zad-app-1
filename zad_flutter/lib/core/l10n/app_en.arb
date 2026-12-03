@@ -4066,5 +4066,20 @@
   "familyLinksAlready": "These two homes are already linked.",
   "familyLinksTooMany": "Too many tries. Try again later.",
   "familyLinksTooManyCodes": "Too many codes are waiting. Cancel one first.",
-  "familyLinksFailed": "That didn't go through. Try again."
+  "familyLinksFailed": "That didn't go through. Try again.",
+  "staplesTitle": "Buying habits Zad noticed",
+  "staplesBody": "From your purchase days only. Confidence drops if the habit stops.",
+  "staplesEmpty": "None yet: it takes at least 3 purchase days of the same item, evenly spaced.",
+  "staplesFailed": "Could not read the habits right now.",
+  "staplesLine": "You buy {item} about every {days} days",
+  "staplesWhy": "Why: {count} different purchase days in the last {window} days, last on {date}. Zad is {confidence}% sure",
+  "staplesRight": "Right",
+  "staplesWrong": "Wrong",
+  "staplesConfirmed": "You said this is right",
+  "staplesRightSaid": "Noted",
+  "staplesWrongTitle": "Is this habit wrong?",
+  "staplesWrongBody": "Zad will not treat {item} as something you buy regularly again.",
+  "staplesWrongYes": "Yes, wrong",
+  "staplesWrongSaid": "Removed",
+  "staplesNotSaved": "That was not saved. Try again."
 }
