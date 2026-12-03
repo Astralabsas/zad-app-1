@@ -212,6 +212,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261127121500_energy_settlement.sql supabase/migrations/20261127121500_energy_settlement.sql supabase/sql/tests/energy_settlement_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261024213500_night_one_message.sql supabase/sql/tests/night_one_message_test.sql
           supabase/sql/tests/guardian_missed_dose_scaffold.sql supabase/migrations/20261128140000_missed_dose_to_guardian.sql supabase/sql/tests/guardian_missed_dose_test.sql
+          supabase/sql/tests/relative_care_scaffold.sql supabase/migrations/20261204000000_relative_care.sql supabase/sql/tests/relative_care_test.sql
           supabase/sql/tests/undo_every_table_scaffold.sql supabase/migrations/20261121140000_undo_knows_every_trash_table.sql supabase/sql/tests/undo_every_table_test.sql
           supabase/sql/tests/undo_every_table_scaffold.sql supabase/migrations/20261128200000_round_trace_engine_breaker.sql supabase/migrations/20261121140000_undo_knows_every_trash_table.sql supabase/migrations/20261129090000_undo_marks_round.sql supabase/sql/tests/undo_marks_round_test.sql
           supabase/sql/tests/undo_every_table_scaffold.sql supabase/migrations/20261128200000_round_trace_engine_breaker.sql supabase/migrations/20261121140000_undo_knows_every_trash_table.sql supabase/migrations/20261129090000_undo_marks_round.sql supabase/migrations/20261201040000_agent_undo_service.sql supabase/sql/tests/undo_service_test.sql

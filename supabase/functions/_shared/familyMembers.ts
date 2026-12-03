@@ -64,3 +64,50 @@ export async function familyMedicineCandidates(sb: SupabaseClient, senderId: str
   return out;
 }
 
+
+// ── «لمين الدوا؟» (طلب المالك ٢٠٢٦-١٢-٠٣) ────────────────────────────────────────────────────────
+
+/** حد غير العميل ممكن الدوا يكون ليه. userId = فرد موافق (صيدليته هو)، وإلا اسم على حساب اللي بيسجّل. */
+export interface WhoOption {
+  name: string;
+  userId?: string;
+}
+
+const alias = (s: string) => s.trim().toLowerCase();
+
+/**
+ * أفراد العيلة (حتى اللي ماوافقش: بالاسم) والأسماء اللي العميل سجّل لها قبل كده (دوا، ميعاد، أو مسؤول).
+ * قايمة فاضية = مفيش غير العميل، فمفيش سؤال. القاصر: فاضية (مايشوفش غيره).
+ */
+export async function medicineWhoOptions(sb: SupabaseClient, senderId: string): Promise<WhoOption[]> {
+  const { data: me } = await sb.from("family_members").select("role").eq("user_id", senderId);
+  if (((me ?? []) as Array<{ role: string | null }>).some((m) => m.role === "child")) return [];
+  const members = await familyMedicineCandidates(sb, senderId);
+  const out: WhoOption[] = members
+    .filter((m) => m.granted || m.name !== "فرد من العيلة")
+    .map((m) => (m.granted ? { name: m.name, userId: m.userId } : { name: m.name }));
+  const seen = new Set(out.map((o) => alias(o.name)));
+  for (const [table, column, ownerColumn] of [
+    ["zad_pharmacy_items", "for_person", "user_id"],
+    ["zad_appointments", "for_person", "user_id"],
+    ["zad_relative_care", "person", "owner_id"],
+  ]) {
+    const { data } = await sb.from(table).select(column).eq(ownerColumn, senderId).limit(200);
+    for (const row of (data ?? []) as unknown as Array<Record<string, string | null>>) {
+      const name = String(row[column] ?? "").trim();
+      // «ماما» المسجّلة وماما فرد موافق = نفس الشخص.
+      if (!name || seen.has(alias(name)) || pickKinMember(name, members)) continue;
+      seen.add(alias(name));
+      out.push({ name });
+    }
+  }
+  return out;
+}
+
+/** الاسم اللي اتقال بيشاور على أكتر من فرد (بنتين بدور واحد، اسمين متطابقين) ⇒ نسأل. */
+export function ambiguousPerson(label: string, candidates: readonly FamilyCandidate[]): boolean {
+  const byName = candidates.filter((c) => alias(c.name) === alias(label));
+  if (byName.length > 0) return byName.length > 1;
+  const roles = KIN_ROLES[label];
+  return !!roles && candidates.filter((c) => c.role && roles.includes(c.role)).length > 1;
+}

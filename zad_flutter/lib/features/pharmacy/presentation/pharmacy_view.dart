@@ -24,6 +24,7 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_form_openers.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_own_section.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_scene.dart';
+import 'package:zad/features/pharmacy/presentation/relative_care_strip.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -168,6 +169,7 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                 if (member != null)
                   FamilyMemberSection(member: member)
                 else ...<Widget>[
+                  const RelativeCareStrip(),
                   const MedicineTasksStrip(),
                   const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
