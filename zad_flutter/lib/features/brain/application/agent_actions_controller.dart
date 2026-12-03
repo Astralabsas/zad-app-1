@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/brain/data/agent_actions_repository.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -61,7 +62,10 @@ class AgentActionsController extends Notifier<AgentActionsView> {
       undoingId: state.undoingId,
     );
     try {
-      final items = await ref.read(agentActionsRepositoryProvider).refresh();
+      final items = await ref
+          .read(agentActionsRepositoryProvider)
+          .refresh()
+          .timeout(kScreenReadTimeout);
       if (!ref.mounted) return;
       state = AgentActionsView(items: items, undoingId: state.undoingId);
     } on Object catch (error) {

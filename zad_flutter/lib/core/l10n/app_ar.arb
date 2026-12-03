@@ -8647,5 +8647,13 @@
   "commonRetry": "جرّب تاني",
   "@commonRetry": {
     "description": "Button: read again after a failed load."
+  },
+  "loadFailedTitle": "ماقدرتش أحمّل",
+  "@loadFailedTitle": {
+    "description": "A screen whose read failed or timed out."
+  },
+  "loadFailedBody": "اتأكد من النت وجرّب تاني.",
+  "@loadFailedBody": {
+    "description": "Under loadFailedTitle."
   }
 }

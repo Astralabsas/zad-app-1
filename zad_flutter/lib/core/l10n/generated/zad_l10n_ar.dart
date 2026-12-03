@@ -10177,6 +10177,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get commonRetry => 'جرّب تاني';
+
+  @override
+  String get loadFailedTitle => 'ماقدرتش أحمّل';
+
+  @override
+  String get loadFailedBody => 'اتأكد من النت وجرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14832,4 +14838,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get commonRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get loadFailedTitle => 'ما قدرت أحمّل';
+
+  @override
+  String get loadFailedBody => 'تأكد من النت وجرّب مرة ثانية.';
 }

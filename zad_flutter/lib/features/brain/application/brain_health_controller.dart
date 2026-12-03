@@ -9,6 +9,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/brain/data/brain_health_repository.dart';
 import 'package:zad/features/brain/domain/brain_health.dart';
 
@@ -56,7 +57,10 @@ class BrainHealthController extends Notifier<BrainHealthView> {
   Future<bool> _read() async {
     state = BrainHealthView(health: state.health, isLoading: true);
     try {
-      final health = await ref.read(brainHealthRepositoryProvider).read();
+      final health = await ref
+          .read(brainHealthRepositoryProvider)
+          .read()
+          .timeout(kScreenReadTimeout);
       if (!ref.mounted) return true;
       state = BrainHealthView(health: health);
       return true;

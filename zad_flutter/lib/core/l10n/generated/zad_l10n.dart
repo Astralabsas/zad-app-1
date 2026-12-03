@@ -16919,6 +16919,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'جرّب تاني'**
   String get commonRetry;
+
+  /// A screen whose read failed or timed out.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أحمّل'**
+  String get loadFailedTitle;
+
+  /// Under loadFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وجرّب تاني.'**
+  String get loadFailedBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -10340,4 +10340,10 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get commonRetry => 'Try again';
+
+  @override
+  String get loadFailedTitle => 'Could not load';
+
+  @override
+  String get loadFailedBody => 'Check your connection and try again.';
 }

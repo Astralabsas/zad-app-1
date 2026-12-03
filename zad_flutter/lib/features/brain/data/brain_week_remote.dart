@@ -38,8 +38,14 @@ final brainWeekRemoteProvider = Provider<BrainWeekRemote>(
   (ref) => SupabaseBrainWeekRemote(ref.watch(supabaseClientProvider)),
 );
 
-/// The week, read each time the brain page opens.
+/// The week, read each time the brain page opens. No automatic retry:
+/// Riverpod's ten of them kept the card spinning for the better part of a
+/// minute before its own «could not read» and retry button showed.
 final FutureProvider<BrainWeek> brainWeekProvider =
     FutureProvider.autoDispose<BrainWeek>(
-      (ref) => ref.watch(brainWeekRemoteProvider).fetch(),
+      (ref) => ref
+          .watch(brainWeekRemoteProvider)
+          .fetch()
+          .timeout(kScreenReadTimeout),
+      retry: (_, _) => null,
     );

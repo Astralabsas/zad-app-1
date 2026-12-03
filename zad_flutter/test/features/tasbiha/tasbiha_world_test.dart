@@ -72,6 +72,20 @@ class _FakeRemote implements TasbihaRemote {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _OfflineRemote extends _FakeRemote {
+  new() : super(<GardenTree>[]);
+
+  bool down = true;
+
+  @override
+  Future<List<GardenTree>> personalTrees(String userId) async {
+    if (down) throw StateError('offline');
+    return <GardenTree>[
+      const GardenTree(id: 't', familyId: '', userId: 'u1', score: 70),
+    ];
+  }
+}
+
 class _FakeReward implements GameRewardClient {
   final List<Map<String, Object?>> calls = <Map<String, Object?>>[];
 
@@ -175,6 +189,25 @@ void main() {
       findsNothing,
       reason: 'the dock is only for counting',
     );
+  });
+
+  testWidgets('a garden that cannot be read says so, and retries', (
+    tester,
+  ) async {
+    _phone(tester);
+    final remote = _OfflineRemote();
+    await tester.pumpWidget(_app(_overrides(remote, _FakeReward())));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('ماقدرتش أحمّل'), findsOneWidget);
+
+    remote.down = false;
+    await tester.ensureVisible(find.text('جرّب تاني'));
+    await tester.tap(find.text('جرّب تاني'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('ماقدرتش أحمّل'), findsNothing);
+    expect(find.text('70 تسبيحة · 2 وردة'), findsOneWidget);
   });
 
   testWidgets('33 taps report one wird to zad_game_reward', (tester) async {

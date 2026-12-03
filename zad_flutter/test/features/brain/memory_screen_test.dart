@@ -53,6 +53,17 @@ class _Memory extends MemoryController {
   }
 }
 
+class _Unread extends MemoryController {
+  @override
+  MemoryView build() => MemoryView(
+    snapshot: const MemorySnapshot(),
+    error: StateError('offline'),
+  );
+
+  @override
+  Future<void> refresh() async {}
+}
+
 class _Staples implements StaplesRemote {
   List<Staple> staples = <Staple>[];
   bool broken = false;
@@ -192,6 +203,36 @@ void main() {
       ),
     );
   }
+
+  testWidgets('never read and nothing cached says it could not load, not '
+      '"no memories"', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          memoryControllerProvider.overrideWith(_Unread.new),
+          staplesRemoteProvider.overrideWithValue(staples),
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          accountCountryProvider.overrideWithValue(null),
+          nowProvider.overrideWithValue(() => _now),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: MemoryScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(find.text('ماقدرتش أحمّل'), 200);
+    expect(find.text('جرّب تاني'), findsOneWidget);
+    expect(find.text('لسه مفيش ذكريات'), findsNothing);
+  });
 
   testWidgets('nothing known yet says so, in every section', (tester) async {
     await pump(tester, const MemorySnapshot());
