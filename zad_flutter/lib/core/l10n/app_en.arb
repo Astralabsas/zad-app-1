@@ -4179,5 +4179,21 @@
   "@pantryMergeKeepBody": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
   "pantryMergeDone": "Merged into “{item}”",
   "@pantryMergeDone": {"placeholders": {"item": {"type": "String"}}},
-  "pantryMergeFailed": "Nothing was merged. Check your connection and try again."
+  "pantryMergeFailed": "Nothing was merged. Check your connection and try again.",
+  "notifShareTitle": "Sharing what was learned from your notifications",
+  "notifShareNote": "Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.",
+  "notifShareAsk": "Let {name} see them?",
+  "@notifShareAsk": {"placeholders": {"name": {"type": "String"}}},
+  "notifShareYes": "Allow",
+  "notifShareNo": "No",
+  "notifShareAllowed": "{name} can see them",
+  "@notifShareAllowed": {"placeholders": {"name": {"type": "String"}}},
+  "notifShareStop": "Stop",
+  "notifShareSaved": "Your choice is saved.",
+  "notifShareFailed": "Not saved. Try again.",
+  "notifShareItemsTitle": "From their notifications (shared with you)",
+  "notifShareSomeone": "A family member",
+  "familySharePantry": "Pantry",
+  "familyShareAskPantry": "{name} wants to see whether things are in your pantry and be alerted when something runs low",
+  "@familyShareAskPantry": {"placeholders": {"name": {"type": "String"}}}
 }

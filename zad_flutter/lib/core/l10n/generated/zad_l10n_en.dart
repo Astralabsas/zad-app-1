@@ -10380,4 +10380,52 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get pantryMergeFailed =>
       'Nothing was merged. Check your connection and try again.';
+
+  @override
+  String get notifShareTitle =>
+      'Sharing what was learned from your notifications';
+
+  @override
+  String get notifShareNote =>
+      'Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'Let $name see them?';
+  }
+
+  @override
+  String get notifShareYes => 'Allow';
+
+  @override
+  String get notifShareNo => 'No';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name can see them';
+  }
+
+  @override
+  String get notifShareStop => 'Stop';
+
+  @override
+  String get notifShareSaved => 'Your choice is saved.';
+
+  @override
+  String get notifShareFailed => 'Not saved. Try again.';
+
+  @override
+  String get notifShareItemsTitle =>
+      'From their notifications (shared with you)';
+
+  @override
+  String get notifShareSomeone => 'A family member';
+
+  @override
+  String get familySharePantry => 'Pantry';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name wants to see whether things are in your pantry and be alerted when something runs low';
+  }
 }

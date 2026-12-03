@@ -10216,6 +10216,52 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get pantryMergeFailed => 'الدمج مااتعملش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get notifShareTitle => 'مشاركة اللي اتعلّمته من إشعاراتك';
+
+  @override
+  String get notifShareNote =>
+      'العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'تسمح لـ$name يشوفها؟';
+  }
+
+  @override
+  String get notifShareYes => 'اسمح';
+
+  @override
+  String get notifShareNo => 'لأ';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name بيشوفها';
+  }
+
+  @override
+  String get notifShareStop => 'إلغاء';
+
+  @override
+  String get notifShareSaved => 'اتحفظ اختيارك.';
+
+  @override
+  String get notifShareFailed => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get notifShareItemsTitle => 'من إشعاراته (شاركها معاك)';
+
+  @override
+  String get notifShareSomeone => 'حد من العيلة';
+
+  @override
+  String get familySharePantry => 'المخزون';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14910,4 +14956,50 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get pantryMergeFailed => 'ما تم الدمج. تأكد من النت وحاول مرة ثانية.';
+
+  @override
+  String get notifShareTitle => 'مشاركة اللي تعلّمته من إشعاراتك';
+
+  @override
+  String get notifShareNote =>
+      'العناوين والمواعيد والعروض بس: بدون نص الإشعار ولا مبالغ ولا أكواد. بدون موافقتك ما أحد يشوف شي.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'تسمح لـ$name يشوفها؟';
+  }
+
+  @override
+  String get notifShareYes => 'اسمح';
+
+  @override
+  String get notifShareNo => 'لا';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name يشوفها';
+  }
+
+  @override
+  String get notifShareStop => 'إلغاء';
+
+  @override
+  String get notifShareSaved => 'انحفظ اختيارك.';
+
+  @override
+  String get notifShareFailed => 'ما انحفظ. حاول مرة ثانية.';
+
+  @override
+  String get notifShareItemsTitle => 'من إشعاراته (شاركها معك)';
+
+  @override
+  String get notifShareSomeone => 'أحد من العائلة';
+
+  @override
+  String get familySharePantry => 'المخزون';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name يبي يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه إذا نقص شي';
+  }
 }

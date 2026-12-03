@@ -1447,5 +1447,18 @@
   "pantryMergeKeepTitle": "وش تسمّيهم؟",
   "pantryMergeKeepBody": "«{a}» و«{b}» بيصيرون صنف واحد في المخزون وقائمة المشتريات، والكميات تنجمع. ما فيه تراجع بعد الدمج.",
   "pantryMergeDone": "اندمجوا في «{item}»",
-  "pantryMergeFailed": "ما تم الدمج. تأكد من النت وحاول مرة ثانية."
+  "pantryMergeFailed": "ما تم الدمج. تأكد من النت وحاول مرة ثانية.",
+  "notifShareTitle": "مشاركة اللي تعلّمته من إشعاراتك",
+  "notifShareNote": "العناوين والمواعيد والعروض بس: بدون نص الإشعار ولا مبالغ ولا أكواد. بدون موافقتك ما أحد يشوف شي.",
+  "notifShareAsk": "تسمح لـ{name} يشوفها؟",
+  "notifShareYes": "اسمح",
+  "notifShareNo": "لا",
+  "notifShareAllowed": "{name} يشوفها",
+  "notifShareStop": "إلغاء",
+  "notifShareSaved": "انحفظ اختيارك.",
+  "notifShareFailed": "ما انحفظ. حاول مرة ثانية.",
+  "notifShareItemsTitle": "من إشعاراته (شاركها معك)",
+  "notifShareSomeone": "أحد من العائلة",
+  "familySharePantry": "المخزون",
+  "familyShareAskPantry": "{name} يبي يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه إذا نقص شي"
 }
