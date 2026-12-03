@@ -2,7 +2,8 @@ name: Emulator visual check
 
 # Cloud only. The codespace never builds an APK or runs an emulator (32 GB disk);
 # this is where that happens. Manual: Actions → Emulator visual check → Run workflow.
-# Output: screenshots of the welcome, الرئيسية، فلوسي، بيتي، عيلتي + the debug APK.
+# Output: a screenshot of every screen the tour visits (screenshots), the logcat and
+# the findings (diagnostics) + the debug APK.
 on:
   workflow_dispatch:
 
@@ -16,7 +17,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
