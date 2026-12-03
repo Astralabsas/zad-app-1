@@ -1365,8 +1365,15 @@
   "staplesEmpty": "للحين ما فيه: يحتاج ٣ أيام شراء على الأقل لنفس الصنف وبمسافات متقاربة.",
   "staplesFailed": "ما قدرت أقرأ العادات الحين.",
   "staplesWrongTitle": "هذي العادة غلط؟",
-  "staplesWrongBody": "زاد ما راح يعتبر {item} شي تشتريه بانتظام مرة ثانية.",
+  "staplesWrongBody": "بنخفيها ٣٠ يوم وما راح نقترح {item}. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.",
   "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
+  "staplesWrongSaid": "تمام، أخفيتها ٣٠ يوم",
+  "staplesUndo": "تراجع",
+  "staplesMutedTitle": "مخفية مؤقتاً",
+  "staplesMutedLine": "{item}: ممكن ترجع تظهر من {date}",
+  "@staplesMutedLine": {"placeholders": {"item": {"type": "String"}, "date": {"type": "String"}}},
+  "staplesRestore": "رجعها",
+  "staplesRestored": "رجعتها",
   "sleepDiscloseTitle": "زاد يتعلّم مواعيد نومك؟",
   "sleepDiscloseBody": "إذا وافقت، جوالك بيسجّل أوقات قفل وفتح الشاشة بالليل، حتى والتطبيق مقفل، عشان زاد ما يرسل تنبيهات وإنت نايم. هذي اللحظات تبقى في جوالك؛ اللي يروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر توقفه أي وقت وينمسح اللي تعلّمه."
 }

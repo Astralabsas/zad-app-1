@@ -58,6 +58,21 @@ class _Staples implements StaplesRemote {
   bool broken = false;
   bool refuse = false;
   final List<String> judged = <String>[];
+  List<MutedStaple> muted = <MutedStaple>[];
+
+  @override
+  Future<List<MutedStaple>> fetchMuted() async {
+    if (broken) throw Exception('offline');
+    return muted;
+  }
+
+  @override
+  Future<void> restore(String id) async {
+    if (refuse) throw Exception('refused');
+    judged.add('$id:clear');
+    muted = <MutedStaple>[];
+    staples = <Staple>[_milk()];
+  }
 
   @override
   Future<List<Staple>> fetch() async {
@@ -73,6 +88,7 @@ class _Staples implements StaplesRemote {
       for (final s in staples)
         if (s.id != id) s else if (right) _milk(confirmed: true),
     ];
+    if (!right) muted = <MutedStaple>[_mutedMilk()];
   }
 }
 
@@ -85,6 +101,13 @@ Staple _milk({bool confirmed = false}) => Staple(
   lastBought: DateTime(2026, 9, 28),
   confidencePct: 80,
   confirmed: confirmed,
+);
+
+// 22:30 UTC on 2 November is 00:30 on the 3rd in Cairo: the account's day.
+MutedStaple _mutedMilk() => MutedStaple(
+  id: 't1',
+  item: 'لبن',
+  until: DateTime.utc(2026, 11, 2, 22, 30),
 );
 
 const _note = MemoryNote(
@@ -388,7 +411,9 @@ void main() {
     expect(find.text('غلط'), findsOneWidget, reason: 'can still change');
   });
 
-  testWidgets('"wrong" is asked first, since it is for good', (tester) async {
+  testWidgets('"wrong" is asked first, hides it, and can be undone at once', (
+    tester,
+  ) async {
     staples.staples = <Staple>[_milk()];
     await pumpStaples(tester);
 
@@ -405,6 +430,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(staples.judged, <String>['t1:wrong']);
     expect(find.textContaining('بتشتري لبن'), findsNothing);
+    expect(find.text('تمام، خبّيتها ٣٠ يوم'), findsOneWidget);
+
+    await tester.tap(find.text('تراجع'));
+    await tester.pumpAndSettle();
+    expect(staples.judged, <String>['t1:wrong', 't1:clear']);
+    expect(find.textContaining('بتشتري لبن'), findsOneWidget);
+    expect(find.text('متخبّية مؤقتاً'), findsNothing);
+    expect(find.text('رجّعتها'), findsOneWidget);
+  });
+
+  testWidgets('a muted staple says when it returns and can be brought back', (
+    tester,
+  ) async {
+    staples.muted = <MutedStaple>[_mutedMilk()];
+    await pumpStaples(tester);
+    expect(find.text('لبن: ممكن ترجع تظهر من 3 نوفمبر'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('رجّعها'));
+    await tester.tap(find.text('رجّعها'));
+    await tester.pumpAndSettle();
+    expect(staples.judged, <String>['t1:clear']);
+    expect(find.text('متخبّية مؤقتاً'), findsNothing);
+    expect(find.textContaining('بتشتري لبن'), findsOneWidget);
+  });
+
+  testWidgets('a restore that did not save says so and stays listed', (
+    tester,
+  ) async {
+    staples
+      ..muted = <MutedStaple>[_mutedMilk()]
+      ..refuse = true;
+    await pumpStaples(tester);
+    await tester.ensureVisible(find.text('رجّعها'));
+    await tester.tap(find.text('رجّعها'));
+    await tester.pumpAndSettle();
+    expect(find.text('ماتسجلتش. جرّب تاني.'), findsOneWidget);
+    expect(find.text('رجّعها'), findsOneWidget);
   });
 
   testWidgets('a verdict that did not save says so and keeps the line', (

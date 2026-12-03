@@ -9963,14 +9963,31 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String staplesWrongBody(String item) {
-    return 'زاد مش هيعتبر $item حاجة بتشتريها بانتظام تاني.';
+    return 'هنخبّيها ٣٠ يوم ومش هنقترح $item. بعدها ممكن تظهر تاني، وتقدر ترجّعها في أي وقت.';
   }
 
   @override
   String get staplesWrongYes => 'أيوه، غلط';
 
   @override
-  String get staplesWrongSaid => 'تمام، شلتها';
+  String get staplesWrongSaid => 'تمام، خبّيتها ٣٠ يوم';
+
+  @override
+  String get staplesUndo => 'تراجع';
+
+  @override
+  String get staplesMutedTitle => 'متخبّية مؤقتاً';
+
+  @override
+  String staplesMutedLine(String item, String date) {
+    return '$item: ممكن ترجع تظهر من $date';
+  }
+
+  @override
+  String get staplesRestore => 'رجّعها';
+
+  @override
+  String get staplesRestored => 'رجّعتها';
 
   @override
   String get staplesNotSaved => 'ماتسجلتش. جرّب تاني.';
@@ -14432,8 +14449,28 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String staplesWrongBody(String item) {
-    return 'زاد ما راح يعتبر $item شي تشتريه بانتظام مرة ثانية.';
+    return 'بنخفيها ٣٠ يوم وما راح نقترح $item. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.';
   }
+
+  @override
+  String get staplesWrongSaid => 'تمام، أخفيتها ٣٠ يوم';
+
+  @override
+  String get staplesUndo => 'تراجع';
+
+  @override
+  String get staplesMutedTitle => 'مخفية مؤقتاً';
+
+  @override
+  String staplesMutedLine(String item, String date) {
+    return '$item: ممكن ترجع تظهر من $date';
+  }
+
+  @override
+  String get staplesRestore => 'رجعها';
+
+  @override
+  String get staplesRestored => 'رجعتها';
 
   @override
   String get sleepDiscloseTitle => 'زاد يتعلّم مواعيد نومك؟';

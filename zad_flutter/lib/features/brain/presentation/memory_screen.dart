@@ -61,9 +61,17 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     );
   }
 
-  void _say(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _say(String message, {SnackBarAction? action}) =>
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: action,
+            // With an action it would otherwise stay until tapped.
+            persist: false,
+          ),
+        );
 
   Future<bool> _confirm({
     required String title,
@@ -144,15 +152,42 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       saved = false;
     }
     if (!mounted) return;
-    if (saved) ref.invalidate(staplesProvider);
-    _say(
-      !saved
-          ? l.staplesNotSaved
-          : right
-          ? l.staplesRightSaid
-          : l.staplesWrongSaid,
-    );
+    if (saved) _rereadStaples();
+    if (!saved) {
+      _say(l.staplesNotSaved);
+    } else if (right) {
+      _say(l.staplesRightSaid);
+    } else {
+      _say(
+        l.staplesWrongSaid,
+        action: SnackBarAction(
+          label: l.staplesUndo,
+          onPressed: () {
+            if (mounted) unawaited(_restore(staple.id));
+          },
+        ),
+      );
+    }
   }
+
+  /// Takes a "wrong" back, from the snackbar or the muted list.
+  Future<void> _restore(String id) async {
+    final l = context.l10n;
+    var saved = true;
+    try {
+      await ref.read(staplesRemoteProvider).restore(id);
+    } on Object catch (error) {
+      debugPrint('staple not restored: $error');
+      saved = false;
+    }
+    if (!mounted) return;
+    if (saved) _rereadStaples();
+    _say(saved ? l.staplesRestored : l.staplesNotSaved);
+  }
+
+  void _rereadStaples() => ref
+    ..invalidate(staplesProvider)
+    ..invalidate(mutedStaplesProvider);
 
   Future<void> _editProfile(CustomerProfile? current) async {
     final edited = await showProfileSheet(context, current);
@@ -185,7 +220,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         appBar: AppBar(title: const Text('زاد عارف عني إيه')),
         body: RefreshIndicator(
           onRefresh: () {
-            ref.invalidate(staplesProvider);
+            _rereadStaples();
             return ref.read(memoryControllerProvider.notifier).refresh();
           },
           child: ListView(
@@ -219,7 +254,10 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               const SizedBox(height: ZadSpacing.md),
               _StaplesCard(
                 staples: ref.watch(staplesProvider),
+                muted: ref.watch(mutedStaplesProvider),
+                zone: zone,
                 onJudge: _judge,
+                onRestore: _restore,
               ),
               const SizedBox(height: ZadSpacing.xl),
               Padding(
@@ -499,15 +537,24 @@ class _HabitsCard extends StatelessWidget {
 /// E33-1: what the server derived about the household's staples, each with
 /// why, and the customer's "right" or "wrong".
 class _StaplesCard extends StatelessWidget {
-  const new({required this.staples, required this.onJudge});
+  const new({
+    required this.staples,
+    required this.muted,
+    required this.zone,
+    required this.onJudge,
+    required this.onRestore,
+  });
 
   final AsyncValue<List<Staple>> staples;
+  final AsyncValue<List<MutedStaple>> muted;
+  final tz.Location zone;
   final Future<void> Function(Staple staple, {required bool right}) onJudge;
+  final Future<void> Function(String id) onRestore;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final muted = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
+    final quiet = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
     return ZadCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,10 +567,10 @@ class _StaplesCard extends StatelessWidget {
           const SizedBox(height: ZadSpacing.md),
           ...switch (staples) {
             AsyncValue(hasError: true) => <Widget>[
-              Text(l.staplesFailed, style: muted),
+              Text(l.staplesFailed, style: quiet),
             ],
             AsyncValue(value: final List<Staple> list) when list.isEmpty =>
-              <Widget>[Text(l.staplesEmpty, style: muted)],
+              <Widget>[Text(l.staplesEmpty, style: quiet)],
             AsyncValue(value: final List<Staple> list) => <Widget>[
               for (final s in list) ...<Widget>[
                 Text(
@@ -541,14 +588,14 @@ class _StaplesCard extends StatelessWidget {
                     ).format(s.lastBought),
                     s.confidencePct,
                   ),
-                  style: muted,
+                  style: quiet,
                 ),
                 Wrap(
                   spacing: ZadSpacing.sm,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: <Widget>[
                     if (s.confirmed)
-                      Text(l.staplesConfirmed, style: muted)
+                      Text(l.staplesConfirmed, style: quiet)
                     else
                       TextButton(
                         style: TextButton.styleFrom(
@@ -571,6 +618,37 @@ class _StaplesCard extends StatelessWidget {
             ],
             _ => const <Widget>[LinearProgressIndicator()],
           },
+          if (muted.hasError && !staples.hasError)
+            Text(l.staplesFailed, style: quiet),
+          if (muted.value case final List<MutedStaple> list
+              when list.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            Text(l.staplesMutedTitle, style: ZadType.labelLarge),
+            for (final m in list)
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      l.staplesMutedLine(
+                        m.item,
+                        DateFormat(
+                          'd MMMM',
+                          context.dateLocale,
+                        ).format(tz.TZDateTime.from(m.until.toUtc(), zone)),
+                      ),
+                      style: quiet,
+                    ),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(44, 44),
+                    ),
+                    onPressed: () => unawaited(onRestore(m.id)),
+                    child: Text(l.staplesRestore),
+                  ),
+                ],
+              ),
+          ],
         ],
       ),
     );
