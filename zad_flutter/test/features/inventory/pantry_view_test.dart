@@ -427,6 +427,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('on a 360x640 phone, with the keyboard up, the save and '
+        'cancel buttons stay inside the dialog', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openAdd(tester);
+
+      final dialog = find.byType(Dialog);
+      void expectButtonsInside() {
+        final box = tester.getRect(dialog);
+        for (final button in <Finder>[
+          find.widgetWithText(FilledButton, 'حفظ'),
+          find.byType(OutlinedButton),
+        ]) {
+          final rect = tester.getRect(button);
+          expect(rect.top, greaterThanOrEqualTo(box.top));
+          expect(rect.bottom, lessThanOrEqualTo(box.bottom));
+        }
+      }
+
+      expectButtonsInside();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pumpAndSettle();
+      expectButtonsInside();
+      tester.view.resetViewInsets();
+    });
+
     testWidgets('«أسبوع» stores today + 7 in the account zone', (tester) async {
       final pantryCtl = await openAdd(tester);
       expect(find.text('2025-12-31'), findsNothing, reason: 'the stale hint');
