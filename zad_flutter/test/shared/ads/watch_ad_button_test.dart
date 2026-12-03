@@ -5,13 +5,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/orb/application/orb_occasion_controller.dart';
+import 'package:zad/shared/orb/domain/orb_occasion.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
+
+import '../../support/quiet_household.dart';
 
 class _SignedIn extends SessionController {
   @override
@@ -27,7 +35,7 @@ class _Ads implements RewardedAds {
   Future<void> preload() async {}
 
   @override
-  Future<RewardedOutcome> watch({required String userId}) async {
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
     users.add(userId);
     return outcome;
   }
@@ -39,7 +47,7 @@ class _Preview implements AdRewardPreviewRemote {
   int calls = 0;
 
   @override
-  Future<AdRewardPreview?> preview() async {
+  Future<AdRewardPreview?> preview({AdKind? kind}) async {
     calls++;
     return answer;
   }
@@ -104,20 +112,66 @@ Finder _button() => find.byKey(const ValueKey<String>('watch-ad'));
 void main() {
   testWidgets('offers the reward the server previews', (tester) async {
     await _pump(tester);
-    expect(find.text('شاهد إعلان وخد رسالتين'), findsOneWidget);
-    expect(find.text('الإعلان التالت بيدّي صورة كمان'), findsOneWidget);
+    expect(find.text('شاهد إعلان وخد محاولات'), findsOneWidget);
+    expect(find.text('الإعلان ده بيدّيك رسالتين'), findsOneWidget);
+    expect(find.text('شاهد أكتر، خد أكتر'), findsOneWidget);
   });
 
-  testWidgets('the ladder: each step names what it adds', (tester) async {
+  testWidgets('Zado beside it; with motion off it settles', (tester) async {
+    ZadIdleMotion.loops = true;
+    addTearDown(() => ZadIdleMotion.loops = false);
+    final server = _Preview(_ready);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          sessionControllerProvider.overrideWith(_SignedIn.new),
+          adsAllowedProvider.overrideWithValue(true),
+          rewardedAdsProvider.overrideWithValue(
+            _Ads(RewardedOutcome.dismissed),
+          ),
+          adRewardPreviewRemoteProvider.overrideWithValue(server),
+          orbOccasionProvider.overrideWithValue(OrbOccasion.none),
+          companionLookProvider.overrideWithValue(null),
+        ],
+        child: const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(body: WatchAdButton()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CompanionOrb), findsOneWidget);
+    expect(_button(), findsOneWidget);
+  });
+
+  testWidgets('hidden, it takes no room, margin included', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [adsAllowedProvider.overrideWithValue(false)],
+        child: const MaterialApp(
+          home: Scaffold(
+            body: Center(child: WatchAdButton(margin: EdgeInsets.all(16))),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(WatchAdButton)), Size.zero);
+  });
+
+  testWidgets('no ladder order is promised any more', (tester) async {
     await _pump(
       tester,
       preview: const AdRewardPreview(available: true, reward: 5, dailyCap: 9),
     );
-    expect(find.text('شاهد إعلان وخد ٥ رسايل'), findsOneWidget);
-    expect(
-      find.text('الإعلان التاني بيزوّد سؤال صوتي، والتالت صورة كمان'),
-      findsOneWidget,
-    );
+    expect(find.text('الإعلان ده بيدّيك ٥ رسايل'), findsOneWidget);
+    expect(find.textContaining('التالت'), findsNothing);
+    expect(find.textContaining('كل إعلان بعد كده'), findsNothing);
   });
 
   testWidgets('the third ad: messages, a voice question and an image', (
@@ -135,10 +189,10 @@ void main() {
       ),
     );
     expect(
-      find.text('شاهد إعلان وخد ٥ رسايل + سؤال صوتي + صورة'),
+      find.text('الإعلان ده بيدّيك ٥ رسايل + سؤال صوتي + صورة'),
       findsOneWidget,
     );
-    expect(find.text('كل إعلان بعد كده = ٣ رسايل'), findsOneWidget);
+    expect(find.text('+٧'), findsOneWidget);
   });
 
   testWidgets('nothing where ads may not show', (tester) async {
@@ -192,7 +246,7 @@ void main() {
     await tester.pump(const Duration(seconds: 41));
     await tester.pump();
     expect(r.preview.calls, 2);
-    expect(find.text('شاهد إعلان وخد رسالتين'), findsOneWidget);
+    expect(find.text('شاهد إعلان وخد محاولات'), findsOneWidget);
   });
 
   testWidgets(

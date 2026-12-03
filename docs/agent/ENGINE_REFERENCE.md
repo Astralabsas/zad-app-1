@@ -25,3 +25,12 @@
 - `zad-core-intelligence` action `stock_signals` (`stockSignals.ts`): حالة المخزن بالدورة (`restockVerdict`)، الدوا بالجرعة (`medicineRunOut`)، ترند، توفر الجمهور، ارتفاع الأسعار، فواتير مقابل السنة اللي فاتت، واقتراحات «ضيفه للقايمة» بـ`planMessages` (ميزانية ٣/يوم، الدوا الخالص حرج). قراية بس، القاصر 403.
 - الكتابة الوحيدة: `zad_stock_suggestion_add` (بتسجّل `agent_actions` فـ`zad_agent_undo` يمسح السطر).
 - قياس الدقة والفلاجات: `docs/agent/E15_FORECAST_MEASUREMENT.md`. `ZAD_CALIBRATED_TSB` و`ZAD_SEASONAL_BILLS` مقفولين.
+
+## الإعلان لما الحصة تخلص (قرار المالك ٣/١٢، ميجريشن `20261203100000_ad_reward_by_kind`)
+
+- **المنحة:** `zad_ad_reward_grant(user, kind)` و`zad_ad_reward_preview(kind)`: chat = ٥ رسايل، voice = ١، scan = ١. `kind` فاضي = سلّم `zad_ad_ladder` (تطبيق قديم والأزرار العامة).
+- **مفيش سقف يومي لإعلانات المكافأة** (لا للنوع ولا عام). الباقي: توقيع SSV، منحة واحدة لكل `transaction_id`، ٦٠ ثانية بين منحتين، ومنع الأطفال.
+- **SSV:** `custom_data` = `<uuid>` أو `<uuid>:<kind>`؛ `admob-ssv/redeem.ts` (إيصال ثم منحة).
+- **التطبيق:** `offerAdForRefusal` (`shared/quota/presentation/out_of_attempts_sheet.dart`) هو الشيت الوحيد: الإعلان بالضغطة بس، وبعد تأكيد السيرفر (`ads_today` زاد) الطلب بيتبعت مرة واحدة. الشات والمايك بيعلّوا `outOfAttemptsSignalProvider` والـ`OutOfAttemptsHost` في الشل بيفتحه. **أي طلب جديد مدفوع بحصة لازم يعدّي على واحد من الاتنين.**
+- **المدخل الواحد للإعلان** هو كارت `WatchAdButton` (`shared/ads/presentation/watch_ad_button.dart`): زادو جنبه، «شاهد إعلان وخد محاولات»، الإعلان ده بيدّي إيه، و«شاهد أكتر، خد أكتر». على الرئيسية تحت الرصيد، وفي كل مكان المحاولات بتخلص، وكبير في الشيت. مفيش كلام عن سلّم الإعلانات في الواجهة.
+- تست: `ad_reward_by_kind_test.sql` و`test/shared/quota/out_of_attempts_sheet_test.dart`.

@@ -31,6 +31,7 @@ import 'package:zad/shared/household/domain/home_emergency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -709,6 +710,7 @@ class ChatLockCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               AdOrPremiumActions(
+                kind: AdKind.chat,
                 watchAd: lock.adCanHelp,
                 onEarned: replyId == null
                     ? null
@@ -864,6 +866,7 @@ class _Composer extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
                   child: AdOrPremiumActions(
+                    kind: AdKind.voice,
                     onEarned: () => unawaited(
                       ref
                           .read(voiceInputControllerProvider.notifier)

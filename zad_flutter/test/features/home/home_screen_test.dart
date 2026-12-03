@@ -36,6 +36,7 @@ import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
@@ -435,6 +436,11 @@ void main() {
     final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
     expect(title.dy, lessThan(scene.dy));
     expect(scene.dy, lessThan(balance.dy));
+    // The rewarded-ad card is on the page, under the money.
+    expect(
+      tester.getTopLeft(find.byType(WatchAdButton)).dy,
+      greaterThan(balance.dy),
+    );
     expect(
       find.byType(DailyBriefCard).evaluate().isEmpty ||
           tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,

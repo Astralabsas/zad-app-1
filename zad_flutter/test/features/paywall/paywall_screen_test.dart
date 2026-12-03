@@ -11,6 +11,7 @@ import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -24,18 +25,19 @@ class _Ads implements RewardedAds {
   Future<void> preload() async {}
 
   @override
-  Future<RewardedOutcome> watch({required String userId}) async =>
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async =>
       RewardedOutcome.earned;
 }
 
 class _Preview implements AdRewardPreviewRemote {
   @override
-  Future<AdRewardPreview?> preview() async => const AdRewardPreview(
-    available: true,
-    reward: 2,
-    boxBonus: 2,
-    adsToday: 1,
-  );
+  Future<AdRewardPreview?> preview({AdKind? kind}) async =>
+      const AdRewardPreview(
+        available: true,
+        reward: 2,
+        boxBonus: 2,
+        adsToday: 1,
+      );
 }
 
 /// Ads are off unless a test turns them on: paid plans and kids mode see
@@ -175,7 +177,7 @@ void main() {
     await _pump(tester, still: true, ads: true);
     await tester.pump();
     expect(find.byKey(const ValueKey<String>('watch-ad')), findsOneWidget);
-    expect(find.text('شاهد إعلان وخد رسالتين'), findsOneWidget);
+    expect(find.text('الإعلان ده بيدّيك رسالتين'), findsOneWidget);
   });
 
   testWidgets('fits a small phone at large text', (tester) async {

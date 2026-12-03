@@ -36,8 +36,11 @@ import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
@@ -79,6 +82,16 @@ class ReceiptScanSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(scanControllerProvider);
 
+    // Out of attempts: the ad sheet opens by itself, and the same picture is
+    // read again once the reward is in.
+    ref.listen(scanControllerProvider.select((v) => v.error), (_, error) {
+      final controller = ref.read(scanControllerProvider.notifier);
+      if (controller.retriedAfterAd) return;
+      if (!(serverRefusal(error)?.outOfAttempts ?? false)) return;
+      unawaited(
+        offerAdThenRetry(context, AdKind.scan, controller.retryRefused),
+      );
+    });
     // The balance or the pace, said as the server said it (meter.ts).
     final refusal = serverRefusal(view.error);
     return Padding(
@@ -116,7 +129,25 @@ class ReceiptScanSheet extends ConsumerWidget {
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
-                const AdOrPremiumActions(),
+                AdOrPremiumActions(
+                  kind: AdKind.scan,
+                  onEarned: () {
+                    final controller = ref.read(
+                      scanControllerProvider.notifier,
+                    );
+                    final container = ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    );
+                    unawaited(
+                      retryStateAfterAd(
+                        run: controller.retryRefused,
+                        error: () =>
+                            container.read(scanControllerProvider).error,
+                      ),
+                    );
+                  },
+                ),
               ],
             ],
           ),
