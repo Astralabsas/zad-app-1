@@ -604,38 +604,17 @@ export function decideOnBrainFailure(trigger: string): { shouldQueue: boolean; s
 }
 
 /**
- * مواعيد الجرعات — التطبيع الحتمي.
- *
- * الأداة كانت بتقول للموديل حرفياً "احسب dose_times من **الوقت الحالي** والفاصل اللي
- * قاله العميل"، والبرومبت مش بيدّي الموديل الوقت الحالي ولا المنطقة الزمنية أصلاً. يعني
- * كان بيخترع نقطة بداية. النتيجة في بيانات الإنتاج (2026-08-16): "سبروفار" مواعيده
- * `02:00,14:00` و"اجمانتين" مواعيده `01:30,13:30` — منبه دوا بيرن الساعة ١:٣٠ بالليل كل
- * يوم. دي مش غلطة تجميلية: المريض بيتصحّى، وغالباً بيقفل المنبه ويرجع ينام، فالجرعة
- * بتتفوّت والالتزام بالعلاج بيقل.
- *
- * التصليح مش برومبت بس — البرومبت اتظبط كمان، بس الحارس هنا حتمي:
+ * مواعيد الجرعات — التطبيع الحتمي. **مفيش ميعاد من عندنا** (دوا، ومريض سكر حقيقي): اللي بيطلع هو اللي العميل
+ * قاله، أو null.
  *
  * - أي `HH:MM` مش صالح بيتشال بدل ما يوصل للجدول ويفضل مكسور.
- * - لو مفيش أي ميعاد صالح، بنشتق المواعيد من `daily_dose_count` بمراسي قياسية.
- * - لو أي ميعاد وقع في نافذة النوم (00:00–05:59) **والعميل مانطقش ساعة بعينها**
- *   (`times_explicit` مش true)، بنستبدل الجدول كله بالمرساة القياسية لنفس عدد الجرعات.
- *   الشرط ده مقصود: مريض قال "الساعة ٢ بالليل" فعلاً له الحق ياخد ٢ بالليل.
+ * - مفيش ولا ميعاد صالح ⇒ null. عدد المرات لوحده («مرتين في اليوم») مابيتحولش لساعات.
+ * - ميعاد في نافذة النوم (00:00–05:59) **والعميل مانطقش ساعة بعينها** (`times_explicit` مش true) ⇒ null: الموديل
+ *   كان بيخترع نقطة بداية (بيانات الإنتاج ٢٠٢٦-٠٨-١٦: «01:30,13:30»)، فبنسأل العميل بدل ما نبدّلها بميعاد تاني.
  */
-const DOSE_TIME_ANCHORS: Record<number, string[]> = {
-  1: ["09:00"],
-  2: ["09:00", "21:00"],
-  3: ["08:00", "14:00", "20:00"],
-  4: ["08:00", "13:00", "18:00", "23:00"],
-  5: ["07:00", "11:00", "15:00", "19:00", "23:00"],
-  6: ["06:00", "10:00", "14:00", "18:00", "22:00", "23:59"],
-};
 const NIGHT_WINDOW_END_MINUTES = 6 * 60; // 06:00
 
-export function normalizeDoseTimes(
-  raw: unknown,
-  dailyDoseCount?: unknown,
-  timesExplicit?: unknown,
-): string | null {
+export function normalizeDoseTimes(raw: unknown, timesExplicit?: unknown): string | null {
   const parsed: string[] = [];
   if (typeof raw === "string") {
     for (const chunk of raw.split(",")) {
@@ -650,27 +629,13 @@ export function normalizeDoseTimes(
       if (!parsed.includes(norm)) parsed.push(norm);
     }
   }
-
-  const count = Number(dailyDoseCount);
-  const wanted = Number.isFinite(count) && count >= 1 && count <= 6
-    ? Math.trunc(count)
-    : (parsed.length >= 1 ? parsed.length : 0);
-
-  if (parsed.length === 0) {
-    if (wanted === 0) return null;
-    return (DOSE_TIME_ANCHORS[wanted] ?? DOSE_TIME_ANCHORS[1]).join(",");
-  }
-
-  if (timesExplicit === true) return parsed.sort().join(",");
-
+  if (parsed.length === 0) return null;
   const hitsNightWindow = parsed.some((t) => {
     const [h, m] = t.split(":").map(Number);
     return h * 60 + m < NIGHT_WINDOW_END_MINUTES;
   });
-  if (!hitsNightWindow) return parsed.sort().join(",");
-
-  const anchor = DOSE_TIME_ANCHORS[parsed.length] ?? DOSE_TIME_ANCHORS[wanted] ?? DOSE_TIME_ANCHORS[1];
-  return anchor.join(",");
+  if (hitsNightWindow && timesExplicit !== true) return null;
+  return parsed.sort().join(",");
 }
 
 /** نافذة "نفس الدفعة" بين إشعارين — لازم تفضل مطابقة لـ interval '15 minutes' في

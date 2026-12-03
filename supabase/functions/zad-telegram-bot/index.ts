@@ -3196,6 +3196,8 @@ bot.on("callback_query:data", async (ctx) => {
       dosage: row.dosage,
       daily_dose_count: row.daily_dose_count,
       dose_times: row.dose_times,
+      // المواعيد دي اتعرضت على العميل في رسالة التأكيد وضغط عليها — تتسجل زي ما شافها، حتى لو بالليل.
+      times_explicit: Boolean(row.dose_times),
       unit: row.unit,
       quantity: row.quantity,
       category: row.category,

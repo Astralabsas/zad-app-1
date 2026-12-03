@@ -1926,7 +1926,7 @@
   "phHintPeople": "Mum, Dad, Youssef…",
   "phFieldDosageNote": "Dosage (e.g. after food)",
   "phFieldTimesOptional": "Dose times (optional)",
-  "phTimesSuggested": "No times yet — suggested: {times}",
+  "phTimesNone": "No times, no reminders — pick the times yourself.",
   "phFieldAmount": "Amount",
   "phFieldAmountCur": "Amount ({currency})",
   "phMoreDetails": "More details (optional)",

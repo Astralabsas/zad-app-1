@@ -6,8 +6,10 @@
 // القواعد (الروشتة بالذات — دي صحة):
 //   - الموديل **بينقل اللي مكتوب بس**: اسم الدوا، التركيز، الطريقة زي ما هي، عدد المرات والمدة لو مكتوبين.
 //     مكتوب بخط مش مقروء ⇒ legible = false والخانات فاضية — مفيش تخمين اسم دوا ولا جرعة.
-//   - المواعيد المقترحة بتتحسب هنا من «كام مرة في اليوم» المكتوبة (مش من الموديل)، و«عند اللزوم» من غير مواعيد.
+//   - المواعيد = الساعات المكتوبة في الورقة بس. «٣ مرات» من غير ساعات ⇒ من غير مواعيد: العميل هو اللي بيختارها.
 //   - التطبيق بيعرض كل سطر قابل للتعديل والعميل هو اللي يأكد — مفيش حاجة بتتكتب من الصورة لوحدها.
+
+import { clockTimes } from "./visionPrompts.ts";
 
 export type DocumentKind = "prescription" | "timetable";
 
@@ -19,10 +21,12 @@ export const PRESCRIPTION_PROMPT =
   "`form` in Arabic (قرص، كبسولة، شراب، نقط، حقنة، كريم، مرهم، بخاخ، لبوس، أكياس) or null, `instructions` = the directions exactly as written " +
   "(Arabic or Latin, e.g. 'قرص كل ٨ ساعات بعد الأكل', '1x3', 'tds pc'), `times_per_day` = integer ONLY if the paper states it " +
   "(1x3 / tds / tid / 3 مرات / كل ٨ ساعات → 3; bid / 2 مرات / كل ١٢ ساعة → 2; od / مرة / يومياً → 1; qid → 4), else null, " +
+  "`clock_times` = array of 24-hour HH:MM ONLY for clock times literally written on the paper ('8 am', 'الساعة ٨ مساءً'), else [] — " +
+  "never turn a frequency into times. " +
   "`duration_days` integer ONLY if written ('لمدة ٥ أيام', 'x 7 days', 'أسبوع' → 7), else null, `as_needed` true for 'عند اللزوم' / prn / sos. " +
   "Also `patient_name` and `doctor` if printed, and `date` as YYYY-MM-DD if written, else null. " +
   "Return ONLY JSON: {\"patient_name\":null,\"doctor\":null,\"date\":null,\"medicines\":[{\"name\":\"\",\"strength\":null,\"form\":null," +
-  "\"instructions\":\"\",\"times_per_day\":null,\"duration_days\":null,\"as_needed\":false,\"legible\":true}]}";
+  "\"instructions\":\"\",\"times_per_day\":null,\"clock_times\":[],\"duration_days\":null,\"as_needed\":false,\"legible\":true}]}";
 
 export const TIMETABLE_PROMPT =
   "You read a school class timetable photographed by a parent for a household app (ZAD). Timetables are usually Arabic grids: " +
@@ -42,18 +46,6 @@ const intIn = (v: unknown, min: number, max: number): number | null => {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))) : NaN;
   return Number.isInteger(n) && n >= min && n <= max ? n : null;
 };
-
-/** مواعيد مقترحة من «كام مرة في اليوم» — نفس صيغة zad_pharmacy_items.dose_times. ٥ مرات أو أكتر: العميل يحددها. */
-export function doseTimesFor(timesPerDay: number | null, asNeeded: boolean): string | null {
-  if (asNeeded || !timesPerDay) return null;
-  switch (timesPerDay) {
-    case 1: return "09:00";
-    case 2: return "09:00,21:00";
-    case 3: return "08:00,14:00,20:00";
-    case 4: return "08:00,12:00,16:00,20:00";
-    default: return null;
-  }
-}
 
 export interface PrescriptionLine {
   name: string;
@@ -97,7 +89,8 @@ export function normalizePrescription(raw: unknown): Prescription {
       duration_days: days,
       as_needed: asNeeded,
       legible,
-      suggested_times: legible ? doseTimesFor(times, asNeeded) : null,
+      // الاسم القديم للخانة فاضل عشان نسخ التطبيق المنزلة بتقراه.
+      suggested_times: legible && !asNeeded ? clockTimes(m?.clock_times).join(",") || null : null,
       course_doses: legible && times && days ? times * days : null,
     });
   }

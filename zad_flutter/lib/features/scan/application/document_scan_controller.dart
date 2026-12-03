@@ -86,7 +86,7 @@ class DocumentScanView {
 ({
   int quantity,
   String unit,
-  int dailyDoseCount,
+  int? dailyDoseCount,
   String? doseTimes,
   String? dosage,
   bool isRecurring,
@@ -96,7 +96,8 @@ pharmacyRowFor(PrescriptionLine m) => (
   // never a count the paper did not give.
   quantity: m.courseDoses ?? 0,
   unit: (m.form?.trim().isNotEmpty ?? false) ? m.form!.trim() : 'قرص',
-  dailyDoseCount: m.timesPerDay ?? 1,
+  dailyDoseCount: m.timesPerDay,
+  // Clock times written on the paper only; the server derives none.
   doseTimes: m.legible ? m.suggestedTimes : null,
   dosage: _dosage(m),
   // No duration written and not «as needed»: an ongoing medicine.

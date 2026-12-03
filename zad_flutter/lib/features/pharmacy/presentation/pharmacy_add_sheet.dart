@@ -58,7 +58,7 @@ class MedicineFormSheet extends ConsumerStatefulWidget {
 class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _qty = TextEditingController(text: '10');
-  final TextEditingController _daily = TextEditingController(text: '1');
+  final TextEditingController _daily = TextEditingController();
   final TextEditingController _price = TextEditingController();
   final TextEditingController _ingredient = TextEditingController();
   final TextEditingController _dosage = TextEditingController();
@@ -83,7 +83,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
     if (m != null) {
       _name.text = m.name;
       _qty.text = '${m.remainingQuantity ?? 0}';
-      _daily.text = '${m.dailyDoseCount ?? 1}';
+      _daily.text = '${m.dailyDoseCount ?? ''}';
       _dosage.text = m.dosage ?? '';
       _unit = m.unit ?? _unit;
       _expiry = m.expiryDate;
@@ -97,7 +97,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
   void _fill(ScannedMedicine s) {
     _name.text = s.name;
     _qty.text = '${s.quantity}';
-    _daily.text = '${s.dailyDoseCount < 1 ? 1 : s.dailyDoseCount}';
+    _daily.text = '${s.dailyDoseCount ?? ''}';
     _ingredient.text = s.activeIngredient?.trim() ?? '';
     _dosage.text = s.dosage?.trim() ?? '';
     _unit = s.unit;
@@ -127,7 +127,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
     super.dispose();
   }
 
-  int get _dailyCount => int.tryParse(_daily.text.trim()) ?? 1;
+  int? get _dailyCount => int.tryParse(_daily.text.trim());
   int get _quantity => int.tryParse(_qty.text.trim()) ?? -1;
   bool get _canSave =>
       !_saving && _name.text.trim().isNotEmpty && _quantity >= 0;
@@ -138,18 +138,16 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
       _saving = true;
       _error = null;
     });
-    // Kotlin fills an empty schedule with times spread over the day.
-    final times = _times.isEmpty
-        ? suggestDoseTimes(_dailyCount)
-        : (_times..sort()).join(', ');
+    // No chosen times means no reminders: the app never picks them.
+    final times = (_times..sort()).join(',');
     final perDose = parseMoneyInput(_perDose.text) ?? 1;
     final reason = await widget.onSave(
       MedicineDraft(
         name: _name.text,
         quantity: _quantity,
         unit: _unit,
-        dailyDoseCount: _dailyCount,
-        doseTimes: times.replaceAll(' ', ''),
+        dailyDoseCount: _dailyCount ?? (_times.isEmpty ? null : _times.length),
+        doseTimes: times,
         unitsPerDose: perDose > 0 ? perDose : 1,
         expiry: _expiry,
         price: parseMoneyInput(_price.text) ?? 0,
@@ -175,7 +173,6 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
     final l = context.l10n;
-    final suggested = suggestDoseTimes(_dailyCount);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -235,7 +232,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
               Padding(
                 padding: const EdgeInsets.only(top: ZadSpacing.xs),
                 child: Text(
-                  l.phTimesSuggested(suggested.isEmpty ? '09:00' : suggested),
+                  l.phTimesNone,
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
