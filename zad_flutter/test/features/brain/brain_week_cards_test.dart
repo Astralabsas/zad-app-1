@@ -29,7 +29,7 @@ class _Remote implements BrainWeekRemote {
 
   @override
   Future<BrainWeek> fetch({int days = 7}) async {
-    if (hang) return Completer<BrainWeek>().future;
+    if (hang) return await Completer<BrainWeek>().future;
     if (fail) throw StateError('offline');
     return week;
   }
@@ -156,13 +156,11 @@ void main() {
               _Remote(BrainWeek.empty, fail: !hang, hang: hang),
             ),
           ],
-          child: MaterialApp(
-            locale: const Locale('ar'),
+          child: const MaterialApp(
+            locale: Locale('ar'),
             localizationsDelegates: ZadL10n.localizationsDelegates,
             supportedLocales: ZadL10n.supportedLocales,
-            home: const Scaffold(
-              body: BrainWeekCard(kind: BrainWeekKind.learned),
-            ),
+            home: Scaffold(body: BrainWeekCard(kind: BrainWeekKind.learned)),
           ),
         ),
       );
