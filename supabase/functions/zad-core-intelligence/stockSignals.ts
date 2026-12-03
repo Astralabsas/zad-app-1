@@ -9,6 +9,8 @@
 //                 «المتوقع»: أرقام فعلية بس، ولو مفيش سنة فاتتة بنقول كده.
 //   suggestions : أنهي اقتراحات «ضيفه للقايمة» تتعرض النهارده، بميزانية الانتباه (attentionBudget.ts: knapsack دقيق)؛ الدوا الخالص
 //                 لانه حرج مابيصرفش من الميزانية.
+//   staple      : E33-1: سلعة أساسية للبيت (zad_my_staples، «غلط» والباهتة مش فيها) معادها جه ومش في المخزن ولا على القايمة.
+//                 واحدة بالكتير، وبتعدّي على نفس الميزانية ونفس زرار الإضافة اللي بيتراجع.
 // قياس الدقة في docs/agent/E15_FORECAST_MEASUREMENT.md: دورة الشرا أدق من TSB للأكل والشرب، والجرعة أدق للدوا، وZAD_CALIBRATED_TSB مقفول.
 // حساب بس: مفيش كتابة ولا فلوس بتتحرك. القاصر مالوش الشاشة دي.
 
@@ -19,7 +21,7 @@ import { type Candidate, planMessages } from "../_shared/or/attentionBudget.ts";
 import { medicineRunOut } from "../_shared/or/medicineRunOut.ts";
 import { type Rpc, rankStoresForItem } from "../_shared/or/restockAvailabilityData.ts";
 import { readTodaySurges } from "../_shared/or/trendSurgeRead.ts";
-import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
+import { dueAfterDays, PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
 import { type BillTxn, isSpend, monthIn, shiftMonth, utilityOf } from "../zad-brain/billAnomaly.ts";
 import { localNowContext } from "../zad-brain/shared.ts";
 
@@ -188,13 +190,61 @@ export function billComparison(txns: readonly BillTxn[], opts: { thisMonth: stri
   return out.sort((a, b) => a.label.localeCompare(b.label, "ar"));
 }
 
-export interface Suggestion { id: string; name: string; reason: "out" | "soon" | "medicine_out" | "medicine_soon"; essential: boolean }
+export interface Suggestion {
+  id: string;
+  name: string;
+  reason: "out" | "soon" | "medicine_out" | "medicine_soon";
+  essential: boolean;
+  /** E33-1: جاي من سمة «سلعة أساسية»، ومعاه السبب. reason بيفضل «soon» عشان النسخ الأقدم تعرضه صح. */
+  staple?: boolean;
+  source?: string;
+}
+
+export interface StapleRow { key: string; item: string; cycle_days: number; confidence_pct: number; last_bought: string }
+
+/**
+ * اقتراح واحد من السلع الأساسية: الأعلى ثقة وبعده الأكتر تأخير، بشرط معادها جه (dueAfterDays)، ومفيش منها في المخزن
+ * (كمية صفر = مفيش)، ومش على القايمة المفتوحة، ومش معروضة أصلاً من دورة المخزن. شرا أحدث من حساب الليلة بيتحسب.
+ */
+export function stapleSuggestion(
+  staples: readonly StapleRow[],
+  inventory: readonly InventoryRow[],
+  openList: ReadonlyArray<string | null>,
+  stock: readonly StockRow[],
+  purchaseObs: ReadonlyArray<{ item_name: string | null; observed_at: string | null }>,
+  now: number,
+): Suggestion | null {
+  const taken = new Set([
+    ...inventory.filter((i) => i.quantity === null || Number(i.quantity) > 0).map((i) => restockKey(String(i.item_name ?? ""))),
+    ...openList.map((n) => restockKey(String(n ?? ""))),
+    ...stock.map((s) => restockKey(s.name)),
+  ]);
+  const days = purchaseDaysByItem(purchaseObs);
+  const due = staples.flatMap((s) => {
+    const key = restockKey(s.item);
+    if (taken.has(key)) return [];
+    const last = [s.last_bought, ...(days.get(key) ?? [])].reduce((m, d) => Math.max(m, Date.parse(d) || 0), 0);
+    const since = (now - last) / DAY;
+    if (!last || since < dueAfterDays(s.cycle_days)) return [];
+    return [{ ...s, since: Math.floor(since), over: since / s.cycle_days }];
+  }).sort((a, b) => b.confidence_pct - a.confidence_pct || b.over - a.over)[0];
+  if (!due) return null;
+  return {
+    id: `staple:${due.key}`, name: due.item, reason: "soon", essential: false, staple: true,
+    source: `بتشتريه كل ${arDigits(due.cycle_days)} يوم تقريباً، وآخر مرة من ${arDigits(due.since)} يوم`,
+  };
+}
 
 /**
  * اقتراحات «ضيفه للقايمة»: كل ناقص اقتراح. القيمة: خلص وضروري ٣، خلص أو قرب وضروري ٢، الباقي ١. الدوا الخالص (أو قرب خلاصه) حرج:
  * مابيصرفش من الميزانية. الباقي بيتختار بـplanMessages (knapsack دقيق) داخل [budget] وحدات.
  */
-export function suggestionsFrom(stock: readonly StockRow[], medicine: readonly MedicineRow[], budget = SUGGESTION_BUDGET): { shown: Suggestion[]; deferred: number } {
+export function suggestionsFrom(
+  stock: readonly StockRow[],
+  medicine: readonly MedicineRow[],
+  budget = SUGGESTION_BUDGET,
+  staple: Suggestion | null = null,
+): { shown: Suggestion[]; deferred: number } {
   const pool: Array<Suggestion & Candidate> = [];
   for (const m of medicine) {
     if (m.status === "out" || m.status === "soon") {
@@ -205,10 +255,11 @@ export function suggestionsFrom(stock: readonly StockRow[], medicine: readonly M
     const essential = s.necessity === "essential";
     pool.push({ id: `stock:${s.name}`, name: s.name, reason: s.status === "out" ? "out" : "soon", essential, value: s.status === "out" ? (essential ? 3 : 2) : essential ? 2 : 1, cost: 1, critical: false });
   }
+  if (staple) pool.push({ ...staple, value: 2, cost: 1, critical: false });
   const plan = planMessages(pool, budget);
   const send = new Set(plan.send);
   return {
-    shown: pool.filter((c) => send.has(c.id)).map(({ id, name, reason, essential }) => ({ id, name, reason, essential })),
+    shown: pool.filter((c) => send.has(c.id)).map(({ value: _v, cost: _c, critical: _x, ...suggestion }) => suggestion),
     deferred: pool.length - send.size,
   };
 }
@@ -263,7 +314,20 @@ export async function stockSignals(sb: SupabaseClient, userId: string, now = new
       if (top) audience.push({ item: s.name, store: top.storeId, prob_pct: Math.round(top.prob * 100), source: "ملاحظات الجمهور آخر ٩٠ يوم (الأحدث وزنه أكبر)" });
     }
   }
-  const sug = suggestionsFrom(stock, medicine);
+  // القايمة أو السمات ماتقروش = مفيش اقتراح سلعة: مانعرفش إنها مش على القايمة.
+  const [mine, list] = await Promise.all([
+    sb.from("zad_my_staples").select("key,item,cycle_days,confidence_pct,last_bought").eq("user_id", userId).limit(40),
+    sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, familyId)).eq("is_purchased", false).limit(500),
+  ]);
+  const staple = mine.error || list.error ? null : stapleSuggestion(
+    (mine.data ?? []) as StapleRow[],
+    (inv.data ?? []) as InventoryRow[],
+    ((list.data ?? []) as Array<{ item_name: string | null }>).map((r) => r.item_name),
+    stock,
+    (obs.data ?? []) as Array<{ item_name: string | null; observed_at: string | null }>,
+    now.getTime(),
+  );
+  const sug = suggestionsFrom(stock, medicine, SUGGESTION_BUDGET, staple);
 
   return {
     status: 200,

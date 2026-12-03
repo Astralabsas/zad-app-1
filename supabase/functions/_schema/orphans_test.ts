@@ -17,6 +17,7 @@ const KNOWN: Record<string, string> = {
   shopping_recommendations: "كاتبه zad-market-intelligence اتشال 2026-09-05؛ الشاشة بتخبيه لما يفضى. مسحه قرار المالك.",
   shared_grocery_list: "اتقاعد 2026-10-11 (20261011140000): صفوفه المفتوحة اتنقلت لقايمة البيت والتطبيق بطّل يكتب. مسحه قرار.",
   zad_crowd_price_index: "view فوق price_index (20261202200000) من غير القاصر واللي قفل المشاركة والصحة؛ الكتابة في price_index.",
+  zad_my_staples: "view فوق zad_household_twin (20261203050000)؛ الكاتب zad_twin_write_staples.",
 };
 
 async function readAll(dir: URL, ext: string[], out: string[] = []): Promise<string[]> {

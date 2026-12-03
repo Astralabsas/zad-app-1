@@ -449,6 +449,7 @@ class _BodyState extends ConsumerState<_Body> {
             for (final g in s.suggestions)
               _Entry(
                 title: g.name,
+                source: g.source,
                 tags: <Widget>[
                   _Tag(_reason(l, g), strong: true),
                   _Tag(

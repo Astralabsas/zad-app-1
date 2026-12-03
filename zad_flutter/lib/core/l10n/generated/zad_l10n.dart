@@ -16493,6 +16493,96 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتمتش. جرّبوا تاني.'**
   String get familyLinksFailed;
+
+  /// No description provided for @staplesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادات شرا لاحظها زاد'**
+  String get staplesTitle;
+
+  /// No description provided for @staplesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أيام شراك بس، والثقة بتقل لو العادة وقفت.'**
+  String get staplesBody;
+
+  /// No description provided for @staplesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش: محتاج ٣ أيام شرا على الأقل لنفس الصنف وبمسافات متقاربة.'**
+  String get staplesEmpty;
+
+  /// No description provided for @staplesFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أقرا العادات دلوقتي.'**
+  String get staplesFailed;
+
+  /// No description provided for @staplesLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتشتري {item} كل {days} يوم تقريباً'**
+  String staplesLine(String item, int days);
+
+  /// No description provided for @staplesWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪'**
+  String staplesWhy(int count, int window, String date, int confidence);
+
+  /// No description provided for @staplesRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'صح'**
+  String get staplesRight;
+
+  /// No description provided for @staplesWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'غلط'**
+  String get staplesWrong;
+
+  /// No description provided for @staplesConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلت إنها صح'**
+  String get staplesConfirmed;
+
+  /// No description provided for @staplesRightSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، سجلتها'**
+  String get staplesRightSaid;
+
+  /// No description provided for @staplesWrongTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادة دي غلط؟'**
+  String get staplesWrongTitle;
+
+  /// No description provided for @staplesWrongBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مش هيعتبر {item} حاجة بتشتريها بانتظام تاني.'**
+  String staplesWrongBody(String item);
+
+  /// No description provided for @staplesWrongYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، غلط'**
+  String get staplesWrongYes;
+
+  /// No description provided for @staplesWrongSaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، شلتها'**
+  String get staplesWrongSaid;
+
+  /// No description provided for @staplesNotSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلتش. جرّب تاني.'**
+  String get staplesNotSaved;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

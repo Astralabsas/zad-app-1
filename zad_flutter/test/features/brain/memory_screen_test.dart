@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
@@ -52,6 +53,40 @@ class _Memory extends MemoryController {
   }
 }
 
+class _Staples implements StaplesRemote {
+  List<Staple> staples = <Staple>[];
+  bool broken = false;
+  bool refuse = false;
+  final List<String> judged = <String>[];
+
+  @override
+  Future<List<Staple>> fetch() async {
+    if (broken) throw Exception('offline');
+    return staples;
+  }
+
+  @override
+  Future<void> judge(String id, {required bool right}) async {
+    if (refuse) throw Exception('refused');
+    judged.add('$id:${right ? 'right' : 'wrong'}');
+    staples = <Staple>[
+      for (final s in staples)
+        if (s.id != id) s else if (right) _milk(confirmed: true),
+    ];
+  }
+}
+
+Staple _milk({bool confirmed = false}) => Staple(
+  id: 't1',
+  item: 'لبن',
+  cycleDays: 7,
+  evidenceDays: 5,
+  windowDays: 240,
+  lastBought: DateTime(2026, 9, 28),
+  confidencePct: 80,
+  confirmed: confirmed,
+);
+
 const _note = MemoryNote(
   id: 'n1',
   scope: 'spending_pattern',
@@ -64,6 +99,9 @@ final _now = DateTime.utc(2026, 10, 3, 9);
 
 void main() {
   late _Memory fake;
+  late _Staples staples;
+
+  setUp(() => staples = _Staples());
 
   setUpAll(() async {
     tz_data.initializeTimeZones();
@@ -87,6 +125,7 @@ void main() {
       ProviderScope(
         overrides: [
           memoryControllerProvider.overrideWith(() => fake),
+          staplesRemoteProvider.overrideWithValue(staples),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           accountCountryProvider.overrideWithValue(country),
           nowProvider.overrideWithValue(() => _now),
@@ -318,5 +357,77 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('منطقتك'), findsNothing);
     expect(find.text('حجازي'), findsNothing);
+  });
+
+  Future<void> pumpStaples(WidgetTester tester) async {
+    await pump(tester, const MemorySnapshot());
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('عادات شرا لاحظها زاد'), 200);
+  }
+
+  testWidgets('a staple is shown with why, and "right" is recorded', (
+    tester,
+  ) async {
+    staples.staples = <Staple>[_milk()];
+    await pumpStaples(tester);
+    expect(find.text('بتشتري لبن كل 7 يوم تقريباً'), findsOneWidget);
+    expect(
+      find.text(
+        'ليه: 5 أيام شرا مختلفة في آخر 240 يوم، وآخر مرة 28 سبتمبر. '
+        'ثقة زاد 80٪',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.text('صح'));
+    await tester.tap(find.text('صح'));
+    await tester.pumpAndSettle();
+    expect(staples.judged, <String>['t1:right']);
+    expect(find.text('قلت إنها صح'), findsOneWidget);
+    expect(find.text('صح'), findsNothing);
+    expect(find.text('غلط'), findsOneWidget, reason: 'can still change');
+  });
+
+  testWidgets('"wrong" is asked first, since it is for good', (tester) async {
+    staples.staples = <Staple>[_milk()];
+    await pumpStaples(tester);
+
+    await tester.ensureVisible(find.text('غلط'));
+    await tester.tap(find.text('غلط'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('استنى'));
+    await tester.pumpAndSettle();
+    expect(staples.judged, isEmpty);
+
+    await tester.tap(find.text('غلط'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أيوه، غلط'));
+    await tester.pumpAndSettle();
+    expect(staples.judged, <String>['t1:wrong']);
+    expect(find.textContaining('بتشتري لبن'), findsNothing);
+  });
+
+  testWidgets('a verdict that did not save says so and keeps the line', (
+    tester,
+  ) async {
+    staples
+      ..staples = <Staple>[_milk()]
+      ..refuse = true;
+    await pumpStaples(tester);
+    await tester.ensureVisible(find.text('صح'));
+    await tester.tap(find.text('صح'));
+    await tester.pumpAndSettle();
+    expect(find.text('ماتسجلتش. جرّب تاني.'), findsOneWidget);
+    expect(find.text('صح'), findsOneWidget);
+  });
+
+  testWidgets('no staples, or unreadable ones, are told apart', (tester) async {
+    await pumpStaples(tester);
+    expect(find.textContaining('لسه مفيش: محتاج'), findsOneWidget);
+
+    staples = _Staples()..broken = true;
+    await tester.pumpWidget(const SizedBox());
+    await pumpStaples(tester);
+    expect(find.text('ماقدرتش أقرا العادات دلوقتي.'), findsOneWidget);
   });
 }
