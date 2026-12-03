@@ -1,13 +1,15 @@
 /// E33-1: the household's staples ("you buy this about every N days") as the
-/// server derived them (`zad_my_staples`: own rows, not faded, never one the
-/// customer called wrong), and the customer's verdict through the one door.
-/// Nothing is inferred or filtered here.
+/// server derived them (`zad_my_staples`: own rows, not faded, not muted), the
+/// ones a "wrong" muted for a while (`zad_my_muted_staples`), and the
+/// customer's verdict through the one door. Nothing is inferred or filtered
+/// here.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/commit_my_intent.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 
 /// One staple, with the evidence behind it.
@@ -62,13 +64,43 @@ class Staple {
   final bool confirmed;
 }
 
+/// A staple the customer called wrong, hidden until [until].
+@immutable
+class MutedStaple {
+  /// Creates one.
+  const new({required this.id, required this.item, required this.until});
+
+  /// Reads a `zad_my_muted_staples` row.
+  factory fromJson(Map<String, dynamic> j) => MutedStaple(
+    id: j['id'] as String,
+    item: j['item'] as String,
+    until: DateTime.parse(j['muted_until'] as String),
+  );
+
+  /// The trait row.
+  final String id;
+
+  /// The item.
+  final String item;
+
+  /// When it may show again.
+  final DateTime until;
+}
+
 /// Reads the staples and records a verdict.
 abstract interface class StaplesRemote {
   /// The staples, surest first.
   Future<List<Staple>> fetch();
 
-  /// "Right" or "wrong" on one. "Wrong" is for good. Throws when not saved.
+  /// The muted ones, the next to return first.
+  Future<List<MutedStaple>> fetchMuted();
+
+  /// "Right" or "wrong" on one. "Wrong" mutes it for a while. Throws when not
+  /// saved.
   Future<void> judge(String id, {required bool right});
+
+  /// Takes a "wrong" back. Throws when not saved.
+  Future<void> restore(String id);
 }
 
 /// The real view and door.
@@ -89,13 +121,29 @@ class SupabaseStaplesRemote implements StaplesRemote {
   }
 
   @override
-  Future<void> judge(String id, {required bool right}) async {
-    final verdict = right ? 'right' : 'wrong';
+  Future<List<MutedStaple>> fetchMuted() async {
+    final rows = await _client
+        .from('zad_my_muted_staples')
+        .select()
+        .order('muted_until', ascending: true)
+        .limit(40);
+    return <MutedStaple>[for (final r in rows) MutedStaple.fromJson(r)];
+  }
+
+  @override
+  Future<void> judge(String id, {required bool right}) =>
+      _verdict(id, right ? 'right' : 'wrong');
+
+  @override
+  Future<void> restore(String id) => _verdict(id, 'clear');
+
+  Future<void> _verdict(String id, String verdict) async {
     await commitMyIntent(
       _client,
       kind: 'trait.verdict',
-      // One per row and answer: a second tap is a replay, not a second vote.
-      clientEventId: 'twin:$id:$verdict',
+      // New each tap: "wrong" after an undo is a new answer, not a replay the
+      // door would drop. The server does not count the same answer twice.
+      clientEventId: 'twin:$id:$verdict:${newTraceId()}',
       payload: <String, dynamic>{'twin_id': id, 'verdict': verdict},
     );
   }
@@ -111,5 +159,12 @@ final Provider<StaplesRemote> staplesRemoteProvider = Provider<StaplesRemote>(
 final FutureProvider<List<Staple>> staplesProvider =
     FutureProvider.autoDispose<List<Staple>>(
       (ref) => ref.watch(staplesRemoteProvider).fetch(),
+      retry: (_, _) => null,
+    );
+
+/// The muted staples, read with [staplesProvider].
+final FutureProvider<List<MutedStaple>> mutedStaplesProvider =
+    FutureProvider.autoDispose<List<MutedStaple>>(
+      (ref) => ref.watch(staplesRemoteProvider).fetchMuted(),
       retry: (_, _) => null,
     );

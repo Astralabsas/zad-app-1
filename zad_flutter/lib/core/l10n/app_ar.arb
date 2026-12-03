@@ -8533,9 +8533,15 @@
   "staplesConfirmed": "قلت إنها صح",
   "staplesRightSaid": "تمام، سجلتها",
   "staplesWrongTitle": "العادة دي غلط؟",
-  "staplesWrongBody": "زاد مش هيعتبر {item} حاجة بتشتريها بانتظام تاني.",
+  "staplesWrongBody": "هنخبّيها ٣٠ يوم ومش هنقترح {item}. بعدها ممكن تظهر تاني، وتقدر ترجّعها في أي وقت.",
   "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
   "staplesWrongYes": "أيوه، غلط",
-  "staplesWrongSaid": "تمام، شلتها",
+  "staplesWrongSaid": "تمام، خبّيتها ٣٠ يوم",
+  "staplesUndo": "تراجع",
+  "staplesMutedTitle": "متخبّية مؤقتاً",
+  "staplesMutedLine": "{item}: ممكن ترجع تظهر من {date}",
+  "@staplesMutedLine": {"placeholders": {"item": {"type": "String"}, "date": {"type": "String"}}},
+  "staplesRestore": "رجّعها",
+  "staplesRestored": "رجّعتها",
   "staplesNotSaved": "ماتسجلتش. جرّب تاني."
 }

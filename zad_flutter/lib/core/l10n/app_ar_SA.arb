@@ -1359,6 +1359,13 @@
   "staplesEmpty": "للحين ما فيه: يحتاج ٣ أيام شراء على الأقل لنفس الصنف وبمسافات متقاربة.",
   "staplesFailed": "ما قدرت أقرأ العادات الحين.",
   "staplesWrongTitle": "هذي العادة غلط؟",
-  "staplesWrongBody": "زاد ما راح يعتبر {item} شي تشتريه بانتظام مرة ثانية.",
-  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}}
+  "staplesWrongBody": "بنخفيها ٣٠ يوم وما راح نقترح {item}. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.",
+  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
+  "staplesWrongSaid": "تمام، أخفيتها ٣٠ يوم",
+  "staplesUndo": "تراجع",
+  "staplesMutedTitle": "مخفية مؤقتاً",
+  "staplesMutedLine": "{item}: ممكن ترجع تظهر من {date}",
+  "@staplesMutedLine": {"placeholders": {"item": {"type": "String"}, "date": {"type": "String"}}},
+  "staplesRestore": "رجعها",
+  "staplesRestored": "رجعتها"
 }
