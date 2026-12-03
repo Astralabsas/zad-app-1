@@ -1,5 +1,5 @@
 // The rescue plan card on Home: drawn only from a plan zad-brain's
-// `rescue_plan` sends, and it offers nothing to press.
+// `rescue_plan` sends; a tap opens a payment's screen and writes nothing.
 
 import 'dart:convert';
 import 'dart:io';
@@ -21,7 +21,9 @@ import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -186,6 +188,35 @@ void main() {
       findsNothing,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a tap on a deferred payment opens it and moves no money', (
+    tester,
+  ) async {
+    var opened = 0;
+    final before = ZadScreens.worldScreen;
+    addTearDown(() => ZadScreens.worldScreen = before);
+    ZadScreens.worldScreen = (w) => w == ZadWorld.subs
+        ? (_) async {
+            opened++;
+          }
+        : null;
+    await pumpHome(tester, _answer());
+    final deferred = find.descendant(
+      of: find.byKey(const ValueKey<String>('rescue-plan')),
+      matching: find.text('نادي'),
+    );
+    await tester.scrollUntilVisible(
+      deferred,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(deferred);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(deferred);
+    await tester.pump();
+    expect(opened, 1);
+    expect(outboxBox.isEmpty, isTrue);
   });
 
   testWidgets('home draws no card without a plan', (tester) async {

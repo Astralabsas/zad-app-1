@@ -280,7 +280,7 @@ class DocumentsWorld extends StatelessWidget {
         scene: (loop) => DocumentsWorldScene(loop, urgent: due > 0),
         zado: const ZadWorldZado(left: 30, top: 50, state: CompanionState.idle),
         onRefresh: onRefresh,
-        dockHeight: 80,
+        floatClearance: 80,
         overlay: Positioned(
           right: ZadSpacing.lg,
           bottom: ZadSpacing.md,

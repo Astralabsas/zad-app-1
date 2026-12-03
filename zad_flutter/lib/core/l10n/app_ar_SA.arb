@@ -1312,7 +1312,6 @@
   "familyStockOut": "خلصت",
   "familyStockExpiring": "تنتهي خلال أسبوع",
   "familyStockLowListTitle": "الأقرب للخلاص",
-  "familyStockByMember": "عند من",
   "familyStockEmpty": "المخزون فاضي حالياً. أول ما أحد في البيت يضيف صنفاً بتلقاه هنا.",
   "remoteMemberTitle": "من بعيد",
   "remoteBadge": "بعيد",
@@ -1326,7 +1325,6 @@
   "remoteSpendingTitle": "صرفه آخر ٣٠ يوم",
   "remoteLockedMedicines": "أدويته تحتاج موافقته قبل ما تظهر لك.",
   "remoteLockedSpending": "صرفه يحتاج موافقته قبل ما يظهر لك.",
-  "familyStockMemberLine": "{items} صنف، منها {low} قاربت تخلص",
   "familyStockLowItem": "{name}: باقي {qty}",
   "remoteMedicinesLine": "{active} دوا شغّال، {missed} جرعة فاتت هذا الأسبوع",
   "remoteMedicinesLowLine": "{count} دوا قارب على الخلاص",
@@ -1355,7 +1353,7 @@
   "purchaseRatingTitle": "كيف كانت «{item}»؟",
   "purchaseRatingDismiss": "مو الحين",
   "rescuePlanTitle": "خطة إنقاذ لين الراتب",
-  "rescuePlanHint": "اقتراح بس. ما راح يندفع أو يتأجل شي من نفسه.",
+  "rescuePlanHint": "اقتراح بس. اضغط على البند تفتحه وتقرر؛ ما راح يندفع أو يتأجل شي من نفسه.",
   "rescuePlanPayNow": "ادفع هذي أول",
   "rescuePlanDefer": "ممكن تتأجل",
   "rescuePlanUncovered": "تحتاج قرار منك",
@@ -1432,5 +1430,6 @@
   "adSheetLate": "المكافأة للحين ما وصلت لرصيدك.",
   "adSheetBody": "إعلان واحد، وطلبك يترسل لحاله بدون ما تعيده.",
   "adSheetCheckAgain": "تأكد مرة ثانية",
-  "adSheetConfirming": "نتأكد من المكافأة، وبعدها نرسل طلبك…"
+  "adSheetConfirming": "نتأكد من المكافأة، وبعدها نرسل طلبك…",
+  "pricesPrivateRefused": "سعر «{item}» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد."
 }

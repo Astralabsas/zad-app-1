@@ -53,6 +53,11 @@ const Color _banking = Color(0xFF3B82F6);
 String _money(double v, String? currency) =>
     '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
 
+/// What the map draws: its areas and the family under them, and nothing while
+/// it shows its empty state.
+int drawnNodeCount(KnowledgeMap map, int members) =>
+    map.isBlank ? 0 : map.domains.length + members;
+
 /// Opens the map.
 Future<void> showKnowledgeMap(BuildContext context) => Navigator.of(context)
     .push<void>(
@@ -89,10 +94,10 @@ class KnowledgeMapScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // What the map draws: its areas and the family under them.
-    final nodes =
-        ref.watch(knowledgeMapControllerProvider).map.domains.length +
-        ref.watch(brainMemberNodesProvider).length;
+    final nodes = drawnNodeCount(
+      ref.watch(knowledgeMapControllerProvider).map,
+      ref.watch(brainMemberNodesProvider).length,
+    );
     return Scaffold(
       backgroundColor: ZadWorldColors.darkBottom,
       body: DecoratedBox(
@@ -229,8 +234,7 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
     final map = view.map;
     final selected = _selected == null ? null : map.domain(_selected!);
     final inputs = map.inputs;
-    final nothingYet =
-        (inputs.limit ?? 0) <= 0 && map.domains.every((d) => d.count == 0);
+    final nothingYet = map.isBlank;
 
     return PopScope(
       canPop: _selected == null,
@@ -356,12 +360,14 @@ class BrainStatsCard extends ConsumerWidget {
     final map = ref.watch(knowledgeMapControllerProvider).map;
     final inputs = map.inputs;
     final limit = inputs.limit ?? 0;
-    // No ceiling, no index: nothing is drawn rather than a made-up number.
-    final ratio = limit > 0
+    // The index is the share of the ceiling not committed. No ceiling, or
+    // nothing committed, is nothing to measure: blank, not «100% stable».
+    final measured = limit > 0 && inputs.committed > 0;
+    final ratio = measured
         ? ((limit - inputs.committed) / limit).clamp(0.1, 1.0)
         : 0.0;
     final stability = (ratio * 100).toInt();
-    final stable = limit <= 0 || stability >= 75;
+    final stable = !measured || stability >= 75;
     final tone = stable ? _emerald : _amber;
     final solid = map.edges.where((e) => e.solid).length;
     return DecoratedBox(
@@ -383,7 +389,7 @@ class BrainStatsCard extends ConsumerWidget {
                     painter: _GaugePainter(stability / 100, tone),
                     child: Center(
                       child: Text(
-                        limit > 0 ? '$stability%' : '—',
+                        measured ? '$stability%' : '—',
                         style: ZadType.labelSmall.copyWith(
                           color: _text,
                           fontWeight: FontWeight.w800,
@@ -402,7 +408,7 @@ class BrainStatsCard extends ConsumerWidget {
                         style: ZadType.labelSmall.copyWith(color: _textDim),
                       ),
                       Text(
-                        limit <= 0
+                        !measured
                             ? '—'
                             : stable
                             ? l.brainTelemetryStable

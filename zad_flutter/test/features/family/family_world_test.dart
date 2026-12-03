@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
@@ -22,6 +23,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/worlds/world_links.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
 import '../../support/fonts.dart';
@@ -193,6 +195,42 @@ void main() {
     for (final t in <String>['دعوة', 'مشاركة', 'الانضمام للعائلة']) {
       expect(find.text(t), findsOneWidget);
     }
+  });
+
+  testWidgets('360dp: SOS stays 48dp at the bottom corner, over a page with '
+      'no reserved band, and the end comes clear of it', (tester) async {
+    await pump(
+      tester,
+      const FamilyScreen(),
+      InFamily(_family()),
+      life: _life(),
+    );
+    tester.view
+      ..physicalSize = const Size(720, 1560)
+      ..devicePixelRatio = 2;
+    await tester.pumpAndSettle();
+
+    final sos = tester.getRect(
+      find.ancestor(
+        of: find.byIcon(ZadIcons.sos),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(sos.shortestSide, greaterThanOrEqualTo(48));
+    expect(sos.bottom, greaterThan(780 - 48), reason: 'in the thumb zone');
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, 780);
+    expect(
+      sos.overlaps(tester.getRect(find.text('عيلة بابا'))),
+      isFalse,
+      reason: 'clear of the title',
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -6000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byType(ZadWorldLinks)).bottom,
+      lessThanOrEqualTo(sos.top),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the sections are tiles that open pages, not tabs', (

@@ -3996,7 +3996,6 @@
   "familyStockOut": "Finished",
   "familyStockExpiring": "Expire within a week",
   "familyStockLowListTitle": "Closest to running out",
-  "familyStockByMember": "Who holds what",
   "familyStockEmpty": "The stock is still empty. The first item anyone at home adds will show here.",
   "remoteMemberTitle": "From afar",
   "remoteBadge": "Away",
@@ -4010,8 +4009,6 @@
   "remoteSpendingTitle": "Their spending, last 30 days",
   "remoteLockedMedicines": "Their medicines need their consent before you can see them.",
   "remoteLockedSpending": "Their spending needs their consent before you can see it.",
-  "familyStockMemberLine": "{items} items, {low} running low",
-  "@familyStockMemberLine": {"placeholders": {"items": {"type": "int"}, "low": {"type": "int"}}},
   "familyStockLowItem": "{name}: {qty} left",
   "@familyStockLowItem": {"placeholders": {"name": {"type": "String"}, "qty": {"type": "int"}}},
   "remoteMedicinesLine": "{active} medicines in use, {missed} doses missed this week",
@@ -4055,7 +4052,7 @@
   "purchaseRatingFailed": "Not saved — check your connection.",
   "purchaseRatingSaved": "Saved, thanks.",
   "rescuePlanTitle": "Rescue plan until payday",
-  "rescuePlanHint": "A suggestion only. Nothing is paid or postponed on its own.",
+  "rescuePlanHint": "A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.",
   "rescuePlanPayNow": "Pay these first",
   "rescuePlanDefer": "Can wait",
   "rescuePlanUncovered": "Needs your decision",
@@ -4161,5 +4158,7 @@
   "adSheetCheckAgain": "Check again",
   "adCardTitle": "Watch an ad, get attempts",
   "adCardGives": "This ad gives you {reward}",
-  "adCardMore": "Watch more, get more"
+  "adCardMore": "Watch more, get more",
+  "pricesPrivateRefused": "The price for “{item}” was not shared: medicine and health prices are private and are never shown to others.",
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}}
 }

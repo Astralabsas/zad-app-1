@@ -122,9 +122,9 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             await controller.refresh();
           }
         },
-        // The buttons dock in their own strip under the list, so they never
-        // cover a medicine.
-        dockHeight: 80,
+        // The buttons float over the list; the room after it lets the last
+        // medicine come clear of them.
+        floatClearance: 80,
         overlay: member != null
             ? null
             : Positioned(

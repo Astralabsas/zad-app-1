@@ -53,6 +53,26 @@ select public._agent_predicted_shortage_for_user(pg_temp.u(6));
 do $$ begin
   assert pg_temp.note() not like '%أرخص سعر%', 'an opted-out home counted: ' || pg_temp.note();
 end $$;
+
+-- 20261203160000: the home's pantry counts, a rough rate is enough, and the home's list excludes it.
+delete from public.agent_tasks;
+insert into public.zad_inventory (user_id, item_name, quantity, low_stock_threshold, family_id)
+  values (pg_temp.u(1), 'رز', 3, 1, '00000000-0000-0000-0000-00000000fd01');
+insert into public.zad_consumption (user_id, item_name, avg_daily_qty, rate_known) values (pg_temp.u(1), 'رز', 1.5, false);
+select public._agent_predicted_shortage_for_user(pg_temp.u(2));
+do $$ begin
+  assert exists (select 1 from public.agent_tasks where user_id = pg_temp.u(2) and task_description like '%«رز»%'),
+    'the family pantry with a rough rate was not seen';
+end $$;
+
+delete from public.agent_tasks;
+insert into public.zad_shopping_list (user_id, item_name, family_id)
+  values (pg_temp.u(1), 'رز', '00000000-0000-0000-0000-00000000fd01');
+select public._agent_predicted_shortage_for_user(pg_temp.u(2));
+do $$ begin
+  assert not exists (select 1 from public.agent_tasks where user_id = pg_temp.u(2)),
+    'asked about something already on the family list';
+end $$;
 rollback;
 
 \echo shortage_price_floor_test: all checks passed

@@ -142,7 +142,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           // force: the cooldown stops *automatic* refetching on re-entry.
           // Someone who pulled the list down asked for it.
           onRefresh: () => controller.refresh(force: true),
-          dockHeight: 80,
+          floatClearance: 80,
           overlay: PositionedDirectional(
             end: ZadSpacing.lg,
             bottom: ZadSpacing.md,

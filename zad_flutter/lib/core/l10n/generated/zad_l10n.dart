@@ -16044,12 +16044,6 @@ abstract class ZadL10n {
   /// **'الأقرب للخلاص'**
   String get familyStockLowListTitle;
 
-  /// Stock card: heading of the per-member split.
-  ///
-  /// In ar, this message translates to:
-  /// **'عند مين'**
-  String get familyStockByMember;
-
   /// Stock card: real empty state.
   ///
   /// In ar, this message translates to:
@@ -16127,12 +16121,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صرفه محتاج موافقته قبل ما يظهر ليك.'**
   String get remoteLockedSpending;
-
-  /// Stock card: one member's items and how many are low.
-  ///
-  /// In ar, this message translates to:
-  /// **'{items} صنف، منها {low} قربت تخلص'**
-  String familyStockMemberLine(int items, int low);
 
   /// Stock card: a low item and its quantity.
   ///
@@ -16353,7 +16341,7 @@ abstract class ZadL10n {
   /// Home rescue plan card (E28-3).
   ///
   /// In ar, this message translates to:
-  /// **'اقتراح بس. مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
+  /// **'اقتراح بس. دوس على البند تفتحه وتقرر؛ مفيش حاجة هتتدفع أو تتأجل من نفسها.'**
   String get rescuePlanHint;
 
   /// Home rescue plan card (E28-3).
@@ -16907,6 +16895,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'شاهد أكتر، خد أكتر'**
   String get adCardMore;
+
+  /// No description provided for @pricesPrivateRefused.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
+  String pricesPrivateRefused(String item);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/prices/data/prices_repository.dart';
@@ -104,6 +105,10 @@ class PricesController extends Notifier<PricesView> {
     );
     final snapshot = repository.cachedCheapest();
     unawaited(Future<void>.microtask(() => ref.mounted ? refresh() : null));
+    // A report is refused when the queue sends it, after the form has closed.
+    ref.listen(outboxLastReportProvider, (_, _) {
+      state = state.copyWith(queued: repository.queuedReports());
+    });
     return PricesView(
       market: market,
       city: snapshot?.city,
@@ -168,6 +173,15 @@ class PricesController extends Notifier<PricesView> {
         ? state.copyWith(clearCity: true)
         : state.copyWith(city: place);
     await refresh();
+  }
+
+  /// Takes a refused report off the screen and out of the queue.
+  Future<void> dismissReport(String id) async {
+    final repository = ref.read(pricesRepositoryProvider);
+    await repository.dismissReport(id);
+    if (ref.mounted) {
+      state = state.copyWith(queued: repository.queuedReports());
+    }
   }
 
   /// Queues a report as typed, or says what is wrong with it.

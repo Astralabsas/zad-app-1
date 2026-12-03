@@ -401,9 +401,9 @@ class _PantryViewState extends ConsumerState<PantryView> {
         refreshWorldViews(ref);
         return controller.refresh(force: true);
       },
-      // The add button docks in its own strip under the list, so it never
-      // covers a row.
-      dockHeight: 80,
+      // The add button floats over the list; the room after it lets the last
+      // row come clear.
+      floatClearance: 80,
       // One button, on the right where a right thumb rests (owner,
       // 2026-11-12; the bar's camera is the one way to scan).
       overlay: Positioned(

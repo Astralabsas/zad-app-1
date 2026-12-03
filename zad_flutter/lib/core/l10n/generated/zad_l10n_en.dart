@@ -9793,9 +9793,6 @@ class ZadL10nEn extends ZadL10n {
   String get familyStockLowListTitle => 'Closest to running out';
 
   @override
-  String get familyStockByMember => 'Who holds what';
-
-  @override
   String get familyStockEmpty =>
       'The stock is still empty. The first item anyone at home adds will show here.';
 
@@ -9837,11 +9834,6 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get remoteLockedSpending =>
       'Their spending needs their consent before you can see it.';
-
-  @override
-  String familyStockMemberLine(int items, int low) {
-    return '$items items, $low running low';
-  }
 
   @override
   String familyStockLowItem(String name, int qty) {
@@ -9974,7 +9966,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get rescuePlanHint =>
-      'A suggestion only. Nothing is paid or postponed on its own.';
+      'A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.';
 
   @override
   String get rescuePlanPayNow => 'Pay these first';
@@ -10322,4 +10314,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get adCardMore => 'Watch more, get more';
+
+  @override
+  String pricesPrivateRefused(String item) {
+    return 'The price for “$item” was not shared: medicine and health prices are private and are never shown to others.';
+  }
 }

@@ -1,5 +1,6 @@
-// رفيق زاد floats over the bar on Home (F2, owner 2026-12-01), beside the
-// Zado of Home's scene.
+// رفيق زاد has one place on Home, the end of the header's title line (owner,
+// 2026-12-03: floating over the page it covered the balance), beside the Zado
+// of Home's scene.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
+import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
@@ -26,14 +28,14 @@ void main() {
   setUp(harness.open);
 
   testWidgets(
-    'Home has the floating pet and the scene Zado; other tabs no pet',
+    'Home docks the pet in the header, over nothing; other tabs no pet',
     (tester) async {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('zad/app'),
         (_) async => true,
       );
-      // A phone, so the scene and the pet stand where a customer sees them.
-      await tester.binding.setSurfaceSize(const Size(412, 915));
+      // A narrow phone: the title line has the least room there.
+      await tester.binding.setSurfaceSize(const Size(360, 780));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final container = harness.container('user-1');
       addTearDown(container.dispose);
@@ -51,13 +53,32 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
 
-      final pet = find.byType(CompanionFloatingPet);
+      final pet = find.byType(CompanionDockedPet);
       expect(pet, findsOneWidget);
-      expect(
-        find.byKey(const ValueKey<String>('pet-floating-drag')),
-        findsOneWidget,
+      final spot = tester.getRect(
+        find.byKey(const ValueKey<String>('pet-docked')),
       );
-      // Both (owner, 2026-12-01): the scene's Zado stays, the pet floats.
+      final header = tester.getRect(find.byType(ZadTopHeader));
+      expect(spot.shortestSide, greaterThanOrEqualTo(48));
+      // Wholly inside the header: nothing of the page is under it.
+      expect(spot.top, greaterThanOrEqualTo(header.top));
+      expect(spot.bottom, lessThanOrEqualTo(header.bottom));
+      expect(spot.left, greaterThanOrEqualTo(0));
+      expect(spot.right, lessThanOrEqualTo(360));
+      expect(
+        spot.overlaps(
+          tester.getRect(
+            find
+                .descendant(
+                  of: find.byType(ZadTopHeader),
+                  matching: find.text('الرئيسية'),
+                )
+                .last,
+          ),
+        ),
+        isFalse,
+      );
+      // Both (owner, 2026-12-01): the scene's Zado stays, with the pet.
       final painting = find.byWidgetPredicate(
         (w) => w is CustomPaint && w.painter is ScaledScene,
       );
