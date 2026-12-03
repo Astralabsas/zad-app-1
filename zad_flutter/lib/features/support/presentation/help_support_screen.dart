@@ -306,6 +306,9 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     appBar: AppBar(
       backgroundColor: ZadColors.surface,
       titleSpacing: 0,
+      // AppBar's title is softWrap:false and one line by default; the title
+      // wraps here, so the toolbar is taller to hold both lines.
+      toolbarHeight: 72,
       title: Row(
         children: <Widget>[
           const _AgentBadge(size: 40, filled: false),
@@ -316,6 +319,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
               children: <Widget>[
                 Text(
                   'مساعدة استخدام التطبيق',
+                  softWrap: true,
                   style: ZadType.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
                     color: ZadColors.ink,

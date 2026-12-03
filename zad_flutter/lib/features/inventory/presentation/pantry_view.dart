@@ -1215,147 +1215,171 @@ class _AddState extends ConsumerState<_AddInventoryDialog> {
       ),
     );
 
+    final media = MediaQuery.of(context);
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       backgroundColor: scheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 520 + 48),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    context.l10n.pantryAddTitle,
-                    style: ZadType.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  SizedBox.square(
-                    dimension: 28,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: context.l10n.pantryClose,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(
-                        Icons.close,
-                        size: 18,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Text(context.l10n.shopFieldName, style: label),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _name,
-                decoration: field(hint: context.l10n.pantryNameHint),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+        // At most 568, less on a short phone; the body scrolls above the
+        // buttons, which stay in view (the keyboard inset is the dialog's).
+        constraints: BoxConstraints(
+          maxHeight: math.min(
+            520 + 48,
+            media.size.height - media.viewPadding.vertical - 48,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text(context.l10n.shopFieldQty, style: label),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: _qty,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: field(),
-                          onChanged: (v) {
-                            final kept = v.replaceAll(
-                              RegExp('[^0-9٠-٩.,٫½¼¾]'), // l10n: data
-                              '',
-                            );
-                            if (kept != v) _qty.text = kept;
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Text(context.l10n.pantryUnit, style: label),
-                        const SizedBox(height: 6),
-                        DropdownMenu<int>(
-                          initialSelection: _unit,
-                          expandedInsets: EdgeInsets.zero,
-                          inputDecorationTheme: InputDecorationTheme(
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        Expanded(
+                          child: Text(
+                            context.l10n.pantryAddTitle,
+                            style: ZadType.titleMedium.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: scheme.onSurface,
                             ),
                           ),
-                          onSelected: (i) {
-                            if (i != null) setState(() => _unit = i);
-                          },
-                          dropdownMenuEntries: <DropdownMenuEntry<int>>[
-                            for (var i = 0; i < kPantryUnits.length; i++)
-                              DropdownMenuEntry<int>(
-                                value: i,
-                                label: _unitLabel(context.l10n, i),
-                              ),
-                          ],
+                        ),
+                        SizedBox.square(
+                          dimension: 28,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            tooltip: context.l10n.pantryClose,
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: Icon(
+                              Icons.close,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              ..._memberField(label),
-              Text(context.l10n.pantryCategory, style: label),
-              const SizedBox(height: 6),
-              DropdownMenu<int>(
-                initialSelection: _category,
-                expandedInsets: EdgeInsets.zero,
-                inputDecorationTheme: InputDecorationTheme(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onSelected: (i) {
-                  if (i != null) setState(() => _category = i);
-                },
-                dropdownMenuEntries: <DropdownMenuEntry<int>>[
-                  for (var i = 1; i < _categoryDefs.length; i++)
-                    DropdownMenuEntry<int>(
-                      value: i - 1,
-                      label: _categoryLabel(context.l10n, _categoryDefs[i].key),
-                      leadingIcon: Icon(
-                        _categoryDefs[i].icon,
-                        size: 18,
-                        color: _fgOf(_categoryDefs[i], scheme),
-                      ),
+                    const SizedBox(height: 20),
+                    Text(context.l10n.shopFieldName, style: label),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _name,
+                      decoration: field(hint: context.l10n.pantryNameHint),
                     ),
-                ],
+                    const SizedBox(height: 14),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(context.l10n.shopFieldQty, style: label),
+                              const SizedBox(height: 6),
+                              TextField(
+                                controller: _qty,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: field(),
+                                onChanged: (v) {
+                                  final kept = v.replaceAll(
+                                    RegExp('[^0-9٠-٩.,٫½¼¾]'), // l10n: data
+                                    '',
+                                  );
+                                  if (kept != v) _qty.text = kept;
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(context.l10n.pantryUnit, style: label),
+                              const SizedBox(height: 6),
+                              DropdownMenu<int>(
+                                initialSelection: _unit,
+                                expandedInsets: EdgeInsets.zero,
+                                inputDecorationTheme: InputDecorationTheme(
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onSelected: (i) {
+                                  if (i != null) setState(() => _unit = i);
+                                },
+                                dropdownMenuEntries: <DropdownMenuEntry<int>>[
+                                  for (var i = 0; i < kPantryUnits.length; i++)
+                                    DropdownMenuEntry<int>(
+                                      value: i,
+                                      label: _unitLabel(context.l10n, i),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    ..._memberField(label),
+                    Text(context.l10n.pantryCategory, style: label),
+                    const SizedBox(height: 6),
+                    DropdownMenu<int>(
+                      initialSelection: _category,
+                      expandedInsets: EdgeInsets.zero,
+                      inputDecorationTheme: InputDecorationTheme(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onSelected: (i) {
+                        if (i != null) setState(() => _category = i);
+                      },
+                      dropdownMenuEntries: <DropdownMenuEntry<int>>[
+                        for (var i = 1; i < _categoryDefs.length; i++)
+                          DropdownMenuEntry<int>(
+                            value: i - 1,
+                            label: _categoryLabel(
+                              context.l10n,
+                              _categoryDefs[i].key,
+                            ),
+                            leadingIcon: Icon(
+                              _categoryDefs[i].icon,
+                              size: 18,
+                              color: _fgOf(_categoryDefs[i], scheme),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(context.l10n.pantryExpiryField, style: label),
+                    const SizedBox(height: 6),
+                    _ExpiryField(
+                      value: _expiry,
+                      estimate: _estimate,
+                      today: _today,
+                      onChanged: (d) => setState(() => _expiry = d),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 14),
-              Text(context.l10n.pantryExpiryField, style: label),
-              const SizedBox(height: 6),
-              _ExpiryField(
-                value: _expiry,
-                estimate: _estimate,
-                today: _today,
-                onChanged: (d) => setState(() => _expiry = d),
-              ),
-              const SizedBox(height: 24),
-              Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+              child: Row(
                 children: <Widget>[
                   Expanded(
                     child: OutlinedButton(
@@ -1388,8 +1412,8 @@ class _AddState extends ConsumerState<_AddInventoryDialog> {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

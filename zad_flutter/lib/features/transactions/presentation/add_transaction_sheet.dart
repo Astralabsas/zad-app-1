@@ -38,6 +38,8 @@ Future<void> showAddTransactionSheet(BuildContext context) =>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      // The sheet draws its own handle below; the theme's would be a second.
+      showDragHandle: false,
       backgroundColor: ZadColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

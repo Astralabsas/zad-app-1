@@ -41,6 +41,8 @@ Future<void> showZadVoiceSheet(BuildContext context) =>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      // The sheet draws its own handle (white, on the dark sheet).
+      showDragHandle: false,
       backgroundColor: ZadPalette.voiceDarkSheetBg,
       barrierColor: Colors.black.withValues(alpha: 0.70),
       shape: const RoundedRectangleBorder(
