@@ -7,6 +7,9 @@
 -- اللي فاضل حمايات مش حدود استعمال: توقيع جوجل (SSV)، ومنحة واحدة لكل transaction_id
 -- (zad_ad_ssv_receipts)، و٦٠ ثانية بين منحتين، ومنع الأطفال. المشترك مابيتعرضش عليه إعلان من التطبيق.
 --
+-- استثناء واحد: التصوير ليه سقف أمان ١٥ صورة في اليوم (meter.ts، قرار المالك ٣/١٢)، فإعلان صورة
+-- مابيتمنحش لو المتصوّر النهارده + الرصيد وصلوا للسقف، عشان مفيش إعلان على صورة مش هتتقري.
+--
 -- من غير نوع (تطبيق قديم، أو زرار «شاهد وخد» العام) = السلّم zad_ad_ladder بالحرف.
 --
 -- أجسام الدالتين من 20261110210000 (آخر تعريف).
@@ -25,6 +28,19 @@ as $$
     'voice', case when p_kind = 'voice' then 1 else 0 end,
     'scan',  case when p_kind = 'scan' then 1 else 0 end
   )
+$$;
+
+-- الصور اللي اتقبلت النهارده (UTC)، من عدّاد zad_rate_gate اللي meter.ts بيزوّده.
+create or replace function public.zad_photos_today(p_user uuid)
+returns int
+language plpgsql
+stable security definer
+set search_path to 'public'
+as $$
+begin
+  return coalesce((select day_count from public.zad_rate_gate
+    where user_id = p_user and bucket = 'photo_day' and day = (now() at time zone 'utc')::date), 0);
+end;
 $$;
 
 -- التوقيع اتغيّر: القديم لازم يتشال، وإلا النداء بـp_user بس يبقى ملتبس.
@@ -73,6 +89,11 @@ begin
     where user_id = uid and granted_at > now() - min_gap
   ) then
     return jsonb_build_object('granted', false, 'reason', 'too_fast');
+  end if;
+
+  if p_kind = 'scan' and public.zad_photos_today(uid)
+       + coalesce((select scan_left from public.zad_entitlements where user_id = uid), 0) >= 15 then
+    return jsonb_build_object('granted', false, 'reason', 'daily_ad_cap');
   end if;
 
   select count(*) into today_count from public.zad_ad_grants
@@ -144,6 +165,11 @@ begin
     return jsonb_build_object('available', false, 'reason', 'kids_no_ads');
   end if;
 
+  if p_kind = 'scan' and public.zad_photos_today(uid)
+       + coalesce((select scan_left from public.zad_entitlements where user_id = uid), 0) >= 15 then
+    return jsonb_build_object('available', false, 'reason', 'daily_ad_cap');
+  end if;
+
   select count(*) into today_count from public.zad_ad_grants
    where user_id = uid and granted_at >= (now() at time zone 'utc')::date;
   select max(granted_at) into last_at from public.zad_ad_grants where user_id = uid;
@@ -171,6 +197,8 @@ $function$;
 
 revoke all on function public.zad_ad_kind_reward(text) from public, anon;
 grant execute on function public.zad_ad_kind_reward(text) to authenticated, service_role;
+revoke all on function public.zad_photos_today(uuid) from public, anon, authenticated;
+grant execute on function public.zad_photos_today(uuid) to service_role;
 revoke all on function public.zad_ad_reward_grant(uuid, text) from public, anon, authenticated;
 grant execute on function public.zad_ad_reward_grant(uuid, text) to service_role;
 revoke all on function public.zad_ad_reward_preview(text) from public, anon;

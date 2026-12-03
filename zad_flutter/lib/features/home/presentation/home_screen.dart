@@ -73,6 +73,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/call_name.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
@@ -168,7 +169,10 @@ class HomeScreen extends ConsumerWidget {
               const ZadStatusCard(),
               // The voluntary rewarded ad (owner, 3/12): under the money,
               // nothing for a child, a subscriber or where ads are off.
+              // Always the five messages here (owner, 3/12); the sheet that
+              // opens when something runs out pays for that kind.
               const WatchAdButton(
+                kind: AdKind.chat,
                 margin: EdgeInsets.only(bottom: ZadSpacing.lg),
               ),
               // E28-3: only while the server says there is a crisis.

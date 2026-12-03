@@ -27,6 +27,10 @@ create table if not exists public.zad_entitlements (
 create table if not exists public.zad_ad_grants (
   id bigint generated always as identity primary key, user_id uuid not null, granted_at timestamptz not null default now());
 alter table public.zad_users add column if not exists country text;
+create table if not exists public.zad_rate_gate (
+  user_id uuid not null, bucket text not null, minute_start timestamptz not null default now(),
+  minute_count int not null default 0, day date not null default (now() at time zone 'utc')::date,
+  day_count int not null default 0, primary key (user_id, bucket));
 insert into public.zad_tiers values ('free', 0, 0, 5, -1, false, true, 0), ('plus', 0, 0, 1000, -1, true, false, 2)
   on conflict do nothing;
 
@@ -127,6 +131,18 @@ begin
   -- A kind that does not exist grants nothing.
   update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = old;
   assert zad_ad_reward_grant(old, 'brain')->>'reason' = 'unknown_kind', 'unknown kind';
+
+  -- The photo safety cap: photographed today + what is still in the balance reaches 15, so no scan
+  -- ad; a chat ad is untouched.
+  update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = old;
+  update zad_entitlements set scan_left = 1 where user_id = old;
+  insert into zad_rate_gate (user_id, bucket, day_count) values (old, 'photo_day', 14);
+  assert zad_photos_today(old) = 14, 'photos today';
+  assert zad_ad_reward_grant(old, 'scan')->>'reason' = 'daily_ad_cap', 'scan ad past the cap';
+  perform pg_temp.as_user(old);
+  assert zad_ad_reward_preview('scan')->>'reason' = 'daily_ad_cap', 'scan preview past the cap';
+  assert (zad_ad_reward_preview('chat')->>'available')::boolean, 'chat preview untouched';
+  perform pg_temp.as_service();
 
   -- A child: no ads, whatever the kind.
   insert into family_groups (id) values (kid);
