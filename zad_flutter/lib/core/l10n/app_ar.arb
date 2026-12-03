@@ -7558,6 +7558,18 @@
   "@fourthWallSpendLogged3": {
     "description": "Zado breaking the fourth wall: SpendLogged, variant 3."
   },
+  "fourthWallGameInvite1": "تيجي نلعب دور سوا؟ دوس هنا.",
+  "@fourthWallGameInvite1": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 1."
+  },
+  "fourthWallGameInvite2": "أنا فاضي ومستنيك في لعبة، دوس هنا.",
+  "@fourthWallGameInvite2": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 2."
+  },
+  "fourthWallGameInvite3": "عندي لعبة حلوة، تلعب معايا؟ دوس هنا.",
+  "@fourthWallGameInvite3": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 3."
+  },
   "fourthWallPaywall1": "أنا شايفك بتبص على الأسعار، خد وقتك.",
   "@fourthWallPaywall1": {
     "description": "Zado breaking the fourth wall: Paywall, variant 1.",

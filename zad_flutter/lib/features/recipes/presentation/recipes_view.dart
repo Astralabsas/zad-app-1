@@ -44,6 +44,9 @@ import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
+/// How much of the page's width the kitchen scene takes.
+const double kChefStageFactor = 0.65;
+
 /// The recipes section.
 class RecipesView extends ConsumerWidget {
   /// Creates the section.
@@ -80,14 +83,8 @@ class RecipesView extends ConsumerWidget {
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,
       stateLine: stateLine,
-      stage: ChefKitchenStage(
-        cooking: view.isAsking,
-        mood: view.isAsking
-            ? CompanionState.focused
-            : !hasStock
-            ? CompanionState.hungry
-            : CompanionState.happy,
-      ),
+      // The recipes lead the page; the kitchen is a small scene after them.
+      stage: const SizedBox.shrink(),
       // The one action, docked in the thumb's reach — once there is
       // something to cook from; before that the empty state has the way in.
       dockHeight: hasStock ? 88 : 0,
@@ -144,24 +141,6 @@ class RecipesView extends ConsumerWidget {
             )
           : null,
       slivers: <Widget>[
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            ZadSpacing.gutter,
-            ZadSpacing.md,
-            ZadSpacing.gutter,
-            0,
-          ),
-          sliver: SliverToBoxAdapter(
-            child: ChefJourneyStrip(
-              stage: !hasStock
-                  ? 0
-                  : suggestions == null
-                  ? 1
-                  : 2,
-              readyNow: suggestions?.fromPantry.length ?? 0,
-            ),
-          ),
-        ),
         if (view.error != null)
           _Note(
             icon: ZadIcons.failed,
@@ -175,17 +154,8 @@ class RecipesView extends ConsumerWidget {
             text: l.chefStale,
           ),
         // The chef is thinking: one ad while the customer waits (owner
-        // 15/11), above the list so it is on screen either way.
-        if (view.isAsking)
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.md,
-              ZadSpacing.gutter,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(child: ZadAiWaitAd()),
-          ),
+        // 15/11). With an old answer it sits under the first recipes.
+        if (view.isAsking && suggestions == null) _waitAd,
         if (suggestions == null)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -233,7 +203,7 @@ class RecipesView extends ConsumerWidget {
               ),
               sliver: SliverToBoxAdapter(child: _ChefLine(text: text)),
             ),
-          if (!view.isAsking && picks.isNotEmpty)
+          if (picks.isNotEmpty)
             SliverPadding(
               padding: const EdgeInsets.only(top: ZadSpacing.lg),
               sliver: SliverToBoxAdapter(
@@ -245,6 +215,7 @@ class RecipesView extends ConsumerWidget {
                 ),
               ),
             ),
+          if (view.isAsking) _waitAd,
           ..._group(
             l.recipesWeekGroup,
             suggestions.weekPlan,
@@ -266,9 +237,53 @@ class RecipesView extends ConsumerWidget {
             ads: !view.isAsking,
           ),
         ],
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            ZadSpacing.gutter,
+            ZadSpacing.lg,
+            ZadSpacing.gutter,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: <Widget>[
+                FractionallySizedBox(
+                  widthFactor: kChefStageFactor,
+                  child: ChefKitchenStage(
+                    cooking: view.isAsking,
+                    mood: view.isAsking
+                        ? CompanionState.focused
+                        : !hasStock
+                        ? CompanionState.hungry
+                        : CompanionState.happy,
+                  ),
+                ),
+                const SizedBox(height: ZadSpacing.md),
+                ChefJourneyStrip(
+                  stage: !hasStock
+                      ? 0
+                      : suggestions == null
+                      ? 1
+                      : 2,
+                  readyNow: suggestions?.fromPantry.length ?? 0,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
+
+  static const Widget _waitAd = SliverPadding(
+    padding: EdgeInsets.fromLTRB(
+      ZadSpacing.gutter,
+      ZadSpacing.md,
+      ZadSpacing.gutter,
+      0,
+    ),
+    sliver: SliverToBoxAdapter(child: ZadAiWaitAd()),
+  );
 
   // [ads] is off while the chef works on a new ask: the waiting ad at the
   // top is the one ad then, never a second from the old list (owner 15/11).

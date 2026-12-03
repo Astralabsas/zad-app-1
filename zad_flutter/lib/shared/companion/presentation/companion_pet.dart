@@ -40,6 +40,7 @@ import 'package:zad/shared/orb/application/companion_mood.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 
 /// The mood a pet shows: the voice's while it runs (the customer started it
@@ -107,6 +108,9 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// When the weekly word was said.
   static const String weeklyAtKey = 'pet_weekly_at';
 
+  /// The account-clock day of the last invite to play.
+  static const String gameInviteDayKey = 'pet_game_invite_day';
+
   /// Forgets the last unprompted bubble, so a test starts fresh.
   @visibleForTesting
   static void resetNudge() => _CompanionHeaderPetState._lastNudge = null;
@@ -144,6 +148,9 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
 
   /// The bubble up now is the first-mic one: a tap opens the mic.
   bool _micHint = false;
+
+  /// The bubble up now invites to play: a tap opens the games.
+  bool _gameInvite = false;
 
   /// Waiting for another speaker to finish before saying something unprompted.
   Timer? _later;
@@ -289,7 +296,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     }
     final mood = ref.read(petCareProvider.notifier).moodNow();
     // Quietly: no sound unless tapped, and nothing at night.
-    if (!mood.isNeed || mood == CompanionState.sleepy) return;
+    if (mood == CompanionState.sleepy) return;
+    if (!mood.isNeed) {
+      _inviteToPlay(now);
+      return;
+    }
     _lastNudge = now;
     _say(
       PetLines.forMood(
@@ -299,6 +310,34 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
         loggedToday: true,
       ),
     );
+  }
+
+  /// A content pet with nothing else to say asks for a game: once a day at
+  /// most, never in the quiet hours, and not with its calls switched off.
+  void _inviteToPlay(DateTime now) {
+    try {
+      final settings = ref.read(settingsControllerProvider).settings;
+      if (!(settings?.petCallsEnabled ?? true)) return;
+      final box = ref.read(localStoreProvider).device;
+      final wall = petWallClock(ref.read(accountTimeZoneProvider), now);
+      final today = '${wall.year}-${wall.month}-${wall.day}';
+      if (box.get(CompanionHeaderPet.gameInviteDayKey) == today) return;
+      final line = ref
+          .read(zadFourthWallProvider)
+          .lineFor(
+            FourthWallEvent.gameInvite,
+            l10n: context.l10n,
+            hour: wall.hour,
+            reducedMotion: MediaQuery.disableAnimationsOf(context),
+            speaker: this,
+          );
+      if (line == null) return;
+      unawaited(box.put(CompanionHeaderPet.gameInviteDayKey, today));
+      _lastNudge = now;
+      _say(line, game: true);
+    } on Object catch (e) {
+      debugPrint('[pet] no game invite: $e');
+    }
   }
 
   /// The first time Home opens: send the customer to try the mic, once.
@@ -326,9 +365,10 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
         );
   }
 
-  void _say(String line, {bool mic = false}) {
+  void _say(String line, {bool mic = false, bool game = false}) {
     ref.read(zadFourthWallProvider).hold(this);
     _micHint = mic;
+    _gameInvite = game;
     _bubbleRead = false;
     _bubbleReadTimer?.cancel();
     _bubbleReadTimer = Timer(
@@ -415,6 +455,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     if (_micHint && widget.onOpenVoice != null) {
       _micHint = false;
       widget.onOpenVoice!();
+      return;
+    }
+    if (_gameInvite) {
+      _gameInvite = false;
+      unawaited(ZadScreens.showGamesHub(context));
       return;
     }
     playPetSound(
