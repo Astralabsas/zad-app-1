@@ -3252,6 +3252,8 @@
       }
     }
   },
+  "kidsPlayWithZado": "Play with Zado",
+  "kidsChoreDone": "Done",
   "kidsSchoolToday": "Today's school timetable",
   "familyChatAttachTooBig": "The file is over 10 MB",
   "familyChatAttachFailed": "The attachment was not sent. Check your connection and try again.",

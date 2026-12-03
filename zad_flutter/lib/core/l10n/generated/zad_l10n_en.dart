@@ -8114,6 +8114,12 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get kidsPlayWithZado => 'Play with Zado';
+
+  @override
+  String get kidsChoreDone => 'Done';
+
+  @override
   String get kidsSchoolToday => 'Today\'s school timetable';
 
   @override

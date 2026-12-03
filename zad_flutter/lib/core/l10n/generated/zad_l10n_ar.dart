@@ -8010,6 +8010,12 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get kidsPlayWithZado => 'العب مع زادو';
+
+  @override
+  String get kidsChoreDone => 'خلّصتها';
+
+  @override
   String get kidsSchoolToday => 'جدول المدرسة النهارده';
 
   @override
