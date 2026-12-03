@@ -7,9 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/family/presentation/family_characters.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/family_characters.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 import '../../support/shell_harness.dart';
 

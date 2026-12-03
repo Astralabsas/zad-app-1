@@ -17,12 +17,12 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/family_chat_extras.dart';
 import 'package:zad/features/family/presentation/family_chat_tab.dart';
-import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/features/family/presentation/family_stories.dart';
 import 'package:zad/shared/family/application/family_chat_read.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// Opens the chat page.
 Future<void> showFamilyChat(BuildContext context) => Navigator.of(
