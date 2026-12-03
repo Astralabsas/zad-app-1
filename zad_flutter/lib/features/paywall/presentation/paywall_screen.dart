@@ -34,6 +34,7 @@ import 'package:zad/features/paywall/presentation/paywall_scene.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/companion/presentation/companion_paywall_aside.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -395,23 +396,27 @@ class _PaywallState extends ConsumerState<PaywallScreen>
           ],
         ),
       ),
-      const SizedBox(height: ZadSpacing.md),
-      SegmentedButton<BillingPeriod>(
-        key: const ValueKey<String>('billing-period'),
-        showSelectedIcon: false,
-        segments: <ButtonSegment<BillingPeriod>>[
-          ButtonSegment<BillingPeriod>(
-            value: BillingPeriod.monthly,
-            label: Text(l.paywallPeriodMonthly),
-          ),
-          ButtonSegment<BillingPeriod>(
-            value: BillingPeriod.yearly,
-            label: Text(l.paywallPeriodYearly),
-          ),
-        ],
-        selected: <BillingPeriod>{_period},
-        onSelectionChanged: (picked) => _pickPeriod(picked.first),
-      ),
+      // Egypt renews month by month: no yearly choice there (owner,
+      // 2026-12-03), so the period stays monthly.
+      if (ref.watch(accountCountryProvider)?.toUpperCase() != 'EG') ...<Widget>[
+        const SizedBox(height: ZadSpacing.md),
+        SegmentedButton<BillingPeriod>(
+          key: const ValueKey<String>('billing-period'),
+          showSelectedIcon: false,
+          segments: <ButtonSegment<BillingPeriod>>[
+            ButtonSegment<BillingPeriod>(
+              value: BillingPeriod.monthly,
+              label: Text(l.paywallPeriodMonthly),
+            ),
+            ButtonSegment<BillingPeriod>(
+              value: BillingPeriod.yearly,
+              label: Text(l.paywallPeriodYearly),
+            ),
+          ],
+          selected: <BillingPeriod>{_period},
+          onSelectionChanged: (picked) => _pickPeriod(picked.first),
+        ),
+      ],
       for (final plan in _Plan.values)
         Padding(
           padding: const EdgeInsets.only(top: ZadSpacing.md),

@@ -11,6 +11,7 @@ import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 import '../../support/quiet_household.dart';
@@ -48,6 +49,7 @@ Future<void> _pump(
   double width = 412,
   double textScale = 1,
   bool ads = false,
+  String? country,
 }) async {
   await tester.binding.setSurfaceSize(Size(width, 2400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -56,6 +58,7 @@ Future<void> _pump(
       overrides: [
         ...quietOrbOverrides,
         adsAllowedProvider.overrideWithValue(ads),
+        accountCountryProvider.overrideWithValue(country),
         if (ads) ...[
           sessionControllerProvider.overrideWith(_SignedIn.new),
           rewardedAdsProvider.overrideWithValue(_Ads()),
@@ -93,6 +96,18 @@ Future<void> _leave(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('Egypt is offered the monthly plan only', (tester) async {
+    await _pump(tester, country: 'EG');
+    expect(find.byKey(const ValueKey<String>('billing-period')), findsNothing);
+    await _leave(tester);
+    await _pump(tester, country: 'SA');
+    expect(
+      find.byKey(const ValueKey<String>('billing-period')),
+      findsOneWidget,
+    );
+    await _leave(tester);
+  });
+
   testWidgets('Plus and Ultra glow and shimmer; Basic does not', (
     tester,
   ) async {
