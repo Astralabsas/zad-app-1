@@ -1,97 +1,75 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Phase, Plan } from '../types'
+import type { Meter, Plan, Row, Section } from '../types'
 
 const PANE = 'zad-or-plan'
-const TITLE = 'خطة زاد العائلية'
-const REL = 'docs/agent/ZAD_FAMILY_PLAN.md'
-const FALLBACK_ROOT = '/workspaces/zad-app-1'
-const BRANCHES = ['main', 'origin/main']
+const TITLE = 'خطة زاد'
+const REL = 'docs/agent/ZAD_REMAINING.md'
+// The list lives on its own branch until it is merged: its worktree first, then git.
+const ROOT = '/workspaces/zad-app-1'
+const FILES = [`${ROOT}/.claude/worktrees/remaining/${REL}`, `${ROOT}/${REL}`]
+const REFS = ['origin/docs/zad-remaining', 'origin/main']
+const OPEN = ['🔧', '🟡', '⬜', '⛔']
 
-const EMPTY: Plan = { status: [], phases: [], read: false, mtimeMs: 0 }
-const plan = atom({ plugin: 'zad-or-plan', key: 'plan' } as const, EMPTY, {
-  shape: 'plan-2',
+const EMPTY: Plan = { now: '', latest: [], sections: [], read: false }
+const plan = atom({ plugin: 'zad-or-plan', key: 'plan' } as const, EMPTY, { shape: 'plan-3' })
+const meter = atom({ plugin: 'zad-or-plan', key: 'meter' } as const, { limits: [] } as Meter, {
+  shape: 'meter-1',
 })
 
-/** Reads the plan's markdown: "### " headings are phases, "- [x]"/"- [ ]" lines their items,
- * and the bullets under "## الحالة دلوقتي" the status lines. */
-export function parsePlan(text: string, mtimeMs: number): Plan {
-  const phases: Phase[] = []
-  const status: string[] = []
-  let section = ''
-  let phase: Phase | undefined
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd()
-    if (line.startsWith('## ')) {
-      section = line.slice(3).trim()
-      phase = undefined
-      continue
-    }
-    if (line.startsWith('### ')) {
-      phase = { title: line.slice(4).trim(), done: 0, total: 0 }
-      phases.push(phase)
-      continue
-    }
-    if ((section.startsWith('الحالة دلوقتي') || section === 'دلوقتي') && line.startsWith('- ')) {
-      status.push(line.slice(2).replace(/\*\*/g, '').replace(/`/g, ''))
-      continue
-    }
-    const row = /^\|\s*(P\d+\.\d+\w*)\s*\|\s*`\[( |x|X|~)\]`\s*\|\s*([^|]*)/.exec(line)
-    if (row && phase) {
-      phase.total += 1
-      if (row[2] === 'x' || row[2] === 'X') phase.done += 1
-      else if (!phase.next) phase.next = `${row[1]} ${(row[3] ?? '').replace(/`/g, '')}`.slice(0, 140)
-      continue
-    }
-    const box = /^\s*- \[( |x|X)\]\s+(.*)$/.exec(line)
-    if (box && phase) {
-      phase.total += 1
-      if (box[1] !== ' ') phase.done += 1
-      else if (!phase.next) phase.next = (box[2] ?? '').replace(/`/g, '').slice(0, 140)
-    }
+const plain = (s: string) => s.replace(/\*\*/g, '').replace(/`/g, '').trim()
+
+/** `## section` headings, `| status | id | item | note |` rows, the «دلوقتي» line, and the
+ * bullets written under the dated «تحديث» headings (the last few are the newest). */
+export function parsePlan(text: string): Plan {
+  const sections: Section[] = []
+  const latest: string[] = []
+  let now = ''
+  let isUpdate = false
+  for (const line of text.split('\n')) {
+    if (line.startsWith('**دلوقتي:**')) now = plain(line)
+    else if (line.startsWith('## ')) {
+      isUpdate = line.includes('تحديث')
+      sections.push({ title: line.slice(3).trim(), rows: [] })
+    } else if (line.startsWith('|')) {
+      const [status = '', id = '', name = ''] = line.split('|').slice(1, -1).map(c => c.trim())
+      if (status === '✅' || OPEN.includes(status)) {
+        sections.at(-1)?.rows.push({ status, id, name: plain(name) })
+      }
+    } else if (isUpdate && line.startsWith('- ')) latest.push(plain(line.slice(2)))
   }
-  return { status, phases: phases.filter(p => p.total > 0), read: true, mtimeMs }
+  return { now, latest: latest.slice(-4), sections: sections.filter(s => s.rows.length > 0), read: true }
 }
 
-let root: string | undefined
+const rowsOf = (p: Plan): Row[] => p.sections.flatMap(s => s.rows)
+const count = (p: Plan, status: string) => rowsOf(p).filter(r => r.status === status).length
+const summary = (p: Plan) => `زاد: باقي ${rowsOf(p).length - count(p, '✅')} من ${rowsOf(p).length}`
 
-/** الملف من شجرة الشغل، ولو مش موجود (فرع تاني) من فرع الخطة في git. */
-async function loadPlan($: EngineInterface): Promise<{ text: string; mtimeMs: number }> {
-  if (!root) {
-    const cwd = await $.session.cwd()
-    root = (await $.fs.exists(`${cwd}/${REL}`)) || (await $.fs.exists(`${cwd}/.git`)) ? cwd : FALLBACK_ROOT
-  }
-  const file = `${root}/${REL}`
-  if (await $.fs.exists(file)) {
-    const { mtimeMs } = await $.fs.stat(file)
-    const current = await read($, plan)
-    if (current.read && current.mtimeMs === mtimeMs && current.source === 'file') return { text: '', mtimeMs: -1 }
-    return { text: await $.fs.read(file), mtimeMs }
-  }
-  for (const ref of BRANCHES) {
-    const out = await $.process.run(['git', 'show', `${ref}:${REL}`], { cwd: root })
-    if (out.exitCode === 0 && out.stdout) return { text: out.stdout, mtimeMs: 0 }
-  }
-  throw new Error(`${REL} مش موجود في الشغل ولا في ${BRANCHES.join(' أو ')}`)
+const bar = (pct: number, n = 16) => {
+  const filled = Math.max(0, Math.min(n, Math.round((pct / 100) * n)))
+  return '█'.repeat(filled) + '░'.repeat(n - filled)
 }
 
-function summary(p: Plan): string {
-  const done = p.phases.reduce((n, x) => n + x.done, 0)
-  const total = p.phases.reduce((n, x) => n + x.total, 0)
-  const current = p.phases.find(x => x.done < x.total)
-  return `خطة زاد ${done}/${total}` + (current ? ` · الجاي: ${current.next ?? current.title}` : '')
+async function load($: EngineInterface): Promise<string> {
+  for (const file of FILES) {
+    if (await $.fs.exists(file)) return $.fs.read(file)
+  }
+  for (const ref of REFS) {
+    const out = await $.process.run(['git', 'show', `${ref}:${REL}`], { cwd: ROOT })
+    if (out.exitCode === 0 && out.stdout) return out.stdout
+  }
+  throw new Error(`${REL} مش لاقيه`)
 }
 
 async function refresh($: EngineInterface): Promise<void> {
   try {
-    const { text, mtimeMs } = await loadPlan($)
-    if (mtimeMs === -1) return
-    const parsed: Plan = { ...parsePlan(text, mtimeMs), source: mtimeMs === 0 ? 'git' : 'file' }
+    const parsed = parsePlan(await load($))
     const before = await read($, plan)
-    if (before.read && mtimeMs === 0 && summary(before) === summary(parsed) && before.source === 'git') return
+    if (JSON.stringify(before) === JSON.stringify(parsed)) return
     await update($, plan, () => parsed)
-    $.ui.status(summary(parsed).slice(0, 120))
+    const m = await read($, meter)
+    $.ui.status(`${summary(parsed)}${m.ctxPercent === undefined ? '' : ` · context ${Math.round(m.ctxPercent)}%`}`)
   } catch (err) {
     await update($, plan, p => ({ ...p, read: false, error: String(err).slice(0, 200) }))
     $.ui.status('خطة زاد: الملف مش لاقيه')
@@ -100,65 +78,92 @@ async function refresh($: EngineInterface): Promise<void> {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'zad-plan',
-      description: 'افتح لوحة خطة زاد الحسابية (ZAD_FAMILY_PLAN.md)',
-    })
+    await $.command.register({ name: 'zad-plan', description: 'خطة زاد: الباقي والكونتكست والكوتة' })
+    await $.command.register({ name: 'zad-left', description: 'خطة زاد: الباقي والكونتكست والكوتة' })
     await refresh($)
-    $.clock.every(3000, () => refresh($))
+    $.clock.every(5000, () => refresh($))
     void $.ui.open({ id: PANE, title: TITLE })
     return next(e)
   })
 
-  on('command.run', { command: 'zad-plan' }, async $ => {
-    await refresh($)
-    const placed = await $.ui.open({ id: PANE, title: TITLE })
-    const p = await read($, plan)
-    if (!p.read) return { text: p.error ?? 'الخطة مش لاقيها' }
-    const lines = [summary(p), ...p.status, '', ...p.phases.map(x => `${x.done === x.total ? 'خلص' : `${x.done}/${x.total}`}  ${x.title}`)]
-    return { text: (placed.isPlaced ? '' : 'اللوحة مش ظاهرة هنا، دي الخطة:\n') + lines.join('\n') }
+  for (const command of ['zad-plan', 'zad-left']) {
+    on('command.run', { command }, async $ => {
+      await refresh($)
+      const placed = await $.ui.open({ id: PANE, title: TITLE })
+      const p = await read($, plan)
+      if (!p.read) return { text: p.error ?? 'الخطة مش لاقيها' }
+      const left = rowsOf(p).filter(r => r.status !== '✅').map(r => `${r.status} ${r.id} ${r.name}`)
+      const text = [summary(p), p.now, '', ...left].join('\n')
+      return { text: placed.isPlaced ? summary(p) : text }
+    })
+  }
+
+  on('session.measure', async ($, e, next) => {
+    await update($, meter, () => ({
+      ctxPercent: e.context.percent,
+      ctxTokens: e.context.tokens,
+      ctxWindow: e.context.window,
+      limits: e.rateLimits.map(r => ({ kind: r.kind, percentUsed: r.percentUsed, resetsAt: r.resetsAt })),
+    }))
+    return next(e)
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
     const p = await read($, plan)
-    if (!p.read) {
-      return (
-        <Box flexDirection="column">
-          <Text dimColor>مش لاقي {REL}</Text>
-          {p.error ? <Text dimColor>{p.error}</Text> : null}
-        </Box>
-      )
-    }
-    const done = p.phases.reduce((n, x) => n + x.done, 0)
-    const total = p.phases.reduce((n, x) => n + x.total, 0)
-    const current = p.phases.find(x => x.done < x.total)
+    const m = await read($, meter)
+    const total = rowsOf(p).length
+    const done = count(p, '✅')
     return (
       <Box flexDirection="column">
-        <Text bold>
-          {done} من {total} بند خلص
+        <Text bold>Context</Text>
+        <Text>
+          {m.ctxPercent === undefined
+            ? 'لسه مفيش قراءة'
+            : `${bar(m.ctxPercent)} ${Math.round(m.ctxPercent)}%  ${m.ctxTokens ?? '?'} / ${m.ctxWindow ?? '?'}`}
         </Text>
-        {current ? (
-          <Box flexDirection="column" marginTop={1}>
-            <Text bold>الجاي: {current.title}</Text>
-            {current.next ? <Text>{current.next}</Text> : null}
-          </Box>
-        ) : null}
-        {p.status.length > 0 ? (
-          <Box flexDirection="column" marginTop={1}>
-            {p.status.map(s => (
-              <Text dimColor>{s}</Text>
+        <Text bold>الكوتة</Text>
+        {m.limits.length === 0 ? <Text dimColor>لسه مفيش قراءة</Text> : null}
+        {m.limits.map(l => (
+          <Text>
+            {l.kind}: {bar(l.percentUsed)} {Math.round(l.percentUsed)}%
+            {l.resetsAt ? `  ترجع ${l.resetsAt}` : ''}
+          </Text>
+        ))}
+        <Text> </Text>
+        {p.read ? (
+          <Box flexDirection="column">
+            <Text bold>
+              باقي {total - done} من {total} · اتقفل {done}
+            </Text>
+            <Text>{bar(total ? (done / total) * 100 : 0)}</Text>
+            <Text dimColor>
+              🔧 شغال {count(p, '🔧')}  🟡 ناقص {count(p, '🟡')}  ⬜ مابدأش {count(p, '⬜')}  ⛔ مستنيك{' '}
+              {count(p, '⛔')}
+            </Text>
+            {p.now ? <Text>{p.now}</Text> : null}
+            {p.latest.length > 0 ? <Text bold>آخر تحديثات</Text> : null}
+            {p.latest.map(line => (
+              <Text dimColor>• {line.slice(0, 300)}</Text>
+            ))}
+            {p.sections.map(s => (
+              <Box flexDirection="column" marginTop={1}>
+                <Text bold>
+                  {s.title} (باقي {s.rows.filter(r => r.status !== '✅').length})
+                </Text>
+                {s.rows
+                  .filter(r => r.status !== '✅')
+                  .map(r => (
+                    <Text>
+                      {r.status} {r.id} {r.name}
+                    </Text>
+                  ))}
+              </Box>
             ))}
           </Box>
-        ) : null}
-        <Box flexDirection="column" marginTop={1}>
-          {p.phases.map(x => (
-            <Text dimColor={x.done === x.total} bold={x === current}>
-              {x.done === x.total ? 'خلص ' : `${x.done}/${x.total} `}
-              {x.title}
-            </Text>
-          ))}
-        </Box>
+        ) : (
+          <Text dimColor>{p.error ?? `مش لاقي ${REL}`}</Text>
+        )}
       </Box>
     )
   })

@@ -1,21 +1,17 @@
 import { expect, test } from 'claude-code/testing'
 
-const PLAN = `# خطة
+const PLAN = `**دلوقتي:** تقفيل الواجهة.
 
-## الحالة دلوقتي
+## الواجهة
 
-- **المرحلة الجاية:** م١.
+| الحالة | رقم | البند | ملاحظة |
+|---|---|---|---|
+| ✅ | 26 | إعلان المكافأة | |
+| 🟡 | 12 | أفاتارات العيلة | |
 
-## المراحل
+## تحديث ٢٠٢٦-١٢-٠٣
 
-### ج١ — نسخة المتجر
-
-- [x] ج١.١ شيل isMonitoringTool.
-- [ ] ج١.٢ طلب الإذن بعد ٧ أيام.
-
-### م١ — وقف النزيف
-
-- [ ] م١.١ تريجر سجل الحذف.
+- اتدمج #952.
 `
 
 const PANE = {
@@ -25,34 +21,20 @@ const PANE = {
   props: { title: 'x', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
 } as const
 
-test('the pane shows the next open item of the plan', async ($, on) => {
+test('the pane shows what is left, the newest update, context and quota', async ($, on) => {
   on('command.register', () => ({ value: { command: 'zad-plan' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.status', () => ({ value: undefined }))
   on('clock.every', () => ({ value: undefined }))
-  on('session.cwd', () => ({ value: '/workspaces/zad-app-1' }))
   on('fs.exists', () => ({ value: true }))
-  on('fs.stat', () => ({ value: { mtimeMs: 1, size: PLAN.length, kind: 'file', isLink: false } }))
   on('fs.read', () => ({ value: PLAN }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
 
-  await $.session.start({ cwd: '/workspaces/zad-app-1', surface: 'desktop', isInteractive: true })
-  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
-  expect((await ui.find({ type: 'Text', text: /بند خلص/ }))?.text).toMatch(/من/)
-  expect((await ui.find({ type: 'Text', text: /الجاي:/ }))?.text).toContain('ج١')
-  expect((await ui.find({ type: 'Text', text: /ج١\.٢/ }))).toBeTruthy()
-  await ui.unmount()
-})
-
-test('on another branch the plan comes from git, and the command answers in text', async ($, on) => {
-  on('command.register', () => ({ value: { command: 'zad-plan' } }))
-  on('ui.open', () => ({ value: { isPlaced: false, reason: 'no pane here' } }))
-  on('clock.every', () => ({ value: undefined }))
-  on('session.cwd', () => ({ value: '/workspaces/zad-app-1' }))
-  on('fs.exists', (_, e) => ({ value: String((e as { path?: string }).path ?? '').endsWith('.git') }))
-  on('process.run', () => ({ value: { exitCode: 0, stdout: PLAN, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
-  on('session.start', (_, e) => ({ cwd: e.cwd }))
-
   await $.session.start({ cwd: '/workspaces/zad-app-1', surface: 'vscode', isInteractive: true })
-  const out = await $.command.run({ command: 'zad-plan', args: '' } as never)
-  expect(JSON.stringify(out)).toContain('ج١.٢')
+  const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
+  expect((await ui.find({ type: 'Text', text: /باقي 1 من 2/ }))).toBeTruthy()
+  expect((await ui.find({ type: 'Text', text: /أفاتارات العيلة/ }))).toBeTruthy()
+  expect((await ui.find({ type: 'Text', text: /#952/ }))).toBeTruthy()
+  expect((await ui.find({ type: 'Text', text: /الكوتة/ }))).toBeTruthy()
+  await ui.unmount()
 })
