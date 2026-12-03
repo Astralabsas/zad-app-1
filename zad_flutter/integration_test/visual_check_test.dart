@@ -1,4 +1,5 @@
-// Walks the app's screens on a real Android emulator (test/support/screen_tour.dart).
+// Walks the app's screens on a real Android emulator (test/support/screen_tour.dart),
+// after the customer journeys (test/support/journeys.dart).
 // Runs only in .github/workflows/emulator-visual-check.yml (cloud); never
 // build or run an emulator in the codespace. No server.
 //
@@ -13,6 +14,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/wiring/zad_wiring.dart';
 
+import '../test/support/journeys.dart';
 import '../test/support/screen_tour.dart';
 import '../test/support/shell_harness.dart';
 
@@ -29,12 +31,18 @@ void main() {
     await harness.open();
   });
 
+  Future<void> shot(String name) async {
+    debugPrintSynchronously('ZADSHOT|$name');
+    // The host needs the frame to stay while it captures.
+    await Future<void>.delayed(const Duration(milliseconds: 2500));
+  }
+
+  // First: a few minutes at most, so a tour that runs long or an emulator
+  // that dies late cannot cost them.
+  defineJourneys(harness, (_) => shot);
+
   testWidgets('every screen, photographed', (tester) async {
-    final tour = ScreenTour(tester, harness, (name) async {
-      debugPrintSynchronously('ZADSHOT|$name');
-      // The host needs the frame to stay while it captures.
-      await Future<void>.delayed(const Duration(milliseconds: 2500));
-    });
+    final tour = ScreenTour(tester, harness, shot);
     await tour.run();
     debugPrintSynchronously('ZADVISITED|${tour.visited.join(',')}');
     for (final finding in tour.findings) {
