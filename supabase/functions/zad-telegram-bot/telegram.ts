@@ -6,9 +6,25 @@
 // تسوية الجرعة اتنقلت لباب واحد (ZAD_PLAN ٣.٤): العقل بيكتب، والبوت بيعرض.
 import { type HabitTrial, habitTrialLabels, habitTrialStage, habitTrialText } from "../_shared/habitTrial.ts";
 import { DOSE_SNOOZE_MINUTES, type DoseAction } from "../_shared/doseDoor.ts";
-import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
+import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, sanitizeCommerceText, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
 import { undoCallbackData, undoResultText } from "../_shared/or/undoPolicy.ts";
 export { DOSE_SNOOZE_MINUTES, type DoseAction, doseAlreadyReply, doseSlots } from "../_shared/doseDoor.ts";
+
+/** ملخص أداة رايح للعميل: لينكاته بتعدّي على باب العمولة (F1). */
+export function commerceSummary(summary: string, allowedShein: Iterable<string> = [], env?: Env): string {
+  return sanitizeCommerceText(summary, { allowedShein, env });
+}
+
+/** ملخصات لفة الوكيل (المتنفذ والمقترح) قبل ما تتعرض أو تتحفظ. */
+export function commerceTurn<
+  T extends { executed?: { summary: string }[]; proposals?: { summary: string }[]; shein_links?: string[] },
+>(turn: T, env?: Env): T {
+  const clean = <S extends { summary: string }>(s: S): S => ({
+    ...s,
+    summary: commerceSummary(s.summary ?? "", turn.shein_links ?? [], env),
+  });
+  return { ...turn, executed: turn.executed?.map(clean), proposals: turn.proposals?.map(clean) };
+}
 
 /**
  * زر إما بـcallback_data (بيرجع للبوت) أو بـurl (بيفتح رابط عند العميل).
