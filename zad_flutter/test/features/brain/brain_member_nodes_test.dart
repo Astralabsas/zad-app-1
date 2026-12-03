@@ -18,6 +18,7 @@ import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -102,6 +103,14 @@ void main() {
     );
     expect(find.byKey(brainMemberKey('a')), findsOneWidget);
     expect(find.byKey(brainMemberKey('b')), findsOneWidget);
+    // Faces, not letters.
+    expect(
+      find.descendant(
+        of: find.byKey(brainMemberKey('a')),
+        matching: find.byType(RosterAvatar),
+      ),
+      findsOneWidget,
+    );
     // First name only.
     expect(find.text('بابا'), findsOneWidget);
     expect(find.text('سارة'), findsOneWidget);

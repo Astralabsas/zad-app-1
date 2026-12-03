@@ -37,6 +37,7 @@ import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 
 const EdgeInsets _listPadding = EdgeInsets.fromLTRB(
@@ -60,30 +61,6 @@ Widget _subtitle(String text) => Padding(
   child: Text(
     text,
     style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
-  ),
-);
-
-Widget _avatar(FamilyMember m, {double size = 56}) => Container(
-  width: size,
-  height: size,
-  alignment: Alignment.center,
-  decoration: BoxDecoration(
-    shape: BoxShape.circle,
-    gradient: LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: m.role == FamilyRole.admin
-          ? const <Color>[ZadWorldColors.family, Color(0xFFD46AB3)]
-          : <Color>[ZadColors.mustardOchre, ZadColors.mustardLight],
-    ),
-  ),
-  child: Text(
-    (m.alias.characters.firstOrNull ?? '?').toUpperCase(),
-    style: TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-      fontSize: size * 0.4,
-    ),
   ),
 );
 
@@ -129,6 +106,7 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
     final controller = ref.read(familyLifeControllerProvider.notifier);
     final currency = familyCurrency(ref);
     final chores = view.chores;
+    final roster = ref.watch(familyRosterProvider).value;
     final byMember = <FamilyMember, List<Chore>>{
       for (final m in widget.family.members)
         m: chores.where((c) => c.assignedTo == m.id).toList(),
@@ -231,18 +209,9 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
                 padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
                 child: Row(
                   children: <Widget>[
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: ZadWorldColors.family.withValues(
-                        alpha: 0.15,
-                      ),
-                      child: Text(
-                        (member.alias.characters.firstOrNull ?? '?')
-                            .toUpperCase(),
-                        style: ZadType.labelLarge.copyWith(
-                          color: ZadWorldColors.family,
-                        ),
-                      ),
+                    RosterAvatar(
+                      member: familyFace(member, roster?.byId(member.id)),
+                      size: 32,
                     ),
                     const SizedBox(width: ZadSpacing.sm),
                     Text(member.alias, style: ZadType.titleSmall),
@@ -544,10 +513,13 @@ class _MemberCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              if (roster case final r?)
-                RosterAvatar(member: r, online: rosterIsOnline(r, now))
-              else
-                _avatar(member),
+              RosterAvatar(
+                member: familyFace(member, roster),
+                online: switch (roster) {
+                  final r? => rosterIsOnline(r, now),
+                  null => null,
+                },
+              ),
               const SizedBox(width: ZadSpacing.lg),
               Expanded(
                 child: Column(
@@ -1055,7 +1027,13 @@ class _KidCard extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              _avatar(child, size: 40),
+              RosterAvatar(
+                member: familyFace(
+                  child,
+                  ref.watch(familyRosterProvider).value?.byId(child.id),
+                ),
+                size: 40,
+              ),
               const SizedBox(width: ZadSpacing.md),
               Expanded(
                 child: Column(

@@ -34,6 +34,7 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The Key of the node for [key], for tests.
 Key brainNodeKey(MapDomainKey key) =>
@@ -487,11 +488,10 @@ class _BrainMapStageState extends ConsumerState<BrainMapStage>
                         child: SizedBox.square(
                           dimension: r * 2,
                           child: Center(
-                            child: Text(
-                              m.initial,
-                              style: ZadType.labelMedium.copyWith(
-                                color: color,
-                                fontWeight: FontWeight.w800,
+                            child: RepaintBoundary(
+                              child: RosterAvatar(
+                                member: m.face,
+                                size: math.max(r * 2 - 4, 0),
                               ),
                             ),
                           ),

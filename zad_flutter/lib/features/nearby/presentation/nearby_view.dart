@@ -18,6 +18,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/nearby/application/nearby_controller.dart';
 import 'package:zad/features/nearby/presentation/nearby_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/affiliate/domain/buy_item.dart';
+import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -174,6 +176,24 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                       : 'على قايمتك: ${view.onList.take(3).join('، ')}',
                   view.radius,
                 ),
+                if (view.onList.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      ZadSpacing.gutter,
+                      ZadSpacing.sm,
+                      ZadSpacing.gutter,
+                      0,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: AmazonNamedBuys(
+                        items: <BuyItem>[
+                          for (final n in view.onList)
+                            (name: n, category: null),
+                        ],
+                        sourceScreen: 'nearby',
+                      ),
+                    ),
+                  ),
                 ..._group(
                   'صيدليات',
                   pharmacies,
