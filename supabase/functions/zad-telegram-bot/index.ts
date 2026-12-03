@@ -76,7 +76,7 @@ import {
   checkInKeyboard, parseCheckInCallback, parseCheckinTextReply, checkInPromptMessage, checkInBundleMessage, checkInBundleKeyboard, type CheckinWhy, FOOD_PROFILE_QUESTION, foodProfileQuestionDue, deferForRecentOutbound, ignoredCheckinStreak, checkinPlan, CHECKIN_OFF_CALLBACK,
   confirmToolKeyboard, parseToolCallback, pendingConfirmsBlock, planConfirmations,
   isHumanUpdate, type UpdateEnvelope,
-  appointmentCheckKeyboard, parseAppointmentCheckCallback, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
+  appointmentCheckKeyboard, parseAppointmentCheckCallback, sosAckKeyboard, parseSosAckCallback, sosAckReply, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
   closeDayKeyboard, closeDayReply, parseCloseDayCallback, salaryKeyboard, parseSalaryCallback, salaryReply, nightMessage,
   dealKeyboard, dealPhotoUrl, dealSourceRow, parseDealCallback, dealReply, lifeEventKeyboard, lifeEventReply, parseLifeEventCallback,
   type DigestCard, type DigestCode, digestButtons, digestCaption, digestCodesMessage, digestHeader, digestPhoto,
@@ -2579,6 +2579,16 @@ bot.on("callback_query:data", async (ctx) => {
     return;
   }
 
+  // نداء طوارئ محدش أكده: التأكيد في الداتابيز الأول (الملكية من اللحظة جوه الـRPC)، والرد بعدين.
+  const sosAck = parseSosAckCallback(data);
+  if (sosAck) {
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    const { data: result, error } = await sb.rpc("zad_sos_ack_service", { p_user: userId, p_moment: sosAck.momentId });
+    if (error) console.error("[sos_ack] rpc failed:", error.message);
+    await ctx.reply(sosAckReply(error ? null : result as Parameters<typeof sosAckReply>[0]));
+    return;
+  }
+
   // «اقفل يومك»: اليوم بيتقفل في الداتابيز الأول، والرد بعدين. الملكية واليوم بيتحققوا جوه الـRPC.
   const closeDay = parseCloseDayCallback(data);
   if (closeDay) {
@@ -3937,7 +3947,7 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const payload = await req.json();
-      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, appointment_child, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
+      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, appointment_child, sos_moment_id, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
         // اختياري: حدث حياة (٢.٨) — زرار الرابط و[سجّله وفكّرني] [لأ] لو فيه ميعاد جاي.
         life_event_id?: string; life_event_offer?: boolean; life_event_link?: unknown;
         user_id?: string; title?: string; body?: string; dismiss_task_id?: string;
@@ -3950,6 +3960,8 @@ Deno.serve(async (req: Request) => {
         // اختياري: «رحت الموعد؟» — معرّف اللحظة، بيتحوّل لزرار «أيوه رحت».
         appointment_moment_id?: string;
         appointment_child?: boolean;
+        // اختياري: نداء طوارئ محدش أكده — معرّف اللحظة، بيتحوّل لزرار تأكيد.
+        sos_moment_id?: string;
         // اختياري: «اقفل يومك» — معرّف اللحظة، بيتحوّل لأزرارها الـ٣.
         close_day_moment_id?: string;
         // اختياري: «ده المرتب؟» — معرّف اللحظة، بيتحوّل لزرارين.
@@ -4030,6 +4042,8 @@ Deno.serve(async (req: Request) => {
         ? lifeRows
         : appointment_moment_id && /^[0-9a-fA-F-]{36}$/.test(appointment_moment_id)
         ? appointmentCheckKeyboard(appointment_moment_id, appointment_child === true)
+        : sos_moment_id && /^[0-9a-fA-F-]{36}$/.test(sos_moment_id)
+        ? sosAckKeyboard(sos_moment_id)
         : dose_moment_id && /^[0-9a-fA-F-]{36}$/.test(dose_moment_id)
         ? doseKeyboard(dose_moment_id)
         : closeDay

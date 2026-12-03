@@ -4041,5 +4041,8 @@
   "apptWentFailed": "Sorry, I couldn't record that — press “Done” in My appointments.",
   "apptWentChildYes": "Yes, they went",
   "apptWentChildDone": "Done, recorded that they went.",
-  "apptWentChildFailed": "Sorry, I couldn't record that — try again in a little while."
+  "apptWentChildFailed": "Sorry, I couldn't record that — try again in a little while.",
+  "familyChatSosAck": "I saw it, I'm on it",
+  "familyChatSosAcked": "{name} confirmed seeing the call",
+  "familyChatSosAckFailed": "Couldn't record that. Try again."
 }
