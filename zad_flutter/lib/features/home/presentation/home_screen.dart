@@ -163,6 +163,10 @@ class HomeScreen extends ConsumerWidget {
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
               _Budget(view: view),
+              // The bank operations waiting for a yes: right under the
+              // budget, not under «شوف أكتر». Hidden for a child account
+              // by the section itself.
+              ZadSlots.homeProposalsSection(),
               const HomeCriticalCard(),
               // On the page itself, not under «شوف أكتر»: the permissions,
               // the ad and the chef were never found there (owner, 3/12).
@@ -242,9 +246,7 @@ class HomeScreen extends ConsumerWidget {
 
   /// Everything else Home carries, in its old order — behind «شوف أكتر».
   List<Widget> _more(BuildContext context, WidgetRef ref) => <Widget>[
-    // What waits on the customer comes first: the bank operations
-    // (hidden for a child account) and the brain's alert.
-    ZadSlots.homeProposalsSection(),
+    // What waits on the customer comes first: the brain's alert.
     const AiAlertBannerSlot(),
     // Rescue (P1.8): bank reading or location was taken away.
     const RescueCard(),

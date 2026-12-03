@@ -21,6 +21,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/auth/presentation/login_screen.dart';
+import 'package:zad/shared/auth/application/auth_controller.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
@@ -330,6 +331,41 @@ void main() {
     expect(find.text('تم إرسال الرابط بنجاح!'), findsNothing);
     expect(
       find.text('جرّبت مرات كتير في وقت قصير. استنى شوية وحاول تاني.'),
+      findsOneWidget,
+    );
+  });
+
+  // The controller's reset sends a notice, and the form shows it above the
+  // button, back on sign-in: the customer is told the link was asked for.
+  testWidgets('a reset the controller sent is said on the sign-in screen', (
+    tester,
+  ) async {
+    final container = ProviderContainer(overrides: overrides());
+    addTearDown(container.dispose);
+    final controller = container.read(authControllerProvider.notifier)
+      ..setMode(AuthMode.resetPassword);
+    await controller.submit(
+      email: 'amir@example.com',
+      password: '',
+      name: '',
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          home: const LoginScreen(),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    expect(gateway.calls, <String>['reset:amir@example.com']);
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
+    expect(
+      find.text('لو الإيميل ده مسجّل عندنا، هيوصله لينك لتغيير كلمة السر.'),
       findsOneWidget,
     );
   });
