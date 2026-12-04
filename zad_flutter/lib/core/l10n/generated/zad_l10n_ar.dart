@@ -5164,6 +5164,11 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String sortGameStage(int stage) {
+    return 'مرحلة $stage';
+  }
+
+  @override
   String get starGameTitle => 'اصطاد النجوم';
 
   @override
@@ -12186,6 +12191,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get sortGameStuck => 'ما فيه حركات ثانية';
+
+  @override
+  String sortGameStage(int stage) {
+    return 'مرحلة $stage';
+  }
 
   @override
   String shopWorldEyebrow(int count) {
