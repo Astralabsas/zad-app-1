@@ -91,4 +91,6 @@ Option names read from Google's help pages on 2026-12-03.
   answered 200 on 2026-12-04.
 - **Advertising ID**: declare yes (AdMob). **Ads**: yes.
 - **Target audience**: **18+ only** (owner, 2026-12-04): the app is for adults managing a household, not aimed at
-  children. Parents can add child member accounts; no legal review of that has been done.
+  children. Rule (owner, 2026-12-04): any account not in child mode is an adult. A child account is the rare case:
+  a parent adds it and turns child mode on, and the child gets a limited page of their own. No legal review of
+  that has been done.
