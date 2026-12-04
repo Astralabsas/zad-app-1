@@ -18,6 +18,7 @@ library;
 
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
+import 'package:zad/shared/inventory/domain/product_identity.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 
 /// A receipt line, as the pantry will take it.
@@ -139,8 +140,10 @@ bool sameUnit(String? a, String? b) {
 
 /// The Kotlin engine's `namesMatch`: the same name once normalised, or enough
 /// shared words of three letters or more — all of the shorter name's, up to
-/// two.
+/// two. Never two variants of one product («جبنة رومي دومتي» is not «جبنة
+/// بيضا دومتي», whatever they share).
 bool itemNamesMatch(String a, String b) {
+  if (differentVariants(a, b)) return false;
   final na = normalizeItemName(a);
   final nb = normalizeItemName(b);
   if (na == nb) return true;

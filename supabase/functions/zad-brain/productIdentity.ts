@@ -5,10 +5,10 @@
 //
 //   - المفتاح نفس zad_inventory_name_key في SQL (الألف والتاء المربوطة والألف المقصورة و«ال» في
 //     أول كل كلمة) — لو اتغيّر هنا يتغيّر هناك.
-//   - كلمات التغليف («عبوة»، «إزازة»، «كرتونة»…) والأرقام والوحدات بتتشال قبل المقارنة: «عبوة مياه»
-//     و«إزازة ماء» الاتنين مية.
-//   - زوج بيستاهل السؤال لو الاتنين من نفس العيلة في قاموس الأساسيات (لبن/حليب، مياه/ماء، عيش/خبز…)،
-//     أو أول كلمة مفيدة فيهم واحدة («مياه إيلانو» / «مياه نستله»).
+//   - زوج بيستاهل السؤال بس لما يكون ملتبس فعلاً (`unclearPair` في _shared/productKind.ts): «لبن»/«حليب»
+//     من غير صنف، أو اسمين مش معروفين الفرق بينهم الحجم أو العبوة بس. رومي/بيضا، بسمتي/أبيض، ماركتين
+//     مية: عمرهم ما بيتسألوا. الشك = مابنسألش.
+//   - STAPLE_GROUPS تحت لمطابقة العروض (offerMatchesNeed) بس، مش لهوية المنتج.
 //   - زوج اتجاوب عليه (zad_product_pairs، same أو different) مابيتسألش تاني أبداً، واللي اتسأل ومااتجاوبش
 //     بيستنى ٣٠ يوم (نفس قاعدة الفضول).
 //
@@ -17,6 +17,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { askedCuriosityKeys, ASK_AGAIN_AFTER_DAYS, type Curiosity } from "./curiosity.ts";
+import { unclearPair } from "../_shared/productKind.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
 const DAY_MS = 86_400_000;
@@ -36,7 +37,7 @@ const PACKAGING = new Set([
   "لتر", "ليتر", "مل", "كيلو", "كجم", "جرام", "جم", "حبه", "قطعه",
 ]);
 
-/** عيلات الأساسيات: كلمة من نفس العيلة في الاسمين = يستاهل السؤال. */
+/** عيلات الأساسيات لمطابقة العرض بالاحتياج: كلمة ومرادفها. */
 const STAPLE_GROUPS: ReadonlyArray<readonly string[]> = [
   ["لبن", "حليب"],
   ["مياه", "ميه", "مايه", "ماء", "مية"],
@@ -86,12 +87,12 @@ export function pairKey(a: string, b: string): string {
 export interface SamePair {
   a: string;
   b: string;
-  /** staple = من نفس عيلة الأساسيات؛ head = أول كلمة واحدة. */
-  why: "staple" | "head";
+  /** synonym = كلمتين بتختلف من لهجة للتانية (لبن/حليب)؛ pack = الفرق حجم أو عبوة. */
+  why: "synonym" | "pack";
 }
 
 /**
- * الأزواج اللي تستاهل «دول نفس الحاجة؟» — الأساسيات الأول. [decided] = مفاتيح الأزواج اللي اتجاوبت
+ * الأزواج اللي تستاهل «دول نفس الحاجة؟» — المرادفات الأول. [decided] = مفاتيح الأزواج اللي اتجاوبت
  * (أو اتسألت قريب). الأسماء بترتيبها (الأحدث أو الأهم الأول).
  */
 export function samePairCandidates(names: readonly string[], decided: ReadonlySet<string>): SamePair[] {
@@ -104,22 +105,17 @@ export function samePairCandidates(names: readonly string[], decided: ReadonlySe
     seenKeys.add(key);
     unique.push(name);
   }
-  const staple: SamePair[] = [];
-  const head: SamePair[] = [];
+  const found: SamePair[] = [];
   for (let i = 0; i < unique.length; i++) {
     for (let j = i + 1; j < unique.length; j++) {
       const a = unique[i];
       const b = unique[j];
       if (decided.has(pairKey(a, b))) continue;
-      const wa = meaningfulWords(a);
-      const wb = meaningfulWords(b);
-      if (wa.length === 0 || wb.length === 0) continue;
-      const ga = new Set(wa.map((w) => GROUP_OF.get(w)).filter((g): g is number => g !== undefined));
-      if (wb.some((w) => ga.has(GROUP_OF.get(w) ?? -1))) staple.push({ a, b, why: "staple" });
-      else if (wa[0] === wb[0] && wa[0].length >= 3) head.push({ a, b, why: "head" });
+      const why = unclearPair(a, b);
+      if (why) found.push({ a, b, why });
     }
   }
-  return [...staple, ...head];
+  return found.sort((x, y) => Number(x.why === "pack") - Number(y.why === "pack"));
 }
 
 // ── العرض ده للصنف اللي البيت محتاجه؟ (ZAD_PLAN ٤.٦، ٢٦/١٠) ─────────────────────────────────────

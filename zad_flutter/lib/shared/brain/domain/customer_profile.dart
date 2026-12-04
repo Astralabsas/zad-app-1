@@ -112,6 +112,7 @@ class CustomerProfile {
     this.caresFor,
     this.zadVoice,
     this.dialectRegion,
+    this.hasCar,
   });
 
   /// Reads a row.
@@ -133,6 +134,7 @@ class CustomerProfile {
     },
     zadVoice: json['zad_voice'] as String?,
     dialectRegion: json['dialect_region'] as String?,
+    hasCar: json['has_car'] as bool?,
   );
 
   /// How زاد addresses them.
@@ -180,6 +182,10 @@ class CustomerProfile {
   /// the city.
   final String? dialectRegion;
 
+  /// Whether they have a car (`has_car`); null was never answered, and
+  /// nothing guesses it from the country.
+  final bool? hasCar;
+
   /// Whether the three things Zad needs from the first day are known: what to
   /// call the customer, how to address them, and their place in the home —
   /// including who they look after.
@@ -222,6 +228,7 @@ class CustomerProfile {
           .toList(),
       zadVoice: oneOf(zadVoice, ProfileOptions.zadVoices),
       dialectRegion: oneOf(dialectRegion, ProfileOptions.dialectRegions),
+      hasCar: hasCar,
     );
   }
 
@@ -251,6 +258,8 @@ class CustomerProfile {
     'zad_voice': ?zadVoice,
     // Only when chosen, like the voice: «عام» is the explicit way back.
     'dialect_region': ?dialectRegion,
+    // Only when answered: the other forms must not wipe it.
+    'has_car': ?hasCar,
   };
 
   /// Round-trips through the cache; the same columns.
@@ -272,7 +281,8 @@ class CustomerProfile {
       other.dialect == dialect &&
       listEquals(other.caresFor, caresFor) &&
       other.zadVoice == zadVoice &&
-      other.dialectRegion == dialectRegion;
+      other.dialectRegion == dialectRegion &&
+      other.hasCar == hasCar;
 
   @override
   int get hashCode => Object.hash(
@@ -290,6 +300,7 @@ class CustomerProfile {
     caresFor == null ? null : Object.hashAll(caresFor!),
     zadVoice,
     dialectRegion,
+    hasCar,
   );
 }
 

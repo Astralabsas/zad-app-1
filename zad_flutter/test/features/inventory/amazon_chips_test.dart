@@ -57,6 +57,8 @@ InventoryItem _i(
   itemName: name,
   quantity: qty,
   category: category,
+  // Set, so a part of one is low and still on the shelf (out leaves it).
+  lowStockThreshold: 2,
 );
 
 void main() {
@@ -207,7 +209,7 @@ void main() {
       await pump(
         tester,
         const ui.PantryView(),
-        pantry: <InventoryItem>[_i('1', 'لبن', 0), _i('2', 'أرز', 9)],
+        pantry: <InventoryItem>[_i('1', 'لبن', 1), _i('2', 'أرز', 9)],
       );
       expect(find.text('من أمازون'), findsOneWidget);
       expect(find.text('روابط أمازون · زاد ممكن ياخد عمولة'), findsOneWidget);
@@ -221,7 +223,7 @@ void main() {
       await pump(
         tester,
         const ui.PantryView(),
-        pantry: <InventoryItem>[_i('1', 'طماطم', 0, category: 'الخضار')],
+        pantry: <InventoryItem>[_i('1', 'طماطم', 1, category: 'الخضار')],
       );
       expect(find.byType(AmazonBuyChip), findsOneWidget);
       expect(find.text('من أمازون'), findsNothing);
@@ -231,7 +233,7 @@ void main() {
       await pump(
         tester,
         const ui.PantryView(),
-        pantry: <InventoryItem>[_i('2', 'أرز', 0, category: 'البقالة')],
+        pantry: <InventoryItem>[_i('2', 'أرز', 1, category: 'البقالة')],
       );
       expect(find.text('من أمازون'), findsOneWidget);
     });
@@ -252,7 +254,7 @@ void main() {
       await pump(
         tester,
         const ui.PantryView(),
-        pantry: <InventoryItem>[_i('1', 'لبن', 0)],
+        pantry: <InventoryItem>[_i('1', 'لبن', 1)],
         kids: true,
       );
       expect(find.text('من أمازون'), findsNothing);

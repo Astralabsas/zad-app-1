@@ -50,7 +50,7 @@ final urgentRecipeItemsProvider = Provider<UrgentItems?>((ref) {
       if (!const <String>{
             'مياه', // l10n: data
             'مناديل', // l10n: data
-          }.contains(productFamilyOf(i.itemName)) &&
+          }.contains(productTypeOf(i.itemName)) &&
           !RegExp('مشروب|منظف|عناية|مياه|ماء') // l10n: data
               .hasMatch(i.category ?? ''))
         i,

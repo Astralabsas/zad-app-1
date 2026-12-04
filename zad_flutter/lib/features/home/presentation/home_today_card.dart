@@ -19,7 +19,6 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show canTakeAt, nextDoseOf;
 import 'package:zad/shared/budget/application/budget_controller.dart';
-import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -43,9 +42,6 @@ class HomeTodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final now = ref.read(nowProvider)();
-    final short = ref.watch(
-      pantryControllerProvider.select((v) => v.shortages),
-    );
     final toBuy = ref.watch(
       shoppingControllerProvider.select((v) => v.outstanding),
     );
@@ -86,17 +82,6 @@ class HomeTodayCard extends ConsumerWidget {
     );
 
     final rows = <Widget>[
-      if (short.isNotEmpty)
-        _row(
-          world: ZadWorld.inv,
-          art: ZadIconArt.pantry,
-          photoOf: short.first.item.itemName,
-          title: l10n.homeTodayShortTitle,
-          line: l10n.homeTodayShortSub(short.first.item.itemName, short.length),
-          urgent: true,
-          onTap: () =>
-              ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
-        ),
       if (toBuy.isNotEmpty)
         _row(
           world: ZadWorld.shop,

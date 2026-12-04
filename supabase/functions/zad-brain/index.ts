@@ -128,6 +128,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
 import { HOUSE_LEARNING_KIND, houseLearningForTask, houseLearningPush } from "./houseLearningPush.ts";
 import { loadMemberTraitsBlock } from "./memberTraits.ts";
+import { loadRegionalPriorsBlock } from "./regionalPriors.ts";
 import { relaySupportTurn } from "./supportHandoff.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
 import { type DialectCode, dialectPromptBlock, dialectReminder } from "../_shared/dialect.ts";
@@ -719,7 +720,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     ])),
     profile: prefetch(Promise.all([
       sb.from("zad_customer_profile")
-        .select("preferred_name,gender,household_role,age_range,occupation,work_schedule,pay_day,pay_frequency,income_source,household_size,kids_count,city,dialect,dialect_region,interests,notes,cares_for,zad_voice")
+        .select("preferred_name,gender,household_role,age_range,occupation,work_schedule,pay_day,pay_frequency,income_source,household_size,kids_count,city,dialect,dialect_region,interests,notes,cares_for,zad_voice,has_car")
         .eq("user_id", userId).maybeSingle(),
       sb.from("zad_users").select("name").eq("id", userId).maybeSingle(),
     ])),
@@ -2506,6 +2507,7 @@ async function handleAgentTurnInLane(
   const snap = await buildSnapshot(sb, userId);
   turnClock.lap("snapshot");
   const memberTraitsEarly = loadMemberTraitsBlock(sb, userId, snap?.family, body.source);
+  const regionalPriorsEarly = loadRegionalPriorsBlock(sb, [userId], snap?.country);
   // النبرة (٥.١): اللي العميل قاله عن نفسه في الرسالة دي فوق نبرة الأرقام.
   snap.tone = toneWithMessage(snap.tone, message);
   // ٥.٨ (٣): «عايز أشتري جاكيت» بتتحفظ نية، وعرض الصبح بيدوّر لها. بقواعد ثابتة، من غير أداة ولا سطر برومبت.
@@ -2706,6 +2708,7 @@ async function handleAgentTurnInLane(
     technician: technicianFollowUp(message, snap?.trusted_technicians, history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? ""))),
     skills: skillsBlock(learnedSkills),
     member_traits: await memberTraitsEarly,
+    regional_priors: await regionalPriorsEarly,
     // صفحة «المساعدة والدعم» بقت بتكلم العقل نفسه (كانت موديل لوحده من غير حساب العميل).
     support: body.surface === "support"
       ? "\n=== صفحة المساعدة والدعم ===\nالعميل بيكلمك من صفحة المساعدة والدعم. ساعده يحل مشكلته خطوة بخطوة بأسامي الشاشات اللي في التطبيق، " +

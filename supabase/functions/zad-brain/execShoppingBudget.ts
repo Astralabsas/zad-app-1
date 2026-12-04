@@ -8,6 +8,7 @@ import { CONFIRM_REQUIRED_TOOLS } from "./validators.ts";
 import { recordAction } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
+import { listWhatRanOut } from "./ranOut.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
@@ -111,6 +112,10 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
         tool: name, input, table: "zad_inventory", targetId: before.id,
         previous: { quantity: before.quantity }, next: { id: before.id, quantity: set.after },
       });
+      // خلص («خلص» في تليجرام) = على قايمة الشرا دلوقتي (ranOut.ts).
+      if (Number(set.after) <= 0 && set.after !== null && set.after !== undefined) {
+        await listWhatRanOut(sb, userId, scope, name, input, String(input.item_name), deps.addLinesThroughDoor);
+      }
 
       // Task 18 Fault B: the quantity write alone left the item in stock_unknown forever, so
       // the brain re-asked about it daily and the answer taught the system nothing. Recording

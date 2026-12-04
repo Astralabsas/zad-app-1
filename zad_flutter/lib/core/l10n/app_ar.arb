@@ -3053,6 +3053,14 @@
   "@pantrySearchEmptyBody": {
     "description": "Pantry: search empty guidance."
   },
+  "pantryAllOutTitle": "كل اللي خلص على قايمة التسوق",
+  "@pantryAllOutTitle": {
+    "description": "Pantry: everything ran out, title."
+  },
+  "pantryAllOutBody": "اشطبه هناك لما تشتريه وهيرجع هنا",
+  "@pantryAllOutBody": {
+    "description": "Pantry: everything ran out, guidance."
+  },
   "pantryScanTooltip": "تصوير المخزون",
   "@pantryScanTooltip": {
     "description": "Pantry: scan FAB."
@@ -9092,5 +9100,26 @@
   "custodySend": "ابعت الاقتراح",
   "custodyStale": "الاقتراح اتغيّر. شوف آخر نسخة.",
   "custodyChildExists": "الطفل ده عنده جدول بالفعل.",
-  "custodyFailed": "ماتمّتش. جرّبوا تاني."
+  "custodyFailed": "ماتمّتش. جرّبوا تاني.",
+  "custodyDelegate": "فوّض البيت التاني مؤقتاً",
+  "custodyDelegateUntil": "التفويض لآخر أنهي يوم؟",
+  "custodyDelegatedOurs": "المسؤولية متفوّضة لبيتنا لآخر {date}",
+  "@custodyDelegatedOurs": {"placeholders": {"date": {"type": "String"}}},
+  "custodyDelegatedTheirs": "المسؤولية متفوّضة للبيت التاني لآخر {date}",
+  "@custodyDelegatedTheirs": {"placeholders": {"date": {"type": "String"}}},
+  "custodyDelegationWaiting": "مستني البيت التاني يقبل التفويض لآخر {date}",
+  "@custodyDelegationWaiting": {"placeholders": {"date": {"type": "String"}}},
+  "custodyDelegationAsk": "البيت التاني عايز يفوّضكم بمسؤولية {child} لآخر {date}",
+  "@custodyDelegationAsk": {"placeholders": {"child": {"type": "String"}, "date": {"type": "String"}}},
+  "custodyDelegationAccept": "أقبل التفويض",
+  "custodyDelegationDecline": "أرفض التفويض",
+  "custodyDelegationEnd": "أنهِ التفويض",
+  "custodyDelegationWithdraw": "اسحب التفويض",
+  "custodyDelegateNotYours": "التفويض من البيت المسؤول دلوقتي بس.",
+  "introCarQuestion": "عندكم عربية؟",
+  "@introCarQuestion": {"description": "Introduce-yourself: the optional car question (zad_customer_profile.has_car)."},
+  "introCarYes": "أيوه",
+  "@introCarYes": {"description": "Introduce-yourself: yes, there is a car."},
+  "introCarNo": "لأ",
+  "@introCarNo": {"description": "Introduce-yourself: no car."}
 }

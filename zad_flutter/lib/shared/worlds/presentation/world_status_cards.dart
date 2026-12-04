@@ -106,7 +106,9 @@ class PantryStatusCard extends ConsumerWidget {
         // and Home's badge (the server's `low_stock` is only the gate).
         headline: _int(
           ref
-              .watch(pantryControllerProvider.select((p) => p.lowStock.length))
+              .watch(
+                pantryControllerProvider.select((p) => p.runningLow.length),
+              )
               .toDouble(),
         ),
         label: l.wsLowStock,
@@ -115,7 +117,11 @@ class PantryStatusCard extends ConsumerWidget {
             : exp != null && exp > 0
             ? l.wsExpiring7d(exp.toInt())
             : null,
-        rows: _itemRows(l, v.promise48h, v.items),
+        // What ran out is on the shopping list, not listed again here.
+        rows: _itemRows(l, v.promise48h, <WorldViewRow>[
+          for (final i in v.items)
+            if (i.level != WorldLevel.out) i,
+        ]),
         actions: worldActions(context, v.actions),
       ),
     );

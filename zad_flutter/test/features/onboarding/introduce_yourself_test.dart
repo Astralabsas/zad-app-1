@@ -129,13 +129,25 @@ void main() {
     });
   });
 
+  test('the car answer is written only once it was given', () {
+    expect(
+      CustomerProfile.fromJson(const <String, dynamic>{
+        'has_car': false,
+      }).toFormJson()['has_car'],
+      isFalse,
+    );
+    // Never guessed, and a form that did not ask must not wipe it.
+    expect(const CustomerProfile().toFormJson(), isNot(contains('has_car')));
+    expect(const CustomerProfile(hasCar: true).normalized().hasCar, isTrue);
+  });
+
   testWidgets('a son who looks after his parents says so in five taps', (
     tester,
   ) async {
     final memory = _Memory(null);
     final steps = _Steps();
     tester.view
-      ..physicalSize = const Size(1080, 4400)
+      ..physicalSize = const Size(1080, 5200)
       ..devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -197,7 +209,7 @@ void main() {
   Future<_Memory> pumpIntro(WidgetTester tester, {Locale? locale}) async {
     final memory = _Memory(null);
     tester.view
-      ..physicalSize = const Size(1080, 4400)
+      ..physicalSize = const Size(1080, 5200)
       ..devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(

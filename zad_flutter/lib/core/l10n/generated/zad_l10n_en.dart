@@ -4018,6 +4018,13 @@ class ZadL10nEn extends ZadL10n {
   String get pantrySearchEmptyBody => 'Try a different word';
 
   @override
+  String get pantryAllOutTitle => 'What ran out is on your shopping list';
+
+  @override
+  String get pantryAllOutBody =>
+      'Tick it there when you buy it and it comes back here';
+
+  @override
   String get pantryScanTooltip => 'Scan the pantry';
 
   @override
@@ -11019,4 +11026,55 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get custodyFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get custodyDelegate => 'Hand responsibility to the other home';
+
+  @override
+  String get custodyDelegateUntil => 'Until the end of which day?';
+
+  @override
+  String custodyDelegatedOurs(String date) {
+    return 'Delegated to our home to the end of $date';
+  }
+
+  @override
+  String custodyDelegatedTheirs(String date) {
+    return 'Delegated to the other home to the end of $date';
+  }
+
+  @override
+  String custodyDelegationWaiting(String date) {
+    return 'Waiting for the other home to accept, to the end of $date';
+  }
+
+  @override
+  String custodyDelegationAsk(String child, String date) {
+    return 'The other home asks you to be responsible for $child to the end of $date';
+  }
+
+  @override
+  String get custodyDelegationAccept => 'Take it on';
+
+  @override
+  String get custodyDelegationDecline => 'Turn it down';
+
+  @override
+  String get custodyDelegationEnd => 'End the delegation';
+
+  @override
+  String get custodyDelegationWithdraw => 'Withdraw the offer';
+
+  @override
+  String get custodyDelegateNotYours =>
+      'Only the home responsible right now can delegate.';
+
+  @override
+  String get introCarQuestion => 'Do you have a car?';
+
+  @override
+  String get introCarYes => 'Yes';
+
+  @override
+  String get introCarNo => 'No';
 }

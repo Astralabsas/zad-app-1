@@ -49,9 +49,18 @@ Deno.test("السلعة الأساسية لما مجموعها يوصل الحد
   assertEquals(lowStockToAdd(pantry, ["مياه"]), []);
 });
 
-Deno.test("زيت زيتون مش زيت عباد — مابيتجمعوش", () => {
-  assertEquals(productFamilyOf("زيت زيتون"), null);
-  assertEquals(productFamilyOf("الأرز البسمتي"), "رز");
+Deno.test("كل صنف مخزون لوحده: زيت زيتون مش عباد، وبسمتي مش أبيض", () => {
+  assertEquals(productFamilyOf("زيت زيتون"), "زيت زيتون");
+  assertEquals(productFamilyOf("زيت عباد الشمس"), "زيت عباد الشمس");
+  assertEquals(productFamilyOf("الأرز البسمتي"), "رز بسمتي");
+  const pantry = [{ item_name: "رز بسمتي", quantity: 0 }, { item_name: "رز أبيض", quantity: 5 }];
+  assertEquals(lowStockToAdd(pantry, []), ["رز بسمتي"]);
+  assertEquals(lowStockToAdd(pantry, ["رز أبيض"]), ["رز بسمتي"]);
+});
+
+Deno.test("سطر مفتوح بماركة من نفس السلعة = على القايمة خلاص", () => {
+  assertEquals(lowStockToAdd([{ item_name: "مياه", quantity: 0 }], ["ماء إيلان"]), []);
+  assertEquals(lowStockToAdd([{ item_name: "جبنة رومي دومتي", quantity: 0 }], ["جبنه رومي"]), []);
 });
 
 Deno.test("التعبئة والـ«ماية» مابتخبيش السلعة — نفس جدول التطبيق (2026-10-01)", () => {
@@ -78,6 +87,6 @@ Deno.test("an occasional item that ran out does not go on the list (ZAD_PLAN ٣.
     { item_name: "لبن", quantity: 0 },
     { item_name: "رز بسمتي", quantity: 0 },
   ];
-  assertEquals(lowStockToAdd(pantry, [], ["  رنجه "]), ["لبن", "رز"]);
-  assertEquals(lowStockToAdd(pantry, []), ["رنجة", "لبن", "رز"]);
+  assertEquals(lowStockToAdd(pantry, [], ["  رنجه "]), ["لبن", "رز بسمتي"]);
+  assertEquals(lowStockToAdd(pantry, []), ["رنجة", "لبن", "رز بسمتي"]);
 });

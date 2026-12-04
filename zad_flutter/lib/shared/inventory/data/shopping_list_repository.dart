@@ -7,7 +7,10 @@
 /// * it only ever **adds**, never edits or removes a line somebody put there;
 /// * it adds a name at most once, because `zad_shopping_list` has no column
 ///   saying where a line came from, so a duplicate is indistinguishable from
-///   the customer having asked for two;
+///   the customer having asked for two — and an open line for the same stock
+///   under another brand counts (`product_family.dart`);
+/// * what was just ticked as bought does not come back for running low, only
+///   for running out: one box bought can still be under the threshold;
 /// * a line already bought does not block a new one — running out again after
 ///   shopping is the normal case, not a duplicate;
 /// * and it is idempotent, so running it on every pantry refresh cannot grow
@@ -41,6 +44,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/shared/inventory/data/inventory_remote.dart';
+import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 
@@ -73,6 +77,62 @@ class ShoppingListRepository {
 
   static const String _autoPrefix = 'shopping_auto_line:';
   static const String _dismissedPrefix = 'shopping_auto_dismissed:';
+  static const String _tickPrefix = 'shopping_tick:';
+  static const String _boughtPrefix = 'shopping_bought:';
+
+  /// How long a tick keeps its stock off the list for running low.
+  static const Duration boughtGrace = Duration(days: 2);
+
+  /// What two lines or rows are one need under: the stock, else the name.
+  static String needKey(String itemName) =>
+      productFamilyOf(itemName) ?? shortageKey(itemName);
+
+  /// Remembers that ticking [lines] — one need — put [quantity] on pantry row
+  /// [rowId] [at].
+  Future<void> rememberTick(
+    List<ShoppingItem> lines, {
+    required String rowId,
+    required int quantity,
+    required DateTime at,
+  }) async {
+    final tick = jsonEncode(<String, dynamic>{
+      'row': rowId,
+      'qty': quantity,
+      'lines': <String>[for (final l in lines) l.id],
+      'need': needKey(lines.first.itemName),
+    });
+    for (final line in lines) {
+      await _marks?.put('$_tickPrefix${line.id}', tick);
+    }
+    await _marks?.put(
+      '$_boughtPrefix${needKey(lines.first.itemName)}',
+      at.toUtc().toIso8601String(),
+    );
+  }
+
+  /// Whether ticking [lineId] already moved the pantry.
+  bool wasStocked(String lineId) => _marks?.get('$_tickPrefix$lineId') != null;
+
+  /// What ticking [lineId] and the lines bought with it put in the pantry,
+  /// forgotten as it is read so it is taken back once; null when nothing.
+  Future<({String rowId, int quantity})?> takeTick(String lineId) async {
+    final raw = _marks?.get('$_tickPrefix$lineId');
+    if (raw == null) return null;
+    final tick = jsonDecode(raw) as Map<String, dynamic>;
+    await _marks!.deleteAll(<String>[
+      for (final id in tick['lines'] as List<dynamic>) '$_tickPrefix$id',
+      '$_boughtPrefix${tick['need']}',
+    ]);
+    return (rowId: tick['row'] as String, quantity: tick['qty'] as int);
+  }
+
+  bool _justBought(String itemName, DateTime? now) {
+    final raw = _marks?.get('$_boughtPrefix${needKey(itemName)}');
+    final bought = raw == null ? null : DateTime.tryParse(raw);
+    return bought != null &&
+        now != null &&
+        now.toUtc().difference(bought) < boughtGrace;
+  }
 
   /// The key two lines are considered the same under.
   ///
@@ -210,16 +270,22 @@ class ShoppingListRepository {
   }) async {
     await _settleAutomatic(shortages);
     final marks = _marks;
-    final taken = outstanding().map((i) => shortageKey(i.itemName)).toSet();
+    // By need, so «ماء إيلان» already on the list is «مياه» on the list.
+    final taken = outstanding().map((i) => needKey(i.itemName)).toSet();
     final added = <ShoppingItem>[];
 
     for (final shortage in shortages) {
       final key = shortageKey(shortage.item.itemName);
       // Guards against both the existing list and two shortages in the same
       // batch resolving to one name.
-      if (key.isEmpty || taken.contains(key)) continue;
+      final need = needKey(shortage.item.itemName);
+      if (key.isEmpty || taken.contains(need)) continue;
       if (marks?.get('$_dismissedPrefix$key') != null) continue;
-      taken.add(key);
+      if (shortage.reason == ShortageReason.runningLow &&
+          _justBought(shortage.item.itemName, at)) {
+        continue;
+      }
+      taken.add(need);
 
       final item = await add(
         itemName: shortage.item.itemName,
@@ -282,7 +348,11 @@ class ShoppingListRepository {
     if (marks == null) return;
     await marks.deleteAll(
       marks.keys.whereType<String>().where(
-        (k) => k.startsWith(_autoPrefix) || k.startsWith(_dismissedPrefix),
+        (k) =>
+            k.startsWith(_autoPrefix) ||
+            k.startsWith(_dismissedPrefix) ||
+            k.startsWith(_tickPrefix) ||
+            k.startsWith(_boughtPrefix),
       ),
     );
   }

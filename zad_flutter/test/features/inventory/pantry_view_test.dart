@@ -140,7 +140,7 @@ void main() {
   });
 
   group('the screen', () {
-    final milk = _i('1', 'لبن', qty: 0, category: 'الألبان');
+    final milk = _i('1', 'لبن', qty: 1, category: 'الألبان');
     final rice = _i('2', 'أرز', category: 'البقالة');
     final yogurt = _i(
       '3',
@@ -171,7 +171,7 @@ void main() {
               pantry.PantryView(
                 items: <InventoryItem>[milk, rice, yogurt],
                 shortages: <Shortage>[
-                  Shortage(item: milk, reason: ShortageReason.outOfStock),
+                  Shortage(item: milk, reason: ShortageReason.runningLow),
                 ],
               ),
             ),
@@ -242,32 +242,17 @@ void main() {
       expect(find.text('لا توجد نتائج'), findsOneWidget);
     });
 
-    testWidgets("Kotlin's banners: shortages and «ينتهي قريباً»", (
-      tester,
-    ) async {
+    testWidgets('«ينتهي قريباً», and no second shortage list here: what to '
+        'buy is on the shopping list', (tester) async {
       await pump(tester);
-      // One line of two spans since the strip stopped overflowing.
       expect(
-        find.textContaining('نواقص المخزون (1)', findRichText: true),
-        findsOneWidget,
+        find.textContaining('نواقص المخزون', findRichText: true),
+        findsNothing,
       );
+      expect(find.text('نزّلها في التسوق'), findsNothing);
       expect(find.text('ينتهي قريباً'), findsOneWidget);
       expect(find.textContaining('باقي 2 يوم'), findsOneWidget);
       expect(find.text('اقتراح وصفة'), findsOneWidget);
-    });
-
-    testWidgets('the shortages are on the shopping list: the banner puts '
-        'them there and opens «نواقص وتسوق» (the owner, 2026-11-04)', (
-      tester,
-    ) async {
-      final shopping = QuietShopping();
-      final opened = <HouseholdSection>[];
-      await pump(tester, shopping: shopping, opened: opened);
-      expect(find.text('النواقص (2)'), findsNothing, reason: 'no second tab');
-      await tester.tap(find.text('نزّلها في التسوق'));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(shopping.added, <String>['لبن']);
-      expect(opened, <HouseholdSection>[HouseholdSection.shopping]);
     });
 
     testWidgets('«ادمجهم» merges two names and keeps the chosen one', (
@@ -351,17 +336,24 @@ void main() {
   });
 
   group('an occasional item (ZAD_PLAN ٣.١٠)', () {
-    final milk = _i('1', 'لبن', qty: 0, category: 'الألبان');
-    const herring = InventoryItem(
-      id: '2',
-      userId: 'u',
-      itemName: 'رنجة',
-      quantity: 0,
-      category: 'اللحوم',
-      occasionalByHistory: true,
-    );
+    Future<_EditingPantry> pump(WidgetTester tester, {double qty = 1}) async {
+      final milk = InventoryItem(
+        id: '1',
+        userId: 'u',
+        itemName: 'لبن',
+        quantity: qty,
+        category: 'الألبان',
+        lowStockThreshold: 2,
+      );
+      final herring = InventoryItem(
+        id: '2',
+        userId: 'u',
+        itemName: 'رنجة',
+        quantity: qty,
+        category: 'اللحوم',
+        occasionalByHistory: true,
+      );
 
-    Future<_EditingPantry> pump(WidgetTester tester) async {
       final pantryCtl = _EditingPantry(
         pantry.PantryView(
           items: <InventoryItem>[milk, herring],
@@ -395,13 +387,16 @@ void main() {
       return pantryCtl;
     }
 
-    testWidgets('at zero it is not one of the shortages', (tester) async {
+    testWidgets('at zero both leave the page, and it says where they are', (
+      tester,
+    ) async {
+      await pump(tester, qty: 0);
+      expect(_cards, findsNothing);
+      expect(find.text('كل اللي خلص على قايمة التسوق'), findsOneWidget);
+    });
+
+    testWidgets('only the staple wears «منخفض»', (tester) async {
       await pump(tester);
-      expect(
-        find.textContaining('نواقص المخزون (1)', findRichText: true),
-        findsOneWidget,
-        reason: 'the milk only',
-      );
       expect(
         find.textContaining('منخفض', findRichText: true),
         findsOneWidget,

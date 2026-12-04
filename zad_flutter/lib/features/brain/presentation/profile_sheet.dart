@@ -112,6 +112,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
       // different profile and is reported as not saved.
       caresFor: widget.initial.caresFor,
       zadVoice: _voice,
+      hasCar: widget.initial.hasCar,
       dialectRegion: _region,
     ).normalized(),
   );

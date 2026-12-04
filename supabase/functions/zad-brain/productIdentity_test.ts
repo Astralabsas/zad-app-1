@@ -9,23 +9,16 @@ Deno.test("the key is SQL's zad_inventory_name_key", () => {
   assertEquals(meaningfulWords("صافي مياه معدنية 1.5 لتر"), ["صافي", "مياه", "معدنيه", "1.5"].filter((w) => w !== "1.5"));
 });
 
-Deno.test("the audit's water and milk are asked about; the order is the staples first", () => {
+Deno.test("water, variants and brands are never asked about; milk/حليب is, and goes first", () => {
   const pairs = samePairCandidates(
-    ["مياه إيلانو", "لبن", "عبوة مياه", "إزازة ماء", "حليب", "Cream Cheese", "صافي مياه معدنية 1.5 لتر"],
+    ["شيبسي", "مياه إيلانو", "لبن", "عبوة مياه", "إزازة ماء", "حليب", "جبنة رومي", "جبنة بيضا", "رز بسمتي", "رز أبيض", "كيس شيبسي"],
     new Set(),
   );
-  const keys = pairs.map((p) => `${p.a} / ${p.b}`);
-  // milk and every water name meet; cream cheese meets nothing
-  assertEquals(keys.includes("لبن / حليب"), true);
-  assertEquals(keys.includes("مياه إيلانو / عبوة مياه"), true);
-  assertEquals(keys.includes("عبوة مياه / إزازة ماء"), true);
-  assertEquals(keys.includes("مياه إيلانو / صافي مياه معدنية 1.5 لتر"), true);
-  assertEquals(pairs.some((p) => p.a === "Cream Cheese" || p.b === "Cream Cheese"), false);
-  assertEquals(pairs.every((p) => p.why === "staple"), true);
+  assertEquals(pairs.map((p) => `${p.a} / ${p.b} (${p.why})`), ["لبن / حليب (synonym)", "شيبسي / كيس شيبسي (pack)"]);
 });
 
-Deno.test("a same first word asks; different things and the same name twice do not", () => {
-  assertEquals(samePairCandidates(["كريم شعر", "كريم وش"], new Set()).map((p) => p.why), ["head"]);
+Deno.test("a shared word is not a reason to ask, nor is the same name twice", () => {
+  assertEquals(samePairCandidates(["كريم شعر", "كريم وش"], new Set()), []);
   assertEquals(samePairCandidates(["طماطم", "خيار"], new Set()), []);
   assertEquals(samePairCandidates(["الحليب", "حليب"], new Set()), [], "one key is one product");
 });
@@ -37,7 +30,7 @@ Deno.test("an answered (or recently asked) pair is never asked again", () => {
 });
 
 Deno.test("the question carries its tool and both names", () => {
-  const q = samePairQuestion({ a: "لبن", b: "حليب", why: "staple" });
+  const q = samePairQuestion({ a: "لبن", b: "حليب", why: "synonym" });
   assertEquals(q.kind, "same_product");
   assertEquals(q.tool, "answer_same_product");
   assertEquals(q.key, `same:${pairKey("لبن", "حليب")}`);

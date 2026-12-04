@@ -67,6 +67,7 @@ class _WhoAreYouCardState extends ConsumerState<WhoAreYouCard> {
             dialect: current?.dialect,
             caresFor: current?.caresFor,
             zadVoice: current?.zadVoice,
+            hasCar: current?.hasCar,
           );
     final edited = await ZadScreens.showProfileSheet(context, start);
     if (edited == null || !mounted) return;

@@ -9,18 +9,11 @@
 // الكلمات تحت بيانات مطابقة مع كلام العميل وأسامي الأصناف — ممنوع تترجم (قاعدة i18n في CLAUDE.md).
 
 import { normalizeItemName, samePantryItem } from "./pantryMatch.ts";
+import { headWord, identifyProduct, isOpenStock, productFamilyOf, productWords } from "../_shared/productKind.ts";
 
-/** كلمات بنفس المعنى في كلام الناس عن المخزن. */
-const SAME_WORD: Record<string, string> = {
-  "مية": "مياه", "ميه": "مياه", "مايه": "مياه", "ماء": "مياه", "مويه": "مياه", "مياه": "مياه",
-  "رز": "ارز", "ارز": "ارز",
-  "عيش": "عيش", "خبز": "عيش",
-  "جبن": "جبنه", "جبنه": "جبنه",
-  "مكرونه": "مكرونه", "معكرونه": "مكرونه",
-};
-
+// «مية» = «مياه»، «خبز» = «عيش»: المرادفات من قاعدة المنتج الواحدة (_shared/productKind.ts).
 function words(name: string): string[] {
-  return normalizeItemName(name).split(" ").filter((w) => w.length > 0).map((w) => SAME_WORD[w] ?? w);
+  return productWords(name).map(headWord);
 }
 
 export interface ConsumeRow {
@@ -36,7 +29,8 @@ export type ConsumeMatch<T> = { row: T } | { ambiguous: string[] } | null;
 
 /**
  * الصف اللي العميل استعمل منه. نفس الاسم (pantryMatch) الأول؛ وإلا الصفوف اللي فيها كل كلمات كلامه
- * («مية» ⇐ «زجاجة مياه …»). أكتر من صنف: اللي فيه كمية بس، ولو لسه أكتر من واحد = ambiguous بأساميهم.
+ * («مية» ⇐ «زجاجة مياه …»). مخزون بأي ماركة (مية، ملح) أو صنف محدد («جبنة رومي») = أي صف منه.
+ * أكتر من صنف: اللي فيه كمية بس، ولو لسه أكتر من واحد = ambiguous بأساميهم.
  */
 export function matchConsumeRow<T extends ConsumeRow>(rows: T[], said: string): ConsumeMatch<T> {
   const newest = (a: T, b: T) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? ""));
@@ -48,6 +42,11 @@ export function matchConsumeRow<T extends ConsumeRow>(rows: T[], said: string): 
   const key = [...new Set(want)].sort().join(" ");
   const same = rows.filter((r) => [...new Set(words(r.item_name))].sort().join(" ") === key).sort(newest);
   if (same.length > 0) return { row: same.find((r) => Number(r.quantity) > 0) ?? same[0] };
+  const stock = productFamilyOf(said);
+  if (stock && (isOpenStock(said) || identifyProduct(said).variant)) {
+    const mine = rows.filter((r) => productFamilyOf(r.item_name) === stock).sort(newest);
+    if (mine.length > 0) return { row: mine.find((r) => Number(r.quantity) > 0) ?? mine[0] };
+  }
   const fits = rows.filter((r) => {
     const have = new Set(words(r.item_name));
     return want.every((w) => have.has(w));
