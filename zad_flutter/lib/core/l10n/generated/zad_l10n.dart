@@ -62,8 +62,7 @@ import 'zad_l10n_en.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -83,19 +82,18 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// The app's name, in the task switcher.
@@ -15636,12 +15634,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(
-    String balance,
-    String free,
-    String currency,
-    int days,
-  );
+  String balanceCardSemantics(String balance, String free, String currency, int days);
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -15929,12 +15922,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}٪ ({before} ← {recent})'**
-  String stockSignalsPriceLine(
-    String item,
-    int pct,
-    String before,
-    String recent,
-  );
+  String stockSignalsPriceLine(String item, int pct, String before, String recent);
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -17543,6 +17531,204 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{source} · {date}'**
   String traitCardFrom(String source, String date);
+
+  /// No description provided for @custodyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الإقامة'**
+  String get custodyTitle;
+
+  /// No description provided for @custodyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت التاني لازم يوافق قبل ما الجدول يشتغل. وأي بيت يقدر يوقفه.'**
+  String get custodyNote;
+
+  /// No description provided for @custodyPropose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترح جدول'**
+  String get custodyPropose;
+
+  /// No description provided for @custodyEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترح تعديل'**
+  String get custodyEdit;
+
+  /// No description provided for @custodyOtherHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت التاني'**
+  String get custodyOtherHome;
+
+  /// No description provided for @custodyTodayOurs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{child} النهارده في بيتنا'**
+  String custodyTodayOurs(String child);
+
+  /// No description provided for @custodyTodayAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'{child} النهارده عند {home}'**
+  String custodyTodayAt(String child, String home);
+
+  /// No description provided for @custodyNextOurs.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم الجاي لبيتنا: {when}'**
+  String custodyNextOurs(String when);
+
+  /// No description provided for @custodyNextTheirs.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم الجاي للبيت التاني: {when}'**
+  String custodyNextTheirs(String when);
+
+  /// No description provided for @custodyZone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتوقيت {zone}'**
+  String custodyZone(String zone);
+
+  /// No description provided for @custodyWaitingMine.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني موافقة البيت التاني'**
+  String get custodyWaitingMine;
+
+  /// No description provided for @custodyWaitingTheirs.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت التاني اقترح جدول لـ{child}'**
+  String custodyWaitingTheirs(String child);
+
+  /// No description provided for @custodyOldStays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدول المعتمد شغال لحد ما التعديل يتوافق عليه.'**
+  String get custodyOldStays;
+
+  /// No description provided for @custodyApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق'**
+  String get custodyApprove;
+
+  /// No description provided for @custodyDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفض'**
+  String get custodyDecline;
+
+  /// No description provided for @custodyStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف الجدول'**
+  String get custodyStop;
+
+  /// No description provided for @custodyStopAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف جدول {child}؟ هيقف للبيتين.'**
+  String custodyStopAsk(String child);
+
+  /// No description provided for @custodyWhichHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'مع أنهي بيت؟'**
+  String get custodyWhichHome;
+
+  /// No description provided for @custodyChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطفل'**
+  String get custodyChild;
+
+  /// No description provided for @custodyChildTyped.
+  ///
+  /// In ar, this message translates to:
+  /// **'هكتب الاسم'**
+  String get custodyChildTyped;
+
+  /// No description provided for @custodyChildName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطفل'**
+  String get custodyChildName;
+
+  /// No description provided for @custodyWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get custodyWeek;
+
+  /// No description provided for @custodyTwoWeeks.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعين'**
+  String get custodyTwoWeeks;
+
+  /// No description provided for @custodyDaysHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس على اليوم عشان تبدّله. لازم يوم على الأقل لكل بيت.'**
+  String get custodyDaysHint;
+
+  /// No description provided for @custodyWeekOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع {date}'**
+  String custodyWeekOf(String date);
+
+  /// No description provided for @custodyDayOurs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} · عندنا'**
+  String custodyDayOurs(String day);
+
+  /// No description provided for @custodyDayTheirs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} · عندهم'**
+  String custodyDayTheirs(String day);
+
+  /// No description provided for @custodyHandover.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد التسليم: {time}'**
+  String custodyHandover(String time);
+
+  /// No description provided for @custodyTimezone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة الزمنية'**
+  String get custodyTimezone;
+
+  /// No description provided for @custodySend.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت الاقتراح'**
+  String get custodySend;
+
+  /// No description provided for @custodyStale.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراح اتغيّر. شوف آخر نسخة.'**
+  String get custodyStale;
+
+  /// No description provided for @custodyChildExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطفل ده عنده جدول بالفعل.'**
+  String get custodyChildExists;
+
+  /// No description provided for @custodyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتمّتش. جرّبوا تاني.'**
+  String get custodyFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
@@ -17554,38 +17740,34 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar':
-      {
-        switch (locale.countryCode) {
-          case 'SA':
-            return ZadL10nArSa();
-        }
-        break;
-      }
+    case 'ar': {
+  switch (locale.countryCode) {
+    case 'SA': return ZadL10nArSa();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return ZadL10nAr();
-    case 'en':
-      return ZadL10nEn();
+    case 'ar': return ZadL10nAr();
+    case 'en': return ZadL10nEn();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }
