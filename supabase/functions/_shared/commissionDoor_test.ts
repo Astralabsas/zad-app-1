@@ -10,6 +10,7 @@ const DOOR = ["_shared/commissionLinks.ts", "shein-link-converter/", "amazon-cre
 const ALLOWED: Record<string, string> = {
   "_shared/amazonMarket.ts": "بانيّ الدومين والتاج الأساسي (searchUrl/productUrl) اللي commissionLinks نفسه بيستعمله",
   "zad-brain/notificationOffers.ts": "قايمة دومينات للمطابقة بس، مش بتبني رابط",
+  "_shared/localStores.ts": "بحث متاجر تركيا من غير تاج ولا أي باراميتر عمولة (مالناش تاج هناك)",
 };
 
 const LINK = /https?:\/\/[^\s"'`]*(?:amazon\.|shein)/i;
