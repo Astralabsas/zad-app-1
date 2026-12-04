@@ -35,6 +35,8 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/family/presentation/member_traits_prompt.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -468,6 +470,19 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
               ),
             ),
           ),
+          // The adult's own question: never on a phone in a child's hand. A
+          // lone admin is not asked to show themselves their own traits.
+          if (widget.showFinancials &&
+              view.userId != null &&
+              !ref.watch(kidsModeActiveProvider) &&
+              (!view.isAdmin ||
+                  family.members.any(
+                    (m) =>
+                        m.role == FamilyRole.admin && m.userId != view.userId,
+                  )))
+            SliverToBoxAdapter(
+              child: TraitConsentPrompt(userId: view.userId!),
+            ),
           SliverToBoxAdapter(
             child: FamilyLoungeCard(
               showFinancials: widget.showFinancials,

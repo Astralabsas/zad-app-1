@@ -127,6 +127,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
 import { HOUSE_LEARNING_KIND, houseLearningForTask, houseLearningPush } from "./houseLearningPush.ts";
 import { familyPersonaBlock,familyPersonaEnabled, redactFamilyForPersona } from "./familyPersona.ts";
+import { loadMemberTraitsBlock } from "./memberTraits.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
 import { type DialectCode, dialectPromptBlock, dialectReminder } from "../_shared/dialect.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
@@ -2498,6 +2499,7 @@ async function handleAgentTurnInLane(
   const sharedHistoryEarly = loadSharedHistory(sb, userId);
   const snap = await buildSnapshot(sb, userId);
   turnClock.lap("snapshot");
+  const memberTraitsEarly = loadMemberTraitsBlock(sb, userId, snap?.family);
   // النبرة (٥.١): اللي العميل قاله عن نفسه في الرسالة دي فوق نبرة الأرقام.
   snap.tone = toneWithMessage(snap.tone, message);
   // ٥.٨ (٣): «عايز أشتري جاكيت» بتتحفظ نية، وعرض الصبح بيدوّر لها. بقواعد ثابتة، من غير أداة ولا سطر برومبت.
@@ -2699,6 +2701,7 @@ async function handleAgentTurnInLane(
     // «صلحت الحنفية» ⇒ «مين السباك؟ أحفظه في الفنيين؟» (homeEmergency.ts، الموجة ٣).
     technician: technicianFollowUp(message, snap?.trusted_technicians, history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? ""))),
     skills: skillsBlock(learnedSkills),
+    member_traits: await memberTraitsEarly,
     // صفحة «المساعدة والدعم» بقت بتكلم العقل نفسه (كانت موديل لوحده من غير حساب العميل).
     support: body.surface === "support"
       ? "\n=== صفحة المساعدة والدعم ===\nالعميل بيكلمك من صفحة المساعدة والدعم. ساعده يحل مشكلته خطوة بخطوة بأسامي الشاشات اللي في التطبيق، " +

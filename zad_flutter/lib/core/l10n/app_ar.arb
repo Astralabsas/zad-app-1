@@ -8969,6 +8969,9 @@
   "@loadFailedBody": {
     "description": "Under loadFailedTitle."
   },
+  "traitPromptTitle": "تحب مسؤول العيلة يشوف سماتك؟",
+  "traitPromptBody": "زاد بيستنتج حاجات من بياناتك إنت، ومحدش غيرك شايفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تسيبها خاصة. وتغيّر رأيك من صفحتك في العيلة.",
+  "traitPromptKeep": "خليها خاصة",
   "traitCardTitle": "السمات",
   "traitCardPrivate": "محسوبة من بياناتك إنت، ومحدش غيرك شايف المستنتج منها غير لو وافقت.",
   "traitCardShared": "إنت وافقت إن مسؤول العيلة يشوف اللي تحت.",
