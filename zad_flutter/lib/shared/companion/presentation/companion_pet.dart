@@ -3,13 +3,15 @@
 /// says so in a small bubble now and then, and a tap opens its care sheet —
 /// it talks, and the customer feeds it, gives it water and pets it.
 ///
-/// It floats over Home (owner, 2026-10-13: «عاوزو فلوتنج فوق البار»), above
-/// the bottom bar by default, and the customer drags it wherever they like.
+/// It floats over every screen (owner, 2026-10-13: «عاوزو فلوتنج فوق البار»),
+/// above the bottom bar by default, and the customer drags it to either side
+/// (`app/shell/zad_pet_dock.dart` decides where it shows).
 library;
 
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,8 +77,12 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
     this.onOpenVoice,
     this.onTalking,
     this.gaze = Offset.zero,
+    this.host,
     super.key,
   });
+
+  /// A context under the app's Navigator, for what a tap opens.
+  final BuildContext Function()? host;
 
   /// Its box.
   final double size;
@@ -458,13 +464,13 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     }
     if (_gameInvite) {
       _gameInvite = false;
-      unawaited(ZadScreens.showGamesHub(context));
+      unawaited(ZadScreens.showGamesHub(widget.host?.call() ?? context));
       return;
     }
     playPetSound(
       mood == CompanionState.sad ? PetSound.whimper : PetSound.babble,
     );
-    unawaited(showCompanionCareSheet(context));
+    unawaited(showCompanionCareSheet(widget.host?.call() ?? context));
   }
 
   @override
@@ -622,47 +628,95 @@ Color _moodGlow(CompanionState mood) => switch (mood) {
   _ => ZadColors.forestEmerald,
 };
 
-/// The pet in its one place on Home, the end of the title line: it covers
-/// nothing (owner, 2026-12-03; before that it floated over the page). A glow
-/// in its mood's colour breathes under it, and it bobs while it waits.
+/// The pet floating above the bottom bar on every screen (owner, 2026-10-13:
+/// «اكبر شوية واقدر احركو… يبقى اكتف»; again 2026-12-04: «رجع زادو فوق البار»,
+/// after a day docked on Home's title). It fills the box it is given and
+/// lives anywhere in it: dragged with a finger, it leans into the move and
+/// lands with a hop, and parks on the nearer side, where it stays — next
+/// launch too. A glow in its mood's colour breathes under it, and it bobs
+/// while it waits.
 ///
 /// It knows the customer is there (owner, 2026-12-01): its eyes go to where
-/// the screen is touched, after a quiet while it knocks on the glass, and it
-/// remarks on a transaction just logged. Every remark and the move that goes
-/// with it come from `ZadFourthWall`, so they are throttled and off in kids
-/// mode, with the setting off and with reduced motion.
-class CompanionDockedPet extends ConsumerStatefulWidget {
+/// the screen is touched, after a quiet while it knocks on the glass or hides
+/// at the side and comes back, and it remarks on being moved and on a
+/// transaction just logged. Every remark and the move that goes with it come
+/// from `ZadFourthWall`, so they are throttled and off in kids mode, with the
+/// setting off and with reduced motion.
+class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.size = 52, this.onOpenVoice, super.key});
+  const new({
+    this.size = 60,
+    this.onOpenVoice,
+    this.host,
+    this.visible = true,
+    this.reading,
+    this.bottomClear = 72,
+    super.key,
+  });
 
-  /// Its box, and its tap target.
+  /// Its box.
   final double size;
 
   /// Opens the mic: the pet's first bubble points the customer to it.
   final VoidCallback? onOpenVoice;
 
-  /// A screen untouched this long gets a knock.
+  /// A context under the app's Navigator, for what the pet opens. Null when
+  /// the pet itself stands under it.
+  final BuildContext Function()? host;
+
+  /// False while the app has hidden it (a sheet, the camera, a game): it
+  /// neither knocks nor remarks then.
+  final bool visible;
+
+  /// True while a list is being read down: it steps out of the way.
+  final ValueListenable<bool>? reading;
+
+  /// Free room kept under the pet at its lowest.
+  final double bottomClear;
+
+  /// Where it was left, as fractions of the box (device box key).
+  static const String positionKey = 'pet_float_position';
+
+  /// A screen untouched this long gets a knock or a hide-and-seek.
   static const Duration idleAfter = Duration(seconds: 40);
 
   @override
-  ConsumerState<CompanionDockedPet> createState() => _CompanionDockedPetState();
+  ConsumerState<CompanionFloatingPet> createState() =>
+      _CompanionFloatingPetState();
 }
 
-class _CompanionDockedPetState extends ConsumerState<CompanionDockedPet>
+class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     with TickerProviderStateMixin {
   late final AnimationController _bob = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2200),
   );
+  late final AnimationController _hop = AnimationController(
+    vsync: this,
+    duration: ZadDuration.settle,
+  );
+
+  /// Fractions of the free room: (1, 1) is the bottom-right corner.
+  Offset _at = const Offset(0, 1);
+
+  double _lean = 0;
+  bool _dragging = false;
+  bool _talking = false;
+
+  /// How much of its box a quiet pet at a side keeps off the screen: full on
+  /// the page it stood on the balance and the cards (render, 2026-12-03).
+  static const double _tuck = 0.45;
 
   final GlobalKey<_CompanionHeaderPetState> _pet =
       GlobalKey<_CompanionHeaderPetState>();
 
-  /// The knock, once through.
+  /// The knock or the hide, once through.
   late final AnimationController _act = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1800),
   );
+  bool _hiding = false;
+  bool _hideNext = false;
   Timer? _idle;
   Timer? _lookBack;
   Timer? _remark;
@@ -674,25 +728,35 @@ class _CompanionDockedPetState extends ConsumerState<CompanionDockedPet>
       ref.read(fourthWallEnabledProvider) &&
       !ref.read(kidsModeActiveProvider);
 
-  /// Home is what the customer sees: nothing is open over it.
-  bool get _inView => ModalRoute.of(context)?.isCurrent ?? true;
+  /// The customer sees it: not hidden, and nothing open over it.
+  bool get _inView =>
+      widget.visible && (ModalRoute.of(context)?.isCurrent ?? true);
 
   void _armIdle() {
     _idle?.cancel();
     if (!ZadIdleMotion.loops || !_awake) return;
-    _idle = Timer(CompanionDockedPet.idleAfter, _onIdle);
+    _idle = Timer(CompanionFloatingPet.idleAfter, _onIdle);
   }
 
   void _onIdle() {
     if (!mounted) return;
-    if (_awake && _inView) {
+    if (_awake && _inView && !_dragging) {
+      final hide = _hideNext;
       final pet = _pet.currentState;
-      final line = pet?._asideFor(FourthWallEvent.longIdle);
+      final line = pet?._asideFor(
+        hide ? FourthWallEvent.peek : FourthWallEvent.longIdle,
+      );
       if (pet != null && line != null) {
+        _hideNext = !hide;
+        _hiding = hide;
         unawaited(HapticFeedback.lightImpact());
-        // It talks as it knocks.
-        pet._say(line);
-        _act.forward(from: 0);
+        // Back from hiding first, then the word; a knock talks as it knocks.
+        if (!hide) pet._say(line);
+        unawaited(
+          _act.forward(from: 0).then((_) {
+            if (mounted && hide) pet._say(line);
+          }),
+        );
       }
     }
     _armIdle();
@@ -745,6 +809,22 @@ class _CompanionDockedPetState extends ConsumerState<CompanionDockedPet>
     } on Object catch (e) {
       debugPrint('[pet] no transactions to watch: $e');
     }
+    try {
+      final raw = ref
+          .read(localStoreProvider)
+          .device
+          .get(CompanionFloatingPet.positionKey);
+      final parts = raw?.split(',');
+      if (parts != null && parts.length == 2) {
+        final x = double.tryParse(parts[0]);
+        final y = double.tryParse(parts[1]);
+        if (x != null && y != null) {
+          _at = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
+        }
+      }
+    } on Object catch (e) {
+      debugPrint('[pet] no stored spot: $e');
+    }
   }
 
   @override
@@ -773,7 +853,47 @@ class _CompanionDockedPetState extends ConsumerState<CompanionDockedPet>
     _remark?.cancel();
     _act.dispose();
     _bob.dispose();
+    _hop.dispose();
     super.dispose();
+  }
+
+  void _move(DragUpdateDetails d, Size room) {
+    if (room.width <= 0 || room.height <= 0) return;
+    setState(() {
+      _dragging = true;
+      _at = Offset(
+        (_at.dx + d.delta.dx / room.width).clamp(0.0, 1.0),
+        (_at.dy + d.delta.dy / room.height).clamp(0.0, 1.0),
+      );
+      _lean = (d.delta.dx / 40).clamp(-0.25, 0.25);
+    });
+  }
+
+  void _drop() {
+    if (!_dragging) return;
+    final moved = _pet.currentState?._asideFor(FourthWallEvent.petMoved);
+    if (moved != null) _pet.currentState!._say(moved);
+    setState(() {
+      _dragging = false;
+      _lean = 0;
+      // Parked on the nearer side: left in the middle it stood on the page.
+      _at = Offset(_at.dx < 0.5 ? 0 : 1, _at.dy);
+    });
+    unawaited(HapticFeedback.lightImpact());
+    if (!MediaQuery.disableAnimationsOf(context)) _hop.forward(from: 0);
+    try {
+      unawaited(
+        ref
+            .read(localStoreProvider)
+            .device
+            .put(
+              CompanionFloatingPet.positionKey,
+              '${_at.dx.toStringAsFixed(3)},${_at.dy.toStringAsFixed(3)}',
+            ),
+      );
+    } on Object catch (e) {
+      debugPrint('[pet] spot not saved: $e');
+    }
   }
 
   @override
@@ -781,57 +901,169 @@ class _CompanionDockedPetState extends ConsumerState<CompanionDockedPet>
     final care = ref.watch(petCareProvider);
     if (care == null) return const SizedBox.shrink();
     final glow = _moodGlow(petMood(ref, care, ref.watch(petClockProvider)()));
-    return SizedBox.square(
-      key: const ValueKey<String>('pet-docked'),
-      dimension: widget.size,
-      child: AnimatedBuilder(
-        animation: Listenable.merge(<Listenable>[_bob, _act]),
-        builder: (_, child) {
-          final bob = -3 + 6 * Curves.easeInOut.transform(_bob.value);
-          final breathe = 0.85 + 0.15 * _bob.value;
-          // Two knocks: twice up against the glass.
-          final knock = math
-              .max(0, math.sin(_act.value * math.pi * 4))
-              .toDouble();
-          return Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: <Widget>[
-              // The glow on the floor, in the mood's colour.
-              Positioned(
-                bottom: 0,
-                child: IgnorePointer(
-                  child: Container(
-                    width: widget.size * 0.8 * breathe,
-                    height: ZadSpacing.sm,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(ZadRadii.card),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: glow.withValues(alpha: 0.55),
-                          blurRadius: 12,
-                          spreadRadius: 1,
-                        ),
-                      ],
+    final box = widget.size + ZadSpacing.lg;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final room = Size(
+          (c.maxWidth - box).clamp(0.0, double.infinity),
+          // Clear of the bottom bar's edge: it stood on «نهارك سعيد».
+          (c.maxHeight - box - widget.bottomClear).clamp(0.0, double.infinity),
+        );
+        // At a side and quiet, it only peeks; it comes out to talk or move.
+        final side = _at.dx < 0.1 ? -1 : (_at.dx > 0.9 ? 1 : 0);
+        final tucked = side != 0 && !_dragging && !_talking;
+        return Stack(
+          children: <Widget>[
+            Positioned(
+              left: _at.dx * room.width,
+              top: _at.dy * room.height,
+              width: box,
+              height: box,
+              // While a page is read it tucks into the nearer side, peeking.
+              child: AnimatedSlide(
+                offset: Offset(tucked ? side * _tuck : 0, 0),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : ZadDuration.quick,
+                curve: ZadCurves.standard,
+                child: _AsideWhileReading(
+                  reading: widget.reading,
+                  offset: Offset(tucked ? 0 : (_at.dx < 0.5 ? -0.3 : 0.3), 0),
+                  child: GestureDetector(
+                    key: const ValueKey<String>('pet-floating-drag'),
+                    behavior: HitTestBehavior.translucent,
+                    onPanUpdate: (d) => _move(d, room),
+                    onPanEnd: (_) => _drop(),
+                    onPanCancel: _drop,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge(<Listenable>[
+                        _bob,
+                        _hop,
+                        _act,
+                      ]),
+                      builder: (_, child) {
+                        final bob = _dragging
+                            ? 0.0
+                            : -4 + 8 * Curves.easeInOut.transform(_bob.value);
+                        // A hop on landing: up and back, a small squash.
+                        final hop = math.sin(_hop.value * math.pi);
+                        final breathe = 0.85 + 0.15 * _bob.value;
+                        final t = _act.value;
+                        // Two knocks: twice up against the glass.
+                        final knock = _hiding
+                            ? 0.0
+                            : math.max(0, math.sin(t * math.pi * 4)).toDouble();
+                        // Out past the nearer side, a beat, and back.
+                        final gone = _hiding
+                            ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
+                            : 0.0;
+                        final aside =
+                            (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
+                        return Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: <Widget>[
+                            // The glow on the floor, in the mood's colour.
+                            Positioned(
+                              bottom: 0,
+                              child: IgnorePointer(
+                                child: Container(
+                                  width: widget.size * 0.8 * breathe,
+                                  height: ZadSpacing.md,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      ZadRadii.card,
+                                    ),
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: glow.withValues(alpha: 0.55),
+                                        blurRadius: 18,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Transform.translate(
+                              key: const ValueKey<String>('pet-floating-body'),
+                              offset: Offset(aside, bob - 18 * hop),
+                              child: Transform.rotate(
+                                angle: _lean,
+                                child: Transform.scale(
+                                  scale: _dragging
+                                      ? 1.12
+                                      : 1 + 0.06 * hop + 0.22 * knock,
+                                  child: child,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                      child: CompanionHeaderPet(
+                        key: _pet,
+                        gaze: _gaze,
+                        size: widget.size,
+                        bubbleBeside: true,
+                        onOpenVoice: widget.onOpenVoice,
+                        host: widget.host,
+                        onTalking: (v) {
+                          if (mounted) setState(() => _talking = v);
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
-              Transform.translate(
-                offset: Offset(0, bob),
-                child: Transform.scale(scale: 1 + 0.18 * knock, child: child),
-              ),
-            ],
-          );
-        },
-        child: CompanionHeaderPet(
-          key: _pet,
-          gaze: _gaze,
-          size: widget.size,
-          bubbleBeside: true,
-          onOpenVoice: widget.onOpenVoice,
-        ),
-      ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Fades and slides [child] aside while a list is being read down, and lets
+/// the touches through to the page. Never for TalkBack, which finds a button
+/// by its place.
+class _AsideWhileReading extends StatelessWidget {
+  const new({required this.reading, required this.offset, required this.child});
+
+  final ValueListenable<bool>? reading;
+  final Offset offset;
+  final Widget child;
+
+  static const ValueListenable<bool> _never = AlwaysStoppedAnimation<bool>(
+    false,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final duration = media.disableAnimations
+        ? Duration.zero
+        : ZadDuration.quick;
+    return ValueListenableBuilder<bool>(
+      valueListenable: reading ?? _never,
+      child: child,
+      builder: (_, value, child) {
+        final away = value && !media.accessibleNavigation;
+        return IgnorePointer(
+          ignoring: away,
+          child: AnimatedSlide(
+            offset: away ? offset : Offset.zero,
+            duration: duration,
+            curve: ZadCurves.standard,
+            child: AnimatedOpacity(
+              opacity: away ? 0.4 : 1,
+              duration: duration,
+              curve: ZadCurves.standard,
+              child: child,
+            ),
+          ),
+        );
+      },
     );
   }
 }

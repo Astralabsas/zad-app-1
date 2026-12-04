@@ -233,27 +233,36 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('the docked pet keeps its place: a drag does not move it', (
+  testWidgets('the floating pet is dragged and stays where it was left', (
     tester,
   ) async {
-    await pump(tester, const Center(child: CompanionDockedPet()));
-    final pet = find.byKey(const ValueKey<String>('pet-docked'));
-    final before = tester.getRect(pet);
-    // At least a 48dp target.
-    expect(before.shortestSide, greaterThanOrEqualTo(48));
-    await tester.drag(pet, const Offset(150, -120));
-    await tester.pump(const Duration(seconds: 6));
-    expect(tester.getRect(pet), before);
+    await pump(tester, const CompanionFloatingPet());
+    final drag = find.byKey(const ValueKey<String>('pet-floating-drag'));
+    final before = tester.getCenter(drag);
+    // It starts by the bottom-left corner, wholly on screen (not half past
+    // the edge), and clear of the bottom of its room.
+    final box = tester.getRect(drag);
+    expect(box.left, greaterThanOrEqualTo(0));
+    expect(box.bottom, lessThanOrEqualTo(600 - 72 + 1));
+    await tester.drag(drag, const Offset(300, -250));
+    await tester.pump(const Duration(seconds: 1));
+    final after = tester.getCenter(drag);
+    expect(after.dx, greaterThan(before.dx + 250));
+    expect(after.dy, lessThan(before.dy - 200));
+    // Kept for the next launch.
+    expect(device.get(CompanionFloatingPet.positionKey), isNotNull);
   });
 
-  testWidgets('with reduced motion the docked pet holds still', (tester) async {
+  testWidgets('with reduced motion the floating pet holds still', (
+    tester,
+  ) async {
     ZadIdleMotion.loops = true;
     addTearDown(() => ZadIdleMotion.loops = false);
     await pump(
       tester,
       const MediaQuery(
         data: MediaQueryData(disableAnimations: true),
-        child: Center(child: CompanionDockedPet()),
+        child: CompanionFloatingPet(),
       ),
     );
     // Past the first bubble: nothing is left ticking.
@@ -336,6 +345,7 @@ void main() {
   });
 
   group('alive over Home', () {
+    const body = ValueKey<String>('pet-floating-body');
     const bubble = ValueKey<String>('pet-header-bubble');
 
     String said(WidgetTester tester) => tester
@@ -346,6 +356,9 @@ void main() {
 
     CompanionOrb orb(WidgetTester tester) =>
         tester.widget<CompanionOrb>(find.byType(CompanionOrb));
+
+    double aside(WidgetTester tester) =>
+        tester.widget<Transform>(find.byKey(body)).transform.getTranslation().x;
 
     Future<ProviderContainer> alive(
       WidgetTester tester, {
@@ -360,7 +373,7 @@ void main() {
         Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(disableAnimations: still),
-            child: const Center(child: CompanionDockedPet()),
+            child: const CompanionFloatingPet(),
           ),
         ),
       );
@@ -387,7 +400,8 @@ void main() {
       await leave(tester);
     });
 
-    testWidgets('left alone it knocks and speaks', (tester) async {
+    testWidgets('left alone it speaks and knocks; later it hides and comes '
+        'back with a word', (tester) async {
       await alive(tester);
       // Past the engine's gap, whatever was said on opening.
       wallNow = now.add(const Duration(minutes: 2));
@@ -398,6 +412,37 @@ void main() {
         l.fourthWallLongIdle1,
         l.fourthWallLongIdle2,
         l.fourthWallLongIdle3,
+      ], contains(said(tester)));
+      await tester.pump(const Duration(seconds: 7));
+      wallNow = now.add(const Duration(minutes: 5));
+      await tester.pump(const Duration(milliseconds: 32500));
+      await tester.pump(const Duration(milliseconds: 400));
+      // Gone past the side, and quiet while it is.
+      expect(aside(tester).abs(), greaterThan(40));
+      expect(find.byKey(bubble), findsNothing);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(aside(tester), 0);
+      expect(<String>[
+        l.fourthWallPeek1,
+        l.fourthWallPeek2,
+        l.fourthWallPeek3,
+      ], contains(said(tester)));
+      await leave(tester);
+    });
+
+    testWidgets('moved by a finger, it says so', (tester) async {
+      await alive(tester);
+      await tester.drag(
+        find.byKey(const ValueKey<String>('pet-floating-drag')),
+        const Offset(200, -200),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final l = zadL10nArabic;
+      expect(<String>[
+        l.fourthWallPetMoved1,
+        l.fourthWallPetMoved2,
+        l.fourthWallPetMoved3,
       ], contains(said(tester)));
       await leave(tester);
     });
@@ -416,8 +461,9 @@ void main() {
       await tester.tapAt(const Offset(700, 50));
       await tester.pump();
       expect(orb(tester).gaze, Offset.zero);
-      await tester.pump(CompanionDockedPet.idleAfter * 2);
+      await tester.pump(CompanionFloatingPet.idleAfter * 2);
       expect(find.byKey(bubble), findsNothing);
+      expect(aside(tester), 0);
       expect(tester.hasRunningAnimations, isFalse);
       await leave(tester);
     });
@@ -625,21 +671,12 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('docked, its bubble stands beside it, not over what is above', (
+  testWidgets('floating, its bubble stands beside it, not over what is above', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(360, 640));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await pump(
-      tester,
-      const Align(
-        alignment: Alignment.topLeft,
-        child: Padding(
-          padding: EdgeInsets.only(top: 100, left: 20),
-          child: CompanionDockedPet(),
-        ),
-      ),
-    );
+    await pump(tester, const CompanionFloatingPet());
     await tester.pump(const Duration(milliseconds: 600));
     final bubble = tester.getRect(
       find.byKey(const ValueKey<String>('pet-header-bubble')),

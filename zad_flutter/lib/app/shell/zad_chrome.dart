@@ -55,7 +55,6 @@ class ZadTopHeader extends StatelessWidget {
     this.avatarUrl,
     this.kidsMode = false,
     this.onExitKidsMode,
-    this.pet,
     this.balance,
     this.sky = SkyPhase.day,
     this.season,
@@ -77,9 +76,6 @@ class ZadTopHeader extends StatelessWidget {
 
   /// The screen's title.
   final String title;
-
-  /// رفيق زاد, docked at the end of the title line (Home only).
-  final Widget? pet;
 
   /// The attempts balance (`AttemptsChip`), before the avatar. Shown on
   /// every tab, not only the chat's bar: the owner could not find it
@@ -245,7 +241,7 @@ class ZadTopHeader extends StatelessWidget {
                         heightFactor: 1 - t,
                         child: Opacity(
                           opacity: (1 - t * 1.6).clamp(0.0, 1.0),
-                          child: _LargeTitle(title: title, pet: pet),
+                          child: _LargeTitle(title: title),
                         ),
                       ),
                     ),
@@ -285,12 +281,11 @@ class _Folded extends StatelessWidget {
   }
 }
 
-/// The 26sp title on its own line, and the companion at its end.
+/// The 26sp title on its own line.
 class _LargeTitle extends StatelessWidget {
-  const new({required this.title, this.pet});
+  const new({required this.title});
 
   final String title;
-  final Widget? pet;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -314,9 +309,6 @@ class _LargeTitle extends StatelessWidget {
             ),
           ),
         ),
-        // Inside the row, which grows to hold it: pushed down past it, the
-        // fold's clip cut it and a tap there missed.
-        ?pet,
       ],
     ),
   );

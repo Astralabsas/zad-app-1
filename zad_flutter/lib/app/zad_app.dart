@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/app/auth_gate.dart';
+import 'package:zad/app/shell/zad_pet_dock.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/zad_theme.dart';
@@ -19,6 +20,7 @@ import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/app_open.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
+import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/seasons/season_wash.dart';
 
 /// Whether the app follows the phone's dark mode.
@@ -53,6 +55,9 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
   late final InterstitialRouteObserver _adBreaks = InterstitialRouteObserver(
     () => ref.read(interstitialsProvider),
   );
+  // What the floating pet opens goes through the app's own navigator.
+  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+
   @override
   void initState() {
     super.initState();
@@ -115,7 +120,11 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      navigatorObservers: <NavigatorObserver>[_adBreaks],
+      navigatorKey: _navigator,
+      navigatorObservers: <NavigatorObserver>[
+        _adBreaks,
+        ref.watch(petStageProvider).observer,
+      ],
       theme: ZadTheme.light(),
       darkTheme: ZadTheme.dark(),
       themeMode: followSystemDarkMode ? ThemeMode.system : ThemeMode.light,
@@ -137,7 +146,13 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
       // the theme, still wins under it.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: ZadTheme.overlayStyleFor(Theme.of(context).brightness),
-        child: SeasonWash(child: child ?? const SizedBox.shrink()),
+        child: SeasonWash(
+          // رفيق زاد floats over every screen (zad_pet_dock.dart).
+          child: ZadPetDock(
+            navigatorKey: _navigator,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
       // The reset link's new-password dialog sits over whichever screen the
       // gate shows (ZAD_PLAN ٠.١٠).
