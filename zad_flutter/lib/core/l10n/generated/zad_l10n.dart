@@ -18925,6 +18925,264 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'فاضل ٤٥ دقيقة على الفجر'**
   String get prayerSuhoorBody;
+
+  /// E50: This month's observations
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات الشهر'**
+  String get glPatterns;
+
+  /// E50: Not enough yet. At least {min} readings in the last month are needed; you have {count}.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش كفاية. محتاج {min} قياس على الأقل في آخر شهر، وعندك {count}.'**
+  String glPatternsNotEnough(int min, int count);
+
+  /// E50: Nothing repeating shows in this month's readings.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة متكررة ظاهرة في قياسات الشهر ده.'**
+  String get glPatternsNone;
+
+  /// E50: night
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الليل'**
+  String get glSlotNight;
+
+  /// E50: morning
+  ///
+  /// In ar, this message translates to:
+  /// **'الصبح'**
+  String get glSlotMorning;
+
+  /// E50: midday
+  ///
+  /// In ar, this message translates to:
+  /// **'الضهر'**
+  String get glSlotMidday;
+
+  /// E50: evening
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب والليل'**
+  String get glSlotEvening;
+
+  /// E50: Observation ({slot}): your average is {average} over {count} readings.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة ({slot}): متوسط قياساتك {average} من {count} قياس.'**
+  String glNoteAverage(String slot, String average, int count);
+
+  /// E50: Observation ({slot}): {high} of {count} readings were at or above your high limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة ({slot}): {high} من {count} قياس كانوا عند حد العالي أو فوقه.'**
+  String glNoteHigh(String slot, int high, int count);
+
+  /// E50: Observation ({slot}): {low} of {count} readings were at or below your low limit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة ({slot}): {low} من {count} قياس كانوا عند حد الواطي أو تحته.'**
+  String glNoteLow(String slot, int low, int count);
+
+  /// E50: Observation: {inSleep} of {total} readings outside your limits fell within your usual sleep hours.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة: {inSleep} من {total} قياس بره حدودك كانوا في وقت نومك المعتاد.'**
+  String glNoteSleep(int inSleep, int total);
+
+  /// E50: Doses recorded in the last month
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعات المتسجلة في آخر شهر'**
+  String get glRegularityTitle;
+
+  /// E50: {name}: {doses} doses recorded on {days} days (prescription: {perDay} a day).
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {doses} جرعة متسجلة في {days} يوم (الوصفة: {perDay} في اليوم).'**
+  String glRegularity(String name, int doses, int days, int perDay);
+
+  /// E50: {name}: {doses} doses recorded on {days} days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {doses} جرعة متسجلة في {days} يوم.'**
+  String glRegularityNoTimes(String name, int doses, int days);
+
+  /// E50: HbA1c test due
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد تحليل السكر التراكمي'**
+  String get glHba1cReminder;
+
+  /// E50: Doctor visit
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد الكشف عند الدكتور'**
+  String get glCheckupReminder;
+
+  /// E50: On {day}.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day}.'**
+  String glCareReminderBody(String day);
+
+  /// E50: Next HbA1c test: {day}
+  ///
+  /// In ar, this message translates to:
+  /// **'التحليل التراكمي الجاي: {day}'**
+  String glHba1cNext(String day);
+
+  /// E50: The HbA1c test was due on {day}. If you did it, enter its date in the settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد التحليل التراكمي كان {day}. لو عملته، سجّل تاريخه في الإعدادات.'**
+  String glHba1cOverdue(String day);
+
+  /// E50: Doctor visit: {day}
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد الكشف: {day}'**
+  String glCheckupOn(String day);
+
+  /// E50: Share the month's report (PDF)
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك تقرير الشهر (PDF)'**
+  String get glReportShare;
+
+  /// E50: The report is made on your phone; nobody gets it unless you share it.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير بيتعمل على موبايلك، ومحدش بياخده غير لو إنت شاركته.'**
+  String get glReportPrivacy;
+
+  /// E50: Glucose and insulin report
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير السكر والأنسولين'**
+  String get glReportTitle;
+
+  /// E50: From {from} to {to}
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} لحد {to}'**
+  String glReportPeriod(String from, String to);
+
+  /// E50: The report could not be made. Try again.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقرير ماتعملش. جرّب تاني.'**
+  String get glReportFailed;
+
+  /// E50: My health
+  ///
+  /// In ar, this message translates to:
+  /// **'حالتي الصحية'**
+  String get hcTitle;
+
+  /// E50: Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول لزاد اللي عايزه ياخده في حسابه. بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. زاد مابيستنتجش حاجة من عنده. اللي بيروح للموديل المدفوع تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
+  String get hcIntro;
+
+  /// E50: I have diabetes
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي سكر'**
+  String get hcDiabetes;
+
+  /// E50: I have high blood pressure
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي ضغط'**
+  String get hcHypertension;
+
+  /// E50: I have a food allergy
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي حساسية من أكل'**
+  String get hcAllergy;
+
+  /// E50: Pregnancy
+  ///
+  /// In ar, this message translates to:
+  /// **'حمل'**
+  String get hcPregnancy;
+
+  /// E50: Allergic to what?
+  ///
+  /// In ar, this message translates to:
+  /// **'من إيه؟'**
+  String get hcAllergens;
+
+  /// E50: Milk
+  ///
+  /// In ar, this message translates to:
+  /// **'لبن'**
+  String get hcAllergenMilk;
+
+  /// E50: Eggs
+  ///
+  /// In ar, this message translates to:
+  /// **'بيض'**
+  String get hcAllergenEggs;
+
+  /// E50: Peanuts
+  ///
+  /// In ar, this message translates to:
+  /// **'فول سوداني'**
+  String get hcAllergenPeanuts;
+
+  /// E50: Tree nuts
+  ///
+  /// In ar, this message translates to:
+  /// **'مكسرات'**
+  String get hcAllergenNuts;
+
+  /// E50: Wheat and gluten
+  ///
+  /// In ar, this message translates to:
+  /// **'قمح وجلوتين'**
+  String get hcAllergenWheat;
+
+  /// E50: Fish
+  ///
+  /// In ar, this message translates to:
+  /// **'سمك'**
+  String get hcAllergenFish;
+
+  /// E50: Shellfish
+  ///
+  /// In ar, this message translates to:
+  /// **'جمبري ومأكولات بحرية'**
+  String get hcAllergenShellfish;
+
+  /// E50: Sesame
+  ///
+  /// In ar, this message translates to:
+  /// **'سمسم'**
+  String get hcAllergenSesame;
+
+  /// E50: Soy
+  ///
+  /// In ar, this message translates to:
+  /// **'صويا'**
+  String get hcAllergenSoy;
+
+  /// E50: Suggestions are no guarantee: always check the ingredients yourself.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراحات مش ضمان: راجع المكونات بنفسك دايماً.'**
+  String get hcAllergyWarning;
+
+  /// E50: Not saved. This is for adults only and needs the internet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. الخانة دي للكبار بس، ومحتاجة نت.'**
+  String get hcSaveFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

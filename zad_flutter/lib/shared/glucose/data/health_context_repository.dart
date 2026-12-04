@@ -1,0 +1,57 @@
+/// E33 7.4: the member's self-declared conditions. Read under RLS (own rows
+/// only), written through the one door (`health.context_set`).
+library;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
+import 'package:zad/core/data/providers.dart';
+
+/// The server's side.
+abstract class HealthContextRemote {
+  /// Condition to note («milk,eggs» for allergies, else empty).
+  Future<Map<String, String>> mine();
+
+  /// Declares or withdraws one condition.
+  Future<void> set(String condition, {required bool on, String? note});
+}
+
+class _SupabaseHealthContextRemote implements HealthContextRemote {
+  new(this._client, this._now);
+
+  final SupabaseClient _client;
+  final DateTime Function() _now;
+
+  @override
+  Future<Map<String, String>> mine() async {
+    final rows = await _client
+        .from('zad_health_context')
+        .select('condition,note');
+    return <String, String>{
+      for (final r in rows) r['condition'] as String: '${r['note'] ?? ''}',
+    };
+  }
+
+  @override
+  Future<void> set(String condition, {required bool on, String? note}) =>
+      commitMyIntent(
+        _client,
+        kind: 'health.context_set',
+        clientEventId: const Uuid().v4(),
+        payload: <String, dynamic>{
+          'condition': condition,
+          'on': on,
+          'note': ?note,
+        },
+        occurredAt: _now(),
+      );
+}
+
+/// The remote.
+final healthContextRemoteProvider = Provider<HealthContextRemote>(
+  (ref) => _SupabaseHealthContextRemote(
+    ref.watch(supabaseClientProvider),
+    ref.watch(nowProvider),
+  ),
+);

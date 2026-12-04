@@ -32,6 +32,7 @@ import 'package:zad/features/debts/presentation/debts_tab.dart';
 import 'package:zad/features/documents/presentation/documents_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_screen.dart';
+import 'package:zad/features/glucose/presentation/health_context_screen.dart';
 import 'package:zad/features/goals/presentation/life_goal_picker_sheet.dart';
 import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
@@ -89,6 +90,7 @@ void wireScreens() {
   ZadScreens.showAppointmentsScreen = showAppointmentsScreen;
   ZadScreens.showGlucoseScreen = showGlucoseScreen;
   ZadScreens.showPrayerScreen = showPrayerScreen;
+  ZadScreens.showHealthContextScreen = showHealthContextScreen;
   ZadScreens.showMyPlaces = (c) =>
       showPlacesOffers(c, PlacesOffersSection.places);
   ZadScreens.confirmAndSignOut = confirmAndSignOut;

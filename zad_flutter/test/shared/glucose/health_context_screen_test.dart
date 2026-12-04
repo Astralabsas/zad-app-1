@@ -1,0 +1,64 @@
+// E33 7.4: the member declares their own condition; nothing is pre-set.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/glucose/presentation/health_context_screen.dart';
+import 'package:zad/shared/glucose/data/health_context_repository.dart';
+
+class _Remote implements HealthContextRemote {
+  final Map<String, String> rows = <String, String>{};
+  final List<(String, bool, String?)> writes = <(String, bool, String?)>[];
+
+  @override
+  Future<Map<String, String>> mine() async => <String, String>{...rows};
+
+  @override
+  Future<void> set(String condition, {required bool on, String? note}) async {
+    writes.add((condition, on, note));
+    on ? rows[condition] = note ?? '' : rows.remove(condition);
+  }
+}
+
+void main() {
+  final l = lookupZadL10n(const Locale('ar'));
+
+  testWidgets('starts empty and writes only what the member says', (t) async {
+    t.view.physicalSize = const Size(1200, 3000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final remote = _Remote();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [healthContextRemoteProvider.overrideWithValue(remote)],
+        child: const MaterialApp(
+          locale: Locale('ar'),
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          home: HealthContextScreen(),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(
+      t
+          .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+          .map((s) => s.value),
+      everyElement(isFalse),
+    );
+    expect(remote.writes, isEmpty);
+
+    await t.tap(find.text(l.hcAllergy));
+    await t.pumpAndSettle();
+    await t.tap(find.text(l.hcAllergenPeanuts));
+    await t.pumpAndSettle();
+    expect(remote.writes, <(String, bool, String?)>[
+      ('allergy', true, null),
+      ('allergy', true, 'peanuts'),
+    ]);
+
+    await t.tap(find.text(l.hcAllergy));
+    await t.pumpAndSettle();
+    expect(remote.rows, isEmpty);
+  });
+}

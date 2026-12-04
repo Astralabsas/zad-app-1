@@ -99,6 +99,12 @@ DateTime? _time(Object? v) => v is String ? DateTime.tryParse(v) : null;
 double? _num(Object? v) => (v as num?)?.toDouble();
 String? _text(Object? v) => v is String && v.trim().isNotEmpty ? v : null;
 
+/// A SQL `time` (`23:00:00`) as minutes after midnight.
+int? _minutesOfDay(Object? v) {
+  final m = v is String ? RegExp(r'^(\d{2}):(\d{2})').firstMatch(v) : null;
+  return m == null ? null : int.parse(m[1]!) * 60 + int.parse(m[2]!);
+}
+
 /// The patient's own settings.
 class GlucoseSettings {
   /// Creates settings.
@@ -422,8 +428,8 @@ class GlucoseData {
       meals: <DateTime>[
         for (final r in rows('meals')) DateTime.parse(r['eaten_at'] as String),
       ],
-      sleepBed: (sleep?['bed'] as num?)?.toInt(),
-      sleepWake: (sleep?['wake'] as num?)?.toInt(),
+      sleepBed: _minutesOfDay(sleep?['bed']),
+      sleepWake: _minutesOfDay(sleep?['wake']),
       minor: j['minor'] == true,
     );
   }
@@ -443,10 +449,10 @@ class GlucoseData {
   /// «أكلت» marks.
   final List<DateTime> meals;
 
-  /// Usual bed hour, only when opted in.
+  /// Usual bed time in minutes after midnight, only when opted in.
   final int? sleepBed;
 
-  /// Usual wake hour, only when opted in.
+  /// Usual wake time in minutes after midnight, only when opted in.
   final int? sleepWake;
 
   /// The patient is a child.
