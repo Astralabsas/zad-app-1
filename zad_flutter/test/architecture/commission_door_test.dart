@@ -29,6 +29,7 @@ const Map<String, String> _openers = <String, String>{
   'lib/features/telegram/presentation/telegram_binding.dart': 'the Zad bot',
   'lib/features/maintenance/presentation/trusted_technicians_sheet.dart':
       'a phone call',
+  'lib/features/glucose/presentation/glucose_call.dart': 'a phone call',
 };
 
 final RegExp _launch = RegExp(r'\blaunchUrl(String)?\(');

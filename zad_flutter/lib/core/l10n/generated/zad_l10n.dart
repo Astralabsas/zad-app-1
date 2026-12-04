@@ -18151,6 +18151,660 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مثلاً: ملوخية'**
   String get tasteHint;
+
+  /// E50: Glucose and insulin
+  ///
+  /// In ar, this message translates to:
+  /// **'السكر والأنسولين'**
+  String get glTitle;
+
+  /// E50: Zad is not a medical device and does not replace your doctor or emergency servic
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مش جهاز طبي ومش بديل عن الدكتور أو الطوارئ.'**
+  String get glNotMedical;
+
+  /// E50: Record your readings and doses. Zad watches them with you, alerts you at the lim
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل قياساتك وجرعاتك، وزاد يراقب معاك وينبهك على الحدود اللي دكتورك قالها، ويجهز البيانات للدكتور. زاد مابيشخّصش ومابيقترحش جرعة.'**
+  String get glIntro;
+
+  /// E50: Turn tracking on
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل المتابعة'**
+  String get glTurnOn;
+
+  /// E50: Turn tracking off
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل المتابعة'**
+  String get glTurnOff;
+
+  /// E50: Turn tracking off? Your records stay, and nobody but you can see them.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقفل المتابعة؟ اللي سجلته بيفضل، ومحدش هيشوفه غيرك.'**
+  String get glTurnOffAsk;
+
+  /// E50: Your guardian turns this on and sets it up.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي أمرك هو اللي يشغّل المتابعة ويظبطها.'**
+  String get glGuardianOnly;
+
+  /// E50: First choose your meter's unit (mg/dL or mmol/L) in settings.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.'**
+  String get glChooseUnit;
+
+  /// E50: The danger alert is not working. Enter the low and high limits your doctor gave
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه الخطر مش شغال. دخّل حد الواطي وحد العالي زي ما دكتورك قال.'**
+  String get glAlertOff;
+
+  /// E50: Add reading
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل قياس'**
+  String get glAddReading;
+
+  /// E50: Add dose
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل جرعة'**
+  String get glAddDose;
+
+  /// E50: I ate
+  ///
+  /// In ar, this message translates to:
+  /// **'أكلت'**
+  String get glAte;
+
+  /// E50: Readings
+  ///
+  /// In ar, this message translates to:
+  /// **'القياسات'**
+  String get glReadings;
+
+  /// E50: Doses
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعات'**
+  String get glDoses;
+
+  /// E50: No readings yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش قياسات.'**
+  String get glNoReadings;
+
+  /// E50: No doses yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش جرعات.'**
+  String get glNoDoses;
+
+  /// E50: Insulin from your prescription
+  ///
+  /// In ar, this message translates to:
+  /// **'الأنسولين من الروشتة'**
+  String get glRegimen;
+
+  /// E50: Add insulin from the prescription
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف أنسولين من الروشتة'**
+  String get glAddRegimen;
+
+  /// E50: Type what your prescription says, as it is. Zad never calculates or changes a nu
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي في روشتتك زي ما هو. زاد مابيحسبش ولا بيغيّر أي رقم.'**
+  String get glFromPrescription;
+
+  /// E50: Meal-time
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الأكل'**
+  String get glKindMeal;
+
+  /// E50: Long-acting
+  ///
+  /// In ar, this message translates to:
+  /// **'طويل المفعول'**
+  String get glKindLong;
+
+  /// E50: Insulin name
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الأنسولين'**
+  String get glInsulinName;
+
+  /// E50: Units on the prescription
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات في الروشتة'**
+  String get glPrescribedUnits;
+
+  /// E50: Add a time
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف ميعاد'**
+  String get glAddTime;
+
+  /// E50: Pen or vial opened on
+  ///
+  /// In ar, this message translates to:
+  /// **'القلم أو الفيال اتفتح يوم'**
+  String get glPenOpened;
+
+  /// E50: Days it keeps once opened (from the leaflet)
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاحيته بعد الفتح بالأيام (من النشرة)'**
+  String get glPenValidDays;
+
+  /// E50: {name}: the period you entered after opening has passed. Check the leaflet or as
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: عدّت المدة اللي كتبتها بعد فتح القلم. راجع النشرة أو الصيدلي.'**
+  String glPenExpired(String name);
+
+  /// E50: Pen until {date}
+  ///
+  /// In ar, this message translates to:
+  /// **'القلم لحد {date}'**
+  String glPenUntil(String date);
+
+  /// E50: Units you actually took
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدات اللي أخدتها فعلاً'**
+  String get glUnitsTaken;
+
+  /// E50: {units} units
+  ///
+  /// In ar, this message translates to:
+  /// **'{units} وحدة'**
+  String glUnitsCount(String units);
+
+  /// E50: Enter the number of units.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب عدد الوحدات.'**
+  String get glUnitsInvalid;
+
+  /// E50: Injection site
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان الحقن'**
+  String get glSite;
+
+  /// E50: Last site you recorded: {site}
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مكان سجلته: {site}'**
+  String glLastSite(String site);
+
+  /// E50: Abdomen, left
+  ///
+  /// In ar, this message translates to:
+  /// **'البطن شمال'**
+  String get glSiteAbdomenLeft;
+
+  /// E50: Abdomen, right
+  ///
+  /// In ar, this message translates to:
+  /// **'البطن يمين'**
+  String get glSiteAbdomenRight;
+
+  /// E50: Left thigh
+  ///
+  /// In ar, this message translates to:
+  /// **'الفخذ الشمال'**
+  String get glSiteThighLeft;
+
+  /// E50: Right thigh
+  ///
+  /// In ar, this message translates to:
+  /// **'الفخذ اليمين'**
+  String get glSiteThighRight;
+
+  /// E50: Left arm
+  ///
+  /// In ar, this message translates to:
+  /// **'الدراع الشمال'**
+  String get glSiteArmLeft;
+
+  /// E50: Right arm
+  ///
+  /// In ar, this message translates to:
+  /// **'الدراع اليمين'**
+  String get glSiteArmRight;
+
+  /// E50: Buttock, left
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرداف شمال'**
+  String get glSiteButtockLeft;
+
+  /// E50: Buttock, right
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرداف يمين'**
+  String get glSiteButtockRight;
+
+  /// E50: You recorded a dose {minutes} minutes ago. Are you sure?
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت جرعة من {minutes} دقيقة، متأكد؟'**
+  String glDuplicate(int minutes);
+
+  /// E50: Reading
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم'**
+  String get glValue;
+
+  /// E50: Type the number as the meter shows it.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم زي ما هو على الجهاز.'**
+  String get glValueInvalid;
+
+  /// E50: {value} {unit} is outside the usual range. Is that what the meter shows?
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} {unit} رقم بره المعتاد. هو ده اللي على الجهاز؟'**
+  String glUnusual(String value, String unit);
+
+  /// E50: Fasting
+  ///
+  /// In ar, this message translates to:
+  /// **'صايم'**
+  String get glCtxFasting;
+
+  /// E50: Before a meal
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الأكل'**
+  String get glCtxBeforeMeal;
+
+  /// E50: After a meal
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الأكل'**
+  String get glCtxAfterMeal;
+
+  /// E50: Bedtime
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل النوم'**
+  String get glCtxBedtime;
+
+  /// E50: Other
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت تاني'**
+  String get glCtxOther;
+
+  /// E50: Confirm the reading
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد القراءة'**
+  String get glConfirmPhotoTitle;
+
+  /// E50: Check the number, unit and time against the meter. Nothing is saved until you co
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الرقم والوحدة والوقت على الجهاز. مش هيتحفظ غير لما تأكد.'**
+  String get glConfirmPhotoBody;
+
+  /// E50: Yes, save
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، احفظ'**
+  String get glConfirmSave;
+
+  /// E50: Save
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get glSave;
+
+  /// E50: Cancel
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get glCancel;
+
+  /// E50: Yes
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه'**
+  String get glYes;
+
+  /// E50: No
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get glNo;
+
+  /// E50: Delete
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get glRemove;
+
+  /// E50: Delete this record?
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح التسجيل ده؟'**
+  String get glRemoveAsk;
+
+  /// E50: Clear date
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل التاريخ'**
+  String get glClear;
+
+  /// E50: Not set
+  ///
+  /// In ar, this message translates to:
+  /// **'مش محدد'**
+  String get glNotSet;
+
+  /// E50: Not saved. Check your connection and try again.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. اتأكد من النت وجرّب تاني.'**
+  String get glSaveFailed;
+
+  /// E50: Could not read the data right now.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أقرا البيانات دلوقتي.'**
+  String get glLoadFailed;
+
+  /// E50: This is the copy kept on your phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي النسخة اللي على الموبايل.'**
+  String get glOfflineCopy;
+
+  /// E50: Tracking settings
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المتابعة'**
+  String get glSettings;
+
+  /// E50: Meter unit
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة الجهاز'**
+  String get glUnit;
+
+  /// E50: Take the limits from your doctor. Zad does not set numbers of its own.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحدود تتاخد من دكتورك. زاد مابيحطش أرقام من عنده.'**
+  String get glLimitsFromDoctor;
+
+  /// E50: Dangerous low limit
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الهبوط الخطر'**
+  String get glLowLimit;
+
+  /// E50: Dangerous high limit
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الارتفاع الخطر'**
+  String get glHighLimit;
+
+  /// E50: My doctor's instructions for a low or a high
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات دكتوري وقت الهبوط أو الارتفاع'**
+  String get glDoctorInstructions;
+
+  /// E50: Doctor's number
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الدكتور'**
+  String get glDoctorPhone;
+
+  /// E50: Emergency number
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطوارئ'**
+  String get glEmergencyPhone;
+
+  /// E50: My number (for my caregiver to call)
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمي (يتصل بيه المرافق)'**
+  String get glContactPhone;
+
+  /// E50: Ask “did you eat?” how many minutes after a meal-time dose (empty = never)
+  ///
+  /// In ar, this message translates to:
+  /// **'اسألني «أكلت؟» بعد جرعة الأكل بكام دقيقة (فاضي = لأ)'**
+  String get glMealCheckMinutes;
+
+  /// E50: HbA1c every how many months
+  ///
+  /// In ar, this message translates to:
+  /// **'التحليل التراكمي كل كام شهر'**
+  String get glHba1cEvery;
+
+  /// E50: Last HbA1c test
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحليل تراكمي'**
+  String get glLastHba1c;
+
+  /// E50: Next check-up
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد الكشف الجاي'**
+  String get glNextCheckup;
+
+  /// E50: Compare readings with my sleep hours
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن القياسات بمواعيد نومي'**
+  String get glSleepOptIn;
+
+  /// E50: Check the unit and limits: the high must be above the low.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الوحدة والحدود: العالي لازم يكون أكبر من الواطي.'**
+  String get glLimitsInvalid;
+
+  /// E50: Minutes are 15 to 360, months 1 to 12.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقايق من ١٥ لـ٣٦٠، والشهور من ١ لـ١٢.'**
+  String get glRemindersInvalid;
+
+  /// E50: Who can see
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يشوف'**
+  String get glSharing;
+
+  /// E50: Off until you choose someone by name, and you can revoke it any time. It never a
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفول لحد ما تختار بالاسم، وتقدر تلغي في أي وقت. مابيظهرش في جروب العيلة ولا تليجرام الجماعي.'**
+  String get glSharingBody;
+
+  /// E50: The danger alert on your phone works offline; the caregiver notification needs i
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه الخطر على موبايلك شغال من غير نت، لكن إشعار المرافق محتاج نت.'**
+  String get glAlertNeedsInternet;
+
+  /// E50: No adult in your family has an account yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حد بالغ في عيلتك له حساب لسه.'**
+  String get glNoOneToChoose;
+
+  /// E50: Family member
+  ///
+  /// In ar, this message translates to:
+  /// **'فرد من العيلة'**
+  String get glUnnamed;
+
+  /// E50: Can see my readings and doses
+  ///
+  /// In ar, this message translates to:
+  /// **'يشوف قياساتي وجرعاتي'**
+  String get glCanSee;
+
+  /// E50: And is notified when a reading crosses my limit
+  ///
+  /// In ar, this message translates to:
+  /// **'ويجيله إشعار لو قياسي عدّى الحد'**
+  String get glGetsAlerts;
+
+  /// E50: Glucose alerts
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات السكر'**
+  String get glChannelAlerts;
+
+  /// E50: Your reading is {value}
+  ///
+  /// In ar, this message translates to:
+  /// **'قياسك {value}'**
+  String glDangerTitle(String value);
+
+  /// E50: Your doctor's instructions:
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات دكتورك:'**
+  String get glDoctorSays;
+
+  /// E50: Measure again, and call your doctor or emergency services if needed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيس تاني، ولو محتاج كلّم دكتورك أو الطوارئ.'**
+  String get glMeasureAgainHint;
+
+  /// E50: This reading is at the low limit your doctor gave you. Stay calm.
+  ///
+  /// In ar, this message translates to:
+  /// **'القياس وصل لحد الهبوط اللي دكتورك قاله. خليك هادي.'**
+  String get glPastLow;
+
+  /// E50: This reading is at the high limit your doctor gave you. Stay calm.
+  ///
+  /// In ar, this message translates to:
+  /// **'القياس وصل لحد الارتفاع اللي دكتورك قاله. خليك هادي.'**
+  String get glPastHigh;
+
+  /// E50: Call the doctor
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالدكتور'**
+  String get glCallDoctor;
+
+  /// E50: Call emergency
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالطوارئ'**
+  String get glCallEmergency;
+
+  /// E50: Measure again
+  ///
+  /// In ar, this message translates to:
+  /// **'قيس تاني'**
+  String get glMeasureAgain;
+
+  /// E50: People I check on
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بطمّن عليهم'**
+  String get glCareTitle;
+
+  /// E50: {name} needs you to check on them
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} محتاج تتأكد منه'**
+  String glNeedsCheck(String name);
+
+  /// E50: Call
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بيه'**
+  String get glCall;
+
+  /// E50: I checked on them
+  ///
+  /// In ar, this message translates to:
+  /// **'اطمنت عليه'**
+  String get glCheckedOnThem;
+
+  /// E50: Nobody has shared their readings with you.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش شاركك قياساته.'**
+  String get glNoOneSharedWithMe;
+
+  /// E50: Glucose tracking for my child
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة السكر لابني'**
+  String get glChildTracking;
+
+  /// E50: Did you eat?
+  ///
+  /// In ar, this message translates to:
+  /// **'أكلت؟'**
+  String get glAteQuestion;
+
+  /// E50: You recorded a meal-time dose and no meal after it. Without food, sugar can drop
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت جرعة قبل الأكل ومفيش أكل متسجل بعدها. من غير أكل ممكن السكر يهبط. لو أكلت دوس «أكلت».'**
+  String get glAteQuestionBody;
+
+  /// E50: Glucose tracking reminders
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات متابعة السكر'**
+  String get glChannelChecks;
+
+  /// E50: Photograph the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الجهاز'**
+  String get glPhoto;
+
+  /// E50: The meter photo is read by a paid service only and is not stored; nothing is rec
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.'**
+  String get glPhotoPrivacy;
+
+  /// E50: The photo is not clear. Type the number yourself.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة مش واضحة. اكتب الرقم بإيدك.'**
+  String get glUnclear;
+
+  /// E50: The photo shows a different unit from yours. Check the meter and type the number
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.'**
+  String get glOtherUnit;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

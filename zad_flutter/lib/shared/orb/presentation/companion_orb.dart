@@ -1654,7 +1654,16 @@ class _OrbPainter extends CustomPainter {
       _crest(canvas, center, radius, phase, persona.crest);
     }
     _accessory(canvas, center, radius);
-    _outfit(canvas, center, radius, phase, look!.outfit);
+    // Glasses sit on the face, which بذرة carries higher and wider; hats sit
+    // on the body.
+    final onFace = look!.outfit == CompanionOutfit.sunglasses;
+    _outfit(
+      canvas,
+      onFace ? face : center,
+      onFace ? faceR : radius,
+      phase,
+      look!.outfit,
+    );
     _occasionLook(canvas, center, radius, phase);
     final wave = frame.wave;
     if (wave != null) _wavingHand(canvas, center, radius, sky, deep, wave);
@@ -1960,32 +1969,27 @@ class _OrbPainter extends CustomPainter {
       case CompanionOutfit.none:
         return;
       case CompanionOutfit.sunglasses:
-        final y = c.dy - r * 0.06;
+        final left = PlushPainting.lensRect(c, r, -1);
+        final right = PlushPainting.lensRect(c, r, 1);
         final lens = Paint()..color = _ink;
-        for (final side in <double>[-1, 1]) {
+        for (final rect in <Rect>[left, right]) {
           canvas.drawRRect(
-            RRect.fromRectAndRadius(
-              Rect.fromCenter(
-                center: Offset(c.dx + side * r * 0.36, y),
-                width: r * 0.42,
-                height: r * 0.3,
-              ),
-              Radius.circular(r * 0.12),
-            ),
+            RRect.fromRectAndRadius(rect, Radius.circular(r * 0.16)),
             lens,
           );
         }
+        final bridge = left.center.dy - r * 0.05;
         canvas
           ..drawLine(
-            Offset(c.dx - r * 0.15, y - r * 0.05),
-            Offset(c.dx + r * 0.15, y - r * 0.05),
+            Offset(left.right - r * 0.01, bridge),
+            Offset(right.left + r * 0.01, bridge),
             Paint()
               ..color = _ink
               ..strokeWidth = r * 0.05,
           )
           ..drawLine(
-            Offset(c.dx - r * 0.46, y - r * 0.08),
-            Offset(c.dx - r * 0.34, y - r * 0.02),
+            left.topLeft + Offset(r * 0.09, r * 0.13),
+            left.topLeft + Offset(r * 0.21, r * 0.07),
             Paint()
               ..color = Colors.white.withValues(alpha: 0.5)
               ..strokeWidth = r * 0.035,

@@ -9,6 +9,7 @@
 //
 // كل الاعتماديات (الموديل، FCM، تليجرام) بتتحقن، فالمنطق كله متغطّي بتست من غير شبكة.
 
+import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
@@ -214,7 +215,11 @@ export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
   "child_appointment_check", "urgent_child_appointment_unconfirmed",
   // E29 (20261203020000): نداء طوارئ محدش أكده.
   "urgent_sos_unacked",
+  // بند ٥٠ (20261215000200): قياس عدّى حد المريض ⇒ المرافق اللي اختاره، ومتابعة بعد ١٥ دقيقة. من غير أي رقم صحي.
+  "urgent_glucose_check", "urgent_glucose_unacked",
 ]);
+
+export const GLUCOSE_MOMENTS: ReadonlySet<string> = new Set(["urgent_glucose_check", "urgent_glucose_unacked"]);
 
 /**
  * E31-د (20261203190000): العاجل بس بيتعمل منه نسخة لصاحي لو المستلم نايم وموافق من قبل. المستلم الأصلي لحظته زي ما
@@ -682,6 +687,13 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const title = str(facts.title, 120) || "ميعاد طبي";
       const text = `ميعاد «${title}» بتاع ${child}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
       return { title: `ميعاد ${child} من غير تأكيد`, text, speech: text };
+    }
+    case "urgent_glucose_check":
+    case "urgent_glucose_unacked": {
+      const who = str(facts.patient_name, 40) || "فرد من العيلة";
+      const again = moment === "urgent_glucose_unacked" ? "ولسه محدش أكد إنه اطمن عليه. " : "";
+      const text = `${who} محتاج تتأكد منه. ${again}كلّمه دلوقتي، وبعدها أكد في زاد إنك اطمنت.`;
+      return { title: `${who} محتاج تتأكد منه`, text, speech: text };
     }
     case SOS_UNACKED_MOMENT: {
       const who = str(facts.sender_name, 40) || "حد من العيلة";
@@ -1258,6 +1270,11 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   }
   // E29: اتأكد بعدها، أو المستلم مابقاش مسموح له = مفيش إخطار. السيرفر هو المرجع (zad_urgent_still_relevant)؛
   // خطأ القراية بيترمي عشان المحاولة تتعاد، ومابيتبعتش من غير تأكيد.
+  if (GLUCOSE_MOMENTS.has(row.moment)) {
+    const { data, error } = await sb.rpc("zad_glucose_still_relevant", { p_viewer: row.user_id, p_facts: row.facts });
+    if (error) throw new Error(`urgent relevance read failed: ${error.message}`);
+    return data === true;
+  }
   if (URGENT_MOMENTS.has(row.moment)) {
     // نسخة لصاحي (E31-د) ليها فحصها: الموافقة، وصلاحيته، والموقف الأصلي لسه مفتوح.
     const check = row.facts?.relayed_from ? "zad_urgent_relay_relevant" : "zad_urgent_still_relevant";
@@ -1361,6 +1378,9 @@ export function genericDoseInApp(moment: string, facts?: Record<string, unknown>
   }
   if (moment === CHILD_CHECK_MOMENT || moment === "urgent_child_appointment_unconfirmed") {
     return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد في العيلة محتاج تأكيد — اطمن" };
+  }
+  if (GLUCOSE_MOMENTS.has(moment)) {
+    return { title: "حد محتاج تتأكد منه", text: "فيه حد في العيلة محتاج تتأكد منه — افتح زاد" };
   }
   if (moment === SOS_UNACKED_MOMENT) {
     return { title: "نداء طوارئ من غير رد", text: "فيه نداء طوارئ في العيلة لسه من غير رد — افتح شات العيلة" };
@@ -1600,6 +1620,16 @@ export async function processVoiceMoments(
         composedBy = fixedText ? "template" : "fallback";
       }
       composed = relayNote(composed, row.facts);
+      // بند ٥٠: صياغة موديل فيها سيرة أنسولين أو سكر بتعدّي على نفس الفلتر (النص والصوت وإشعار التطبيق).
+      if (composedBy === "model") {
+        const context = `${composed.title}\n${composed.text}`;
+        composed = {
+          ...composed,
+          title: guardGlucose(composed.title, context).text,
+          text: guardGlucose(composed.text, context).text,
+          speech: composed.speech ? guardGlucose(composed.speech, context).text : composed.speech,
+        };
+      }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };
@@ -1622,6 +1652,7 @@ export async function processVoiceMoments(
       }
       // لمسة الإشعار تفتح شات العيلة: زرار التأكيد تحت النداء نفسه.
       if (deliveryMoment === SOS_UNACKED_MOMENT) data.route = "family";
+      if (GLUCOSE_MOMENTS.has(deliveryMoment)) data.route = "glucose";
       if (voice) {
         data.voice = "1";
         data.speech = composed.speech || composed.text;

@@ -37,6 +37,9 @@ enum ShellTab {
 
   /// عيلتي.
   family,
+
+  /// «السكر والأنسولين» — opens over the shell.
+  glucose,
 }
 
 /// A tab somebody asked for and the shell has not shown yet.

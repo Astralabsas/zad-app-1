@@ -1,6 +1,7 @@
 {
   "_doc": "Quoted zad_* literals in lib/ that are NOT server objects (Hive boxes, notification ids, widget keys, billing SKUs). A new literal that is neither a server object nor listed here fails server_contract_test.dart.",
   "local_keys": [
+    "zad_glucose_checks",
     "zad_agent_channel",
     "zad_ai",
     "zad_area",

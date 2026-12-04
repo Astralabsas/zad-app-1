@@ -33,7 +33,7 @@
 - النية: `{user_id, kind, client_event_id (≤١٠٠ حرف، مفتاح التكرار), source (manual|receipt|bank|model|cron), payload, member_id?, confidence?, occurred_at?}`.
 - الباب بيتأكد من صاحب الطلب والشكل والتكرار. التكرار بيرجع `duplicate:true` من غير كتابة.
 - بعد كده بيندَه `zad_intent_<المجال>(p_uid, p_kind, p_payload, p_occurred)` وبيكتب الحدث في نفس الترانزاكشن. أي رفض بيتسجل في `zad_guard_events`.
-- المجالات: inventory، shopping، pharmacy، money، subscription، debt، obligation، maintenance، document، appointment، settings، goal. التوزيع بـ`if/elsif` (`case` بيقع لو دالة مجال لسه مش موجودة).
+- المجالات: inventory، shopping، pharmacy، money، subscription، debt، obligation، maintenance، document، appointment، settings، goal، health (السكر والأنسولين، E50: `20261215000100` بتضيف المجال للباب والغلاف بتعديل نصي على آخر تعريف؛ الجداول للمالك بس والمشاركة بالاسم؛ المواصفة `docs/agent/ZAD_E50_GLUCOSE.md`. **خطوط حمرا:** مفيش تشخيص ولا جرعة، الخطر قاعدة ثابتة على حدود المريض، ردود الموديل بتعدّي على `_shared/or/glucoseGuard.ts`، وكلام السكر للمفتاح المدفوع بس). التوزيع بـ`if/elsif` (`case` بيقع لو دالة مجال لسه مش موجودة).
 - دالة المجال بترجع `{ok:true,row_id,payload:{...,before,after}}` أو `{ok:false,reason:'snake_code'}`. الصف بيتدوّر عليه بـ`id` و`user_id = p_uid` مع `for update`.
 - آخر المايجريشن: `revoke all … from public, anon, authenticated, service_role`.
 - في TS: `commitIntent(sb, userId, scope, tool, input, kind, payload)` في `zad-brain/commitIntent.ts`. الرفض بيرجع `refusalText(reason)`، والكود لازم يتضاف لـ`REASONS` بالعربي، **ومن غير تكرار مفاتيح**. التكرار بيرجع `DUPLICATE_REPLY`.

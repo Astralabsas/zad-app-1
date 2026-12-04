@@ -185,6 +185,10 @@ abstract final class OutboxKind {
   /// bet. One entry per item (`pantry_checkin:<item id>`): a second answer
   /// before the queue drains replaces the first.
   static const String answerPantryCheckIn = 'answer_pantry_checkin';
+
+  /// A glucose reading, insulin dose or meal mark through
+  /// `zad_commit_my_intent`. One entry per write, in order.
+  static const String healthIntent = 'health_intent';
 }
 
 /// Where an entry stands.

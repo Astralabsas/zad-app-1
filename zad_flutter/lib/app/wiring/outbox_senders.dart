@@ -13,6 +13,7 @@ import 'package:zad/features/obligations/data/obligations_repository.dart';
 import 'package:zad/features/recipes/data/recipes_repository.dart';
 import 'package:zad/shared/budget/data/category_budgets_store.dart';
 import 'package:zad/shared/family/data/medicine_task_repository.dart';
+import 'package:zad/shared/glucose/data/glucose_repository.dart';
 import 'package:zad/shared/insights/data/insights_repository.dart';
 import 'package:zad/shared/inventory/data/consumption_observations.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
@@ -101,5 +102,7 @@ Future<void> sendOutboxEntry(Ref ref, OutboxEntry entry) async =>
         await ref.read(appointmentsRepositoryProvider).sendQueuedStatus(entry),
       OutboxKind.deleteAppointment =>
         await ref.read(appointmentsRepositoryProvider).sendQueuedDelete(entry),
+      OutboxKind.healthIntent =>
+        await ref.read(glucoseRepositoryProvider).sendQueued(entry),
       _ => throw StateError('no sender for outbox kind "${entry.kind}"'),
     };

@@ -11,6 +11,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 interface PlayProductPurchase {
+  productId?: string; // what the token paid for; Google may leave it out
   purchaseState?: number; // 0 = purchased, 1 = cancelled, 2 = pending
   orderId?: string;
   consumptionState?: number;
@@ -42,6 +43,11 @@ export async function verifyCompanionProduct(a: {
   if (p.purchaseState !== 0 || !p.orderId) {
     return json({ valid: false, reason: p.purchaseState === 2 ? "pending" : "not_purchased" }, 402);
   }
+  // Never grant a product other than the one the token paid for.
+  if (p.productId && p.productId !== a.productId) {
+    console.error("verify-purchase: token paid for another product", { userId: a.userId, asked: a.productId, paid: p.productId });
+    return json({ valid: false, reason: "product_mismatch" }, 409);
+  }
   const grant = a.grant ?? (async (args) => {
     const sb = createClient(a.supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data, error } = await sb.rpc("zad_companion_grant_purchase", args);
@@ -52,7 +58,7 @@ export async function verifyCompanionProduct(a: {
   if (error || !result?.ok) {
     const reason = result?.reason ?? "entitlement_write_failed";
     console.error("verify-purchase: companion grant failed", { userId: a.userId, product: a.productId, reason, error: error?.message });
-    return json({ valid: false, reason }, reason === "token_already_claimed" ? 409 : 500);
+    return json({ valid: false, reason }, reason === "token_already_claimed" || reason === "order_product_mismatch" ? 409 : 500);
   }
   return json({ valid: true, kind: "companion", product: a.productId, ...result });
 }

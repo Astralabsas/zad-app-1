@@ -10,7 +10,8 @@ import {
 
 const CRITICAL_MOMENTS = [...DOSE_MOMENTS, "appointment_soon", ...FAMILY_ZONE_MOMENTS, "family_dose_missed",
   "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed", "appointment_went_check",
-  "child_appointment_check", "urgent_child_appointment_unconfirmed", "urgent_sos_unacked"];
+  "child_appointment_check", "urgent_child_appointment_unconfirmed", "urgent_sos_unacked",
+  "urgent_glucose_check", "urgent_glucose_unacked"];
 /** مهام: تذكير طلبه العميل («فكّرني») ومتابعة الدوا. */
 const CRITICAL_TASKS = ["reminder", "med_followup"];
 
@@ -60,13 +61,18 @@ Deno.test("the minutely cron wakes the processor for every critical moment", asy
   const files: string[] = [];
   for await (const f of Deno.readDir(dir)) if (f.name.endsWith(".sql")) files.push(f.name);
   files.sort();
-  let latest = "";
-  for (const name of files) {
-    const sql = await Deno.readTextFile(new URL(name, dir));
-    if (/cron\.schedule\(\s*'reminders-minutely'/.test(sql)) latest = sql;
+  // بند ٥٠: لحظات السكر ليها كرون دقيقة لوحده (glucose-alerts-minutely)، عشان reminders-minutely مايتعرّفش من جديد.
+  const lists: string[] = [];
+  for (const job of ["reminders-minutely", "glucose-alerts-minutely"]) {
+    let latest = "";
+    for (const name of files) {
+      const sql = await Deno.readTextFile(new URL(name, dir));
+      if (new RegExp(`cron\\.schedule\\(\\s*'${job}'`).test(sql)) latest = sql;
+    }
+    assert(latest !== "", `no migration schedules ${job}`);
+    const wake = /moment in \(([^)]*)\)/.exec(latest.slice(latest.indexOf(`'${job}'`)));
+    assert(wake, `${job} has no moment list`);
+    lists.push(wake[1]);
   }
-  assert(latest !== "", "no migration schedules reminders-minutely");
-  const wake = /moment in \(([^)]*)\)/.exec(latest.slice(latest.indexOf("'reminders-minutely'")));
-  assert(wake, "reminders-minutely has no moment list");
-  for (const m of CRITICAL_MOMENTS) assert(wake[1].includes(`'${m}'`), `reminders-minutely does not wake for ${m}`);
+  for (const m of CRITICAL_MOMENTS) assert(lists.some((l) => l.includes(`'${m}'`)), `no minutely cron wakes for ${m}`);
 });

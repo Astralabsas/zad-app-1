@@ -10976,6 +10976,365 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get tasteHint => 'مثلاً: ملوخية';
+
+  @override
+  String get glTitle => 'السكر والأنسولين';
+
+  @override
+  String get glNotMedical => 'زاد مش جهاز طبي ومش بديل عن الدكتور أو الطوارئ.';
+
+  @override
+  String get glIntro =>
+      'سجّل قياساتك وجرعاتك، وزاد يراقب معاك وينبهك على الحدود اللي دكتورك قالها، ويجهز البيانات للدكتور. زاد مابيشخّصش ومابيقترحش جرعة.';
+
+  @override
+  String get glTurnOn => 'شغّل المتابعة';
+
+  @override
+  String get glTurnOff => 'اقفل المتابعة';
+
+  @override
+  String get glTurnOffAsk =>
+      'تقفل المتابعة؟ اللي سجلته بيفضل، ومحدش هيشوفه غيرك.';
+
+  @override
+  String get glGuardianOnly => 'ولي أمرك هو اللي يشغّل المتابعة ويظبطها.';
+
+  @override
+  String get glChooseUnit =>
+      'اختار وحدة جهازك (mg/dL أو mmol/L) من الإعدادات الأول.';
+
+  @override
+  String get glAlertOff =>
+      'تنبيه الخطر مش شغال. دخّل حد الواطي وحد العالي زي ما دكتورك قال.';
+
+  @override
+  String get glAddReading => 'سجّل قياس';
+
+  @override
+  String get glAddDose => 'سجّل جرعة';
+
+  @override
+  String get glAte => 'أكلت';
+
+  @override
+  String get glReadings => 'القياسات';
+
+  @override
+  String get glDoses => 'الجرعات';
+
+  @override
+  String get glNoReadings => 'لسه مفيش قياسات.';
+
+  @override
+  String get glNoDoses => 'لسه مفيش جرعات.';
+
+  @override
+  String get glRegimen => 'الأنسولين من الروشتة';
+
+  @override
+  String get glAddRegimen => 'ضيف أنسولين من الروشتة';
+
+  @override
+  String get glFromPrescription =>
+      'اكتب اللي في روشتتك زي ما هو. زاد مابيحسبش ولا بيغيّر أي رقم.';
+
+  @override
+  String get glKindMeal => 'قبل الأكل';
+
+  @override
+  String get glKindLong => 'طويل المفعول';
+
+  @override
+  String get glInsulinName => 'اسم الأنسولين';
+
+  @override
+  String get glPrescribedUnits => 'الوحدات في الروشتة';
+
+  @override
+  String get glAddTime => 'ضيف ميعاد';
+
+  @override
+  String get glPenOpened => 'القلم أو الفيال اتفتح يوم';
+
+  @override
+  String get glPenValidDays => 'صلاحيته بعد الفتح بالأيام (من النشرة)';
+
+  @override
+  String glPenExpired(String name) {
+    return '$name: عدّت المدة اللي كتبتها بعد فتح القلم. راجع النشرة أو الصيدلي.';
+  }
+
+  @override
+  String glPenUntil(String date) {
+    return 'القلم لحد $date';
+  }
+
+  @override
+  String get glUnitsTaken => 'الوحدات اللي أخدتها فعلاً';
+
+  @override
+  String glUnitsCount(String units) {
+    return '$units وحدة';
+  }
+
+  @override
+  String get glUnitsInvalid => 'اكتب عدد الوحدات.';
+
+  @override
+  String get glSite => 'مكان الحقن';
+
+  @override
+  String glLastSite(String site) {
+    return 'آخر مكان سجلته: $site';
+  }
+
+  @override
+  String get glSiteAbdomenLeft => 'البطن شمال';
+
+  @override
+  String get glSiteAbdomenRight => 'البطن يمين';
+
+  @override
+  String get glSiteThighLeft => 'الفخذ الشمال';
+
+  @override
+  String get glSiteThighRight => 'الفخذ اليمين';
+
+  @override
+  String get glSiteArmLeft => 'الدراع الشمال';
+
+  @override
+  String get glSiteArmRight => 'الدراع اليمين';
+
+  @override
+  String get glSiteButtockLeft => 'الأرداف شمال';
+
+  @override
+  String get glSiteButtockRight => 'الأرداف يمين';
+
+  @override
+  String glDuplicate(int minutes) {
+    return 'سجّلت جرعة من $minutes دقيقة، متأكد؟';
+  }
+
+  @override
+  String get glValue => 'الرقم';
+
+  @override
+  String get glValueInvalid => 'اكتب الرقم زي ما هو على الجهاز.';
+
+  @override
+  String glUnusual(String value, String unit) {
+    return '$value $unit رقم بره المعتاد. هو ده اللي على الجهاز؟';
+  }
+
+  @override
+  String get glCtxFasting => 'صايم';
+
+  @override
+  String get glCtxBeforeMeal => 'قبل الأكل';
+
+  @override
+  String get glCtxAfterMeal => 'بعد الأكل';
+
+  @override
+  String get glCtxBedtime => 'قبل النوم';
+
+  @override
+  String get glCtxOther => 'وقت تاني';
+
+  @override
+  String get glConfirmPhotoTitle => 'أكّد القراءة';
+
+  @override
+  String get glConfirmPhotoBody =>
+      'راجع الرقم والوحدة والوقت على الجهاز. مش هيتحفظ غير لما تأكد.';
+
+  @override
+  String get glConfirmSave => 'أيوه، احفظ';
+
+  @override
+  String get glSave => 'حفظ';
+
+  @override
+  String get glCancel => 'إلغاء';
+
+  @override
+  String get glYes => 'أيوه';
+
+  @override
+  String get glNo => 'لأ';
+
+  @override
+  String get glRemove => 'امسح';
+
+  @override
+  String get glRemoveAsk => 'تمسح التسجيل ده؟';
+
+  @override
+  String get glClear => 'شيل التاريخ';
+
+  @override
+  String get glNotSet => 'مش محدد';
+
+  @override
+  String get glSaveFailed => 'ماتحفظش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get glLoadFailed => 'ماقدرتش أقرا البيانات دلوقتي.';
+
+  @override
+  String get glOfflineCopy => 'دي النسخة اللي على الموبايل.';
+
+  @override
+  String get glSettings => 'إعدادات المتابعة';
+
+  @override
+  String get glUnit => 'وحدة الجهاز';
+
+  @override
+  String get glLimitsFromDoctor =>
+      'الحدود تتاخد من دكتورك. زاد مابيحطش أرقام من عنده.';
+
+  @override
+  String get glLowLimit => 'حد الهبوط الخطر';
+
+  @override
+  String get glHighLimit => 'حد الارتفاع الخطر';
+
+  @override
+  String get glDoctorInstructions => 'تعليمات دكتوري وقت الهبوط أو الارتفاع';
+
+  @override
+  String get glDoctorPhone => 'رقم الدكتور';
+
+  @override
+  String get glEmergencyPhone => 'رقم الطوارئ';
+
+  @override
+  String get glContactPhone => 'رقمي (يتصل بيه المرافق)';
+
+  @override
+  String get glMealCheckMinutes =>
+      'اسألني «أكلت؟» بعد جرعة الأكل بكام دقيقة (فاضي = لأ)';
+
+  @override
+  String get glHba1cEvery => 'التحليل التراكمي كل كام شهر';
+
+  @override
+  String get glLastHba1c => 'آخر تحليل تراكمي';
+
+  @override
+  String get glNextCheckup => 'ميعاد الكشف الجاي';
+
+  @override
+  String get glSleepOptIn => 'قارن القياسات بمواعيد نومي';
+
+  @override
+  String get glLimitsInvalid =>
+      'راجع الوحدة والحدود: العالي لازم يكون أكبر من الواطي.';
+
+  @override
+  String get glRemindersInvalid => 'الدقايق من ١٥ لـ٣٦٠، والشهور من ١ لـ١٢.';
+
+  @override
+  String get glSharing => 'مين يشوف';
+
+  @override
+  String get glSharingBody =>
+      'مقفول لحد ما تختار بالاسم، وتقدر تلغي في أي وقت. مابيظهرش في جروب العيلة ولا تليجرام الجماعي.';
+
+  @override
+  String get glAlertNeedsInternet =>
+      'تنبيه الخطر على موبايلك شغال من غير نت، لكن إشعار المرافق محتاج نت.';
+
+  @override
+  String get glNoOneToChoose => 'مفيش حد بالغ في عيلتك له حساب لسه.';
+
+  @override
+  String get glUnnamed => 'فرد من العيلة';
+
+  @override
+  String get glCanSee => 'يشوف قياساتي وجرعاتي';
+
+  @override
+  String get glGetsAlerts => 'ويجيله إشعار لو قياسي عدّى الحد';
+
+  @override
+  String get glChannelAlerts => 'تنبيهات السكر';
+
+  @override
+  String glDangerTitle(String value) {
+    return 'قياسك $value';
+  }
+
+  @override
+  String get glDoctorSays => 'تعليمات دكتورك:';
+
+  @override
+  String get glMeasureAgainHint =>
+      'قيس تاني، ولو محتاج كلّم دكتورك أو الطوارئ.';
+
+  @override
+  String get glPastLow => 'القياس وصل لحد الهبوط اللي دكتورك قاله. خليك هادي.';
+
+  @override
+  String get glPastHigh =>
+      'القياس وصل لحد الارتفاع اللي دكتورك قاله. خليك هادي.';
+
+  @override
+  String get glCallDoctor => 'اتصل بالدكتور';
+
+  @override
+  String get glCallEmergency => 'اتصل بالطوارئ';
+
+  @override
+  String get glMeasureAgain => 'قيس تاني';
+
+  @override
+  String get glCareTitle => 'اللي بطمّن عليهم';
+
+  @override
+  String glNeedsCheck(String name) {
+    return '$name محتاج تتأكد منه';
+  }
+
+  @override
+  String get glCall => 'اتصل بيه';
+
+  @override
+  String get glCheckedOnThem => 'اطمنت عليه';
+
+  @override
+  String get glNoOneSharedWithMe => 'محدش شاركك قياساته.';
+
+  @override
+  String get glChildTracking => 'متابعة السكر لابني';
+
+  @override
+  String get glAteQuestion => 'أكلت؟';
+
+  @override
+  String get glAteQuestionBody =>
+      'سجّلت جرعة قبل الأكل ومفيش أكل متسجل بعدها. من غير أكل ممكن السكر يهبط. لو أكلت دوس «أكلت».';
+
+  @override
+  String get glChannelChecks => 'تذكيرات متابعة السكر';
+
+  @override
+  String get glPhoto => 'صوّر الجهاز';
+
+  @override
+  String get glPhotoPrivacy =>
+      'صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.';
+
+  @override
+  String get glUnclear => 'الصورة مش واضحة. اكتب الرقم بإيدك.';
+
+  @override
+  String get glOtherUnit =>
+      'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16309,4 +16668,79 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tasteHint => 'مثلاً: ملوخية';
+
+  @override
+  String get glNotMedical => 'زاد مو جهاز طبي وما يغني عن الدكتور أو الطوارئ.';
+
+  @override
+  String get glIntro =>
+      'سجّل قياساتك وجرعاتك، وزاد يتابع معك وينبهك على الحدود اللي قالها دكتورك، ويجهز البيانات للدكتور. زاد ما يشخّص وما يقترح جرعة.';
+
+  @override
+  String get glAlertOff =>
+      'تنبيه الخطر مو شغال. دخّل حد الواطي وحد العالي مثل ما قال دكتورك.';
+
+  @override
+  String get glNoReadings => 'ما فيه قياسات للحين.';
+
+  @override
+  String get glNoDoses => 'ما فيه جرعات للحين.';
+
+  @override
+  String get glFromPrescription =>
+      'اكتب اللي في وصفتك مثل ما هو. زاد ما يحسب ولا يغيّر أي رقم.';
+
+  @override
+  String glPenUntil(String date) {
+    return 'القلم لين $date';
+  }
+
+  @override
+  String glUnusual(String value, String unit) {
+    return '$value $unit رقم برا المعتاد. هذا اللي على الجهاز؟';
+  }
+
+  @override
+  String get glConfirmPhotoBody =>
+      'راجع الرقم والوحدة والوقت على الجهاز. ما ينحفظ إلا بعد ما تأكد.';
+
+  @override
+  String get glNotSet => 'مو محدد';
+
+  @override
+  String get glLoadFailed => 'ما قدرت أقرا البيانات الحين.';
+
+  @override
+  String get glOfflineCopy => 'هذي النسخة اللي على الجوال.';
+
+  @override
+  String get glSharingBody =>
+      'مقفل لين تختار بالاسم، وتقدر تلغي أي وقت. ما يظهر في قروب العائلة ولا تيليجرام الجماعي.';
+
+  @override
+  String get glNoOneToChoose => 'ما فيه أحد بالغ في عائلتك له حساب للحين.';
+
+  @override
+  String get glMeasureAgainHint =>
+      'قس مرة ثانية، وإذا احتجت كلّم دكتورك أو الطوارئ.';
+
+  @override
+  String get glPastLow => 'القياس وصل حد الهبوط اللي قاله دكتورك. خلك هادي.';
+
+  @override
+  String get glPastHigh => 'القياس وصل حد الارتفاع اللي قاله دكتورك. خلك هادي.';
+
+  @override
+  String get glMeasureAgain => 'قس مرة ثانية';
+
+  @override
+  String get glAteQuestionBody =>
+      'سجّلت جرعة قبل الأكل وما فيه أكل مسجل بعدها. بدون أكل ممكن ينزل السكر. إذا أكلت اضغط «أكلت».';
+
+  @override
+  String get glPhotoPrivacy =>
+      'صورة الجهاز تنقرا بخدمة مدفوعة بس وما تنحفظ، وما يتسجل شي لين تأكد.';
+
+  @override
+  String get glUnclear => 'الصورة مو واضحة. اكتب الرقم بيدك.';
 }

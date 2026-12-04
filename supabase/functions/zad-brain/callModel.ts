@@ -23,6 +23,7 @@
 // كل محوّل بيترجم الشكل ده لصيغته في كل نداء، فتبديل المزوّد
 // وسط محادثة يبقى ممكن.
 // ------------------------------------------------------------
+import { mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { evalKeyOrder, internalKeyOrder, keyOrder, type Lane, paidReservedCount, reservedCount } from "./keyLanes.ts";
 import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
 import { recordRound, routesAfterBreaker } from "./engineBreaker.ts";
@@ -278,6 +279,11 @@ export function turnTemperature(voiceMode: boolean): number {
 // ============================================================
 // المدخل الموحد
 // ============================================================
+/** كلام العميل أو الوكيل في اللفة فيه سكر أو أنسولين. */
+function healthTurn(history: Turn[]): boolean {
+  return history.some((t) => (t.role === "user" || t.role === "assistant") && mentionsGlucose(t.text ?? ""));
+}
+
 export async function callModel(opts: {
   model: string;
   system: string;
@@ -319,6 +325,9 @@ export async function callModel(opts: {
   // "this model cannot serve right now" (daily quota gone on every key, or the model is
   // overloaded) — retrying it with backoff just burns wall-clock inside an edge function
   // that has a request deadline, so it is not retried, it is stepped past immediately.
+  // بند ٥٠: كلام عن السكر أو الأنسولين = بيانات صحية: مفتاح جيميناي المدفوع بس، لا مجاني ولا Groq.
+  const health = healthTurn(opts.history);
+  if (health && !PAID_TIER) throw new RetryableError("health text: no paid key");
   const chain = modelChain(opts.model);
   const trail: string[] = [];
   const now = Date.now();
@@ -329,8 +338,9 @@ export async function callModel(opts: {
   // جروك، جرّب السلسلة كاملة بدل ما تفشل من غير محاولة.
   // The free lane after the day's budget (freeLane.ts) does not touch Gemini at all: its
   // keys and models stay for the customers who pay, and Groq's separate quota takes it.
-  const freeBusy = currentLane() === "free_busy" && GROQ_KEY_POOL.length > 0;
-  const candidates = freeBusy ? [] : fresh.length > 0 ? fresh : GROQ_KEY_POOL.length > 0 ? [] : chain;
+  const groqAllowed = !health && GROQ_KEY_POOL.length > 0;
+  const freeBusy = currentLane() === "free_busy" && groqAllowed;
+  const candidates = freeBusy ? [] : fresh.length > 0 ? fresh : groqAllowed ? [] : chain;
   let paidRefused = false;
   if (freeBusy) trail.push("free lane over its daily budget");
   else if (candidates.length === 0) trail.push("every gemini model cooling down");
@@ -405,7 +415,7 @@ export async function callModel(opts: {
     }
   }
 
-  if (GROQ_KEY_POOL.length > 0) {
+  if (groqAllowed) {
     const groqModel = opts.groqModel ?? GROQ_MODEL;
     console.warn(`[zad-brain] whole Gemini chain unavailable [${trail.join(" | ")}]; falling back to Groq ${groqModel}`);
     const t0 = Date.now();
@@ -1103,6 +1113,7 @@ export async function streamGeminiTurn(opts: {
   if (provider !== "gemini") throw new ProviderUnavailableError("streaming is gemini-only", "provider");
   if (GEMINI_KEY_POOL.length === 0) throw new ConfigError("gemini: no key configured");
   if (currentLane() === "free_busy") throw new ProviderUnavailableError("free lane over its daily budget", "free_busy");
+  if (healthTurn(opts.history) && !PAID_TIER) throw new ProviderUnavailableError("health text: no paid key", "health");
   const now = Date.now();
   // أول موديل مش في الانتظار بس: البث محاولة سريعة، والسلسلة كاملة شغلة callModel.
   const model = modelChain(opts.model).find((m) => (modelCooldownUntil.get(m) ?? 0) <= now);
