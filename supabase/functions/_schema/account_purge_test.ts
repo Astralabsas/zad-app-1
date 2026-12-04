@@ -53,6 +53,7 @@ const KEPT: Record<string, string> = {
   "zad_custody_delegations.decided_by": "set null على auth.users؛ تريجر خروج العضو بيوقف التفويض الأول",
   "zad_custody_delegations.stopped_by": "set null على auth.users: تاريخ التفويض بيفضل للبيتين",
   "zad_memory.superseded_by": "معرف ذكرى، مش شخص",
+  "zad_glucose_alerts.acked_by": "set null على auth.users: النداء نفسه cascade مع صاحبه",
   "zad_customer_profile.updated_by": "مين كتب (موديل/عميل)، مش معرف",
   "zad_energy_ledger.settled_by": "function/cron، مش شخص",
 };

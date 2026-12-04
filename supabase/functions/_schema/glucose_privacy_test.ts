@@ -23,7 +23,9 @@ Deno.test("no edge function reads the health tables, except the paid-only contex
   for await (const f of files(new URL("functions/", ROOT), ".ts")) {
     const path = f.pathname.split("/functions/")[1];
     if (path.endsWith("_test.ts") || ALLOWED_TS.includes(path)) continue;
-    if (HEALTH.test(await Deno.readTextFile(f))) offenders.push(path);
+    // فحص «لسه ينفع يتبعت؟» بيرجع true/false بس، من غير أي داتا صحية.
+    const code = (await Deno.readTextFile(f)).replaceAll("zad_glucose_still_relevant", "");
+    if (HEALTH.test(code)) offenders.push(path);
   }
   assertEquals(offenders, []);
 });

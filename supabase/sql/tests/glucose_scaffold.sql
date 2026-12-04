@@ -24,3 +24,10 @@ returns uuid[] language sql stable security definer set search_path = public, pg
               (coalesce(b.role, '') = 'admin') desc, b.created_at, b.id
      limit 2);
 $$;
+
+-- Part 3: the voice moments queue (20260914003000, trimmed) and the market clock.
+create table public.zad_voice_moments (
+  id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade,
+  moment text not null, facts jsonb not null default '{}'::jsonb, dedupe_key text not null, status text not null default 'pending',
+  created_at timestamptz not null default now(), unique (user_id, dedupe_key));
+create or replace function public.zad_market_timezone(p_country text) returns text language sql immutable as $$ select 'Africa/Cairo' $$;
