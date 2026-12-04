@@ -81,6 +81,8 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 - مفيش Mem0 ولا Graphiti ولا LangGraph (قرار م٩.٤). الذاكرة بتتبني جوه Postgres.
 - بحث الذاكرة الهجين (P3.2، `20261129100000`): `zad_memory_hybrid_search(user, text, embedding?, limit, member?)` = رجل نص (`zad_arabic_norm`) + رجل cosine بـRRF، service_role بس، موصّل في zad-brain خلف `ZAD_HYBRID_MEMORY` (مقفول افتراضياً، الرجوع للبحث الدلالي القديم؛ `hybridMemoryWiring.ts`). الـCI (`sql-tests` و`button-e2e`) على `pgvector/pgvector:pg17` فتستات الـembedding (`vector_schema_test` و`memory_heals_test` و`memory_time_entities_test` و`memory_occasions_test` و`memory_hybrid_search_test`) بتشتغل في كل PR.
 
+- أسئلة البداية (مصدر الدخل + يوم القبض): **الموديل مابيسألش عنهم أبداً** (`NEVER_ASK_PAY_RULE`). السيرفر بيلزق نص ثابت لكل لهجة (`zad-brain/coldStartAsk.ts`) ويسجّل `zad_cold_start_asks (user_id,key)` قبل الإرسال: كل مفتاح مرة للأبد، من الشات ولحظات السؤال. لو التسجيل فشل مفيش سؤال.
+
 ## فين إيه
 
 | الحاجة | المكان |

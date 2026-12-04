@@ -6,24 +6,24 @@ import { monthRunway } from "./decisionImpact.ts";
 
 // ── (أ) البداية الباردة ──────────────────────────────────────────────────────────
 /** مصدر العدد: zad_notification_ingest_events للعميل (من غير المرفوض). null = القراية فشلت ⇒ مانفترضش، البداية فاضلة. */
-export function coldStartFor(missing: unknown, notificationsSeen: number | null | undefined): ColdStartPlan {
+export function coldStartFor(
+  missing: unknown,
+  notificationsSeen: number | null | undefined,
+  asked: readonly string[] | null = [],
+): ColdStartPlan {
   const list = Array.isArray(missing) ? missing.map(String) : [];
   const seen = Number.isFinite(Number(notificationsSeen)) && notificationsSeen !== null && notificationsSeen !== undefined
     ? Math.max(0, Number(notificationsSeen))
     : 0;
-  // مفيش سجل بيقول كام سؤال بداية اتسأل، فـ0: الحد الأقصى (٢) بيتطبق على القايمة نفسها، ومحادثة واحدة = سؤال واحد خفيف.
-  return coldStartPlan({ missing: list, notificationsSeen: seen, questionsAsked: 0 });
+  return coldStartPlan({ missing: list, notificationsSeen: seen, asked });
 }
 
+/** أسئلة البداية السيرفر هو اللي بيلزقها (coldStartAsk.ts)، فالموديل مابيسألش خالص. */
 export function coldStartRule(snap: { cold_start?: Partial<ColdStartPlan> | null } | null | undefined): string {
   const cs = snap?.cold_start;
   if (!cs?.active) return "";
-  const ask = Array.isArray(cs.ask) ? cs.ask : [];
-  const askLine = ask.length
-    ? `الأسئلة المسموحة دلوقتي بس: ${ask.join("، ")} (من cold_start.ask). سؤال واحد خفيف في الرد، ومن غير سؤال تالت أبداً.`
-    : "مفيش ولا سؤال مسموح دلوقتي: ماتسألش حاجة عن العميل.";
   const silent = cs.silentLearning ? " أول إشعارين بيتعلّمهم زاد بصمت: ماتسألش عنهم ولا تعلّق عليهم." : "";
-  return `**بداية العميل (cold_start)**: عميل جديد. ${askLine}${silent} أي حاجة مش معروفة (الاسم، النوع، العيلة، الشغل) تفضل مقفولة من غير تخمين، وماتسألش عنها دلوقتي.`;
+  return `**بداية العميل (cold_start)**: عميل جديد. ماتسألش من نفسك أي سؤال عنه.${silent} أي حاجة مش معروفة (الاسم، النوع، العيلة، الشغل) تفضل مقفولة من غير تخمين، وماتسألش عنها دلوقتي.`;
 }
 
 // ── (ب) خطة الإنقاذ ────────────────────────────────────────────────────────────
