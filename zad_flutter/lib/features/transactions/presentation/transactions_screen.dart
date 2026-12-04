@@ -25,6 +25,8 @@ import 'package:zad/features/transactions/presentation/transactions_world_scene.
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -141,8 +143,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           // Someone who pulled the list down asked for it.
           onRefresh: () => controller.refresh(force: true),
           floatClearance: 80,
-          // One button: a second, camera one beside it covered the rows
-          // under it (emulator, 2026-12-04).
+          // Scanning a receipt sits beside the title: floating next to the
+          // add button it covered the rows under it (emulator, 2026-12-04).
+          headerAction: IconButton(
+            tooltip: l.txScanReceipt,
+            onPressed: () =>
+                ZadScreens.showCameraScreen(context, CameraMode.receipt),
+            icon: const Icon(ZadIcons.scan),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: ZadColors.green800,
+              backgroundColor: ZadColors.surface,
+            ),
+          ),
           overlay: PositionedDirectional(
             end: ZadSpacing.lg,
             bottom: ZadSpacing.md,
