@@ -2,7 +2,6 @@
 // الداتا بتتمرر كـparams: العضوية (famRes)، ومصفوفة dataErrors بتتعدّل بالـpush زي ما كانت، وSOURCE_LABELS.
 
 import { sharedFromCurrentMembers } from "./familyShare.ts";
-import { markOwn } from "./familyPersona.ts";
 import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "./familyPolls.ts";
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -28,9 +27,12 @@ export async function buildFamilySnapshot(
   // الموديل لازم يشوفها دايمًا (مش بس لما يسأل query_family) عشان يتابع أطفال
   // العميل ومهامهم وأشجارهم بنفسه. لو مفيش عيلة → family block بيبقى null ببساطة.
   const famMembership = (famRes.data ?? null) as { family_id: string; role: string; alias: string; balance: number; savings_goal: number; daily_limit: number | null; weekly_limit: number | null; last_seen_at: string | null } | null;
+  // خصوصية البيت (م٧.٩، قرار المالك ٢٧/١١ و٤/١٢، من غير فلاج): أرقام «أنا» (`mine`) بالتفصيل، وأي فرد تاني
+  // اسم ودور وحالة اتصال بس — رصيده وهدفه وأشجاره مابتتقراش أصلاً، فمابتوصلش لأي برومبت ولا موديل.
+  // المشاركة الصريحة (zad_family_shares) بتتعرض من أدواتها (family_digest، family_mediation)، مش من اللقطة.
   let family: {
     mine: { role: string; alias: string; balance: number; savings_goal: number };
-    members: Array<{ alias: string; role: string; balance: number; savings_goal: number; online_now: boolean }>;
+    members: Array<{ alias: string; role: string; online_now: boolean }>;
     chores: Array<{ title: string; due: string | null; reward: number; done: boolean }>;
     goals: Array<{ target: number; current: number; month: string; reward: string | null }>;
     tasbiha: Array<{ name: string; level: number; score: number; clicks: number; streak: number; mature: boolean }>;
@@ -43,13 +45,14 @@ export async function buildFamilySnapshot(
   if (famMembership?.family_id) {
     const familyId = famMembership.family_id;
     const [membersRes, choresRes, goalsRes, tasRes, sharedMemRes, kidsPlacesRes, familyChatRes] = await Promise.all([
-      sb.from("family_members").select("role,alias,balance,savings_goal,last_seen_at").eq("family_id", familyId).limit(20),
+      sb.from("family_members").select("role,alias,last_seen_at").eq("family_id", familyId).limit(20),
       sb.from("family_chores").select("title,assigned_to,due_date,reward_amount,is_completed")
         .eq("family_id", familyId).order("created_at", { ascending: false }).limit(40),
       sb.from("family_goals").select("target_amount,current_amount,month_year,reward_suggestion")
         .eq("family_id", familyId).order("created_at", { ascending: false }).limit(12),
-      sb.from("family_tasbiha").select("user_id,tree_name,level,score,total_clicks,streak_days,is_mature,last_tasbih_at")
-        .eq("family_id", familyId).order("last_tasbih_at", { ascending: false, nullsFirst: false }).limit(10),
+      // أشجار التسبيحة فردية (family_tasbiha.user_id): بتاعة العميل بس.
+      sb.from("family_tasbiha").select("tree_name,level,score,total_clicks,streak_days,is_mature,last_tasbih_at")
+        .eq("family_id", familyId).eq("user_id", userId).order("last_tasbih_at", { ascending: false, nullsFirst: false }).limit(10),
       sb.from("zad_memory").select("id,user_id,scope,note,confidence,evidence_count,last_seen,valid_until")
         .eq("family_id", familyId).neq("user_id", userId)
         .is("superseded_by", null).or(`valid_until.is.null,valid_until.gt.${new Date().toISOString()}`)
@@ -98,8 +101,7 @@ export async function buildFamilySnapshot(
         balance: famMembership.balance ?? 0, savings_goal: famMembership.savings_goal ?? 0,
       },
       members: ((membersRes.data ?? []) as any[]).map((m) => ({
-        alias: m.alias ?? "", role: m.role ?? "member",
-        balance: m.balance ?? 0, savings_goal: m.savings_goal ?? 0, online_now: isOnline(m.last_seen_at),
+        alias: m.alias ?? "", role: m.role ?? "member", online_now: isOnline(m.last_seen_at),
       })),
       chores: ((choresRes.data ?? []) as any[]).map((c) => ({
         title: c.title, due: c.due_date ?? null, reward: c.reward_amount ?? 0, done: !!c.is_completed,
@@ -108,10 +110,10 @@ export async function buildFamilySnapshot(
         target: g.target_amount ?? 0, current: g.current_amount ?? 0,
         month: g.month_year ?? "", reward: g.reward_suggestion ?? null,
       })),
-      tasbiha: ((tasRes.data ?? []) as any[]).map((t) => markOwn({
+      tasbiha: ((tasRes.data ?? []) as any[]).map((t) => ({
         name: t.tree_name ?? "", level: t.level ?? 1, score: t.score ?? 0,
         clicks: t.total_clicks ?? 0, streak: t.streak_days ?? 0, mature: !!t.is_mature,
-      }, t.user_id === userId)),
+      })),
       ...kidsPlaces(kidsPlacesRes),
       ...familyChat(familyChatRes),
       // تصويت العيلة (familyPolls.ts، 20261004130000): المفتوح واللي اتقفل آخر ١٤ يوم.
