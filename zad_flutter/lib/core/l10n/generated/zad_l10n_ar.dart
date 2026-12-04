@@ -10378,6 +10378,16 @@ class ZadL10nAr extends ZadL10n {
   String get pantryMergeFailed => 'الدمج مااتعملش. اتأكد من النت وجرّب تاني.';
 
   @override
+  String get pantryMergeNotSame => 'مش نفس المنتج';
+
+  @override
+  String get pantryMergeNotSameDone => 'تمام، مش هنسألك عنهم تاني';
+
+  @override
+  String get pantryMergeNotSameFailed =>
+      'الإجابة مااتسجلتش. اتأكد من النت وجرّب تاني.';
+
+  @override
   String get notifShareTitle => 'مشاركة اللي اتعلّمته من إشعاراتك';
 
   @override
@@ -15367,6 +15377,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get pantryMergeFailed => 'ما تم الدمج. تأكد من النت وحاول مرة ثانية.';
+
+  @override
+  String get pantryMergeNotSame => 'مو نفس المنتج';
+
+  @override
+  String get pantryMergeNotSameDone => 'تمام، ما راح أسألك عنهم ثاني';
+
+  @override
+  String get pantryMergeNotSameFailed =>
+      'ما تسجلت الإجابة. تأكد من النت وحاول مرة ثانية.';
 
   @override
   String get notifShareTitle => 'مشاركة اللي تعلّمته من إشعاراتك';

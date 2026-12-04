@@ -50,6 +50,18 @@ void main() {
     expect(names.canonical('أرز'), 'رز');
   });
 
+  test('a «different» pair is remembered both ways, and no other', () {
+    final names = ProductNames.fromRows(<Map<String, dynamic>>[
+      _pair('لبن', 'لبن رايب', 'different'),
+      _pair('ماء', 'مياه', 'same', keep: 'مياه'),
+    ]);
+    expect(names.areDifferent('لبن', 'لبن رايب'), isTrue);
+    expect(names.areDifferent('لبن رايب', 'لبن'), isTrue);
+    expect(names.areDifferent('لبن', 'حليب'), isFalse);
+    expect(names.areDifferent('ماء', 'مياه'), isFalse);
+    expect(ProductNames.none.areDifferent('لبن', 'لبن رايب'), isFalse);
+  });
+
   test('no answers: every name is itself', () {
     expect(ProductNames.none.canonical('حليب'), 'حليب');
   });
