@@ -11,6 +11,7 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/glucose/application/glucose_notifier.dart';
 import 'package:zad/shared/glucose/data/glucose_repository.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
+import 'package:zad/shared/glucose/domain/glucose_patterns.dart';
 
 /// What the screen draws.
 class GlucoseView {
@@ -55,12 +56,20 @@ class GlucoseController extends Notifier<GlucoseView> {
       .read(glucoseNotifierProvider)
       .mealCheck(pendingMealCheck(state.data), _now, ref.read(zadL10nProvider));
 
+  Future<void> _syncCare() => ref
+      .read(glucoseNotifierProvider)
+      .care(
+        careReminders(state.data.settings, _now),
+        ref.read(zadL10nProvider),
+      );
+
   /// Reads the server again.
   Future<void> refresh() async {
     try {
       final raw = await _repo.load();
       if (!ref.mounted) return;
       state = GlucoseView(data: GlucoseData.fromJson(raw));
+      await _syncCare();
     } on Object catch (e) {
       debugPrint('glucose refresh failed: $e');
       if (!ref.mounted) return;
@@ -162,6 +171,28 @@ class GlucoseController extends Notifier<GlucoseView> {
     await _syncMealCheck();
   }
 }
+
+/// Sets the care reminders again from the phone's copy, with no network.
+/// Run at startup: a sign-out cancels every notification.
+final glucoseCareSyncProvider = Provider<Future<void> Function()>(
+  (ref) => () async {
+    try {
+      final raw = ref.read(glucoseRepositoryProvider).cached();
+      if (raw == null) return;
+      await ref
+          .read(glucoseNotifierProvider)
+          .care(
+            careReminders(
+              GlucoseData.fromJson(raw).settings,
+              ref.read(nowProvider)(),
+            ),
+            ref.read(zadL10nProvider),
+          );
+    } on Object catch (e) {
+      debugPrint('glucose care sync failed: $e');
+    }
+  },
+);
 
 /// The controller.
 final glucoseControllerProvider =

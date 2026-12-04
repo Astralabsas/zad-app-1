@@ -14,6 +14,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/glucose/presentation/glucose_care_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_danger_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_dialogs.dart';
+import 'package:zad/features/glucose/presentation/glucose_month_section.dart';
 import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
@@ -304,6 +305,7 @@ class GlucoseScreen extends ConsumerWidget {
                 icon: const Icon(Icons.add),
                 label: Text(l.glAddRegimen),
               ),
+              GlucoseMonthSection(data: data),
               if (!data.minor)
                 TextButton(
                   onPressed: () async {
