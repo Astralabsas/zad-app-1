@@ -653,7 +653,7 @@ def item_export(dad, mom, kid, other):
             continue
         exports[u.name] = body
         foreign = [(t, r.get("user_id")) for t, rows in body["data"].items()
-                   if t not in ("zad_users", "member_traits_about_me", "_truncated")
+                   if t not in ("zad_users", "member_traits_about_me", "chat_messages", "_truncated")
                    for r in rows if r.get("user_id") != u.id]
         check("7.7", f"{u.name}'s export holds only own rows", not foreign, foreign[:5])
     if len(exports) < 4:
@@ -672,9 +672,10 @@ def item_export(dad, mom, kid, other):
     a = http("POST", "/rest/v1/rpc/zad_export_my_data", body={})
     check("7.7", "anonymous export is refused", a[0] >= 400, a)
     print("      export tables (mom):", ", ".join(sorted(exports["mom"]["data"])))
-    # Not a pass/fail: the export loops over tables that have a user_id column,
-    # and chat_messages names its sender by member id.
-    print(f"NOTE  [7.7] mom's own chat message is in her export: {f'QA reply {RUN}' in text['mom']}")
+    # Chat rows have no user_id (the sender is a member id), so they are checked here.
+    check("7.7", "mom's own chat message is in her export", f"QA reply {RUN}" in text["mom"])
+    check("7.7", "dad's export does not carry mom's chat message",
+          f"QA reply {RUN}" not in json.dumps(exports["dad"]["data"].get("chat_messages", [])))
 
 
 # ------------------------------------------------------- the 15 minute wait
