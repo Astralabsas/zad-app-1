@@ -10355,4 +10355,157 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get urgentRelayFailed => 'That wasn\'t saved. Try again.';
+
+  @override
+  String get carsTitle => 'Cars';
+
+  @override
+  String get carsHint =>
+      'Oil, tyres, battery, insurance and licence, by date and by km';
+
+  @override
+  String carsStateCount(int count) {
+    return 'Cars saved: $count';
+  }
+
+  @override
+  String get carAdd => 'Add a car';
+
+  @override
+  String get carName => 'Car name';
+
+  @override
+  String get carOdometer => 'Odometer now (km), optional';
+
+  @override
+  String carReading(int km, String date) {
+    return 'Odometer: $km km (on $date)';
+  }
+
+  @override
+  String carReadingNoDate(int km) {
+    return 'Odometer: $km km';
+  }
+
+  @override
+  String get carReadingUnknown => 'Odometer not entered';
+
+  @override
+  String get carUpdateReading => 'Update odometer';
+
+  @override
+  String get carDelete => 'Delete car';
+
+  @override
+  String carDeleteConfirm(String name) {
+    return '\"$name\" and all its items will be deleted.';
+  }
+
+  @override
+  String get carAddTask => 'Add item';
+
+  @override
+  String get carTaskOil => 'Engine oil';
+
+  @override
+  String get carTaskTyres => 'Tyres';
+
+  @override
+  String get carTaskBattery => 'Battery';
+
+  @override
+  String get carTaskInsurance => 'Insurance';
+
+  @override
+  String get carTaskLicence => 'Licence';
+
+  @override
+  String get carIntervalDays => 'Every how many days, optional';
+
+  @override
+  String get carIntervalKm => 'Every how many km, optional';
+
+  @override
+  String get carLastDate => 'Last time (YYYY-MM-DD), optional';
+
+  @override
+  String get carLastKm => 'Odometer last time (km), optional';
+
+  @override
+  String get carDueDate => 'Expiry date (YYYY-MM-DD)';
+
+  @override
+  String get carDoneToday => 'Done today';
+
+  @override
+  String get carDoneKm =>
+      'Odometer now (km); without it there is no km reminder';
+
+  @override
+  String get carEdit => 'Edit';
+
+  @override
+  String get carSave => 'Save';
+
+  @override
+  String get carCancel => 'Cancel';
+
+  @override
+  String carExpiresOn(String date) {
+    return 'Expires on $date';
+  }
+
+  @override
+  String carExpiredOn(String date) {
+    return 'Expired on $date';
+  }
+
+  @override
+  String carDueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String carWasDueOn(String date) {
+    return 'Was due on $date';
+  }
+
+  @override
+  String carKmLeft(int left, int due, int reading) {
+    return '$left km left until $due km, from your last reading ($reading km)';
+  }
+
+  @override
+  String carKmOver(int due, int reading) {
+    return 'Past due ($due km), from your last reading ($reading km)';
+  }
+
+  @override
+  String get carKmNeeds =>
+      'A km reminder needs the odometer now and at the last time';
+
+  @override
+  String get carUnknown => 'Unknown yet, add its details';
+
+  @override
+  String get carSaveFailed => 'Not saved, check your connection.';
+
+  @override
+  String get guardReason_car_task_invalid => 'Unknown car item';
+
+  @override
+  String get guardReason_car_not_found =>
+      'That car is not saved in your account';
+
+  @override
+  String get guardReason_car_task_exists =>
+      'That item is already saved for this car';
+
+  @override
+  String get guardReason_car_field_invalid =>
+      'That field does not belong to this item';
+
+  @override
+  String get guardReason_km_invalid =>
+      'Odometer or distance must be a whole number of km';
 }
