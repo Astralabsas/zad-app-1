@@ -1,0 +1,1 @@
+{ "name": "zad-left", "version": "0.2.0", "description": "Live pane for Zad: the remaining-work list (ZAD_REMAINING.md), what is in progress, context and quota.", "types": "./types/index.d.ts" }
