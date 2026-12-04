@@ -2612,7 +2612,7 @@
   "tourHomeTitle": "الرئيسية",
   "tourHomeBody": "فلوسك المتاحة، وأهم اللي محتاج يتعمل النهارده.",
   "tourMoneyTitle": "فلوسي",
-  "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية.",
+  "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية، من القائمة دي.",
   "tourMicTitle": "كلّم زاد",
   "tourMicBody": "قول «سجل ٥٠ جنيه قهوة» أو اسأل أي سؤال، وزاد يرد عليك.",
   "tourCameraTitle": "صوّر الفاتورة",
@@ -8996,5 +8996,6 @@
   "traitCardSource": "{source, select, you{إنت كتبتها} member{كتبها بنفسه} holder{من مسؤول العيلة} said{قلتها لزاد في الشات} transactions{من المصاريف} obligations{من الالتزامات} subscriptions{من الاشتراكات} appointments{من المواعيد} other{مصدر تاني}}",
   "@traitCardSource": {"placeholders": {"source": {"type": "String"}}},
   "traitCardFrom": "{source} · {date}",
-  "@traitCardFrom": {"placeholders": {"source": {"type": "String"}, "date": {"type": "String"}}}
+  "@traitCardFrom": {"placeholders": {"source": {"type": "String"}, "date": {"type": "String"}}},
+  "navMenu": "القائمة"
 }

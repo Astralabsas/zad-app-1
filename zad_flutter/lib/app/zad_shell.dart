@@ -2,10 +2,11 @@
 /// pill at the bottom, the drawer behind the menu square — drawn once here
 /// and never by a screen.
 ///
-/// The bar has four places — الرئيسية, فلوسي, بيتي, عيلتي (the owner's layout,
-/// 2026-09-30, docs/agent/ZAD_BRAIN_PLAN.md; P1.5 dropped the «المزيد» tab) — with the mic orb and the
-/// camera between them. عقل زاد and every other section open over the shell
-/// from زاد's brief or the drawer.
+/// The shell has four tabs — الرئيسية, فلوسي, بيتي, عيلتي. The bar shows three
+/// of them and «القائمة» (the drawer) in فلوسي's old place (owner, 2026-12-04),
+/// with the mic orb and the camera in the middle; فلوسي opens from the drawer
+/// and Home. عقل زاد and every other section open over the shell from زاد's
+/// brief or the drawer.
 library;
 
 import 'dart:async';
@@ -526,6 +527,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
               onNavigate: _show,
               onOpenCamera: () => unawaited(_openCamera()),
               onOpenVoice: () => unawaited(_openVoice()),
+              onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
               // The occasion's colours on the bar every screen shares.
               accent: campaignGradient(ref.watch(homeCampaignProvider)),
             ),

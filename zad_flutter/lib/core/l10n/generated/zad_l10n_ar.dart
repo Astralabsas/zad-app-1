@@ -3588,7 +3588,8 @@ class ZadL10nAr extends ZadL10n {
   String get tourMoneyTitle => 'فلوسي';
 
   @override
-  String get tourMoneyBody => 'ميزانيتك ومصاريفك والتزاماتك الشهرية.';
+  String get tourMoneyBody =>
+      'ميزانيتك ومصاريفك والتزاماتك الشهرية، من القائمة دي.';
 
   @override
   String get tourMicTitle => 'كلّم زاد';
@@ -10563,6 +10564,9 @@ class ZadL10nAr extends ZadL10n {
   String traitCardFrom(String source, String date) {
     return '$source · $date';
   }
+
+  @override
+  String get navMenu => 'القائمة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

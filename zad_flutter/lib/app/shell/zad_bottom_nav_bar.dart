@@ -1,10 +1,10 @@
 /// Kotlin's `ZadBottomNavBar` (`ui/components/ZadShell.kt`), measure for
 /// measure: a floating 64dp capsule 16dp in from the sides and 22dp above the
-/// system bar, four tabs — الرئيسية · فلوسي · [mic + camera] · بيتي · عيلتي
-/// (the owner's layout, 2026-09-30, and again in P1.5: four places and no
-/// «المزيد» tab) — and the raised action cluster over the middle:
-/// the pulsing emerald mic orb and the camera button beside it. Every other
-/// section is in the drawer behind the header's menu square.
+/// system bar — الرئيسية · القائمة · [mic + camera] · بيتي · عيلتي — and the
+/// raised action cluster over the middle: the pulsing emerald mic orb and the
+/// camera button beside it. «القائمة» opens the side drawer, the same one as
+/// the header's menu square; the owner gave it فلوسي's place (2026-12-04).
+/// فلوسي is still a tab of the shell, reached from the drawer and Home.
 ///
 /// Kids mode collapses it to الرئيسية · العائلة, with no mic and no camera.
 library;
@@ -40,7 +40,8 @@ enum ZadNavDestination {
   /// زاد — the brain's daily brief, the chat and the voice.
   home,
 
-  /// فلوسي — the budget, the transactions and the obligations.
+  /// فلوسي — the budget, the transactions and the obligations. A tab of the
+  /// shell with no place in the bar.
   money,
 
   /// بيتي — the pantry, the shopping list and the pharmacy.
@@ -59,7 +60,6 @@ class _NavItem {
 }
 
 String _navHome(ZadL10n l) => l.navHome;
-String _navMoney(ZadL10n l) => l.navMoney;
 String _navHomeStock(ZadL10n l) => l.navHomeStock;
 String _navMyFamily(ZadL10n l) => l.navMyFamily;
 String _navFamily(ZadL10n l) => l.navFamily;
@@ -70,7 +70,6 @@ String _navFamily(ZadL10n l) => l.navFamily;
 // drawer stays behind the header's menu square, with everything in it.
 const List<_NavItem> _adultItems = <_NavItem>[
   _NavItem(ZadNavDestination.home, Icons.home, _navHome),
-  _NavItem(ZadNavDestination.money, Icons.account_balance_wallet, _navMoney),
   _NavItem(ZadNavDestination.inventory, Icons.kitchen, _navHomeStock),
   _NavItem(ZadNavDestination.family, Icons.family_restroom, _navMyFamily),
 ];
@@ -88,6 +87,7 @@ class ZadBottomNavBar extends StatelessWidget {
     required this.onNavigate,
     required this.onOpenCamera,
     required this.onOpenVoice,
+    this.onOpenDrawer,
     this.kidsMode = false,
     this.accent,
     super.key,
@@ -105,6 +105,9 @@ class ZadBottomNavBar extends StatelessWidget {
   /// The mic orb.
   final VoidCallback onOpenVoice;
 
+  /// «القائمة». Kids mode has no drawer and no such button.
+  final VoidCallback? onOpenDrawer;
+
   /// Home and family only.
   final bool kidsMode;
 
@@ -113,27 +116,45 @@ class ZadBottomNavBar extends StatelessWidget {
   /// Null = زاد's green.
   final LinearGradient? accent;
 
-  // Flexible and scaled down: on a 320dp phone the four tabs and the mic
-  // slot need more than the pill has, and the row overflowed by 30px. Where
-  // they fit, nothing changes.
-  Widget _tab(BuildContext context, _NavItem item) => Flexible(
+  /// The mic (68), the gap (8) and the camera (46): a narrower slot let the
+  /// cluster cover the tab beside it.
+  static const double _clusterWidth = 122;
+
+  // Expanded and scaled down: on a 320dp phone the four tabs and the mic
+  // slot need more than the pill has, and the row overflowed by 30px. Equal
+  // shares keep the slot in the middle, under the cluster, whatever the
+  // labels measure.
+  Widget _slot(Key? key, Widget child) => Expanded(
     child: FittedBox(
       fit: BoxFit.scaleDown,
-      child: KeyedSubtree(
-        key: switch (item.destination) {
-          ZadNavDestination.home => ZadTourKeys.home,
-          ZadNavDestination.money => ZadTourKeys.money,
-          ZadNavDestination.inventory => ZadTourKeys.house,
-          ZadNavDestination.family => ZadTourKeys.family,
-        },
-        child: _ZadNavTab(
-          icon: item.icon,
-          label: item.label(context.l10n),
-          selected: current == item.destination,
-          accent: accent?.colors.first,
-          onTap: () => onNavigate(item.destination),
-        ),
-      ),
+      child: KeyedSubtree(key: key, child: child),
+    ),
+  );
+
+  Widget _tab(BuildContext context, _NavItem item) => _slot(
+    switch (item.destination) {
+      ZadNavDestination.home => ZadTourKeys.home,
+      ZadNavDestination.inventory => ZadTourKeys.house,
+      ZadNavDestination.family => ZadTourKeys.family,
+      ZadNavDestination.money => null,
+    },
+    _ZadNavTab(
+      icon: item.icon,
+      label: item.label(context.l10n),
+      selected: current == item.destination,
+      accent: accent?.colors.first,
+      onTap: () => onNavigate(item.destination),
+    ),
+  );
+
+  // Not a destination: it never shows as selected.
+  Widget _menu(BuildContext context) => _slot(
+    ZadTourKeys.menu,
+    _ZadNavTab(
+      icon: Icons.menu,
+      label: context.l10n.navMenu,
+      selected: false,
+      onTap: () => onOpenDrawer?.call(),
     ),
   );
 
@@ -143,7 +164,7 @@ class ZadBottomNavBar extends StatelessWidget {
     // Kotlin: `.navigationBarsPadding()` outermost, then 16dp sides and 22dp
     // below, in a 74dp box — ten taller than the pill, for the raised mic.
     // The bar's geometry is fixed — a 64dp pill whose tab column sums to
-    // exactly 64 at 1× text, with a 108dp slot for the mic and camera — so
+    // exactly 64 at 1× text, with a 122dp slot for the mic and camera — so
     // its labels do not follow the phone's font size: at 1.3× every tab
     // overflowed the pill and the row overflowed the screen. The screens
     // above it still scale.
@@ -167,11 +188,11 @@ class ZadBottomNavBar extends StatelessWidget {
                         ? <Widget>[for (final i in items) _tab(context, i)]
                         : <Widget>[
                             _tab(context, items[0]),
-                            _tab(context, items[1]),
+                            _menu(context),
                             // The slot the action cluster floats over.
-                            const SizedBox(width: 108),
+                            const SizedBox(width: _clusterWidth),
+                            _tab(context, items[1]),
                             _tab(context, items[2]),
-                            _tab(context, items[3]),
                           ],
                   ),
                 ),
