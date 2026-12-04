@@ -59,3 +59,15 @@ related:
 - مراجعة سياسة تطبيقات الصحة في Google Play (إقرار، وسطر «مش جهاز طبي»، والخصوصية وData safety)، وأذونات المنبّه الدقيق.
 - الشاشات والتنبيهات تتجرّب على جهاز حقيقي. المحاكي والتستات مش كفاية للتنبيه.
 - يفضّل دكتور يراجع نصوص التنبيهات.
+
+## خريطة الكود (جرد بـgrep، ٤/١٢)
+
+- الجرعات: `zad_pharmacy_doses` (`20260725000000_pharmacy_dosage_accuracy.sql:16`)، `zad_family_pharmacy_log_dose` (`20261116040000_family_head_pharmacy.sql:109`)، `family_pharmacy_repository.dart:76`، التأجيل `zad-brain/doseHabit.ts`.
+- النوم: `sleep_bed/sleep_wake` (`20261005231523_sleep_window.sql`)، `zad-pharmacy-shortage/medicineTasks.ts:49 quietWindowOf`.
+- التصوير: `features/scan/application/scan_controller.dart`، `_shared/or/gatewayRouting.ts:10 hasVision`.
+- PDF: مكتبة `pdf` موجودة، المثال `features/intelligence/data/monthly_report_pdf.dart`.
+- التنبيه المحلي: `shared/alerts/application/local_reminders.dart` (`_mode()` ~199، `zonedSchedule`).
+- الطوارئ: `zad_sos_acks` (`20261203020000_sos_unacked_backup.sql`)، `zad_urgent_relay_consent` (`20261203190000_urgent_relay_when_asleep.sql`).
+- أقرب مثال للمشاركة بالاسم: `zad_home_link_med_shares` (`20261203180000_home_link_medicines.sql`).
+- المسح والتصدير (الجداول الجديدة تتضاف): `20261203080000_account_purge_complete.sql`، `export_my_data` (`20261115020000`)، `account-storage-purge/purge.ts`.
+- **مش موجود:** سجل وجبات، جداول سكر وأنسولين، فلتر جرعات على رد الشات، قاعدة «الصور الصحية لموديل مدفوع بس»، تقرير PDF للسكر.
