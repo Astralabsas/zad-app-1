@@ -1278,6 +1278,8 @@
   "pantryScan": "Scan",
   "pantrySearchEmptyTitle": "No results",
   "pantrySearchEmptyBody": "Try a different word",
+  "pantryAllOutTitle": "What ran out is on your shopping list",
+  "pantryAllOutBody": "Tick it there when you buy it and it comes back here",
   "pantryScanTooltip": "Scan the pantry",
   "pantryAddManual": "Add by hand",
   "pantryLowBanner": "Running low ({count})",

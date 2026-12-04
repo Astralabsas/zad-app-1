@@ -5,8 +5,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/data/inventory_repository.dart';
 import 'package:zad/shared/inventory/data/product_names_repository.dart';
 import 'package:zad/shared/inventory/data/shopping_list_repository.dart';
+import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/product_family.dart';
+import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 
 /// What the shopping list draws.
@@ -106,12 +111,96 @@ class ShoppingController extends Notifier<ShoppingView> {
     _reload();
   }
 
-  /// Ticks a line off, or back on.
+  /// Ticks a line off, or back on. Unticking also takes back what ticking
+  /// put in the pantry.
   Future<void> toggle(String id, {required bool purchased}) async {
     await ref
         .read(shoppingListRepositoryProvider)
         .setPurchased(id, purchased: purchased);
     _reload();
+    if (!purchased) await _takeBack(id);
+  }
+
+  /// The customer bought [ids]: ticks them, and puts what the pantry knows
+  /// back in stock.
+  Future<void> buy(List<String> ids) async {
+    await Future.wait(<Future<void>>[
+      for (final id in ids) toggle(id, purchased: true),
+    ]);
+    await _stockUp(ids);
+  }
+
+  /// One pantry addition per need among [ids] — a staple's several lines are
+  /// one purchase, not one each. Only a row the pantry already holds is
+  /// topped up: a line for something it never held stays a list line. Best
+  /// effort: the tick stands either way.
+  Future<void> _stockUp(List<String> ids) async {
+    if (!ref.mounted) return;
+    try {
+      final shopping = ref.read(shoppingListRepositoryProvider);
+      final pantry = ref.read(inventoryRepositoryProvider).cached();
+      final stock = ref.read(pantryControllerProvider.notifier);
+      final at = ref.read(nowProvider)();
+      final needs = <String, List<ShoppingItem>>{};
+      for (final line in shopping.cached()) {
+        if (!ids.contains(line.id) ||
+            !line.isPurchased ||
+            shopping.wasStocked(line.id)) {
+          continue;
+        }
+        (needs[ShoppingListRepository.needKey(line.itemName)] ??=
+                <ShoppingItem>[])
+            .add(line);
+      }
+      for (final lines in needs.values) {
+        final row = _rowFor(lines.first.itemName, pantry);
+        if (row == null) continue;
+        final quantity = lines
+            .map((l) => l.quantity < 1 ? 1 : l.quantity)
+            .reduce((a, b) => a > b ? a : b);
+        await shopping.rememberTick(
+          lines,
+          rowId: row.id,
+          quantity: quantity,
+          at: at,
+        );
+        await stock.restock(row.id, quantity);
+      }
+    } on Object {
+      // The pantry could not be written; the customer's tick stays.
+    }
+  }
+
+  Future<void> _takeBack(String id) async {
+    if (!ref.mounted) return;
+    try {
+      final shopping = ref.read(shoppingListRepositoryProvider);
+      final stock = ref.read(pantryControllerProvider.notifier);
+      final tick = await shopping.takeTick(id);
+      if (tick != null) await stock.adjust(tick.rowId, -tick.quantity);
+    } on Object {
+      // Left as it is; the pantry's − is there.
+    }
+  }
+
+  /// The row a bought line tops up: the same name first, else the same stock
+  /// under another brand, the fullest row of it.
+  static InventoryItem? _rowFor(String name, List<InventoryItem> pantry) {
+    final same = pantry.where((i) => sameItemName(i.itemName, name)).toList();
+    final rows = same.isNotEmpty
+        ? same
+        : pantry.where((i) => sameProductFamily(i.itemName, name)).toList();
+    if (rows.isEmpty) return null;
+    return rows.reduce((a, b) => b.quantity > a.quantity ? b : a);
+  }
+
+  /// Reads the list again from the device — the pantry added to it.
+  void reload() {
+    try {
+      _reload();
+    } on Object {
+      // No store to read (signed out, a test): the next refresh shows it.
+    }
   }
 
   /// Removes a line.

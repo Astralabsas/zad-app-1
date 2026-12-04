@@ -1573,5 +1573,7 @@
   "custodySend": "أرسل الاقتراح",
   "custodyStale": "الاقتراح تغيّر. شوف آخر نسخة.",
   "custodyChildExists": "الطفل هذا له جدول من قبل.",
-  "custodyFailed": "ما تمت. جربوا مرة ثانية."
+  "custodyFailed": "ما تمت. جربوا مرة ثانية.",
+  "pantryAllOutTitle": "كل اللي خلص في قائمة المقاضي",
+  "pantryAllOutBody": "اشطبه هناك إذا اشتريته ويرجع هنا"
 }

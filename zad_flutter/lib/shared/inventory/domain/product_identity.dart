@@ -57,8 +57,8 @@ class ProductType {
       neutral = _words(json['neutral']),
       not = _words(json['not']),
       variants = <({String label, List<String> words})>[
-        for (final v in (json['variants'] as List<dynamic>)
-            .cast<Map<String, dynamic>>())
+        for (final v
+            in (json['variants'] as List<dynamic>).cast<Map<String, dynamic>>())
           (label: v['label'] as String, words: _words(v['words'])),
       ];
 
@@ -86,8 +86,8 @@ List<String> _words(Object? list) => (list! as List<dynamic>).cast<String>();
 final Map<String, dynamic> _rules =
     jsonDecode(kProductRulesJson) as Map<String, dynamic>;
 final List<ProductType> _types = <ProductType>[
-  for (final t in (_rules['types'] as List<dynamic>)
-      .cast<Map<String, dynamic>>())
+  for (final t
+      in (_rules['types'] as List<dynamic>).cast<Map<String, dynamic>>())
     ProductType(t),
 ];
 final Set<String> _packaging = _words(_rules['packaging']).toSet();

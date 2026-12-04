@@ -1132,6 +1132,8 @@
   "pantryScan": "Tara",
   "pantrySearchEmptyTitle": "Sonuç yok",
   "pantrySearchEmptyBody": "Başka bir kelime dene",
+  "pantryAllOutTitle": "Biten her şey alışveriş listende",
+  "pantryAllOutBody": "Aldığında orada işaretle, buraya geri gelsin",
   "pantryScanTooltip": "Kileri tara",
   "pantryAddManual": "Elle ekle",
   "pantryLowBanner": "Azalıyor ({count})",

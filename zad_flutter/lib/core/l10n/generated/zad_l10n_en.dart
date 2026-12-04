@@ -4018,6 +4018,13 @@ class ZadL10nEn extends ZadL10n {
   String get pantrySearchEmptyBody => 'Try a different word';
 
   @override
+  String get pantryAllOutTitle => 'What ran out is on your shopping list';
+
+  @override
+  String get pantryAllOutBody =>
+      'Tick it there when you buy it and it comes back here';
+
+  @override
   String get pantryScanTooltip => 'Scan the pantry';
 
   @override

@@ -64,19 +64,19 @@ void main() {
     expect(find.text('أقسام أقل'), findsOneWidget);
   });
 
-  testWidgets('the pantry tile counts what needs buying', (tester) async {
+  testWidgets('the pantry tile counts what is running low', (tester) async {
     const milk = InventoryItem(
       id: '1',
       userId: 'u',
       itemName: 'لبن',
-      quantity: 0,
+      quantity: 1,
     );
     await pump(
       tester,
       pantry: const PantryView(
         items: <InventoryItem>[milk],
         shortages: <Shortage>[
-          Shortage(item: milk, reason: ShortageReason.outOfStock),
+          Shortage(item: milk, reason: ShortageReason.runningLow),
         ],
       ),
     );

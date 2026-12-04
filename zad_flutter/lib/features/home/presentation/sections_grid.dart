@@ -378,7 +378,7 @@ class _SectionsGridState extends ConsumerState<SectionsGrid> {
   int _badgeFor(SectionBadge badge) => switch (badge) {
     SectionBadge.none => 0,
     SectionBadge.shortages => ref.watch(
-      pantryControllerProvider.select((v) => v.lowStock.length),
+      pantryControllerProvider.select((v) => v.runningLow.length),
     ),
     SectionBadge.shopping => ref.watch(
       shoppingControllerProvider.select((v) => v.outstanding.length),

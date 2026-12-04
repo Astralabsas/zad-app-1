@@ -35,7 +35,6 @@ import 'package:zad/shared/brain/domain/guard_reason_label.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart'
     hide PantryView;
-import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/household_members.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
@@ -48,7 +47,6 @@ import 'package:zad/shared/inventory/domain/shelf_life.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
-import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
@@ -237,26 +235,6 @@ class _PantryViewState extends ConsumerState<PantryView> {
     return DateTime.utc(now.year, now.month, now.day);
   }
 
-  /// Kotlin's `runAutoReplenish`: every low, non-stagnant item not already
-  /// on the list goes onto it.
-  Future<void> _replenish(List<InventoryItem> low) async {
-    // The server's reading only filters out stagnant rows: none yet filters
-    // nothing, rather than leaving the list unwritten.
-    final learning = ref.read(pantryLearningViewProvider);
-    final shopping = ref.read(shoppingControllerProvider.notifier);
-    final onList = ref
-        .read(shoppingControllerProvider)
-        .outstanding
-        .map((s) => s.itemName)
-        .toSet();
-    for (final i in low) {
-      if (learning.isStagnant(i) || onList.contains(i.itemName)) {
-        continue;
-      }
-      await shopping.add(i.itemName);
-    }
-  }
-
   void _suggestRecipe(List<InventoryItem> expiring) {
     // l10n: data-begin
     // The customer's own message to the brain, sent in Arabic.
@@ -308,16 +286,21 @@ class _PantryViewState extends ConsumerState<PantryView> {
     final scheme = Theme.of(context).colorScheme;
     final view = ref.watch(pantryControllerProvider);
     final controller = ref.read(pantryControllerProvider.notifier);
-    final all = view.items;
+    // What is in the house. A row at zero keeps its history but leaves this
+    // page: it is on the shopping list, and ticking it there brings it back.
+    final all = <InventoryItem>[
+      for (final i in view.items)
+        if (i.quantity > 0) i,
+    ];
     final today = _today();
     final expiring = <InventoryItem>[
       for (final i in all)
         if (i.daysUntilExpiry(today) case final d? when d <= 3) i,
     ];
-    // What the controller counts as short — the house's own use when it is
-    // known, never on the day a row was added, a staple's brands as one
-    // stock (shortage.dart). The banner used to apply a threshold of its own.
-    final low = view.lowStock;
+    // What the controller counts as running low — the house's own use when it
+    // is known, never on the day a row was added, a staple's brands as one
+    // stock (shortage.dart).
+    final low = view.runningLow;
     final filtered = <InventoryItem>[
       for (final i in all)
         if ((_category == 'الكل' || // l10n: data
@@ -412,19 +395,6 @@ class _PantryViewState extends ConsumerState<PantryView> {
           sliver: SliverList.list(
             children: <Widget>[
               const PantryStatusCard(),
-              if (low.isNotEmpty) ...<Widget>[
-                _LowStockCard(
-                  names: <String>[for (final i in low) i.itemName],
-                  // The shortages live on the shopping list — one list, not
-                  // a tab here and a list there (the owner, 2026-11-04).
-                  onShop: () {
-                    unawaited(_replenish(low));
-                    const OpenHouseholdSection(HouseholdSection.shopping)
-                        .dispatch(context);
-                  },
-                ),
-                const SizedBox(height: ZadSpacing.md),
-              ],
               if (expiring.isNotEmpty) ...<Widget>[
                 _ExpiringCard(
                   items: expiring,
@@ -489,7 +459,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
             ],
           ),
         ),
-        if (all.isEmpty && _query.isEmpty)
+        if (view.items.isEmpty && _query.isEmpty)
           // The staples in one tap instead of «المخزون فارغ» and a camera
           // button (ZAD_PLAN ١٠.١ slice 5).
           const SliverToBoxAdapter(child: PantryStarterCard())
@@ -498,8 +468,12 @@ class _PantryViewState extends ConsumerState<PantryView> {
             hasScrollBody: false,
             child: KtEmptyState(
               icon: Icons.search_off,
-              title: context.l10n.pantrySearchEmptyTitle,
-              subtitle: context.l10n.pantrySearchEmptyBody,
+              title: all.isEmpty && _query.isEmpty
+                  ? context.l10n.pantryAllOutTitle
+                  : context.l10n.pantrySearchEmptyTitle,
+              subtitle: all.isEmpty && _query.isEmpty
+                  ? context.l10n.pantryAllOutBody
+                  : context.l10n.pantrySearchEmptyBody,
               iconTint: scheme.outline,
               iconBackground: scheme.outlineVariant,
             ),
@@ -549,63 +523,6 @@ class _PantryViewState extends ConsumerState<PantryView> {
     );
 
     return ZadScrollAwayScope(child: body);
-  }
-}
-
-/// «نواقص المخزون»: what is short, and the one tap that puts it on the list.
-class _LowStockCard extends StatelessWidget {
-  const new({required this.names, required this.onShop});
-
-  /// What is short, so the card says it.
-  final List<String> names;
-  final VoidCallback onShop;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return ZadWorldCard(
-      child: Row(
-        children: <Widget>[
-          _Tile(
-            icon: Icons.shopping_cart_checkout,
-            color: Theme.of(context).colorScheme.error,
-          ),
-          const SizedBox(width: ZadSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // One text of two spans, so a long list ellipsizes with its
-                // title and large type cannot push the row off screen.
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: l.pantryLowBanner(names.length),
-                        style: ZadType.titleSmall,
-                      ),
-                      TextSpan(
-                        text: '\n${names.join(l.listSeparator)}',
-                        style: ZadType.bodySmall.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onShop,
-            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-            child: Text(l.pantryToShopping),
-          ),
-        ],
-      ),
-    );
   }
 }
 

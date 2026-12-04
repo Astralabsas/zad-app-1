@@ -1193,9 +1193,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// Ticks or unticks a line.
   Future<void> toggleGrocery(SharedGroceryItem item) async {
     try {
-      await ref
-          .read(shoppingControllerProvider.notifier)
-          .toggle(item.id, purchased: !item.isPurchased);
+      final list = ref.read(shoppingControllerProvider.notifier);
+      if (item.isPurchased) {
+        await list.toggle(item.id, purchased: false);
+      } else {
+        await list.buy(<String>[item.id]);
+      }
       _showGroceries();
     } on Object {
       if (ref.mounted) state = state.copyWith(notice: 'التعديل ماتحفظش.');

@@ -10,6 +10,7 @@ import { consumeReply, matchConsumeRow, openedNote, openedOnlyReply, openOnly, q
 import { recordAction } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
+import { listWhatRanOut } from "./ranOut.ts";
 import { pushToDevice, pushToTelegram } from "./push.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -18,7 +19,7 @@ import { pharmacyUnit } from "./pharmacyUnit.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execInventoryPharmacy(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
-  const { householdName, tickBoughtLine } = deps;
+  const { householdName, tickBoughtLine, addLinesThroughDoor } = deps;
   switch (name) {
     case "consume_item": {
       // «شربنا ٣ مية» (خطة المخزن الواعي ٢، consumeItem.ts): طرح من مخزن البيت + قراية للتعلّم.
@@ -75,7 +76,9 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const life = Number.isFinite(lifeRaw) && lifeRaw > 0 ? lifeRaw : null;
       if (opened && used <= 0) return openedOnlyReply(row.item_name, row.unit, after, life);
       const reply = consumeReply(row.item_name, row.unit, before, after, input.dish ? String(input.dish).trim() : null);
-      return opened ? `${reply}${openedNote(row.item_name, life)}` : reply;
+      const listed = after <= 0 ? await listWhatRanOut(sb, userId, scope, name, input, row.item_name, addLinesThroughDoor) : null;
+      const answer = listed ? `${reply} ونزّلته على قايمة الشرا.` : reply;
+      return opened ? `${answer}${openedNote(row.item_name, life)}` : answer;
     }
     case "add_inventory_item": {
       const itemName = await householdName(sb, userId, String(input.item_name).trim());

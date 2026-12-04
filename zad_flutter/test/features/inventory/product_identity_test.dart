@@ -9,11 +9,9 @@ import 'package:zad/shared/inventory/domain/product_identity.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 
 void main() {
-  final cases =
-      jsonDecode(
-            File('test/fixtures/product_identity_cases.json').readAsStringSync(),
-          )
-          as Map<String, dynamic>;
+  final cases = jsonDecode(
+    File('test/fixtures/product_identity_cases.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   List<List<dynamic>> list(String key) =>
       (cases[key] as List<dynamic>).cast<List<dynamic>>();
 

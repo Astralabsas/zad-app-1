@@ -6892,6 +6892,18 @@ abstract class ZadL10n {
   /// **'جرّب البحث بكلمة مختلفة'**
   String get pantrySearchEmptyBody;
 
+  /// Pantry: everything ran out, title.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي خلص على قايمة التسوق'**
+  String get pantryAllOutTitle;
+
+  /// Pantry: everything ran out, guidance.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشطبه هناك لما تشتريه وهيرجع هنا'**
+  String get pantryAllOutBody;
+
   /// Pantry: scan FAB.
   ///
   /// In ar, this message translates to:

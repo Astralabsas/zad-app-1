@@ -3053,6 +3053,14 @@
   "@pantrySearchEmptyBody": {
     "description": "Pantry: search empty guidance."
   },
+  "pantryAllOutTitle": "كل اللي خلص على قايمة التسوق",
+  "@pantryAllOutTitle": {
+    "description": "Pantry: everything ran out, title."
+  },
+  "pantryAllOutBody": "اشطبه هناك لما تشتريه وهيرجع هنا",
+  "@pantryAllOutBody": {
+    "description": "Pantry: everything ran out, guidance."
+  },
   "pantryScanTooltip": "تصوير المخزون",
   "@pantryScanTooltip": {
     "description": "Pantry: scan FAB."

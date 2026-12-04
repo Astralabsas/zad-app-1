@@ -3927,6 +3927,12 @@ class ZadL10nAr extends ZadL10n {
   String get pantrySearchEmptyBody => 'جرّب البحث بكلمة مختلفة';
 
   @override
+  String get pantryAllOutTitle => 'كل اللي خلص على قايمة التسوق';
+
+  @override
+  String get pantryAllOutBody => 'اشطبه هناك لما تشتريه وهيرجع هنا';
+
+  @override
   String get pantryScanTooltip => 'تصوير المخزون';
 
   @override
@@ -11902,6 +11908,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get shopShowKinds => 'ورني الأنواع';
+
+  @override
+  String get pantryAllOutTitle => 'كل اللي خلص في قائمة المقاضي';
+
+  @override
+  String get pantryAllOutBody => 'اشطبه هناك إذا اشتريته ويرجع هنا';
 
   @override
   String get pantryToShopping => 'نزّلها في المقاضي';

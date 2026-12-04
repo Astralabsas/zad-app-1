@@ -42,7 +42,9 @@ import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/insights/data/insights_repository.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/data/notifications_remote.dart';
@@ -225,6 +227,13 @@ class _OfflineNotifications implements NotificationsRemote {
   @override
   Future<int> unreadUpTo({required String userId, required DateTime upTo}) =>
       Future<int>.error(const SocketException('offline'));
+}
+
+class _MilkToBuy extends QuietShopping {
+  @override
+  ShoppingView build() => const ShoppingView(
+    items: <ShoppingItem>[ShoppingItem(id: 's', userId: 'u', itemName: 'لبن')],
+  );
 }
 
 class _Subs extends SubscriptionsController {
@@ -582,7 +591,10 @@ void main() {
             ),
           ),
         ),
-        ...quietHouseholdOverrides.skip(1),
+        // What ran out is on the list: «النهارده» reads it from there.
+        shoppingControllerProvider.overrideWith(_MilkToBuy.new),
+        pharmacyControllerProvider.overrideWith(QuietPharmacy.new),
+        ...quietHouseholdOverrides.skip(3),
       ],
       extra: [
         familyRosterProvider.overrideWith(

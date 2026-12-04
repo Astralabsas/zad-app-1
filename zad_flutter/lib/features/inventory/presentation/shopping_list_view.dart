@@ -151,9 +151,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
   Future<void> _buy(List<String> ids) async {
     if (ids.isEmpty) return;
     final controller = ref.read(shoppingControllerProvider.notifier);
-    await Future.wait(<Future<void>>[
-      for (final id in ids) controller.toggle(id, purchased: true),
-    ]);
+    await controller.buy(ids);
     if (!mounted || _doneReported) return;
     if (ref.read(shoppingControllerProvider).outstanding.isNotEmpty) return;
     _doneReported = true;

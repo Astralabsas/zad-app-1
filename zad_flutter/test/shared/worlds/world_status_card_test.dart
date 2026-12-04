@@ -88,9 +88,9 @@ void main() {
                 id: 'i$i',
                 userId: 'u',
                 itemName: 'صنف $i',
-                quantity: 0,
+                quantity: 1,
               ),
-              reason: ShortageReason.outOfStock,
+              reason: ShortageReason.runningLow,
             ),
           const Shortage(
             item: InventoryItem(

@@ -184,9 +184,10 @@ class HomeCriticalCard extends ConsumerWidget {
               if (pantry > 0)
                 _Line(
                   text: l10n.homeCriticalPantry(pantry),
+                  // One place for what to buy.
                   onTap: () => ZadScreens.showHouseholdSection(
                     context,
-                    HouseholdSection.pantry,
+                    HouseholdSection.shopping,
                   ),
                 ),
               AmazonNamedBuys(
