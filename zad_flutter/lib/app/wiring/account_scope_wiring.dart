@@ -18,6 +18,7 @@ import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -69,6 +70,8 @@ void forgetPreviousAccount(Ref ref) {
     ..invalidate(brainHealthControllerProvider)
     ..invalidate(knowledgeMapControllerProvider)
     ..invalidate(insightsControllerProvider)
+    // Health data: never left on screen for the next account.
+    ..invalidate(glucoseControllerProvider)
     ..invalidate(obligationsControllerProvider)
     ..invalidate(modesControllerProvider)
     ..invalidate(categoryBudgetsProvider)

@@ -11101,4 +11101,292 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get tasteHint => 'Örneğin: bamya';
+
+  @override
+  String get glTitle => 'Şeker ve insülin';
+
+  @override
+  String get glNotMedical =>
+      'Zad tıbbi bir cihaz değildir; doktorun veya acil servisin yerini tutmaz.';
+
+  @override
+  String get glIntro =>
+      'Ölçümlerini ve dozlarını kaydet. Zad seninle takip eder, doktorunun verdiği sınırlarda uyarır ve verileri doktorun için hazırlar. Zad teşhis koymaz, doz önermez.';
+
+  @override
+  String get glTurnOn => 'Takibi aç';
+
+  @override
+  String get glTurnOff => 'Takibi kapat';
+
+  @override
+  String get glTurnOffAsk =>
+      'Takip kapatılsın mı? Kayıtların kalır, senden başkası göremez.';
+
+  @override
+  String get glGuardianOnly => 'Takibi velin açar ve ayarlar.';
+
+  @override
+  String get glChooseUnit =>
+      'Önce ayarlardan cihazının birimini seç (mg/dL veya mmol/L).';
+
+  @override
+  String get glAlertOff =>
+      'Tehlike uyarısı çalışmıyor. Doktorunun verdiği alt ve üst sınırı gir.';
+
+  @override
+  String get glAddReading => 'Ölçüm ekle';
+
+  @override
+  String get glAddDose => 'Doz ekle';
+
+  @override
+  String get glAte => 'Yemek yedim';
+
+  @override
+  String get glReadings => 'Ölçümler';
+
+  @override
+  String get glDoses => 'Dozlar';
+
+  @override
+  String get glNoReadings => 'Henüz ölçüm yok.';
+
+  @override
+  String get glNoDoses => 'Henüz doz yok.';
+
+  @override
+  String get glRegimen => 'Reçetendeki insülin';
+
+  @override
+  String get glAddRegimen => 'Reçeteden insülin ekle';
+
+  @override
+  String get glFromPrescription =>
+      'Reçetende yazanı aynen gir. Zad hiçbir sayıyı hesaplamaz veya değiştirmez.';
+
+  @override
+  String get glKindMeal => 'Öğün öncesi';
+
+  @override
+  String get glKindLong => 'Uzun etkili';
+
+  @override
+  String get glInsulinName => 'İnsülin adı';
+
+  @override
+  String get glPrescribedUnits => 'Reçetedeki ünite';
+
+  @override
+  String get glAddTime => 'Saat ekle';
+
+  @override
+  String get glPenOpened => 'Kalem veya flakonun açıldığı gün';
+
+  @override
+  String get glPenValidDays =>
+      'Açıldıktan sonra kaç gün kullanılır (prospektüsten)';
+
+  @override
+  String glPenExpired(String name) {
+    return '$name: açıldıktan sonraki süre doldu. Prospektüse bak veya eczacıya sor.';
+  }
+
+  @override
+  String glPenUntil(String date) {
+    return 'Kalem $date tarihine kadar';
+  }
+
+  @override
+  String get glUnitsTaken => 'Gerçekte aldığın ünite';
+
+  @override
+  String glUnitsCount(String units) {
+    return '$units ünite';
+  }
+
+  @override
+  String get glUnitsInvalid => 'Ünite sayısını gir.';
+
+  @override
+  String get glSite => 'Enjeksiyon yeri';
+
+  @override
+  String glLastSite(String site) {
+    return 'Son kaydettiğin yer: $site';
+  }
+
+  @override
+  String get glSiteAbdomenLeft => 'Karın, sol';
+
+  @override
+  String get glSiteAbdomenRight => 'Karın, sağ';
+
+  @override
+  String get glSiteThighLeft => 'Sol uyluk';
+
+  @override
+  String get glSiteThighRight => 'Sağ uyluk';
+
+  @override
+  String get glSiteArmLeft => 'Sol kol';
+
+  @override
+  String get glSiteArmRight => 'Sağ kol';
+
+  @override
+  String get glSiteButtockLeft => 'Kalça, sol';
+
+  @override
+  String get glSiteButtockRight => 'Kalça, sağ';
+
+  @override
+  String glDuplicate(int minutes) {
+    return '$minutes dakika önce bir doz kaydettin. Emin misin?';
+  }
+
+  @override
+  String get glValue => 'Ölçüm değeri';
+
+  @override
+  String get glValueInvalid => 'Sayıyı cihazda göründüğü gibi gir.';
+
+  @override
+  String glUnusual(String value, String unit) {
+    return '$value $unit alışılmış aralığın dışında. Cihazda bu mu yazıyor?';
+  }
+
+  @override
+  String get glCtxFasting => 'Açlık';
+
+  @override
+  String get glCtxBeforeMeal => 'Yemekten önce';
+
+  @override
+  String get glCtxAfterMeal => 'Yemekten sonra';
+
+  @override
+  String get glCtxBedtime => 'Yatmadan önce';
+
+  @override
+  String get glCtxOther => 'Diğer';
+
+  @override
+  String get glConfirmPhotoTitle => 'Ölçümü onayla';
+
+  @override
+  String get glConfirmPhotoBody =>
+      'Sayıyı, birimi ve saati cihazdan kontrol et. Sen onaylamadan kaydedilmez.';
+
+  @override
+  String get glConfirmSave => 'Evet, kaydet';
+
+  @override
+  String get glSave => 'Kaydet';
+
+  @override
+  String get glCancel => 'İptal';
+
+  @override
+  String get glYes => 'Evet';
+
+  @override
+  String get glNo => 'Hayır';
+
+  @override
+  String get glRemove => 'Sil';
+
+  @override
+  String get glRemoveAsk => 'Bu kayıt silinsin mi?';
+
+  @override
+  String get glClear => 'Tarihi temizle';
+
+  @override
+  String get glNotSet => 'Belirlenmedi';
+
+  @override
+  String get glSaveFailed =>
+      'Kaydedilemedi. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get glLoadFailed => 'Veriler şu anda okunamadı.';
+
+  @override
+  String get glOfflineCopy => 'Bu, telefonundaki kopya.';
+
+  @override
+  String get glSettings => 'Takip ayarları';
+
+  @override
+  String get glUnit => 'Cihaz birimi';
+
+  @override
+  String get glLimitsFromDoctor =>
+      'Sınırları doktorundan al. Zad kendi sayısını koymaz.';
+
+  @override
+  String get glLowLimit => 'Tehlikeli alt sınır';
+
+  @override
+  String get glHighLimit => 'Tehlikeli üst sınır';
+
+  @override
+  String get glDoctorInstructions =>
+      'Düşük veya yüksek şeker için doktorumun talimatı';
+
+  @override
+  String get glDoctorPhone => 'Doktorun numarası';
+
+  @override
+  String get glEmergencyPhone => 'Acil numarası';
+
+  @override
+  String get glContactPhone => 'Numaram (yakınımın araması için)';
+
+  @override
+  String get glMealCheckMinutes =>
+      'Öğün dozundan kaç dakika sonra “yedin mi?” diye sorayım (boş = sorma)';
+
+  @override
+  String get glHba1cEvery => 'HbA1c kaç ayda bir';
+
+  @override
+  String get glLastHba1c => 'Son HbA1c testi';
+
+  @override
+  String get glNextCheckup => 'Sıradaki kontrol';
+
+  @override
+  String get glSleepOptIn => 'Ölçümleri uyku saatlerimle karşılaştır';
+
+  @override
+  String get glLimitsInvalid =>
+      'Birimi ve sınırları kontrol et: üst sınır alt sınırdan büyük olmalı.';
+
+  @override
+  String get glRemindersInvalid => 'Dakika 15–360, ay 1–12 olmalı.';
+
+  @override
+  String get glSharing => 'Kimler görebilir';
+
+  @override
+  String get glSharingBody =>
+      'Sen isim seçene kadar kapalıdır, istediğin an kaldırabilirsin. Aile grubunda veya Telegram grubunda görünmez.';
+
+  @override
+  String get glAlertNeedsInternet =>
+      'Telefonundaki tehlike uyarısı internetsiz çalışır; yakınına bildirim için internet gerekir.';
+
+  @override
+  String get glNoOneToChoose => 'Ailende henüz hesabı olan bir yetişkin yok.';
+
+  @override
+  String get glUnnamed => 'Aile üyesi';
+
+  @override
+  String get glCanSee => 'Ölçüm ve dozlarımı görebilir';
+
+  @override
+  String get glGetsAlerts => 'Ölçümüm sınırı aşınca bildirim alsın';
 }
