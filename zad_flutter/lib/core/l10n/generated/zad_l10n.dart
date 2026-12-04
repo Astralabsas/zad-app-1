@@ -9020,6 +9020,12 @@ abstract class ZadL10n {
   /// **'بذرة بمستوى {value}'**
   String sortGameTile(int value);
 
+  /// Sort game: the stage (1 to 4) the board is in, harder as seeds grow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحلة {stage}'**
+  String sortGameStage(int stage);
+
   /// Star game: title.
   ///
   /// In ar, this message translates to:
@@ -17267,6 +17273,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الدمج مااتعملش. اتأكد من النت وجرّب تاني.'**
   String get pantryMergeFailed;
+
+  /// No description provided for @pantryMergeNotSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش نفس المنتج'**
+  String get pantryMergeNotSame;
+
+  /// No description provided for @pantryMergeNotSameDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، مش هنسألك عنهم تاني'**
+  String get pantryMergeNotSameDone;
+
+  /// No description provided for @pantryMergeNotSameFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابة مااتسجلتش. اتأكد من النت وجرّب تاني.'**
+  String get pantryMergeNotSameFailed;
 
   /// No description provided for @notifShareTitle.
   ///

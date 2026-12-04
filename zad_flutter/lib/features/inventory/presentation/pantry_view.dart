@@ -1582,6 +1582,7 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
             if (mergeCandidates(
               widget.item,
               ref.watch(pantryControllerProvider).items,
+              knownProductNames(ref),
             ).isNotEmpty)
               Align(
                 alignment: AlignmentDirectional.centerStart,

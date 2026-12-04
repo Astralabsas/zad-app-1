@@ -81,6 +81,33 @@ final Provider<ProductMerge> productMergeProvider = Provider<ProductMerge>(
   },
 );
 
+/// «حاجتين مختلفين» for two names (`zad_product_not_same`, 20261011210000):
+/// the pair is recorded for the whole home and is not offered to merge again.
+/// Nothing in the pantry changes.
+typedef ProductNotSame = Future<void> Function(String a, String b);
+
+/// The «different» answer over Supabase; throws when the server did not say
+/// yes. The names cache is read again after it (best effort).
+final Provider<ProductNotSame> productNotSameProvider =
+    Provider<ProductNotSame>(
+      (ref) => (a, b) async {
+        final answer = await ref
+            .read(supabaseClientProvider)
+            .rpc<Object?>(
+              'zad_product_not_same',
+              params: <String, dynamic>{'p_a': a, 'p_b': b},
+            );
+        if (answer is! Map || answer['ok'] != true) {
+          throw StateError('not-same refused: $answer');
+        }
+        try {
+          await ref.read(productNamesRepositoryProvider).refresh();
+        } on Object {
+          // The answer is recorded; the cache catches up on the next refresh.
+        }
+      },
+    );
+
 /// The home's chosen names now, or none when the store is not there (a test
 /// without it, or signed out): matching then works on names as typed.
 ProductNames householdProductNames(Ref ref) {

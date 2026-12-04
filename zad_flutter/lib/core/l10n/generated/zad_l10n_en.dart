@@ -5279,6 +5279,11 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String sortGameStage(int stage) {
+    return 'Stage $stage';
+  }
+
+  @override
   String get starGameTitle => 'Catch the Stars';
 
   @override
@@ -10545,6 +10550,17 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get pantryMergeFailed =>
       'Nothing was merged. Check your connection and try again.';
+
+  @override
+  String get pantryMergeNotSame => 'Not the same product';
+
+  @override
+  String get pantryMergeNotSameDone =>
+      'Got it, we won\'t ask about these two again';
+
+  @override
+  String get pantryMergeNotSameFailed =>
+      'The answer was not saved. Check your connection and try again.';
 
   @override
   String get notifShareTitle =>

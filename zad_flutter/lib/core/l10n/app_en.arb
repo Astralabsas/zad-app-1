@@ -1825,6 +1825,15 @@
   "sortGameUp": "Up",
   "sortGameDown": "Down",
   "sortGameTile": "Seed of level {value}",
+  "sortGameStage": "Stage {stage}",
+  "@sortGameStage": {
+    "description": "Sort game: the stage (1 to 4) the board is in, harder as seeds grow.",
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
   "starGameTitle": "Catch the Stars",
   "starGameHint": "Drag {name} left and right to catch the stars",
   "starGameOver": "The stars got away",
@@ -4246,6 +4255,9 @@
     }
   },
   "pantryMergeFailed": "Nothing was merged. Check your connection and try again.",
+  "pantryMergeNotSame": "Not the same product",
+  "pantryMergeNotSameDone": "Got it, we won't ask about these two again",
+  "pantryMergeNotSameFailed": "The answer was not saved. Check your connection and try again.",
   "notifShareTitle": "Sharing what was learned from your notifications",
   "notifShareNote": "Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.",
   "notifShareAsk": "Let {name} see them?",

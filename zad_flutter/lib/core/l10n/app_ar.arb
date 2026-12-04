@@ -4478,6 +4478,15 @@
       }
     }
   },
+  "sortGameStage": "مرحلة {stage}",
+  "@sortGameStage": {
+    "description": "Sort game: the stage (1 to 4) the board is in, harder as seeds grow.",
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
   "starGameTitle": "اصطاد النجوم",
   "@starGameTitle": {
     "description": "Star game: title."
@@ -8907,6 +8916,9 @@
     }
   },
   "pantryMergeFailed": "الدمج مااتعملش. اتأكد من النت وجرّب تاني.",
+  "pantryMergeNotSame": "مش نفس المنتج",
+  "pantryMergeNotSameDone": "تمام، مش هنسألك عنهم تاني",
+  "pantryMergeNotSameFailed": "الإجابة مااتسجلتش. اتأكد من النت وجرّب تاني.",
   "notifShareTitle": "مشاركة اللي اتعلّمته من إشعاراتك",
   "notifShareNote": "العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.",
   "notifShareAsk": "تسمح لـ{name} يشوفها؟",
