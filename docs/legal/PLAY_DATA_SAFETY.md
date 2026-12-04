@@ -1,6 +1,6 @@
 # Google Play: Data safety form answers
 
-Package `com.aistudio.zad.wrtqvx`. Prepared 2026-12-03 from the code. Paths are relative to the repo.
+Package `com.aistudio.zad.wrtqvx`. Prepared 2026-12-03 from the code, re-checked against `main` on 2026-12-04. Paths are relative to the repo.
 **[U]** marks an answer that is not verified in code, or is the owner's call.
 
 ## Form-level answers
@@ -9,13 +9,17 @@ Package `com.aistudio.zad.wrtqvx`. Prepared 2026-12-03 from the code. Paths are 
 |---|---|---|
 | Collects or shares user data? | Yes | below |
 | All collected data encrypted in transit? | Yes **[U]**: our endpoints are HTTPS and the manifest enables no cleartext; third-party SDK traffic not inspected | `zad_flutter/android/app/src/main/AndroidManifest.xml`, `zad_flutter/lib/shared/nearby/data/nearby_remote.dart` |
-| Account creation | Email and password; **[U]** confirm which other sign-in methods are enabled | `zad_flutter/lib/shared/auth/data/auth_gateway.dart` |
-| Can users request deletion? | Yes: in app, or by email. URL `https://astralabshq.vercel.app/delete-account.html` (live only after the site deploys) | `supabase/functions/delete-account/index.ts`, `supabase/migrations/20261108140000_account_deletion_grace_and_audit.sql`, `website/public/delete-account.html` |
+| Account creation | Email and password only (the app calls no other sign-in method) | `zad_flutter/lib/shared/auth/data/auth_gateway.dart` |
+| Can users request deletion? | Yes: in app, or by email. URL `https://astralabshq.vercel.app/delete-account.html` (answered 200 on 2026-12-04) | `supabase/functions/delete-account/index.ts`, `supabase/migrations/20261108140000_account_deletion_grace_and_audit.sql`, `website/public/delete-account.html` |
 | Independent security review | No **[U]** | |
 
 **"Shared" rule used here.** Google does not count transfers to service providers that process data for
 us, or transfers the user starts or clearly agrees to, as "shared". Supabase, Gemini, Groq, Azure,
-Google Places, LocationIQ, Open-Meteo, OpenStreetMap, Sentry, FCM and Telegram are treated as that.
+Google Places, LocationIQ, Open-Meteo, OpenStreetMap, Sentry, FCM, Telegram, Resend (support requests,
+`supabase/functions/zad-support/email.ts`) and the web search services (Tavily, Bing, Google Custom Search,
+Brave, `supabase/functions/zad-core-intelligence/index.ts`) are treated as that. The brain can be pointed at
+another model provider by server settings (`ZAD_PROVIDER`, `supabase/functions/zad-brain/callModel.ts`)
+**[U]**: production values not inspected.
 AdMob is declared as shared. Gemini is called with paid keys only (`ZAD_PAID_KEY_*`, confirmed set in
 production by the owner, 2026-12-03), and there is no free-key fallback for customer data
 (`supabase/functions/_shared/keyPool.ts`, `freeAfterPaidKeys`). If the paid keys are ever removed, the
@@ -39,21 +43,21 @@ AM account management.
 | Other personal info (birth year of household members, country, dialect) | Yes | No | Optional **[U]** | AF, PE | table `zad_household_members`, `zad_users` |
 | Purchase history | Yes (Play purchases and the user's spending records) | No | Optional | AF, AM | `supabase/functions/verify-purchase/index.ts`, `zad_flutter/lib/core/data/commit_my_intent.dart` |
 | Other financial info (income, debts, bills, balances, bank names, card last 4) | Yes | No (see rule) | Optional | AF, PE | tables `zad_transactions`, `zad_debts`, `zad_obligations`, `zad_transaction_proposals`; `supabase/functions/zad-brain/notificationIngest.ts` |
-| Health info (medicines, doses, medical appointments) | Yes | No (see rule); visible to family adults unless private | Optional | AF | tables `zad_pharmacy_items`, `zad_pharmacy_doses`, `zad_dose_log`; `supabase/migrations/20261128190000_visibility_matrix.sql` |
+| Health info (medicines for the user and relatives, doses, prescription and medicine-box photos, medical appointments, health details told to the assistant such as allergies) | Yes | No (see rule). Medicines are visible to family adults unless private; the user can also open them to a named person in a linked home, name a responsible adult for a relative, or switch on urgent-alert relay | Optional | AF | tables `zad_pharmacy_items`, `zad_pharmacy_doses`, `zad_dose_log`, `zad_memory`; `analyze_medicine_image` and `analyze_document_image` in `supabase/functions/zad-core-intelligence/index.ts`; `supabase/migrations/20261128190000_visibility_matrix.sql`, `20261203180000_home_link_medicines.sql`, `20261203190000_urgent_relay_when_asleep.sql`, `20261204000000_relative_care.sql` |
 | Health/fitness: sleep window | Yes (bed and wake time) | No | Optional, off by default | AF | `zad_flutter/lib/shared/sleep/application/sleep_sync.dart` |
 | SMS or MMS / Other messages (title and text of bank, amount-carrying, shopping-offer and appointment / government / result / parcel notifications, read through notification access; a masked copy is kept until account deletion) | Yes **[U]**: choose the category; no SMS permission is used | No (see rule) | Optional | AF | `zad_flutter/packages/zad_bank_listener/`, `supabase/functions/zad-brain/notificationIngest.ts`, `supabase/functions/zad-brain/redact.ts` |
 | Other in-app messages (family chat, assistant chat) | Yes | No | Optional | AF, PE | table `chat_messages`, `supabase/functions/zad-brain/index.ts` |
-| Photos | Yes (receipts, pantry, medicine boxes, documents, avatar, chat images) | No (see rule) | Optional | AF | `supabase/functions/zad-core-intelligence/index.ts` (`analyze_*`), `zad_flutter/lib/shared/profile/application/profile_controller.dart` |
-| Voice or sound recordings | Yes (push-to-talk) **[U]**: whether audio is kept anywhere | No | Optional | AF | `zad_flutter/pubspec.yaml` (`record`), `supabase/functions/zad-core-intelligence/index.ts` |
+| Photos | Yes (receipts, pantry, medicine boxes, prescriptions, school timetables, documents, avatar, chat images) | No (see rule) | Optional | AF | `supabase/functions/zad-core-intelligence/index.ts` (`analyze_*`), `zad_flutter/lib/shared/profile/application/profile_controller.dart` |
+| Voice or sound recordings | Yes (push-to-talk; Telegram voice notes if linked). Sent for transcription and not stored by Zad: the phone deletes its temporary file and the AI log strips the audio. Google's form lets this be marked as processed ephemerally **[U]** (owner's call) | No (see rule) | Optional | AF | `zad_flutter/lib/shared/chat/data/voice_recorder.dart`, `voice_agent` in `supabase/functions/zad-core-intelligence/index.ts`, `supabase/functions/zad-core-intelligence/redact.ts` |
 | Files and docs (statements, chat files) | Yes | No | Optional | AF | `analyze_statement` in `zad-core-intelligence/index.ts`, `zad_flutter/lib/shared/family/data/family_life_remote.dart` |
 | Calendar events | No (in-app appointments only; no calendar permission) | | | | manifest |
 | Contacts | No (no permission) | | | | manifest |
 | Web browsing history | No **[U]** | | | | |
 | App interactions | Yes | Yes (AdMob) | Required | AN, AD | `zad_flutter/lib/shared/session/product_events.dart` |
-| In-app search history | **[U]** | | | | not checked |
-| Other user content (pantry, shopping list, tasks, memory) | Yes | No | Optional | AF, PE | `zad_flutter/lib/core/data/commit_my_intent.dart` |
+| In-app search history | Yes (product names looked up for prices, and shopping items with no catalogue match) | No (see rule) | Optional | AF | `zad_flutter/lib/shared/affiliate/application/affiliate_match_controller.dart` (`affiliate_catalog_requests`), `zad_flutter/lib/features/prices/application/live_market_controller.dart`, `agent_logs` in `supabase/functions/zad-core-intelligence/index.ts` |
+| Other user content (pantry, shopping list, tasks, home and car maintenance, memory, support requests) | Yes | No (see rule) | Optional | AF, PE | `zad_flutter/lib/core/data/commit_my_intent.dart`, `supabase/migrations/20261204120000_car_maintenance.sql`, `zad_flutter/lib/features/support/data/support_tickets.dart` |
 | Installed apps | **[U]**: notification access exposes the posting app's package name, sent with bank notices | No | Optional | AF | `supabase/functions/zad-brain/notificationIngest.ts` (`package_name`) |
-| Crash logs, diagnostics | Yes (Sentry, only if a DSN is built in; no PII, no screenshots) | No | Required | AN | `zad_flutter/lib/app/bootstrap.dart` |
+| Crash logs, diagnostics | Yes (Sentry, only if a DSN is built in; no PII, no screenshots; a crash log can also be sent with a support request) | No | Required | AN | `zad_flutter/lib/app/bootstrap.dart`, `zad_flutter/lib/features/support/data/support_tickets.dart` |
 | Device or other IDs (FCM token, advertising ID) | Yes | Yes (advertising ID, AdMob) | Required (no ads on paid and child accounts) | AF, AD, FR | `zad_flutter/pubspec.yaml` (`firebase_messaging`, `google_mobile_ads`), `zad_flutter/lib/shared/ads/` |
 
 ## Kept after account deletion
@@ -80,7 +84,7 @@ Option names read from Google's help pages on 2026-12-03.
 - **Background location** (answer/9799150): declare one feature only, with a video of 30 seconds or less
   showing the in-app disclosure and the system prompt. See `docs/agent/PLAY_CONSOLE_BACKGROUND_LOCATION.md`.
 - **Account deletion URL** (answer/13327111): `https://astralabshq.vercel.app/delete-account.html`. It
-  must load before it is submitted (it answered 404 on 2026-12-03).
+  answered 200 on 2026-12-04.
 - **Advertising ID**: declare yes (AdMob). **Ads**: yes.
 - **Target audience**: the policy says 18+. Parents can add child member accounts, so choosing the audience
   is a legal call for the owner **[U]** (Families policy applies if any child age group is ticked).

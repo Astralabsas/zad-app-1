@@ -71,6 +71,26 @@ void main() {
     expect(partner, isEmpty);
   });
 
+  test('a SHEIN pick without a link that earns is no pick', () {
+    SheinPick? pick(String url) => SheinPick.fromJson(<String, Object?>{
+      'id': '1',
+      'title': 'x',
+      'web_url': url,
+      'app_url': url,
+    });
+    expect(pick('https://www.shein.com/p-1.html'), isNull);
+    expect(pick('https://shein.com/p-1.html'), isNull);
+    expect(pick('https://onelink.shein.com/broken'), isNull);
+    expect(pick('sheinlink://shein.com/p/1'), isNull);
+    expect(pick('http://go.example.com/p'), isNull);
+    expect(pick(_one)?.webUrl, _one);
+    // The owner's template link (`shein_affiliate_url`).
+    expect(
+      pick('https://go.example.com/?u=https%3A%2F%2Fwww.shein.com')?.appUrl,
+      'https://go.example.com/?u=https%3A%2F%2Fwww.shein.com',
+    );
+  });
+
   Future<(List<String>, List<String>)> tapLink(
     WidgetTester tester,
     String url,
