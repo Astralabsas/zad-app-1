@@ -71,6 +71,18 @@ void main() {
     expect(partner, isEmpty);
   });
 
+  test("a network's tracking link that carries a shop page stays", () {
+    const link = 'https://go.example.com/c?u=https%3A%2F%2Fwww.shein.com%2F';
+    final partner = partnerOffersFrom(<Map<String, dynamic>>[
+      <String, dynamic>{
+        'store': 'SHEIN',
+        'click_url': link,
+        'country_code': 'SA',
+      },
+    ], country: 'SA');
+    expect(partner.single.link, link);
+  });
+
   test('a SHEIN pick without a link that earns is no pick', () {
     SheinPick? pick(String url) => SheinPick.fromJson(<String, Object?>{
       'id': '1',
