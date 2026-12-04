@@ -204,6 +204,10 @@ abstract final class ZadScreens {
   /// «السكر والأنسولين».
   static late Future<void> Function(BuildContext context) showGlucoseScreen;
 
+  /// «حالتي الصحية».
+  static late Future<void> Function(BuildContext context)
+  showHealthContextScreen;
+
   // ── prices
   /// أسعار الناس.
   static late OpenScreen showPricesScreen;
