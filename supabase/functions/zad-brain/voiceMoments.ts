@@ -9,6 +9,7 @@
 //
 // كل الاعتماديات (الموديل، FCM، تليجرام) بتتحقن، فالمنطق كله متغطّي بتست من غير شبكة.
 
+import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
@@ -1619,6 +1620,16 @@ export async function processVoiceMoments(
         composedBy = fixedText ? "template" : "fallback";
       }
       composed = relayNote(composed, row.facts);
+      // بند ٥٠: صياغة موديل فيها سيرة أنسولين أو سكر بتعدّي على نفس الفلتر (النص والصوت وإشعار التطبيق).
+      if (composedBy === "model") {
+        const context = `${composed.title}\n${composed.text}`;
+        composed = {
+          ...composed,
+          title: guardGlucose(composed.title, context).text,
+          text: guardGlucose(composed.text, context).text,
+          speech: composed.speech ? guardGlucose(composed.speech, context).text : composed.speech,
+        };
+      }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };

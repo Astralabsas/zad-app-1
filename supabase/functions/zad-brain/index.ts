@@ -228,6 +228,9 @@ import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
 // FCM — إشعار فوري للجهاز (الوعي اللحظي حتى والتطبيق مقفول).
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
+import {
+  createGlucoseStreamGate, GLUCOSE_PROMPT_RULE, glucoseUserText, guardGlucose, mentionsGlucose,
+} from "../_shared/or/glucoseGuard.ts";
 import { familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -2719,7 +2722,9 @@ async function handleAgentTurnInLane(
     purchase: purchaseCheckBlock(message, snap?.available, snap?.currency),
     chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(scopedTools, intentToolHints(message, priorAssistantText(history)), onDemandPrompt(), message), snapScope),
   };
-  let systemPrompt = Object.values(promptParts).join("");
+  // بند ٥٠: القاعدة في البرومبت لما الكلام عن السكر أو الأنسولين (والفلتر تحت بيطبّقها في الكود).
+  const glucoseRule = mentionsGlucose(message) ? `\n${GLUCOSE_PROMPT_RULE}` : "";
+  let systemPrompt = Object.values(promptParts).join("") + glucoseRule;
   const promptSnap = promptSnapshot(chatSnap, snapScope);
   const promptSnapChars = JSON.stringify(promptSnap).length;
   const turnSizes = promptSizes({
@@ -2852,7 +2857,7 @@ async function handleAgentTurnInLane(
       if (executed.length > 0 || proposals.length > 0) {
         return new Response(JSON.stringify({
           ok: true,
-          reply: snapshotLeak(modelText) ? SNAPSHOT_REFUSAL_REPLY : modelText.trim(),
+          reply: snapshotLeak(modelText) ? SNAPSHOT_REFUSAL_REPLY : guardGlucose(modelText.trim(), message).text,
           executed: visibleReceipts(executed),
           proposals,
           tool_attempted: true,
@@ -3005,7 +3010,7 @@ async function handleAgentTurnInLane(
         chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(
           scopedTools, [...intentToolHints(message, priorAssistantText(history)), ...requestedTools(history)], onDemandPrompt(), message,
         ), snapScope),
-      }).join("");
+      }).join("") + glucoseRule;
     }
     turnClock.lap(`tools_${turn}`);
     // كل نداءات اللفة بقت كروت «أكّد؟» ومفيش طلب تاني ⇒ الرد من الاقتراحات، من غير ما البرومبت كله يتبعت تاني.
@@ -3212,6 +3217,15 @@ async function handleAgentTurnInLane(
   if (healthVerdict.removed.length > 0) {
     console.warn("[agent_turn] health inference removed:", healthVerdict.removed.length);
     reply = healthVerdict.text;
+  }
+  // بند ٥٠: ولا جرعة ولا رقم مقترح ولا منع أكل ولا تشخيص عن السكر أو الأنسولين (glucoseGuard.ts).
+  const glucoseVerdict = guardGlucose(
+    reply,
+    glucoseUserText(message, history.flatMap((t) => t.role === "user" ? [t.text ?? ""] : [])),
+  );
+  if (glucoseVerdict.removed.length > 0) {
+    console.warn("[agent_turn] glucose guard removed:", glucoseVerdict.removed.length);
+    reply = glucoseVerdict.text;
   }
   reply = silentWriteFallback(reply, executed, proposals.length);
   // م٤.٢: رقم في رد على أداة محرك مش جاي من نتيجتها ولا من العميل ⇒ نص الأداة نفسه بدل كلام الموديل.
@@ -5595,17 +5609,24 @@ async function handleAgentTurnStream(sb: SupabaseClient, userId: string, body: a
       let payload: any = null;
       const startedMs = Date.now();
       let firstTextMs: number | null = null;
+      // بند ٥٠: لو الرسالة عن السكر أو الأنسولين، الكلام مابيتبثش قبل الفلتر خالص (الرد النهائي بس)؛ غير كده جملة
+      // جملة بعد الفحص، عشان رد يجيب سيرة جرعة من نفسه مايوصلش للشاشة ولا للصوت.
+      const said = String(body.message ?? "");
+      const gate = createGlucoseStreamGate(said, (sentence) => {
+        streamed += sentence;
+        firstTextMs ??= Date.now() - startedMs;
+        controller.enqueue(frame({ t: sentence }));
+      });
       try {
         const normal = await handleAgentTurn(sb, userId, { ...body, message: body.message }, {
           text: (delta) => {
-            streamed += delta;
-            firstTextMs ??= Date.now() - startedMs;
-            controller.enqueue(frame({ t: delta }));
+            if (!mentionsGlucose(said)) gate.push(delta);
           },
           status: (status) => controller.enqueue(frame({ status })),
           // stream_reset: a retry replaces the reply that already streamed.
           reset: () => {
             streamed = "";
+            gate.reset();
             controller.enqueue(frame({ reset: true }));
           },
         });

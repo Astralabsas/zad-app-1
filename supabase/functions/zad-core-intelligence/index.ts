@@ -23,6 +23,7 @@ import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, 
 import { azureSpeechConfig, azureTtsHealth } from "./azureVoice.ts";
 import { voiceNameFor, zadVoiceGender } from "../_shared/zadVoice.ts";
 import { METER_PROMPT, readGlucoseMeter } from "./glucoseMeter.ts";
+import { guardGlucose, guardGlucoseDeep, mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { normalizePrescription, normalizeTimetable, PRESCRIPTION_PROMPT, TIMETABLE_PROMPT } from "./documentScan.ts";
 import { normalizeStatement, STATEMENT_PROMPT, statementMimeOk } from "./statementScan.ts";
 import { mealSuggestionsCacheKey, mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
@@ -1045,18 +1046,23 @@ async function callTextModel(
   const thinkingBudget = thinkingBudgetOverride !== undefined
     ? thinkingBudgetOverride
     : (tier === "routine" || model !== GEMINI_MODEL_TEXT ? 0 : undefined);
+  // بند ٥٠: كلام عن السكر أو الأنسولين = مدفوع بس (لا مجاني ولا Groq)، والرد بيعدّي على الفلتر.
+  const health = mentionsGlucose(userPrompt);
+  if (health && !PAID_TIER) return null;
+  const guarded = (text: string | null) => text === null ? null : guardGlucose(text, userPrompt).text;
   const gemini = await callGeminiChain(model, { systemPrompt, content: userPrompt, temperature, maxTokens, thinkingBudget });
-  if (gemini.ok) return gemini.content;
+  if (gemini.ok) return guarded(gemini.content);
+  if (health) return null;
   console.warn("[CoreIntel] Gemini pool exhausted for text — falling back to Groq");
   const groq = await callGroqPool({ model: GROQ_TEXT_MODEL, systemPrompt, content: userPrompt, temperature, maxTokens });
-  if (groq.ok) return groq.content;
+  if (groq.ok) return guarded(groq.content);
   // Both providers' whole key pools just failed in this one request — already the slow,
   // degraded path, so one more delayed Gemini sweep costs little extra relative to what
   // already happened, and a per-minute quota often clears in that window.
   console.warn("[CoreIntel] Groq pool also exhausted for text — one delayed retry before failing");
   await new Promise((r) => setTimeout(r, 1500));
   const geminiRetry = await callGeminiPool({ model, systemPrompt, content: userPrompt, temperature, maxTokens, thinkingBudget });
-  return geminiRetry.content;
+  return guarded(geminiRetry.content);
 }
 
 async function callJsonModel(
@@ -1067,10 +1073,12 @@ async function callJsonModel(
 ) {
   const model = textModelFor(tier);
   const thinkingBudget = tier === "routine" || model !== GEMINI_MODEL_TEXT ? 0 : undefined;
+  const health = mentionsGlucose(userPrompt);
+  if (health && !PAID_TIER) return null;
   const gemini = await callGeminiChain(model, { systemPrompt, content: userPrompt, temperature, maxTokens, jsonMode: true, thinkingBudget });
   let raw = gemini.content;
   let groqOk = true;
-  if (!gemini.ok) {
+  if (!gemini.ok && !health) {
     console.warn("[CoreIntel] Gemini pool exhausted for JSON — falling back to Groq");
     const groq = await callGroqPool({ model: GROQ_TEXT_MODEL, systemPrompt, content: userPrompt, temperature, maxTokens, jsonMode: true });
     raw = groq.content;
@@ -1099,7 +1107,7 @@ async function callJsonModel(
   if (value === null) console.error("[CoreIntel] callJsonModel: JSON.parse failed, raw:", raw.slice(0, 300));
   // نفس نوع JSON.parse اللي المتصلين متعودين عليه.
   // deno-lint-ignore no-explicit-any
-  return value as any;
+  return guardGlucoseDeep(value, userPrompt) as any;
 }
 
 // Vision: Gemini ONLY, routine tier, rotating across the whole key pool. There is

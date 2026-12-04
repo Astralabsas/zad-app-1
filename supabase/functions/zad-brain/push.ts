@@ -12,6 +12,7 @@
 
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
+import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
@@ -140,8 +141,8 @@ export async function pushToDevice(
   dataOnly = false,
 ): Promise<PushDelivery> {
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
-  title = guardHealthInference(title).text;
-  body = guardHealthInference(body).text;
+  title = guardGlucose(guardHealthInference(title).text, body).text;
+  body = guardGlucose(guardHealthInference(body).text, title).text;
   try {
     const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "";
     if (!saRaw) return "no_credentials";
@@ -256,8 +257,9 @@ export async function pushToTelegram(
   lifeEvent?: { id: string; offered: boolean; link: string | null },
 ): Promise<TelegramDelivery> {
   // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
-  title = guardHealthInference(title).text;
-  body = sanitizeCommerceText(guardHealthInference(body).text);
+  title = guardGlucose(guardHealthInference(title).text, body).text;
+  body = sanitizeCommerceText(guardGlucose(guardHealthInference(body).text, title).text);
+  if (speech) speech = guardGlucose(speech, `${title}\n${body}`).text;
   const secret = Deno.env.get("ZAD_REALTIME_PUSH_SECRET");
   const baseUrl = Deno.env.get("SUPABASE_URL");
   if (!secret || !baseUrl) {
