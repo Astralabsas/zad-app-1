@@ -16681,16 +16681,54 @@ class ZadL10nArSa extends ZadL10nAr {
       'تنبيه الخطر مو شغال. دخّل حد الواطي وحد العالي مثل ما قال دكتورك.';
 
   @override
+  String get glNoReadings => 'ما فيه قياسات للحين.';
+
+  @override
+  String get glNoDoses => 'ما فيه جرعات للحين.';
+
+  @override
   String get glFromPrescription =>
       'اكتب اللي في وصفتك مثل ما هو. زاد ما يحسب ولا يغيّر أي رقم.';
+
+  @override
+  String glPenUntil(String date) {
+    return 'القلم لين $date';
+  }
+
+  @override
+  String glUnusual(String value, String unit) {
+    return '$value $unit رقم برا المعتاد. هذا اللي على الجهاز؟';
+  }
+
+  @override
+  String get glConfirmPhotoBody =>
+      'راجع الرقم والوحدة والوقت على الجهاز. ما ينحفظ إلا بعد ما تأكد.';
+
+  @override
+  String get glNotSet => 'مو محدد';
+
+  @override
+  String get glLoadFailed => 'ما قدرت أقرا البيانات الحين.';
+
+  @override
+  String get glOfflineCopy => 'هذي النسخة اللي على الجوال.';
 
   @override
   String get glSharingBody =>
       'مقفل لين تختار بالاسم، وتقدر تلغي أي وقت. ما يظهر في قروب العائلة ولا تيليجرام الجماعي.';
 
   @override
+  String get glNoOneToChoose => 'ما فيه أحد بالغ في عائلتك له حساب للحين.';
+
+  @override
   String get glMeasureAgainHint =>
       'قس مرة ثانية، وإذا احتجت كلّم دكتورك أو الطوارئ.';
+
+  @override
+  String get glPastLow => 'القياس وصل حد الهبوط اللي قاله دكتورك. خلك هادي.';
+
+  @override
+  String get glPastHigh => 'القياس وصل حد الارتفاع اللي قاله دكتورك. خلك هادي.';
 
   @override
   String get glMeasureAgain => 'قس مرة ثانية';
@@ -16702,4 +16740,7 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get glPhotoPrivacy =>
       'صورة الجهاز تنقرا بخدمة مدفوعة بس وما تنحفظ، وما يتسجل شي لين تأكد.';
+
+  @override
+  String get glUnclear => 'الصورة مو واضحة. اكتب الرقم بيدك.';
 }
