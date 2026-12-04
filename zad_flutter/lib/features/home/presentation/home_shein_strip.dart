@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/data/shein_app.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -68,13 +69,14 @@ class SheinPick {
   /// SHEIN app deep link.
   final String appUrl;
 
-  /// A pick, or null when the row has nothing to show or open.
+  /// A pick, or null when the row has nothing to show, or no link that earns
+  /// ([sheinPickLink]).
   static SheinPick? fromJson(Object? raw) {
     if (raw is! Map) return null;
     String s(String k) => raw[k] == null ? '' : '${raw[k]}'.trim();
     final title = s('title');
-    final web = s('web_url');
-    final app = s('app_url');
+    final web = sheinPickLink(s('web_url')) ?? '';
+    final app = sheinPickLink(s('app_url')) ?? '';
     if (title.isEmpty || (web.isEmpty && app.isEmpty)) return null;
     return SheinPick(
       id: s('id'),

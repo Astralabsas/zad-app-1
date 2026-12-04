@@ -224,6 +224,25 @@ String? commissionUrl(String url, String? country, {String? term}) {
   return amazonSuggestUrl(words, country);
 }
 
+final RegExp _sheinDashboardLink = RegExp(
+  r'^https://onelink\.shein\.com/\d+/[A-Za-z0-9]+/?(\?\S*)?$',
+);
+
+/// The gate for a link `zad_shein_picks` returned: SHEIN's dashboard link, or
+/// an https link the owner's template built on another host. Null for
+/// anything else — a plain shein.com page earns nothing. The server picks the
+/// same way (`sheinPickLink`, `supabase/functions/zad-brain/chatDeals.ts`).
+String? sheinPickLink(String url) {
+  final u = url.trim();
+  if (u.length > 1000 || u.contains(RegExp(r'\s'))) return null;
+  if (_sheinDashboardLink.hasMatch(u)) return u;
+  final uri = Uri.tryParse(u);
+  if (uri == null || uri.scheme != 'https') return null;
+  if (uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
+  final host = uri.host;
+  return host == 'shein.com' || host.endsWith('.shein.com') ? null : u;
+}
+
 bool _isAmazonStore(Uri uri) =>
     uri.scheme == 'https' &&
     const <String>{
