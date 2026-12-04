@@ -19,9 +19,9 @@ Google Places, LocationIQ, Open-Meteo, OpenStreetMap, Sentry, FCM, Telegram, Res
 `supabase/functions/zad-support/email.ts`) and the web search services (Tavily, Bing, Google Custom Search,
 Brave, `supabase/functions/zad-core-intelligence/index.ts`) are treated as that. The brain can be pointed at
 another model provider by server settings (`ZAD_PROVIDER`, `supabase/functions/zad-brain/callModel.ts`).
-Production (owner, 2026-12-04, secret values not inspected from the repo): Gemini is primary, with Groq or
-OpenRouter as fallback depending on the Supabase secrets, all treated as service providers. That holds only
-while the account terms stop them from keeping or training on the data; a free OpenRouter model may not.
+Production (owner, 2026-12-04, secret values not inspected from the repo): Gemini and Groq keys only, both with
+training on the data turned off, and no free OpenRouter model that stores data. Both are service providers on
+those terms.
 AdMob is declared as shared. Gemini is called with paid keys only (`ZAD_PAID_KEY_*`, confirmed set in
 production by the owner, 2026-12-03), and there is no free-key fallback for customer data
 (`supabase/functions/_shared/keyPool.ts`, `freeAfterPaidKeys`). If the paid keys are ever removed, the
