@@ -10856,126 +10856,177 @@ class ZadL10nTr extends ZadL10n {
   String get supportLiveAsk => 'Canlı sohbet';
 
   @override
-  String get custodyTitle => 'جدول الإقامة';
+  String get custodyTitle => 'Çocuğun kalacağı ev';
 
   @override
   String get custodyNote =>
-      'البيت التاني لازم يوافق قبل ما الجدول يشتغل. وأي بيت يقدر يوقفه.';
+      'Program işlemeden önce diğer ev onaylamalı. İki evden biri programı durdurabilir.';
 
   @override
-  String get custodyPropose => 'اقترح جدول';
+  String get custodyPropose => 'Program öner';
 
   @override
-  String get custodyEdit => 'اقترح تعديل';
+  String get custodyEdit => 'Değişiklik öner';
 
   @override
-  String get custodyOtherHome => 'البيت التاني';
+  String get custodyOtherHome => 'diğer ev';
 
   @override
   String custodyTodayOurs(String child) {
-    return '$child النهارده في بيتنا';
+    return '$child bugün bizim evde';
   }
 
   @override
   String custodyTodayAt(String child, String home) {
-    return '$child النهارده عند $home';
+    return '$child bugün şurada: $home';
   }
 
   @override
   String custodyNextOurs(String when) {
-    return 'التسليم الجاي لبيتنا: $when';
+    return 'Bizim eve sıradaki teslim: $when';
   }
 
   @override
   String custodyNextTheirs(String when) {
-    return 'التسليم الجاي للبيت التاني: $when';
+    return 'Diğer eve sıradaki teslim: $when';
   }
 
   @override
   String custodyZone(String zone) {
-    return 'بتوقيت $zone';
+    return '$zone saatiyle';
   }
 
   @override
-  String get custodyWaitingMine => 'مستني موافقة البيت التاني';
+  String get custodyWaitingMine => 'Diğer evin onayı bekleniyor';
 
   @override
   String custodyWaitingTheirs(String child) {
-    return 'البيت التاني اقترح جدول لـ$child';
+    return 'Diğer ev $child için bir program önerdi';
   }
 
   @override
   String get custodyOldStays =>
-      'الجدول المعتمد شغال لحد ما التعديل يتوافق عليه.';
+      'Değişiklik onaylanana kadar onaylı program geçerli kalır.';
 
   @override
-  String get custodyApprove => 'موافق';
+  String get custodyApprove => 'Onayla';
 
   @override
-  String get custodyDecline => 'ارفض';
+  String get custodyDecline => 'Reddet';
 
   @override
-  String get custodyStop => 'وقّف الجدول';
+  String get custodyStop => 'Programı durdur';
 
   @override
   String custodyStopAsk(String child) {
-    return 'توقف جدول $child؟ هيقف للبيتين.';
+    return '$child için program durdurulsun mu? İki ev için de durur.';
   }
 
   @override
-  String get custodyWhichHome => 'مع أنهي بيت؟';
+  String get custodyWhichHome => 'Hangi evle?';
 
   @override
-  String get custodyChild => 'الطفل';
+  String get custodyChild => 'Çocuk';
 
   @override
-  String get custodyChildTyped => 'هكتب الاسم';
+  String get custodyChildTyped => 'Adını yazacağım';
 
   @override
-  String get custodyChildName => 'اسم الطفل';
+  String get custodyChildName => 'Çocuğun adı';
 
   @override
-  String get custodyWeek => 'أسبوع';
+  String get custodyWeek => 'Bir hafta';
 
   @override
-  String get custodyTwoWeeks => 'أسبوعين';
+  String get custodyTwoWeeks => 'İki hafta';
 
   @override
   String get custodyDaysHint =>
-      'دوس على اليوم عشان تبدّله. لازم يوم على الأقل لكل بيت.';
+      'Değiştirmek için güne dokun. Her eve en az bir gün gerekir.';
 
   @override
   String custodyWeekOf(String date) {
-    return 'أسبوع $date';
+    return '$date haftası';
   }
 
   @override
   String custodyDayOurs(String day) {
-    return '$day · عندنا';
+    return '$day · bizde';
   }
 
   @override
   String custodyDayTheirs(String day) {
-    return '$day · عندهم';
+    return '$day · onlarda';
   }
 
   @override
   String custodyHandover(String time) {
-    return 'ميعاد التسليم: $time';
+    return 'Teslim saati: $time';
   }
 
   @override
-  String get custodyTimezone => 'المنطقة الزمنية';
+  String get custodyTimezone => 'Saat dilimi';
 
   @override
-  String get custodySend => 'ابعت الاقتراح';
+  String get custodySend => 'Öneriyi gönder';
 
   @override
-  String get custodyStale => 'الاقتراح اتغيّر. شوف آخر نسخة.';
+  String get custodyStale => 'Öneri değişti. En son haline bak.';
 
   @override
-  String get custodyChildExists => 'الطفل ده عنده جدول بالفعل.';
+  String get custodyChildExists => 'Bu çocuğun zaten bir programı var.';
 
   @override
-  String get custodyFailed => 'ماتمّتش. جرّبوا تاني.';
+  String get custodyFailed => 'İşlem tamamlanmadı. Tekrar dene.';
+
+  @override
+  String get custodyDelegate => 'Sorumluluğu diğer eve devret';
+
+  @override
+  String get custodyDelegateUntil => 'Hangi günün sonuna kadar?';
+
+  @override
+  String custodyDelegatedOurs(String date) {
+    return '$date gününün sonuna kadar sorumluluk bizim evde';
+  }
+
+  @override
+  String custodyDelegatedTheirs(String date) {
+    return '$date gününün sonuna kadar sorumluluk diğer evde';
+  }
+
+  @override
+  String custodyDelegationWaiting(String date) {
+    return 'Diğer evin kabulü bekleniyor ($date sonuna kadar)';
+  }
+
+  @override
+  String custodyDelegationAsk(String child, String date) {
+    return 'Diğer ev, $date sonuna kadar $child için sorumluluğu almanızı istiyor';
+  }
+
+  @override
+  String get custodyDelegationAccept => 'Devralıyorum';
+
+  @override
+  String get custodyDelegationDecline => 'Devralmıyorum';
+
+  @override
+  String get custodyDelegationEnd => 'Devri bitir';
+
+  @override
+  String get custodyDelegationWithdraw => 'Teklifi geri çek';
+
+  @override
+  String get custodyDelegateNotYours =>
+      'Yalnızca şu an sorumlu olan ev devredebilir.';
+
+  @override
+  String get introCarQuestion => 'Arabanız var mı?';
+
+  @override
+  String get introCarYes => 'Evet';
+
+  @override
+  String get introCarNo => 'Hayır';
 }

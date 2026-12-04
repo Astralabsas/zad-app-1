@@ -11068,4 +11068,13 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get custodyDelegateNotYours =>
       'Only the home responsible right now can delegate.';
+
+  @override
+  String get introCarQuestion => 'Do you have a car?';
+
+  @override
+  String get introCarYes => 'Yes';
+
+  @override
+  String get introCarNo => 'No';
 }

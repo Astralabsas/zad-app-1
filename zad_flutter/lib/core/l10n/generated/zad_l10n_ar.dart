@@ -10888,6 +10888,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get custodyDelegateNotYours => 'التفويض من البيت المسؤول دلوقتي بس.';
+
+  @override
+  String get introCarQuestion => 'عندكم عربية؟';
+
+  @override
+  String get introCarYes => 'أيوه';
+
+  @override
+  String get introCarNo => 'لأ';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16125,4 +16134,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get custodyDelegateNotYours => 'التفويض من البيت المسؤول الحين بس.';
+
+  @override
+  String get introCarYes => 'نعم';
+
+  @override
+  String get introCarNo => 'لا';
 }

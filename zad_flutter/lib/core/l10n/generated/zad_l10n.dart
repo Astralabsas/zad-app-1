@@ -18025,6 +18025,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'التفويض من البيت المسؤول دلوقتي بس.'**
   String get custodyDelegateNotYours;
+
+  /// Introduce-yourself: the optional car question (zad_customer_profile.has_car).
+  ///
+  /// In ar, this message translates to:
+  /// **'عندكم عربية؟'**
+  String get introCarQuestion;
+
+  /// Introduce-yourself: yes, there is a car.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه'**
+  String get introCarYes;
+
+  /// Introduce-yourself: no car.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get introCarNo;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
