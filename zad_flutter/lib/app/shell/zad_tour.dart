@@ -13,8 +13,8 @@ abstract final class ZadTourKeys {
   /// الرئيسية.
   static final GlobalKey home = GlobalKey(debugLabel: 'tour-home');
 
-  /// فلوسي.
-  static final GlobalKey money = GlobalKey(debugLabel: 'tour-money');
+  /// The bar's «القائمة», the way to فلوسي.
+  static final GlobalKey menu = GlobalKey(debugLabel: 'tour-menu');
 
   /// بيتي.
   static final GlobalKey house = GlobalKey(debugLabel: 'tour-house');
@@ -61,7 +61,7 @@ List<ZadTourStep> zadTourSteps(ZadL10n l) => <ZadTourStep>[
   ZadTourStep(
     title: l.tourMoneyTitle,
     body: l.tourMoneyBody,
-    target: ZadTourKeys.money,
+    target: ZadTourKeys.menu,
   ),
   ZadTourStep(
     title: l.tourMicTitle,

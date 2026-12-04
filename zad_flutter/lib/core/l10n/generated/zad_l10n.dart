@@ -6299,7 +6299,7 @@ abstract class ZadL10n {
   /// No description provided for @tourMoneyBody.
   ///
   /// In ar, this message translates to:
-  /// **'ميزانيتك ومصاريفك والتزاماتك الشهرية.'**
+  /// **'ميزانيتك ومصاريفك والتزاماتك الشهرية، من القائمة دي.'**
   String get tourMoneyBody;
 
   /// No description provided for @tourMicTitle.
@@ -17543,6 +17543,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{source} · {date}'**
   String traitCardFrom(String source, String date);
+
+  /// No description provided for @navMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة'**
+  String get navMenu;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

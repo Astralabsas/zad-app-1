@@ -1179,7 +1179,7 @@
   "tourHomeTitle": "Home",
   "tourHomeBody": "Your available money, and what matters most today.",
   "tourMoneyTitle": "My money",
-  "tourMoneyBody": "Your budget, spending and monthly commitments.",
+  "tourMoneyBody": "Your budget, spending and monthly commitments, from this menu.",
   "tourMicTitle": "Talk to Zad",
   "tourMicBody": "Say \"log 50 for coffee\" or ask anything, and Zad answers.",
   "tourCameraTitle": "Scan a receipt",
@@ -4320,5 +4320,6 @@
   "traitCardSubscription": "Subscribes to {title}",
   "traitCardAppointment": "Recurring appointment: {title} ({recurrence, select, daily{daily} weekly{weekly} monthly{monthly} other{recurring}})",
   "traitCardSource": "{source, select, you{You wrote it} member{They wrote it} holder{From the family admin} said{You told Zad in chat} transactions{From spending} obligations{From commitments} subscriptions{From subscriptions} appointments{From appointments} other{Another source}}",
-  "traitCardFrom": "{source} · {date}"
+  "traitCardFrom": "{source} · {date}",
+  "navMenu": "Menu"
 }

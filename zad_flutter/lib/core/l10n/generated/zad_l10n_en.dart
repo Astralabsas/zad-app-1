@@ -3657,7 +3657,8 @@ class ZadL10nEn extends ZadL10n {
   String get tourMoneyTitle => 'My money';
 
   @override
-  String get tourMoneyBody => 'Your budget, spending and monthly commitments.';
+  String get tourMoneyBody =>
+      'Your budget, spending and monthly commitments, from this menu.';
 
   @override
   String get tourMicTitle => 'Talk to Zad';
@@ -10751,4 +10752,7 @@ class ZadL10nEn extends ZadL10n {
   String traitCardFrom(String source, String date) {
     return '$source · $date';
   }
+
+  @override
+  String get navMenu => 'Menu';
 }

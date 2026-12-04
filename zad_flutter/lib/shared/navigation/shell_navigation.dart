@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What somebody can ask the shell to show.
 ///
-/// The bar has four places — زاد ([home]), فلوسي ([money]), بيتي
-/// ([inventory]) and عيلتي ([family]). The rest are destinations the shell
+/// The shell has four tabs — زاد ([home]), فلوسي ([money], not in the bar),
+/// بيتي ([inventory]) and عيلتي ([family]). The rest are destinations the shell
 /// resolves: a waiting bank proposal lands on زاد (where they are listed),
 /// the household on بيتي, and عقل زاد, the chat and the transactions log
 /// open over the shell.
