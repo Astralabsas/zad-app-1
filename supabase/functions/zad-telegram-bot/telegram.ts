@@ -982,9 +982,9 @@ export function formatInsightTitle(insight: { title: string; body: string }): st
 /** الحد الأدنى من شكل تحديث تليجرام اللي الفلتر بيحتاجه. */
 export interface UpdateEnvelope {
   update_id?: number;
-  message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown };
+  message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown; chat?: { type?: string } };
   edited_message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown };
-  callback_query?: { from?: { is_bot?: boolean } };
+  callback_query?: { from?: { is_bot?: boolean }; message?: { chat?: { type?: string } } };
   channel_post?: unknown;
   edited_channel_post?: unknown;
   [k: string]: unknown;
@@ -1014,6 +1014,11 @@ export function isHumanUpdate(update: UpdateEnvelope | null | undefined): boolea
   if (cb) return cb.from?.is_bot !== true;
   // نوع تحديث مش مطلوب (my_chat_member، poll…) — مفيش handler ليه، فمفيش سبب نشغّل عليه حاجة.
   return false;
+}
+
+/** الشات خاص؟ `false` = جروب/قناة/من غير شات: يتسقط في صمت قبل أي قراية أو موديل (رسايل وأزرار و/start). */
+export function isPrivateUpdate(update: UpdateEnvelope | null | undefined): boolean {
+  return (update?.message?.chat ?? update?.callback_query?.message?.chat)?.type === "private";
 }
 
 // ── أزرار الجرعة (٢٠٢٦-٠٩-١٩) ────────────────────────────────────────────────

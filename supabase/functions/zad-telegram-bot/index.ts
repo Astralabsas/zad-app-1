@@ -76,7 +76,7 @@ import {
   confirmMedicationKeyboard, parseMedicationCallback,
   checkInKeyboard, parseCheckInCallback, parseCheckinTextReply, checkInPromptMessage, checkInBundleMessage, checkInBundleKeyboard, type CheckinWhy, FOOD_PROFILE_QUESTION, foodProfileQuestionDue, deferForRecentOutbound, ignoredCheckinStreak, checkinPlan, CHECKIN_OFF_CALLBACK,
   confirmToolKeyboard, parseToolCallback, pendingConfirmsBlock, planConfirmations,
-  isHumanUpdate, type UpdateEnvelope,
+  isHumanUpdate, isPrivateUpdate, type UpdateEnvelope,
   appointmentCheckKeyboard, parseAppointmentCheckCallback, sosAckKeyboard, parseSosAckCallback, sosAckReply, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
   closeDayKeyboard, closeDayReply, parseCloseDayCallback, salaryKeyboard, parseSalaryCallback, salaryReply, nightMessage,
   dealKeyboard, dealPhotoUrl, dealSourceRow, parseDealCallback, dealReply, lifeEventKeyboard, lifeEventReply, parseLifeEventCallback,
@@ -98,6 +98,8 @@ import {
   confirmSpendMessage, deriveWebhookSecret, money, receiptWallet,
   isolate, sanitizeName,
 } from "./context.ts";
+import { listBoundChats, resolveChatId } from "./boundChats.ts";
+import { isPrivateChatId } from "../_shared/telegramChat.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -188,19 +190,6 @@ async function maybeAskCountry(sb: SupabaseClient, chatId: number, userId: strin
   } catch (e) {
     console.error("country ask failed:", e);
   }
-}
-
-/** Reverse of resolveUserId — the realtime_push job only knows user_id (from a DB trigger
- * row), never chat_id. Returns null for an unbound user, which the caller treats as a
- * silent no-op (most users won't have Telegram linked at all). */
-async function resolveChatId(sb: SupabaseClient, userId: string): Promise<number | null> {
-  const { data, error } = await sb.from("telegram_bindings")
-    .select("chat_id")
-    .eq("user_id", userId)
-    .not("bound_at", "is", null)
-    .maybeSingle();
-  if (error) throw new Error(`telegram binding lookup failed (${error.code ?? "unknown"})`);
-  return (data as { chat_id: number } | null)?.chat_id ?? null;
 }
 
 /** «اتعلمت إن» اللي اتقال في مهمة [taskId] ولسه مااتجاوبش ⇐ «صح / مش صح». أي فشل = من غير أزرار. */
@@ -743,12 +732,7 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
     .eq("status", "pending")
     .lt("expires_at", new Date().toISOString());
 
-  const { data: bindings } = await sb.from("telegram_bindings")
-    .select("user_id,chat_id")
-    .not("bound_at", "is", null)
-    .not("chat_id", "is", null);
-
-  const rows = (bindings ?? []) as Array<{ user_id: string; chat_id: number }>;
+  const rows = await listBoundChats(sb);
   let promptsSent = 0;
 
   for (const b of rows) {
@@ -801,12 +785,7 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
  * reimplementation of the same recurrence rules already in BudgetMath.kt and zad-brain.
  */
 async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersChecked: number; alertsSent: number }> {
-  const { data: bindings } = await sb.from("telegram_bindings")
-    .select("user_id,chat_id")
-    .not("bound_at", "is", null)
-    .not("chat_id", "is", null);
-
-  const rows = (bindings ?? []) as Array<{ user_id: string; chat_id: number }>;
+  const rows = await listBoundChats(sb);
   let alertsSent = 0;
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
@@ -1295,6 +1274,7 @@ bot.command("start", async (ctx) => {
  * transaction واحدة جوه الداتابيز (20261010120000). من «/start الكود» أو الكود لوحده كرسالة. */
 async function redeemLinkCode(ctx: Context, sb: SupabaseClient, code: string): Promise<void> {
   const chatId = ctx.chat!.id;
+  if (!isPrivateChatId(chatId)) return; // جروب مابيتربطش (الحارس في Deno.serve أصلاً بيرميه)
   const { data, error } = await sb.rpc("zad_redeem_telegram_code", { p_code: code, p_chat_id: chatId });
   if (error) console.error("[start] redeem failed:", error.message);
   const status = error ? null : ((data as { status?: BindingStatus } | null)?.status ?? null);
@@ -1482,7 +1462,8 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
   for (const row of (rows ?? []) as Array<{ id: string; user_id: string; user_message: string; attempts: number; created_at: string }>) {
     let msg: { chat_id?: number; text?: string } = {};
     try { msg = JSON.parse(row.user_message ?? "{}"); } catch { /* صف بايظ: بيتشال تحت */ }
-    const chatId = Number(msg.chat_id);
+    // صف قديم من جروب = من غير شات: بيتشال من غير لفة ولا رد.
+    const chatId = isPrivateChatId(msg.chat_id) ? Number(msg.chat_id) : 0;
     const text = String(msg.text ?? "").trim();
     const expired = Date.now() - Date.parse(row.created_at) > RETRY_WINDOW_MS || row.attempts >= RETRY_MAX_ATTEMPTS;
     if (!chatId || !text || expired) {
@@ -4411,6 +4392,9 @@ Deno.serve(async (req: Request) => {
     }));
     return new Response("OK", { status: 200 });
   }
+
+  // الشات الخاص بس: جروب أو قناة = صمت تام، قبل حتى حجز التحديث في الداتابيز.
+  if (!isPrivateUpdate(update)) return new Response("OK", { status: 200 });
 
   const dedupeClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   if (!(await claimUpdate(dedupeClient, update.update_id))) {

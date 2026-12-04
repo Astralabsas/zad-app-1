@@ -484,14 +484,15 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const familyId = (membership as { family_id: string } | null)?.family_id;
       if (!familyId) return "العميل مش منضم لعيلة في التطبيق — مفيش أفراد أو أولاد مسجلين.";
       const { data: members, error } = await sb.from("family_members")
-        .select("role,alias,balance,savings_goal").eq("family_id", familyId).limit(20);
+        .select("user_id,role,alias,balance").eq("family_id", familyId).limit(20);
       if (error) return `مقدرتش أقرا بيانات العيلة: ${error.message}`;
-      const rows = (members ?? []) as Array<{ role: string | null; alias: string | null; balance: number | null; savings_goal: number | null }>;
+      const rows = (members ?? []) as Array<{ user_id: string | null; role: string | null; alias: string | null; balance: number | null }>;
       const kids = rows.filter((m) => m.role === "child");
       const detail = rows.map((m) => {
         const label = (m.alias ?? "").trim() || (m.role === "child" ? "طفل" : "فرد");
         const roleText = m.role === "child" ? "طفل" : m.role === "admin" ? "ولي أمر" : "فرد";
-        return `${label} (${roleText}${m.balance != null ? `، رصيده ${m.balance}` : ""})`;
+        // رصيد العميل نفسه بس: رقم أي فرد تاني مابيوصلش للموديل (نفس قاعدة اللقطة، snapshotFamily.ts).
+        return `${label} (${roleText}${m.user_id === userId && m.balance != null ? `، رصيده ${m.balance}` : ""})`;
       }).join("، ");
       return `العيلة فيها ${rows.length} فرد منهم ${kids.length} أطفال: ${detail}`;
     }
