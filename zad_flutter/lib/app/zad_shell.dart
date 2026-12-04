@@ -57,8 +57,9 @@ import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
-import 'package:zad/shared/companion/presentation/companion_moments.dart';
+import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
+import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -447,89 +448,83 @@ class _ZadShellState extends ConsumerState<ZadShell> {
 
     // The ad sheet for a chat turn or a recording refused for want of
     // attempts, wherever it was sent from.
-    return OutOfAttemptsHost(
-      child: PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _back();
-        },
-        child: DecoratedBox(
-          // Kotlin paints the canvas once, behind the whole scaffold.
-          decoration: BoxDecoration(gradient: ZadColors.canvas),
-          child: Scaffold(
-            key: _scaffold,
-            backgroundColor: Colors.transparent,
-            drawer: ZadDrawer(
-              current: _tab.name,
-              entries: drawer.shown,
-              more: drawer.more,
-              userName: name,
-              avatarUrl: avatar,
-              onNavigate: (id) {
-                _scaffold.currentState?.closeDrawer();
-                unawaited(_go(id));
-              },
-              onProfile: () {
-                _scaffold.currentState?.closeDrawer();
-                unawaited(showProfileScreen(context));
-              },
-            ),
-            body: Column(
-              children: <Widget>[
-                ZadTopHeader(
-                  title: _title,
-                  hasUnreadNotifications: unread,
-                  avatarUrl: avatar,
-                  onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-                  onNotifications: () =>
-                      unawaited(showNotificationCenter(context)),
-                  onAvatar: () => unawaited(showProfileScreen(context)),
-                  // رفيق زاد has one place, Home's title line: floating over
-                  // the page it covered the balance and the cards (owner,
-                  // 2026-12-03). Its moments (a level, waking up, «+10 ⭐»)
-                  // play from there.
-                  pet: _tab == ZadNavDestination.home
-                      ? CompanionMoments(
-                          child: CompanionDockedPet(
-                            onOpenVoice: () => unawaited(_openVoice()),
-                          ),
-                        )
-                      : null,
-                  balance: const AttemptsChip(),
-                  season: const SeasonHeaderLayer(),
-                  fold: _fold,
-                  sky: skyPhaseAt(
-                    ref.watch(accountTimeZoneProvider),
-                    ref.read(nowProvider)(),
+    return PetStageShell(
+      stage: ref.watch(petStageProvider),
+      child: OutOfAttemptsHost(
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: DecoratedBox(
+            // Kotlin paints the canvas once, behind the whole scaffold.
+            decoration: BoxDecoration(gradient: ZadColors.canvas),
+            child: Scaffold(
+              key: _scaffold,
+              backgroundColor: Colors.transparent,
+              onDrawerChanged: (open) =>
+                  ref.read(petStageProvider).drawer(open: open),
+              drawer: ZadDrawer(
+                current: _tab.name,
+                entries: drawer.shown,
+                more: drawer.more,
+                userName: name,
+                avatarUrl: avatar,
+                onNavigate: (id) {
+                  _scaffold.currentState?.closeDrawer();
+                  unawaited(_go(id));
+                },
+                onProfile: () {
+                  _scaffold.currentState?.closeDrawer();
+                  unawaited(showProfileScreen(context));
+                },
+              ),
+              body: Column(
+                children: <Widget>[
+                  ZadTopHeader(
+                    title: _title,
+                    hasUnreadNotifications: unread,
+                    avatarUrl: avatar,
+                    onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+                    onNotifications: () =>
+                        unawaited(showNotificationCenter(context)),
+                    onAvatar: () => unawaited(showProfileScreen(context)),
+                    balance: const AttemptsChip(),
+                    season: const SeasonHeaderLayer(),
+                    fold: _fold,
+                    sky: skyPhaseAt(
+                      ref.watch(accountTimeZoneProvider),
+                      ref.read(nowProvider)(),
+                    ),
                   ),
-                ),
-                const ZadPulseBar(),
-                Expanded(
-                  // The header above already stands clear of the status bar:
-                  // left in, each tab's SafeArea added it a second time, an
-                  // empty band over فلوسي's and بيتي's tabs.
-                  child: MediaQuery.removePadding(
-                    context: context,
-                    removeTop: true,
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: _onScroll,
-                      child: ZadScrollAwayScope(
-                        resetWhenChanged: _tab,
-                        child: _tabStack(),
+                  const ZadPulseBar(),
+                  Expanded(
+                    // The header above already stands clear of the status bar:
+                    // left in, each tab's SafeArea added it a second time, an
+                    // empty band over فلوسي's and بيتي's tabs.
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: true,
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: _onScroll,
+                        child: ZadScrollAwayScope(
+                          resetWhenChanged: _tab,
+                          child: _tabStack(),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            bottomNavigationBar: ZadBottomNavBar(
-              current: _tab,
-              onNavigate: _show,
-              onOpenCamera: () => unawaited(_openCamera()),
-              onOpenVoice: () => unawaited(_openVoice()),
-              onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-              // The occasion's colours on the bar every screen shares.
-              accent: campaignGradient(ref.watch(homeCampaignProvider)),
+                ],
+              ),
+              bottomNavigationBar: ZadBottomNavBar(
+                current: _tab,
+                onNavigate: _show,
+                onOpenCamera: () => unawaited(_openCamera()),
+                onOpenVoice: () => unawaited(_openVoice()),
+                onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+                // The occasion's colours on the bar every screen shares.
+                accent: campaignGradient(ref.watch(homeCampaignProvider)),
+              ),
             ),
           ),
         ),

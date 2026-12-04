@@ -25,6 +25,8 @@ import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/companion/application/pet_stage_provider.dart';
+import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -392,286 +394,295 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       borderRadius: BorderRadius.circular(16),
     );
 
-    return Stack(
-      children: <Widget>[
-        Scaffold(
-          backgroundColor: bg,
-          appBar: AppBar(
+    return PetFreePage(
+      stage: ref.watch(petStageProvider),
+      child: Stack(
+        children: <Widget>[
+          Scaffold(
             backgroundColor: bg,
-            title: const Text(
-              '  الماسح الذكي',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            appBar: AppBar(
+              backgroundColor: bg,
+              title: const Text(
+                '  الماسح الذكي',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              // A scan costs two attempts; the balance is where the cost is
+              // paid (ZAD_PLAN ٠.٤).
+              actions: const <Widget>[AttemptsChip()],
             ),
-            // A scan costs two attempts; the balance is where the cost is
-            // paid (ZAD_PLAN ٠.٤).
-            actions: const <Widget>[AttemptsChip()],
-          ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: <Widget>[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    height: 300,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: <Color>[
-                          scheme.surfaceContainerHighest,
-                          scheme.surfaceContainerLow,
-                        ],
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                children: <Widget>[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      height: 300,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: <Color>[
+                            scheme.surfaceContainerHighest,
+                            scheme.surfaceContainerLow,
+                          ],
+                        ),
                       ),
-                    ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: <Widget>[
-                        if (_image != null)
-                          Image.memory(
-                            _image!,
-                            fit: BoxFit.contain,
-                            semanticLabel: 'الصورة الملتقطة',
-                          )
-                        else
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              Icon(
-                                Icons.camera_alt,
-                                size: 72,
-                                color: scheme.onSurfaceVariant.withValues(
-                                  alpha: 0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'التقط صورة للمخزون أو الفاتورة',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'سيقوم AI باستخراج المنتجات تلقائياً',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: scheme.onSurfaceVariant.withValues(
-                                    alpha: 0.6,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        if (_analyzing)
-                          ColoredBox(
-                            color: Colors.black.withValues(alpha: 0.4),
-                            child: Column(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: <Widget>[
+                          if (_image != null)
+                            Image.memory(
+                              _image!,
+                              fit: BoxFit.contain,
+                              semanticLabel: 'الصورة الملتقطة',
+                            )
+                          else
+                            Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: <Widget>[
-                                Lottie.asset(
-                                  'assets/lottie/lottie_scan_receipt.json',
-                                  width: 96,
-                                  height: 96,
+                                Icon(
+                                  Icons.camera_alt,
+                                  size: 72,
+                                  color: scheme.onSurfaceVariant.withValues(
+                                    alpha: 0.5,
+                                  ),
                                 ),
                                 const SizedBox(height: 12),
-                                const Text(
-                                  'جاري التحليل...',
+                                Text(
+                                  'التقط صورة للمخزون أو الفاتورة',
                                   style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'سيقوم AI باستخراج المنتجات تلقائياً',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: scheme.onSurfaceVariant.withValues(
+                                      alpha: 0.6,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: <Widget>[
-                    if (pharmacy)
-                      Expanded(
-                        child: SizedBox(
-                          height: 60,
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(shape: buttonShape),
-                            onPressed: _analyzing
-                                ? null
-                                : () => _shoot(CameraMode.pharmacy),
-                            icon: const Icon(Icons.medication, size: 22),
-                            label: const Text(
-                              '   مسح علبة دواء',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    else ...<Widget>[
-                      Expanded(
-                        child: SizedBox(
-                          height: 60,
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(shape: buttonShape),
-                            onPressed: _analyzing
-                                ? null
-                                : () => _shoot(CameraMode.inventory),
-                            icon: const Icon(Icons.camera_alt, size: 22),
-                            label: const Text(
-                              '   مسح المخزون',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: SizedBox(
-                          height: 60,
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(shape: buttonShape),
-                            onPressed: _analyzing
-                                ? null
-                                : () => _shoot(CameraMode.receipt),
-                            icon: const Icon(Icons.receipt, size: 22),
-                            label: const Text(
-                              '   مسح الفاتورة',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 48,
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: scheme.onSurface,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: _manual,
-                    icon: const Icon(Icons.edit, size: 18),
-                    label: const Text(
-                      '   إضافة منتجات يدوياً',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  child: _status.isEmpty
-                      ? const SizedBox.shrink()
-                      : Container(
-                          key: ValueKey<String>(_status),
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Column(
-                            children: <Widget>[
-                              Text(
-                                _status,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(color: scheme.onSurface),
-                              ),
-                              // The way out of the dead end: a refused
-                              // permission never shows the system dialog again.
-                              if (_permanentlyDenied) ...<Widget>[
-                                const SizedBox(height: 12),
-                                FilledButton.icon(
-                                  style: FilledButton.styleFrom(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
+                          if (_analyzing)
+                            ColoredBox(
+                              color: Colors.black.withValues(alpha: 0.4),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Lottie.asset(
+                                    'assets/lottie/lottie_scan_receipt.json',
+                                    width: 96,
+                                    height: 96,
                                   ),
-                                  onPressed: () async {
-                                    await openAppSettings();
-                                    final s = await Permission.camera.status;
-                                    if (mounted) {
-                                      setState(
-                                        () => _permanentlyDenied = !s.isGranted,
-                                      );
-                                    }
-                                  },
-                                  icon: const Icon(Icons.settings, size: 18),
-                                  label: const Text(
-                                    'افتح إعدادات التطبيق',
+                                  const SizedBox(height: 12),
+                                  const Text(
+                                    'جاري التحليل...',
                                     style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: <Widget>[
+                      if (pharmacy)
+                        Expanded(
+                          child: SizedBox(
+                            height: 60,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(shape: buttonShape),
+                              onPressed: _analyzing
+                                  ? null
+                                  : () => _shoot(CameraMode.pharmacy),
+                              icon: const Icon(Icons.medication, size: 22),
+                              label: const Text(
+                                '   مسح علبة دواء',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
                                 ),
-                              ],
-                            ],
+                              ),
+                            ),
+                          ),
+                        )
+                      else ...<Widget>[
+                        Expanded(
+                          child: SizedBox(
+                            height: 60,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(shape: buttonShape),
+                              onPressed: _analyzing
+                                  ? null
+                                  : () => _shoot(CameraMode.inventory),
+                              icon: const Icon(Icons.camera_alt, size: 22),
+                              label: const Text(
+                                '   مسح المخزون',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                ),
-                // The balance ran out: an ad pays for the photo already taken.
-                if (_refusedImage != null) ...<Widget>[
-                  const SizedBox(height: 12),
-                  AdOrPremiumActions(
-                    kind: AdKind.scan,
-                    onEarned: () => unawaited(_retryRefused()),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SizedBox(
+                            height: 60,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                shape: buttonShape,
+                              ),
+                              onPressed: _analyzing
+                                  ? null
+                                  : () => _shoot(CameraMode.receipt),
+                              icon: const Icon(Icons.receipt, size: 22),
+                              label: const Text(
+                                '   مسح الفاتورة',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-                // One ad with every photo scan (owner 15/11), while the
-                // customer waits; the buttons above are disabled meanwhile.
-                if (_analyzing) ...<Widget>[
                   const SizedBox(height: 16),
-                  const ZadAiWaitAd(),
+                  SizedBox(
+                    height: 48,
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: scheme.onSurface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _manual,
+                      icon: const Icon(Icons.edit, size: 18),
+                      label: const Text(
+                        '   إضافة منتجات يدوياً',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: _status.isEmpty
+                        ? const SizedBox.shrink()
+                        : Container(
+                            key: ValueKey<String>(_status),
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Column(
+                              children: <Widget>[
+                                Text(
+                                  _status,
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(color: scheme.onSurface),
+                                ),
+                                // The way out of the dead end: a refused
+                                // permission never shows the system dialog
+                                // again.
+                                if (_permanentlyDenied) ...<Widget>[
+                                  const SizedBox(height: 12),
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () async {
+                                      await openAppSettings();
+                                      final s = await Permission.camera.status;
+                                      if (mounted) {
+                                        setState(
+                                          () =>
+                                              _permanentlyDenied = !s.isGranted,
+                                        );
+                                      }
+                                    },
+                                    icon: const Icon(Icons.settings, size: 18),
+                                    label: const Text(
+                                      'افتح إعدادات التطبيق',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                  ),
+                  // The balance ran out: an ad pays for the photo already
+                  // taken.
+                  if (_refusedImage != null) ...<Widget>[
+                    const SizedBox(height: 12),
+                    AdOrPremiumActions(
+                      kind: AdKind.scan,
+                      onEarned: () => unawaited(_retryRefused()),
+                    ),
+                  ],
+                  // One ad with every photo scan (owner 15/11), while the
+                  // customer waits; the buttons above are disabled meanwhile.
+                  if (_analyzing) ...<Widget>[
+                    const SizedBox(height: 16),
+                    const ZadAiWaitAd(),
+                  ],
+                  // The empty room under the buttons (owner 2/12): one inline ad
+                  // while nothing is being read, set apart from the buttons so
+                  // it
+                  // is never tapped by mistake. Not on the medicine scanner.
+                  if (!_analyzing && !pharmacy) ...<Widget>[
+                    const SizedBox(height: 32),
+                    const ZadInlineAd(),
+                  ],
+                  const SizedBox(height: 24),
                 ],
-                // The empty room under the buttons (owner 2/12): one inline ad
-                // while nothing is being read, set apart from the buttons so it
-                // is never tapped by mistake. Not on the medicine scanner.
-                if (!_analyzing && !pharmacy) ...<Widget>[
-                  const SizedBox(height: 32),
-                  const ZadInlineAd(),
-                ],
-                const SizedBox(height: 24),
-              ],
+              ),
             ),
           ),
-        ),
-        // The capture flash: Lottie's shutter, the moment the photo lands.
-        IgnorePointer(
-          child: AnimatedOpacity(
-            opacity: _flash ? 1 : 0,
-            duration: const Duration(milliseconds: 200),
-            child: _flash
-                ? Lottie.asset(
-                    'assets/lottie/lottie_camera_capture.json',
-                    repeat: false,
-                    fit: BoxFit.contain,
-                  )
-                : const SizedBox.shrink(),
+          // The capture flash: Lottie's shutter, the moment the photo lands.
+          IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _flash ? 1 : 0,
+              duration: const Duration(milliseconds: 200),
+              child: _flash
+                  ? Lottie.asset(
+                      'assets/lottie/lottie_camera_capture.json',
+                      repeat: false,
+                      fit: BoxFit.contain,
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
