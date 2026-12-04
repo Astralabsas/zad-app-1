@@ -10765,4 +10765,30 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get navMenu => 'Menu';
+
+  @override
+  String supportAgentLine(String body) {
+    return 'Support: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'You are now with a support agent. Write here and they will get it; their reply shows here.';
+
+  @override
+  String get supportLiveFailed =>
+      'I couldn\'t connect you just now — try again in a little while.';
+
+  @override
+  String get supportLiveSendFailed =>
+      'Your message didn\'t arrive — send it again.';
+
+  @override
+  String get supportLiveNow => 'You\'re talking to a support agent';
+
+  @override
+  String get supportLiveEnd => 'End chat';
+
+  @override
+  String get supportLiveAsk => 'Live chat';
 }

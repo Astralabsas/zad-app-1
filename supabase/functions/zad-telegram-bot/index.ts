@@ -58,7 +58,7 @@ import { checkInBasis, checkInPriority, checkInScore, openedLeftDays } from "../
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
 import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
-import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
+import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
 import { AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
@@ -76,7 +76,7 @@ import {
   confirmMedicationKeyboard, parseMedicationCallback,
   checkInKeyboard, parseCheckInCallback, parseCheckinTextReply, checkInPromptMessage, checkInBundleMessage, checkInBundleKeyboard, type CheckinWhy, FOOD_PROFILE_QUESTION, foodProfileQuestionDue, deferForRecentOutbound, ignoredCheckinStreak, checkinPlan, CHECKIN_OFF_CALLBACK,
   confirmToolKeyboard, parseToolCallback, pendingConfirmsBlock, planConfirmations,
-  isHumanUpdate, type UpdateEnvelope,
+  isAdminUpdate, isHumanUpdate, isPrivateUpdate, type UpdateEnvelope,
   appointmentCheckKeyboard, parseAppointmentCheckCallback, sosAckKeyboard, parseSosAckCallback, sosAckReply, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
   closeDayKeyboard, closeDayReply, parseCloseDayCallback, salaryKeyboard, parseSalaryCallback, salaryReply, nightMessage,
   dealKeyboard, dealPhotoUrl, dealSourceRow, parseDealCallback, dealReply, lifeEventKeyboard, lifeEventReply, parseLifeEventCallback,
@@ -98,6 +98,13 @@ import {
   confirmSpendMessage, deriveWebhookSecret, money, receiptWallet,
   isolate, sanitizeName,
 } from "./context.ts";
+import { listBoundChats, resolveChatId } from "./boundChats.ts";
+import { isCustomerChatId } from "../_shared/telegramChat.ts";
+import {
+  closeByAdmin, deliverSupportReply, END_KEYBOARD, endByCustomer, LIVE_TEXT, liveCustomerMessage, openFromTelegram,
+  relaySupportMessage, sendTicketToAdmin,
+} from "./supportReply.ts";
+import { pushToDevice } from "../zad-brain/push.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -169,6 +176,11 @@ async function resolveUserId(sb: SupabaseClient, chatId: number): Promise<string
   return (data as { user_id: string } | null)?.user_id ?? null;
 }
 
+/** إشعار الجهاز لرسالة دعم، في الخلفية. */
+function supportPush(sb: SupabaseClient): (userId: string, title: string, body: string) => void {
+  return (userId, title, body) => runInBackground(pushToDevice(sb, userId, title, body.slice(0, 200), { route: "support" }));
+}
+
 /** «انت في أنهي بلد؟» — مرة واحدة لحساب من غير بلد (countryAsk.ts). مابيوقفش الرسالة:
  * السؤال بيتبعت والرد على كلام العميل بيكمل عادي. أي فشل هنا بيتسجل ومابيكسرش الرد. */
 async function maybeAskCountry(sb: SupabaseClient, chatId: number, userId: string): Promise<void> {
@@ -188,19 +200,6 @@ async function maybeAskCountry(sb: SupabaseClient, chatId: number, userId: strin
   } catch (e) {
     console.error("country ask failed:", e);
   }
-}
-
-/** Reverse of resolveUserId — the realtime_push job only knows user_id (from a DB trigger
- * row), never chat_id. Returns null for an unbound user, which the caller treats as a
- * silent no-op (most users won't have Telegram linked at all). */
-async function resolveChatId(sb: SupabaseClient, userId: string): Promise<number | null> {
-  const { data, error } = await sb.from("telegram_bindings")
-    .select("chat_id")
-    .eq("user_id", userId)
-    .not("bound_at", "is", null)
-    .maybeSingle();
-  if (error) throw new Error(`telegram binding lookup failed (${error.code ?? "unknown"})`);
-  return (data as { chat_id: number } | null)?.chat_id ?? null;
 }
 
 /** «اتعلمت إن» اللي اتقال في مهمة [taskId] ولسه مااتجاوبش ⇐ «صح / مش صح». أي فشل = من غير أزرار. */
@@ -743,12 +742,7 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
     .eq("status", "pending")
     .lt("expires_at", new Date().toISOString());
 
-  const { data: bindings } = await sb.from("telegram_bindings")
-    .select("user_id,chat_id")
-    .not("bound_at", "is", null)
-    .not("chat_id", "is", null);
-
-  const rows = (bindings ?? []) as Array<{ user_id: string; chat_id: number }>;
+  const rows = await listBoundChats(sb);
   let promptsSent = 0;
 
   for (const b of rows) {
@@ -801,12 +795,7 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
  * reimplementation of the same recurrence rules already in BudgetMath.kt and zad-brain.
  */
 async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersChecked: number; alertsSent: number }> {
-  const { data: bindings } = await sb.from("telegram_bindings")
-    .select("user_id,chat_id")
-    .not("bound_at", "is", null)
-    .not("chat_id", "is", null);
-
-  const rows = (bindings ?? []) as Array<{ user_id: string; chat_id: number }>;
+  const rows = await listBoundChats(sb);
   let alertsSent = 0;
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
@@ -1247,6 +1236,47 @@ async function chatDialect(chatId: number): Promise<BotDialect> {
   return dialect;
 }
 
+// شات الأدمن: وظايف الأدمن بس (adminRoute). أول middleware عن قصد، فمفيش handler عميل بيشوفه — لا ربط
+// ولا لفة وكيل ولا قراية بيانات حساب.
+bot.use(async (ctx, next) => {
+  const admin = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+  if (admin === null || ctx.chat?.id !== admin) return await next();
+  const route = adminRoute(ctx.update as AdminUpdate, ctx.me.id);
+  if (route.kind === "desk") return await next(); // /support و/extend وsx: تحت، وبيتحققوا بـisAdminChat
+  if (route.kind === "ignore") return;
+  if (route.kind === "flyer") return await handleFlyerPhoto(ctx as Parameters<typeof handleFlyerPhoto>[0]);
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  if (route.kind === "button") await ctx.answerCallbackQuery().catch(() => {});
+  if (!(await isAdminChat(sb, admin))) return;
+  if (route.kind === "button") {
+    await ctx.reply(replyPrompt(route.ticketId), { reply_markup: { force_reply: true } });
+    return;
+  }
+  const said = route.kind === "close"
+    ? await closeByAdmin(sb, route.ticketId)
+    : route.text === null
+    ? SUPPORT_TEXT.replyTextOnly
+    : await deliverSupportReply(
+      sb,
+      { adminChat: admin, messageId: ctx.message!.message_id, ticketId: route.ticketId, text: route.text },
+      sendTelegramMessage,
+      supportPush(sb),
+    );
+  if (said) await ctx.reply(said);
+});
+
+// محادثة حية مع موظف دعم (من تليجرام): رسايل العميل بتروح للأدمن والمساعد ساكت. الأوامر (/end) والأزرار بتعدّي.
+bot.use(async (ctx, next) => {
+  const msg = ctx.message;
+  if (!msg || ctx.chat?.type !== "private" || msg.text?.startsWith("/")) return await next();
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat.id);
+  if (!userId) return await next();
+  const state = await liveCustomerMessage(sb, userId, { text: msg.text, messageId: msg.message_id });
+  if (state === "pass") return await next();
+  if (state !== "relayed") await ctx.reply(LIVE_TEXT[state]);
+});
+
 // كلام العميل نفسه تلميح للهجة (لو واضح) — قبل أي handler.
 bot.use(async (ctx, next) => {
   const chatId = ctx.chat?.id;
@@ -1263,7 +1293,8 @@ bot.use(async (ctx, next) => {
 
 bot.api.config.use(async (prev, method, payload, signal) => {
   const p = payload as { chat_id?: number | string; text?: string };
-  if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number") {
+  const isAdmin = p.chat_id === adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+  if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number" && !isAdmin) {
     const dialect = await chatDialect(p.chat_id);
     if (dialect !== "EG") (payload as { text: string }).text = localizeBotText(p.text, dialect);
   }
@@ -1295,6 +1326,7 @@ bot.command("start", async (ctx) => {
  * transaction واحدة جوه الداتابيز (20261010120000). من «/start الكود» أو الكود لوحده كرسالة. */
 async function redeemLinkCode(ctx: Context, sb: SupabaseClient, code: string): Promise<void> {
   const chatId = ctx.chat!.id;
+  if (!isCustomerChatId(chatId)) return; // جروب أو شات الأدمن مابيتربطوش
   const { data, error } = await sb.rpc("zad_redeem_telegram_code", { p_code: code, p_chat_id: chatId });
   if (error) console.error("[start] redeem failed:", error.message);
   const status = error ? null : ((data as { status?: BindingStatus } | null)?.status ?? null);
@@ -1308,6 +1340,28 @@ async function redeemLinkCode(ctx: Context, sb: SupabaseClient, code: string): P
     await ctx.reply(bindingReply(status));
   }
 }
+
+/** «كلّم موظف دعم» و«إنهاء» من العميل: /human و/end وأزرار se:. */
+async function liveSupportFromCustomer(ctx: Context, action: "start" | "end"): Promise<void> {
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat!.id);
+  if (!userId) {
+    await ctx.reply(LIVE_TEXT.needLink);
+    return;
+  }
+  const said = action === "start" ? await openFromTelegram(sb, userId) : await endByCustomer(sb, userId);
+  await ctx.reply(
+    LIVE_TEXT[said],
+    said === "opened" || said === "already" ? { reply_markup: toGrammyKeyboard(END_KEYBOARD) } : undefined,
+  );
+}
+
+bot.command("human", (ctx) => liveSupportFromCustomer(ctx, "start"));
+bot.command("end", (ctx) => liveSupportFromCustomer(ctx, "end"));
+bot.callbackQuery(/^se:(start|end)$/, async (ctx) => {
+  await ctx.answerCallbackQuery().catch(() => {});
+  await liveSupportFromCustomer(ctx, ctx.callbackQuery.data === "se:start" ? "start" : "end");
+});
 
 bot.command("unlink", async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -1482,7 +1536,8 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
   for (const row of (rows ?? []) as Array<{ id: string; user_id: string; user_message: string; attempts: number; created_at: string }>) {
     let msg: { chat_id?: number; text?: string } = {};
     try { msg = JSON.parse(row.user_message ?? "{}"); } catch { /* صف بايظ: بيتشال تحت */ }
-    const chatId = Number(msg.chat_id);
+    // صف قديم من جروب أو شات الأدمن = من غير شات: بيتشال من غير لفة ولا رد.
+    const chatId = isCustomerChatId(msg.chat_id) ? Number(msg.chat_id) : 0;
     const text = String(msg.text ?? "").trim();
     const expired = Date.now() - Date.parse(row.created_at) > RETRY_WINDOW_MS || row.attempts >= RETRY_MAX_ATTEMPTS;
     if (!chatId || !text || expired) {
@@ -3810,6 +3865,30 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // تذكرة دعم جديدة، أو رسالة محادثة حية/إغلاق (تريجرات 20261206100000). الأدمن بس، مرة واحدة لكل صف.
+  const supportJob = new URL(req.url).searchParams.get("job");
+  if (req.method === "POST" && (supportJob === "support_ticket" || supportJob === "support_message")) {
+    if (!(await secretMatches(req.headers.get("X-Realtime-Push-Secret"), "ZAD_REALTIME_PUSH_SECRET"))) {
+      return new Response("unauthorized", { status: 401 });
+    }
+    if (!BOT_CONFIGURED) return Response.json({ ok: false, reason: "bot not configured" }, { status: 503 });
+    try {
+      const { id } = await req.json() as { id?: string | number };
+      if (!id) return Response.json({ ok: false, reason: "missing id" }, { status: 400 });
+      const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      let admin = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+      if (admin !== null && await resolveUserId(sb, admin)) admin = null; // شات عميل مش شات أدمن
+      if (admin === null) console.warn(`[${supportJob}] no usable admin chat`);
+      const delivered = supportJob === "support_ticket"
+        ? await sendTicketToAdmin(sb, String(id), admin, sendTelegramMessage)
+        : await relaySupportMessage(sb, Number(id), admin, sendTelegramMessage, supportPush(sb));
+      return Response.json({ ok: true, delivered });
+    } catch (e) {
+      console.error(`${supportJob} failed:`, e);
+      return Response.json({ ok: false, error: String(e) }, { status: 502 });
+    }
+  }
+
   // تنبيهات صحة النظام (zad_notify_admin، 20261010130000) — لشات الأدمن السري بس، عمرها
   // ما بتروح لشات عميل. من غير ZAD_ADMIN_CHAT_ID التنبيه بيتسجل في اللوج ومابيتبعتش.
   if (req.method === "POST" && new URL(req.url).searchParams.get("job") === "admin_alert") {
@@ -4409,6 +4488,11 @@ Deno.serve(async (req: Request) => {
       kind: update?.message ? "message" : update?.callback_query ? "callback_query" : "other",
       is_bot: update?.message?.from?.is_bot ?? update?.callback_query?.from?.is_bot ?? null,
     }));
+    return new Response("OK", { status: 200 });
+  }
+
+  // الشات الخاص بس: جروب أو قناة = صمت تام، قبل حتى حجز التحديث في الداتابيز. الاستثناء شات الأدمن (adminRoute).
+  if (!isPrivateUpdate(update) && !isAdminUpdate(update, adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID")))) {
     return new Response("OK", { status: 200 });
   }
 

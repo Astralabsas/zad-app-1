@@ -9012,5 +9012,13 @@
   "@traitCardSource": {"placeholders": {"source": {"type": "String"}}},
   "traitCardFrom": "{source} · {date}",
   "@traitCardFrom": {"placeholders": {"source": {"type": "String"}, "date": {"type": "String"}}},
-  "navMenu": "القائمة"
+  "navMenu": "القائمة",
+  "supportAgentLine": "موظف الدعم: {body}",
+  "@supportAgentLine": {"placeholders": {"body": {"type": "String"}}},
+  "supportLiveStarted": "حوّلتك لموظف دعم. اكتب رسالتك هنا وهتوصله، ورده هيظهر هنا.",
+  "supportLiveFailed": "مقدرتش أحولك دلوقتي — جرّب تاني كمان شوية.",
+  "supportLiveSendFailed": "رسالتك ماوصلتش — ابعتها تاني.",
+  "supportLiveNow": "بتتكلم دلوقتي مع موظف دعم",
+  "supportLiveEnd": "إنهاء المحادثة",
+  "supportLiveAsk": "موظف دلوقتي"
 }

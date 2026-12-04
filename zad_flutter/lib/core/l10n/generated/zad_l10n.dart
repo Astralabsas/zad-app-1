@@ -17567,6 +17567,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'القائمة'**
   String get navMenu;
+
+  /// No description provided for @supportAgentLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف الدعم: {body}'**
+  String supportAgentLine(String body);
+
+  /// No description provided for @supportLiveStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّلتك لموظف دعم. اكتب رسالتك هنا وهتوصله، ورده هيظهر هنا.'**
+  String get supportLiveStarted;
+
+  /// No description provided for @supportLiveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أحولك دلوقتي — جرّب تاني كمان شوية.'**
+  String get supportLiveFailed;
+
+  /// No description provided for @supportLiveSendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك ماوصلتش — ابعتها تاني.'**
+  String get supportLiveSendFailed;
+
+  /// No description provided for @supportLiveNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتكلم دلوقتي مع موظف دعم'**
+  String get supportLiveNow;
+
+  /// No description provided for @supportLiveEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء المحادثة'**
+  String get supportLiveEnd;
+
+  /// No description provided for @supportLiveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف دلوقتي'**
+  String get supportLiveAsk;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
