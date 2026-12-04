@@ -965,7 +965,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String metricsDays(int days) {
-    return '$days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11211,6 +11219,19 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get metricsToPayday => 'لين الراتب';
+
+  @override
+  String metricsDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get commonNotNow => 'مو الحين';

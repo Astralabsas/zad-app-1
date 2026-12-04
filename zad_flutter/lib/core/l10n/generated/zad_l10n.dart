@@ -1753,7 +1753,7 @@ abstract class ZadL10n {
   /// No description provided for @metricsDays.
   ///
   /// In ar, this message translates to:
-  /// **'{days} يوم'**
+  /// **'{days, plural, =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}'**
   String metricsDays(int days);
 
   /// No description provided for @commonNotNow.

@@ -184,15 +184,12 @@ class ZadTopHeader extends StatelessWidget {
                                 // «الرئيسية» read «الـ...» (emulator, 15/11).
                                 Opacity(
                                   opacity: p,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: Text(
-                                      title,
-                                      maxLines: 1,
-                                      style: style.copyWith(
-                                        color: kShellTextPrimary,
-                                      ),
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: style.copyWith(
+                                      color: kShellTextPrimary,
                                     ),
                                   ),
                                 ),
@@ -201,6 +198,7 @@ class ZadTopHeader extends StatelessWidget {
                           },
                         ),
                       ),
+                      const SizedBox(width: 12),
                       if (kidsMode) ...<Widget>[
                         const SizedBox(width: 8),
                         _KidsPill(context.l10n.drawerKidsMode, fontSize: 11),
