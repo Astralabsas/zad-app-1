@@ -34,7 +34,11 @@ import 'package:zad/shared/orb/presentation/companion_orb.dart';
 /// it when the app comes back to the foreground.
 class CompanionMoments extends ConsumerStatefulWidget {
   /// Wraps [child].
-  const new({required this.child, super.key});
+  const new({required this.child, this.host, super.key});
+
+  /// A context under the app's Navigator, for the dialogs. Null when this
+  /// widget itself stands under it.
+  final BuildContext Function()? host;
 
   /// What the moments float over.
   final Widget child;
@@ -74,6 +78,8 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
     super.dispose();
   }
 
+  BuildContext get _host => widget.host?.call() ?? context;
+
   void _onStatus(CompanionStatus? s) {
     if (s == null || !mounted) return;
     final last = _lastXp;
@@ -88,7 +94,7 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
     if (_showing) return;
     final asleep = ref.read(companionProvider.notifier).asleep;
     if (asleep) {
-      unawaited(_stage(() => showCompanionWelcome(context, status: s)));
+      unawaited(_stage(() => showCompanionWelcome(_host, status: s)));
     } else {
       _celebrate(s);
     }
@@ -103,9 +109,7 @@ class _CompanionMomentsState extends ConsumerState<CompanionMoments> {
     if (key == _celebrated) return;
     _celebrated = key;
     unawaited(
-      _stage(
-        () => showCompanionCelebration(context, status: s, moment: moment),
-      ),
+      _stage(() => showCompanionCelebration(_host, status: s, moment: moment)),
     );
   }
 

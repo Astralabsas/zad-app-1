@@ -126,7 +126,8 @@ import { DEVICE_KEY_PLACE_HOURLY_LIMIT, type DeviceKeyCall, resolveDeviceKeyCall
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
 import { HOUSE_LEARNING_KIND, houseLearningForTask, houseLearningPush } from "./houseLearningPush.ts";
-import { familyPersonaBlock,familyPersonaEnabled, redactFamilyForPersona } from "./familyPersona.ts";
+import { familyPersonaEnabled, redactFamilyForPersona } from "./familyPersona.ts";
+import { loadMemberTraitsBlock } from "./memberTraits.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
 import { type DialectCode, dialectPromptBlock, dialectReminder } from "../_shared/dialect.ts";
 import { memoryPhraseStore, proactiveTitle } from "./proactiveTemplates.ts";
@@ -2498,6 +2499,7 @@ async function handleAgentTurnInLane(
   const sharedHistoryEarly = loadSharedHistory(sb, userId);
   const snap = await buildSnapshot(sb, userId);
   turnClock.lap("snapshot");
+  const memberTraitsEarly = loadMemberTraitsBlock(sb, userId, snap?.family, body.source);
   // النبرة (٥.١): اللي العميل قاله عن نفسه في الرسالة دي فوق نبرة الأرقام.
   snap.tone = toneWithMessage(snap.tone, message);
   // ٥.٨ (٣): «عايز أشتري جاكيت» بتتحفظ نية، وعرض الصبح بيدوّر لها. بقواعد ثابتة، من غير أداة ولا سطر برومبت.
@@ -2699,6 +2701,7 @@ async function handleAgentTurnInLane(
     // «صلحت الحنفية» ⇒ «مين السباك؟ أحفظه في الفنيين؟» (homeEmergency.ts، الموجة ٣).
     technician: technicianFollowUp(message, snap?.trusted_technicians, history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? ""))),
     skills: skillsBlock(learnedSkills),
+    member_traits: await memberTraitsEarly,
     // صفحة «المساعدة والدعم» بقت بتكلم العقل نفسه (كانت موديل لوحده من غير حساب العميل).
     support: body.surface === "support"
       ? "\n=== صفحة المساعدة والدعم ===\nالعميل بيكلمك من صفحة المساعدة والدعم. ساعده يحل مشكلته خطوة بخطوة بأسامي الشاشات اللي في التطبيق، " +
@@ -3455,7 +3458,7 @@ export function groqSystemFor(snap: any, dialectHintText?: string): string {
     city: snap?.customer?.city,
     region: snap?.customer?.dialect_region,
   });
-  return buildGroqSystemPrompt(snap, dialectPromptBlock(profile.dialect, profile.region) + childToneBlock(snap) + familyPersonaBlock(snap, (k) => Deno.env.get(k)), dialectReminder(profile.dialect, profile.region));
+  return buildGroqSystemPrompt(snap, dialectPromptBlock(profile.dialect, profile.region) + childToneBlock(snap), dialectReminder(profile.dialect, profile.region));
 }
 
 /**
@@ -3546,7 +3549,7 @@ export function buildChatSystemPrompt(snap: any, voiceMode = false, offered?: Re
     city: snap?.customer?.city,
     region: snap?.customer?.dialect_region,
   });
-  return `${dialectPromptBlock(profile.dialect, profile.region)}${childToneBlock(snap)}${familyPersonaBlock(snap, (k) => Deno.env.get(k))}
+  return `${dialectPromptBlock(profile.dialect, profile.region)}${childToneBlock(snap)}
 
 أنت "${assistant.nameAr}" — واحد من البيت: فاهم أهله وفلوسهم ومطبخهم ودواهم، وبيكلّمهم زي صاحب قريب مش زي برنامج.
 

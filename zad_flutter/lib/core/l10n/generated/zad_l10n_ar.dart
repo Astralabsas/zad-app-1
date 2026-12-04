@@ -10467,6 +10467,16 @@ class ZadL10nAr extends ZadL10n {
   String get loadFailedBody => 'اتأكد من النت وجرّب تاني.';
 
   @override
+  String get traitPromptTitle => 'تحب مسؤول العيلة يشوف سماتك؟';
+
+  @override
+  String get traitPromptBody =>
+      'زاد بيستنتج حاجات من بياناتك إنت، ومحدش غيرك شايفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تسيبها خاصة. وتغيّر رأيك من صفحتك في العيلة.';
+
+  @override
+  String get traitPromptKeep => 'خليها خاصة';
+
+  @override
   String get traitCardTitle => 'السمات';
 
   @override
@@ -15478,6 +15488,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get loadFailedBody => 'تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get traitPromptTitle => 'تبي مسؤول العيلة يشوف سماتك؟';
+
+  @override
+  String get traitPromptBody =>
+      'زاد يستنتج أشياء من بياناتك أنت، وما أحد غيرك يشوفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تخليها خاصة. وتغيّر رأيك من صفحتك في العيلة.';
+
+  @override
+  String get traitPromptKeep => 'خلها خاصة';
 
   @override
   String get traitCardPrivate =>

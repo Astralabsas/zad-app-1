@@ -1,4 +1,5 @@
-// v2-3: بيرسونا العيلة. خلف ZAD_FAMILY_PERSONA (مقفول افتراضياً: مفيش بلوك ومفيش تغيير في اللقطة = صفر توكن).
+// v2-3: بيرسونا العيلة اتقفلت للأبد (قرار المالك ٤/١٢): مفيش بلوك برومبت، ومفيش فلاج بيفتحه.
+// ZAD_FAMILY_PERSONA فاضل لحاجة واحدة بس: تشديد اللقطة (redactFamilyForPersona).
 // خصوصية البيت (م٧.٩، قرار المالك ٢٧/١١): كل فرد يشوف مصروفاته وأهدافه بالتفصيل، والباقي يشوف
 // إجمالي ميزانية البيت بس. المشاركة الصريحة (zad_family_shares) بتتعرض من أدواتها (familyAccess.visibleSpenders)، مش من اللقطة.
 
@@ -30,22 +31,4 @@ export function redactFamilyForPersona<T extends FamilySnap | null | undefined>(
     out.tasbiha = (family.tasbiha as Array<{ own?: boolean }>).filter((t) => t.own === true);
   }
   return out as T;
-}
-
-/** "" لو الفلاج مقفول، أو مفيش عيلة، أو الحساب طفل (له بلوكه)، أو العيلة فرد واحد. */
-export function familyPersonaBlock(
-  snap: { family?: FamilySnap | null } | null | undefined,
-  get: (k: string) => string | undefined,
-): string {
-  if (!familyPersonaEnabled(get)) return "";
-  const fam = snap?.family;
-  if (!fam || !fam.mine || (fam.members ?? []).length < 2) return "";
-  if ((fam.mine as { role?: string }).role === "child") return "";
-  return "\n=== بيرسونا العيلة ===\n"
-    + "إنت واحد من البيت. اتكلم عن «احنا» و«البيت» في الحاجات المشتركة، وعن العميل باسمه في حاجته هو.\n"
-    + "- مصروفات العميل وأهدافه (family.mine): بالتفصيل.\n"
-    + "- أي فرد تاني: الاسم والدور بس. ماتقولش رصيده ولا مصروفه ولا هدفه ولا بنوده، ولا تقارن بينه وبين حد.\n"
-    + "- من أرقام البيت قول إجمالي ميزانية البيت والمهام والأهداف المشتركة بس.\n"
-    + "- تفاصيل فرد تاني بتتقال لو هو شاركها صراحة (من نتيجة أداة العيلة بس)؛ غير كده اعتذر بلطف.\n"
-    + "=== نهاية ===\n";
 }

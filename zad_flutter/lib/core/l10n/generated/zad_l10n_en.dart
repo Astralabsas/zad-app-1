@@ -10639,6 +10639,16 @@ class ZadL10nEn extends ZadL10n {
   String get loadFailedBody => 'Check your connection and try again.';
 
   @override
+  String get traitPromptTitle => 'Let the family admin see your traits?';
+
+  @override
+  String get traitPromptBody =>
+      'Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.';
+
+  @override
+  String get traitPromptKeep => 'Keep private';
+
+  @override
   String get traitCardTitle => 'Traits';
 
   @override

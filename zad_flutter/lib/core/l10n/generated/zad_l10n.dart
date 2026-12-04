@@ -17400,6 +17400,24 @@ abstract class ZadL10n {
   /// **'اتأكد من النت وجرّب تاني.'**
   String get loadFailedBody;
 
+  /// No description provided for @traitPromptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب مسؤول العيلة يشوف سماتك؟'**
+  String get traitPromptTitle;
+
+  /// No description provided for @traitPromptBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيستنتج حاجات من بياناتك إنت، ومحدش غيرك شايفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تسيبها خاصة. وتغيّر رأيك من صفحتك في العيلة.'**
+  String get traitPromptBody;
+
+  /// No description provided for @traitPromptKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'خليها خاصة'**
+  String get traitPromptKeep;
+
   /// No description provided for @traitCardTitle.
   ///
   /// In ar, this message translates to:
