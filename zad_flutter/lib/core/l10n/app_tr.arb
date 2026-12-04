@@ -3108,5 +3108,8 @@
   "glCall": "Ara",
   "glCheckedOnThem": "Durumuna baktım",
   "glNoOneSharedWithMe": "Kimse ölçümlerini seninle paylaşmadı.",
-  "glChildTracking": "Çocuğum için şeker takibi"
+  "glChildTracking": "Çocuğum için şeker takibi",
+  "glAteQuestion": "Yemek yedin mi?",
+  "glAteQuestionBody": "Öğün dozu kaydettin ama sonrasında yemek kaydı yok. Yemek yemezsen şeker düşebilir. Yediysen “Yemek yedim”e dokun.",
+  "glChannelChecks": "Şeker takibi hatırlatmaları"
 }

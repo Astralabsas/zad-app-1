@@ -51,6 +51,10 @@ class GlucoseController extends Notifier<GlucoseView> {
     if (raw != null) state = GlucoseView(data: GlucoseData.fromJson(raw));
   }
 
+  Future<void> _syncMealCheck() => ref
+      .read(glucoseNotifierProvider)
+      .mealCheck(pendingMealCheck(state.data), _now, ref.read(zadL10nProvider));
+
   /// Reads the server again.
   Future<void> refresh() async {
     try {
@@ -130,6 +134,7 @@ class GlucoseController extends Notifier<GlucoseView> {
       if (confirmedDuplicate) 'confirm_duplicate': true,
     });
     _fromCache();
+    await _syncMealCheck();
   }
 
   /// «أكلت».
@@ -139,6 +144,7 @@ class GlucoseController extends Notifier<GlucoseView> {
       'eaten_at': _now.toUtc().toIso8601String(),
     });
     _fromCache();
+    await _syncMealCheck();
   }
 
   /// Removes a reading entered by mistake.
@@ -153,6 +159,7 @@ class GlucoseController extends Notifier<GlucoseView> {
   Future<void> deleteDose(String id) async {
     await _repo.queue('health.dose_deleted', <String, dynamic>{'item_id': id});
     _fromCache();
+    await _syncMealCheck();
   }
 }
 

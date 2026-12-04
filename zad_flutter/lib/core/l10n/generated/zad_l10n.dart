@@ -18763,6 +18763,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'متابعة السكر لابني'**
   String get glChildTracking;
+
+  /// E50: Did you eat?
+  ///
+  /// In ar, this message translates to:
+  /// **'أكلت؟'**
+  String get glAteQuestion;
+
+  /// E50: You recorded a meal-time dose and no meal after it. Without food, sugar can drop
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت جرعة قبل الأكل ومفيش أكل متسجل بعدها. من غير أكل ممكن السكر يهبط. لو أكلت دوس «أكلت».'**
+  String get glAteQuestionBody;
+
+  /// E50: Glucose tracking reminders
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات متابعة السكر'**
+  String get glChannelChecks;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

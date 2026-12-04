@@ -11441,4 +11441,14 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get glChildTracking => 'Çocuğum için şeker takibi';
+
+  @override
+  String get glAteQuestion => 'Yemek yedin mi?';
+
+  @override
+  String get glAteQuestionBody =>
+      'Öğün dozu kaydettin ama sonrasında yemek kaydı yok. Yemek yemezsen şeker düşebilir. Yediysen “Yemek yedim”e dokun.';
+
+  @override
+  String get glChannelChecks => 'Şeker takibi hatırlatmaları';
 }

@@ -102,6 +102,52 @@ void main() {
     );
   });
 
+  group('«did you eat?»', () {
+    final at = DateTime(2026, 12, 4, 13);
+    InsulinDose dose(InsulinKind kind) =>
+        InsulinDose(id: 'd', kind: kind, units: 4, at: at);
+
+    test('after a meal-time dose with no meal logged', () {
+      expect(
+        mealCheckAt(dose(InsulinKind.meal), _mine, const <DateTime>[]),
+        at.add(const Duration(minutes: 45)),
+      );
+    });
+
+    test('never for long-acting', () {
+      expect(
+        mealCheckAt(dose(InsulinKind.long), _mine, const <DateTime>[]),
+        isNull,
+      );
+      expect(
+        pendingMealCheck(
+          GlucoseData(
+            settings: _mine,
+            doses: <InsulinDose>[dose(InsulinKind.long)],
+          ),
+        ),
+        isNull,
+      );
+    });
+
+    test('not when a meal is logged, nor without the patient delay', () {
+      expect(
+        mealCheckAt(dose(InsulinKind.meal), _mine, <DateTime>[
+          at.add(const Duration(minutes: 10)),
+        ]),
+        isNull,
+      );
+      expect(
+        mealCheckAt(
+          dose(InsulinKind.meal),
+          const GlucoseSettings(enabled: true),
+          const <DateTime>[],
+        ),
+        isNull,
+      );
+    });
+  });
+
   test('the open pen has a last day', () {
     final r = InsulinRegimen(
       id: 'r',

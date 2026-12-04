@@ -9359,5 +9359,11 @@
   "glNoOneSharedWithMe": "محدش شاركك قياساته.",
   "@glNoOneSharedWithMe": {"description": "E50: Nobody has shared their readings with you."},
   "glChildTracking": "متابعة السكر لابني",
-  "@glChildTracking": {"description": "E50: Glucose tracking for my child"}
+  "@glChildTracking": {"description": "E50: Glucose tracking for my child"},
+  "glAteQuestion": "أكلت؟",
+  "@glAteQuestion": {"description": "E50: Did you eat?"},
+  "glAteQuestionBody": "سجّلت جرعة قبل الأكل ومفيش أكل متسجل بعدها. من غير أكل ممكن السكر يهبط. لو أكلت دوس «أكلت».",
+  "@glAteQuestionBody": {"description": "E50: You recorded a meal-time dose and no meal after it. Without food, sugar can drop"},
+  "glChannelChecks": "تذكيرات متابعة السكر",
+  "@glChannelChecks": {"description": "E50: Glucose tracking reminders"}
 }

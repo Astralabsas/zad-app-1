@@ -137,6 +137,8 @@ class GlucoseScreen extends ConsumerWidget {
                 _Notice(text: l.glChooseUnit)
               else if (!settings.alertsReady)
                 _Notice(text: l.glAlertOff),
+              if (mealQuestionDue(data, DateTime.now()))
+                _Notice(text: '${l.glAteQuestion} ${l.glAteQuestionBody}'),
               for (final r in data.regimens)
                 if (r.penExpiresOn != null &&
                     DateTime.now().isAfter(r.penExpiresOn!))

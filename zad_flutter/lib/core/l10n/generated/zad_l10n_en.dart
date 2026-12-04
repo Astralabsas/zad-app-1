@@ -11488,4 +11488,14 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get glChildTracking => 'Glucose tracking for my child';
+
+  @override
+  String get glAteQuestion => 'Did you eat?';
+
+  @override
+  String get glAteQuestionBody =>
+      'You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.';
+
+  @override
+  String get glChannelChecks => 'Glucose tracking reminders';
 }

@@ -11303,6 +11303,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get glChildTracking => 'متابعة السكر لابني';
+
+  @override
+  String get glAteQuestion => 'أكلت؟';
+
+  @override
+  String get glAteQuestionBody =>
+      'سجّلت جرعة قبل الأكل ومفيش أكل متسجل بعدها. من غير أكل ممكن السكر يهبط. لو أكلت دوس «أكلت».';
+
+  @override
+  String get glChannelChecks => 'تذكيرات متابعة السكر';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16649,4 +16659,8 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get glMeasureAgain => 'قس مرة ثانية';
+
+  @override
+  String get glAteQuestionBody =>
+      'سجّلت جرعة قبل الأكل وما فيه أكل مسجل بعدها. بدون أكل ممكن ينزل السكر. إذا أكلت اضغط «أكلت».';
 }

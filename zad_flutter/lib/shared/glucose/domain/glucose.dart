@@ -488,3 +488,23 @@ DateTime? mealCheckAt(
   if (meals.any((m) => !m.isBefore(from))) return null;
   return dose.at.add(Duration(minutes: minutes));
 }
+
+/// The newest meal-time dose's «أكلت؟» moment, or null when there is none to
+/// ask. Long-acting doses are never looked at.
+DateTime? pendingMealCheck(GlucoseData data) {
+  final dose = data.doses
+      .where((d) => d.kind == InsulinKind.meal)
+      .fold<InsulinDose?>(
+        null,
+        (a, b) => a == null || b.at.isAfter(a.at) ? b : a,
+      );
+  return dose == null ? null : mealCheckAt(dose, data.settings, data.meals);
+}
+
+/// Whether the screen asks it now: due, and not older than four hours.
+bool mealQuestionDue(GlucoseData data, DateTime now) {
+  final at = pendingMealCheck(data);
+  return at != null &&
+      !now.isBefore(at) &&
+      now.difference(at) < const Duration(hours: 4);
+}

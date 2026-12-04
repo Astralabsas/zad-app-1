@@ -45,6 +45,12 @@ class _Notifier extends GlucoseNotifier {
   new();
   final List<String> bodies = <String>[];
 
+  final List<DateTime?> checks = <DateTime?>[];
+
+  @override
+  Future<void> mealCheck(DateTime? at, DateTime now, ZadL10n l) async =>
+      checks.add(at);
+
   @override
   Future<void> danger(
     GlucoseReading reading,

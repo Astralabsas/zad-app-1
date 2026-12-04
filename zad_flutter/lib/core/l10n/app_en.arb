@@ -4523,5 +4523,8 @@
   "glCall": "Call",
   "glCheckedOnThem": "I checked on them",
   "glNoOneSharedWithMe": "Nobody has shared their readings with you.",
-  "glChildTracking": "Glucose tracking for my child"
+  "glChildTracking": "Glucose tracking for my child",
+  "glAteQuestion": "Did you eat?",
+  "glAteQuestionBody": "You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.",
+  "glChannelChecks": "Glucose tracking reminders"
 }
