@@ -26,6 +26,7 @@ import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/settings/domain/account_settings.dart';
@@ -234,6 +235,32 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
   }, skip: !shoot);
+
+  testWidgets('360dp: المعاملات scans a receipt from beside its title', (
+    tester,
+  ) async {
+    await _phone(tester);
+    CameraMode? opened;
+    final camera = ZadScreens.showCameraScreen;
+    ZadScreens.showCameraScreen = (_, mode) async => opened = mode;
+    addTearDown(() => ZadScreens.showCameraScreen = camera);
+    await tester.pumpWidget(
+      _app(const TransactionsScreen(), [
+        transactionsControllerProvider.overrideWith(
+          () => _Txns(const <ZadTransaction>[]),
+        ),
+        localStoreProvider.overrideWithValue(store),
+        supabaseClientProvider.overrideWithValue(quietSupabase),
+      ]),
+    );
+    await tester.pump(const Duration(milliseconds: 900));
+    // Only «سجّل عملية» floats; the camera is part of the page.
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+    await tester.tap(find.byIcon(ZadIcons.scan));
+    expect(opened, CameraMode.receipt);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('360dp: فلوسي has no camera of its own; pushed, it keeps one', (
     tester,

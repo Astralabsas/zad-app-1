@@ -306,9 +306,13 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     appBar: AppBar(
       backgroundColor: ZadColors.surface,
       titleSpacing: 0,
-      // AppBar's title is softWrap:false and one line by default; the title
-      // wraps here, so the toolbar is taller to hold both lines.
-      toolbarHeight: 72,
+      // AppBar gives its title softWrap:false and an ellipsis, and the
+      // ellipsis alone keeps a Text on one line: both texts name their own
+      // lines, and the toolbar is tall enough for two of each.
+      // AppBar scales its title up to 1.34 with the user's text size.
+      toolbarHeight: MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: 1.34)
+          .scale(88),
       title: Row(
         children: <Widget>[
           const _AgentBadge(size: 40, filled: false),
@@ -320,6 +324,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                 Text(
                   'مساعدة استخدام التطبيق',
                   softWrap: true,
+                  maxLines: 2,
                   style: ZadType.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
                     color: ZadColors.ink,
@@ -327,6 +332,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                 ),
                 Text(
                   'أسئلة عامة — مش وصل لحسابك الشخصي',
+                  softWrap: true,
+                  maxLines: 2,
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ],

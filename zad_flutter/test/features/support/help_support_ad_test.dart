@@ -3,6 +3,7 @@
 // there is none.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -57,6 +58,33 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets('360dp: the title and its line wrap instead of being cut', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await ask(tester, 'تمام');
+    for (final text in <String>[
+      'مساعدة استخدام التطبيق',
+      'أسئلة عامة — مش وصل لحسابك الشخصي',
+    ]) {
+      final paragraph = tester.renderObject<RenderParagraph>(find.text(text));
+      final line = paragraph.getFullHeightForCaret(
+        const TextPosition(offset: 0),
+      );
+      expect(paragraph.size.height, greaterThan(line * 1.5), reason: text);
+      expect(
+        tester.getRect(find.text(text)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+        reason: text,
+      );
+    }
+    await leave(tester);
+  });
 
   testWidgets('the assistant answer carries one inline ad', (tester) async {
     await ask(tester, 'دوس على الزرار الأخضر');
