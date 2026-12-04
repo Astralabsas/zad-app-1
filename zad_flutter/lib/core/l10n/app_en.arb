@@ -1825,6 +1825,15 @@
   "sortGameUp": "Up",
   "sortGameDown": "Down",
   "sortGameTile": "Seed of level {value}",
+  "sortGameStage": "Stage {stage}",
+  "@sortGameStage": {
+    "description": "Sort game: the stage (1 to 4) the board is in, harder as seeds grow.",
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
   "starGameTitle": "Catch the Stars",
   "starGameHint": "Drag {name} left and right to catch the stars",
   "starGameOver": "The stars got away",

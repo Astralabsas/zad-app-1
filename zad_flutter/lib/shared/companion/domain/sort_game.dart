@@ -58,6 +58,32 @@ class SortGame {
   /// The highest level on the board.
   int get top => grid.expand<int>((r) => r).fold<int>(0, math.max);
 
+  /// The top level from which each stage starts: stage 2 at level 4 (a 16
+  /// seed), stage 3 at level 5 (32), stage 4 at level 6 (64).
+  static const List<int> stageTops = <int>[4, 5, 6];
+
+  /// Stages there are.
+  static const int stages = 4;
+
+  /// The stage (1 to [stages]) of a board whose top level is [top]: harder as
+  /// the seeds grow.
+  static int stageOf(int top) {
+    var s = 1;
+    for (final t in stageTops) {
+      if (top >= t) s++;
+    }
+    return s;
+  }
+
+  /// The stage of this board.
+  int get stage => stageOf(top);
+
+  /// Below this draw a new seed is level 1, from it level 2. Stage 1 is the
+  /// old 85% (15% level 2); each later stage makes level 2 rarer: 10%, 6%,
+  /// 3%. Only the comparison changes, so the same seed and moves still give
+  /// the same board in every stage.
+  static const List<double> levelOneBelow = <double>[0.85, 0.90, 0.94, 0.97];
+
   /// What level [level] is worth.
   static int valueOf(int level) => level <= 0 ? 0 : 1 << level;
 
@@ -143,6 +169,7 @@ class SortGame {
     ];
     if (free.isEmpty) return;
     final (r, c) = free[_rng.nextInt(free.length)];
-    grid[r][c] = _rng.nextDouble() < 0.85 ? 1 : 2;
+    // One draw per spawn, whatever the stage: the daily board stays the same.
+    grid[r][c] = _rng.nextDouble() < levelOneBelow[stage - 1] ? 1 : 2;
   }
 }

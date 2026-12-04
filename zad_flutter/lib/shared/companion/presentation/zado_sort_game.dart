@@ -10,6 +10,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_celebration.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -53,6 +54,8 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
   late GameRound _round = GameRound(ref.read, ZadGame.zadoSort);
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   bool _daily = false;
+  // The stage the player has seen; a rise plays the celebration once.
+  int _stage = 1;
   bool _over = false;
   bool _newBest = false;
   int _bestBefore = 0;
@@ -69,6 +72,7 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
     // The daily puzzle is the first board of the market day.
     _daily = widget.rng == null && stats.day != today;
     _game = _daily ? SortGame.daily(today) : SortGame(rng: widget.rng);
+    _stage = _game.stage;
   }
 
   @override
@@ -89,6 +93,10 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
           ref.read(gameStatsProvider(ZadGame.zadoSort.id)).best > _bestBefore;
       setState(() => _over = true);
     } else {
+      if (_game.stage > _stage) {
+        _stage = _game.stage;
+        celebrate(context);
+      }
       setState(() {});
       _frame.value++;
     }
@@ -100,6 +108,7 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
     setState(() {
       _round = GameRound(ref.read, ZadGame.zadoSort);
       _game = SortGame();
+      _stage = _game.stage;
       _daily = false;
       _over = false;
       _newBest = false;
@@ -138,15 +147,27 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
                     best: math.max(stats.best, _over ? 0 : _bestBefore),
                     frame: _frame,
                     scoreKey: const ValueKey<String>('sort-score'),
-                    extra: _daily
-                        ? () => Text(
+                    extra: () => Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: ZadSpacing.md,
+                      children: <Widget>[
+                        if (_daily)
+                          Text(
                             l.sortGameDaily,
                             key: const ValueKey<String>('sort-daily'),
                             style: ZadType.titleSmall.copyWith(
                               color: ZadColors.mustardOchre,
                             ),
-                          )
-                        : null,
+                          ),
+                        Text(
+                          l.sortGameStage(_game.stage),
+                          key: const ValueKey<String>('sort-stage'),
+                          style: ZadType.titleSmall.copyWith(
+                            color: ZadColors.mustardOchre,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   Text(
                     l.sortGameHint,

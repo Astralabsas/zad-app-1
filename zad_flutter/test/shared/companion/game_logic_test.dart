@@ -105,6 +105,74 @@ void main() {
       };
       expect(boards.length, greaterThan(1));
     });
+
+    test('the stage follows the top seed: 2 at 16, 3 at 32, 4 at 64', () {
+      expect(SortGame.stageOf(1), 1);
+      expect(SortGame.stageOf(3), 1);
+      expect(SortGame.stageOf(4), 2);
+      expect(SortGame.stageOf(5), 3);
+      expect(SortGame.stageOf(6), 4);
+      expect(SortGame.stageOf(9), SortGame.stages);
+      final g = SortGame(rng: math.Random(1));
+      for (final row in g.grid) {
+        row.fillRange(0, 4, 0);
+      }
+      g.grid[0][0] = 5;
+      expect(g.stage, 3);
+    });
+
+    test('a level-2 seed is 15, 10, 6 and 3 per cent of spawns by stage', () {
+      expect(SortGame.levelOneBelow.map((v) => ((1 - v) * 100).round()), <int>[
+        15,
+        10,
+        6,
+        3,
+      ]);
+    });
+
+    test('stage 1 plays the same board as before the stages', () {
+      // Recorded with the game before the stages, same draws: a daily board
+      // must not change under the players.
+      final g = SortGame.daily('2026-12-04');
+      const pattern = <SortMove>[
+        SortMove.left,
+        SortMove.up,
+        SortMove.right,
+        SortMove.down,
+      ];
+      var i = 0;
+      while (g.moves < 11) {
+        expect(g.stage, 1);
+        g.move(pattern[i++ % 4]);
+      }
+      expect(g.grid.map((r) => r.join()).join('/'), '0001/0000/0002/1331');
+      expect(g.score, 36);
+    });
+
+    test('the same seed and moves give the same board in every stage', () {
+      String board(SortGame g) => g.grid.map((r) => r.join()).join('/');
+      for (final make in <SortGame Function()>[
+        () => SortGame.daily('2026-12-04'),
+        () => SortGame(rng: math.Random(3)),
+      ]) {
+        final a = make();
+        final b = make();
+        final pickA = math.Random(7);
+        final pickB = math.Random(7);
+        var deepest = 1;
+        for (var step = 0; step < 400 && !a.over; step++) {
+          final ma = SortMove.values[pickA.nextInt(4)];
+          final mb = SortMove.values[pickB.nextInt(4)];
+          expect(ma, mb);
+          expect(a.move(ma), b.move(mb));
+          expect(board(a), board(b));
+          expect(a.stage, b.stage);
+          deepest = math.max(deepest, a.stage);
+        }
+        // The walk went through the harder stages, not only stage 1.
+        expect(deepest, greaterThan(1));
+      }
+    });
   });
 
   group('BallRun', () {

@@ -5279,6 +5279,11 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String sortGameStage(int stage) {
+    return 'Stage $stage';
+  }
+
+  @override
   String get starGameTitle => 'Catch the Stars';
 
   @override

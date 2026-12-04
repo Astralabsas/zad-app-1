@@ -9020,6 +9020,12 @@ abstract class ZadL10n {
   /// **'بذرة بمستوى {value}'**
   String sortGameTile(int value);
 
+  /// Sort game: the stage (1 to 4) the board is in, harder as seeds grow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحلة {stage}'**
+  String sortGameStage(int stage);
+
   /// Star game: title.
   ///
   /// In ar, this message translates to:

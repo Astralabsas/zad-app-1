@@ -4478,6 +4478,15 @@
       }
     }
   },
+  "sortGameStage": "مرحلة {stage}",
+  "@sortGameStage": {
+    "description": "Sort game: the stage (1 to 4) the board is in, harder as seeds grow.",
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
   "starGameTitle": "اصطاد النجوم",
   "@starGameTitle": {
     "description": "Star game: title."
