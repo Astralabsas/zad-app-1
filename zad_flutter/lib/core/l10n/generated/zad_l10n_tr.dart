@@ -10972,4 +10972,46 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get custodyFailed => 'İşlem tamamlanmadı. Tekrar dene.';
+
+  @override
+  String get custodyDelegate => 'Sorumluluğu diğer eve devret';
+
+  @override
+  String get custodyDelegateUntil => 'Hangi günün sonuna kadar?';
+
+  @override
+  String custodyDelegatedOurs(String date) {
+    return '$date gününün sonuna kadar sorumluluk bizim evde';
+  }
+
+  @override
+  String custodyDelegatedTheirs(String date) {
+    return '$date gününün sonuna kadar sorumluluk diğer evde';
+  }
+
+  @override
+  String custodyDelegationWaiting(String date) {
+    return 'Diğer evin kabulü bekleniyor ($date sonuna kadar)';
+  }
+
+  @override
+  String custodyDelegationAsk(String child, String date) {
+    return 'Diğer ev, $date sonuna kadar $child için sorumluluğu almanızı istiyor';
+  }
+
+  @override
+  String get custodyDelegationAccept => 'Devralıyorum';
+
+  @override
+  String get custodyDelegationDecline => 'Devralmıyorum';
+
+  @override
+  String get custodyDelegationEnd => 'Devri bitir';
+
+  @override
+  String get custodyDelegationWithdraw => 'Teklifi geri çek';
+
+  @override
+  String get custodyDelegateNotYours =>
+      'Yalnızca şu an sorumlu olan ev devredebilir.';
 }

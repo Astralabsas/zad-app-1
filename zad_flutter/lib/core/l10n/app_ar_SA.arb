@@ -1573,5 +1573,16 @@
   "custodySend": "أرسل الاقتراح",
   "custodyStale": "الاقتراح تغيّر. شوف آخر نسخة.",
   "custodyChildExists": "الطفل هذا له جدول من قبل.",
-  "custodyFailed": "ما تمت. جربوا مرة ثانية."
+  "custodyFailed": "ما تمت. جربوا مرة ثانية.",
+  "custodyDelegate": "فوّض البيت الثاني مؤقتاً",
+  "custodyDelegateUntil": "التفويض لآخر أي يوم؟",
+  "custodyDelegatedOurs": "المسؤولية مفوّضة لبيتنا لآخر {date}",
+  "custodyDelegatedTheirs": "المسؤولية مفوّضة للبيت الثاني لآخر {date}",
+  "custodyDelegationWaiting": "بانتظار قبول البيت الثاني للتفويض لآخر {date}",
+  "custodyDelegationAsk": "البيت الثاني يبي يفوّضكم بمسؤولية {child} لآخر {date}",
+  "custodyDelegationAccept": "أقبل التفويض",
+  "custodyDelegationDecline": "أرفض التفويض",
+  "custodyDelegationEnd": "أنهِ التفويض",
+  "custodyDelegationWithdraw": "اسحب التفويض",
+  "custodyDelegateNotYours": "التفويض من البيت المسؤول الحين بس."
 }

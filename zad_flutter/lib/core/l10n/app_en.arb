@@ -4387,5 +4387,16 @@
   "custodySend": "Send the proposal",
   "custodyStale": "The proposal changed. Look at the latest one.",
   "custodyChildExists": "This child already has a schedule.",
-  "custodyFailed": "That didn't go through. Try again."
+  "custodyFailed": "That didn't go through. Try again.",
+  "custodyDelegate": "Hand responsibility to the other home",
+  "custodyDelegateUntil": "Until the end of which day?",
+  "custodyDelegatedOurs": "Delegated to our home to the end of {date}",
+  "custodyDelegatedTheirs": "Delegated to the other home to the end of {date}",
+  "custodyDelegationWaiting": "Waiting for the other home to accept, to the end of {date}",
+  "custodyDelegationAsk": "The other home asks you to be responsible for {child} to the end of {date}",
+  "custodyDelegationAccept": "Take it on",
+  "custodyDelegationDecline": "Turn it down",
+  "custodyDelegationEnd": "End the delegation",
+  "custodyDelegationWithdraw": "Withdraw the offer",
+  "custodyDelegateNotYours": "Only the home responsible right now can delegate."
 }

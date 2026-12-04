@@ -17947,6 +17947,72 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتمّتش. جرّبوا تاني.'**
   String get custodyFailed;
+
+  /// No description provided for @custodyDelegate.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوّض البيت التاني مؤقتاً'**
+  String get custodyDelegate;
+
+  /// No description provided for @custodyDelegateUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفويض لآخر أنهي يوم؟'**
+  String get custodyDelegateUntil;
+
+  /// No description provided for @custodyDelegatedOurs.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسؤولية متفوّضة لبيتنا لآخر {date}'**
+  String custodyDelegatedOurs(String date);
+
+  /// No description provided for @custodyDelegatedTheirs.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسؤولية متفوّضة للبيت التاني لآخر {date}'**
+  String custodyDelegatedTheirs(String date);
+
+  /// No description provided for @custodyDelegationWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستني البيت التاني يقبل التفويض لآخر {date}'**
+  String custodyDelegationWaiting(String date);
+
+  /// No description provided for @custodyDelegationAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت التاني عايز يفوّضكم بمسؤولية {child} لآخر {date}'**
+  String custodyDelegationAsk(String child, String date);
+
+  /// No description provided for @custodyDelegationAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقبل التفويض'**
+  String get custodyDelegationAccept;
+
+  /// No description provided for @custodyDelegationDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرفض التفويض'**
+  String get custodyDelegationDecline;
+
+  /// No description provided for @custodyDelegationEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهِ التفويض'**
+  String get custodyDelegationEnd;
+
+  /// No description provided for @custodyDelegationWithdraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب التفويض'**
+  String get custodyDelegationWithdraw;
+
+  /// No description provided for @custodyDelegateNotYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفويض من البيت المسؤول دلوقتي بس.'**
+  String get custodyDelegateNotYours;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
