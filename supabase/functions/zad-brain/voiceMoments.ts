@@ -31,6 +31,7 @@ import { budgetComfortable } from "./householdLoad.ts";
 import { familyTime, type FamilyTime, isWeekendEve, weekendOuting, type WeekendOuting } from "./familyTime.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { claimColdStartAsk, loadColdStartAsked, releaseColdStartAsk } from "./coldStartAsk.ts";
 import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newcomerFacts, newcomerQuestion, type NewcomerMed, type NewcomerQuestion } from "./newcomer.ts";
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
@@ -214,6 +215,32 @@ export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
   // E29 (20261203020000): نداء طوارئ محدش أكده.
   "urgent_sos_unacked",
 ]);
+
+/**
+ * E31-د (20261203190000): العاجل بس بيتعمل منه نسخة لصاحي لو المستلم نايم وموافق من قبل. المستلم الأصلي لحظته زي ما
+ * هي. السيرفر (zad_urgent_relay) هو اللي بيقرر كل حاجة.
+ */
+export const URGENT_RELAY_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed", "urgent_child_appointment_unconfirmed", "urgent_sos_unacked",
+]);
+
+/** مابيرميش أبداً: فشل النسخة مايأخرش اللحظة الأصلية. */
+export async function relayIfAsleep(sb: SupabaseClient, row: VoiceMomentRow): Promise<void> {
+  if (!URGENT_RELAY_MOMENTS.has(row.moment) || row.facts?.relayed_from) return;
+  try {
+    const { error } = await sb.rpc("zad_urgent_relay", { p_moment: row.id });
+    if (error) console.warn(`[voice_moments] urgent relay failed for ${row.id}:`, error.message);
+  } catch (e) {
+    console.warn(`[voice_moments] urgent relay threw for ${row.id}:`, (e as Error)?.message);
+  }
+}
+
+/** النسخة بتقول إنها وصلت ليه: الأصلي نايم. */
+export function relayNote<T extends { text: string; speech?: string }>(composed: T, facts: Record<string, unknown> | null | undefined): T {
+  if (!facts?.relayed_from) return composed;
+  const note = `وصلك إنت كمان لأن ${str(facts.relayed_from_name, 40) || "فرد من العيلة"} نايم دلوقتي. `;
+  return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
+}
 
 /** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
 export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
@@ -1232,7 +1259,9 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   // E29: اتأكد بعدها، أو المستلم مابقاش مسموح له = مفيش إخطار. السيرفر هو المرجع (zad_urgent_still_relevant)؛
   // خطأ القراية بيترمي عشان المحاولة تتعاد، ومابيتبعتش من غير تأكيد.
   if (URGENT_MOMENTS.has(row.moment)) {
-    const { data, error } = await sb.rpc("zad_urgent_still_relevant", { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
+    // نسخة لصاحي (E31-د) ليها فحصها: الموافقة، وصلاحيته، والموقف الأصلي لسه مفتوح.
+    const check = row.facts?.relayed_from ? "zad_urgent_relay_relevant" : "zad_urgent_still_relevant";
+    const { data, error } = await sb.rpc(check, { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
     if (error) throw new Error(`urgent relevance read failed: ${error.message}`);
     return data === true;
   }
@@ -1395,6 +1424,7 @@ export async function processVoiceMoments(
         result.skipped++;
         continue;
       }
+      await relayIfAsleep(sb, row);
       // لحظة جت ورا لحظة تانية على طول: تستنى اللفة الجاية بدل ما تتقال ورا بعض.
       if (!NEVER_HELD_MOMENTS.has(row.moment)) {
         // المنسّق ٢ (_shared/outbound.ts): آخر حاجة طلعت للعميل من أي مصدر — مهمة من العقل أو
@@ -1481,6 +1511,23 @@ export async function processVoiceMoments(
         // تتحفظ: asked_this_morning في الشات ومنع التكرار في السؤال الجاي بيقروا منها.
         await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
       }
+      // سؤال يوم القبض (صباح الخير أو أول ٧٢ ساعة) بيتسجل قبل ما يتبعت؛ لو التسجيل فشل مايتبعتش.
+      let payDayClaimed = false;
+      if (row.facts?.daily_question_kind === "profile" && row.facts.daily_question_field === "pay_day" && !row.facts.cold_start_claimed) {
+        payDayClaimed = await claimColdStartAsk(sb, row.user_id, "pay_day", "moment");
+        if (!payDayClaimed && row.moment === NEWCOMER_MOMENT) {
+          await sb.from("zad_voice_moments").update({ status: "skipped", error: "pay day already asked" }).eq("id", row.id);
+          result.skipped++;
+          continue;
+        }
+        if (payDayClaimed) {
+          row.facts = { ...row.facts, cold_start_claimed: true };
+        } else {
+          const { daily_question: _q, daily_question_kind: _k, daily_question_field: _f, newcomer: _n, ...rest } = row.facts;
+          row.facts = rest;
+        }
+        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
+      }
       const voice = !TEXT_ONLY_MOMENTS.has(deliveryMoment);
       // قبل نداء الموديل: لو مفيش ولا قناة تقدر توصل اللحظة دي، مانصيغهاش ونرميها.
       if (deps.hasChannel) {
@@ -1498,6 +1545,9 @@ export async function processVoiceMoments(
             // تنبيه دوا مايضيعش: نص ثابت عام من غير موديل ولا اسم دوا.
             const g = genericDoseInApp(deliveryMoment, row.facts);
             await inAppFallback(deps, row, g.title, g.text);
+          }
+          if (payDayClaimed && !(deps.notifyInApp && TEMPLATE_MOMENTS.has(deliveryMoment))) {
+            await releaseColdStartAsk(sb, row.user_id, "pay_day");
           }
           await sb.from("zad_voice_moments").update({
             // `skipped` مش `failed`: مفيش حاجة تتعاد. نص الخطأ ثابت — zad_loop_guard بيدوّر على 'no channel%'.
@@ -1549,6 +1599,7 @@ export async function processVoiceMoments(
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
         composedBy = fixedText ? "template" : "fallback";
       }
+      composed = relayNote(composed, row.facts);
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };
@@ -1603,6 +1654,7 @@ export async function processVoiceMoments(
         delivery: { device, telegram, composed_by: composedBy, title: composed.title, text: composed.text.slice(0, 300), ...(voice ? { emotion } : {}) },
         error: delivered ? null : "no channel delivered",
       }).eq("id", row.id);
+      if (!delivered && !deps.notifyInApp && payDayClaimed) await releaseColdStartAsk(sb, row.user_id, "pay_day");
       if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
@@ -1742,9 +1794,13 @@ export async function morningFacts(
   const asked = await loadAskHistory(sb, userId);
   const nowMs = Date.now();
   // undefined = the read failed: ask nothing rather than ask what may be known.
+  // يوم القبض سؤال بداية: مرة واحدة للأبد من أي قناة (zad_cold_start_asks). قراية فشلت = اتسأل.
+  const coldAsked = await loadColdStartAsked(sb, userId);
+  const payDayAsked = !coldAsked || coldAsked.includes("pay_day");
   const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp
     ? null
-    : dailyQuestion(profile, local.date, (field) => mayAsk(profileAskKey(field), asked, nowMs));
+    : dailyQuestion(profile, local.date, (field) =>
+      !(field === "pay_day" && payDayAsked) && mayAsk(profileAskKey(field), asked, nowMs));
   // الملف كامل ⇒ الخانة فاضية لحاجة زاد لاحظها في حساباته (curiosity.ts). سؤال واحد في اليوم في الحالتين.
   // الملف كامل ⇒ سؤال عن مناسبة ناقصة والفضول بيتبادلوا يوم بيوم؛ اللي عنده حاجة ياخد اليوم لو التاني فاضي.
   const occasionAsk = profile === undefined || !asked || ask || gift || bigEvent || followUp || quiet
@@ -1990,6 +2046,8 @@ export async function newcomerAsk(
     ]);
     if (profile === undefined || meds === undefined || asked === undefined) return null;
     const history = await loadAskHistory(sb, userId);
+    const coldAsked = await loadColdStartAsked(sb, userId);
+    if (!coldAsked || coldAsked.includes("pay_day")) asked.add("newcomer:pay_day");
     return newcomerQuestion({
       profile,
       country: user?.country ?? null,

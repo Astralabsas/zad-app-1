@@ -18,6 +18,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/profile/presentation/urgent_relay_switch.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
@@ -867,6 +868,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                   unawaited(ref.read(sleepSyncProvider).setEnabled(enabled: v));
                 },
               ),
+              const UrgentRelaySwitch(),
               Divider(color: scheme.outlineVariant, height: 32),
               Text(
                 'صوت الإشعارات',

@@ -16443,7 +16443,7 @@ abstract class ZadL10n {
   /// No description provided for @familyLinksNote.
   ///
   /// In ar, this message translates to:
-  /// **'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.'**
+  /// **'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.'**
   String get familyLinksNote;
 
   /// No description provided for @familyLinksCreate.
@@ -16901,6 +16901,318 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.'**
   String pricesPrivateRefused(String item);
+
+  /// No description provided for @familyLinksMeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين يشوف أدويتي'**
+  String get familyLinksMeds;
+
+  /// No description provided for @familyLinksMedsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.'**
+  String get familyLinksMedsNote;
+
+  /// No description provided for @familyLinksMedsShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوية اتفتحتلك'**
+  String get familyLinksMedsShared;
+
+  /// No description provided for @familyLinksMedsFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String familyLinksMedsFrom(String name);
+
+  /// No description provided for @familyLinksMedsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية تتعرض لسه.'**
+  String get familyLinksMedsNone;
+
+  /// No description provided for @familyLinksMedsFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{name}'**
+  String familyLinksMedsFor(String name);
+
+  /// No description provided for @familyLinksSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من البيت التاني'**
+  String get familyLinksSomeone;
+
+  /// No description provided for @urgentRelayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نايم، بلّغ حد صاحي كمان بالعاجل'**
+  String get urgentRelayTitle;
+
+  /// No description provided for @urgentRelayNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.'**
+  String get urgentRelayNote;
+
+  /// No description provided for @urgentRelayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get urgentRelayFailed;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربيات'**
+  String get carsTitle;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت وكاوتش وبطارية وتأمين ورخصة، بالتاريخ وبالكيلومتر'**
+  String get carsHint;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'عربيات متسجلة: {count}'**
+  String carsStateCount(int count);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عربية'**
+  String get carAdd;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العربية'**
+  String get carName;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة العداد دلوقتي (كم)، اختياري'**
+  String get carOdometer;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العداد: {km} كم (يوم {date})'**
+  String carReading(int km, String date);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العداد: {km} كم'**
+  String carReadingNoDate(int km);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العداد مش متسجل'**
+  String get carReadingUnknown;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث العداد'**
+  String get carUpdateReading;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العربية'**
+  String get carDelete;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتتمسح «{name}» وكل بنودها.'**
+  String carDeleteConfirm(String name);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة بند'**
+  String get carAddTask;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيت المحرك'**
+  String get carTaskOil;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاوتش'**
+  String get carTaskTyres;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطارية'**
+  String get carTaskBattery;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'التأمين'**
+  String get carTaskInsurance;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرخصة'**
+  String get carTaskLicence;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل كام يوم، اختياري'**
+  String get carIntervalDays;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل كام كيلو، اختياري'**
+  String get carIntervalKm;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ آخر مرة (YYYY-MM-DD)، اختياري'**
+  String get carLastDate;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العداد وقت آخر مرة (كم)، اختياري'**
+  String get carLastKm;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الانتهاء (YYYY-MM-DD)'**
+  String get carDueDate;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعملت النهاردة'**
+  String get carDoneToday;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العداد دلوقتي (كم)، من غيره مفيش تنبيه كيلومتر'**
+  String get carDoneKm;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get carEdit;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get carSave;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get carCancel;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي يوم {date}'**
+  String carExpiresOn(String date);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى يوم {date}'**
+  String carExpiredOn(String date);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد يوم {date}'**
+  String carDueOn(String date);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'فات ميعاده يوم {date}'**
+  String carWasDueOn(String date);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {left} كم على {due} كم، حسب آخر قراءة سجلتها ({reading} كم)'**
+  String carKmLeft(int left, int due, int reading);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّى ميعاده ({due} كم)، حسب آخر قراءة سجلتها ({reading} كم)'**
+  String carKmOver(int due, int reading);
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه الكيلومتر محتاج العداد دلوقتي وعداد آخر مرة'**
+  String get carKmNeeds;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مش معروف، سجّل بياناته'**
+  String get carUnknown;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش، اتأكد من النت.'**
+  String get carSaveFailed;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'بند العربية مش معروف'**
+  String get guardReason_car_task_invalid;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية دي مش متسجلة عندك'**
+  String get guardReason_car_not_found;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'البند ده متسجل للعربية قبل كده'**
+  String get guardReason_car_task_exists;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحقل ده مش بتاع البند ده'**
+  String get guardReason_car_field_invalid;
+
+  /// Car maintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'العداد أو المسافة لازم رقم كيلومترات صحيح'**
+  String get guardReason_km_invalid;
 
   /// A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.
   ///

@@ -8529,7 +8529,7 @@
   "@familyChatSosAcked": {"placeholders": {"name": {"type": "String"}}},
   "familyChatSosAckFailed": "مقدرتش أسجّل التأكيد. جرّب تاني.",
   "familyLinksTitle": "بيوت مربوطة",
-  "familyLinksNote": "الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.",
+  "familyLinksNote": "الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.",
   "familyLinksCreate": "اعمل كود ربط",
   "familyLinksEnter": "عندي كود ربط",
   "familyLinksCodeLabel": "كود الربط",
@@ -8631,29 +8631,256 @@
   "adCardMore": "شاهد أكتر، خد أكتر",
   "pricesPrivateRefused": "سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.",
   "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
-  "weekdayShort": "{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}",
-  "@weekdayShort": {
-    "description": "A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.",
+  "familyLinksMeds": "مين يشوف أدويتي",
+  "familyLinksMedsNote": "محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.",
+  "familyLinksMedsShared": "أدوية اتفتحتلك",
+  "familyLinksMedsFrom": "من {name}",
+  "@familyLinksMedsFrom": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksMedsNone": "مفيش أدوية تتعرض لسه.",
+  "familyLinksMedsFor": "لـ{name}",
+  "@familyLinksMedsFor": {"placeholders": {"name": {"type": "String"}}},
+  "familyLinksSomeone": "حد من البيت التاني",
+  "urgentRelayTitle": "لو نايم، بلّغ حد صاحي كمان بالعاجل",
+  "urgentRelayNote": "العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.",
+  "urgentRelayFailed": "ماتحفظش. جرّب تاني.",
+  "carsTitle": "العربيات",
+  "@carsTitle": {
+    "description": "Car maintenance."
+  },
+  "carsHint": "زيت وكاوتش وبطارية وتأمين ورخصة، بالتاريخ وبالكيلومتر",
+  "@carsHint": {
+    "description": "Car maintenance."
+  },
+  "carsStateCount": "عربيات متسجلة: {count}",
+  "@carsStateCount": {
+    "description": "Car maintenance.",
     "placeholders": {
-      "day": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "carAdd": "إضافة عربية",
+  "@carAdd": {
+    "description": "Car maintenance."
+  },
+  "carName": "اسم العربية",
+  "@carName": {
+    "description": "Car maintenance."
+  },
+  "carOdometer": "قراءة العداد دلوقتي (كم)، اختياري",
+  "@carOdometer": {
+    "description": "Car maintenance."
+  },
+  "carReading": "العداد: {km} كم (يوم {date})",
+  "@carReading": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "km": {
+        "type": "int"
+      },
+      "date": {
         "type": "String"
       }
     }
   },
+  "carReadingNoDate": "العداد: {km} كم",
+  "@carReadingNoDate": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "carReadingUnknown": "العداد مش متسجل",
+  "@carReadingUnknown": {
+    "description": "Car maintenance."
+  },
+  "carUpdateReading": "تحديث العداد",
+  "@carUpdateReading": {
+    "description": "Car maintenance."
+  },
+  "carDelete": "حذف العربية",
+  "@carDelete": {
+    "description": "Car maintenance."
+  },
+  "carDeleteConfirm": "هتتمسح «{name}» وكل بنودها.",
+  "@carDeleteConfirm": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "carAddTask": "إضافة بند",
+  "@carAddTask": {
+    "description": "Car maintenance."
+  },
+  "carTaskOil": "زيت المحرك",
+  "@carTaskOil": {
+    "description": "Car maintenance."
+  },
+  "carTaskTyres": "الكاوتش",
+  "@carTaskTyres": {
+    "description": "Car maintenance."
+  },
+  "carTaskBattery": "البطارية",
+  "@carTaskBattery": {
+    "description": "Car maintenance."
+  },
+  "carTaskInsurance": "التأمين",
+  "@carTaskInsurance": {
+    "description": "Car maintenance."
+  },
+  "carTaskLicence": "الرخصة",
+  "@carTaskLicence": {
+    "description": "Car maintenance."
+  },
+  "carIntervalDays": "كل كام يوم، اختياري",
+  "@carIntervalDays": {
+    "description": "Car maintenance."
+  },
+  "carIntervalKm": "كل كام كيلو، اختياري",
+  "@carIntervalKm": {
+    "description": "Car maintenance."
+  },
+  "carLastDate": "تاريخ آخر مرة (YYYY-MM-DD)، اختياري",
+  "@carLastDate": {
+    "description": "Car maintenance."
+  },
+  "carLastKm": "العداد وقت آخر مرة (كم)، اختياري",
+  "@carLastKm": {
+    "description": "Car maintenance."
+  },
+  "carDueDate": "تاريخ الانتهاء (YYYY-MM-DD)",
+  "@carDueDate": {
+    "description": "Car maintenance."
+  },
+  "carDoneToday": "اتعملت النهاردة",
+  "@carDoneToday": {
+    "description": "Car maintenance."
+  },
+  "carDoneKm": "العداد دلوقتي (كم)، من غيره مفيش تنبيه كيلومتر",
+  "@carDoneKm": {
+    "description": "Car maintenance."
+  },
+  "carEdit": "تعديل",
+  "@carEdit": {
+    "description": "Car maintenance."
+  },
+  "carSave": "حفظ",
+  "@carSave": {
+    "description": "Car maintenance."
+  },
+  "carCancel": "إلغاء",
+  "@carCancel": {
+    "description": "Car maintenance."
+  },
+  "carExpiresOn": "ينتهي يوم {date}",
+  "@carExpiresOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carExpiredOn": "انتهى يوم {date}",
+  "@carExpiredOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carDueOn": "الميعاد يوم {date}",
+  "@carDueOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carWasDueOn": "فات ميعاده يوم {date}",
+  "@carWasDueOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carKmLeft": "فاضل {left} كم على {due} كم، حسب آخر قراءة سجلتها ({reading} كم)",
+  "@carKmLeft": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      },
+      "reading": {
+        "type": "int"
+      }
+    }
+  },
+  "carKmOver": "عدّى ميعاده ({due} كم)، حسب آخر قراءة سجلتها ({reading} كم)",
+  "@carKmOver": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "due": {
+        "type": "int"
+      },
+      "reading": {
+        "type": "int"
+      }
+    }
+  },
+  "carKmNeeds": "تنبيه الكيلومتر محتاج العداد دلوقتي وعداد آخر مرة",
+  "@carKmNeeds": {
+    "description": "Car maintenance."
+  },
+  "carUnknown": "لسه مش معروف، سجّل بياناته",
+  "@carUnknown": {
+    "description": "Car maintenance."
+  },
+  "carSaveFailed": "ماتحفظش، اتأكد من النت.",
+  "@carSaveFailed": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_task_invalid": "بند العربية مش معروف",
+  "@guardReason_car_task_invalid": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_not_found": "العربية دي مش متسجلة عندك",
+  "@guardReason_car_not_found": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_task_exists": "البند ده متسجل للعربية قبل كده",
+  "@guardReason_car_task_exists": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_field_invalid": "الحقل ده مش بتاع البند ده",
+  "@guardReason_car_field_invalid": {
+    "description": "Car maintenance."
+  },
+  "guardReason_km_invalid": "العداد أو المسافة لازم رقم كيلومترات صحيح",
+  "@guardReason_km_invalid": {
+    "description": "Car maintenance."
+  },
+  "weekdayShort": "{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}",
+  "@weekdayShort": {"description": "A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.", "placeholders": {"day": {"type": "String"}}},
   "schoolLoadFailed": "ماقدرتش أحمّل جدول المدرسة",
-  "@schoolLoadFailed": {
-    "description": "School timetable card: the week could not be read (not a save failure)."
-  },
+  "@schoolLoadFailed": {"description": "School timetable card: the week could not be read (not a save failure)."},
   "commonRetry": "جرّب تاني",
-  "@commonRetry": {
-    "description": "Button: read again after a failed load."
-  },
+  "@commonRetry": {"description": "Button: read again after a failed load."},
   "loadFailedTitle": "ماقدرتش أحمّل",
-  "@loadFailedTitle": {
-    "description": "A screen whose read failed or timed out."
-  },
+  "@loadFailedTitle": {"description": "A screen whose read failed or timed out."},
   "loadFailedBody": "اتأكد من النت وجرّب تاني.",
-  "@loadFailedBody": {
-    "description": "Under loadFailedTitle."
-  }
+  "@loadFailedBody": {"description": "Under loadFailedTitle."}
 }

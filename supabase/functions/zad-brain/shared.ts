@@ -48,6 +48,7 @@ export function agentTaskNotice(kind: string | null | undefined): { title: strin
     med_followup: "زاد بيتابع معاك الدوا",
     bill_reminder: "زاد بيفكّرك بفاتورة قربت",
     warranty_reminder: "زاد بيفكّرك بضمان قرب ينتهي",
+    car_reminder: "زاد بيفكّرك بالعربية",
     listener_gap_alert: "زاد لاحظ إن إشعارات البنك وقفت",
     goal_review: "زاد بيتابع هدفك",
     store_arrival: "زاد لاحظ إنك جنب محل",
@@ -1032,7 +1033,7 @@ const PACING_PRIORITY: Record<string, number> = {
   listener_gap_alert: 0,
   spending_ahead: 1, bill_reminder: 1,
   predicted_shortage: 2, restock_link: 2, habit_budget: 2,
-  warranty_reminder: 3, spend_forecast: 3, home_weekly_digest: 3, goal_review: 3,
+  car_reminder: 2, warranty_reminder: 3, spend_forecast: 3, home_weekly_digest: 3, goal_review: 3,
   // مراجعة الذاكرة الشهرية (ZAD_PLAN ٥.٣) بعد اللي يهم البيت؛ الرفيق آخر حاجة: لو المبادرتين اتاخدوا بحاجة
   // تهم البيت، النداء يستنى بكرة (ZAD_PLAN ٥.٥).
   memory_check: 3,

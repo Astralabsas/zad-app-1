@@ -13,6 +13,7 @@ import {
   quietWindowOf, responsiveHourDecision,
 } from "./shared.ts";
 import { type KindOutcome, LEARN_WINDOW_DAYS, learnedPriority, learnedQuietUntil, outcomesByKind, type Stance, stanceOf } from "./outcomeLearning.ts";
+import { deliverCarReminder } from "./carReminder.ts";
 import { deliverPetCall } from "./petCall.ts";
 import { deliverRestockLink } from "./restockLink.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
@@ -222,6 +223,23 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
         if (await park(task, cap.until, "daily_cap")) postponed++;
         continue;
       }
+    }
+    // تذكير العربية (carReminder.ts): رسالة من اللي العميل كتبه، من غير موديل.
+    if (task.kind === "car_reminder") {
+      try {
+        if (await deliverCarReminder(sb, task, {
+          pushDevice: (uid, title, text, data) => pushToDevice(sb, uid, title, text, data),
+          pushTelegram: (uid, title, text, taskId) => pushToTelegram(uid, title, text, fetch, taskId, false, "car_reminder"),
+        }) === "sent") {
+          processed++;
+          (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });
+        }
+      } catch (e) {
+        console.error("[car_reminder] failed for task", task.id, e);
+        await sb.from("agent_tasks").update({ status: "failed", result: String(e), updated_at: new Date().toISOString() }).eq("id", task.id);
+        failed++;
+      }
+      continue;
     }
     // الرفيق بينادي باسمه (petCall.ts): رسالة ثابتة، من غير موديل، وبتتلغي لو اتأكل في النص.
     if (task.kind === "pet_call") {

@@ -9866,7 +9866,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get familyLinksNote =>
-      'الربط مابيفتحش أي بيانات: ولا بيتكم بيشوف حاجة من بيتهم، ولا هم من بيتكم.';
+      'الربط لوحده مابيفتحش أي بيانات. أدويتك مايشوفهاش غير اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'اعمل كود ربط';
@@ -10156,6 +10156,190 @@ class ZadL10nAr extends ZadL10n {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.';
   }
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'محدش هيشوف غير اللي تفتحله بإيدك. بيشوف الاسم والجرعة والمواعيد بس، ولا مخزونك ولا صرفك. والدوا الخاص بيفضل خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية اتفتحتلك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'مفيش أدوية تتعرض لسه.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'حد من البيت التاني';
+
+  @override
+  String get urgentRelayTitle => 'لو نايم، بلّغ حد صاحي كمان بالعاجل';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get carsTitle => 'العربيات';
+
+  @override
+  String get carsHint =>
+      'زيت وكاوتش وبطارية وتأمين ورخصة، بالتاريخ وبالكيلومتر';
+
+  @override
+  String carsStateCount(int count) {
+    return 'عربيات متسجلة: $count';
+  }
+
+  @override
+  String get carAdd => 'إضافة عربية';
+
+  @override
+  String get carName => 'اسم العربية';
+
+  @override
+  String get carOdometer => 'قراءة العداد دلوقتي (كم)، اختياري';
+
+  @override
+  String carReading(int km, String date) {
+    return 'العداد: $km كم (يوم $date)';
+  }
+
+  @override
+  String carReadingNoDate(int km) {
+    return 'العداد: $km كم';
+  }
+
+  @override
+  String get carReadingUnknown => 'العداد مش متسجل';
+
+  @override
+  String get carUpdateReading => 'تحديث العداد';
+
+  @override
+  String get carDelete => 'حذف العربية';
+
+  @override
+  String carDeleteConfirm(String name) {
+    return 'هتتمسح «$name» وكل بنودها.';
+  }
+
+  @override
+  String get carAddTask => 'إضافة بند';
+
+  @override
+  String get carTaskOil => 'زيت المحرك';
+
+  @override
+  String get carTaskTyres => 'الكاوتش';
+
+  @override
+  String get carTaskBattery => 'البطارية';
+
+  @override
+  String get carTaskInsurance => 'التأمين';
+
+  @override
+  String get carTaskLicence => 'الرخصة';
+
+  @override
+  String get carIntervalDays => 'كل كام يوم، اختياري';
+
+  @override
+  String get carIntervalKm => 'كل كام كيلو، اختياري';
+
+  @override
+  String get carLastDate => 'تاريخ آخر مرة (YYYY-MM-DD)، اختياري';
+
+  @override
+  String get carLastKm => 'العداد وقت آخر مرة (كم)، اختياري';
+
+  @override
+  String get carDueDate => 'تاريخ الانتهاء (YYYY-MM-DD)';
+
+  @override
+  String get carDoneToday => 'اتعملت النهاردة';
+
+  @override
+  String get carDoneKm => 'العداد دلوقتي (كم)، من غيره مفيش تنبيه كيلومتر';
+
+  @override
+  String get carEdit => 'تعديل';
+
+  @override
+  String get carSave => 'حفظ';
+
+  @override
+  String get carCancel => 'إلغاء';
+
+  @override
+  String carExpiresOn(String date) {
+    return 'ينتهي يوم $date';
+  }
+
+  @override
+  String carExpiredOn(String date) {
+    return 'انتهى يوم $date';
+  }
+
+  @override
+  String carDueOn(String date) {
+    return 'الميعاد يوم $date';
+  }
+
+  @override
+  String carWasDueOn(String date) {
+    return 'فات ميعاده يوم $date';
+  }
+
+  @override
+  String carKmLeft(int left, int due, int reading) {
+    return 'فاضل $left كم على $due كم، حسب آخر قراءة سجلتها ($reading كم)';
+  }
+
+  @override
+  String carKmOver(int due, int reading) {
+    return 'عدّى ميعاده ($due كم)، حسب آخر قراءة سجلتها ($reading كم)';
+  }
+
+  @override
+  String get carKmNeeds => 'تنبيه الكيلومتر محتاج العداد دلوقتي وعداد آخر مرة';
+
+  @override
+  String get carUnknown => 'لسه مش معروف، سجّل بياناته';
+
+  @override
+  String get carSaveFailed => 'ماتحفظش، اتأكد من النت.';
+
+  @override
+  String get guardReason_car_task_invalid => 'بند العربية مش معروف';
+
+  @override
+  String get guardReason_car_not_found => 'العربية دي مش متسجلة عندك';
+
+  @override
+  String get guardReason_car_task_exists => 'البند ده متسجل للعربية قبل كده';
+
+  @override
+  String get guardReason_car_field_invalid => 'الحقل ده مش بتاع البند ده';
+
+  @override
+  String get guardReason_km_invalid =>
+      'العداد أو المسافة لازم رقم كيلومترات صحيح';
 
   @override
   String weekdayShort(String day) {
@@ -14608,7 +14792,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLinksNote =>
-      'الربط ما يفتح أي بيانات: لا بيتكم يشوف شي من بيتهم، ولا هم من بيتكم.';
+      'الربط لحاله ما يفتح أي بيانات. أدويتك ما يشوفها إلا اللي تختاره باسمه.';
 
   @override
   String get familyLinksCreate => 'سوّ كود ربط';
@@ -14817,6 +15001,140 @@ class ZadL10nArSa extends ZadL10nAr {
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» ما انشارك: أسعار الأدوية ومنتجات الصحة خاصة، وما تنعرض لأحد.';
   }
+
+  @override
+  String get familyLinksMeds => 'مين يشوف أدويتي';
+
+  @override
+  String get familyLinksMedsNote =>
+      'ما يشوف أحد إلا اللي تفتح له بنفسك. يشوف الاسم والجرعة والمواعيد بس، لا مخزونك ولا صرفك. والدواء الخاص يبقى خاص.';
+
+  @override
+  String get familyLinksMedsShared => 'أدوية انفتحت لك';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'ما فيه أدوية للعرض للحين.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'أحد من البيت الثاني';
+
+  @override
+  String get urgentRelayTitle => 'إذا كنت نايم، بلّغ أحد صاحي بالعاجل بعد';
+
+  @override
+  String get urgentRelayNote =>
+      'العاجل بس (جرعة أو موعد بدون تأكيد، ونداء طوارئ). يوصلك زي ما هو، ونسخة لفرد صاحي من العائلة مسموح له يعرف.';
+
+  @override
+  String get urgentRelayFailed => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get carsTitle => 'السيارات';
+
+  @override
+  String get carsHint =>
+      'زيت وكفرات وبطارية وتأمين واستمارة، بالتاريخ وبالكيلومتر';
+
+  @override
+  String carsStateCount(int count) {
+    return 'سيارات مسجّلة: $count';
+  }
+
+  @override
+  String get carAdd => 'إضافة سيارة';
+
+  @override
+  String get carName => 'اسم السيارة';
+
+  @override
+  String get carOdometer => 'قراءة العداد الحين (كم)، اختياري';
+
+  @override
+  String get carReadingUnknown => 'العداد غير مسجّل';
+
+  @override
+  String get carDelete => 'حذف السيارة';
+
+  @override
+  String carDeleteConfirm(String name) {
+    return 'بتنحذف «$name» وكل بنودها.';
+  }
+
+  @override
+  String get carTaskOil => 'زيت المكينة';
+
+  @override
+  String get carTaskTyres => 'الكفرات';
+
+  @override
+  String get carTaskLicence => 'الاستمارة';
+
+  @override
+  String get carIntervalDays => 'كل كم يوم، اختياري';
+
+  @override
+  String get carIntervalKm => 'كل كم كيلو، اختياري';
+
+  @override
+  String get carDoneToday => 'تمت اليوم';
+
+  @override
+  String get carDoneKm => 'العداد الحين (كم)، بدونه ما فيه تنبيه كيلومتر';
+
+  @override
+  String carDueOn(String date) {
+    return 'الموعد يوم $date';
+  }
+
+  @override
+  String carWasDueOn(String date) {
+    return 'فات موعده يوم $date';
+  }
+
+  @override
+  String carKmLeft(int left, int due, int reading) {
+    return 'باقي $left كم على $due كم، حسب آخر قراءة سجّلتها ($reading كم)';
+  }
+
+  @override
+  String carKmOver(int due, int reading) {
+    return 'تعدّى موعده ($due كم)، حسب آخر قراءة سجّلتها ($reading كم)';
+  }
+
+  @override
+  String get carKmNeeds => 'تنبيه الكيلومتر يحتاج العداد الحالي وعداد آخر مرة';
+
+  @override
+  String get carUnknown => 'غير معروف للحين، سجّل بياناته';
+
+  @override
+  String get carSaveFailed => 'ما انحفظ، تأكد من النت.';
+
+  @override
+  String get guardReason_car_task_invalid => 'بند السيارة غير معروف';
+
+  @override
+  String get guardReason_car_not_found => 'هالسيارة غير مسجّلة عندك';
+
+  @override
+  String get guardReason_car_task_exists => 'هالبند مسجّل للسيارة من قبل';
+
+  @override
+  String get guardReason_car_field_invalid => 'هالحقل ما يخص هالبند';
+
+  @override
+  String get guardReason_km_invalid =>
+      'العداد أو المسافة لازم رقم كيلومترات صحيح';
 
   @override
   String weekdayShort(String day) {
