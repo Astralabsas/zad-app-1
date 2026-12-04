@@ -2,6 +2,7 @@
 // Task 16.4's tests #11/#12 don't need a live server or a live database to verify.
 
 import { planMessages } from "../_shared/or/attentionBudget.ts";
+import { confidenceOf, importanceOfPriority, interruptCostOf, speakDecision } from "../_shared/or/speakDecision.ts";
 import { learnedPriority, type Stance } from "./outcomeLearning.ts";
 import { CROWD_MIN_HOMES, homesIn, medianOf, withoutOutliers } from "./crowdFloor.ts";
 
@@ -1141,23 +1142,48 @@ export function capPostponeUntil(
  * السقف) دايماً "send" ومابتاخدش خانة. ملحوظة: مهمة ممكن تتأجل بحارس تاني فمابتستعملش خانتها (v1).
  */
 export function attentionDecisions(
-  due: ReadonlyArray<{ id: string; kind: string | null; stance: Stance }>,
+  due: ReadonlyArray<{ id: string; kind: string | null; stance: Stance; outcome?: { sent: number; acted: number } | null }>,
   recent: ReadonlyArray<{ kind: string | null; at: string }>,
   timeZone: string,
   nowMs: number,
-): Map<string, "send" | "defer"> {
-  const budget = Math.max(0, PACING_DAILY_CAP - countedToday(recent, timeZone, nowMs));
-  const plan = planMessages(
-    due.map((t) => {
-      const k = (t.kind ?? "").trim();
-      return { id: t.id, value: 10 - learnedPriority(pacingPriority(k), t.stance), cost: 1, critical: isCapCritical(k) };
-    }),
-    budget,
-  );
-  const out = new Map<string, "send" | "defer">();
+  now: { quiet?: QuietWindow; hours?: readonly number[] | null } = {},
+): Map<string, "send" | "defer" | "silent"> {
+  const sentToday = countedToday(recent, timeZone, nowMs);
+  const budget = Math.max(0, PACING_DAILY_CAP - sentToday);
+  const hour = localHourIn(timeZone, nowMs);
+  const quiet = isQuietHourIn(hour, now.quiet ?? DEFAULT_QUIET);
+  const cost = interruptCostOf(sentToday, repliesAround(now.hours, hour));
+  const out = new Map<string, "send" | "defer" | "silent">();
+  const cands = [];
+  for (const t of due) {
+    const k = (t.kind ?? "").trim();
+    const critical = isCapCritical(k);
+    // E33 7.5: أقول ولا أسكت. البنك والصرف والفواتير (أولوية ٠–١) والحرج مستعجلين.
+    const say = speakDecision({
+      importance: importanceOfPriority(pacingPriority(k)),
+      confidence: confidenceOf(t.outcome),
+      interruptCost: cost,
+      urgent: critical || !isOptionalProactive(k),
+      quiet,
+    });
+    if (!say.speak) {
+      out.set(t.id, say.why === "low_value" ? "silent" : "defer");
+      continue;
+    }
+    cands.push({ id: t.id, value: 10 - learnedPriority(pacingPriority(k), t.stance), cost: 1, critical });
+  }
+  const plan = planMessages(cands, budget);
   for (const id of plan.send) out.set(id, "send");
   for (const id of plan.deferred) out.set(id, "defer");
   return out;
+}
+
+/** بيرد حوالين الساعة دي؟ داتا قليلة = آه (نفس حدود responsiveHourDecision). */
+function repliesAround(hours: readonly number[] | null | undefined, hour: number): boolean {
+  if (!hours || hours.length !== 24) return true;
+  if (hours.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0) < RESPONSIVE_MIN_EVENTS) return true;
+  const at = (h: number) => hours[((h % 24) + 24) % 24] || 0;
+  return at(hour - 1) + at(hour) + at(hour + 1) >= RESPONSIVE_HOUR_MIN;
 }
 
 // ── المنسّق ٤: التوزيع بدل التكويم (ZAD_PLAN ١.٤) ──
@@ -1259,6 +1285,7 @@ export function responsiveHourDecision(
 
 export type HoldCode =
   | "muted" | "learned_quiet" | "quiet_hours" | "reply_hour" | "pacing" | "daily_cap" | "busy_day" | "circumstance"
+  | "low_value"
   | "duplicate" | "expired" | "not_relevant" | "nothing_new" | "other";
 
 export const HOLD_REASON_AR: Record<HoldCode, string> = {
@@ -1270,6 +1297,7 @@ export const HOLD_REASON_AR: Record<HoldCode, string> = {
   daily_cap: "وصلت لعدد الرسايل بتاع اليوم",
   busy_day: "يومك كان مليان مواعيد",
   circumstance: "كنت مراعي ظرفك",
+  low_value: "ماكنتش متأكد إنها تستاهل أقاطعك",
   duplicate: "كنت قلتهالك قبلها بشوية",
   expired: "كلامها قدم قبل ما ألاقي وقت مناسب",
   not_relevant: "مابقتش تفرق (اتعملت أو اتغيرت)",

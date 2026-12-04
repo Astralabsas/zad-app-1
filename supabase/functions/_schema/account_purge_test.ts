@@ -39,6 +39,8 @@ const KEPT: Record<string, string> = {
   "zad_my_muted_staples.user_id": "view فوق zad_household_twin اللي بيتمسح cascade",
   "zad_my_traits.user_id": "view فوق zad_household_twin اللي بيتمسح cascade",
   "zad_my_muted_traits.user_id": "view فوق zad_household_twin اللي بيتمسح cascade",
+  "zad_my_all_traits.user_id": "view فوق zad_household_twin اللي بيتمسح cascade",
+  "zad_my_all_muted_traits.user_id": "view فوق zad_household_twin اللي بيتمسح cascade",
   "seasonal_events.created_by": "set null على الحي: مناسبة العيلة بتفضل",
   "sinking_funds.created_by": "set null على الحي: صندوق العيلة بيفضل",
   "zad_household_members.linked_user_id": "set null على الحي: الفرد صف في بيت حساب تاني",

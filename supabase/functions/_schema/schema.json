@@ -2094,6 +2094,9 @@
     "user_override",
     "wrong_times"
   ],
+  "zad_my_all_traits": ["id", "user_id", "trait", "key", "value", "evidence_count", "window_days", "last_seen", "confidence_pct", "verdict", "computed_at"],
+  "zad_my_all_muted_traits": ["id", "user_id", "trait", "key", "value", "muted_until"],
+  "zad_member_tastes": ["id", "item", "liked", "source", "subject_member_id", "subject_user_id", "updated_at", "user_id"],
   "zad_my_muted_staples": [
     "id",
     "user_id",

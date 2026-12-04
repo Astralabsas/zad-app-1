@@ -28,6 +28,7 @@ import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
 import 'package:zad/shared/family/data/member_traits_remote.dart';
+import 'package:zad/shared/family/presentation/member_tastes_card.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -338,6 +339,13 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               // The account's own traits: reachable without a family too.
               const SizedBox(height: ZadSpacing.md),
               const ZadCard(child: MemberTraitsCard(memberId: null)),
+              MemberTastesCard(
+                memberId: null,
+                wrap: (child) => Padding(
+                  padding: const EdgeInsets.only(top: ZadSpacing.md),
+                  child: ZadCard(child: child),
+                ),
+              ),
               const SizedBox(height: ZadSpacing.xxl),
             ],
           ),
@@ -782,6 +790,21 @@ class _TraitsCard extends StatelessWidget {
         v['name'] as String,
         '${_money((v['amount'] as num).toDouble())} ${currency ?? ''}'.trim(),
       ),
+      'spend_pattern' => switch (v['type']) {
+        'store' => l.twinSpendStore(
+          v['name'] as String,
+          (v['share_pct'] as num).toInt(),
+        ),
+        'small' => l.twinSpendSmall(
+          v['name'] as String,
+          '${_money((v['per_month'] as num).toDouble())} ${currency ?? ''}'
+              .trim(),
+        ),
+        _ => l.twinSpendDay(
+          _weekday(context, v),
+          (v['share_pct'] as num).toInt(),
+        ),
+      },
       _ => l.twinTransport(
         v['mode'] as String,
         (v['per_month'] as num).toInt(),
@@ -808,6 +831,7 @@ class _TraitsCard extends StatelessWidget {
       ),
       'season_rhythm' => l.twinEvidenceSeason(t.evidence),
       'commitment' => l.twinEvidenceCommitment(t.evidence),
+      'spend_pattern' => l.twinEvidenceSpend(t.evidence),
       _ => l.twinEvidenceTransport(t.evidence),
     };
     return l.twinWhy(

@@ -17,8 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
+import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/family/presentation/family_custody_card.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/recipes/application/chef_picks_providers.dart';
@@ -29,18 +32,27 @@ import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/member_scores_provider.dart';
+import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
+import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/scan/data/receipt_bank_door.dart';
+import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/seasons/season_wash.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
+import 'fake_custody_remote.dart';
+import 'fake_member_traits_remote.dart';
+import 'fake_receipt_bank_door.dart';
+import 'fake_receipt_scanner.dart';
 import 'shell_harness.dart';
 
 class _Family extends FamilyController {
@@ -150,6 +162,15 @@ Map<String, dynamic> _fakeRoster(DateTime now) => <String, dynamic>{
     },
   ],
 };
+
+/// The tour's custody view: this home manages one child with a hand-over
+/// offered to it.
+final Custody _fakeCustody = (
+  canManage: true,
+  links: <Named>[(id: 'l1', name: 'نور')],
+  myChildren: <Named>[],
+  children: <CustodyChild>[tourCustodyChild()],
+);
 
 InventoryItem _stock(String name, double qty) =>
     InventoryItem(id: name, userId: 'user-1', itemName: name, quantity: qty);
@@ -308,6 +329,23 @@ class ScreenTour {
 
   BuildContext get _shell => tester.element(find.byType(ZadShell).first);
 
+  /// The shell's element is the ref too (a ConsumerStatefulElement).
+  WidgetRef get _shellRef => _shell as WidgetRef;
+
+  /// A page of its own over the shell, the way the app's sheets sit on it.
+  Future<void> _pushPage(Widget page) => Navigator.of(_shell).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(ZadSpacing.md),
+            child: page,
+          ),
+        ),
+      ),
+    ),
+  );
+
   Future<void> _home() async {
     // The drawer is not a route: popping to the first route leaves it open.
     for (final element
@@ -397,6 +435,14 @@ class ScreenTour {
         tourChefOverride(harness),
         chefPicksProvider.overrideWithValue(const []),
         adsAllowedProvider.overrideWithValue(false),
+        custodyRemoteProvider.overrideWithValue(
+          FakeCustodyRemote(_fakeCustody),
+        ),
+        memberTraitsRemoteProvider.overrideWithValue(
+          FakeMemberTraitsRemote(tourOwnTraits()),
+        ),
+        receiptScannerProvider.overrideWithValue(FakeReceiptScanner()),
+        receiptBankDoorProvider.overrideWithValue(FakeReceiptBankDoor()),
       ],
     );
     final previous = FlutterError.onError;
@@ -507,6 +553,12 @@ class ScreenTour {
     await screen('brain_hub', () => ZadScreens.showBrainHub, pages: 4);
     await screen('memory', () => ZadScreens.showMemoryScreen);
     await screen('knowledge_map', () => ZadScreens.showKnowledgeMap);
+    // The memory page's own traits card, as a page of its own.
+    await _visit(
+      'what_zad_knows',
+      () => _pushPage(const ZadCard(child: MemberTraitsCard(memberId: null))),
+      pages: 1,
+    );
     await _visit('brain_family', () => ZadScreens.showBrainFamily(_shell));
     await screen('agent_log', () => ZadScreens.showAgentActionLog, pages: 1);
     await screen('brain_health', () => ZadScreens.showBrainHealth, pages: 1);
@@ -521,7 +573,16 @@ class ScreenTour {
     await screen('transactions', () => ZadScreens.worldScreen(ZadWorld.tx));
     await screen('subscriptions', () => ZadScreens.showSubscriptionsScreen);
     await screen('savings', () => ZadScreens.showFamilySavingsScreen);
+    await _visit(
+      'family_custody',
+      () => _pushPage(const FamilyCustodyCard()),
+    );
     await screen('statement', () => ZadScreens.showStatementImportScreen);
+    await _visit(
+      'receipt_scan',
+      () => ZadScreens.showReceiptScanSheet(_shell, _shellRef),
+      pages: 1,
+    );
     await screen(
       'add_transaction',
       () => ZadScreens.showAddTransactionSheet,

@@ -11045,4 +11045,60 @@ class ZadL10nTr extends ZadL10n {
   String cashLeftRecorded(String amount) {
     return 'Kaydedildi, $amount nakit kaldı';
   }
+
+  @override
+  String get heldReasonLowValue =>
+      'seni rahatsız etmeye değeceğinden emin değildim';
+
+  @override
+  String twinSpendStore(String name, int percent) {
+    return 'Market alışverişinin çoğu $name üzerinden (alışveriş günlerinin %$percent\'i)';
+  }
+
+  @override
+  String twinSpendSmall(String name, String amount) {
+    return '$name için küçük ödemeler birikiyor: ayda yaklaşık $amount';
+  }
+
+  @override
+  String twinSpendDay(String day, int percent) {
+    return '$day günü harcama yükseliyor: günlük harcamaların %$percent\'i';
+  }
+
+  @override
+  String twinEvidenceSpend(int count) {
+    return 'bu harcama $count günde kaydedildi';
+  }
+
+  @override
+  String get tasteTitle => 'Sevilen ve sevilmeyen yemekler';
+
+  @override
+  String get tasteBody =>
+      'Yalnızca yemek önerilerinde, isimsiz kullanılır. Hiçbir yemek yasaklanmaz.';
+
+  @override
+  String get tasteEmpty => 'Henüz bir şey kaydedilmedi.';
+
+  @override
+  String get tasteFailed => 'Yemek tercihleri şu anda okunamadı.';
+
+  @override
+  String tasteLikes(String item) {
+    return 'Seviyor: $item';
+  }
+
+  @override
+  String tasteDislikes(String item) {
+    return 'Damak tadına uymuyor: $item';
+  }
+
+  @override
+  String get tasteAddLike => 'Sevilen ekle';
+
+  @override
+  String get tasteAddDislike => 'Sevilmeyen ekle';
+
+  @override
+  String get tasteHint => 'Örneğin: bamya';
 }

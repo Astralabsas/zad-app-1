@@ -10921,6 +10921,61 @@ class ZadL10nAr extends ZadL10n {
   String cashLeftRecorded(String amount) {
     return 'اتسجّل، فاضل معاك $amount كاش';
   }
+
+  @override
+  String get heldReasonLowValue => 'ماكنتش متأكد إنها تستاهل أقاطعك';
+
+  @override
+  String twinSpendStore(String name, int percent) {
+    return 'أغلب مشتريات البقالة من $name ($percent٪ من أيام الشرا)';
+  }
+
+  @override
+  String twinSpendSmall(String name, String amount) {
+    return 'مبالغ صغيرة بتتكرر عند $name: حوالي $amount في الشهر';
+  }
+
+  @override
+  String twinSpendDay(String day, int percent) {
+    return 'الصرف بيعلى يوم $day: $percent٪ من المصاريف اليومية';
+  }
+
+  @override
+  String twinEvidenceSpend(int count) {
+    return 'اتسجل صرف في $count أيام';
+  }
+
+  @override
+  String get tasteTitle => 'الأكل: بيحب ومابيحبش';
+
+  @override
+  String get tasteBody =>
+      'بتتراعى في اقتراحات الأكل بس، من غير أسماء. مفيش أكل ممنوع.';
+
+  @override
+  String get tasteEmpty => 'لسه مفيش حاجة متسجلة.';
+
+  @override
+  String get tasteFailed => 'ماقدرتش أقرا الأذواق دلوقتي.';
+
+  @override
+  String tasteLikes(String item) {
+    return 'بيحب: $item';
+  }
+
+  @override
+  String tasteDislikes(String item) {
+    return 'مش على ذوقه: $item';
+  }
+
+  @override
+  String get tasteAddLike => 'ضيف أكلة محبوبة';
+
+  @override
+  String get tasteAddDislike => 'ضيف أكلة مش على الذوق';
+
+  @override
+  String get tasteHint => 'مثلاً: ملوخية';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16199,4 +16254,59 @@ class ZadL10nArSa extends ZadL10nAr {
   String cashLeftRecorded(String amount) {
     return 'انحفظ، باقي معك $amount كاش';
   }
+
+  @override
+  String get heldReasonLowValue => 'ما كنت متأكد إنها تستاهل أقاطعك';
+
+  @override
+  String twinSpendStore(String name, int percent) {
+    return 'أغلب مشتريات البقالة من $name ($percent٪ من أيام الشرا)';
+  }
+
+  @override
+  String twinSpendSmall(String name, String amount) {
+    return 'مبالغ صغيرة تتكرر عند $name: تقريباً $amount بالشهر';
+  }
+
+  @override
+  String twinSpendDay(String day, int percent) {
+    return 'الصرف يزيد يوم $day: $percent٪ من المصاريف اليومية';
+  }
+
+  @override
+  String twinEvidenceSpend(int count) {
+    return 'انسجل صرف في $count أيام';
+  }
+
+  @override
+  String get tasteTitle => 'الأكل: يحب وما يحب';
+
+  @override
+  String get tasteBody =>
+      'تنراعى في اقتراحات الأكل بس، بدون أسماء. ما فيه أكل ممنوع.';
+
+  @override
+  String get tasteEmpty => 'للحين ما فيه شي مسجل.';
+
+  @override
+  String get tasteFailed => 'ما قدرت أقرأ الأذواق الحين.';
+
+  @override
+  String tasteLikes(String item) {
+    return 'يحب: $item';
+  }
+
+  @override
+  String tasteDislikes(String item) {
+    return 'مو على ذوقه: $item';
+  }
+
+  @override
+  String get tasteAddLike => 'أضف أكلة محبوبة';
+
+  @override
+  String get tasteAddDislike => 'أضف أكلة مو على الذوق';
+
+  @override
+  String get tasteHint => 'مثلاً: ملوخية';
 }

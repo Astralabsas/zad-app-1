@@ -65,6 +65,7 @@ import {
 import { tavilyKeys, tavilyProbe, tavilySearchRotating } from "./tavily.ts";
 import { readSocialVideo, recipeAccountQuery, recipeTopicQuery, socialVideoHits, socialVideoPrompt, type SocialVideo } from "./socialRecipes.ts";
 import { instagramRecipeHits, PLATFORM_NAME, recipePlatform, youtubeRecipeHits, youtubeRecipeQuery } from "./socialRecipeSources.ts";
+import { loadHouseholdTastes, tastesPrompt } from "../_shared/householdTastes.ts";
 import { avoidNames, chefAngles, chefDeals, type ChefDeal, type ChefDealRow, chefExpiring, chefPantryLine, chefSecret, dealsBlock, dealsForMissing, dishKey, type ExpiringItem, expiringBlock, NO_REPEAT_DAYS, type PantryRow, pickSocialRecipes, recipeSource, type SocialRecipeRow, socialRecipesBlock, trendBlock, trendCacheKey, trendQuery, withoutRecent } from "./chefInputs.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { budgetUsage, dailyCap, encyclopediaFirstForLatest, groundingPlan, KEY_REST_MS, keyRefused, paidQuotaExhausted, takeSearchBudget, tavilyFirstWhileGroundingRests, withPaidGroundingFirst } from "./paidSearch.ts";
@@ -2569,6 +2570,8 @@ async function handle(req: Request): Promise<Response> {
           (dislikedNames.length > 0
             ? "العميل مالوش نفس في: " + dislikedNames.join("، ") + " — متقترحيهاش تاني إلا لو مفيش بديل حقيقي من المخزون.\n"
             : "") +
+          // E33 7.9: أذواق كل ناس البيت، من غير أسماء.
+          tastesPrompt(await loadHouseholdTastes(supabase as never, user_id)) +
           `عدد أفراد الأسرة: ${familySize} — خلي الكميات والوصف يناسبوا العدد ده، مش وجبة لفرد واحد لو الأسرة أكبر.\n` +
           availableBudgetLine +
           seasonLine +

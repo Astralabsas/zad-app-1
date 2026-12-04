@@ -18067,6 +18067,90 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اتسجّل، فاضل معاك {amount} كاش'**
   String cashLeftRecorded(String amount);
+
+  /// Guard: not worth an interruption.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماكنتش متأكد إنها تستاهل أقاطعك'**
+  String get heldReasonLowValue;
+
+  /// Spending fingerprint: usual grocery store.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلب مشتريات البقالة من {name} ({percent}٪ من أيام الشرا)'**
+  String twinSpendStore(String name, int percent);
+
+  /// Weak spot: repeated small payments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ صغيرة بتتكرر عند {name}: حوالي {amount} في الشهر'**
+  String twinSpendSmall(String name, String amount);
+
+  /// Weak spot: a heavy spending weekday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصرف بيعلى يوم {day}: {percent}٪ من المصاريف اليومية'**
+  String twinSpendDay(String day, int percent);
+
+  /// Evidence behind a spending fingerprint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل صرف في {count} أيام'**
+  String twinEvidenceSpend(int count);
+
+  /// Food tastes card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكل: بيحب ومابيحبش'**
+  String get tasteTitle;
+
+  /// Food tastes card explanation.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتراعى في اقتراحات الأكل بس، من غير أسماء. مفيش أكل ممنوع.'**
+  String get tasteBody;
+
+  /// No tastes yet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة متسجلة.'**
+  String get tasteEmpty;
+
+  /// Tastes read failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أقرا الأذواق دلوقتي.'**
+  String get tasteFailed;
+
+  /// A liked food.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيحب: {item}'**
+  String tasteLikes(String item);
+
+  /// A disliked food.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش على ذوقه: {item}'**
+  String tasteDislikes(String item);
+
+  /// Add a liked food.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف أكلة محبوبة'**
+  String get tasteAddLike;
+
+  /// Add a disliked food.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف أكلة مش على الذوق'**
+  String get tasteAddDislike;
+
+  /// Food name hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: ملوخية'**
+  String get tasteHint;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
