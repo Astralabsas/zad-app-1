@@ -156,6 +156,13 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                   const MedicineTasksStrip(),
                   const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
+                  FilledButton.tonalIcon(
+                    onPressed: () =>
+                        unawaited(ZadScreens.showPharmacyRadar(context)),
+                    icon: const Icon(Icons.local_pharmacy_outlined),
+                    label: Text(l.rxTitle),
+                  ),
+                  const SizedBox(height: ZadSpacing.sm),
                   OutlinedButton.icon(
                     onPressed: () =>
                         unawaited(ZadScreens.showGlucoseScreen(context)),
