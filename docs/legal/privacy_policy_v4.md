@@ -93,6 +93,9 @@ requests.
   weekly count of how many signals your account sent, without what or where.
 - Zad never states that a medicine is in stock and never suggests a substitute.
 
+**Fasting hours.** While you use fasting mode, or during Ramadan once the prayer screen is set up, your phone sends our server the daily start and end time of the fast (rounded) and the last day it applies, so non-urgent alerts wait until Maghrib. No position is sent with it, and a child account sends nothing.
+
+
 ## 3. Financial data
 
 - **Money records:** income and expenses (amount, title, category, merchant, bank or wallet name,

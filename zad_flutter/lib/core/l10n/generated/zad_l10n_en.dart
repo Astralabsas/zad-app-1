@@ -11099,6 +11099,9 @@ class ZadL10nEn extends ZadL10n {
       'I was not sure it was worth interrupting you';
 
   @override
+  String get heldReasonFasting => 'I waited for Maghrib while you were fasting';
+
+  @override
   String twinSpendStore(String name, int percent) {
     return 'Most grocery shopping is at $name ($percent% of shopping days)';
   }

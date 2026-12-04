@@ -10926,6 +10926,9 @@ class ZadL10nAr extends ZadL10n {
   String get heldReasonLowValue => 'ماكنتش متأكد إنها تستاهل أقاطعك';
 
   @override
+  String get heldReasonFasting => 'استنيت لحد المغرب وإنت صايم';
+
+  @override
   String twinSpendStore(String name, int percent) {
     return 'أغلب مشتريات البقالة من $name ($percent٪ من أيام الشرا)';
   }
@@ -17075,6 +17078,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get heldReasonLowValue => 'ما كنت متأكد إنها تستاهل أقاطعك';
+
+  @override
+  String get heldReasonFasting => 'انتظرت لين المغرب وأنت صايم';
 
   @override
   String twinSpendStore(String name, int percent) {

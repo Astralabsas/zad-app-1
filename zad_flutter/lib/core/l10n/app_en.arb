@@ -4409,6 +4409,7 @@
   "scanStockAndExpense": "Stock + expense",
   "cashLeftRecorded": "Recorded, {amount} cash left",
   "heldReasonLowValue": "I was not sure it was worth interrupting you",
+  "heldReasonFasting": "I waited for Maghrib while you were fasting",
   "twinSpendStore": "Most grocery shopping is at {name} ({percent}% of shopping days)",
   "twinSpendSmall": "Small payments add up at {name}: about {amount} a month",
   "twinSpendDay": "Spending runs high on {day}: {percent}% of everyday spending",
