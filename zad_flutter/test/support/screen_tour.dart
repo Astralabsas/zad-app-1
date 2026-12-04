@@ -562,6 +562,8 @@ class ScreenTour {
       () => ZadScreens.showPaywallScreen(_shell),
       pages: 3,
       then: () async {
+        // The tour's account is in Egypt, which has no yearly choice.
+        if (harness.country == 'EG') return;
         _step = 'paywall_yearly';
         visited.add('paywall_yearly');
         final period = find.byKey(

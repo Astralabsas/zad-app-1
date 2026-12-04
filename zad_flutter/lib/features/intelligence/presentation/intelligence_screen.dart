@@ -1029,7 +1029,8 @@ class _StressState extends ConsumerState<_StressTestCard> {
         : allTotal > 0
         ? (allTotal / 30).clamp(1, double.infinity).toDouble()
         : 1.0;
-    final coverage = (savings / safeDaily).floor().clamp(0, 1 << 30);
+    // 1000 / (250 / 30) is 119.999…: the margin keeps it 120.
+    final coverage = (savings / safeDaily + 1e-9).floor().clamp(0, 1 << 30);
     final gap = (targetDays - coverage).clamp(0, targetDays);
     final suggested = daily > 0 && gap > 0 ? gap * daily / 6 : 0.0;
     final (color, label, status) = coverage < 30
