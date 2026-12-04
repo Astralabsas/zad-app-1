@@ -143,37 +143,30 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           // Someone who pulled the list down asked for it.
           onRefresh: () => controller.refresh(force: true),
           floatClearance: 80,
+          // Scanning a receipt sits beside the title: floating next to the
+          // add button it covered the rows under it (emulator, 2026-12-04).
+          headerAction: IconButton(
+            tooltip: l.txScanReceipt,
+            onPressed: () =>
+                ZadScreens.showCameraScreen(context, CameraMode.receipt),
+            icon: const Icon(ZadIcons.scan),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              foregroundColor: ZadColors.green800,
+              backgroundColor: ZadColors.surface,
+            ),
+          ),
           overlay: PositionedDirectional(
             end: ZadSpacing.lg,
             bottom: ZadSpacing.md,
             child: ZadStepsAside(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  // Scanning is the faster way in when there is paper in
-                  // hand, but typing always works, so it keeps the larger
-                  // target.
-                  FloatingActionButton.small(
-                    heroTag: 'scan',
-                    onPressed: () => ZadScreens.showCameraScreen(
-                      context,
-                      CameraMode.receipt,
-                    ),
-                    tooltip: l.txScanReceipt,
-                    backgroundColor: ZadColors.surface,
-                    foregroundColor: ZadColors.green800,
-                    child: const Icon(ZadIcons.scan),
-                  ),
-                  const SizedBox(width: ZadSpacing.md),
-                  FloatingActionButton.extended(
-                    heroTag: 'add',
-                    onPressed: () => showAddTransactionSheet(context),
-                    icon: const Icon(ZadIcons.add),
-                    label: Text(l.txLog),
-                    backgroundColor: ZadColors.green800,
-                    foregroundColor: Colors.white,
-                  ),
-                ],
+              child: FloatingActionButton.extended(
+                heroTag: 'add',
+                onPressed: () => showAddTransactionSheet(context),
+                icon: const Icon(ZadIcons.add),
+                label: Text(l.txLog),
+                backgroundColor: ZadColors.green800,
+                foregroundColor: Colors.white,
               ),
             ),
           ),
