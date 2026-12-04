@@ -38,6 +38,8 @@ export interface CustomerProfileRow {
   cares_for?: string[] | null;
   /** صوت زاد اللي العميل اختاره في «ملفي»؛ null = بنت (20261004090000). */
   zad_voice?: string | null;
+  /** سؤال العربية في «عرّفني بيك»؛ null = ماتسألش (20261207000000). */
+  has_car?: boolean | null;
 }
 
 const text = (v: unknown, max: number): string | null => {
@@ -145,6 +147,8 @@ export function customerCard(
     // اختيار صريح، مش «ناقص» لو null — مابيدخلش missing_important.
     zad_voice: r.zad_voice === "male" ? "male" : "female",
   };
+  // اختياري: بيتقال للعقل بس لو العميل جاوب، ومش «ناقص» لو null.
+  if (typeof r.has_car === "boolean") card.has_car = r.has_car;
   card.missing_important = IMPORTANT.filter((k) => card[k] === null || card[k] === undefined);
   // E28-2: وقت البداية سؤالين بس (مصدر الدخل + يوم القبض)، والباقي بيتعلّمه زاد بصمت.
   card.cold_start_ask = ["income_source", "pay_day"].filter((k) => card[k] === null || card[k] === undefined);

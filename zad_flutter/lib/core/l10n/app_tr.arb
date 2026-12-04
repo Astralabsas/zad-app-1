@@ -2985,5 +2985,8 @@
   "custodyDelegationDecline": "Devralmıyorum",
   "custodyDelegationEnd": "Devri bitir",
   "custodyDelegationWithdraw": "Teklifi geri çek",
-  "custodyDelegateNotYours": "Yalnızca şu an sorumlu olan ev devredebilir."
+  "custodyDelegateNotYours": "Yalnızca şu an sorumlu olan ev devredebilir.",
+  "introCarQuestion": "Arabanız var mı?",
+  "introCarYes": "Evet",
+  "introCarNo": "Hayır"
 }

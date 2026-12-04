@@ -4400,5 +4400,8 @@
   "custodyDelegationDecline": "Turn it down",
   "custodyDelegationEnd": "End the delegation",
   "custodyDelegationWithdraw": "Withdraw the offer",
-  "custodyDelegateNotYours": "Only the home responsible right now can delegate."
+  "custodyDelegateNotYours": "Only the home responsible right now can delegate.",
+  "introCarQuestion": "Do you have a car?",
+  "introCarYes": "Yes",
+  "introCarNo": "No"
 }

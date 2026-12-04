@@ -1586,5 +1586,7 @@
   "custodyDelegationDecline": "أرفض التفويض",
   "custodyDelegationEnd": "أنهِ التفويض",
   "custodyDelegationWithdraw": "اسحب التفويض",
-  "custodyDelegateNotYours": "التفويض من البيت المسؤول الحين بس."
+  "custodyDelegateNotYours": "التفويض من البيت المسؤول الحين بس.",
+  "introCarYes": "نعم",
+  "introCarNo": "لا"
 }
