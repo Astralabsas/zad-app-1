@@ -19,6 +19,16 @@ void main() {
     );
   });
 
+  test('a shop link is never a pick', () {
+    expect(
+      HomePick.fromJson(<String, Object?>{
+        'source_url': 'https://www.amazon.eg/dp/B0',
+        'title': 'عرض',
+      }),
+      isNull,
+    );
+  });
+
   test('only a YouTube video has a cover', () {
     HomePick pick(String url) => HomePick.fromJson(<String, Object?>{
       'source_url': url,

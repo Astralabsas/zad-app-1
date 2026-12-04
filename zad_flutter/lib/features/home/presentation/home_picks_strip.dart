@@ -26,6 +26,11 @@ import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 /// How many picks the bar asks the server for.
 const int kHomePicksAsked = 12;
 
+// Posts and videos only: a shop link never opens from this bar.
+final RegExp _social = RegExp(
+  r'^https://(www\.)?(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/',
+);
+
 final RegExp _youtube = RegExp(
   r'^https://www\.youtube\.com/watch\?v=([\w-]{6,20})$',
 );
@@ -50,12 +55,12 @@ class HomePick {
     return id == null ? '' : 'https://i.ytimg.com/vi/$id/hqdefault.jpg';
   }
 
-  /// Reads one row; null without an https link and a title.
+  /// Reads one row; null without a social https link and a title.
   static HomePick? fromJson(Object? row) {
     if (row is! Map) return null;
     final url = row['source_url'];
     final title = row['title'];
-    if (url is! String || !url.startsWith('https://')) return null;
+    if (url is! String || !_social.hasMatch(url)) return null;
     if (title is! String || title.trim().isEmpty) return null;
     return HomePick(
       url: url,
