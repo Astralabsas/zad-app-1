@@ -35,6 +35,9 @@ const Map<String, String> _marketTimeZones = <String, String>{
   'TR': 'Europe/Istanbul',
 };
 
+/// Every zone a market keeps its books in, for a picker.
+List<String> get marketTimeZones => _marketTimeZones.values.toList();
+
 /// Markets whose weekend is Saturday and Sunday rather than Friday and
 /// Saturday.
 const Set<String> _sundayWeekendMarkets = <String>{

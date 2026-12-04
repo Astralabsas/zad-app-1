@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/family/data/family_links_remote.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
@@ -54,7 +55,10 @@ class _CardState extends ConsumerState<FamilyHomeLinksCard> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
-    ref.invalidate(familyLinksProvider);
+    // Unlinking stops a custody schedule: that card reads again too.
+    ref
+      ..invalidate(familyLinksProvider)
+      ..invalidate(familyCustodyProvider);
   }
 
   Future<void> _enter() async {
