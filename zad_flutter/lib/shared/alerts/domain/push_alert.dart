@@ -25,6 +25,9 @@ enum AlertDestination {
   /// The home, where the rescue card is (the server's «bank reading
   /// stopped» push, P1.8).
   rescue,
+
+  /// «السكر والأنسولين» — the patient's alert, or the caregiver's.
+  glucose,
 }
 
 /// An alert.
@@ -227,6 +230,7 @@ AlertDestination? destinationFor(String? route) => switch (route) {
   'home' => AlertDestination.home,
   'family' => AlertDestination.family,
   'bank_fix' => AlertDestination.rescue,
+  'glucose' => AlertDestination.glucose,
   _ => null,
 };
 
@@ -408,6 +412,7 @@ String? payloadFor(AlertDestination? d) => switch (d) {
   AlertDestination.home => 'home',
   AlertDestination.family => 'family',
   AlertDestination.rescue => 'bank_fix',
+  AlertDestination.glucose => 'glucose',
   null => null,
 };
 

@@ -11149,4 +11149,367 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get tasteHint => 'For example: okra';
+
+  @override
+  String get glTitle => 'Glucose and insulin';
+
+  @override
+  String get glNotMedical =>
+      'Zad is not a medical device and does not replace your doctor or emergency services.';
+
+  @override
+  String get glIntro =>
+      'Record your readings and doses. Zad watches them with you, alerts you at the limits your doctor gave you and prepares them for your visit. Zad does not diagnose and never suggests a dose.';
+
+  @override
+  String get glTurnOn => 'Turn tracking on';
+
+  @override
+  String get glTurnOff => 'Turn tracking off';
+
+  @override
+  String get glTurnOffAsk =>
+      'Turn tracking off? Your records stay, and nobody but you can see them.';
+
+  @override
+  String get glGuardianOnly => 'Your guardian turns this on and sets it up.';
+
+  @override
+  String get glChooseUnit =>
+      'First choose your meter\'s unit (mg/dL or mmol/L) in settings.';
+
+  @override
+  String get glAlertOff =>
+      'The danger alert is not working. Enter the low and high limits your doctor gave you.';
+
+  @override
+  String get glAddReading => 'Add reading';
+
+  @override
+  String get glAddDose => 'Add dose';
+
+  @override
+  String get glAte => 'I ate';
+
+  @override
+  String get glReadings => 'Readings';
+
+  @override
+  String get glDoses => 'Doses';
+
+  @override
+  String get glNoReadings => 'No readings yet.';
+
+  @override
+  String get glNoDoses => 'No doses yet.';
+
+  @override
+  String get glRegimen => 'Insulin from your prescription';
+
+  @override
+  String get glAddRegimen => 'Add insulin from the prescription';
+
+  @override
+  String get glFromPrescription =>
+      'Type what your prescription says, as it is. Zad never calculates or changes a number.';
+
+  @override
+  String get glKindMeal => 'Meal-time';
+
+  @override
+  String get glKindLong => 'Long-acting';
+
+  @override
+  String get glInsulinName => 'Insulin name';
+
+  @override
+  String get glPrescribedUnits => 'Units on the prescription';
+
+  @override
+  String get glAddTime => 'Add a time';
+
+  @override
+  String get glPenOpened => 'Pen or vial opened on';
+
+  @override
+  String get glPenValidDays => 'Days it keeps once opened (from the leaflet)';
+
+  @override
+  String glPenExpired(String name) {
+    return '$name: the period you entered after opening has passed. Check the leaflet or ask a pharmacist.';
+  }
+
+  @override
+  String glPenUntil(String date) {
+    return 'Pen until $date';
+  }
+
+  @override
+  String get glUnitsTaken => 'Units you actually took';
+
+  @override
+  String glUnitsCount(String units) {
+    return '$units units';
+  }
+
+  @override
+  String get glUnitsInvalid => 'Enter the number of units.';
+
+  @override
+  String get glSite => 'Injection site';
+
+  @override
+  String glLastSite(String site) {
+    return 'Last site you recorded: $site';
+  }
+
+  @override
+  String get glSiteAbdomenLeft => 'Abdomen, left';
+
+  @override
+  String get glSiteAbdomenRight => 'Abdomen, right';
+
+  @override
+  String get glSiteThighLeft => 'Left thigh';
+
+  @override
+  String get glSiteThighRight => 'Right thigh';
+
+  @override
+  String get glSiteArmLeft => 'Left arm';
+
+  @override
+  String get glSiteArmRight => 'Right arm';
+
+  @override
+  String get glSiteButtockLeft => 'Buttock, left';
+
+  @override
+  String get glSiteButtockRight => 'Buttock, right';
+
+  @override
+  String glDuplicate(int minutes) {
+    return 'You recorded a dose $minutes minutes ago. Are you sure?';
+  }
+
+  @override
+  String get glValue => 'Reading';
+
+  @override
+  String get glValueInvalid => 'Type the number as the meter shows it.';
+
+  @override
+  String glUnusual(String value, String unit) {
+    return '$value $unit is outside the usual range. Is that what the meter shows?';
+  }
+
+  @override
+  String get glCtxFasting => 'Fasting';
+
+  @override
+  String get glCtxBeforeMeal => 'Before a meal';
+
+  @override
+  String get glCtxAfterMeal => 'After a meal';
+
+  @override
+  String get glCtxBedtime => 'Bedtime';
+
+  @override
+  String get glCtxOther => 'Other';
+
+  @override
+  String get glConfirmPhotoTitle => 'Confirm the reading';
+
+  @override
+  String get glConfirmPhotoBody =>
+      'Check the number, unit and time against the meter. Nothing is saved until you confirm.';
+
+  @override
+  String get glConfirmSave => 'Yes, save';
+
+  @override
+  String get glSave => 'Save';
+
+  @override
+  String get glCancel => 'Cancel';
+
+  @override
+  String get glYes => 'Yes';
+
+  @override
+  String get glNo => 'No';
+
+  @override
+  String get glRemove => 'Delete';
+
+  @override
+  String get glRemoveAsk => 'Delete this record?';
+
+  @override
+  String get glClear => 'Clear date';
+
+  @override
+  String get glNotSet => 'Not set';
+
+  @override
+  String get glSaveFailed => 'Not saved. Check your connection and try again.';
+
+  @override
+  String get glLoadFailed => 'Could not read the data right now.';
+
+  @override
+  String get glOfflineCopy => 'This is the copy kept on your phone.';
+
+  @override
+  String get glSettings => 'Tracking settings';
+
+  @override
+  String get glUnit => 'Meter unit';
+
+  @override
+  String get glLimitsFromDoctor =>
+      'Take the limits from your doctor. Zad does not set numbers of its own.';
+
+  @override
+  String get glLowLimit => 'Dangerous low limit';
+
+  @override
+  String get glHighLimit => 'Dangerous high limit';
+
+  @override
+  String get glDoctorInstructions =>
+      'My doctor\'s instructions for a low or a high';
+
+  @override
+  String get glDoctorPhone => 'Doctor\'s number';
+
+  @override
+  String get glEmergencyPhone => 'Emergency number';
+
+  @override
+  String get glContactPhone => 'My number (for my caregiver to call)';
+
+  @override
+  String get glMealCheckMinutes =>
+      'Ask “did you eat?” how many minutes after a meal-time dose (empty = never)';
+
+  @override
+  String get glHba1cEvery => 'HbA1c every how many months';
+
+  @override
+  String get glLastHba1c => 'Last HbA1c test';
+
+  @override
+  String get glNextCheckup => 'Next check-up';
+
+  @override
+  String get glSleepOptIn => 'Compare readings with my sleep hours';
+
+  @override
+  String get glLimitsInvalid =>
+      'Check the unit and limits: the high must be above the low.';
+
+  @override
+  String get glRemindersInvalid => 'Minutes are 15 to 360, months 1 to 12.';
+
+  @override
+  String get glSharing => 'Who can see';
+
+  @override
+  String get glSharingBody =>
+      'Off until you choose someone by name, and you can revoke it any time. It never appears in the family group or a Telegram group.';
+
+  @override
+  String get glAlertNeedsInternet =>
+      'The danger alert on your phone works offline; the caregiver notification needs internet.';
+
+  @override
+  String get glNoOneToChoose => 'No adult in your family has an account yet.';
+
+  @override
+  String get glUnnamed => 'Family member';
+
+  @override
+  String get glCanSee => 'Can see my readings and doses';
+
+  @override
+  String get glGetsAlerts => 'And is notified when a reading crosses my limit';
+
+  @override
+  String get glChannelAlerts => 'Glucose alerts';
+
+  @override
+  String glDangerTitle(String value) {
+    return 'Your reading is $value';
+  }
+
+  @override
+  String get glDoctorSays => 'Your doctor\'s instructions:';
+
+  @override
+  String get glMeasureAgainHint =>
+      'Measure again, and call your doctor or emergency services if needed.';
+
+  @override
+  String get glPastLow =>
+      'This reading is at the low limit your doctor gave you. Stay calm.';
+
+  @override
+  String get glPastHigh =>
+      'This reading is at the high limit your doctor gave you. Stay calm.';
+
+  @override
+  String get glCallDoctor => 'Call the doctor';
+
+  @override
+  String get glCallEmergency => 'Call emergency';
+
+  @override
+  String get glMeasureAgain => 'Measure again';
+
+  @override
+  String get glCareTitle => 'People I check on';
+
+  @override
+  String glNeedsCheck(String name) {
+    return '$name needs you to check on them';
+  }
+
+  @override
+  String get glCall => 'Call';
+
+  @override
+  String get glCheckedOnThem => 'I checked on them';
+
+  @override
+  String get glNoOneSharedWithMe =>
+      'Nobody has shared their readings with you.';
+
+  @override
+  String get glChildTracking => 'Glucose tracking for my child';
+
+  @override
+  String get glAteQuestion => 'Did you eat?';
+
+  @override
+  String get glAteQuestionBody =>
+      'You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.';
+
+  @override
+  String get glChannelChecks => 'Glucose tracking reminders';
+
+  @override
+  String get glPhoto => 'Photograph the meter';
+
+  @override
+  String get glPhotoPrivacy =>
+      'The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.';
+
+  @override
+  String get glUnclear => 'The photo is not clear. Type the number yourself.';
+
+  @override
+  String get glOtherUnit =>
+      'The photo shows a different unit from yours. Check the meter and type the number.';
 }

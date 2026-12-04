@@ -378,6 +378,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         _show(ZadNavDestination.inventory);
       case ShellTab.chat:
         await _openChat();
+      case ShellTab.glucose:
+        await ZadScreens.showGlucoseScreen(context);
       case ShellTab.transactions:
         await Navigator.of(context).push<void>(
           MaterialPageRoute<void>(builder: (_) => const TransactionsScreen()),

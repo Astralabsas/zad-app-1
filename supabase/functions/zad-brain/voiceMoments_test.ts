@@ -905,3 +905,35 @@ Deno.test("a relative's reminder says whose medicine it is, in the template and 
   }
   assert(!momentFallback("dose_due", { item_name: "Concor" }).text.includes("تيتا"));
 });
+
+Deno.test("glucose caregiver alert (E50): fixed text with no health value, its own relevance check, no model", async () => {
+  const facts = { patient_name: "محمد", patient_user_id: "p", alert_id: "a1" };
+  for (const moment of ["urgent_glucose_check", "urgent_glucose_unacked"]) {
+    const t = momentFallback(moment, facts);
+    assertStringIncludes(t.title, "محمد محتاج تتأكد منه");
+    assert(!/[0-9٠-٩]|سكر|انسولين|أنسولين|mg|mmol/.test(`${t.title} ${t.text}`), t.text);
+    const { sb } = fakeSb({
+      zad_voice_moments: [{ id: "g1", user_id: "u", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(), facts }],
+      zad_users: [{ id: "u", country: "EG" }],
+    });
+    const calls: string[] = [];
+    const pushed: Array<Record<string, string>> = [];
+    let composed = 0;
+    // deno-lint-ignore no-explicit-any
+    (sb as any).rpc = (name: string) => {
+      calls.push(name);
+      return Promise.resolve({ data: true, error: null });
+    };
+    await processVoiceMoments(sb, {
+      compose: () => { composed++; return Promise.resolve("x"); },
+      pushDevice: (_u, _t, _b, data) => { pushed.push(data); return Promise.resolve("sent"); },
+      pushTelegram: () => Promise.resolve("not_linked"),
+      timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+      now: () => Date.now(),
+    });
+    assertEquals(composed, 0, moment);
+    assertEquals(pushed[0]?.route, "glucose", moment);
+    assert(calls.includes("zad_glucose_still_relevant"), calls.join(","));
+    assert(!calls.includes("zad_urgent_relay"), calls.join(","));
+  }
+});

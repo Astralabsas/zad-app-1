@@ -33,6 +33,7 @@ const SCAN_ACTIONS = new Set([
   "analyze_medicine_image",
   "analyze_document_image",
   "analyze_statement",
+  "analyze_glucose_meter",
 ]);
 const VOICE_ACTIONS = new Set(["voice_synthesize", "voice_agent"]);
 // ليها حراسها الخاصة (مفتاح الخدمة أو أدمن) ومابتصرفش من مفاتيح العملاء.
@@ -63,6 +64,8 @@ export function scanCameBackEmpty(action: string, body: unknown): boolean {
       return b.document == null;
     case "analyze_statement":
       return b.statement == null;
+    case "analyze_glucose_meter":
+      return b.reading == null;
     case "voice_agent":
       return !(typeof b.transcript === "string" && b.transcript.trim());
     default:
