@@ -273,18 +273,9 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
         zado: const ZadWorldZado(left: 60, top: 50, size: 140),
         showBack: false,
         onRefresh: _load,
-        floatClearance: 80,
-        overlay: Positioned(
-          right: ZadSpacing.lg,
-          bottom: ZadSpacing.md,
-          child: ZadStepsAside(
-            child: FloatingActionButton.extended(
-              heroTag: 'places-add',
-              onPressed: () => unawaited(_add()),
-              icon: const Icon(ZadIcons.add),
-              label: const Text('تذكير بمكان'),
-            ),
-          ),
+        headerAction: ZadHeaderAction(
+          tooltip: 'تذكير بمكان',
+          onPressed: () => unawaited(_add()),
         ),
         slivers: <Widget>[
           SliverPadding(

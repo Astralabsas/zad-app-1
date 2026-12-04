@@ -13,6 +13,7 @@ import 'package:zad/features/appointments/data/appointments_repository.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -89,7 +90,7 @@ void main() {
     ]);
     expect(find.text('بعد ساعتين'), findsOneWidget);
     expect(find.text('دكتور الأسنان'), findsWidgets);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byType(ZadHeaderAction), findsOneWidget);
   });
 
   testWidgets('no appointments shows the empty state and the add action', (
@@ -97,6 +98,6 @@ void main() {
   ) async {
     await open(tester, const <Appointment>[]);
     expect(find.text('مفيش مواعيد جاية'), findsWidgets);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byType(ZadHeaderAction), findsOneWidget);
   });
 }

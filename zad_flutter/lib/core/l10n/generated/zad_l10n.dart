@@ -17268,6 +17268,24 @@ abstract class ZadL10n {
   /// **'الدمج مااتعملش. اتأكد من النت وجرّب تاني.'**
   String get pantryMergeFailed;
 
+  /// No description provided for @pantryMergeNotSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش نفس المنتج'**
+  String get pantryMergeNotSame;
+
+  /// No description provided for @pantryMergeNotSameDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، مش هنسألك عنهم تاني'**
+  String get pantryMergeNotSameDone;
+
+  /// No description provided for @pantryMergeNotSameFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجابة مااتسجلتش. اتأكد من النت وجرّب تاني.'**
+  String get pantryMergeNotSameFailed;
+
   /// No description provided for @notifShareTitle.
   ///
   /// In ar, this message translates to:

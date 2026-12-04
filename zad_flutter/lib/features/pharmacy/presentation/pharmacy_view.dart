@@ -122,40 +122,23 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             await controller.refresh();
           }
         },
-        // The buttons float over the list; the room after it lets the last
-        // medicine come clear of them.
-        floatClearance: 80,
-        overlay: member != null
+        headerAction: member != null
             ? null
-            : Positioned(
-                right: ZadSpacing.lg,
-                bottom: ZadSpacing.md,
-                child: ZadStepsAside(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      FloatingActionButton.extended(
-                        heroTag: 'pharmacy-photo',
-                        onPressed: () => unawaited(_photo()),
-                        icon: ZadArt.icon(ZadIconArt.camera, size: 24),
-                        label: Text(l.phPhoto),
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        elevation: 2,
-                      ),
-                      const SizedBox(width: ZadSpacing.md),
-                      FloatingActionButton(
-                        heroTag: 'pharmacy-add',
-                        onPressed: () =>
-                            unawaited(showAddMedicineSheet(context)),
-                        tooltip: l.phAdd,
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Colors.white,
-                        child: const Icon(Icons.add),
-                      ),
-                    ],
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ZadHeaderAction(
+                    tooltip: l.phPhoto,
+                    onPressed: () => unawaited(_photo()),
+                    icon: ZadArt.icon(ZadIconArt.camera, size: 24),
+                    secondary: true,
                   ),
-                ),
+                  const SizedBox(width: ZadSpacing.sm),
+                  ZadHeaderAction(
+                    tooltip: l.phAdd,
+                    onPressed: () => unawaited(showAddMedicineSheet(context)),
+                  ),
+                ],
               ),
         slivers: <Widget>[
           SliverPadding(

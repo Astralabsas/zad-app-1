@@ -13,18 +13,36 @@ import 'package:zad/shared/inventory/data/product_names_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/product_names.dart';
 
+/// The home's product answers as the device has them; none when the store is
+/// not there (a test without it, or signed out).
+ProductNames knownProductNames(WidgetRef ref) {
+  try {
+    return ref.read(productNamesRepositoryProvider).current();
+  } on Object {
+    return ProductNames.none;
+  }
+}
+
 /// The other names [item] can be merged with: one per product key, never its
-/// own (the server refuses a name merged with itself).
-List<String> mergeCandidates(InventoryItem item, List<InventoryItem> all) {
+/// own (the server refuses a name merged with itself), and never a name the
+/// home already answered «حاجتين مختلفين» to.
+List<String> mergeCandidates(
+  InventoryItem item,
+  List<InventoryItem> all,
+  ProductNames answers,
+) {
   final seen = <String>{productKey(item.itemName)};
   return <String>[
     for (final other in all)
-      if (seen.add(productKey(other.itemName))) other.itemName,
+      if (seen.add(productKey(other.itemName)) &&
+          !answers.areDifferent(item.itemName, other.itemName))
+        other.itemName,
   ];
 }
 
 /// Asks which item [item] is the same as and which name stays, then merges.
-/// True when the merge happened.
+/// A pair answered «different» is recorded and not offered again. True when
+/// the merge happened.
 Future<bool> showPantryMerge(
   BuildContext context,
   WidgetRef ref,
@@ -32,7 +50,11 @@ Future<bool> showPantryMerge(
 ) async {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final names = mergeCandidates(item, ref.read(pantryControllerProvider).items);
+  final names = mergeCandidates(
+    item,
+    ref.read(pantryControllerProvider).items,
+    knownProductNames(ref),
+  );
   final other = await showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -55,6 +77,7 @@ Future<bool> showPantryMerge(
     ),
   );
   if (other == null || !context.mounted) return false;
+  var different = false;
   final keep = await showDialog<String>(
     context: context,
     builder: (dialog) => AlertDialog(
@@ -65,6 +88,14 @@ Future<bool> showPantryMerge(
           onPressed: () => Navigator.of(dialog).pop(),
           child: Text(l.commonCancel),
         ),
+        TextButton(
+          key: const ValueKey<String>('pantry-merge-not-same'),
+          onPressed: () {
+            different = true;
+            Navigator.of(dialog).pop();
+          },
+          child: Text(l.pantryMergeNotSame),
+        ),
         for (final name in <String>[item.itemName, other])
           FilledButton(
             key: ValueKey<String>('pantry-merge-keep-$name'),
@@ -74,6 +105,18 @@ Future<bool> showPantryMerge(
       ],
     ),
   );
+  if (different) {
+    try {
+      await ref.read(productNotSameProvider)(item.itemName, other);
+    } on Object {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l.pantryMergeNotSameFailed)),
+      );
+      return false;
+    }
+    messenger?.showSnackBar(SnackBar(content: Text(l.pantryMergeNotSameDone)));
+    return false;
+  }
   if (keep == null) return false;
   try {
     await ref.read(productMergeProvider)(

@@ -402,28 +402,9 @@ class _PantryViewState extends ConsumerState<PantryView> {
         refreshWorldViews(ref);
         return controller.refresh(force: true);
       },
-      // The add button floats over the list; the room after it lets the last
-      // row come clear.
-      floatClearance: 80,
-      // One button, on the right where a right thumb rests (owner,
-      // 2026-11-12; the bar's camera is the one way to scan).
-      overlay: Positioned(
-        right: 16,
-        bottom: 12,
-        child: ZadStepsAside(
-          child: FloatingActionButton(
-            heroTag: 'pantry-add',
-            onPressed: () => unawaited(showAddPantrySheet(context)),
-            tooltip: context.l10n.pantryAddManual,
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(Icons.add),
-          ),
-        ),
+      headerAction: ZadHeaderAction(
+        tooltip: context.l10n.pantryAddManual,
+        onPressed: () => unawaited(showAddPantrySheet(context)),
       ),
       slivers: <Widget>[
         SliverPadding(
@@ -1601,6 +1582,7 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
             if (mergeCandidates(
               widget.item,
               ref.watch(pantryControllerProvider).items,
+              knownProductNames(ref),
             ).isNotEmpty)
               Align(
                 alignment: AlignmentDirectional.centerStart,

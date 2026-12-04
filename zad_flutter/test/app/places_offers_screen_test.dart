@@ -251,7 +251,7 @@ void main() {
     await tester.pumpWidget(_app(const PlacesOffersScreen()));
     await _settle(tester);
     expect(find.byType(StreetAlertsSection), findsOneWidget);
-    expect(find.text('تذكير بمكان'), findsOneWidget);
+    expect(find.byTooltip('تذكير بمكان'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('عروضي').last);
