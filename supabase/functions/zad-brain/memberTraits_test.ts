@@ -36,6 +36,32 @@ Deno.test("member traits: hard length cap", () => {
 
 Deno.test("member traits: wired into the chat prompt", async () => {
   const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
-  assertStringIncludes(src, "loadMemberTraitsBlock(sb, userId, snap?.family)");
+  assertStringIncludes(src, "loadMemberTraitsBlock(sb, userId, snap?.family, body.source)");
   assertStringIncludes(src, "member_traits: await memberTraitsEarly,");
+});
+
+// قرار المالك ٤/١٢: ولا سمة في جروب.
+function bound(chats: number[], error: unknown = null) {
+  const calls: unknown[][] = [];
+  const query = {
+    select: () => query,
+    eq: () => query,
+    not: () => query,
+    limit: () => Promise.resolve({ data: chats.map((chat_id) => ({ chat_id })), error }),
+  };
+  const sb = {
+    from: () => query,
+    rpc: (...a: unknown[]) => (calls.push(a), Promise.resolve({ data: [{ name: "كريم", facts: [{ text: "الكورة" }] }], error: null })),
+    // deno-lint-ignore no-explicit-any
+  } as any;
+  return { sb, calls };
+}
+
+Deno.test("member traits: telegram hears them in a private chat only", async () => {
+  const own = bound([555]);
+  assertStringIncludes(await loadMemberTraitsBlock(own.sb, "u1", {}, "telegram"), "كريم");
+  for (const closed of [bound([-100123]), bound([]), bound([555], { message: "x" })]) {
+    assertEquals(await loadMemberTraitsBlock(closed.sb, "u1", {}, "telegram"), "");
+    assertEquals(closed.calls.length, 0);
+  }
 });

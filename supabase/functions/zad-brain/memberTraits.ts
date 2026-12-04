@@ -47,10 +47,29 @@ export function memberTraitsBlock(members: Member[]): string {
     body + "=== نهاية القسم ===\n";
 }
 
+/**
+ * السمات ماتتقالش في جروب (قرار المالك ٤/١٢). لفة تليجرام تاخدها بس لو الشات المربوط خاص: id الشات الخاص موجب،
+ * والجروب والقناة سالب. من غير ربط، أو قراية فشلت = لأ.
+ */
+async function mayHearTraits(sb: SupabaseClient, userId: string, source: unknown): Promise<boolean> {
+  if (source !== "telegram") return true;
+  const { data, error } = await sb.from("telegram_bindings").select("chat_id")
+    .eq("user_id", userId).not("bound_at", "is", null).limit(2);
+  if (error) return false;
+  const chats = (data ?? []) as Array<{ chat_id: number | null }>;
+  return chats.length > 0 && chats.every((c) => Number(c.chat_id) > 0);
+}
+
 /** [family] = snap.family؛ فاضي ⇒ صفر قراية. أي فشل ⇒ من غير البلوك. */
-export async function loadMemberTraitsBlock(sb: SupabaseClient, userId: string, family: unknown): Promise<string> {
+export async function loadMemberTraitsBlock(
+  sb: SupabaseClient,
+  userId: string,
+  family: unknown,
+  source?: unknown,
+): Promise<string> {
   if (!family) return "";
   try {
+    if (!await mayHearTraits(sb, userId, source)) return "";
     const { data, error } = await sb.rpc("zad_member_traits_for_brain", { p_user: userId });
     if (error) {
       console.warn("member traits skipped:", error.message);
