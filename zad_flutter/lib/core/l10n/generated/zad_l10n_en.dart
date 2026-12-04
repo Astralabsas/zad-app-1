@@ -9929,8 +9929,20 @@ class ZadL10nEn extends ZadL10n {
   String get settingsSeasonTitle => 'Seasonal look';
 
   @override
+  String get eidDateApprox =>
+      'The Eid date is approximate, subject to the official moon sighting.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (approx., pending moon sighting)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'Occasions of the country you are in';
+
+  @override
   String get settingsSeasonBody =>
-      'From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.';
+      'Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
 
   @override
   String get settingsSeasonChristmas => 'Christmas';

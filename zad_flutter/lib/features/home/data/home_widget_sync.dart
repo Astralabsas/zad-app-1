@@ -78,11 +78,12 @@ Map<String, String> seasonValues({
   } else if (upcoming != null) {
     c = upcoming.campaign;
     final name = c.eventName!;
-    line = switch (upcoming.inDays) {
+    final countdown = switch (upcoming.inDays) {
       1 => l.widgetSeasonTomorrow(name),
       2 => l.widgetSeasonTwoDays(name),
       final n => l.widgetSeasonDays(n, name),
     };
+    line = c.isEid ? l.widgetSeasonApprox(countdown) : countdown;
   } else {
     return const <String, String>{
       'zad_season_badge': '',

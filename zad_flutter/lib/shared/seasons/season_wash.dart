@@ -11,6 +11,18 @@ import 'package:zad/shared/seasons/season_theme.dart';
 (Color, Color) seasonColors(ZadSeason s) => switch (s) {
   ZadSeason.christmas => (const Color(0xFFC0392B), const Color(0xFF1E8449)),
   ZadSeason.newYear => (const Color(0xFFD4AF37), const Color(0xFF5B6EE1)),
+  ZadSeason.saudi => (const Color(0xFF006C35), const Color(0xFF0B3D2E)),
+  ZadSeason.emirates => (const Color(0xFF00732F), const Color(0xFF7F1D1D)),
+  ZadSeason.kuwait => (const Color(0xFF007A3D), const Color(0xFFCE1126)),
+  ZadSeason.qatar => (const Color(0xFF8A1538), const Color(0xFF5C0E25)),
+  ZadSeason.turkeyNational => (
+    const Color(0xFFC8102E),
+    const Color(0xFF7F1D1D),
+  ),
+  ZadSeason.turkeyReligious => (
+    const Color(0xFF0F766E),
+    const Color(0xFF854D0E),
+  ),
 };
 
 /// Draws [child] with the wash on top, not catching touches.

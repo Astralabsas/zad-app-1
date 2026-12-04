@@ -9772,8 +9772,20 @@ class ZadL10nAr extends ZadL10n {
   String get settingsSeasonTitle => 'شكل المواسم';
 
   @override
+  String get eidDateApprox =>
+      'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (تقريباً، حسب رؤية الهلال)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'مناسبات البلد اللي إنت فيها';
+
+  @override
   String get settingsSeasonBody =>
-      'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.';
+      'ألوان هادية من نفسها: من ٢٥ ديسمبر لـ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي إنت فيها. اقفله لو مش عايزه.';
 
   @override
   String get settingsSeasonChristmas => 'الكريسماس';
@@ -14704,8 +14716,20 @@ class ZadL10nArSa extends ZadL10nAr {
       'سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.';
 
   @override
+  String get eidDateApprox =>
+      'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (تقريباً، حسب رؤية الهلال)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'مناسبات البلد اللي أنت فيه';
+
+  @override
   String get settingsSeasonBody =>
-      'من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.';
+      'ألوان هادية من نفسها: من ٢٥ ديسمبر إلى ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي أنت فيه. اقفله لو ما تبيه.';
 
   @override
   String purchaseRatingTitle(String item) {
