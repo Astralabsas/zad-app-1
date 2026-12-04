@@ -4324,5 +4324,12 @@
   "traitCardAppointment": "Recurring appointment: {title} ({recurrence, select, daily{daily} weekly{weekly} monthly{monthly} other{recurring}})",
   "traitCardSource": "{source, select, you{You wrote it} member{They wrote it} holder{From the family admin} said{You told Zad in chat} transactions{From spending} obligations{From commitments} subscriptions{From subscriptions} appointments{From appointments} other{Another source}}",
   "traitCardFrom": "{source} · {date}",
-  "navMenu": "Menu"
+  "navMenu": "Menu",
+  "supportAgentLine": "Support: {body}",
+  "supportLiveStarted": "You are now with a support agent. Write here and they will get it; their reply shows here.",
+  "supportLiveFailed": "I couldn't connect you just now — try again in a little while.",
+  "supportLiveSendFailed": "Your message didn't arrive — send it again.",
+  "supportLiveNow": "You're talking to a support agent",
+  "supportLiveEnd": "End chat",
+  "supportLiveAsk": "Live chat"
 }

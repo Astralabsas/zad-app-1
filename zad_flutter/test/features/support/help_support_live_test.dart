@@ -79,6 +79,7 @@ void main() {
           supportLiveProvider.overrideWithValue(live),
         ],
         child: const MaterialApp(
+          locale: Locale('ar'),
           supportedLocales: ZadL10n.supportedLocales,
           localizationsDelegates: ZadL10n.localizationsDelegates,
           home: Directionality(

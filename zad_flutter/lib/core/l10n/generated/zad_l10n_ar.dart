@@ -10592,6 +10592,30 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get navMenu => 'القائمة';
+
+  @override
+  String supportAgentLine(String body) {
+    return 'موظف الدعم: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'حوّلتك لموظف دعم. اكتب رسالتك هنا وهتوصله، ورده هيظهر هنا.';
+
+  @override
+  String get supportLiveFailed => 'مقدرتش أحولك دلوقتي — جرّب تاني كمان شوية.';
+
+  @override
+  String get supportLiveSendFailed => 'رسالتك ماوصلتش — ابعتها تاني.';
+
+  @override
+  String get supportLiveNow => 'بتتكلم دلوقتي مع موظف دعم';
+
+  @override
+  String get supportLiveEnd => 'إنهاء المحادثة';
+
+  @override
+  String get supportLiveAsk => 'موظف دلوقتي';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -15535,4 +15559,29 @@ class ZadL10nArSa extends ZadL10nAr {
     });
     return '$_temp0';
   }
+
+  @override
+  String supportAgentLine(String body) {
+    return 'موظف الدعم: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'حوّلتك لموظف دعم. اكتب رسالتك هنا وبتوصله، ورده بيظهر هنا.';
+
+  @override
+  String get supportLiveFailed =>
+      'ما قدرت أحولك الحين — جرّب مرة ثانية بعد شوي.';
+
+  @override
+  String get supportLiveSendFailed => 'رسالتك ما وصلت — أرسلها مرة ثانية.';
+
+  @override
+  String get supportLiveNow => 'تتكلم الحين مع موظف دعم';
+
+  @override
+  String get supportLiveEnd => 'إنهاء المحادثة';
+
+  @override
+  String get supportLiveAsk => 'موظف الحين';
 }

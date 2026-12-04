@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/support/data/support_assistant.dart';
 import 'package:zad/features/support/data/support_live.dart';
 import 'package:zad/features/support/data/support_tickets.dart';
@@ -125,7 +126,9 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                 (line.sender == 'agent' && line.createdAt.isAfter(since));
       if (!show) continue;
       fresh.add((
-        text: line.sender == 'agent' ? 'موظف الدعم: ${line.body}' : line.body,
+        text: line.sender == 'agent'
+            ? context.l10n.supportAgentLine(line.body)
+            : line.body,
         isUser: line.sender == 'customer',
       ));
     }
@@ -154,13 +157,10 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                 .toList(),
           );
       await _refreshLive();
-      _say(
-        'حوّلتك لموظف دعم. اكتب رسالتك هنا وهتوصله، ورده هيظهر هنا.',
-        isUser: false,
-      );
+      if (mounted) _say(context.l10n.supportLiveStarted, isUser: false);
     } on Object catch (e) {
       debugPrint('support handoff: $e');
-      _say('مقدرتش أحولك دلوقتي — جرّب تاني كمان شوية.', isUser: false);
+      if (mounted) _say(context.l10n.supportLiveFailed, isUser: false);
     }
   }
 
@@ -181,7 +181,7 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       return _liveTicket != null;
     } on Object catch (e) {
       debugPrint('support line: $e');
-      _say('رسالتك ماوصلتش — ابعتها تاني.', isUser: false);
+      if (mounted) _say(context.l10n.supportLiveSendFailed, isUser: false);
       return true;
     }
   }
@@ -627,7 +627,7 @@ class _PersonBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: ZadSpacing.md),
                   child: Text(
                     live
-                        ? 'بتتكلم دلوقتي مع موظف دعم'
+                        ? context.l10n.supportLiveNow
                         : 'عندك شكوى أو مشكلة؟ كلّم فريق الدعم',
                     style: style,
                   ),
@@ -636,7 +636,11 @@ class _PersonBar extends StatelessWidget {
             ),
             TextButton(
               onPressed: live ? onEnd : onStart,
-              child: Text(live ? 'إنهاء المحادثة' : 'موظف دلوقتي'),
+              child: Text(
+                live
+                    ? context.l10n.supportLiveEnd
+                    : context.l10n.supportLiveAsk,
+              ),
             ),
           ],
         ),
