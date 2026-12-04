@@ -184,12 +184,15 @@ class ZadTopHeader extends StatelessWidget {
                                 // «الرئيسية» read «الـ...» (emulator, 15/11).
                                 Opacity(
                                   opacity: p,
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: style.copyWith(
-                                      color: kShellTextPrimary,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Text(
+                                      title,
+                                      maxLines: 1,
+                                      style: style.copyWith(
+                                        color: kShellTextPrimary,
+                                      ),
                                     ),
                                   ),
                                 ),
