@@ -8940,5 +8940,30 @@
         "type": "String"
       }
     }
+  },
+  "weekdayShort": "{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}",
+  "@weekdayShort": {
+    "description": "A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolLoadFailed": "ماقدرتش أحمّل جدول المدرسة",
+  "@schoolLoadFailed": {
+    "description": "School timetable card: the week could not be read (not a save failure)."
+  },
+  "commonRetry": "جرّب تاني",
+  "@commonRetry": {
+    "description": "Button: read again after a failed load."
+  },
+  "loadFailedTitle": "ماقدرتش أحمّل",
+  "@loadFailedTitle": {
+    "description": "A screen whose read failed or timed out."
+  },
+  "loadFailedBody": "اتأكد من النت وجرّب تاني.",
+  "@loadFailedBody": {
+    "description": "Under loadFailedTitle."
   }
 }

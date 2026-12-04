@@ -667,14 +667,17 @@ void defineJourneys(
     }, timeout: const Timeout(Duration(minutes: 4)));
   }
 
-  // Whatever runs after (the screen tour) starts from the harness's empty
-  // account, not from what the last journey wrote.
-  tearDownAll(() => boxes.reset(harness));
+  // A group, so the teardown runs when the journeys end and not when the whole
+  // file does: whatever runs after (the screen tour) starts from the harness's
+  // empty account, not from what the last journey wrote.
+  group('journeys', () {
+    tearDownAll(() => boxes.reset(harness));
 
-  journey('expense', _expense);
-  journey('medicine', _medicine);
-  journey('pantry_and_list', _pantryAndList);
-  journey('chef', _chef, chef: true);
-  journey('family', _family);
-  journey('brain', _brain, seed: _seedExpenses);
+    journey('expense', _expense);
+    journey('medicine', _medicine);
+    journey('pantry_and_list', _pantryAndList);
+    journey('chef', _chef, chef: true);
+    journey('family', _family);
+    journey('brain', _brain, seed: _seedExpenses);
+  });
 }

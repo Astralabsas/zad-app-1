@@ -17345,6 +17345,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص'**
   String familyShareAskPantry(String name);
+
+  /// A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}'**
+  String weekdayShort(String day);
+
+  /// School timetable card: the week could not be read (not a save failure).
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أحمّل جدول المدرسة'**
+  String get schoolLoadFailed;
+
+  /// Button: read again after a failed load.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get commonRetry;
+
+  /// A screen whose read failed or timed out.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أحمّل'**
+  String get loadFailedTitle;
+
+  /// Under loadFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وجرّب تاني.'**
+  String get loadFailedBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

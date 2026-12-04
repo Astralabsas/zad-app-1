@@ -81,11 +81,12 @@ class _PetBallGameState extends ConsumerState<PetBallGame> with AdFreePlay {
   late final AppLeaveWatcher _watcher;
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
 
+  /// Balls only, one glyph each: Material's `sports_tennis` is a racket and
+  /// read as «where is the ball?» under «اصطاد الكورة».
   static const List<IconData> _balls = <IconData>[
     Icons.sports_soccer,
     Icons.sports_basketball,
-    Icons.sports_tennis,
-    Icons.star_rounded,
+    Icons.sports_volleyball,
     Icons.sports_baseball,
   ];
 

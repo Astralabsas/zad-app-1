@@ -1491,5 +1491,10 @@
   "notifShareItemsTitle": "من إشعاراته (شاركها معك)",
   "notifShareSomeone": "أحد من العائلة",
   "familySharePantry": "المخزون",
-  "familyShareAskPantry": "{name} يبي يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه إذا نقص شي"
+  "familyShareAskPantry": "{name} يبي يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه إذا نقص شي",
+  "weekdayShort": "{day, select, d1{اثنين} d2{ثلاثاء} d3{أربعاء} d4{خميس} d5{جمعة} d6{سبت} d7{أحد} other{}}",
+  "schoolLoadFailed": "ما قدرت أحمّل جدول المدرسة",
+  "commonRetry": "جرّب مرة ثانية",
+  "loadFailedTitle": "ما قدرت أحمّل",
+  "loadFailedBody": "تأكد من النت وجرّب مرة ثانية."
 }

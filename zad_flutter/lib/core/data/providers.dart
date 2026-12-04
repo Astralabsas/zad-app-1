@@ -16,6 +16,12 @@ import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_runner.dart';
 import 'package:zad/core/data/sync/outbox_wiring.dart';
 
+/// How long a screen waits for one read before it says it could not load.
+/// A dropped network can leave a request open with no answer at all, and a
+/// skeleton with no end reads as a broken app. Above PostgREST's own three
+/// retries of a failed GET (7s).
+const Duration kScreenReadTimeout = Duration(seconds: 12);
+
 /// The opened boxes.
 ///
 /// Deliberately has no default. Boxes are opened in `bootstrap()` before the

@@ -2,6 +2,8 @@
 // the decisions it can take back. The server says what is undoable; the card
 // asks first, then calls the shared undo, and says the answer.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,13 +21,15 @@ import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 class _Remote implements BrainWeekRemote {
-  new(this.week, {this.fail = false});
+  new(this.week, {this.fail = false, this.hang = false});
 
   final BrainWeek week;
   final bool fail;
+  final bool hang;
 
   @override
   Future<BrainWeek> fetch({int days = 7}) async {
+    if (hang) return await Completer<BrainWeek>().future;
     if (fail) throw StateError('offline');
     return week;
   }
@@ -135,6 +139,36 @@ void main() {
     await pump(tester, BrainWeekKind.learned, BrainWeek.empty, fail: true);
     expect(find.text('مقدرتش أجيب أسبوع زاد'), findsOneWidget);
     expect(find.text('جرّب تاني'), findsOneWidget);
+  });
+
+  testWidgets('a read with no answer, or a refused one, ends in the retry '
+      'state and not a spinner', (tester) async {
+    for (final (hang, wait) in <(bool, Duration)>[
+      (true, kScreenReadTimeout + const Duration(seconds: 1)),
+      (false, const Duration(milliseconds: 10)),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            brainWeekRemoteProvider.overrideWithValue(
+              _Remote(BrainWeek.empty, fail: !hang, hang: hang),
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('ar'),
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            supportedLocales: ZadL10n.supportedLocales,
+            home: Scaffold(body: BrainWeekCard(kind: BrainWeekKind.learned)),
+          ),
+        ),
+      );
+      await tester.pump(wait);
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('جرّب تاني'), findsOneWidget);
+    }
   });
 
   testWidgets('learned items: undo only where the server allows it', (

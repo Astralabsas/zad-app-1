@@ -88,6 +88,7 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.showBack,
     this.overlay,
     this.headerEndInset = 0,
+    this.headerAction,
     this.onRefresh,
     this.bottomInset = ZadSpacing.xl,
     this.dockHeight = 0,
@@ -150,6 +151,10 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Extra room kept free at the end of the title block, for an [overlay]
   /// button that floats over it. The title wraps before it.
   final double headerEndInset;
+
+  /// A button at the end of the title block. It is part of the page, so it
+  /// scrolls with it and covers nothing.
+  final Widget? headerAction;
 
   /// Pull-to-refresh.
   final Future<void> Function()? onRefresh;
@@ -327,41 +332,51 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             ZadSpacing.gutter + widget.headerEndInset,
             0,
           ),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              if (back)
-                IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: l.worldBack,
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                  style: IconButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    foregroundColor: widget.tone.ink,
-                  ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (back)
+                      IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        tooltip: l.worldBack,
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          foregroundColor: widget.tone.ink,
+                        ),
+                      ),
+                    if (widget.eyebrow != null)
+                      Text(
+                        widget.eyebrow!,
+                        style: ZadType.labelMedium.copyWith(
+                          color: widget.tone.accent(w.color),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    Text(
+                      widget.title,
+                      style: ZadType.worldTitle.copyWith(
+                        color: widget.tone.ink,
+                      ),
+                    ),
+                    if (widget.stateLine != null) ...<Widget>[
+                      const SizedBox(height: ZadSpacing.xs),
+                      Text(
+                        widget.stateLine!,
+                        style: ZadType.titleMedium.copyWith(
+                          color: widget.tone.accent(w.color),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              if (widget.eyebrow != null)
-                Text(
-                  widget.eyebrow!,
-                  style: ZadType.labelMedium.copyWith(
-                    color: widget.tone.accent(w.color),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              Text(
-                widget.title,
-                style: ZadType.worldTitle.copyWith(color: widget.tone.ink),
               ),
-              if (widget.stateLine != null) ...<Widget>[
-                const SizedBox(height: ZadSpacing.xs),
-                Text(
-                  widget.stateLine!,
-                  style: ZadType.titleMedium.copyWith(
-                    color: widget.tone.accent(w.color),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+              ?widget.headerAction,
             ],
           ),
         ),

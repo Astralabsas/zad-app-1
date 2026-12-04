@@ -263,6 +263,23 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
                 const SizedBox(height: ZadSpacing.lg),
                 if (view.isLoading && view.myTrees.isEmpty)
                   ZadArtLoading(art: ZadArt.icon(ZadIconArt.tree, size: 64))
+                else if (view.failed && view.myTrees.isEmpty)
+                  ZadWorldCard(
+                    child: ZadEmptyState(
+                      icon: ZadIcons.failed,
+                      title: l.loadFailedTitle,
+                      message: l.loadFailedBody,
+                      tone: ZadEmptyTone.problem,
+                      action: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: ZadWorldColors.tasbih,
+                          minimumSize: const Size(44, 44),
+                        ),
+                        onPressed: () => unawaited(garden.load()),
+                        child: Text(l.commonRetry),
+                      ),
+                    ),
+                  )
                 else
                   ..._body(context, view, garden, tree),
               ]),

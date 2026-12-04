@@ -504,11 +504,18 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                 ),
                 const ZadPulseBar(),
                 Expanded(
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: _onScroll,
-                    child: ZadScrollAwayScope(
-                      resetWhenChanged: _tab,
-                      child: _tabStack(),
+                  // The header above already stands clear of the status bar:
+                  // left in, each tab's SafeArea added it a second time, an
+                  // empty band over فلوسي's and بيتي's tabs.
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeTop: true,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onScroll,
+                      child: ZadScrollAwayScope(
+                        resetWhenChanged: _tab,
+                        child: _tabStack(),
+                      ),
                     ),
                   ),
                 ),

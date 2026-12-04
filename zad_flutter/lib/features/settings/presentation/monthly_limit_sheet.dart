@@ -170,7 +170,8 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
 
-            if (view.error != null) ...<Widget>[
+            // A failed read saved nothing: only a waiting write says this.
+            if (view.error != null && view.hasUnsentChanges) ...<Widget>[
               const SizedBox(height: ZadSpacing.md),
               Text(
                 'اتسجل على التليفون، بس لسه ماوصلش للسيرفر. هنعيد المحاولة.',

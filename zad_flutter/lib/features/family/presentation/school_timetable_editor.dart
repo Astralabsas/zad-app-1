@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -43,7 +44,8 @@ class _EditorState extends ConsumerState<SchoolTimetableEditor> {
     try {
       final home = await ref
           .read(familyLifeRemoteProvider)
-          .fetchKidHome(memberId: widget.memberId);
+          .fetchKidHome(memberId: widget.memberId)
+          .timeout(kScreenReadTimeout);
       final week = home['timetable_week'] as List<dynamic>? ?? const [];
       if (!mounted) return;
       setState(() {
@@ -56,6 +58,11 @@ class _EditorState extends ConsumerState<SchoolTimetableEditor> {
     } on Object {
       if (mounted) setState(() => _failed = true);
     }
+  }
+
+  void _retry() {
+    setState(() => _failed = false);
+    unawaited(_load());
   }
 
   Future<void> _run(Future<void> Function() call) async {
@@ -190,11 +197,17 @@ class _EditorState extends ConsumerState<SchoolTimetableEditor> {
             ),
           ],
         ),
-        if (_failed)
+        if (_failed) ...<Widget>[
           Text(
-            l10n.schoolSlotFailed,
+            l10n.schoolLoadFailed,
             style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
-          )
+          ),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            onPressed: _retry,
+            child: Text(l10n.commonRetry),
+          ),
+        ]
         else if (slots == null)
           const LinearProgressIndicator()
         else if (slots.isEmpty)

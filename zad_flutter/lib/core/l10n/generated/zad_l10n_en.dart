@@ -10593,4 +10593,31 @@ class ZadL10nEn extends ZadL10n {
   String familyShareAskPantry(String name) {
     return '$name wants to see whether things are in your pantry and be alerted when something runs low';
   }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Mon',
+      'd2': 'Tue',
+      'd3': 'Wed',
+      'd4': 'Thu',
+      'd5': 'Fri',
+      'd6': 'Sat',
+      'd7': 'Sun',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get schoolLoadFailed => 'Could not load the school timetable';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get loadFailedTitle => 'Could not load';
+
+  @override
+  String get loadFailedBody => 'Check your connection and try again.';
 }

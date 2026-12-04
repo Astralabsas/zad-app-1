@@ -10422,6 +10422,33 @@ class ZadL10nAr extends ZadL10n {
   String familyShareAskPantry(String name) {
     return '$name عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص';
   }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'اتنين',
+      'd2': 'تلات',
+      'd3': 'أربع',
+      'd4': 'خميس',
+      'd5': 'جمعة',
+      'd6': 'سبت',
+      'd7': 'حد',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get schoolLoadFailed => 'ماقدرتش أحمّل جدول المدرسة';
+
+  @override
+  String get commonRetry => 'جرّب تاني';
+
+  @override
+  String get loadFailedTitle => 'ماقدرتش أحمّل';
+
+  @override
+  String get loadFailedBody => 'اتأكد من النت وجرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -15272,4 +15299,31 @@ class ZadL10nArSa extends ZadL10nAr {
   String familyShareAskPantry(String name) {
     return '$name يبي يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه إذا نقص شي';
   }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'اثنين',
+      'd2': 'ثلاثاء',
+      'd3': 'أربعاء',
+      'd4': 'خميس',
+      'd5': 'جمعة',
+      'd6': 'سبت',
+      'd7': 'أحد',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get schoolLoadFailed => 'ما قدرت أحمّل جدول المدرسة';
+
+  @override
+  String get commonRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get loadFailedTitle => 'ما قدرت أحمّل';
+
+  @override
+  String get loadFailedBody => 'تأكد من النت وجرّب مرة ثانية.';
 }

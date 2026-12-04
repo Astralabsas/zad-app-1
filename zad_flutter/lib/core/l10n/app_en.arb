@@ -4279,5 +4279,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "weekdayShort": "{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} d7{Sun} other{}}",
+  "schoolLoadFailed": "Could not load the school timetable",
+  "commonRetry": "Try again",
+  "loadFailedTitle": "Could not load",
+  "loadFailedBody": "Check your connection and try again."
 }

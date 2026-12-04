@@ -440,21 +440,17 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           state: waiting ? CompanionState.alert : CompanionState.happy,
         ),
         onRefresh: _refresh,
-        // The emergency call is always one tap away, at the bottom corner:
-        // floating at the top it covered the title.
-        floatClearance: 64,
-        overlay: PositionedDirectional(
-          end: ZadSpacing.gutter,
-          bottom: ZadSpacing.sm,
-          child: IconButton(
-            tooltip: l.familyActionSos,
-            onPressed: () => unawaited(confirmAndSendSos(context, ref)),
-            icon: const Icon(ZadIcons.sos),
-            style: IconButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              foregroundColor: Colors.white,
-              backgroundColor: ZadColors.terracottaRust,
-            ),
+        // The emergency call sits beside the title, on the first screen.
+        // Floating over the page, at either end, it covered the cards' text
+        // (owner).
+        headerAction: IconButton(
+          tooltip: l.familyActionSos,
+          onPressed: () => unawaited(confirmAndSendSos(context, ref)),
+          icon: const Icon(ZadIcons.sos),
+          style: IconButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            foregroundColor: Colors.white,
+            backgroundColor: ZadColors.terracottaRust,
           ),
         ),
         slivers: <Widget>[

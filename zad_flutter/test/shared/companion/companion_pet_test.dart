@@ -485,6 +485,28 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   });
 
+  testWidgets('what is caught is always a ball, never a racket or a star', (
+    tester,
+  ) async {
+    await pump(tester, PetBallGame(name: 'زادو', rng: math.Random(1)));
+    final ball = find.byKey(const ValueKey<String>('pet-game-ball'));
+    for (var i = 0; i < 6; i++) {
+      final icon = tester.widget<Icon>(
+        find.descendant(of: ball, matching: find.byType(Icon)),
+      );
+      expect(<IconData>[
+        Icons.sports_soccer,
+        Icons.sports_basketball,
+        Icons.sports_volleyball,
+        Icons.sports_baseball,
+      ], contains(icon.icon));
+      await tester.tap(ball);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.pump(const Duration(seconds: PetBallGame.seconds + 1));
+    await tester.pump(const Duration(seconds: 2));
+  });
+
   testWidgets("back after ten hours: it says so, from the phone's last sight", (
     tester,
   ) async {

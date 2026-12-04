@@ -272,27 +272,37 @@ final Provider<StaplesRemote> staplesRemoteProvider = Provider<StaplesRemote>(
 /// page says it could not read them, and pull-to-refresh asks again.
 final FutureProvider<List<Staple>> staplesProvider =
     FutureProvider.autoDispose<List<Staple>>(
-      (ref) => ref.watch(staplesRemoteProvider).fetch(),
+      (ref) =>
+          ref.watch(staplesRemoteProvider).fetch().timeout(kScreenReadTimeout),
       retry: (_, _) => null,
     );
 
 /// The muted staples, read with [staplesProvider].
 final FutureProvider<List<MutedStaple>> mutedStaplesProvider =
     FutureProvider.autoDispose<List<MutedStaple>>(
-      (ref) => ref.watch(staplesRemoteProvider).fetchMuted(),
+      (ref) => ref
+          .watch(staplesRemoteProvider)
+          .fetchMuted()
+          .timeout(kScreenReadTimeout),
       retry: (_, _) => null,
     );
 
 /// The other traits, read with [staplesProvider].
 final FutureProvider<List<TwinTrait>> twinTraitsProvider =
     FutureProvider.autoDispose<List<TwinTrait>>(
-      (ref) => ref.watch(staplesRemoteProvider).fetchTraits(),
+      (ref) => ref
+          .watch(staplesRemoteProvider)
+          .fetchTraits()
+          .timeout(kScreenReadTimeout),
       retry: (_, _) => null,
     );
 
 /// The muted traits, read with [staplesProvider].
 final FutureProvider<List<MutedTrait>> mutedTwinTraitsProvider =
     FutureProvider.autoDispose<List<MutedTrait>>(
-      (ref) => ref.watch(staplesRemoteProvider).fetchMutedTraits(),
+      (ref) => ref
+          .watch(staplesRemoteProvider)
+          .fetchMutedTraits()
+          .timeout(kScreenReadTimeout),
       retry: (_, _) => null,
     );

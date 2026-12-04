@@ -297,6 +297,21 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               ),
               if (loading)
                 ZadArtLoading(art: ZadArt.icon(ZadIconArt.folder, size: 64))
+              // Never read and nothing cached: that is not «no memories».
+              else if (notes.isEmpty && !view.hasFetched && view.error != null)
+                ZadEmptyState(
+                  icon: ZadIcons.failed,
+                  art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+                  title: context.l10n.loadFailedTitle,
+                  message: context.l10n.loadFailedBody,
+                  tone: ZadEmptyTone.problem,
+                  action: FilledButton(
+                    onPressed: () => unawaited(
+                      ref.read(memoryControllerProvider.notifier).refresh(),
+                    ),
+                    child: Text(context.l10n.commonRetry),
+                  ),
+                )
               else if (notes.isEmpty)
                 ZadEmptyState(
                   icon: ZadIcons.memory,
