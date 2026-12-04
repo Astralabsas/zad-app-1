@@ -1,5 +1,5 @@
-/// «الصلاة ورمضان» (item 48): today's times, the customer's corrections, and
-/// the iftar and suhoor reminders.
+/// «الصلاة ورمضان» (item 48): today's times, the customer's corrections, the
+/// iftar, suhoor and water reminders, and the cards of a fast.
 library;
 
 import 'dart:async';
@@ -10,6 +10,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/prayer/presentation/ramadan_cards.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
@@ -79,12 +80,24 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     final l = context.l10n;
     final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
     final today = tz.TZDateTime.now(zone);
-    final times = prayerDay(
-      day: today,
+    final country = ref.watch(accountCountryProvider);
+    Map<PrayerSlot, DateTime> timesOf(DateTime day) => prayerDay(
+      day: day,
       at: _point.at,
-      country: ref.watch(accountCountryProvider),
+      country: country,
       settings: _settings,
     );
+    final times = timesOf(today);
+    tz.TZDateTime local(DateTime t) => tz.TZDateTime.from(t, zone);
+    // The suhoor ahead: this morning's before Fajr, else tomorrow's.
+    final nextFajr = local(
+      today.isBefore(times[PrayerSlot.fajr]!)
+          ? times[PrayerSlot.fajr]!
+          : timesOf(
+              DateTime(today.year, today.month, today.day + 1),
+            )[PrayerSlot.fajr]!,
+    );
+    final fasting = _settings.fastingOn(today);
     final clock = DateFormat.jm(Localizations.localeOf(context).toString());
     final names = <PrayerSlot, String>{
       PrayerSlot.fajr: l.prayerFajr,
@@ -151,17 +164,32 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 unawaited(_change(_settings.copyWith(suhoorAlert: v))),
           ),
           SwitchListTile(
+            title: Text(l.rmFasting),
+            value: _settings.fasting,
+            onChanged: (v) =>
+                unawaited(_change(_settings.copyWith(fasting: v))),
+          ),
+          SwitchListTile(
+            title: Text(l.rmWaterAlert),
+            subtitle: Text(l.rmWaterHint),
+            value: _settings.waterAlert,
+            onChanged: (v) =>
+                unawaited(_change(_settings.copyWith(waterAlert: v))),
+          ),
+          SwitchListTile(
             title: Text(l.prayerHanafi),
             value: _settings.hanafiAsr,
             onChanged: (v) =>
                 unawaited(_change(_settings.copyWith(hanafiAsr: v))),
           ),
-          Card(
-            child: ListTile(
-              title: Text(l.prayerThirstTitle),
-              subtitle: Text(l.prayerThirstBody),
+          if (fasting) ...<Widget>[
+            FastingDoseCard(
+              fajr: local(times[PrayerSlot.fajr]!),
+              maghrib: local(times[PrayerSlot.maghrib]!),
             ),
-          ),
+            SuhoorCards(key: ValueKey<DateTime>(nextFajr), fajr: nextFajr),
+          ],
+          const ThirstCard(),
         ],
       ),
     );

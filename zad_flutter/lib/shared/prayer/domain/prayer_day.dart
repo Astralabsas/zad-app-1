@@ -38,6 +38,8 @@ class PrayerSettings {
     this.hanafiAsr = false,
     this.iftarAlert = false,
     this.suhoorAlert = false,
+    this.waterAlert = false,
+    this.fasting = false,
   });
 
   /// Reads [toJson]'s shape; anything unreadable is a default.
@@ -50,6 +52,8 @@ class PrayerSettings {
     hanafiAsr: json['hanafi_asr'] == true,
     iftarAlert: json['iftar_alert'] == true,
     suhoorAlert: json['suhoor_alert'] == true,
+    waterAlert: json['water_alert'] == true,
+    fasting: json['fasting'] == true,
   );
 
   /// The largest manual correction, in minutes.
@@ -67,6 +71,15 @@ class PrayerSettings {
   /// A notification [suhoorLead] before Fajr.
   final bool suhoorAlert;
 
+  /// Water reminders in the nights of a fast.
+  final bool waterAlert;
+
+  /// «I am fasting»: a fast outside Ramadan.
+  final bool fasting;
+
+  /// Whether [day] is treated as a fasting day.
+  bool fastingOn(DateTime day) => fasting || isRamadan(day);
+
   /// How long before Fajr the suhoor reminder rings.
   static const Duration suhoorLead = Duration(minutes: 45);
 
@@ -78,6 +91,8 @@ class PrayerSettings {
     'hanafi_asr': hanafiAsr,
     'iftar_alert': iftarAlert,
     'suhoor_alert': suhoorAlert,
+    'water_alert': waterAlert,
+    'fasting': fasting,
   };
 
   /// A copy with the given fields changed.
@@ -86,11 +101,15 @@ class PrayerSettings {
     bool? hanafiAsr,
     bool? iftarAlert,
     bool? suhoorAlert,
+    bool? waterAlert,
+    bool? fasting,
   }) => PrayerSettings(
     offsets: offsets ?? this.offsets,
     hanafiAsr: hanafiAsr ?? this.hanafiAsr,
     iftarAlert: iftarAlert ?? this.iftarAlert,
     suhoorAlert: suhoorAlert ?? this.suhoorAlert,
+    waterAlert: waterAlert ?? this.waterAlert,
+    fasting: fasting ?? this.fasting,
   );
 }
 
@@ -117,6 +136,35 @@ bool isRamadan(DateTime day) {
   }
   return false;
 }
+
+/// Minutes each Gulf market's official timetable differs from its method,
+/// added before the customer's own corrections. Taken from the official
+/// figures for the capitals on one December day (2026-12-05): not checked in
+/// other seasons. AE has no Dhuhr correction on purpose: the figure given,
+/// 12:12, is before solar noon in Abu Dhabi, so it was not adopted.
+const Map<String, Map<PrayerSlot, int>> _marketMinutes =
+    <String, Map<PrayerSlot, int>>{
+      'SA': <PrayerSlot, int>{PrayerSlot.fajr: 3, PrayerSlot.sunrise: 1},
+      'AE': <PrayerSlot, int>{
+        PrayerSlot.fajr: -3,
+        PrayerSlot.sunrise: -3,
+        PrayerSlot.asr: -1,
+        PrayerSlot.isha: 1,
+      },
+      'KW': <PrayerSlot, int>{
+        PrayerSlot.fajr: -2,
+        PrayerSlot.sunrise: -2,
+        PrayerSlot.asr: 4,
+        PrayerSlot.maghrib: 2,
+        PrayerSlot.isha: 1,
+      },
+      'QA': <PrayerSlot, int>{
+        PrayerSlot.fajr: 4,
+        PrayerSlot.sunrise: 1,
+        PrayerSlot.dhuhr: 1,
+        PrayerSlot.asr: 3,
+      },
+    };
 
 CalculationParameters _method(String? country) =>
     switch (country?.toUpperCase()) {
@@ -145,8 +193,10 @@ Map<PrayerSlot, DateTime> prayerDay({
   );
   // Umm al-Qura delays Isha by 30 more minutes in Ramadan.
   final ramadanIsha = country?.toUpperCase() == 'SA' && isRamadan(day) ? 30 : 0;
-  DateTime shift(PrayerSlot s, DateTime t, [int extra = 0]) =>
-      t.toUtc().add(Duration(minutes: (settings.offsets[s] ?? 0) + extra));
+  final market = _marketMinutes[country?.toUpperCase()];
+  DateTime shift(PrayerSlot s, DateTime t, [int extra = 0]) => t.toUtc().add(
+    Duration(minutes: (market?[s] ?? 0) + (settings.offsets[s] ?? 0) + extra),
+  );
   return <PrayerSlot, DateTime>{
     PrayerSlot.fajr: shift(PrayerSlot.fajr, times.fajr),
     PrayerSlot.sunrise: shift(PrayerSlot.sunrise, times.sunrise),

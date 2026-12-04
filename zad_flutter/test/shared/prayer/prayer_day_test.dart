@@ -71,4 +71,32 @@ void main() {
     });
     expect(wild.offsets[PrayerSlot.fajr], PrayerSettings.maxOffset);
   });
+
+  // The official figures for 2026-12-05, in each capital's local time.
+  // AE Dhuhr is left out (see _marketMinutes).
+  test('capital times match the official figures', () {
+    const official = <String, (int, int, List<String?>)>{
+      'SA': (3, 0, ['05:03', '06:24', '11:44', '14:44', '17:04', '18:34']),
+      'AE': (4, 0, ['05:27', '06:46', null, '15:16', '17:37', '18:56']),
+      'KW': (3, 0, ['05:02', '06:26', '11:39', '14:34', '16:51', '18:12']),
+      'QA': (3, 0, ['04:48', '06:06', '11:25', '14:27', '16:44', '18:14']),
+      'EG': (2, 1, ['05:04', '06:35', '11:46', '14:36', '16:55', '18:16']),
+    };
+    for (final MapEntry(key: country, value: (zone, slack, expected))
+        in official.entries) {
+      final times = prayerDay(
+        day: DateTime(2026, 12, 5),
+        at: kMarketCapitals[country]!,
+        country: country,
+      ).values.toList();
+      for (var i = 0; i < expected.length; i++) {
+        final text = expected[i];
+        if (text == null) continue;
+        final local = times[i].add(Duration(hours: zone));
+        final parts = text.split(':').map(int.parse).toList();
+        final off = local.hour * 60 + local.minute - (parts[0] * 60 + parts[1]);
+        expect(off.abs(), lessThanOrEqualTo(slack), reason: '$country $i');
+      }
+    }
+  });
 }
