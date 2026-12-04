@@ -12,8 +12,8 @@ export interface ColdStartInput {
   missing: readonly string[];
   /** عدد الإشعارات اللي زاد قراها للعميل ده لحد دلوقتي. */
   notificationsSeen: number;
-  /** كام سؤال بداية اتسأل فعلاً. */
-  questionsAsked: number;
+  /** مفاتيح أسئلة البداية اللي اتبعتت فعلاً (zad_cold_start_asks). null = القراية فشلت ⇒ مفيش سؤال. */
+  asked: readonly string[] | null;
 }
 
 export interface ColdStartPlan {
@@ -27,11 +27,14 @@ export interface ColdStartPlan {
 
 export function coldStartPlan(input: ColdStartInput): ColdStartPlan {
   const essentialLeft = ESSENTIAL_ORDER.filter((k) => input.missing.includes(k));
-  const active = essentialLeft.length > 0 || input.notificationsSeen < COLD_START_SILENT_NOTIFICATIONS;
-  const budget = Math.max(0, COLD_START_MAX_QUESTIONS - Math.max(0, input.questionsAsked));
+  const asked = new Set(input.asked ?? []);
+  const pending = essentialLeft.filter((k) => !asked.has(k));
+  // البداية بتخلص لما السؤالين يبقوا معروفين أو اتسألوا، وزاد يشوف إشعارين: بعدها أسئلة الملف التانية بترجع.
+  const active = pending.length > 0 || input.notificationsSeen < COLD_START_SILENT_NOTIFICATIONS;
+  const budget = input.asked === null ? 0 : Math.max(0, COLD_START_MAX_QUESTIONS - asked.size);
   return {
     active,
-    ask: essentialLeft.slice(0, budget),
+    ask: pending.slice(0, budget),
     silentLearning: input.notificationsSeen < COLD_START_SILENT_NOTIFICATIONS,
   };
 }

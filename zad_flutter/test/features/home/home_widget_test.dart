@@ -111,6 +111,25 @@ void main() {
       expect(line(5), 'باقي 5 أيام على الوايت فرايداي');
     });
 
+    test('a countdown to an Eid says the date is approximate', () {
+      final eid = Campaign.fromJson(<String, dynamic>{
+        'id': 'e',
+        'event_key': 'eid_al_fitr',
+        'event_name': 'عيد الفطر',
+        'season_slug': 'eid_al_fitr',
+        'theme_primary': '#0F766E',
+        'theme_secondary': '#6D28D9',
+        'banner_title': 'ع',
+        'banner_body': 'ع',
+        'cta_text': 'ع',
+        'cta_prompt': 'ع',
+      })!;
+      expect(
+        seasonValues(upcoming: (campaign: eid, inDays: 5))['zad_season_line'],
+        'باقي 5 أيام على عيد الفطر (تقريباً، حسب رؤية الهلال)',
+      );
+    });
+
     test('a colour that would hide white text becomes زاد green', () {
       final v = seasonValues(
         upcoming: (campaign: campaign(second: '#FDE68A'), inDays: 3),

@@ -4041,7 +4041,10 @@
   "medTaskStripEmpty": "No medicine needs a refill right now.",
   "medTaskUseCard": "Record the refill from the medicine card so the stock goes up.",
   "settingsSeasonTitle": "Seasonal look",
-  "settingsSeasonBody": "From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.",
+  "eidDateApprox": "The Eid date is approximate, subject to the official moon sighting.",
+  "widgetSeasonApprox": "{line} (approx., pending moon sighting)",
+  "settingsSeasonCountry": "Occasions of the country you are in",
+  "settingsSeasonBody": "Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.",
   "settingsSeasonChristmas": "Christmas",
   "settingsSeasonNewYear": "New Year",
   "purchaseRatingTitle": "How was \"{item}\"?",
@@ -4171,23 +4174,98 @@
   "urgentRelayTitle": "If I'm asleep, also tell someone awake",
   "urgentRelayNote": "Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.",
   "urgentRelayFailed": "That wasn't saved. Try again.",
+  "carsTitle": "Cars",
+  "carsHint": "Oil, tyres, battery, insurance and licence, by date and by km",
+  "carsStateCount": "Cars saved: {count}",
+  "carAdd": "Add a car",
+  "carName": "Car name",
+  "carOdometer": "Odometer now (km), optional",
+  "carReading": "Odometer: {km} km (on {date})",
+  "carReadingNoDate": "Odometer: {km} km",
+  "carReadingUnknown": "Odometer not entered",
+  "carUpdateReading": "Update odometer",
+  "carDelete": "Delete car",
+  "carDeleteConfirm": "\"{name}\" and all its items will be deleted.",
+  "carAddTask": "Add item",
+  "carTaskOil": "Engine oil",
+  "carTaskTyres": "Tyres",
+  "carTaskBattery": "Battery",
+  "carTaskInsurance": "Insurance",
+  "carTaskLicence": "Licence",
+  "carIntervalDays": "Every how many days, optional",
+  "carIntervalKm": "Every how many km, optional",
+  "carLastDate": "Last time (YYYY-MM-DD), optional",
+  "carLastKm": "Odometer last time (km), optional",
+  "carDueDate": "Expiry date (YYYY-MM-DD)",
+  "carDoneToday": "Done today",
+  "carDoneKm": "Odometer now (km); without it there is no km reminder",
+  "carEdit": "Edit",
+  "carSave": "Save",
+  "carCancel": "Cancel",
+  "carExpiresOn": "Expires on {date}",
+  "carExpiredOn": "Expired on {date}",
+  "carDueOn": "Due on {date}",
+  "carWasDueOn": "Was due on {date}",
+  "carKmLeft": "{left} km left until {due} km, from your last reading ({reading} km)",
+  "carKmOver": "Past due ({due} km), from your last reading ({reading} km)",
+  "carKmNeeds": "A km reminder needs the odometer now and at the last time",
+  "carUnknown": "Unknown yet, add its details",
+  "carSaveFailed": "Not saved, check your connection.",
+  "guardReason_car_task_invalid": "Unknown car item",
+  "guardReason_car_not_found": "That car is not saved in your account",
+  "guardReason_car_task_exists": "That item is already saved for this car",
+  "guardReason_car_field_invalid": "That field does not belong to this item",
+  "guardReason_km_invalid": "Odometer or distance must be a whole number of km",
   "pantryMergeAction": "Same as another item? Merge",
   "pantryMergeTitle": "Which item is “{item}” the same as?",
-  "@pantryMergeTitle": {"placeholders": {"item": {"type": "String"}}},
+  "@pantryMergeTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryMergeKeepTitle": "Which name should stay?",
   "pantryMergeKeepBody": "“{a}” and “{b}” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.",
-  "@pantryMergeKeepBody": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "@pantryMergeKeepBody": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "pantryMergeDone": "Merged into “{item}”",
-  "@pantryMergeDone": {"placeholders": {"item": {"type": "String"}}},
+  "@pantryMergeDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryMergeFailed": "Nothing was merged. Check your connection and try again.",
   "notifShareTitle": "Sharing what was learned from your notifications",
   "notifShareNote": "Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.",
   "notifShareAsk": "Let {name} see them?",
-  "@notifShareAsk": {"placeholders": {"name": {"type": "String"}}},
+  "@notifShareAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifShareYes": "Allow",
   "notifShareNo": "No",
   "notifShareAllowed": "{name} can see them",
-  "@notifShareAllowed": {"placeholders": {"name": {"type": "String"}}},
+  "@notifShareAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifShareStop": "Stop",
   "notifShareSaved": "Your choice is saved.",
   "notifShareFailed": "Not saved. Try again.",
@@ -4195,5 +4273,11 @@
   "notifShareSomeone": "A family member",
   "familySharePantry": "Pantry",
   "familyShareAskPantry": "{name} wants to see whether things are in your pantry and be alerted when something runs low",
-  "@familyShareAskPantry": {"placeholders": {"name": {"type": "String"}}}
+  "@familyShareAskPantry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

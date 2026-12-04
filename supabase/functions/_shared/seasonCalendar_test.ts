@@ -50,3 +50,11 @@ Deno.test("bad input is no season", () => {
   assertEquals(upcomingCalendarSeasons("SA", "garbage"), []);
   assertEquals(seasonPlanInstruction([]), "");
 });
+
+Deno.test("an Eid date is said to be approximate, subject to the moon sighting", () => {
+  for (const day of ["2027-03-01", "2027-05-10"]) {
+    const eids = upcomingCalendarSeasons("SA", day, 10).filter((s) => s.key.startsWith("eid_"));
+    assertEquals(eids.length, 1);
+    assert(seasonPlanInstruction(eids).includes("رؤية الهلال"));
+  }
+});

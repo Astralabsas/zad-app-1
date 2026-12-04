@@ -8487,7 +8487,11 @@
   "medTaskStripEmpty": "مفيش دوا محتاج توريد دلوقتي.",
   "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.",
   "settingsSeasonTitle": "شكل المواسم",
-  "settingsSeasonBody": "من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.",
+  "eidDateApprox": "تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.",
+  "widgetSeasonApprox": "{line} (تقريباً، حسب رؤية الهلال)",
+  "@widgetSeasonApprox": {"placeholders": {"line": {"type": "String"}}},
+  "settingsSeasonCountry": "مناسبات البلد اللي إنت فيها",
+  "settingsSeasonBody": "ألوان هادية من نفسها: من ٢٥ ديسمبر لـ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي إنت فيها. اقفله لو مش عايزه.",
   "settingsSeasonChristmas": "الكريسماس",
   "settingsSeasonNewYear": "رأس السنة",
   "purchaseRatingTitle": "كانت إزاي «{item}»؟",
@@ -8643,23 +8647,286 @@
   "urgentRelayTitle": "لو نايم، بلّغ حد صاحي كمان بالعاجل",
   "urgentRelayNote": "العاجل بس (جرعة أو ميعاد من غير تأكيد، ونداء طوارئ). بيوصلك زي ما هو، ونسخة لفرد صاحي من العيلة مسموح له يعرف.",
   "urgentRelayFailed": "ماتحفظش. جرّب تاني.",
+  "carsTitle": "العربيات",
+  "@carsTitle": {
+    "description": "Car maintenance."
+  },
+  "carsHint": "زيت وكاوتش وبطارية وتأمين ورخصة، بالتاريخ وبالكيلومتر",
+  "@carsHint": {
+    "description": "Car maintenance."
+  },
+  "carsStateCount": "عربيات متسجلة: {count}",
+  "@carsStateCount": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "carAdd": "إضافة عربية",
+  "@carAdd": {
+    "description": "Car maintenance."
+  },
+  "carName": "اسم العربية",
+  "@carName": {
+    "description": "Car maintenance."
+  },
+  "carOdometer": "قراءة العداد دلوقتي (كم)، اختياري",
+  "@carOdometer": {
+    "description": "Car maintenance."
+  },
+  "carReading": "العداد: {km} كم (يوم {date})",
+  "@carReading": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "km": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carReadingNoDate": "العداد: {km} كم",
+  "@carReadingNoDate": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "carReadingUnknown": "العداد مش متسجل",
+  "@carReadingUnknown": {
+    "description": "Car maintenance."
+  },
+  "carUpdateReading": "تحديث العداد",
+  "@carUpdateReading": {
+    "description": "Car maintenance."
+  },
+  "carDelete": "حذف العربية",
+  "@carDelete": {
+    "description": "Car maintenance."
+  },
+  "carDeleteConfirm": "هتتمسح «{name}» وكل بنودها.",
+  "@carDeleteConfirm": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "carAddTask": "إضافة بند",
+  "@carAddTask": {
+    "description": "Car maintenance."
+  },
+  "carTaskOil": "زيت المحرك",
+  "@carTaskOil": {
+    "description": "Car maintenance."
+  },
+  "carTaskTyres": "الكاوتش",
+  "@carTaskTyres": {
+    "description": "Car maintenance."
+  },
+  "carTaskBattery": "البطارية",
+  "@carTaskBattery": {
+    "description": "Car maintenance."
+  },
+  "carTaskInsurance": "التأمين",
+  "@carTaskInsurance": {
+    "description": "Car maintenance."
+  },
+  "carTaskLicence": "الرخصة",
+  "@carTaskLicence": {
+    "description": "Car maintenance."
+  },
+  "carIntervalDays": "كل كام يوم، اختياري",
+  "@carIntervalDays": {
+    "description": "Car maintenance."
+  },
+  "carIntervalKm": "كل كام كيلو، اختياري",
+  "@carIntervalKm": {
+    "description": "Car maintenance."
+  },
+  "carLastDate": "تاريخ آخر مرة (YYYY-MM-DD)، اختياري",
+  "@carLastDate": {
+    "description": "Car maintenance."
+  },
+  "carLastKm": "العداد وقت آخر مرة (كم)، اختياري",
+  "@carLastKm": {
+    "description": "Car maintenance."
+  },
+  "carDueDate": "تاريخ الانتهاء (YYYY-MM-DD)",
+  "@carDueDate": {
+    "description": "Car maintenance."
+  },
+  "carDoneToday": "اتعملت النهاردة",
+  "@carDoneToday": {
+    "description": "Car maintenance."
+  },
+  "carDoneKm": "العداد دلوقتي (كم)، من غيره مفيش تنبيه كيلومتر",
+  "@carDoneKm": {
+    "description": "Car maintenance."
+  },
+  "carEdit": "تعديل",
+  "@carEdit": {
+    "description": "Car maintenance."
+  },
+  "carSave": "حفظ",
+  "@carSave": {
+    "description": "Car maintenance."
+  },
+  "carCancel": "إلغاء",
+  "@carCancel": {
+    "description": "Car maintenance."
+  },
+  "carExpiresOn": "ينتهي يوم {date}",
+  "@carExpiresOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carExpiredOn": "انتهى يوم {date}",
+  "@carExpiredOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carDueOn": "الميعاد يوم {date}",
+  "@carDueOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carWasDueOn": "فات ميعاده يوم {date}",
+  "@carWasDueOn": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "carKmLeft": "فاضل {left} كم على {due} كم، حسب آخر قراءة سجلتها ({reading} كم)",
+  "@carKmLeft": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "left": {
+        "type": "int"
+      },
+      "due": {
+        "type": "int"
+      },
+      "reading": {
+        "type": "int"
+      }
+    }
+  },
+  "carKmOver": "عدّى ميعاده ({due} كم)، حسب آخر قراءة سجلتها ({reading} كم)",
+  "@carKmOver": {
+    "description": "Car maintenance.",
+    "placeholders": {
+      "due": {
+        "type": "int"
+      },
+      "reading": {
+        "type": "int"
+      }
+    }
+  },
+  "carKmNeeds": "تنبيه الكيلومتر محتاج العداد دلوقتي وعداد آخر مرة",
+  "@carKmNeeds": {
+    "description": "Car maintenance."
+  },
+  "carUnknown": "لسه مش معروف، سجّل بياناته",
+  "@carUnknown": {
+    "description": "Car maintenance."
+  },
+  "carSaveFailed": "ماتحفظش، اتأكد من النت.",
+  "@carSaveFailed": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_task_invalid": "بند العربية مش معروف",
+  "@guardReason_car_task_invalid": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_not_found": "العربية دي مش متسجلة عندك",
+  "@guardReason_car_not_found": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_task_exists": "البند ده متسجل للعربية قبل كده",
+  "@guardReason_car_task_exists": {
+    "description": "Car maintenance."
+  },
+  "guardReason_car_field_invalid": "الحقل ده مش بتاع البند ده",
+  "@guardReason_car_field_invalid": {
+    "description": "Car maintenance."
+  },
+  "guardReason_km_invalid": "العداد أو المسافة لازم رقم كيلومترات صحيح",
+  "@guardReason_km_invalid": {
+    "description": "Car maintenance."
+  },
   "pantryMergeAction": "ده نفس صنف تاني؟ ادمجهم",
   "pantryMergeTitle": "«{item}» هو نفس إيه؟",
-  "@pantryMergeTitle": {"placeholders": {"item": {"type": "String"}}},
+  "@pantryMergeTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryMergeKeepTitle": "تسمّيهم إيه؟",
   "pantryMergeKeepBody": "«{a}» و«{b}» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.",
-  "@pantryMergeKeepBody": {"placeholders": {"a": {"type": "String"}, "b": {"type": "String"}}},
+  "@pantryMergeKeepBody": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
   "pantryMergeDone": "اتدمجوا في «{item}»",
-  "@pantryMergeDone": {"placeholders": {"item": {"type": "String"}}},
+  "@pantryMergeDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "pantryMergeFailed": "الدمج مااتعملش. اتأكد من النت وجرّب تاني.",
   "notifShareTitle": "مشاركة اللي اتعلّمته من إشعاراتك",
   "notifShareNote": "العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.",
   "notifShareAsk": "تسمح لـ{name} يشوفها؟",
-  "@notifShareAsk": {"placeholders": {"name": {"type": "String"}}},
+  "@notifShareAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifShareYes": "اسمح",
   "notifShareNo": "لأ",
   "notifShareAllowed": "{name} بيشوفها",
-  "@notifShareAllowed": {"placeholders": {"name": {"type": "String"}}},
+  "@notifShareAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifShareStop": "إلغاء",
   "notifShareSaved": "اتحفظ اختيارك.",
   "notifShareFailed": "ماتحفظش. جرّب تاني.",
@@ -8667,5 +8934,11 @@
   "notifShareSomeone": "حد من العيلة",
   "familySharePantry": "المخزون",
   "familyShareAskPantry": "{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص",
-  "@familyShareAskPantry": {"placeholders": {"name": {"type": "String"}}}
+  "@familyShareAskPantry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

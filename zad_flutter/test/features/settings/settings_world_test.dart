@@ -50,6 +50,13 @@ class _Season extends SeasonPrefsController {
     on ? next.add(season) : next.remove(season);
     state = SeasonPrefs(enabled: state.enabled, chosen: next);
   }
+
+  @override
+  void setCountryOccasions({required bool on}) => state = SeasonPrefs(
+    enabled: state.enabled,
+    chosen: state.chosen,
+    countryOccasions: on,
+  );
 }
 
 class _Bank extends BankAccessController {
@@ -84,7 +91,7 @@ Widget _app(AccountSettings? settings) {
   );
 }
 
-Future<void> _open(WidgetTester tester, Widget app, {double h = 6400}) async {
+Future<void> _open(WidgetTester tester, Widget app, {double h = 6600}) async {
   tester.view
     ..physicalSize = Size(860, h)
     ..devicePixelRatio = 2;
@@ -169,6 +176,11 @@ void main() {
     await tester.tap(xmas);
     await tester.pump();
     expect(container.read(seasonPrefsProvider).chosen, {ZadSeason.newYear});
+    final own = find.byKey(const ValueKey<String>('season-country'));
+    await tester.ensureVisible(own);
+    await tester.tap(own);
+    await tester.pump();
+    expect(container.read(seasonPrefsProvider).countryOccasions, isFalse);
     await tester.ensureVisible(key);
     await tester.tap(key);
     await tester.pump();
@@ -184,6 +196,14 @@ void main() {
     expect(back.chosen, {ZadSeason.newYear});
     expect(SeasonPrefsController.decode(null).enabled, isTrue);
     expect(SeasonPrefsController.decode('junk').chosen.length, 2);
+    expect(back.countryOccasions, isTrue);
+    const off = SeasonPrefs(countryOccasions: false);
+    expect(
+      SeasonPrefsController.decode(
+        SeasonPrefsController.encode(off),
+      ).countryOccasions,
+      isFalse,
+    );
   });
 
   testWidgets('nothing set yet says so instead of showing a zero', (

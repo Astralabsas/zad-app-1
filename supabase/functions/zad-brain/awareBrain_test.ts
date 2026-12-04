@@ -7,6 +7,10 @@ const NOW = new Date("2026-12-02T12:00:00Z");
 const DAY = 86400000;
 const iso = (offsetDays: number) => new Date(NOW.getTime() + offsetDays * DAY).toISOString();
 
+import { NEVER_ASK_PAY_RULE } from "./coldStartAsk.ts";
+import { buildGroqSystemPrompt } from "./groqPrompt.ts";
+import { buildSystemPrompt } from "./index.ts";
+
 Deno.test("cold start wiring: new customer gets at most the two essentials and silent learning", () => {
   const p = coldStartFor(["gender", "pay_day", "income_source", "preferred_name"], 0);
   assertEquals(p, { active: true, ask: ["income_source", "pay_day"], silentLearning: true });
@@ -14,18 +18,22 @@ Deno.test("cold start wiring: new customer gets at most the two essentials and s
   assertEquals(coldStartFor(undefined, null).ask, []);
 });
 
-Deno.test("cold start wiring: the prompt asks only cold_start.ask and drops the name/gender and generic asks", () => {
+Deno.test("cold start wiring: the prompt asks nothing itself and drops the name/gender and generic asks", () => {
   const cold = coldStartFor(["preferred_name", "gender", "pay_day", "income_source", "city"], 0);
   const snap = { customer: { missing_important: ["preferred_name", "gender", "pay_day", "income_source", "city"] }, cold_start: cold };
   const prompt = buildChatSystemPrompt(snap);
   assert(prompt.includes("**بداية العميل (cold_start)**"));
-  assert(prompt.includes("income_source، pay_day"));
+  assert(prompt.includes("ماتسألش من نفسك أي سؤال عنه"));
+  assert(!prompt.includes("income_source، pay_day"));
   assert(!prompt.includes("الاسم والنوع ليهم علاقة بكل رد"), "no third question during cold start");
   assert(!prompt.includes("اسأل عنها **سؤال واحد خفيف**"));
   const warm = buildChatSystemPrompt({ customer: snap.customer, cold_start: { active: false, ask: [], silentLearning: false } });
   assert(!warm.includes("بداية العميل (cold_start)"));
   assert(warm.includes("الاسم والنوع ليهم علاقة بكل رد"), "outside cold start nothing changed");
-  assertEquals(coldStartRule({ cold_start: { active: true, ask: [], silentLearning: false } }).includes("مفيش ولا سؤال"), true);
+  assert(warm.includes(NEVER_ASK_PAY_RULE), "never ask pay/income, cold or warm");
+  assert(prompt.includes(NEVER_ASK_PAY_RULE));
+  assert(buildGroqSystemPrompt(snap, "", "").includes(NEVER_ASK_PAY_RULE));
+  assert(buildSystemPrompt(snap).includes(NEVER_ASK_PAY_RULE));
 });
 
 const items = [

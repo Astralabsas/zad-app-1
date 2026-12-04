@@ -9772,8 +9772,20 @@ class ZadL10nAr extends ZadL10n {
   String get settingsSeasonTitle => 'شكل المواسم';
 
   @override
+  String get eidDateApprox =>
+      'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (تقريباً، حسب رؤية الهلال)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'مناسبات البلد اللي إنت فيها';
+
+  @override
   String get settingsSeasonBody =>
-      'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.';
+      'ألوان هادية من نفسها: من ٢٥ ديسمبر لـ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي إنت فيها. اقفله لو مش عايزه.';
 
   @override
   String get settingsSeasonChristmas => 'الكريسماس';
@@ -10192,6 +10204,154 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get urgentRelayFailed => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get carsTitle => 'العربيات';
+
+  @override
+  String get carsHint =>
+      'زيت وكاوتش وبطارية وتأمين ورخصة، بالتاريخ وبالكيلومتر';
+
+  @override
+  String carsStateCount(int count) {
+    return 'عربيات متسجلة: $count';
+  }
+
+  @override
+  String get carAdd => 'إضافة عربية';
+
+  @override
+  String get carName => 'اسم العربية';
+
+  @override
+  String get carOdometer => 'قراءة العداد دلوقتي (كم)، اختياري';
+
+  @override
+  String carReading(int km, String date) {
+    return 'العداد: $km كم (يوم $date)';
+  }
+
+  @override
+  String carReadingNoDate(int km) {
+    return 'العداد: $km كم';
+  }
+
+  @override
+  String get carReadingUnknown => 'العداد مش متسجل';
+
+  @override
+  String get carUpdateReading => 'تحديث العداد';
+
+  @override
+  String get carDelete => 'حذف العربية';
+
+  @override
+  String carDeleteConfirm(String name) {
+    return 'هتتمسح «$name» وكل بنودها.';
+  }
+
+  @override
+  String get carAddTask => 'إضافة بند';
+
+  @override
+  String get carTaskOil => 'زيت المحرك';
+
+  @override
+  String get carTaskTyres => 'الكاوتش';
+
+  @override
+  String get carTaskBattery => 'البطارية';
+
+  @override
+  String get carTaskInsurance => 'التأمين';
+
+  @override
+  String get carTaskLicence => 'الرخصة';
+
+  @override
+  String get carIntervalDays => 'كل كام يوم، اختياري';
+
+  @override
+  String get carIntervalKm => 'كل كام كيلو، اختياري';
+
+  @override
+  String get carLastDate => 'تاريخ آخر مرة (YYYY-MM-DD)، اختياري';
+
+  @override
+  String get carLastKm => 'العداد وقت آخر مرة (كم)، اختياري';
+
+  @override
+  String get carDueDate => 'تاريخ الانتهاء (YYYY-MM-DD)';
+
+  @override
+  String get carDoneToday => 'اتعملت النهاردة';
+
+  @override
+  String get carDoneKm => 'العداد دلوقتي (كم)، من غيره مفيش تنبيه كيلومتر';
+
+  @override
+  String get carEdit => 'تعديل';
+
+  @override
+  String get carSave => 'حفظ';
+
+  @override
+  String get carCancel => 'إلغاء';
+
+  @override
+  String carExpiresOn(String date) {
+    return 'ينتهي يوم $date';
+  }
+
+  @override
+  String carExpiredOn(String date) {
+    return 'انتهى يوم $date';
+  }
+
+  @override
+  String carDueOn(String date) {
+    return 'الميعاد يوم $date';
+  }
+
+  @override
+  String carWasDueOn(String date) {
+    return 'فات ميعاده يوم $date';
+  }
+
+  @override
+  String carKmLeft(int left, int due, int reading) {
+    return 'فاضل $left كم على $due كم، حسب آخر قراءة سجلتها ($reading كم)';
+  }
+
+  @override
+  String carKmOver(int due, int reading) {
+    return 'عدّى ميعاده ($due كم)، حسب آخر قراءة سجلتها ($reading كم)';
+  }
+
+  @override
+  String get carKmNeeds => 'تنبيه الكيلومتر محتاج العداد دلوقتي وعداد آخر مرة';
+
+  @override
+  String get carUnknown => 'لسه مش معروف، سجّل بياناته';
+
+  @override
+  String get carSaveFailed => 'ماتحفظش، اتأكد من النت.';
+
+  @override
+  String get guardReason_car_task_invalid => 'بند العربية مش معروف';
+
+  @override
+  String get guardReason_car_not_found => 'العربية دي مش متسجلة عندك';
+
+  @override
+  String get guardReason_car_task_exists => 'البند ده متسجل للعربية قبل كده';
+
+  @override
+  String get guardReason_car_field_invalid => 'الحقل ده مش بتاع البند ده';
+
+  @override
+  String get guardReason_km_invalid =>
+      'العداد أو المسافة لازم رقم كيلومترات صحيح';
 
   @override
   String get pantryMergeAction => 'ده نفس صنف تاني؟ ادمجهم';
@@ -14626,8 +14786,20 @@ class ZadL10nArSa extends ZadL10nAr {
       'سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.';
 
   @override
+  String get eidDateApprox =>
+      'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (تقريباً، حسب رؤية الهلال)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'مناسبات البلد اللي أنت فيه';
+
+  @override
   String get settingsSeasonBody =>
-      'من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.';
+      'ألوان هادية من نفسها: من ٢٥ ديسمبر إلى ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي أنت فيه. اقفله لو ما تبيه.';
 
   @override
   String purchaseRatingTitle(String item) {
@@ -14932,6 +15104,104 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get urgentRelayFailed => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get carsTitle => 'السيارات';
+
+  @override
+  String get carsHint =>
+      'زيت وكفرات وبطارية وتأمين واستمارة، بالتاريخ وبالكيلومتر';
+
+  @override
+  String carsStateCount(int count) {
+    return 'سيارات مسجّلة: $count';
+  }
+
+  @override
+  String get carAdd => 'إضافة سيارة';
+
+  @override
+  String get carName => 'اسم السيارة';
+
+  @override
+  String get carOdometer => 'قراءة العداد الحين (كم)، اختياري';
+
+  @override
+  String get carReadingUnknown => 'العداد غير مسجّل';
+
+  @override
+  String get carDelete => 'حذف السيارة';
+
+  @override
+  String carDeleteConfirm(String name) {
+    return 'بتنحذف «$name» وكل بنودها.';
+  }
+
+  @override
+  String get carTaskOil => 'زيت المكينة';
+
+  @override
+  String get carTaskTyres => 'الكفرات';
+
+  @override
+  String get carTaskLicence => 'الاستمارة';
+
+  @override
+  String get carIntervalDays => 'كل كم يوم، اختياري';
+
+  @override
+  String get carIntervalKm => 'كل كم كيلو، اختياري';
+
+  @override
+  String get carDoneToday => 'تمت اليوم';
+
+  @override
+  String get carDoneKm => 'العداد الحين (كم)، بدونه ما فيه تنبيه كيلومتر';
+
+  @override
+  String carDueOn(String date) {
+    return 'الموعد يوم $date';
+  }
+
+  @override
+  String carWasDueOn(String date) {
+    return 'فات موعده يوم $date';
+  }
+
+  @override
+  String carKmLeft(int left, int due, int reading) {
+    return 'باقي $left كم على $due كم، حسب آخر قراءة سجّلتها ($reading كم)';
+  }
+
+  @override
+  String carKmOver(int due, int reading) {
+    return 'تعدّى موعده ($due كم)، حسب آخر قراءة سجّلتها ($reading كم)';
+  }
+
+  @override
+  String get carKmNeeds => 'تنبيه الكيلومتر يحتاج العداد الحالي وعداد آخر مرة';
+
+  @override
+  String get carUnknown => 'غير معروف للحين، سجّل بياناته';
+
+  @override
+  String get carSaveFailed => 'ما انحفظ، تأكد من النت.';
+
+  @override
+  String get guardReason_car_task_invalid => 'بند السيارة غير معروف';
+
+  @override
+  String get guardReason_car_not_found => 'هالسيارة غير مسجّلة عندك';
+
+  @override
+  String get guardReason_car_task_exists => 'هالبند مسجّل للسيارة من قبل';
+
+  @override
+  String get guardReason_car_field_invalid => 'هالحقل ما يخص هالبند';
+
+  @override
+  String get guardReason_km_invalid =>
+      'العداد أو المسافة لازم رقم كيلومترات صحيح';
 
   @override
   String get pantryMergeAction => 'هذا نفس صنف ثاني؟ ادمجهم';
