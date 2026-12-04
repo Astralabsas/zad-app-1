@@ -16265,7 +16265,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'تنراعى في اقتراحات الأكل بس، بدون أسماء. ما فيه أكل ممنوع.';
 
   @override
-  String get tasteEmpty => 'لسه ما فيه شي مسجل.';
+  String get tasteEmpty => 'للحين ما فيه شي مسجل.';
 
   @override
   String get tasteFailed => 'ما قدرت أقرأ الأذواق الحين.';
