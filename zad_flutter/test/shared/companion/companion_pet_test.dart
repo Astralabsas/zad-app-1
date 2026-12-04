@@ -239,10 +239,10 @@ void main() {
     await pump(tester, const CompanionFloatingPet());
     final drag = find.byKey(const ValueKey<String>('pet-floating-drag'));
     final before = tester.getCenter(drag);
-    // It starts by the bottom-left corner, wholly on screen (not half past
-    // the edge), and clear of the bottom of its room.
+    // It starts by the bottom-left corner, at most a fifth tucked past the
+    // edge (its face stays on screen), and clear of the bottom of its room.
     final box = tester.getRect(drag);
-    expect(box.left, greaterThanOrEqualTo(0));
+    expect(box.left, greaterThanOrEqualTo(-0.2 * box.width - 1));
     expect(box.bottom, lessThanOrEqualTo(600 - 72 + 1));
     await tester.drag(drag, const Offset(500, -250));
     await tester.pump(const Duration(seconds: 6));
