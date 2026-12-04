@@ -17400,6 +17400,24 @@ abstract class ZadL10n {
   /// **'اتأكد من النت وجرّب تاني.'**
   String get loadFailedBody;
 
+  /// No description provided for @traitPromptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب مسؤول العيلة يشوف سماتك؟'**
+  String get traitPromptTitle;
+
+  /// No description provided for @traitPromptBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيستنتج حاجات من بياناتك إنت، ومحدش غيرك شايفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تسيبها خاصة. وتغيّر رأيك من صفحتك في العيلة.'**
+  String get traitPromptBody;
+
+  /// No description provided for @traitPromptKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'خليها خاصة'**
+  String get traitPromptKeep;
+
   /// No description provided for @traitCardTitle.
   ///
   /// In ar, this message translates to:
@@ -17549,6 +17567,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'القائمة'**
   String get navMenu;
+
+  /// No description provided for @supportAgentLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف الدعم: {body}'**
+  String supportAgentLine(String body);
+
+  /// No description provided for @supportLiveStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّلتك لموظف دعم. اكتب رسالتك هنا وهتوصله، ورده هيظهر هنا.'**
+  String get supportLiveStarted;
+
+  /// No description provided for @supportLiveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أحولك دلوقتي — جرّب تاني كمان شوية.'**
+  String get supportLiveFailed;
+
+  /// No description provided for @supportLiveSendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك ماوصلتش — ابعتها تاني.'**
+  String get supportLiveSendFailed;
+
+  /// No description provided for @supportLiveNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتكلم دلوقتي مع موظف دعم'**
+  String get supportLiveNow;
+
+  /// No description provided for @supportLiveEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء المحادثة'**
+  String get supportLiveEnd;
+
+  /// No description provided for @supportLiveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'موظف دلوقتي'**
+  String get supportLiveAsk;
 
   /// No description provided for @custodyTitle.
   ///

@@ -10467,6 +10467,16 @@ class ZadL10nAr extends ZadL10n {
   String get loadFailedBody => 'اتأكد من النت وجرّب تاني.';
 
   @override
+  String get traitPromptTitle => 'تحب مسؤول العيلة يشوف سماتك؟';
+
+  @override
+  String get traitPromptBody =>
+      'زاد بيستنتج حاجات من بياناتك إنت، ومحدش غيرك شايفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تسيبها خاصة. وتغيّر رأيك من صفحتك في العيلة.';
+
+  @override
+  String get traitPromptKeep => 'خليها خاصة';
+
+  @override
   String get traitCardTitle => 'السمات';
 
   @override
@@ -10582,6 +10592,30 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get navMenu => 'القائمة';
+
+  @override
+  String supportAgentLine(String body) {
+    return 'موظف الدعم: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'حوّلتك لموظف دعم. اكتب رسالتك هنا وهتوصله، ورده هيظهر هنا.';
+
+  @override
+  String get supportLiveFailed => 'مقدرتش أحولك دلوقتي — جرّب تاني كمان شوية.';
+
+  @override
+  String get supportLiveSendFailed => 'رسالتك ماوصلتش — ابعتها تاني.';
+
+  @override
+  String get supportLiveNow => 'بتتكلم دلوقتي مع موظف دعم';
+
+  @override
+  String get supportLiveEnd => 'إنهاء المحادثة';
+
+  @override
+  String get supportLiveAsk => 'موظف دلوقتي';
 
   @override
   String get custodyTitle => 'جدول الإقامة';
@@ -15604,6 +15638,16 @@ class ZadL10nArSa extends ZadL10nAr {
   String get loadFailedBody => 'تأكد من النت وجرّب مرة ثانية.';
 
   @override
+  String get traitPromptTitle => 'تبي مسؤول العيلة يشوف سماتك؟';
+
+  @override
+  String get traitPromptBody =>
+      'زاد يستنتج أشياء من بياناتك أنت، وما أحد غيرك يشوفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تخليها خاصة. وتغيّر رأيك من صفحتك في العيلة.';
+
+  @override
+  String get traitPromptKeep => 'خلها خاصة';
+
+  @override
   String get traitCardPrivate =>
       'محسوبة من بياناتك أنت، وما أحد غيرك يشوف المستنتج منها إلا إذا وافقت.';
 
@@ -15639,6 +15683,31 @@ class ZadL10nArSa extends ZadL10nAr {
     });
     return '$_temp0';
   }
+
+  @override
+  String supportAgentLine(String body) {
+    return 'موظف الدعم: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'حوّلتك لموظف دعم. اكتب رسالتك هنا وبتوصله، ورده بيظهر هنا.';
+
+  @override
+  String get supportLiveFailed =>
+      'ما قدرت أحولك الحين — جرّب مرة ثانية بعد شوي.';
+
+  @override
+  String get supportLiveSendFailed => 'رسالتك ما وصلت — أرسلها مرة ثانية.';
+
+  @override
+  String get supportLiveNow => 'تتكلم الحين مع موظف دعم';
+
+  @override
+  String get supportLiveEnd => 'إنهاء المحادثة';
+
+  @override
+  String get supportLiveAsk => 'موظف الحين';
 
   @override
   String get custodyTitle => 'جدول الإقامة';

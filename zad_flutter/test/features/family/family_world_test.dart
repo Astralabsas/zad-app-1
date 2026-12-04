@@ -21,6 +21,7 @@ import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
+import 'package:zad/shared/family/presentation/member_traits_prompt.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -194,6 +195,56 @@ void main() {
     for (final t in <String>['دعوة', 'مشاركة', 'الانضمام للعائلة']) {
       expect(find.text(t), findsOneWidget);
     }
+  });
+
+  testWidgets('the trait question: never in kids mode, nor to a lone admin', (
+    tester,
+  ) async {
+    await pump(tester, const FamilyScreen(), InFamily(_family()));
+    expect(
+      find.byType(TraitConsentPrompt, skipOffstage: false),
+      findsNothing,
+      reason: 'lone admin',
+    );
+    await pump(
+      tester,
+      const FamilyScreen(showFinancials: false),
+      InFamily(_family()),
+    );
+    expect(
+      find.byType(TraitConsentPrompt, skipOffstage: false),
+      findsNothing,
+      reason: 'kids mode',
+    );
+  });
+
+  testWidgets("the trait question is on an adult member's family screen", (
+    tester,
+  ) async {
+    final family = _family();
+    await pump(
+      tester,
+      const FamilyScreen(),
+      InFamily(
+        Family(
+          id: family.id,
+          inviteCode: family.inviteCode,
+          members: <FamilyMember>[
+            ...family.members.skip(1),
+            const FamilyMember(
+              id: 'm9',
+              userId: 'me',
+              role: FamilyRole.member,
+              alias: 'خالو',
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      find.byType(TraitConsentPrompt, skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('360dp: SOS is 48dp beside the title, part of the page, over '

@@ -27,6 +27,8 @@ import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
+import 'package:zad/shared/companion/application/pet_stage_provider.dart';
+import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/household/domain/home_emergency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -190,102 +192,105 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            ZadWorldColors.tint(world.color),
-            ZadColors.canvasMid,
-          ],
-        ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: <Widget>[
-              ChatWorldHeader(
-                title: l.worldLabelChat,
-                eyebrow: l.chatWorldEyebrow,
-                stateLine: line,
-                pose: pose,
-                collapsed: _collapsed || keyboard,
-                showClear: !view.isEmpty,
-                onClear: () => _confirmClear(context),
-              ),
-              Expanded(
-                child: view.isEmpty
-                    ? const _Welcome()
-                    : ListView.builder(
-                        controller: _scroll,
-                        // Reversed, so a new message lands at the visually
-                        // bottom without anyone having to animate a scroll to
-                        // it — and so the keyboard opening does not push the
-                        // conversation out of view.
-                        reverse: true,
-                        padding: const EdgeInsets.all(ZadSpacing.gutter),
-                        itemCount: view.messages.length,
-                        itemBuilder: (_, i) {
-                          final message =
-                              view.messages[view.messages.length - 1 - i];
-                          final bubble = _Bubble(message: message);
-                          // Reply pending: one ad under the thinking
-                          // indicator; the per-answer ad takes over when it
-                          // lands.
-                          if (message.isStreaming && message.text.isEmpty) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                bubble,
-                                ZadAiWaitAd(
-                                  key: ValueKey<String>(
-                                    'pending-${message.id}',
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-                          // The ad sits under the reply, in its own room —
-                          // never inside the bubble or by its buttons.
-                          // A refused reply carries the ad and plans
-                          // buttons, so no banner by them.
-                          return _adAfter.contains(message.id) &&
-                                  message.lock == null
-                              ? Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    bubble,
-                                    const ZadInlineAd(),
-                                  ],
-                                )
-                              : bubble;
-                        },
-                      ),
-              ),
-              if (_emergency case final trade?)
-                EmergencyTechniciansCard(
-                  trade: trade,
-                  onOpen: () => unawaited(
-                    ZadScreens.showTrustedTechnicians(
-                      context,
-                      trade: trade.wire,
-                    ),
-                  ),
-                  onDismiss: () => setState(() => _emergency = null),
-                ),
-              _Composer(
-                controller: _composer,
-                busy: view.isAwaitingReply,
-                onChanged: () => setState(() {
-                  if (_composer.text.trim().isEmpty) _spoken = false;
-                }),
-                onSend: _send,
-              ),
+    return PetFreePage(
+      stage: ref.watch(petStageProvider),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              ZadWorldColors.tint(world.color),
+              ZadColors.canvasMid,
             ],
+          ),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: <Widget>[
+                ChatWorldHeader(
+                  title: l.worldLabelChat,
+                  eyebrow: l.chatWorldEyebrow,
+                  stateLine: line,
+                  pose: pose,
+                  collapsed: _collapsed || keyboard,
+                  showClear: !view.isEmpty,
+                  onClear: () => _confirmClear(context),
+                ),
+                Expanded(
+                  child: view.isEmpty
+                      ? const _Welcome()
+                      : ListView.builder(
+                          controller: _scroll,
+                          // Reversed, so a new message lands at the visually
+                          // bottom without anyone having to animate a scroll to
+                          // it — and so the keyboard opening does not push the
+                          // conversation out of view.
+                          reverse: true,
+                          padding: const EdgeInsets.all(ZadSpacing.gutter),
+                          itemCount: view.messages.length,
+                          itemBuilder: (_, i) {
+                            final message =
+                                view.messages[view.messages.length - 1 - i];
+                            final bubble = _Bubble(message: message);
+                            // Reply pending: one ad under the thinking
+                            // indicator; the per-answer ad takes over when it
+                            // lands.
+                            if (message.isStreaming && message.text.isEmpty) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  bubble,
+                                  ZadAiWaitAd(
+                                    key: ValueKey<String>(
+                                      'pending-${message.id}',
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            // The ad sits under the reply, in its own room —
+                            // never inside the bubble or by its buttons.
+                            // A refused reply carries the ad and plans
+                            // buttons, so no banner by them.
+                            return _adAfter.contains(message.id) &&
+                                    message.lock == null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      bubble,
+                                      const ZadInlineAd(),
+                                    ],
+                                  )
+                                : bubble;
+                          },
+                        ),
+                ),
+                if (_emergency case final trade?)
+                  EmergencyTechniciansCard(
+                    trade: trade,
+                    onOpen: () => unawaited(
+                      ZadScreens.showTrustedTechnicians(
+                        context,
+                        trade: trade.wire,
+                      ),
+                    ),
+                    onDismiss: () => setState(() => _emergency = null),
+                  ),
+                _Composer(
+                  controller: _composer,
+                  busy: view.isAwaitingReply,
+                  onChanged: () => setState(() {
+                    if (_composer.text.trim().isEmpty) _spoken = false;
+                  }),
+                  onSend: _send,
+                ),
+              ],
+            ),
           ),
         ),
       ),

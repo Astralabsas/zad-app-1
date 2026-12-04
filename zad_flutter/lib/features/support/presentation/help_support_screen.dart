@@ -2,7 +2,9 @@
 /// it says plainly that it cannot see the account), the crash-log button in
 /// the top bar that shows, shares or clears the on-phone log — and, above the
 /// chat, «كلّم فريق الدعم»: a complaint for a person, emailed to the support
-/// inbox with the chat and (if the customer agrees) the crash log.
+/// inbox with the chat and (if the customer agrees) the crash log. And «كلّم
+/// موظف دعم دلوقتي»: a live conversation in this same chat, during which the
+/// assistant is silent.
 library;
 
 import 'dart:async';
@@ -19,7 +21,9 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/support/data/support_assistant.dart';
+import 'package:zad/features/support/data/support_live.dart';
 import 'package:zad/features/support/data/support_tickets.dart';
 import 'package:zad/features/support/presentation/support_scene.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
@@ -66,8 +70,125 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   // A ticket reached the team; cleared when the customer writes again.
   bool _ticketSent = false;
 
+  /// The open live handoff's ticket; null while the assistant answers.
+  String? _liveTicket;
+  StreamSubscription<List<SupportLine>>? _lines;
+  final Set<int> _seen = <int>{};
+  bool _historyLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_watchSupport());
+  }
+
+  /// The agent's lines arrive while the page is open.
+  Future<void> _watchSupport() async {
+    await _refreshLive();
+    if (!mounted) return;
+    try {
+      _lines = ref
+          .read(supportLiveProvider)
+          .lines()
+          .listen(
+            _onLines,
+            onError: (Object e) => debugPrint('support lines: $e'),
+          );
+    } on Object catch (e) {
+      debugPrint('support lines: $e');
+    }
+  }
+
+  Future<void> _refreshLive() async {
+    try {
+      final ticket = await ref.read(supportLiveProvider).openTicket();
+      if (mounted && ticket != _liveTicket) {
+        setState(() => _liveTicket = ticket);
+      }
+    } on Object catch (e) {
+      debugPrint('support state: $e');
+    }
+  }
+
+  void _onLines(List<SupportLine> lines) {
+    if (!mounted) return;
+    final fresh = <_Message>[];
+    var closed = false;
+    final since = DateTime.now().subtract(const Duration(days: 3));
+    for (final line in lines) {
+      if (!_seen.add(line.id)) continue;
+      if (line.sender == 'system') closed = true;
+      // On opening: the open conversation, and recent agent answers. After
+      // that the customer's own lines are already on the screen.
+      final show = _historyLoaded
+          ? line.sender != 'customer'
+          : line.ticketId == _liveTicket ||
+                (line.sender == 'agent' && line.createdAt.isAfter(since));
+      if (!show) continue;
+      fresh.add((
+        text: line.sender == 'agent'
+            ? context.l10n.supportAgentLine(line.body)
+            : line.body,
+        isUser: line.sender == 'customer',
+      ));
+    }
+    _historyLoaded = true;
+    if (fresh.isNotEmpty) {
+      setState(() => _messages.addAll(fresh));
+      _toBottom();
+    }
+    if (closed) unawaited(_refreshLive());
+  }
+
+  void _say(String text, {required bool isUser}) {
+    if (!mounted) return;
+    setState(() => _messages.add((text: text, isUser: isUser)));
+    _toBottom();
+  }
+
+  Future<void> _startLive() async {
+    try {
+      await ref
+          .read(supportLiveProvider)
+          .start(
+            _messages
+                .skip(1)
+                .map((m) => (text: m.text, isUser: m.isUser))
+                .toList(),
+          );
+      await _refreshLive();
+      if (mounted) _say(context.l10n.supportLiveStarted, isUser: false);
+    } on Object catch (e) {
+      debugPrint('support handoff: $e');
+      if (mounted) _say(context.l10n.supportLiveFailed, isUser: false);
+    }
+  }
+
+  Future<void> _endLive() async {
+    try {
+      await ref.read(supportLiveProvider).end();
+    } on Object catch (e) {
+      debugPrint('support handoff end: $e');
+    }
+    await _refreshLive();
+  }
+
+  /// The line to the agent; false when the handoff turned out to be closed.
+  Future<bool> _sendLive(String text) async {
+    try {
+      if (await ref.read(supportLiveProvider).say(text)) return true;
+      await _refreshLive();
+      return _liveTicket != null;
+    } on Object catch (e) {
+      debugPrint('support line: $e');
+      if (mounted) _say(context.l10n.supportLiveSendFailed, isUser: false);
+      return true;
+    }
+  }
+
   @override
   void dispose() {
+    unawaited(_lines?.cancel());
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -91,6 +212,10 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       _messages.add((text: text, isUser: true));
       _ticketSent = false;
     });
+    if (_liveTicket != null) {
+      _toBottom();
+      if (await _sendLive(text) || !mounted) return;
+    }
     await _ask(text);
   }
 
@@ -129,6 +254,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       }
     });
     _toBottom();
+    // The assistant may have opened the handoff itself.
+    unawaited(_refreshLive());
     if (out && !afterAd) {
       await offerAdThenRetry(context, AdKind.chat, _askAgain);
     }
@@ -368,33 +495,11 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
               : SupportPhase.waiting,
         ),
         // A person, not only the helper: in plain sight, not behind a menu.
-        Material(
-          color: ZadColors.mint100,
-          child: InkWell(
-            onTap: () => unawaited(_contactSupport()),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ZadSpacing.lg,
-                vertical: ZadSpacing.md,
-              ),
-              child: Row(
-                children: <Widget>[
-                  const Icon(Icons.support_agent, color: ZadColors.green700),
-                  const SizedBox(width: ZadSpacing.md),
-                  Expanded(
-                    child: Text(
-                      'عندك شكوى أو مشكلة؟ كلّم فريق الدعم',
-                      style: ZadType.bodyMedium.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ZadColors.green700,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_left, color: ZadColors.green700),
-                ],
-              ),
-            ),
-          ),
+        _PersonBar(
+          live: _liveTicket != null,
+          onForm: () => unawaited(_contactSupport()),
+          onStart: () => unawaited(_startLive()),
+          onEnd: () => unawaited(_endLive()),
         ),
         Expanded(
           child: ListView.separated(
@@ -484,6 +589,64 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       ],
     ),
   );
+}
+
+/// The way to a person: a written request, a live conversation, or — while
+/// one is open — how to end it.
+class _PersonBar extends StatelessWidget {
+  const new({
+    required this.live,
+    required this.onForm,
+    required this.onStart,
+    required this.onEnd,
+  });
+
+  final bool live;
+  final VoidCallback onForm;
+  final VoidCallback onStart;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ZadType.bodyMedium.copyWith(
+      fontWeight: FontWeight.w700,
+      color: ZadColors.green700,
+    );
+    return Material(
+      color: ZadColors.mint100,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+        child: Row(
+          children: <Widget>[
+            const Icon(Icons.support_agent, color: ZadColors.green700),
+            const SizedBox(width: ZadSpacing.md),
+            Expanded(
+              child: InkWell(
+                onTap: live ? null : onForm,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: ZadSpacing.md),
+                  child: Text(
+                    live
+                        ? context.l10n.supportLiveNow
+                        : 'عندك شكوى أو مشكلة؟ كلّم فريق الدعم',
+                    style: style,
+                  ),
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: live ? onEnd : onStart,
+              child: Text(
+                live
+                    ? context.l10n.supportLiveEnd
+                    : context.l10n.supportLiveAsk,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _AgentBadge extends StatelessWidget {

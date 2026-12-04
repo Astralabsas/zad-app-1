@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { openLiveSupport } from "./supportHandoff.ts";
 import { ownPriceAnswer } from "./ownPurchasePrice.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
@@ -127,6 +128,14 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       const subject = String(input.subject ?? "").trim().slice(0, 200);
       const message = String(input.message ?? "").trim().slice(0, 8000);
       if (!subject || !message) return "مرفوض: اكتب الموضوع والمشكلة بكلام العميل.";
+      if (input.live === true) {
+        const opened = await openLiveSupport(sb, userId, scope.source, message);
+        if (!opened.startsWith("مرفوض")) {
+          ctx.mutationCount++;
+          ctx.mutations.push({ tool: name, old: null, new: { subject, live: true } });
+        }
+        return opened;
+      }
       const [{ data: who }, { data: turns }] = await Promise.all([
         sb.auth.admin.getUserById(userId),
         sb.from("zad_chat_turns").select("role,text").eq("user_id", userId).order("created_at", { ascending: false }).limit(20),
@@ -136,6 +145,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
         .map((t) => ({ text: t.text.slice(0, 2000), isUser: t.role === "user" }));
       const { data: row, error } = await sb.from("zad_support_tickets").insert({
         user_id: userId, contact_email: contactEmail, subject, message, conversation, app_version: "agent",
+        device: scope.source === "telegram" ? "telegram" : null, // القناة في رسالة الأدمن
       }).select("id, created_at").single();
       if (error || !row) return `مرفوض: الشكوى ماتحفظتش (${error?.message ?? "?"}) — قول للعميل يجرب زرار «كلّم فريق الدعم».`;
       const emailed = await sendSupportEmail(
@@ -151,7 +161,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: null, new: { subject } });
       return contactEmail
-        ? `اتفتحت شكوى لفريق الدعم «${subject}»، والرد هيوصل على ${contactEmail}.`
+        ? `اتفتحت شكوى لفريق الدعم «${subject}»، والرد هيوصلك جوه التطبيق أو على ${contactEmail}.`
         : `اتفتحت شكوى لفريق الدعم «${subject}». العميل مالوش إيميل في الحساب، فالفريق هيرد عليه جوه التطبيق.`;
     }
     case "gold_price": {

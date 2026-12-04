@@ -300,6 +300,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/past_appointments_scaffold.sql supabase/migrations/20261028030000_past_appointments.sql supabase/sql/tests/past_appointments_test.sql
           supabase/sql/tests/founder_channel_test.sql
           supabase/sql/tests/support_desk_test.sql
+          supabase/sql/tests/support_replies_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261113020000_proactive_kind_labels.sql supabase/sql/tests/proactive_kind_labels_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/item_preferences_scaffold.sql supabase/migrations/20261113010000_item_preferences.sql supabase/sql/tests/item_preferences_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/pantry_learning_scaffold.sql supabase/migrations/20261112230000_pantry_learning_on_server.sql supabase/sql/tests/pantry_learning_test.sql
@@ -426,6 +427,8 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/family_alias_scaffold.sql supabase/migrations/20260921130000_family_membership_through_the_server.sql supabase/migrations/20261203110000_family_alias_from_profile.sql supabase/sql/tests/family_alias_test.sql
           supabase/sql/tests/eid_2027_scaffold.sql supabase/migrations/20261204190000_eid_2027_dates.sql supabase/sql/tests/eid_2027_dates_test.sql
           supabase/sql/tests/member_traits_scaffold.sql supabase/migrations/20261205200000_member_traits.sql supabase/sql/tests/member_traits_test.sql
+          supabase/sql/tests/member_traits_scaffold.sql supabase/migrations/20261205200000_member_traits.sql supabase/migrations/20261205400000_export_own_chat.sql supabase/sql/tests/export_own_chat_test.sql
+          supabase/sql/tests/member_traits_scaffold.sql supabase/migrations/20261205200000_member_traits.sql supabase/migrations/20261205400100_member_traits_for_brain.sql supabase/sql/tests/member_traits_brain_test.sql
           LIST
 
   # P1.6a: ساندوتش الزرار (button_manifest.json): الباب ⇐ zad_events ⇐ البوت على Postgres + PostgREST حقيقيين (نفس السكريبت المحلي).

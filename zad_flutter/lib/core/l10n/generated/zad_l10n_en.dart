@@ -10639,6 +10639,16 @@ class ZadL10nEn extends ZadL10n {
   String get loadFailedBody => 'Check your connection and try again.';
 
   @override
+  String get traitPromptTitle => 'Let the family admin see your traits?';
+
+  @override
+  String get traitPromptBody =>
+      'Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.';
+
+  @override
+  String get traitPromptKeep => 'Keep private';
+
+  @override
   String get traitCardTitle => 'Traits';
 
   @override
@@ -10755,6 +10765,32 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get navMenu => 'Menu';
+
+  @override
+  String supportAgentLine(String body) {
+    return 'Support: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'You are now with a support agent. Write here and they will get it; their reply shows here.';
+
+  @override
+  String get supportLiveFailed =>
+      'I couldn\'t connect you just now — try again in a little while.';
+
+  @override
+  String get supportLiveSendFailed =>
+      'Your message didn\'t arrive — send it again.';
+
+  @override
+  String get supportLiveNow => 'You\'re talking to a support agent';
+
+  @override
+  String get supportLiveEnd => 'End chat';
+
+  @override
+  String get supportLiveAsk => 'Live chat';
 
   @override
   String get custodyTitle => 'Where the child stays';
