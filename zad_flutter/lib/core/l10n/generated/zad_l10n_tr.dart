@@ -10848,4 +10848,128 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get supportLiveAsk => 'Canlı sohbet';
+
+  @override
+  String get custodyTitle => 'Çocuğun kalacağı ev';
+
+  @override
+  String get custodyNote =>
+      'Program işlemeden önce diğer ev onaylamalı. İki evden biri programı durdurabilir.';
+
+  @override
+  String get custodyPropose => 'Program öner';
+
+  @override
+  String get custodyEdit => 'Değişiklik öner';
+
+  @override
+  String get custodyOtherHome => 'diğer ev';
+
+  @override
+  String custodyTodayOurs(String child) {
+    return '$child bugün bizim evde';
+  }
+
+  @override
+  String custodyTodayAt(String child, String home) {
+    return '$child bugün şurada: $home';
+  }
+
+  @override
+  String custodyNextOurs(String when) {
+    return 'Bizim eve sıradaki teslim: $when';
+  }
+
+  @override
+  String custodyNextTheirs(String when) {
+    return 'Diğer eve sıradaki teslim: $when';
+  }
+
+  @override
+  String custodyZone(String zone) {
+    return '$zone saatiyle';
+  }
+
+  @override
+  String get custodyWaitingMine => 'Diğer evin onayı bekleniyor';
+
+  @override
+  String custodyWaitingTheirs(String child) {
+    return 'Diğer ev $child için bir program önerdi';
+  }
+
+  @override
+  String get custodyOldStays =>
+      'Değişiklik onaylanana kadar onaylı program geçerli kalır.';
+
+  @override
+  String get custodyApprove => 'Onayla';
+
+  @override
+  String get custodyDecline => 'Reddet';
+
+  @override
+  String get custodyStop => 'Programı durdur';
+
+  @override
+  String custodyStopAsk(String child) {
+    return '$child için program durdurulsun mu? İki ev için de durur.';
+  }
+
+  @override
+  String get custodyWhichHome => 'Hangi evle?';
+
+  @override
+  String get custodyChild => 'Çocuk';
+
+  @override
+  String get custodyChildTyped => 'Adını yazacağım';
+
+  @override
+  String get custodyChildName => 'Çocuğun adı';
+
+  @override
+  String get custodyWeek => 'Bir hafta';
+
+  @override
+  String get custodyTwoWeeks => 'İki hafta';
+
+  @override
+  String get custodyDaysHint =>
+      'Değiştirmek için güne dokun. Her eve en az bir gün gerekir.';
+
+  @override
+  String custodyWeekOf(String date) {
+    return '$date haftası';
+  }
+
+  @override
+  String custodyDayOurs(String day) {
+    return '$day · bizde';
+  }
+
+  @override
+  String custodyDayTheirs(String day) {
+    return '$day · onlarda';
+  }
+
+  @override
+  String custodyHandover(String time) {
+    return 'Teslim saati: $time';
+  }
+
+  @override
+  String get custodyTimezone => 'Saat dilimi';
+
+  @override
+  String get custodySend => 'Öneriyi gönder';
+
+  @override
+  String get custodyStale => 'Öneri değişti. En son haline bak.';
+
+  @override
+  String get custodyChildExists => 'Bu çocuğun zaten bir programı var.';
+
+  @override
+  String get custodyFailed => 'İşlem tamamlanmadı. Tekrar dene.';
 }
