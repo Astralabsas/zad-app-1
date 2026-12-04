@@ -11389,4 +11389,56 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get glGetsAlerts => 'Ölçümüm sınırı aşınca bildirim alsın';
+
+  @override
+  String get glChannelAlerts => 'Şeker uyarıları';
+
+  @override
+  String glDangerTitle(String value) {
+    return 'Ölçümün $value';
+  }
+
+  @override
+  String get glDoctorSays => 'Doktorunun talimatı:';
+
+  @override
+  String get glMeasureAgainHint =>
+      'Tekrar ölç, gerekirse doktorunu veya acili ara.';
+
+  @override
+  String get glPastLow =>
+      'Ölçüm doktorunun verdiği alt sınıra ulaştı. Sakin ol.';
+
+  @override
+  String get glPastHigh =>
+      'Ölçüm doktorunun verdiği üst sınıra ulaştı. Sakin ol.';
+
+  @override
+  String get glCallDoctor => 'Doktoru ara';
+
+  @override
+  String get glCallEmergency => 'Acili ara';
+
+  @override
+  String get glMeasureAgain => 'Tekrar ölç';
+
+  @override
+  String get glCareTitle => 'Takip ettiğim kişiler';
+
+  @override
+  String glNeedsCheck(String name) {
+    return '$name için bir bakman gerekiyor';
+  }
+
+  @override
+  String get glCall => 'Ara';
+
+  @override
+  String get glCheckedOnThem => 'Durumuna baktım';
+
+  @override
+  String get glNoOneSharedWithMe => 'Kimse ölçümlerini seninle paylaşmadı.';
+
+  @override
+  String get glChildTracking => 'Çocuğum için şeker takibi';
 }

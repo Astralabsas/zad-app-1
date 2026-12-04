@@ -3093,5 +3093,20 @@
   "glNoOneToChoose": "Ailende henüz hesabı olan bir yetişkin yok.",
   "glUnnamed": "Aile üyesi",
   "glCanSee": "Ölçüm ve dozlarımı görebilir",
-  "glGetsAlerts": "Ölçümüm sınırı aşınca bildirim alsın"
+  "glGetsAlerts": "Ölçümüm sınırı aşınca bildirim alsın",
+  "glChannelAlerts": "Şeker uyarıları",
+  "glDangerTitle": "Ölçümün {value}",
+  "glDoctorSays": "Doktorunun talimatı:",
+  "glMeasureAgainHint": "Tekrar ölç, gerekirse doktorunu veya acili ara.",
+  "glPastLow": "Ölçüm doktorunun verdiği alt sınıra ulaştı. Sakin ol.",
+  "glPastHigh": "Ölçüm doktorunun verdiği üst sınıra ulaştı. Sakin ol.",
+  "glCallDoctor": "Doktoru ara",
+  "glCallEmergency": "Acili ara",
+  "glMeasureAgain": "Tekrar ölç",
+  "glCareTitle": "Takip ettiğim kişiler",
+  "glNeedsCheck": "{name} için bir bakman gerekiyor",
+  "glCall": "Ara",
+  "glCheckedOnThem": "Durumuna baktım",
+  "glNoOneSharedWithMe": "Kimse ölçümlerini seninle paylaşmadı.",
+  "glChildTracking": "Çocuğum için şeker takibi"
 }

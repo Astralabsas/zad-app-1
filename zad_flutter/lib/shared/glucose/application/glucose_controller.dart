@@ -7,6 +7,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
+import 'package:zad/shared/glucose/application/glucose_notifier.dart';
 import 'package:zad/shared/glucose/data/glucose_repository.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
 
@@ -95,6 +97,12 @@ class GlucoseController extends Notifier<GlucoseView> {
       if (isUnusualGlucose(value, unit)) 'confirm_unusual': true,
     });
     _fromCache();
+    // On the phone, before and without any network.
+    if (danger != null) {
+      await ref
+          .read(glucoseNotifierProvider)
+          .danger(reading, state.data.settings, ref.read(zadL10nProvider));
+    }
     return (reading: reading, danger: danger);
   }
 

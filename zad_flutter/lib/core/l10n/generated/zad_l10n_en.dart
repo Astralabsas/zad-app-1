@@ -11435,4 +11435,57 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get glGetsAlerts => 'And is notified when a reading crosses my limit';
+
+  @override
+  String get glChannelAlerts => 'Glucose alerts';
+
+  @override
+  String glDangerTitle(String value) {
+    return 'Your reading is $value';
+  }
+
+  @override
+  String get glDoctorSays => 'Your doctor\'s instructions:';
+
+  @override
+  String get glMeasureAgainHint =>
+      'Measure again, and call your doctor or emergency services if needed.';
+
+  @override
+  String get glPastLow =>
+      'This reading is at the low limit your doctor gave you. Stay calm.';
+
+  @override
+  String get glPastHigh =>
+      'This reading is at the high limit your doctor gave you. Stay calm.';
+
+  @override
+  String get glCallDoctor => 'Call the doctor';
+
+  @override
+  String get glCallEmergency => 'Call emergency';
+
+  @override
+  String get glMeasureAgain => 'Measure again';
+
+  @override
+  String get glCareTitle => 'People I check on';
+
+  @override
+  String glNeedsCheck(String name) {
+    return '$name needs you to check on them';
+  }
+
+  @override
+  String get glCall => 'Call';
+
+  @override
+  String get glCheckedOnThem => 'I checked on them';
+
+  @override
+  String get glNoOneSharedWithMe =>
+      'Nobody has shared their readings with you.';
+
+  @override
+  String get glChildTracking => 'Glucose tracking for my child';
 }

@@ -22,6 +22,12 @@ abstract class GlucoseRemote {
   /// `zad_glucose_people`.
   Future<Map<String, dynamic>> people();
 
+  /// `zad_glucose_open_alerts`.
+  Future<List<Map<String, dynamic>>> openAlerts();
+
+  /// `zad_glucose_alert_ack`.
+  Future<void> ackAlert(String alertId);
+
   /// The door.
   Future<void> commit(
     String kind,
@@ -49,6 +55,25 @@ class _SupabaseGlucoseRemote implements GlucoseRemote {
   Future<Map<String, dynamic>> people() async => Map<String, dynamic>.from(
     await _client.rpc<dynamic>('zad_glucose_people') as Map,
   );
+
+  @override
+  Future<List<Map<String, dynamic>>> openAlerts() async =>
+      <Map<String, dynamic>>[
+        for (final r
+            in await _client.rpc<dynamic>('zad_glucose_open_alerts') as List)
+          Map<String, dynamic>.from(r as Map),
+      ];
+
+  @override
+  Future<void> ackAlert(String alertId) async {
+    final answer = await _client.rpc<dynamic>(
+      'zad_glucose_alert_ack',
+      params: <String, dynamic>{'p_alert': alertId},
+    );
+    if ((answer as Map)['ok'] != true) {
+      throw StateError('ack refused: ${answer['reason']}');
+    }
+  }
 
   @override
   Future<void> commit(
@@ -117,6 +142,12 @@ class GlucoseRepository {
 
   /// Who can be chosen, who chose me, and my children.
   Future<Map<String, dynamic>> people() => _remote.people();
+
+  /// Open alerts of the people who chose me as their caregiver.
+  Future<List<Map<String, dynamic>>> openAlerts() => _remote.openAlerts();
+
+  /// «اطمنت عليه».
+  Future<void> ackAlert(String alertId) => _remote.ackAlert(alertId);
 
   /// A settings or sharing write: needs the network, refusals are thrown.
   Future<void> commit(String kind, Map<String, dynamic> payload) =>

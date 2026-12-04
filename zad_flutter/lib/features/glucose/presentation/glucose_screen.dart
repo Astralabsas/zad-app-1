@@ -11,6 +11,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/glucose/presentation/glucose_care_screen.dart';
+import 'package:zad/features/glucose/presentation/glucose_danger_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_dialogs.dart';
 import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
@@ -34,9 +36,21 @@ class GlucoseScreen extends ConsumerWidget {
     if (unit == null) return;
     final entry = await showReadingDialog(context, unit: unit);
     if (entry == null) return;
-    await ref
+    final saved = await ref
         .read(glucoseControllerProvider.notifier)
         .addReading(value: entry.value, at: entry.at, context: entry.context);
+    final danger = saved.danger;
+    if (danger == null || !context.mounted) return;
+    final again = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => GlucoseDangerScreen(
+          reading: saved.reading,
+          danger: danger,
+          settings: ref.read(glucoseControllerProvider).data.settings,
+        ),
+      ),
+    );
+    if ((again ?? false) && context.mounted) await _addReading(context, ref);
   }
 
   Future<void> _addDose(BuildContext context, WidgetRef ref) async {
@@ -71,6 +85,11 @@ class GlucoseScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l.glTitle),
         actions: <Widget>[
+          IconButton(
+            tooltip: l.glCareTitle,
+            onPressed: () => _push(context, const GlucoseCareScreen()),
+            icon: const Icon(Icons.volunteer_activism_outlined),
+          ),
           if (settings.enabled && !data.minor)
             IconButton(
               tooltip: l.glSharing,

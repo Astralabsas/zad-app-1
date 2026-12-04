@@ -229,6 +229,8 @@ class AlertsController extends Notifier<AlertsView> {
         ref.read(shellNavigationProvider.notifier).open(ShellTab.home);
       case AlertDestination.family:
         ref.read(shellNavigationProvider.notifier).open(ShellTab.family);
+      case AlertDestination.glucose:
+        ref.read(shellNavigationProvider.notifier).open(ShellTab.glucose);
       case null:
         break;
     }

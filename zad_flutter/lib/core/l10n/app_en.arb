@@ -4508,5 +4508,20 @@
   "glNoOneToChoose": "No adult in your family has an account yet.",
   "glUnnamed": "Family member",
   "glCanSee": "Can see my readings and doses",
-  "glGetsAlerts": "And is notified when a reading crosses my limit"
+  "glGetsAlerts": "And is notified when a reading crosses my limit",
+  "glChannelAlerts": "Glucose alerts",
+  "glDangerTitle": "Your reading is {value}",
+  "glDoctorSays": "Your doctor's instructions:",
+  "glMeasureAgainHint": "Measure again, and call your doctor or emergency services if needed.",
+  "glPastLow": "This reading is at the low limit your doctor gave you. Stay calm.",
+  "glPastHigh": "This reading is at the high limit your doctor gave you. Stay calm.",
+  "glCallDoctor": "Call the doctor",
+  "glCallEmergency": "Call emergency",
+  "glMeasureAgain": "Measure again",
+  "glCareTitle": "People I check on",
+  "glNeedsCheck": "{name} needs you to check on them",
+  "glCall": "Call",
+  "glCheckedOnThem": "I checked on them",
+  "glNoOneSharedWithMe": "Nobody has shared their readings with you.",
+  "glChildTracking": "Glucose tracking for my child"
 }

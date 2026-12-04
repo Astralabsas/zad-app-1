@@ -11252,6 +11252,57 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get glGetsAlerts => 'ويجيله إشعار لو قياسي عدّى الحد';
+
+  @override
+  String get glChannelAlerts => 'تنبيهات السكر';
+
+  @override
+  String glDangerTitle(String value) {
+    return 'قياسك $value';
+  }
+
+  @override
+  String get glDoctorSays => 'تعليمات دكتورك:';
+
+  @override
+  String get glMeasureAgainHint =>
+      'قيس تاني، ولو محتاج كلّم دكتورك أو الطوارئ.';
+
+  @override
+  String get glPastLow => 'القياس وصل لحد الهبوط اللي دكتورك قاله. خليك هادي.';
+
+  @override
+  String get glPastHigh =>
+      'القياس وصل لحد الارتفاع اللي دكتورك قاله. خليك هادي.';
+
+  @override
+  String get glCallDoctor => 'اتصل بالدكتور';
+
+  @override
+  String get glCallEmergency => 'اتصل بالطوارئ';
+
+  @override
+  String get glMeasureAgain => 'قيس تاني';
+
+  @override
+  String get glCareTitle => 'اللي بطمّن عليهم';
+
+  @override
+  String glNeedsCheck(String name) {
+    return '$name محتاج تتأكد منه';
+  }
+
+  @override
+  String get glCall => 'اتصل بيه';
+
+  @override
+  String get glCheckedOnThem => 'اطمنت عليه';
+
+  @override
+  String get glNoOneSharedWithMe => 'محدش شاركك قياساته.';
+
+  @override
+  String get glChildTracking => 'متابعة السكر لابني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16591,4 +16642,11 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get glSharingBody =>
       'مقفل لين تختار بالاسم، وتقدر تلغي أي وقت. ما يظهر في قروب العائلة ولا تيليجرام الجماعي.';
+
+  @override
+  String get glMeasureAgainHint =>
+      'قس مرة ثانية، وإذا احتجت كلّم دكتورك أو الطوارئ.';
+
+  @override
+  String get glMeasureAgain => 'قس مرة ثانية';
 }

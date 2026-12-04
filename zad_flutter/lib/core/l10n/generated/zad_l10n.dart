@@ -18673,6 +18673,96 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ويجيله إشعار لو قياسي عدّى الحد'**
   String get glGetsAlerts;
+
+  /// E50: Glucose alerts
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات السكر'**
+  String get glChannelAlerts;
+
+  /// E50: Your reading is {value}
+  ///
+  /// In ar, this message translates to:
+  /// **'قياسك {value}'**
+  String glDangerTitle(String value);
+
+  /// E50: Your doctor's instructions:
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات دكتورك:'**
+  String get glDoctorSays;
+
+  /// E50: Measure again, and call your doctor or emergency services if needed.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيس تاني، ولو محتاج كلّم دكتورك أو الطوارئ.'**
+  String get glMeasureAgainHint;
+
+  /// E50: This reading is at the low limit your doctor gave you. Stay calm.
+  ///
+  /// In ar, this message translates to:
+  /// **'القياس وصل لحد الهبوط اللي دكتورك قاله. خليك هادي.'**
+  String get glPastLow;
+
+  /// E50: This reading is at the high limit your doctor gave you. Stay calm.
+  ///
+  /// In ar, this message translates to:
+  /// **'القياس وصل لحد الارتفاع اللي دكتورك قاله. خليك هادي.'**
+  String get glPastHigh;
+
+  /// E50: Call the doctor
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالدكتور'**
+  String get glCallDoctor;
+
+  /// E50: Call emergency
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالطوارئ'**
+  String get glCallEmergency;
+
+  /// E50: Measure again
+  ///
+  /// In ar, this message translates to:
+  /// **'قيس تاني'**
+  String get glMeasureAgain;
+
+  /// E50: People I check on
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي بطمّن عليهم'**
+  String get glCareTitle;
+
+  /// E50: {name} needs you to check on them
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} محتاج تتأكد منه'**
+  String glNeedsCheck(String name);
+
+  /// E50: Call
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بيه'**
+  String get glCall;
+
+  /// E50: I checked on them
+  ///
+  /// In ar, this message translates to:
+  /// **'اطمنت عليه'**
+  String get glCheckedOnThem;
+
+  /// E50: Nobody has shared their readings with you.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش شاركك قياساته.'**
+  String get glNoOneSharedWithMe;
+
+  /// E50: Glucose tracking for my child
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة السكر لابني'**
+  String get glChildTracking;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
