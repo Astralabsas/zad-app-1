@@ -9100,5 +9100,20 @@
   "custodySend": "ابعت الاقتراح",
   "custodyStale": "الاقتراح اتغيّر. شوف آخر نسخة.",
   "custodyChildExists": "الطفل ده عنده جدول بالفعل.",
-  "custodyFailed": "ماتمّتش. جرّبوا تاني."
+  "custodyFailed": "ماتمّتش. جرّبوا تاني.",
+  "custodyDelegate": "فوّض البيت التاني مؤقتاً",
+  "custodyDelegateUntil": "التفويض لآخر أنهي يوم؟",
+  "custodyDelegatedOurs": "المسؤولية متفوّضة لبيتنا لآخر {date}",
+  "@custodyDelegatedOurs": {"placeholders": {"date": {"type": "String"}}},
+  "custodyDelegatedTheirs": "المسؤولية متفوّضة للبيت التاني لآخر {date}",
+  "@custodyDelegatedTheirs": {"placeholders": {"date": {"type": "String"}}},
+  "custodyDelegationWaiting": "مستني البيت التاني يقبل التفويض لآخر {date}",
+  "@custodyDelegationWaiting": {"placeholders": {"date": {"type": "String"}}},
+  "custodyDelegationAsk": "البيت التاني عايز يفوّضكم بمسؤولية {child} لآخر {date}",
+  "@custodyDelegationAsk": {"placeholders": {"child": {"type": "String"}, "date": {"type": "String"}}},
+  "custodyDelegationAccept": "أقبل التفويض",
+  "custodyDelegationDecline": "أرفض التفويض",
+  "custodyDelegationEnd": "أنهِ التفويض",
+  "custodyDelegationWithdraw": "اسحب التفويض",
+  "custodyDelegateNotYours": "التفويض من البيت المسؤول دلوقتي بس."
 }

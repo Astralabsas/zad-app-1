@@ -47,6 +47,18 @@ class _Remote implements CustodyRemote {
   Future<void> decline(String scheduleId) => _call('decline $scheduleId');
   @override
   Future<void> stop(String childId) => _call('stop $childId');
+  @override
+  Future<void> delegate(String childId, String until) =>
+      _call('delegate $childId $until');
+  @override
+  Future<void> acceptDelegation(String delegationId) =>
+      _call('accept $delegationId');
+  @override
+  Future<void> declineDelegation(String delegationId) =>
+      _call('turn down $delegationId');
+  @override
+  Future<void> stopDelegation(String delegationId) =>
+      _call('end $delegationId');
 }
 
 const CustodyVersion _v = (
@@ -73,6 +85,8 @@ CustodyChild _child({
   bool todayOurs = false,
   CustodyPending? pending,
   bool needsChild = false,
+  CustodyDelegation? delegation,
+  bool canDelegate = false,
 }) => (
   id: 'c1',
   homeName: 'Nour',
@@ -87,6 +101,8 @@ CustodyChild _child({
         )
       : null,
   pending: pending,
+  delegation: delegation,
+  canDelegate: canDelegate,
 );
 
 void main() {
@@ -159,12 +175,106 @@ void main() {
             'next_home': 'ours',
           },
           'pending': null,
+          'delegation': <String, dynamic>{
+            'delegation_id': 'd1',
+            'status': 'pending',
+            'until': '2027-01-12',
+            'ours': true,
+            'mine': false,
+          },
+          'can_delegate': false,
         },
       ],
     });
     expect(read.links, <Named>[(id: 'l1', name: 'Nour')]);
     expect(read.myChildren, <Named>[(id: 'm1', name: 'Sami')]);
-    expect(read.children, <CustodyChild>[_child()]);
+    expect(read.children, <CustodyChild>[
+      _child(
+        delegation: (
+          id: 'd1',
+          pending: true,
+          until: '2027-01-12',
+          ours: true,
+          mine: false,
+        ),
+      ),
+    ]);
+  });
+
+  CustodyDelegation offer({
+    bool pending = true,
+    bool ours = false,
+    bool mine = true,
+  }) =>
+      (id: 'd1', pending: pending, until: '2027-01-12', ours: ours, mine: mine);
+
+  testWidgets('delegating sends the picked last day', (tester) async {
+    final remote = _Remote(_custody(children: [_child(canDelegate: true)]));
+    await pump(tester, remote);
+    await tap(tester, find.text('Hand responsibility to the other home'));
+    await tap(tester, find.text('OK'));
+    expect(remote.calls.single, matches(r'^delegate c1 \d{4}-\d\d-\d\d$'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the other home takes a delegation on or turns it down', (
+    tester,
+  ) async {
+    final remote = _Remote(
+      _custody(children: [_child(delegation: offer(ours: true, mine: false))]),
+    );
+    await pump(tester, remote);
+    expect(
+      find.text(
+        'The other home asks you to be responsible for Sami to the end of '
+        'Tue, Jan 12',
+      ),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('Take it on'));
+    await tap(tester, find.text('Turn it down'));
+    expect(remote.calls, <String>['accept d1', 'turn down d1']);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an offer is withdrawn, a running one ended', (tester) async {
+    final waiting = _Remote(_custody(children: [_child(delegation: offer())]));
+    await pump(tester, waiting);
+    await tap(tester, find.text('Withdraw the offer'));
+    expect(waiting.calls, <String>['end d1']);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    final running = _Remote(
+      _custody(
+        children: [
+          _child(delegation: offer(pending: false, ours: true, mine: false)),
+        ],
+      ),
+    );
+    await pump(tester, running);
+    expect(
+      find.text('Delegated to our home to the end of Tue, Jan 12'),
+      findsOneWidget,
+    );
+    await tap(tester, find.text('End the delegation'));
+    expect(running.calls, <String>['end d1']);
+  });
+
+  testWidgets('a non-admin only reads a delegation', (tester) async {
+    await pump(
+      tester,
+      _Remote(
+        _custody(
+          canManage: false,
+          children: [_child(delegation: offer(pending: false))],
+        ),
+      ),
+    );
+    expect(
+      find.text('Delegated to the other home to the end of Tue, Jan 12'),
+      findsOneWidget,
+    );
+    expect(find.byType(TextButton), findsNothing);
   });
 
   testWidgets('says where the child is and when the handover is', (

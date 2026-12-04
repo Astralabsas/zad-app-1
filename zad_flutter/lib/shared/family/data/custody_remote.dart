@@ -1,6 +1,7 @@
 /// Where a child stays between two linked homes (E29). Reading is
-/// `zad_custody_view`, already from this home's side; propose, approve, decline
-/// and stop go through the one door, which decides who may.
+/// `zad_custody_view`, already from this home's side; propose, approve,
+/// decline, stop and the temporary delegation go through the one door, which
+/// decides who may.
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,17 @@ typedef CustodyActive = ({
 /// A version waiting for the other home; `mine` when this home proposed it.
 typedef CustodyPending = ({CustodyVersion version, bool mine});
 
+/// A temporary hand-over of responsibility, offered or running. `until` is its
+/// last day (`yyyy-MM-dd`), `ours` when this home receives it, `mine` when this
+/// home offered it.
+typedef CustodyDelegation = ({
+  String id,
+  bool pending,
+  String until,
+  bool ours,
+  bool mine,
+});
+
 /// One child with something approved or waiting.
 typedef CustodyChild = ({
   String id,
@@ -39,6 +51,8 @@ typedef CustodyChild = ({
   bool needsChild,
   CustodyActive? active,
   CustodyPending? pending,
+  CustodyDelegation? delegation,
+  bool canDelegate,
 });
 
 /// A linked home, or a child with an account in this home.
@@ -97,6 +111,17 @@ Custody custodyFromJson(Object? json) {
             ),
             _ => null,
           },
+          delegation: switch (raw['delegation']) {
+            final Map<dynamic, dynamic> d => (
+              id: d['delegation_id'] as String,
+              pending: d['status'] == 'pending',
+              until: d['until'] as String,
+              ours: d['ours'] == true,
+              mine: d['mine'] == true,
+            ),
+            _ => null,
+          },
+          canDelegate: raw['can_delegate'] == true,
         ),
     ],
   );
@@ -126,6 +151,19 @@ abstract interface class CustodyRemote {
 
   /// Stops the child's schedule for both homes.
   Future<void> stop(String childId);
+
+  /// Offers the other home responsibility to the end of [until]
+  /// (`yyyy-MM-dd`).
+  Future<void> delegate(String childId, String until);
+
+  /// The other home takes it on.
+  Future<void> acceptDelegation(String delegationId);
+
+  /// The other home refuses it.
+  Future<void> declineDelegation(String delegationId);
+
+  /// Either home withdraws or ends it.
+  Future<void> stopDelegation(String delegationId);
 }
 
 /// Over Supabase.
@@ -178,6 +216,30 @@ class SupabaseCustodyRemote implements CustodyRemote {
   @override
   Future<void> stop(String childId) =>
       _commit('family.custody_stopped', <String, dynamic>{'child_id': childId});
+
+  @override
+  Future<void> delegate(String childId, String until) => _commit(
+    'family.custody_delegated',
+    <String, dynamic>{'child_id': childId, 'until': until},
+  );
+
+  @override
+  Future<void> acceptDelegation(String delegationId) => _commit(
+    'family.custody_delegation_accepted',
+    <String, dynamic>{'delegation_id': delegationId},
+  );
+
+  @override
+  Future<void> declineDelegation(String delegationId) => _commit(
+    'family.custody_delegation_declined',
+    <String, dynamic>{'delegation_id': delegationId},
+  );
+
+  @override
+  Future<void> stopDelegation(String delegationId) => _commit(
+    'family.custody_delegation_stopped',
+    <String, dynamic>{'delegation_id': delegationId},
+  );
 
   Future<void> _commit(String kind, Map<String, dynamic> payload) async {
     await commitMyIntent(

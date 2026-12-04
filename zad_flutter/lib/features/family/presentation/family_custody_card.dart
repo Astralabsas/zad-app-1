@@ -1,6 +1,7 @@
 /// «جدول الإقامة» under the linked homes (E29): where a child is today, the
-/// next handover, and proposing, approving or stopping a schedule. The server
-/// works out who is where and who may; this only draws.
+/// next handover, proposing, approving or stopping a schedule, and handing
+/// responsibility to the other home for a while. The server works out who is
+/// where and who may; this only draws.
 library;
 
 import 'dart:async';
@@ -46,6 +47,7 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
           content: Text(switch (reason) {
             'stale_version' => l.custodyStale,
             'child_exists' => l.custodyChildExists,
+            'not_responsible' => l.custodyDelegateNotYours,
             _ => l.custodyFailed,
           }),
         ),
@@ -151,6 +153,25 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
     await _run((r) => r.stop(child.id));
   }
 
+  /// Picking the last day is the one tap; the offer can be withdrawn.
+  Future<void> _delegate(CustodyChild child) async {
+    final now = tz.TZDateTime.now(
+      tz.getLocation(child.active!.version.timezone),
+    );
+    final today = DateTime(now.year, now.month, now.day);
+    final until = await showDatePicker(
+      context: context,
+      helpText: context.l10n.custodyDelegateUntil,
+      initialDate: today,
+      firstDate: today,
+      lastDate: DateTime(today.year, today.month, today.day + 400),
+    );
+    if (until == null || !mounted) return;
+    await _run(
+      (r) => r.delegate(child.id, DateFormat('yyyy-MM-dd', 'en').format(until)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(familyCustodyProvider).value;
@@ -176,6 +197,7 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
       final home = child.homeName;
       final active = child.active;
       final pending = child.pending;
+      final delegation = child.delegation;
       return Padding(
         padding: const EdgeInsets.only(top: ZadSpacing.md),
         child: Column(
@@ -201,6 +223,43 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
               ),
               Text(l.custodyZone(active.version.timezone), style: muted),
             ],
+            if (delegation != null) ...<Widget>[
+              const SizedBox(height: ZadSpacing.xs),
+              Text(
+                _delegationLine(context, delegation, name),
+                style: ZadType.bodyLarge,
+              ),
+              if (data.canManage)
+                Wrap(
+                  spacing: ZadSpacing.sm,
+                  children: <Widget>[
+                    if (delegation.pending && !delegation.mine) ...<Widget>[
+                      button(
+                        l.custodyDelegationAccept,
+                        () => unawaited(
+                          _run((r) => r.acceptDelegation(delegation.id)),
+                        ),
+                      ),
+                      button(
+                        l.custodyDelegationDecline,
+                        () => unawaited(
+                          _run((r) => r.declineDelegation(delegation.id)),
+                        ),
+                      ),
+                    ] else
+                      button(
+                        delegation.pending
+                            ? l.custodyDelegationWithdraw
+                            : l.custodyDelegationEnd,
+                        () => unawaited(
+                          _run((r) => r.stopDelegation(delegation.id)),
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+            if (child.canDelegate && active != null)
+              button(l.custodyDelegate, () => unawaited(_delegate(child))),
             if (pending != null) ...<Widget>[
               const SizedBox(height: ZadSpacing.xs),
               Text(
@@ -265,6 +324,20 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
       ),
     );
   }
+}
+
+String _delegationLine(BuildContext context, CustodyDelegation d, String name) {
+  final l = context.l10n;
+  final date = DateFormat.MMMEd(context.dateLocale)
+      .format(DateTime.parse(d.until));
+  if (!d.pending) {
+    return d.ours
+        ? l.custodyDelegatedOurs(date)
+        : l.custodyDelegatedTheirs(date);
+  }
+  return d.mine
+      ? l.custodyDelegationWaiting(date)
+      : l.custodyDelegationAsk(name, date);
 }
 
 /// A wall-clock `yyyy-MM-ddTHH:mm` in the schedule's zone, as day and time.

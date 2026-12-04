@@ -10847,6 +10847,47 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get custodyFailed => 'ماتمّتش. جرّبوا تاني.';
+
+  @override
+  String get custodyDelegate => 'فوّض البيت التاني مؤقتاً';
+
+  @override
+  String get custodyDelegateUntil => 'التفويض لآخر أنهي يوم؟';
+
+  @override
+  String custodyDelegatedOurs(String date) {
+    return 'المسؤولية متفوّضة لبيتنا لآخر $date';
+  }
+
+  @override
+  String custodyDelegatedTheirs(String date) {
+    return 'المسؤولية متفوّضة للبيت التاني لآخر $date';
+  }
+
+  @override
+  String custodyDelegationWaiting(String date) {
+    return 'مستني البيت التاني يقبل التفويض لآخر $date';
+  }
+
+  @override
+  String custodyDelegationAsk(String child, String date) {
+    return 'البيت التاني عايز يفوّضكم بمسؤولية $child لآخر $date';
+  }
+
+  @override
+  String get custodyDelegationAccept => 'أقبل التفويض';
+
+  @override
+  String get custodyDelegationDecline => 'أرفض التفويض';
+
+  @override
+  String get custodyDelegationEnd => 'أنهِ التفويض';
+
+  @override
+  String get custodyDelegationWithdraw => 'اسحب التفويض';
+
+  @override
+  String get custodyDelegateNotYours => 'التفويض من البيت المسؤول دلوقتي بس.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16043,4 +16084,45 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get custodyFailed => 'ما تمت. جربوا مرة ثانية.';
+
+  @override
+  String get custodyDelegate => 'فوّض البيت الثاني مؤقتاً';
+
+  @override
+  String get custodyDelegateUntil => 'التفويض لآخر أي يوم؟';
+
+  @override
+  String custodyDelegatedOurs(String date) {
+    return 'المسؤولية مفوّضة لبيتنا لآخر $date';
+  }
+
+  @override
+  String custodyDelegatedTheirs(String date) {
+    return 'المسؤولية مفوّضة للبيت الثاني لآخر $date';
+  }
+
+  @override
+  String custodyDelegationWaiting(String date) {
+    return 'بانتظار قبول البيت الثاني للتفويض لآخر $date';
+  }
+
+  @override
+  String custodyDelegationAsk(String child, String date) {
+    return 'البيت الثاني يبي يفوّضكم بمسؤولية $child لآخر $date';
+  }
+
+  @override
+  String get custodyDelegationAccept => 'أقبل التفويض';
+
+  @override
+  String get custodyDelegationDecline => 'أرفض التفويض';
+
+  @override
+  String get custodyDelegationEnd => 'أنهِ التفويض';
+
+  @override
+  String get custodyDelegationWithdraw => 'اسحب التفويض';
+
+  @override
+  String get custodyDelegateNotYours => 'التفويض من البيت المسؤول الحين بس.';
 }
