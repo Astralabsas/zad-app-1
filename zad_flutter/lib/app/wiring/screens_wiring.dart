@@ -55,6 +55,7 @@ import 'package:zad/features/paywall/presentation/paywall_screen.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
 import 'package:zad/features/places/presentation/keep_alive_guide.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
+import 'package:zad/features/prayer/presentation/prayer_screen.dart';
 import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_screen.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
@@ -87,6 +88,7 @@ void wireScreens() {
   ZadScreens.showAchievementsScreen = showAchievementsScreen;
   ZadScreens.showAppointmentsScreen = showAppointmentsScreen;
   ZadScreens.showGlucoseScreen = showGlucoseScreen;
+  ZadScreens.showPrayerScreen = showPrayerScreen;
   ZadScreens.showMyPlaces = (c) =>
       showPlacesOffers(c, PlacesOffersSection.places);
   ZadScreens.confirmAndSignOut = confirmAndSignOut;

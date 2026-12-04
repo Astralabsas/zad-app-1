@@ -21,6 +21,7 @@
     "zad_device_send_key_owner",
     "zad_device_send_key_registered_at",
     "zad_document_reminders",
+    "zad_prayer_reminders",
     "zad_dose_snooze",
     "zad_appointment_went",
     "zad_dose_taken",

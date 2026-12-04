@@ -11465,4 +11465,68 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get glOtherUnit =>
       'Fotoğraftaki birim seçtiğinden farklı. Cihazı kontrol edip sayıyı yaz.';
+
+  @override
+  String get prayerTitle => 'Namaz ve Ramazan';
+
+  @override
+  String get prayerFajr => 'İmsak (sabah)';
+
+  @override
+  String get prayerSunrise => 'Güneş';
+
+  @override
+  String get prayerDhuhr => 'Öğle';
+
+  @override
+  String get prayerAsr => 'İkindi';
+
+  @override
+  String get prayerMaghrib => 'Akşam (iftar)';
+
+  @override
+  String get prayerIsha => 'Yatsı';
+
+  @override
+  String get prayerFromPhone =>
+      'Telefonunda konumuna göre hesaplanır. Konum gönderilmez.';
+
+  @override
+  String get prayerFromCapital =>
+      'Bunlar başkentin vakitleri. Kendi vakitlerin için Yerlerim\'den konuma izin ver.';
+
+  @override
+  String get prayerCheck =>
+      'Dakika hassasiyetinde hesap. Camininkiyle karşılaştırıp artı eksiyle düzelt.';
+
+  @override
+  String get prayerHanafi => 'Hanefi ikindi';
+
+  @override
+  String get prayerIftarAlert => 'Akşam vaktinde uyar';
+
+  @override
+  String get prayerSuhoorAlert => 'İmsaktan 45 dakika önce sahur uyarısı';
+
+  @override
+  String get prayerThirstTitle => 'Daha az susamak için';
+
+  @override
+  String get prayerThirstBody =>
+      'Sahurda tuzlu, turşu, kafein ve ağır tatlıyı azalt. Su, yoğurt, salatalık ve meyve yardımcı olur. Suyu iftarla imsak arasına yay. Kronik hastalık, ilaç ya da gebelik varsa orucu ve ilaç saatlerini doktoruna sor.';
+
+  @override
+  String get prayerChannel => 'Zad — iftar ve sahur';
+
+  @override
+  String get prayerIftarTitle => 'Akşam vakti';
+
+  @override
+  String get prayerIftarBody => 'Su ve hurmayla yavaşça başla';
+
+  @override
+  String get prayerSuhoorTitle => 'Sahur vakti';
+
+  @override
+  String get prayerSuhoorBody => 'İmsaka 45 dakika';
 }

@@ -11335,6 +11335,70 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get glOtherUnit =>
       'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.';
+
+  @override
+  String get prayerTitle => 'الصلاة ورمضان';
+
+  @override
+  String get prayerFajr => 'الفجر (والإمساك)';
+
+  @override
+  String get prayerSunrise => 'الشروق';
+
+  @override
+  String get prayerDhuhr => 'الظهر';
+
+  @override
+  String get prayerAsr => 'العصر';
+
+  @override
+  String get prayerMaghrib => 'المغرب (الفطار)';
+
+  @override
+  String get prayerIsha => 'العشا';
+
+  @override
+  String get prayerFromPhone =>
+      'محسوبة على موبايلك من مكانه. المكان مابيتبعتش.';
+
+  @override
+  String get prayerFromCapital =>
+      'دي مواقيت عاصمة بلدك. فعّل المكان من «أماكني» عشان تبقى لمكانك.';
+
+  @override
+  String get prayerCheck =>
+      'الحساب تقريبي بالدقيقة. قارنه بأذان مسجدك وظبطه بالزايد والناقص.';
+
+  @override
+  String get prayerHanafi => 'العصر على المذهب الحنفي';
+
+  @override
+  String get prayerIftarAlert => 'نبّهني على المغرب';
+
+  @override
+  String get prayerSuhoorAlert => 'نبّهني على السحور قبل الفجر بـ٤٥ دقيقة';
+
+  @override
+  String get prayerThirstTitle => 'عشان العطش في الصيام';
+
+  @override
+  String get prayerThirstBody =>
+      'في السحور خفّف المالح والمخلل والكافيين والحلو التقيل. المية والزبادي والخيار والفاكهة بيساعدوا. ووزّع المية على فترات من المغرب للفجر. لو عندك مرض مزمن أو دوا أو حمل، اسأل دكتورك عن الصيام ومواعيد الدوا.';
+
+  @override
+  String get prayerChannel => 'زاد — الفطار والسحور';
+
+  @override
+  String get prayerIftarTitle => 'المغرب أذّن';
+
+  @override
+  String get prayerIftarBody => 'ابدأ بمية وتمر على مهلك';
+
+  @override
+  String get prayerSuhoorTitle => 'وقت السحور';
+
+  @override
+  String get prayerSuhoorBody => 'فاضل ٤٥ دقيقة على الفجر';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16743,4 +16807,37 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get glUnclear => 'الصورة مو واضحة. اكتب الرقم بيدك.';
+
+  @override
+  String get prayerTitle => 'الصلاة ورمضان';
+
+  @override
+  String get prayerIsha => 'العشاء';
+
+  @override
+  String get prayerFromPhone => 'محسوبة على جوالك من موقعه. الموقع ما ينرسل.';
+
+  @override
+  String get prayerFromCapital =>
+      'هذي مواقيت عاصمة بلدك. فعّل الموقع من «أماكني» عشان تصير لموقعك.';
+
+  @override
+  String get prayerCheck =>
+      'الحساب تقريبي بالدقيقة. قارنه بأذان مسجدك وعدّله بالزايد والناقص.';
+
+  @override
+  String get prayerThirstBody =>
+      'في السحور خفف المالح والمخلل والكافيين والحلا الثقيل. الموية والزبادي والخيار والفواكه تساعد. ووزع الموية على فترات من المغرب للفجر. إذا عندك مرض مزمن أو دواء أو حمل، اسأل دكتورك عن الصيام ومواعيد الدواء.';
+
+  @override
+  String get prayerChannel => 'زاد — الفطور والسحور';
+
+  @override
+  String get prayerIftarTitle => 'المغرب أذن';
+
+  @override
+  String get prayerIftarBody => 'ابدأ بموية وتمر على مهلك';
+
+  @override
+  String get prayerSuhoorBody => 'باقي ٤٥ دقيقة على الفجر';
 }

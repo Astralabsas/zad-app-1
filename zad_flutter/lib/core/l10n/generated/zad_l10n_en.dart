@@ -11512,4 +11512,68 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get glOtherUnit =>
       'The photo shows a different unit from yours. Check the meter and type the number.';
+
+  @override
+  String get prayerTitle => 'Prayer and Ramadan';
+
+  @override
+  String get prayerFajr => 'Fajr (fast begins)';
+
+  @override
+  String get prayerSunrise => 'Sunrise';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib (iftar)';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get prayerFromPhone =>
+      'Computed on your phone from its location. The location is not sent.';
+
+  @override
+  String get prayerFromCapital =>
+      'These are your country capital\'s times. Allow location in My places for your own.';
+
+  @override
+  String get prayerCheck =>
+      'Calculated to the minute. Compare with your mosque and correct with plus and minus.';
+
+  @override
+  String get prayerHanafi => 'Hanafi Asr';
+
+  @override
+  String get prayerIftarAlert => 'Alert me at Maghrib';
+
+  @override
+  String get prayerSuhoorAlert => 'Suhoor alert 45 minutes before Fajr';
+
+  @override
+  String get prayerThirstTitle => 'To be less thirsty';
+
+  @override
+  String get prayerThirstBody =>
+      'At suhoor go easy on salty and pickled food, caffeine and heavy sweets. Water, yoghurt, cucumber and fruit help. Spread your water between Maghrib and Fajr. With a chronic condition, medicine or pregnancy, ask your doctor about fasting and dose times.';
+
+  @override
+  String get prayerChannel => 'Zad — iftar and suhoor';
+
+  @override
+  String get prayerIftarTitle => 'It is Maghrib';
+
+  @override
+  String get prayerIftarBody => 'Start gently with water and dates';
+
+  @override
+  String get prayerSuhoorTitle => 'Suhoor time';
+
+  @override
+  String get prayerSuhoorBody => '45 minutes until Fajr';
 }

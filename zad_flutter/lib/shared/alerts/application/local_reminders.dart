@@ -24,6 +24,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
@@ -34,11 +35,14 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/prayer/data/prayer_store.dart';
+import 'package:zad/shared/prayer/domain/prayer_day.dart';
 
 const String _doseChannel = 'zad_pharmacy_reminders';
 const String _tasbihChannel = 'zad_tasbih_reminder';
 const String _seasonChannel = 'zad_seasonal_reminders';
 const String _documentChannel = 'zad_document_reminders';
+const String _prayerChannel = 'zad_prayer_reminders';
 
 const String _doseIdsKey = 'reminder_dose_ids';
 const String _seasonKeyPrefix = 'reminder_season_';
@@ -274,6 +278,7 @@ class LocalReminders {
       await syncTasbih();
       await syncSeasons();
       await syncDocuments();
+      await syncPrayer();
       await syncCompanionNap();
     } on Object catch (e) {
       debugPrint('local reminders resync failed: $e');
@@ -462,6 +467,76 @@ class LocalReminders {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: payloadFor(AlertDestination.home),
     );
+  }
+
+  /// Iftar and suhoor reminders for the coming week, for whoever turned them
+  /// on (item 48). Computed from the point already on the device.
+  Future<void> syncPrayer() async {
+    final store = _ref.read(prayerStoreProvider);
+    final settings = store.settings();
+    for (var i = 0; i < 7; i++) {
+      await _plugin.cancel(id: _stableId('prayer|iftar|$i'));
+      await _plugin.cancel(id: _stableId('prayer|suhoor|$i'));
+    }
+    if (!settings.iftarAlert && !settings.suhoorAlert) return;
+    final l = _ref.read(zadL10nProvider);
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        _prayerChannel,
+        l.prayerChannel,
+        importance: Importance.high,
+      ),
+    );
+    final zone = _zone;
+    final now = tz.TZDateTime.now(zone);
+    final mode = await _mode();
+    final point = store.savedPoint().at;
+    final country = _ref.read(accountCountryProvider);
+    for (var i = 0; i < 7; i++) {
+      final times = prayerDay(
+        day: DateTime(now.year, now.month, now.day + i),
+        at: point,
+        country: country,
+        settings: settings,
+      );
+      final rings = <(String, String, String, DateTime)>[
+        if (settings.iftarAlert)
+          (
+            'prayer|iftar|$i',
+            l.prayerIftarTitle,
+            l.prayerIftarBody,
+            times[PrayerSlot.maghrib]!,
+          ),
+        if (settings.suhoorAlert)
+          (
+            'prayer|suhoor|$i',
+            l.prayerSuhoorTitle,
+            l.prayerSuhoorBody,
+            times[PrayerSlot.fajr]!.subtract(PrayerSettings.suhoorLead),
+          ),
+      ];
+      for (final (key, title, body, instant) in rings) {
+        final at = tz.TZDateTime.from(instant, zone);
+        if (!at.isAfter(now)) continue;
+        try {
+          await _plugin.zonedSchedule(
+            id: _stableId(key),
+            title: title,
+            body: body,
+            scheduledDate: at,
+            notificationDetails: _details(
+              _prayerChannel,
+              l.prayerChannel,
+              high: true,
+            ),
+            androidScheduleMode: mode,
+            payload: payloadFor(AlertDestination.home),
+          );
+        } on Object catch (e) {
+          debugPrint('prayer reminder $key failed: $e');
+        }
+      }
+    }
   }
 
   /// One reminder per upcoming season, 30 days ahead, once a year.

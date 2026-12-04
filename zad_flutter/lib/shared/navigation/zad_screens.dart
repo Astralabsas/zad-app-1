@@ -41,6 +41,10 @@ abstract final class ZadScreens {
   /// المواعيد.
   static late OpenScreen showAppointmentsScreen;
 
+  // ── prayer
+  /// الصلاة ورمضان.
+  static late OpenScreen showPrayerScreen;
+
   // ── auth
   /// Asks, then signs out.
   static late Future<void> Function(BuildContext context, WidgetRef ref)

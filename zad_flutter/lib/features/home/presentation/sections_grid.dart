@@ -111,6 +111,7 @@ String _sectionPantry(ZadL10n l) => l.sectionPantry;
 String _drawerShopping(ZadL10n l) => l.drawerShopping;
 String _drawerAppointments(ZadL10n l) => l.drawerAppointments;
 String _drawerPlaces(ZadL10n l) => l.drawerPlaces;
+String _drawerPrayer(ZadL10n l) => l.prayerTitle;
 String _navFamily(ZadL10n l) => l.navFamily;
 String _sectionBudget(ZadL10n l) => l.sectionBudget;
 String _sectionSubscriptions(ZadL10n l) => l.sectionSubscriptions;
@@ -158,6 +159,13 @@ final List<ZadSection> zadSections = <ZadSection>[
     label: _drawerAppointments,
     accent: ZadSectionAccent.teal,
     open: ZadScreens.showAppointmentsScreen,
+  ),
+  ZadSection(
+    id: 'prayer',
+    icon: Icons.mosque,
+    label: _drawerPrayer,
+    accent: ZadSectionAccent.violet,
+    open: ZadScreens.showPrayerScreen,
   ),
   ZadSection(
     id: 'places',
