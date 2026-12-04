@@ -10449,6 +10449,120 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get loadFailedBody => 'اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get traitCardTitle => 'السمات';
+
+  @override
+  String get traitCardPrivate =>
+      'محسوبة من بياناتك إنت، ومحدش غيرك شايف المستنتج منها غير لو وافقت.';
+
+  @override
+  String get traitCardShared => 'إنت وافقت إن مسؤول العيلة يشوف اللي تحت.';
+
+  @override
+  String get traitCardSharedWithYou =>
+      'اللي تحت وافق إنك تشوف المستنتج من بياناته.';
+
+  @override
+  String get traitCardMinor =>
+      'مفيش أي استنتاج للأطفال. اللي هنا هو اللي اتكتب بالإيد بس.';
+
+  @override
+  String get traitCardNoAccount =>
+      'مالوش حساب، فمفيش استنتاج. اللي هنا هو اللي اتكتب بس.';
+
+  @override
+  String get traitCardStopped => 'وقفت الاستنتاج عنك.';
+
+  @override
+  String get traitCardNotApproved =>
+      'مفيش حاجة مستنتجة هتظهر لك غير لو وافق من حسابه.';
+
+  @override
+  String get traitCardEmpty => 'لسه مفيش حاجة.';
+
+  @override
+  String get traitCardAdd => 'ضيف معلومة';
+
+  @override
+  String get traitCardAddHint => 'مثلاً: بيحب الأكل من غير شطة';
+
+  @override
+  String get traitCardSave => 'حفظ';
+
+  @override
+  String get traitCardDelete => 'امسح المعلومة';
+
+  @override
+  String get traitCardApprove => 'خلّي مسؤول العيلة يشوفها';
+
+  @override
+  String get traitCardUnshare => 'بطّل المشاركة';
+
+  @override
+  String get traitCardStop => 'وقّف الاستنتاج';
+
+  @override
+  String get traitCardResume => 'شغّل الاستنتاج تاني';
+
+  @override
+  String traitCardSpending(String category, int share) {
+    return 'صرف متكرر على «$category» ($share٪ من المرات)';
+  }
+
+  @override
+  String traitCardInterest(String name) {
+    return 'بيتكرر على «$name»';
+  }
+
+  @override
+  String traitCardCommitment(String title, String recurrence) {
+    String _temp0 = intl.Intl.selectLogic(recurrence, {
+      'monthly': 'شهري',
+      'quarterly': 'كل ٣ شهور',
+      'yearly': 'سنوي',
+      'other': 'متكرر',
+    });
+    return 'التزام متكرر: $title ($_temp0)';
+  }
+
+  @override
+  String traitCardSubscription(String title) {
+    return 'مشترك في $title';
+  }
+
+  @override
+  String traitCardAppointment(String title, String recurrence) {
+    String _temp0 = intl.Intl.selectLogic(recurrence, {
+      'daily': 'يومي',
+      'weekly': 'أسبوعي',
+      'monthly': 'شهري',
+      'other': 'متكرر',
+    });
+    return 'ميعاد متكرر: $title ($_temp0)';
+  }
+
+  @override
+  String traitCardSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'you': 'إنت كتبتها',
+      'member': 'كتبها بنفسه',
+      'holder': 'من مسؤول العيلة',
+      'said': 'قلتها لزاد في الشات',
+      'transactions': 'من المصاريف',
+      'obligations': 'من الالتزامات',
+      'subscriptions': 'من الاشتراكات',
+      'appointments': 'من المواعيد',
+      'other': 'مصدر تاني',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String traitCardFrom(String source, String date) {
+    return '$source · $date';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -15326,4 +15440,41 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get loadFailedBody => 'تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get traitCardPrivate =>
+      'محسوبة من بياناتك أنت، وما أحد غيرك يشوف المستنتج منها إلا إذا وافقت.';
+
+  @override
+  String get traitCardShared => 'أنت وافقت إن مسؤول العيلة يشوف اللي تحت.';
+
+  @override
+  String get traitCardMinor =>
+      'ما فيه أي استنتاج للأطفال. اللي هنا هو اللي انكتب باليد بس.';
+
+  @override
+  String get traitCardStopped => 'وقفت الاستنتاج عنك.';
+
+  @override
+  String get traitCardNotApproved =>
+      'ما يظهر لك شي مستنتج إلا إذا وافق من حسابه.';
+
+  @override
+  String get traitCardEmpty => 'للحين ما فيه شي.';
+
+  @override
+  String traitCardSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'you': 'أنت كتبتها',
+      'member': 'كتبها بنفسه',
+      'holder': 'من مسؤول العيلة',
+      'said': 'قلتها لزاد في الشات',
+      'transactions': 'من المصاريف',
+      'obligations': 'من الالتزامات',
+      'subscriptions': 'من الاشتراكات',
+      'appointments': 'من المواعيد',
+      'other': 'مصدر ثاني',
+    });
+    return '$_temp0';
+  }
 }

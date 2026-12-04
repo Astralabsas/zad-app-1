@@ -36,6 +36,7 @@ import 'package:zad/shared/family/application/member_scores_provider.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
+import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -456,6 +457,9 @@ class _About extends ConsumerWidget {
       children: <Widget>[
         if (roster?.householdMemberId != null)
           card(MemberViewSections(memberId: roster!.householdMemberId!)),
+        // The server decides what is shown; a child's mode gets its own only.
+        if (isMe || (viewerIsAdmin && viewerIsAdult))
+          card(MemberTraitsCard(memberId: member.id)),
         if (viewerIsAdult && !isMe)
           card(
             MemberFollowSection(

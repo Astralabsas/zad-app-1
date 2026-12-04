@@ -10620,4 +10620,119 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get loadFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get traitCardTitle => 'Traits';
+
+  @override
+  String get traitCardPrivate =>
+      'Worked out from your own data. No one else sees what was inferred unless you approve.';
+
+  @override
+  String get traitCardShared =>
+      'You approved: the family admin can see what is below.';
+
+  @override
+  String get traitCardSharedWithYou =>
+      'This person approved you seeing what was inferred from their data.';
+
+  @override
+  String get traitCardMinor =>
+      'Nothing is inferred about a child. Only what was typed in is here.';
+
+  @override
+  String get traitCardNoAccount =>
+      'No account of their own, so nothing is inferred. Only what was typed in is here.';
+
+  @override
+  String get traitCardStopped => 'You stopped inference about you.';
+
+  @override
+  String get traitCardNotApproved =>
+      'Nothing inferred is shown to you until they approve it from their account.';
+
+  @override
+  String get traitCardEmpty => 'Nothing yet.';
+
+  @override
+  String get traitCardAdd => 'Add a note';
+
+  @override
+  String get traitCardAddHint => 'For example: likes food without chilli';
+
+  @override
+  String get traitCardSave => 'Save';
+
+  @override
+  String get traitCardDelete => 'Delete this note';
+
+  @override
+  String get traitCardApprove => 'Let the family admin see them';
+
+  @override
+  String get traitCardUnshare => 'Stop sharing';
+
+  @override
+  String get traitCardStop => 'Stop inference';
+
+  @override
+  String get traitCardResume => 'Turn inference back on';
+
+  @override
+  String traitCardSpending(String category, int share) {
+    return 'Often spends on «$category» ($share% of purchases)';
+  }
+
+  @override
+  String traitCardInterest(String name) {
+    return 'Keeps going back to «$name»';
+  }
+
+  @override
+  String traitCardCommitment(String title, String recurrence) {
+    String _temp0 = intl.Intl.selectLogic(recurrence, {
+      'monthly': 'monthly',
+      'quarterly': 'quarterly',
+      'yearly': 'yearly',
+      'other': 'recurring',
+    });
+    return 'Recurring commitment: $title ($_temp0)';
+  }
+
+  @override
+  String traitCardSubscription(String title) {
+    return 'Subscribes to $title';
+  }
+
+  @override
+  String traitCardAppointment(String title, String recurrence) {
+    String _temp0 = intl.Intl.selectLogic(recurrence, {
+      'daily': 'daily',
+      'weekly': 'weekly',
+      'monthly': 'monthly',
+      'other': 'recurring',
+    });
+    return 'Recurring appointment: $title ($_temp0)';
+  }
+
+  @override
+  String traitCardSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'you': 'You wrote it',
+      'member': 'They wrote it',
+      'holder': 'From the family admin',
+      'said': 'You told Zad in chat',
+      'transactions': 'From spending',
+      'obligations': 'From commitments',
+      'subscriptions': 'From subscriptions',
+      'appointments': 'From appointments',
+      'other': 'Another source',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String traitCardFrom(String source, String date) {
+    return '$source · $date';
+  }
 }
