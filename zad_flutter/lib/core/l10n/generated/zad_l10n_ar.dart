@@ -11335,6 +11335,162 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get glOtherUnit =>
       'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.';
+
+  @override
+  String get glPatterns => 'ملاحظات الشهر';
+
+  @override
+  String glPatternsNotEnough(int min, int count) {
+    return 'لسه مفيش كفاية. محتاج $min قياس على الأقل في آخر شهر، وعندك $count.';
+  }
+
+  @override
+  String get glPatternsNone => 'مفيش حاجة متكررة ظاهرة في قياسات الشهر ده.';
+
+  @override
+  String get glSlotNight => 'آخر الليل';
+
+  @override
+  String get glSlotMorning => 'الصبح';
+
+  @override
+  String get glSlotMidday => 'الضهر';
+
+  @override
+  String get glSlotEvening => 'المغرب والليل';
+
+  @override
+  String glNoteAverage(String slot, String average, int count) {
+    return 'ملاحظة ($slot): متوسط قياساتك $average من $count قياس.';
+  }
+
+  @override
+  String glNoteHigh(String slot, int high, int count) {
+    return 'ملاحظة ($slot): $high من $count قياس كانوا عند حد العالي أو فوقه.';
+  }
+
+  @override
+  String glNoteLow(String slot, int low, int count) {
+    return 'ملاحظة ($slot): $low من $count قياس كانوا عند حد الواطي أو تحته.';
+  }
+
+  @override
+  String glNoteSleep(int inSleep, int total) {
+    return 'ملاحظة: $inSleep من $total قياس بره حدودك كانوا في وقت نومك المعتاد.';
+  }
+
+  @override
+  String get glRegularityTitle => 'الجرعات المتسجلة في آخر شهر';
+
+  @override
+  String glRegularity(String name, int doses, int days, int perDay) {
+    return '$name: $doses جرعة متسجلة في $days يوم (الوصفة: $perDay في اليوم).';
+  }
+
+  @override
+  String glRegularityNoTimes(String name, int doses, int days) {
+    return '$name: $doses جرعة متسجلة في $days يوم.';
+  }
+
+  @override
+  String get glHba1cReminder => 'ميعاد تحليل السكر التراكمي';
+
+  @override
+  String get glCheckupReminder => 'ميعاد الكشف عند الدكتور';
+
+  @override
+  String glCareReminderBody(String day) {
+    return 'يوم $day.';
+  }
+
+  @override
+  String glHba1cNext(String day) {
+    return 'التحليل التراكمي الجاي: $day';
+  }
+
+  @override
+  String glHba1cOverdue(String day) {
+    return 'ميعاد التحليل التراكمي كان $day. لو عملته، سجّل تاريخه في الإعدادات.';
+  }
+
+  @override
+  String glCheckupOn(String day) {
+    return 'ميعاد الكشف: $day';
+  }
+
+  @override
+  String get glReportShare => 'شارك تقرير الشهر (PDF)';
+
+  @override
+  String get glReportPrivacy =>
+      'التقرير بيتعمل على موبايلك، ومحدش بياخده غير لو إنت شاركته.';
+
+  @override
+  String get glReportTitle => 'تقرير السكر والأنسولين';
+
+  @override
+  String glReportPeriod(String from, String to) {
+    return 'من $from لحد $to';
+  }
+
+  @override
+  String get glReportFailed => 'التقرير ماتعملش. جرّب تاني.';
+
+  @override
+  String get hcTitle => 'حالتي الصحية';
+
+  @override
+  String get hcIntro =>
+      'قول لزاد اللي عايزه ياخده في حسابه. بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. زاد مابيستنتجش حاجة من عنده. اللي بيروح للموديل المدفوع تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
+
+  @override
+  String get hcDiabetes => 'عندي سكر';
+
+  @override
+  String get hcHypertension => 'عندي ضغط';
+
+  @override
+  String get hcAllergy => 'عندي حساسية من أكل';
+
+  @override
+  String get hcPregnancy => 'حمل';
+
+  @override
+  String get hcAllergens => 'من إيه؟';
+
+  @override
+  String get hcAllergenMilk => 'لبن';
+
+  @override
+  String get hcAllergenEggs => 'بيض';
+
+  @override
+  String get hcAllergenPeanuts => 'فول سوداني';
+
+  @override
+  String get hcAllergenNuts => 'مكسرات';
+
+  @override
+  String get hcAllergenWheat => 'قمح وجلوتين';
+
+  @override
+  String get hcAllergenFish => 'سمك';
+
+  @override
+  String get hcAllergenShellfish => 'جمبري ومأكولات بحرية';
+
+  @override
+  String get hcAllergenSesame => 'سمسم';
+
+  @override
+  String get hcAllergenSoy => 'صويا';
+
+  @override
+  String get hcAllergyWarning =>
+      'الاقتراحات مش ضمان: راجع المكونات بنفسك دايماً.';
+
+  @override
+  String get hcSaveFailed => 'ماتحفظش. الخانة دي للكبار بس، ومحتاجة نت.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16743,4 +16899,105 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get glUnclear => 'الصورة مو واضحة. اكتب الرقم بيدك.';
+
+  @override
+  String glPatternsNotEnough(int min, int count) {
+    return 'ما فيه قياسات كافية للحين. نحتاج $min قياس على الأقل في آخر شهر، وعندك $count.';
+  }
+
+  @override
+  String get glPatternsNone => 'ما فيه شي متكرر ظاهر في قياسات هذا الشهر.';
+
+  @override
+  String get glSlotMorning => 'الصباح';
+
+  @override
+  String get glSlotMidday => 'الظهر';
+
+  @override
+  String glNoteHigh(String slot, int high, int count) {
+    return 'ملاحظة ($slot): $high من $count قياس كانت عند حد العالي أو فوقه.';
+  }
+
+  @override
+  String glNoteLow(String slot, int low, int count) {
+    return 'ملاحظة ($slot): $low من $count قياس كانت عند حد الواطي أو تحته.';
+  }
+
+  @override
+  String glNoteSleep(int inSleep, int total) {
+    return 'ملاحظة: $inSleep من $total قياس خارج حدودك كانت في وقت نومك المعتاد.';
+  }
+
+  @override
+  String get glRegularityTitle => 'الجرعات المسجلة في آخر شهر';
+
+  @override
+  String glRegularity(String name, int doses, int days, int perDay) {
+    return '$name: $doses جرعة مسجلة في $days يوم (الوصفة: $perDay في اليوم).';
+  }
+
+  @override
+  String glRegularityNoTimes(String name, int doses, int days) {
+    return '$name: $doses جرعة مسجلة في $days يوم.';
+  }
+
+  @override
+  String get glHba1cReminder => 'موعد تحليل السكر التراكمي';
+
+  @override
+  String get glCheckupReminder => 'موعد الكشف عند الدكتور';
+
+  @override
+  String glHba1cNext(String day) {
+    return 'التحليل التراكمي القادم: $day';
+  }
+
+  @override
+  String glHba1cOverdue(String day) {
+    return 'موعد التحليل التراكمي كان $day. إذا سويته، سجّل تاريخه في الإعدادات.';
+  }
+
+  @override
+  String glCheckupOn(String day) {
+    return 'موعد الكشف: $day';
+  }
+
+  @override
+  String get glReportPrivacy =>
+      'التقرير ينعمل على جوالك، وما يوصل لأحد إلا إذا أنت شاركته.';
+
+  @override
+  String glReportPeriod(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get glReportFailed => 'ما انعمل التقرير. جرّب مرة ثانية.';
+
+  @override
+  String get hcIntro =>
+      'قل لزاد وش تبغاه يحسب حسابه. يأثر على ترتيب اقتراحات الأكل بس، وما يمنع شي. زاد ما يستنتج شي من عنده. اللي يوصل للنموذج المدفوع تفضيل مختصر بدون اسمك ولا تشخيص ولا سجل.';
+
+  @override
+  String get hcDiabetes => 'عندي سكري';
+
+  @override
+  String get hcHypertension => 'عندي ضغط';
+
+  @override
+  String get hcAllergens => 'من وش؟';
+
+  @override
+  String get hcAllergenMilk => 'حليب';
+
+  @override
+  String get hcAllergenShellfish => 'روبيان ومأكولات بحرية';
+
+  @override
+  String get hcAllergyWarning =>
+      'الاقتراحات مو ضمان: راجع المكونات بنفسك دايم.';
+
+  @override
+  String get hcSaveFailed => 'ما انحفظ. هذي الخانة للكبار فقط، وتحتاج إنترنت.';
 }

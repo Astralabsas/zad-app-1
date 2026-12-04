@@ -11512,4 +11512,162 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get glOtherUnit =>
       'The photo shows a different unit from yours. Check the meter and type the number.';
+
+  @override
+  String get glPatterns => 'This month\'s observations';
+
+  @override
+  String glPatternsNotEnough(int min, int count) {
+    return 'Not enough yet. At least $min readings in the last month are needed; you have $count.';
+  }
+
+  @override
+  String get glPatternsNone =>
+      'Nothing repeating shows in this month\'s readings.';
+
+  @override
+  String get glSlotNight => 'night';
+
+  @override
+  String get glSlotMorning => 'morning';
+
+  @override
+  String get glSlotMidday => 'midday';
+
+  @override
+  String get glSlotEvening => 'evening';
+
+  @override
+  String glNoteAverage(String slot, String average, int count) {
+    return 'Observation ($slot): your average is $average over $count readings.';
+  }
+
+  @override
+  String glNoteHigh(String slot, int high, int count) {
+    return 'Observation ($slot): $high of $count readings were at or above your high limit.';
+  }
+
+  @override
+  String glNoteLow(String slot, int low, int count) {
+    return 'Observation ($slot): $low of $count readings were at or below your low limit.';
+  }
+
+  @override
+  String glNoteSleep(int inSleep, int total) {
+    return 'Observation: $inSleep of $total readings outside your limits fell within your usual sleep hours.';
+  }
+
+  @override
+  String get glRegularityTitle => 'Doses recorded in the last month';
+
+  @override
+  String glRegularity(String name, int doses, int days, int perDay) {
+    return '$name: $doses doses recorded on $days days (prescription: $perDay a day).';
+  }
+
+  @override
+  String glRegularityNoTimes(String name, int doses, int days) {
+    return '$name: $doses doses recorded on $days days.';
+  }
+
+  @override
+  String get glHba1cReminder => 'HbA1c test due';
+
+  @override
+  String get glCheckupReminder => 'Doctor visit';
+
+  @override
+  String glCareReminderBody(String day) {
+    return 'On $day.';
+  }
+
+  @override
+  String glHba1cNext(String day) {
+    return 'Next HbA1c test: $day';
+  }
+
+  @override
+  String glHba1cOverdue(String day) {
+    return 'The HbA1c test was due on $day. If you did it, enter its date in the settings.';
+  }
+
+  @override
+  String glCheckupOn(String day) {
+    return 'Doctor visit: $day';
+  }
+
+  @override
+  String get glReportShare => 'Share the month\'s report (PDF)';
+
+  @override
+  String get glReportPrivacy =>
+      'The report is made on your phone; nobody gets it unless you share it.';
+
+  @override
+  String get glReportTitle => 'Glucose and insulin report';
+
+  @override
+  String glReportPeriod(String from, String to) {
+    return 'From $from to $to';
+  }
+
+  @override
+  String get glReportFailed => 'The report could not be made. Try again.';
+
+  @override
+  String get hcTitle => 'My health';
+
+  @override
+  String get hcIntro =>
+      'Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.';
+
+  @override
+  String get hcDiabetes => 'I have diabetes';
+
+  @override
+  String get hcHypertension => 'I have high blood pressure';
+
+  @override
+  String get hcAllergy => 'I have a food allergy';
+
+  @override
+  String get hcPregnancy => 'Pregnancy';
+
+  @override
+  String get hcAllergens => 'Allergic to what?';
+
+  @override
+  String get hcAllergenMilk => 'Milk';
+
+  @override
+  String get hcAllergenEggs => 'Eggs';
+
+  @override
+  String get hcAllergenPeanuts => 'Peanuts';
+
+  @override
+  String get hcAllergenNuts => 'Tree nuts';
+
+  @override
+  String get hcAllergenWheat => 'Wheat and gluten';
+
+  @override
+  String get hcAllergenFish => 'Fish';
+
+  @override
+  String get hcAllergenShellfish => 'Shellfish';
+
+  @override
+  String get hcAllergenSesame => 'Sesame';
+
+  @override
+  String get hcAllergenSoy => 'Soy';
+
+  @override
+  String get hcAllergyWarning =>
+      'Suggestions are no guarantee: always check the ingredients yourself.';
+
+  @override
+  String get hcSaveFailed =>
+      'Not saved. This is for adults only and needs the internet.';
 }

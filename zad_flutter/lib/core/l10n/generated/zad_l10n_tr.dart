@@ -11465,4 +11465,162 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get glOtherUnit =>
       'Fotoğraftaki birim seçtiğinden farklı. Cihazı kontrol edip sayıyı yaz.';
+
+  @override
+  String get glPatterns => 'Bu ayın gözlemleri';
+
+  @override
+  String glPatternsNotEnough(int min, int count) {
+    return 'Henüz yeterli değil. Son bir ayda en az $min ölçüm gerekiyor; sende $count var.';
+  }
+
+  @override
+  String get glPatternsNone =>
+      'Bu ayın ölçümlerinde tekrar eden bir şey görünmüyor.';
+
+  @override
+  String get glSlotNight => 'gece';
+
+  @override
+  String get glSlotMorning => 'sabah';
+
+  @override
+  String get glSlotMidday => 'öğle';
+
+  @override
+  String get glSlotEvening => 'akşam';
+
+  @override
+  String glNoteAverage(String slot, String average, int count) {
+    return 'Gözlem ($slot): $count ölçümde ortalaman $average.';
+  }
+
+  @override
+  String glNoteHigh(String slot, int high, int count) {
+    return 'Gözlem ($slot): $count ölçümün $high tanesi yüksek sınırında veya üstündeydi.';
+  }
+
+  @override
+  String glNoteLow(String slot, int low, int count) {
+    return 'Gözlem ($slot): $count ölçümün $low tanesi düşük sınırında veya altındaydı.';
+  }
+
+  @override
+  String glNoteSleep(int inSleep, int total) {
+    return 'Gözlem: sınırların dışındaki $total ölçümün $inSleep tanesi her zamanki uyku saatlerindeydi.';
+  }
+
+  @override
+  String get glRegularityTitle => 'Son ayda kaydedilen dozlar';
+
+  @override
+  String glRegularity(String name, int doses, int days, int perDay) {
+    return '$name: $days günde $doses doz kaydedildi (reçete: günde $perDay).';
+  }
+
+  @override
+  String glRegularityNoTimes(String name, int doses, int days) {
+    return '$name: $days günde $doses doz kaydedildi.';
+  }
+
+  @override
+  String get glHba1cReminder => 'HbA1c testi zamanı';
+
+  @override
+  String get glCheckupReminder => 'Doktor randevusu';
+
+  @override
+  String glCareReminderBody(String day) {
+    return 'Tarih: $day.';
+  }
+
+  @override
+  String glHba1cNext(String day) {
+    return 'Sonraki HbA1c testi: $day';
+  }
+
+  @override
+  String glHba1cOverdue(String day) {
+    return 'HbA1c testi $day tarihinde yapılacaktı. Yaptırdıysan tarihini ayarlara gir.';
+  }
+
+  @override
+  String glCheckupOn(String day) {
+    return 'Doktor randevusu: $day';
+  }
+
+  @override
+  String get glReportShare => 'Ayın raporunu paylaş (PDF)';
+
+  @override
+  String get glReportPrivacy =>
+      'Rapor telefonunda hazırlanır; sen paylaşmadıkça kimse almaz.';
+
+  @override
+  String get glReportTitle => 'Şeker ve insülin raporu';
+
+  @override
+  String glReportPeriod(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get glReportFailed => 'Rapor hazırlanamadı. Tekrar dene.';
+
+  @override
+  String get hcTitle => 'Sağlık durumum';
+
+  @override
+  String get hcIntro =>
+      'Zad\'ın dikkate almasını istediklerini söyle. Yalnızca hangi yemek fikirlerinin önce geleceğini değiştirir, hiçbir şeyi engellemez. Zad kendiliğinden çıkarım yapmaz. Ücretli modele yalnızca kısa bir tercih gider: ad, tanı veya geçmiş yok.';
+
+  @override
+  String get hcDiabetes => 'Diyabetim var';
+
+  @override
+  String get hcHypertension => 'Yüksek tansiyonum var';
+
+  @override
+  String get hcAllergy => 'Gıda alerjim var';
+
+  @override
+  String get hcPregnancy => 'Hamilelik';
+
+  @override
+  String get hcAllergens => 'Neye alerjin var?';
+
+  @override
+  String get hcAllergenMilk => 'Süt';
+
+  @override
+  String get hcAllergenEggs => 'Yumurta';
+
+  @override
+  String get hcAllergenPeanuts => 'Yer fıstığı';
+
+  @override
+  String get hcAllergenNuts => 'Kuruyemiş';
+
+  @override
+  String get hcAllergenWheat => 'Buğday ve gluten';
+
+  @override
+  String get hcAllergenFish => 'Balık';
+
+  @override
+  String get hcAllergenShellfish => 'Kabuklu deniz ürünleri';
+
+  @override
+  String get hcAllergenSesame => 'Susam';
+
+  @override
+  String get hcAllergenSoy => 'Soya';
+
+  @override
+  String get hcAllergyWarning =>
+      'Öneriler garanti değildir: içindekileri her zaman kendin kontrol et.';
+
+  @override
+  String get hcSaveFailed =>
+      'Kaydedilmedi. Bu yalnızca yetişkinler içindir ve internet gerektirir.';
 }

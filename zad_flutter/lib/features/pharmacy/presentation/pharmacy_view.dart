@@ -162,6 +162,12 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                     icon: const Icon(Icons.monitor_heart_outlined),
                     label: Text(l.glTitle),
                   ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        unawaited(ZadScreens.showHealthContextScreen(context)),
+                    icon: const Icon(Icons.favorite_outline),
+                    label: Text(l.hcTitle),
+                  ),
                 ],
                 // Play's health policy: not a medical device, ask a doctor.
                 const SizedBox(height: ZadSpacing.md),

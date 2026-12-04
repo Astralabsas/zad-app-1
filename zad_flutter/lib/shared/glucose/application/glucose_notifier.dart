@@ -9,11 +9,14 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
+import 'package:zad/shared/glucose/domain/glucose_patterns.dart';
 
 const String _alertChannel = 'zad_glucose_alerts';
 const int _dangerId = 0x7A000100;
 const String _checkChannel = 'zad_glucose_checks';
 const int _mealCheckId = 0x7A000101;
+// Four at most: HbA1c twice and the appointment twice.
+const int _careBaseId = 0x7A000110;
 
 /// The danger alert's words: the number with its unit, then the doctor's
 /// instructions exactly as the patient wrote them.
@@ -64,6 +67,29 @@ class GlucoseNotifier {
       );
     } on Object catch (e) {
       debugPrint('glucose meal check failed: $e');
+    }
+  }
+
+  /// The HbA1c and appointment reminders: the old ones gone, [reminders] in
+  /// their place. They ring from the phone, with no network.
+  Future<void> care(List<CareReminder> reminders, ZadL10n l) async {
+    try {
+      for (var i = 0; i < 4; i++) {
+        await zadLocalNotifications.cancel(id: _careBaseId + i);
+      }
+      for (var i = 0; i < reminders.length && i < 4; i++) {
+        final r = reminders[i];
+        final day = '${r.due.day}/${r.due.month}';
+        await _schedule(
+          _careBaseId + i,
+          r.at,
+          r.kind == CareKind.hba1c ? l.glHba1cReminder : l.glCheckupReminder,
+          l.glCareReminderBody(day),
+          l.glChannelChecks,
+        );
+      }
+    } on Object catch (e) {
+      debugPrint('glucose care reminders failed: $e');
     }
   }
 

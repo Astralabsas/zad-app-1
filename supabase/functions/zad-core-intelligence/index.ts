@@ -23,6 +23,7 @@ import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, 
 import { azureSpeechConfig, azureTtsHealth } from "./azureVoice.ts";
 import { voiceNameFor, zadVoiceGender } from "../_shared/zadVoice.ts";
 import { METER_PROMPT, readGlucoseMeter } from "./glucoseMeter.ts";
+import { guardHealthText, healthCacheTag, loadHealthInstruction, withHealth } from "./healthContext.ts";
 import { guardGlucose, guardGlucoseDeep, mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { normalizePrescription, normalizeTimetable, PRESCRIPTION_PROMPT, TIMETABLE_PROMPT } from "./documentScan.ts";
 import { normalizeStatement, STATEMENT_PROMPT, statementMimeOk } from "./statementScan.ts";
@@ -1070,10 +1071,12 @@ async function callJsonModel(
   tier: "routine" | "brain" = "brain",
   // 0.2 keeps extraction faithful; the chef asks for more to vary its ideas.
   temperature = 0.2,
+  // ٧٫٤: البرومبت فيه تفضيل صحي ⇒ مدفوع بس، زي كلام السكر.
+  paidOnly = false,
 ) {
   const model = textModelFor(tier);
   const thinkingBudget = tier === "routine" || model !== GEMINI_MODEL_TEXT ? 0 : undefined;
-  const health = mentionsGlucose(userPrompt);
+  const health = paidOnly || mentionsGlucose(userPrompt);
   if (health && !PAID_TIER) return null;
   const gemini = await callGeminiChain(model, { systemPrompt, content: userPrompt, temperature, maxTokens, jsonMode: true, thinkingBudget });
   let raw = gemini.content;
@@ -2388,8 +2391,13 @@ async function handle(req: Request): Promise<Response> {
         } catch (e) {
           console.error("[CoreIntel] meal_suggestions broke mode lookup failed:", (e as Error).message);
         }
+        // ٧٫٤: اللي الفرد قاله عن نفسه (healthContext.ts).
+        const health = await loadHealthInstruction(supabase, {
+          userId: user_id, paid: PAID_TIER, ownRequest: tokenSubject(bearerToken(req)) === user_id,
+        });
+        const healthTag = await healthCacheTag(health);
         const cacheKey = mealSuggestionsCacheKey({
-          userId: user_id, dialect: dialectPrefix, person: personTag, brokeMode, items: (week ? "week|" : "") + (items || ""),
+          userId: user_id, dialect: dialectPrefix, person: healthTag + personTag, brokeMode, items: (week ? "week|" : "") + (items || ""),
         });
         const cached = fresh ? null : await getCachedAiResponse(cacheKey);
         if (cached) return jsonResponse(cached);
@@ -2609,7 +2617,8 @@ async function handle(req: Request): Promise<Response> {
           (liveDeals.length > 0 ? "\n" + dealsBlock(liveDeals) : "") +
           (socialPicked.length > 0 ? "\n" + socialRecipesBlock(socialPicked) : "") +
           (trends ? "\n" + trends : "");
-        const result = await logged(user_id, action, "callJsonModel", { args: [systemPrompt, userPrompt] }, () => callJsonModel(systemPrompt, userPrompt, week ? 5000 : 4000, "brain", 0.8));
+        const result = await logged(user_id, action, "callJsonModel", { args: [systemPrompt, userPrompt] }, () =>
+          withHealth(health, (extra, paidOnly) => callJsonModel(systemPrompt + extra, userPrompt, week ? 5000 : 4000, "brain", 0.8, paidOnly)));
         // same honest-failure contract as recipe_details: null/ok:false on a genuine upstream
         // failure instead of baking in Arabic text that looks like a real AI reply. The Kotlin
         // client (ZadAiRepository.suggestMeals) already falls back to its own "لم أتمكن..."
@@ -2624,7 +2633,7 @@ async function handle(req: Request): Promise<Response> {
         // «من مخزونك» الأول، وكل وصفة معلّمة: التطبيق بيعرض «مكتملة من مخزونك» أو «ناقصك …».
         const flagged = withoutRecent(allowedRecipes as Array<{ recipe_name?: unknown; missing_ingredients_to_buy?: unknown; trending?: unknown }>, served).map((r) => ({
           ...r, from_inventory: recipeNeedsNoShopping(r?.missing_ingredients_to_buy), trending: !!trends && r?.trending === true,
-          chef_secret: chefSecret((r as { chef_secret?: unknown })?.chef_secret),
+          chef_secret: guardHealthText(health, chefSecret((r as { chef_secret?: unknown })?.chef_secret)),
           deal_items: dealsForMissing(r?.missing_ingredients_to_buy, liveDeals),
           ...recipeSource((r as { source?: unknown })?.source, socialPicked),
         })).sort((a: { from_inventory: boolean }, b: { from_inventory: boolean }) => Number(b.from_inventory) - Number(a.from_inventory));
@@ -2632,13 +2641,13 @@ async function handle(req: Request): Promise<Response> {
         const ordered = week
           ? withoutRecent(allowedRecipes as Array<{ recipe_name?: unknown; missing_ingredients_to_buy?: unknown }>, served).slice(0, 7).map((r, i) => ({
             ...r, day: i + 1, from_inventory: recipeNeedsNoShopping(r?.missing_ingredients_to_buy), trending: false,
-            chef_secret: chefSecret((r as { chef_secret?: unknown })?.chef_secret),
+            chef_secret: guardHealthText(health, chefSecret((r as { chef_secret?: unknown })?.chef_secret)),
             deal_items: dealsForMissing(r?.missing_ingredients_to_buy, liveDeals),
           ...recipeSource((r as { source?: unknown })?.source, socialPicked),
           }))
           : flagged;
         const recipes = ordered.length ? await attachRecipeImages(ordered) : [];
-        const response = { text: result?.text || null, recipes, ok: !!result?.text };
+        const response = { text: guardHealthText(health, result?.text), recipes, ok: !!result?.text };
         if (response.ok) {
           await setCachedAiResponse(cacheKey, "meal_suggestions", response);
           // ٧.٤: اللي اتعرض دلوقتي مايتعرضش تاني قبل ١٤ يوم.
@@ -2703,14 +2712,20 @@ async function handle(req: Request): Promise<Response> {
       // ──────────────────────────────────────────────
       case "grocery_suggestions": {
         const { inventory, family_size } = payload || {};
-        const cacheKey = "grocery_suggestions:" + dialectPrefix + ":" + personTag + ":" + (inventory || "") + ":" + (family_size || 4);
+        const health = await loadHealthInstruction(supabase, {
+          userId: user_id, paid: PAID_TIER, ownRequest: tokenSubject(bearerToken(req)) === user_id,
+        });
+        const healthTag = await healthCacheTag(health);
+        const cacheKey = "grocery_suggestions:" + healthTag + dialectPrefix + ":" + personTag + ":" + (inventory || "") + ":" + (family_size || 4);
         const cached = await getCachedAiResponse(cacheKey);
         if (cached) return jsonResponse(cached);
 
         const systemPrompt = promptPrefix + "أنت مساعد تسوق ذكي. بناءً على المخزون الحالي وحجم العائلة، اقترح مشتريات يحتاجها المنزل. أجب بصيغة JSON: {\"suggestions\":[{\"name\":\"\",\"quantity\":\"\",\"reason\":\"\"}]}";
         const userPrompt = "المخزون: " + (inventory || "لا يوجد") + ", حجم العائلة: " + (family_size || 4);
-        const result = await logged(user_id, action, "callJsonModel", { args: [systemPrompt, userPrompt, 2000] }, () => callJsonModel(systemPrompt, userPrompt, 2000));
-        const response = { suggestions: result?.suggestions || [] };
+        const result = await logged(user_id, action, "callJsonModel", { args: [systemPrompt, userPrompt, 2000] }, () =>
+          withHealth(health, (extra, paidOnly) => callJsonModel(systemPrompt + extra, userPrompt, 2000, "brain", 0.2, paidOnly)));
+        const suggestions = (Array.isArray(result?.suggestions) ? result.suggestions : []) as Array<Record<string, unknown>>;
+        const response = { suggestions: health ? suggestions.map((s) => ({ ...s, reason: guardHealthText(health, s?.reason) ?? "" })) : suggestions };
         if (response.suggestions.length > 0) await setCachedAiResponse(cacheKey, "grocery_suggestions", response);
         return jsonResponse(response);
       }

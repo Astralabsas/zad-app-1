@@ -61,6 +61,7 @@ import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
 import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -169,6 +170,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       }
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();
+      // بند ٥٠: تحليل السكر التراكمي ومواعيد الكشف.
+      if (mounted) await ref.read(glucoseCareSyncProvider)();
       // إيقاع النوم (الشريحة ٣٧): نافذة النوم من قفل الشاشة، مرة في اليوم.
       if (mounted) unawaited(ref.read(sleepSyncProvider).sync());
       if (mounted) await alerts.greetMorning();
