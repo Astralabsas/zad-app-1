@@ -32,6 +32,7 @@ class TasbihaView {
     this.progress = const <String, int>{},
     this.selectedId,
     this.isLoading = true,
+    this.failed = false,
   });
 
   /// The member's own trees, highest score first.
@@ -52,6 +53,10 @@ class TasbihaView {
   /// Whether the first load is out.
   final bool isLoading;
 
+  /// Whether the last load failed: with no trees on screen that is «could
+  /// not load», never «no tree yet».
+  final bool failed;
+
   /// The selected tree, else the first.
   GardenTree? get selected =>
       myTrees.where((t) => t.id == selectedId).firstOrNull ??
@@ -65,6 +70,7 @@ class TasbihaView {
     Map<String, int>? progress,
     String? selectedId,
     bool? isLoading,
+    bool? failed,
   }) => TasbihaView(
     myTrees: myTrees ?? this.myTrees,
     familyTrees: familyTrees ?? this.familyTrees,
@@ -72,6 +78,7 @@ class TasbihaView {
     progress: progress ?? this.progress,
     selectedId: selectedId ?? this.selectedId,
     isLoading: isLoading ?? this.isLoading,
+    failed: failed ?? this.failed,
   );
 }
 
@@ -132,11 +139,16 @@ class TasbihaController extends Notifier<TasbihaView> {
       state = state.copyWith(isLoading: false);
       return;
     }
+    // A retry goes back to the loading picture.
+    if (state.failed) state = state.copyWith(failed: false, isLoading: true);
     try {
       final remote = _remote;
-      final personal = await remote.personalTrees(_userId);
+      final personal = await remote
+          .personalTrees(_userId)
+          .timeout(kScreenReadTimeout);
       final family = <GardenTree>[
-        if (familyId != null) ...await remote.familyTrees(familyId),
+        if (familyId != null)
+          ...await remote.familyTrees(familyId).timeout(kScreenReadTimeout),
         ...personal,
       ];
       var mine = family.where((t) => t.userId == _userId).toList()
@@ -154,10 +166,10 @@ class TasbihaController extends Notifier<TasbihaView> {
       }
       final challenges = familyId == null
           ? const <TasbihaChallenge>[]
-          : await remote.activeChallenges(familyId);
-      final progress = await remote.myProgress(<String>[
-        for (final c in challenges) c.id,
-      ], _userId);
+          : await remote.activeChallenges(familyId).timeout(kScreenReadTimeout);
+      final progress = await remote
+          .myProgress(<String>[for (final c in challenges) c.id], _userId)
+          .timeout(kScreenReadTimeout);
       state = state.copyWith(
         myTrees: _mergePending(mine),
         familyTrees: family,
@@ -165,10 +177,11 @@ class TasbihaController extends Notifier<TasbihaView> {
         progress: progress,
         selectedId: state.selectedId ?? mine.first.id,
         isLoading: false,
+        failed: false,
       );
     } on Object catch (e) {
       debugPrint('Tasbiha load failed: $e');
-      state = state.copyWith(isLoading: false);
+      state = state.copyWith(isLoading: false, failed: true);
     }
   }
 
@@ -253,27 +266,21 @@ class TasbihaController extends Notifier<TasbihaView> {
     if (level > tree.level) {
       unawaited(
         _announce(
-          '🌳 تسبيحة: ${updated.treeName} وصلت لمرحلة '
-          '${updated.stageName()}! 🎉',
+          'تسبيحة: ${updated.treeName} وصلت لمرحلة '
+          '${updated.stageName()}!',
         ),
       );
     }
     if (score % 100 == 0) {
-      unawaited(
-        _announce(
-          '🌳 ${updated.treeName} وصلت $score تسبيحة! ${updated.stageEmoji()}',
-        ),
-      );
+      unawaited(_announce('${updated.treeName} وصلت $score تسبيحة!'));
     }
     if (!tree.isMature && matureNow) {
-      unawaited(
-        _announce("🎉 مبروك! شجرة '${updated.treeName}' أثمرت لأول مرة! 🍎"),
-      );
+      unawaited(_announce("مبروك! شجرة '${updated.treeName}' أثمرت لأول مرة!"));
     }
     if (streak > 0 && streak % 7 == 0 && streak != tree.streakDays) {
       unawaited(
         _announce(
-          '🔥 ${updated.treeName} نشطة لمدة $streak أيام متتالية! استمروا!',
+          '${updated.treeName} نشطة لمدة $streak أيام متتالية! استمروا!',
         ),
       );
     }

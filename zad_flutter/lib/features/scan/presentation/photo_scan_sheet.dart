@@ -7,10 +7,14 @@
 /// the count and the times in the same form they would have typed them into.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -18,11 +22,15 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/scan/application/photo_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the pantry photo.
 Future<void> showPantryPhotoSheet(BuildContext context) =>
@@ -71,6 +79,16 @@ class PhotoScanSheet extends ConsumerWidget {
     });
 
     final isPantry = kind == PhotoKind.pantry;
+    // Out of attempts: the ad sheet opens by itself, and the same picture is
+    // read again once the reward is in.
+    ref.listen(photoScanControllerProvider.select((v) => v.error), (_, error) {
+      final controller = ref.read(photoScanControllerProvider.notifier);
+      if (controller.retriedAfterAd) return;
+      if (!(serverRefusal(error)?.outOfAttempts ?? false)) return;
+      unawaited(
+        offerAdThenRetry(context, AdKind.scan, controller.retryRefused),
+      );
+    });
     // The balance or the pace, said as the server said it (meter.ts).
     final refusal = serverRefusal(view.error);
     return Padding(
@@ -105,7 +123,25 @@ class PhotoScanSheet extends ConsumerWidget {
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
-                const WatchAdButton(),
+                AdOrPremiumActions(
+                  kind: AdKind.scan,
+                  onEarned: () {
+                    final controller = ref.read(
+                      photoScanControllerProvider.notifier,
+                    );
+                    final container = ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    );
+                    unawaited(
+                      retryStateAfterAd(
+                        run: controller.retryRefused,
+                        error: () =>
+                            container.read(photoScanControllerProvider).error,
+                      ),
+                    );
+                  },
+                ),
               ],
             ],
           ),
@@ -130,18 +166,19 @@ class _Pick extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          isPantry ? 'صوّر المخزن' : 'صوّر علبة الدواء',
-          style: ZadType.titleMedium,
-        ),
-        const SizedBox(height: ZadSpacing.sm),
-        Text(
-          isPantry
-              ? 'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، '
-                    'وأوريهالك تختار منها قبل ما تدخل المخزن.'
-              : 'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة '
-                    'متعبّي تراجعه قبل الحفظ.',
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(
+              isPantry ? ZadIconArt.pantry : ZadIconArt.pill,
+              size: 64,
+            ),
+            title: isPantry ? 'صوّر المخزن' : 'صوّر علبة الدواء',
+            line: isPantry
+                ? 'الرف أو التلاجة أو شنطة المشتريات — هقرا الأصناف وكمياتها، '
+                      'وأوريهالك تختار منها قبل ما تدخل المخزن.'
+                : 'هقرا الاسم والعدد والجرعة والانتهاء، وأفتحلك فورم الإضافة '
+                      'متعبّي تراجعه قبل الحفظ.',
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
@@ -167,9 +204,7 @@ class _Working extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(height: ZadSpacing.xl),
-      const CircularProgressIndicator(),
-      const SizedBox(height: ZadSpacing.lg),
+      ZadArtLoading(art: ZadArt.icon(ZadIconArt.camera, size: 64)),
       Text(
         'بقرا الصورة…',
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
@@ -202,17 +237,16 @@ class _Retry extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Icon(ZadIcons.failed, color: accent, size: 20),
-            const SizedBox(width: ZadSpacing.md),
-            Expanded(child: Text(title, style: ZadType.titleSmall)),
-          ],
-        ),
-        const SizedBox(height: ZadSpacing.md),
-        Text(
-          message,
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(
+              kind == PhotoKind.pantry ? ZadIconArt.pantry : ZadIconArt.pill,
+              size: 64,
+            ),
+            title: title,
+            line: message,
+            tint: accent,
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton(
@@ -247,12 +281,14 @@ class _PantryReading extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('لقيت ${view.items.length} صنف', style: ZadType.titleMedium),
-        const SizedBox(height: ZadSpacing.sm),
-        Text(
-          'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة '
-          'المشتريات هيتشال منها.',
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.pantry, size: 64),
+            title: 'لقيت ${view.items.length} صنف',
+            line:
+                'شيل علامة أي حاجة غلط. اللي موجود هتزيد كميته، واللي في قايمة '
+                'المشتريات هيتشال منها.',
+          ),
         ),
         const SizedBox(height: ZadSpacing.md),
         ConstrainedBox(

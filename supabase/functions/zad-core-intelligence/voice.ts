@@ -25,6 +25,7 @@ import { buildTtsPrompt, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoi
 import { type AzureSpeechConfig, requestAzureVoice } from "./azureVoice.ts";
 import { trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail } from "../_shared/ttsTail.ts";
+import { TTS_SAMPLE_RATE } from "../_shared/ttsTrim.ts";
 
 /**
  * إحساس رد الشات كله: من أول جملة فيه (`feeling_from` من التطبيق)، ونفس الإحساس لكل
@@ -102,6 +103,38 @@ export interface ValidVoiceRequest {
   country?: string | null;
   /** صوت زاد اللي العميل اختاره في «ملفي» (zad_customer_profile.zad_voice) — السيرفر بيملاه. */
   voice?: ZadVoiceGender;
+  /**
+   * الصوت اللي اتقال بيه أول مقطع في الرد: باقي المقاطع بتتقال بنفس المزوّد ونفس الموديل
+   * (الجهاز بيرجّع X-Zad-Voice-Provider/Model). المقطع اللي يفشل بيتعاد على نفس الصوت، مش بيتحوّل —
+   * الاحتياطي للرد الجاي بس (٢٠٢٦-١٢-٠٢: «الصوت بيتغيّر في نص الرد»).
+   */
+  lock?: VoiceLock;
+}
+
+/** Provider (and Gemini model) that spoke the first chunk of a reply. */
+export interface VoiceLock {
+  provider: "gemini" | "azure";
+  model?: string;
+}
+
+/** The lock a client sent back, or undefined when it is missing or names a model we do not run. */
+export function parseVoiceLock(raw: unknown): VoiceLock | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  if (r.provider === "azure") return { provider: "azure" };
+  if (r.provider !== "gemini") return undefined;
+  const known = new Set<string>([GEMINI_TTS_MODEL, ...GEMINI_TTS_CHAIN]);
+  return typeof r.model === "string" && known.has(r.model) ? { provider: "gemini", model: r.model } : undefined;
+}
+
+/**
+ * The sample rate Gemini says its PCM has («audio/L16;codec=pcm;rate=24000»). 24 kHz when the
+ * mime type says nothing usable: that is what every response measured so far has been.
+ */
+export function pcmRateFromMime(mime: unknown): number {
+  const m = typeof mime === "string" ? /rate\s*=\s*(\d{4,6})/i.exec(mime) : null;
+  const rate = m ? Number(m[1]) : TTS_SAMPLE_RATE;
+  return rate >= 8_000 && rate <= 48_000 ? rate : TTS_SAMPLE_RATE;
 }
 
 /** تعليمات لهجة اختيارية قادمة من جهاز العميل (مصري/سعودي/...) */
@@ -128,7 +161,8 @@ export function validateVoicePayload(payload: unknown): ValidVoiceRequest | null
   const emotion = isVoiceEmotion(row.emotion)
     ? row.emotion
     : (typeof row.moment === "string" ? emotionForMoment(row.moment, text) : undefined);
-  return { text, voiceId, ...(emotion ? { emotion } : {}) };
+  const lock = parseVoiceLock(row.voice_lock);
+  return { text, voiceId, ...(emotion ? { emotion } : {}), ...(lock ? { lock } : {}) };
 }
 
 /** استخراج تعليمات اللهجة من الـ payload (اختياري — للتوافق مع الإصدارات القديمة). */
@@ -198,7 +232,9 @@ export async function requestGeminiVoiceWithPool(
         const res = await requestGeminiVoice(input, apiKeys[ki], fetcher, dialectInstruction, model);
         if (res.ok) {
           lastGoodTtsModel = model;
-          return res;
+          const headers = new Headers(res.headers);
+          headers.set("X-Zad-Voice-Model", model);
+          return new Response(res.body, { status: res.status, headers });
         }
         attempts.push({ key_index: ki, model, status: res.status });
         // الكوتة لكل موديل: 429 على موديل = عداده خلص على المفتاح ده، والموديل اللي بعده ليه
@@ -229,6 +265,63 @@ export async function requestGeminiVoiceWithPool(
   );
 }
 
+/** The audio response a client plays: PCM plus who spoke it, with which model, at what rate. */
+function spoken(body: ReadableStream<Uint8Array> | null, provider: "gemini" | "azure", from?: Response): Response {
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "audio/pcm",
+      "X-Zad-Voice-Provider": provider,
+      "X-Zad-Voice-Model": provider === "azure" ? "azure" : from?.headers.get("X-Zad-Voice-Model") ?? GEMINI_TTS_MODEL,
+      "X-Zad-Voice-Rate": from?.headers.get("X-Zad-Voice-Rate") ?? String(TTS_SAMPLE_RATE),
+    },
+  });
+}
+
+/**
+ * A chunk of a reply whose first chunk already chose the voice: the same provider and model or
+ * nothing. One more try on the same voice (the shared pool's cooling is ignored on that one — a
+ * chunk that waits is better than a reply in two voices), then a 502 and the client decides. The
+ * switch to another voice happens only for the NEXT reply, which carries no lock.
+ */
+async function requestLockedVoice(
+  input: ValidVoiceRequest,
+  lock: VoiceLock,
+  geminiKeys: string[],
+  azure: AzureSpeechConfig | null,
+  fetcher: typeof fetch,
+  dialectInstruction: string,
+  freeAfterPaidKeys: string[],
+): Promise<Response> {
+  const attempts: unknown[] = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (lock.provider === "azure") {
+      if (!azure) break;
+      try {
+        const res = await requestAzureVoice(input, azure, fetcher);
+        if (res.ok && res.body) return spoken(res.body, "azure");
+        attempts.push({ provider: "azure", status: res.status });
+        await res.body?.cancel();
+      } catch (_e) {
+        attempts.push({ provider: "azure", status: null });
+      }
+      continue;
+    }
+    const models = [lock.model ?? GEMINI_TTS_MODEL];
+    const pool = attempt === 0 ? sharedTtsPool : freshTtsPool();
+    for (const keys of [geminiKeys, freeAfterPaidKeys]) {
+      if (!keys.length) continue;
+      const res = await requestGeminiVoiceWithPool(input, keys, fetcher, dialectInstruction, models, pool);
+      if (res.ok && res.body) return spoken(res.body, "gemini", res);
+      try { attempts.push(...((await res.json())?.attempts ?? [])); } catch { /* non-json */ }
+    }
+  }
+  console.error(`[CoreIntel] locked voice (${lock.provider}) failed twice; no provider switch mid-reply`);
+  return new Response(JSON.stringify({ error: "voice_provider_unavailable", locked: true, attempts }), {
+    status: 502, headers: { "Content-Type": "application/json" },
+  });
+}
+
 /**
  * Gemini الأول (بمشاعره) — ولو المسبح كله وقع لأي سبب، Azure بصوت محايد بنفس فورمات PCM.
  * قبل كده سقوط كوتة Gemini = زاد ساكتة لحد تاني يوم. الرد فيه X-Zad-Voice-Provider
@@ -244,13 +337,14 @@ export async function requestVoiceWithFallback(
   /** بعد المدفوع وقبل Azure (المالك ١٢/١١): المشاعر بتفضل، لأن Azure صوته محايد. */
   freeAfterPaidKeys: string[] = [],
 ): Promise<Response> {
+  if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys);
   // سلمى (Azure) الأول — كانت لردود الشات من ٢٠٢٦-١٠-٠١ لحد ٢٠٢٦-١٠-٢٧، ومحدش بيطلبها دلوقتي:
   // المالك عاوز المشاعر في الشات كمان، وسلمى مالهاش مشاعر.
   if (preferAzure && azure) {
     try {
       const res = await requestAzureVoice(input, azure, fetcher);
       if (res.ok && res.body) {
-        return new Response(res.body, { status: 200, headers: { "Content-Type": "audio/pcm", "X-Zad-Voice-Provider": "azure" } });
+        return spoken(res.body, "azure");
       }
       console.error(`[CoreIntel] Azure TTS (primary) failed: HTTP ${res.status}; trying Gemini`);
       await res.body?.cancel();
@@ -260,7 +354,7 @@ export async function requestVoiceWithFallback(
   }
   let gemini = await requestGeminiVoiceWithPool(input, geminiKeys, fetcher, dialectInstruction);
   if (gemini.ok && gemini.body) {
-    return new Response(gemini.body, { status: 200, headers: { "Content-Type": "audio/pcm", "X-Zad-Voice-Provider": "gemini" } });
+    return spoken(gemini.body, "gemini", gemini);
   }
   if (freeAfterPaidKeys.length > 0) {
     await gemini.body?.cancel();
@@ -269,7 +363,7 @@ export async function requestVoiceWithFallback(
     );
     if (gemini.ok && gemini.body) {
       console.warn("[CoreIntel] voice: paid key spent; served on a free key");
-      return new Response(gemini.body, { status: 200, headers: { "Content-Type": "audio/pcm", "X-Zad-Voice-Provider": "gemini" } });
+      return spoken(gemini.body, "gemini", gemini);
     }
   }
   let attempts: unknown[] = [];
@@ -279,7 +373,7 @@ export async function requestVoiceWithFallback(
       const res = await requestAzureVoice(input, azure, fetcher);
       if (res.ok && res.body) {
         console.warn(`[CoreIntel] voice served by Azure fallback; gemini attempts=${JSON.stringify(attempts)}`);
-        return new Response(res.body, { status: 200, headers: { "Content-Type": "audio/pcm", "X-Zad-Voice-Provider": "azure" } });
+        return spoken(res.body, "azure");
       }
       console.error(`[CoreIntel] Azure TTS fallback failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
       attempts.push({ provider: "azure", status: res.status });
@@ -348,11 +442,13 @@ export async function requestGeminiVoice(
   }
   // Gemini sometimes keeps speaking after the text (ttsTrim.ts): the tail goes before it is played.
   // What Whisper hears after the text goes first (ttsTail.ts), then the length guard.
-  const heard = await cutSpokenTail(Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0)), input.text);
-  const pcmBytes = trimRunawaySpeech(heard, input.text);
+  // The rate Gemini reports, not a hard-coded 24 kHz: every cut and the player's WAV header use it.
+  const rate = pcmRateFromMime(inline.inlineData.mimeType);
+  const heard = await cutSpokenTail(Uint8Array.from(atob(inline.inlineData.data), (c) => c.charCodeAt(0)), input.text, undefined, undefined, rate);
+  const pcmBytes = trimRunawaySpeech(heard, input.text, rate);
   return new Response(pcmBytes, {
     status: 200,
-    headers: { "Content-Type": "audio/pcm" },
+    headers: { "Content-Type": "audio/pcm", "X-Zad-Voice-Rate": String(rate) },
   });
 }
 

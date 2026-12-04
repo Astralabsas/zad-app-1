@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/elevation.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -24,6 +25,7 @@ import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The gate.
 class BudgetGateScreen extends ConsumerStatefulWidget {
@@ -69,20 +71,10 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
               padding: const EdgeInsets.all(ZadSpacing.xl),
               child: Column(
                 children: <Widget>[
-                  // The wallet on Zad's own hero gradient, like the balance
-                  // card this number will fill.
-                  Container(
-                    width: 88,
-                    height: 88,
-                    decoration: const BoxDecoration(
-                      gradient: ZadColors.hero,
-                      shape: BoxShape.circle,
-                      boxShadow: ZadElevation.hero,
-                    ),
-                    child: const Icon(
-                      ZadIcons.wallet,
-                      size: 40,
-                      color: Colors.white,
+                  // The coin this ceiling counts; smaller on a short screen.
+                  Center(
+                    child: ZadSheetHero(
+                      art: ZadArt.icon(ZadIconArt.coin, size: 64),
                     ),
                   ),
                   const SizedBox(height: ZadSpacing.xl),

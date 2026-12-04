@@ -1,4 +1,5 @@
-/// «أماكني» — the brain's sense of place, in one screen.
+/// «أماكني» — the brain's sense of place, the first section of
+/// «أماكني وعروضي».
 ///
 /// What was scattered across the appointments page (place reminders), the
 /// settings (street alerts) and nowhere at all (the outings زاد records)
@@ -12,7 +13,6 @@
 /// * «خروجاتك» — the last outings: when, the spend, the shops; each can be
 ///   deleted (RLS lets the owner delete, and the table forgets after 90
 ///   days).
-/// * the shops near you now.
 library;
 
 import 'dart:async';
@@ -28,6 +28,7 @@ import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -41,17 +42,12 @@ import 'package:zad/features/places/presentation/places_orbit.dart';
 import 'package:zad/features/places/presentation/places_world_scene.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
-import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
-
-/// Opens the screen.
-Future<void> showMyPlacesScreen(BuildContext context) => Navigator.of(
-  context,
-).push<void>(MaterialPageRoute<void>(builder: (_) => const MyPlacesScreen()));
 
 IconData _placeIcon(String place) => switch (place) {
   'pharmacy' => ZadIcons.pharmacy,
@@ -79,9 +75,9 @@ String placeSaveError(Object e) => switch (e) {
   _ => 'ماتسجلش التذكير، جرّب تاني.',
 };
 
-/// The screen.
-class MyPlacesScreen extends ConsumerStatefulWidget {
-  /// Creates the screen. The seeds are rows shown before (or without) a
+/// The section.
+class MyPlacesSection extends ConsumerStatefulWidget {
+  /// Creates the section. The seeds are rows shown before (or without) a
   /// server answer — for tests only.
   const new({
     super.key,
@@ -96,14 +92,14 @@ class MyPlacesScreen extends ConsumerStatefulWidget {
   final List<PlaceVisit> seedVisits;
 
   @override
-  ConsumerState<MyPlacesScreen> createState() => _MyPlacesState();
+  ConsumerState<MyPlacesSection> createState() => _MyPlacesState();
 }
 
 const String _stillLearning =
     'لسه بتعلّم — بعد كام خروجة هعرف المحلات اللي بتروحها على طول '
     'وأفكّرك بالناقص قبلها.';
 
-class _MyPlacesState extends ConsumerState<MyPlacesScreen> {
+class _MyPlacesState extends ConsumerState<MyPlacesSection> {
   late List<PlaceReminder> _reminders = widget.seedReminders;
   late List<PlaceVisit> _visits = widget.seedVisits;
   bool _loading = true;
@@ -259,124 +255,98 @@ class _MyPlacesState extends ConsumerState<MyPlacesScreen> {
   @override
   Widget build(BuildContext context) {
     final habits = placeHabits(_visits, _local);
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: TabBarView(
-          children: <Widget>[
-            _world(context, habits),
-            ZadSlots.dealsView(),
-            ZadSlots.nearbyList(),
-          ],
-        ),
-        // The tabs sit in the thumb zone.
-        bottomNavigationBar: Material(
-          color: ZadColors.surface,
-          child: SafeArea(
-            top: false,
-            child: TabBar(
-              tabs: <Widget>[
-                Tab(text: context.l10n.placesTabMine),
-                Tab(text: context.l10n.dealsTabDeals),
-                Tab(text: context.l10n.dealsTabNearby),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _world(BuildContext context, List<PlaceHabit> habits) {
     final l = context.l10n;
     final alerts = ref.watch(streetAlertsControllerProvider);
     final alertsOn = alerts.status == StreetAlertsStatus.on;
-    return ZadWorldScaffold(
-      world: ZadWorld.places,
-      eyebrow: l.placesWorldEyebrow(_visits.length),
-      title: l.worldLabelPlaces,
-      stateLine: l.placesWorldState(_reminders.length, alertsOn ? 'on' : 'off'),
-      scene: (loop) => PlacesWorldScene(loop, alertsOn: alertsOn),
-      zado: const ZadWorldZado(left: 60, top: 50, size: 140),
-      onRefresh: _load,
-      dockHeight: 80,
-      overlay: Positioned(
-        right: ZadSpacing.lg,
-        bottom: ZadSpacing.md,
-        child: FloatingActionButton.extended(
-          heroTag: 'places-add',
+    // The button steps aside while the page is read down, as on the other
+    // pages with one: it stayed put over the battery card's button.
+    return ZadScrollAwayScope(
+      child: ZadWorldScaffold(
+        world: ZadWorld.places,
+        eyebrow: l.placesWorldEyebrow(_visits.length),
+        title: l.worldLabelPlaces,
+        stateLine: l.placesWorldState(
+          _reminders.length,
+          alertsOn ? 'on' : 'off',
+        ),
+        scene: (loop) => PlacesWorldScene(loop, alertsOn: alertsOn),
+        zado: const ZadWorldZado(left: 60, top: 50, size: 140),
+        showBack: false,
+        onRefresh: _load,
+        headerAction: ZadHeaderAction(
+          tooltip: 'تذكير بمكان',
           onPressed: () => unawaited(_add()),
-          icon: const Icon(ZadIcons.add),
-          label: const Text('تذكير بمكان'),
         ),
-      ),
-      slivers: <Widget>[
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
-          sliver: SliverList.list(
-            children: <Widget>[
-              const SizedBox(height: ZadSpacing.md),
-              // Without it no reminder here can ever fire: nothing knows the
-              // customer has reached the shop.
-              const StreetAlertsSection(),
-              const SizedBox(height: ZadSpacing.lg),
-              ZadAppearOnEntry(
-                child: _PlaceReminders(
-                  reminders: _reminders,
-                  onCancel: (r) => unawaited(_cancel(r)),
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+            sliver: SliverList.list(
+              children: <Widget>[
+                const SizedBox(height: ZadSpacing.md),
+                // Without it no reminder here can ever fire: nothing knows the
+                // customer has reached the shop.
+                const StreetAlertsSection(),
+                const SizedBox(height: ZadSpacing.lg),
+                ZadAppearOnEntry(
+                  child: _PlaceReminders(
+                    reminders: _reminders,
+                    onCancel: (r) => unawaited(_cancel(r)),
+                  ),
                 ),
-              ),
-              const SizedBox(height: ZadSpacing.lg),
-              const KeepAliveGuide(),
-              const SizedBox(height: ZadSpacing.lg),
-              ZadAppearOnEntry(
-                delayMs: 80,
-                child: _Section(
-                  art: ZadIconArt.pin,
-                  title: 'اتعلّمت من خروجاتك',
-                  child: habits.isEmpty
-                      ? Text(
-                          _loading ? 'بنشوف خروجاتك…' : _stillLearning,
-                          style: ZadType.bodySmall.copyWith(
-                            color: ZadColors.inkMuted,
-                          ),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            PlacesOrbit(habits: habits, onOpen: _openHabit),
-                            const SizedBox(height: ZadSpacing.lg),
-                            PlaceHabitCards(habits: habits, onOpen: _openHabit),
-                          ],
-                        ),
-                ),
-              ),
-              const SizedBox(height: ZadSpacing.lg),
-              ZadAppearOnEntry(
-                delayMs: 160,
-                child: _Section(
-                  art: ZadIconArt.store,
-                  title: 'خروجاتك',
-                  child: _visits.isEmpty
-                      ? const _NoOutings()
-                      : Column(
-                          children: <Widget>[
-                            for (final v in _visits.take(10))
-                              _VisitCard(
-                                when: _whenLabel(v),
-                                away: _awayLabel(v),
-                                spent: _spentLabel(v),
-                                onDelete: () => unawaited(_forget(v)),
+                const SizedBox(height: ZadSpacing.lg),
+                const KeepAliveGuide(),
+                const SizedBox(height: ZadSpacing.lg),
+                ZadAppearOnEntry(
+                  delayMs: 80,
+                  child: _Section(
+                    art: ZadIconArt.pin,
+                    title: 'اتعلّمت من خروجاتك',
+                    child: habits.isEmpty
+                        ? Text(
+                            _loading ? 'بنشوف خروجاتك…' : _stillLearning,
+                            style: ZadType.bodySmall.copyWith(
+                              color: ZadColors.inkMuted,
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              PlacesOrbit(habits: habits, onOpen: _openHabit),
+                              const SizedBox(height: ZadSpacing.lg),
+                              PlaceHabitCards(
+                                habits: habits,
+                                onOpen: _openHabit,
                               ),
-                          ],
-                        ),
+                            ],
+                          ),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: ZadSpacing.lg),
+                ZadAppearOnEntry(
+                  delayMs: 160,
+                  child: _Section(
+                    art: ZadIconArt.store,
+                    title: 'خروجاتك',
+                    child: _visits.isEmpty
+                        ? const _NoOutings()
+                        : Column(
+                            children: <Widget>[
+                              for (final v in _visits.take(10))
+                                _VisitCard(
+                                  when: _whenLabel(v),
+                                  away: _awayLabel(v),
+                                  spent: _spentLabel(v),
+                                  onDelete: () => unawaited(_forget(v)),
+                                ),
+                            ],
+                          ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -422,7 +392,11 @@ class _NoOutings extends ConsumerWidget {
                   : () => unawaited(
                       ref
                           .read(streetAlertsControllerProvider.notifier)
-                          .turnOn(),
+                          .turnOn(
+                            consent: (use) async =>
+                                context.mounted &&
+                                await discloseLocation(context, use),
+                          ),
                     ),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               child: Text(context.l10n.placesOutingsTurnOn),

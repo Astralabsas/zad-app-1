@@ -213,7 +213,7 @@ void main() {
           () => QuietPantry(
             PantryView(
               items: <InventoryItem>[
-                _i('1', 'لبن كامل الدسم', 0, 'الألبان'),
+                _i('1', 'لبن كامل الدسم', 1, 'الألبان'),
                 _i('2', 'زيت عباد الشمس', 1, 'البقالة'),
                 _i('3', 'أرز مصري', 9, 'البقالة'),
               ],
@@ -249,7 +249,22 @@ void main() {
       chips: 2,
       overrides: recipesOverrides,
       after: () async {
-        await tester.tap(find.text('مكرونة بالصلصة والجبنة'));
+        // The chef's picks row can show the same dish above the list, so the
+        // tap targets the list card by its key.
+        final card = find.byKey(
+          const ValueKey<String>('recipe-card-مكرونة بالصلصة والجبنة'),
+        );
+        // The list is lazy and the chef page now has a journey strip above
+        // it, so the card may not be built yet: scroll the page until it is.
+        await tester.scrollUntilVisible(
+          card,
+          200,
+          scrollable: find.byWidgetPredicate(
+            (w) => w is Scrollable && w.axis == Axis.vertical,
+          ).first,
+        );
+        await tester.pump();
+        await tester.tap(card);
         await tester.pump(const Duration(seconds: 1));
       },
     );

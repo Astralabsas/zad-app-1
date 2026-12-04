@@ -8,14 +8,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_scene.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/notification_reads/data/notification_reads_repository.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 final FutureProvider<Map<ReadKind, bool>> _switchesProvider =
     FutureProvider.autoDispose<Map<ReadKind, bool>>(
@@ -38,11 +43,19 @@ String _kindTitle(ZadL10n l, ReadKind k) => switch (k) {
   ReadKind.documentDue => l.notifReadsDocument,
 };
 
-IconData _kindIcon(ReadKind k) => switch (k) {
-  ReadKind.appointment => Icons.event_available,
-  ReadKind.trip => Icons.flight_takeoff,
-  ReadKind.documentDue => Icons.badge_outlined,
+ZadIconArt _kindArt(ReadKind k) => switch (k) {
+  ReadKind.appointment => ZadIconArt.calendar,
+  ReadKind.trip => ZadIconArt.passport,
+  ReadKind.documentDue => ZadIconArt.idcard,
 };
+
+/// The picture at the head of both screens; a low one on a short screen.
+Widget _hero() => Center(
+  child: Padding(
+    padding: const EdgeInsets.only(bottom: ZadSpacing.md),
+    child: ZadSheetHero(art: ZadArt.icon(ZadIconArt.bell, size: 64)),
+  ),
+);
 
 /// Opens the three switches.
 Future<void> showNotificationReadsSwitches(BuildContext context) =>
@@ -99,32 +112,38 @@ class _SwitchesState extends ConsumerState<NotificationReadsSwitchesScreen> {
       body: ListView(
         padding: const EdgeInsets.all(ZadSpacing.lg),
         children: <Widget>[
+          _hero(),
           Text(l.notifReadsPrivacy, style: ZadType.bodyMedium),
           const SizedBox(height: ZadSpacing.md),
           for (final k in ReadKind.values)
             Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
-              child: ZadCard(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  child: Row(
-                    children: <Widget>[
-                      Icon(_kindIcon(k), color: ZadColors.green600),
-                      const SizedBox(width: ZadSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(_kindTitle(l, k), style: ZadType.titleMedium),
-                            Text(
-                              l.notifReadsExplain,
-                              style: ZadType.bodyMedium,
-                            ),
-                          ],
+              child: ZadScene(
+                child: ZadCard(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(
+                      children: <Widget>[
+                        ZadArt.icon(_kindArt(k), size: 32),
+                        const SizedBox(width: ZadSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                _kindTitle(l, k),
+                                style: ZadType.titleMedium,
+                              ),
+                              Text(
+                                l.notifReadsExplain,
+                                style: ZadType.bodyMedium,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Switch(value: on(k), onChanged: (v) => _toggle(k, v)),
-                    ],
+                        Switch(value: on(k), onChanged: (v) => _toggle(k, v)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -159,27 +178,50 @@ class NotificationReadsTodayScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.notifReadsTodayTitle)),
       body: reads.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => Center(
+          child: ZadArtLoading(art: ZadArt.icon(ZadIconArt.bell, size: 64)),
+        ),
         error: (_, _) => Center(
-          child: TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(44, 48)),
-            onPressed: () => ref.invalidate(_todayReadsProvider),
-            child: Text(l.notifReadsLoadFailed),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(ZadSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ZadHeroArt(
+                  art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+                  tint: ZadColors.terracottaRust,
+                ),
+                const SizedBox(height: ZadSpacing.md),
+                TextButton(
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 48)),
+                  onPressed: () => ref.invalidate(_todayReadsProvider),
+                  child: Text(l.notifReadsLoadFailed),
+                ),
+              ],
+            ),
           ),
         ),
         data: (rows) => rows.isEmpty
-            ? ZadEmptyState(
-                icon: Icons.visibility_off_outlined,
-                title: l.notifReadsEmptyTitle,
-                message: l.notifReadsEmptyBody,
+            ? Center(
+                child: SingleChildScrollView(
+                  child: ZadEmptyState(
+                    icon: Icons.visibility_off_outlined,
+                    art: ZadArt.icon(ZadIconArt.sleep, size: 64),
+                    title: l.notifReadsEmptyTitle,
+                    message: l.notifReadsEmptyBody,
+                  ),
+                ),
               )
             : ListView.builder(
                 padding: const EdgeInsets.all(ZadSpacing.lg),
-                itemCount: rows.length,
-                itemBuilder: (_, i) => Padding(
-                  padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
-                  child: _ReadCard(read: rows[i]),
-                ),
+                // The picture first, then one card per read.
+                itemCount: rows.length + 1,
+                itemBuilder: (_, i) => i == 0
+                    ? _hero()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+                        child: _ReadCard(read: rows[i - 1]),
+                      ),
               ),
       ),
     );
@@ -206,7 +248,7 @@ class _ReadCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(_kindIcon(read.kind), color: ZadColors.green600),
+            ZadArt.icon(_kindArt(read.kind), size: 32),
             const SizedBox(width: ZadSpacing.md),
             Expanded(
               child: Column(

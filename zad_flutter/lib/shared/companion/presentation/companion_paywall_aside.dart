@@ -7,9 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
-import 'package:zad/shared/companion/domain/fourth_wall.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 
@@ -40,7 +41,12 @@ class _CompanionPaywallAsideState extends ConsumerState<CompanionPaywallAside> {
     }
     if (care == null) return const SizedBox.shrink();
     final name = ref.watch(companionProvider).value?.persona.name ?? 'زادو';
-    final line = _line ??= FourthWall.paywall(name: name);
+    // Not held back by the gap or the cap (a product moment); off and kids
+    // mode still silence it.
+    final line = _line ??= ref
+        .read(zadFourthWallProvider)
+        .lineFor(FourthWallEvent.paywall, l10n: context.l10n, name: name);
+    if (line == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: ZadSpacing.md),
       child: Row(

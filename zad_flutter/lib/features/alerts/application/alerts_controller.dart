@@ -12,6 +12,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/data/notification_permission.dart';
 import 'package:zad/features/alerts/data/push_registrar.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
+import 'package:zad/shared/alerts/data/appointment_answers.dart';
 import 'package:zad/shared/alerts/data/habit_trial_answers.dart';
 import 'package:zad/shared/alerts/data/house_learning_answers.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
@@ -73,6 +74,7 @@ class AlertsController extends Notifier<AlertsView> {
       onSpeak: _speak,
       onHabit: _habitAnswered,
       onLearning: _learningAnswered,
+      onWent: _went,
     );
 
     final registrar = ref.read(pushRegistrarProvider);
@@ -223,7 +225,7 @@ class AlertsController extends Notifier<AlertsView> {
         ref.read(shellNavigationProvider.notifier).open(ShellTab.proposals);
       case AlertDestination.pharmacy:
         ref.read(shellNavigationProvider.notifier).open(ShellTab.household);
-      case AlertDestination.home:
+      case AlertDestination.home || AlertDestination.rescue:
         ref.read(shellNavigationProvider.notifier).open(ShellTab.home);
       case AlertDestination.family:
         ref.read(shellNavigationProvider.notifier).open(ShellTab.family);
@@ -299,6 +301,31 @@ class AlertsController extends Notifier<AlertsView> {
     await ref
         .read(pushPlatformProvider)
         .show(PushAlert(title: l10n.learningTitle, body: reply));
+  }
+
+  /// «أيوه رحت» pressed under «رحت الموعد؟». The reply is a notification of
+  /// its own, as with a trial.
+  Future<void> _went(String appointmentId) async {
+    ref.read(shellNavigationProvider.notifier).open(ShellTab.home);
+    final l10n = ref.read(zadL10nProvider);
+    final child = appointmentId.endsWith(kChildReferenceSuffix);
+    String reply;
+    try {
+      final done = await ref
+          .read(appointmentAnswersProvider)
+          .went(appointmentId);
+      reply = !done
+          ? l10n.apptWentGone
+          : child
+          ? l10n.apptWentChildDone
+          : l10n.apptWentDone;
+    } on Object {
+      reply = child ? l10n.apptWentChildFailed : l10n.apptWentFailed;
+    }
+    if (!ref.mounted) return;
+    await ref
+        .read(pushPlatformProvider)
+        .show(PushAlert(title: l10n.apptWentTitle, body: reply));
   }
 
   /// «أيوه، أنا» / «مش أنا» pressed on a bank question in the notification.

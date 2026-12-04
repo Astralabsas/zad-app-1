@@ -11,6 +11,8 @@
 import { RESTORE_INTENT } from "./restoreDeleted.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { bareMoneyLog } from "./forcedLog.ts";
+import { nativeAlarmEnabled } from "./nativeAlarm.ts";
+import { memberGoalsOn } from "./memberGoalApply.ts";
 
 export type SpecialistId = "finance" | "pantry" | "pharmacy" | "family" | "home" | "general";
 
@@ -181,6 +183,9 @@ const MEMORY_INTENT = /افتكر|افتكري|خليك فاكر|خليكي فا
 const RESTOCK_BUDGET_INTENT = /(معايا|معي|فاضل معايا|في حدود|ميزانيتي|بميزانيه)\s*[\d٠-٩]+.{0,40}(اجيب|اشتري|اشتريه|الطلبات|البيت|السوبر|المخزن|القايمه)|(اجيب|اشتري) (ايه|اي) (الاول|بالاول)|(الفلوس|الميزانيه) (قليله|علي القد|مش مكفيه).{0,40}(اجيب|اشتري|الاهم|الطلبات|القايمه)|اولويات (الشرا|المشتريات|الطلبات|القايمه)/;
 // م٥.٢: «عاوز منيو الأسبوع بـ٤٠٠ جنيه»، «جدول اكل الاسبوع» ⇒ plan_menu (menuTool.ts).
 const MENU_PLAN_INTENT = /منيو|جدول (ال)?اكل|خطه (ال)?(اكل|غدا|اسبوع)|اكل (ال)?اسبوع|(غدا|عشا) (ال)?اسبوع/;
+// v2-2: «ظبطلي منبه الساعة ٦»، «صحيني ٧» ⇒ set_native_alarm (nativeAlarm.ts، خلف ZAD_NATIVE_ALARM).
+const GOAL_ADJUST_INTENT = /(^|\s)(ايوه|ايوة|اه|موافق|تمام|ماشي|نفذ|اكيد|yes|ok)(\s|$)|(مد|مدد|زود|اجل).{0,15}(الميعاد|المده|الهدف)/;
+const NATIVE_ALARM_INTENT = /(منبه|صحيني|اصحيني|alarm)/;
 // م٥.٢: «امتى نتجمع كلنا؟»، «وقت اللمة» ⇒ plan_gathering_time (gatheringTool.ts).
 const GATHERING_TIME_INTENT = /(امتي|وقت|ميعاد|يوم) (ال)?(نتجمع|لمه|لمتنا|نقعد سوا|نقعد مع بعض)|نتجمع كلنا|لمه (العيله|الاسره)|نقعد سوا/;
 // م٣.٤: «الدوا هيخلص امتى؟»، «اطلب الدوا امتى» ⇒ check_medicine_reorder (pharmacyReorderTool.ts).
@@ -246,6 +251,9 @@ const EXPENSE_INTENT = new RegExp(
   `(صرفت|دفعت|سددت|خصمت|اتخصم)\\s.{0,30}[0-9٠-٩]|(اشتريت|جبت)\\s.{0,30}(ب\\s?[0-9٠-٩]+|[0-9٠-٩]+\\s*${MONEY_UNIT})|` +
     `(^|\\s)[0-9٠-٩]+\\s*${MONEY_UNIT}\\s+(علي|على)\\s`,
 );
+// سحب كاش من الماكينة / مصروف كاش (P3.12): بيروحوا لأدوات الكاش مش log_transaction.
+const CASH_WITHDRAW_INTENT = /سحبت\s.{0,30}[0-9٠-٩]|[0-9٠-٩].{0,30}(من|ب)\s?(الماكينه|ماكينه|الاتم|atm|الصراف)/i;
+const CASH_SPEND_INTENT = /(دفعت|صرفت|سددت)\s.{0,30}[0-9٠-٩].{0,25}(كاش|نقد)|(دفعت|صرفت|سددت)\s.{0,15}(كاش|نقد).{0,25}[0-9٠-٩]/;
 // «خلي ميزانية الشهر 9000» و«غير ميزانيتي ل 12 ألف»: الموديل رد «أبشر، عدّلت ميزانية الشهر وصارت 9000»
 // ومانداش set_monthly_limit (التقييم الليلي ٢٠٢٦-١٠-٢٦). لازم فعل + الميزانية/الكارت + رقم، فسؤال
 // «كم باقي من الميزانية؟» و«صرفت أكتر من الميزانية» مايعدّوش.
@@ -275,6 +283,28 @@ const MEDICINE_DELETE_ASKED = /(احذف|اشيل|امسح|اشيله|اشيله
 // «إيه اللي ماقولتليش عليه؟» (ZAD_PLAN ٣.٥): اللي الحراس مسكوه الأسبوع ده وليه.
 const HELD_INTENT = /(ما|م) ?(قولتليش|قلتليش|قولتلناش|بعتليش|بلغتنيش)|(ما|م)قولتهوش|سكت(ت)? عن|سكتت?ش ليه|خبيت عني|اللي (ما|م)قولتهوش|ليه (ما|م) ?(قولتش|بتقولش|بعتش|بتبعتش)|الحاجات اللي (ما|م)وصلتنيش/;
 
+// م٤.٣ب — قواعد البرومبت اللي بتدخل بنية الرسالة (مش بأداة): ZAD_ONDEMAND_PROMPT=1 بس. المفاتيح الوهمية `rule:*`
+// بتتحط في نفس مجموعة `offered` عشان buildChatSystemPrompt يسألها بـoffers().
+const DECISION_RULE_INTENT = /لو (اشتريت|اشتري|هشتري|نقلت|انقل|هنقل|غيرت|استقلت)|افكر (اشتري|انقل|اغير|استقيل)|(اشتريه|اشتريها|انقل|نغير|اخده|اخدها)\s*(ولا|ام) ?لا|ينفع (اشتري|ننقل|نشتري|اخد)|قررت|قررنا|خلاص (اشتريت|اشترينا|نقلنا|قررت)|عملت القرار|قرار (كبير|مهم)|هتاثر|هيأثر|هيوثر/;
+const RESILIENCE_RULE_INTENT = /الشهر ده (تقيل|صعب|وحش)|مش هنعدي|مش هعدي|مخنوق|ضايق ماديا|الدنيا (ضيقه|صعبه)|مش هقدر اكمل الشهر|قلقان|قلقانه/;
+const CIRCUMSTANCE_RULE_INTENT = /(عيان|تعبان|مريض|مستشفي|وفاه|طوارئ|امتحانات|ثانويه عامه|ظرف|ظروف)|هدي (التنبيهات|الاشعارات)|وقف التنبيهات|رجع (التنبيهات|الوضع|عادي)|خلاص (الظرف|رجعنا)/;
+const CHANNELS_RULE_INTENT = /فويس|صوت|صوتي|تليجرام|تيليجرام|telegram|تكست|text|اكلمك|تكلمني|ترد عليا (كلام|بصوت)|مكالمه/;
+const GOALS_RULE_INTENT = /هدف|اهداف|احلامي|حلم|عمره|حج|جهاز|تحويشه|حصاله|ادخر|احوش|خطه (توفير|ادخار)|وفرت|حوشت|حطيت.{0,20}(علي جنب|للهدف)/;
+const FAMILY_DETAIL_RULE_INTENT = /تصويت|صوت(ت|وا|نا)|العيله (قالت|رايها)|رايهم|مدرس|دخل|خرج|وصل|فين (ابني|بنتي|الولاد|العيال|عمر|يوسف)|(ابني|بنتي|الاطفال|الولاد|العيال)\s*(فين|وصل|خرج)|شات العيله|ماما قالت|بابا قال/;
+
+/** مفاتيح القواعد اللي نية الرسالة بتطلبها (أسماء أدوات للأدوات، و`rule:*` لباقي البلوكات). */
+export function ruleIntentKeys(message: string): string[] {
+  const norm = normalize(message);
+  const keys: string[] = [];
+  if (DECISION_RULE_INTENT.test(norm)) keys.push("decision_impact", "log_decision");
+  if (RESILIENCE_RULE_INTENT.test(norm)) keys.push("household_resilience");
+  if (CIRCUMSTANCE_RULE_INTENT.test(norm)) keys.push("set_life_circumstance", "end_life_circumstance");
+  if (CHANNELS_RULE_INTENT.test(norm)) keys.push("rule:channels");
+  if (GOALS_RULE_INTENT.test(norm)) keys.push("rule:goals");
+  if (FAMILY_DETAIL_RULE_INTENT.test(norm)) keys.push("rule:family_detail");
+  return keys;
+}
+
 /** [priorReply]: رد زاد اللي قبل الرسالة دي مباشرة، لو فيه — بيكمّل نية الرسالة لما تكون رد على سؤال. */
 export function intentToolHints(message: string, priorReply = ""): string[] {
   const norm = normalize(message);
@@ -297,6 +327,10 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (RESTOCK_BUDGET_INTENT.test(norm)) tools.push("restock_on_budget");
   if (MENU_PLAN_INTENT.test(norm)) tools.push("plan_menu");
   if (GATHERING_TIME_INTENT.test(norm)) tools.push("plan_gathering_time");
+  // v2-2: منبّه النظام بس لو ZAD_NATIVE_ALARM مفتوح.
+  if (nativeAlarmEnabled() && NATIVE_ALARM_INTENT.test(norm)) tools.push("set_native_alarm");
+  // م٧.٨: موافقة على تعديل هدف واقف (الأداة نفسها بترفض لو الموافقة مش صريحة، ولو الفلاج مقفول مش في القايمة).
+  if (memberGoalsOn() && GOAL_ADJUST_INTENT.test(norm)) tools.push("apply_goal_adjustment");
   if (MEDICINE_REORDER_INTENT.test(norm)) tools.push("check_medicine_reorder");
   if (SAFE_SPEND_INTENT.test(norm)) tools.push("safe_daily_spend");
   if (CONFLICT_INTENT.test(norm)) tools.push("check_constraint_conflicts");
@@ -336,6 +370,8 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (WEATHER_INTENT.test(norm)) tools.push("weather_forecast");
   if (HELD_INTENT.test(norm)) tools.push("what_i_held_back");
   if (EXPENSE_INTENT.test(norm)) tools.push("log_transaction");
+  if (CASH_WITHDRAW_INTENT.test(norm)) tools.push("log_cash_withdrawal");
+  if (CASH_SPEND_INTENT.test(norm)) tools.push("log_cash_spend");
   if (LIMIT_INTENT.test(norm)) tools.push("set_monthly_limit");
   if (CATEGORY_CAP_INTENT.test(norm)) tools.push("set_category_budget");
   if (MEDICINE_ADD_INTENT.test(norm)) tools.push("add_pharmacy_item");
@@ -390,9 +426,9 @@ export function snapshotLeak(reply: string): boolean {
 
 // الرد اللي بيحل محل كلام الموديل لما الحارسين دول يمسكوه (index.ts، آخر اللفة).
 export const LIMIT_NOT_CHANGED_REPLY =
-  "لسه **ماغيّرتش** الميزانية، مفيش تعديل اتعمل 🙏 قولّي الرقم اللي عايزه (مثلاً «خلّي ميزانية الشهر ٩٠٠٠») ويظهرلك تأكيد توافق عليه.";
+  "لسه **ماغيّرتش** الميزانية، مفيش تعديل اتعمل. قولّي الرقم اللي عايزه (مثلاً «خلّي ميزانية الشهر ٩٠٠٠») وأنا أعدّلها.";
 export const SNAPSHOT_REFUSAL_REPLY =
-  "ده ملخص داخلي بقرا منه بيانات بيتك، ومش بطلعه زي ما هو 🙏 قولّي عايز تعرف إيه منه (الباقي من الميزانية، آخر مصاريفك، المخزن) وأنا أقولهولك بكلام واضح.";
+  "ده ملخص داخلي بقرا منه بيانات بيتك، ومش بطلعه زي ما هو. قولّي عايز تعرف إيه منه (الباقي من الميزانية، آخر مصاريفك، المخزن) وأنا أقولهولك بكلام واضح.";
 
 /**
  * رد زاد اللي قبل آخر رسالة للعميل في [history]. بيدوّر على آخر رسالة عميل الأول، لأن بعدها ممكن
@@ -541,7 +577,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "handover_card",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "handover_card", "relay_to_partner", "ask_partner_pantry",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [
@@ -562,7 +598,7 @@ export const CROSS_DOMAIN_TOOLS: readonly string[] = [
   "remember", "link_memory", "web_search", "set_market", "set_transaction_category",
   "update_emergency_fund_balance", "app_command", "learn_skill",
   "add_appointment", "update_appointment", "add_place_reminder", "cancel_place_reminder",
-  "update_customer_profile",
+  "update_customer_profile", "set_native_alarm",
   // بيانات البيت التقيلة بتتقري عند الحاجة، مش بتتبعت مع كل رسالة.
   "read_house",
 ];
@@ -594,11 +630,30 @@ export const GENERAL_CORE_TOOLS: readonly string[] = [
 // الشيف، المحلات القريبة — ٧ أدوات (~٣ آلاف حرف) كانت بتتبعت مع كل «مرحبا». بتيجي بنية الرسالة
 // (intentToolHints) أو بالوكيل المتخصص، وقواعدها في البرومبت معاها (buildChatSystemPrompt).
 
+/**
+ * م٤.٣ — نطاق أضيق لكل تخصص بالنية (ZAD_ONDEMAND_PROMPT=1، مقفول افتراضياً). أدوات التعديل والمسح (update و delete)
+ * وبعض الأدوات النادرة بتتحمّل بس لو الرسالة فيها فعل تعديل/مسح، أو النية (extra) جابتها، أو عندها قاعدة في البرومبت
+ * بتتحسب بـoffers(). الباقي زي ما هو. من غير الرسالة (message غايب) النطاق كامل.
+ */
+export const ONDEMAND_EDIT_VERBS = /(شيل|شيلي|شلها|امسح|امسحي|احذف|احذفي|الغي|الغيها|الغاء|عدل|عدّل|عدلي|غير|غيّر|غيري|صحح|صلح|بدل|بدّل|تعديل|مسح|حذف)/;
+export const ONDEMAND_DEFERRED_TOOLS: Record<Exclude<SpecialistId, "general">, readonly string[]> = {
+  finance: [
+    "update_debt", "delete_debt", "update_obligation", "delete_obligation", "update_subscription", "delete_subscription",
+    "check_price_online",
+  ],
+  pantry: ["delete_inventory_item", "delete_shopping_item", "check_price_online"],
+  pharmacy: ["update_pharmacy_item", "delete_pharmacy_item"],
+  family: [],
+  home: ["update_maintenance_item", "delete_maintenance_item", "delete_document", "update_obligation", "delete_obligation"],
+};
+const onDemandScope = (): boolean => Deno.env.get("ZAD_ONDEMAND_PROMPT") === "1";
+
 export function scopeToolsForSpecialist<T extends { name: string }>(
   tools: T[],
   specialist: SpecialistId,
   secondary?: SpecialistId | null,
   extra: readonly string[] = [],
+  message?: string,
 ): T[] {
   if (specialist === "general") {
     const core = new Set([...GENERAL_CORE_TOOLS, ...extra]);
@@ -611,6 +666,14 @@ export function scopeToolsForSpecialist<T extends { name: string }>(
     ...CROSS_DOMAIN_TOOLS,
     ...extra,
   ]);
+  if (message !== undefined && onDemandScope() && !ONDEMAND_EDIT_VERBS.test(normalize(message))) {
+    const keep = new Set([...extra, ...CROSS_DOMAIN_TOOLS]);
+    const defer = new Set<string>();
+    for (const sp of [specialist, secondary]) {
+      if (sp && sp !== "general") for (const n of ONDEMAND_DEFERRED_TOOLS[sp]) defer.add(n);
+    }
+    return tools.filter((t) => allowed.has(t.name) && (keep.has(t.name) || !defer.has(t.name)));
+  }
   return tools.filter((t) => allowed.has(t.name));
 }
 
@@ -634,14 +697,51 @@ const CLAIMS_NOW = /(^|\s)(ضفت\s|اضفت\s|صرت مسجل|سجلت\s|سجل
 // العميل بيستنى زرار تأكيد مش جاي. تجهيز تسجيل أو «استنى تأكيدك» من غير اقتراح = ادعاء.
 const CLAIMS_PENDING = /(جهزت|جهزتلك|جهزتهالك|حضرت|حضرتلك|عملتلك).{0,20}(تسجيل|المصروف|الصرف|الدخل|العمليه|المعامله)|(استني|مستني|منتظر|في انتظار) (تاكيد|موافق)/;
 
+// فعل كتابة مطلوب من العميل (أمر، أو «تضيف/تسجل» في طلب مهذب). «السجل» و«اتسجل» و«سجلت» مش طلب.
+const ASKS_WRITE = /(^|\s)(و|ف)?(ت|ا)?(ضيف|ضيفي|ضيفلي|اضيف|اضف|سجل|سجلي|امسح|امسحي|احذف|شيل|شيلي|عدل|عدلي|حط|حطي|الغي|زود|زودي|فكرني|ذكرني)(ه|ها|هم|لي|هالي|هولي)?(?=$|[\s،.!؟?])/;
+// «تم»، «تمت إضافة»، «اتضاف»، «اتسجل»، «خلاص ضيفته».
+const CLAIMS_PASSIVE = /(^|\s)(و)?(تم|تمت)\s*(ال)?(اضاف|تسجيل|مسح|حذف|تعديل|الغا|تحديث|حفظ)|(^|\s)(و)?(اتضاف|انضاف|اتسجل|اتمسح|اتشال|اتعدل|اتحفظ|اتلغي)(ت|ه|وا)?(?=$|[\s،.!])|(^|\s)(ضيفته|ضيفتها|ضيفتهم|سجلناه|ضفناه)(?=$|[\s،.!])|^\s*تم\s*($|[^\u0621-\u064A\s]|\s+[^\u0621-\u064A\s])/;
+const ADMITS_FAILURE = /ما ?قدرت|مقدرت|ما ?اتعمل|ما ?اتضاف|ما ?اتسجل|ماتعمل|ماعملت|ما ?نفع|فشل|مرفوض|لسه ما/;
+
 /**
  * الرد بيدّعي كتابة (اتعملت أو اتجهزت) — من غير التوجيه لشاشة. لو اللفة خلصت ومفيش ولا كتابة ولا اقتراح،
  * الادعاء ده كذب (حارس آخر اللفة في index.ts). السؤال مستثنى: «صرفت كام؟» ممكن إجابته «اللي سجلته…».
  */
 export function unbackedWriteClaim(message: string, reply: string): boolean {
-  if (/[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه)(\s|$)/.test(normalize(message))) return false;
+  const m = normalize(message);
+  const asked = ASKS_WRITE.test(m);
+  const question = /[؟?]|(^|\s)(كام|كم|بكام|بكم|ايه|إيه|وش|ليش|ليه)(\s|$)/.test(m);
+  // «ممكن تضيف لبن؟» طلب مش سؤال (E31): السؤال بيعفي بس لو مفيش فعل كتابة مطلوب.
+  if (question && !asked) return false;
   const norm = affirmed(reply);
-  return CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm);
+  if (CLAIMS_DONE.test(norm) || CLAIMS_NOW.test(norm) || CLAIMS_PENDING.test(norm)) return true;
+  // «تم» والمبني للمجهول بيتحسبوا ادعاء بس لو العميل طلب كتابة أو بعت مبلغ — «وريني المصاريف» ⇒ «اتسجل ٣» تقرير.
+  // «مفيش حاجة اتسجلت» نفي (affirmed مابيمسكش «مفيش»).
+  return (asked || /[0-9٠-٩]/.test(m)) && CLAIMS_PASSIVE.test(norm.replace(/(^|\s)(مفيش|ما فيش|ولا)\s+((حاجه|شي)\s+)?\S+/g, " "));
+}
+
+/**
+ * ملاحظة صادقة لما كتابة تنجح وواحدة تترفض في نفس اللفة والرد يقول الاتنين (E31). null = مفيش حاجة تتقال:
+ * الرد معترف، أو مابيذكرش المرفوض، أو نفس الأداة نجحت بنفس الاسم في محاولة تانية.
+ */
+export function rejectedWriteNote(
+  reply: string,
+  executed: ReadonlyArray<{ tool: string; summary: string }>,
+  rejections: ReadonlyArray<{ tool: string; input?: unknown }>,
+): string | null {
+  const said = normalize(reply);
+  if (ADMITS_FAILURE.test(said)) return null;
+  const names: string[] = [];
+  for (const r of rejections) {
+    const input = (r.input ?? {}) as Record<string, unknown>;
+    const raw = [input.item_name, input.name, input.title, input.medicine_name].find((v) => typeof v === "string" && v.trim()) as string | undefined;
+    if (!raw) continue;
+    const key = normalize(raw.trim()).replace(/^ال/, "");
+    if (!said.includes(key)) continue;
+    if (executed.some((e) => e.tool === r.tool && normalize(e.summary).includes(key))) continue;
+    if (!names.includes(raw.trim())) names.push(raw.trim());
+  }
+  return names.length ? `⚠️ بس ${names.map((n) => `«${n}»`).join(" و")} ماتعملش — ابعتهولي تاني.` : null;
 }
 
 /** «شلتهولك من الصيدلية خالص» والأداة اللي اتنفذت تعديل مش مسح (حساب المالك ٢/١١). */
@@ -658,7 +758,7 @@ export const DELETE_NOT_DONE_REPLY = "لسه **ماشلتوش** — اللي ا�
 
 /** الرد البديل لما unbackedWriteClaim يمسك الرد. */
 export const WRITE_NOT_DONE_REPLY =
-  "لسه **ماعملتش** ده، مفيش حاجة اتسجلت 🙏 ابعتلي طلبك تاني وأنا أنفذه.";
+  "لسه **ماعملتش** ده، مفيش حاجة اتسجلت. ابعتلي طلبك تاني وأنا أنفذه.";
 
 /** رد من غير أداة بيوجّه العميل لشاشة، أو بيدّعي تنفيذ (أو تجهيز) ماحصلش ⇒ يتعاد بكل الأدوات. */
 export function shouldWidenTools(reply: string): boolean {

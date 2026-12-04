@@ -13,6 +13,8 @@ import 'package:zad/features/nearby/presentation/nearby_view.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 
+import '../../support/quiet_household.dart';
+
 class _Nearby extends NearbyController {
   new(this.initial);
 
@@ -23,7 +25,8 @@ class _Nearby extends NearbyController {
   NearbyView build() => initial;
 
   @override
-  Future<void> locate() async => calls.add('locate');
+  Future<void> locate({required LocationConsent consent}) async =>
+      calls.add('locate');
 
   @override
   Future<void> openSettings() async => calls.add('settings');
@@ -56,7 +59,10 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [nearbyControllerProvider.overrideWith(() => nearby)],
+        overrides: [
+          ...quietOrbOverrides,
+          nearbyControllerProvider.overrideWith(() => nearby),
+        ],
         child: MaterialApp(
           theme: ZadTheme.light(),
           home: const Directionality(

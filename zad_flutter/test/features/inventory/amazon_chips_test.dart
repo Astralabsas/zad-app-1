@@ -46,12 +46,19 @@ class _List extends QuietShopping {
 ShoppingItem _s(String id, String name, {bool bought = false}) =>
     ShoppingItem(id: id, userId: 'u', itemName: name, isPurchased: bought);
 
-InventoryItem _i(String id, String name, double qty) => InventoryItem(
+InventoryItem _i(
+  String id,
+  String name,
+  double qty, {
+  String category = 'الألبان',
+}) => InventoryItem(
   id: id,
   userId: 'u',
   itemName: name,
   quantity: qty,
-  category: 'الألبان',
+  category: category,
+  // Set, so a part of one is low and still on the shelf (out leaves it).
+  lowStockThreshold: 2,
 );
 
 void main() {
@@ -139,6 +146,17 @@ void main() {
       expect(find.text('روابط أمازون · زاد ممكن ياخد عمولة'), findsOneWidget);
     });
 
+    testWidgets('P3.14: no chip for a fresh line, chip for a pantry line', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const ShoppingListView(),
+        shopping: <ShoppingItem>[_s('1', 'طماطم'), _s('2', 'مناديل')],
+      );
+      expect(find.text('من أمازون'), findsOneWidget);
+    });
+
     testWidgets('a tap searches the item in amazon.eg with the Egypt tag and '
         'records shopping_row', (tester) async {
       await pump(
@@ -191,7 +209,7 @@ void main() {
       await pump(
         tester,
         const ui.PantryView(),
-        pantry: <InventoryItem>[_i('1', 'لبن', 0), _i('2', 'أرز', 9)],
+        pantry: <InventoryItem>[_i('1', 'لبن', 1), _i('2', 'أرز', 9)],
       );
       expect(find.text('من أمازون'), findsOneWidget);
       expect(find.text('روابط أمازون · زاد ممكن ياخد عمولة'), findsOneWidget);
@@ -199,6 +217,25 @@ void main() {
       await tester.pump();
       expect(opened.single.queryParameters['k'], 'لبن');
       expect(logged, <String>['pantry_low']);
+    });
+
+    testWidgets('P3.14: a low vegetable has no chip', (tester) async {
+      await pump(
+        tester,
+        const ui.PantryView(),
+        pantry: <InventoryItem>[_i('1', 'طماطم', 1, category: 'الخضار')],
+      );
+      expect(find.byType(AmazonBuyChip), findsOneWidget);
+      expect(find.text('من أمازون'), findsNothing);
+    });
+
+    testWidgets('P3.14: a low pantry item still has the chip', (tester) async {
+      await pump(
+        tester,
+        const ui.PantryView(),
+        pantry: <InventoryItem>[_i('2', 'أرز', 1, category: 'البقالة')],
+      );
+      expect(find.text('من أمازون'), findsOneWidget);
     });
 
     testWidgets('a pantry with nothing low has no chip and no disclosure', (
@@ -217,7 +254,7 @@ void main() {
       await pump(
         tester,
         const ui.PantryView(),
-        pantry: <InventoryItem>[_i('1', 'لبن', 0)],
+        pantry: <InventoryItem>[_i('1', 'لبن', 1)],
         kids: true,
       );
       expect(find.text('من أمازون'), findsNothing);

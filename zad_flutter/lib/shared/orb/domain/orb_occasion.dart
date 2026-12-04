@@ -26,12 +26,17 @@ enum OrbOccasionLook {
   /// A scarf at the neck in the occasion's own colours — national days and
   /// the new year.
   scarf,
+
+  /// A knitted winter cap with a pom-pom — the festive winter season and
+  /// the new year. Neutral on purpose: no religious symbol, so it fits every
+  /// market. Worn only while no family accessory sits on the head.
+  winterCap,
 }
 
-/// Which look an occasion (`app_campaigns.event_key`) gets. The keys are the
-/// thirteen on the live table (2026-10-11). Commercial days (White Friday),
-/// the plain seasons (autumn, back to school) and Halloween get nothing:
-/// the orb dresses for a celebration, not for every banner.
+/// Which look an occasion (`app_campaigns.event_key`) gets, by the keys on
+/// the live table. Commercial days (White Friday), the plain seasons (autumn,
+/// back to school) and Halloween get nothing: the orb dresses for a
+/// celebration, not for every banner.
 OrbOccasionLook orbLookFor(String? eventKey) => switch (eventKey) {
   'ramadan' => OrbOccasionLook.lantern,
   'eid_al_fitr' || 'eid_al_adha' => OrbOccasionLook.balloons,
@@ -39,8 +44,11 @@ OrbOccasionLook orbLookFor(String? eventKey) => switch (eventKey) {
   'saudi_founding_day' ||
   'egypt_october_6' ||
   'egypt_july_23' ||
-  'uae_union_day' ||
-  'new_year' => OrbOccasionLook.scarf,
+  'uae_union_day' => OrbOccasionLook.scarf,
+  'new_year' ||
+  'festive_season' ||
+  'winter' ||
+  'coptic_christmas' => OrbOccasionLook.winterCap,
   _ => OrbOccasionLook.none,
 };
 

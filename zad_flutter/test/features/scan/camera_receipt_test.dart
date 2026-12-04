@@ -22,6 +22,8 @@ import 'package:zad/shared/inventory/data/shopping_list_repository.dart';
 import 'package:zad/shared/prices/data/prices_remote.dart';
 import 'package:zad/shared/prices/data/prices_repository.dart';
 import 'package:zad/shared/purchases/data/purchases_repository.dart';
+import 'package:zad/shared/scan/data/receipt_bank_door.dart';
+import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
@@ -29,6 +31,7 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 import '../../support/fake_purchases.dart';
+import '../../support/fake_receipt_bank_door.dart';
 
 class _Pantry implements InventoryRemote {
   @override
@@ -143,11 +146,13 @@ void main() {
   late Box<String> outboxBox;
   late Outbox outbox;
   late ProviderContainer container;
+  final door = FakeReceiptBankDoor();
   var run = 0;
   final now = DateTime.utc(2026, 10, 11, 9);
 
   setUp(() async {
     run++;
+    door.answer = <BankCandidate>[];
     dir = await Directory.systemTemp.createTemp('zad_camera_receipt');
     Hive.init(dir.path);
     documents = await Hive.openBox<String>('documents$run');
@@ -181,6 +186,7 @@ void main() {
         ),
         nowProvider.overrideWithValue(() => now),
         outboxProvider.overrideWithValue(outbox),
+        receiptBankDoorProvider.overrideWithValue(door),
         signedInUserIdProvider.overrideWithValue(() => 'user-1'),
         transactionsRepositoryProvider.overrideWithValue(txns),
         purchasesRepositoryProvider.overrideWithValue(
@@ -305,6 +311,28 @@ void main() {
     },
   );
 
+  test('a charge from an earlier day is asked about; «another payment» is '
+      'its own expense', () async {
+    final actions = container.read(cameraActionsProvider.notifier);
+    door.answer = <BankCandidate>[
+      bankCandidate('bank-1', amount: _receipt().total, at: now),
+    ];
+    expect(await actions.olderBankCharge(_receipt().total), isNull);
+
+    door.answer = <BankCandidate>[
+      bankCandidate(
+        'bank-1',
+        amount: _receipt().total,
+        at: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+    expect((await actions.olderBankCharge(_receipt().total))?.id, 'bank-1');
+
+    await actions.saveReceipt(_receipt(), separate: true);
+    expect(purchases().single.containsKey('merge_with'), isFalse);
+    expect(purchases().single['allow_duplicate'], isTrue);
+  });
+
   test('the bank row for the same payment takes the receipt', () async {
     // The camera never looked for it, so a card receipt was a second expense.
     final bank = ZadTransaction.fromJson(<String, dynamic>{
@@ -318,6 +346,9 @@ void main() {
       'source_type': 'notification_listener',
     });
     await container.read(transactionsRepositoryProvider).holdUnsent(bank);
+    door.answer = <BankCandidate>[
+      bankCandidate('bank-1', amount: _receipt().total, at: now),
+    ];
 
     await container
         .read(cameraActionsProvider.notifier)

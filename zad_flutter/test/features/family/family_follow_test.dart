@@ -296,9 +296,9 @@ void main() {
     await tester.pump();
 
     // Spending was pending: shown as followed, not as waiting.
-    expect(find.text('المصروف: وافق ✅'), findsOneWidget);
+    expect(find.text('المصروف: وافق'), findsOneWidget);
     expect(find.text('المصروف: مستني موافقته'), findsNothing);
-    expect(find.text('المهام والمواعيد: وافق ✅'), findsOneWidget);
+    expect(find.text('المهام والمواعيد: وافق'), findsOneWidget);
     // Nothing left to ask for the scopes followed at once.
     expect(find.text('اطلب متابعة'), findsNothing);
   });
@@ -318,9 +318,9 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('الأدوية: وافق ✅'), findsOneWidget);
+    expect(find.text('الأدوية: وافق'), findsOneWidget);
     expect(find.text('المصروف: مستني موافقته'), findsOneWidget);
-    expect(find.text('فيتامين: 08:00 ❌ فاتت · 20:00 …'), findsOneWidget);
+    expect(find.text('فيتامين: 08:00 فاتت · 20:00 …'), findsOneWidget);
     expect(find.textContaining('المصروف آخر'), findsNothing);
 
     await tester.tap(find.text('اطلب متابعة'));
@@ -332,9 +332,38 @@ void main() {
       findsOneWidget,
     );
     expect(find.widgetWithText(CheckboxListTile, 'المصروف'), findsNothing);
+    expect(find.widgetWithText(CheckboxListTile, 'المخزون'), findsOneWidget);
     await tester.tap(find.text('ابعت الطلب'));
     await tester.pumpAndSettle();
-    expect(remote.calls, <String>['request son tasks']);
+    expect(remote.calls, <String>['request son tasks,pantry']);
+  });
+
+  testWidgets('a pantry follow request is shown and answered', (tester) async {
+    final remote = _Remote(
+      rows: const <FamilyShare>[
+        FamilyShare(
+          id: 'p1',
+          ownerId: 'me',
+          viewerId: 'dad',
+          scope: FamilyShareScope.pantry,
+          status: FamilyShareStatus.pending,
+        ),
+      ],
+    );
+    await pump(tester, remote, const FamilyFollowRequestsCard());
+    await tester.pump();
+
+    expect(find.textContaining('تنبيه لما حاجة تنقص'), findsOneWidget);
+    await tester.tap(find.text('وافق'));
+    await tester.pump();
+    expect(remote.calls, <String>['answer p1 true']);
+  });
+
+  test('a child has no pantry to follow', () {
+    expect(
+      FollowedMember.fromJson(_childView).followableIn(kidsGeofencing: true),
+      isNot(contains(FamilyShareScope.pantry)),
+    );
   });
 
   test('«تقرير العيلة»: one line per member, granted data only', () {
@@ -347,6 +376,40 @@ void main() {
       'لسه ماوافقش على أي متابعة',
     );
     expect(familyReportLine(null, 'EGP'), 'بجيب…');
+  });
+
+  test('a pantry yes alone is not «agreed to nothing» in the report', () {
+    final view = FollowedMember.fromJson(const <String, dynamic>{
+      'ok': true,
+      'shares': <String, dynamic>{
+        'pantry': <String, dynamic>{'id': 'p1', 'status': 'granted'},
+      },
+    });
+    final line = familyReportLine(view, 'EGP', pantryLine: 'PANTRY');
+    expect(line, startsWith('PANTRY'));
+    expect(line, isNot(contains('لسه ماوافقش')));
+  });
+
+  testWidgets('a granted pantry follow says where its alerts arrive', (
+    tester,
+  ) async {
+    final remote = _Remote(
+      view: FollowedMember.fromJson(const <String, dynamic>{
+        'ok': true,
+        'shares': <String, dynamic>{
+          'pantry': <String, dynamic>{'id': 'p1', 'status': 'granted'},
+        },
+      }),
+    );
+    await pump(
+      tester,
+      remote,
+      const MemberFollowSection(ownerId: 'dad', currency: 'EGP'),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('هيوصلك سطر بالأصناف'), findsOneWidget);
+    expect(find.text('افتح الإشعارات'), findsOneWidget);
   });
 
   test('location is followable for a child only — Play forbids an adult', () {
@@ -398,6 +461,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('موافق، كمّل'));
       await tester.pumpAndSettle();
+      // "All the time" has its own disclosure before the system is asked.
+      expect(always.asked, 0);
+      await tester.tap(find.text('موافق'));
+      await tester.pumpAndSettle();
       expect(remote.calls, <String>['answer l1 true', 'myZones']);
       expect(always.asked, 1);
     },
@@ -443,7 +510,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('الأماكن (المدرسة…): وافق ✅'), findsOneWidget);
+    expect(find.text('الأماكن (المدرسة…): وافق'), findsOneWidget);
     expect(find.text('خرج 11:20'), findsOneWidget);
     expect(find.text('لسه مفيش دخول ولا خروج'), findsOneWidget);
     await tester.tap(find.byTooltip('شيل النطاق').first);

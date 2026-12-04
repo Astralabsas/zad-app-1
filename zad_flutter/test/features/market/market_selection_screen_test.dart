@@ -5,9 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/market/presentation/market_selection_screen.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
+
+import '../../support/quiet_household.dart';
 
 /// Records the choice instead of saving it, so the test never reaches Hive.
 class _RecordingGate extends MarketGateController {
@@ -27,9 +30,14 @@ void main() {
     gate = _RecordingGate();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [marketGateProvider.overrideWith(() => gate)],
+        overrides: [
+          ...quietOrbOverrides,
+          marketGateProvider.overrideWith(() => gate),
+        ],
         child: MaterialApp(
           theme: ZadTheme.light(),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
           home: const Directionality(
             textDirection: TextDirection.rtl,
             child: MarketSelectionScreen(),
@@ -56,9 +64,17 @@ void main() {
     await pumpScreen(tester);
     await tester.pump(const Duration(milliseconds: 600));
 
+    expect(
+      find.byKey(const ValueKey<String>('market-scene-picking')),
+      findsOneWidget,
+    );
     await tester.tap(find.text('مصر'));
     await tester.pump();
     expect(confirmButton(tester).onPressed, isNotNull);
+    expect(
+      find.byKey(const ValueKey<String>('market-scene-picked')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byType(ElevatedButton));
     await tester.pump();

@@ -12,16 +12,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The chip. Draws nothing until there is a real balance to show.
 class AttemptsChip extends ConsumerWidget {
@@ -66,11 +68,15 @@ class AttemptsChip extends ConsumerWidget {
                     children: <Widget>[
                       Icon(ZadIcons.bill, size: 18, color: fg),
                       const SizedBox(width: ZadSpacing.xs),
-                      Text(
-                        arabicDigits(balance.left),
-                        style: ZadType.labelLarge.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w800,
+                      // LTR so a number like «١٢» does not reverse in Arabic.
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          arabicDigits(balance.left),
+                          style: ZadType.labelLarge.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
@@ -109,9 +115,10 @@ Future<void> showAttemptsSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'طاقة زاد',
-              style: ZadType.titleMedium.copyWith(color: ZadColors.inkMuted),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.bolt, size: 64),
+              title: 'طاقة زاد',
+              tint: ZadColors.mustardOchre,
             ),
             const SizedBox(height: ZadSpacing.xs),
             // Live: an ad's reward lands here a few seconds after the ad.
@@ -177,20 +184,13 @@ Future<void> showAttemptsSheet(
               cost: attemptsLabel(AttemptCosts.brain),
             ),
             const SizedBox(height: ZadSpacing.xl),
-            const WatchAdButton(),
-            const SizedBox(height: ZadSpacing.md),
-            FilledButton(
-              key: const ValueKey<String>('attempts-subscribe'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-              ),
-              onPressed: () {
+            AdOrPremiumActions(
+              premiumKey: 'attempts-subscribe',
+              paidLabel: sheetContext.l10n.outOfAttemptsPlans,
+              onPremium: () {
                 Navigator.of(sheetContext).pop();
                 unawaited(ZadScreens.showPaywallScreen(context));
               },
-              child: Text(
-                balance.isFree ? 'اشترك من غير إعلانات' : 'شوف الباقات',
-              ),
             ),
           ],
         ),

@@ -368,7 +368,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                   Padding(
                     key: ValueKey<String>(m.id),
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: _adAfter.contains(m.id)
+                    // Never a banner by the lock's buttons.
+                    child: _adAfter.contains(m.id) && m.lock == null
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
@@ -572,10 +573,15 @@ class _IntChatBubbleState extends ConsumerState<_IntChatBubble> {
                   color: mine ? Colors.white : scheme.onSurface,
                 ),
               ),
-              for (final receipt in m.executed) ChatReceipt(receipt: receipt),
+              for (final receipt in m.executed) ...<Widget>[
+                ChatReceipt(receipt: receipt),
+                if (receipt.undoId != null)
+                  ChatUndoButton(messageId: m.id, receipt: receipt),
+              ],
               for (final proposal in m.proposals)
                 ChatProposal(messageId: m.id, proposal: proposal),
-              if (m.lock case final lock?) ChatLockCard(lock: lock),
+              if (m.lock case final lock?)
+                ChatLockCard(lock: lock, replyId: m.id),
               if (!mine && m.memoryAvailable.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 4),
                 InkWell(

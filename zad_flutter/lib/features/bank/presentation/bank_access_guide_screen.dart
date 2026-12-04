@@ -19,8 +19,10 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/features/bank/presentation/bank_scene.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
+import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 /// Opens the guide.
@@ -79,6 +81,11 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
     super.dispose();
   }
 
+  Future<void> _openAccess(ZadBankListener listener) async {
+    if (!await discloseBankReading(context)) return;
+    await listener.openPermissionSettings();
+  }
+
   @override
   Widget build(BuildContext context) {
     final granted = ref.watch(
@@ -94,6 +101,7 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
         child: ListView(
           padding: const EdgeInsets.all(ZadSpacing.lg),
           children: <Widget>[
+            BankScene(phase: granted ? BankPhase.flowing : BankPhase.guideStep),
             if (granted)
               const _Done()
             else ...<Widget>[
@@ -112,7 +120,7 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
                           '«حسناً» وكمّل الخطوة ٢.'
                     : 'فعّل «زاد — قراءة إشعارات البنك» وارجع هنا.',
                 action: 'افتح الإذن',
-                onAction: () => unawaited(listener.openPermissionSettings()),
+                onAction: () => unawaited(_openAccess(listener)),
               ),
               if (restricted) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
@@ -135,7 +143,7 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
                       'المفتاح هيبقى شغال دلوقتي. فعّل «زاد — قراءة '
                       'إشعارات البنك» وارجع هنا.',
                   action: 'افتح الإذن',
-                  onAction: () => unawaited(listener.openPermissionSettings()),
+                  onAction: () => unawaited(_openAccess(listener)),
                 ),
               ],
               const SizedBox(height: ZadSpacing.xl),

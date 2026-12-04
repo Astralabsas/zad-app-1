@@ -2,16 +2,16 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { botDialectFor, chatBotDialect, localizeBotText } from "./botDialect.ts";
 
 Deno.test("fixed bot messages speak the customer's dialect", () => {
-  assertEquals(localizeBotText("تمام، ملغيته ✖️", "GULF"), "تمام، ألغيته ✖️");
-  assertEquals(localizeBotText("مفيش تنبيهات معلقة دلوقتي 👍", "LEVANT"), "ما في تنبيهات معلقة هلق 👍");
+  assertEquals(localizeBotText("تمام، ملغيته", "GULF"), "تمام، ألغيته");
+  assertEquals(localizeBotText("مفيش تنبيهات معلقة دلوقتي", "LEVANT"), "ما في تنبيهات معلقة هلق");
   assertEquals(localizeBotText("حصلت مشكلة، جرب تاني.", "EN"), "Something went wrong, try again.");
-  assertEquals(localizeBotText("تمام، ملغيته ✖️", "EG"), "تمام، ملغيته ✖️");
+  assertEquals(localizeBotText("تمام، ملغيته", "EG"), "تمام، ملغيته");
 });
 
 Deno.test("messages with names keep the name and only the fixed part changes", () => {
-  assertEquals(localizeBotText("اتسجل ✅ ‏قهوة‏ — ‏50 ر.س‏", "GULF"), "انسجل ✅ ‏قهوة‏ — ‏50 ر.س‏");
-  const med = localizeBotText("اتسجل ✅ بنادول — المواعيد: 08:00\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.", "EN");
-  assert(med.startsWith("Logged ✅ بنادول — times: 08:00"));
+  assertEquals(localizeBotText("اتسجل: ‏قهوة‏ — ‏50 ر.س‏", "GULF"), "انسجل: ‏قهوة‏ — ‏50 ر.س‏");
+  const med = localizeBotText("اتسجل: بنادول — المواعيد: 08:00\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.", "EN");
+  assert(med.startsWith("Logged: بنادول — times: 08:00"));
 });
 
 Deno.test("brain replies are never rewritten — only exact fixed messages match", () => {

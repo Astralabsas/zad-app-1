@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/support/domain/support_faq.dart';
+import 'package:zad/shared/chat/domain/agent_turn.dart';
 
 /// Answers one usage question.
 class SupportAssistant {
@@ -33,10 +34,21 @@ class SupportAssistant {
 
   /// The model's answer; when it cannot be had, the built-in answer to the
   /// question if one fits ([faqAnswer]), and only then [fallback].
-  Future<String> ask(String question) async =>
-      await _askModel(question) ?? faqAnswer(question) ?? fallback;
+  ///
+  /// [onOutOfAttempts] hears a turn the server refused for want of attempts,
+  /// where an ad can pay for it.
+  Future<String> ask(
+    String question, {
+    void Function()? onOutOfAttempts,
+  }) async =>
+      await _askModel(question, onOutOfAttempts) ??
+      faqAnswer(question) ??
+      fallback;
 
-  Future<String?> _askModel(String question) async {
+  Future<String?> _askModel(
+    String question,
+    void Function()? onOutOfAttempts,
+  ) async {
     try {
       final response = await _client.functions
           .invoke(
@@ -50,11 +62,17 @@ class SupportAssistant {
           .timeout(timeout);
       final data = response.data;
       if (data is! Map || data['ok'] != true) return null;
+      final lock =
+          AgentLock.fromJson(data['entitlement']) ??
+          (data['needs_ad_credit'] == true
+              ? const AgentLock(reason: AgentLock.needsAdCredit)
+              : null);
+      if (lock?.adCanHelp ?? false) onOutOfAttempts?.call();
       final reply = (data['reply'] as String?)?.trim() ?? '';
       final receipts = <String>[
         for (final e
             in (data['executed'] as List<Object?>?) ?? const <Object?>[])
-          if (e is Map && e['summary'] is String) '✅ ${e['summary']}',
+          if (e is Map && e['summary'] is String) '${e['summary']}',
       ];
       final answer = <String>[
         if (reply.isNotEmpty) reply,

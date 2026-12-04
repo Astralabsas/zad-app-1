@@ -37,6 +37,19 @@ enum LocationAccess {
   serviceOff,
 }
 
+/// Which location permission is about to be asked for.
+enum LocationUse {
+  /// While the app is open.
+  foreground,
+
+  /// All the time, with the app closed.
+  background,
+}
+
+/// Shows the prominent disclosure for a [LocationUse] and returns whether the
+/// customer agreed. Asked before every system prompt; a no means no prompt.
+typedef LocationConsent = Future<bool> Function(LocationUse use);
+
 /// How old the OS's last fix may be and still stand in for a new one. Older
 /// is "far from the customer", not a position.
 const Duration kLastKnownFor = Duration(minutes: 30);
@@ -49,7 +62,7 @@ abstract interface class LocationSource {
   /// Whether the app may know, without asking.
   Future<LocationAccess> access();
 
-  /// Asks the customer. Only ever from a tap.
+  /// Asks the customer. Only ever from a tap, after [LocationConsent].
   Future<LocationAccess> request();
 
   /// The last position the phone already has, or null. Wakes nothing.

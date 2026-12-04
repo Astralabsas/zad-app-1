@@ -49,6 +49,12 @@ declare
   sa uuid := gen_random_uuid();
   p jsonb; g jsonb; before int; got int[] := '{}';
 begin
+  -- المنح بتتأخّر ٦١ ثانية عشان تعدّي فاصل الـ٦٠؛ أول دقيقتين بعد نص الليل UTC بتقع في اليوم اللي فات
+  -- فسقف اليوم بيتصفّر. now() ثابتة جوه الترانزاكشن فمفيش طريقة نثبّت الساعة، فنتخطى بدل ما نفشل.
+  if (now() at time zone 'utc')::time < time '00:02' then
+    raise notice 'three_ads_one_attempt_test: skipped, within 2 minutes after UTC midnight';
+    return;
+  end if;
   insert into auth.users (id) values (sa);
   insert into zad_users (id, country) values (sa, 'SA');
   insert into zad_entitlements (user_id, chat_left, cycle_reset_at) values (sa, 5, now() + interval '4 hours');
@@ -59,7 +65,7 @@ begin
   -- Nine ads: rewards 0,0,1 three times; the preview agrees every time.
   for i in 1..9 loop
     perform pg_temp.as_service();
-    update zad_ad_grants set granted_at = granted_at - interval '2 minutes' where user_id = sa;
+    update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = sa;
     perform pg_temp.as_user(sa);
     p := zad_ad_reward_preview();
     assert (p->>'available')::boolean and (p->>'daily_cap')::int = 9, format('ad %s: %s', i, p);
@@ -75,7 +81,7 @@ begin
   assert before = 5 + 3, format('chat_left after nine ads: %s', before);
 
   -- The tenth: refused by both.
-  update zad_ad_grants set granted_at = granted_at - interval '2 minutes' where user_id = sa;
+  update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = sa;
   perform pg_temp.as_user(sa);
   p := zad_ad_reward_preview();
   assert not (p->>'available')::boolean and p->>'reason' = 'daily_ad_cap', format('cap: %s', p);

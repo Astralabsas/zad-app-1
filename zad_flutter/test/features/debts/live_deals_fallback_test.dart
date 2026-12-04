@@ -37,7 +37,7 @@ void main() {
   );
 
   Future<void> search(WidgetTester tester) async {
-    await tester.tap(find.text('تحديث من النت 🔄'));
+    await tester.tap(find.text('تحديث من النت'));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),

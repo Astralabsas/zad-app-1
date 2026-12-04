@@ -4,9 +4,28 @@
 // grammY or Supabase.
 
 // تسوية الجرعة اتنقلت لباب واحد (ZAD_PLAN ٣.٤): العقل بيكتب، والبوت بيعرض.
+import { adminChatId } from "../_shared/telegramChat.ts";
 import { type HabitTrial, habitTrialLabels, habitTrialStage, habitTrialText } from "../_shared/habitTrial.ts";
 import { DOSE_SNOOZE_MINUTES, type DoseAction } from "../_shared/doseDoor.ts";
+import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, sanitizeCommerceText, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
+import { undoCallbackData, undoResultText } from "../_shared/or/undoPolicy.ts";
 export { DOSE_SNOOZE_MINUTES, type DoseAction, doseAlreadyReply, doseSlots } from "../_shared/doseDoor.ts";
+
+/** ملخص أداة رايح للعميل: لينكاته بتعدّي على باب العمولة (F1). */
+export function commerceSummary(summary: string, allowedShein: Iterable<string> = [], env?: Env): string {
+  return sanitizeCommerceText(summary, { allowedShein, env });
+}
+
+/** ملخصات لفة الوكيل (المتنفذ والمقترح) قبل ما تتعرض أو تتحفظ. */
+export function commerceTurn<
+  T extends { executed?: { summary: string }[]; proposals?: { summary: string }[]; shein_links?: string[] },
+>(turn: T, env?: Env): T {
+  const clean = <S extends { summary: string }>(s: S): S => ({
+    ...s,
+    summary: commerceSummary(s.summary ?? "", turn.shein_links ?? [], env),
+  });
+  return { ...turn, executed: turn.executed?.map(clean), proposals: turn.proposals?.map(clean) };
+}
 
 /**
  * زر إما بـcallback_data (بيرجع للبوت) أو بـurl (بيفتح رابط عند العميل).
@@ -21,7 +40,7 @@ export interface InlineKeyboardButton {
 
 /** زر "اشحن رصيدك" لرسالة نفاد الرصيد. */
 export function adCreditKeyboard(supabaseUrl: string): InlineKeyboardButton[][] {
-  return [[{ text: "🎬 اشحن رصيدك من التطبيق", url: appLinkUrl(supabaseUrl, "rewards") }]];
+  return [[{ text: "اشحن رصيدك من التطبيق", url: appLinkUrl(supabaseUrl, "rewards") }]];
 }
 
 export function mainMenuKeyboard(): InlineKeyboardButton[][] {
@@ -29,7 +48,8 @@ export function mainMenuKeyboard(): InlineKeyboardButton[][] {
     [{ text: "الرصيد المتبقي", callback_data: "b" }],
     [{ text: "آخر المعاملات", callback_data: "t" }],
     [{ text: "التنبيهات المعلقة", callback_data: "i" }],
-    [{ text: "🛒 ناقصك إيه من أمازون؟", callback_data: "az" }],
+    [{ text: "ناقصك إيه من أمازون؟", callback_data: "az" }],
+    [{ text: "كلّم موظف دعم", callback_data: "se:start" }],
   ];
 }
 
@@ -60,12 +80,12 @@ export function proactiveDismissKeyboard(taskId: string): InlineKeyboardButton[]
   // «تمام» وكانت بتسكّت ٣ أيام. دلوقتي الصف الأول رد عادي مابيكتمش، والكتم صريح في الصف التاني.
   return [
     [
-      { text: "👍 تمام", callback_data: `po:${taskId}` },
-      { text: "💬 قولّي أكتر", callback_data: `pq:${taskId}` },
+      { text: "تمام", callback_data: `po:${taskId}` },
+      { text: "قولّي أكتر", callback_data: `pq:${taskId}` },
     ],
     [
-      { text: "✏️ الرقم غلط", callback_data: `pd:${taskId}:w` },
-      { text: "🔕 بلاش النوع ده", callback_data: `pd:${taskId}:n` },
+      { text: "الرقم غلط", callback_data: `pd:${taskId}:w` },
+      { text: "بلاش النوع ده", callback_data: `pd:${taskId}:n` },
     ],
   ];
 }
@@ -79,7 +99,7 @@ export function parseProactiveReplyCallback(data: string): { taskId: string; kin
 }
 
 /** اللي بيتسجل في الشات لما العميل يدوس «تمام» — لفة منه، فحارس النتيجة بيعدّها رد مش تجاهل. */
-export const PROACTIVE_OK_TURN = "👍 تمام";
+export const PROACTIVE_OK_TURN = "تمام";
 
 /** اللي بيتبعت للعقل لما العميل يدوس «قولّي أكتر»: المبادرة نفسها في تاريخ الشات قبلها. */
 export const PROACTIVE_MORE_PROMPT = "اشرحلي الرسالة اللي لسه بعتهالي دي أكتر: ليه بعتها، وأعمل إيه؟";
@@ -120,13 +140,33 @@ export function amazonOpenUrl(supabaseUrl: string, url: string): string {
 
 /**
  * التحويل لتطبيق أمازون: أندرويد بياخد intent بالباكدج ولو التطبيق مش متسطب بيرجع لنفس الرابط في المتصفح؛
- * أي تليفون تاني (آيفون) بياخد الرابط نفسه وهو بيفتح التطبيق بنفسه. أمازون بس — مش تحويل مفتوح لأي موقع.
+ * أي تليفون تاني (آيفون) بياخد الرابط نفسه وهو بيفتح التطبيق بنفسه. أمازون بتاج المالك بس — مش تحويل مفتوح.
  */
-export function amazonAppRedirect(url: string | null, userAgent: string | null): string | null {
-  if (!url || url.length > 1000 || !AMAZON_LINK.test(url)) return null;
+export function amazonAppRedirect(url: string | null, userAgent: string | null, env?: Env): string | null {
+  if (!url || url.length > 1000 || !AMAZON_LINK.test(url) || !isOwnerAmazonUrl(url, env)) return null;
+  return appIntent(url, userAgent, AMAZON_APP);
+}
+
+function appIntent(url: string, userAgent: string | null, app: string): string {
   if (!/android/i.test(userAgent ?? "")) return url;
   const rest = url.slice("https://".length);
-  return `intent://${rest}#Intent;scheme=https;package=${AMAZON_APP};S.browser_fallback_url=${encodeURIComponent(url)};end`;
+  return `intent://${rest}#Intent;scheme=https;package=${app};S.browser_fallback_url=${encodeURIComponent(url)};end`;
+}
+
+/** باكدج تطبيق SHEIN على أندرويد (play.google.com/store/apps/details?id=com.zzkko). */
+const SHEIN_APP = "com.zzkko";
+const SHEIN_ONELINK = /^https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(?:\?[^\s#"'<>]*)?$/;
+
+/** زرار SHEIN بيعدّي على البوت زي أمازون. لينك القالب (هوست تاني) بيفضل مباشر. */
+export function sheinOpenUrl(supabaseUrl: string, url: string): string {
+  if (!SHEIN_ONELINK.test(url) || url.length > 1000) return url;
+  return `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/zad-telegram-bot?open=shein&u=${encodeURIComponent(url)}`;
+}
+
+/** التحويل لتطبيق SHEIN: لينك لوحة SHEIN (onelink) بس، بنفس طريقة أمازون. */
+export function sheinAppRedirect(url: string | null, userAgent: string | null): string | null {
+  if (!url || url.length > 1000 || !SHEIN_ONELINK.test(url)) return null;
+  return appIntent(url, userAgent, SHEIN_APP);
 }
 
 /**
@@ -135,8 +175,8 @@ export function amazonAppRedirect(url: string | null, userAgent: string | null):
  */
 export function petCallKeyboard(need: "hungry" | "thirsty", supabaseUrl: string): InlineKeyboardButton[][] {
   return [
-    [{ text: need === "hungry" ? "🍖 افتح زاد وأكّله" : "💧 افتح زاد واسقيه", url: appLinkUrl(supabaseUrl, "pet") }],
-    [{ text: "🎁 شوف عرض النهاردة", url: appLinkUrl(supabaseUrl, "deals") }],
+    [{ text: need === "hungry" ? "افتح زاد وأكّله" : "افتح زاد واسقيه", url: appLinkUrl(supabaseUrl, "pet") }],
+    [{ text: "شوف عرض النهاردة", url: appLinkUrl(supabaseUrl, "deals") }],
   ];
 }
 
@@ -151,7 +191,7 @@ export function parsePetCareCallback(data: string): { taskId: string; care: "fed
 
 /** الرد بعد ما العميل أكّل أو سقى الرفيق من تليجرام. */
 export function petCareReply(care: "fed" | "watered"): string {
-  return care === "fed" ? "🍖 أكلته، وهو مبسوط ومستنيك في زاد 💛" : "💧 شرب، ورجع يلعب 💛";
+  return care === "fed" ? "أكلته، وهو مبسوط ومستنيك في زاد" : "شرب، ورجع يلعب";
 }
 
 /** "pd:<task uuid>:<n|w|t>" — أي حاجة تانية null، عشان زرار مضروب مايوصلش للداتابيز. */
@@ -185,10 +225,10 @@ export function proactiveDismissReply(
   const label = result.label ? `«${result.label}»` : "التنبيه ده";
   const period = arabicDays(result.days);
   switch (result.reason) {
-    case "not_relevant": return `تمام ✅ مش هبعتلك ${label} تاني لمدة ${period}.`;
-    case "timing":       return `تمام ✅ فهمت إنك عارف، ومش هكرر ${label} قبل ${period}.`;
-    case "wrong_data":   return `شكرًا إنك نبهتني ✅ هعتبر أرقام ${label} محتاجة مراجعة، ومش هبعته قبل ${period}.`;
-    default:             return `تمام ✅ مش هبعتلك ${label} لمدة ${period}.`;
+    case "not_relevant": return `تمام، مش هبعتلك ${label} تاني لمدة ${period}.`;
+    case "timing":       return `تمام، فهمت إنك عارف، ومش هكرر ${label} قبل ${period}.`;
+    case "wrong_data":   return `شكرًا إنك نبهتني. هعتبر أرقام ${label} محتاجة مراجعة، ومش هبعته قبل ${period}.`;
+    default:             return `تمام، مش هبعتلك ${label} لمدة ${period}.`;
   }
 }
 
@@ -220,7 +260,7 @@ export function isFamilyInviteCode(text: string | undefined): boolean {
 }
 
 export const FAMILY_CODE_REPLY =
-  "ده كود العيلة، مش كود ربط تليجرام 🙂 ادخله في تطبيق زاد من «العيلة» ← «انضم بكود». " +
+  "ده كود العيلة، مش كود ربط تليجرام. ادخله في تطبيق زاد من «العيلة» ← «انضم بكود». " +
   "وعشان تربط تليجرام: افتح الرئيسية في التطبيق ودوس «ربط بوت تليجرام»، وهيرجعك هنا مربوط على طول.";
 
 /** كود الربط نفسه مبعوت كرسالة عادية من غير «/start» (٨ حروف من أبجدية التطبيق،
@@ -236,9 +276,9 @@ export type BindingStatus = "bound" | "moved" | "already_bound" | "invalid";
 
 export function bindingReply(status: BindingStatus | null): string {
   switch (status) {
-    case "bound": return "تم الربط بنجاح ✅ اختار من تحت:";
-    case "moved": return "تم ✅ الشات ده بقى على حسابك الجديد، والحساب القديم مابقاش مربوط بيه. اختار من تحت:";
-    case "already_bound": return "الشات ده مربوط بالحساب ده بالفعل ✅ اختار من تحت:";
+    case "bound": return "تم الربط بنجاح. اختار من تحت:";
+    case "moved": return "تم، الشات ده بقى على حسابك الجديد، والحساب القديم مابقاش مربوط بيه. اختار من تحت:";
+    case "already_bound": return "الشات ده مربوط بالحساب ده بالفعل. اختار من تحت:";
     case "invalid": return "الكود ده غلط أو منتهي — افتح تطبيق زاد واعمل كود ربط جديد.";
     default: return "الربط ماكملش من عندنا — جرّب تاني بعد دقيقة.";
   }
@@ -246,43 +286,40 @@ export function bindingReply(status: BindingStatus | null): string {
 
 export function unlinkReply(status: "unlinked" | "not_bound" | null): string {
   switch (status) {
-    case "unlinked": return "تم فك الربط ✅ مش هبعتلك حاجة من الحساب ده تاني. لو عايز تربط حساب، اعمل كود من تطبيق زاد وابعته: /start الكود";
+    case "unlinked": return "تم فك الربط. مش هبعتلك حاجة من الحساب ده تاني. لو عايز تربط حساب، اعمل كود من تطبيق زاد وابعته: /start الكود";
     case "not_bound": return "الشات ده مش مربوط بأي حساب أصلاً.";
     default: return "فك الربط ماكملش من عندنا — جرّب تاني بعد دقيقة.";
   }
 }
 
-/** `ZAD_ADMIN_CHAT_ID` — the private chat (a group or channel the bot is in) that system
- * health alerts go to, never a customer's chat (2026-10-10: «العقل ساكت» reached the owner's
- * own customer chat because alerts went to each admin's Telegram binding). A group's id is
- * negative. Anything that is not a whole number = no admin chat. */
-export function adminChatId(raw: string | undefined | null): number | null {
-  const trimmed = (raw ?? "").trim();
-  if (!/^-?\d{1,20}$/.test(trimmed)) return null;
-  const id = Number(trimmed);
-  return Number.isSafeInteger(id) && id !== 0 ? id : null;
-}
+export { adminChatId };
 
 /** «📍 افتح على الخريطة» تحت رسالة المحل. بيقبل بس الشكل اللي zad-brain بيبنيه
  * (storeMapUrl) — أي رابط تاني مايتحطش زرار، حتى لو جاي من مسار محمي بسر. */
 export function mapButtonRow(url: unknown): InlineKeyboardButton[] | null {
   if (typeof url !== "string") return null;
   if (!/^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-?\d{1,3}\.\d{1,7},-?\d{1,3}\.\d{1,7}$/.test(url)) return null;
-  return [{ text: "📍 افتح على الخريطة", url }];
+  return [{ text: "افتح على الخريطة", url }];
 }
 
 /**
  * «🛒 حليب على أمازون» — زرار لكل صنف خلص (zad-brain/restockLink.ts). اللينك بيوصل من
  * realtime_push، فبيتقبل بس لو لينك https لمتجر أمازون؛ ٣ بالكتير.
  */
-export function amazonButtonRows(links: unknown, open: (url: string) => string = (u) => u): InlineKeyboardButton[][] {
+export function amazonButtonRows(
+  links: unknown,
+  open: (url: string) => string = (u) => u,
+  env?: Env,
+): InlineKeyboardButton[][] {
   if (!Array.isArray(links)) return [];
   const rows: InlineKeyboardButton[][] = [];
   for (const l of links) {
     const name = typeof l?.name === "string" ? l.name.trim().slice(0, 40) : "";
     const url = typeof l?.url === "string" ? l.url : "";
     if (!name || url.length > 1000 || !/^https:\/\/www\.amazon\.(eg|sa|ae|com\.tr|com)\/[^\s]*$/.test(url)) continue;
-    rows.push([{ text: `🛒 ${name} على أمازون`, url: open(url) }]);
+    // من غير تاج المالك مفيش زرار.
+    if (!isOwnerAmazonUrl(url, env)) continue;
+    rows.push([{ text: `${name} على أمازون`, url: open(url) }]);
     if (rows.length >= 3) break;
   }
   return rows;
@@ -296,14 +333,66 @@ export function amazonButtonRows(links: unknown, open: (url: string) => string =
 export function amazonLinkButtons(
   body: string,
   open: (url: string) => string = (u) => u,
+  env?: Env,
 ): { text: string; rows: InlineKeyboardButton[][] } {
-  const urls = [...new Set(body.match(/https:\/\/www\.amazon\.(?:eg|sa)\/[^\s]*[?&]tag=[^\s]+/g) ?? [])].slice(0, 3);
+  const urls = [...new Set(body.match(/https:\/\/www\.amazon\.[a-z.]{2,6}\/[^\s]*[?&]tag=[^\s]+/g) ?? [])]
+    .filter((u) => isOwnerAmazonUrl(u, env)).slice(0, 3);
   if (urls.length === 0) return { text: body, rows: [] };
   let text = body;
   for (const url of urls) text = text.split(url).join("");
   text = text.replace(/:\s*(?=\n|$)/g, "").replace(/[ \t]{2,}/g, " ").replace(/ +\n/g, "\n").trim();
-  const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `🛒 افتح على أمازون (${i + 1})` : "🛒 افتحه على أمازون", url: open(url) }]);
+  const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `افتح على أمازون (${i + 1})` : "افتحه على أمازون", url: open(url) }]);
   return { text, rows };
+}
+
+/**
+ * لينكات SHEIN في رد زاد كأزرار تحت الرسالة. [approved] = اللينكات اللي العقل جابها من القاعدة في اللفة دي
+ * (`shein_links`): دي بس تبقى زرار، وأي لينك SHEIN تاني (مكتوب من الموديل) بيتشال من النص. ٣ أزرار بالكتير.
+ */
+export function sheinLinkButtons(
+  body: string,
+  approved: Iterable<string> = [],
+  open: (url: string) => string = (u) => u,
+): { text: string; rows: InlineKeyboardButton[][] } {
+  const ok = new Set(approved);
+  const clean = stripUnapprovedShein(body, ok);
+  const tokens = (clean.match(/https:\/\/[^\s]+/g) ?? []).map((u) => u.replace(/[.,،؛!؟?]+$/u, ""));
+  const urls = [...new Set(tokens.filter((u) => ok.has(u)))].slice(0, 3);
+  if (urls.length === 0) return { text: clean, rows: [] };
+  let text = clean;
+  // الأطول الأول، عشان لينك مايتشالش من جوه لينك أطول.
+  for (const url of [...urls].sort((a, b) => b.length - a.length)) text = text.split(url).join("");
+  text = text.replace(/[—:-]\s*(?=\n|$)/g, "").replace(/[ \t]{2,}/g, " ").replace(/ +\n/g, "\n").trim();
+  const rows = urls.map((url, i) => [{ text: urls.length > 1 ? `افتحه على SHEIN (${i + 1})` : "افتحه على SHEIN", url: open(url) }]);
+  return { text, rows };
+}
+
+/**
+ * زرار «ارجع فيه» لكل كتابة اتنفذت فوراً (F4): `undo:<uuid>` من undoPolicy. أكتر من واحدة ⇒ كل زرار برقمها
+ * وأول الإيصال بتاعها، بنفس ترتيب سطور ✅.
+ */
+export function undoRows(executed: ReadonlyArray<{ summary: string; undo_id?: string }>): InlineKeyboardButton[][] {
+  const undoable = executed.filter((e) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.undo_id ?? ""));
+  return undoable.map((e, i) => [{
+    text: undoable.length > 1 ? `ارجع فيه (${i + 1}): ${e.summary.slice(0, 30)}` : "ارجع فيه",
+    callback_data: undoCallbackData(e.undo_id!),
+  }]);
+}
+
+/** رد التراجع للعميل، من نتيجة zad_agent_undo_service (null = النداء نفسه وقع). */
+export function undoReply(result: { ok?: boolean; error?: string } | null): string {
+  if (result?.ok) return undoResultText({ ok: true });
+  if (result?.error === "already_undone") return undoResultText({ ok: false, reason: "already_undone" });
+  if (result?.error === "newer_action_exists") {
+    return "فيه تعديل أحدث على نفس الحاجة، فمارجعتش حاجة. ارجع في الأحدث الأول.";
+  }
+  if (result?.error === "chore_already_answered" || result?.error === "chore_completed") {
+    return "المهمة دي اتردّ عليها أو خلصت، فمارجعتش حاجة.";
+  }
+  if (result?.error === "chore_response_final") {
+    return "قبول المهمة أو رفضها نهائي، فمارجعتش حاجة.";
+  }
+  return "معرفتش أرجّعه دلوقتي، ومفيش حاجة اتغيرت.";
 }
 
 /** أقصى عدد زراير تأكيد في لفة واحدة؛ اللي زيادة بيتقال له يتبعت لوحده (رسايل كتير ورا بعض = إزعاج). */
@@ -354,8 +443,8 @@ export function pendingConfirmsBlock(
  * data-corruption bug. */
 export function confirmSpendKeyboard(pendingId: string): InlineKeyboardButton[][] {
   return [[
-    { text: "✅ أكد التسجيل", callback_data: `x:${pendingId}` },
-    { text: "✖️ إلغاء", callback_data: `c:${pendingId}` },
+    { text: "أكد التسجيل", callback_data: `x:${pendingId}` },
+    { text: "إلغاء", callback_data: `c:${pendingId}` },
   ]];
 }
 
@@ -380,8 +469,8 @@ export function refusedSpendReply(summary: string | undefined, pendingId: string
     return {
       text: `فيه مصروف بنفس المبلغ (${dup[1]}) اتسجّل من ${dup[2]} دقيقة باسم «${dup[3]}». دي عملية تانية ولا نفس اللي فاتت؟`,
       keyboard: [[
-        { text: "➕ دي عملية تانية", callback_data: `xa:${pendingId}` },
-        { text: "✖️ نفس اللي فاتت", callback_data: `c:${pendingId}` },
+        { text: "دي عملية تانية", callback_data: `xa:${pendingId}` },
+        { text: "نفس اللي فاتت", callback_data: `c:${pendingId}` },
       ]],
     };
   }
@@ -438,7 +527,7 @@ export function transactionProposalKeyboard(
       ],
       [
         { text: "رفض", callback_data: `pr:${proposalId}` },
-        { text: "✏️ المبلغ غلط", callback_data: `pw:${proposalId}` },
+        { text: "المبلغ غلط", callback_data: `pw:${proposalId}` },
       ],
     ];
   }
@@ -456,7 +545,7 @@ export function transactionProposalKeyboard(
     ],
     corrections,
     // «الرقم ده غلط» (بلاغ ٢٠٢٦-٠٩-٢٥): كان الحل الوحيد «رفض» ومفيش طريقة تقول المبلغ الصح.
-    [{ text: "✏️ المبلغ غلط", callback_data: `pw:${proposalId}` }],
+    [{ text: "المبلغ غلط", callback_data: `pw:${proposalId}` }],
   ];
 }
 
@@ -502,8 +591,8 @@ export function notificationReviewMessage(event: {
 export function notificationReviewKeyboard(eventId: string): InlineKeyboardButton[][] {
   return [
     [
-      { text: "💳 مصروف/سحب", callback_data: `nrev:${eventId}:expense` },
-      { text: "💰 إيداع", callback_data: `nrev:${eventId}:income` },
+      { text: "مصروف/سحب", callback_data: `nrev:${eventId}:expense` },
+      { text: "إيداع", callback_data: `nrev:${eventId}:income` },
     ],
     [{ text: "تجاهل", callback_data: `nrev:${eventId}:skip` }],
   ];
@@ -534,8 +623,8 @@ export function parseNotificationReviewCallback(
  */
 export function confirmToolKeyboard(pendingId: string): InlineKeyboardButton[][] {
   return [[
-    { text: "✅ أكد", callback_data: `tx:${pendingId}` },
-    { text: "✖️ إلغاء", callback_data: `tc:${pendingId}` },
+    { text: "أكد", callback_data: `tx:${pendingId}` },
+    { text: "إلغاء", callback_data: `tc:${pendingId}` },
   ]];
 }
 
@@ -561,8 +650,8 @@ export function parseDismissCallback(data: string): { insightId: string; reasonC
  * the two pending flows apart before touching either table. */
 export function confirmMedicationKeyboard(pendingId: string): InlineKeyboardButton[][] {
   return [[
-    { text: "✅ أكد وفعّل التذكير", callback_data: `mx:${pendingId}` },
-    { text: "✖️ إلغاء", callback_data: `mc:${pendingId}` },
+    { text: "أكد وفعّل التذكير", callback_data: `mx:${pendingId}` },
+    { text: "إلغاء", callback_data: `mc:${pendingId}` },
   ]];
 }
 
@@ -594,7 +683,7 @@ const LEVEL_ORDER: CheckinLevel[] = ["t", "h", "l", "n"];
 
 export function checkInKeyboard(promptId: string): InlineKeyboardButton[][] {
   return [LEVEL_ORDER.map((k) => ({
-    text: k === "n" ? `❌ ${CHECKIN_LEVELS[k].label}` : CHECKIN_LEVELS[k].label,
+    text: k === "n" ? `${CHECKIN_LEVELS[k].label}` : CHECKIN_LEVELS[k].label,
     callback_data: `ck:${promptId}:${k}`,
   }))];
 }
@@ -698,7 +787,7 @@ export type CheckinWhy = { kind: "opened"; days: number } | { kind: "rate" | "pr
 
 /** سؤال ملف الأكل (خطة المخزن ٥): مرة في الشهر بالكتير، والرد بيروح للعقل زي أي رسالة. */
 export const FOOD_PROFILE_QUESTION =
-  "سؤال صغير عشان أقترح صح 🍽️ في أكل بيتكم مابياكلوهوش، أو حد عنده حساسية من حاجة؟ اكتبلي زي «مابناكلش سمك» أو «بنتي عندها حساسية من الفول السوداني».";
+  "سؤال صغير عشان أقترح صح. في أكل بيتكم مابياكلوهوش، أو حد عنده حساسية من حاجة؟ اكتبلي زي «مابناكلش سمك» أو «بنتي عندها حساسية من الفول السوداني».";
 
 /** يتسأل لو مفيش ولا تفضيل متسجل، وآخر مرة اتسأل من ٣٠ يوم أو أكتر (أو عمره ما اتسأل). */
 export function foodProfileQuestionDue(knownPreferences: number, lastAskedAt: string | null, nowMs: number): boolean {
@@ -786,7 +875,7 @@ export function checkinPlan(streak: number, lastSentAtMs: number | null, nowMs: 
 }
 
 export const CHECKIN_IGNORED_NOTE =
-  "بقالي كام ليلة بسألك عن المخزون ومش بترد 😅 لو السؤال ده مش فارق معاك دوس «بطّل» وهسكت عنه. ولو لسه عايزه:";
+  "بقالي كام ليلة بسألك عن المخزون ومش بترد. لو السؤال ده مش فارق معاك دوس «بطّل» وهسكت عنه. ولو لسه عايزه:";
 
 /** "ckoff" — العميل قال بطّل سؤال المخزون. */
 export const CHECKIN_OFF_CALLBACK = "ckoff";
@@ -800,7 +889,7 @@ export function checkInBundleKeyboard(prompts: Array<{ id: string; label: string
       callback_data: `ck:${p.id}:${k}`,
     }));
   });
-  return offerStop ? [...rows, [{ text: "🔕 بطّل تسألني", callback_data: CHECKIN_OFF_CALLBACK }]] : rows;
+  return offerStop ? [...rows, [{ text: "بطّل تسألني", callback_data: CHECKIN_OFF_CALLBACK }]] : rows;
 }
 
 /** The zad_budget_state() row this button renders. Only the fields the message uses. */
@@ -886,9 +975,9 @@ export function formatInsightTitle(insight: { title: string; body: string }): st
 /** الحد الأدنى من شكل تحديث تليجرام اللي الفلتر بيحتاجه. */
 export interface UpdateEnvelope {
   update_id?: number;
-  message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown };
+  message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown; chat?: { id?: number; type?: string } };
   edited_message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown };
-  callback_query?: { from?: { is_bot?: boolean } };
+  callback_query?: { from?: { is_bot?: boolean }; message?: { chat?: { id?: number; type?: string } } };
   channel_post?: unknown;
   edited_channel_post?: unknown;
   [k: string]: unknown;
@@ -920,6 +1009,16 @@ export function isHumanUpdate(update: UpdateEnvelope | null | undefined): boolea
   return false;
 }
 
+/** الشات خاص؟ `false` = جروب/قناة/من غير شات: يتسقط في صمت قبل أي قراية أو موديل (رسايل وأزرار و/start). */
+export function isPrivateUpdate(update: UpdateEnvelope | null | undefined): boolean {
+  return (update?.message?.chat ?? update?.callback_query?.message?.chat)?.type === "private";
+}
+
+/** الاستثناء الوحيد من «خاص بس»: شات الأدمن نفسه (حتى لو جروب). من غير ZAD_ADMIN_CHAT_ID صحيح = مفيش استثناء. */
+export function isAdminUpdate(update: UpdateEnvelope | null | undefined, admin: number | null): boolean {
+  return admin !== null && (update?.message?.chat ?? update?.callback_query?.message?.chat)?.id === admin;
+}
+
 // ── أزرار الجرعة (٢٠٢٦-٠٩-١٩) ────────────────────────────────────────────────
 //
 // بلاغ: العميل بيكتب «أخدته» والبوت بيشكره من غير ما يسجّل حاجة، فالكرون بيفضل يبعت
@@ -937,13 +1036,13 @@ export function isHumanUpdate(update: UpdateEnvelope | null | undefined): boolea
 export function doseKeyboard(momentId: string): InlineKeyboardButton[][] {
   return [
     [
-      { text: "✅ أخدت الجرعة", callback_data: `dz:${momentId}:t` },
+      { text: "أخدت الجرعة", callback_data: `dz:${momentId}:t` },
       // بلاغ ٢٠٢٦-٠٩-٢٥: «لما بدوس مخدتش الدوا مش بيقراها». الزرار ماكانش موجود أصلاً،
       // فالعميل اللي فوّت جرعة بقصد كان ملوش غير إنه يكتب — والكتابة ماكانتش بتتفهم —
       // والكرون يفضل يعاتبه عليها لحد ما الوقت يعدّي.
-      { text: "❌ مخدتهاش", callback_data: `dz:${momentId}:k` },
+      { text: "مخدتهاش", callback_data: `dz:${momentId}:k` },
     ],
-    [{ text: `⏰ فكّرني بعد ${DOSE_SNOOZE_MINUTES} دقيقة`, callback_data: `dz:${momentId}:s` }],
+    [{ text: `فكّرني بعد ${DOSE_SNOOZE_MINUTES} دقيقة`, callback_data: `dz:${momentId}:s` }],
   ];
 }
 
@@ -957,6 +1056,37 @@ export function parseDoseCallback(data: string): { momentId: string; action: Dos
   if (!action) return null;
   if (!/^[0-9a-fA-F-]{36}$/.test(parts[1])) return null;
   return { momentId: parts[1], action };
+}
+
+// ── «رحت الموعد؟» (20261202220000): زرار تأكيد واحد ─────────────────────────
+
+export function appointmentCheckKeyboard(momentId: string, child = false): InlineKeyboardButton[][] {
+  return [[{ text: child ? "أيوه راح" : "أيوه رحت", callback_data: `wn:${momentId}` }]];
+}
+
+/** "wn:<uuid>" */
+export function parseAppointmentCheckCallback(data: string): { momentId: string } | null {
+  const m = /^wn:([0-9a-fA-F-]{36})$/.exec(data);
+  return m ? { momentId: m[1] } : null;
+}
+
+// ── نداء طوارئ محدش أكده (20261203020000): زرار تأكيد واحد ──────────────────
+
+export function sosAckKeyboard(momentId: string): InlineKeyboardButton[][] {
+  return [[{ text: "أنا شفت النداء وهتابع", callback_data: `sk:${momentId}` }]];
+}
+
+/** "sk:<uuid>" */
+export function parseSosAckCallback(data: string): { momentId: string } | null {
+  const m = /^sk:([0-9a-fA-F-]{36})$/.exec(data);
+  return m ? { momentId: m[1] } : null;
+}
+
+/** رد `zad_sos_ack_service`؛ null = النداء فشل. */
+export function sosAckReply(r: { ok?: boolean; name?: string; reason?: string } | null): string {
+  return r?.ok
+    ? `تمام، سجلت إنك شفت نداء ${r.name ?? "حد من العيلة"} وهتتابع.`
+    : "معلش، مقدرتش أسجّل ده دلوقتي — أكد من شات العيلة في التطبيق.";
 }
 
 // ── «اقفل يومك» (20261019140000) ───────────────────────────────────────────
@@ -974,10 +1104,10 @@ export type CloseDayOutcome = "all_good" | "cash" | "missing";
 
 export function closeDayKeyboard(momentId: string): InlineKeyboardButton[][] {
   return [
-    [{ text: "✅ تمام كده", callback_data: `cd:${momentId}:o` }],
+    [{ text: "تمام كده", callback_data: `cd:${momentId}:o` }],
     [
-      { text: "💵 صرفت كاش", callback_data: `cd:${momentId}:c` },
-      { text: "➕ في حاجة ناقصة", callback_data: `cd:${momentId}:m` },
+      { text: "صرفت كاش", callback_data: `cd:${momentId}:c` },
+      { text: "في حاجة ناقصة", callback_data: `cd:${momentId}:m` },
     ],
   ];
 }
@@ -995,7 +1125,7 @@ export function nightMessage(closeDay: string, questions: string | null): string
 
 export function salaryKeyboard(momentId: string): InlineKeyboardButton[][] {
   return [[
-    { text: "✅ أيوه، ابدأ الدورة من النهارده", callback_data: `sal:${momentId}:y` },
+    { text: "أيوه، ابدأ الدورة من النهارده", callback_data: `sal:${momentId}:y` },
     { text: "لأ، مش المرتب", callback_data: `sal:${momentId}:n` },
   ]];
 }
@@ -1011,10 +1141,10 @@ export function parseSalaryCallback(data: string): { momentId: string; yes: bool
 
 export function dealKeyboard(momentId: string): InlineKeyboardButton[][] {
   return [[
-    { text: "🛒 ضيفه لقايمتي", callback_data: `dl:${momentId}:a` },
-    { text: "🙅 مش مهتم", callback_data: `dl:${momentId}:n` },
+    { text: "ضيفه لقايمتي", callback_data: `dl:${momentId}:a` },
+    { text: "مش مهتم", callback_data: `dl:${momentId}:n` },
   ], [
-    { text: "⚠️ العرض ده غلط", callback_data: `dl:${momentId}:w` },
+    { text: "العرض ده غلط", callback_data: `dl:${momentId}:w` },
   ]];
 }
 
@@ -1022,12 +1152,12 @@ export function dealKeyboard(momentId: string): InlineKeyboardButton[][] {
 export type DealSource = { kind?: unknown; url?: unknown } | null | undefined;
 
 const DEAL_LINK_TEXT: Record<string, string> = {
-  youtube: "▶️ الفيديو",
-  instagram: "📸 البوست",
-  flyer: "📰 النشرة",
-  partner: "🔗 رابط الشراكة",
-  amazon: "🛒 افتحه على أمازون",
-  store_search: "🔎 افتحه في المتجر",
+  youtube: "الفيديو",
+  instagram: "البوست",
+  flyer: "النشرة",
+  partner: "رابط الشراكة",
+  amazon: "افتحه على أمازون",
+  store_search: "افتحه في المتجر",
 };
 
 /**
@@ -1038,7 +1168,7 @@ export function dealSourceRow(source: DealSource): InlineKeyboardButton[] | null
   const url = typeof source?.url === "string" ? source.url.trim() : "";
   if (!/^https:\/\/[^\s]{4,500}$/.test(url)) return null;
   const kind = typeof source?.kind === "string" ? source.kind : "";
-  return [{ text: DEAL_LINK_TEXT[kind] ?? "🔗 صفحة العرض", url }];
+  return [{ text: DEAL_LINK_TEXT[kind] ?? "صفحة العرض", url }];
 }
 
 /**
@@ -1062,9 +1192,9 @@ export function dealPhotoUrl(source: DealSource, flyerPrefix = ""): string | nul
 export function lifeEventKeyboard(id: string, offered: boolean, link: unknown): InlineKeyboardButton[][] {
   const url = typeof link === "string" ? link.trim() : "";
   return [
-    ...(/^https:\/\/[^\s]{4,300}$/.test(url) ? [[{ text: "🔗 افتح الرابط", url }]] : []),
+    ...(/^https:\/\/[^\s]{4,300}$/.test(url) && isButtonSafeUrl(url) ? [[{ text: "افتح الرابط", url }]] : []),
     ...(offered
-      ? [[{ text: "✅ سجّله وفكّرني", callback_data: `le:${id}:y` }, { text: "🙅 لأ", callback_data: `le:${id}:n` }]]
+      ? [[{ text: "سجّله وفكّرني", callback_data: `le:${id}:y` }, { text: "لأ", callback_data: `le:${id}:n` }]]
       : []),
   ];
 }
@@ -1081,7 +1211,7 @@ export function lifeEventReply(result: { ok: boolean; status: string } | null): 
   if (!result || !result.ok) {
     return result?.status === "not_found" ? "الحدث ده مابقاش موجود." : "معلش، ماقدرتش أسجّل ده دلوقتي — جرّب تاني بعد شوية.";
   }
-  if (result.status === "confirmed") return "تمام ✅ سجّلته في مواعيدك وهفكّرك قبلها.";
+  if (result.status === "confirmed") return "تمام، سجّلته في مواعيدك وهفكّرك قبلها.";
   return "تمام، مش هسجّله.";
 }
 
@@ -1098,9 +1228,9 @@ export function dealReply(result: { ok?: boolean; already?: boolean; answer?: st
   if (!result) return "معلش، ماقدرتش أسجّل ده دلوقتي — جرّب تاني بعد شوية.";
   if (!result.ok) return "العرض ده مابقاش موجود.";
   const item = result.item ?? "الصنف";
-  if (result.already) return result.answer === "add" ? `«${item}» في قايمتك بالفعل ✅` : "تمام، اتسجّل قبل كده.";
-  if (result.answer === "wrong") return `شكراً إنك قلت 🙏 مش هعرض «${item}» ده تاني، والبلاغ بيدخل في مراجعة العروض.`;
-  if (result.answer === "add") return result.already_listed ? `«${item}» كان في قايمتك أصلاً ✅` : `تمام ✅ ضفت «${item}» لقايمتك.`;
+  if (result.already) return result.answer === "add" ? `«${item}» في قايمتك بالفعل` : "تمام، اتسجّل قبل كده.";
+  if (result.answer === "wrong") return `شكراً إنك قلت. مش هعرض «${item}» ده تاني، والبلاغ بيدخل في مراجعة العروض.`;
+  if (result.answer === "add") return result.already_listed ? `«${item}» كان في قايمتك أصلاً` : `تمام، ضفت «${item}» لقايمتك.`;
   return `تمام، مش هعرض عليك «${item}» تاني الشهر ده.`;
 }
 
@@ -1108,8 +1238,8 @@ export function dealReply(result: { ok?: boolean; already?: boolean; answer?: st
 
 export function learningKeyboard(learningId: string): InlineKeyboardButton[][] {
   return [[
-    { text: "✅ صح", callback_data: `hl:${learningId}:y` },
-    { text: "❌ مش صح", callback_data: `hl:${learningId}:n` },
+    { text: "صح", callback_data: `hl:${learningId}:y` },
+    { text: "مش صح", callback_data: `hl:${learningId}:n` },
   ]];
 }
 
@@ -1125,7 +1255,7 @@ export function learningReply(result: { ok?: boolean; already?: boolean; answer?
   if (!result) return "معلش، ماقدرتش أسجّل ردك دلوقتي — جرّب تاني بعد شوية.";
   if (!result.ok) return "الملاحظة دي مابقتش موجودة.";
   if (result.already) return "تمام، ردك اتسجّل قبل كده.";
-  return result.answer === "yes" ? "تمام ✅ هفتكرها." : "تمام، شكراً إنك صحّحتني — مش هقولها تاني.";
+  return result.answer === "yes" ? "تمام، هفتكرها." : "تمام، شكراً إنك صحّحتني — مش هقولها تاني.";
 }
 
 // مراجعة الذاكرة الشهرية (ZAD_PLAN ٥.٣): "mc:" + uuid(36) + ":" + حرف = ٤١ بايت. كل ملاحظة سطر برقمها وزرارين.
@@ -1141,8 +1271,8 @@ export function memoryCheckBlock(checks: readonly MemoryCheck[]): { text: string
   return {
     text: sorted.map((c) => `${arabicNumber(c.position)}) ${c.note}`).join("\n"),
     rows: sorted.map((c) => [
-      { text: `✅ ${arabicNumber(c.position)} صح`, callback_data: `mc:${c.id}:y` },
-      { text: `❌ ${arabicNumber(c.position)} مش صح`, callback_data: `mc:${c.id}:n` },
+      { text: `${arabicNumber(c.position)} صح`, callback_data: `mc:${c.id}:y` },
+      { text: `${arabicNumber(c.position)} مش صح`, callback_data: `mc:${c.id}:n` },
     ]),
   };
 }
@@ -1160,7 +1290,7 @@ export function memoryCheckReply(result: { ok?: boolean; already?: boolean; answ
   if (!result.ok) return "الملاحظة دي مابقتش موجودة.";
   const n = typeof result.position === "number" ? ` (${arabicNumber(result.position)})` : "";
   if (result.already) return `ردك على دي${n} اتسجّل قبل كده.`;
-  return result.answer === "yes" ? `تمام ✅ هفضل فاكرها${n}.` : `تمام، شلتها${n} — شكراً إنك صحّحتني.`;
+  return result.answer === "yes" ? `تمام، هفضل فاكرها${n}.` : `تمام، شلتها${n} — شكراً إنك صحّحتني.`;
 }
 
 export type { HabitTrial };
@@ -1196,9 +1326,9 @@ export function habitTrialReply(result: { ok?: boolean; already?: boolean; answe
   if (!result.ok) return "التجربة دي مابقتش موجودة.";
   if (result.already) return "تمام، ردك اتسجّل قبل كده.";
   switch (result.answer) {
-    case "start": return "يلا بينا ✅ التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.";
+    case "start": return "يلا بينا. التجربة بدأت النهارده لمدة أسبوعين، وبعدها هقولك النتيجة بالأرقام.";
     case "decline": return "تمام، مش هقترحها تاني الفترة دي.";
-    case "keep": return "تمام ✅ ثبّتناها — هفتكرها وأبني عليها.";
+    case "keep": return "تمام، ثبّتناها — هفتكرها وأبني عليها.";
     case "drop": return "تمام، بطّلناها. شكراً إنك جرّبت.";
     default: return "تمام.";
   }
@@ -1209,7 +1339,7 @@ export function salaryReply(result: { ok?: boolean; already?: boolean; answer?: 
   if (!result) return "معلش، ماقدرتش أغيّر الدورة دلوقتي — جرّب تاني بعد شوية.";
   if (!result.ok) return "ماقدرتش ألاقي السؤال ده — غيّر يوم القبض من «ملفي» لو حابب.";
   if (result.answer === "yes") {
-    return result.already ? `الدورة بتبدأ يوم ${result.day} بالفعل ✅` : `تمام ✅ الدورة بقت بتبدأ يوم ${result.day}، والميزانية بتتحسب من النهارده.`;
+    return result.already ? `الدورة بتبدأ يوم ${result.day} بالفعل` : `تمام، الدورة بقت بتبدأ يوم ${result.day}، والميزانية بتتحسب من النهارده.`;
   }
   return "تمام، سايب الدورة زي ما هي.";
 }
@@ -1239,7 +1369,7 @@ export function closeDayReply(
   const xp = !result.already && (result.xp ?? 0) > 0 ? ` (+${result.xp} نقطة لرفيقك)` : "";
   if (outcome === "cash") return `تمام، يومك اتقفل${xp}. اكتبلي صرفت كام وفين، مثلاً: «صرفت ٥٠ كاش قهوة».`;
   if (outcome === "missing") return `تمام، يومك اتقفل${xp}. قولّي إيه اللي ناقص وبكام، وأنا أسجله بعد ما تأكد.`;
-  return result.already ? "يومك متقفل خلاص ✅ تصبح على خير." : `يومك اتقفل ✅${xp} شكراً إنك خلّيتني أشوف كل حاجة.`;
+  return result.already ? "يومك متقفل خلاص. تصبح على خير." : `يومك اتقفل${xp}. شكراً إنك خلّيتني أشوف كل حاجة.`;
 }
 
 // ── الرد بالكلام بدل الزرار (٢٠٢٦-٠٩-٢٥) ────────────────────────────────────
@@ -1262,7 +1392,7 @@ const YES_RE = new RegExp(
   "iu",
 );
 const NO_RE = new RegExp(
-  String.raw`^\s*(?:لا|لأ|لاء|لاا|لع|إلغاء|الغاء|الغي|ألغي|رفض|ارفض|غلط|استنى|استني|بعدين|no|nope|cancel|stop|wait|later)` + WORD_END,
+  String.raw`^\s*(?:لا|لأ|لاء|لاا|لع|إلغاء|الغاء|الغي|ألغي|رفض|ارفض|ماتسجلش|متسجلش|ما\s*تسجلش|بلاش|غلط|استنى|استني|بعدين|no|nope|cancel|stop|wait|later)` + WORD_END,
   "iu",
 );
 
@@ -1275,6 +1405,56 @@ export function parseYesNoReply(text: string): "yes" | "no" | null {
   if (NO_RE.test(t)) return "no";
   if (YES_RE.test(t)) return "yes";
   return null;
+}
+
+/** الرسالة بتبدأ بنفي («لا قبضت يوم ٢٦»، «مش دي»، «ماتسجلش»): مش موافقة على أي حاجة معلّقة، مهما طالت. */
+const NEGATION_START_RE = new RegExp(
+  String.raw`^\s*(?:لا|لأ|لاء|لاا|لع|مش|مو|ماتسجلش|متسجلش|ما\s*تسجلش|بلاش|no|nope)` + WORD_END, "iu",
+);
+export function startsWithNegation(text: string): boolean {
+  return NEGATION_START_RE.test(String(text ?? ""));
+}
+
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+function westernDigits(t: string): string {
+  return t.replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
+}
+
+const PAYDAY_WORD_RE = /ب?قبض(?:ت|نا|ني|وا)?|استلم(?:ت|نا)\s+(?:ال)?(?:مرتب|راتب)|(?:ال)?(?:مرتب|راتب)\s+(?:ب)?(?:ينزل|نزل|يجي|بييجي|بيجي|بينزلي|بيدخل|يدخل)|بداية\s+(?:ال)?(?:دورة|شهر)|بدايه\s+(?:ال)?دوره|يوم\s+(?:ال)?(?:قبض|مرتب|راتب)/u;
+
+/**
+ * يوم القبض/بداية الدورة من رسالة حرة («لا قبضت يوم ٢٦»، «المرتب بينزل يوم 27»، «عدّل بداية الدورة لـ27»).
+ * null لو الرسالة مش عن القبض أو مفيش يوم من ١ لـ٣١.
+ */
+export function parsePaydayCorrectionDay(text: string): number | null {
+  const t = westernDigits(String(text ?? ""));
+  if (!PAYDAY_WORD_RE.test(t)) return null;
+  const pick = (re: RegExp) => {
+    const m = t.match(re);
+    const n = m ? Number(m[1]) : NaN;
+    return Number.isInteger(n) && n >= 1 && n <= 31 ? n : null;
+  };
+  return pick(/يوم\s*(\d{1,2})(?!\d)/u) ?? pick(/(?:^|\s)(?:ل|لـ)\s*(\d{1,2})(?!\d)/u) ?? pick(/(?:^|\D)(\d{1,2})(?!\d)/u);
+}
+
+/**
+ * تلميح للموديل قبل الرسالة: النفي مش موافقة، وكلام القبض تصحيح لبداية الدورة (نفس مسار update_customer_profile.pay_day
+ * اللي بيظبط cycle_start_day) مش رد على كارت تسجيل معلّق. فاضي لو مفيش حاجة تتنبّه عليها.
+ */
+export function replyIntentHint(text: string): string {
+  const day = parsePaydayCorrectionDay(text);
+  const neg = startsWithNegation(text);
+  if (day === null && !neg) return "";
+  const lines = ["=== تنبيه قراية الرسالة ==="];
+  if (neg) lines.push("الرسالة بتبدأ بنفي: ده **رفض** لأي سؤال «أسجّل ولا لأ» أو كارت تسجيل معلّق. ماتسجّلش المصروف ده ولا تعرض كارت تأكيد ليه.");
+  if (day !== null) {
+    lines.push(
+      `العميل بيقول إن يوم القبض/بداية الدورة هو يوم ${day}. ده تصحيح لبداية الدورة: نفّذ update_customer_profile بـpay_day=${day} ` +
+      `(بيظبط بداية الدورة)، ورد بجملة قصيرة إن الدورة بقت من يوم ${day}.`,
+    );
+  }
+  lines.push("=== نهاية التنبيه ===\n");
+  return lines.join("\n");
 }
 
 // «أخدته» / «مخدتش» صريحة عن الجرعة — بتتقرا حتى لو الرسالة أطول شوية («خدت الدوا الحمدلله»).
@@ -1379,7 +1559,7 @@ export function flyerReply(
   }
   const shown = result.items.slice(0, 8).map((i) => `• ${i}`).join("\n");
   const more = result.items.length > 8 ? `\n… و${result.items.length - 8} كمان` : "";
-  return `📰 نشرة «${store}»: سجّلت ${result.put} عرض${result.until ? ` لحد ${result.until}` : " (من غير تاريخ ⇒ ٧ أيام)"}:\n${shown}${more}` +
+  return `نشرة «${store}»: سجّلت ${result.put} عرض${result.until ? ` لحد ${result.until}` : " (من غير تاريخ ⇒ ٧ أيام)"}:\n${shown}${more}` +
     (result.refused > 0 ? `\n(و${result.refused} اترفضوا)` : "") +
     "\n\nهتوصل العملاء اللي محتاجينها في تحية الصبح بصورة النشرة.";
 }
@@ -1470,7 +1650,7 @@ export function digestHeader(season: unknown, cards: number, codes: number, top 
   const name = text(season, 40) || "موسم العروض";
   const parts = [cards ? `${cards} ${cards === 1 ? "عرض" : "عروض"} ${top ? "من أقوى خصومات الموسم في بلدك" : "على حاجات بيتك"}` : "", codes ? `${codes} ${codes === 1 ? "كود" : "أكواد"} خصم لتطبيقاتك` : ""]
     .filter(Boolean);
-  return `🛍️ ${name}: لقيتلك ${parts.join(" و")}. الأسعار من مصادرها — ممكن العرض يخلص بسرعة في الموسم.`;
+  return `${name}: لقيتلك ${parts.join(" و")}. الأسعار من مصادرها — ممكن العرض يخلص بسرعة في الموسم.`;
 }
 
 /** نص الكارت: الصنف والمحل والسعر والتوفير وليه اخترته، كله من الحقائق بس. */
@@ -1484,7 +1664,7 @@ export function digestCaption(card: DigestCard): string {
   const why = card.why === "need" ? "من قايمتك أو قرّب يخلص عندك" : card.why === "want" ? "حاجة سألت عنها أو قلت إنك عايزها" : card.why === "season" ? "قبل الموسم، قبل ما الأسعار تعلى" : card.why === "favorite" ? "في محل بتشتري منه" : card.why === "fire" ? "عرض قوي على حاجة بتجيبوها" : card.why === "top" ? "من أقوى خصومات الموسم" : "";
   const until = typeof card.until === "string" && /^\d{4}-\d{2}-\d{2}$/.test(card.until) ? card.until : "";
   return [
-    `🏷️ ${item} — ${store}`,
+    `${item} — ${store}`,
     price !== null
       ? `${price}${currency ? ` ${currency}` : ""}${before !== null ? ` بدل ${before}` : ""}${saving !== null ? ` (−${saving}٪)` : ""}`
       : "",
@@ -1496,9 +1676,9 @@ export function digestCaption(card: DigestCard): string {
 /** زرار رابط الكارت: البوست أو الفيديو أو صفحة العرض. مفيش رابط = مفيش زرار. */
 export function digestButtons(card: DigestCard): InlineKeyboardButton[][] {
   const url = httpsUrl(card.url);
-  if (!url) return [];
+  if (!url || !isButtonSafeUrl(url)) return [];
   const kind = text(card.source, 20);
-  return [[{ text: DEAL_LINK_TEXT[kind] ?? "🔗 صفحة العرض", url }]];
+  return [[{ text: DEAL_LINK_TEXT[kind] ?? "صفحة العرض", url }]];
 }
 
 /** الصورة: غلاف فيديو يوتيوب بالـid بس (نفس dealPhotoUrl)، وأي حاجة تانية = من غير صورة. */
@@ -1520,9 +1700,9 @@ export function digestCodesMessage(codes: DigestCode[]): { text: string; rows: I
     if (!off) continue;
     const min = amount(c.min_order);
     const until = typeof c.valid_until === "string" ? c.valid_until.slice(0, 10) : "";
-    lines.push(`🎟️ ${store}: ${code} — خصم ${off}${min !== null ? ` على طلب ${min} أو أكتر` : ""}${/^\d{4}-\d{2}-\d{2}$/.test(until) ? ` لحد ${until}` : ""}`);
+    lines.push(`${store}: ${code} — خصم ${off}${min !== null ? ` على طلب ${min} أو أكتر` : ""}${/^\d{4}-\d{2}-\d{2}$/.test(until) ? ` لحد ${until}` : ""}`);
     const url = httpsUrl(c.source_url);
-    if (url) rows.push([{ text: `${c.source_kind === "youtube" ? "▶️" : "📸"} مصدر كود ${store}`.slice(0, 60), url }]);
+    if (url && isButtonSafeUrl(url)) rows.push([{ text: `مصدر كود ${store}`.slice(0, 60), url }]);
   }
   if (!lines.length) return null;
   return { text: `أكواد خصم من صفحات تطبيقاتك (اكتبها زي ما هي — ممكن تكون خلصت):\n${lines.join("\n")}`, rows, count: lines.length };

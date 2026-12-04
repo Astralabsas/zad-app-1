@@ -3,11 +3,9 @@
 /// The rewarded-ad button lived only in the attempts sheet behind the small
 /// chip, in a locked chat and on the paywall — nothing on home said where to
 /// get an attempt back. This card shows when the balance is low or empty,
-/// with the same [WatchAdButton] (three ads = one attempt) and the plans.
-/// [WatchAdButton] hides itself for subscribers, kids and where ads are off.
+/// with [AdOrPremiumActions]: the rewarded ad and the plans.
+/// The ad hides itself for subscribers, kids and where ads are off.
 library;
-
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,9 +13,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
-import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 
 /// The card.
 class OutOfAttemptsCard extends ConsumerWidget {
@@ -55,13 +52,7 @@ class OutOfAttemptsCard extends ConsumerWidget {
                 style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
               ),
               const SizedBox(height: ZadSpacing.md),
-              const WatchAdButton(),
-              TextButton(
-                style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                onPressed: () =>
-                    unawaited(ZadScreens.showPaywallScreen(context)),
-                child: Text(l.outOfAttemptsPlans),
-              ),
+              AdOrPremiumActions(paidLabel: l.outOfAttemptsPlans),
             ],
           ),
         ),

@@ -22,6 +22,7 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
@@ -32,6 +33,8 @@ import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
@@ -45,6 +48,8 @@ class _FakeAgent implements AgentRemote {
   List<AgentHistoryEntry>? sentHistory;
   String? sentMessage;
   bool? sentVoiceMode;
+  final sentRequestIds = <String?>[];
+  final sentConfirmWrites = <bool>[];
 
   /// How many turns have been opened.
   int turns = 0;
@@ -61,7 +66,11 @@ class _FakeAgent implements AgentRemote {
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode = false,
+    String? requestId,
+    bool confirmWrites = false,
   }) {
+    sentRequestIds.add(requestId);
+    sentConfirmWrites.add(confirmWrites);
     turns++;
     sentMessage = message;
     sentHistory = history;
@@ -77,6 +86,15 @@ class _FakeAgent implements AgentRemote {
     confirms++;
     if (confirmFailsWith case final e?) throw e;
     return confirmation;
+  }
+
+  bool undoAnswer = true;
+  final undone = <String>[];
+
+  @override
+  Future<bool> undo(String actionId) async {
+    undone.add(actionId);
+    return undoAnswer;
   }
 }
 
@@ -182,7 +200,7 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  ProviderContainer containerWith({bool kids = false}) {
+  ProviderContainer containerWith({bool kids = false, bool ads = true}) {
     late TransactionsRepository txns;
     final outbox = Outbox(
       box: outboxBox,
@@ -221,6 +239,7 @@ void main() {
         voicePlayerProvider.overrideWithValue(_SilentPlayer()),
         voiceInputControllerProvider.overrideWith(_Mic.new),
         kidsModeActiveProvider.overrideWithValue(kids),
+        adsAllowedProvider.overrideWithValue(ads),
         chatRepositoryProvider.overrideWithValue(
           ChatRepository(box: chat, newId: () => 'm${ids++}'),
         ),
@@ -453,6 +472,57 @@ void main() {
   });
 
   group('receiving a reply', () {
+    test(
+      'checking shows, a chunk clears it, stream_reset clears the text',
+      () async {
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(chatControllerProvider.notifier);
+
+        final pending = controller.send('سجل ٥٠ جنيه');
+        await until(() => agent.live?.isClosed == false);
+
+        agent.live!.add(const AgentChecking());
+        await until(() => container.read(chatControllerProvider).checking);
+
+        agent.live!.add(const AgentChunk('فكّرتك'));
+        await until(() => !container.read(chatControllerProvider).checking);
+        expect(
+          container.read(chatControllerProvider).messages.last.text,
+          'فكّرتك',
+        );
+
+        agent.live!.add(const AgentReset());
+        await until(
+          () =>
+              container.read(chatControllerProvider).messages.last.text.isEmpty,
+        );
+
+        agent.live!.add(const AgentChunk('سجلتها'));
+        await until(
+          () => container
+              .read(chatControllerProvider)
+              .messages
+              .last
+              .text
+              .isNotEmpty,
+        );
+        expect(
+          container.read(chatControllerProvider).messages.last.text,
+          'سجلتها',
+        );
+
+        agent.live!.add(done(reply: 'سجلتها'));
+        await agent.live!.close();
+        await pending;
+        expect(container.read(chatControllerProvider).checking, isFalse);
+        expect(
+          container.read(chatControllerProvider).messages.last.text,
+          'سجلتها',
+        );
+      },
+    );
+
     test('chunks accumulate into the bubble', () async {
       final container = containerWith();
       addTearDown(container.dispose);
@@ -619,6 +689,139 @@ void main() {
       expect(view.messages.first.status, ChatStatus.done);
       // One question, not two.
       expect(view.messages.where((m) => m.isUser), hasLength(1));
+      // The same request id both times, so the server charges it once.
+      expect(agent.sentRequestIds, <String>[failedId, failedId]);
+      // The retry may follow a write: the server proposes instead.
+      expect(agent.sentConfirmWrites, <bool>[false, true]);
+    });
+  });
+
+  group('the daily free cap: an ad pays for the same question', () {
+    const capped = AgentTurn(
+      reply: 'خلصت رسايل النهارده',
+      lock: AgentLock(reason: AgentLock.needsAdCredit),
+    );
+    const instant = <Duration>[Duration.zero, Duration.zero];
+    Future<void> noWait(Duration _) async {}
+
+    Future<void> answer(AgentTurn turn) async {
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(AgentDone(turn));
+      await agent.live!.close();
+    }
+
+    test('the lock is kept on the reply', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      expect(
+        container.read(chatControllerProvider).messages.last.lock?.isDailyCap,
+        isTrue,
+      );
+    });
+
+    test('not offered where ads are not allowed', () async {
+      final container = containerWith(ads: false);
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      final reply = container.read(chatControllerProvider).messages.last;
+      expect(reply.lock, isNull);
+      expect(reply.text, 'خلصت رسايل النهارده');
+    });
+
+    test('after the ad the question goes again, not retyped', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      final lockedId = container.read(chatControllerProvider).messages.last.id;
+
+      final resent = controller.resendAfterAd(
+        lockedId,
+        delays: instant,
+        wait: noWait,
+      );
+      await until(() => agent.turns == 2);
+      await answer(const AgentTurn(reply: 'أهلاً'));
+      await resent;
+
+      expect(agent.sentMessage, 'سؤال');
+      final messages = container.read(chatControllerProvider).messages;
+      // One question and its real answer; the locked pair is gone.
+      expect(messages.map((m) => m.text), <String>['سؤال', 'أهلاً']);
+      expect(messages.last.lock, isNull);
+    });
+
+    test(
+      'a refused turn raises the ad sheet once; its resend does not',
+      () async {
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final raised = <OutOfAttempts>[];
+        container.listen(outOfAttemptsSignalProvider, (_, next) {
+          if (next != null) raised.add(next);
+        });
+        final controller = container.read(chatControllerProvider.notifier);
+        final sent = controller.send('سؤال');
+        await answer(capped);
+        await sent;
+        expect(raised.single.kind, AdKind.chat);
+        expect(agent.turns, 1);
+
+        // The reward granted: the same question once, and even refused again it
+        // asks for no second sheet and sends nothing more.
+        final resent = raised.single.resend();
+        await until(() => agent.turns == 2);
+        await answer(capped);
+        await resent;
+        expect(agent.sentMessage, 'سؤال');
+        expect(agent.turns, 2);
+        expect(raised, hasLength(1));
+      },
+    );
+
+    test('where ads are not allowed no sheet is raised', () async {
+      final container = containerWith(ads: false);
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      expect(container.read(outOfAttemptsSignalProvider), isNull);
+    });
+
+    test('the reward not there yet: asks once more, then stops', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+      final sent = controller.send('سؤال');
+      await answer(capped);
+      await sent;
+      final lockedId = container.read(chatControllerProvider).messages.last.id;
+
+      final resent = controller.resendAfterAd(
+        lockedId,
+        delays: instant,
+        wait: noWait,
+      );
+      await until(() => agent.turns == 2);
+      await answer(capped);
+      await until(() => agent.turns == 3);
+      await answer(capped);
+      await resent;
+
+      expect(agent.turns, 3);
+      final messages = container.read(chatControllerProvider).messages;
+      expect(messages, hasLength(2));
+      expect(messages.last.lock?.isDailyCap, isTrue);
     });
   });
 
@@ -762,6 +965,53 @@ void main() {
       final after = container.read(chatControllerProvider).messages.last;
       expect(after.proposals, isEmpty);
       expect(after.executed.single.ok, isFalse);
+    });
+  });
+
+  group('undo', () {
+    const wrote = AgentExecuted(
+      tool: 'log_transaction',
+      summary: 'اتسجلت',
+      undoId: 'action-1',
+    );
+
+    Future<ChatMessage> turn(ProviderContainer c) async {
+      final pending = c
+          .read(chatControllerProvider.notifier)
+          .send('صرفت ٥٠ قهوة');
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(done(executed: const <AgentExecuted>[wrote]));
+      await agent.live!.close();
+      await pending;
+      return c.read(chatControllerProvider).messages.last;
+    }
+
+    test('the receipt is marked only once the server took it back', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final message = await turn(container);
+      final controller = container.read(chatControllerProvider.notifier);
+
+      agent.undoAnswer = false;
+      expect(await controller.undo(message.id, wrote), isFalse);
+      var after = container.read(chatControllerProvider).messages.last;
+      expect(after.executed.single.undone, isFalse);
+
+      agent.undoAnswer = true;
+      expect(await controller.undo(message.id, wrote), isTrue);
+      after = container.read(chatControllerProvider).messages.last;
+      expect(after.executed.single.undone, isTrue);
+      expect(agent.undone, <String>['action-1', 'action-1']);
+    });
+
+    test('the server id and the undone mark survive the cache', () {
+      final read = AgentExecuted.fromJson(<String, dynamic>{
+        'tool': 'log_transaction',
+        'summary': 'x',
+        'undo_id': 'action-1',
+      })!;
+      expect(read.undoId, 'action-1');
+      expect(AgentExecuted.fromJson(read.asUndone().toJson())!.undone, isTrue);
     });
   });
 }

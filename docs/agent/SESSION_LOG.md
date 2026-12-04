@@ -21,6 +21,11 @@ related:
 > بأرقامه، ردود المالك، اللي فاضل، والفخاخ اللي اتدفع تمنها. طلب المالك ١١/١١: «عشان ماتنساش اللي
 > اتعمل كل سيشن وتعرف كل حاجة في المشروع اتعملت ولا لأ». الأحدث تحت.
 
+## ٢٠٢٦-١١-٣٠ — E23 تسريع الذكاء، على `feat/e23-ai-speed`
+
+- `zad-brain`: أول نداء في لفة فيها تلميح أداة بيتحبس (`streamGate.ts`) ويطلع فريم `{status:"checking"}`؛ إعادة الأدوات بتتبث، ولو نص اتبث واتبدّل بيطلع `{reset:true}` (`stream_reset`). Groq مابيبثش.
+- Flutter: `AgentChecking`/`AgentReset` في `agent_remote` و`ChatController._run`، نص `chatChecking` «جاري التحقق…». التست اتكتب ومااتشغلش (مفيش flutter هنا): `deno check` و`deno test` اتشغلوا، والـDart على الـCI.
+
 ## ٢٠٢٦-١١-١٣ (آخر الليل) — قرار الحارس #١، و١٠.٧ شريحة ١ على `feat/10-7-bot-friend`
 
 - **اندمج:** #533. **قرار المالك:** الترشيح #١ (سكّت `pet_call`) اتوافق عليه على الحي (`approved` ١٥:١٤ UTC). **واتلقى:** الموافقة مابتوصلش للنداء — `zad_enqueue_pet_calls` كرون لوحده مابيسألش الحارس ⇒ PR #534 (`20261113090000_pet_calls_honor_pause.sql` + تست بيقع على القديم).
@@ -825,3 +830,369 @@ Added `zad_flutter/lib/features/notification_reads` (repository interface + Supa
 - **اتحدّث:** `ZAD_OR_PLAN.md`: ٢٦ مربع اتعلّم `[x]` مع رقم الـPR، وملاحظة تقفيل في آخره. معنى `[x]` على الوحدات الصرفة «اندمجت»، مش «شغالة في الإنتاج».
 - **مؤجل لـv2 بعد الإطلاق:** الربط المجمّع للوحدات الصرفة، وم٤.٥ تقسيم `zad-brain/index.ts` (١٢٬١٢٦ سطر). المحاولة الأولى (نقل `CHAT_TOOLS` لـ`chatTools.ts`) في git stash باسم «wip: m4.5 chatTools split»: `deno check` عدّى EXIT=0، لكن الاختبارات الكاملة ماخلصتش (اتوقفت)، ومفيش كومِت ولا PR.
 - **لسه مفتوح:** ج١.٣ وج١.٥ وج٢.٢ (إيد المالك)، وم١.٤، وم٤.١، وم٤.٣. الدوكس بس اتغيّرت في الكومِت ده، ومفيش اختبار اتشغّل عليه.
+
+## ٢٠٢٦-١١-٢٧ — م٨.٢/م٨.٥ توصيل الـbandit (آمن، مقفول) على `feat/m8-bandit-wiring`
+- **اتعمل:** `20261127100000_bandit_state.sql` (`zad_bandit_state`، RLS، service_role بس) + `zad-brain/banditWiring.ts` (store وchooseTone) + خامس باراميتر `tone` في `proactiveTitle` + استدعاء في `proactiveTitleFor` خلف `ZAD_BANDIT_TONE`. الحارة الحرجة (دوا، فلوس، أمان، عادات وأهداف) والطفل وأقل من ١٨ وفشل القراية = القالب الأساسي. مفيش كاش للنبرة.
+- **اتقاس:** تست SQL على zadpg EXIT=0، وبدون الميجريشن EXIT=3. `deno check` EXIT=0، و`deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٣٤٢ نجحوا). mutation: شيل الحارة الحرجة والقاصر بيوقّع تستين.
+- **فاضل:** `APPROVED_VARIANTS` فاضية (محتاجة صياغات من المالك، من غيرها مفيش اختيار)؛ مفيش تغذية مكافأة (مفيش إشارة فتح/رد للإشعار ينفع تتربط من غير تخمين، و`store.record` جاهزة ومش مستخدمة)؛ التوقيت مش متغطي؛ م٨.٢/م٨.٥ مش متعلّمين.
+- **فخاخ:** الرسالة الاستباقية للحساب، فالفرد = صف «أنا». ومايجريشن الحي بتتنشر من الـCI بس عند الدمج.
+
+## ٢٠٢٦-١١-٢٧ — م٧.١٢ (اتقفل) وم٧.٩ (جزئي)
+- **اتعمل:** م٧.١٢: `_shared/or/healthInferenceGuard.ts` بيشيل جمل استنتاج المرض/الحمل والتشخيص غير المعلنة (عربي وإنجليزي)، والمعلن = كلام العميل. موصّل في رد الشات وفي `pushToDevice`/`pushToTelegram`. م٧.٩: `crossMemberLeak` موصّل كحارس على تنبيهات ولي الأمر عن فرد (`family_dose_missed` ونطاقات الأولاد) عبر `memberLeaks` في `voiceMoments.ts`.
+- **اتقاس:** `deno check` EXIT=0، و`deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٣٣٩ نجحوا). mutation: تعطيل الحارسين بيوقّع التستات. مفيش تشغيل على الحي.
+- **فاضل:** م٧.٩ مفتوح: حارس عام على كل مُرسِل لفرد (قرار تصميم: تعليم `sourceMemberIds`)، وعزل سؤال الفرد عن لقطة رب الأسرة، وإيقاف المشاركة في الواجهة. م٧.١٢: المعلن من `conditions` «صحتي» مش موصّل.
+- **فخاخ:** كلمة «سكر» منتج مش مرض، فالحارس بيفحص أسماء حالات دقيقة (سكري، مرض السكر…) مع صياغة استنتاج في نفس الجملة.
+
+## ٢٠٢٦-١١-٢٧ — م٤.٣ نطاق أضيق لكل تخصص (جزئي، المربع مفتوح)
+- **اتعمل:** `scopeToolsForSpecialist` بياخد الرسالة، وتحت `ZAD_ONDEMAND_PROMPT=1` (مقفول) أدوات التعديل والمسح النادرة لكل تخصص بتتحمّل بفعل تعديل أو نية بس. المقفول = نفس القايمة (تست على الـ٢٠٠ حالة).
+- **اتقاس:** eval حتمي: الأداة المتوقعة (`proposes` و`executes`، ٥٧ حالة) معروضة بـschema وقاعدتها موجودة. توكن (حروف/٣٫٥، من غير snapshot): p50 ٧٦٩٣ ← ٦٩٠٦، p90 ٩٦٧٨ ← ٨٠١٨.
+- **فاضل:** مش تحت ٣٠٠٠ (أدوات ~٣٢٠٠ + قواعد ~٢٧٠٠ + SOUL ~١٠٠٠). محتاج إعادة صياغة قواعد الفلوس وSOUL، وليلة eval حية بالفلاج قبل ما يتفتح.
+- **فخاخ:** `index.ts` بيعمل `Deno.serve` عند الاستيراد، فأي سكربت قياس بيستورده بيحجز البورت ٨٠٠٠ (AddrInUse في التستات التانية). والتعليق ماينفعش يحتوي `*/` (مثلاً `update_*/delete_*`).
+
+## ٢٠٢٦-١١-٢٧ — م٥.٢ جدول الفرد (جزئي) على `feat/close-m5-2-m7-8`
+- **اتعمل:** `_shared/or/memberBusy.ts` + تست (٣ تستات، منهم واحد بيغذي `bestGatherings`). دالة صافية، مفيش سلوك إنتاج اتغيّر.
+- **اتقاس:** `deno test` للملفين EXIT=0 (٩ نجحوا مع م٧.٨). مفيش تشغيل على الحي.
+- **فاضل:** توصيلها بقراية `appointments` لكل فرد في `plan_gathering_time`. م٥.٢ مفتوح.
+
+## ٢٠٢٦-١١-٢٧ — م٧.٨ هدف الفرد (جزئي)
+- **اتعمل:** `_shared/or/memberGoal.ts` + تست (٦ تستات: وقف/ماشي/اتحقق، المدّ، سقف ٨ أسابيع). دوال صافية، مفيش ميجريشن ولا سلوك إنتاج.
+- **اتقاس:** `deno test -A zad-brain/ _shared/` EXIT=0 (٢٣٤٨ نجحوا؛ أول تشغيل وقع EXIT=1 على `AddrInUse` في `areaTrends_test` من منفذ مشغول بعملية تانية، وبعد كده نجح).
+- **فاضل:** التوصيل بـ`agent_goals` وكتابة التعديل بنية goal بموافقة الفرد، وأمثلة البنت والأخ. م٧.٨ مفتوح.
+
+## ٢٠٢٦-١١-٢٧ — م٥.٢ توصيل المواعيد بـ`plan_gathering_time` على `feat/wire-m5-2-m7-8`
+- **اتعمل:** `gatheringTool.ts`: `weekStartIso` و`appointmentsBusy` و`mergeBusy`؛ والأداة في `index.ts` بتقرا `zad_appointments` (user_id بتاع العميل، upcoming، ٩ أيام) وتدمجها مع المشغول من كلامه. فشل القراية = كلام العميل بس. نص الرد بيقول مصدر المشغول. مفيش ميجريشن.
+- **اتقاس:** `gatheringTool_test` ١٢ نجحوا (٢ جداد).
+- **فاضل:** أفراد البيت اللي ليهم حسابات (محتاج نطاق مشاركة `appointments` وموافقة الفرد). مواعيد من غير وقت نهاية = ساعة. م٥.٢ مفتوح.
+
+## ٢٠٢٦-١١-٢٧ — م٧.٨ توصيل الهدف بـagent_goals (مقفول)
+- **اتعمل:** `zad-brain/memberGoalWiring.ts` + تست (٣): `weeklyProgress` من `zad_events` (`payload.row_id`/`amount`)، و`memberGoalView` فوق `goalStatus`/`adjustStalledGoal`. في اللقطة `life_goals[].weekly` و`proposal` خلف `ZAD_MEMBER_GOALS` (مقفول افتراضياً). مفيش كتابة ولا ميجريشن؛ التعديل اقتراح والتنفيذ بعد الموافقة عبر `set_life_goal` -> `goal.set`.
+- **فاضل:** أهداف العدّ، واجهة الموافقة، أمثلة البنت والأخ، فتح الفلاج بعد قياس. م٧.٨ مفتوح.
+- **فخ (م٧.٨):** `zad_events` (ميجريشن `20261121160000`) كان ناقص من `_schema/schema.json`، فعقد السكيما وقف الـCI أول ما الكود قرا منه. اتضاف (٢٧/١١).
+
+## ٢٠٢٦-١١-٢٧ — م٧.٩ قرار الخصوصية داخل البيت (مقفول بالقرار)
+- **قال المالك:** كل فرد يشوف مصروفاته وأهدافه الخاصة بالتفصيل، وباقي أفراد البيت يشوفوا الإجمالي العام للميزانية فقط بدون كشف تفاصيل بنود الفرد التاني إلا لو عمل مشاركة صريحة.
+- **اتعمل:** تسجيل القرار في `ZAD_OR_PLAN.md` (م٧.٩ `[x]`). مفيش تغيير كود.
+- **فاضل (تنفيذ مش قرار):** حارس عام على كل مُرسِل لفرد (تعليم `sourceMemberIds`)، وعزل سؤال الفرد عن لقطة رب الأسرة، وزرار إيقاف المشاركة في الواجهة.
+
+## ٢٧/١١ v2-3 بيرسونا العيلة
+- **اتعمل:** `familyPersona.ts` + تست، موصّل في بناء البرومبت (الموديلين) واللقطة، خلف `ZAD_FAMILY_PERSONA` (مقفول). مفيش مايجريشن.
+- **فاضل:** لقطة أهداف/مصروف الفرد نفسه من `zad_events` لو اتطلبت، وقياس الأثر قبل فتح الفلاج.
+
+## ٢٧/١١ v2-2 منبّه أندرويد حقيقي
+- **اتعمل:** `nativeAlarm.ts` + تست، وأداة `set_native_alarm` خلف `ZAD_NATIVE_ALARM` (مقفول): FCM data-only `{action:SET_NATIVE_ALARM,hour,minute,label,days}`، مُرسِل قابل للحقن. مفيش جهاز/FCM مش متظبط/فشل الإرسال = `fallback_to_inapp_reminder` + تعليمة تذكير جوه التطبيق. نجاح = `sent` (اتبعت، مش مضمون اتظبط). `push.ts` صدّر `getAccessToken` و`parseServiceAccount` و`FCM_V1_ENDPOINT` بس. مفيش مايجريشن.
+- **فاضل:** مستقبِل SET_ALARM Intent في Flutter (`ZadFirebaseMessagingService`)؛ من غيره الفلاج يفضل مقفول. الأيام ISO (١=الاتنين … ٧=الأحد) والمستقبِل لازم يحوّلها لـCalendar.
+- **فخ:** الأداة بتتضاف لـ`CHAT_TOOLS` وقت تحميل الموديول حسب الفلاج، فتغيير الـsecret محتاج ريستارت للفانكشن (النشر بيعمله).
+
+## ٢٧/١١ v2 تنبيه الجو الاستباقي
+- **اتعمل:** `zad-brain/weatherDrift.ts` + `weatherDrift_test.ts`، متنده من أول `processDueAgentTasks` خلف `ZAD_WEATHER_ALERTS` (مقفول = صفر قراية وصفر شبكة). لكل عميل لوكيشنه حديث في `zad_users.last_lat/last_lon/last_location_at` (مش `profiles`، وبنفس `loadHomePoint`: أقدم من ٣٠ يوم أو مسافر = تخطّي) بنسأل Open-Meteo بالساعة للـ٣ ساعات الجاية: مطر > ٤٠٪، أو حر ≥ `HEAT_C` (٤٠)، أو برد ≤ `COLD_C` (٥). التنبيه بيتسجل لحظة `weather_alert` في `zad_voice_moments` (قالب ثابت مكتوب، من غير موديل) والمعالج الموجود هو اللي بيحترم ساعات الهدوء وسقف اليوم (م٥.١) والحساب الساكت والقناة. مفيش جدول ولا مايجريشن جديد؛ `oneDoor_test` مش متأثر (الجدول مش من الـ١٦).
+- **منع التكرار:** نفس النوع (rain/heat/cold) مايتسجلش تاني خلال ٦ ساعات (قراية آخر صفوف `weather_alert`)، و`dedupe_key = weather_alert:<kind>:<نافذة ٦ ساعات>` unique مع `user_id` بيمنع سباق لفتين. الأطفال وساعات هدوء العميل بتتخطى قبل أي نداء شبكة.
+- **اتعمل برضه:** نداء Open-Meteo خفيف مستقل (`hourly=temperature_2m,precipitation_probability&forecast_hours=4`) بنفس `weatherSource` والمهلة؛ مش بنغيّر `forecastUrl` لأن ده كان هيغيّر طلب وكاش الجميع حتى والفلاج مقفول. حد أقصى ٢٥ عميل في اللفة، وميمو ٣٠ دقيقة للمكان جوه الـisolate.
+- **موجود قبل كده:** لحظة `rain_soon` (٥٠٪، ٤ ساعات، مرة في اليوم، كرون SQL `zad_enqueue_rain_soon`) لسه شغالة زي ما هي، والمسارين مش بيتنسّقوا مع بعض (ممكن عميل ياخد الاتنين في اليوم لو المطر عدّى الحدين).
+- **فاضل / فخ:** العتبات وسقف العملاء محتاجين قياس على الإنتاج قبل فتح الفلاج؛ اللحظة بتتحسب وقت الفحص ولو المعالج اتأخر ممكن تتبعت بعد الساعات الـ٣.
+
+## ٢٠٢٦-١١-٢٧: م٨.٢/م٨.٥ تغذية مكافأة الـbandit (`feat/m8-bandit-reward`)
+
+- **الإشارات اللي لقيناها:** `app_notifications.is_read` بس (الواجهة بتحدّثها بلمسة الإشعار أو «قراية الكل» عبر `notifications_remote.dart`). مفيش فتح/رد لتليجرام أو FCM، و`zad_voice_moments` بتسجل `status/delivery` من غير رد.
+- **اتعمل:** `zad_bandit_shown` (RLS، revoke، service_role select بس) + `zad_bandit_note_shown` + `zad_bandit_settle_read` (ميجريشن `20261127110000`، أسطر LIST في `edge-functions.yml`، تست `bandit_reward_test.sql`). `proactiveTitleFor` بيطلّع القالب المختار، والمُرسِل بيسجله مع id الإشعار، وأول `processDueAgentTasks` بيدّي +١ نجاح لو الإشعار اتقرا. كله خلف `ZAD_BANDIT_TONE`، ومع `APPROVED_VARIANTS` الفاضية مفيش حاجة بتتسجل.
+- **اتقاس:** سلسلة SQL على postgres:17 (كل شيء طلع `all checks passed`)، وmutation: من غير الميجريشن التست بيقع، ومع شرط `is_read` مكسور بيقع. `deno check` EXIT 0، و`deno test -A zad-brain/ _shared/ _schema/` ٢٤٠٧ نجح ٠ فشل.
+- **فاضل / فخاخ:** مفيش إشارة فشل (قرار المالك: متجاهَل = مفيش تحديث) فالـposterior مكافآت بس وبيتحيّز للقالب الأكتر عرضاً. «قراية الكل» بتتحسب فتح. حساب فيه أكتر من فرد مابيتسجلش. العمر المجهول (من غير `birth_year`) بيتعامل كبالغ زي مسار الاختيار. السجلات المفتوحة أقدم من ٧ أيام مابتتحسبش.
+## ٢٧/١١ م٧.٨ أهداف الأفراد (٢): العدّ والتعديل بموافقة والأمثلة
+- **أهداف العدّ:** `memberGoalView` بقى بيقبل `progress_kind = tasks` بتقدمها من `agent_tasks` المنجزة (`taskEventsFor`، وقت الإنجاز = `updated_at` لأن مفيش `completed_at`) وبنفس `goalStatus`/`adjustStalledGoal`. بيتقرا في اللقطة خلف `ZAD_MEMBER_GOALS` بس.
+- **التعديل بموافقة:** أداة `apply_goal_adjustment` (`memberGoalApply.ts`) **مش في القايمة إلا لو الفلاج مفتوح**. بتنفّذ بس لو رسالة العميل في نفس اللفة موافقة صريحة (`isExplicitApproval`: كلمة موافقة، من غير نفي، ≤ ٨ كلمات؛ `ctx.said`)، السيرفر بيعيد حساب الوقف والميعاد الجديد (مش الموديل)، والكتابة `goal.set` من `zad_commit_intent` بالمقياس والرقم المستهدف زي ما هم. محجوبة عن الطفل (`CHILD_BLOCKED_TOOLS`) وفي `MUTATING_TOOLS`. التست: `memberGoalApply_test.ts` (مقفول = رفض، من غير موافقة = رفض، موافقة = نية واحدة وصفر كتابة مباشرة) و`memberGoalCount_test.ts`.
+- **الأمثلة (دوال صافية بس):** `_shared/or/memberGoalExamples.ts`: بروتين من المخزن (`proteinFromPantry`)، نفاد المكمّل (`supplementRunout`)، جلسات الجيم من المواعيد (`gymSessionsInWindow`)، ومشتريات البنت في حدود مصروفها بذوقها (`tasteScore` وَ`pickWithinAllowance`)، وفلتر الخصوصية `ownedOrShared`. **مش موصّلة** بالأدوات ولا اللقطة.
+- **فاضل:** قيم البروتين للأصناف (مفيش عمود تغذية في `zad_inventory`)، تصنيف «جيم» للموعد (دلوقتي regex على العنوان)، مصروف/بدل الفرد منفصل لميزانية البنت (مفيش جدول)، توصيل الأمثلة بأدوات القراية، موافقة من الواجهة (الموافقة دلوقتي من نص الرسالة، مش زرار)، تشغيل الفلاج وقياسه.
+- **فخ:** الموافقة مبنية على رسالة اللفة الحالية بس؛ لو العميل قال «أيوه» على سؤال تاني والهدف واقف فعلاً، التنفيذ ممكن (محدود بالهدف اللي اسمه بالظبط، وتخفيف مش حذف).
+
+## ٢٧/١١ — م٧.٨ تشديد الموافقة (فرع `feat/m7-8-bound-approval`، من غير PR/دمج)
+
+- **اتعمل:** «أيوه» لوحدها مابتنفّذش مدّ الهدف. جدول `zad_goal_offers` + `zad_goal_offer_record/consume/release` (security definer، service_role بس، RLS، الطفل برا). اللقطة (`index.ts`) بتسجل العرض قبل ما `life_goals[].proposal` يظهر (فشل التسجيل أو الطفل = من غير اقتراح). `apply_goal_adjustment` بـ`goal_id` إلزامي: موافقة صريحة + عرض مفتوح غير منتهي وغير مستهلك ومش جديد في نفس اللفة (`freshOffers` في الذاكرة بتتكتب فوق مع كل لقطة) ← `goal.set` من الباب بميعاد العرض. الرفض نصوص ثابتة في `memberGoalApply.ts` (مش `REASONS`)، مفيش تكرار مفاتيح.
+- **اتقاس:** `deno check` EXIT=0، `deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٤٢٦ ناجح)، `oneDoor_test` ناجح، `goal_offers_test.sql` على بوستجرس مؤقت (اتشال) «all checks passed». الميجريشن اتضافت لسلسلة LIST في `edge-functions.yml`.
+- **فاضل:** «اتعرض فعلاً» = اللقطة اتبنت، مش إن الرد وصل (مفيش إثبات من رد الموديل). فلاج `ZAD_MEMBER_GOALS` لسه مقفول ومش مقاس.
+- **فخ:** الميجريشن بتتنشر مع الدمج في `main`؛ الجدول مفيش حاجة بتكتب فيه غير الدوال التلاتة.
+
+## ٢٠٢٦-١١-٢٧: م٨ قاعدة الفشل للـbandit (`feat/m8-bandit-failure`)
+- **اتعمل:** ميجريشن `20261127120000_bandit_failure.sql`: عمود `outcome` (reward/failure، الصفوف القديمة المقفولة اتعلّمت reward)، و`zad_bandit_settle_failure` (security definer، service_role بس) بتفشّل الإشعار لو عمره +٢٤ ساعة وغير مقروء ومااتحسبش، وبتقفله. `zad_bandit_settle_read` اتحدّثت عشان تعلّم `outcome='reward'`. `settleIgnoredNotifications` في `banditReward.ts` بيتنده بعد كنس المكافأة في `processDueAgentTasks` خلف `ZAD_BANDIT_TONE`.
+- **اتقاس:** سلسلة SQL على postgres:17 (`bandit_failure_test.sql` وbandit_reward_test بعد الميجريشن الجديدة نجحوا)؛ mutation: شيل شرط العمر يوقع التست، وشيل شرط `is_read` يوقعه، ومن غير الميجريشن يوقع. `deno check` EXIT 0 و`deno test -A zad-brain/ _shared/ _schema/` EXIT 0 (فيها oneDoor_test).
+- **فاضل / فخاخ:** الفلاج مقفول و`APPROVED_VARIANTS` فاضية. الصفوف أقدم من ٧ أيام مابتتحسبش. «قراية الكل» بتتحسب فتح (مكافأة كاذبة). إشعار اتمسح = مفيش فشل ولا مكافأة.
+
+## ٢٠٢٦-١١-٢٧: خطة زاد v2 — العقل العائلي (`docs/family-plan`)
+
+- **اتعمل:** `docs/agent/ZAD_FAMILY_PLAN.md` بقت الخطة الشغالة (شرايح P0…P4 بحالات، قرارات المالك، المرفوض، حقائق مقاسة بالـgrep، فريق التنفيذ). CLAUDE.md وAGENTS_CONTEXT بيشاوروا عليها. الدوك المرئي: https://claude.ai/artifact/FpvL9vVYFGmvmADHUTfWBW
+- **اتقاس:** grep بس على الريبو، مفيش قراية من الحي. مفيش كود اتغير.
+- **المالك قال:** القرارات في قسم «قرارات المالك» في الخطة، وإذن دائم بـ٢ Haiku + ١ Sonnet لتنفيذها.
+- **فاضل:** P0.0 خطوة المالك (`ZAD_WEATHER_ALERTS=1`، `app-ads.txt`، 1.1.3+16)، وبعدها P0.1.
+- **فخاخ:** `ZAD_V2_MASTER_PLAN.md` و`ZAD_SUPER_AGENT.md` ملفات قديمة متلغية، مش الخطة دي. الأرقام في «حقائق مقاسة» من grep بالاسم، يعني تقريبية.
+
+## ٢٠٢٦-١١-٢٧ — المرحلة ٠: P0.1/P0.2/P0.4/P0.5 اتقفلوا، P0.6 اتقاس (خط الأساس)
+
+- **اتغيّر:** P0.1 الـRewarded بيتحمّل قبل الضغط (`fc1a44c8`)، P0.2 تست `_schema/from_tables_test.ts` (الجدول `zad_waste_log` راجع من ٢٠٢٦٠٩١٣ والقراية سليمة)، P0.4 `--obfuscate` في `build-debug-apk.yml`، P0.5 جرد ٤٧ ميزة في `UI_OVERHAUL_STATUS.md`.
+- **P0.6 — خط الأساس، SELECT مجمّع بس على الإنتاج ٢٠٢٦-١١-٢٧** (`zad_forecasts`، الصفوف اللي `settled_at` فيها قيمة و`recorded > 0`):
+
+| النوع | كل التوقعات | اتقفلت | اتحسبت في الدقة | MAE | MAPE | متوسط الفعلي |
+|---|---|---|---|---|---|---|
+| `weekly_spend` | ٢٢ | ١٧ | ٣ | ١٧٤٧٫٠٨ | ٨٣٫٣٪ | ٢٢٦٢٫٠٠ |
+| `runs_out` | ١٠٠ | ٨٢ | ٧ | ٠٫٤٧ | ٣٨٫٨٪ | ٢٫١٣ |
+
+- **القراية:** العينة صغيرة (٣ و٧ بس اتحسبوا؛ الباقي `recorded = 0` اتشال من الدقة بقاعدة الدفتر). `weekly_spend` خطؤه كبير (MAPE ٨٣٪) فمايتعرضش كرقم واثق. `runs_out` أقرب (MAPE ٣٩٪). أي تحسين بيتقاس على الأرقام دي.
+- **`zad_inventory_observations`:** ١٦٢ قراية، ١٠ عملاء، ٧٩ صنف، من ٢٠٢٦-٠٨-٠٣ لـ٢٠٢٦-١١-٢٧.
+- **مستني:** P0.3 (وكيل شغال في worktree)، بيلد CI حقيقي لـP0.4 عشان تتحول `[x]`، وتجربة جهاز لـP0.1.
+
+## ٢٠٢٦-١١-٢٧ (كمّل) — P0.3 تسوية الطاقة
+
+- **اتغيّر:** مايجريشن `20261127121500_energy_settlement.sql` (جدول `zad_energy_ledger`: open/done/refunded، دوال `zad_energy_open/done/refund/settle`، cron `energy-settle-5min`)، و`meter.ts` (`openGate` بيسجّل الخصم، و`settleCharge`)، وسطور في `index.ts` بتنادي `settleCharge`، وتست SQL في `edge-functions.yml`.
+- **اتحقق:** `deno test meter_test.ts` EXIT=0 (17)، `deno check index.ts` EXIT=0، تست SQL على postgres:17 EXIT=0، وأربع mutations وقّعت التست (EXIT=3).
+- **ماتشغّلش:** الـCI الحقيقي، وpg_cron على الإنتاج. ثغرة معروفة: لو `zad_energy_done` فشلت مرتين (عطل DB وسط الطلب) الـcron هيرجّع طاقة لنتيجة اتسلّمت، وده في صالح العميل.
+- **بعد الدمج في main:** يتأكد إن المايجريشن نزلت وإن `energy-settle-5min` ظاهر في `cron.job`.
+
+- **P0.4 بيلد محلي (٢٠٢٦-١١-٢٧): ماخلصش.** `flutter build apk --release --obfuscate --split-debug-info` وقع بـ`No space left on device` (القرص ٣٢GB كله مليان: `~/.gradle` ٥٫٧GB، Android SDK ٣٫١GB، worktrees الوكلاء ٤GB). الكود ماوقعش، بس مفيش EXIT=0، فـP0.4 فضلت `[~]`. التحقق الحقيقي على CI بعد الدمج في main (بيلد-debug-apk بيشتغل على main).
+
+## ٢٠٢٦-١١-٢٧ (آخر الليل) — P0.4 اتحقق، والمرحلة ١ (P1.1 وP1.1b وP1.2 وP1.3)
+
+- **P0.4:** رن `46081260076` على main (`Build Flutter Debug APK`): `Build release APK` و`Build Play bundle (AAB)` success، وartifact `app-symbols` (١٦٫٣MB) اتحفظ. P0.4 مقفولة.
+- **P0.3 على الإنتاج:** SELECT أكّد `energy-settle-5min` في `cron.job` وجدول `zad_energy_ledger` والمايجريشنين.
+- **P1.1:** `zad-brain/gate.ts` (حجز → done أو رجوع على دفتر `zad_energy_*`)، `handleAgentTurn` مغلّف بيه. P1.1b: باقي مسارات الموديل موثّقة بتعليق `// gate:`، وماحدش محتاج توصيل. **مسارات مجانية بتكلم موديل لحساب عميل (قرار منتج، مااتضفش عليها خصم):** `explain` وnotification_ingest وstore_arrival ومسار trigger العام (الأغلى، وفيه حارس ١٢ ساعة بس).
+- **P1.2:** موجودة أصلاً (`InterstitialPacer.minGap` ٤ دقايق).
+- **P1.3:** `zad_view_home/money/house/family` في `20261127140000_view_rpcs.sql`. فجوة: عرض الولي مافيهوش أدوية (P1.3b).
+- **P1.4 خريطة:** مفيش مولّد ولا `*.g.dart`؛ ٥٢ `fromJson` يدوي؛ `schema.json` يدوي؛ مفيش CI لفحص الاختلاف. P1.4 بناء من الصفر.
+- **فخ:** worktrees الوكلاء ملت القرص (٣٠GB/٣٢GB) والـworktree الجديد وقع بـ"unable to write file". اتمسحت ٢٦ worktree نضيفة.
+
+## ٢٠٢٦-١١-٢٨ — P1.6a ساندوتش الزرار (فرع `feat/p1-6a-button-e2e`)
+
+- **اكتشاف:** أزرار فلاتر مابتعديش على الباب (~١٣٧ كتابة مباشرة، 2 `.rpc` بس)، ومفيش شاشة بتستعمل `available_actions`. فـP1.6 اتقسم: P1.6a (معرّفات `allowed_actions.json`) وP1.6b (نقل الأزرار للباب، قرار مالك).
+- **اتعمل:** `button_manifest.json` (١٥ معرّف: ١٣ covered، `review_budget` read_only، `add_task`/`complete_task` no_door)، `button_e2e.ts` (نية manual + trace_id ← `zad_events` ← ضغطة تانية مابتكتبش ← أداة بوت حقيقية)، حارس `_schema/button_manifest_test.ts` (٦ تستات، اتجرّب بالكسر)، وjob `button-e2e` (مش في needs بتاع deploy).
+- **لسه:** الإشعار مش مختبر؛ المهام من غير نية؛ P1.6b؛ بوابة ١ مفتوحة. **فخ:** السكريبت بيفترض حاوية `zadpg`، وبيطبع `e2e: all checks passed` مرتين (الأول من e2e القديم)، والمهم آخر سطر.
+
+
+## ٢٠٢٦-١١-٢٨ — P2.5 مصفوفة الرؤية + جزء P2.8 (فرع `feat/p2-5-p2-8-visibility`)
+
+- **اتعمل:** `20261128190000_visibility_matrix.sql`: قاصر أعمى عن الميزانية والصيدلية بـRLS restrictive، ودوال العرض بتخبّيهم (`zad_view_money` ترفض)، `is_private` على الأدوية من الباب، وصيدلية مفتوحة للبالغين، وولي الأمر يشوف مهام وأهداف القاصر، و`zad_view_family_home`. `_shared/or/visibilityMatrix.ts` نسخة TS نقية. `schema.json` فيه `is_private`. سطر جديد في LIST بتاع `edge-functions.yml`.
+- **اتقاس:** تست `visibility_matrix_test.sql` على Postgres 17 محلي (docker): EXIT=0 وبيطبع `all checks passed`؛ بدون المايجريشن بيقع (EXIT=1). الباك-فيل اتجرّب مرتين (التاني مابيرجّعش اللي اتفتح). `deno check` EXIT=0، و`deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٤٨١ نجحوا).
+- **ماتشغّلش:** CI الحقيقي، وباقي سلاسل SQL الأخرى بعد الميجريشن (مش في سلاسلها)، وe2e.
+- **فخ:** `zad_users` فيها أرقام ميزانية وصف الطفل بتاعه مقروء له؛ RLS مابتفصلش أعمدة. محتاج شريحة تفصل الميزانية عن البروفايل. والصفوف القديمة في الأدوية اتعلّمت private مرة واحدة (قرار تنفيذ، مكتوب في الخطة).
+- **فخ أداة:** التست لازم يفصل نداء الدالة عن قراية الصف في استعلامين (نفس الـstatement مابيشوفش الإدراج).
+- **تكملة نفس اليوم:** `memberMorningDigest.ts` (مصفوفة ثم ميزانية انتباه لكل فرد، حتى الحرج مايكسرش الخصوصية) و`isMatrixLeak/findMatrixLeaks` في `crossMemberLeak.ts`، مع تستات. `deno check` EXIT=0، و`deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٤٩١ نجحوا). P2.5 `[x]`، وP2.5b (فصل أعمدة `zad_users`) صف جديد. P2.8 فضلت `[~]`: الموجز مش متوصّل بكرون ومفيش e2e.
+
+## ٢٠٢٦-١١-٢٨ — P1.8 كارت الإنقاذ
+
+- **اتعمل:** `RescueCard` أول الرئيسية (`features/home/presentation/rescue_card.dart`، منطق `domain/rescue.dart`): بيظهر لما قراءة البنك وقفت (`showBankBanner`: stalled أو اتشالت بعد ما اشتغلت) أو الموقع اتشال لحساب بيستعمله؛ مخفي لو سليم أو الميزة عمرها ما اتفعّلت. أزرار: وصول الإشعارات، قيود البطارية (`zad/battery` `openSettings`)، التشغيل التلقائي (قناة `zad/battery` `manufacturer`/`openAutostart`، intents معروفة لشاومي/أوبو/فيفو/هواوي مع رجوع لتفاصيل التطبيق). `EssentialPermission.locationAlways` لحساب بيستعمل تنبيهات الشارع/مناطق الأولاد.
+- **السيرفر:** مفيش نبض جديد. النبض موجود: `bank.off`/`bank.stalled` في `zad_product_events` (لما التطبيق يتفتح، كل ١٢ ساعة) ⇐ تريجر `zad_bank_off_tells` ⇐ مهمة `listener_gap_alert` (واحدة في اليوم) ⇐ `pushToDevice`. اللي اتضاف: `agentTaskPushData` بيبعت `route: bank_fix` مع الإشعار ده، والتطبيق بيفتح الرئيسية (`AlertDestination.rescue`، نفس مسار `_openPush` وgetInitialMessage).
+- **قرارات:** زرار البطارية بيفتح قايمة التحسين مش `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (اتشال لشروط بلاي، 20-22/11). نص «واقفة» في `supportDesk.ts` بقى ١٢ ساعة بدل يومين.
+- **فجوة معروفة:** النبض بيطلع لما التطبيق يتفتح بس، فعميل ما فتحش زاد بعد ما الخدمة وقفت مش هيتبعتله إشعار السيرفر. الإغلاق ده محتاج إشارة من الخلفية (مفتاح الإرسال `last_used_at`، شريحة تانية). مفيش إشارة سيرفر لفقد الموقع.
+
+## P3.4 تتبّع اللفات وقاطع المحركات (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** ميجريشن `20261128200000` (جدولان RLS مقفولين + ٣ دوال security definer لـservice_role)، `engineBreaker.ts` (store بـRPC، مهلة ٨٠٠ms للسؤال، fail-open)، `skipOpenRoutes`/`engineKey`/`stateOf` في `gatewayRouting.ts`، وتوصيل في `callModel` (جيميناي المدفوع بيتسأل عنه؛ المجاني وجروك بيتسجلوا بس). السقف ٣ فشل متتالي، راحة ٣٠٠ث، محاولة واحدة نص مفتوحة.
+- **اتقاس:** `deno check` EXIT=0، `deno test -A zad-brain/ _shared/ _schema/` ٢٤٩٢ عدّوا EXIT=0، تست SQL جديد على postgres:16 ومتكرر التطبيق، وبيفشل من غير الميجريشن.
+- **فاضل:** ربط `zad_round_mark` باتعدّل/اترجّع (مفيش مسار بيناديها لسه). القاطع المحلي بتاع الـembed لسه في الذاكرة. ConfigError (400/401/403) مش بيعدّ فشل في القاطع.
+- **فخ:** أي جدول جديد لازم يتضاف في `_schema/schema.json` بإيدك وإلا عقد الـschema يقع.
+
+
+## ٢٠٢٦-١١-٢٨ — P2.5b فصل ميزانية `zad_users` (المرحلة ١، فرع `feat/p2-5b-budget-split`)
+
+- **اتعمل:** `20261128260000_user_budget_split.sql`: جدول `zad_user_budget` (budget، monthly_limit، emergency_fund_balance، cycle_anchor، cycle_start_day، limit_confirmed_at، balance_anchored_at، travel_budget) + RLS (صاحبه، وولي الأمر عبر `zad_i_guard`، وrestrictive `minor_blind_budget` تقفله على القاصر حتى لصفه) + باك-فيل + تريجر security definer بيعكس أي كتابة على الأعمدة دي في `zad_users`. مفيش caller اتغيّر. أضفنا الجدول لـ`_schema/schema.json` (عقد الـschema) وسطر في LIST بتاع `edge-functions.yml`.
+- **اتقاس:** السلسلة المحلية على postgres:17 (docker `zadpg`) EXIT=0 و٩ فحوصات `ok:` وآخر سطر `all checks passed`؛ من غير الميجريشن EXIT=3 (الجدول مش موجود)؛ ومع حذف policy القاصر فحص «القاصر مايقراش» بيقع. `deno test -A _schema/` EXIT=0 (١٩ نجحوا).
+- **ماتشغّلش:** `deno test` الكامل و`deno check` (مفيش كود TS اتغيّر غير schema.json)، وCI الحقيقي.
+- **فاضل:** المرحلة ٢ (نقل القراية والكتابة ثم revoke الأعمدة من `zad_users`) مكتوبة بالتفصيل في صف P2.5b. التسريب لسه مفتوح لحد (ج).
+- **فخ:** الجدول الجديد لازم في `schema.json` وإلا عقد الـschema يقع. وسكربت بالاسم نفسه في الـscratchpad ممكن يتكتب فوقه من جلسة تانية، وسكريبتات flutter بتتأثر لو حد مسح `/tmp/flutter_tools.*` (استعمل `TMPDIR` خاص).
+## P1.6b مجموعة الفلوس (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** أزرار الفلوس بتكتب من `zad_commit_my_intent` بدل الجدول: إضافة/تعديل/مسح معاملة (`money.logged/updated/deleted`، `transactions_remote.dart`)، سقف فئة وشيله (`money.category_budget_set`، `category_budgets_remote.dart`، صفر بيشيل)، حفظ صندوق الطوارئ (`settings.emergency_fund_set`، `emergency_fund_remote.dart`). مساعد واحد `core/data/commit_my_intent.dart` بيبعت `p_trace_id` (P1.7) والرفض بيرمي `ServerRefusal`. الـOutbox وأشكال الـpayload زي ما هي (مدخلات قديمة متعلّقة بتتصرّف عادي).
+- **ميجريشن `20261128250000`:** `zad_commit_my_intent` بقى بـ`p_trace_id` اختياري ويقبل أنواع الفلوس + `settings.emergency_fund_set` (النسخة ذات الـ٤ بارامترات اتشالت). `zad_intent_money` نسخة `20261122020000` + `item_id` اختياري في `money.logged` (id الصف من العميل؛ صف بتاعي موجود = رجّعه من غير كتابة، بتاع حد تاني أو مش UUID = `item_not_found`) + `counts_toward_budget` و`currency`.
+- **اتقاس:** تست SQL جديد (`money_buttons_test.sql`، سطر في LIST) على postgres:16 محلي، وبيفشل من غير الميجريشن؛ `flutter analyze` No issues found؛ `flutter test` EXIT=0؛ تست `test/shared/money_door_test.dart` (٨) بيثبت لكل زرار إن الخارج RPC الباب بـp_kind وtrace وفي النفس مفيش كتابة على جدول.
+- **فاضل في الفلوس:** `zad_users` (حد الدورة `monthly_limit` وإعدادات الحساب من `settings_repository.dart`) و`purchases` (`zad_record_purchase`) و`money.limit_set` مش متوصّل بزرار لسه؛ كتابات الفلوس اللي برا الـ٣ ملفات المذكورة (الاشتراكات، `family_life_remote`) في مجموعاتها. باقي المجموعات (ديون/التزامات، بيت، مواعيد، عيلة، تليجرام) ماتلمستش.
+- **فخ:** الباب بيرفض عناوين فيها «؟» أو «?» أو «مثلا/يمكن…» (`title_guessed`) وأي مبلغ > ١٬٠٠٠٬٠٠٠: الزرار اللي كان بيعدّيها قبل كده بقى بيتحوّل رفض دايم في الـOutbox (dead). ومعرّف الحدث للتعديل وسقف الفئة وصندوق الطوارئ عشوائي لكل محاولة (كتابة مطلقة)، مش مشتق، عشان A→B→A→B ماتتحسبش تكرار.
+## ٢٠٢٦-١١-٢٨ — P3.14 زر «من أمازون» مش على الطازج (فرع `feat/p3-14-amazon-button`)
+
+- **اتعمل:** `AmazonBuyChip` بقى ياخد `category` ويرجّع فاضي لو (الخضار|الفواكه|اللحوم). `pantry_view` وقايمة الشراء (سطر ومجموعة) بيمرّروا `pantryCategoryOf(category, name)` (القايمة من الاسم بس لأن `ShoppingItem` مالوش تصنيف). تستات widget في `amazon_chips_test.dart`: خضار مخفي، بقالة ظاهر (مخزن وقايمة).
+- **فاضل:** مكونات الشيف الناقصة (`recipes/`) لسه بتعرض الزرار لأي اسم لأنها مابتمرّرش تصنيف.
+- **فخ:** `dart format lib test` من غير مسار بيعدّل ملفات مالهاش علاقة (`zad_tour.dart`، `zad_views.g.dart`)؛ استعمل مسارات الملفات اللي لمستها بس.
+## P3.1 فلتر الهزار + حقائق الفرد، P3.5 نطاق التوقعات (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** `_shared/or/jokeFilter.ts` (تصريح بالهزار، مبالغة صريحة، ضحكة + رقم خيالي؛ ضحكة جنب طلب عادي مش هزار) ⇒ قاعدة 4ب في البرومبت، رفض أدوات الكتابة (`JOKE_BLOCKED_TOOLS`) في لفة الهزار، والمسار السريع بيتخطى. `_shared/or/factInference.ts` + `checkInQuestion.ts` (سؤال اليوم، `parseFactAnswer`) + `zad-brain/factCheckIn.ts` (ليلي ساعة ١ UTC من `processDueAgentTasks`، لحظة `fact_checkin` نص بس، رد «آه»/«لأ» قبل المسار السريع، حقائق من الشات بعد فلتر الهزار). ميجريشن `20261128210000` (`profile.fact_asked`، `profile.fact_deny`، `fact_denied_recently` ١٨٠ يوم)، وميجريشن `20261128220000` (نطاق التوقعات وتغطيته). القاصر برا.
+- **اتقاس:** انظر نتيجة الأوامر في الـPR. تست SQL جديدين بيفشلوا من غير الميجريشن بتاعتهم.
+- **فاضل:** الفلاج `ZAD_FACT_INFERENCE` مقفول ودقة الاستنتاج مش مقاسة على الحي؛ مصفوفة الهزار محافظة (مبالغات جديدة هتتضاف من تقارير حقيقية)؛ توصيل الحقائق كمدخل تنبؤ، وأنواع توقعات تانية.
+- **فخاخ:** `zad_intent_profile` اتعاد تعريفها كاملة في الميجريشن الجديدة (أي تعديل بعد كده يبدأ منها مش من `20261128130000`). `zad_member_facts` و`zad_forecasts` مش في `_schema/schema.json`.
+
+## ٢٠٢٦-١١-٢٨ — P3.12 محفظة الكاش (فرع `feat/p3-12-cash-wallet`)
+
+- **اكتشاف:** رصيد الكاش موجود من م١٩ (`zad_cash_balance`: تحويل لكاش +، مصروف بمحفظة cash -، والكارت مايلمسوش) ومتوصّل في `zad_budget_state.cash` ولقطة الشات (`cash_reconciliation.cash_on_hand`). فمفيش جدول جديد (رصيد تاني = مصدر حقيقة تاني). الناقص كان الباب: نفس السحب مرتين (إشعار + كلام) بيضاعف الكاش، ومصروف «كاش» لدفعة إشعارها وصل بيتخصم مرتين.
+- **اتعمل:** `20261128210000_cash_wallet_door.sql`: `zad_intent_money` اتسمّت `_core` وغلاف جديد بنوعين `money.cash_withdrawn` (تحويل لكاش، توأم نفس المبلغ ±٦ ساعات = رفض `cash_withdrawal_duplicate_suspected`، و`allow_duplicate`) و`money.cash_spent` (محفظة cash، توأم إشعار بنك عبر `private.zad_bank_twin` بتاع P2.10 = رفض `cash_spend_matches_bank_notice`، و`confirm_cash`)؛ نفس الحارس على `money.purchase` بمحفظة cash. `20261128210100_cash_wallet_view.sql`: `zad_view_money.numbers.cash_on_hand = {value, source: zad_cash_balance}` (القاصر بيتقفل قبله). TS: رفضين في `REASONS`، و`cash_on_hand_source` في اللقطة.
+- **اتقاس:** `cash_wallet_test.sql` و`cash_wallet_view_test.sql` على Postgres محلي (zadpg): EXIT=0؛ بدون المايجريشن بيقعوا، وبتعطيل حارس التكرار التست بيقع. السلسلتين مسجلتين في LIST بتاع `edge-functions.yml`.
+- **فاضل:** أدوات الشات/تليجرام/الزرار اللي بتبعت النوعين (`log_cash_withdrawal`/`log_cash_spend`) لسه ما اتكتبتش، فالنوعين مفتوحين للباب بس؛ سؤال «دفعتها كاش ولا كارت» محتاج صياغة في البوت. دمج فاتورة الكارت مع الإشعار (P2.10) اتختبر في `bank_twin_merge_test.sql` مش هنا (السقالة هنا فيها نسخة من `zad_bank_twin`). الدخل بمحفظة cash مش بيزود الكاش (الصيغة القديمة).
+- **فخ:** السقالة بتنسخ `private.zad_bank_twin` حرفياً؛ لو P2.10 غيّرتها لازم تتحدّث.
+
+
+
+## P3.12b أدوات الكاش (٢٠٢٦-١١-٢٨، فرع `feat/p3-12b-cash-tools`)
+
+- **اتعمل:** `log_cash_withdrawal` (`money.cash_withdrawn`) و`log_cash_spend` (`money.cash_spent`) عبر `commitIntent` (المصدر من `intentSource`)، في `CHAT_TOOLS` وCONFIRM_REQUIRED وMUTATING وتخصص الفلوس ومجال finance وحارس سؤال الرأي، وتلميح نية («سحبت ١٠٠٠ من الماكينة»، «دفعت ٥٠ كاش»). الرفضين بيرجّعوا سؤال واحد («ده نفس السحب اللي إشعار البنك جاب؟» / «دفعتها كاش ولا كارت؟») وبيسجّلوا `cash_asked:<tool>` في اللفة؛ `validateCashTool` بيرفض `allow_duplicate`/`confirm_cash` في نفس اللفة، فالفلاج لازم يجي بعد رد العميل. الرفضين كانوا في `REASONS` من P3.12 (من غير تكرار). «معايا كام كاش»: قاعدة في البرومبت من `cash_on_hand` + `cash_on_hand_source` (مفيش أداة قراءة جديدة). تليجرام بيعدّي على zad-brain فبياخد نفس الأدوات.
+- **اتقاس:** `cashTools_test.ts` (٦ حالات: النوع والمصدر، السؤال، الفلاج مرفوض في نفس اللفة، مفيش كتابة مباشرة).
+- **فاضل:** تأكيد البزرار قبل الرفض يعني العميل بيشوف كارت ثم السؤال ثم كارت تاني؛ لو اتحس تقيل نشيلهم من CONFIRM_REQUIRED.
+
+## P3.7 نفاد الدوا الحتمي (٢٠٢٦-١١-٢٨، فرع `feat/p3-7-p3-6`)
+
+- **اتعمل:** `_shared/or/medicineRunOut.ts` (رصيد ÷ (جرعات × وحدات)، تاريخ النفاد، null من غير جدول جرعات). كان الحساب متكرر محلياً في `constraintConflicts` فاتشال واتوصّل بالدالة، وتنبيه `medication_low` في اللقطة بقى بتاريخ النفاد والرصيد بدل «قريب». من غير فلاج: صفر شبكة وصفر كتابة، وكل رقم من صف الدوا.
+- **اتقاس:** `deno test` على التستين EXIT=0 (التحقق الكامل في آخر الجلسة).
+- **فاضل:** `storeArrival` و`pharmacyReorderTool` لسه بحسابهم (عتبة إعادة الطلب مش تاريخ النفاد) ومش اتلمسوا.
+
+
+## P3.6 كاشف المصاريف الثابتة من البنك (٢٠٢٦-١١-٢٨، نفس الفرع)
+
+- **اتعمل:** `_shared/or/recurringBills.ts`: نفس التاجر (اسم منظَّف) + كل مبلغ جوه ±١٠٪ من الوسيط + فروق التواريخ جوه ±٣ أيام (±٤ للشهري) من الوسيط + ٣ مرات على الأقل + آخر مرة في حدود ١٫٥ × الفترة؛ أسبوعي/نص شهري/شهري. بيرجع المرشح مع `evidence` (ids المعاملات) وسؤال تأكيد أرقامه من الصفوف. الربط: `recurringBillWiring.ts` بيغذّي `obligation_detection` (بعد BNPL والكاشف الموجود) ⇐ السؤال الموجود ⇐ `confirm_obligation` ⇐ `commitIntent` (الباب). مفيش كتابة جديدة.
+- **قرار:** المرشح الشهري بس بيعدّي للالتزام، لأن `confirm_obligation` بيكتب `recurrence=monthly` دايماً؛ الأسبوعي بيتكشف في الدالة بس. خلف `ZAD_RECURRING_BILLS` مقفول لأنه بيزوّد أسئلة للعميل.
+- **اتقاس:** تست `recurringBills_test.ts` (٧ حالات منها مجموعة اصطناعية معلّمة: precision=recall=1). الأرقام دي على بيانات اصطناعية وأنا اللي كتبتها، فمش قياس حقيقي. Precision/Recall على معاملات حقيقية لسه، والفلاج يفضل مقفول لحد ما يتقاس.
+- **فخ:** الكاشف القديم `detectObligationCandidate` بيشترط نفس المبلغ بالظبط وشهور مختلفة؛ الجديد بيمسك المبلغ المتغيّر شوية، فممكن يتداخلوا على نفس التاجر (الأول بيكسب).
+
+
+## P1.6b مجموعة الديون والالتزامات والاشتراكات (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** أزرار الديون (`debts_tab.dart` عن طريق `features/debts/data/debts_door.dart`: إضافة/دفع/مسح) وremote الالتزامات (`obligations_repository.dart`) وremote الاشتراكات (`subscriptions_remote.dart`) بتكتب من `zad_commit_my_intent` بدل الجدول. الـremote بيشوف الصف موجود ولا لأ: مش موجود = `*.added` بـ`item_id`، موجود = `*.updated` بـpatch كامل، والمسح = `*.deleted`.
+- **ميجريشن `20261129010000`:** `zad_intent_obligation` (+`item_id`/`due_date`، patch واسع، نوع `obligation.deleted`) و`zad_intent_subscription` (+`item_id`/`due_day`/`type`/`provider`/`auto_deduct`، دورة WEEKLY، patch واسع) و`zad_commit_my_intent` بنسخة `20261128250000` + الأنواع الجديدة. `zad_intent_debt` ماتغيرش.
+- **اتقاس:** تست `debts_buttons_test.sql` (سطر في LIST بسلسلة كاملة) على postgres:16 محلي EXIT=0 وبيفشل من غير الميجريشن؛ `flutter analyze` No issues found؛ تست `test/shared/debts_door_test.dart` (الـremotes الحقيقية فوق HTTP مسجّل، مفيش كتابة جدول).
+- **فخ:** الباب بيرفض اللي الجدول كان بيقبله: اشتراك/التزام بمبلغ ٠ أو عنوان أقصر من ٢ حرف، ودين فايدته > ١٠٠٠. الزرار ده بقى رفض دايم في الـOutbox.
+- **فاضل في P1.6b:** بيت، مواعيد وأماكن، عيلة، تليجرام وإشعارات.
+
+
+
+## P1.6b مجموعة إعدادات الحساب (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** `SupabaseSettingsRemote.upsertReturning` (`shared/settings/data/settings_repository.dart`) بقى بيبعت من `zad_commit_my_intent` بدل `upsert` على `zad_users`: الرصيد `money.limit_set`، يوم الدورة `settings.cycle_start_set` (`day:null` = مسح)، البلد والعملة `settings.market_set`، فلاجات القطة والأكل `settings.app_flag_set`. الـOutbox والـAPI العام للريبو ماتغيّروش (فكل الـfakes في التستات زي ما هي). صندوق الطوارئ كان اتنقل في مجموعة الفلوس. اللي فضل مباشر: الاسم والصورة (`profile_controller`، مفيش نوع ليهم)، ختم الموقع (`place_server`)، ومزامنة النوم المتعلّم (`zad_set_sleep_window`، RPC بـ`auth.uid()`، مش زرار).
+- **ميجريشن `20261129020000`:** `zad_intent_money_core` بنسخة `20261128250000` + `money.limit_set` بيكتب `balance_anchored_at` كمان (الـupsert القديم كان بيبعته، والباب لأ، فكان هيتكسر «الرصيد بيبدأ من لحظة ما بقوله»)؛ `zad_intent_settings` بنسخة `20261122100000` + `day:null`؛ `zad_commit_my_intent` بنسخة `20261129010000` + ٣ أنواع settings. غلاف الكاش مااتلمسش.
+- **مراية P2.5b:** التريجر `zad_user_budget_mirror` على `zad_users` (after update of الأعمدة)، والباب بيكتب `zad_users`، فالمراية بتمشي لوحدها. التست بيتأكد (monthly_limit وbalance_anchored_at وcycle_start_day بعد الباب، وبعد المسح).
+- **اتقاس:** `settings_buttons_test.sql` (سطر جديد في LIST بسلسلة كاملة، أخرها مراية `20261128260000`) على postgres:16 محلي EXIT=0، وبيفشل من غير الميجريشن («confirmed and anchored»). تست Flutter `test/shared/settings_door_test.dart` (الـremote الحقيقي فوق HTTP مسجّل، مفيش كتابة جدول).
+- **فخ:** الباب بيحدّث الصف بس ومابيعملوش: صف `zad_users` ناقص = `user_not_found` رفض دايم في الـOutbox بدل ما الـupsert كان بيعمله. وuuid الحدث بيتولّد جديد لكل محاولة (القيم مطلقة فالتكرار آمن؛ `balance_anchored_at` بس بيتحرك لوقت إعادة المحاولة).
+- **فاضل في P1.6b:** بيت، مواعيد وأماكن، عيلة، تليجرام وإشعارات.
+
+## P1.6b مجموعة تيليجرام وإشعارات (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** `setSwitch` في `notification_reads_repository.dart` بقى `settings.notification_switch_set`، و`unlink` في `telegram_link.dart` بقى `settings.telegram_unlinked` (من `zad_commit_my_intent`). ميجريشن `20261129060000`: `zad_intent_settings` بنسخة `20261129020000` + النوعين، والغلاف بنفس القايمة + النوعين. من غير تعديل `zad_commit_intent` (مجال settings موجود).
+- **فضل مباشر:** `generateBindingCode` (insert في `telegram_bindings`): الكود هو إثبات الهوية الوحيد وماينفعش يتكتب في `zad_events`؛ السياسة بتحصره على صف من غير chat_id. التست بيتأكد إن الدفتر مافيهوش كود ولا chat_id.
+- **سلوك:** المفتاح بيتكتب online فقط (زي الأول، مفيش Outbox). الإطفاء بيمسح `enabled_at`.
+- **اتقاس:** `telegram_notifications_test.sql` بسلسلة settings_buttons كاملة على postgres:17 EXIT=0، وبيفشل من غير الميجريشن. `flutter analyze` EXIT=0 وتست فلاتر ٢١ نجحوا.
+
+
+## P1.6b مجموعة العيلة (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** كتابات العيلة بقت من `zad_commit_my_intent` بدل insert/upsert/update مباشر: `family.chore_added` و`family.chore_pref_set` و`family.goal_added` و`family.spend_limits_set` (`shared/family/data/family_life_remote.dart`)، و`family.fund_added` و`family.fund_contributed` و`family.challenge_added` (`features/savings/data/family_savings_door.dart` من `family_savings_screen.dart`). مجال جديد `family` في `zad_commit_intent` (بادئة + توزيع) ودالة `zad_intent_family`، ميجريشن `20261129050000`.
+- **الباب بدون RLS:** الباب security definer فالدالة بتكرّر قواعد RLS والتريجرات بـ`p_uid`: عضو في العيلة (`family_id` من العميل بيتتحقق منه، عيلة غيري = `not_in_family`/`fund_not_found`/`member_not_found`)، المكافأة والسقوف والتحدي بمكافأة = أدمن بس، تفضيل المهام للفرد لنفسه أو للأدمن. **القاصر:** `family.goal_added` = `minor_no_budget` (family_goals مقفولة عليه بـ`minor_blind_budget`)؛ باقي الأنواع بصلاحيات RLS القديمة للطفل (مهامه وتفضيله، ومايرفعش سقفه ولا مكافأة).
+- **اللي فضل مباشر:** رسايل الشات (إرسال/تثبيت/ردود فعل/metadata) وختم `last_seen_at`: تواصل ونبض مش نية بيانات.
+- **اتغيّر في السلوك:** مساهمة الصندوق بقت «زيادة» على رصيد السيرفر (كانت رصيد العميل + المبلغ، فمساهمتين مع بعض كانت بتضيّع واحدة). سقف الصرف عند غير الأدمن لسه `null` (الرسالة القديمة). المكافأة لغير الأدمن بقت `ServerRefusal('only_admins_set_rewards')` والنص نفسه في الرسالة. الأنواع بتتحقق من نطاقات (عنوان ≤٢٠٠، دقايق ١..٦٠٠، مبالغ ≤١٠٠ مليون/مليار، شهر الهدف `YYYY-MM`) والجدول كان بيقبل أي حاجة.
+- **اتقاس:** `family_buttons_test.sql` (سطر جديد في LIST، سلسلة events_ledger + household_traits + member_facts + events_trace_id + السقالة + الميجريشن) EXIT=0 على postgres:17 محلي وبيفشل من غير الميجريشن؛ `test/shared/family_door_test.dart`.
+- **فخ:** `zad_commit_my_intent` و`zad_commit_intent` بيتنسخوا من **آخر** تعريف لكل ميجريشن بيعيد تعريفهم (المجموعات بتشتغل مع بعض): ماتنسخش نسخة قديمة.
+- **فاضل في P1.6b:** بيت، مواعيد وأماكن، تليجرام وإشعارات.
+## ٢٠٢٦-١١-٢٩ — P1.6b مجموعة البيت (فرع `feat/p1-6b-home`)
+- **اتنقل:** `maintenance_screen.dart` (إضافة/تم الصيانة/حذف ← `maintenance.added/updated/deleted`) و`documents_screen.dart` (حفظ/تجديد/حذف ← `document.saved/deleted`) لـ`commitMyIntent`. تعديل مستند غيّر النوع أو الصاحب أو الاسم = `document.saved` بالمفتاح الجديد ثم `document.deleted` للصف القديم.
+- **ميجريشن `20261129030000`:** `zad_intent_maintenance` بنسخة `20261122070000` + `purchase_date` اختياري (الزرار كان بيبعته)، وغلاف `zad_commit_my_intent` بنسخة `20261129020000` + ٥ أنواع. مجال المستندات زي ما هو.
+- **فضل مباشر:** `trusted_technicians_sheet.dart` (insert/delete على `zad_trusted_technicians`): مفيش مجال في الباب للفنيين، وإضافته محتاجة توزيع جديد في `zad_commit_intent`.
+- **اتقاس:** `home_buttons_test.sql` (سطر جديد في LIST) EXIT=0 وبيفشل من غير الميجريشن. `flutter analyze` EXIT=0، وتستات `home_door_test.dart` وmaintenance وdocuments وarchitecture EXIT=0.
+- **فخ:** مفيش تست ويدجت للشاشتين (محتاجة جلسة وكاش)، فتست Flutter حارس مصدر + سلك الدالة بس.
+
+## P1.6b مجموعة المواعيد (٢٠٢٦-١١-٢٨)
+
+- **اتعمل:** `SupabaseAppointmentsRemote` (`features/appointments/data/appointments_repository.dart`) بقى بيكتب من `zad_commit_my_intent`: الإضافة `appointment.added` بـ`item_id` = id الصف من الـOutbox، الحالة `appointment.updated` بـpatch للحالة بس، والمسح `appointment.deleted` (`item_not_found` = اتمسح قبل كده، نجاح). القراية والقراية-بعد-الكتابة لسه select.
+- **ميجريشن `20261129040000`:** `zad_intent_appointment` بنسخة `20261122090000` + `item_id` اختياري في الإضافة (تكرار بمفتاح تاني بيرجّع الصف من غير كتابة؛ id بتاع حد تاني أو مش UUID = `item_not_found`)، والغلاف `zad_commit_my_intent` بنسخة `20261129020000` + أنواع المواعيد التلاتة.
+- **اتقاس:** `appointments_buttons_test.sql` (سطر جديد في LIST بسلسلة كاملة) على postgres:16 محلي EXIT=0، وبيفشل من غير الميجريشن («add ok»). `test/shared/appointments_door_test.dart` + مواعيد + architecture أخضر، `flutter analyze` نضيف.
+- **اللي فضل مباشر:** `my_places_screen.dart` (إضافة وإلغاء تذكير مكان على `zad_place_reminders`، ومسح زيارة من `zad_place_visits`): مفيش مجال «place» ورا الباب، وإنشاءه خارج شريحة الزراير. التذكير من الشات/البوت بيكتب نفس الجدول مباشرة كمان.
+- **فخ:** الغلاف بيتنسخ من آخر ميجريشن بيعرّفه، ومجموعات P1.6b بتتعدل بالتوازي: قبل الدمج راجع إن النسخة فيها أنواع كل المجموعات.
+
+## ٢٠٢٦-١١-٢٩ — P3.5 شهر وفلوس جانبية (فرع `feat/p3-5-month-sidemoney-forecasts`)
+- **اتعمل:** ميجريشن `20261129080000`: نوعين جداد في `zad_forecasts` (`month_spend`، `side_money`) بنطاق low/high/range_basis وقفل تلقائي و`in_range`. «جانبي» = دخل `txn_kind = 'income'` و`counts_toward_budget = false` (null مش جانبي). `zad_forecasts_tick` اتعادت كاملة من آخر نسخة (`20261128240000`): بلوكات الأسبوع و«هيخلص» كما هي حرفياً، وبلوكات الجديد مضافة ومفاتيح رد جديدة. قيد `zad_forecasts_settled` اتعاد بـcase مفتوح للأنواع بدل `else` اللي كان بيفترض subject. `zad_forecast_band` دالة نطاق عامة، و`zad_forecast_range_coverage` الاسمي ٦٠٪ للتلاتة.
+- **اتقاس:** على postgres:17 المحلي (حاوية zadpg): `forecast_kinds_test.sql` EXIT=0 وبيفشل من غير الميجريشن (check kind)؛ `forecasts_test` و`forecast_runs_out_test` و`forecast_ranges_test` EXIT=0 **قبل** الميجريشن و**بعدها** (سطور LIST جديدة بسلسلة بعد الميجريشن + `forecast_kinds_scaffold.sql` اللي بيضيف `txn_kind`/`counts_toward_budget` للسقالة).
+- **قرار:** شهر من غير حركة مسجّلة بيتقفل `recorded = 0` ومابيتحكمش عليه (زي الأسبوع)؛ يعني شهر جانبي بصفر دخل مش «فوّت النطاق». لسه مفيش مقياس على الحي.
+- **فخ:** أي تغيير لاحق في `zad_forecasts_tick` ينسخ من `20261129080000` مش من القديم، ويشغّل تستات الدفتر الأربعة قبل وبعد. مفيش تغيير على العميل.
+
+## نشر الباك إند وجاهزية الإطلاق (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** دمج #841 و#843 و#844 في `main` ⇒ CI نشر المايجريشنز (`db push --include-all`) ثم كل الـedge functions. تشغيل `46207456020` أخضر بالـ٤ jobs. اتأكد من الحي بقراية بس: آخر ميجريشن `20261129080000_forecast_month_side_money`، وكل الدوال ACTIVE (`zad-brain` v710).
+- **من غير نشر يدوي:** القاعدة «ممنوع `apply_migration` بإيدك»؛ النشر بالدمج بس.
+- **الفلاجات:** كلها الجديدة مقفولة (secrets مش متظبطة) لحد اختبار الموبايل.
+- **فاضل (المالك، بعد نشر Flutter على Play):** نقل `REVOKE SELECT` من `supabase/deferred/` لـ`migrations/` وقياسات الحي قبل فتح `ZAD_FACT_INFERENCE` و`ZAD_FAMILY_DIGEST` وتقرير P3.5. تفاصيلهم في «دلوقتي».
+- **فخ:** `20261129080000` اتاخد بميجريشن التوقعات، فملف الـrevoke المؤجل (نفس الرقم) لازم ياخد timestamp جديد. وحلقة نشر الـCI أبجدية: `zad-brain` قبل `zad-core-intelligence`.
+
+## P3.4 التراجع يعلّم اللفة (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** قواطع الدايرة والتتبع كانوا في #811 فعلاً؛ الباقي بس اتقفل: `agent_actions.trace_id` + `zad_agent_undo` بيندَه `zad_round_mark(...,'reverted')` + `recordAction` بيكتب الـtrace. ميجريشن `20261129090000` لازم تنزل قبل الدوال (الـCI بيعمل `db push` قبل النشر).
+- **اتقاس (البنّا في worktree معزول):** `undo_marks_round_test.sql` EXIT=0 ويفشل من غير الميجريشن، `round_trace_breaker_test` و`undo_every_table_test` EXIT=0، `deno check` EXIT=0، `deno test -A zad-brain/ _shared/ _schema/` EXIT=0 (٢٥٨٠ ناجح).
+- **فاضل:** `edited` مالوش مصدر في العميل؛ الأكشنز القديمة بلا trace.
+
+## P4.2 + P4.6 حل بـ٣ طبقات (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** `_shared/or/layeredSolve.ts` + `layeredSolve_test.ts`. الضروري صلب على `high` (لو مجموعه أكبر من المتاح: `needsShortfall` والضروري كله ظاهر وموزع بالأولوية)، الأهداف LP (أقصى أولوية×نسبة تمويل، `min` بيسحب التمويل الجزئي)، الرفاهية MILP على المتوسط. أي طبقة `solveLp` فيها يفشل أو مايبقاش optimal أو يرجع فوق الميزانية ⇒ جشع بنسبة الأولوية/المبلغ، مع `paths` و`fallbackReason`. `solve` بيتحقن في التست. مش موصّل في zad-brain.
+- **اتقاس:** ١٩ تست ناجحة. طفرة (أ) الضروري على `amount` بدل `high` ⇒ ٤ فشل، طفرة (ب) شيل الجشع ⇒ ٤ فشل، واترجعوا.
+- **فاضل:** التوصيل في zad-brain (شريحة لاحقة).
+## P2.8 e2e موجز الصبح على Postgres حقيقي (٢٠٢٦-١١-٢٩)
+
+- **اتعمل:** `supabase/sql/e2e/run_family_digest_e2e.sh` + `family_digest_e2e_scaffold.sql` (الجداول اللي الموجز بيلمسها بأعمدة الإنتاج + مايجريشن `20261128270000` الحقيقية) + `family_digest_e2e.ts` بيشغّل `runFamilyDigest` الحقيقية على PostgREST: بابا (admin) وماما (من غير موافقات) وعمو (موافقة الطفلة على مهامه بس) وسلمى (child) وعيلة بحساب واحد. خطوة جديدة في `button-e2e` بعد خطوة الزراير، بقاعدة وبورت وREST مختلفين.
+- **اتقاس:** السكربت EXIT=0 وآخر سطر `e2e: all checks passed`. كسرت الفلتر (موافقة لكل حاجة) ⇒ ٦ فحوص وقعوا (EXIT=1): ماما شافت مهمة الطفلة، وعمو شاف دوا الطفلة، وبابا شاف دوا ماما الخاص. رجّعته.
+- **ثابت:** موافقة pending أو revoked أو declined مابتفتحش حاجة؛ موافقة عمو ماتفتحش لماما؛ بند حرج (دوا طفلة بيخلص بكرة) ماكسرش الخصوصية؛ نفس اليوم تاني مافيهوش إرسال ولا صف جديد في السجل؛ يوم تاني بيبعت؛ عيلة بحساب واحد مالهاش موجز ولا سجل.
+- **فاضل:** فتح `ZAD_FAMILY_DIGEST` وأول تشغيلة على الإنتاج (المالك).
+- **فخاخ:** البند الحرج مابيصرفش من الميزانية فعدد السطور ممكن يعدّي ٣ لو فيه حرج مسموح؛ `auth.users` مابتتشافش من PostgREST فالمستخدمين بيتبذروا في الـscaffold مش في الـTS؛ `\i` مابتشتغلش على psql من stdin الحاوية فالمايجريشن بتتحمّل بحلقة السكربت.
+
+## P3.2 بحث الذاكرة الهجين + CI على pgvector (٢٠٢٦-١١-٢٩)
+- **اتغيّر:** مايجريشن `20261129100000_memory_hybrid_search.sql`: `zad_arabic_norm` (immutable، من غير stemmer) و`zad_memory_hybrid_search` (RRF k=60، كل رجل أعلى ٥٠، الاستبعاد: superseded/valid_until/paused_until/مستخدم تاني، `p_member`: null = كل البيت وإلا الفرد + اللي مش مربوطة بفرد، service_role بس). `p_query_embedding` null أو ملاحظة من غير embedding ⇒ رجل النص بس؛ استعلام فاضي من غير embedding ⇒ صفر صفوف. **مش موصّل بـzad-brain.**
+- **CI:** `sql-tests` و`button-e2e` اتحوّلوا من `postgres:17-alpine` لـ`pgvector/pgvector:pg17` (قرار المالك). اتضاف للـLIST: `vector_schema_test` و`memory_heals_test` و`memory_time_entities_test` و`memory_occasions_test` و`memory_hybrid_search_test` (+ `memory_hybrid_search_scaffold.sql` للـzad_household_members).
+- **اتقاس:** تست SQL الجديد ٣٠ فحص؛ كل سطور LIST اتشغّلت محلياً على الصورة الجديدة. Mutation: من غير المايجريشن ⇒ يقع، ومن غير طي الألف (أإآٱ) ⇒ يقع.
+- **قرار:** الملاحظة المتوقفة (`paused_until` في المستقبل) بتتستبعد من البحث الهجين، عكس `zad_memory_recall_entities` اللي بترجّعها مع تاريخ التوقف.
+- **فخ:** `zad_memory_set_embedding` مش في `memory_scaffold`، بييجي من `20260824171000`، فسلسلة أي تست embedding لازم تشمله.
+
+## ٢٠٢٦-١١-٢٩ — التطوير البرمجي اكتمل (توصيل P4.2 وP3.2 خلف فلاجات، وتأجيل P3.3 وP3.9–P3.11)
+
+- **اتعمل:** `zad-brain/layeredWiring.ts` (`restockBudget`) بيوصّل `_shared/or/layeredSolve.ts` خلف `ZAD_LAYERED_SOLVE` (مقفول افتراضياً؛ الرجوع الكامل لـ`planOnBudget`). `zad-brain/hybridMemoryWiring.ts` بيوصّل `zad_memory_hybrid_search` خلف `ZAD_HYBRID_MEMORY` (مقفول؛ الرجوع للبحث الدلالي القديم).
+- **قرار المالك:** P3.3 (pgmq) وP3.9–P3.11 مؤجّلين، وصورة الـCI ماتتغيّرش لـpgmq دلوقتي. التطوير البرمجي اكتمل؛ الخطوة الجاية نشر نسخة Flutter على Google Play وبعدها فتح الفلاجات واحد واحد بعد قياسه.
+- **فاضل (المالك):** نشر Flutter، ثم قياس كل فلاج قبل فتحه (`ZAD_LAYERED_SOLVE`، `ZAD_HYBRID_MEMORY`، وباقي الفلاجات في «دلوقتي»).
+- **فخ:** الفلاجات الجديدة مقفولة، والـfallback لازم يفضل شغال قبل أي فتح؛ وأي تغيير جاي في عقد core↔brain لازم يتنشر على مرحلتين.
+
+## ٢٠٢٦-١١-٢٩ — إقفال الواجهة (سجل لحظي، اقراه الأول لو الكونتكست اتفتح جديد)
+- قرارات المالك: (١) مفيش محاكي (الكودسبيس من غير `/dev/kvm` وفاضل ~٤GB): نثبّت ونجرّب بـFlutter web + المتصفح المدمج. (٢) الإعلانات: نضمن إن كل طلب ذكاء وكل لعبة بتعدّي على بوابة الكوتة والـRewarded فعلاً، من غير تغيير سياسة ٢٧/١١ ولا حماية الأطفال. (٣) «البذور والمحولات» = عملة اللعب (ألعاب زاد) ومحوّل العملات (`core/money/fx.dart`).
+- المبدأ: «السندوتش»: السيرفر يطبخ (RPC واحد لكل شاشة) والـFlutter يعرض بس. ٤ عوالم (pantry/money/pharmacy/family) كـThin Views. بوابة الذكاء: السيرفر بس بيخصم/يمنح، والموبايل بيعرض إعلان.
+- الخطوات: ١) جرد lib/ (حساب/فلترة محلية) ٢) Interceptor واحد لـQUOTA_EXCEEDED ← شيت الإعلان ← إعادة الطلب ٣) واجهات العوالم + إصلاح وقفة الـOnboarding بعد إذن الإشعارات (١١ مستخدم).
+- التقدّم: (يتحدّث تحت)
+- جرد (٢٠٢٦-١١-٢٩): الإعلانات: `needs_ad_credit` مابيتقراش في Flutter؛ الصوت (402 `no_attempts`) والكاميرا وصيدلية المسح بيفشلوا من غير شيت إعلان؛ الألعاب من غير preload و`dismissed` من غير رسالة؛ مضاعفة الألعاب بتحتاج إيصال SSV (٣ ثواني بدون retry)؛ التسبيحة من غير مضاعفة. منطق محلي في Dart: نواقص المخزن (`shortage.dart`)، أيام الخلاص (`daily_brief.dart`)، حسابات الميزانية، سداد الدين. `zad_view_money/house/home/family(_home)` موجودة ومش مستخدمة في lib؛ مفيش `zad_view_pantry` ولا `zad_view_pharmacy`. الـOnboarding: مفيش فخ، بس `_askNotifications` من غير try/finally/timeout ومابيعيدش قراية الإذن عند الرجوع.
+- قرارات المالك: كوتة ٢٧/١١ زي ما هي (مسح + ٢ شات + صوت)، الطلبات الثانوية من غير كوتة جديدة. `mobile-agent-testers` متأجلة لحد ما الواجهة تخلص وبيلد نظيف. ترتيب التنفيذ: (س١) سونت: بوابة الإعلانات + الألعاب + التسبيحة ← (س٢) هيكو: تحصين `_askNotifications` ← (س٣) سونت: `zad_view_pantry`/`zad_view_pharmacy` + P3.8 + ربط العوالم الأربعة.
+- س١ وس٢: شغالين دلوقتي على `feat/ui-closeout`.
+- س١ (سونت) ✅: `needs_ad_credit` في الشات، شيت إعلان + إعادة محاولة تلقائية للصوت والكاميرا والصيدلية (`shared/quota/application/retry_after_ad.dart`)، preload وretry للمضاعفة ورسائل فشل/إغلاق في الألعاب، مضاعفة التسبيحة (`GameRound.seedsOnly`). ٨٧٧ تست نجحوا.
+- س٢ (هيكو) ✅: `_askNotifications` بـtry/finally + timeout ٢٠ث + إعادة قراية الإذن عند الرجوع (`first_steps_screen.dart`)؛ اتصلّح تايب `onTimeout` (Future<Never>) بغلاف async. `flutter test test/features/onboarding` ٢٦ نجحوا.
+- قرارات المالك للـRoster: ميجريشن جديدة بعد `20261129100000`، رد `zad_view_family` القديم يفضل متوافق؛ الأفاتار `COALESCE(zad_users.avatar_uri, family_members.avatar_emoji)`؛ «حالة الالتزام» = جرعات فايتة + مهام مفتوحة؛ `members[]` `{id,name,kind,role,avatar,last_seen_at,missed_doses,open_tasks}` بالخصوصية (القاصر نفسه بس، الطفل لولي الأمر بس، البالغين بـ`zad_family_share_granted`).
+- طلب جديد من المالك: شات للعيلة والأفراد وبروفايلاتهم زي تليجرام/واتساب، والتطبيق «زي البيت للعيلة» بأنيميشن ومفصّل على كل عميل. (جرد قبل التنفيذ: شات العيلة الحالي.)
+- جرد شات العيلة: الجدول الحي `chat_messages` (`family_messages` اتشال). الواجهة `features/family/presentation/family_chat_tab.dart` + `family_tabs.dart` (`_MemberCard`, `showMemberSheet`). ناقص: إيصالات قراية، «بيكتب» (`family_typing_status` موجود ومش مستخدم)، presence UI، مرفقات، إشراف الأطفال في الشات، أفاتار الحساب على الفرد (الـRoster بيحله).
+- توجيه المالك: «العوالم ووضع الأطفال والـIntro اتبنوا ومتربطوش، والواجهة منفصلة عن الخلفية، وفي حاجات مش مبنية؛ عايز كل حاجة شغالة والإيكوسيستم متكامل». ← جرد ربط (مصفوفة: ميزة ← خلفية ← واجهة ← موصّل؟) قبل أي بناء جديد.
+- س٣أ (سونت) ✅ كود، ❓ CI: `20261129110000_family_roster.sql` (`zad_view_family_roster()` + `members[]` في `zad_view_family_home` + `member.avatar/role/last_seen_at` في `zad_view_family`، helper `zad_member_card`)، `20261129120000_pantry_pharmacy_views.sql` (`zad_view_pantry` بـ`promise_48h` لو متوسط خطأ البيت ≤ ١ يوم و≥ ٥ توقعات متقيّمة، `zad_view_pharmacy`). تستات SQL مسجّلة في `edge-functions.yml`. الواجهة بتنده الـ٣ RPCs بـ`.rpc()` وتقرا JSON بإيدها (`tool/gen_views` مابيغطيهمش).
+- جرد وضع الأطفال: الـPIN محلي، شات العيلة من غير قاعدة قاصر، قراية مباشرة من جداول العيلة، `zad_school_timetable` و`zad_goal_offer_*` و`filterOffersFor` من غير مستهلك.
+- جرد العوالم والـIntro: العوالم كلها مبنية وموصّلة (تابات: الرئيسية/فلوسي/بيتي/عيلتي؛ الصيدلية جوا بيتي)؛ الفجوة إنها بتقرا الجداول مباشرة (مش الـviews). Intro موصّل بـ`auth_gate`؛ الجولة `showZadTour` من البروفايل بس. أيتام: `PantryGlanceCard`/`PharmacyGlanceCard`/`SubscriptionsGlanceCard`/`NotificationBell`/`BankAccessCard`/`EssentialPermissionsCard` و`ProposalsScreen` (من غير مسار).
+- الخطة (٤ دفعات): ١) عوالم رفيعة (`WorldStatusCard` من الـviews) + تاب الأفراد من الـRoster وبروفايل الفرد ← شغالة (سونت). ٢) وضع الأطفال: قاعدة قاصر في شات العيلة بالسيرفر، قراية RPC بدل الجداول، جدول المدرسة، PIN. ٣) شات واتساب-ستايل: إيصالات قراية، «بيكتب» (`family_typing_status`)، مرفقات، أنيميشن. ٤) تنظيف الأيتام + جولة أول تشغيل. PR #852 (draft) مستني `sql-tests`.
+
+## توجيه المالك — مشروع واحد مش اتنين (٢٠٢٦-١١-٢٩، اقراه الأول في أي جلسة جديدة)
+- شكوى المالك: «شغل شهور طلع باك إند قوي وواجهة منفصلة كأنهم مشروعين. أنا بعمل أبلكيشن وإيكوسيستم واحد: مشروع واحد، واجهة نضيفة، كود قوي، كله متناغم.» الجرد أكّد: `zad_view_*` و`zad_view_family_home` وأبواب الكتابة اتبنوا في السيرفر وكانوا من غير مستهلك في Flutter؛ العوالم وضع الأطفال والـIntro مبنيين لكن بيقروا جداول ويحسبوا محلياً.
+- **القاعدة من هنا:** أي RPC/view/ميجريشن جديد لازم يتوصّل بشاشة في **نفس الـPR** (أو يتسجل صراحةً في الخطة كـ«سيرفر بس، مستهلكه صف كذا»). مفيش شاشة تحسب منطق أعمال في Dart. كل شاشة بتاخد وجبة جاهزة من RPC واحد.
+- طلبات المالك المفتوحة (لازم تتنفذ، متتنساش): ١) عوالم رفيعة من الـviews ← U1 (اتعملت، لسه الدمج). ٢) وضع الأطفال متوصّل وبيتفرض في السيرفر ← U2. ٣) شات العيلة واتساب/تليجرام (إيصالات قراية، بيكتب، presence، مرفقات، أنيميشن، بروفايل الفرد) ← U3. ٤) الـIntro والجولة وتنظيف الأيتام ← U4. ٥) الإعلانات: كل طلب ذكاء/لعبة بيعدّي على البوابة (U0 اتعملت). ٦) تطبيق «البيت للعيلة»: مفصّل على كل عميل، أنيميشن، الكل بيعتمد عليه. ٧) `mobile-agent-testers` بعد ما الواجهة تخلص وبيلد نظيف (مؤجّلة بقرار المالك). ٨) كوتة ٢٧/١١ زي ما هي (مسح + ٢ شات + صوت) والطلبات الثانوية من غير كوتة.
+- الفريق: ٢ هيكو + ١ سونت + المنسّق. الدمج بإذن المالك لأن فيه ميجريشنز.
+- U1 ✅ (سونت): `WorldStatusCard` + `world_views.dart` (repo بكاش ٣٠ث، fail-soft)، كروت مخزن/صيدلية/فلوس/عيلة، تاب الأفراد من الـRoster. إصلاح id: الـRoster بيرجّع `household_member_id` (ميجريشن `20261129110000`) والواجهة بتمرره لـ`zad_view_family`.
+- U4 ✅ (هيكو): جولة أول تشغيل مرة واحدة (`tour_controller.dart`، مش للأطفال)، زرار «عرض الكل» → `ProposalsScreen`. الكروت اليتيمة (`BankAccessCard`/`EssentialPermissionsCard` اتحلّوا بـ`ZadStatusCard`؛ `Pantry/Pharmacy/SubscriptionsGlanceCard` مكانها بعد `SectionsGrid`؛ `NotificationBell` مكرر مع `_BellPill`) ← محتاجة قرار تصميم من المالك.
+- الحارس: `test/architecture/server_contract_test.dart` + `tool/server_contract.json` (مفاتيح محلية + `server_only` بسبب). كشف إن `zad_view_home` و`zad_view_house` من غير مستهلك ← صف U5.
+- إصلاح سونت س١: ثابت `_analyzingText` في `camera_screen.dart` (arabic_literals 89→88).
+- U2 (سيرفر) ✅ محلياً: `20261129130000_minor_chat_rules.sql` (القاصر: مايبدأش تصويت، رسالة ≤ ١٠٠٠ حرف، مايثبّتش؛ الطلب والرسالة العادية والـSOS مفتوحين) + `minor_chat_rules_test.sql` ٩ فحوصات EXIT=0 على Postgres محلي. مسجّل في `sql-tests`. الباقي في U2: قراية RPC بدل الجداول المباشرة، جدول المدرسة، PIN.
+- **بيئة (مهم):** الكودسبيس فيه Docker + حاوية `zadpg` (`docker start zadpg`) لتستات SQL محلية: سكريبت بيعمل DB جديد ويشغّل الملفات بالترتيب زي CI (`docker exec -i zadpg psql -U postgres -d <db> -v ON_ERROR_STOP=1 -q < file`). ملاحظة «مفيش postgres محلي» قديمة وغلط. المساحة ضيّقة (~٣–٥GB): نضّفت volumes docker الزايدة وصور postgres:16 وكاش copilot. محاكي أندرويد: `sudo chmod 666 /dev/kvm` بيفتح KVM، SDK `emulator` اتنزّل، صورة `system-images;android-30;google_apis;x86_64` بتتنزّل (API 34 مابتتفكش من قلة مساحة). 
+- U2 ✅ (جزء ٢): `20261129150000_kid_home_timetable.sql` (جدول `family_school_timetable` بـRLS من غير كتابة مباشرة، `zad_view_kid_home` للطفل/ولي الأمر، `zad_set_school_slot`/`zad_delete_school_slot` للـadmin) + `kid_home_timetable_test.sql` ١٨ فحص EXIT=0 على Postgres محلي، مسجّل في `sql-tests`. الطفل بيقرا مهامه وحصصه من الـRPC في `FamilyLifeController.refresh` وبيعرضها `kids_home.dart`. باقي: شاشة ولي الأمر لتعديل الجدول.
+
+## ٢٠٢٦-١١-٢٩ — P3.8 (جزئي): فترات الشرا ووعد الـ٤٨ ساعة
+
+- `_shared/or/purchaseIntervals.ts` + `zad_pantry_purchase_signals` (`20261129180000`) + `stock[].purchase_48h` في لقطة zad-brain. الوعد بس لو MAPE المقاس للصنف ≤ ٠٫٢٥ وفترات ≥ ٤. تست deno ٧ (backtest صناعي: الوسيط أدق من آخر فترة والمتوسط) وتست SQL (بيقع لو شرط `source='purchase'` اتشال). **لسه:** قياس على الإنتاج مقابل P0.6، `zad_view_house` + شاشة (P3.8b)، أعمار الأفراد (قرار).
+
+## ٢٠٢٦-١١-٣٠ — الواجهة: بداية ZAD_EXPERIENCE_PLAN
+
+- اندمج #880 (تست Screens PNG: بيقفل الـsheets، فرد وهمي، بطاقة الفرد، `--run-skipped` + skip في `dart_test.yaml` لأن `verify` كان بيشغّله كـgolden). `emulator-visual-check.yml` معطّل (المحاكي بيقع `device offline`)، والطريق الأساسي `screens-png.yml`.
+- PR #881 (مفتوح): ☰ ٤٤dp، الشخصية العايمة، أول فقاعة مايك، الرئيسية ٤ بلوكات + «شوف أكتر». analyze+tests أخضر، ماتشافش على جهاز.
+- المالك طلب: مشهد البداية (artifact `HwDtRcvuZZiQ9Qi44gC73K`)، مشاهد بحركة وتفاعل لكل الشاشات الناقصة، وزادو يكسر الجدار الرابع. الخطة في `ZAD_EXPERIENCE_PLAN.md` (E4..E12). الجاي: E1b ثم E4 ثم E5.
+- قرارات المالك: ماترجّعش «المزيد» للبار، ومؤجّل طابور الأذونات والجولة.
+
+## ٢٠٢٦-١١-٣٠ — تجربة الواجهة (E1b/E4/E5/E6/E16)
+دمج #882 و#881. PR #883 (E1b+E4). E5+E6 وE16a شغالين في فروع/worktree. التفاصيل في «نقطة الوقوف» في `ZAD_EXPERIENCE_PLAN.md`.
+
+## ٢٠٢٦-١١-٣٠ — E23 سرعة الذكاء (`feat/e23-ai-speed`)
+اتقاس: `agent_turn_stream` بيبث فعلاً (أول لفة، Gemini، من غير تلميح أداة) وموصّل بـ`chat_controller`؛ فقاعة التفكير موجودة وبتظهر قبل أي شبكة. اتعمل: كاش قراية `area_trends` (٥ دقايق، في الذاكرة، بالمستخدم). فاضل: بث الرسايل اللي فيها تلميح أداة (محتاج قرار: النص المبثوث بيتشال لو اتعاد النداء بأدوات أضيق).
+
+## ٢٠٢٦-١٢-٠٣ — E29: «تم» على الميعاد المتكرر (`feat/e29-recurring-done`)
+تريجر `20261203010000` بيحوّل «تم» لتأكيد المرة الحالية والسلسلة مابتتقفلش. تستات SQL للمواعيد وdeno (2073) ناجحين محلياً؛ مش متجرّب على جهاز.
+
+## ٢٠٢٦-١٢-٠٤ — E29-7 التفويض المؤقت (`feat/item-5-phases-2-4`)
+اتعمل: ميجريشن `20261206400000` + `custody_delegation_test.sql` + أزرار في كارت الإقامة + نصوص تركي لمفاتيح الإقامة اللي كانت ناقصة (`turkish_test` كان واقع). فاضل: التصعيد حسب الجدول والاستثناءات وأداة الشات مستنيين قرارات المالك (صف E29-7). فخ: `count(*)` في نفس جملة الدالة المتطايرة بيقرا اللقطة القديمة.

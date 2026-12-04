@@ -19,8 +19,8 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show canTakeAt, nextDoseOf;
 import 'package:zad/shared/budget/application/budget_controller.dart';
-import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
@@ -42,9 +42,6 @@ class HomeTodayCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final now = ref.read(nowProvider)();
-    final short = ref.watch(
-      pantryControllerProvider.select((v) => v.shortages),
-    );
     final toBuy = ref.watch(
       shoppingControllerProvider.select((v) => v.outstanding),
     );
@@ -85,20 +82,11 @@ class HomeTodayCard extends ConsumerWidget {
     );
 
     final rows = <Widget>[
-      if (short.isNotEmpty)
-        _row(
-          world: ZadWorld.inv,
-          art: ZadIconArt.pantry,
-          title: l10n.homeTodayShortTitle,
-          line: l10n.homeTodayShortSub(short.first.item.itemName, short.length),
-          urgent: true,
-          onTap: () =>
-              ZadScreens.showHouseholdSection(context, HouseholdSection.pantry),
-        ),
       if (toBuy.isNotEmpty)
         _row(
           world: ZadWorld.shop,
           art: ZadIconArt.cart,
+          photoOf: toBuy.first.itemName,
           title: l10n.homeWidgetShortages,
           line: l10n.homeTodayShortSub(toBuy.first.itemName, toBuy.length),
           onTap: () => ZadScreens.showHouseholdSection(
@@ -154,6 +142,8 @@ class HomeTodayCard extends ConsumerWidget {
           if (rows.isEmpty)
             ZadEmptyState(
               icon: Icons.check_circle_outline_rounded,
+              // Drawn in the shared halo (ZadHeroArt) by the empty state.
+              art: ZadArt.icon(ZadIconArt.sun, size: 64),
               title: l10n.homeTodayEmpty,
               message: l10n.homeTodayEmptyHint,
             )
@@ -173,12 +163,26 @@ class HomeTodayCard extends ConsumerWidget {
     required String title,
     required String line,
     required VoidCallback onTap,
+    String? photoOf,
     bool urgent = false,
     String? amount,
   }) => ZadWorldRow(
+    // A picture tile: the item's own photo when the row is about an item
+    // (the drawing while it has none), the world's drawing otherwise.
     leading: ZadWorldTile(
       color: world.color,
-      child: ZadArt.icon(art, size: 28),
+      size: 52,
+      child: photoOf == null
+          ? ZadArt.icon(art, size: 32)
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(ZadRadii.chip),
+              child: ZadItemPhoto(
+                photoOf,
+                width: 52,
+                height: 52,
+                placeholder: ZadArt.icon(art, size: 32),
+              ),
+            ),
     ),
     title: title,
     subtitle: line.isEmpty ? null : line,

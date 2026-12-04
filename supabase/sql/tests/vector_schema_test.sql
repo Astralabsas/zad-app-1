@@ -1,6 +1,6 @@
 -- ٨.٥ step 1: after the move, vector lives in extensions and memory search still works.
 -- Runs after scratch_scaffold, memory_scaffold, the memory migrations and 20261113150000
--- on pgvector/pgvector:pg17 (CI's postgres has no pgvector, like memory_heals_test).
+-- on pgvector/pgvector:pg17 (what CI runs since 2026-11-29; chain in the LIST line of edge-functions.yml).
 \set ON_ERROR_STOP on
 do $$
 declare

@@ -145,9 +145,23 @@ void main() {
         ZadStatusKind.notifications,
       ]);
       expect(rows[0].fix, ZadStatusFix.openBankSettings);
+      // E28 item 8: no listening, so «paste the message here» is offered too.
+      expect(rows[0].alt, ZadStatusFix.pasteMessage);
       expect(rows[0].level, ZadStatusLevel.off);
       expect(rows[1].fix, ZadStatusFix.openLocationSettings);
       expect(rows[2].level, ZadStatusLevel.warn);
+    });
+
+    test('lost access after a connection offers the paste way out', () {
+      final lost = BankAccessState(
+        granted: false,
+        pending: 0,
+        lastConnectedAt: now.subtract(const Duration(days: 3)),
+        checkedAt: now,
+      );
+      final row = zadStatusRows(ZadStatusReading(bank: lost)).single;
+      expect(row.reason, ZadStatusReason.bankOff);
+      expect(row.alt, ZadStatusFix.pasteMessage);
     });
 
     test('granted but silent is its own explained state', () {

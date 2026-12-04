@@ -7,6 +7,7 @@ import {
   isOurAdUnit,
   pickKey,
   rewardedUnits,
+  rewardKind,
   signedContent,
 } from "./verify.ts";
 
@@ -141,9 +142,29 @@ Deno.test("index.ts بيفحص الوحدة قبل الإيصال، وبيشيل
   // الحارس بالحرف: أي شرط زيادة قبله («false &&»، «|| …») بيعطّله.
   const unitCheck = src.indexOf("if (!isOurAdUnit(adUnit, REWARDED_UNITS)) {");
   assertEquals(src.includes('const adUnit = p.get("ad_unit");'), true);
-  const receipt = src.indexOf('from("zad_ad_ssv_receipts").insert');
-  const grant = src.indexOf('rpc("zad_ad_reward_grant"');
-  assertEquals(unitCheck > 0 && unitCheck < receipt && receipt < grant, true);
-  const release = src.indexOf('from("zad_ad_ssv_receipts").delete().eq("transaction_id", txId)');
+  const redeem = src.indexOf("await redeemReward(sb, {");
+  assertEquals(unitCheck > 0 && unitCheck < redeem, true);
+  // الإيصال ثم المنحة ثم تحرير الإيصال، في redeem.ts (سلوكهم في redeem_test.ts).
+  const door = await Deno.readTextFile(new URL("./redeem.ts", import.meta.url));
+  const receipt = door.indexOf('from("zad_ad_ssv_receipts").insert');
+  const grant = door.indexOf('"zad_ad_reward_grant",');
+  assertEquals(receipt > 0 && receipt < grant, true);
+  const release = door.indexOf('from("zad_ad_ssv_receipts").delete().eq("transaction_id", r.txId)');
   assertEquals(release > grant, true, "a failed grant must free the receipt for AdMob's retry");
+  assertEquals(src.includes("zad_ad_reward_grant("), false, "index.ts grants only through redeem.ts");
+});
+
+Deno.test("custom_data بالنوع: الحساب والنوع الاتنين", () => {
+  const id = "0b0e6b0a-1111-2222-3333-444455556666";
+  for (const kind of ["chat", "voice", "scan"] as const) {
+    assertEquals(grantTarget(`${id}:${kind}`), id);
+    assertEquals(rewardKind(`${id}:${kind}`), kind);
+  }
+  // تطبيق قديم، أو نوع غير معروف: من غير نوع (السلّم)، والحساب لسه بيتشحن.
+  assertEquals(rewardKind(id), null);
+  assertEquals(rewardKind(`${id}:brain`), null);
+  assertEquals(rewardKind(`${id}:scan:extra`), null);
+  assertEquals(rewardKind(null), null);
+  assertEquals(grantTarget(`${id}:brain`), id);
+  assertEquals(grantTarget(`not-a-uuid:scan`), null);
 });

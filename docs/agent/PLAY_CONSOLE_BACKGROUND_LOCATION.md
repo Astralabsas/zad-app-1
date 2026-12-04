@@ -6,6 +6,15 @@ required screen-recording walkthrough needs to show. Submission itself needs
 an account with Play Console access, which this session doesn't have — draft
 only.
 
+## Current Flutter app (2026-12-03): use this, the sections below describe the old Kotlin app
+
+- Declare one feature only: **street alerts** (reminds the user of missing items near a supermarket or
+  pharmacy while the app is closed).
+- Disclosure: `zad_flutter/lib/shared/places/presentation/location_disclosure.dart`, with I agree / No thanks,
+  shown before the system prompt.
+- Video (30 seconds or less, on an Android phone): turn street alerts on, show the disclosure, tap I agree,
+  choose "Allow all the time", then show an alert arriving with the app closed. YouTube link preferred.
+
 ## Feature this permission serves
 
 `LocationAlertsCard` (Home screen) + `GroceryGeofenceManager` +

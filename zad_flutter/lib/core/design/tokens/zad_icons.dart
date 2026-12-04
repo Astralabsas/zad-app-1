@@ -227,6 +227,9 @@ abstract final class ZadIcons {
   /// شبكة زاد: the people, places and things زاد knows, and how they connect.
   static const IconData memoryGraph = Icons.bubble_chart_outlined;
 
+  /// معمل زاد (E27d).
+  static const IconData lab = Icons.science_outlined;
+
   /// Whether the brain is working.
   static const IconData brainHealth = Icons.monitor_heart;
 

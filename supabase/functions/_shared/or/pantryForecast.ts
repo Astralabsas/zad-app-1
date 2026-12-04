@@ -6,6 +6,7 @@
  * بيتوزع بالتساوي على الأيام اللي بينهم، زي `zad_recompute_consumption`. طلوع = شرا: مافيهوش إشارة.
  */
 
+import { calibratedTsbParams } from "./tsbCalibration.ts";
 import { daysUntilEmpty, forecastItem, type ItemForecast } from "./tsb.ts";
 
 /** وزن المعدل المبدئي بالأيام: بعد أسبوعين قراية البيت بتغلب. */
@@ -73,10 +74,12 @@ export function pantryForecast(
   readings: readonly LevelReading[],
   priorDaily: number,
   nowMs: number,
+  /** P4.7 (مقفول افتراضياً): ألفا TSB تتعاير من تاريخ الصنف نفسه. false = الإعدادات الافتراضية زي ما كانت. */
+  calibrate = false,
 ): PantryForecast {
   const prior = Number.isFinite(priorDaily) && priorDaily > 0 ? priorDaily : 0;
   const series = dailyDemandFromLevels(readings, nowMs);
-  const f = forecastItem(series, { dailyRate: prior, weight: prior > 0 ? PRIOR_WEIGHT_DAYS : 0 });
+  const f = forecastItem(series, { dailyRate: prior, weight: prior > 0 ? PRIOR_WEIGHT_DAYS : 0 }, calibrate ? calibratedTsbParams(series) : undefined);
   const qty = Number.isFinite(onHand) && onHand > 0 ? onHand : 0;
   return {
     ...f,

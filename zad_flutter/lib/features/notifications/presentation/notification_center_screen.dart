@@ -282,6 +282,8 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
                       icon: Icons.notifications_none,
                       title: l.notifEmptyTitle,
                       message: l.notifEmptyBody,
+                      lottieAsset:
+                          'assets/lottie/lottie_bell_notification.json',
                     )
                   else ...<Widget>[
                     if (!proposals.isEmpty) ...<Widget>[
@@ -503,13 +505,22 @@ class NotificationCard extends StatelessWidget {
                         runSpacing: ZadSpacing.xs,
                         children: <Widget>[
                           for (final l in body.links)
-                            OutlinedButton(
-                              onPressed: () => unawaited(openAmazonLink(l.url)),
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 44),
-                                shape: const StadiumBorder(),
+                            Consumer(
+                              builder: (context, ref, _) => OutlinedButton(
+                                onPressed: () => unawaited(
+                                  openAmazonLink(
+                                    l.url,
+                                    ref: ref,
+                                    sourceScreen: 'notifications',
+                                    term: l.name,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  minimumSize: const Size(0, 44),
+                                  shape: const StadiumBorder(),
+                                ),
+                                child: Text(context.l10n.notifOnAmazon(l.name)),
                               ),
-                              child: Text(context.l10n.notifOnAmazon(l.name)),
                             ),
                         ],
                       ),

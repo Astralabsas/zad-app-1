@@ -10,6 +10,8 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:lottie/lottie.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -130,9 +132,8 @@ class _AchievementsState extends ConsumerState<AchievementsScreen> {
                   sliver: SliverList.list(
                     children: <Widget>[
                       if (!done)
-                        const Padding(
-                          padding: EdgeInsets.all(ZadSpacing.xl),
-                          child: Center(child: CircularProgressIndicator()),
+                        ZadArtLoading(
+                          art: ZadArt.icon(ZadIconArt.star, size: 64),
                         )
                       else if (failed)
                         ZadEmptyState(
@@ -333,10 +334,20 @@ class AchievementBadge extends StatelessWidget {
       width: 44,
       height: 44,
       animate: unlocked && !MediaQuery.disableAnimationsOf(context),
-      errorBuilder: (_, _, _) =>
-          Text(def.icon, style: const TextStyle(fontSize: 32)),
+      errorBuilder: (_, _, _) => ZadAnimIcon(_kindOf(def.icon), size: 36),
     );
     if (unlocked) return picture;
     return ColorFiltered(colorFilter: _silhouette, child: picture);
   }
 }
+
+/// The drawn picture for a catalogue icon (the catalogue keeps the emoji so it
+/// matches the server's list).
+ZadAnimKind _kindOf(String icon) => switch (icon) {
+  '🌟' => ZadAnimKind.sparkle,
+  '📊' => ZadAnimKind.chart,
+  '🏆' => ZadAnimKind.celebrate,
+  '🔥' => ZadAnimKind.fire,
+  '💪' => ZadAnimKind.heart,
+  _ => ZadAnimKind.star,
+};

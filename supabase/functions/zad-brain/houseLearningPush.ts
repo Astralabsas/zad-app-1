@@ -12,7 +12,7 @@ export interface PendingLearning {
 /** نص الإشعار وبياناته. */
 export function houseLearningPush(learning: PendingLearning, modelText: string): { body: string; data: Record<string, string> } {
   return {
-    body: `${modelText.slice(0, 180)}\n\n🧠 ${learning.note}`,
+    body: `${modelText.slice(0, 180)}\n\n${learning.note}`,
     data: { kind: "house_learning", learning_id: learning.id, route: "home" },
   };
 }

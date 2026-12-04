@@ -25,6 +25,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
@@ -39,11 +40,14 @@ import 'package:zad/features/nearby/data/deal_signal.dart';
 import 'package:zad/features/nearby/domain/home_deals.dart';
 import 'package:zad/features/nearby/domain/shein_offers.dart';
 import 'package:zad/features/nearby/domain/store_deals.dart';
+import 'package:zad/features/nearby/presentation/nearby_invite_card.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/affiliate/data/shein_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Rows shown on home; the deals page has the rest.
 const int homeDealsShown = 10;
@@ -135,7 +139,8 @@ class _HomeDealsCarouselState extends ConsumerState<HomeDealsCarousel> {
       return;
     }
     try {
-      final raw = (await client.functions.invoke(
+      final raw = (await invokeEdge(
+        client,
         'zad-brain',
         body: const <String, dynamic>{'action': 'home_deals'},
       )).data;
@@ -261,35 +266,11 @@ class _SearchingCard extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: ZadColors.mint50,
-    shape: zadSquircle(ZadRadii.cardLarge),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: () => unawaited(ZadScreens.showNearbyDealsScreen(context)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 96),
-        child: Padding(
-          padding: const EdgeInsets.all(ZadSpacing.lg),
-          child: Row(
-            children: <Widget>[
-              const Icon(
-                Icons.travel_explore,
-                size: 40,
-                color: ZadColors.green700,
-              ),
-              const SizedBox(width: ZadSpacing.lg),
-              Expanded(
-                child: Text(
-                  context.l10n.homeDealsSearching,
-                  style: ZadType.titleSmall,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => NearbyInviteCard(
+    art: ZadIconArt.tag,
+    tint: ZadColors.mustardOchre,
+    line: context.l10n.homeDealsSearching,
+    onTap: () => unawaited(ZadScreens.showOffersScreen(context)),
   );
 }
 
@@ -345,7 +326,14 @@ class HomeDealCard extends ConsumerWidget {
               ? null
               : () {
                   sendDealOpened(ref, item: deal.item, store: deal.store);
-                  unawaited(openAmazonLink(url));
+                  unawaited(
+                    openAmazonLink(
+                      url,
+                      ref: ref,
+                      sourceScreen: 'home_deals',
+                      term: deal.item,
+                    ),
+                  );
                 },
           child: Padding(
             padding: const EdgeInsets.all(ZadSpacing.sm),
@@ -483,8 +471,13 @@ class HomeDealCard extends ConsumerWidget {
                           minimumSize: const Size(44, 44),
                           shape: const StadiumBorder(),
                         ),
-                        onPressed: () =>
-                            unawaited(openAmazonSearch(ref, deal.item)),
+                        onPressed: () => unawaited(
+                          openAmazonSearch(
+                            ref,
+                            deal.item,
+                            sourceScreen: 'home_deals',
+                          ),
+                        ),
                         icon: const Icon(
                           Icons.shopping_cart_outlined,
                           size: 18,
@@ -546,6 +539,8 @@ class SheinOfferCard extends ConsumerWidget {
 
   Future<void> _open(WidgetRef ref) async {
     sendDealOpened(ref, item: offer.title, store: 'SHEIN');
+    logShopClick(ref, 'shein_deals_bar');
+    if (await openInSheinApp(offer.url)) return;
     final uri = Uri.parse(offer.url);
     // SHEIN's link opens its app when installed, the browser otherwise.
     try {

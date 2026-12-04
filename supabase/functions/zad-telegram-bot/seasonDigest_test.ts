@@ -10,7 +10,7 @@ Deno.test("a card says the item, store, price, saving and why — from the facts
 });
 
 Deno.test("the link is a button; a picture is only a YouTube thumbnail", () => {
-  assertEquals(digestButtons({ url: "https://www.youtube.com/watch?v=abc123XYZ", source: "youtube" }), [[{ text: "▶️ الفيديو", url: "https://www.youtube.com/watch?v=abc123XYZ" }]]);
+  assertEquals(digestButtons({ url: "https://www.youtube.com/watch?v=abc123XYZ", source: "youtube" }), [[{ text: "الفيديو", url: "https://www.youtube.com/watch?v=abc123XYZ" }]]);
   assertEquals(digestButtons({ url: "javascript:alert(1)" }), []);
   assertEquals(digestPhoto({ photo: "https://i.ytimg.com/vi/abc123XYZ/hqdefault.jpg" }), "https://i.ytimg.com/vi/abc123XYZ/hqdefault.jpg");
   assertEquals(digestPhoto({ photo: "https://evil.example/x.jpg" }), null);

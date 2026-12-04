@@ -9,7 +9,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_pulses.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
@@ -41,12 +43,18 @@ class HomeInsightsSection extends ConsumerWidget {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(
-            'رؤية زاد الذكي ✨',
-            style: ZadType.titleMedium.copyWith(
-              fontWeight: FontWeight.bold,
-              color: scheme.onSurface,
-            ),
+          child: Row(
+            children: <Widget>[
+              const ZadAnimIcon(ZadAnimKind.sparkle, size: 22),
+              const SizedBox(width: ZadSpacing.xs),
+              Text(
+                'رؤية زاد الذكي',
+                style: ZadType.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ],
           ),
         ),
         for (var i = 0; i < cards.length; i++) ...<Widget>[

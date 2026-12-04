@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/brain/domain/daily_brief.dart';
 import 'package:zad/shared/brain/domain/home_signals.dart';
@@ -348,6 +349,10 @@ class _LineState extends State<_Line> {
                       style: ZadType.bodySmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
+                    ),
+                    AmazonNamedBuys(
+                      items: item.buy,
+                      sourceScreen: 'daily_brief',
                     ),
                     if (item.why case final why? when _why)
                       Padding(

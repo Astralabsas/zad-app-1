@@ -24,25 +24,32 @@ import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/daily_brief_card.dart';
+import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
+import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/home/presentation/tasbiha_home_widget.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/insights/data/insights_repository.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/data/notifications_remote.dart';
 import 'package:zad/shared/notifications/data/notifications_repository.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/dose_time.dart';
@@ -54,6 +61,9 @@ import 'package:zad/shared/subscriptions/data/subscriptions_repository.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 import 'package:zad/shared/worlds/world_scene.dart' show ScaledScene;
 
 import '../../support/fonts.dart';
@@ -219,6 +229,13 @@ class _OfflineNotifications implements NotificationsRemote {
       Future<int>.error(const SocketException('offline'));
 }
 
+class _MilkToBuy extends QuietShopping {
+  @override
+  ShoppingView build() => const ShoppingView(
+    items: <ShoppingItem>[ShoppingItem(id: 's', userId: 'u', itemName: 'لبن')],
+  );
+}
+
 class _Subs extends SubscriptionsController {
   new(this.items);
 
@@ -380,6 +397,89 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
   }
 
+  // «شوف أكتر» is closed on every visit: what lives under it needs a tap.
+  Future<void> openSeeMore(WidgetTester tester) async {
+    final more = find.byKey(const ValueKey<String>('home-see-more'));
+    // The fold is far down Home's lazy list: scroll until it is built.
+    await tester.scrollUntilVisible(
+      more,
+      600,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(more);
+    await tester.tap(more);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+  }
+
+  testWidgets('the greeting and the scene come first, then the money; '
+      'tapping Zado opens the voice', (tester) async {
+    final container = containerWith();
+    addTearDown(container.dispose);
+    var voice = 0;
+    await tester.binding.setSurfaceSize(const Size(412, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: HomeScreen(onOpenVoice: () => voice++)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(Duration.zero);
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final scene = tester.getTopLeft(find.byType(CompanionOrb).first);
+    final title = tester.getTopLeft(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Text),
+          )
+          .first,
+    );
+    final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
+    expect(title.dy, lessThan(scene.dy));
+    expect(scene.dy, lessThan(balance.dy));
+    // The rewarded-ad card is on the page, under the money.
+    expect(
+      tester.getTopLeft(find.byType(WatchAdButton)).dy,
+      greaterThan(balance.dy),
+    );
+    expect(
+      find.byType(DailyBriefCard).evaluate().isEmpty ||
+          tester.getTopLeft(find.byType(DailyBriefCard)).dy > balance.dy,
+      isTrue,
+    );
+
+    await tester.tap(find.byType(CompanionOrb).first, warnIfMissed: false);
+    await tester.pump();
+    expect(voice, 1);
+    // Let the reaction timers finish.
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('bank operations waiting for a yes show on the page, '
+      'not under «شوف أكتر»', (tester) async {
+    final proposals = ZadSlots.homeProposalsSection;
+    ZadSlots.homeProposalsSection = () =>
+        const SizedBox(key: ValueKey<String>('proposals'), height: 20);
+    addTearDown(() => ZadSlots.homeProposalsSection = proposals);
+    final container = containerWith();
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+
+    // Nothing is opened: under «شوف أكتر» it is not built until the fold is
+    // tapped (openSeeMore is never called here).
+    expect(find.byKey(const ValueKey<String>('proposals')), findsOneWidget);
+  });
+
   testWidgets('the cached figure is on screen in the first frame', (
     tester,
   ) async {
@@ -393,8 +493,10 @@ void main() {
     expect(find.byType(ZadBalanceCard), findsOneWidget);
     // The cached number, marked "≈" because the offline refresh never
     // confirmed it — present either way, and never waited for.
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
-    expect(find.text('المتاح في دورة الراتب'), findsOneWidget);
+    // The big number is the balance; what is free to spend sits under it.
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
+    expect(find.text('رصيدك الحالي'), findsOneWidget);
+    expect(find.text('المتاح للصرف الحر 3,620.5 ج.م'), findsOneWidget);
   });
 
   testWidgets(
@@ -422,6 +524,7 @@ void main() {
         ),
       );
       await tester.pump(Duration.zero);
+      await openSeeMore(tester);
       // Past every entrance slide, so positions are the settled ones.
       // (The timers fire in the first pump, the slides run in the second.)
       await tester.pump(const Duration(milliseconds: 800));
@@ -449,6 +552,119 @@ void main() {
     },
   );
 
+  const me = RosterMember(
+    id: 'f1',
+    userId: 'user-1',
+    name: 'أنا',
+    isMe: true,
+    kind: 'adult',
+    role: 'admin',
+  );
+  final mum = RosterMember(
+    id: 'f2',
+    userId: 'user-2',
+    name: 'ماما',
+    isMe: false,
+    kind: 'adult',
+    role: 'member',
+    lastSeenAt: now.subtract(const Duration(seconds: 30)),
+  );
+
+  testWidgets('the first screen follows the world order: scene, money, '
+      'critical, worlds, the day, the strip and the brief; the rest waits '
+      'behind «شوف أكتر»', (tester) async {
+    const milk = InventoryItem(
+      id: '1',
+      userId: 'u',
+      itemName: 'لبن',
+      quantity: 0,
+    );
+    final container = containerWith(
+      household: [
+        pantryControllerProvider.overrideWith(
+          () => QuietPantry(
+            const PantryView(
+              items: <InventoryItem>[milk],
+              shortages: <Shortage>[
+                Shortage(item: milk, reason: ShortageReason.outOfStock),
+              ],
+            ),
+          ),
+        ),
+        // What ran out is on the list: «النهارده» reads it from there.
+        shoppingControllerProvider.overrideWith(_MilkToBuy.new),
+        pharmacyControllerProvider.overrideWith(QuietPharmacy.new),
+        ...quietHouseholdOverrides.skip(3),
+      ],
+      extra: [
+        familyRosterProvider.overrideWith(
+          (ref) async => FamilyRoster(<RosterMember>[me, mum]),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    // The blocks, in this order from the top.
+    final order = <Finder>[
+      find.byType(CompanionOrb).first,
+      find.byType(ZadBalanceCard),
+      find.byType(HomeCriticalCard),
+      find.byType(SectionsGrid),
+      find.byType(HomeTodayCard),
+      find.byKey(const ValueKey<String>('home-family-strip')),
+      find.byType(DailyBriefCard),
+    ];
+    for (final f in order) {
+      expect(f, findsOneWidget);
+    }
+    for (var i = 1; i < order.length; i++) {
+      expect(
+        tester.getTopLeft(order[i]).dy,
+        greaterThan(tester.getTopLeft(order[i - 1]).dy),
+      );
+    }
+    expect(find.text('ماما'), findsOneWidget);
+    expect(find.text('متصل دلوقتي'), findsOneWidget);
+    // The same faces as the family tab, and the status is never cut off.
+    expect(find.byType(RosterAvatar), findsNWidgets(2));
+    final strip = find.byKey(const ValueKey<String>('home-family-strip'));
+    for (final t in tester.widgetList<Text>(
+      find.descendant(of: strip, matching: find.byType(Text)),
+    )) {
+      if (t.data!.startsWith('آخر ظهور')) expect(t.maxLines, isNull);
+    }
+    expect(find.byType(TasbihaHomeSlot), findsOneWidget);
+    // The permissions block is on the page; the rest is closed.
+    expect(find.byType(ZadStatusCard), findsOneWidget);
+
+    await openSeeMore(tester);
+    expect(find.byType(HomeTodayCard), findsOneWidget);
+    expect(find.byType(TasbihaHomeSlot), findsOneWidget);
+  });
+
+  testWidgets('no family: the strip draws nothing', (tester) async {
+    final container = containerWith(
+      extra: [
+        familyRosterProvider.overrideWith(
+          (ref) async => const FamilyRoster(<RosterMember>[me]),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await pumpHome(tester, container);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(
+      find.byKey(const ValueKey<String>('home-family-strip')),
+      findsNothing,
+    );
+    expect(find.byType(ZadBalanceCard), findsOneWidget);
+  });
+
   HomeDayPhase? scenePhase(WidgetTester tester) {
     for (final p in tester.widgetList<CustomPaint>(find.byType(CustomPaint))) {
       final painter = p.painter;
@@ -466,12 +682,13 @@ void main() {
     addTearDown(container.dispose);
 
     await pumpHome(tester, container);
-
     // 12:00 UTC is 15:00 in the account's zone (Cairo): the noon sky.
     expect(scenePhase(tester), HomeDayPhase.noon);
     // No name yet: the greeting drops «يا ...» altogether.
     expect(find.text('نهارك سعيد'), findsOneWidget);
     expect(find.textContaining('يا ...'), findsNothing);
+    await openSeeMore(tester);
+
     expect(find.textContaining('متاح'), findsWidgets);
     // Nothing short, no dose, no renewal: the card says so.
     expect(find.text('النهارده في بيتك'), findsOneWidget);
@@ -590,30 +807,32 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
 
-  testWidgets('the money card is above the status card and the hero', (
-    tester,
-  ) async {
-    final container = containerWith();
-    addTearDown(container.dispose);
+  testWidgets(
+    'the scene is above the money card, which is above the status card',
+    (tester) async {
+      final container = containerWith();
+      addTearDown(container.dispose);
 
-    await pumpHome(tester, container);
+      await pumpHome(tester, container);
 
-    final money = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
-    // The status card sits in the body, under the hero scene; it draws
-    // nothing here (no phone state), so it is only compared when it shows.
-    final scene = find.byWidgetPredicate(
-      (w) => w is CustomPaint && w.painter is ScaledScene,
-    );
-    expect(money, lessThan(tester.getTopLeft(scene.first).dy));
-    for (final status in find.byType(ZadStatusCard).evaluate()) {
-      expect(
-        money,
-        lessThan(
-          tester.getTopLeft(find.byElementPredicate((e) => e == status)).dy,
-        ),
+      final money = tester.getTopLeft(find.byType(ZadBalanceCard)).dy;
+      // The status card sits in the body, under the money; it draws
+      // nothing here (no phone state), so it is only compared when it shows.
+      final scene = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is ScaledScene,
       );
-    }
-  });
+      // The scene is the first thing under the title; the money follows it.
+      expect(tester.getTopLeft(scene.first).dy, lessThan(money));
+      for (final status in find.byType(ZadStatusCard).evaluate()) {
+        expect(
+          money,
+          lessThan(
+            tester.getTopLeft(find.byElementPredicate((e) => e == status)).dy,
+          ),
+        );
+      }
+    },
+  );
 
   testWidgets('the two small cards sit under the green one', (tester) async {
     final container = containerWith();
@@ -654,7 +873,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('🌙 اقفل يومك'), findsOneWidget);
+    expect(find.text('اقفل يومك'), findsOneWidget);
     expect(find.text('اربط البنك عشان أشوف لوحدي'), findsOneWidget);
   });
 
@@ -701,7 +920,7 @@ void main() {
 
     await pumpHome(tester, container);
 
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
     expect(find.text('≈ 0'), findsNothing);
     expect(find.text('0'), findsNothing);
   });
@@ -719,7 +938,7 @@ void main() {
     // The number is still there. A failed refresh is a reason to say it is not
     // confirmed, never a reason to replace it with an error — so it reads
     // "≈", as Kotlin's unconfirmed figure does.
-    expect(find.text('≈ 3,620.5'), findsOneWidget);
+    expect(find.text('≈ 4,820.5'), findsOneWidget);
     expect(container.read(budgetControllerProvider).isStale, isTrue);
   });
 

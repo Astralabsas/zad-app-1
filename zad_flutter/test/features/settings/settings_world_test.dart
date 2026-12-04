@@ -11,8 +11,11 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/settings/presentation/settings_screen.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/seasons/season_controller.dart';
+import 'package:zad/shared/seasons/season_theme.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/settings/domain/account_settings.dart';
 
@@ -26,6 +29,34 @@ class _Settings extends SettingsController {
   SettingsView build() => SettingsView(settings: settings);
   @override
   Future<void> refresh({bool force = false}) async {}
+}
+
+class _Wall extends FourthWallEnabledController {
+  @override
+  bool build() => true;
+  @override
+  void set({required bool enabled}) => state = enabled;
+}
+
+class _Season extends SeasonPrefsController {
+  @override
+  SeasonPrefs build() => const SeasonPrefs();
+  @override
+  void setEnabled({required bool enabled}) =>
+      state = SeasonPrefs(enabled: enabled, chosen: state.chosen);
+  @override
+  void setChosen(ZadSeason season, {required bool on}) {
+    final next = <ZadSeason>{...state.chosen};
+    on ? next.add(season) : next.remove(season);
+    state = SeasonPrefs(enabled: state.enabled, chosen: next);
+  }
+
+  @override
+  void setCountryOccasions({required bool on}) => state = SeasonPrefs(
+    enabled: state.enabled,
+    chosen: state.chosen,
+    countryOccasions: on,
+  );
 }
 
 class _Bank extends BankAccessController {
@@ -45,6 +76,8 @@ Widget _app(AccountSettings? settings) {
       ...quietOrbOverrides,
       settingsControllerProvider.overrideWith(() => _Settings(settings)),
       bankAccessControllerProvider.overrideWith(_Bank.new),
+      fourthWallEnabledProvider.overrideWith(_Wall.new),
+      seasonPrefsProvider.overrideWith(_Season.new),
       attemptsBalanceProvider.overrideWith((ref) async => null),
     ],
     child: MaterialApp(
@@ -58,7 +91,7 @@ Widget _app(AccountSettings? settings) {
   );
 }
 
-Future<void> _open(WidgetTester tester, Widget app, {double h = 4400}) async {
+Future<void> _open(WidgetTester tester, Widget app, {double h = 6600}) async {
   tester.view
     ..physicalSize = Size(860, h)
     ..devicePixelRatio = 2;
@@ -110,9 +143,67 @@ void main() {
       expect(find.text(r), findsOneWidget, reason: r);
     }
     expect(find.byKey(const ValueKey<String>('pet-calls')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('fourth-wall')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('food-pattern')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('app-language')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the Zado speech switch flips the fourth-wall flag', (
+    tester,
+  ) async {
+    await _open(tester, _app(_sa));
+    final key = find.byKey(const ValueKey<String>('fourth-wall'));
+    final container = ProviderScope.containerOf(tester.element(key));
+    expect(container.read(fourthWallEnabledProvider), isTrue);
+    await tester.ensureVisible(key);
+    await tester.tap(key);
+    await tester.pump();
+    expect(container.read(fourthWallEnabledProvider), isFalse);
+    expect(tester.widget<SwitchListTile>(key).value, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the seasonal look switch turns it off and picks occasions', (
+    tester,
+  ) async {
+    await _open(tester, _app(_sa));
+    final key = find.byKey(const ValueKey<String>('season-look'));
+    final container = ProviderScope.containerOf(tester.element(key));
+    expect(container.read(seasonPrefsProvider).enabled, isTrue);
+    final xmas = find.byKey(const ValueKey<String>('season-christmas'));
+    await tester.ensureVisible(xmas);
+    await tester.tap(xmas);
+    await tester.pump();
+    expect(container.read(seasonPrefsProvider).chosen, {ZadSeason.newYear});
+    final own = find.byKey(const ValueKey<String>('season-country'));
+    await tester.ensureVisible(own);
+    await tester.tap(own);
+    await tester.pump();
+    expect(container.read(seasonPrefsProvider).countryOccasions, isFalse);
+    await tester.ensureVisible(key);
+    await tester.tap(key);
+    await tester.pump();
+    expect(container.read(seasonPrefsProvider).enabled, isFalse);
+    expect(xmas, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('prefs round-trip through their stored text', () {
+    const p = SeasonPrefs(enabled: false, chosen: {ZadSeason.newYear});
+    final back = SeasonPrefsController.decode(SeasonPrefsController.encode(p));
+    expect(back.enabled, isFalse);
+    expect(back.chosen, {ZadSeason.newYear});
+    expect(SeasonPrefsController.decode(null).enabled, isTrue);
+    expect(SeasonPrefsController.decode('junk').chosen.length, 2);
+    expect(back.countryOccasions, isTrue);
+    const off = SeasonPrefs(countryOccasions: false);
+    expect(
+      SeasonPrefsController.decode(
+        SeasonPrefsController.encode(off),
+      ).countryOccasions,
+      isFalse,
+    );
   });
 
   testWidgets('nothing set yet says so instead of showing a zero', (

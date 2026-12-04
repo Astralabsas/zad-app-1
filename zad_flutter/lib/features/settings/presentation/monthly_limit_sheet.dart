@@ -15,17 +15,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the sheet.
 Future<void> showMonthlyLimitSheet(BuildContext context) =>
@@ -99,18 +103,19 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const Text('تعديل الرصيد', style: ZadType.titleMedium),
-            const SizedBox(height: ZadSpacing.sm),
             // What the number means, said before it is asked for. The server
             // anchors the balance to the moment this is written — so it is
             // what is in hand now, not what the salary was. Kotlin's two
             // lines, word for word.
-            Text(
-              'اكتب رصيدك الحالي وزاد يمشي عليه: كل دخل بيزوّده وكل مصروف '
-              'بينقّصه.',
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.coin, size: 64),
+              tint: ZadColors.mustardOchre,
+              title: 'تعديل الرصيد',
+              line:
+                  'اكتب رصيدك الحالي وزاد يمشي عليه: كل دخل بيزوّده وكل مصروف '
+                  'بينقّصه.',
             ),
-            const SizedBox(height: ZadSpacing.xs),
+            const SizedBox(height: ZadSpacing.sm),
             Text(
               'الرقم ده كلمتك الأخيرة — لو زاد حسب غلط، صحّحه من هنا وهو '
               'هيمشي عليه.',
@@ -165,7 +170,8 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
 
-            if (view.error != null) ...<Widget>[
+            // A failed read saved nothing: only a waiting write says this.
+            if (view.error != null && view.hasUnsentChanges) ...<Widget>[
               const SizedBox(height: ZadSpacing.md),
               Text(
                 'اتسجل على التليفون، بس لسه ماوصلش للسيرفر. هنعيد المحاولة.',
@@ -197,14 +203,26 @@ class _CycleExpenses extends ConsumerWidget {
         .rows
         .where((t) => t.kind == TxnKind.expense)
         .toList();
-    final total = expenses.fold<double>(0, (sum, t) => sum + t.amount);
+    // One «spent» number for the whole app: the server's, the one the balance
+    // is computed from (since the balance anchor when one is set). Summing the
+    // listed rows here gave a second, different figure (E25_WIRING_AUDIT).
+    final spent = ref.watch(budgetControllerProvider).snapshot?.spent ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text('المصروف · ${_shown(total)}', style: ZadType.titleSmall),
+        Text(
+          context.l10n.monthlyLimitSpentCounted(_shown(spent)),
+          style: ZadType.titleSmall,
+        ),
+        const SizedBox(height: ZadSpacing.xs),
+        Text(
+          context.l10n.monthlyLimitCycleTransactions,
+          style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+        ),
         const SizedBox(height: ZadSpacing.sm),
         if (expenses.isEmpty)
-          const ZadEmptyState(
+          ZadEmptyState(
+            art: ZadArt.icon(ZadIconArt.receipt, size: 64),
             icon: ZadIcons.expense,
             title: 'لا توجد معاملات بعد.',
             message: 'ابدأ بتسجيل أول مصروف — صوّر فاتورة أو اطلب من زاد',

@@ -14,6 +14,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/features/onboarding/application/tour_controller.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 
@@ -42,6 +43,8 @@ class FirstStepsController extends Notifier<bool> {
     if (uid == null || !state) return;
     state = false;
     unawaited(ref.read(localStoreProvider).device.delete(_key(uid)));
+    // The guided tour follows the first steps, once per phone.
+    ref.read(tourControllerProvider.notifier).arm();
   }
 }
 

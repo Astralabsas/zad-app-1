@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/application/game_round.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
@@ -54,7 +55,7 @@ class StarCatchGame extends ConsumerStatefulWidget {
 }
 
 class _StarCatchGameState extends ConsumerState<StarCatchGame>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AdFreePlay {
   late StarGame _game = StarGame(rng: widget.rng);
   late final GameLoop _loop = GameLoop(this, _step);
   late final AppLeaveWatcher _watcher;

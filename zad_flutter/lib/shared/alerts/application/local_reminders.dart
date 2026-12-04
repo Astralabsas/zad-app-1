@@ -114,19 +114,19 @@ List<CompanionCareCall> companionCareCalls(
   final calls = <CompanionCareCall>[
     (
       at: first.at,
-      title: first.thirsty ? '💧 $name عطشان' : '🍎 $name جعان',
+      title: first.thirsty ? '$name عطشان' : '$name جعان',
       body: first.thirsty
           ? 'كوباية مية واحدة ويرجع يلعب — تعالى اسقيه'
-          : 'مستنيك تأكّله… وحشته 🥺',
+          : 'مستنيك تأكّله… وحشته',
     ),
   ];
   const lines = <(String, String)>[
-    ('🥺 {n} لسه مستنيك', 'بطنه بتصوصو من الصبح… لقمة واحدة بس؟'),
-    ('🍎 {n} بيسأل عليك', 'قاعد جنب الطبق فاضي — تعالى أكّله وأسقيه'),
-    ('😢 {n} زعلان', 'بقاله يوم من غير أكل… شكله اتبهدل ومستنيك'),
-    ('💔 {n} وحشته أوي', 'مش راضي يلعب من غيرك — دقيقة واحدة ترجّعه مبسوط'),
-    ('😭 {n} تعبان من الجوع', 'يومين من غير أكل ولا مية… هو لسه مستنيك'),
-    ('🌧️ {n} قاعد لوحده', 'كل يوم بيبص على الباب — تعالى طمّنه'),
+    ('{n} لسه مستنيك', 'بطنه بتصوصو من الصبح… لقمة واحدة بس؟'),
+    ('{n} بيسأل عليك', 'قاعد جنب الطبق فاضي — تعالى أكّله وأسقيه'),
+    ('{n} زعلان', 'بقاله يوم من غير أكل… شكله اتبهدل ومستنيك'),
+    ('{n} وحشته أوي', 'مش راضي يلعب من غيرك — دقيقة واحدة ترجّعه مبسوط'),
+    ('{n} تعبان من الجوع', 'يومين من غير أكل ولا مية… هو لسه مستنيك'),
+    ('{n} قاعد لوحده', 'كل يوم بيبص على الباب — تعالى طمّنه'),
   ];
   final zone = now.location;
   var day = tz.TZDateTime(zone, first.at.year, first.at.month, first.at.day);
@@ -162,6 +162,14 @@ int _stableId(String key) {
 /// day, though the pharmacy screen and the server had stopped asking.
 Iterable<Medicine> medicinesToRemind(List<Medicine> medicines) =>
     medicines.where((m) => m.isScheduled);
+
+/// The line of a dose alarm. A relative's medicine starts with whose it is.
+String doseAlarmBody(Medicine m) {
+  final person = m.forPerson?.trim() ?? '';
+  final whose = person.isEmpty ? '' : '$person: ';
+  return '$whose'
+      'حان موعد جرعة ${m.name}';
+}
 
 /// Schedules and cancels the local reminders.
 class LocalReminders {
@@ -248,7 +256,7 @@ class LocalReminders {
       <AndroidNotificationAction>[
         AndroidNotificationAction(
           kDoseTakenActionId,
-          'أخدتها ✅',
+          'أخدتها',
           showsUserInterface: true,
         ),
         AndroidNotificationAction(
@@ -299,7 +307,7 @@ class LocalReminders {
           await _plugin.zonedSchedule(
             id: id,
             title: 'موعد الدواء',
-            body: 'حان موعد جرعة ${m.name}',
+            body: doseAlarmBody(m),
             scheduledDate: at,
             notificationDetails: _details(
               _doseChannel,
@@ -348,12 +356,12 @@ class LocalReminders {
     final times = companionNapTimes(tz.TZDateTime.now(_zone));
     final texts = <(String, String)>[
       (
-        '😴 $name نام مستنيك',
-        'بقالك يومين مش هنا — ارجع صحّيه، ومعاه بذور هدية رجوعك 🌱',
+        '$name نام مستنيك',
+        'بقالك يومين مش هنا — ارجع صحّيه، ومعاه بذور هدية رجوعك',
       ),
       (
         '$name لسه نايم…',
-        'سجّل مصروف واحد بس وهيصحى فرحان، والسلسلة تبدأ من جديد 🔥',
+        'سجّل مصروف واحد بس وهيصحى فرحان، والسلسلة تبدأ من جديد',
       ),
     ];
     for (var i = 0; i < times.length; i++) {
@@ -447,7 +455,7 @@ class LocalReminders {
     if (done || !at.isAfter(now)) at = at.add(const Duration(days: 1));
     await _plugin.zonedSchedule(
       id: _tasbihId,
-      title: '🌱 وقت التسبيح',
+      title: 'وقت التسبيح',
       body: 'شجرتك مستنياك — سبّح شوية ونمّيها',
       scheduledDate: at,
       notificationDetails: _details(_tasbihChannel, 'زاد — تذكير التسبيح'),
@@ -503,7 +511,7 @@ class LocalReminders {
       }
       await _plugin.zonedSchedule(
         id: _stableId(key),
-        title: '📅 $name قريباً',
+        title: '$name قريباً',
         body: 'استعد لمصاريف $name — ابدأ التوفير الآن',
         scheduledDate: at,
         notificationDetails: _details(
@@ -553,8 +561,8 @@ class LocalReminders {
           await _plugin.zonedSchedule(
             id: id,
             title: stage == 0
-                ? '🪪 ${d.title}$who بينتهي النهارده'
-                : '🪪 ${d.title}$who بينتهي بعد $stage يوم',
+                ? '${d.title}$who بينتهي النهارده'
+                : '${d.title}$who بينتهي بعد $stage يوم',
             body: stage == 180
                 ? 'دول كتير بتطلب الجواز صالح ٦ شهور للسفر — '
                       'لو فيه سفر، جدّده بدري.'

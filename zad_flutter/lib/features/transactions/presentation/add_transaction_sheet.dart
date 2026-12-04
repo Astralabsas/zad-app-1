@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -28,6 +29,8 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/expense_categories.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/transactions/presentation/expense_category_picker.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the sheet.
 Future<void> showAddTransactionSheet(BuildContext context) =>
@@ -35,6 +38,8 @@ Future<void> showAddTransactionSheet(BuildContext context) =>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      // The sheet draws its own handle below; the theme's would be a second.
+      showDragHandle: false,
       backgroundColor: ZadColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -196,6 +201,18 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            ZadSheetHero(
+              key: ValueKey<bool>(_isExpense),
+              art: ZadArt.icon(
+                _isExpense ? ZadIconArt.receipt : ZadIconArt.coin,
+                size: 64,
+              ),
+              tint: _isExpense ? ZadColors.green600 : ZadColors.mustardOchre,
+              line: _isExpense
+                  ? context.l10n.txHeroExpense
+                  : context.l10n.txHeroIncome,
             ),
             const SizedBox(height: 14),
             Row(

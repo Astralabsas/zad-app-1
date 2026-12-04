@@ -1,138 +1,45 @@
-/// Product families: rows of the same staple under different brands.
+/// Product families: the rows that are one stock.
 ///
 /// The owner's pantry held eight bottles of water as five rows — «ماء
 /// إيلان», «ماء بونا», «مياه إيلا…», «مياه دا…», «مياه نـ…» — and every one
 /// of them read as its own thing: each flagged «منخفض», each put on the
-/// shopping list, while the house had plenty of water (2026-09-30). For a
-/// staple the question is "do we have water", not "do we have this brand".
+/// shopping list, while the house had plenty of water (2026-09-30).
 ///
-/// So rows whose name starts with the same staple are one family: its stock
-/// is the sum of the rows, it runs low once, and it goes on the list once,
-/// under the staple's name. Only the staples below are grouped. Everything
-/// else keeps one row per name — olive oil is not sunflower oil, and white
-/// cheese is not a slice of rumi.
-///
-/// These words are matched against what the scanner and the customer wrote,
-/// so they are data, not UI text: never translate them.
+/// What counts as the same product is `product_identity.dart`: water, salt,
+/// sugar and eggs are one stock under any brand; rice, cheese, oil and the
+/// rest are one stock per variant («رز بسمتي» is not «رز أبيض»). Everything
+/// else keeps one row per name.
 library;
 
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/product_identity.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 
-/// First word (normalised with [normalizeItemName]) → the family it names.
-const Map<String, String> _staples = <String, String>{
-  'ماء': 'مياه',
-  'مياه': 'مياه',
-  'ميه': 'مياه',
-  // «كرتونة ماية» on the owner's list (2026-10-01): ماية, normalised.
-  'مايه': 'مياه',
-  'ميا': 'مياه',
-  'water': 'مياه',
-  'رز': 'رز',
-  'ارز': 'رز',
-  'سكر': 'سكر',
-  'ملح': 'ملح',
-  'دقيق': 'دقيق',
-  'بيض': 'بيض',
-  'بيضه': 'بيض',
-  'عيش': 'عيش',
-  'خبز': 'عيش',
-  'مكرونه': 'مكرونه',
-  'معكرونه': 'مكرونه',
-  'شاي': 'شاي',
-  'حليب': 'حليب',
-  'لبن': 'لبن',
-  'زبادي': 'زبادي',
-  'مناديل': 'مناديل',
-};
+/// The stock [name] belongs to («مياه», «جبنة رومي»), or null when it stands
+/// alone.
+String? productFamilyOf(String name) => identifyProduct(name).label;
 
-/// How a staple is packed, written before it: «عبوة مياه», «كرتونة ماية»,
-/// «كيس سكر». Skipped when looking for the staple — the owner's list had
-/// «عبوة مياه» and «كرتونة ماية» as lines of their own beside five brands of
-/// water (2026-10-01). Normalised like [normalizeItemName]; data, not UI text.
-const Set<String> _packaging = <String>{
-  'عبوه',
-  'كرتونه',
-  'كرتون',
-  'زجاجه',
-  'ازازه',
-  'قزازه',
-  'جالون',
-  'باكو',
-  'باكت',
-  'كيس',
-  'علبه',
-  'شكاره',
-  'كيلو',
-  'لتر',
-  'صندوق',
-};
-
-/// Water brands a row can be named by alone: «إيلان», «داساني», «صافي 1.5
-/// لتر» were water rows on the owner's list beside «ماء …» ones, and stood
-/// apart (تشخيص زاد ١.٥, 2026-10-01). Only when the brand is the whole name,
-/// or the brand and a size: «نستله» is water, «نستله نيدو» is not.
-/// Normalised like [normalizeItemName]; data, not UI text.
-const Set<String> _waterBrands = <String>{
-  'ايلان',
-  'ايلانو',
-  'داساني',
-  'بوفانا',
-  'اكوافينا',
-  'بركه',
-  'صافي',
-  'صافى',
-  'نستله',
-  'حياه',
-  'نوفا',
-  'مسافي',
-  'اروي',
-};
-
-/// A word that only says how much: «1.5», «لتر», «مل», «×6».
-bool _isSize(String w) =>
-    RegExp(r'^[x×]?[0-9٠-٩.,/]+[x×]?$').hasMatch(w) ||
-    const <String>{'لتر', 'مل', 'ملي', 'ml', 'l', 'جالون'}.contains(w) ||
-    _packaging.contains(w);
-
-/// The family [name] belongs to, or null when it is not a grouped staple.
-String? productFamilyOf(String name) {
-  final words = normalizeItemName(name)
-      .split(' ')
-      .where((w) => w.isNotEmpty)
-      .toList();
-  var i = 0;
-  while (i < words.length - 1 && _packaging.contains(words[i])) {
-    i++;
-  }
-  if (i >= words.length) return null;
-  final first = _staples[words[i]];
-  if (first != null) return first;
-  if (_waterBrands.contains(words[i]) && words.skip(i + 1).every(_isSize)) {
-    return 'مياه';
-  }
-  // Brand first: «صافي مياه معدنية 1.5 لتر» stood alone beside nine water
-  // rows (2026-10-01). Water only — «بسكويت شاي» is not tea.
-  final next = i + 1 < words.length ? _staples[words[i + 1]] : null;
-  return next == 'مياه' ? next : null;
-}
+/// The kind of thing [name] is, whatever its variant: «مناديل مبللة» →
+/// «مناديل».
+String? productTypeOf(String name) => identifyProduct(name).type;
 
 /// What tells [name] apart inside its family: «ماء إيلان» → «إيلان». The
-/// whole name when nothing is left, or when it is not a staple.
+/// whole name when nothing is left, or when it is not in a family.
 String brandWithinFamily(String name) {
-  if (productFamilyOf(name) == null) return name.trim();
+  final id = identifyProduct(name);
+  if (id.label == null) return name.trim();
   final words = name.trim().split(RegExp(r'\s+'));
   final rest = <String>[
     for (final w in words)
-      if (!_packaging.contains(normalizeItemName(w)) &&
-          _staples[normalizeItemName(w)] == null)
+      if (!isPackagingWord(normalizeItemName(w)) &&
+          !namesProduct(normalizeItemName(w), id))
         w,
   ];
   return rest.isEmpty ? name.trim() : rest.join(' ');
 }
 
-/// Whether [a] and [b] are the same staple under any brand.
+/// Whether [a] and [b] are the same stock.
 bool sameProductFamily(String a, String b) {
   final fa = productFamilyOf(a);
   return fa != null && fa == productFamilyOf(b);

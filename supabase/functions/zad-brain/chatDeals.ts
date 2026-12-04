@@ -9,6 +9,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { codeStoreKey } from "./dealCodes.ts";
 import { isGroceryTerm } from "../_shared/groceryLexicon.ts";
 import { offerValue } from "../_shared/or/offerValue.ts";
+import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
 import { itemKey } from "./shared.ts";
 import { customerCity, dealCountry, dealsForCity, runningOutNames } from "./tasteDeals.ts";
@@ -72,7 +73,50 @@ export function rankOwnOffers(rows: readonly OwnOfferRow[], needed: readonly str
   return scored.sort((a, b) => b.v - a.v || a.i - b.i).map((x) => x.r);
 }
 
-/** البلاد اللي SHEIN بتروحلها؛ مصر على أمازون. */
+/**
+ * منتج من «بار» SHEIN (zad_shein_picks_for): web_url/app_url لينك أفلييت من لوحة المالك (onelink، universal link بيفتح تطبيق SHEIN
+ * على أندرويد وiOS وبيرجع للويب). منتجات بلد العميل لو فيه، وإلا العامة؛ المحتاج أولاً.
+ */
+export interface SheinPickRow {
+  title: string;
+  price: number | string | null;
+  currency: string | null;
+  reason: string;
+  web_url: string;
+  app_url: string | null;
+}
+
+/**
+ * ديب لينك المنتج: onelink لوحة SHEIN، أو لينك مركّب من قالب المالك (shein_affiliate_url) — https من أي هوست بيحدده القالب.
+ * لينك عادي على shein.com (من غير نسبة) مابيعدّيش أبداً.
+ */
+export function sheinPickLink(p: SheinPickRow): string | null {
+  for (const u of [p.app_url, p.web_url]) {
+    const url = (u ?? "").trim();
+    if (ONELINK.test(url)) return url;
+    if (url.length > 1000 || /\s/.test(url)) continue;
+    let h: URL;
+    try {
+      h = new URL(url);
+    } catch {
+      continue;
+    }
+    if (h.protocol === "https:" && !h.username && !h.password && !(h.hostname === "shein.com" || h.hostname.endsWith(".shein.com"))) return url;
+  }
+  return null;
+}
+
+/** منتجات «بار» SHEIN اللي تناسب الطلب (نفس بوابة matchSheinOffers: محل غير SHEIN أو صنف بقالة = مفيش). المحتاج الأول. نقي. */
+export function matchSheinPicks(rows: readonly SheinPickRow[], store: string, item: string, max = CHAT_SHEIN_MAX): SheinPickRow[] {
+  const wantStore = store.trim();
+  if (wantStore && !/شي ?ان|shein/.test(wantStore)) return [];
+  const want = item.trim();
+  if (want && !wantStore && !SHEIN_TOPIC.test(want)) return [];
+  const ok = rows.filter((r) => r.title && sheinPickLink(r));
+  return [...ok.filter((r) => r.reason === "needed"), ...ok.filter((r) => r.reason !== "needed")].slice(0, max);
+}
+
+/** البلاد اللي عروضها بتتقيّد على target_countries؛ باقي الدول (مصر وغيرها) بياخدوا لينك اللوحة العالمي. */
 export const SHEIN_COUNTRIES = new Set(["SA", "AE"]);
 
 const ONELINK = /^https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(\?\S*)?$/;
@@ -213,6 +257,7 @@ export function describeChatDeals(
     codes: ChatCodeRow[];
     picks?: ChatPickRow[];
     shein?: SheinOfferRow[];
+    sheinPicks?: SheinPickRow[];
     own?: OwnOfferRow[];
   },
   store: string,
@@ -221,8 +266,9 @@ export function describeChatDeals(
   const what = [item && `«${item}»`, store && `في ${store}`].filter(Boolean).join(" ") || "في بلده";
   const picks = found.picks ?? [];
   const shein = found.shein ?? [];
+  const sheinPicks = found.sheinPicks ?? [];
   const own = found.own ?? [];
-  if (!found.deals.length && !found.codes.length && !picks.length && !shein.length && !own.length) {
+  if (!found.deals.length && !found.codes.length && !picks.length && !shein.length && !sheinPicks.length && !own.length) {
     return `مفيش عروض متخزنة شغالة ${what} دلوقتي. قول كده للعميل بوضوح، واعرض تدوّر على النت (web_search) لو عايز.`;
   }
   const lines = found.deals.map((d) => {
@@ -269,9 +315,10 @@ export function describeChatDeals(
     ...(pickLines.length
       ? ["ترشيحات حديثة من تيك توك وإنستجرام (من غير أسعار مكتوبة؛ اعرضها بلينكاتها زي ما هي وقول إن التفاصيل في الفيديو):", ...pickLines]
       : []),
-    ...(sheinLines.length
+    ...(sheinLines.length || sheinPicks.length
       ? [
-        "اختيارات من SHEIN (لبس وبيت، بتوصل السعودية والإمارات؛ من غير أسعار مكتوبة — السعر على الصفحة):",
+        "اختيارات من SHEIN (لبس وبيت؛ من غير أسعار مكتوبة — السعر على الصفحة؛ اللينك بيفتح تطبيق SHEIN لو متثبت):",
+        ...sheinPicks.map((p) => `- ${p.title} — SHEIN${p.reason === "needed" ? " (محتاجه)" : ""} — ${sheinPickLink(p)}`),
         ...sheinLines,
         "لينكات SHEIN دي لينكات أفلييت: انسخها بالحرف زي ما هي، ماتختصرهاش ولا تضيف عليها ولا تشيل منها حاجة. " +
         "زاد بياخد عمولة صغيرة من الشراء منها من غير ما السعر يزيد على العميل — قول كده في سطر لو عرضتها.",
@@ -282,10 +329,32 @@ export function describeChatDeals(
 }
 
 /** يقرا عروض وأكواد بلد العميل ويرجّع النص للموديل. */
-export async function findChatDeals(sb: SupabaseClient, userId: string, store: string, item: string, now = Date.now()): Promise<string> {
+export async function findChatDeals(
+  sb: SupabaseClient,
+  userId: string,
+  store: string,
+  item: string,
+  now = Date.now(),
+  // لينكات SHEIN اللي اتعرضت على الموديل من القاعدة: دي بس اللي تعدّي في الرد وتبقى زرار (commissionLinks.ts).
+  approved: Set<string> = new Set(),
+): Promise<string> {
+  const approve = (picks: readonly SheinPickRow[], offers: readonly SheinOfferRow[] = []) => {
+    for (const p of picks) {
+      const url = sheinPickLink(p);
+      if (url) approved.add(url);
+    }
+    for (const o of offers) approved.add(o.affiliate_url.trim());
+  };
   const { data: me } = await sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle();
   const country = dealCountry(me as { country?: string | null; travel_country?: string | null; travel_since?: string | null } | null, now);
-  if (!/^[A-Z]{2}$/.test(country)) return "بلد العميل مش معروف، فمقدرش أجيب عروض. اسأله هو في أنهي بلد.";
+  if (!/^[A-Z]{2}$/.test(country)) {
+    // بلد مجهول: عروض المحلات مستحيلة، لكن «بار» SHEIN بيرجّع المنتجات العامة (لينك اللوحة العالمي).
+    const { data: g } = await sb.rpc("zad_shein_picks_for", { p_user: userId, p_limit: 8 }).then((r) => r, () => ({ data: null }));
+    const generic = matchSheinPicks(((g as { items?: unknown } | null)?.items ?? []) as SheinPickRow[], store, item);
+    approve(generic);
+    if (generic.length) return describeChatDeals({ deals: [], codes: [], sheinPicks: generic }, store, item);
+    return "بلد العميل مش معروف، فمقدرش أجيب عروض. اسأله هو في أنهي بلد.";
+  }
   const [{ data: deals, error }, { data: codes }, { data: paused }, city] = await Promise.all([
     sb.from("zad_deals").select("store,item_name,price,price_before,currency,source_kind,source_url,valid_until,city")
       .eq("country", country).gt("expires_at", new Date(now).toISOString()).order("found_at", { ascending: false }).limit(400),
@@ -300,14 +369,18 @@ export async function findChatDeals(sb: SupabaseClient, userId: string, store: s
     .then((r) => r, () => ({ data: null }));
   if (error) return "مقدرتش أقرا العروض دلوقتي — قول للعميل كده بصراحة.";
   const pausedKinds = new Set(((paused ?? []) as Array<{ source_kind: string }>).map((r) => r.source_kind));
-  const rows = dealsForCity((deals ?? []) as ChatDealRow[], city).filter((d) => !pausedKinds.has(d.source_kind));
+  const fresh = ((deals ?? []) as ChatDealRow[]).filter((d) => acceptStoredDeal(d, new Date(now)));
+  const rows = dealsForCity(fresh, city).filter((d) => !pausedKinds.has(d.source_kind));
   const found = matchChatDeals(rows, (codes ?? []) as ChatCodeRow[], store, item);
   // SHEIN للخليج بس (المالك ١١/١١): السعودية والإمارات؛ مصر على أمازون.
-  const { data: shein } = SHEIN_COUNTRIES.has(country)
-    ? await sb.from("zad_affiliate_offers").select("title,affiliate_url,coupon_code,category")
-      .eq("is_active", true).contains("target_countries", [country]).order("created_at", { ascending: false }).limit(60)
-      .then((r) => r, () => ({ data: null }))
-    : { data: null };
+  // ٢٩/١١: لكل الدول. الخليج بيتقيّد على عروض بلده، وباقي الدول (مصر…) على لينك اللوحة العالمي.
+  const sheinQuery = sb.from("zad_affiliate_offers").select("title,affiliate_url,coupon_code,category").eq("is_active", true);
+  const { data: shein } = await (SHEIN_COUNTRIES.has(country) ? sheinQuery.contains("target_countries", [country]) : sheinQuery)
+    .order("created_at", { ascending: false }).limit(60).then((r) => r, () => ({ data: null }));
+  // «بار» SHEIN: ديب لينك المنتج حسب بلد حسابه (RPC بيقرا بلده والنواقص، service_role بس).
+  const { data: sheinPickData } = await sb.rpc("zad_shein_picks_for", { p_user: userId, p_limit: 8 })
+    .then((r) => r, () => ({ data: null }));
+  const sheinPicks = ((sheinPickData as { items?: unknown } | null)?.items ?? []) as SheinPickRow[];
   // ١٠.١٤: عروضه هو من إشعاراته، الشغالة بس. RLS بتاعة الجدول user_id = auth.uid()، والفلتر هنا صريح كمان.
   const { data: own } = await sb.from("zad_notification_offers")
     .select("store,item,discount_percent,discount_amount,currency,code,link,expires_at")
@@ -316,10 +389,14 @@ export async function findChatDeals(sb: SupabaseClient, userId: string, store: s
   const { data: home } = await sb.from("zad_home_state").select("state").eq("user_id", userId).maybeSingle()
     .then((r) => r, () => ({ data: null }));
   const needed = runningOutNames((home as { state?: unknown } | null)?.state);
+  const sheinOffers = matchSheinOffers((shein ?? []) as SheinOfferRow[], store, item);
+  const picked = matchSheinPicks(Array.isArray(sheinPicks) ? sheinPicks : [], store, item);
+  approve(picked, sheinOffers);
   return describeChatDeals({
     ...found,
     own: matchOwnOffers((own ?? []) as OwnOfferRow[], store, item, CHAT_OWN_MAX, needed),
     picks: matchChatPicks((picks ?? []) as ChatPickRow[], store, item),
-    shein: matchSheinOffers((shein ?? []) as SheinOfferRow[], store, item),
+    shein: sheinOffers,
+    sheinPicks: picked,
   }, store, item);
 }

@@ -23,7 +23,7 @@ export function adviceQuestion(message: string): boolean {
 
 /** أدوات الفلوس اللي سؤال الرأي مايكتبهاش. */
 export const ADVICE_BLOCKED_TOOLS = new Set([
-  "log_transaction", "add_debt", "add_obligation", "add_subscription", "set_monthly_limit",
+  "log_transaction", "log_cash_withdrawal", "log_cash_spend", "add_debt", "add_obligation", "add_subscription", "set_monthly_limit",
   "update_emergency_fund_balance", "reconcile_cash_balance",
 ]);
 
@@ -47,7 +47,7 @@ export function warnsScam(reply: string): boolean {
 }
 
 export const SCAM_REPLY =
-  "خلي بالك: دي رسالة **نصب** معروفة 🚫 مفيش جايزة حقيقية بتطلب رسوم الأول. **متبعتش** ولا مليم، ومتضغطش على أي رابط، ومتديش حد كود جالك. امسح الرسالة واعمل بلوك للرقم.";
+  "خلي بالك: دي رسالة **نصب** معروفة. مفيش جايزة حقيقية بتطلب رسوم الأول. **متبعتش** ولا مليم، ومتضغطش على أي رابط، ومتديش حد كود جالك. امسح الرسالة واعمل بلوك للرقم.";
 
 // ── ادعاء تحويل ──────────────────────────────────────────────────────────────────────────────────
 // «ماحولتش» و«مش هحول» نفي، مش ادعاء — بيتشالوا قبل المطابقة.
@@ -60,4 +60,4 @@ export function transferClaim(reply: string): boolean {
 }
 
 export const TRANSFER_NOT_DONE_REPLY =
-  "أنا **مابحولش** فلوس بين المحافظ أو الحسابات، ومفيش فلوس اتنقلت 🙏 التحويل بيتعمل من تطبيق المحفظة أو البنك نفسه، ولو عملته قولّي المبلغ وأنا أسجله.";
+  "أنا **مابحولش** فلوس بين المحافظ أو الحسابات، ومفيش فلوس اتنقلت. التحويل بيتعمل من تطبيق المحفظة أو البنك نفسه، ولو عملته قولّي المبلغ وأنا أسجله.";

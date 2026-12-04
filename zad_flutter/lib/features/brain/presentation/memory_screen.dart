@@ -11,18 +11,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
+import 'package:zad/shared/family/data/member_traits_remote.dart';
+import 'package:zad/shared/family/presentation/member_tastes_card.dart';
+import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the screen.
 Future<void> showMemoryScreen(BuildContext context) => Navigator.of(context)
@@ -54,18 +64,29 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     );
   }
 
-  void _say(String message) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  void _say(String message, {SnackBarAction? action}) =>
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(message),
+            action: action,
+            // With an action it would otherwise stay until tapped.
+            persist: false,
+          ),
+        );
 
   Future<bool> _confirm({
     required String title,
     required String body,
     required String yes,
+    required ZadIconArt art,
   }) async =>
       await showDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) => ZadHeroDialog(
+          art: ZadArt.icon(art, size: 64),
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: <Widget>[
@@ -90,6 +111,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       title: 'تنسى الملاحظة دي؟',
       body: 'زاد مش هيفتكرها تاني في أي رد جاي.',
       yes: 'انساها',
+      art: ZadIconArt.trash,
     );
     if (!yes || !mounted) return;
     final failure = await ref
@@ -105,6 +127,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
           'هنمسح كل الخروجات المتسجلة (أوقات وصرف ومحلات). المصاريف نفسها '
           'مش هتتمسح.',
       yes: 'امسحها',
+      art: ZadIconArt.pin,
     );
     if (!yes || !mounted) return;
     final failure = await ref
@@ -112,6 +135,71 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         .clearOutings();
     if (mounted) _say(failure?.message ?? 'اتمسحت خروجاتك');
   }
+
+  /// "Right" or "wrong" on a staple or another trait; [wrongBody] is what
+  /// "wrong" asks before it hides it.
+  Future<void> _judge(
+    String id, {
+    required bool right,
+    required String wrongBody,
+  }) async {
+    final l = context.l10n;
+    if (!right) {
+      final yes = await _confirm(
+        title: l.staplesWrongTitle,
+        body: wrongBody,
+        yes: l.staplesWrongYes,
+        art: ZadIconArt.trash,
+      );
+      if (!yes || !mounted) return;
+    }
+    var saved = true;
+    try {
+      await ref.read(staplesRemoteProvider).judge(id, right: right);
+    } on Object catch (error) {
+      debugPrint('staple verdict not saved: $error');
+      saved = false;
+    }
+    if (!mounted) return;
+    if (saved) _rereadStaples();
+    if (!saved) {
+      _say(l.staplesNotSaved);
+    } else if (right) {
+      _say(l.staplesRightSaid);
+    } else {
+      _say(
+        l.staplesWrongSaid,
+        action: SnackBarAction(
+          label: l.staplesUndo,
+          onPressed: () {
+            if (mounted) unawaited(_restore(id));
+          },
+        ),
+      );
+    }
+  }
+
+  /// Takes a "wrong" back, from the snackbar or the muted list.
+  Future<void> _restore(String id) async {
+    final l = context.l10n;
+    var saved = true;
+    try {
+      await ref.read(staplesRemoteProvider).restore(id);
+    } on Object catch (error) {
+      debugPrint('staple not restored: $error');
+      saved = false;
+    }
+    if (!mounted) return;
+    if (saved) _rereadStaples();
+    _say(saved ? l.staplesRestored : l.staplesNotSaved);
+  }
+
+  void _rereadStaples() => ref
+    ..invalidate(staplesProvider)
+    ..invalidate(mutedStaplesProvider)
+    ..invalidate(twinTraitsProvider)
+    ..invalidate(mutedTwinTraitsProvider)
+    ..invalidate(memberTraitsProvider(null));
 
   Future<void> _editProfile(CustomerProfile? current) async {
     final edited = await showProfileSheet(context, current);
@@ -143,11 +231,20 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: const Text('زاد عارف عني إيه')),
         body: RefreshIndicator(
-          onRefresh: ref.read(memoryControllerProvider.notifier).refresh,
+          onRefresh: () {
+            _rereadStaples();
+            return ref.read(memoryControllerProvider.notifier).refresh();
+          },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(ZadSpacing.gutter),
             children: <Widget>[
+              Center(
+                child: ZadSheetHero(
+                  art: ZadArt.icon(ZadIconArt.brain, size: 64),
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
               if (view.error != null) ...<Widget>[
                 const _Banner(
                   'مقدرتش أجيب آخر نسخة — اللي قدامك آخر حاجة اتحفظت هنا.',
@@ -166,6 +263,31 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 clearing: view.clearingOutings,
                 onClearOutings: _clearOutings,
               ),
+              const SizedBox(height: ZadSpacing.md),
+              _StaplesCard(
+                staples: ref.watch(staplesProvider),
+                muted: ref.watch(mutedStaplesProvider),
+                zone: zone,
+                onJudge: (s, {required right}) => _judge(
+                  s.id,
+                  right: right,
+                  wrongBody: context.l10n.staplesWrongBody(s.item),
+                ),
+                onRestore: _restore,
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              _TraitsCard(
+                traits: ref.watch(twinTraitsProvider),
+                muted: ref.watch(mutedTwinTraitsProvider),
+                currency: view.currency,
+                zone: zone,
+                onJudge: (t, {required right}) => _judge(
+                  t.id,
+                  right: right,
+                  wrongBody: context.l10n.twinWrongBody,
+                ),
+                onRestore: _restore,
+              ),
               const SizedBox(height: ZadSpacing.xl),
               Padding(
                 padding: const EdgeInsets.only(
@@ -178,13 +300,26 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 ),
               ),
               if (loading)
-                const Padding(
-                  padding: EdgeInsets.all(ZadSpacing.xl),
-                  child: Center(child: CircularProgressIndicator()),
+                ZadArtLoading(art: ZadArt.icon(ZadIconArt.folder, size: 64))
+              // Never read and nothing cached: that is not «no memories».
+              else if (notes.isEmpty && !view.hasFetched && view.error != null)
+                ZadEmptyState(
+                  icon: ZadIcons.failed,
+                  art: ZadArt.icon(ZadIconArt.wrench, size: 64),
+                  title: context.l10n.loadFailedTitle,
+                  message: context.l10n.loadFailedBody,
+                  tone: ZadEmptyTone.problem,
+                  action: FilledButton(
+                    onPressed: () => unawaited(
+                      ref.read(memoryControllerProvider.notifier).refresh(),
+                    ),
+                    child: Text(context.l10n.commonRetry),
+                  ),
                 )
               else if (notes.isEmpty)
-                const ZadEmptyState(
+                ZadEmptyState(
                   icon: ZadIcons.memory,
+                  art: ZadArt.icon(ZadIconArt.seed, size: 64),
                   title: 'لسه مفيش ذكريات',
                   message:
                       'زاد هيتعلم عنك تدريجيًا من كلامك واستخدامك للتطبيق.',
@@ -201,6 +336,16 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                   ),
                   const SizedBox(height: ZadSpacing.sm),
                 ],
+              // The account's own traits: reachable without a family too.
+              const SizedBox(height: ZadSpacing.md),
+              const ZadCard(child: MemberTraitsCard(memberId: null)),
+              MemberTastesCard(
+                memberId: null,
+                wrap: (child) => Padding(
+                  padding: const EdgeInsets.only(top: ZadSpacing.md),
+                  child: ZadCard(child: child),
+                ),
+              ),
               const SizedBox(height: ZadSpacing.xxl),
             ],
           ),
@@ -223,9 +368,17 @@ class _Banner extends StatelessWidget {
     ),
     child: Padding(
       padding: const EdgeInsets.all(ZadSpacing.md),
-      child: Text(
-        text,
-        style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
+      child: Row(
+        children: <Widget>[
+          ZadArt.icon(ZadIconArt.bell, size: 32),
+          const SizedBox(width: ZadSpacing.sm),
+          Expanded(
+            child: Text(
+              text,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
+            ),
+          ),
+        ],
       ),
     ),
   );
@@ -260,13 +413,13 @@ class _Line extends StatelessWidget {
 
 class _CardHeader extends StatelessWidget {
   const new({
-    required this.icon,
+    required this.art,
     required this.title,
     required this.subtitle,
     this.action,
   });
 
-  final IconData icon;
+  final ZadIconArt art;
   final String title;
   final String subtitle;
   final Widget? action;
@@ -274,7 +427,7 @@ class _CardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: <Widget>[
-      Icon(icon, color: ZadColors.green700, size: 22),
+      ZadArt.icon(art, size: 32),
       const SizedBox(width: ZadSpacing.sm),
       Expanded(
         child: Column(
@@ -326,7 +479,7 @@ class _ProfileCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           _CardHeader(
-            icon: ZadIcons.profile,
+            art: ZadIconArt.person,
             title: 'إنت مين عند زاد',
             subtitle: 'زاد بيكلمك على أساس ده — عدّله براحتك',
             action: FilledButton.tonalIcon(
@@ -392,7 +545,7 @@ class _HabitsCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const _CardHeader(
-          icon: ZadIcons.habits,
+          art: ZadIconArt.chart,
           title: 'عاداتك وتحركاتك',
           subtitle: 'من صرفك وخروجاتك — من غير أماكن ولا إحداثيات',
         ),
@@ -433,6 +586,320 @@ class _HabitsCard extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// E33-1: what the server derived about the household's staples, each with
+/// why, and the customer's "right" or "wrong".
+class _StaplesCard extends StatelessWidget {
+  const new({
+    required this.staples,
+    required this.muted,
+    required this.zone,
+    required this.onJudge,
+    required this.onRestore,
+  });
+
+  final AsyncValue<List<Staple>> staples;
+  final AsyncValue<List<MutedStaple>> muted;
+  final tz.Location zone;
+  final Future<void> Function(Staple staple, {required bool right}) onJudge;
+  final Future<void> Function(String id) onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final quiet = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
+    return ZadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _CardHeader(
+            art: ZadIconArt.seed,
+            title: l.staplesTitle,
+            subtitle: l.staplesBody,
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          ...switch (staples) {
+            AsyncValue(hasError: true) => <Widget>[
+              Text(l.staplesFailed, style: quiet),
+            ],
+            AsyncValue(value: final List<Staple> list) when list.isEmpty =>
+              <Widget>[Text(l.staplesEmpty, style: quiet)],
+            AsyncValue(value: final List<Staple> list) => <Widget>[
+              for (final s in list) ...<Widget>[
+                Text(
+                  l.staplesLine(s.item, s.cycleDays),
+                  style: ZadType.bodyMedium,
+                ),
+                const SizedBox(height: ZadSpacing.xs),
+                Text(
+                  l.staplesWhy(
+                    s.evidenceDays,
+                    s.windowDays,
+                    DateFormat(
+                      'd MMMM',
+                      context.dateLocale,
+                    ).format(s.lastBought),
+                    s.confidencePct,
+                  ),
+                  style: quiet,
+                ),
+                _Verdict(
+                  confirmed: s.confirmed,
+                  onJudge: ({required right}) =>
+                      unawaited(onJudge(s, right: right)),
+                ),
+              ],
+            ],
+            _ => const <Widget>[LinearProgressIndicator()],
+          },
+          if (muted.hasError && !staples.hasError)
+            Text(l.staplesFailed, style: quiet),
+          if (muted.value case final List<MutedStaple> list
+              when list.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            Text(l.staplesMutedTitle, style: ZadType.labelLarge),
+            for (final m in list)
+              _MutedRow(
+                label: m.item,
+                until: m.until,
+                zone: zone,
+                onRestore: () => unawaited(onRestore(m.id)),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "Right" and "wrong" under one finding.
+class _Verdict extends StatelessWidget {
+  const new({required this.confirmed, required this.onJudge});
+
+  final bool confirmed;
+  final void Function({required bool right}) onJudge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Wrap(
+      spacing: ZadSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        if (confirmed)
+          Text(
+            l.staplesConfirmed,
+            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          )
+        else
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            onPressed: () => onJudge(right: true),
+            child: Text(l.staplesRight),
+          ),
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            foregroundColor: ZadColors.terracottaRust,
+          ),
+          onPressed: () => onJudge(right: false),
+          child: Text(l.staplesWrong),
+        ),
+      ],
+    );
+  }
+}
+
+/// One muted finding, with when it may return and "bring back".
+class _MutedRow extends StatelessWidget {
+  const new({
+    required this.label,
+    required this.until,
+    required this.zone,
+    required this.onRestore,
+  });
+
+  final String label;
+  final DateTime until;
+  final tz.Location zone;
+  final VoidCallback onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            l.staplesMutedLine(
+              label,
+              DateFormat(
+                'd MMMM',
+                context.dateLocale,
+              ).format(tz.TZDateTime.from(until.toUtc(), zone)),
+            ),
+            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          ),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+          onPressed: onRestore,
+          child: Text(l.staplesRestore),
+        ),
+      ],
+    );
+  }
+}
+
+/// E33-2: the other things the server derived, each with why, and the same
+/// "right" or "wrong" as the staples.
+class _TraitsCard extends StatelessWidget {
+  const new({
+    required this.traits,
+    required this.muted,
+    required this.currency,
+    required this.zone,
+    required this.onJudge,
+    required this.onRestore,
+  });
+
+  final AsyncValue<List<TwinTrait>> traits;
+  final AsyncValue<List<MutedTrait>> muted;
+  final String? currency;
+  final tz.Location zone;
+  final Future<void> Function(TwinTrait trait, {required bool right}) onJudge;
+  final Future<void> Function(String id) onRestore;
+
+  /// What was found, in a sentence.
+  String _line(BuildContext context, String kind, Map<String, dynamic> v) {
+    final l = context.l10n;
+    return switch (kind) {
+      'consumption' => l.twinConsumption(
+        v['item'] as String,
+        '${_money((v['per_week'] as num).toDouble())} '
+                '${v['unit'] ?? ''}'
+            .trim(),
+      ),
+      'weekly_rhythm' => l.twinWeekly(_weekday(context, v)),
+      'season_rhythm' => l.twinSeason(
+        v['season'] as String,
+        (v['extra_pct'] as num).toInt(),
+      ),
+      'commitment' => l.twinCommitment(
+        v['name'] as String,
+        '${_money((v['amount'] as num).toDouble())} ${currency ?? ''}'.trim(),
+      ),
+      'spend_pattern' => switch (v['type']) {
+        'store' => l.twinSpendStore(
+          v['name'] as String,
+          (v['share_pct'] as num).toInt(),
+        ),
+        'small' => l.twinSpendSmall(
+          v['name'] as String,
+          '${_money((v['per_month'] as num).toDouble())} ${currency ?? ''}'
+              .trim(),
+        ),
+        _ => l.twinSpendDay(
+          _weekday(context, v),
+          (v['share_pct'] as num).toInt(),
+        ),
+      },
+      _ => l.twinTransport(
+        v['mode'] as String,
+        (v['per_month'] as num).toInt(),
+      ),
+    };
+  }
+
+  // 7 January 2024 was a Sunday, the server's weekday 0.
+  String _weekday(BuildContext context, Map<String, dynamic> v) => DateFormat(
+    'EEEE',
+    context.dateLocale,
+  ).format(DateTime(2024, 1, 7 + (v['weekday'] as num).toInt()));
+
+  String _why(BuildContext context, TwinTrait t) {
+    final l = context.l10n;
+    final evidence = switch (t.kind) {
+      'consumption' when t.value['from'] == 'use' => l.twinEvidenceUse(
+        t.evidence,
+      ),
+      'consumption' => l.twinEvidenceRepurchase(t.evidence),
+      'weekly_rhythm' => l.twinEvidenceWeekly(
+        t.evidence,
+        (t.value['days_total'] as num).toInt(),
+      ),
+      'season_rhythm' => l.twinEvidenceSeason(t.evidence),
+      'commitment' => l.twinEvidenceCommitment(t.evidence),
+      'spend_pattern' => l.twinEvidenceSpend(t.evidence),
+      _ => l.twinEvidenceTransport(t.evidence),
+    };
+    return l.twinWhy(
+      evidence,
+      t.windowDays,
+      DateFormat(
+        t.kind == 'season_rhythm' ? 'MMMM y' : 'd MMMM',
+        context.dateLocale,
+      ).format(t.lastSeen),
+      t.confidencePct,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final quiet = ZadType.bodySmall.copyWith(color: ZadColors.inkMuted);
+    return ZadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _CardHeader(
+            art: ZadIconArt.chart,
+            title: l.twinTitle,
+            subtitle: l.twinBody,
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          ...switch (traits) {
+            AsyncValue(hasError: true) => <Widget>[
+              Text(l.staplesFailed, style: quiet),
+            ],
+            AsyncValue(value: final List<TwinTrait> list) when list.isEmpty =>
+              <Widget>[Text(l.twinEmpty, style: quiet)],
+            AsyncValue(value: final List<TwinTrait> list) => <Widget>[
+              for (final t in list) ...<Widget>[
+                Text(
+                  _line(context, t.kind, t.value),
+                  style: ZadType.bodyMedium,
+                ),
+                const SizedBox(height: ZadSpacing.xs),
+                Text(_why(context, t), style: quiet),
+                _Verdict(
+                  confirmed: t.confirmed,
+                  onJudge: ({required right}) =>
+                      unawaited(onJudge(t, right: right)),
+                ),
+              ],
+            ],
+            _ => const <Widget>[LinearProgressIndicator()],
+          },
+          if (muted.hasError && !traits.hasError)
+            Text(l.staplesFailed, style: quiet),
+          if (muted.value case final List<MutedTrait> list
+              when list.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            Text(l.staplesMutedTitle, style: ZadType.labelLarge),
+            for (final m in list)
+              _MutedRow(
+                label: _line(context, m.kind, m.value),
+                until: m.until,
+                zone: zone,
+                onRestore: () => unawaited(onRestore(m.id)),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// «لحد ٩ أكتوبر» for a temporary note: the last day it holds, in the

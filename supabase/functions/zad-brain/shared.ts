@@ -2,6 +2,7 @@
 // Task 16.4's tests #11/#12 don't need a live server or a live database to verify.
 
 import { planMessages } from "../_shared/or/attentionBudget.ts";
+import { confidenceOf, importanceOfPriority, interruptCostOf, speakDecision } from "../_shared/or/speakDecision.ts";
 import { learnedPriority, type Stance } from "./outcomeLearning.ts";
 import { CROWD_MIN_HOMES, homesIn, medianOf, withoutOutliers } from "./crowdFloor.ts";
 
@@ -39,27 +40,28 @@ export function normalizeBrainTrigger(raw: unknown): "daily" | "event" | "chat" 
 export function agentTaskNotice(kind: string | null | undefined): { title: string; proactive: boolean; voice: boolean } {
   const k = (kind ?? "").trim();
   if (k === "" || k === "reminder") {
-    return { title: "زاد خلّص مهمة كنت طلبتها ✅", proactive: false, voice: false };
+    return { title: "زاد خلّص مهمة كنت طلبتها", proactive: false, voice: false };
   }
   const titles: Record<string, string> = {
-    home_weekly_digest: "📋 ملخص البيت من زاد",
-    spend_forecast: "📈 زاد بيتوقّع مصروف الأسبوع",
-    spending_ahead: "⚠️ زاد لاحظ إن الصرف أسرع من الميزانية",
-    med_followup: "💊 زاد بيتابع معاك الدوا",
-    bill_reminder: "🧾 زاد بيفكّرك بفاتورة قربت",
-    warranty_reminder: "🛡️ زاد بيفكّرك بضمان قرب ينتهي",
-    listener_gap_alert: "🔔 زاد لاحظ إن إشعارات البنك وقفت",
-    goal_review: "🎯 زاد بيتابع هدفك",
-    store_arrival: "🛒 زاد لاحظ إنك جنب محل",
-    habit_budget: "☕ زاد لاحظ عادة بتتكرر",
-    predicted_shortage: "🥛 زاد شايف حاجات هتخلص قريب",
-    restock_link: "🛒 حاجة ضرورية خلصت عندك",
-    pet_call: "🥺 رفيقك مستنيك",
-    memory_check: "🧠 زاد بيتأكد من حاجات فاكرها",
-    habit_trial: "🧪 تجربة صغيرة لأسبوعين؟",
-    habit_trial_result: "🧪 نتيجة تجربة الأسبوعين",
+    home_weekly_digest: "ملخص البيت من زاد",
+    spend_forecast: "زاد بيتوقّع مصروف الأسبوع",
+    spending_ahead: "زاد لاحظ إن الصرف أسرع من الميزانية",
+    med_followup: "زاد بيتابع معاك الدوا",
+    bill_reminder: "زاد بيفكّرك بفاتورة قربت",
+    warranty_reminder: "زاد بيفكّرك بضمان قرب ينتهي",
+    car_reminder: "زاد بيفكّرك بالعربية",
+    listener_gap_alert: "زاد لاحظ إن إشعارات البنك وقفت",
+    goal_review: "زاد بيتابع هدفك",
+    store_arrival: "زاد لاحظ إنك جنب محل",
+    habit_budget: "زاد لاحظ عادة بتتكرر",
+    predicted_shortage: "زاد شايف حاجات هتخلص قريب",
+    restock_link: "حاجة ضرورية خلصت عندك",
+    pet_call: "رفيقك مستنيك",
+    memory_check: "زاد بيتأكد من حاجات فاكرها",
+    habit_trial: "تجربة صغيرة لأسبوعين؟",
+    habit_trial_result: "نتيجة تجربة الأسبوعين",
   };
-  return { title: titles[k] ?? "💡 زاد لاحظ حاجة تهمّك", proactive: true, voice: VOICE_ALERT_KINDS.has(k) };
+  return { title: titles[k] ?? "زاد لاحظ حاجة تهمّك", proactive: true, voice: VOICE_ALERT_KINDS.has(k) };
 }
 
 /**
@@ -67,6 +69,15 @@ export function agentTaskNotice(kind: string | null | undefined): { title: strin
  * خطر مالي بيحتاج تصرّف دلوقتي بس: إشعارات البنك وقفت (يعني صرف مش متسجّل) والصرف أسرع من
  * السقف. الملخصات والتذكيرات لأ — فويس على كل رسالة بيبقى ضوضاء والعميل بيكتمه.
  */
+/**
+ * بيانات إشعار الجهاز لمهمة من النوع ده: `route` بيفتح الشاشة اللي تصلّح المشكلة.
+ * «قراءة البنك وقفت» (listener_gap_alert) ⇐ `bank_fix` ⇐ الرئيسية وكارت الإنقاذ (P1.8)؛
+ * باقي الأنواع من غير route زي ما كانت.
+ */
+export function agentTaskPushData(kind: string | null | undefined): Record<string, string> | undefined {
+  return (kind ?? "").trim() === "listener_gap_alert" ? { route: "bank_fix" } : undefined;
+}
+
 export const VOICE_ALERT_KINDS: ReadonlySet<string> = new Set(["listener_gap_alert", "spending_ahead"]);
 
 /**
@@ -150,6 +161,20 @@ export function normalizeForPerson(raw: unknown): string | null {
     if (re.test(name)) return canonical;
   }
   return name;
+}
+
+/**
+ * أدوية «لمين» المقصود: for_person فاضي = الكل، «أنا» = اللي من غير اسم، وغير كده اسم الشخص.
+ */
+export function medicinesOfPerson<T extends { for_person?: string | null }>(rows: readonly T[], raw: unknown): T[] {
+  if (typeof raw !== "string" || !raw.trim()) return [...rows];
+  const who = (normalizeForPerson(raw) ?? "").toLowerCase();
+  return rows.filter((r) => (normalizeForPerson(r.for_person) ?? "").toLowerCase() === who);
+}
+
+/** «كونكور (ماما)» — الأسماء المتشابهة لازم تتقال ومعاها بتاعة مين. */
+export function medicineLabel(row: { name: string; for_person?: string | null }): string {
+  return `${row.name} — ${row.for_person?.trim() || "بتاعك"}`;
 }
 
 export function sanitizeStoreName(raw: unknown): string {
@@ -371,10 +396,10 @@ export function buildStoreArrivalMessage(input: {
 
   const store = sanitizeStoreName(input.storeName) || "محل قريب";
   const title = input.category === "pharmacy"
-    ? `💊 أنت جنب «${store}»`
+    ? `أنت جنب «${store}»`
     : input.category === "mall"
-      ? `🛍️ أنت في «${store}»`
-      : `🛒 أنت جنب «${store}»`;
+      ? `أنت في «${store}»`
+      : `أنت جنب «${store}»`;
   const intro = input.category === "pharmacy" ? "أدوية قربت تخلص عندك:" : "ناقص في البيت، لو هتشتري:";
   const listed = items.slice(0, STORE_ARRIVAL_MAX_LISTED).map((i) => `• ${i}`);
   const more = items.length - listed.length;
@@ -386,9 +411,9 @@ export function buildStoreArrivalMessage(input: {
   );
   const body = [
     intro, ...listed, ...(more > 0 ? [`… و${more} كمان`] : []),
-    ...(seenLines.length > 0 ? [`👀 اتشاف في محل بنفس الاسم من فواتير عملاء زاد: ${seenLines.join("، ")}`] : []),
-    ...(cheaperLines.length > 0 ? [`💰 أرخص هنا من فواتير عملاء زاد: ${cheaperLines.join("، ")}`] : []),
-    ...(dealLines.length > 0 ? [`🏷️ عليه عرض هنا: ${dealLines.join("، ")} — ممكن يكون خلص`] : []),
+    ...(seenLines.length > 0 ? [`اتشاف في محل بنفس الاسم من فواتير عملاء زاد: ${seenLines.join("، ")}`] : []),
+    ...(cheaperLines.length > 0 ? [`أرخص هنا من فواتير عملاء زاد: ${cheaperLines.join("، ")}`] : []),
+    ...(dealLines.length > 0 ? [`عليه عرض هنا: ${dealLines.join("، ")} — ممكن يكون خلص`] : []),
   ].join("\n");
   return { title, body, itemCount: items.length };
 }
@@ -402,7 +427,7 @@ export function buildRestaurantArrivalMessage(storeName: string, deals: readonly
   const lines = deals.slice(0, 3).map((d) =>
     `• ${cleanText(d.item, 40)} بـ${d.price}${d.price_before ? ` بدل ${d.price_before}` : ""}${d.until ? ` لحد ${d.until}` : ""} (${DEAL_SOURCE_LABEL[d.source_kind] ?? "مصدر عام"})`
   );
-  return { title: `🍽️ أنت جنب «${store}»`, body: ["🏷️ عليه عرض هنا:", ...lines, "ممكن يكون خلص — اتأكد منهم قبل ما تطلب."].join("\n"), itemCount: lines.length };
+  return { title: `أنت جنب «${store}»`, body: ["عليه عرض هنا:", ...lines, "ممكن يكون خلص — اتأكد منهم قبل ما تطلب."].join("\n"), itemCount: lines.length };
 }
 
 /** عرض ساري من zad_deals في المحل ده على صنف ناقص (ZAD_PLAN ٤.٩). */
@@ -595,38 +620,17 @@ export function decideOnBrainFailure(trigger: string): { shouldQueue: boolean; s
 }
 
 /**
- * مواعيد الجرعات — التطبيع الحتمي.
- *
- * الأداة كانت بتقول للموديل حرفياً "احسب dose_times من **الوقت الحالي** والفاصل اللي
- * قاله العميل"، والبرومبت مش بيدّي الموديل الوقت الحالي ولا المنطقة الزمنية أصلاً. يعني
- * كان بيخترع نقطة بداية. النتيجة في بيانات الإنتاج (2026-08-16): "سبروفار" مواعيده
- * `02:00,14:00` و"اجمانتين" مواعيده `01:30,13:30` — منبه دوا بيرن الساعة ١:٣٠ بالليل كل
- * يوم. دي مش غلطة تجميلية: المريض بيتصحّى، وغالباً بيقفل المنبه ويرجع ينام، فالجرعة
- * بتتفوّت والالتزام بالعلاج بيقل.
- *
- * التصليح مش برومبت بس — البرومبت اتظبط كمان، بس الحارس هنا حتمي:
+ * مواعيد الجرعات — التطبيع الحتمي. **مفيش ميعاد من عندنا** (دوا، ومريض سكر حقيقي): اللي بيطلع هو اللي العميل
+ * قاله، أو null.
  *
  * - أي `HH:MM` مش صالح بيتشال بدل ما يوصل للجدول ويفضل مكسور.
- * - لو مفيش أي ميعاد صالح، بنشتق المواعيد من `daily_dose_count` بمراسي قياسية.
- * - لو أي ميعاد وقع في نافذة النوم (00:00–05:59) **والعميل مانطقش ساعة بعينها**
- *   (`times_explicit` مش true)، بنستبدل الجدول كله بالمرساة القياسية لنفس عدد الجرعات.
- *   الشرط ده مقصود: مريض قال "الساعة ٢ بالليل" فعلاً له الحق ياخد ٢ بالليل.
+ * - مفيش ولا ميعاد صالح ⇒ null. عدد المرات لوحده («مرتين في اليوم») مابيتحولش لساعات.
+ * - ميعاد في نافذة النوم (00:00–05:59) **والعميل مانطقش ساعة بعينها** (`times_explicit` مش true) ⇒ null: الموديل
+ *   كان بيخترع نقطة بداية (بيانات الإنتاج ٢٠٢٦-٠٨-١٦: «01:30,13:30»)، فبنسأل العميل بدل ما نبدّلها بميعاد تاني.
  */
-const DOSE_TIME_ANCHORS: Record<number, string[]> = {
-  1: ["09:00"],
-  2: ["09:00", "21:00"],
-  3: ["08:00", "14:00", "20:00"],
-  4: ["08:00", "13:00", "18:00", "23:00"],
-  5: ["07:00", "11:00", "15:00", "19:00", "23:00"],
-  6: ["06:00", "10:00", "14:00", "18:00", "22:00", "23:59"],
-};
 const NIGHT_WINDOW_END_MINUTES = 6 * 60; // 06:00
 
-export function normalizeDoseTimes(
-  raw: unknown,
-  dailyDoseCount?: unknown,
-  timesExplicit?: unknown,
-): string | null {
+export function normalizeDoseTimes(raw: unknown, timesExplicit?: unknown): string | null {
   const parsed: string[] = [];
   if (typeof raw === "string") {
     for (const chunk of raw.split(",")) {
@@ -641,27 +645,13 @@ export function normalizeDoseTimes(
       if (!parsed.includes(norm)) parsed.push(norm);
     }
   }
-
-  const count = Number(dailyDoseCount);
-  const wanted = Number.isFinite(count) && count >= 1 && count <= 6
-    ? Math.trunc(count)
-    : (parsed.length >= 1 ? parsed.length : 0);
-
-  if (parsed.length === 0) {
-    if (wanted === 0) return null;
-    return (DOSE_TIME_ANCHORS[wanted] ?? DOSE_TIME_ANCHORS[1]).join(",");
-  }
-
-  if (timesExplicit === true) return parsed.sort().join(",");
-
+  if (parsed.length === 0) return null;
   const hitsNightWindow = parsed.some((t) => {
     const [h, m] = t.split(":").map(Number);
     return h * 60 + m < NIGHT_WINDOW_END_MINUTES;
   });
-  if (!hitsNightWindow) return parsed.sort().join(",");
-
-  const anchor = DOSE_TIME_ANCHORS[parsed.length] ?? DOSE_TIME_ANCHORS[wanted] ?? DOSE_TIME_ANCHORS[1];
-  return anchor.join(",");
+  if (hitsNightWindow && timesExplicit !== true) return null;
+  return parsed.sort().join(",");
 }
 
 /** نافذة "نفس الدفعة" بين إشعارين — لازم تفضل مطابقة لـ interval '15 minutes' في
@@ -1044,7 +1034,7 @@ const PACING_PRIORITY: Record<string, number> = {
   listener_gap_alert: 0,
   spending_ahead: 1, bill_reminder: 1,
   predicted_shortage: 2, restock_link: 2, habit_budget: 2,
-  warranty_reminder: 3, spend_forecast: 3, home_weekly_digest: 3, goal_review: 3,
+  car_reminder: 2, warranty_reminder: 3, spend_forecast: 3, home_weekly_digest: 3, goal_review: 3,
   // مراجعة الذاكرة الشهرية (ZAD_PLAN ٥.٣) بعد اللي يهم البيت؛ الرفيق آخر حاجة: لو المبادرتين اتاخدوا بحاجة
   // تهم البيت، النداء يستنى بكرة (ZAD_PLAN ٥.٥).
   memory_check: 3,
@@ -1152,23 +1142,48 @@ export function capPostponeUntil(
  * السقف) دايماً "send" ومابتاخدش خانة. ملحوظة: مهمة ممكن تتأجل بحارس تاني فمابتستعملش خانتها (v1).
  */
 export function attentionDecisions(
-  due: ReadonlyArray<{ id: string; kind: string | null; stance: Stance }>,
+  due: ReadonlyArray<{ id: string; kind: string | null; stance: Stance; outcome?: { sent: number; acted: number } | null }>,
   recent: ReadonlyArray<{ kind: string | null; at: string }>,
   timeZone: string,
   nowMs: number,
-): Map<string, "send" | "defer"> {
-  const budget = Math.max(0, PACING_DAILY_CAP - countedToday(recent, timeZone, nowMs));
-  const plan = planMessages(
-    due.map((t) => {
-      const k = (t.kind ?? "").trim();
-      return { id: t.id, value: 10 - learnedPriority(pacingPriority(k), t.stance), cost: 1, critical: isCapCritical(k) };
-    }),
-    budget,
-  );
-  const out = new Map<string, "send" | "defer">();
+  now: { quiet?: QuietWindow; hours?: readonly number[] | null } = {},
+): Map<string, "send" | "defer" | "silent"> {
+  const sentToday = countedToday(recent, timeZone, nowMs);
+  const budget = Math.max(0, PACING_DAILY_CAP - sentToday);
+  const hour = localHourIn(timeZone, nowMs);
+  const quiet = isQuietHourIn(hour, now.quiet ?? DEFAULT_QUIET);
+  const cost = interruptCostOf(sentToday, repliesAround(now.hours, hour));
+  const out = new Map<string, "send" | "defer" | "silent">();
+  const cands = [];
+  for (const t of due) {
+    const k = (t.kind ?? "").trim();
+    const critical = isCapCritical(k);
+    // E33 7.5: أقول ولا أسكت. البنك والصرف والفواتير (أولوية ٠–١) والحرج مستعجلين.
+    const say = speakDecision({
+      importance: importanceOfPriority(pacingPriority(k)),
+      confidence: confidenceOf(t.outcome),
+      interruptCost: cost,
+      urgent: critical || !isOptionalProactive(k),
+      quiet,
+    });
+    if (!say.speak) {
+      out.set(t.id, say.why === "low_value" ? "silent" : "defer");
+      continue;
+    }
+    cands.push({ id: t.id, value: 10 - learnedPriority(pacingPriority(k), t.stance), cost: 1, critical });
+  }
+  const plan = planMessages(cands, budget);
   for (const id of plan.send) out.set(id, "send");
   for (const id of plan.deferred) out.set(id, "defer");
   return out;
+}
+
+/** بيرد حوالين الساعة دي؟ داتا قليلة = آه (نفس حدود responsiveHourDecision). */
+function repliesAround(hours: readonly number[] | null | undefined, hour: number): boolean {
+  if (!hours || hours.length !== 24) return true;
+  if (hours.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0) < RESPONSIVE_MIN_EVENTS) return true;
+  const at = (h: number) => hours[((h % 24) + 24) % 24] || 0;
+  return at(hour - 1) + at(hour) + at(hour + 1) >= RESPONSIVE_HOUR_MIN;
 }
 
 // ── المنسّق ٤: التوزيع بدل التكويم (ZAD_PLAN ١.٤) ──
@@ -1270,6 +1285,7 @@ export function responsiveHourDecision(
 
 export type HoldCode =
   | "muted" | "learned_quiet" | "quiet_hours" | "reply_hour" | "pacing" | "daily_cap" | "busy_day" | "circumstance"
+  | "low_value"
   | "duplicate" | "expired" | "not_relevant" | "nothing_new" | "other";
 
 export const HOLD_REASON_AR: Record<HoldCode, string> = {
@@ -1281,6 +1297,7 @@ export const HOLD_REASON_AR: Record<HoldCode, string> = {
   daily_cap: "وصلت لعدد الرسايل بتاع اليوم",
   busy_day: "يومك كان مليان مواعيد",
   circumstance: "كنت مراعي ظرفك",
+  low_value: "ماكنتش متأكد إنها تستاهل أقاطعك",
   duplicate: "كنت قلتهالك قبلها بشوية",
   expired: "كلامها قدم قبل ما ألاقي وقت مناسب",
   not_relevant: "مابقتش تفرق (اتعملت أو اتغيرت)",

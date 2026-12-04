@@ -14,10 +14,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
+import 'package:zad/shared/alerts/domain/notification_asked.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
+import 'package:zad/shared/nearby/data/location_source.dart';
+import 'package:zad/shared/places/data/background_location.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The permissions the proactive brain needs from day one.
 enum EssentialPermission {
@@ -29,6 +37,10 @@ enum EssentialPermission {
 
   /// Not optimised in the background, so the listener is not killed.
   battery,
+
+  /// Location «طول الوقت», for street alerts and a child's zones; asked only
+  /// of an account that uses them.
+  locationAlways,
 }
 
 /// The device flag: the first-run sheet was shown (once, never nagged).
@@ -42,26 +54,60 @@ final FutureProvider<List<EssentialPermission>> missingPermissionsProvider =
       final bank = ref.watch(
         bankAccessControllerProvider.select((v) => v.granted),
       );
+      final askedInOnboarding = await _try(
+        () async =>
+            ref.read(localStoreProvider).device.get(kNotificationsAskedKey) !=
+            null,
+      );
       final battery = await ref.read(batteryUnrestrictedProvider)();
+      final needsAlways = await _try(
+        () => ref.read(rescueLocationNeededProvider)(),
+      );
+      final always = needsAlways == true
+          ? await _try(() => ref.read(backgroundLocationProvider).granted())
+          : null;
       return <EssentialPermission>[
-        if (alerts == NotificationStand.denied ||
-            alerts == NotificationStand.blocked)
+        if (askedInOnboarding != true &&
+            (alerts == NotificationStand.denied ||
+                alerts == NotificationStand.blocked))
           EssentialPermission.notifications,
         if (!bank) EssentialPermission.bankReading,
         if (battery == false) EssentialPermission.battery,
+        if (always == false) EssentialPermission.locationAlways,
       ];
     });
 
+Future<T?> _try<T>(Future<T> Function() read) async {
+  try {
+    return await read();
+  } on Object {
+    // No plugin or wiring (a test host): counts as nothing missing.
+    return null;
+  }
+}
+
 /// Asks for one permission; the system dialog (or settings page) only opens
-/// from here, after the explanation the customer just read.
-Future<void> requestEssential(WidgetRef ref, EssentialPermission p) async {
+/// from here, after the explanation the customer just read. Location and
+/// notification access also take their own disclosure with a yes or no; a no
+/// asks nothing.
+Future<void> requestEssential(
+  BuildContext context,
+  WidgetRef ref,
+  EssentialPermission p,
+) async {
   switch (p) {
     case EssentialPermission.notifications:
       await ref.read(enableNotificationsProvider)();
     case EssentialPermission.bankReading:
-      await ref.read(bankAccessControllerProvider.notifier).openSettings();
+      final bank = ref.read(bankAccessControllerProvider.notifier);
+      if (!await discloseBankReading(context)) return;
+      await bank.openSettings();
     case EssentialPermission.battery:
       await ref.read(batteryExemptionRequestProvider)();
+    case EssentialPermission.locationAlways:
+      final always = ref.read(backgroundLocationProvider);
+      if (!await discloseLocation(context, LocationUse.background)) return;
+      if (!await always.request()) await always.openSettings();
   }
 }
 
@@ -69,18 +115,21 @@ String _title(ZadL10n l, EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => l.permNotificationsTitle,
   EssentialPermission.bankReading => l.permBankTitle,
   EssentialPermission.battery => l.permBatteryTitle,
+  EssentialPermission.locationAlways => l.permLocationAlwaysTitle,
 };
 
 String _why(ZadL10n l, EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => l.permNotificationsWhy,
   EssentialPermission.bankReading => l.permBankWhy,
   EssentialPermission.battery => l.permBatteryWhy,
+  EssentialPermission.locationAlways => l.permLocationAlwaysWhy,
 };
 
 IconData _icon(EssentialPermission p) => switch (p) {
   EssentialPermission.notifications => Icons.notifications_active_outlined,
   EssentialPermission.bankReading => Icons.account_balance_outlined,
   EssentialPermission.battery => Icons.battery_charging_full_outlined,
+  EssentialPermission.locationAlways => Icons.near_me_outlined,
 };
 
 /// Shows the first-run sheet once per device, when something is missing.
@@ -158,12 +207,11 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              l.permSheetTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.shield, size: 64),
+              title: l.permSheetTitle,
+              line: l.permSheetBody,
             ),
-            const SizedBox(height: ZadSpacing.xs),
-            Text(l.permSheetBody),
             const SizedBox(height: ZadSpacing.md),
             for (final p in missing)
               Padding(
@@ -186,7 +234,7 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
                             alignment: AlignmentDirectional.centerStart,
                             child: TextButton(
                               onPressed: () =>
-                                  unawaited(requestEssential(ref, p)),
+                                  unawaited(requestEssential(context, ref, p)),
                               child: Text(l.permEnable),
                             ),
                           ),
@@ -223,7 +271,7 @@ class EssentialPermissionsCard extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
       child: Card(
         child: ListTile(
-          leading: const Icon(Icons.shield_outlined),
+          leading: ZadArt.icon(ZadIconArt.shield, size: 32),
           title: Text(l.permCardTitle(missing.length)),
           subtitle: Text(l.permCardBody),
           trailing: FilledButton(

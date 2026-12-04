@@ -99,6 +99,8 @@ class _Nothing implements ShoppingListRemote, PharmacyRemote {
       throw UnimplementedError('${invocation.memberName}');
 }
 
+Future<bool> _yes(LocationUse use) async => true;
+
 void main() {
   group('the arithmetic', () {
     test('what leaves the phone is three decimals', () {
@@ -382,10 +384,24 @@ void main() {
           ..calls.clear()
           ..fresh = (at: _home, takenAt: now);
 
-        await c.read(nearbyControllerProvider.notifier).locate();
+        await c.read(nearbyControllerProvider.notifier).locate(consent: _yes);
 
         expect(phone.calls, <String>['access', 'request', 'current']);
         expect(shops.asked, hasLength(2));
+      });
+
+      test('a no to the disclosure asks the system nothing', () async {
+        phone.accessIs = LocationAccess.denied;
+        final c = await opened();
+        phone.calls.clear();
+
+        await c
+            .read(nearbyControllerProvider.notifier)
+            .locate(consent: (_) async => false);
+
+        expect(phone.calls, <String>['access']);
+        expect(shops.asked, isEmpty);
+        expect(saved, isEmpty);
       });
 
       test('a tap tells the server where, coarse; opening does not', () async {
@@ -401,7 +417,7 @@ void main() {
         );
 
         phone.fresh = (at: _home, takenAt: now);
-        await c.read(nearbyControllerProvider.notifier).locate();
+        await c.read(nearbyControllerProvider.notifier).locate(consent: _yes);
         // The coarse point is sent unawaited (the shops must not wait
         // on it); let it land before looking. Without this the test
         // failed on CI's slower runner (PR #146).
@@ -417,7 +433,7 @@ void main() {
         final c = await opened();
         final controller = c.read(nearbyControllerProvider.notifier);
 
-        await controller.locate();
+        await controller.locate(consent: _yes);
         await controller.openSettings();
 
         expect(phone.calls, isNot(contains('request')));
@@ -429,7 +445,7 @@ void main() {
         phone.accessIs = LocationAccess.serviceOff;
         final c = await opened();
 
-        await c.read(nearbyControllerProvider.notifier).locate();
+        await c.read(nearbyControllerProvider.notifier).locate(consent: _yes);
 
         expect(phone.calls.last, 'locationSettings');
         expect(phone.calls, isNot(contains('current')));
@@ -439,7 +455,7 @@ void main() {
         phone.accessIs = LocationAccess.serviceOff;
         final c = await opened();
         final controller = c.read(nearbyControllerProvider.notifier);
-        await controller.locate();
+        await controller.locate(consent: _yes);
 
         phone
           ..accessIs = LocationAccess.granted
@@ -472,7 +488,7 @@ void main() {
             takenAt: now.subtract(const Duration(hours: 2)),
           );
 
-          await c.read(nearbyControllerProvider.notifier).locate();
+          await c.read(nearbyControllerProvider.notifier).locate(consent: _yes);
 
           expect(c.read(nearbyControllerProvider).noFix, isTrue);
           expect(shops.asked, isEmpty, reason: 'two hours old is not "here"');
@@ -481,7 +497,7 @@ void main() {
             at: _home,
             takenAt: now.subtract(const Duration(minutes: 5)),
           );
-          await c.read(nearbyControllerProvider.notifier).locate();
+          await c.read(nearbyControllerProvider.notifier).locate(consent: _yes);
 
           expect(c.read(nearbyControllerProvider).noFix, isFalse);
           expect(shops.asked, hasLength(2));
@@ -495,7 +511,7 @@ void main() {
       test('no fix in time says so, and fetches nothing', () async {
         final c = await opened();
 
-        await c.read(nearbyControllerProvider.notifier).locate();
+        await c.read(nearbyControllerProvider.notifier).locate(consent: _yes);
 
         expect(c.read(nearbyControllerProvider).noFix, isTrue);
         expect(shops.asked, isEmpty);
@@ -505,7 +521,7 @@ void main() {
         phone.fresh = (at: _home, takenAt: now);
         final c = await opened();
         final controller = c.read(nearbyControllerProvider.notifier);
-        await controller.locate();
+        await controller.locate(consent: _yes);
         expect(shops.asked, hasLength(2));
 
         controller.setRadius(3000);
@@ -525,11 +541,11 @@ void main() {
         phone.fresh = (at: _home, takenAt: now);
         final c = await opened();
         final controller = c.read(nearbyControllerProvider.notifier);
-        await controller.locate();
+        await controller.locate(consent: _yes);
 
         shops.failWith = const SocketException('offline');
         phone.fresh = (at: const GeoPoint(30.10, 31.30), takenAt: now);
-        await controller.locate();
+        await controller.locate(consent: _yes);
 
         final view = c.read(nearbyControllerProvider);
         expect(view.error, isNotNull);

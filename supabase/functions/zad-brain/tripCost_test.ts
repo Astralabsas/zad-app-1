@@ -82,7 +82,7 @@ import { deliveryOf } from "./tasteDeals.ts";
 const FEES = [{ app_key: "ninja", app: "نينجا", fee: 9, currency: "SAR", readings: 3, homes: 2 }];
 const APP_DEAL = {
   store: "Ninja", item_name: "زيت عافية", price: 20, price_before: 35, currency: "SAR", source_kind: "search",
-  source_url: "https://example.com/n", valid_until: null, lat: 24.7, lng: 46.7,
+  source_url: "https://www.noon.com/n", valid_until: null, lat: 24.7, lng: 46.7,
 };
 
 Deno.test("delivery: an app's usual fee comes off the saving, and a fee that eats it hides the deal", () => {

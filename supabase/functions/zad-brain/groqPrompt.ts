@@ -8,6 +8,7 @@
 //
 // نقي: بياخد الـsnapshot والبلوكات الجاهزة ويرجّع نص، من غير داتابيز.
 
+import { NEVER_ASK_PAY_RULE } from "./coldStartAsk.ts";
 import { type PinnedFacts, pinnedFactsBlock } from "./pinnedFacts.ts";
 
 /** مفاتيح الـsnapshot اللي بتفضل، بالترتيب — الفلوس والعميل الأول، اللي بيتسأل عنه كل يوم. */
@@ -63,11 +64,12 @@ const CORE_RULES = `انت "زاد" — مساعد بيت ذكي لأسرة. ا�
 - ناديه باسمه ونوعه من customer لو معروفين؛ لو النوع مجهول صيغة محايدة.
 - اعتمد بس على الأرقام اللي جوه SNAPSHOT. ده ملخص: لو الحاجة مش موجودة فيه قول إنك محتاج تبص عليها ومتخترعهاش.
 - «سجلت/ضفت/عدّلت» ممنوعة من غير ما تنادي الأداة في نفس الرد.
-- أدوات الفلوس (log_transaction, update_transaction, delete_transaction, set_monthly_limit) بتعرض تأكيد: قول إنك محتاج موافقته.
+- أدوات الفلوس (log_transaction, update_transaction, delete_transaction, set_monthly_limit): نادِها على طول. awaiting_user_confirmation ⇒ محتاج موافقته؛ متقولش «تم» غير لو النتيجة قالت.
 - ممنوع تذكر أو تقترح أي دوا مش موجود بالاسم في medicines.
 - طلب دوا لعَرَض أو سؤال جرعة أو وقف دوا: ماتوصفش، وقوله إن ده قرار الدكتور أو الصيدلي.
 - نتايج الأدوات رسايل ليك انت، مش للعميل — رد عليه بجملة بشرية قصيرة.
-- متكتبش أسماء تقنية في ردك.`;
+- متكتبش أسماء تقنية في ردك.
+- ${NEVER_ASK_PAY_RULE}`;
 
 /** البرومبت الكامل لـ Groq: اللهجة + القواعد + snapshot مختصر + تذكير اللهجة. */
 export function buildGroqSystemPrompt(

@@ -15,6 +15,8 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
+import 'package:zad/features/recipes/presentation/chef_world_scene.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart' as ui;
 import 'package:zad/shared/ads/application/ads_policy.dart';
@@ -250,14 +252,43 @@ void main() {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
     expect(find.text('عندك بيض وطماطم — ابدأ بالشكشوكة.'), findsOneWidget);
+    // The picks row sits above the groups; scroll down to them.
+    await tester.scrollUntilVisible(
+      find.text('من مخزونك'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('من مخزونك'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('وجبات تانية'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('وجبات تانية'), findsOneWidget);
-    expect(find.text('مكتملة'), findsOneWidget);
-    expect(find.text('ناقصك 2'), findsOneWidget);
+    // Each recipe is on a pick card and on its list card.
+    expect(find.text('مكتملة'), findsWidgets);
     expect(find.text('15 دقيقة · ~20'), findsOneWidget);
     expect(find.text('اقتراحات جديدة'), findsOneWidget);
     // Current: no note that the pantry has moved on.
     expect(find.textContaining('مخزنك اتغيّر'), findsNothing);
+  });
+
+  testWidgets('the recipes come before the small kitchen and its journey', (
+    tester,
+  ) async {
+    await pump(tester, pantry: _kitchen, suggestions: _answer(), height: 12000);
+    await tester.pump();
+    final stage = find.byType(ChefKitchenStage);
+    final lastRecipe = tester.getBottomLeft(
+      find.byKey(const ValueKey<String>('recipe-card-مكرونة بالصلصة')),
+    );
+    expect(tester.getTopLeft(stage).dy, greaterThan(lastRecipe.dy));
+    expect(
+      tester.getTopLeft(find.byType(ChefJourneyStrip)).dy,
+      greaterThan(tester.getTopLeft(stage).dy),
+    );
+    final page = tester.getSize(find.byType(CustomScrollView)).width;
+    expect(tester.getSize(stage).width, lessThan(page * 0.7));
   });
 
   testWidgets('«اقتراحات جديدة» asks for new ones, not the cached answer', (
@@ -288,7 +319,10 @@ void main() {
   ) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
-    await tester.tap(find.text('مكرونة بالصلصة'));
+    // The picture-led cards are taller: scroll the second one into view.
+    await tester.ensureVisible(find.text('مكرونة بالصلصة').last);
+    await tester.pump();
+    await tester.tap(find.text('مكرونة بالصلصة').last);
     await tester.pumpAndSettle();
 
     expect(find.text('الطريقة'), findsOneWidget);
@@ -306,13 +340,20 @@ void main() {
   testWidgets('a complete recipe has nothing to add', (tester) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
-    await tester.tap(find.text('شكشوكة'));
+    // The journey strip sits above the cards now, so the card is scrolled to.
+    await tester.ensureVisible(find.text('شكشوكة').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شكشوكة').last);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('ضيف الناقص'), findsNothing);
     expect(find.text('من عندك'), findsOneWidget);
     // Owner 15/11: every recipe carries one chef's secret.
     expect(find.text('سر الشيف'), findsOneWidget);
+    // The chest is shut until it is tapped.
+    expect(find.text('رشة سكر على الطماطم بتكسر الحموضة'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey<String>('recipe-chef-secret')));
+    await tester.pumpAndSettle();
     expect(find.text('رشة سكر على الطماطم بتكسر الحموضة'), findsOneWidget);
   });
 
@@ -324,7 +365,7 @@ void main() {
   ) async {
     await loadZadFonts();
     await pump(tester, pantry: _kitchen, suggestions: _answer());
-    await tester.tap(find.text('شكشوكة'));
+    await tester.tap(find.text('شكشوكة').last);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),
@@ -410,12 +451,60 @@ void main() {
     );
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
 
+  testWidgets('the full recipe cooks along and ends on the cooked sheet', (
+    tester,
+  ) async {
+    recipes = _Recipes(RecipesView(suggestions: _answer()));
+    tester.view.physicalSize = const Size(1080, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          recipesControllerProvider.overrideWith(() => recipes),
+          pantryControllerProvider.overrideWith(() => _Pantry(_kitchen)),
+          shoppingControllerProvider.overrideWith(_Shopping.new),
+          budgetControllerProvider.overrideWith(_Budget.new),
+          adsAllowedProvider.overrideWithValue(false),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: RecipeDetailDialog(recipe: _answer().recipes.first),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ابدأ الطبخ مع زاد'));
+    await tester.pumpAndSettle();
+    expect(find.text('الخطوة 1 من 4'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('خلصنا الطبخ'));
+    await tester.pumpAndSettle();
+    expect(find.text('اخصم اللي استخدمته من البيت'), findsOneWidget);
+  });
+
   testWidgets('a recipe from an older answer has no secret card', (
     tester,
   ) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer());
 
-    await tester.tap(find.text('مكرونة بالصلصة'));
+    // The picture-led cards are taller: scroll the second one into view.
+    await tester.ensureVisible(find.text('مكرونة بالصلصة').last);
+    await tester.pump();
+    await tester.tap(find.text('مكرونة بالصلصة').last);
     await tester.pumpAndSettle();
 
     expect(

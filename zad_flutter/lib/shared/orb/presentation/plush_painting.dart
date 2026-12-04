@@ -32,6 +32,9 @@ const Color _drop = Color(0xFF7CC8FF);
 
 /// The painted companion's layers.
 abstract final class PlushPainting {
+  /// Below this radius the fine layers are left out: they only muddy it.
+  static const double _fine = 18;
+
   /// The silhouette: a round crown, the widest point a little below the
   /// middle, and a flattened base — a body that sits, not a ball that rolls.
   static Path silhouette(Offset c, double r) {
@@ -122,6 +125,18 @@ abstract final class PlushPainting {
         ).createShader(Rect.fromCircle(center: light, radius: r * 1.75)),
     );
 
+    // A paler tummy, so the body has a front.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: c + Offset(0, r * 0.66),
+        width: r * 1.16,
+        height: r * 0.78,
+      ),
+      Paint()
+        ..color = Color.lerp(body, Colors.white, 0.6)!.withValues(alpha: 0.38)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.12),
+    );
+
     // Warm light bounced up from the floor, under the chin.
     final bounce = c + Offset(r * 0.18, r * 1.02);
     canvas.drawOval(
@@ -195,6 +210,34 @@ abstract final class PlushPainting {
           stops: const <double>[0, 0.55],
         ).createShader(bounds),
     );
+    if (r >= _fine) {
+      // A cool light from behind on the far edge, which lifts it off the page.
+      canvas.drawPath(
+        shape,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.11
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.035)
+          ..shader = LinearGradient(
+            begin: Alignment.centerRight,
+            end: Alignment.center,
+            colors: <Color>[
+              Color.lerp(
+                body,
+                const Color(0xFFD6F4FF),
+                0.75,
+              )!.withValues(alpha: 0.7),
+              Colors.transparent,
+            ],
+          ).createShader(bounds),
+      );
+      // Two small glints: the gloss of a new toy.
+      final glint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.65 + 0.25 * sheen);
+      canvas
+        ..drawCircle(c + Offset(-r * 0.66, -r * 0.26), r * 0.045, glint)
+        ..drawCircle(c + Offset(-r * 0.16, -r * 0.76), r * 0.028, glint);
+    }
     canvas.restore();
 
     // The line: the body's own shade, thin — an illustration, not a sticker.
@@ -278,19 +321,24 @@ abstract final class PlushPainting {
       ..color = _blush.withValues(alpha: 0.5 * warmth)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.05);
     for (final side in <double>[-1, 1]) {
+      final at = c + Offset(side * r * 0.55, r * 0.26);
       canvas.drawOval(
-        Rect.fromCenter(
-          center: c + Offset(side * r * 0.54, r * 0.26),
-          width: r * 0.26,
-          height: r * 0.15,
-        ),
+        Rect.fromCenter(center: at, width: r * 0.28, height: r * 0.16),
         paint,
       );
+      if (r >= _fine) {
+        canvas.drawCircle(
+          at + Offset(-r * 0.05, -r * 0.025),
+          r * 0.024,
+          Paint()..color = Colors.white.withValues(alpha: 0.6 * warmth),
+        );
+      }
     }
   }
 
   /// The eyes for [state]. [open] is the blink (1 open, ~0 shut), [look]
-  /// where they glance, [level] the voice.
+  /// where they glance, [level] the voice, [iris] the colour glowing at the
+  /// bottom of an open eye.
   static void eyes(
     Canvas canvas,
     Offset c,
@@ -300,7 +348,11 @@ abstract final class PlushPainting {
     required Offset look,
     required double level,
     bool asleep = false,
+    Color? iris,
   }) {
+    final glow = r >= _fine && iris != null
+        ? Color.lerp(iris, Colors.white, 0.3)
+        : null;
     final spacing = r * 0.31;
     final y = c.dy + r * 0.02;
     for (final side in <double>[-1, 1]) {
@@ -312,7 +364,18 @@ abstract final class PlushPainting {
       switch (state) {
         case CompanionState.happy:
         case CompanionState.celebrating:
-          _arc(canvas, at, r * 0.22, r * 0.11, r * 0.06, down: false);
+          _arc(canvas, at, r * 0.24, r * 0.12, r * 0.068, down: false);
+          if (r >= _fine) {
+            // A lifted brow: the whole face smiles.
+            _arc(
+              canvas,
+              at + Offset(side * r * 0.02, -r * 0.24),
+              r * 0.14,
+              r * 0.025,
+              r * 0.03,
+              down: false,
+            );
+          }
         case CompanionState.alert:
         case CompanionState.idle:
         case CompanionState.listening:
@@ -323,7 +386,7 @@ abstract final class PlushPainting {
             CompanionState.focused => 0.9,
             _ => 1.0,
           };
-          _eye(canvas, at, r * 0.135 * grow, r * 0.175 * grow, open);
+          _eye(canvas, at, r * 0.145 * grow, r * 0.19 * grow, open, glow);
           if (state == CompanionState.alert) {
             // A raised, tilted brow — concern, not anger.
             final inner = Offset(at.dx - side * r * 0.1, at.dy - r * 0.27);
@@ -340,7 +403,7 @@ abstract final class PlushPainting {
         case CompanionState.sad:
           // Smaller, lower eyes under brows raised at the inner end.
           final low = at + Offset(0, r * 0.03);
-          _eye(canvas, low, r * 0.12, r * 0.15, open);
+          _eye(canvas, low, r * 0.12, r * 0.15, open, glow);
           final inner = Offset(at.dx - side * r * 0.08, at.dy - r * 0.27);
           final outer = Offset(at.dx + side * r * 0.14, at.dy - r * 0.19);
           canvas.drawLine(
@@ -353,7 +416,14 @@ abstract final class PlushPainting {
           );
         case CompanionState.hungry:
           // Big pleading eyes, looking up.
-          _eye(canvas, at - Offset(0, r * 0.02), r * 0.155, r * 0.2, open);
+          _eye(
+            canvas,
+            at - Offset(0, r * 0.02),
+            r * 0.16,
+            r * 0.21,
+            open,
+            glow,
+          );
         case CompanionState.thirsty:
         case CompanionState.sleepy:
           // Heavy lids: a squat eye under a drooping lid line.
@@ -441,8 +511,9 @@ abstract final class PlushPainting {
     Offset at,
     double rx,
     double ry,
-    double open,
-  ) {
+    double open, [
+    Color? iris,
+  ]) {
     final h = ry * open.clamp(0.0, 1.0);
     if (h < ry * 0.25) {
       // Shut: a soft line, curving down like a closed lid.
@@ -460,6 +531,41 @@ abstract final class PlushPainting {
           stops: <double>[0, 0.55, 1],
         ).createShader(rect),
     );
+    if (iris != null) {
+      // The colour caught low in the eye, and a thin lid over it.
+      canvas
+        ..save()
+        ..clipPath(Path()..addOval(rect))
+        ..drawOval(
+          Rect.fromCenter(
+            center: at + Offset(0, h * 0.72),
+            width: rx * 1.7,
+            height: h * 1.05,
+          ),
+          Paint()
+            ..shader =
+                RadialGradient(
+                  colors: <Color>[
+                    iris.withValues(alpha: 0.95),
+                    iris.withValues(alpha: 0),
+                  ],
+                ).createShader(
+                  Rect.fromCircle(
+                    center: at + Offset(0, h * 0.72),
+                    radius: rx * 0.85,
+                  ),
+                ),
+        )
+        ..restore();
+      _arc(
+        canvas,
+        at + Offset(0, -h * 1.1),
+        rx * 1.7,
+        ry * 0.16,
+        rx * 0.18,
+        down: false,
+      );
+    }
     final glint = Paint()..color = Colors.white;
     canvas.drawCircle(at + Offset(-rx * 0.3, -h * 0.42), rx * 0.42, glint);
     canvas.drawCircle(

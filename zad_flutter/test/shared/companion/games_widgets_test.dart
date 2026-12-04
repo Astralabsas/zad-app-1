@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/companion/presentation/games_hub.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
 import 'package:zad/shared/companion/domain/run_game.dart';
 import 'package:zad/shared/companion/domain/zad_game.dart';
@@ -67,6 +69,12 @@ void main() {
       );
       // Not a kid: the doubling is offered, once the server granted seeds.
       expect(find.byKey(const ValueKey<String>('game-double')), findsOne);
+      // The server doubles once it has the ad's receipt.
+      w.client.answer = (p) => <String, Object?>{
+        'granted': 5,
+        'doubled': p['p_doubled'] == true,
+        'remaining': 20,
+      };
       await tester.tap(find.byKey(const ValueKey<String>('game-double')));
       await tester.pump();
       await tester.pump();
@@ -107,6 +115,21 @@ void main() {
       expect(w.client.calls, hasLength(1));
     });
 
+    testWidgets('full-screen ads wait while the game is on screen', (
+      tester,
+    ) async {
+      final c = await GamesWorld().containerIn(tester);
+      await pumpGame(
+        tester,
+        c,
+        StarCatchGame(name: 'زادو', rng: math.Random(3)),
+        size: _phone,
+      );
+      expect(c.read(playHoldProvider).playing, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(c.read(playHoldProvider).playing, isFalse);
+    });
+
     testWidgets('the app leaving pauses the round until resumed', (
       tester,
     ) async {
@@ -139,6 +162,39 @@ void main() {
   });
 
   group('zado sorts', () {
+    testWidgets('the header shows the stage, and a rise shows up', (
+      tester,
+    ) async {
+      final l = zadL10nArabic;
+      final c = await GamesWorld().containerIn(tester);
+      await pumpGame(tester, c, const ZadoSortGame(), size: _phone);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey<String>('sort-stage')))
+            .data,
+        l.sortGameStage(1),
+      );
+      expect(tester.takeException(), isNull);
+
+      const order = <String>['left', 'down', 'right', 'up'];
+      final stage2 = find.text(l.sortGameStage(2));
+      for (
+        var i = 0;
+        i < 3000 &&
+            stage2.evaluate().isEmpty &&
+            find.byKey(_card).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.tap(
+          find.byKey(ValueKey<String>('sort-${order[i % 4]}')),
+          warnIfMissed: false,
+        );
+        await tester.pump(const Duration(milliseconds: 10));
+      }
+      expect(stage2, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('the first board of the day is the daily puzzle', (
       tester,
     ) async {

@@ -26,5 +26,5 @@ Deno.test("a forged or foreign callback is not a country", () => {
 });
 
 Deno.test("Saudi Arabia is saved with riyals", () => {
-  assertEquals(parseCountryCallback("cty:SA"), { country: "SA", currency: "SAR", label: "🇸🇦 السعودية" });
+  assertEquals(parseCountryCallback("cty:SA"), { country: "SA", currency: "SAR", label: "السعودية" });
 });

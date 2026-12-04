@@ -8,21 +8,25 @@
 
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
+import { currentTraceId } from "../_shared/trace.ts";
 
 export type IntentKind =
   | "inventory.added" | "inventory.consumed" | "inventory.quantity_set" | "inventory.deleted" | "inventory.restock_mode_set"
   | "shopping.added" | "shopping.completed" | "shopping.deleted"
   | "pharmacy.added" | "pharmacy.updated" | "pharmacy.deleted" | "pharmacy.dose_taken" | "pharmacy.dose_snoozed" | "pharmacy.dose_skipped"
-  | "money.logged" | "money.updated" | "money.deleted" | "money.purchase" | "money.limit_set" | "money.category_budget_set"
+  | "money.logged" | "money.updated" | "money.deleted" | "money.purchase" | "money.cash_withdrawn" | "money.cash_spent" | "money.limit_set" | "money.category_budget_set"
   | "subscription.added" | "subscription.updated" | "subscription.deleted"
   | "debt.added" | "debt.updated" | "debt.deleted"
   | "obligation.added" | "obligation.updated" | "obligation.deactivated"
   | "maintenance.added" | "maintenance.updated" | "maintenance.deleted"
   | "document.saved" | "document.deleted"
-  | "appointment.added" | "appointment.updated" | "appointment.deleted"
+  | "appointment.added" | "appointment.updated" | "appointment.deleted" | "appointment.occurrence_confirmed"
   | "settings.cycle_start_set" | "settings.market_set" | "settings.emergency_fund_set" | "settings.sleep_set"
   | "settings.sleep_cleared" | "settings.app_flag_set"
-  | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped";
+  | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped"
+  | "trait.set" | "trait.end" | "trait.taste_set"
+  | "profile.fact_set" | "profile.fact_forget" | "profile.fact_asked" | "profile.fact_deny"
+  | "purchase.rated";
 export type IntentSource = "manual" | "receipt" | "bank" | "model" | "cron";
 
 export type CommitResult =
@@ -68,6 +72,8 @@ export async function commitIntent(
   const intent = {
     user_id: userId, kind, client_event_id: await intentKey(scope, tool, input),
     source: intentSource(scope), payload,
+    // trace_id الطلب (P1.7): بيوصل لـzad_events.trace_id. اختياري، والباب بيتجاهله لو شكله غلط.
+    ...(currentTraceId() ? { trace_id: currentTraceId() } : {}),
   };
   const { data, error } = await sb.rpc("zad_commit_intent", { p_intent: intent });
   if (error) return { ok: false, reason: `rpc: ${error.message}` };
@@ -86,6 +92,8 @@ export async function commitIntent(
 
 const REASONS: Record<string, string> = {
   item_not_found: "السجل ده مش موجود عندك",
+  member_not_in_family: "الفرد ده مش من عيلتك",
+  occurrence_unknown: "مش لاقي المرة دي من الميعاد",
   member_not_found: "الفرد ده مش من البيت عندك",
   name_invalid: "اسم الصنف لازم يكون من ٢ لـ١٢٠ حرف",
   qty_not_positive: "الكمية لازم تكون أكبر من صفر",
@@ -96,6 +104,7 @@ const REASONS: Record<string, string> = {
   expiry_before_purchase: "تاريخ الصلاحية قبل النهارده — اتأكد من العميل",
   amount_invalid: "الكمية المستعملة لازم تكون أكبر من صفر",
   amount_too_large: "الكمية المستعملة كبيرة بشكل مش منطقي",
+  rating_unknown: "التصنيف لازم يكون ضروري أو شهوة أو ما عجبنيش",
   restock_mode_unknown: "النوع يا staple يا occasional",
   already_purchased: "السطر ده اتشطب من القايمة قبل كده",
   member_not_granted: "الفرد ده مش في العيلة أو مش موافق إنك تتابع أدويته",
@@ -113,6 +122,8 @@ const REASONS: Record<string, string> = {
   txn_kind_unknown: "النوع يا expense يا income",
   wallet_unknown: "المحفظة يا cash يا card يا bank",
   transfer_to_missing: "التحويل لازم يقول رايح فين",
+  cash_withdrawal_duplicate_suspected: "فيه سحب كاش بنفس المبلغ مسجّل من ساعات (غالباً نفس السحب من إشعار البنك) — اسأل العميل: ده سحب تاني فعلاً؟ لو أيوه ابعته تاني بـallow_duplicate",
+  cash_spend_matches_bank_notice: "فيه إشعار بنك بنفس المبلغ لسه مش مفسَّر (غالباً نفس الدفعة بالكارت) — اسأل العميل: دفعتها كاش ولا بالكارت؟ لو كاش ابعتها تاني بـconfirm_cash",
   transfer_change_unsupported: "التحويل مايتعملش بالتعديل — سجّله معاملة جديدة",
   text_too_long: "الفئة أو اسم المحل طويل أوي",
   for_person_invalid: "«لمين» لازم يكون من ١ لـ٤٠ حرف",
@@ -138,6 +149,11 @@ const REASONS: Record<string, string> = {
   day_invalid: "التاريخ لازم يوم حقيقي بصيغة YYYY-MM-DD",
   interval_invalid: "الفاصل بين الصيانات لازم عدد أيام صحيح موجب",
   cost_invalid: "التكلفة لازم رقم موجب في الحدود المنطقية",
+  car_task_invalid: "بند العربية يا oil أو tyres أو battery أو insurance أو licence ومعاه العربية",
+  car_not_found: "العربية دي مش متسجلة عندك",
+  car_task_exists: "البند ده متسجل للعربية قبل كده",
+  car_field_invalid: "الحقل ده مش بتاع النوع ده من السجلات",
+  km_invalid: "قراءة العداد أو المسافة لازم رقم كيلومترات صحيح موجب",
   kind_invalid: "النوع مش من الأنواع المعروفة",
   holder_invalid: "اسم صاحب المستند لازم يكون من غير مسافات زيادة ولحد ٤٠ حرف",
   label_invalid: "اسم المستند لازم يكون من غير مسافات زيادة ولحد ٤٠ حرف",
@@ -164,6 +180,17 @@ const REASONS: Record<string, string> = {
   target_invalid: "المبلغ المستهدف لازم رقم موجب منطقي",
   deadline_invalid: "تاريخ الهدف مش مفهوم",
   unit_invalid: "unit يا money يا count",
+  invalid_trait: "السمة لازم تكون breadwinner أو elder أو alone أو has_minor أو travelling أو newlywed أو student_abroad أو single_parent",
+  trait_already_open: "السمة دي مفتوحة بالفعل للفرد ده — اقفلها الأول (trait.end) لو عايز تبدأها من جديد",
+  trait_not_open: "مفيش سمة مفتوحة بالاسم ده للفرد ده عشان تتقفل",
+  trait_date_invalid: "تاريخ السمة مش مفهوم أو نهايتها قبل بدايتها",
+  member_not_in_household: "الفرد ده مش في البيت",
+  bad_source: "مصدر السمة يا said يا observed يا inferred",
+  unknown_kind: "نوع النية مش معروف — استعمل نوع من الأنواع المسجّلة",
+  fact_invalid: "الحقيقة لازم لها مفتاح (لحد ٦٠ حرف) وقيمة (لحد ٥٠٠ حرف) وثقة من ٠ لـ١ وتاريخ انتهاء مفهوم في المستقبل",
+  fact_not_found: "مفيش حقيقة حالية بالمفتاح ده للفرد ده عشان تتنسى",
+  fact_denied_recently: "العميل قال «لأ» على الحقيقة دي من أقل من ١٨٠ يوم — ماتستنتجهاش ولا تسأله عليها تاني",
+  inferred_needs_evidence: "الحقيقة المستنتجة لازم ثقتها ٠٫٨ أو أقل ومعاها دليل مكتوب — لو مش متأكد اسأله بدل ما تستنتج",
   goal_not_found: "مفيش هدف بالاسم ده عند العميل",
   goal_amount_invalid: "المبلغ لازم رقم مش صفر وبحدود المنطق",
   goal_not_amount: "الهدف ده بيتعد بالمهام مش بالفلوس — تقدمه بيتحسب لوحده.",

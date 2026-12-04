@@ -24,11 +24,29 @@ typedef KidsModeState = ({bool manual, bool pinUnlocked});
 class KidsModeController extends Notifier<KidsModeState> {
   static const String _manualKey = 'kids_manual_active';
   static const String _hashKey = 'kids_pin_hash';
-  static const Duration _backoff = Duration(milliseconds: 1500);
+  static const String _failsKey = 'kids_pin_fails';
+  static const String _failedAtKey = 'kids_pin_failed_at';
+  static const Duration _shortBackoff = Duration(milliseconds: 1500);
 
-  // Controller-scoped, not per dialog, so closing and reopening the PIN
-  // dialog cannot reset the guessing delay.
-  DateTime _lastFailure = DateTime.fromMillisecondsSinceEpoch(0);
+  // The delay after the [failures]th miss in a row: a beat for the first four,
+  // then 30 s doubling up to 15 min, so a 4-digit PIN cannot be walked through.
+  // Kept on the device, not per dialog or per run: reopening the dialog or
+  // restarting the app cannot reset it.
+  /// How long a guess waits after [failures] misses in a row.
+  static Duration backoffFor(int failures) {
+    if (failures < 5) return _shortBackoff;
+    final seconds = 30 * (1 << (failures - 5).clamp(0, 5));
+    return Duration(seconds: seconds.clamp(30, 900));
+  }
+
+  int get _failures =>
+      int.tryParse(ref.read(localStoreProvider).device.get(_failsKey) ?? '') ??
+      0;
+
+  DateTime get _lastFailure => DateTime.fromMillisecondsSinceEpoch(
+    int.tryParse(ref.read(localStoreProvider).device.get(_failedAtKey) ?? '') ??
+        0,
+  );
 
   @override
   KidsModeState build() => (
@@ -64,8 +82,18 @@ class KidsModeController extends Notifier<KidsModeState> {
   bool verify(String pin) {
     final stored = ref.read(localStoreProvider).device.get(_hashKey);
     if (stored == null) return false;
+    if (backoffRemaining > Duration.zero) return false;
     final ok = stored == _sha(pin);
-    if (!ok) _lastFailure = DateTime.now();
+    final device = ref.read(localStoreProvider).device;
+    if (ok) {
+      unawaited(device.delete(_failsKey));
+      unawaited(device.delete(_failedAtKey));
+    } else {
+      unawaited(device.put(_failsKey, '${_failures + 1}'));
+      unawaited(
+        device.put(_failedAtKey, '${DateTime.now().millisecondsSinceEpoch}'),
+      );
+    }
     return ok;
   }
 
@@ -74,11 +102,14 @@ class KidsModeController extends Notifier<KidsModeState> {
   static Future<void> clearAccountState(Box<String> device) async {
     await device.delete(_manualKey);
     await device.delete(_hashKey);
+    await device.delete(_failsKey);
+    await device.delete(_failedAtKey);
   }
 
   /// Time left before another guess is allowed.
   Duration get backoffRemaining {
-    final left = _backoff - DateTime.now().difference(_lastFailure);
+    final left =
+        backoffFor(_failures) - DateTime.now().difference(_lastFailure);
     return left.isNegative ? Duration.zero : left;
   }
 }

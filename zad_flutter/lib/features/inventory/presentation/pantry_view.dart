@@ -26,31 +26,32 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/inventory/domain/pantry_categories.dart';
+import 'package:zad/features/inventory/presentation/pantry_merge.dart';
 import 'package:zad/features/inventory/presentation/pantry_starter_card.dart';
 import 'package:zad/features/inventory/presentation/pantry_world_scene.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/brain/domain/guard_reason_label.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart'
     hide PantryView;
-import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/household_members.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart'
     show InventoryRuleViolation;
+import 'package:zad/shared/inventory/domain/pantry_categories.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shelf_life.dart';
-import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
-import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -234,26 +235,6 @@ class _PantryViewState extends ConsumerState<PantryView> {
     return DateTime.utc(now.year, now.month, now.day);
   }
 
-  /// Kotlin's `runAutoReplenish`: every low, non-stagnant item not already
-  /// on the list goes onto it.
-  Future<void> _replenish(List<InventoryItem> low) async {
-    // The server's reading only filters out stagnant rows: none yet filters
-    // nothing, rather than leaving the list unwritten.
-    final learning = ref.read(pantryLearningViewProvider);
-    final shopping = ref.read(shoppingControllerProvider.notifier);
-    final onList = ref
-        .read(shoppingControllerProvider)
-        .outstanding
-        .map((s) => s.itemName)
-        .toSet();
-    for (final i in low) {
-      if (learning.isStagnant(i) || onList.contains(i.itemName)) {
-        continue;
-      }
-      await shopping.add(i.itemName);
-    }
-  }
-
   void _suggestRecipe(List<InventoryItem> expiring) {
     // l10n: data-begin
     // The customer's own message to the brain, sent in Arabic.
@@ -305,21 +286,21 @@ class _PantryViewState extends ConsumerState<PantryView> {
     final scheme = Theme.of(context).colorScheme;
     final view = ref.watch(pantryControllerProvider);
     final controller = ref.read(pantryControllerProvider.notifier);
-    final all = view.items;
+    // What is in the house. A row at zero keeps its history but leaves this
+    // page: it is on the shopping list, and ticking it there brings it back.
+    final all = <InventoryItem>[
+      for (final i in view.items)
+        if (i.quantity > 0) i,
+    ];
     final today = _today();
     final expiring = <InventoryItem>[
       for (final i in all)
         if (i.daysUntilExpiry(today) case final d? when d <= 3) i,
     ];
-    // What the controller counts as short — the house's own use when it is
-    // known, never on the day a row was added, a staple's brands as one
-    // stock (shortage.dart). The banner used to apply a threshold of its own.
-    final low = <InventoryItem>[
-      for (final sh in view.shortages)
-        if (sh.reason == ShortageReason.outOfStock ||
-            sh.reason == ShortageReason.runningLow)
-          sh.item,
-    ];
+    // What the controller counts as running low — the house's own use when it
+    // is known, never on the day a row was added, a staple's brands as one
+    // stock (shortage.dart).
+    final low = view.runningLow;
     final filtered = <InventoryItem>[
       for (final i in all)
         if ((_category == 'الكل' || // l10n: data
@@ -388,53 +369,32 @@ class _PantryViewState extends ConsumerState<PantryView> {
       showBack: false,
       eyebrow: context.l10n.pantryWorldEyebrow(all.length),
       title: context.l10n.worldLabelInv,
+      // One number for the headline and the legend: the same shortage list
+      // the cards below show (owner, 2026-11-29: «11» in the badge and a
+      // different count in the line under the title).
       stateLine: context.l10n.pantryWorldState(low.length),
       scene: (loop) => PantryWorldScene(loop, running: low.isNotEmpty),
+      // Higher and a little smaller than the default, so he stands fully
+      // inside the scene with room under him (he was cut at the bottom).
       zado: ZadWorldZado(
+        top: 24,
+        size: 140,
         state: low.isNotEmpty ? CompanionState.alert : CompanionState.happy,
       ),
-      onRefresh: () => controller.refresh(force: true),
-      // The add button docks in its own strip under the list, so it never
-      // covers a row.
-      dockHeight: 80,
-      // One button, on the right where a right thumb rests (owner,
-      // 2026-11-12; the bar's camera is the one way to scan).
-      overlay: Positioned(
-        right: 16,
-        bottom: 12,
-        child: ZadStepsAside(
-          child: FloatingActionButton(
-            heroTag: 'pantry-add',
-            onPressed: () => unawaited(showAddPantrySheet(context)),
-            tooltip: context.l10n.pantryAddManual,
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(Icons.add),
-          ),
-        ),
+      onRefresh: () {
+        refreshWorldViews(ref);
+        return controller.refresh(force: true);
+      },
+      headerAction: ZadHeaderAction(
+        tooltip: context.l10n.pantryAddManual,
+        onPressed: () => unawaited(showAddPantrySheet(context)),
       ),
       slivers: <Widget>[
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
           sliver: SliverList.list(
             children: <Widget>[
-              if (low.isNotEmpty) ...<Widget>[
-                _LowStockCard(
-                  names: <String>[for (final i in low) i.itemName],
-                  // The shortages live on the shopping list — one list, not
-                  // a tab here and a list there (the owner, 2026-11-04).
-                  onShop: () {
-                    unawaited(_replenish(low));
-                    const OpenHouseholdSection(HouseholdSection.shopping)
-                        .dispatch(context);
-                  },
-                ),
-                const SizedBox(height: ZadSpacing.md),
-              ],
+              const PantryStatusCard(),
               if (expiring.isNotEmpty) ...<Widget>[
                 _ExpiringCard(
                   items: expiring,
@@ -499,7 +459,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
             ],
           ),
         ),
-        if (all.isEmpty && _query.isEmpty)
+        if (view.items.isEmpty && _query.isEmpty)
           // The staples in one tap instead of «المخزون فارغ» and a camera
           // button (ZAD_PLAN ١٠.١ slice 5).
           const SliverToBoxAdapter(child: PantryStarterCard())
@@ -508,8 +468,12 @@ class _PantryViewState extends ConsumerState<PantryView> {
             hasScrollBody: false,
             child: KtEmptyState(
               icon: Icons.search_off,
-              title: context.l10n.pantrySearchEmptyTitle,
-              subtitle: context.l10n.pantrySearchEmptyBody,
+              title: all.isEmpty && _query.isEmpty
+                  ? context.l10n.pantryAllOutTitle
+                  : context.l10n.pantrySearchEmptyTitle,
+              subtitle: all.isEmpty && _query.isEmpty
+                  ? context.l10n.pantryAllOutBody
+                  : context.l10n.pantrySearchEmptyBody,
               iconTint: scheme.outline,
               iconBackground: scheme.outlineVariant,
             ),
@@ -549,6 +513,9 @@ class _PantryViewState extends ConsumerState<PantryView> {
                   expiring: expiring.length,
                   ok: math.max(0, all.length - attention.length),
                 ),
+                // After the group of items, with the legend and clear space
+                // between it and the − / + buttons.
+                const ZadNativeAd(gap: ZadSpacing.lg),
               ],
             ),
           ),
@@ -556,63 +523,6 @@ class _PantryViewState extends ConsumerState<PantryView> {
     );
 
     return ZadScrollAwayScope(child: body);
-  }
-}
-
-/// «نواقص المخزون»: what is short, and the one tap that puts it on the list.
-class _LowStockCard extends StatelessWidget {
-  const new({required this.names, required this.onShop});
-
-  /// What is short, so the card says it.
-  final List<String> names;
-  final VoidCallback onShop;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return ZadWorldCard(
-      child: Row(
-        children: <Widget>[
-          _Tile(
-            icon: Icons.shopping_cart_checkout,
-            color: Theme.of(context).colorScheme.error,
-          ),
-          const SizedBox(width: ZadSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // One text of two spans, so a long list ellipsizes with its
-                // title and large type cannot push the row off screen.
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: l.pantryLowBanner(names.length),
-                        style: ZadType.titleSmall,
-                      ),
-                      TextSpan(
-                        text: '\n${names.join(l.listSeparator)}',
-                        style: ZadType.bodySmall.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          TextButton(
-            onPressed: onShop,
-            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-            child: Text(l.pantryToShopping),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -914,6 +824,10 @@ class _StockRow extends StatelessWidget {
                             padding: const EdgeInsets.only(top: ZadSpacing.xs),
                             child: AmazonBuyChip(
                               itemName: item.itemName,
+                              category: pantryCategoryOf(
+                                item.category,
+                                item.itemName,
+                              ),
                               sourceScreen: 'pantry_low',
                             ),
                           ),
@@ -1200,147 +1114,171 @@ class _AddState extends ConsumerState<_AddInventoryDialog> {
       ),
     );
 
+    final media = MediaQuery.of(context);
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       backgroundColor: scheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 520 + 48),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  Text(
-                    context.l10n.pantryAddTitle,
-                    style: ZadType.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  SizedBox.square(
-                    dimension: 28,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: context.l10n.pantryClose,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(
-                        Icons.close,
-                        size: 18,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Text(context.l10n.shopFieldName, style: label),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _name,
-                decoration: field(hint: context.l10n.pantryNameHint),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+        // At most 568, less on a short phone; the body scrolls above the
+        // buttons, which stay in view (the keyboard inset is the dialog's).
+        constraints: BoxConstraints(
+          maxHeight: math.min(
+            520 + 48,
+            media.size.height - media.viewPadding.vertical - 48,
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text(context.l10n.shopFieldQty, style: label),
-                        const SizedBox(height: 6),
-                        TextField(
-                          controller: _qty,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: field(),
-                          onChanged: (v) {
-                            final kept = v.replaceAll(
-                              RegExp('[^0-9٠-٩.,٫½¼¾]'), // l10n: data
-                              '',
-                            );
-                            if (kept != v) _qty.text = kept;
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Text(context.l10n.pantryUnit, style: label),
-                        const SizedBox(height: 6),
-                        DropdownMenu<int>(
-                          initialSelection: _unit,
-                          expandedInsets: EdgeInsets.zero,
-                          inputDecorationTheme: InputDecorationTheme(
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                        Expanded(
+                          child: Text(
+                            context.l10n.pantryAddTitle,
+                            style: ZadType.titleMedium.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: scheme.onSurface,
                             ),
                           ),
-                          onSelected: (i) {
-                            if (i != null) setState(() => _unit = i);
-                          },
-                          dropdownMenuEntries: <DropdownMenuEntry<int>>[
-                            for (var i = 0; i < kPantryUnits.length; i++)
-                              DropdownMenuEntry<int>(
-                                value: i,
-                                label: _unitLabel(context.l10n, i),
-                              ),
-                          ],
+                        ),
+                        SizedBox.square(
+                          dimension: 28,
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            tooltip: context.l10n.pantryClose,
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: Icon(
+                              Icons.close,
+                              size: 18,
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              ..._memberField(label),
-              Text(context.l10n.pantryCategory, style: label),
-              const SizedBox(height: 6),
-              DropdownMenu<int>(
-                initialSelection: _category,
-                expandedInsets: EdgeInsets.zero,
-                inputDecorationTheme: InputDecorationTheme(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onSelected: (i) {
-                  if (i != null) setState(() => _category = i);
-                },
-                dropdownMenuEntries: <DropdownMenuEntry<int>>[
-                  for (var i = 1; i < _categoryDefs.length; i++)
-                    DropdownMenuEntry<int>(
-                      value: i - 1,
-                      label: _categoryLabel(context.l10n, _categoryDefs[i].key),
-                      leadingIcon: Icon(
-                        _categoryDefs[i].icon,
-                        size: 18,
-                        color: _fgOf(_categoryDefs[i], scheme),
-                      ),
+                    const SizedBox(height: 20),
+                    Text(context.l10n.shopFieldName, style: label),
+                    const SizedBox(height: 6),
+                    TextField(
+                      controller: _name,
+                      decoration: field(hint: context.l10n.pantryNameHint),
                     ),
-                ],
+                    const SizedBox(height: 14),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(context.l10n.shopFieldQty, style: label),
+                              const SizedBox(height: 6),
+                              TextField(
+                                controller: _qty,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                decoration: field(),
+                                onChanged: (v) {
+                                  final kept = v.replaceAll(
+                                    RegExp('[^0-9٠-٩.,٫½¼¾]'), // l10n: data
+                                    '',
+                                  );
+                                  if (kept != v) _qty.text = kept;
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Text(context.l10n.pantryUnit, style: label),
+                              const SizedBox(height: 6),
+                              DropdownMenu<int>(
+                                initialSelection: _unit,
+                                expandedInsets: EdgeInsets.zero,
+                                inputDecorationTheme: InputDecorationTheme(
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onSelected: (i) {
+                                  if (i != null) setState(() => _unit = i);
+                                },
+                                dropdownMenuEntries: <DropdownMenuEntry<int>>[
+                                  for (var i = 0; i < kPantryUnits.length; i++)
+                                    DropdownMenuEntry<int>(
+                                      value: i,
+                                      label: _unitLabel(context.l10n, i),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    ..._memberField(label),
+                    Text(context.l10n.pantryCategory, style: label),
+                    const SizedBox(height: 6),
+                    DropdownMenu<int>(
+                      initialSelection: _category,
+                      expandedInsets: EdgeInsets.zero,
+                      inputDecorationTheme: InputDecorationTheme(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onSelected: (i) {
+                        if (i != null) setState(() => _category = i);
+                      },
+                      dropdownMenuEntries: <DropdownMenuEntry<int>>[
+                        for (var i = 1; i < _categoryDefs.length; i++)
+                          DropdownMenuEntry<int>(
+                            value: i - 1,
+                            label: _categoryLabel(
+                              context.l10n,
+                              _categoryDefs[i].key,
+                            ),
+                            leadingIcon: Icon(
+                              _categoryDefs[i].icon,
+                              size: 18,
+                              color: _fgOf(_categoryDefs[i], scheme),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(context.l10n.pantryExpiryField, style: label),
+                    const SizedBox(height: 6),
+                    _ExpiryField(
+                      value: _expiry,
+                      estimate: _estimate,
+                      today: _today,
+                      onChanged: (d) => setState(() => _expiry = d),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 14),
-              Text(context.l10n.pantryExpiryField, style: label),
-              const SizedBox(height: 6),
-              _ExpiryField(
-                value: _expiry,
-                estimate: _estimate,
-                today: _today,
-                onChanged: (d) => setState(() => _expiry = d),
-              ),
-              const SizedBox(height: 24),
-              Row(
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+              child: Row(
                 children: <Widget>[
                   Expanded(
                     child: OutlinedButton(
@@ -1373,8 +1311,8 @@ class _AddState extends ConsumerState<_AddInventoryDialog> {
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -1558,6 +1496,26 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
             ),
             const SizedBox(height: ZadSpacing.sm),
             ..._rateTap(),
+            if (mergeCandidates(
+              widget.item,
+              ref.watch(pantryControllerProvider).items,
+              knownProductNames(ref),
+            ).isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey<String>('pantry-edit-merge'),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    if (await showPantryMerge(context, ref, widget.item)) {
+                      navigator.pop();
+                    }
+                  },
+                  icon: const Icon(Icons.merge, size: 18),
+                  label: Text(context.l10n.pantryMergeAction),
+                ),
+              ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _occasional,

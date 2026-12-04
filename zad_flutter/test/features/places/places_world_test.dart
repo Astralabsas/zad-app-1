@@ -51,7 +51,9 @@ Widget _app({
       data: MediaQuery.of(c).copyWith(disableAnimations: true),
       child: child!,
     ),
-    home: MyPlacesScreen(seedReminders: reminders, seedVisits: visits),
+    home: Scaffold(
+      body: MyPlacesSection(seedReminders: reminders, seedVisits: visits),
+    ),
   ),
 );
 
@@ -80,7 +82,7 @@ void main() {
     expect(find.text('مفيش أماكن · تنبيهات الشارع مقفولة'), findsOneWidget);
     expect(find.text('مفيش خروجات متسجّلة'), findsOneWidget);
     expect(find.textContaining('فكّريني لما أروح'), findsOneWidget);
-    expect(find.text('تذكير بمكان'), findsOneWidget);
+    expect(find.byTooltip('تذكير بمكان'), findsOneWidget);
   });
 
   testWidgets('with data: count and alerts-on in the state line', (

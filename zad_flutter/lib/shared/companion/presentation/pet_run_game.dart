@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
@@ -31,9 +32,11 @@ import 'package:zad/shared/companion/presentation/game_end_card.dart';
 import 'package:zad/shared/companion/presentation/game_hud.dart';
 import 'package:zad/shared/companion/presentation/game_loop.dart';
 import 'package:zad/shared/companion/presentation/game_pause.dart';
+import 'package:zad/shared/companion/presentation/game_title.dart';
 import 'package:zad/shared/companion/presentation/run_scene.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the game; resolves to the round's final score.
 Future<int?> showPetRunGame(BuildContext context, {required String name}) =>
@@ -72,7 +75,7 @@ class PetRunGame extends ConsumerStatefulWidget {
 }
 
 class _PetRunGameState extends ConsumerState<PetRunGame>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AdFreePlay {
   late RunGame _game = widget.game ?? RunGame(rng: widget.rng);
   late final GameLoop _loop = GameLoop(this, _step);
   late final AppLeaveWatcher _watcher;
@@ -237,7 +240,10 @@ class _PetRunGameState extends ConsumerState<PetRunGame>
       backgroundColor: ZadColors.surface,
       appBar: AppBar(
         leading: BackButton(onPressed: _leave),
-        title: Text(l.runGameTitle(widget.name)),
+        title: GameTitle(
+          art: ZadIconArt.bolt,
+          title: l.runGameTitle(widget.name),
+        ),
       ),
       body: SafeArea(
         child: Column(

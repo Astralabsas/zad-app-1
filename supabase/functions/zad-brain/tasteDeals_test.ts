@@ -140,14 +140,14 @@ import { runningOutNames, storedDeals } from "./tasteDeals.ts";
 
 const STORED = [
   { store: "كارفور", item_name: "زيت عافية ١.٥ لتر", price: "72", price_before: "90", source_kind: "search",
-    source_url: "https://example.com/carrefour", valid_until: "2026-10-30T00:00:00Z" },
+    source_url: "https://example.com/carrefour", valid_until: "2099-10-30T00:00:00Z" },
   { store: "بنده", item_name: "تليفزيون", price: 900, price_before: 1800, source_kind: "search", source_url: "https://x.example", valid_until: null },
 ];
 
 Deno.test("stored deals: the discount comes from the price before, and the source rides along", () => {
   const [oil, tv] = storedDeals(STORED);
   assertEquals([oil.price, oil.discount_percent], [72, 20]);
-  assertEquals(oil.source, { kind: "search", url: "https://example.com/carrefour", until: "2026-10-30T00:00:00Z" });
+  assertEquals(oil.source, { kind: "search", url: "https://example.com/carrefour", until: "2099-10-30T00:00:00Z" });
   assertEquals(tv.discount_percent, 50);
   assertEquals(storedDeals([{ ...STORED[0], price_before: null }])[0].discount_percent, null);
   assertEquals(storedDeals(null), []);
@@ -159,7 +159,7 @@ Deno.test("deal: a stored deal on what they need wins, with no search at all", a
   let searched = 0;
   dealSource.search = () => { searched++; return Promise.resolve({ deals: DEALS }); };
   const d = await loadTasteDeal(fakeSb({ ...TABLES, zad_deals: STORED }), "u");
-  assertEquals([d?.store, d?.discount_percent, d?.favorite, d?.source?.until, searched], ["كارفور", 20, true, "2026-10-30", 0]);
+  assertEquals([d?.store, d?.discount_percent, d?.favorite, d?.source?.until, searched], ["كارفور", 20, true, "2099-10-30", 0]);
 
   // صنف هيخلص خلال أسبوع (حالة البيت) احتياج زي القايمة؛ العرض اللي مالوش احتياج (التليفزيون) مايتقالش.
   const rice = [{ ...STORED[0], item_name: "رز مصري ٥ كيلو", store: "خير زمان" }, STORED[1]];
@@ -180,7 +180,7 @@ Deno.test("morning: a stored deal says until when — and the saving in money, n
   const facts = await morningFacts(fakeSb({ ...TABLES, zad_deals: STORED }, { zad_budget_state: { threat: "SAFE" } }), "u", LOCAL);
   const deal = facts.taste_deal as { price_before?: number; saving?: number };
   assertEquals([deal.price_before, deal.saving], [90, 18]);
-  assertStringIncludes(momentFallback("morning_greeting", facts).text, "فيه عرض عليه في كارفور (محلك) بـ72 بدل 90 (توفّر 18) لحد 2026-10-30.");
+  assertStringIncludes(momentFallback("morning_greeting", facts).text, "فيه عرض عليه في كارفور (محلك) بـ72 بدل 90 (توفّر 18) لحد 2099-10-30.");
 
   // من غير سعر قبل (البحث الحي، أو «قبل» مش أغلى) مفيش توفير يتقال — النسبة زي ما هي.
   const flat = await morningFacts(fakeSb({ ...TABLES, zad_deals: [{ ...STORED[0], price_before: "72" }] }, { zad_budget_state: { threat: "SAFE" } }), "u", LOCAL);
@@ -341,7 +341,7 @@ Deno.test("morning: a comfortable, confirmed budget turns a staple's deal into a
   const easy = { threat: "SAFE", limit_confirmed: true, monthly_limit: 10000, available: 4000 };
   const facts = await morningFacts(fakeSb(tables, { zad_budget_state: easy }), "u", LOCAL);
   assertEquals((facts.taste_deal as { stock?: boolean }).stock, true);
-  assertStringIncludes(momentFallback("morning_greeting", facts).text, "لحد 2026-10-30، والميزانية مرتاحة فممكن تخزّن منه.");
+  assertStringIncludes(momentFallback("morning_greeting", facts).text, "لحد 2099-10-30، والميزانية مرتاحة فممكن تخزّن منه.");
 
   for (const budget of [
     { ...easy, available: 2000 }, // أقل من ٣٠٪
@@ -593,4 +593,15 @@ Deno.test("m6.1: Amazon only for a basic shortage; never for others; flagged com
   const both = pickDeal([amz, other], ["لبن"], [], new Set(), [], false, new Map(), new Set(), ["لبن"])!;
   assertEquals(both.store, "أمازون"); // 25% قصاد 16.7%: العمولة مش بتغيّر الترتيب
   assertStringIncludes(both.note ?? "", "أرخص");
+});
+
+Deno.test("morning deal: a stored menu-site row with no validity date is not offered (E31-هـ)", async () => {
+  dealSource.search = () => Promise.resolve(null);
+  const stored = {
+    store: "كارفور", item_name: "زيت عافية", price: 13, price_before: 30, currency: "EGP", source_kind: "search",
+    source_url: "https://arabicmenu.net/kfc-egypt-menu", valid_until: null,
+  };
+  assertEquals(await loadTasteDeal(fakeSb({ ...TABLES, zad_deals: [stored] }), "u"), null);
+  const flyer = { ...stored, source_kind: "flyer" };
+  assertEquals((await loadTasteDeal(fakeSb({ ...TABLES, zad_deals: [flyer] }), "u"))?.price, 13);
 });

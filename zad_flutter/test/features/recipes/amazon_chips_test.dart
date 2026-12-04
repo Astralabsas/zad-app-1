@@ -123,7 +123,7 @@ void main() {
   testWidgets('the recipe sheet has a chip per missing ingredient, none for '
       'what the customer has', (tester) async {
     await pump(tester, const ui.RecipesView());
-    await tester.tap(find.text('مكرونة بالصلصة'));
+    await tester.tap(find.text('مكرونة بالصلصة').last);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 2));
 
@@ -136,7 +136,7 @@ void main() {
     await tester.pump();
     expect(opened.single.queryParameters['k'], 'جبنة');
     expect(opened.single.queryParameters['tag'], 'zad04-21');
-    expect(logged, <String>['chef_missing']);
+    expect(logged, <String>['chef']);
   });
 
   testWidgets('the full recipe footer has one chip per missing ingredient', (
@@ -151,7 +151,7 @@ void main() {
     expect(opened.single.host, endsWith('amazon.sa'));
     expect(opened.single.queryParameters['k'], 'مكرونة');
     expect(opened.single.queryParameters['tag'], 'zad0b-21');
-    expect(logged, <String>['chef_missing']);
+    expect(logged, <String>['chef']);
   });
 
   testWidgets('a child sees no chip on the sheet or the full recipe', (

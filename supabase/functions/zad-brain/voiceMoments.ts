@@ -9,6 +9,7 @@
 //
 // كل الاعتماديات (الموديل، FCM، تليجرام) بتتحقن، فالمنطق كله متغطّي بتست من غير شبكة.
 
+import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -30,13 +31,15 @@ import { budgetComfortable } from "./householdLoad.ts";
 import { familyTime, type FamilyTime, isWeekendEve, weekendOuting, type WeekendOuting } from "./familyTime.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { claimColdStartAsk, loadColdStartAsked, releaseColdStartAsk } from "./coldStartAsk.ts";
 import { askedNewcomerKeys, doseTimesQuestions, isNewcomer, NEWCOMER_HOURS, newcomerFacts, newcomerQuestion, type NewcomerMed, type NewcomerQuestion } from "./newcomer.ts";
 import { attentionBudget, type CircumstanceMode, loadCircumstance } from "./circumstances.ts";
 import { schoolDay, type TimetableRow, weekdayOfDate } from "./school.ts";
-import { eventAhead, eventAheadQuestion, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
-import { giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
+import { eventAhead, eventAheadQuestion, ramadanPrep, SEASON_ASK_DAYS, TRAVEL_ASK_DAYS, type EventAhead } from "./eventAhead.ts";
+import { giftOccasion, giftSuggestion, occasionDateLabel, occasionFromNote, occasionQuestion, type OccasionRow, upcomingOccasions } from "./occasions.ts";
 import { type AskHistory, askHistory, LEDGER_DAYS, mayAsk, occasionAskKey, profileAskKey } from "./askedLedger.ts";
 import { type CadenceAppointment, type ReplyCadence, replyCadence, replyCadenceMomentLine } from "./replyCadence.ts";
+import { commissionUrl } from "../_shared/commissionLinks.ts";
 
 export interface VoiceMomentRow {
   id: string;
@@ -45,6 +48,8 @@ export interface VoiceMomentRow {
   facts: Record<string, unknown>;
   attempts: number;
   created_at: string;
+  /** مفتاح منع التكرار للحظة (zad_voice_moments.dedupe_key)؛ بيتبعت لإشعار التطبيق البديل. */
+  dedupe_key?: string | null;
 }
 
 export interface ComposedMoment {
@@ -56,9 +61,9 @@ export interface ComposedMoment {
 }
 
 /** لحظات بتتقال مكتوبة بس — "والباقي كتابي عادي". كل اللي مش هنا بيتقال بصوتها. */
-export const TEXT_ONLY_MOMENTS: ReadonlySet<string> = new Set(["dose_nudge", "close_day", "salary_cycle", "rain_soon"]);
+export const TEXT_ONLY_MOMENTS: ReadonlySet<string> = new Set(["dose_nudge", "close_day", "salary_cycle", "rain_soon", "weather_alert", "fact_checkin"]);
 /** بتتقال بالقالب بس، من غير صياغة موديل. */
-export const TEMPLATE_MOMENTS: ReadonlySet<string> = new Set(["newcomer_question", "close_day", "salary_cycle", "rain_soon"]);
+export const TEMPLATE_MOMENTS: ReadonlySet<string> = new Set(["newcomer_question", "close_day", "salary_cycle", "rain_soon", "weather_alert", "fact_checkin"]);
 
 /** «احتمال مطر في الساعات الجاية» (20261115010000، المالك ١٥/١١): مرة في اليوم بالكتير، مكتوبة، من غير موديل. */
 export const RAIN_SOON_MOMENT = "rain_soon";
@@ -74,7 +79,7 @@ export async function rainSoonFacts(
     .like("dedupe_key", `${RAIN_SOON_MOMENT}:${local.date}:%`).limit(1);
   if (sentToday && (sentToday as unknown[]).length > 0) return "already warned today";
   const hit = rainSoon(await morningWeather(sb, userId, local, null, nowMs), local.date, Number(local.time.slice(0, 2)));
-  return hit ? { rain: { from_hour: hit.from_hour, pct: hit.pct, mm: hit.mm, line: hit.line } } : "no rain ahead";
+  return hit ? { rain: { from_hour: hit.from_hour, pct: hit.pct, mm: hit.mm, heavy: hit.heavy, line: hit.line } } : "no rain ahead";
 }
 
 /** آخر كام «اقفل يومك» محدش رد عليهم ⇒ السؤال كل [CLOSE_DAY_QUIET_EVERY] ليالي بدل كل ليلة. */
@@ -118,12 +123,12 @@ export async function closeDayIgnored(sb: SupabaseClient, userId: string): Promi
 }
 
 /** صيغ «اقفل يومك» — بتلف بالتاريخ. كلها نفس السؤال: فيه صرف كاش ماشفتوش؟ */
-export const CLOSE_DAY_TITLES: readonly string[] = ["🌙 اقفل يومك", "🌙 قبل ما تنام", "🌙 آخر اليوم", "🌙 يومك خلص؟"];
+export const CLOSE_DAY_TITLES: readonly string[] = ["اقفل يومك", "قبل ما تنام", "آخر اليوم", "يومك خلص؟"];
 export const CLOSE_DAY_EMPTY: readonly string[] = [
   "النهارده ماشفتش ولا مصروف. صرفت حاجة كاش؟",
   "يوم هادي على الفلوس — ولا فيه حاجة اتدفعت كاش ومعرفتهاش؟",
   "مفيش ولا جنيه عدّى عليا النهارده. لو دفعت حاجة بإيدك قولّي أسجلها.",
-  "لو النهارده فعلاً من غير صرف يبقى برافو عليك 👏 — ولو فيه كاش قولّي.",
+  "لو النهارده فعلاً من غير صرف يبقى برافو عليك — ولو فيه كاش قولّي.",
   "قبل ما اليوم يقفل: فيه أي حاجة اتشرت كاش النهارده؟",
 ];
 export const CLOSE_DAY_SEEN_OPEN: readonly string[] = ["النهارده شفت", "اللي عدّى عليا النهارده", "سجلتلك النهارده", "يومك فيه"];
@@ -182,12 +187,73 @@ export const DOSE_MOMENTS: ReadonlySet<string> = new Set([
   "dose_due", "dose_nudge", "dose_missed", "dose_missed_again",
 ]);
 
+/** تذكير جرعة لدوا حد غير العميل: اسمه. غير كده "". */
+export function relativePerson(moment: string, facts: Record<string, unknown> | null | undefined): string {
+  return DOSE_MOMENTS.has(moment) && typeof facts?.person === "string" ? facts.person.trim().slice(0, 60) : "";
+}
+
+/** صاحب صف الدوا: facts.owner_id لما التذكير رايح للمسؤول، وإلا صاحب اللحظة. */
+function doseOwner(row: VoiceMomentRow): string {
+  return str(row.facts?.owner_id, 60) || row.user_id;
+}
+
 /**
  * لحظات بتسمّي دوا — حراسة الاسم الحقيقي (mentionsRealMedicine) بتشتغل عليها كلها. أوسع من
  * DOSE_MOMENTS: تنبيه ولي الأمر (family_dose_missed، 20261001140000) بيسمّي دوا الفرد، بس
  * مالوش زرار «خدتها» — الجرعة مش بتاعته.
  */
-export const MEDICINE_NAMED_MOMENTS: ReadonlySet<string> = new Set([...DOSE_MOMENTS, "family_dose_missed"]);
+export const MEDICINE_NAMED_MOMENTS: ReadonlySet<string> = new Set([...DOSE_MOMENTS, "family_dose_missed", "guardian_dose_missed"]);
+
+/**
+ * E29 (20261202210000): «عاجل» ماتأكدش في ١٥ دقيقة ⇒ الطرف المربوط التاني، مرة واحدة. قالب ثابت من غير موديل (مفيش
+ * كوتة تمنعه)، مابيتمسكش، ونص إشعار التطبيق عام.
+ */
+export const URGENT_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed",
+  // E29-3 (20261203000000): ميعاد قاصر — سؤال المسؤول، وبعده إخطار بالغ تاني.
+  "child_appointment_check", "urgent_child_appointment_unconfirmed",
+  // E29 (20261203020000): نداء طوارئ محدش أكده.
+  "urgent_sos_unacked",
+]);
+
+/**
+ * E31-د (20261203190000): العاجل بس بيتعمل منه نسخة لصاحي لو المستلم نايم وموافق من قبل. المستلم الأصلي لحظته زي ما
+ * هي. السيرفر (zad_urgent_relay) هو اللي بيقرر كل حاجة.
+ */
+export const URGENT_RELAY_MOMENTS: ReadonlySet<string> = new Set([
+  "urgent_dose_unconfirmed", "urgent_appointment_unconfirmed", "urgent_child_appointment_unconfirmed", "urgent_sos_unacked",
+]);
+
+/** مابيرميش أبداً: فشل النسخة مايأخرش اللحظة الأصلية. */
+export async function relayIfAsleep(sb: SupabaseClient, row: VoiceMomentRow): Promise<void> {
+  if (!URGENT_RELAY_MOMENTS.has(row.moment) || row.facts?.relayed_from) return;
+  try {
+    const { error } = await sb.rpc("zad_urgent_relay", { p_moment: row.id });
+    if (error) console.warn(`[voice_moments] urgent relay failed for ${row.id}:`, error.message);
+  } catch (e) {
+    console.warn(`[voice_moments] urgent relay threw for ${row.id}:`, (e as Error)?.message);
+  }
+}
+
+/** النسخة بتقول إنها وصلت ليه: الأصلي نايم. */
+export function relayNote<T extends { text: string; speech?: string }>(composed: T, facts: Record<string, unknown> | null | undefined): T {
+  if (!facts?.relayed_from) return composed;
+  const note = `وصلك إنت كمان لأن ${str(facts.relayed_from_name, 40) || "فرد من العيلة"} نايم دلوقتي. `;
+  return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
+}
+
+/** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
+export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
+
+/** «<الاسم> راح الموعد؟» للمسؤول عن القاصر، بزرار تأكيد واحد. */
+export const CHILD_CHECK_MOMENT = "child_appointment_check";
+
+/**
+ * «رحت الموعد؟» (20261202220000): لصاحب الميعاد الطبي من وقت الميعاد ولمدة ١٥ دقيقة، قبل ما التصعيد يتبعت. قالب
+ * ثابت، مابيتمسكش، وبزرار تأكيد واحد (تليجرام والتطبيق).
+ */
+export const APPOINTMENT_CHECK_MOMENT = "appointment_went_check";
+const APPOINTMENT_CHECK_WINDOW_MS = 15 * 60_000;
 
 /** نطاقات الأولاد (20261003110000): خرج من نطاق جوه مواعيده، ورجع بعدها. */
 export const FAMILY_ZONE_MOMENTS: ReadonlySet<string> = new Set(["family_zone_exit", "family_zone_back"]);
@@ -256,7 +322,9 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "ومن غير ما تقولي إيه الظرف. " +
     "لو فيه occasions: in_days = 0 وfor = null ⇒ ابدئي بتهنئة فرحانة بعيد ميلاده (أو ذكرى جوازه لو anniversary)؛ " +
     "in_days = 0 وfor اسم ⇒ فكّريه إن النهارده عيد ميلاد الشخص ده يكلّمه ويهنّيه؛ in_days = 3 ⇒ فكّريه إنه بعد ٣ أيام. " +
-    "لو daily_question_kind = gift فالسؤال عرض: تحجزي gift_offer.amount من المتاح لهدية gift_offer.for — قوليه بالرقم والعملة. " +
+    "لو daily_question_kind = gift فالسؤال عرض: تحجزي gift_offer.amount من المتاح لهدية أو خروجة عشان عيد ميلاد gift_offer.for " +
+    "(ولو gift_offer.occasion = anniversary فهي ذكرى الجواز، وfor = null يعني جوازه هو) — قوليه بالرقم والعملة. " +
+    "لو فيه ramadan_prep: قولي ramadan_prep.line بلهجته، ومن غير أي رقم غير اللي فيه. " +
     "لو daily_question_kind = appointment_follow_up فده ميعاد كان عنده امبارح (appointment_follow_up.title): اسأليه عنه " +
     "باهتمام صاحب — روح ولا لأ وحصل إيه — من غير ما تفترضي النتيجة ولا تقولي أي حاجة طبية. " +
     "لو daily_question_kind = family_share فالسؤال عرض: تشاركي الحقيقة دي (family_share.note) مع عيلته عشان زاد يفتكرها " +
@@ -291,6 +359,10 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "تنبيه لولي أمر: فرد من عيلته (member_alias) وافق إنه يتابع أدويته، وفاتته جرعة (item_name) ميعادها scheduled_at. " +
     "text: سطر واحد هادي فيه مين، واسم الدوا زي ما هو، والميعاد — واقتراح يكلّمه أو يطمّن عليه. " +
     "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد. لو again = true قولي إنها تاني جرعة تفوته النهارده.",
+  guardian_dose_missed:
+    "تنبيه لمسؤول عن فرد (patient_name): الفرد فاتته جرعة (medicine_name) ميعادها scheduled_at. " +
+    "text: سطر واحد هادي فيه اسم الفرد واسم الدوا زي ما هو — واقتراح يطمّن عليه. " +
+    "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد، ومن غير أي معلومة تانية.",
   travel_arrived:
     "العميل لسه واصل بلد تانية (country = كود البلد، وبلده home_country) — قولي اسم البلد بالعربي. text: سطر ترحيب قصير بالبلد واسمها، وعرض واحد: " +
     "يرشحله سوبرماركت أو أماكن قريبة فيها اللي بيحبه لو عايز. speech: جملتين مبسوطين بلهجته. " +
@@ -511,42 +583,58 @@ export function occasionLine(raw: unknown): { line: string; own: boolean } {
   const birthday = o.occasion !== "anniversary";
   if (o.in_days === 0 && !name) {
     return birthday
-      ? { line: "كل سنة وإنت طيب! 🎂 النهارده عيد ميلادك، يارب سنة حلوة عليك.", own: true }
-      : { line: "كل سنة وإنتو طيبين! 💍 النهارده ذكرى جوازكم.", own: false };
+      ? { line: "كل سنة وإنت طيب! النهارده عيد ميلادك، يارب سنة حلوة عليك.", own: true }
+      : { line: "كل سنة وإنتو طيبين! النهارده ذكرى جوازكم.", own: false };
   }
   const what = birthday ? `عيد ميلاد ${name || "حد عزيز"}` : `ذكرى جواز ${name}`;
   return o.in_days === 0
-    ? { line: `النهارده ${what} 🎂 — ماتنساش تتصل تهنّي.`, own: false }
+    ? { line: `النهارده ${what} — ماتنساش تتصل تهنّي.`, own: false }
     : { line: `فاضل ٣ أيام على ${what}${o.md ? ` (${occasionDateLabel(o.md)})` : ""}.`, own: false };
 }
 
 export function momentFallback(moment: string, facts: Record<string, unknown>): ComposedMoment {
   const item = str(facts.item_name) || "الدوا";
   const at = spokenTime(facts.scheduled_at ?? facts.starts_at, str(facts.time_zone, 40) || undefined);
+  const person = relativePerson(moment, facts);
+  if (person) {
+    // دوا قريب (20261204000000): قالب ثابت بيقول دوا مين. مفيش «خده» للي بيقرا — هو مش بتاعه.
+    const when = at ? ` (الساعة ${at})` : "";
+    const schedule = str(facts.schedule_text, 200);
+    const text = moment === "dose_due"
+      ? `دوا ${person}: ميعاد ${schedule || item + when} دلوقتي — لما يتاخد دوس "خدته".`
+      : `دوا ${person}: ${item}${when} لسه ماتسجلش إنه اتاخد. اطمن، ولو اتاخد دوس "خدته".`;
+    return { title: `دوا ${person}`, text, speech: text };
+  }
   switch (moment) {
     case RAIN_SOON_MOMENT: {
       const line = str((facts.rain as { line?: unknown } | undefined)?.line, 300) || "فيه احتمال مطر في الساعات الجاية — لو نازل خد شمسية.";
-      return { title: "🌧️ احتمال مطر", text: line, speech: "" };
+      return { title: "احتمال مطر", text: line, speech: "" };
+    }
+    case "weather_alert": {
+      // weatherDrift.ts (ZAD_WEATHER_ALERTS): السطر والرقم من رد Open-Meteo، بيتسجل وقت الفحص.
+      const a = facts.alert as { kind?: unknown; line?: unknown } | undefined;
+      const title = a?.kind === "heat" ? "حر شديد" : a?.kind === "cold" ? "برد شديد" : "احتمال مطر";
+      return { title, text: str(a?.line, 300) || "الجو هيتغير في الساعات الجاية — خد بالك.", speech: "" };
     }
     case "dose_due": {
       // تذكير مجموعة (أدوية بينها ≤٣٠ دقيقة، 20260926120000): مواعيد كل واحد في نفس الرسالة.
       const schedule = str(facts.schedule_text, 200);
       if (schedule) {
         return {
-          title: `💊 ميعاد ${item}`,
+          title: `ميعاد ${item}`,
           text: `مواعيد أدويتك دلوقتي: ${schedule} — دوس "خدته" لما تاخدهم.`,
           speech: `ميعاد ${item} جه. يلا خدهم، وقولّي لما تخلص.`,
         };
       }
       return {
-        title: `💊 ميعاد ${item}`,
+        title: `ميعاد ${item}`,
         text: `ميعاد ${item} دلوقتي${at ? ` (الساعة ${at})` : ""} — خده ودوس "خدته".`,
         speech: `ميعاد ${item} جه. يلا خده دلوقتي، وقولّي لما تخلص.`,
       };
     }
     case "dose_nudge":
       return {
-        title: `💊 لسه ماخدتش ${item}؟`,
+        title: `لسه ماخدتش ${item}؟`,
         text: `ميعاد ${item}${at ? ` كان الساعة ${at}` : ""} — لما تاخده دوس "خدته" عشان أطمن عليك.`,
         speech: "",
       };
@@ -554,15 +642,56 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const who = str(facts.member_alias, 40) || "فرد من العيلة";
       const again = facts.again === true;
       return {
-        title: `💊 ${who} فاتته جرعة ${item}`,
+        title: `${who} فاتته جرعة ${item}`,
         text: `${again ? "تاني جرعة تفوت النهارده: " : ""}${who} ماسجلش إنه خد ${item}${at ? ` بتاعة ${at}` : ""}. اطمن عليه.`,
         speech: `${who} لسه ماخدش ${item}${at ? ` بتاعة ${at}` : ""}. ممكن تكلمه تطمن عليه؟`,
       };
     }
+    case "guardian_dose_missed": {
+      const who = str(facts.patient_name, 40) || "فرد من العيلة";
+      const med = str(facts.medicine_name, 60) || "الدوا";
+      return {
+        title: `${who} فوّت جرعة ${med}`,
+        text: `${who} فوّت جرعة ${med}. اطمن عليه.`,
+        speech: `${who} فوّت جرعة ${med}. ممكن تكلمه تطمن عليه؟`,
+      };
+    }
+    case "urgent_dose_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const child = str(facts.subject_name, 40) || "الطفل";
+      const med = str(facts.medicine_name, 120) || "الدوا";
+      const text = `${med} بتاع ${child}${at ? ` (الساعة ${at})` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: `جرعة ${child} من غير تأكيد`, text, speech: text };
+    }
+    case "urgent_appointment_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const person = str(facts.subject_name, 40);
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}»${person ? ` (${person})` : ""}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: "ميعاد طبي من غير تأكيد", text, speech: text };
+    }
+    case CHILD_CHECK_MOMENT: {
+      const child = str(facts.child_name, 40) || "الصغير";
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}»${at ? ` الساعة ${at}` : ""}: ${child} راح الموعد؟`;
+      return { title: `${child} راح الموعد؟`, text, speech: text };
+    }
+    case "urgent_child_appointment_unconfirmed": {
+      const who = str(facts.primary_name, 40) || "المسؤول";
+      const child = str(facts.child_name, 40) || "الصغير";
+      const title = str(facts.title, 120) || "ميعاد طبي";
+      const text = `ميعاد «${title}» بتاع ${child}${at ? ` الساعة ${at}` : ""} لسه من غير تأكيد من ${who}. المسؤولية لسه عند ${who} — اطمن.`;
+      return { title: `ميعاد ${child} من غير تأكيد`, text, speech: text };
+    }
+    case SOS_UNACKED_MOMENT: {
+      const who = str(facts.sender_name, 40) || "حد من العيلة";
+      const text = `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} ولسه محدش أكد إنه شافه. كلّمه دلوقتي واطمن، وبعدها أكد إنك شفت النداء.`;
+      return { title: `نداء ${who} من غير رد`, text, speech: text };
+    }
     case "travel_arrived": {
       const where = str(facts.country_name, 40) || (facts.country ? countryNameAr(facts.country) : "") || "هناك";
       return {
-        title: `✈️ حمد الله على السلامة في ${where}`,
+        title: `حمد الله على السلامة في ${where}`,
         text: `شكلك وصلت ${where}! لو عايز، أرشحلك سوبرماركت أو أماكن قريبة فيها اللي بتحبه — قولّي بس.`,
         speech: `حمد الله على السلامة! شكلك وصلت ${where}. عايزني أرشحلك أماكن قريبة فيها الحاجات اللي بتحبها؟`,
       };
@@ -575,25 +704,25 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const at = time ? ` الساعة ${time}` : "";
       return moment === "family_zone_exit"
         ? {
-          title: `📍 ${who} خرج من ${zone}`,
+          title: `${who} خرج من ${zone}`,
           text: `${who} خرج من «${zone}»${at}. لو مش متوقع، كلّمه تطمن عليه.`,
           speech: `${who} خرج من ${zone}${at}. ممكن تكلمه تطمن عليه؟`,
         }
         : {
-          title: `📍 ${who} رجع ${zone}`,
+          title: `${who} رجع ${zone}`,
           text: `${who} رجع «${zone}»${at}.`,
           speech: `اطمن، ${who} رجع ${zone}${at}.`,
         };
     }
     case "dose_missed":
       return {
-        title: `💊 ${item} لسه مستنيك`,
+        title: `${item} لسه مستنيك`,
         text: `عدّت ساعة على ميعاد ${item} ومسجلتش إنك خدته. خده دلوقتي ودوس "خدته".`,
         speech: `إيه ده؟ عدّت ساعة ولسه ماخدتش ${item}؟ كده برضه؟ يلا خده دلوقتي عشان خاطري، وقولي لما تخلص.`,
       };
     case "dose_missed_again":
       return {
-        title: `💊 تاني ${item} فات`,
+        title: `تاني ${item} فات`,
         text: `دي تاني جرعة تفوت النهارده. صحتك أهم حاجة — خد ${item} دلوقتي.`,
         speech: `أنا زعلانة بجد… دي تاني مرة النهارده تنسى ${item}. صحتك تهمني أوي. خده دلوقتي، ماشي؟`,
       };
@@ -603,7 +732,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const mins = typeof facts.minutes_left === "number" ? facts.minutes_left : null;
       const when = at ? `الساعة ${at}` : "قريب";
       return {
-        title: `⏰ ${title} ${when}`,
+        title: `${title} ${when}`,
         text: mins === 0
           ? `ميعاد «${title}» دلوقتي${place ? ` في ${place}` : ""}.`
           : `فاضل${mins !== null ? ` ${mins} دقيقة` : " شوية"} على «${title}»${place ? ` في ${place}` : ""}.`,
@@ -611,6 +740,11 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           ? `يلا! ميعاد ${title} دلوقتي${place ? ` في ${place}` : ""}.`
           : `فاكر ميعاد ${title}؟ ${mins !== null && mins <= 90 ? `فاضل ${mins} دقيقة بس` : `هو ${when}`}${place ? ` في ${place}` : ""}. يلا جهّز نفسك، وماتتأخرش عليا!`,
       };
+    }
+    case APPOINTMENT_CHECK_MOMENT: {
+      const title = str(facts.title, 120) || "ميعادك";
+      const text = `ميعاد «${title}»: رحت الموعد؟`;
+      return { title: "رحت الموعد؟", text, speech: text };
     }
     case "back_home_spent": {
       const total = typeof facts.spent_total === "number" ? facts.spent_total : 0;
@@ -620,7 +754,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         : Array.isArray(facts.stores) && facts.stores.length ? String(facts.stores[0]) : "";
       const amount = `${Math.round(total)}${currency ? ` ${currency}` : ""}`;
       return {
-        title: "🏠 رجعت بالسلامة",
+        title: "رجعت بالسلامة",
         text: `صرفت ${amount} وإنت برّه${where ? ` (أكتر حاجة في ${where})` : ""}.`,
         speech: `رجعت أخيرًا! وحشتني. روحت فين بقى؟ أنا شايفة إنك صرفت ${amount}${where ? ` في ${where}` : ""}… كان يستاهل؟`,
       };
@@ -628,21 +762,21 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     case "challenge_milestone": {
       const streak = Number(facts.streak) || 0;
       return {
-        title: `🔥 ${streak} يوم ورا بعض!`,
+        title: `${streak} يوم ورا بعض!`,
         text: `كمّلت ${streak} يوم تحت سقفك في تحدي التوفير (اليوم ${Number(facts.day) || streak} من ${Number(facts.length_days) || 30}).`,
         speech: `يا سلام! ${streak} يوم ورا بعض تحت السقف! أنا فخورة بيك بجد، كمّل كده ماتوقفش.`,
       };
     }
     case "challenge_completed":
       return {
-        title: "🏆 خلّصت التحدي!",
+        title: "خلّصت التحدي!",
         text: `كسبت ${Number(facts.days_won) || 0} يوم من ${Number(facts.length_days) || 30}، وأطول سلسلة ${Number(facts.best_streak) || 0} يوم.`,
         speech: "مبروووك! خلّصت التحدي كله! أنا مش مصدقة، إنت بطل بجد. نعمل تحدي جديد؟",
       };
     case "challenge_streak_broken": {
       const cur = str(facts.currency, 10);
       return {
-        title: "💔 السلسلة اتقطعت",
+        title: "السلسلة اتقطعت",
         text: `امبارح صرفت ${Math.round(Number(facts.yesterday_spent) || 0)}${cur ? ` ${cur}` : ""} والسقف ${Math.round(Number(facts.daily_cap) || 0)}. النهارده يوم جديد.`,
         speech: `كنت ماشي ${Number(facts.broken_streak) || 0} يوم حلوين… وامبارح عدّيت السقف. زعلت شوية، بس مش مشكلة، النهارده نبدأ سلسلة جديدة سوا.`,
       };
@@ -659,7 +793,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const lines = [
         `صرفت ${money(facts.spent)} الأسبوع ده${last > 0 ? ` (اللي فات ${money(last)})` : ""}.`,
         tops[0]?.name ? `أغلبها راح على ${str(tops[0].name, 40)}: ${money(tops[0].amount)}.` : "",
-        saved > 0 ? `وفّرت ${money(saved)} عن الأسبوع اللي فات 👏` : "",
+        saved > 0 ? `وفّرت ${money(saved)} عن الأسبوع اللي فات` : "",
         wasted.length ? `اتهدر: ${wasted.slice(0, 3).join("، ")}.` : "",
         moment === "weekly_money_reproach" ? "الأسبوع الجاي: حدد سقف يومي والتزم بيه." : "",
       ].filter(Boolean);
@@ -669,7 +803,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         : moment === "weekly_money_reproach"
           ? `بص بقى، لازم نتكلم شوية. الأسبوع ده صرفت ${money(facts.spent)}${top ? `، وأغلبها على ${top}` : ""}${wasted.length ? `، وكمان ${wasted[0]} اتهدر` : ""}. يعني كده؟ الأسبوع الجاي هنظبطها سوا، ماشي؟`
           : `ده أسبوعك يا صاحبي: صرفت ${money(facts.spent)}${top ? `، أغلبها على ${top}` : ""}. خلينا نبص على الأسبوع الجاي سوا.`;
-      return { title: "💸 فين راحت فلوسك الأسبوع ده؟", text: lines.join("\n"), speech };
+      return { title: "فين راحت فلوسك الأسبوع ده؟", text: lines.join("\n"), speech };
     }
     case MONTHLY_STORY_MOMENT: {
       const cur = str(facts.currency, 10);
@@ -689,7 +823,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         "الشهر الجاي: نبص على أكبر فئة سوا.",
       ].filter(Boolean);
       return {
-        title: "📖 حكاية البيت الشهر اللي فات",
+        title: "حكاية البيت الشهر اللي فات",
         text: lines.join("\n"),
         speech: `ده شهرك يا صاحبي: صرفت ${money(facts.spent)}${top ? `، أغلبها على ${top}` : ""}. خلينا نبدأ الشهر الجديد سوا.`,
       };
@@ -698,7 +832,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const mins = Math.round(Number(facts.minutes_to_iftar) || 20);
       const list = Array.isArray(facts.shopping_preview) ? (facts.shopping_preview as unknown[]).map((x) => str(x, 30)).filter(Boolean) : [];
       return {
-        title: `🌙 فاضل ${mins} دقيقة على الفطار`,
+        title: `فاضل ${mins} دقيقة على الفطار`,
         text: list.length ? `تقبّل الله. لو ناقص حاجة للفطار: ${list.slice(0, 3).join("، ")}.` : "تقبّل الله صيامك. ابدأ بتمرة ومية.",
         speech: `تقبّل الله يا حبيبي. فاضل ${mins} دقيقة بس على المغرب، اصبر شوية، وابدأ بتمرة ومية.`,
       };
@@ -710,20 +844,20 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const amount = `${Math.round(Number(h.amount) || 0)}${cur ? ` ${cur}` : ""}`;
       if (h.kind === "snacks") {
         return {
-          title: "🍫 إيه الحلاوة دي؟",
+          title: "إيه الحلاوة دي؟",
           text: `${Number(h.count) || 0} سناكس في الفاتورة (${amount}).`,
           speech: `استنى… ${Number(h.count) || 0} سناكس؟ ده سهرة ولا إيه؟ طيب بس ماتنساش تعزمني.`,
         };
       }
       if (h.kind === "repeat") {
         return {
-          title: `🛒 ${Number(h.count) || 0} ${item}!`,
+          title: `${Number(h.count) || 0} ${item}!`,
           text: `جبت ${Number(h.count) || 0} من ${item} (${amount}).`,
           speech: `${Number(h.count) || 0} ${item}؟ إنت بتجهّز لحرب ولا إيه؟ ماشي، أنا هفكّرك قبل ما يخلصوا.`,
         };
       }
       return {
-        title: "🧾 الفاتورة اتسجلت",
+        title: "الفاتورة اتسجلت",
         text: `أغلى حاجة كانت ${item}: ${amount}.`,
         speech: `سجّلت الفاتورة! أغلى حاجة فيها كانت ${item}… يا ترى كانت تستاهل؟`,
       };
@@ -734,7 +868,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const count = Number(facts.list_count) || 0;
       const why = facts.reason === "broke" ? "وضع الطوارئ" : facts.reason === "challenge" ? "تحدي التوفير" : "الميزانية";
       return {
-        title: "🛒 افتكر اتفاقنا",
+        title: "افتكر اتفاقنا",
         text: `إنت في «${str(facts.store_name, 60) || "منطقة تسوق"}» — ${why}${cap ? `: سقف النهارده ${cap}` : ""}.${count ? ` القايمة فيها ${count} حاجة بس.` : ""}`,
         speech: `استنى استنى! افتكر إننا متفقين نوفّر${facts.reason === "challenge" ? " عشان التحدي" : ""}. ماتشتريش غير اللي في القايمة، ماشي؟`,
       };
@@ -744,7 +878,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const notes = Array.isArray(facts.notes) ? (facts.notes as unknown[]).map((n) => str(n, 120)).filter(Boolean) : [];
       const list = notes.slice(0, 3).join("، و");
       return {
-        title: "📌 افتكرت حاجة!",
+        title: "افتكرت حاجة!",
         text: list ? `إنت جنب «${store}» — كنت قايللي أفكّرك: ${list}.` : `إنت جنب «${store}» — كان عندك حاجة عايز تفتكرها هنا.`,
         speech: list
           ? `استنى استنى! إنت جنب ${store} دلوقتي، مش كنت قايللي أفكّرك ${list}؟ ماتمشيش من غيرها!`
@@ -769,6 +903,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       const occasion = occasionLine(facts.occasions);
       const alert = str((facts.weather_alert as { line?: string } | undefined)?.line, 200);
       const clothes = str((facts.weather_clothes as { line?: string } | undefined)?.line, 120);
+      const prep = str((facts.ramadan_prep as { line?: string } | undefined)?.line, 200);
       const dealFact = facts.taste_deal as { trip?: { km?: number; cost?: number } | null; delivery?: { app?: string; fee?: number } | null; item?: string; intent?: string; store?: string; price?: number | null; discount_percent?: number | null; price_before?: number | null; saving?: number | null; favorite?: boolean; nearby?: boolean; tight?: boolean; stock?: boolean; fire?: boolean; multi_buy?: boolean; staple?: boolean; brand?: string | null; cycle_days?: number; source?: { until?: string | null } | null } | undefined;
       const deal = dealFact?.item && dealFact?.store
         ? (dealFact.tight
@@ -795,24 +930,29 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
           (dealFact.stock ? "، والميزانية مرتاحة فممكن تخزّن منه" : "") + "."
         : "";
       return {
-        title: occasion.own ? "🎂 كل سنة وإنت طيب" : alert ? "⛈️ صباح الخير — خلي بالك من الجو" : "☀️ صباح الخير",
+        title: occasion.own ? "كل سنة وإنت طيب" : alert ? "صباح الخير — خلي بالك من الجو" : "صباح الخير",
         text: (occasion.line ? `${occasion.line} ` : "") +
           (alert ? `${alert} ` : "") +
           (lines.length ? `صباح الخير! ${lines.join("، ")}.` : occasion.line || alert ? "" : "صباح الخير! يومك سعيد، وأنا معاك لو احتجت حاجة.") +
           (clothes ? ` ${clothes}` : "") +
+          (prep ? ` ${prep}` : "") +
           (deal ? ` ${deal}` : "") +
           (codeLine(facts.deal_code) ? ` ${codeLine(facts.deal_code)}` : "") +
           (str((facts.family_time as { line?: string } | undefined)?.line, 200) ? ` ${str((facts.family_time as { line?: string }).line, 200)}` : "") +
           (str((facts.weekend_outing as { line?: string } | undefined)?.line, 200) ? ` ${str((facts.weekend_outing as { line?: string }).line, 200)}` : "") +
           (ask ? ` وسؤال صغير: ${ask}` : ""),
-        speech: `${occasion.line ? `${occasion.line} ` : "صباح الفل عليك! طمّني نمت كويس؟ "}${alert ? `${alert} ` : ""}${meds.length ? `وماتنساش ${meds[0]}. ` : ""}${appts.length ? `وفاكر إن عندك ${appts[0]} النهارده؟ ` : ""}${clothes ? `${clothes} ` : ""}${ask ? `وعايزة أسألك: ${ask} ` : ""}يلا يوم حلو إن شاء الله.`,
+        speech: `${occasion.line ? `${occasion.line} ` : "صباح الفل عليك! طمّني نمت كويس؟ "}${alert ? `${alert} ` : ""}${meds.length ? `وماتنساش ${meds[0]}. ` : ""}${appts.length ? `وفاكر إن عندك ${appts[0]} النهارده؟ ` : ""}${clothes ? `${clothes} ` : ""}${prep ? `${prep} ` : ""}${ask ? `وعايزة أسألك: ${ask} ` : ""}يلا يوم حلو إن شاء الله.`,
       };
+    }
+    case "fact_checkin": {
+      // P3.1 (ZAD_FACT_INFERENCE): سؤال تأكيد حقيقة مستنتجة، النص جاهز من factQuestionText (القيمة من حقيقة مسجلة).
+      return { title: "سؤال صغير", text: str(facts.question, 300), speech: "" };
     }
     case "newcomer_question": {
       const ask = str(facts.daily_question, 120);
       const name = str(facts.customer_name, 40);
       return {
-        title: "💬 سؤال صغير",
+        title: "سؤال صغير",
         text: ask,
         speech: `${name ? `${name}، ` : ""}سؤال صغير عشان أظبطلك حاجتك: ${ask}`,
       };
@@ -832,7 +972,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         : bag ? bag
         : med ? (medFor ? `وأول ما تصحى فكّر ${medFor} بـ${med}` : `وأول ما تصحى خد ${med}`) : "";
       return {
-        title: "🌙 تصبح على خير",
+        title: "تصبح على خير",
         text: `تصبح على خير${name ? ` يا ${name}` : ""}${reminder ? ` — ${reminder}` : ""}.`,
         speech: `تصبح على خير${name ? ` يا ${name}` : ""}… نام كويس وارتاح، وأحلام سعيدة. ${reminder ? `${reminder}. ` : ""}أنا مستنياك الصبح.`,
       };
@@ -852,7 +992,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         ? `\nوعندك ${names.join(" و")} يكفوا ${minDays} يوم على الأقل، فركّز في الشرا على الطازة.`
         : "";
       return {
-        title: "💰 ده المرتب؟",
+        title: "ده المرتب؟",
         text: `نزلّك ${amount}${cur ? ` ${cur}` : ""}. لو ده المرتب، ${cycle}${stock}`,
         speech: "",
       };
@@ -878,7 +1018,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
       // «زاد يسأل عليك» (ZAD_PLAN ١٠.١٢) لو الموديل ماردش: سؤال من غير لوم، والتانية آخر مرة من غير ما تتقال كتهديد.
       const second = Number(facts.step) >= 2;
       return {
-        title: second ? "💛 لسه فاكرك" : "💛 وحشتني",
+        title: second ? "لسه فاكرك" : "وحشتني",
         text: second
           ? "بقالك فترة مش هنا، وأنا لسه فاكرك. لو حابب تكمّل معايا، رسالة واحدة منك كفاية."
           : "بقالي كام يوم ماسمعتش منك — إنت كويس؟ طمّني عليك بكلمة.",
@@ -890,7 +1030,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     case "tasbiha_reminder": {
       const streak = typeof facts.streak_days === "number" ? facts.streak_days : 0;
       return {
-        title: "🌱 سبّحت النهارده؟",
+        title: "سبّحت النهارده؟",
         text: streak > 1 ? `سلسلتك ${streak} يوم — ماتقطعهاش، سبّح شوية ونمّي شجرتك.` : "شجرتك مستنياك — سبّح شوية ونمّيها.",
         speech: streak > 1
           ? `هاي! سبّحت النهارده ولا لسه؟ إنت ماشي ${streak} يوم ورا بعض، ماتقطعهاش عليا دلوقتي!`
@@ -899,7 +1039,7 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     default:
       return {
-        title: "💬 زاد",
+        title: "زاد",
         text: str(facts.text, 400) || "زاد عايزة تقولك حاجة.",
         speech: str(facts.text, 320),
       };
@@ -959,7 +1099,7 @@ export function buildMomentPrompt(
         `\nالأنسب لو مش متأكدة: ${fallbackEmotion}. الكلام نفسه لازم يطابق الإحساس اللي اخترتيه — ماتبقيش زعلانة في لحظة مالهاش سبب زعل.`
       : `الإحساس المطلوب في اللحظة دي: ${fallbackEmotion} — ${directions[fallbackEmotion]}`,
     "اكتبي رد JSON بس، من غير أي كلام قبله أو بعده، بالشكل ده بالظبط:",
-    '{"title": "عنوان إشعار قصير فيه إيموجي واحد", "text": "نص الإشعار المكتوب، جملة أو اتنين، واضح ومفيد", "emotion": "' + range.join("|") + '", "speech": "' +
+    '{"title": "عنوان إشعار قصير من غير إيموجي", "text": "نص الإشعار المكتوب، جملة أو اتنين، واضح ومفيد", "emotion": "' + range.join("|") + '", "speech": "' +
       (voice
         ? 'الكلام اللي هيتقال بصوتك: جملتين أو تلاتة بلهجة العميل، طبيعي جدًا كأنك بتكلميه على التليفون، من غير إيموجي ولا أرقام بالأرقام"}'
         : '"}'),
@@ -1047,14 +1187,31 @@ export async function cameBackSince(sb: SupabaseClient, userId: string, lastSeen
   return (opened.data ?? []).length > 0 || (said.data ?? []).length > 0;
 }
 
+/** م٧.٩: رسالة لـ[viewerId] فيها محتوى [ownerId]؟ تسريب لو الفرد ما وافقش. */
+export function memberLeaks(viewerId: string, ownerId: string, ownerConsented: boolean): boolean {
+  return isCrossMemberLeak({ toMemberId: viewerId, text: "", sourceMemberIds: [ownerId] }, { [ownerId]: ownerConsented });
+}
+
 /** الجرعة لسه ماتاخدتش؟ (ممكن العميل داس "خدته" بعد ما اللحظة اتسجلت) */
 export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): Promise<boolean> {
   // ميعاد اتلغى أو خلص بعد ما التذكير اتسجل = مفيش تذكير.
   if (row.moment.startsWith("appointment_")) {
     const apptId = str(row.facts?.appointment_id, 60);
     if (!apptId) return true;
-    const { data: appt } = await sb.from("zad_appointments").select("status").eq("id", apptId).maybeSingle();
-    return (appt as { status?: string } | null)?.status === "upcoming";
+    const { data: appt } = await sb.from("zad_appointments").select("status,starts_at,recurrence").eq("id", apptId).maybeSingle();
+    const a = appt as { status?: string; starts_at?: string; recurrence?: string } | null;
+    if (a?.status !== "upcoming") return false;
+    if (row.moment !== APPOINTMENT_CHECK_MOMENT) return true;
+    // «رحت الموعد؟»: نفس الميعاد (ماتأجلش) ولسه جوه الشباك.
+    const startsAt = Date.parse(str(row.facts?.starts_at, 40));
+    if (!(Date.now() < startsAt + APPOINTMENT_CHECK_WINDOW_MS)) return false;
+    if (!a.recurrence || a.recurrence === "once") return Date.parse(a.starts_at ?? "") === startsAt;
+    // المتكرر (20261202230100): الصف ممكن يكون اتنقل، والمرة ممكن تكون اتأكدت — السيرفر هو المرجع.
+    const { data: open, error } = await sb.rpc("zad_appointment_occurrence_open", {
+      p_owner: row.user_id, p_appt: apptId, p_occurrence: str(row.facts?.starts_at, 40),
+    });
+    if (error) throw new Error(`occurrence read failed: ${error.message}`);
+    return open === true;
   }
   // تحدي اتساب بعد ما اللحظة اتسجلت = مفيش احتفال ولا زعل.
   if (row.moment.startsWith("challenge_")) {
@@ -1078,8 +1235,35 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
     if (!memberId) return false;
     const { data: share } = await sb.from("zad_family_shares").select("id")
       .eq("owner_id", memberId).eq("viewer_id", row.user_id).eq("scope", "medicines").eq("status", "granted").limit(1);
-    if (!share || (share as unknown[]).length === 0) return false;
+    // م٧.٩: تنبيه لولي الأمر بيحمل محتوى الفرد، فيعدّي بس لو الفرد وافق (crossMemberLeak، fail closed).
+    if (memberLeaks(row.user_id, memberId, !!share && (share as unknown[]).length > 0)) return false;
     return await isStillRelevant(sb, { ...row, user_id: memberId, moment: "dose_missed" });
+  }
+  // مسؤول عن فرد (P2.6): الموافقة لازم تفضل موجودة وقت الإرسال، والخانة لسه من غير إجابة (taken/skipped/dose_log)
+  // بنفس قاعدة zad_enqueue_missed_doses: أي إجابة من ٣ ساعات قبل الخانة.
+  if (row.moment === "guardian_dose_missed") {
+    const patient = str(row.facts?.patient_user_id, 60);
+    const itemId = str(row.facts?.item_id, 60);
+    const slot = str(row.facts?.scheduled_at, 40);
+    if (!patient || !itemId || !slot) return false;
+    const { data: share } = await sb.from("zad_family_shares").select("id")
+      .eq("owner_id", patient).eq("viewer_id", row.user_id).eq("scope", "medicines").eq("status", "granted").limit(1);
+    if (memberLeaks(row.user_id, patient, !!share && (share as unknown[]).length > 0)) return false;
+    const since = new Date(new Date(slot).getTime() - 3 * 3600_000).toISOString();
+    const [{ data: pd }, { data: dl }] = await Promise.all([
+      sb.from("zad_pharmacy_doses").select("id").eq("user_id", patient).eq("item_id", itemId).in("status", ["taken", "skipped"]).gte("scheduled_at", since).limit(1),
+      sb.from("zad_dose_log").select("id").eq("user_id", patient).eq("pharmacy_item_id", itemId).gte("taken_at", since).limit(1),
+    ]);
+    return !((pd ?? []).length > 0 || (dl ?? []).length > 0);
+  }
+  // E29: اتأكد بعدها، أو المستلم مابقاش مسموح له = مفيش إخطار. السيرفر هو المرجع (zad_urgent_still_relevant)؛
+  // خطأ القراية بيترمي عشان المحاولة تتعاد، ومابيتبعتش من غير تأكيد.
+  if (URGENT_MOMENTS.has(row.moment)) {
+    // نسخة لصاحي (E31-د) ليها فحصها: الموافقة، وصلاحيته، والموقف الأصلي لسه مفتوح.
+    const check = row.facts?.relayed_from ? "zad_urgent_relay_relevant" : "zad_urgent_still_relevant";
+    const { data, error } = await sb.rpc(check, { p_viewer: row.user_id, p_moment: row.moment, p_facts: row.facts });
+    if (error) throw new Error(`urgent relevance read failed: ${error.message}`);
+    return data === true;
   }
   // رجع بلده (أو راح بلد تالتة) قبل ما الترحيب يتبعت = مفيش ترحيب.
   if (row.moment === "travel_arrived") {
@@ -1094,7 +1278,7 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
     const { data: granted } = await sb.rpc("zad_family_share_granted", {
       p_viewer: row.user_id, p_owner: memberId, p_scope: "location",
     });
-    return granted === true;
+    return !memberLeaks(row.user_id, memberId, granted === true);
   }
   // الدورة اتنقلت لنفس اليوم من مكان تاني (ملفي، الشات) قبل ما السؤال يطلع = مفيش سؤال.
   if (row.moment === SALARY_CYCLE_MOMENT) {
@@ -1111,6 +1295,13 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
     return !(await closeDayIgnored(sb, row.user_id)) || closeDayAskToday(date);
   }
   if (!row.moment.startsWith("dose_")) return true;
+  // المسؤولية اتلغت بعد ما اللحظة اتسجلت = مفيش تذكير. خطأ القراية بيترمي عشان المحاولة تتعاد.
+  const owner = doseOwner(row);
+  if (owner !== row.user_id) {
+    const { data, error } = await sb.rpc("zad_dose_recipient", { p_owner: owner, p_person: str(row.facts?.person, 60) });
+    if (error) throw new Error(`dose recipient read failed: ${error.message}`);
+    if (data !== row.user_id) return false;
+  }
   // لحظات الجرعة من السيرفر (20260915001000): item_ids + scheduled_at. لو اتسجل إنه خد أي دوا منهم
   // بعد ما اللحظة اتسجلت، مفيش زعل.
   const itemIds = Array.isArray(row.facts?.item_ids) ? (row.facts!.item_ids as unknown[]).map((v) => str(v, 60)).filter(Boolean) : [];
@@ -1118,8 +1309,8 @@ export async function isStillRelevant(sb: SupabaseClient, row: VoiceMomentRow): 
   if (itemIds.length > 0 && slot) {
     const since = new Date(new Date(slot).getTime() - 3 * 3600_000).toISOString();
     const [{ data: pd }, { data: dl }] = await Promise.all([
-      sb.from("zad_pharmacy_doses").select("id").eq("user_id", row.user_id).in("item_id", itemIds).eq("status", "taken").gte("taken_at", since).limit(1),
-      sb.from("zad_dose_log").select("id").eq("user_id", row.user_id).in("pharmacy_item_id", itemIds).gte("taken_at", since).limit(1),
+      sb.from("zad_pharmacy_doses").select("id").eq("user_id", owner).in("item_id", itemIds).eq("status", "taken").gte("taken_at", since).limit(1),
+      sb.from("zad_dose_log").select("id").eq("user_id", owner).in("pharmacy_item_id", itemIds).gte("taken_at", since).limit(1),
     ]);
     return !((pd ?? []).length > 0 || (dl ?? []).length > 0);
   }
@@ -1148,6 +1339,52 @@ export interface VoiceMomentDeps {
    * موبايل ولا تليجرام. لو رجعت false الصياغة مابتحصلش خالص. من غيرها (الاختبارات) السلوك زي ما هو.
    */
   hasChannel?: (userId: string, opts: { device: boolean; telegram: boolean }) => Promise<boolean>;
+  /**
+   * إشعار داخل التطبيق (app_notifications) للي اللحظة ماوصلتلوش بأي قناة: صف واحد للحظة (user_id + dedupe_key،
+   * on conflict do nothing). من غيرها (الاختبارات) مفيش كتابة. فشلها مابيوقفش اللحظة.
+   */
+  notifyInApp?: (userId: string, title: string, text: string, dedupeKey: string) => Promise<void>;
+}
+
+/**
+ * نص إشعار التطبيق للحظة دوا: ثابت وعام، من غير اسم دوا ولا اسم شخص ولا تفاصيل صحية (صف جدول عادي).
+ * لحظات ولي الأمر/العيلة ليها صيغة تانية.
+ */
+export function genericDoseInApp(moment: string, facts?: Record<string, unknown> | null): { title: string; text: string } {
+  const person = relativePerson(moment, facts);
+  if (person) return { title: `موعد دوا ${person}`, text: `فيه جرعة لـ${person} مستنية — راجع الصيدلية أو اطمن عليه` };
+  if (moment === "urgent_dose_unconfirmed") {
+    return { title: "جرعة من غير تأكيد", text: "فيه جرعة لسه من غير تأكيد في العيلة — اطمن على المسؤول عنها" };
+  }
+  if (moment === "urgent_appointment_unconfirmed") {
+    return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد مهم في العيلة لسه من غير تأكيد — اطمن على المسؤول عنه" };
+  }
+  if (moment === CHILD_CHECK_MOMENT || moment === "urgent_child_appointment_unconfirmed") {
+    return { title: "ميعاد من غير تأكيد", text: "فيه ميعاد في العيلة محتاج تأكيد — اطمن" };
+  }
+  if (moment === SOS_UNACKED_MOMENT) {
+    return { title: "نداء طوارئ من غير رد", text: "فيه نداء طوارئ في العيلة لسه من غير رد — افتح شات العيلة" };
+  }
+  return moment === "family_dose_missed" || moment === "guardian_dose_missed"
+    ? { title: "جرعة فائتة", text: "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل" }
+    : { title: "موعد جرعة", text: "حان موعد جرعة الدواء — راجع الصيدلية للتفاصيل" };
+}
+
+/** المطر بيتفحص كل ساعة بمفتاح لكل ساعة؛ إشعار التطبيق بتاعه مفتاحه اليوم، فمايتكررش. */
+function oncePerDay(row: VoiceMomentRow): VoiceMomentRow {
+  return row.moment === RAIN_SOON_MOMENT
+    ? { ...row, dedupe_key: `${RAIN_SOON_MOMENT}:${str(row.facts?.local_date, 10)}` }
+    : row;
+}
+
+/** صف واحد في التطبيق للحظة (الصف بيتحدد بـdedupe_key، فتكرار المحاولة مابيكرّرش). الفشل هنا مابيكسرش اللحظة. */
+async function inAppFallback(deps: VoiceMomentDeps, row: VoiceMomentRow, title: string, text: string): Promise<void> {
+  if (!deps.notifyInApp || !text.trim()) return;
+  try {
+    await deps.notifyInApp(row.user_id, title, text, row.dedupe_key || `voice_moment:${row.id}`);
+  } catch (e) {
+    console.warn(`[voice_moments] in-app fallback failed for ${row.moment} ${row.id}:`, (e as Error)?.message);
+  }
 }
 
 export async function processVoiceMoments(
@@ -1162,7 +1399,7 @@ export async function processVoiceMoments(
   // pending، أو محجوز من معالج مات قبل ما يخلّص. الحجز الذرّي تحت هو اللي بيمنع التكرار.
   const claimable = () => `status.eq.pending,and(status.eq.sending,claimed_at.lt.${new Date(now() - CLAIM_STALE_MS).toISOString()})`;
   let query = sb.from("zad_voice_moments")
-    .select("id,user_id,moment,facts,attempts,created_at")
+    .select("id,user_id,moment,facts,attempts,created_at,dedupe_key")
     .or(claimable()).gte("created_at", since);
   if (onlyUserId) query = query.eq("user_id", onlyUserId);
   const { data, error } = await query.order("created_at", { ascending: true }).limit(limit);
@@ -1187,6 +1424,7 @@ export async function processVoiceMoments(
         result.skipped++;
         continue;
       }
+      await relayIfAsleep(sb, row);
       // لحظة جت ورا لحظة تانية على طول: تستنى اللفة الجاية بدل ما تتقال ورا بعض.
       if (!NEVER_HELD_MOMENTS.has(row.moment)) {
         // المنسّق ٢ (_shared/outbound.ts): آخر حاجة طلعت للعميل من أي مصدر — مهمة من العقل أو
@@ -1203,6 +1441,18 @@ export async function processVoiceMoments(
           await sb.from("zad_voice_moments").update({ status: "pending", claimed_at: null }).eq("id", row.id);
           continue;
         }
+      }
+      // المطر بيتحسب قبل الحراس: الهدوء محتاج يعرف تقيل ولا خفيف.
+      if (row.moment === RAIN_SOON_MOMENT && !("rain" in (row.facts ?? {}))) {
+        const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC", new Date(now()));
+        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now());
+        if (typeof rain === "string") {
+          await sb.from("zad_voice_moments").update({ status: "skipped", error: rain }).eq("id", row.id);
+          result.skipped++;
+          continue;
+        }
+        row.facts = { ...(row.facts ?? {}), ...rain };
+        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
       }
       // قبل الصياغة: لحظة مش هتتقال مالهاش لازمة تصرف نداء موديل.
       const held = await holdMoment(sb, row, now(), deps.timeZoneOf ?? ((r) => momentTimeZone(sb, r)));
@@ -1247,17 +1497,6 @@ export async function processVoiceMoments(
           console.warn("[voice_moments] good night facts failed:", (e as Error)?.message);
         }
       }
-      if (row.moment === RAIN_SOON_MOMENT && !("rain" in (row.facts ?? {}))) {
-        const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC", new Date(now()));
-        const rain = await rainSoonFacts(sb, row.user_id, local, str(row.facts?.local_date, 10), now());
-        if (typeof rain === "string") {
-          await sb.from("zad_voice_moments").update({ status: "skipped", error: rain }).eq("id", row.id);
-          result.skipped++;
-          continue;
-        }
-        row.facts = { ...(row.facts ?? {}), ...rain };
-        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
-      }
       // السؤال التاني في أول ٧٢ ساعة: بيتحسب وقت الإرسال (ممكن يكون اتجاوب الصبح)، ومن غير ناقصة مفيش لحظة.
       if (row.moment === NEWCOMER_MOMENT && !("daily_question" in (row.facts ?? {}))) {
         const local = localNowContext(str(row.facts?.time_zone, 60) || "UTC");
@@ -1272,18 +1511,49 @@ export async function processVoiceMoments(
         // تتحفظ: asked_this_morning في الشات ومنع التكرار في السؤال الجاي بيقروا منها.
         await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
       }
+      // سؤال يوم القبض (صباح الخير أو أول ٧٢ ساعة) بيتسجل قبل ما يتبعت؛ لو التسجيل فشل مايتبعتش.
+      let payDayClaimed = false;
+      if (row.facts?.daily_question_kind === "profile" && row.facts.daily_question_field === "pay_day" && !row.facts.cold_start_claimed) {
+        payDayClaimed = await claimColdStartAsk(sb, row.user_id, "pay_day", "moment");
+        if (!payDayClaimed && row.moment === NEWCOMER_MOMENT) {
+          await sb.from("zad_voice_moments").update({ status: "skipped", error: "pay day already asked" }).eq("id", row.id);
+          result.skipped++;
+          continue;
+        }
+        if (payDayClaimed) {
+          row.facts = { ...row.facts, cold_start_claimed: true };
+        } else {
+          const { daily_question: _q, daily_question_kind: _k, daily_question_field: _f, newcomer: _n, ...rest } = row.facts;
+          row.facts = rest;
+        }
+        await sb.from("zad_voice_moments").update({ facts: row.facts }).eq("id", row.id);
+      }
       const voice = !TEXT_ONLY_MOMENTS.has(deliveryMoment);
       // قبل نداء الموديل: لو مفيش ولا قناة تقدر توصل اللحظة دي، مانصيغهاش ونرميها.
       if (deps.hasChannel) {
         const reachable = await deps.hasChannel(row.user_id, {
-          device: !TELEGRAM_ONLY_MOMENTS.has(deliveryMoment),
-          telegram: (voice || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment)) && !DEVICE_ONLY_MOMENTS.has(deliveryMoment),
+          device: !TELEGRAM_ONLY_MOMENTS.has(deliveryMoment) || doseOwner(row) !== row.user_id,
+          // تليجرام بيتجرّب كمان لو الموبايل فشل (تحت)، فمعاه كل لحظة مش «موبايل بس» قناة.
+          telegram: !DEVICE_ONLY_MOMENTS.has(deliveryMoment),
         }).catch(() => true);
         if (!reachable) {
+          // لحظة نصها قالب (من غير موديل) نقدر نكتبها في التطبيق من غير صياغة. الباقي مالوش نص من غير نداء موديل، فمابيتكتبش.
+          if (deps.notifyInApp && TEMPLATE_MOMENTS.has(deliveryMoment)) {
+            const tpl = momentFallback(deliveryMoment, row.facts ?? {});
+            await inAppFallback(deps, oncePerDay(row), tpl.title, tpl.text);
+          } else if (deps.notifyInApp && (MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment))) {
+            // تنبيه دوا مايضيعش: نص ثابت عام من غير موديل ولا اسم دوا.
+            const g = genericDoseInApp(deliveryMoment, row.facts);
+            await inAppFallback(deps, row, g.title, g.text);
+          }
+          if (payDayClaimed && !(deps.notifyInApp && TEMPLATE_MOMENTS.has(deliveryMoment))) {
+            await releaseColdStartAsk(sb, row.user_id, "pay_day");
+          }
           await sb.from("zad_voice_moments").update({
-            status: "failed", attempts: row.attempts + 1, error: "no channel (not composed)",
+            // `skipped` مش `failed`: مفيش حاجة تتعاد. نص الخطأ ثابت — zad_loop_guard بيدوّر على 'no channel%'.
+            status: "skipped", error: "no channel (not composed)",
           }).eq("id", row.id);
-          result.failed++;
+          result.skipped++;
           continue;
         }
       }
@@ -1297,7 +1567,10 @@ export async function processVoiceMoments(
       let composed: ComposedMoment | null = null;
       let composedBy = "model";
       // السؤال قواعد مش موديل (newcomer.ts): القالب هو الرسالة، من غير نداء يصرف من كوتة الـ٢٠ طلب.
-      if (!TEMPLATE_MOMENTS.has(deliveryMoment)) try {
+      const fixedText = TEMPLATE_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment) ||
+        !!relativePerson(deliveryMoment, row.facts) ||
+        deliveryMoment === APPOINTMENT_CHECK_MOMENT;
+      if (!fixedText) try {
         let recent: string[] = [];
         try {
           const { data: past } = await sb.from("zad_voice_moments").select("delivery")
@@ -1324,23 +1597,42 @@ export async function processVoiceMoments(
       }
       if (!composed) {
         composed = momentFallback(deliveryMoment, { ...(row.facts ?? {}), customer_name: cp?.preferred_name || u?.name || "" });
-        composedBy = TEMPLATE_MOMENTS.has(deliveryMoment) ? "template" : "fallback";
+        composedBy = fixedText ? "template" : "fallback";
       }
+      composed = relayNote(composed, row.facts);
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
       if (sourceUrl) data.source_url = sourceUrl;
+      // التطبيق بيحط تحت الإشعار زرار «أيوه رحت» (push_alert.dart).
+      if (deliveryMoment === APPOINTMENT_CHECK_MOMENT) {
+        // المتكرر بنوع مختلف: نسخة التطبيق القديمة زرارها بيكتب «done» على الصف كله، فمايظهرش لها زرار.
+        const recurring = !!row.facts?.recurrence && row.facts.recurrence !== "once";
+        data.kind = recurring ? "appointment_went_occurrence" : APPOINTMENT_CHECK_MOMENT;
+        data.appointment_id = str(row.facts?.appointment_id, 60);
+        if (recurring) data.appointment_at = str(row.facts?.starts_at, 40);
+      }
+      // نوع خاص: ميعاد القاصر مش في صفوف البالغ، والنسخ القديمة ماتعرضلوش زرار.
+      if (deliveryMoment === CHILD_CHECK_MOMENT) {
+        data.kind = "appointment_went_child";
+        data.appointment_id = str(row.facts?.appointment_id, 60);
+        data.appointment_at = str(row.facts?.starts_at, 40);
+      }
+      // لمسة الإشعار تفتح شات العيلة: زرار التأكيد تحت النداء نفسه.
+      if (deliveryMoment === SOS_UNACKED_MOMENT) data.route = "family";
       if (voice) {
         data.voice = "1";
         data.speech = composed.speech || composed.text;
         data.emotion = emotion;
       }
-      const device = TELEGRAM_ONLY_MOMENTS.has(deliveryMoment)
+      // المسؤول مالوش منبه على موبايله لدوا مش في حسابه، فتذكير الميعاد بيروح له على الموبايل كمان.
+      const device = TELEGRAM_ONLY_MOMENTS.has(deliveryMoment) && doseOwner(row) === row.user_id
         ? "telegram_only"
         : await deps.pushDevice(row.user_id, composed.title, composed.text, data, voice);
-      const telegram = !voice && !TELEGRAM_TEXT_MOMENTS.has(deliveryMoment)
+      // لحظة نصية بتروح الموبايل بس عادةً، لكن لو الموبايل ما وصلش تتجرّب على تليجرام بدل ما تضيع.
+      const telegram = !voice && !TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) && device === "sent"
         ? "not_for_text_moments"
         : DEVICE_ONLY_MOMENTS.has(deliveryMoment)
           ? "device_only"
@@ -1349,7 +1641,7 @@ export async function processVoiceMoments(
           : await deps.pushTelegram(
             row.user_id, composed.title, composed.text, voice, deliveryMoment,
             composed.speech || composed.text, emotion,
-            DOSE_MOMENTS.has(deliveryMoment) || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
+            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || deliveryMoment === SOS_UNACKED_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
           );
 
@@ -1362,6 +1654,14 @@ export async function processVoiceMoments(
         delivery: { device, telegram, composed_by: composedBy, title: composed.title, text: composed.text.slice(0, 300), ...(voice ? { emotion } : {}) },
         error: delivered ? null : "no channel delivered",
       }).eq("id", row.id);
+      if (!delivered && !deps.notifyInApp && payDayClaimed) await releaseColdStartAsk(sb, row.user_id, "pay_day");
+      if (!delivered && deps.notifyInApp) {
+        // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
+        const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
+          ? genericDoseInApp(deliveryMoment, row.facts)
+          : composed;
+        await inAppFallback(deps, oncePerDay(row), inApp.title, inApp.text);
+      }
       if (delivered) {
         result.sent++;
         // المحادثة الواحدة (_shared/conversationLog.ts): اللي زاد قاله من نفسه بيدخل المحادثة، فلو
@@ -1468,21 +1768,22 @@ export async function morningFacts(
   // حالة البيت (الشريحة ٢٩): في ظرف أو تعافي، مفيش سؤال ولا فلوس ولا تحدي الصبح.
   const quiet = circumstance.mode !== "normal";
   const occasions = upcomingOccasions(occasionRows, local.date);
-  // مساعد الهدايا: عيد ميلاد حد تاني بعد ٣ أيام ⇒ عرض يحجز مبلغ من المتاح. ميزانية مؤكدة بس،
+  // مساعد الهدايا: عيد ميلاد حد تاني أو ذكرى جواز بعد ٣ أيام ⇒ عرض يحجز مبلغ «هدية أو خروجة» من المتاح. ميزانية مؤكدة بس،
   // ومش في ظرف — ونفس خانة سؤال اليوم (سؤال واحد في الصبح، الهدية أولى لأن ميعادها قريب).
-  const giftFor = quiet || !budget?.limit_confirmed
-    ? undefined
-    : occasions.find((o) => o.in_days === 3 && o.occasion === "birthday" && o.for !== null);
+  const giftFor = quiet || !budget?.limit_confirmed ? null : giftOccasion(occasions, selfNamesOf(profile));
   const giftAmount = giftFor ? giftSuggestion(budget?.available) : null;
   const gift = giftFor && giftAmount
     ? {
-      for: giftFor.for as string,
+      for: giftFor.for,
+      ...(giftFor.occasion === "anniversary" ? { occasion: giftFor.occasion } : {}),
       amount: giftAmount,
       currency: typeof budget?.currency === "string" ? budget.currency : undefined,
       deadline: new Date(Date.parse(`${local.date}T00:00:00Z`) + 3 * 86_400_000).toISOString().slice(0, 10),
       on: occasionDateLabel(giftFor.md),
     }
     : null;
+  // رمضان بعد ٣ أيام: سطر تجهيز على قد المتاح — مش في ظرف.
+  const prep = quiet ? null : ramadanPrep(local.date, local.time_zone, budget);
   // القرارات الكبيرة في وقتها (eventAhead.ts، ZAD_PLAN ٥.٦): قبل رمضان/ذي الحجة/المدارس بـ١٤ يوم، أو السفر بـ٣ ⇒
   // «نحجز مبلغ ليه؟». نفس خانة سؤال اليوم، بعد الهدية (ميعادها أقرب)، ومش في ظرف.
   const bigEvent = quiet || gift ? null : await loadEventAhead(sb, userId, local, dayStart, profile ?? null);
@@ -1493,9 +1794,13 @@ export async function morningFacts(
   const asked = await loadAskHistory(sb, userId);
   const nowMs = Date.now();
   // undefined = the read failed: ask nothing rather than ask what may be known.
+  // يوم القبض سؤال بداية: مرة واحدة للأبد من أي قناة (zad_cold_start_asks). قراية فشلت = اتسأل.
+  const coldAsked = await loadColdStartAsked(sb, userId);
+  const payDayAsked = !coldAsked || coldAsked.includes("pay_day");
   const ask = profile === undefined || !asked || quiet || gift || bigEvent || followUp
     ? null
-    : dailyQuestion(profile, local.date, (field) => mayAsk(profileAskKey(field), asked, nowMs));
+    : dailyQuestion(profile, local.date, (field) =>
+      !(field === "pay_day" && payDayAsked) && mayAsk(profileAskKey(field), asked, nowMs));
   // الملف كامل ⇒ الخانة فاضية لحاجة زاد لاحظها في حساباته (curiosity.ts). سؤال واحد في اليوم في الحالتين.
   // الملف كامل ⇒ سؤال عن مناسبة ناقصة والفضول بيتبادلوا يوم بيوم؛ اللي عنده حاجة ياخد اليوم لو التاني فاضي.
   const occasionAsk = profile === undefined || !asked || ask || gift || bigEvent || followUp || quiet
@@ -1552,13 +1857,16 @@ export async function morningFacts(
     local_date: local.date,
     ...(quiet ? { quiet: true } : {}),
     ...(occasions.length ? { occasions } : {}),
+    ...(prep ? { ramadan_prep: prep } : {}),
     ...(askOccasion
       ? { daily_question: askOccasion.question, daily_question_kind: "occasion", occasion_ask: { for: askOccasion.for } }
       : {}),
     ...(gift
       ? {
         gift_offer: gift,
-        daily_question: `أحجزلك ${gift.amount}${gift.currency ? ` ${gift.currency}` : ""} من المتاح لهدية ${gift.for}؟`,
+        daily_question: `أحجزلك ${gift.amount}${gift.currency ? ` ${gift.currency}` : ""} من المتاح لهدية أو خروجة عشان ${
+          gift.occasion ? `ذكرى ${gift.for ? `جواز ${gift.for}` : "جوازكم"}` : `عيد ميلاد ${gift.for}`
+        }؟`,
         daily_question_kind: "gift",
       }
       : {}),
@@ -1738,6 +2046,8 @@ export async function newcomerAsk(
     ]);
     if (profile === undefined || meds === undefined || asked === undefined) return null;
     const history = await loadAskHistory(sb, userId);
+    const coldAsked = await loadColdStartAsked(sb, userId);
+    if (!coldAsked || coldAsked.includes("pay_day")) asked.add("newcomer:pay_day");
     return newcomerQuestion({
       profile,
       country: user?.country ?? null,
@@ -1989,13 +2299,14 @@ export function tooSoonAfterLast(moment: string, lastSentMs: number | null, nowM
  * ميعاد العميل — وقت هو اللي حدده، زي الجرعة بالظبط.
  */
 export const NEVER_HELD_MOMENTS: ReadonlySet<string> = new Set([
-  ...DOSE_MOMENTS, "appointment_soon",
+  ...DOSE_MOMENTS, "appointment_soon", APPOINTMENT_CHECK_MOMENT,
   // ابنك خرج من المدرسة (20261003110000) خبر أمان مش دردشة: مايستناش ٢٠ دقيقة ولا الهدوء
   // ولا السقف. الشباك نفسه (ساعات الدراسة) ولي الأمر هو اللي حدده.
   ...FAMILY_ZONE_MOMENTS,
   // فرد في البيت فاتته جرعة: ولي الأمر يعرف دلوقتي، مش الصبح (ZAD_PLAN ١.٣، الحارة الحرجة).
   // كان بيتمسك بالهدوء والسقف زي أي دردشة.
   "family_dose_missed",
+  ...URGENT_MOMENTS,
 ]);
 
 /** مابتتعدّش في السقف ولا في المسافة: اللي مابيتمسكش، وردود شات تليجرام بالصوت (رد مش تنبيه). */
@@ -2016,7 +2327,7 @@ export type MomentHold = "quiet_hours" | "daily_cap" | "busy_day" | "circumstanc
  * صباح الخير) زي ما هو.
  */
 export const BUSY_DAY_OPTIONAL_MOMENTS: ReadonlySet<string> = new Set([
-  "tasbiha_reminder", "ignored_days", "back_home_spent", "challenge_streak_broken", NEWCOMER_MOMENT,
+  "tasbiha_reminder", "ignored_days", "back_home_spent", "challenge_streak_broken", NEWCOMER_MOMENT, "fact_checkin",
   WEEKLY_MONEY_MOMENT, "weekly_money_proud", "weekly_money_reproach", MONTHLY_STORY_MOMENT,
 ]);
 export const BUSY_DAY_APPOINTMENTS = 3;
@@ -2045,10 +2356,10 @@ export function silentAccountHold(moment: string, silent: boolean): MomentHold |
 /** قرار نقي: `null` = اتقال، وإلا سبب التخطي. */
 export function momentGate(
   moment: string, localHour: number, sentToday: number, appointmentsToday = 0, circumstance: CircumstanceMode = "normal",
-  quiet: QuietWindow = DEFAULT_QUIET,
+  quiet: QuietWindow = DEFAULT_QUIET, critical = false,
 ): MomentHold | null {
   if (NEVER_HELD_MOMENTS.has(moment)) return null;
-  if (isQuietHourIn(localHour, quiet) && !SPOKEN_IN_QUIET_HOURS.has(moment)) return "quiet_hours";
+  if (isQuietHourIn(localHour, quiet) && !critical && !SPOKEN_IN_QUIET_HOURS.has(moment)) return "quiet_hours";
   if (circumstance !== "normal" && CIRCUMSTANCE_OPTIONAL_MOMENTS.has(moment)) return "circumstance";
   if (BUSY_DAY_OPTIONAL_MOMENTS.has(moment) && appointmentsToday >= BUSY_DAY_APPOINTMENTS) return "busy_day";
   if (sentToday >= attentionBudget(circumstance).voiceCap) return "daily_cap";
@@ -2092,6 +2403,25 @@ async function momentTimeZone(sb: SupabaseClient, row: VoiceMomentRow): Promise<
   }
 }
 
+/** تنبيهات تتقال للصاحي حتى في ساعات هدوءه (E31-د). */
+const AWAKE_OVERRIDES_QUIET: ReadonlySet<string> = new Set([RAIN_SOON_MOMENT, "weather_alert"]);
+/** فتح التطبيق أو كتب لزاد في المدة دي = صاحي. */
+const AWAKE_WINDOW_MS = 30 * 60_000;
+
+/** نشط من [sinceMs]؟ عكس [cameBackSince]: قراية فشلت = مش متأكدين إنه صاحي، فالهدوء يفضل. */
+async function activeSince(sb: SupabaseClient, userId: string, sinceMs: number): Promise<boolean> {
+  const since = new Date(sinceMs).toISOString();
+  try {
+    const [opened, said] = await Promise.all([
+      sb.from("zad_product_events").select("id").eq("user_id", userId).eq("name", "app_open").gte("at", since).limit(1),
+      sb.from("zad_chat_turns").select("id").eq("user_id", userId).eq("role", "user").gte("created_at", since).limit(1),
+    ]);
+    return (opened.data ?? []).length > 0 || (said.data ?? []).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 async function holdMoment(
   sb: SupabaseClient, row: VoiceMomentRow, nowMs: number, timeZoneOf: (row: VoiceMomentRow) => Promise<string>,
 ): Promise<MomentHold | null> {
@@ -2114,7 +2444,11 @@ async function holdMoment(
     const sleep = u as { sleep_bed?: string | null; sleep_wake?: string | null } | null;
     quiet = quietWindowOf(sleep?.sleep_bed, sleep?.sleep_wake);
   } catch { /* الافتراضي */ }
-  if (isQuietHourIn(hour, quiet) && !SPOKEN_IN_QUIET_HOURS.has(row.moment)) return "quiet_hours";
+  // مطر تقيل بس هو اللي يستاهل يصحّي حد؛ الخفيف يستنى فحص الصبح.
+  const critical = row.moment === RAIN_SOON_MOMENT && (row.facts?.rain as { heavy?: unknown } | undefined)?.heavy === true;
+  const asleep = isQuietHourIn(hour, quiet) && !critical && !SPOKEN_IN_QUIET_HOURS.has(row.moment) &&
+    !(AWAKE_OVERRIDES_QUIET.has(row.moment) && await activeSince(sb, row.user_id, nowMs - AWAKE_WINDOW_MS));
+  if (asleep) return "quiet_hours";
   // اتقال كام النهارده بتوقيته، من غير الجرعات والمواعيد. فشل العدّ = مايمنعش.
   let sentToday = 0;
   try {
@@ -2149,7 +2483,8 @@ async function holdMoment(
   }
   // حالة البيت: فشل القراية = عادي (loadCircumstance مابيرميش).
   const circumstance = await loadCircumstance(sb, row.user_id, nowMs);
-  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet);
+  // وصل هنا في ساعات الهدوء = تقيل أو صاحي أو بيتقال فيها أصلاً.
+  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet, critical || isQuietHourIn(hour, quiet) && AWAKE_OVERRIDES_QUIET.has(row.moment));
 }
 
 /**
@@ -2163,7 +2498,10 @@ export function momentSourceUrl(facts: unknown): string | null {
     deal_code?: { url?: unknown } | null;
   };
   for (const u of [f.taste_deal?.source?.url, f.deal_code?.url]) {
-    if (typeof u === "string" && /^https:\/\/[^\s]{4,500}$/.test(u.trim())) return u.trim();
+    if (typeof u !== "string" || !/^https:\/\/[^\s]{4,500}$/.test(u.trim())) continue;
+    // أمازون بتاجنا، وSHEIN من غير لينك أفلييت مايتفتحش من الإشعار (commissionLinks.ts).
+    const safe = commissionUrl(u.trim());
+    if (safe) return safe;
   }
   return null;
 }

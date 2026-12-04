@@ -67,7 +67,6 @@ Widget _app({
   List<Offer> partner = const <Offer>[],
   List<Offer> mine = const <Offer>[],
   void Function(String)? onOpenLink,
-  VoidCallback? onOpenNearby,
 }) => ProviderScope(
   overrides: quietOrbOverrides,
   child: MaterialApp(
@@ -83,7 +82,6 @@ Widget _app({
         loading: false,
         now: _now,
         onRefresh: () async {},
-        onOpenNearby: onOpenNearby ?? () {},
         onOpenLink: onOpenLink ?? (_) {},
       ),
     ),
@@ -123,15 +121,9 @@ void main() {
       ),
     );
     String? opened;
-    var nearby = 0;
     await _open(
       tester,
-      _app(
-        partner: _partner,
-        mine: _mine,
-        onOpenLink: (u) => opened = u,
-        onOpenNearby: () => nearby++,
-      ),
+      _app(partner: _partner, mine: _mine, onOpenLink: (u) => opened = u),
     );
     expect(find.text('عروضي'), findsOneWidget);
     expect(find.text('4 عروض شغالة'), findsOneWidget);
@@ -144,8 +136,6 @@ void main() {
     expect(find.text('اتنسخ الكود ZAD50'), findsOneWidget);
     await tester.tap(find.text('بنده'));
     expect(opened, 'https://example.com/banda');
-    await tester.tap(find.text('عروض المحلات القريبة'));
-    expect(nearby, 1);
     await tester.pumpWidget(const SizedBox());
   });
 

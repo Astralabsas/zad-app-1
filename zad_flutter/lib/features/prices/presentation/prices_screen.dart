@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `hide TextDirection`: the price field needs dart:ui's, digits left to right.
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -423,30 +424,6 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
     final goingUp = live.any((p) => p.trend == 'up');
     final goingDown = live.any((p) => p.trend == 'down');
 
-    final report = PositionedDirectional(
-      start: ZadSpacing.lg,
-      end: ZadSpacing.lg,
-      bottom: ZadSpacing.md,
-      child: SafeArea(
-        child: ZadStepsAside(
-          child: FilledButton.icon(
-            onPressed: widget.onReportPrice,
-            style: FilledButton.styleFrom(
-              backgroundColor: ZadWorldColors.prices,
-              foregroundColor: ZadColors.ink,
-              minimumSize: const Size.fromHeight(52),
-              elevation: 4,
-            ),
-            icon: const Icon(ZadIcons.add),
-            label: Text(
-              l.pricesReportNew,
-              style: ZadType.labelLarge.copyWith(fontWeight: FontWeight.w900),
-            ),
-          ),
-        ),
-      ),
-    );
-
     return Scaffold(
       backgroundColor: ZadWorldColors.tint(ZadWorld.prices.color),
       body: SafeArea(
@@ -470,8 +447,10 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   : CompanionState.idle,
             ),
             onRefresh: controller.refresh,
-            dockHeight: 80,
-            overlay: report,
+            headerAction: ZadHeaderAction(
+              tooltip: l.pricesReportNew,
+              onPressed: widget.onReportPrice,
+            ),
             slivers: <Widget>[
               SliverPadding(
                 padding: const EdgeInsets.symmetric(
@@ -481,6 +460,16 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   children: <Widget>[
                     _MineCard(value: contributions),
                     const SizedBox(height: ZadSpacing.lg),
+                    for (final q in view.queued.where(
+                      (q) => q.privateCategory,
+                    )) ...<Widget>[
+                      _PrivateReportCard(
+                        item: q.item,
+                        onDismiss: () =>
+                            unawaited(controller.dismissReport(q.id)),
+                      ),
+                      const SizedBox(height: ZadSpacing.lg),
+                    ],
                     _CheapestNearYou(
                       view: view,
                       location: _location,
@@ -561,6 +550,36 @@ class _FirstReportButton extends StatelessWidget {
           ),
         ],
       ),
+    ),
+  );
+}
+
+/// A report the server will not share: health and medicine stay private.
+class _PrivateReportCard extends StatelessWidget {
+  const new({required this.item, required this.onDismiss});
+
+  final String item;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) => ZadWorldCard(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(
+          context.l10n.pricesPrivateRefused(item),
+          style: ZadType.bodyMedium.copyWith(color: ZadColors.ink),
+        ),
+        const SizedBox(height: ZadSpacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: onDismiss,
+            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+            child: Text(context.l10n.commonOk),
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -696,10 +715,7 @@ class _CheapestNearYou extends StatelessWidget {
 
     final Widget body;
     if (view.isRefreshing && !hasRows) {
-      body = const Padding(
-        padding: EdgeInsets.symmetric(vertical: ZadSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      body = ZadArtLoading(art: ZadArt.icon(ZadIconArt.tag, size: 64));
     } else if (view.error != null && !hasRows) {
       body = ZadEmptyState(
         icon: ZadIcons.pending,

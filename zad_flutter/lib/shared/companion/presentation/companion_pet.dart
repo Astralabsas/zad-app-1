@@ -3,19 +3,23 @@
 /// says so in a small bubble now and then, and a tap opens its care sheet —
 /// it talks, and the customer feeds it, gives it water and pets it.
 ///
-/// It floats over Home (owner, 2026-10-13: «عاوزو فلوتنج فوق البار»), above
-/// the bottom bar by default, and the customer drags it wherever they like.
+/// It floats over every screen (owner, 2026-10-13: «عاوزو فلوتنج فوق البار»),
+/// above the bottom bar by default, and the customer drags it to either side
+/// (`app/shell/zad_pet_dock.dart` decides where it shows).
 library;
 
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/components/zad_pulses.dart';
-import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -23,19 +27,21 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
-import 'package:zad/shared/companion/domain/fourth_wall.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/companion/domain/pet_stories.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
 import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 
 /// The mood a pet shows: the voice's while it runs (the customer started it
@@ -55,23 +61,48 @@ String _petName(WidgetRef ref) =>
     ref.watch(companionProvider).value?.persona.name ?? 'زادو';
 
 /// The badge a need wears over the head; null without one (sleepy has Zs).
-String? _needBadge(CompanionState mood) => switch (mood) {
-  CompanionState.hungry => '🍎',
-  CompanionState.thirsty => '💧',
-  CompanionState.sad => '💔',
+ZadAnimKind? _needBadge(CompanionState mood) => switch (mood) {
+  CompanionState.hungry => ZadAnimKind.apple,
+  CompanionState.thirsty => ZadAnimKind.water,
+  CompanionState.sad => ZadAnimKind.warning,
   _ => null,
 };
 
 /// The pet on the header. Nothing when signed out.
 class CompanionHeaderPet extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.size = 56, this.bubbleAbove = false, super.key});
+  const new({
+    this.size = 56,
+    this.bubbleBeside = false,
+    this.onOpenVoice,
+    this.onTalking,
+    this.gaze = Offset.zero,
+    this.host,
+    super.key,
+  });
+
+  /// A context under the app's Navigator, for what a tap opens.
+  final BuildContext Function()? host;
 
   /// Its box.
   final double size;
 
-  /// The bubble opens above it (floating over the bar) instead of below.
-  final bool bubbleAbove;
+  /// Where its eyes look, each axis -1..1; zero faces the customer.
+  final Offset gaze;
+
+  /// The bubble opens beside it, level with its feet (floating over the bar),
+  /// instead of below: above it, it stood on the money card's figure.
+  final bool bubbleBeside;
+
+  /// Opens the mic. Given, the pet's very first bubble on this phone sends
+  /// the customer to try it, and a tap on that bubble opens it.
+  final VoidCallback? onOpenVoice;
+
+  /// Told when its bubble opens (true) and closes (false).
+  final ValueChanged<bool>? onTalking;
+
+  /// The device-box flag: the first-mic bubble was said once.
+  static const String micHintKey = 'pet_mic_hint_seen';
 
   /// When the pet last saw the customer (ZAD_PLAN ٥.٢), in the device box.
   static const String lastSeenKey = 'pet_last_seen';
@@ -81,6 +112,9 @@ class CompanionHeaderPet extends ConsumerStatefulWidget {
 
   /// When the weekly word was said.
   static const String weeklyAtKey = 'pet_weekly_at';
+
+  /// The account-clock day of the last invite to play.
+  static const String gameInviteDayKey = 'pet_game_invite_day';
 
   /// Forgets the last unprompted bubble, so a test starts fresh.
   @visibleForTesting
@@ -117,6 +151,15 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
   Timer? _hide;
   String _line = '';
 
+  /// The bubble up now is the first-mic one: a tap opens the mic.
+  bool _micHint = false;
+
+  /// The bubble up now invites to play: a tap opens the games.
+  bool _gameInvite = false;
+
+  /// Waiting for another speaker to finish before saying something unprompted.
+  Timer? _later;
+
   @override
   void initState() {
     super.initState();
@@ -134,6 +177,7 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _hide?.cancel();
     _burstEnd?.cancel();
     _bubbleReadTimer?.cancel();
+    _later?.cancel();
     _life.dispose();
     _hop.dispose();
     super.dispose();
@@ -216,16 +260,39 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     // Back in the app: the reminder moves to the next real need.
     unawaited(ref.read(localRemindersProvider).syncCompanionCare(care));
     if (care == null) return;
+    // Zado in the scene is speaking: one voice at a time.
+    if (ref.read(zadFourthWallProvider).takenFrom(this)) {
+      _later?.cancel();
+      _later = Timer(ZadFourthWall.lineTime, _onShown);
+      return;
+    }
     final now = ref.read(petClockProvider)();
     final away = _awayAndMark(now);
+    if (_sayMicHint(now)) return;
     final last = _lastNudge;
     if (last != null && now.difference(last) < const Duration(minutes: 30)) {
       return;
     }
     // ZAD_PLAN ٥.٢: time away, then the clock — quietly, no sound.
     final hour = petWallClock(ref.read(accountTimeZoneProvider), now).hour;
+    final wall = ref.read(zadFourthWallProvider);
+    final l10n = context.l10n;
+    final reduced = MediaQuery.disableAnimationsOf(context);
     final aside =
-        (away == null ? null : FourthWall.back(away)) ?? FourthWall.clock(hour);
+        wall.lineFor(
+          FourthWallEvent.awayHours,
+          l10n: l10n,
+          away: away,
+          reducedMotion: reduced,
+          speaker: this,
+        ) ??
+        wall.lineFor(
+          FourthWallEvent.clockHour,
+          l10n: l10n,
+          hour: hour,
+          reducedMotion: reduced,
+          speaker: this,
+        );
     final story = aside ?? _story(now);
     if (story != null) {
       _lastNudge = now;
@@ -234,7 +301,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     }
     final mood = ref.read(petCareProvider.notifier).moodNow();
     // Quietly: no sound unless tapped, and nothing at night.
-    if (!mood.isNeed || mood == CompanionState.sleepy) return;
+    if (mood == CompanionState.sleepy) return;
+    if (!mood.isNeed) {
+      _inviteToPlay(now);
+      return;
+    }
     _lastNudge = now;
     _say(
       PetLines.forMood(
@@ -246,7 +317,63 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     );
   }
 
-  void _say(String line) {
+  /// A content pet with nothing else to say asks for a game: once a day at
+  /// most, never in the quiet hours, and not with its calls switched off.
+  void _inviteToPlay(DateTime now) {
+    try {
+      final settings = ref.read(settingsControllerProvider).settings;
+      if (!(settings?.petCallsEnabled ?? true)) return;
+      final box = ref.read(localStoreProvider).device;
+      final wall = petWallClock(ref.read(accountTimeZoneProvider), now);
+      final today = '${wall.year}-${wall.month}-${wall.day}';
+      if (box.get(CompanionHeaderPet.gameInviteDayKey) == today) return;
+      final line = ref
+          .read(zadFourthWallProvider)
+          .lineFor(
+            FourthWallEvent.gameInvite,
+            l10n: context.l10n,
+            hour: wall.hour,
+            reducedMotion: MediaQuery.disableAnimationsOf(context),
+            speaker: this,
+          );
+      if (line == null) return;
+      unawaited(box.put(CompanionHeaderPet.gameInviteDayKey, today));
+      _lastNudge = now;
+      _say(line, game: true);
+    } on Object catch (e) {
+      debugPrint('[pet] no game invite: $e');
+    }
+  }
+
+  /// The first time Home opens: send the customer to try the mic, once.
+  bool _sayMicHint(DateTime now) {
+    if (widget.onOpenVoice == null) return false;
+    final device = ref.read(localStoreProvider).device;
+    if (device.get(CompanionHeaderPet.micHintKey) != null) return false;
+    unawaited(device.put(CompanionHeaderPet.micHintKey, 'true'));
+    _lastNudge = now;
+    _say(context.l10n.petFirstMicHint, mic: true);
+    return true;
+  }
+
+  /// The engine's line for [event], for this pet to [_say]; null while it is
+  /// held back, while the pet is already talking, or with reduced motion.
+  String? _asideFor(FourthWallEvent event) {
+    if (!mounted || _bubble.isShowing) return null;
+    return ref
+        .read(zadFourthWallProvider)
+        .lineFor(
+          event,
+          l10n: context.l10n,
+          reducedMotion: MediaQuery.disableAnimationsOf(context),
+          speaker: this,
+        );
+  }
+
+  void _say(String line, {bool mic = false, bool game = false}) {
+    ref.read(zadFourthWallProvider).hold(this);
+    _micHint = mic;
+    _gameInvite = game;
     _bubbleRead = false;
     _bubbleReadTimer?.cancel();
     _bubbleReadTimer = Timer(
@@ -255,9 +382,12 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     );
     setState(() => _line = line);
     _bubble.show();
+    widget.onTalking?.call(true);
     _hide?.cancel();
     _hide = Timer(const Duration(seconds: 5), () {
-      if (mounted) _bubble.hide();
+      if (!mounted) return;
+      _bubble.hide();
+      widget.onTalking?.call(false);
     });
   }
 
@@ -268,10 +398,22 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _burst++;
     _burstEnd?.cancel();
     _burstEnd = Timer(tapBurstWindow, () => _burst = 0);
-    final poked = FourthWall.poked(
-      _burst,
-      name: ref.read(companionProvider).value?.persona.name ?? 'زادو',
-    );
+    final poked = ref
+        .read(zadFourthWallProvider)
+        .lineFor(
+          FourthWallEvent.repeatedPetTap,
+          l10n: context.l10n,
+          count: _burst,
+          reducedMotion: MediaQuery.disableAnimationsOf(context),
+          speaker: this,
+        );
+    if (poked == null && _burst >= tapBurstMin) {
+      // Still poking, but Zado is holding his tongue (gap, cap, or off): it
+      // only hops; a burst never opens the care sheet.
+      unawaited(HapticFeedback.selectionClick());
+      _hop.forward(from: 0);
+      return;
+    }
     if (poked != null) {
       // A burst: it says so instead of opening the sheet (ZAD_PLAN ٥.٢).
       unawaited(HapticFeedback.mediumImpact());
@@ -291,6 +433,11 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
       return;
     }
     unawaited(HapticFeedback.selectionClick());
+    // While Zado in the scene is talking, the pet only hops.
+    if (ref.read(zadFourthWallProvider).takenFrom(this)) {
+      _hop.forward(from: 0);
+      return;
+    }
     playPetSound(
       mood == CompanionState.sad ? PetSound.whimper : PetSound.babble,
     );
@@ -308,11 +455,22 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
   void _open(CompanionState mood) {
     _hide?.cancel();
     _bubble.hide();
+    widget.onTalking?.call(false);
     unawaited(HapticFeedback.selectionClick());
+    if (_micHint && widget.onOpenVoice != null) {
+      _micHint = false;
+      widget.onOpenVoice!();
+      return;
+    }
+    if (_gameInvite) {
+      _gameInvite = false;
+      unawaited(ZadScreens.showGamesHub(widget.host?.call() ?? context));
+      return;
+    }
     playPetSound(
       mood == CompanionState.sad ? PetSound.whimper : PetSound.babble,
     );
-    unawaited(showCompanionCareSheet(context));
+    unawaited(showCompanionCareSheet(widget.host?.call() ?? context));
   }
 
   @override
@@ -322,33 +480,55 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     final mood = petMood(ref, care, ref.watch(petClockProvider)());
     final badge = _needBadge(mood);
     final name = _petName(ref);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return CompositedTransformTarget(
       link: _link,
       child: OverlayPortal(
         controller: _bubble,
-        overlayChildBuilder: (_) => Align(
-          alignment: AlignmentDirectional.topStart,
-          child: CompositedTransformFollower(
-            link: _link,
-            showWhenUnlinked: false,
-            targetAnchor: widget.bubbleAbove
-                ? (rtl ? Alignment.topLeft : Alignment.topRight)
-                : (rtl ? Alignment.bottomLeft : Alignment.bottomRight),
-            followerAnchor: widget.bubbleAbove
-                ? (rtl ? Alignment.bottomLeft : Alignment.bottomRight)
-                : (rtl ? Alignment.topLeft : Alignment.topRight),
-            offset: Offset(
-              0,
-              widget.bubbleAbove ? -ZadSpacing.xs : ZadSpacing.xs,
+        overlayChildBuilder: (overlay) {
+          // Grows inward: toward the middle of the screen, away from the
+          // nearest edge, so it is never cut (the pet stands by either side).
+          final spot = context.findRenderObject();
+          final growsRight = spot is RenderBox && spot.attached && spot.hasSize
+              ? spot.localToGlobal(spot.size.center(Offset.zero)).dx <
+                    MediaQuery.sizeOf(overlay).width / 2
+              : Directionality.of(overlay) == TextDirection.rtl;
+          // Beside the pet it takes only the room left on that side.
+          final beside = widget.bubbleBeside;
+          var maxWidth = _HeaderBubble.width;
+          if (beside && spot is RenderBox && spot.attached && spot.hasSize) {
+            final left = spot.localToGlobal(Offset.zero).dx;
+            final room = growsRight
+                ? MediaQuery.sizeOf(overlay).width - left - spot.size.width
+                : left;
+            maxWidth = (room + _tuck - ZadSpacing.sm).clamp(
+              _HeaderBubble.minWidth,
+              _HeaderBubble.besideWidth,
+            );
+          }
+          return Align(
+            alignment: AlignmentDirectional.topStart,
+            child: CompositedTransformFollower(
+              link: _link,
+              showWhenUnlinked: false,
+              targetAnchor: beside
+                  ? (growsRight ? Alignment.bottomRight : Alignment.bottomLeft)
+                  : (growsRight ? Alignment.bottomLeft : Alignment.bottomRight),
+              followerAnchor: beside
+                  ? (growsRight ? Alignment.bottomLeft : Alignment.bottomRight)
+                  : (growsRight ? Alignment.topLeft : Alignment.topRight),
+              offset: beside
+                  ? Offset(growsRight ? -_tuck : _tuck, 0)
+                  : const Offset(0, ZadSpacing.xs),
+              child: _HeaderBubble(
+                text: _line,
+                rtl: growsRight,
+                compact: beside,
+                maxWidth: maxWidth,
+                onTap: () => _open(mood),
+              ),
             ),
-            child: _HeaderBubble(
-              text: _line,
-              rtl: rtl,
-              onTap: () => _open(mood),
-            ),
-          ),
-        ),
+          );
+        },
         child: DragTarget<PetMeal>(
           onAcceptWithDetails: (d) => _eat(d.data),
           builder: (_, waiting, _) => AnimatedScale(
@@ -371,64 +551,71 @@ class _CompanionHeaderPetState extends ConsumerState<CompanionHeaderPet>
     _hop.forward(from: 0);
     _say(
       outcome == PetCareOutcome.full
-          ? 'اتسجّل ✓ بس أنا شبعان خلاص 🤭'
-          : 'اتسجّل ✓ يمّ يمّ! 😋',
+          ? 'اتسجّل ✓ بس أنا شبعان خلاص'
+          : 'اتسجّل ✓ يمّ يمّ!',
     );
   }
 
-  Widget _body(CompanionState mood, String? badge, String name) => Semantics(
-    button: true,
-    label: '$name — ${mood.description}. اضغط علشان تأكّله وتسقيه',
-    excludeSemantics: true,
-    child: SizedBox.square(
-      dimension: widget.size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          AnimatedBuilder(
-            animation: _hop,
-            builder: (_, child) {
-              final up = math.sin(_hop.value * math.pi);
-              return Transform.translate(
-                offset: Offset(0, -widget.size * 0.25 * up),
-                child: Transform.scale(
-                  scaleX: 1 - 0.05 * up,
-                  scaleY: 1 + 0.07 * up,
-                  child: child,
-                ),
-              );
-            },
-            child: CompanionOrb(
-              state: mood,
-              size: widget.size,
-              onTap: () => _poke(mood),
-            ),
-          ),
-          if (badge != null)
-            PositionedDirectional(
-              top: -2,
-              end: -4,
-              child: IgnorePointer(
-                child: ZadDotPulse(
-                  child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: BoxDecoration(
-                      color: ZadColors.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: ZadColors.outline),
+  /// How far a bubble beside it overlaps the empty edge of its box.
+  double get _tuck => widget.size * 0.1;
+
+  Widget _body(CompanionState mood, ZadAnimKind? badge, String name) =>
+      Semantics(
+        button: true,
+        label: '$name — ${mood.description}. اضغط علشان تأكّله وتسقيه',
+        excludeSemantics: true,
+        child: SizedBox.square(
+          dimension: widget.size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              AnimatedBuilder(
+                animation: _hop,
+                builder: (_, child) {
+                  final up = math.sin(_hop.value * math.pi);
+                  return Transform.translate(
+                    offset: Offset(0, -widget.size * 0.25 * up),
+                    child: Transform.scale(
+                      scaleX: 1 - 0.05 * up,
+                      scaleY: 1 + 0.07 * up,
+                      child: child,
                     ),
-                    child: Text(
-                      badge,
-                      style: ZadType.labelSmall.copyWith(height: 1),
+                  );
+                },
+                child: CompanionOrb(
+                  state: mood,
+                  size: widget.size,
+                  animated: !MediaQuery.disableAnimationsOf(context),
+                  gaze: widget.gaze,
+                  onTap: () => _poke(mood),
+                ),
+              ),
+              if (badge != null)
+                PositionedDirectional(
+                  top: -2,
+                  end: -4,
+                  child: IgnorePointer(
+                    // The pulse holds still with reduced motion.
+                    child: TickerMode(
+                      enabled: !MediaQuery.disableAnimationsOf(context),
+                      child: ZadDotPulse(
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: ZadColors.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: ZadColors.outline),
+                          ),
+                          child: ZadAnimIcon(badge, size: 14),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
+            ],
+          ),
+        ),
+      );
 }
 
 /// The colour of the glow under the pet: its need, or its joy.
@@ -441,20 +628,57 @@ Color _moodGlow(CompanionState mood) => switch (mood) {
   _ => ZadColors.forestEmerald,
 };
 
-/// The pet over Home, floating above the bottom bar (owner, 2026-10-13:
-/// «اكبر شوية واقدر احركو… يبقى اكتف»). It fills the box it is given and
+/// The pet floating above the bottom bar on every screen (owner, 2026-10-13:
+/// «اكبر شوية واقدر احركو… يبقى اكتف»; again 2026-12-04: «رجع زادو فوق البار»,
+/// after a day docked on Home's title). It fills the box it is given and
 /// lives anywhere in it: dragged with a finger, it leans into the move and
-/// lands with a hop, and stays where it was left — next launch too. A glow
-/// in its mood's colour breathes under it, and it bobs while it waits.
+/// lands with a hop, and parks on the nearer side, where it stays — next
+/// launch too. A glow in its mood's colour breathes under it, and it bobs
+/// while it waits.
+///
+/// It knows the customer is there (owner, 2026-12-01): its eyes go to where
+/// the screen is touched, after a quiet while it knocks on the glass or hides
+/// at the side and comes back, and it remarks on being moved and on a
+/// transaction just logged. Every remark and the move that goes with it come
+/// from `ZadFourthWall`, so they are throttled and off in kids mode, with the
+/// setting off and with reduced motion.
 class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Creates it.
-  const new({this.size = 92, super.key});
+  const new({
+    this.size = 60,
+    this.onOpenVoice,
+    this.host,
+    this.visible = true,
+    this.reading,
+    this.bottomClear = 72,
+    super.key,
+  });
 
   /// Its box.
   final double size;
 
+  /// Opens the mic: the pet's first bubble points the customer to it.
+  final VoidCallback? onOpenVoice;
+
+  /// A context under the app's Navigator, for what the pet opens. Null when
+  /// the pet itself stands under it.
+  final BuildContext Function()? host;
+
+  /// False while the app has hidden it (a sheet, the camera, a game): it
+  /// neither knocks nor remarks then.
+  final bool visible;
+
+  /// True while a list is being read down: it steps out of the way.
+  final ValueListenable<bool>? reading;
+
+  /// Free room kept under the pet at its lowest.
+  final double bottomClear;
+
   /// Where it was left, as fractions of the box (device box key).
   static const String positionKey = 'pet_float_position';
+
+  /// A screen untouched this long gets a knock or a hide-and-seek.
+  static const Duration idleAfter = Duration(seconds: 40);
 
   @override
   ConsumerState<CompanionFloatingPet> createState() =>
@@ -466,25 +690,126 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   late final AnimationController _bob = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 2200),
-  )..repeat(reverse: true);
+  );
   late final AnimationController _hop = AnimationController(
     vsync: this,
     duration: ZadDuration.settle,
   );
 
   /// Fractions of the free room: (1, 1) is the bottom-right corner.
-  Offset _at = const Offset(0.04, 1);
+  Offset _at = const Offset(0, 1);
 
-  /// Left somewhere by the customer. Until then it peeks from the edge
-  /// instead of standing on whatever card is there (emulator, 2026-11-10: it
-  /// sat on the balance card).
-  bool _placed = false;
   double _lean = 0;
   bool _dragging = false;
+  bool _talking = false;
+
+  /// How much of its box a quiet pet at a side keeps off the screen, so it
+  /// stands less on the page. At 0.45 its face was past the edge and it did
+  /// not read as Zado (render, 2026-12-04).
+  static const double _tuck = 0.2;
+
+  final GlobalKey<_CompanionHeaderPetState> _pet =
+      GlobalKey<_CompanionHeaderPetState>();
+
+  /// The knock or the hide, once through.
+  late final AnimationController _act = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+  bool _hiding = false;
+  bool _hideNext = false;
+  Timer? _idle;
+  Timer? _lookBack;
+  Timer? _remark;
+  Offset _gaze = Offset.zero;
+
+  /// Whether it may act alive at all (the engine's own switches).
+  bool get _awake =>
+      !MediaQuery.disableAnimationsOf(context) &&
+      ref.read(fourthWallEnabledProvider) &&
+      !ref.read(kidsModeActiveProvider);
+
+  /// The customer sees it: not hidden, and nothing open over it.
+  bool get _inView =>
+      widget.visible && (ModalRoute.of(context)?.isCurrent ?? true);
+
+  void _armIdle() {
+    _idle?.cancel();
+    if (!ZadIdleMotion.loops || !_awake) return;
+    _idle = Timer(CompanionFloatingPet.idleAfter, _onIdle);
+  }
+
+  void _onIdle() {
+    if (!mounted) return;
+    if (_awake && _inView && !_dragging) {
+      final hide = _hideNext;
+      final pet = _pet.currentState;
+      final line = pet?._asideFor(
+        hide ? FourthWallEvent.peek : FourthWallEvent.longIdle,
+      );
+      if (pet != null && line != null) {
+        _hideNext = !hide;
+        _hiding = hide;
+        unawaited(HapticFeedback.lightImpact());
+        // Back from hiding first, then the word; a knock talks as it knocks.
+        if (!hide) pet._say(line);
+        unawaited(
+          _act.forward(from: 0).then((_) {
+            if (mounted && hide) pet._say(line);
+          }),
+        );
+      }
+    }
+    _armIdle();
+  }
+
+  /// Every touch anywhere: the eyes follow it, and the quiet starts over.
+  /// It only watches; the touch goes where it was going.
+  void _onPointer(PointerEvent event) {
+    if (event is! PointerDownEvent || !mounted) return;
+    _armIdle();
+    if (!_awake || !_inView) return;
+    final box = _pet.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return;
+    final to = event.position - box.localToGlobal(box.size.center(Offset.zero));
+    setState(() {
+      _gaze = Offset(
+        (to.dx / 120).clamp(-1.0, 1.0),
+        (to.dy / 120).clamp(-1.0, 1.0),
+      );
+    });
+    _lookBack?.cancel();
+    _lookBack = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _gaze = Offset.zero);
+    });
+  }
+
+  /// A row this phone has just written: a word once its sheet has closed.
+  void _onRows(TransactionsView? before, TransactionsView now) {
+    if (before == null) return;
+    final seen = <String>{for (final r in before.rows) r.id};
+    if (!now.rows.any((r) => r.isPending && !seen.contains(r.id))) return;
+    _remark?.cancel();
+    _remark = Timer(const Duration(milliseconds: 1200), () {
+      if (!mounted || !_awake || !_inView) return;
+      final pet = _pet.currentState;
+      final line = pet?._asideFor(FourthWallEvent.spendLogged);
+      if (line != null) pet!._say(line);
+    });
+  }
 
   @override
   void initState() {
     super.initState();
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_onPointer);
+    try {
+      ref.listenManual<TransactionsView>(
+        transactionsControllerProvider,
+        _onRows,
+      );
+    } on Object catch (e) {
+      debugPrint('[pet] no transactions to watch: $e');
+    }
     try {
       final raw = ref
           .read(localStoreProvider)
@@ -496,7 +821,6 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
         final y = double.tryParse(parts[1]);
         if (x != null && y != null) {
           _at = Offset(x.clamp(0.0, 1.0), y.clamp(0.0, 1.0));
-          _placed = true;
         }
       }
     } on Object catch (e) {
@@ -505,7 +829,30 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Still with reduced motion (and in tests, ZadIdleMotion).
+    if (MediaQuery.disableAnimationsOf(context) || !ZadIdleMotion.loops) {
+      _bob
+        ..stop()
+        ..value = 0.5;
+    } else if (!_bob.isAnimating) {
+      _bob.repeat(reverse: true);
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _gaze = Offset.zero;
+      _act.value = 0;
+    }
+    _armIdle();
+  }
+
+  @override
   void dispose() {
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_onPointer);
+    _idle?.cancel();
+    _lookBack?.cancel();
+    _remark?.cancel();
+    _act.dispose();
     _bob.dispose();
     _hop.dispose();
     super.dispose();
@@ -515,7 +862,6 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
     if (room.width <= 0 || room.height <= 0) return;
     setState(() {
       _dragging = true;
-      _placed = true;
       _at = Offset(
         (_at.dx + d.delta.dx / room.width).clamp(0.0, 1.0),
         (_at.dy + d.delta.dy / room.height).clamp(0.0, 1.0),
@@ -525,12 +871,17 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   }
 
   void _drop() {
+    if (!_dragging) return;
+    final moved = _pet.currentState?._asideFor(FourthWallEvent.petMoved);
+    if (moved != null) _pet.currentState!._say(moved);
     setState(() {
       _dragging = false;
       _lean = 0;
+      // Parked on the nearer side: left in the middle it stood on the page.
+      _at = Offset(_at.dx < 0.5 ? 0 : 1, _at.dy);
     });
     unawaited(HapticFeedback.lightImpact());
-    _hop.forward(from: 0);
+    if (!MediaQuery.disableAnimationsOf(context)) _hop.forward(from: 0);
     try {
       unawaited(
         ref
@@ -556,77 +907,112 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
       builder: (context, c) {
         final room = Size(
           (c.maxWidth - box).clamp(0.0, double.infinity),
-          (c.maxHeight - box).clamp(0.0, double.infinity),
+          // Clear of the bottom bar's edge: it stood on «نهارك سعيد».
+          (c.maxHeight - box - widget.bottomClear).clamp(0.0, double.infinity),
         );
+        // At a side and quiet, it only peeks; it comes out to talk or move.
+        final side = _at.dx < 0.1 ? -1 : (_at.dx > 0.9 ? 1 : 0);
+        final tucked = side != 0 && !_dragging && !_talking;
         return Stack(
           children: <Widget>[
             Positioned(
-              // Not placed yet: half of it past the edge, peeking.
-              left: _at.dx * room.width - (_placed ? 0 : box * 0.45),
+              left: _at.dx * room.width,
               top: _at.dy * room.height,
               width: box,
               height: box,
-              // While Home is read it tucks into the nearer side, peeking.
-              child: ZadStepsAside(
-                offset: Offset(_at.dx < 0.5 ? -0.7 : 0.7, 0),
-                awayOpacity: 0.6,
-                child: GestureDetector(
-                  key: const ValueKey<String>('pet-floating-drag'),
-                  behavior: HitTestBehavior.translucent,
-                  onPanUpdate: (d) => _move(d, room),
-                  onPanEnd: (_) => _drop(),
-                  onPanCancel: _drop,
-                  child: AnimatedBuilder(
-                    animation: Listenable.merge(<Listenable>[_bob, _hop]),
-                    builder: (_, child) {
-                      final bob = _dragging
-                          ? 0.0
-                          : -4 + 8 * Curves.easeInOut.transform(_bob.value);
-                      // A hop on landing: up and back, a small squash.
-                      final hop = math.sin(_hop.value * math.pi);
-                      final breathe = 0.85 + 0.15 * _bob.value;
-                      return Stack(
-                        alignment: Alignment.center,
-                        clipBehavior: Clip.none,
-                        children: <Widget>[
-                          // The glow on the floor, in the mood's colour.
-                          Positioned(
-                            bottom: 0,
-                            child: IgnorePointer(
-                              child: Container(
-                                width: widget.size * 0.8 * breathe,
-                                height: ZadSpacing.md,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    ZadRadii.card,
-                                  ),
-                                  boxShadow: <BoxShadow>[
-                                    BoxShadow(
-                                      color: glow.withValues(alpha: 0.55),
-                                      blurRadius: 18,
-                                      spreadRadius: 2,
+              // While a page is read it tucks into the nearer side, peeking.
+              child: AnimatedSlide(
+                offset: Offset(tucked ? side * _tuck : 0, 0),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : ZadDuration.quick,
+                curve: ZadCurves.standard,
+                child: _AsideWhileReading(
+                  reading: widget.reading,
+                  offset: Offset(tucked ? 0 : (_at.dx < 0.5 ? -0.3 : 0.3), 0),
+                  child: GestureDetector(
+                    key: const ValueKey<String>('pet-floating-drag'),
+                    behavior: HitTestBehavior.translucent,
+                    onPanUpdate: (d) => _move(d, room),
+                    onPanEnd: (_) => _drop(),
+                    onPanCancel: _drop,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge(<Listenable>[
+                        _bob,
+                        _hop,
+                        _act,
+                      ]),
+                      builder: (_, child) {
+                        final bob = _dragging
+                            ? 0.0
+                            : -4 + 8 * Curves.easeInOut.transform(_bob.value);
+                        // A hop on landing: up and back, a small squash.
+                        final hop = math.sin(_hop.value * math.pi);
+                        final breathe = 0.85 + 0.15 * _bob.value;
+                        final t = _act.value;
+                        // Two knocks: twice up against the glass.
+                        final knock = _hiding
+                            ? 0.0
+                            : math.max(0, math.sin(t * math.pi * 4)).toDouble();
+                        // Out past the nearer side, a beat, and back.
+                        final gone = _hiding
+                            ? (math.min(t, 1 - t) / 0.35).clamp(0.0, 1.0)
+                            : 0.0;
+                        final aside =
+                            (_at.dx < 0.5 ? -1 : 1) * box * 0.85 * gone;
+                        return Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: <Widget>[
+                            // The glow on the floor, in the mood's colour.
+                            Positioned(
+                              bottom: 0,
+                              child: IgnorePointer(
+                                child: Container(
+                                  width: widget.size * 0.8 * breathe,
+                                  height: ZadSpacing.md,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                      ZadRadii.card,
                                     ),
-                                  ],
+                                    boxShadow: <BoxShadow>[
+                                      BoxShadow(
+                                        color: glow.withValues(alpha: 0.55),
+                                        blurRadius: 18,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Transform.translate(
-                            offset: Offset(0, bob - 18 * hop),
-                            child: Transform.rotate(
-                              angle: _lean,
-                              child: Transform.scale(
-                                scale: _dragging ? 1.12 : 1 + 0.06 * hop,
-                                child: child,
+                            Transform.translate(
+                              key: const ValueKey<String>('pet-floating-body'),
+                              offset: Offset(aside, bob - 18 * hop),
+                              child: Transform.rotate(
+                                angle: _lean,
+                                child: Transform.scale(
+                                  scale: _dragging
+                                      ? 1.12
+                                      : 1 + 0.06 * hop + 0.22 * knock,
+                                  child: child,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
-                    child: CompanionHeaderPet(
-                      size: widget.size,
-                      bubbleAbove: true,
+                          ],
+                        );
+                      },
+                      child: CompanionHeaderPet(
+                        key: _pet,
+                        gaze: _gaze,
+                        size: widget.size,
+                        bubbleBeside: true,
+                        onOpenVoice: widget.onOpenVoice,
+                        host: widget.host,
+                        onTalking: (v) {
+                          if (mounted) setState(() => _talking = v);
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -639,9 +1025,67 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   }
 }
 
+/// Fades and slides [child] aside while a list is being read down, and lets
+/// the touches through to the page. Never for TalkBack, which finds a button
+/// by its place.
+class _AsideWhileReading extends StatelessWidget {
+  const new({required this.reading, required this.offset, required this.child});
+
+  final ValueListenable<bool>? reading;
+  final Offset offset;
+  final Widget child;
+
+  static const ValueListenable<bool> _never = AlwaysStoppedAnimation<bool>(
+    false,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final duration = media.disableAnimations
+        ? Duration.zero
+        : ZadDuration.quick;
+    return ValueListenableBuilder<bool>(
+      valueListenable: reading ?? _never,
+      child: child,
+      builder: (_, value, child) {
+        final away = value && !media.accessibleNavigation;
+        return IgnorePointer(
+          ignoring: away,
+          child: AnimatedSlide(
+            offset: away ? offset : Offset.zero,
+            duration: duration,
+            curve: ZadCurves.standard,
+            child: AnimatedOpacity(
+              opacity: away ? 0.4 : 1,
+              duration: duration,
+              curve: ZadCurves.standard,
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// The small bubble beside the pet; a tap opens the care sheet.
 class _HeaderBubble extends StatelessWidget {
-  const new({required this.text, required this.rtl, required this.onTap});
+  const new({
+    required this.text,
+    required this.rtl,
+    required this.compact,
+    required this.maxWidth,
+    required this.onTap,
+  });
+
+  static const double width = 230;
+  static const double besideWidth = 260;
+  static const double minWidth = 96;
+
+  /// Smaller type and padding, for the one beside the floating pet.
+  final bool compact;
+  final double maxWidth;
 
   final String text;
   final bool rtl;
@@ -654,11 +1098,13 @@ class _HeaderBubble extends StatelessWidget {
     curve: ZadCurves.springy,
     builder: (_, s, child) => Transform.scale(
       scale: s,
-      alignment: rtl ? Alignment.topLeft : Alignment.topRight,
+      alignment: compact
+          ? (rtl ? Alignment.bottomLeft : Alignment.bottomRight)
+          : (rtl ? Alignment.topLeft : Alignment.topRight),
       child: child,
     ),
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 230),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: Material(
         color: ZadColors.surface,
         elevation: 3,
@@ -669,16 +1115,14 @@ class _HeaderBubble extends StatelessWidget {
           borderRadius: BorderRadius.circular(ZadRadii.card),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZadSpacing.md,
-              vertical: ZadSpacing.sm,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? ZadSpacing.sm : ZadSpacing.md,
+              vertical: compact ? ZadSpacing.xs : ZadSpacing.sm,
             ),
             child: Text(
               text,
-              style: ZadType.bodyMedium.copyWith(
-                fontWeight: FontWeight.w600,
-                color: ZadColors.ink,
-              ),
+              style: (compact ? ZadType.labelMedium : ZadType.bodyMedium)
+                  .copyWith(fontWeight: FontWeight.w600, color: ZadColors.ink),
             ),
           ),
         ),
@@ -733,7 +1177,12 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     super.dispose();
   }
 
-  void _react(CompanionState mood, String line, String emoji, PetSound sound) {
+  void _react(
+    CompanionState mood,
+    String line,
+    ZadAnimKind kind,
+    PetSound sound,
+  ) {
     playPetSound(sound);
     setState(() {
       _line = line;
@@ -748,7 +1197,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     if (MediaQuery.disableAnimationsOf(context)) return;
     for (var i = 0; i < 3; i++) {
       final id = ++_floatSeq;
-      setState(() => _floats.add(_Float(id, emoji, (i - 1) * 34.0, i * 90)));
+      setState(() => _floats.add(_Float(id, kind, (i - 1) * 34.0, i * 90)));
       _floatTimers.add(
         Timer(Duration(milliseconds: 1100 + i * 90), () {
           if (mounted) setState(() => _floats.removeWhere((f) => f.id == id));
@@ -765,14 +1214,14 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
       _react(
         CompanionState.celebrating,
         PetLines.fed(context.l10n, outcome),
-        '🍎',
+        ZadAnimKind.apple,
         PetSound.munch,
       );
     } else {
       _react(
         CompanionState.happy,
         PetLines.fed(context.l10n, outcome),
-        '😋',
+        ZadAnimKind.heart,
         PetSound.cuteSqueak,
       );
     }
@@ -785,14 +1234,14 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
       _react(
         CompanionState.celebrating,
         PetLines.watered(context.l10n, outcome),
-        '💧',
+        ZadAnimKind.water,
         PetSound.gulp,
       );
     } else {
       _react(
         CompanionState.happy,
         PetLines.watered(context.l10n, outcome),
-        '🙈',
+        ZadAnimKind.sparkle,
         PetSound.cuteSqueak,
       );
     }
@@ -804,7 +1253,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
     _react(
       CompanionState.happy,
       PetLines.petted(context.l10n),
-      '💚',
+      ZadAnimKind.heart,
       PetSound.purr,
     );
   }
@@ -860,13 +1309,20 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                   ),
                 ),
                 if (care.careStreak > 0)
-                  Text(
-                    '🔥 ${care.careStreak} يوم رعاية',
+                  Row(
                     key: const ValueKey<String>('pet-care-streak'),
-                    style: ZadType.labelLarge.copyWith(
-                      color: ZadColors.mustardOchre,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const ZadAnimIcon(ZadAnimKind.fire, size: 18),
+                      const SizedBox(width: ZadSpacing.xs),
+                      Text(
+                        '${care.careStreak} يوم رعاية',
+                        style: ZadType.labelLarge.copyWith(
+                          color: ZadColors.mustardOchre,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),
@@ -912,7 +1368,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                             ),
                           );
                         },
-                        child: Text(f.emoji, style: ZadType.headlineMedium),
+                        child: ZadAnimIcon(f.kind, size: 30),
                       ),
                     ),
                 ],
@@ -920,21 +1376,21 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
             ),
             const SizedBox(height: ZadSpacing.md),
             _Meter(
-              emoji: '🍎',
+              kind: ZadAnimKind.apple,
               label: 'الشبع',
               value: care.fullness(now),
               color: CompanionState.hungry.deep,
             ),
             const SizedBox(height: ZadSpacing.sm),
             _Meter(
-              emoji: '💧',
+              kind: ZadAnimKind.water,
               label: 'الريّ',
               value: care.hydration(now),
               color: CompanionState.thirsty.deep,
             ),
             const SizedBox(height: ZadSpacing.sm),
             _Meter(
-              emoji: '💚',
+              kind: ZadAnimKind.heart,
               label: 'السعادة',
               value: care.joy(now),
               color: ZadColors.forestEmerald,
@@ -956,7 +1412,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: CompanionState.hungry.deep,
                     ),
-                    child: const Text('🍎 أكّله'),
+                    child: const _IconLabel(ZadAnimKind.apple, 'أكّله'),
                   ),
                 ),
                 const SizedBox(width: ZadSpacing.md),
@@ -968,7 +1424,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: CompanionState.thirsty.deep,
                     ),
-                    child: const Text('💧 اسقيه'),
+                    child: const _IconLabel(ZadAnimKind.water, 'اسقيه'),
                   ),
                 ),
               ],
@@ -980,16 +1436,17 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 minimumSize: const Size.fromHeight(48),
               ),
               onPressed: () async {
+                final l = context.l10n;
                 final score = await showPetBallGame(context, name: name);
                 if (!mounted || score == null) return;
                 _react(
                   CompanionState.celebrating,
-                  'لعبنا وجبت $score! 🏆',
-                  '⚽',
+                  l.petPlayedLine(score),
+                  ZadAnimKind.star,
                   PetSound.purr,
                 );
               },
-              child: const Text('⚽ العب معاه'),
+              child: Text(context.l10n.petPlayButton),
             ),
             const SizedBox(height: ZadSpacing.sm),
             OutlinedButton.icon(
@@ -1009,7 +1466,7 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
                 nav.pop();
                 unawaited(ZadScreens.showCompanionStudio(host));
               },
-              child: const Text('👗 استوديو الرفيق'),
+              child: const _IconLabel(ZadAnimKind.sparkle, 'استوديو الرفيق'),
             ),
           ],
         ),
@@ -1020,10 +1477,10 @@ class _CompanionCareSheetState extends ConsumerState<CompanionCareSheet> {
 
 @immutable
 class _Float {
-  const new(this.id, this.emoji, this.dx, this.delayMs);
+  const new(this.id, this.kind, this.dx, this.delayMs);
 
   final int id;
-  final String emoji;
+  final ZadAnimKind kind;
   final double dx;
   final int delayMs;
 }
@@ -1097,13 +1554,13 @@ class _TailPainter extends CustomPainter {
 /// One need: its emoji, its name, a bar that fills as it is met.
 class _Meter extends StatelessWidget {
   const new({
-    required this.emoji,
+    required this.kind,
     required this.label,
     required this.value,
     required this.color,
   });
 
-  final String emoji;
+  final ZadAnimKind kind;
   final String label;
   final double value;
   final Color color;
@@ -1117,7 +1574,7 @@ class _Meter extends StatelessWidget {
       excludeSemantics: true,
       child: Row(
         children: <Widget>[
-          SizedBox(width: 28, child: Text(emoji, style: ZadType.titleMedium)),
+          SizedBox(width: 28, child: ZadAnimIcon(kind, size: 22)),
           SizedBox(
             width: 64,
             child: Text(
@@ -1161,4 +1618,23 @@ class _Meter extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A picture then a word, for a button label.
+class _IconLabel extends StatelessWidget {
+  const new(this.kind, this.text);
+
+  final ZadAnimKind kind;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: <Widget>[
+      ZadAnimIcon(kind, size: 20),
+      const SizedBox(width: ZadSpacing.xs),
+      Flexible(child: Text(text)),
+    ],
+  );
 }

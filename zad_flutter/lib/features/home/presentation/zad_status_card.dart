@@ -21,11 +21,14 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/domain/zad_status.dart';
+import 'package:zad/features/home/presentation/paste_message_sheet.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
 import 'package:zad/shared/places/data/background_location.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
 
 /// Where «مش دلوقتي» was last tapped on this device, or null. A provider so
 /// tests say the answer.
@@ -136,20 +139,32 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
     try {
       switch (fix) {
         case ZadStatusFix.openBankSettings:
-          await ref.read(bankAccessControllerProvider.notifier).openSettings();
+          final bank = ref.read(bankAccessControllerProvider.notifier);
+          if (ref.read(bankAccessControllerProvider).granted ||
+              await discloseBankReading(context)) {
+            await bank.openSettings();
+          }
         case ZadStatusFix.askNotifications:
           await ZadScreens.askNotifications(ref);
         case ZadStatusFix.askLocation:
-          await source.request();
+          if (await discloseLocation(context, LocationUse.foreground)) {
+            await source.request();
+          }
         case ZadStatusFix.openLocationSettings:
           await source.openLocationSettings();
         case ZadStatusFix.openAppSettings:
           await source.openSettings();
         case ZadStatusFix.askBackground:
           final always = ref.read(backgroundLocationProvider);
-          if (!await always.request()) await always.openSettings();
+          if (mounted &&
+              await discloseLocation(context, LocationUse.background) &&
+              !await always.request()) {
+            await always.openSettings();
+          }
         case ZadStatusFix.askBattery:
           await ref.read(batteryExemptionRequestProvider)();
+        case ZadStatusFix.pasteMessage:
+          if (mounted) await showPasteMessageSheet(context);
       }
     } on Object {
       // No plugin (a test host).
@@ -228,6 +243,9 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
                     onFix: row.fix == null
                         ? null
                         : () => unawaited(_fix(row.fix!)),
+                    onAlt: row.alt == null
+                        ? null
+                        : () => unawaited(_fix(row.alt!)),
                     onLater:
                         row.kind == ZadStatusKind.location && row.needsAttention
                         ? () => unawaited(_snooze())
@@ -342,10 +360,16 @@ class _Header extends StatelessWidget {
 }
 
 class _RowTile extends StatelessWidget {
-  const new({required this.row, required this.onFix, required this.onLater});
+  const new({
+    required this.row,
+    required this.onFix,
+    required this.onAlt,
+    required this.onLater,
+  });
 
   final ZadStatusRow row;
   final VoidCallback? onFix;
+  final VoidCallback? onAlt;
   final VoidCallback? onLater;
 
   @override
@@ -416,6 +440,14 @@ class _RowTile extends StatelessWidget {
                           onPressed: onFix,
                           child: Text(_fixLabel(l10n, row.fix!)),
                         ),
+                        if (onAlt != null)
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(44, 44),
+                            ),
+                            onPressed: onAlt,
+                            child: Text(l10n.zadStatusFixPaste),
+                          ),
                         if (onLater != null)
                           TextButton(
                             style: TextButton.styleFrom(
@@ -476,5 +508,6 @@ class _RowTile extends StatelessWidget {
     ZadStatusFix.askLocation ||
     ZadStatusFix.askBackground => l10n.zadStatusFixAllow,
     ZadStatusFix.askBattery => l10n.zadStatusFixBattery,
+    ZadStatusFix.pasteMessage => l10n.zadStatusFixPaste,
   };
 }

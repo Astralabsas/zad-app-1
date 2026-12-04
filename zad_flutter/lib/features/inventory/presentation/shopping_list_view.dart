@@ -26,12 +26,14 @@ import 'package:zad/core/money/money.dart';
 import 'package:zad/features/inventory/data/shopping_ai_remote.dart';
 import 'package:zad/features/inventory/presentation/art_flight.dart';
 import 'package:zad/features/inventory/presentation/shopping_world_scene.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/inventory/domain/pantry_categories.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
@@ -111,6 +113,8 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
   bool _filling = false;
   // Counts smart fills that brought suggestions, so each gets a fresh ad.
   int _fills = 0;
+  // The finished list was already reported as an ad break.
+  bool _doneReported = false;
 
   @override
   void initState() {
@@ -140,6 +144,20 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     _entry.clear();
     setState(() {});
     await ref.read(shoppingControllerProvider.notifier).add(text);
+  }
+
+  /// Ticks [ids] as bought; the tick that leaves nothing to buy is a break,
+  /// once (E13). A save that throws reports nothing.
+  Future<void> _buy(List<String> ids) async {
+    if (ids.isEmpty) return;
+    final controller = ref.read(shoppingControllerProvider.notifier);
+    await controller.buy(ids);
+    if (!mounted || _doneReported) return;
+    if (ref.read(shoppingControllerProvider).outstanding.isNotEmpty) return;
+    _doneReported = true;
+    unawaited(
+      ref.read(interstitialsProvider).atBreak(InterstitialBreak.shoppingDone),
+    );
   }
 
   /// "تعبئة ذكية": what the house may need, and prices for up to five lines
@@ -211,6 +229,8 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     // The last line ticked off: confetti, once, for that list.
     ref.listen(shoppingControllerProvider, (previous, next) {
       if (shoppingJustFinished(previous, next)) celebrate(context);
+      // Something to buy again: the next finish is a new one.
+      if (next.outstanding.isNotEmpty) _doneReported = false;
     });
     final view = ref.watch(shoppingControllerProvider);
     final controller = ref.read(shoppingControllerProvider.notifier);
@@ -388,6 +408,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                           currency: currency,
                           stock: pantryStockFor(group.name, pantry),
                           pantryCounter: _counter,
+                          onBought: _buy,
                         )
                       else
                         _Line(
@@ -395,6 +416,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                           currency: currency,
                           stock: pantryStockFor(group.name, pantry),
                           pantryCounter: _counter,
+                          onBought: _buy,
                         ),
                     ],
                   ],
@@ -423,6 +445,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                         item: item,
                         currency: currency,
                         pantryCounter: _counter,
+                        onBought: _buy,
                       ),
                     ],
                   ],
@@ -451,7 +474,9 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
       onRefresh: controller.refresh,
       // The add row docks in its own strip under the list (the thumb zone),
       // so it never covers a line.
-      dockHeight: 72,
+      // The field grows with the text size, so the strip does too.
+      dockHeight:
+          72 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
       overlay: Positioned(
         left: 0,
         right: 0,
@@ -787,6 +812,7 @@ class _Line extends ConsumerWidget {
     required this.item,
     required this.currency,
     required this.pantryCounter,
+    required this.onBought,
     this.stock,
     this.showBuy = true,
   });
@@ -800,6 +826,9 @@ class _Line extends ConsumerWidget {
 
   /// The pantry counter a bought line's drawing flies to.
   final GlobalKey pantryCounter;
+
+  /// Ticks lines as bought.
+  final Future<void> Function(List<String> ids) onBought;
 
   /// The pantry's stock of it, when the pantry has any.
   final ({double total, bool isLow})? stock;
@@ -820,7 +849,11 @@ class _Line extends ConsumerWidget {
     ];
 
     void toggle({required bool purchased}) {
-      unawaited(controller.toggle(item.id, purchased: purchased));
+      unawaited(
+        purchased
+            ? onBought(<String>[item.id])
+            : controller.toggle(item.id, purchased: false),
+      );
       if (purchased) {
         // The drawing goes to the pantry counter.
         flyArt(context, pantryCounter, zadItemArt(item.itemName, size: 32));
@@ -882,6 +915,7 @@ class _Line extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: AmazonBuyChip(
                 itemName: item.itemName,
+                category: pantryCategoryOf(null, item.itemName),
                 sourceScreen: 'shopping_row',
               ),
             ),
@@ -898,6 +932,7 @@ class _FamilyLine extends ConsumerStatefulWidget {
     required this.group,
     required this.currency,
     required this.pantryCounter,
+    required this.onBought,
     this.stock,
   });
 
@@ -905,6 +940,7 @@ class _FamilyLine extends ConsumerStatefulWidget {
   final String currency;
   final GlobalKey pantryCounter;
   final ({double total, bool isLow})? stock;
+  final Future<void> Function(List<String> ids) onBought;
 
   @override
   ConsumerState<_FamilyLine> createState() => _FamilyLineState();
@@ -941,9 +977,15 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
 
   void _tickAll({required bool bought}) {
     final controller = ref.read(shoppingControllerProvider.notifier);
-    for (final line in widget.group.lines) {
-      if (line.isPurchased != bought) {
-        unawaited(controller.toggle(line.id, purchased: bought));
+    final changing = <String>[
+      for (final line in widget.group.lines)
+        if (line.isPurchased != bought) line.id,
+    ];
+    if (bought) {
+      unawaited(widget.onBought(changing));
+    } else {
+      for (final id in changing) {
+        unawaited(controller.toggle(id, purchased: false));
       }
     }
     if (bought) {
@@ -1027,6 +1069,7 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
             alignment: AlignmentDirectional.centerStart,
             child: AmazonBuyChip(
               itemName: group.name,
+              category: pantryCategoryOf(null, group.name),
               sourceScreen: 'shopping_row',
             ),
           ),
@@ -1044,6 +1087,7 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
                     currency: widget.currency,
                     pantryCounter: widget.pantryCounter,
                     showBuy: false,
+                    onBought: widget.onBought,
                   ),
                   const SizedBox(height: ZadSpacing.xs),
                 ],

@@ -1,11 +1,11 @@
 /// One rewarded ad, shown on the customer's tap (AdMob account opened
 /// 2026-10-13).
 ///
-/// The phone never grants anything. The ad carries the customer's id as SSV
-/// `custom_data`; AdMob calls `admob-ssv` with a signed callback, and that
-/// grants through `zad_ad_reward_grant`. So [RewardedAds.watch] only says
-/// whether AdMob counted the reward — the balance comes from the server a few
-/// seconds later.
+/// The phone never grants anything. The ad carries the customer's id (and
+/// what ran out) as SSV `custom_data`; AdMob calls `admob-ssv` with a signed
+/// callback, and that grants through `zad_ad_reward_grant`. So
+/// [RewardedAds.watch] only says whether AdMob counted the reward — the
+/// balance comes from the server a few seconds later.
 ///
 /// Before the first ad: Google's consent form where the law asks for one
 /// (UMP), and a content rating of PG.
@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:zad/shared/ads/data/ad_revenue.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 /// The rewarded ad unit. Debug and profile builds use Google's test unit:
 /// tapping one's own live ads is invalid traffic and AdMob suspends accounts
@@ -25,6 +26,11 @@ import 'package:zad/shared/ads/data/ads_sdk.dart';
 const String rewardedAdUnit = kReleaseMode
     ? 'ca-app-pub-4433736715872551/5974535887'
     : 'ca-app-pub-3940256099942544/5224354917';
+
+/// The SSV `custom_data`: the customer, and after a colon what ran out
+/// (`admob-ssv`). Without [kind] the server grants its ladder.
+String rewardCustomData(String userId, AdKind? kind) =>
+    kind == null ? userId : '$userId:${kind.name}';
 
 /// How a watch ended.
 enum RewardedOutcome {
@@ -40,16 +46,63 @@ enum RewardedOutcome {
 
 /// Rewarded ads, behind an interface for tests.
 abstract interface class RewardedAds {
-  /// Loads and shows one ad for [userId].
-  Future<RewardedOutcome> watch({required String userId});
+  /// Loads one ahead if none is ready, so the tap shows it at once.
+  Future<void> preload();
+
+  /// Shows the ready ad (or loads one if none is) for [userId], to pay for
+  /// [kind].
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind});
 }
 
 /// AdMob.
 class AdMobRewardedAds implements RewardedAds {
+  RewardedAd? _ready;
+  DateTime? _readyAt;
+  Future<RewardedAd?>? _loading;
+
+  /// AdMob's own expiry for a loaded ad is an hour.
+  static const Duration _keep = Duration(minutes: 50);
+
+  bool get _fresh =>
+      _ready != null &&
+      _readyAt != null &&
+      DateTime.now().difference(_readyAt!) < _keep;
+
   @override
-  Future<RewardedOutcome> watch({required String userId}) async {
+  Future<void> preload() async {
+    if (_fresh || _loading != null) return;
+    if (!await AdsSdk.prepare(askConsent: false)) return;
+    await _fetch();
+  }
+
+  /// One load at a time; the result is kept for the next tap.
+  Future<RewardedAd?> _fetch() {
+    final running = _loading;
+    if (running != null) return running;
+    final next = _load()
+        .then((ad) {
+          if (ad != null) {
+            unawaited(_ready?.dispose());
+            _ready = ad;
+            _readyAt = DateTime.now();
+          }
+          return ad;
+        })
+        .whenComplete(() => _loading = null);
+    return _loading = next;
+  }
+
+  @override
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
     if (!await AdsSdk.prepare()) return RewardedOutcome.unavailable;
-    final ad = await _load();
+    RewardedAd? ad;
+    if (_fresh) {
+      ad = _ready;
+      _ready = null;
+    } else {
+      ad = await _fetch();
+      if (identical(ad, _ready)) _ready = null;
+    }
     if (ad == null) return RewardedOutcome.unavailable;
 
     final done = Completer<RewardedOutcome>();
@@ -57,6 +110,7 @@ class AdMobRewardedAds implements RewardedAds {
     ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
       onAdDismissedFullScreenContent: (a) {
         unawaited(a.dispose());
+        unawaited(preload());
         if (!done.isCompleted) {
           done.complete(
             earned ? RewardedOutcome.earned : RewardedOutcome.dismissed,
@@ -71,7 +125,9 @@ class AdMobRewardedAds implements RewardedAds {
     );
     try {
       await ad.setServerSideOptions(
-        ServerSideVerificationOptions(customData: userId),
+        ServerSideVerificationOptions(
+          customData: rewardCustomData(userId, kind),
+        ),
       );
       await ad.show(onUserEarnedReward: (_, _) => earned = true);
     } on Object catch (e) {

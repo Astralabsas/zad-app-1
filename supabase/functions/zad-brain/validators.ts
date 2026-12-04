@@ -20,6 +20,8 @@ export interface RunContext {
   heard?: string;
   /** رسالة العميل في اللفة دي بس (من غير اللي قبلها). موجودة في لفة الشات بس. */
   said?: string;
+  /** لينكات SHEIN اللي جت من قاعدة البيانات في اللفة دي (find_deals). غيرها مابيتبعتش (commissionLinks.ts). */
+  sheinLinks?: Set<string>;
   counts: Record<string, number>;
   mutationCount: number;
   insightCount: number;
@@ -441,6 +443,20 @@ export const validateDeleteTransaction: Validator = (input, snap, ctx) => {
   return { ok: true };
 };
 
+/** سحب/صرف كاش: مبلغ موجب، والفلاج (allow_duplicate/confirm_cash) مايتبعتش في نفس اللفة اللي اترفضت فيها: لازم رد العميل. */
+export const validateCashTool = (tool: "log_cash_withdrawal" | "log_cash_spend", flag: string): Validator => (input, _snap, ctx) => {
+  if ((ctx.counts[tool] ?? 0) >= 2) return { ok: false, reason: "وصلت لحد أقصى عمليتين كاش في المرة" };
+  if (typeof input.amount !== "number" || !Number.isFinite(input.amount) || input.amount <= 0) {
+    return { ok: false, reason: "المبلغ لازم يكون رقم موجب" };
+  }
+  if (input.amount > 100_000_000) return { ok: false, reason: "المبلغ ده غير منطقي" };
+  if (tool === "log_cash_spend" && !String(input.title ?? "").trim()) return { ok: false, reason: "محتاج وصف للمصروف" };
+  if (input[flag] === true && (ctx.counts[`cash_asked:${tool}`] ?? 0) >= 1) {
+    return { ok: false, reason: `اتسأل العميل في اللفة دي — استنى رده قبل ${flag}=true` };
+  }
+  return { ok: true };
+};
+
 export const validateSetMonthlyLimit: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["set_monthly_limit"] ?? 0) >= 1) return { ok: false, reason: "تعديل سقف واحد بس في المرة" };
   if (typeof input.monthly_limit !== "number" || !Number.isFinite(input.monthly_limit) || input.monthly_limit <= 0) {
@@ -858,6 +874,23 @@ export const validateShareMemory: Validator = (input, snap, ctx) => {
   return { ok: true };
 };
 
+/** E24.1b: رسالة واحدة للشريك في اللفة، والنص والمستلم موجودين (القرار الفعلي والسقف على السيرفر في execFamilyRelay). */
+export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["relay_to_partner"] ?? 0) >= 1) return { ok: false, reason: "رسالة واحدة للشريك في المرة" };
+  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  const text = str(input.text);
+  if (text.length < 1) return { ok: false, reason: "text ناقص" };
+  if (text.length > 500) return { ok: false, reason: "الرسالة أطول من ٥٠٠ حرف" };
+  return { ok: true };
+};
+
+export const validateAskPartnerPantry: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["ask_partner_pantry"] ?? 0) >= 3) return { ok: false, reason: "٣ أصناف في المرة بالكتير" };
+  if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
+  if (str(input.item).length < 1) return { ok: false, reason: "item ناقص" };
+  return { ok: true };
+};
+
 /** ملاحظة واحدة في اللفة، ولازم تكون من memory اللي العميل شايفها — مش id مهلوس. */
 export const validateDeleteMemory: Validator = (input, snap, ctx) => {
   if ((ctx.counts["delete_memory"] ?? 0) >= 1) return { ok: false, reason: "ملاحظة واحدة في المرة — اسأله عن الباقي" };
@@ -1270,6 +1303,8 @@ export const VALIDATORS: Record<string, Validator> = {
   log_transaction: validateLogTransaction,
   update_transaction: validateUpdateTransaction,
   delete_transaction: validateDeleteTransaction,
+  log_cash_withdrawal: validateCashTool("log_cash_withdrawal", "allow_duplicate"),
+  log_cash_spend: validateCashTool("log_cash_spend", "confirm_cash"),
   set_monthly_limit: validateSetMonthlyLimit,
   set_category_budget: validateSetCategoryBudget,
   add_inventory_item: validateAddInventoryItem,
@@ -1364,6 +1399,8 @@ export const VALIDATORS: Record<string, Validator> = {
   rate_recipe: validateRateRecipe,
   dismiss_insight: validateDismissInsight,
   share_memory_with_family: validateShareMemory,
+  relay_to_partner: validateRelayToPartner,
+  ask_partner_pantry: validateAskPartnerPantry,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
   delete_document: validateDeleteDocument,
@@ -1390,12 +1427,13 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "relay_to_partner", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "confirm_obligation",
   // المرحلة ٢-ب
   "log_transaction", "update_transaction", "delete_transaction", "set_monthly_limit", "set_category_budget",
+  "log_cash_withdrawal", "log_cash_spend",
   "add_inventory_item", "delete_inventory_item", "add_pharmacy_item", "update_pharmacy_item", "set_market", "log_pharmacy_dose", "delete_pharmacy_item",
   "add_shopping_item", "complete_shopping_item", "delete_shopping_item",
   "schedule_task",
@@ -1421,6 +1459,8 @@ export const MUTATING_TOOLS = [
   "share_memory_with_family",
   // ١٠.٢(د): تقدم هدف فلوس بكلام العميل.
   "add_goal_progress",
+  // م٧.٨: مدّ هدف واقف بموافقة (خلف ZAD_MEMBER_GOALS).
+  "apply_goal_adjustment",
   // مواعيد العميل (20260914004000)
   "add_appointment", "update_appointment", "delete_appointment",
   "add_place_reminder", "cancel_place_reminder",
@@ -1440,6 +1480,7 @@ export const MUTATING_TOOLS = [
  */
 export const CONFIRM_REQUIRED_TOOLS = [
   "log_transaction", "update_transaction", "delete_transaction", "set_monthly_limit",
+  // log_cash_withdrawal و log_cash_spend مش هنا (قرار المالك ٢٠٢٦-١١-٢٨): كارت تأكيد قبل سؤال «دفعتها كاش ولا كارت؟» تقيل، والباب نفسه بيرفض المشكوك فيه ويسأل مرة واحدة.
   // «دفعت النت» = مصروف بيتسجل (ZAD_PLAN ١٠.٢أ) — نفس حارس الفلوس.
   "mark_subscription_paid",
 ];
@@ -1465,6 +1506,8 @@ export const CHILD_BLOCKED_TOOLS = [
   "add_debt", "update_debt", "delete_debt",
   "add_obligation", "update_obligation", "delete_obligation",
   "update_emergency_fund_balance", "set_broke_mode",
+  // أهداف الأفراد قرار صاحبها (م٧.٨).
+  "apply_goal_adjustment",
   // كارت التسليم فيه المصروف والمستحقات — حاجة ولي الأمر.
   "handover_card",
 ];

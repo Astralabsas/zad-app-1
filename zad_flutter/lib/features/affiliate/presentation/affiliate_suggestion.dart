@@ -24,6 +24,7 @@ import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/features/affiliate/presentation/affiliate_suggestion_scene.dart';
 import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
@@ -42,7 +43,13 @@ class AffiliateSuggestionSection extends ConsumerWidget {
     if (view.recentlyPurchased.isEmpty) return const SizedBox.shrink();
     final controller = ref.read(affiliateMatchProvider.notifier);
     if (!view.consent) {
-      return _ConsentBanner(onAccept: () => controller.setConsent(given: true));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const _Scene(AffiliateSuggestionPhase.consent),
+          _ConsentBanner(onAccept: () => controller.setConsent(given: true)),
+        ],
+      );
     }
     if (view.matching) return const _LoadingSkeleton();
     final products = ref.watch(affiliateProductsProvider).value;
@@ -55,6 +62,7 @@ class AffiliateSuggestionSection extends ConsumerWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          const _Scene(AffiliateSuggestionPhase.browsing),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
@@ -112,6 +120,19 @@ class AffiliateSuggestionSection extends ConsumerWidget {
     if (view.searched) return _EmptyState(term: view.recentlyPurchased);
     return const SizedBox.shrink();
   }
+}
+
+/// Zado's line above the suggestions, inset like the cards under it.
+class _Scene extends StatelessWidget {
+  const new(this.phase);
+
+  final AffiliateSuggestionPhase phase;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    child: AffiliateSuggestionScene(phase: phase),
+  );
 }
 
 /// Kotlin's `AffiliateConsentBanner`.
@@ -423,7 +444,9 @@ class _EmptyState extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           TextButton.icon(
-            onPressed: () => unawaited(openAmazonSearch(ref, term)),
+            onPressed: () => unawaited(
+              openAmazonSearch(ref, term, sourceScreen: 'shopping_search'),
+            ),
             icon: const Icon(Icons.search, size: 18),
             label: const Text('ابحث في أمازون'),
           ),

@@ -10,6 +10,7 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/interstitial_ads.dart';
 
 class _FakeAds implements InterstitialAds {
@@ -71,28 +72,65 @@ void main() {
     await Hive.deleteFromDisk();
   });
 
-  test('every AI wait is a break, and the pacer alone decides', () async {
+  test('a break only shows when the pacer allows it', () async {
     final i = container.read(interstitialsProvider);
     now = now.add(const Duration(minutes: 3)); // past the run's first minutes
 
-    expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
     expect(ads.shown, 1);
 
-    // The next wait a minute later: too soon after the last ad.
+    // The next break a minute later: too soon after the last ad.
     now = now.add(const Duration(minutes: 1));
-    expect(await i.atBreak(InterstitialBreak.aiWait), isFalse);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isFalse);
     expect(ads.shown, 1);
 
     // Well after: shows again.
     now = now.add(const Duration(minutes: 10));
-    expect(await i.atBreak(InterstitialBreak.aiWait), isTrue);
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
     expect(ads.shown, 2);
+  });
+
+  test('no full-screen ad while a game is on screen', () async {
+    final i = container.read(interstitialsProvider);
+    now = now.add(const Duration(minutes: 3));
+    container.read(playHoldProvider).enter();
+    expect(await i.atBreak(InterstitialBreak.aiReport), isFalse);
+    container.read(playHoldProvider).leave();
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
+    expect(ads.shown, 1);
   });
 
   test('a saved scan is a break of its own', () async {
     final i = container.read(interstitialsProvider);
     now = now.add(const Duration(minutes: 3));
     expect(await i.atBreak(InterstitialBreak.scanSaved), isTrue);
+    expect(ads.shown, 1);
+  });
+
+  test('an AI report is paced like every other break', () async {
+    final i = container.read(interstitialsProvider);
+    now = now.add(const Duration(minutes: 3));
+    expect(await i.atBreak(InterstitialBreak.aiReport), isTrue);
+    now = now.add(const Duration(minutes: 1));
+    expect(await i.atBreak(InterstitialBreak.aiReport), isFalse);
+    expect(ads.shown, 1);
+  });
+
+  test('a finished shopping list is paced like every other break', () async {
+    final i = container.read(interstitialsProvider);
+    now = now.add(const Duration(minutes: 3));
+    expect(await i.atBreak(InterstitialBreak.shoppingDone), isTrue);
+    now = now.add(const Duration(minutes: 1));
+    expect(await i.atBreak(InterstitialBreak.shoppingDone), isFalse);
+    expect(ads.shown, 1);
+  });
+
+  test('a savings contribution is paced like every other break', () async {
+    final i = container.read(interstitialsProvider);
+    now = now.add(const Duration(minutes: 3));
+    expect(await i.atBreak(InterstitialBreak.savingsSaved), isTrue);
+    now = now.add(const Duration(minutes: 1));
+    expect(await i.atBreak(InterstitialBreak.savingsSaved), isFalse);
     expect(ads.shown, 1);
   });
 }

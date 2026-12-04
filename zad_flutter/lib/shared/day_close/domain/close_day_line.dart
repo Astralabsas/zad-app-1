@@ -35,8 +35,8 @@ String closeDayThanks({
   required int xp,
   required bool petAte,
 }) {
-  if (already) return 'يومك متقفل خلاص ✅';
+  if (already) return 'يومك متقفل خلاص';
   final points = xp > 0 ? ' +$xp نقطة لرفيقك' : '';
-  final dinner = petAte ? '، واتعشى 🍽️' : '';
-  return 'يومك اتقفل ✅$points$dinner';
+  final dinner = petAte ? '، واتعشى' : '';
+  return 'يومك اتقفل$points$dinner';
 }

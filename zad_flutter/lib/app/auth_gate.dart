@@ -5,8 +5,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/app/zad_shell.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
-import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/login_screen.dart';
@@ -17,8 +17,11 @@ import 'package:zad/features/onboarding/application/introduction_gate.dart';
 import 'package:zad/features/onboarding/presentation/first_steps_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
 import 'package:zad/features/onboarding/presentation/introduce_yourself_screen.dart';
+import 'package:zad/features/onboarding/presentation/splash_moment.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Shows the shell to a signed-in customer whose account has a market, the
 /// market picker to one whose account has none, «عرّفني بيك» to one whose
@@ -42,19 +45,29 @@ class ZadAuthGate extends ConsumerWidget {
     final signedIn = ref.watch(sessionControllerProvider) != null;
 
     if (!signedIn) {
-      // A phone that has never seen Zad is shown what it does before it is
-      // asked for an email address.
+      // A phone that has never seen Zad meets the launch moment once, then is
+      // shown what Zad does before it is asked for an email address.
+      if (!ref.watch(splashSeenProvider)) {
+        return SplashMoment(
+          onDone: ref.read(splashSeenProvider.notifier).markSeen,
+        );
+      }
       return ref.watch(introSeenProvider)
           ? const LoginScreen()
           : const IntroScreen();
     }
 
-    return switch (ref.watch(marketGateProvider)) {
+    // Zad learns who it is talking to before it asks where: the name comes
+    // ahead of the country, and the market picker only follows once the
+    // introduction is done.
+    final gate = ref.watch(marketGateProvider);
+    return switch (gate) {
       MarketGate.checking => const _Checking(),
-      MarketGate.missing => const MarketSelectionScreen(),
-      MarketGate.chosen || MarketGate.unknown =>
+      MarketGate.missing || MarketGate.chosen || MarketGate.unknown =>
         ref.watch(needsIntroductionProvider)
             ? const IntroduceYourselfScreen()
+            : gate == MarketGate.missing
+            ? const MarketSelectionScreen()
             : ref.watch(firstStepsDueProvider)
             ? const FirstStepsScreen()
             : const ZadShell(),
@@ -74,11 +87,7 @@ class _Checking extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const SizedBox.square(
-              dimension: 28,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            ),
-            const SizedBox(height: ZadSpacing.lg),
+            ZadArtLoading(art: ZadArt.icon(ZadIconArt.house, size: 64)),
             Text(
               context.l10n.authPreparingAccount,
               style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),

@@ -1,4 +1,5 @@
-// ZAD_PLAN ١٠.٣ د: an App Open ad only on a return after four hours away,
+// ZAD_PLAN ١٠.٣ د: an App Open ad only on a return after half an hour away,
+// four a day at most,
 // never on the first run, never for a plan without ads.
 
 import 'dart:io';
@@ -10,6 +11,7 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/app_open.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/app_open_ads.dart';
 import 'package:zad/shared/ads/data/interstitial_ads.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
@@ -50,23 +52,18 @@ AttemptsBalance _balance({required bool ads}) => AttemptsBalance(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the rule: four hours away or more', () {
+  test('the rule: half an hour away or more, four a day', () {
     final now = DateTime.parse('2026-11-13T12:00:00Z');
+    bool at(Duration away, {int shown = 0}) => AppOpenRule.qualifies(
+      leftAt: now.subtract(away),
+      now: now,
+      shownToday: shown,
+    );
     expect(AppOpenRule.qualifies(leftAt: null, now: now), isFalse);
-    expect(
-      AppOpenRule.qualifies(
-        leftAt: now.subtract(const Duration(hours: 3, minutes: 59)),
-        now: now,
-      ),
-      isFalse,
-    );
-    expect(
-      AppOpenRule.qualifies(
-        leftAt: now.subtract(const Duration(hours: 4)),
-        now: now,
-      ),
-      isTrue,
-    );
+    expect(at(const Duration(minutes: 29)), isFalse);
+    expect(at(const Duration(minutes: 30)), isTrue);
+    expect(at(const Duration(hours: 1), shown: 3), isTrue);
+    expect(at(const Duration(hours: 1), shown: 4), isFalse);
   });
 
   group('returns', () {
@@ -135,9 +132,35 @@ void main() {
       expect(ads.shown, 1);
     });
 
-    test('back after an hour: nothing', () async {
+    test('back after ten minutes: nothing', () async {
+      await box.put(
+        'ads_open_left',
+        '${now.subtract(const Duration(minutes: 10)).millisecondsSinceEpoch}',
+      );
+      final a = container().read(appOpenProvider);
+      expect(await a.onReturnForTest(), isFalse);
+      expect(ads.shown, 0);
+    });
+
+    test('four in a day, then none until the next day', () async {
+      now = DateTime(2026, 11, 13, 8);
       await leftHoursAgo(1);
       final a = container().read(appOpenProvider);
+      expect(await a.onReturnForTest(), isTrue);
+      for (var i = 0; i < 5; i++) {
+        now = now.add(const Duration(hours: 1));
+        await a.onReturnForTest();
+      }
+      expect(ads.shown, 4);
+      now = DateTime(2026, 11, 14, 8);
+      expect(await a.onReturnForTest(), isTrue);
+    });
+
+    test('a game on screen: nothing', () async {
+      await leftHoursAgo(5);
+      final c = container();
+      final a = c.read(appOpenProvider);
+      c.read(playHoldProvider).enter();
       expect(await a.onReturnForTest(), isFalse);
       expect(ads.shown, 0);
     });

@@ -29,6 +29,20 @@ enum CampaignParticles {
       .firstWhere((p) => p.name == raw, orElse: () => none);
 }
 
+/// What the shared header draws on top of the particles (`decor`).
+enum CampaignDecor {
+  /// Nothing.
+  none,
+
+  /// Snow-capped pine trees with soft lights along the header's edge: the
+  /// winter and year-end look, religion-neutral so it fits every market.
+  pines;
+
+  /// The column's value, or [none].
+  static CampaignDecor fromWire(Object? raw) =>
+      CampaignDecor.values.firstWhere((d) => d.name == raw, orElse: () => none);
+}
+
 /// How strongly the occasion is felt today (`campaignIntensity`): the peak
 /// day, the days around it, or the quiet stretch of a long season. The banner
 /// draws more particles the stronger it is.
@@ -66,6 +80,7 @@ class Campaign {
     this.badge = '',
     this.lottieUrl,
     this.particles = CampaignParticles.none,
+    this.decor = CampaignDecor.none,
     this.priority = 0,
     this.slides = const <StorySlide>[],
   });
@@ -115,6 +130,7 @@ class Campaign {
           ? lottie
           : null,
       particles: CampaignParticles.fromWire(json['particles']),
+      decor: CampaignDecor.fromWire(json['decor']),
       title: title,
       body: body,
       ctaText: ctaText,
@@ -167,6 +183,9 @@ class Campaign {
   /// The effect behind the banner.
   final CampaignParticles particles;
 
+  /// What is drawn along the header's edge.
+  final CampaignDecor decor;
+
   /// The banner's title.
   final String title;
 
@@ -178,6 +197,11 @@ class Campaign {
 
   /// What the button sends to زاد.
   final String ctaPrompt;
+
+  /// An Eid: its date is approximate until the official moon sighting, and
+  /// wherever the app shows it, it says so.
+  bool get isEid =>
+      seasonSlug == 'eid_al_fitr' || seasonSlug == 'eid_al_adha';
 
   /// Higher wins when two occasions overlap.
   final int priority;
@@ -206,6 +230,7 @@ class Campaign {
     'badge': badge,
     'lottie_badge_url': lottieUrl,
     'particles': particles.name,
+    'decor': decor.name,
     'banner_title': title,
     'banner_body': body,
     'cta_text': ctaText,

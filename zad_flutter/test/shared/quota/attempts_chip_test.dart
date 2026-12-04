@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/quota/data/attempts_remote.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 
@@ -36,7 +38,7 @@ AttemptsBalance _free({int left = 2, DateTime? next, int adLeft = 0}) =>
 
 class _Preview implements AdRewardPreviewRemote {
   @override
-  Future<AdRewardPreview?> preview() async =>
+  Future<AdRewardPreview?> preview({AdKind? kind}) async =>
       const AdRewardPreview(available: true, reward: 2);
 }
 
@@ -45,6 +47,7 @@ Widget _host(_FakeRemote remote, {bool ads = false}) => ProviderScope(
     attemptsRemoteProvider.overrideWithValue(remote),
     accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
     adsAllowedProvider.overrideWithValue(ads),
+    kidsModeActiveProvider.overrideWithValue(false),
     adRewardPreviewRemoteProvider.overrideWithValue(_Preview()),
   ],
   child: const MaterialApp(
@@ -194,7 +197,7 @@ void main() {
       expect(find.text('مجاني'), findsOneWidget);
       expect(find.text('محاولة واحدة'), findsOneWidget);
       expect(find.text('٣ محاولات'), findsOneWidget);
-      expect(find.text('اشترك من غير إعلانات'), findsOneWidget);
+      expect(find.text('اشترك بريميوم'), findsOneWidget);
 
       await tester.tap(
         find.byKey(const ValueKey<String>('attempts-subscribe')),
@@ -211,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('attempts-chip')));
     await tester.pumpAndSettle();
-    expect(find.text('شاهد إعلان وخد رسالتين'), findsOneWidget);
+    expect(find.text('الإعلان ده بيدّيك رسالتين'), findsOneWidget);
 
     await tester.pumpWidget(_host(_FakeRemote(_free())));
     await tester.pumpAndSettle();

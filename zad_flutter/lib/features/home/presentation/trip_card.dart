@@ -34,8 +34,8 @@ final tripSinceProvider = FutureProvider<DateTime?>((ref) async {
   }
 });
 
-/// The trip budget the server holds (`zad_users.travel_budget`, in the trip
-/// country's currency), or null.
+/// The trip budget the server holds (`zad_user_budget.travel_budget`, in the
+/// trip country's currency), or null.
 final tripBudgetProvider = FutureProvider<double?>((ref) async {
   await ref.watch(travelReportProvider.future);
   final client = ref.watch(supabaseClientProvider);
@@ -43,9 +43,9 @@ final tripBudgetProvider = FutureProvider<double?>((ref) async {
   if (id == null) return null;
   try {
     final row = await client
-        .from('zad_users')
+        .from('zad_user_budget')
         .select('travel_budget')
-        .eq('id', id)
+        .eq('user_id', id)
         .maybeSingle();
     final v = row?['travel_budget'];
     return v is num ? v.toDouble() : null;

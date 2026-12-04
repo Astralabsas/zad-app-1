@@ -45,10 +45,12 @@ Deno.test("every refusal code from the SQL functions reads as Arabic", () => {
 });
 
 Deno.test("remember: a resume (pause_note_id without an end day) needs only the id; a pause still needs its reason", async () => {
-  const snap = { now_local: { time_zone: "Africa/Cairo", date: "2026-11-22" } };
+  // valid_until لازم يبقى يوم جاي بالنسبة للساعة الحقيقية (validateRemember بتقرا Date.now())، فبنحسبه منها مش من تاريخ ثابت.
+  const until = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+  const snap = { now_local: { time_zone: "Africa/Cairo", date: new Date().toISOString().slice(0, 10) } };
   const ctx = { counts: {} } as never;
   assertEquals((await validateRemember({ pause_note_id: "n1" }, snap, ctx)).ok, true);
-  assertEquals((await validateRemember({ pause_note_id: "n1", valid_until: "2026-11-29", note: "قصير" }, snap, ctx)).ok, false);
-  assertEquals((await validateRemember({ pause_note_id: "n1", valid_until: "2026-11-29", note: "أحمد وقف الجيم أسبوع عشان السفر" }, snap, ctx)).ok, true);
+  assertEquals((await validateRemember({ pause_note_id: "n1", valid_until: until, note: "قصير" }, snap, ctx)).ok, false);
+  assertEquals((await validateRemember({ pause_note_id: "n1", valid_until: until, note: "أحمد وقف الجيم أسبوع عشان السفر" }, snap, ctx)).ok, true);
   assertEquals((await validateRemember({ pause_note_id: "n1", valid_until: "امبارح", note: "أحمد وقف الجيم أسبوع عشان السفر" }, snap, ctx)).ok, false);
 });

@@ -116,8 +116,8 @@ void main() {
     expect(node(MapDomainKey.pantry), findsOneWidget);
     // Empty areas are not drawn.
     expect(node(MapDomainKey.debts), findsNothing);
-    // 3 areas + 1 subscription + 1 pantry item.
-    expect(find.text('5 عنصر متصل'), findsOneWidget);
+    // The three areas drawn; what is inside them is not a node.
+    expect(find.text('3 عنصر متصل'), findsOneWidget);
     expect(find.text('علاقة محسوبة فعليًا'), findsOneWidget);
     // The stability index and the decisions today, in words.
     expect(find.text('مؤشر الثبات'), findsOneWidget);

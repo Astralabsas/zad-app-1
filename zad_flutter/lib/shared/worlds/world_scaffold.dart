@@ -10,12 +10,22 @@
 /// change it here, for all pages. The backdrop rule (a tenth of the world
 /// colour over white, down to the canvas) lives in `ZadWorldColors.tint`.
 ///
+/// In a scene he is alive: he glances about, hops and waves by himself, his
+/// eyes go to a touch on the scene, and a tap on him makes him jump. Reduced
+/// motion and `ZadIdleMotion.loops` off hold all of it still.
+///
 /// The companion is the customer's own (`companionLookProvider`: persona,
-/// stage, outfit); Zado's default look only when none is saved yet.
+/// stage, outfit); Zado's default look only when none is saved yet. On an
+/// occasion he dresses for it (the orb reads `orbOccasionProvider`) and the
+/// scene takes its atmosphere (`ZadSlots.worldSeasonLayer`).
 library;
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
+import 'package:zad/core/design/components/zad_scene.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -23,8 +33,8 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
+import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
-import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/world_links.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
@@ -59,6 +69,46 @@ class ZadWorldZado {
   final CompanionState state;
 }
 
+/// A page's add (or scan) button, for [ZadWorldScaffold.headerAction]: at the
+/// top, covering nothing. Only the companion floats (owner, 2026-12-04).
+class ZadHeaderAction extends StatelessWidget {
+  /// [secondary] is the quieter look, for a second button beside the add.
+  const new({
+    required this.tooltip,
+    required this.onPressed,
+    this.icon = const Icon(Icons.add),
+    this.secondary = false,
+    super.key,
+  });
+
+  /// What it does, for a long press and a screen reader.
+  final String tooltip;
+
+  /// The tap.
+  final VoidCallback? onPressed;
+
+  /// Defaults to a plus.
+  final Widget icon;
+
+  /// Light instead of filled.
+  final bool secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton.filled(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: icon,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        backgroundColor: secondary ? scheme.surface : scheme.primary,
+        foregroundColor: secondary ? scheme.primary : scheme.onPrimary,
+      ),
+    );
+  }
+}
+
 /// One world's page.
 class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Creates a world page. [slivers] are the body, under the scene; the
@@ -70,7 +120,6 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     required this.world,
     required this.title,
     required this.slivers,
-    this.topSlivers = const <Widget>[],
     this.scene,
     this.stage,
     this.eyebrow,
@@ -78,11 +127,16 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.zado = const ZadWorldZado(),
     this.showBack,
     this.overlay,
+    this.headerEndInset = 0,
+    this.headerAction,
     this.onRefresh,
     this.bottomInset = ZadSpacing.xl,
     this.dockHeight = 0,
     this.tone = ZadWorldTone.light,
     this.scrollKey,
+    this.onZadoTap,
+    this.zadoLine,
+    this.momentLine,
     super.key,
   }) : assert(
          (scene == null) != (stage == null),
@@ -115,14 +169,31 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// The body.
   final List<Widget> slivers;
 
-  /// Slivers above the title and the scene (Home's money card).
-  final List<Widget> topSlivers;
+  /// A tap on the companion in the scene (Home: opens the voice). When set,
+  /// the scene also enters through `ZadScene` and the companion reacts (a
+  /// wave, a blink) and may say one throttled line.
+  final VoidCallback? onZadoTap;
+
+  /// Asked on each tap of the companion: the line he says, or null (the
+  /// engine's gap, cap, kids mode and the off switch decide).
+  final String? Function()? zadoLine;
+
+  /// Asked once when the scene first shows: a line under the scene, or null.
+  final String? Function()? momentLine;
 
   /// Show the back button; null shows it when the route can pop.
   final bool? showBack;
 
   /// Floats over the scroll.
   final Widget? overlay;
+
+  /// Extra room kept free at the end of the title block, for an [overlay]
+  /// button that floats over it. The title wraps before it.
+  final double headerEndInset;
+
+  /// A button at the end of the title block. It is part of the page, so it
+  /// scrolls with it and covers nothing.
+  final Widget? headerAction;
 
   /// Pull-to-refresh.
   final Future<void> Function()? onRefresh;
@@ -136,8 +207,8 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Keeps the scroll offset when the shell rebuilds the page (a tab).
   final Key? scrollKey;
 
-  /// A strip at the bottom the scroll never enters: an [overlay] button
-  /// docked there (the thumb zone) cannot cover a row.
+  /// A strip at the bottom the scroll never enters: for an [overlay] that is
+  /// a full-width bar (a pay or add bar).
   final double dockHeight;
 
   @override
@@ -150,12 +221,22 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
     vsync: this,
     duration: const Duration(milliseconds: 6400),
   );
+  Timer? _reactTimer;
+  Timer? _lineTimer;
+  Timer? _lookBack;
+  Offset _gaze = Offset.zero;
+  bool _waving = false;
+  int _blink = 0;
+  String? _said;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final still =
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        !ZadIdleMotion.loops;
     if (still) {
+      _gaze = Offset.zero;
       _loop
         ..stop()
         ..value = 0.25;
@@ -166,8 +247,50 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
 
   @override
   void dispose() {
+    _reactTimer?.cancel();
+    _lineTimer?.cancel();
+    _lookBack?.cancel();
     _loop.dispose();
     super.dispose();
+  }
+
+  /// His eyes go to a touch on the scene, then back. [to] is from his middle,
+  /// in design-space units.
+  void _lookAt(Offset to) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    setState(() {
+      _gaze = Offset(
+        (to.dx / 90).clamp(-1.0, 1.0),
+        (to.dy / 90).clamp(-1.0, 1.0),
+      );
+    });
+    _lookBack?.cancel();
+    _lookBack = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _gaze = Offset.zero);
+    });
+  }
+
+  void _tapZado() {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final line = widget.zadoLine?.call();
+    setState(() {
+      if (!still) {
+        _waving = true;
+        _blink++;
+      }
+      _said = line;
+    });
+    _reactTimer?.cancel();
+    _reactTimer = Timer(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _waving = false);
+    });
+    _lineTimer?.cancel();
+    if (line != null) {
+      _lineTimer = Timer(const Duration(milliseconds: 3600), () {
+        if (mounted) setState(() => _said = null);
+      });
+    }
+    widget.onZadoTap?.call();
   }
 
   @override
@@ -178,7 +301,6 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
     Widget scroll = CustomScrollView(
       key: widget.scrollKey,
       slivers: <Widget>[
-        ...widget.topSlivers,
         SliverToBoxAdapter(child: _header(context, back, look)),
         ...widget.slivers,
         SliverPadding(
@@ -209,7 +331,13 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
         tone: widget.tone,
         child: Stack(
           children: <Widget>[
-            Positioned.fill(bottom: widget.dockHeight, child: scroll),
+            // A pushed page has no app bar above it: without this its back
+            // arrow and title drew under the clock and battery (emulator,
+            // 2026-12-03). A tab sits under the shell header already.
+            Positioned.fill(
+              bottom: widget.dockHeight,
+              child: SafeArea(top: back, bottom: false, child: scroll),
+            ),
             ?widget.overlay,
           ],
         ),
@@ -220,56 +348,91 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
   Widget _header(BuildContext context, bool back, CompanionLook look) {
     final l = context.l10n;
     final w = widget.world;
+    // The heavy Arabic title paints taller than its 39dp line box (its
+    // ascenders overshoot upward), and the overshoot grows with the user's
+    // text scale while a fixed gap does not: at 1.3 the top of the greeting
+    // was cut (owner's phone, 2026-12-02). The gap grows with the scale.
+    final overshoot =
+        MediaQuery.textScalerOf(context).scale(ZadType.worldTitle.fontSize!) -
+        ZadType.worldTitle.fontSize!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
             ZadSpacing.gutter,
-            ZadSpacing.md,
-            ZadSpacing.gutter,
+            ZadSpacing.lg + overshoot * 0.3,
+            ZadSpacing.gutter + widget.headerEndInset,
             0,
           ),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              if (back)
-                IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: l.worldBack,
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                  style: IconButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                    foregroundColor: widget.tone.ink,
-                  ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (back)
+                      IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        tooltip: l.worldBack,
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          foregroundColor: widget.tone.ink,
+                        ),
+                      ),
+                    if (widget.eyebrow != null)
+                      Text(
+                        widget.eyebrow!,
+                        style: ZadType.labelMedium.copyWith(
+                          color: widget.tone.accent(w.color),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    Text(
+                      widget.title,
+                      style: ZadType.worldTitle.copyWith(
+                        color: widget.tone.ink,
+                      ),
+                    ),
+                    if (widget.stateLine != null) ...<Widget>[
+                      const SizedBox(height: ZadSpacing.xs),
+                      Text(
+                        widget.stateLine!,
+                        style: ZadType.titleMedium.copyWith(
+                          color: widget.tone.accent(w.color),
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              if (widget.eyebrow != null)
-                Text(
-                  widget.eyebrow!,
-                  style: ZadType.labelMedium.copyWith(
-                    color: widget.tone.accent(w.color),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              Text(
-                widget.title,
-                style: ZadType.worldTitle.copyWith(color: widget.tone.ink),
               ),
-              if (widget.stateLine != null) ...<Widget>[
-                const SizedBox(height: ZadSpacing.xs),
-                Text(
-                  widget.stateLine!,
-                  style: ZadType.titleMedium.copyWith(
-                    color: widget.tone.accent(w.color),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+              ?widget.headerAction,
             ],
           ),
         ),
         const SizedBox(height: ZadSpacing.sm),
-        widget.stage ?? _scene(look),
+        if (widget.stage != null)
+          widget.stage!
+        else if (widget.onZadoTap != null)
+          ZadScene(
+            momentLine: widget.momentLine,
+            momentBuilder: (context, line) => Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZadSpacing.gutter,
+              ),
+              child: Text(
+                line,
+                textAlign: TextAlign.center,
+                style: ZadType.labelMedium.copyWith(color: widget.tone.ink),
+              ),
+            ),
+            child: _scene(look),
+          )
+        else
+          _scene(look),
       ],
     );
   }
@@ -286,27 +449,75 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             child: SizedBox(
               width: c.maxWidth,
               height: kWorldSceneSize.height * s,
-              child: Stack(
-                children: <Widget>[
-                  Positioned.fill(
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        painter: ScaledScene(widget.scene!(_loop), s),
+              // It only watches: the touch goes where it was going.
+              child: Listener(
+                behavior: HitTestBehavior.translucent,
+                onPointerDown: (e) => _lookAt(
+                  e.localPosition / s -
+                      Offset(z.left + z.size / 2, z.top + z.size / 2),
+                ),
+                child: Stack(
+                  // A companion that paints a hair past its box is not cut.
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          painter: ScaledScene(widget.scene!(_loop), s),
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: z.left * s,
-                    top: z.top * s,
-                    child: CompanionOrb(
-                      look: look,
-                      occasion: OrbOccasion.none,
-                      state: z.state,
-                      size: z.size * s,
-                      animated: !still,
+                    // The occasion's air: over the painting, under the
+                    // companion and his bubble, and never in a tap's way.
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: ZadSlots.worldSeasonLayer(
+                          dark: widget.tone.isDark,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      left: z.left * s,
+                      top: z.top * s,
+                      child: CompanionOrb(
+                        look: look,
+                        state: _waving ? CompanionState.celebrating : z.state,
+                        size: z.size * s,
+                        animated: !still && ZadIdleMotion.loops,
+                        lively: true,
+                        gaze: _gaze,
+                        blinkTrigger: _blink,
+                        jumpTrigger: _blink,
+                        onTap: widget.onZadoTap == null ? null : _tapZado,
+                      ),
+                    ),
+                    if (_said != null)
+                      Positioned(
+                        left: (z.left + z.size * 0.7) * s,
+                        top: (z.top - 6) * s,
+                        width: 190 * s,
+                        child: Directionality(
+                          textDirection: Directionality.of(context),
+                          child: DecoratedBox(
+                            key: const ValueKey<String>('zado-line'),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(ZadSpacing.sm),
+                              child: Text(
+                                _said!,
+                                style: ZadType.labelMedium.copyWith(
+                                  color: ZadColors.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

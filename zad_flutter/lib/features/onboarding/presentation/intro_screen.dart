@@ -8,13 +8,16 @@
 /// before anything else, the same choice as settings.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
+import 'package:zad/core/design/components/zad_lottie.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
-import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/onboarding/application/intro_controller.dart';
 import 'package:zad/features/onboarding/presentation/intro_stage.dart';
 import 'package:zad/shared/auth/application/auth_controller.dart';
@@ -107,7 +110,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                         child: ZadBrandRow(compact: true),
                       ),
                     ),
-                    const IntroLanguageToggle(compact: true),
+                    const IntroLanguageToggle(),
                     TextButton(
                       onPressed: _finish,
                       style: TextButton.styleFrom(
@@ -123,7 +126,23 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                     controller: _pages,
                     itemCount: pages.length,
                     onPageChanged: (p) => setState(() => _page = p),
-                    itemBuilder: (_, i) => IntroStage(page: i, say: says[i]),
+                    itemBuilder: (_, i) => Stack(
+                      children: <Widget>[
+                        IntroStage(page: i, say: says[i]),
+                        // Page 1 is the welcome, page 3 the assistant.
+                        if (i == 0 || i == 2)
+                          PositionedDirectional(
+                            top: 0,
+                            end: 0,
+                            child: ZadLottie(
+                              i == 0
+                                  ? 'assets/lottie/lottie_onboarding_welcome.json'
+                                  : 'assets/lottie/lottie_onboarding_ai.json',
+                              size: 96,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 Text(
@@ -205,46 +224,24 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
   }
 }
 
-/// «عربي | English» at the top of the first screen: the same choice as
-/// settings (`appLanguageProvider`), so the intro and everything after it
-/// redraw in the language picked.
-class IntroLanguageToggle extends ConsumerWidget {
-  /// Creates the toggle; [compact] is the narrower one in the top row.
-  const new({this.compact = false, super.key});
-
-  /// Narrower segments, for sharing the top row with the brand and «تخطي».
-  final bool compact;
+/// The language at the top of the first screen: the same choice as settings
+/// (`appLanguageProvider`), so the intro and everything after it redraw in the
+/// language picked.
+class IntroLanguageToggle extends StatelessWidget {
+  /// Creates the button.
+  const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final english = Localizations.localeOf(context).languageCode == 'en';
-    return SegmentedButton<AppLanguage>(
-      showSelectedIcon: false,
-      style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
-        padding: compact
-            ? const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-                EdgeInsets.symmetric(horizontal: ZadSpacing.sm),
-              )
-            : null,
-        minimumSize: WidgetStatePropertyAll<Size>(Size(compact ? 44 : 64, 44)),
+  Widget build(BuildContext context) {
+    final names = languageNames(context.l10n);
+    return TextButton.icon(
+      onPressed: () => unawaited(showLanguagePicker(context)),
+      style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+      icon: const Icon(Icons.language, size: 18),
+      label: Text(
+        names[shownLanguage(Localizations.localeOf(context))]!,
+        style: ZadType.labelLarge,
       ),
-      segments: <ButtonSegment<AppLanguage>>[
-        ButtonSegment<AppLanguage>(
-          value: AppLanguage.arabic,
-          label: Text(l.languageArabic),
-        ),
-        ButtonSegment<AppLanguage>(
-          value: AppLanguage.english,
-          label: Text(l.languageEnglish),
-        ),
-      ],
-      selected: <AppLanguage>{
-        if (english) AppLanguage.english else AppLanguage.arabic,
-      },
-      onSelectionChanged: (s) =>
-          ref.read(appLanguageProvider.notifier).choose(s.first),
     );
   }
 }

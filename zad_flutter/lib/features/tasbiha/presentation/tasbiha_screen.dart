@@ -13,25 +13,30 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_dialogs.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_dock.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_family_tabs.dart';
-import 'package:zad/features/tasbiha/presentation/tasbiha_garden_scene.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_my_garden.dart';
-import 'package:zad/shared/companion/data/game_reward_remote.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/companion/application/game_round.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
+import 'package:zad/shared/tasbiha/presentation/tasbiha_garden_scene.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -45,16 +50,6 @@ const int kWird = 33;
 /// Opens the garden.
 Future<void> showTasbihaScreen(BuildContext context) => Navigator.of(context)
     .push<void>(MaterialPageRoute<void>(builder: (_) => const TasbihaScreen()));
-
-/// Whether it is night where the account lives (18:00 to 05:00).
-bool tasbihaIsNight(DateTime now, String zone) {
-  try {
-    final h = tz.TZDateTime.from(now.toUtc(), tz.getLocation(zone)).hour;
-    return h >= 18 || h < 5;
-  } on Object {
-    return now.hour >= 18 || now.hour < 5;
-  }
-}
 
 /// The garden.
 class TasbihaScreen extends ConsumerStatefulWidget {
@@ -86,6 +81,9 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
   String? _message;
   Timer? _messageTimer;
 
+  /// The last wird that earned seeds, for «ضاعف ببذور» (null until one does).
+  GameRound? _round;
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +99,7 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
   @override
   void dispose() {
     _messageTimer?.cancel();
+    _round?.dispose();
     _bloom.dispose();
     _pulse.dispose();
     super.dispose();
@@ -142,17 +141,28 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
 
   /// A finished wird goes to the server, which grants the seeds. Whole
   /// wirds only; the remainder waits for the next one. Offline or refused,
-  /// nothing is queued and nothing is shown.
+  /// nothing is queued and nothing is shown. The same round then offers
+  /// «ضاعف ببذور» with a rewarded ad, as the games do.
   Future<void> _grantSeeds() async {
     final score = (_unreported ~/ kWird) * kWird;
     _unreported -= score;
+    final round = GameRound.seedsOnly(ref.read, kTasbihaGameId)..end(score);
     try {
-      final grant = await ref
-          .read(gameRewardRepositoryProvider)
-          .report(kTasbihaGameId, score);
-      if (!mounted || grant == null || grant.granted <= 0) return;
+      await round.claim();
+      final grant = round.grant;
+      if (!mounted || grant == null || grant.granted <= 0) {
+        round.dispose();
+        return;
+      }
+      final old = _round;
+      round.addListener(() {
+        if (mounted) setState(() {});
+      });
+      setState(() => _round = round);
+      old?.dispose();
       _say(context.l10n.tasSeedsGranted(grant.granted));
     } on Object catch (e) {
+      round.dispose();
       debugPrint('Tasbiha seeds failed: $e');
     }
   }
@@ -252,9 +262,23 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
                 ),
                 const SizedBox(height: ZadSpacing.lg),
                 if (view.isLoading && view.myTrees.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(ZadSpacing.xl),
-                    child: Center(child: CircularProgressIndicator()),
+                  ZadArtLoading(art: ZadArt.icon(ZadIconArt.tree, size: 64))
+                else if (view.failed && view.myTrees.isEmpty)
+                  ZadWorldCard(
+                    child: ZadEmptyState(
+                      icon: ZadIcons.failed,
+                      title: l.loadFailedTitle,
+                      message: l.loadFailedBody,
+                      tone: ZadEmptyTone.problem,
+                      action: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: ZadWorldColors.tasbih,
+                          minimumSize: const Size(44, 44),
+                        ),
+                        onPressed: () => unawaited(garden.load()),
+                        child: Text(l.commonRetry),
+                      ),
+                    ),
                   )
                 else
                   ..._body(context, view, garden, tree),
@@ -293,6 +317,13 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
             ),
           )
         else ...<Widget>[
+          if (_round case final round?
+              when ref.watch(adsAllowedProvider) &&
+                  (round.grant?.granted ?? 0) > 0 &&
+                  !round.doubled) ...<Widget>[
+            _DoubleOffer(round: round),
+            const SizedBox(height: ZadSpacing.md),
+          ],
           TasbihaDhikrChips(
             current: tree.treeName,
             onPick: (d) => unawaited(garden.rename(d)),
@@ -316,5 +347,42 @@ class _TasbihaScreenState extends ConsumerState<TasbihaScreen>
       1 => const <Widget>[TasbihaFamilyTab()],
       _ => const <Widget>[TasbihaChallengesTab()],
     };
+  }
+}
+
+/// «ضاعف ببذور»: the wird's seeds doubled by one rewarded ad, the same offer
+/// the games' end card makes (`GameRound.doubleSeeds`).
+class _DoubleOffer extends StatelessWidget {
+  const new({required this.round});
+
+  final GameRound round;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ZadWorldCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          OutlinedButton(
+            key: const ValueKey<String>('tasbiha-double'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: round.busy ? null : () => unawaited(round.doubleSeeds()),
+            child: Text('${l.gameDouble} · ${l.gameDoubleHint}'),
+          ),
+          if (round.adUnavailable || round.adDismissed) ...<Widget>[
+            const SizedBox(height: ZadSpacing.xs),
+            Text(
+              round.adDismissed ? l.gameAdDismissed : l.gameAdFailed,
+              key: const ValueKey<String>('tasbiha-double-note'),
+              textAlign: TextAlign.center,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.textTertiary),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

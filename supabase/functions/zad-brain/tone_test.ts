@@ -69,3 +69,11 @@ Deno.test("tone rule: one line, the reasons for the brain, and never a diagnosis
   assert(rule.includes("calm") && rule.includes("400") && rule.includes("من غير لوم"));
   assert(rule.includes("عمرك ما تقوله «إنت متوتر»"));
 });
+
+Deno.test("E28-4: illness softens, achievement celebrates, illness beats achievement", () => {
+  const base = { load: null, circumstanceMode: null, txns: [] as ToneTxn[], timeZone: TZ, now: NOW };
+  assertEquals(toneFromState({ ...base, illness: true }).mode, "gentle");
+  assertEquals(toneFromState({ ...base, achievement: "هدف الإجازة" }).mode, "proud");
+  assertEquals(toneFromState({ ...base, illness: true, achievement: "هدف الإجازة" }).mode, "gentle");
+  assertEquals(toneFromState(base).mode, "normal");
+});

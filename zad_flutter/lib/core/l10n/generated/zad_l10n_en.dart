@@ -13,6 +13,12 @@ class ZadL10nEn extends ZadL10n {
   String get appTitle => 'Zad';
 
   @override
+  String get splashSlogan => 'Smart planning for a calm home';
+
+  @override
+  String get splashPrivacy => 'Your data privacy always comes first';
+
+  @override
   String get settingsLanguageSection => 'Language';
 
   @override
@@ -27,6 +33,13 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get languageEnglishPreview =>
       'English is still being translated — many screens stay in Arabic until it is done.';
+
+  @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageTurkishPreview =>
+      'Turkish is still new — many screens stay in Arabic until it is done.';
 
   @override
   String get authTagline => 'Smart running for a calm home';
@@ -282,7 +295,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get paywallBillingNote =>
-      'Payment and monthly renewal go securely through your Google Play account, and you can cancel any time from the store.';
+      'Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.';
 
   @override
   String get paywallStayFree => 'Or stay on the free plan';
@@ -305,6 +318,20 @@ class ZadL10nEn extends ZadL10n {
   @override
   String paywallAttemptsPerMonth(int count) {
     return '$count attempts a month';
+  }
+
+  @override
+  String get paywallPeriodMonthly => 'Monthly';
+
+  @override
+  String get paywallPeriodYearly => 'Yearly';
+
+  @override
+  String get paywallAutoRenewYearly => 'Yearly, renews automatically';
+
+  @override
+  String paywallPricePerYear(String price) {
+    return '$price a year';
   }
 
   @override
@@ -545,11 +572,11 @@ class ZadL10nEn extends ZadL10n {
       'Listening to bank messages stopped — tap to fix';
 
   @override
-  String get homeBirthday => 'Happy birthday! 🎂';
+  String get homeBirthday => 'Happy birthday!';
 
   @override
   String homeBirthdayName(String who) {
-    return 'Happy birthday, $who! 🎂';
+    return 'Happy birthday, $who!';
   }
 
   @override
@@ -557,7 +584,7 @@ class ZadL10nEn extends ZadL10n {
       'Zad wishes you a lovely year full of good things and peace of mind.';
 
   @override
-  String get homeBirthdayThanks => 'Thank you, Zad 💚';
+  String get homeBirthdayThanks => 'Thank you, Zad';
 
   @override
   String get commonHide => 'Hide';
@@ -759,8 +786,8 @@ class ZadL10nEn extends ZadL10n {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Added $count items ✅',
-      one: 'Added 1 item ✅',
+      other: 'Added $count items',
+      one: 'Added 1 item',
     );
     return '$_temp0';
   }
@@ -809,7 +836,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get activationAllSet =>
-      'All set! 🎉 Try telling Zad \"spent 50 on groceries\" by voice or in the Telegram bot — it asks you to confirm and records it.';
+      'All set! Try telling Zad \"spent 50 on groceries\" by voice or in the Telegram bot — it asks you to confirm and records it.';
 
   @override
   String get commonOpen => 'Open';
@@ -873,7 +900,7 @@ class ZadL10nEn extends ZadL10n {
   String get amazonDeals => 'Deals';
 
   @override
-  String get amazonOrder => '🛒 Order it';
+  String get amazonOrder => 'Order it';
 
   @override
   String get amazonBuyChip => 'From Amazon';
@@ -898,7 +925,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String homeHello(String name) {
-    return 'Hello, $name! 👋';
+    return 'Hello, $name!';
   }
 
   @override
@@ -1057,12 +1084,12 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String recipeStagnant(String names) {
-    return 'You\'ve had $names a while and haven\'t used it 🤔';
+    return 'You\'ve had $names a while and haven\'t used it';
   }
 
   @override
   String recipeRunningOut(String names) {
-    return 'Your $names will run out soon 👀';
+    return 'Your $names will run out soon';
   }
 
   @override
@@ -1142,6 +1169,15 @@ class ZadL10nEn extends ZadL10n {
   String get chatResend => 'Didn\'t arrive — send it again';
 
   @override
+  String get chatUndo => 'Undo';
+
+  @override
+  String get chatUndone => 'Undone';
+
+  @override
+  String get chatUndoFailed => 'Couldn\'t undo it, nothing changed';
+
+  @override
   String get chatStopVoice => 'Stop the voice';
 
   @override
@@ -1200,6 +1236,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get chatThinking => 'Thinking…';
+
+  @override
+  String get chatChecking => 'Checking…';
 
   @override
   String get refillBack => 'Your attempts are back — send your message again';
@@ -1395,6 +1434,14 @@ class ZadL10nEn extends ZadL10n {
       'That\'s your voice questions — 3 every 2 hours, back on their own';
 
   @override
+  String get voiceOutOfAttempts =>
+      'You\'re out of attempts — watch an ad and I\'ll transcribe your recording without you repeating it.';
+
+  @override
+  String get voiceSheetOutOfAttempts =>
+      'You\'re out of attempts — watch an ad and I\'ll carry on';
+
+  @override
   String get voiceSheetTooShort => 'I didn\'t hear anything clear — try again';
 
   @override
@@ -1417,7 +1464,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String voiceErrorRetry(String error) {
-    return '⚠️ $error\nTap the mic and try again';
+    return '$error\nTap the mic and try again';
   }
 
   @override
@@ -1432,7 +1479,7 @@ class ZadL10nEn extends ZadL10n {
   String get voiceListening => 'Zad is listening — take your time';
 
   @override
-  String get voiceTapMic => 'Tap the mic and talk to Zad 🎙️';
+  String get voiceTapMic => 'Tap the mic and talk to Zad';
 
   @override
   String get voiceHoldToTalk => 'Press and hold to talk';
@@ -1690,30 +1737,30 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get habitTrialTitle => '🧪 Two-week trial';
+  String get habitTrialTitle => 'Two-week trial';
 
   @override
-  String get habitTrialTry => '✅ Try for two weeks';
+  String get habitTrialTry => 'Try for two weeks';
 
   @override
-  String get habitTrialNo => '🙅 No thanks';
+  String get habitTrialNo => 'No thanks';
 
   @override
-  String get habitTrialKeep => '✅ Keep it';
+  String get habitTrialKeep => 'Keep it';
 
   @override
-  String get habitTrialDrop => '❌ Drop it';
+  String get habitTrialDrop => 'Drop it';
 
   @override
   String get habitTrialStarted =>
-      'Let\'s go ✅ The trial starts today for two weeks, then I\'ll tell you how it went in numbers.';
+      'Let\'s go. The trial starts today for two weeks, then I\'ll tell you how it went in numbers.';
 
   @override
   String get habitTrialDeclined => 'OK, I won\'t suggest it again for a while.';
 
   @override
   String get habitTrialKept =>
-      'Done ✅ It\'s kept — I\'ll remember it and build on it.';
+      'Done. It\'s kept — I\'ll remember it and build on it.';
 
   @override
   String get habitTrialDropped => 'OK, dropped. Thanks for trying.';
@@ -1729,19 +1776,19 @@ class ZadL10nEn extends ZadL10n {
       'Sorry, I couldn\'t record your answer right now — try again in a bit.';
 
   @override
-  String get learningTitle => '🧠 I\'ve learned';
+  String get learningTitle => 'I\'ve learned';
 
   @override
-  String get learningRight => '✅ Right';
+  String get learningRight => 'Right';
 
   @override
-  String get learningWrong => '❌ Not right';
+  String get learningWrong => 'Not right';
 
   @override
-  String get openOfferSource => '🔗 Open the offer';
+  String get openOfferSource => 'Open the offer';
 
   @override
-  String get learningKept => 'Got it ✅ I\'ll remember that.';
+  String get learningKept => 'Got it. I\'ll remember that.';
 
   @override
   String get learningCorrected =>
@@ -2196,7 +2243,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get dealTitle => 'Deals on what you\'re missing 🏷️';
+  String get dealTitle => 'Deals on what you\'re missing';
 
   @override
   String get dealLive => 'Live search result';
@@ -2222,7 +2269,7 @@ class ZadL10nEn extends ZadL10n {
   String get dealNone => 'No specific results right now';
 
   @override
-  String get dealRefresh => 'Refresh from the web 🔄';
+  String get dealRefresh => 'Refresh from the web';
 
   @override
   String get goalTitle => 'What\'s your home\'s most important goal right now?';
@@ -2686,21 +2733,6 @@ class ZadL10nEn extends ZadL10n {
   String get introLogoLabel => 'Zad logo';
 
   @override
-  String adWatchStep(String step) {
-    return 'Watch an ad — $step of 3';
-  }
-
-  @override
-  String adThirdOpens(String attempts) {
-    return 'This ad completes three and opens $attempts';
-  }
-
-  @override
-  String adThreeForOne(String attempts, String seen) {
-    return 'Every 3 ads = $attempts — $seen of 3 watched';
-  }
-
-  @override
   String get appointmentGuardTitle => 'Before I save it:';
 
   @override
@@ -2719,27 +2751,43 @@ class ZadL10nEn extends ZadL10n {
   String get qtyLeftMost => 'Most of it left';
 
   @override
-  String get scanLineToPharmacy => 'To pharmacy 💊';
+  String get scanLineToPharmacy => 'To pharmacy';
 
   @override
   String get scanPantryWithMedicines =>
       'What you have goes up, what\'s on the shopping list comes off it, and medicines go to the pharmacy.';
 
   @override
-  String get dealsTitle => 'Deals and shops nearby';
+  String scanBankQuestion(String amount, String merchant) {
+    return 'The bank already recorded $amount at $merchant. Is this receipt the same payment?';
+  }
 
   @override
-  String get dealsTabDeals => 'Deals';
+  String get scanBankSame => 'Same payment (no second deduction)';
+
+  @override
+  String get scanBankCash => 'I paid in cash';
+
+  @override
+  String get scanBankOther => 'Something else (record both)';
+
+  @override
+  String get scanBankCashHint =>
+      'That bank record will count as a cash withdrawal, and this receipt comes out of your cash.';
+
+  @override
+  String scanDeductQuestion(String amount) {
+    return 'Deduct $amount from the balance and record the receipt, or record the items in the pantry/log only, with no deduction?';
+  }
+
+  @override
+  String get scanDeductYes => 'Stock + expense';
+
+  @override
+  String get scanDeductLinesOnly => 'Stock only';
 
   @override
   String get dealsTabNearby => 'Shops nearby';
-
-  @override
-  String get dealsEmptyTitle => 'No deals yet';
-
-  @override
-  String get dealsEmptyBody =>
-      'Zad searches store pages, delivery apps and households\' receipts every week. Anything it finds shows up here.';
 
   @override
   String get dealsFailedTitle => 'Couldn\'t load the deals';
@@ -3197,7 +3245,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeBankOffBanner =>
-      '⚠️ Bank message reading has stopped. Tap here to turn it back on so your balance and spending update by themselves.';
+      'Bank message reading has stopped. Tap here to turn it back on so your balance and spending update by themselves.';
 
   @override
   String get homeBankStalledHint =>
@@ -3205,7 +3253,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeLocationOffBanner =>
-      '📍 Your location is off. Turn it on so Zad can match supermarket deals and nearby shops and do its job properly.';
+      'Your location is off. Turn it on so Zad can match supermarket deals and nearby shops and do its job properly.';
 
   @override
   String get homeLocationLater => 'Not now';
@@ -3363,6 +3411,13 @@ class ZadL10nEn extends ZadL10n {
       'Zado messages you when it\'s hungry or thirsty, on Telegram and by notification. Turning this off doesn\'t stop the morning greeting or the deals.';
 
   @override
+  String get settingsFourthWallTitle => 'Zado\'s chatter';
+
+  @override
+  String get settingsFourthWallBody =>
+      'Zado sometimes comments on taps or on you being away. Turn it off and he stays quiet; everything else works as before.';
+
+  @override
   String get homeWidgetSubs => 'Subscriptions';
 
   @override
@@ -3424,6 +3479,9 @@ class ZadL10nEn extends ZadL10n {
   String get homeWidgetShortagesEmpty => 'Nothing missing';
 
   @override
+  String get placesOffersTitle => 'My places and offers';
+
+  @override
   String get placesTabMine => 'My places';
 
   @override
@@ -3437,7 +3495,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyHeaderTitle => 'My family';
 
   @override
-  String get shellLanguageShort => 'ع';
+  String get shellLanguageShort => 'EN';
 
   @override
   String get chefHomeTapHint =>
@@ -3553,7 +3611,7 @@ class ZadL10nEn extends ZadL10n {
       'Log 3 expenses and Zad\'s full report is ready';
 
   @override
-  String get profileLanguageSubtitle => 'Arabic or English, one tap';
+  String get profileLanguageSubtitle => 'Arabic, English or Türkçe';
 
   @override
   String get profileCompanionTitle => 'Zad companion';
@@ -3606,7 +3664,8 @@ class ZadL10nEn extends ZadL10n {
   String get tourMoneyTitle => 'My money';
 
   @override
-  String get tourMoneyBody => 'Your budget, spending and monthly commitments.';
+  String get tourMoneyBody =>
+      'Your budget, spending and monthly commitments, from this menu.';
 
   @override
   String get tourMicTitle => 'Talk to Zad';
@@ -3633,8 +3692,20 @@ class ZadL10nEn extends ZadL10n {
   String get tourMoreTitle => 'More';
 
   @override
-  String get tourMoreBody =>
-      'Family, Zad\'s brain, your account and every feature.';
+  String get tourMoreBody => 'Zad\'s brain, your account and every feature.';
+
+  @override
+  String get tourFamilyTitle => 'My family';
+
+  @override
+  String get tourFamilyBody =>
+      'Family members, shared spending and tasks in one place.';
+
+  @override
+  String get homeQuickRecipes => 'What to cook?';
+
+  @override
+  String get homeQuickOffers => 'Today\'s offers';
 
   @override
   String get tourBellTitle => 'Notifications';
@@ -3644,23 +3715,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get shoppingBasketEmpty => 'The basket is empty — add what you need';
-
-  @override
-  String adWatchFor(String reward) {
-    return 'Watch an ad for $reward';
-  }
-
-  @override
-  String get adLadderFirst =>
-      'The second ad adds a voice question, the third an image too';
-
-  @override
-  String get adLadderSecond => 'The third ad gives an image too';
-
-  @override
-  String adLadderAfter(String messages) {
-    return 'Every ad after that = $messages';
-  }
 
   @override
   String get rewardVoiceOne => 'a voice question';
@@ -3789,7 +3843,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String notifOnAmazon(String name) {
-    return '🛒 $name on Amazon';
+    return '$name on Amazon';
   }
 
   @override
@@ -3828,10 +3882,11 @@ class ZadL10nEn extends ZadL10n {
   String get shopPriorityLow => 'Low';
 
   @override
-  String get shopEmptyTitle => 'Your shopping list is empty';
+  String get shopEmptyTitle => 'Nothing missing right now';
 
   @override
-  String get shopEmptyBody => 'Zad will add what\'s running out automatically!';
+  String get shopEmptyBody =>
+      'Add what you need to the shopping list and it shows up here with its picture';
 
   @override
   String get shopFilterEmptyTitle => 'Nothing with this priority';
@@ -3961,6 +4016,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get pantrySearchEmptyBody => 'Try a different word';
+
+  @override
+  String get pantryAllOutTitle => 'What ran out is on your shopping list';
+
+  @override
+  String get pantryAllOutBody =>
+      'Tick it there when you buy it and it comes back here';
 
   @override
   String get pantryScanTooltip => 'Scan the pantry';
@@ -4221,6 +4283,24 @@ class ZadL10nEn extends ZadL10n {
   String get introHouseholdMany => '7 or more';
 
   @override
+  String get introTraitsQuestion => 'What describes your home?';
+
+  @override
+  String get introTraitsHint => 'Optional. Pick what applies, or skip it.';
+
+  @override
+  String get introTraitNewlywed => 'Newly married';
+
+  @override
+  String get introTraitStudentAbroad => 'Studying abroad';
+
+  @override
+  String get introTraitSingleParent => 'Single parent';
+
+  @override
+  String get introTraitAlone => 'Just me at home';
+
+  @override
   String get introPayDayQuestion => 'Which day of the month are you paid?';
 
   @override
@@ -4289,49 +4369,51 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get petLinesHungry =>
-      'My tummy\'s rumbling… feed me? 🍎\nSo hungry 🥺 just a little something\nSmell food? No, that\'s me being hungry 😅';
+      'My tummy\'s rumbling… feed me?\nSo hungry, just a little something\nSmell food? No, that\'s me being hungry';
 
   @override
   String get petLinesThirsty =>
-      'Thirsty… a little water? 💧\nMy mouth is dry 🥵 water me\nOne glass of water and I\'m perfect 💧';
+      'Thirsty… a little water?\nMy mouth is dry, water me\nOne glass of water and I\'m perfect';
 
   @override
   String get petLinesSleepy =>
-      'Sleepy… 😴 good night\nYaaawn 🥱 carry on tomorrow?\nMy eyes are closing on their own… 💤';
+      'Sleepy… good night\nYaaawn, carry on tomorrow?\nMy eyes are closing on their own…';
 
   @override
   String petLinesSad(String name) {
-    return 'I missed you… and you forgot my food and water 🥺\n$name is a little sad… come sit with me 💔';
+    return 'I missed you… and you forgot my food and water\n$name is a little sad… come sit with me';
   }
 
   @override
   String get petLinesHappy =>
-      'I\'m happy with you 💚\nThanks for remembering me 🥰\nYou\'re the best friend 🤗';
+      'I\'m happy with you\nThanks for remembering me\nYou\'re the best friend';
+
+  @override
+  String get petFirstMicHint =>
+      'Try saying: “add an expense of 50”\nTap here and talk to me';
 
   @override
   String get petLinesIdleLogged =>
-      'How\'s your day? ✨\nI\'m here if you need me 💚\nYou logged today — well done 👏';
+      'How\'s your day?\nI\'m here if you need me\nYou logged today — well done';
 
   @override
   String get petLinesIdleNotLogged =>
-      'Logged your spending today? 📝\nJust one expense and I\'ll be proud of you 🌱';
+      'Logged your spending today?\nJust one expense and I\'ll be proud of you';
 
   @override
-  String get petLinesFed => 'Yum yum! 😋\nThank you 🍎\nBest meal ever 🤤';
+  String get petLinesFed => 'Yum yum!\nThank you\nBest meal ever';
 
   @override
-  String get petLinesFull => 'I\'m full 🤭\nI can\'t eat any more 😅';
+  String get petLinesFull => 'I\'m full\nI can\'t eat any more';
 
   @override
-  String get petLinesWatered => 'Ahh, refreshed! 💧\nMuch better 😌';
+  String get petLinesWatered => 'Ahh, refreshed!\nMuch better';
 
   @override
-  String get petLinesNotThirsty =>
-      'I don\'t want water now 🙈\nI\'ve had enough 😄';
+  String get petLinesNotThirsty => 'I don\'t want water now\nI\'ve had enough';
 
   @override
-  String get petLinesPetted =>
-      'Hehe, that tickles 🤭\nMore! More! 🥰\nLove you 💚';
+  String get petLinesPetted => 'Hehe, that tickles\nMore! More!\nLove you';
 
   @override
   String get cookDone => 'Cooked it';
@@ -4354,7 +4436,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String cookDoneSnack(int count) {
-    return 'Took $count off the pantry ✅';
+    return 'Took $count off the pantry';
   }
 
   @override
@@ -4939,6 +5021,52 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusFixBattery => 'Remove limits';
 
   @override
+  String get zadStatusFixPaste => 'Share or paste the message here';
+
+  @override
+  String get pasteMessageTitle => 'Paste the bank message';
+
+  @override
+  String get pasteMessageBody =>
+      'Copy the bank or bill message and paste it here, or share it to Zad from your messages. Zad asks you before saving anything.';
+
+  @override
+  String get pasteMessageHint => 'Paste the message here';
+
+  @override
+  String get pasteMessageSend => 'Send to Zad';
+
+  @override
+  String get pasteMessageSent =>
+      'Zad got it — it will ask you before saving anything';
+
+  @override
+  String get pasteMessageFailed => 'It was not sent — try again';
+
+  @override
+  String get rescueBankTitle => 'Bank message reading stopped';
+
+  @override
+  String get rescueBankBody =>
+      'The phone shut Zad down in the background, so new payments are not being recorded. Turn notification access back on and remove the battery limits.';
+
+  @override
+  String get rescueLocationTitle => 'Location was switched off for Zad';
+
+  @override
+  String get rescueLocationBody =>
+      'Without location, store and area alerts do not work. Allow it again.';
+
+  @override
+  String get rescueOpenListener => 'Notification access';
+
+  @override
+  String get rescueBattery => 'Battery limits';
+
+  @override
+  String get rescueAutostart => 'Autostart';
+
+  @override
   String get gamesHubButton => 'Zado\'s games';
 
   @override
@@ -5070,6 +5198,13 @@ class ZadL10nEn extends ZadL10n {
   String get gameAdUnavailable => 'No ad available right now';
 
   @override
+  String get gameAdDismissed =>
+      'The ad was closed early. Watch it to the end to double the seeds';
+
+  @override
+  String get gameAdFailed => 'The ad didn\'t load. Try again in a moment';
+
+  @override
   String get gameAgain => 'Play again';
 
   @override
@@ -5156,6 +5291,11 @@ class ZadL10nEn extends ZadL10n {
   @override
   String sortGameTile(int value) {
     return 'Seed of level $value';
+  }
+
+  @override
+  String sortGameStage(int stage) {
+    return 'Stage $stage';
   }
 
   @override
@@ -5583,6 +5723,53 @@ class ZadL10nEn extends ZadL10n {
   String get phFieldName => 'Medicine name';
 
   @override
+  String get phCareTitle => 'Who gets the reminders?';
+
+  @override
+  String get phCareHint =>
+      'Dose and missed-dose reminders go to that person and say whose medicine it is. With no choice they stay with you.';
+
+  @override
+  String phCareFor(String person) {
+    return '$person\'s medicines';
+  }
+
+  @override
+  String get phCarePending =>
+      'Waiting for a yes — reminders stay with you until then';
+
+  @override
+  String get phCareAccepted => 'Accepted — reminders go there';
+
+  @override
+  String get phCareDeclined => 'Declined — reminders stay with you';
+
+  @override
+  String phCareRequest(String owner, String person) {
+    return '$owner asked you to look after the reminders for $person\'s medicines';
+  }
+
+  @override
+  String phCareMine(String person) {
+    return 'You look after the reminders for $person\'s medicines';
+  }
+
+  @override
+  String get phCareOwner => 'The head of the family';
+
+  @override
+  String get phCareAccept => 'Accept';
+
+  @override
+  String get phCareReject => 'I can\'t';
+
+  @override
+  String get phCareStop => 'Stop looking after it';
+
+  @override
+  String get phCareFailed => 'Not saved — check the connection and try again';
+
+  @override
   String get phFieldForWhom => 'For whom? (leave empty if it is yours)';
 
   @override
@@ -5595,9 +5782,7 @@ class ZadL10nEn extends ZadL10n {
   String get phFieldTimesOptional => 'Dose times (optional)';
 
   @override
-  String phTimesSuggested(String times) {
-    return 'No times yet — suggested: $times';
-  }
+  String get phTimesNone => 'No times, no reminders — pick the times yourself.';
 
   @override
   String get phFieldAmount => 'Amount';
@@ -6499,6 +6684,17 @@ class ZadL10nEn extends ZadL10n {
       'No privacy choices are available right now';
 
   @override
+  String get crowdSharingTitle => 'Share your prices with the crowd';
+
+  @override
+  String get crowdSharingBody =>
+      'The prices you report and items on your shopping list feed the cheapest prices and the trends. Medicine and health items never do. If you turn it off, your data drops out of the shared numbers from the next refresh. Nothing is deleted.';
+
+  @override
+  String get crowdSharingSaveFailed =>
+      'Couldn\'t save that just now. Try again when you\'re online.';
+
+  @override
   String get settingsTermsTitle => 'Terms and conditions';
 
   @override
@@ -6588,7 +6784,7 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get amazonShopEmoji => '🛍️ Shop on Amazon';
+  String get amazonShopEmoji => 'Shop on Amazon';
 
   @override
   String get homeCareTitle => 'Your subscriptions and medicines';
@@ -6982,12 +7178,6 @@ class ZadL10nEn extends ZadL10n {
       'When a coupon for your country shows up, or a shopping app sends you a discount notification, it lands here. Pull down to refresh.';
 
   @override
-  String get offersNearbyTitle => 'Nearby shop deals';
-
-  @override
-  String get offersNearbyMessage => 'This week\'s prices and shops around you';
-
-  @override
   String get offersOpenFailed => 'Could not open the offer';
 
   @override
@@ -7063,7 +7253,41 @@ class ZadL10nEn extends ZadL10n {
   String get familyJoinPasteLink => 'Have an invite link? Open the join window';
 
   @override
-  String get familyTabChat => 'Chat';
+  String get familyChatCardTitle => 'Family chat';
+
+  @override
+  String get familyChatCardEmpty => 'Start the family\'s first message';
+
+  @override
+  String get familyChatCardYou => 'You';
+
+  @override
+  String get familyChatCardMedia => 'Attachment';
+
+  @override
+  String familyChatCardTyping(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String familyChatOnlineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count online now',
+      one: '1 online now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyAddTitle => 'Add someone to the family';
+
+  @override
+  String get familyAddLabel => 'Add';
+
+  @override
+  String get familySectionsTitle => 'Family sections';
 
   @override
   String get familyTabTasks => 'Tasks';
@@ -7079,9 +7303,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get familyTabGoals => 'Goals';
-
-  @override
-  String get familyMoreTitle => 'More for the family';
 
   @override
   String get familyToolSavings => 'Savings funds';
@@ -7616,7 +7837,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get permBankWhy =>
-      'Zad reads the notifications bank and payment messages arrive in, to record purchases for you, and keeps only the ones that look like a transaction.';
+      'Zad reads bank and payment notifications to record purchases for you. Before you turn it on you will see exactly what is read and who receives it.';
 
   @override
   String get permBatteryTitle => 'Background work';
@@ -7624,6 +7845,13 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get permBatteryWhy =>
       'So notification reading and reminders are not stopped when the phone saves battery.';
+
+  @override
+  String get permLocationAlwaysTitle => 'Location all the time';
+
+  @override
+  String get permLocationAlwaysWhy =>
+      'So street alerts and the kids\' zones work while the app is closed.';
 
   @override
   String get permEnable => 'Enable';
@@ -7728,4 +7956,3197 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get notifReadsPlace => 'Place';
+
+  @override
+  String get stuckNotificationRecord => 'Record it';
+
+  @override
+  String get wsLowStock => 'Running low';
+
+  @override
+  String get wsOutOfStock => 'Out';
+
+  @override
+  String wsExpiring7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items expire this week',
+      one: '1 item expires this week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsRunsOut48h(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items run out within 48 hours',
+      one: '1 item runs out within 48 hours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+      zero: 'Under a day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsMedicines => 'Active medicines';
+
+  @override
+  String wsMissed7d(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count doses missed in the last 7 days',
+      one: '1 dose missed in the last 7 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsNextAppointment(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String wsNextDose(String name) {
+    return 'Next dose: $name';
+  }
+
+  @override
+  String get wsAvailable => 'Available';
+
+  @override
+  String wsPerDay(String amount) {
+    return '$amount a day';
+  }
+
+  @override
+  String wsDebtsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open debts',
+      one: '1 open debt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsSubsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions',
+      one: '1 subscription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsFamilyMembers => 'Family members';
+
+  @override
+  String wsMemberMissed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missed doses',
+      one: '1 missed dose',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsMemberTasks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open tasks',
+      one: '1 open task',
+      zero: 'No open tasks',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsOnlineNow => 'Online now';
+
+  @override
+  String get wsLastSeenNever => 'Not seen yet';
+
+  @override
+  String wsLastSeen(String when) {
+    return 'Last seen $when';
+  }
+
+  @override
+  String wsAgoMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsAgoHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsAgoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get wsRoleAdmin => 'Admin';
+
+  @override
+  String get wsRoleChild => 'Child';
+
+  @override
+  String get wsRoleMember => 'Member';
+
+  @override
+  String get wsNumSpent30d => 'Spent, last 30 days';
+
+  @override
+  String get wsNumAppts7d => 'Appointments this week';
+
+  @override
+  String get wsNumGoals => 'Active goals';
+
+  @override
+  String get wsNumInventory => 'Pantry items';
+
+  @override
+  String get wsMemberDetails => 'From Zad';
+
+  @override
+  String get storeTitle => 'My store';
+
+  @override
+  String get storeSubtitle =>
+      'Pick a category and browse it in your Amazon store';
+
+  @override
+  String get storeDisclosure =>
+      'Affiliate links: Zad may earn a small commission at no extra cost to you';
+
+  @override
+  String get storeOpenError =>
+      'Couldn\'t open the store right now, try again shortly';
+
+  @override
+  String get storeChipClothes => 'Clothes';
+
+  @override
+  String get storeChipHome => 'Home items';
+
+  @override
+  String get storeChipKitchen => 'Kitchen';
+
+  @override
+  String get storeChipElectronics => 'Electronics';
+
+  @override
+  String get storeChipBeauty => 'Beauty & care';
+
+  @override
+  String get storeChipKids => 'Kids';
+
+  @override
+  String get storeChipGrocery => 'Grocery';
+
+  @override
+  String storeChipLabel(String category) {
+    return 'Shop $category in your store';
+  }
+
+  @override
+  String get kidsPlayWithZado => 'Play with Zado';
+
+  @override
+  String get kidsChoreDone => 'Done';
+
+  @override
+  String get kidsSchoolToday => 'Today\'s school timetable';
+
+  @override
+  String get familyChatAttachTooBig => 'The file is over 10 MB';
+
+  @override
+  String get familyChatAttachFailed =>
+      'The attachment was not sent. Check your connection and try again.';
+
+  @override
+  String get familyChatPhoto => 'Photo';
+
+  @override
+  String get familyChatFile => 'File';
+
+  @override
+  String familyChatTypingOne(String name) {
+    return '$name is typing…';
+  }
+
+  @override
+  String familyChatTypingMany(int count) {
+    return '$count people are typing…';
+  }
+
+  @override
+  String get familyChatTickSent => 'Sent';
+
+  @override
+  String get familyChatTickDelivered => 'Delivered';
+
+  @override
+  String get familyChatTickRead => 'Read';
+
+  @override
+  String get familyChatReceiptsTitle => 'Message details';
+
+  @override
+  String get familyChatReceiptRead => 'Read by';
+
+  @override
+  String get familyChatReceiptDelivered => 'Delivered to';
+
+  @override
+  String get familyChatReceiptNobody => 'Nobody has it yet';
+
+  @override
+  String get familyChatImageFailed => 'The picture did not load';
+
+  @override
+  String get familyChatOpenFile => 'Open file';
+
+  @override
+  String get schoolTimetableTitle => 'School timetable';
+
+  @override
+  String get schoolTimetableEmpty => 'No lessons yet';
+
+  @override
+  String get schoolTimetableAdd => 'Add a lesson';
+
+  @override
+  String get schoolSubjectLabel => 'Subject';
+
+  @override
+  String get schoolRoomLabel => 'Room (optional)';
+
+  @override
+  String get schoolSlotFailed => 'The lesson was not saved, try again';
+
+  @override
+  String get schoolDayLabel => 'Day';
+
+  @override
+  String get sheinBarTitle => 'Shop on SHEIN';
+
+  @override
+  String get sheinBarSub => 'Trending now and what your home needs';
+
+  @override
+  String get sheinBarTrending => 'Trending';
+
+  @override
+  String get sheinBarNeeded => 'You need it';
+
+  @override
+  String get sheinBarOpen => 'View item';
+
+  @override
+  String get homeSeeMore => 'See more';
+
+  @override
+  String get homeSeeLess => 'Show less';
+
+  @override
+  String get homeFamilyStripTitle => 'Family right now';
+
+  @override
+  String get homeCriticalTitle => 'Critical shortages';
+
+  @override
+  String homeCriticalPantry(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pantry items are out or expired',
+      one: '1 pantry item is out or expired',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeCriticalMeds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicines are out, running out or expired',
+      one: '1 medicine is out, running out or expired',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fourthWallRepeatedPetTap1 =>
+      'Enough tickling, I am a character in an app, not a tapping game.';
+
+  @override
+  String get fourthWallRepeatedPetTap2 =>
+      'Keep tapping like that and the carrot will get upset.';
+
+  @override
+  String get fourthWallRepeatedPetTap3 =>
+      'I can feel you from behind the screen.';
+
+  @override
+  String get fourthWallLongIdle1 =>
+      'You have been quiet for a while, need anything?';
+
+  @override
+  String get fourthWallLongIdle2 =>
+      'I am right here, on the screen in front of you.';
+
+  @override
+  String get fourthWallLongIdle3 =>
+      'If you do not know where to start, tap the mic and say anything.';
+
+  @override
+  String get fourthWallPointAtAction1 =>
+      'The button you are looking for is here.';
+
+  @override
+  String get fourthWallPointAtAction2 => 'This is the right place.';
+
+  @override
+  String get fourthWallPointAtAction3 => 'Tap here and I will go on with you.';
+
+  @override
+  String get fourthWallReturnAfterAbsence1 => 'I missed you, where were you?';
+
+  @override
+  String get fourthWallReturnAfterAbsence2 =>
+      'Welcome back, home was waiting for you.';
+
+  @override
+  String get fourthWallReturnAfterAbsence3 =>
+      'You came back, and I am still here.';
+
+  @override
+  String fourthWallAwayHours1(int hours) {
+    return 'You were gone $hours hours, not that I missed you or anything.';
+  }
+
+  @override
+  String fourthWallAwayHours2(int hours) {
+    return 'You are back! $hours hours of me staring at the door.';
+  }
+
+  @override
+  String fourthWallAwayHours3(int hours) {
+    return '$hours hours? I was counting tiles.';
+  }
+
+  @override
+  String get fourthWallAwayDay1 =>
+      'A whole day without you, I thought you forgot me.';
+
+  @override
+  String get fourthWallAwayDay2 =>
+      'A full day? I was sitting here counting tiles.';
+
+  @override
+  String get fourthWallAwayDay3 =>
+      'A whole day without you, the house was very quiet.';
+
+  @override
+  String fourthWallSmallHours1(int hour) {
+    return 'It is $hour at night! What are you doing up?';
+  }
+
+  @override
+  String fourthWallSmallHours2(int hour) {
+    return 'We are both awake at $hour, our secret.';
+  }
+
+  @override
+  String fourthWallSmallHours3(int hour) {
+    return 'It is $hour and everything is quiet, need anything?';
+  }
+
+  @override
+  String get fourthWallDawn1 => 'Up early, or have you not slept yet?';
+
+  @override
+  String get fourthWallDawn2 =>
+      'Dawn has only just come up and you are here? Well done.';
+
+  @override
+  String get fourthWallDawn3 => 'An early morning, I am ready if you are.';
+
+  @override
+  String get fourthWallPeek1 =>
+      'Boo! I was hiding behind the edge of the screen.';
+
+  @override
+  String get fourthWallPeek2 => 'Looking for me? Right here.';
+
+  @override
+  String get fourthWallPeek3 =>
+      'Back from behind the screen, and you are still here.';
+
+  @override
+  String get fourthWallPetMoved1 => 'Here? Fine, the view is better from here.';
+
+  @override
+  String get fourthWallPetMoved2 => 'Moving me? Warn me first.';
+
+  @override
+  String get fourthWallPetMoved3 => 'Okay, I will sit here and watch you.';
+
+  @override
+  String get fourthWallSpendLogged1 =>
+      'I saw you log that, the numbers are straight.';
+
+  @override
+  String get fourthWallSpendLogged2 =>
+      'Logged right in front of me, well done.';
+
+  @override
+  String get fourthWallSpendLogged3 =>
+      'Every entry helps me know your home better.';
+
+  @override
+  String get fourthWallGameInvite1 => 'Fancy a quick game with me? Tap here.';
+
+  @override
+  String get fourthWallGameInvite2 =>
+      'I am free and a game is waiting, tap here.';
+
+  @override
+  String get fourthWallGameInvite3 =>
+      'I have a fun game, will you play? Tap here.';
+
+  @override
+  String fourthWallPaywall1(String name) {
+    return 'I see you looking at the prices, take your time.';
+  }
+
+  @override
+  String fourthWallPaywall2(String name) {
+    return 'I will not push you, but $name would be very happy.';
+  }
+
+  @override
+  String fourthWallPaywall3(String name) {
+    return 'Do not worry, I am with you either way.';
+  }
+
+  @override
+  String get gameNameQuest => 'Zado\'s Quest';
+
+  @override
+  String get gameBlurbQuest =>
+      'Run and jump over gaps and spikes, stomp enemies, collect seeds';
+
+  @override
+  String questTitle(String name) {
+    return '$name\'s Quest';
+  }
+
+  @override
+  String questHint(String name) {
+    return 'Touch the screen to make $name jump, keep touching to jump higher';
+  }
+
+  @override
+  String questOver(String name) {
+    return '$name ran out of hearts';
+  }
+
+  @override
+  String questLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String questLivesSemantics(int count) {
+    return 'Hearts $count';
+  }
+
+  @override
+  String get questMoveLeft => 'Slower';
+
+  @override
+  String get questMoveRight => 'Faster';
+
+  @override
+  String get petPlayButton => 'Play with it';
+
+  @override
+  String petPlayedLine(int score) {
+    return 'We played and I caught $score!';
+  }
+
+  @override
+  String ballGameTitle(String name) {
+    return 'Play with $name';
+  }
+
+  @override
+  String get ballGameHint => 'Catch the ball before it gets away!';
+
+  @override
+  String ballGameClock(int n) {
+    return '$n s';
+  }
+
+  @override
+  String ballVerdict0(String name) {
+    return '$name is waiting to play again';
+  }
+
+  @override
+  String ballVerdict1(String name) {
+    return 'Nice! $name is happy';
+  }
+
+  @override
+  String ballVerdict2(String name) {
+    return 'Bravo! $name is over the moon';
+  }
+
+  @override
+  String ballVerdict3(String name) {
+    return 'Legend! $name can\'t believe it';
+  }
+
+  @override
+  String get savingsSceneWaiting => 'Gathering your funds, one moment…';
+
+  @override
+  String get savingsSceneEmpty =>
+      'No fund yet. Open the first one and I will count with you.';
+
+  @override
+  String savingsSceneProgress(int done, int total) {
+    return '$done of $total funds complete, keep going.';
+  }
+
+  @override
+  String get savingsSceneAllDone =>
+      'Every fund is complete. Well done, all of you!';
+
+  @override
+  String get aiSceneWaiting =>
+      'Reading your transactions and writing the report, one moment…';
+
+  @override
+  String aiSceneEmpty(int count) {
+    return '$count of 3 expenses logged. Keep going and I will analyse them with you.';
+  }
+
+  @override
+  String get aiSceneResult => 'The report is ready. Here is what I found.';
+
+  @override
+  String get nearbySceneWaiting => 'Looking around you, one moment…';
+
+  @override
+  String get nearbySceneEmpty =>
+      'Nothing near you right now. Set your location and I will look.';
+
+  @override
+  String nearbySceneResult(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found $count shops near you.',
+      one: 'Found 1 shop near you.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanSceneWaiting => 'Reading your receipt, one moment…';
+
+  @override
+  String get scanSceneEmpty =>
+      'I can\'t make the paper out. Photograph it again and I\'m with you.';
+
+  @override
+  String get scanSceneResult =>
+      'Read it. Check the amount and category, I\'m right here.';
+
+  @override
+  String get supportSceneWaiting => 'Ask me anything about Zad, I\'m with you.';
+
+  @override
+  String get supportSceneChatting =>
+      'Keep going with me. If we get nowhere, talk to the support team.';
+
+  @override
+  String get supportSceneTicketSent =>
+      'Your message reached the support team. They will reply by email.';
+
+  @override
+  String get marketScenePicking =>
+      'Pick your country and I\'ll set the dialect and currency.';
+
+  @override
+  String get marketScenePicked => 'Done. Tap continue and I\'m with you.';
+
+  @override
+  String get bankSceneNotGranted =>
+      'Let me read your bank notifications and I\'ll log your spending.';
+
+  @override
+  String get bankSceneSilent =>
+      'Access is on but nothing reached me. Try turning it off and on.';
+
+  @override
+  String get bankSceneStalled =>
+      'I stopped seeing bank messages. Switch the access off and on again.';
+
+  @override
+  String get bankSceneFlowing =>
+      'Bank messages are coming in and I\'m logging them with you.';
+
+  @override
+  String get bankSceneGuideStep =>
+      'One step at a time, I\'m with you. You only turn this on once.';
+
+  @override
+  String get budgetSuggestionSceneIdle =>
+      'I worked out a budget closer to what you really spend. Want to apply it?';
+
+  @override
+  String get budgetSuggestionSceneApplied => 'Applied. Your budget is updated.';
+
+  @override
+  String get budgetSuggestionSceneDismissed => 'Okay, we left it as it is.';
+
+  @override
+  String get affiliateSuggestionSceneConsent =>
+      'I can suggest alternatives for what you ran out of. Your call.';
+
+  @override
+  String get affiliateSuggestionSceneBrowsing =>
+      'These are alternatives for what you finished. Pick what suits you.';
+
+  @override
+  String get chefSceneToss => 'Hup! Flipped it in the air';
+
+  @override
+  String get chefSceneTaste => 'Mmm... needs a pinch of salt';
+
+  @override
+  String get chefScenePot => 'The pot is bubbling... smells amazing';
+
+  @override
+  String get chefSceneZadoLabel => 'Zado the chef';
+
+  @override
+  String get chefScenePotLabel => 'The chef\'s pot';
+
+  @override
+  String get chefCookStart => 'Cook along with Zado';
+
+  @override
+  String get chefCookNext => 'Next';
+
+  @override
+  String get chefCookBack => 'Back';
+
+  @override
+  String get chefCookFinish => 'We\'re done cooking';
+
+  @override
+  String get chefCookExit => 'Leave cooking';
+
+  @override
+  String get chefCookIngredients => 'Get the ingredients ready';
+
+  @override
+  String get chefCookTimerStart => 'Start timer';
+
+  @override
+  String get chefCookTimerStop => 'Stop timer';
+
+  @override
+  String get chefCookTimerDone => 'Time is up';
+
+  @override
+  String chefCookTimerLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String chefCookPotLabel(int n, int total) {
+    return 'Pot: $n of $total ingredients in';
+  }
+
+  @override
+  String get chefCookStarsLabel => 'Three stars for the cook';
+
+  @override
+  String chefCookStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get chefPicksTitle => 'Chef\'s picks';
+
+  @override
+  String get chefPicksSub => 'From your pantry, your taste and today\'s trends';
+
+  @override
+  String chefPicksFamily(int n) {
+    return 'Sized for a household of $n';
+  }
+
+  @override
+  String chefPickExpiring(String items) {
+    return '$items will spoil soon, use it up';
+  }
+
+  @override
+  String chefPickPantry(String items) {
+    return 'You have $items';
+  }
+
+  @override
+  String get chefPickTrend => 'Trending today';
+
+  @override
+  String chefPickTrendItem(String item) {
+    return 'Everyone is buying $item today';
+  }
+
+  @override
+  String get chefPickLiked => 'You liked it before';
+
+  @override
+  String get chefPickDefault => 'The chef\'s pick today';
+
+  @override
+  String chefPickMissing(String items) {
+    return 'Missing: $items';
+  }
+
+  @override
+  String chefChipAdd(String name) {
+    return 'Add $name to the shopping list';
+  }
+
+  @override
+  String chefChipAdded(String name) {
+    return '$name is on the list';
+  }
+
+  @override
+  String get chefSecretLocked => 'Tap to open the chef\'s secret';
+
+  @override
+  String get chefSecretOpened => 'The chef\'s secret is open';
+
+  @override
+  String get chefStuckButton => 'Stuck on something?';
+
+  @override
+  String get chefStuckField => 'Ask about this step';
+
+  @override
+  String get chefStuckSend => 'Ask Zado';
+
+  @override
+  String get chefStuckCancel => 'Cancel';
+
+  @override
+  String get chefStuckClose => 'Close';
+
+  @override
+  String get chefStuckRetry => 'Try again';
+
+  @override
+  String get chefStuckFailed => 'Zado could not answer this time. Try again.';
+
+  @override
+  String get chefStuckBusy =>
+      'Zado is still answering another question. Wait a moment.';
+
+  @override
+  String get chefStuckLocked =>
+      'You reached today\'s question limit. We continue tomorrow.';
+
+  @override
+  String get chefStuckWait1 => 'Zado is stirring the pot and thinking…';
+
+  @override
+  String get chefStuckWait2 => 'Looking through the chef\'s notebook…';
+
+  @override
+  String get chefStuckWait3 =>
+      'A moment, the answer is coming. Keep an eye on the pot.';
+
+  @override
+  String get chefStuckWait4 => 'Tasting and adjusting the salt…';
+
+  @override
+  String get chefStuckSaid => 'Zado says';
+
+  @override
+  String get tasbihaHomeNudge => 'No tasbih yet today, let us say one together';
+
+  @override
+  String get shopTitle => 'Buy what you\'re missing';
+
+  @override
+  String get shopSub => 'From Amazon and shops near you, in one tap';
+
+  @override
+  String get shopOrder => 'Order it';
+
+  @override
+  String get shopNearbyTitle => 'Near you';
+
+  @override
+  String get shopKindMarket => 'Market';
+
+  @override
+  String get shopKindPharmacy => 'Pharmacy';
+
+  @override
+  String get parentReportTitle => 'Weekly report';
+
+  @override
+  String get parentReportSubtitle =>
+      'A summary for each child, not each purchase.';
+
+  @override
+  String get parentReportSceneWaiting => 'Fetching the weekly reports…';
+
+  @override
+  String get parentReportSceneEmpty => 'No report yet. One arrives every week.';
+
+  @override
+  String get parentReportSceneReady => 'The weekly reports are in.';
+
+  @override
+  String get parentReportChildFallback => 'Child';
+
+  @override
+  String parentReportSpent(String amount) {
+    return 'Spent $amount';
+  }
+
+  @override
+  String parentReportTxCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count purchases',
+      one: '1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String parentReportTopCategory(String name) {
+    return 'Top category: $name';
+  }
+
+  @override
+  String parentReportDeltaUp(String pct) {
+    return '$pct% more than last week';
+  }
+
+  @override
+  String parentReportDeltaDown(String pct) {
+    return '$pct% less than last week';
+  }
+
+  @override
+  String get parentReportDeltaFlat => 'Same as last week';
+
+  @override
+  String get parentReportDeltaNone => 'No earlier week to compare with';
+
+  @override
+  String parentReportLimitExceeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Went over the daily limit on $count days',
+      one: 'Went over the daily limit on 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String parentReportWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get parentReportEarlier => 'Earlier weeks';
+
+  @override
+  String get txHeroExpense => 'Say what you spent and the balance follows';
+
+  @override
+  String get txHeroIncome => 'New income? Log it and the balance grows';
+
+  @override
+  String get txHeroEdit => 'Fix whatever needs fixing';
+
+  @override
+  String get groceryHeroLine => 'Pick what you bought to stock the pantry';
+
+  @override
+  String get proposalsHeroLine => 'Nothing counts until you decide';
+
+  @override
+  String get proposalsLoading => 'Checking for requests';
+
+  @override
+  String get proposalsLoadingHint => 'One moment.';
+
+  @override
+  String get oblHeroLine => 'Add it once and Zad keeps its date in view';
+
+  @override
+  String get familyLoading => 'Loading your family\'s data…';
+
+  @override
+  String get morningDigestTitle => 'Morning digest';
+
+  @override
+  String get morningDigestToday => 'Today';
+
+  @override
+  String get morningDigestYesterday => 'Yesterday';
+
+  @override
+  String get adOrPremiumSubscribe => 'Go Premium';
+
+  @override
+  String get familyLoungeTitle => 'Family living room';
+
+  @override
+  String get familyLoungeInventory => 'Pantry items';
+
+  @override
+  String get familyLoungeMedicines => 'Medicines you can see';
+
+  @override
+  String get familyLoungeChores => 'Open chores';
+
+  @override
+  String get familyLoungeAdults => 'Adults at home';
+
+  @override
+  String get familyLoungeBudget => 'Family budget total';
+
+  @override
+  String get memberScoreLabel => 'Done';
+
+  @override
+  String get memberTasksLabel => 'Chores';
+
+  @override
+  String get memberTreesLabel => 'Trees';
+
+  @override
+  String get memberRoleAdmin => 'Family admin';
+
+  @override
+  String get memberRoleChild => 'Child';
+
+  @override
+  String get memberRoleMember => 'Member';
+
+  @override
+  String get familyReportTile => 'Family report';
+
+  @override
+  String get familyAddWho => 'Who are you adding?';
+
+  @override
+  String get familyAddKindDad => 'Dad';
+
+  @override
+  String get familyAddKindMom => 'Mom';
+
+  @override
+  String get familyAddKindSon => 'Son';
+
+  @override
+  String get familyAddKindDaughter => 'Daughter';
+
+  @override
+  String get familyAddKindElder => 'Grandparent';
+
+  @override
+  String get choreAssignMinor => 'A minor can\'t hand out chores.';
+
+  @override
+  String get choreAssignNotAllowed =>
+      'Only a family admin or whoever invited the member can assign a chore.';
+
+  @override
+  String get choreAssignInvalidTitle =>
+      'Write the chore\'s name (up to 120 characters).';
+
+  @override
+  String get choreAssignFailed => 'The chore wasn\'t assigned. Try again.';
+
+  @override
+  String choreAssignMessage(String assigner, String assignee, String title) {
+    return '$assigner asked $assignee to do: $title';
+  }
+
+  @override
+  String get choreRespondNotYours => 'This chore is someone else\'s.';
+
+  @override
+  String get choreRespondNotPending => 'This chore was already answered.';
+
+  @override
+  String get choreRespondFailed => 'Couldn\'t save your answer. Try again.';
+
+  @override
+  String get choreSuggestFailed => 'Couldn\'t get Zad\'s suggestion right now.';
+
+  @override
+  String get memberTraitsNotAllowed =>
+      'Only the admin or the member\'s inviter can edit this.';
+
+  @override
+  String get memberTraitsFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get memberTraitsSaved => 'Member details saved.';
+
+  @override
+  String choreCardAssignee(String name) {
+    return 'Assigned to: $name';
+  }
+
+  @override
+  String choreCardMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get choreStatusPending => 'Waiting for an answer';
+
+  @override
+  String get choreStatusAccepted => 'Accepted';
+
+  @override
+  String get choreStatusRejected => 'Declined';
+
+  @override
+  String get choreStatusDone => 'Done';
+
+  @override
+  String get choreCardGone => 'This chore was cancelled.';
+
+  @override
+  String choreCardReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get choreAccept => 'Accept';
+
+  @override
+  String get choreReject => 'Decline';
+
+  @override
+  String get choreRejectReasonLabel => 'Reason (optional)';
+
+  @override
+  String get choreRejectConfirm => 'Decline the chore';
+
+  @override
+  String get choreUndoAssign => 'Take the assignment back';
+
+  @override
+  String memberAssignAction(String name) {
+    return 'Give $name a chore';
+  }
+
+  @override
+  String get memberAssignSheetTitle => 'Assign a chore';
+
+  @override
+  String get memberAssignTitleLabel => 'Chore name';
+
+  @override
+  String get memberAssignSuggest => 'Zad suggests';
+
+  @override
+  String get memberAssignSuggestHint =>
+      'Zad ranks members by load and taste; you decide.';
+
+  @override
+  String get memberAssignNoMembers => 'No members to rank.';
+
+  @override
+  String get memberAssignWho => 'Assigned to';
+
+  @override
+  String get memberAssignSend => 'Assign';
+
+  @override
+  String get memberAssignTitleFirst => 'Write the chore\'s name first.';
+
+  @override
+  String get memberTraitsAction => 'Member details';
+
+  @override
+  String get memberTraitsKindLabel => 'Relation';
+
+  @override
+  String get memberTraitsBirthYear => 'Birth year (optional)';
+
+  @override
+  String get memberTraitsSave => 'Save';
+
+  @override
+  String get memberKindNone => 'Not set';
+
+  @override
+  String get memberKindParent => 'Parent';
+
+  @override
+  String get memberKindSpouse => 'Spouse';
+
+  @override
+  String get memberKindChild => 'Child';
+
+  @override
+  String get memberKindElder => 'Grandparent';
+
+  @override
+  String get memberKindRelative => 'Relative';
+
+  @override
+  String get memberKindOther => 'Other';
+
+  @override
+  String get choreUndoAnswered =>
+      'This assignment was answered or is done, so it can\'t be taken back.';
+
+  @override
+  String get choreUndoFailed =>
+      'Couldn\'t take the assignment back. Try again.';
+
+  @override
+  String get profileTabTasks => 'Tasks';
+
+  @override
+  String get profileTabTrees => 'Trees';
+
+  @override
+  String get profileTabAbout => 'About';
+
+  @override
+  String profileDoneTitle(String count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String profileUpcomingTitle(String count) {
+    return 'Upcoming ($count)';
+  }
+
+  @override
+  String get profileDoneEmpty => 'Nothing done yet.';
+
+  @override
+  String get profileUpcomingEmpty => 'Nothing coming up.';
+
+  @override
+  String get profileTreesEmpty =>
+      'No tasbiha tree yet. The first tasbiha plants one.';
+
+  @override
+  String profileResponsibleBy(String name) {
+    return 'Looked after by $name';
+  }
+
+  @override
+  String profileAge(String age) {
+    return '$age years old';
+  }
+
+  @override
+  String get profileScoreHint =>
+      'Score = tasks and commitments, an adult\'s savings goal, and tasbiha. Never compared by money.';
+
+  @override
+  String get profileScoreNone =>
+      'Nothing to count yet. The first task starts the score.';
+
+  @override
+  String profileReward(String amount) {
+    return 'Reward: $amount';
+  }
+
+  @override
+  String get profileSpendLimit => 'Spending limit';
+
+  @override
+  String get profileEdit => 'Edit';
+
+  @override
+  String get profileDaily => 'Daily';
+
+  @override
+  String get profileWeekly => 'Weekly';
+
+  @override
+  String get profileRoleTitle => 'Role in the family';
+
+  @override
+  String get profileRemove => 'Remove from the family';
+
+  @override
+  String profileRemoveAsk(String name) {
+    return 'Remove $name from the family?';
+  }
+
+  @override
+  String get profileRemoveYes => 'Remove';
+
+  @override
+  String get profileReportAction => 'Family report PDF';
+
+  @override
+  String get profileRetry => 'Try again';
+
+  @override
+  String get familyAddBirthYear => 'Birth year (optional)';
+
+  @override
+  String get familyAddResponsible =>
+      'When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.';
+
+  @override
+  String get familyAddChildNote =>
+      'Children join with no money items, and you do the following.';
+
+  @override
+  String profilePercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get familyAddBirthYearBad =>
+      'That year is not valid. Use four digits like 2012.';
+
+  @override
+  String get undoChoreAnswered =>
+      'This chore was already answered or finished, so it cannot be taken back.';
+
+  @override
+  String get undoChoreFinal =>
+      'Accepting or declining a chore is final, so it cannot be taken back.';
+
+  @override
+  String get familyAddPrepareFailed =>
+      'The invite went out, but the kind and year were not saved. You can add them from the profile after they join.';
+
+  @override
+  String get brainWeekTitle => 'What I learned this week';
+
+  @override
+  String get brainWeekSubtitle =>
+      'What Zad found out about you in the last 7 days. Anything wrong, take it back.';
+
+  @override
+  String get brainWeekEmptyTitle => 'Nothing new learned yet';
+
+  @override
+  String get brainWeekEmptyBody =>
+      'Whenever you talk to Zad or tell it about your home, what it understood shows up here.';
+
+  @override
+  String get brainDecisionsTitle => 'Decisions you can undo';
+
+  @override
+  String get brainDecisionsSubtitle =>
+      'What Zad recorded or changed in the last 7 days. Undoing puts it back as it was.';
+
+  @override
+  String get brainDecisionsEmptyTitle => 'No decisions this week';
+
+  @override
+  String get brainDecisionsEmptyBody =>
+      'Anything Zad records or changes for you shows up here, and you can undo it.';
+
+  @override
+  String get brainWeekFailedTitle => 'Couldn\'t load Zad\'s week';
+
+  @override
+  String get brainWeekFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get brainWeekRetry => 'Try again';
+
+  @override
+  String get brainWeekUndo => 'Undo';
+
+  @override
+  String get brainWeekUndone => 'Undone';
+
+  @override
+  String get brainWeekNotUndoable => 'Can\'t be undone';
+
+  @override
+  String brainWeekUndoConfirmTitle(String label) {
+    return 'Undo \"$label\"?';
+  }
+
+  @override
+  String get brainWeekUndoConfirmBody =>
+      'Zad will put it back as it was before the change. You won\'t be able to undo the undo.';
+
+  @override
+  String get brainWeekUndoKeep => 'Wait';
+
+  @override
+  String brainWeekUndoDone(String label) {
+    return 'Undid \"$label\"';
+  }
+
+  @override
+  String brainWeekShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get brainWeekShowLess => 'Show less';
+
+  @override
+  String get brainLabCardTitle => 'Zad\'s lab';
+
+  @override
+  String get brainLabCardBody =>
+      'Try before you decide: can your home afford it? What is the cheapest basket? Who does what?';
+
+  @override
+  String get brainLabEyebrow => 'Experiments on your real data';
+
+  @override
+  String get brainLabState => 'Calculations only, nothing changes';
+
+  @override
+  String get brainLabNotAllowedTitle => 'The lab is for adults';
+
+  @override
+  String get brainLabNotAllowedBody =>
+      'These numbers belong to the adults of the home.';
+
+  @override
+  String get brainLabFailedTitle => 'Couldn\'t calculate';
+
+  @override
+  String get brainLabFailedBody =>
+      'Check your connection and try again shortly.';
+
+  @override
+  String get brainLabResTitle => 'Can your home afford it?';
+
+  @override
+  String get brainLabResBody =>
+      'Enter an amount you will pay once or every month, and Zad works it out over 6 months from your home\'s real history.';
+
+  @override
+  String get brainLabResOneTime => 'One-time amount';
+
+  @override
+  String get brainLabResMonthly => 'Monthly amount';
+
+  @override
+  String get brainLabResRun => 'Calculate';
+
+  @override
+  String get brainLabResNeedAmount => 'Enter an amount first';
+
+  @override
+  String get brainLabResNoHistoryTitle => 'Not enough activity yet';
+
+  @override
+  String get brainLabResNoHistoryBody =>
+      'Record some income and spending first, and Zad will calculate it.';
+
+  @override
+  String get brainLabVerdictAffordable => 'You can afford it comfortably';
+
+  @override
+  String get brainLabVerdictTight =>
+      'It will be tight, but you will not go under';
+
+  @override
+  String get brainLabVerdictNot =>
+      'You can\'t afford it: the balance goes below zero';
+
+  @override
+  String brainLabResFirstNegative(String month) {
+    return 'The balance first goes below zero in $month';
+  }
+
+  @override
+  String brainLabResLowest(String amount, String month) {
+    return 'Lowest balance: $amount in $month';
+  }
+
+  @override
+  String brainLabResPayback(int months) {
+    return 'The monthly surplus pays it back in $months months';
+  }
+
+  @override
+  String brainLabResDailyCut(String amount) {
+    return 'You would need to save $amount a day to break even';
+  }
+
+  @override
+  String get brainLabResLowHistory =>
+      'Under two months of history, so this is approximate';
+
+  @override
+  String get brainLabResFits => 'This cycle: absorbed without you noticing';
+
+  @override
+  String get brainLabResNoticeable => 'This cycle: you will feel it a little';
+
+  @override
+  String get brainLabResHeavy => 'This cycle: heavy on what is left';
+
+  @override
+  String get brainLabResOver => 'This cycle: more than what is available';
+
+  @override
+  String get brainLabBasketTitle => 'Cheapest basket';
+
+  @override
+  String get brainLabBasketBody =>
+      'Zad splits your shopping list across the stores for the lowest total from prices people reported.';
+
+  @override
+  String get brainLabBasketRun => 'Calculate from my list';
+
+  @override
+  String get brainLabBasketEmptyTitle => 'Your shopping list is empty';
+
+  @override
+  String get brainLabBasketEmptyBody => 'Add things to the list and come back.';
+
+  @override
+  String get brainLabBasketNoPricesTitle => 'Not enough trusted prices';
+
+  @override
+  String get brainLabBasketNoPricesBody =>
+      'Zad only quotes a price once at least three homes reported it.';
+
+  @override
+  String brainLabBasketTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String brainLabBasketLine(String item, int qty, String amount) {
+    return '$item x $qty: $amount';
+  }
+
+  @override
+  String brainLabBasketUnavailable(String items) {
+    return 'No trusted price for $items';
+  }
+
+  @override
+  String get brainLabBasketThin =>
+      'Few prices are available, so the comparison is approximate';
+
+  @override
+  String get brainLabChoreTitle => 'Who does what';
+
+  @override
+  String get brainLabChoreBody =>
+      'Zad proposes how to share the open chores by each person\'s time and taste. You decide.';
+
+  @override
+  String get brainLabChoreRun => 'Propose a split';
+
+  @override
+  String get brainLabChoreApply => 'Apply the split';
+
+  @override
+  String get brainLabChoreApplied =>
+      'Applied. If you change your mind, find it under \"Decisions you can undo\" above.';
+
+  @override
+  String get brainLabChoreNoFamily =>
+      'The split is for a family. Add members from My family first.';
+
+  @override
+  String get agentToolFamilyChorePlanApply => 'Family chore split';
+
+  @override
+  String get balanceCardOwnLabel => 'Your balance now';
+
+  @override
+  String balanceCardFreeLine(String free, String currency) {
+    return 'Free to spend $free $currency';
+  }
+
+  @override
+  String monthlyLimitSpentCounted(String amount) {
+    return 'Spent, counted in the balance · $amount';
+  }
+
+  @override
+  String get monthlyLimitCycleTransactions => 'This cycle\'s transactions';
+
+  @override
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  ) {
+    return 'Your balance $balance $currency, free to spend $free $currency, $days days left';
+  }
+
+  @override
+  String get stockSignalsCardTitle => 'Your home in numbers';
+
+  @override
+  String get trackRecordCardTitle => 'Zad\'s record';
+
+  @override
+  String get trackRecordCardBody =>
+      'How accurate its memory is, what followed its messages, and what is trending.';
+
+  @override
+  String get trackRecordEyebrow => 'In numbers';
+
+  @override
+  String get trackRecordTitle => 'Zad\'s record';
+
+  @override
+  String get trackRecordState => 'Counted from what actually happened';
+
+  @override
+  String get trackAccuracyTitle => 'Memory accuracy (last 90 days)';
+
+  @override
+  String get trackAccuracyNone =>
+      'Zad has not asked you to check anything it remembers yet.';
+
+  @override
+  String trackAccuracyFew(int answered, int asked) {
+    return 'You answered $answered of $asked questions. Too few for a percentage.';
+  }
+
+  @override
+  String trackAccuracyScore(int pct, int yes, int answered) {
+    return '$pct% right ($yes of $answered answers)';
+  }
+
+  @override
+  String get trackOutcomesTitle =>
+      'What followed Zad\'s messages (last 60 days)';
+
+  @override
+  String get trackOutcomesNone => 'No message has a counted outcome yet.';
+
+  @override
+  String trackOutcomeCounts(int sent, int replied, int acted, int dismissed) {
+    return 'Sent $sent · replied within a day $replied · acted on $acted · dismissed $dismissed';
+  }
+
+  @override
+  String trackKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'bill_reminder': 'Bill reminder',
+      'car_reminder': 'Car reminder',
+      'goal_review': 'Goal review',
+      'habit_budget': 'Habit budget',
+      'habit_trial': 'Habit trial',
+      'habit_trial_result': 'Habit trial result',
+      'home_weekly_digest': 'Weekly summary',
+      'listener_gap_alert': 'Bank notifications stopped',
+      'med_followup': 'Medicine follow-up',
+      'memory_check': 'Memory check',
+      'pet_call': 'Companion call',
+      'predicted_shortage': 'Running out soon',
+      'restock_link': 'Restock link',
+      'spend_forecast': 'Spending forecast',
+      'spending_ahead': 'Spending ahead of the month',
+      'warranty_reminder': 'Warranty reminder',
+      'other': 'Other messages',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trackTrendsTitle => 'Trending in your country';
+
+  @override
+  String get trackTrendsNone => 'No verified trending videos right now.';
+
+  @override
+  String trackTrendSource(String platform) {
+    return 'A video on $platform';
+  }
+
+  @override
+  String get trackTrendOpenFailed => 'Could not open the link.';
+
+  @override
+  String get trackLoadFailed => 'Could not load this from the server.';
+
+  @override
+  String get stockSignalsCardBody =>
+      'Pantry, medicine, prices and bills, each number with its source.';
+
+  @override
+  String get stockSignalsEyebrow =>
+      'Numbers from the server, with their source';
+
+  @override
+  String get stockSignalsState =>
+      'Calculations only. Nothing changes unless you tap it';
+
+  @override
+  String get stockSignalsNotAllowedTitle => 'These numbers are for adults';
+
+  @override
+  String get stockSignalsNotAllowedBody =>
+      'These are the pantry and money numbers of the adults in the home.';
+
+  @override
+  String get stockSignalsFailedTitle => 'The numbers did not come';
+
+  @override
+  String get stockSignalsFailedBody =>
+      'Check your connection and try again shortly.';
+
+  @override
+  String get stockSignalsRetry => 'Try again';
+
+  @override
+  String get stockSignalsChannelFailed =>
+      'This section could not be read, which is not the same as nothing to show. Try again shortly.';
+
+  @override
+  String get stockSignalsSugTitle => 'Today\'s suggestions';
+
+  @override
+  String stockSignalsSugBody(int count) {
+    return 'Zad shows at most $count suggestions a day so it does not nag. Medicine that ran out always shows.';
+  }
+
+  @override
+  String get stockSignalsSugEmpty =>
+      'No suggestion today: nothing is running short.';
+
+  @override
+  String stockSignalsSugHeld(int count) {
+    return '$count more suggestions held for later so we do not nag';
+  }
+
+  @override
+  String get stockSignalsSugAdd => 'Add to the list';
+
+  @override
+  String get stockSignalsOnList => 'On the list';
+
+  @override
+  String stockSignalsAdded(String name) {
+    return 'Added $name to the list';
+  }
+
+  @override
+  String stockSignalsAlready(String name) {
+    return '$name is already on the list';
+  }
+
+  @override
+  String get stockSignalsUndo => 'Undo';
+
+  @override
+  String stockSignalsUndone(String name) {
+    return 'Took $name off the list';
+  }
+
+  @override
+  String get stockSignalsAddFailed => 'Could not add it. Try again.';
+
+  @override
+  String get stockSignalsOut => 'Out';
+
+  @override
+  String get stockSignalsSoon => 'Running out';
+
+  @override
+  String get stockSignalsMedOut => 'Medicine is out';
+
+  @override
+  String get stockSignalsMedSoon => 'Medicine is running out';
+
+  @override
+  String get stockSignalsEssential => 'Needed';
+
+  @override
+  String get stockSignalsRegular => 'Regular';
+
+  @override
+  String get stockSignalsStockTitle => 'Pantry: out or running out';
+
+  @override
+  String get stockSignalsStockBody =>
+      'Judged from your home\'s buying cycle, not a guess. Needed means you buy it often or marked it a staple; the rest is bought when it comes to mind.';
+
+  @override
+  String get stockSignalsStockEmpty =>
+      'Everything in the pantry is there. Nothing is running out.';
+
+  @override
+  String get stockSignalsMedTitle => 'Medicine: by dose and duration';
+
+  @override
+  String get stockSignalsMedBody =>
+      'Stock ÷ doses a day × units per dose, not a general consumption rate.';
+
+  @override
+  String get stockSignalsMedEmpty =>
+      'Every medicine has more than a week of stock.';
+
+  @override
+  String stockSignalsMedDays(int days) {
+    return 'Lasts $days days';
+  }
+
+  @override
+  String get stockSignalsMedNoForecast => 'No forecast';
+
+  @override
+  String get stockSignalsMedAsNeeded =>
+      'As needed with no dose schedule, so we do not forecast when it runs out.';
+
+  @override
+  String get stockSignalsTrendsTitle => 'What homes are buying today';
+
+  @override
+  String get stockSignalsTrendsBody =>
+      'Pooled numbers from 5 homes or more. A description, not buying advice.';
+
+  @override
+  String get stockSignalsTrendsEmpty => 'No jump in buying today.';
+
+  @override
+  String stockSignalsTrendLine(String item, int count) {
+    return '$item: $count purchases today';
+  }
+
+  @override
+  String get stockSignalsAudTitle => 'Where is what you are short of?';
+
+  @override
+  String get stockSignalsAudBody =>
+      'The chance the item is in stock at the store, from people\'s reports over the last 90 days.';
+
+  @override
+  String get stockSignalsAudEmpty =>
+      'Not enough reports yet about the items you are short of.';
+
+  @override
+  String stockSignalsAudLine(String item, String store, int pct) {
+    return '$item: $store, $pct%';
+  }
+
+  @override
+  String get stockSignalsPriceTitle => 'Prices that rose';
+
+  @override
+  String get stockSignalsPriceBody =>
+      'Median of the last 14 days against the median of the 15 to 60 days before.';
+
+  @override
+  String get stockSignalsPriceEmpty => 'No item has clearly risen in price.';
+
+  @override
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  ) {
+    return '$item: +$pct% ($before → $recent)';
+  }
+
+  @override
+  String stockSignalsPriceSource(int recent, int before) {
+    return 'From $recent recent reports and $before before (at least 3 on each side)';
+  }
+
+  @override
+  String get stockSignalsBillTitle => 'Bills against last year';
+
+  @override
+  String get stockSignalsBillBody =>
+      'The same month last year, actual numbers. The seasonal forecast stays off until it is measured.';
+
+  @override
+  String get stockSignalsBillEmpty => 'No utility bill this month or last.';
+
+  @override
+  String stockSignalsBillLine(String label, String month, String amount) {
+    return '$label $month: $amount';
+  }
+
+  @override
+  String stockSignalsBillVs(String last, int pct) {
+    return 'Same month last year $last: $pct%';
+  }
+
+  @override
+  String get stockSignalsBillNoLastYear =>
+      'No bill from the same month last year to compare with.';
+
+  @override
+  String get agentToolStockSuggestionAdd => 'Added a suggestion to the list';
+
+  @override
+  String get chefJourneyStock => 'Pantry';
+
+  @override
+  String get chefJourneyAsk => 'Ideas';
+
+  @override
+  String get chefJourneyCook => 'Cook';
+
+  @override
+  String chefJourneyStepLabel(int n, String name) {
+    return 'Stage $n of 3: $name';
+  }
+
+  @override
+  String chefCookNowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dishes ready from your pantry',
+      one: '1 dish ready from your pantry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get familyStockTitle => 'Household stock';
+
+  @override
+  String get familyStockItems => 'Items in stock';
+
+  @override
+  String get familyStockLow => 'Running low';
+
+  @override
+  String get familyStockOut => 'Finished';
+
+  @override
+  String get familyStockExpiring => 'Expire within a week';
+
+  @override
+  String get familyStockLowListTitle => 'Closest to running out';
+
+  @override
+  String get familyStockEmpty =>
+      'The stock is still empty. The first item anyone at home adds will show here.';
+
+  @override
+  String get remoteMemberTitle => 'From afar';
+
+  @override
+  String get remoteBadge => 'Away';
+
+  @override
+  String get remoteAskAction => 'Ask permission';
+
+  @override
+  String get remoteAskPending => 'Request sent. Waiting for their answer.';
+
+  @override
+  String get remoteAskSent =>
+      'Your request was sent. They will get a notification.';
+
+  @override
+  String get remoteAskFailed => 'Could not send the request. Try again.';
+
+  @override
+  String get remoteStockTitle => 'Their stock';
+
+  @override
+  String get remoteStockEmpty => 'No items recorded on their side yet.';
+
+  @override
+  String get remoteMedicinesTitle => 'Their medicines';
+
+  @override
+  String get remoteSpendingTitle => 'Their spending, last 30 days';
+
+  @override
+  String get remoteLockedMedicines =>
+      'Their medicines need their consent before you can see them.';
+
+  @override
+  String get remoteLockedSpending =>
+      'Their spending needs their consent before you can see it.';
+
+  @override
+  String familyStockLowItem(String name, int qty) {
+    return '$name: $qty left';
+  }
+
+  @override
+  String remoteMedicinesLine(int active, int missed) {
+    return '$active medicines in use, $missed doses missed this week';
+  }
+
+  @override
+  String remoteMedicinesLowLine(int count) {
+    return '$count medicines nearly finished';
+  }
+
+  @override
+  String remoteStockLine(int items, int low) {
+    return '$items items, $low running low';
+  }
+
+  @override
+  String medTaskForPerson(String person) {
+    return 'For $person';
+  }
+
+  @override
+  String medTaskDaysLeft(int count) {
+    return 'What is left lasts $count days';
+  }
+
+  @override
+  String get medTaskNotEnoughToday =>
+      'What is left will not cover today\'s doses';
+
+  @override
+  String get medTaskPharmacyStep => 'Next step: the pharmacy';
+
+  @override
+  String medTaskNearest(String name, int meters) {
+    return '$name, $meters m away';
+  }
+
+  @override
+  String get medTaskNoPharmacy =>
+      'No recent location, so no pharmacy is suggested.';
+
+  @override
+  String get medTaskDoneButton => 'Record the refill';
+
+  @override
+  String get medTaskQtyTitle => 'How much did you get';
+
+  @override
+  String get medTaskQtyLabel => 'Quantity';
+
+  @override
+  String get medTaskQtyInvalid => 'Enter a number from 1 to 10000.';
+
+  @override
+  String get medTaskQtyConfirm => 'Record';
+
+  @override
+  String get medTaskQueued =>
+      'Saved on your phone; it is sent as soon as you are back online.';
+
+  @override
+  String get medTaskRecorded => 'Refill recorded and the stock went up.';
+
+  @override
+  String get medTaskDoneFailed => 'Could not record the refill. Try again.';
+
+  @override
+  String get medTaskUndo => 'Take the refill back';
+
+  @override
+  String get medTaskUndone => 'The refill was taken back.';
+
+  @override
+  String get medTaskUndoFailed => 'Could not take the refill back.';
+
+  @override
+  String get medTaskStripTitle => 'Medicine to pick up';
+
+  @override
+  String get medTaskStripEmpty => 'No medicine needs a refill right now.';
+
+  @override
+  String get medTaskUseCard =>
+      'Record the refill from the medicine card so the stock goes up.';
+
+  @override
+  String get settingsSeasonTitle => 'Seasonal look';
+
+  @override
+  String get eidDateApprox =>
+      'The Eid date is approximate, subject to the official moon sighting.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (approx., pending moon sighting)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'Occasions of the country you are in';
+
+  @override
+  String get settingsSeasonBody =>
+      'Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
+
+  @override
+  String get settingsSeasonChristmas => 'Christmas';
+
+  @override
+  String get settingsSeasonNewYear => 'New Year';
+
+  @override
+  String purchaseRatingTitle(String item) {
+    return 'How was \"$item\"?';
+  }
+
+  @override
+  String get purchaseRatingNecessary => 'Needed it';
+
+  @override
+  String get purchaseRatingImpulse => 'Impulse or by chance';
+
+  @override
+  String get purchaseRatingDisliked => 'Did not like it';
+
+  @override
+  String get purchaseRatingDismiss => 'Not now';
+
+  @override
+  String get purchaseRatingFailed => 'Not saved — check your connection.';
+
+  @override
+  String get purchaseRatingSaved => 'Saved, thanks.';
+
+  @override
+  String get rescuePlanTitle => 'Rescue plan until payday';
+
+  @override
+  String get rescuePlanHint =>
+      'A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.';
+
+  @override
+  String get rescuePlanPayNow => 'Pay these first';
+
+  @override
+  String get rescuePlanDefer => 'Can wait';
+
+  @override
+  String get rescuePlanUncovered => 'Needs your decision';
+
+  @override
+  String rescuePlanShortfall(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String get apptWentYes => 'Yes, I went';
+
+  @override
+  String get apptWentTitle => 'My appointments';
+
+  @override
+  String get apptWentDone => 'Done, the appointment is marked as attended.';
+
+  @override
+  String get apptWentGone =>
+      'This appointment was cancelled or no longer exists, so nothing changed.';
+
+  @override
+  String get apptWentFailed =>
+      'Sorry, I couldn\'t record that — press “Done” in My appointments.';
+
+  @override
+  String get apptWentChildYes => 'Yes, they went';
+
+  @override
+  String get apptWentChildDone => 'Done, recorded that they went.';
+
+  @override
+  String get apptWentChildFailed =>
+      'Sorry, I couldn\'t record that — try again in a little while.';
+
+  @override
+  String get familyChatSosAck => 'I saw it, I\'m on it';
+
+  @override
+  String familyChatSosAcked(String name) {
+    return '$name confirmed seeing the call';
+  }
+
+  @override
+  String get familyChatSosAckFailed => 'Couldn\'t record that. Try again.';
+
+  @override
+  String get familyLinksTitle => 'Linked homes';
+
+  @override
+  String get familyLinksNote =>
+      'Linking alone opens no data. Only the people you pick by name can see your medicines.';
+
+  @override
+  String get familyLinksCreate => 'Create a link code';
+
+  @override
+  String get familyLinksEnter => 'I have a link code';
+
+  @override
+  String get familyLinksCodeLabel => 'Link code';
+
+  @override
+  String get familyLinksLink => 'Link the two homes';
+
+  @override
+  String get familyLinksOtherHome => 'A linked home';
+
+  @override
+  String familyLinksWithName(String name) {
+    return '$name\'s home';
+  }
+
+  @override
+  String get familyLinksWaiting =>
+      'Waiting for the other home. The code works once, for 7 days.';
+
+  @override
+  String get familyLinksCopy => 'Copy the code';
+
+  @override
+  String get familyLinksCopied => 'Code copied';
+
+  @override
+  String get familyLinksUnlink => 'Unlink';
+
+  @override
+  String get familyLinksDropCode => 'Cancel the code';
+
+  @override
+  String get familyLinksUnlinkAsk => 'Unlink from this home?';
+
+  @override
+  String get familyLinksInvalidCode => 'That code isn\'t right.';
+
+  @override
+  String get familyLinksUsedCode =>
+      'That code was already used or cancelled. Ask for a new one.';
+
+  @override
+  String get familyLinksExpiredCode =>
+      'That code has expired. Ask for a new one.';
+
+  @override
+  String get familyLinksSelf =>
+      'That\'s your own home\'s code. Send it to the other home.';
+
+  @override
+  String get familyLinksAlready => 'These two homes are already linked.';
+
+  @override
+  String get familyLinksTooMany => 'Too many tries. Try again later.';
+
+  @override
+  String get familyLinksTooManyCodes =>
+      'Too many codes are waiting. Cancel one first.';
+
+  @override
+  String get familyLinksFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get bankDiscloseTitle => 'Zad needs to read your notifications';
+
+  @override
+  String get bankDiscloseBody =>
+      '\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. Zad checks them on the phone to record your spending and remind you of what concerns you.\n\nSent to Zad\'s server (title and text): bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept until you delete your account.\n\nWho receives it: Zad\'s server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone\'s settings at any time.';
+
+  @override
+  String get pharmacyNotMedical =>
+      'Zad is a household organiser, not a medical device: it does not diagnose, treat, cure or prevent any condition. Ask your doctor or pharmacist before any decision about medicine.';
+
+  @override
+  String get locationDiscloseTitle => 'Zad needs your location';
+
+  @override
+  String get locationDiscloseBody =>
+      'Zad reads your phone\'s location when you open \"Near you\" or tap a button that needs it, to show nearby shops and pharmacies, to turn on street alerts, and to save a place you set for your children.\n\nWho receives it: an approximate point (about 100 m) goes to Zad\'s server and is kept as your last location, to map services (Google Places, LocationIQ, OpenStreetMap) and to a weather service (Open-Meteo). The AI assistant (Google Gemini or Groq) may receive your city and the names of nearby shops. If you save where you are as a place for your child, the exact point is stored and sent to their phone.\n\nThis permission is only while the app is open. Background use has its own separate permission.';
+
+  @override
+  String get locationDiscloseBackgroundTitle =>
+      'Location all the time, even when the app is closed';
+
+  @override
+  String get locationDiscloseBackgroundBody =>
+      'Zad uses your phone\'s location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Children\'s places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad\'s server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".';
+
+  @override
+  String get locationDiscloseAccept => 'I agree';
+
+  @override
+  String get locationDiscloseDecline => 'No thanks';
+
+  @override
+  String get staplesTitle => 'Buying habits Zad noticed';
+
+  @override
+  String get staplesBody =>
+      'From your purchase days only. Confidence drops if the habit stops.';
+
+  @override
+  String get staplesEmpty =>
+      'None yet: it takes at least 3 purchase days of the same item, evenly spaced.';
+
+  @override
+  String get staplesFailed => 'Could not read the habits right now.';
+
+  @override
+  String staplesLine(String item, int days) {
+    return 'You buy $item about every $days days';
+  }
+
+  @override
+  String staplesWhy(int count, int window, String date, int confidence) {
+    return 'Why: $count different purchase days in the last $window days, last on $date. Zad is $confidence% sure';
+  }
+
+  @override
+  String get staplesRight => 'Right';
+
+  @override
+  String get staplesWrong => 'Wrong';
+
+  @override
+  String get staplesConfirmed => 'You said this is right';
+
+  @override
+  String get staplesRightSaid => 'Noted';
+
+  @override
+  String get staplesWrongTitle => 'Is this habit wrong?';
+
+  @override
+  String staplesWrongBody(String item) {
+    return 'It will be hidden for 30 days and $item will not be suggested. It may show again after that, and you can bring it back any time.';
+  }
+
+  @override
+  String get staplesWrongYes => 'Yes, wrong';
+
+  @override
+  String get staplesWrongSaid => 'Hidden for 30 days';
+
+  @override
+  String get staplesUndo => 'Undo';
+
+  @override
+  String get staplesMutedTitle => 'Hidden for now';
+
+  @override
+  String staplesMutedLine(String item, String date) {
+    return '$item: may show again from $date';
+  }
+
+  @override
+  String get staplesRestore => 'Bring back';
+
+  @override
+  String get staplesRestored => 'Brought back';
+
+  @override
+  String get staplesNotSaved => 'That was not saved. Try again.';
+
+  @override
+  String get twinTitle => 'Other things Zad noticed';
+
+  @override
+  String get twinBody =>
+      'From what you have recorded only. Confidence drops if the habit changes.';
+
+  @override
+  String get twinEmpty => 'Not enough evidence yet.';
+
+  @override
+  String twinConsumption(String item, String amount) {
+    return '$item: about $amount used a week';
+  }
+
+  @override
+  String twinWeekly(String day) {
+    return 'Home shopping repeats on $day';
+  }
+
+  @override
+  String twinSeason(String season, int percent) {
+    String _temp0 = intl.Intl.selectLogic(season, {
+      'winter': 'winter',
+      'spring': 'spring',
+      'summer': 'summer',
+      'other': 'autumn',
+    });
+    return 'Grocery spending rises about $percent% in $_temp0';
+  }
+
+  @override
+  String twinCommitment(String name, String amount) {
+    return 'A monthly payment: $name, about $amount';
+  }
+
+  @override
+  String twinTransport(String mode, int count) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'fuel': 'You pay for fuel',
+      'ride': 'You pay for taxis or ride apps',
+      'other': 'You pay for public transport',
+    });
+    return '$_temp0 (about $count a month)';
+  }
+
+  @override
+  String twinWhy(String evidence, int window, String date, int confidence) {
+    return 'Why: $evidence in the last $window days, last on $date. Zad is $confidence% sure';
+  }
+
+  @override
+  String twinEvidenceUse(int count) {
+    return 'the stock went down $count times';
+  }
+
+  @override
+  String twinEvidenceRepurchase(int count) {
+    return 'an estimate from $count repeat purchases';
+  }
+
+  @override
+  String twinEvidenceWeekly(int count, int total) {
+    return '$count of $total shopping days fell on this day';
+  }
+
+  @override
+  String twinEvidenceSeason(int count) {
+    return 'this season ran above usual in $count years';
+  }
+
+  @override
+  String twinEvidenceCommitment(int count) {
+    return '$count payments about a month apart';
+  }
+
+  @override
+  String twinEvidenceTransport(int count) {
+    return 'this spend was recorded on $count days';
+  }
+
+  @override
+  String get twinWrongBody =>
+      'It will be hidden for 30 days. It may show again after that, and you can bring it back any time.';
+
+  @override
+  String get sleepDiscloseTitle => 'Let Zad learn your sleep times?';
+
+  @override
+  String get sleepDiscloseBody =>
+      'If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad\'s server. You can turn it off at any time, which clears what was learned.';
+
+  @override
+  String get adSheetWatch => 'Watch an ad and carry on';
+
+  @override
+  String get adSheetBody => 'One ad, and your request is sent again by itself.';
+
+  @override
+  String get adSheetConfirming =>
+      'Confirming the reward, then sending your request…';
+
+  @override
+  String get adSheetLate => 'The reward has not reached your balance yet.';
+
+  @override
+  String get adSheetCheckAgain => 'Check again';
+
+  @override
+  String get adCardTitle => 'Watch an ad, get attempts';
+
+  @override
+  String adCardGives(String reward) {
+    return 'This ad gives you $reward';
+  }
+
+  @override
+  String get adCardMore => 'Watch more, get more';
+
+  @override
+  String pricesPrivateRefused(String item) {
+    return 'The price for “$item” was not shared: medicine and health prices are private and are never shown to others.';
+  }
+
+  @override
+  String get familyLinksMeds => 'Who sees my medicines';
+
+  @override
+  String get familyLinksMedsNote =>
+      'Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.';
+
+  @override
+  String get familyLinksMedsShared => 'Medicines opened to you';
+
+  @override
+  String familyLinksMedsFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get familyLinksMedsNone => 'No medicines to show yet.';
+
+  @override
+  String familyLinksMedsFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get familyLinksSomeone => 'Someone from the other home';
+
+  @override
+  String get urgentRelayTitle => 'If I\'m asleep, also tell someone awake';
+
+  @override
+  String get urgentRelayNote =>
+      'Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.';
+
+  @override
+  String get urgentRelayFailed => 'That wasn\'t saved. Try again.';
+
+  @override
+  String get carsTitle => 'Cars';
+
+  @override
+  String get carsHint =>
+      'Oil, tyres, battery, insurance and licence, by date and by km';
+
+  @override
+  String carsStateCount(int count) {
+    return 'Cars saved: $count';
+  }
+
+  @override
+  String get carAdd => 'Add a car';
+
+  @override
+  String get carName => 'Car name';
+
+  @override
+  String get carOdometer => 'Odometer now (km), optional';
+
+  @override
+  String carReading(int km, String date) {
+    return 'Odometer: $km km (on $date)';
+  }
+
+  @override
+  String carReadingNoDate(int km) {
+    return 'Odometer: $km km';
+  }
+
+  @override
+  String get carReadingUnknown => 'Odometer not entered';
+
+  @override
+  String get carUpdateReading => 'Update odometer';
+
+  @override
+  String get carDelete => 'Delete car';
+
+  @override
+  String carDeleteConfirm(String name) {
+    return '\"$name\" and all its items will be deleted.';
+  }
+
+  @override
+  String get carAddTask => 'Add item';
+
+  @override
+  String get carTaskOil => 'Engine oil';
+
+  @override
+  String get carTaskTyres => 'Tyres';
+
+  @override
+  String get carTaskBattery => 'Battery';
+
+  @override
+  String get carTaskInsurance => 'Insurance';
+
+  @override
+  String get carTaskLicence => 'Licence';
+
+  @override
+  String get carIntervalDays => 'Every how many days, optional';
+
+  @override
+  String get carIntervalKm => 'Every how many km, optional';
+
+  @override
+  String get carLastDate => 'Last time (YYYY-MM-DD), optional';
+
+  @override
+  String get carLastKm => 'Odometer last time (km), optional';
+
+  @override
+  String get carDueDate => 'Expiry date (YYYY-MM-DD)';
+
+  @override
+  String get carDoneToday => 'Done today';
+
+  @override
+  String get carDoneKm =>
+      'Odometer now (km); without it there is no km reminder';
+
+  @override
+  String get carEdit => 'Edit';
+
+  @override
+  String get carSave => 'Save';
+
+  @override
+  String get carCancel => 'Cancel';
+
+  @override
+  String carExpiresOn(String date) {
+    return 'Expires on $date';
+  }
+
+  @override
+  String carExpiredOn(String date) {
+    return 'Expired on $date';
+  }
+
+  @override
+  String carDueOn(String date) {
+    return 'Due on $date';
+  }
+
+  @override
+  String carWasDueOn(String date) {
+    return 'Was due on $date';
+  }
+
+  @override
+  String carKmLeft(int left, int due, int reading) {
+    return '$left km left until $due km, from your last reading ($reading km)';
+  }
+
+  @override
+  String carKmOver(int due, int reading) {
+    return 'Past due ($due km), from your last reading ($reading km)';
+  }
+
+  @override
+  String get carKmNeeds =>
+      'A km reminder needs the odometer now and at the last time';
+
+  @override
+  String get carUnknown => 'Unknown yet, add its details';
+
+  @override
+  String get carSaveFailed => 'Not saved, check your connection.';
+
+  @override
+  String get guardReason_car_task_invalid => 'Unknown car item';
+
+  @override
+  String get guardReason_car_not_found =>
+      'That car is not saved in your account';
+
+  @override
+  String get guardReason_car_task_exists =>
+      'That item is already saved for this car';
+
+  @override
+  String get guardReason_car_field_invalid =>
+      'That field does not belong to this item';
+
+  @override
+  String get guardReason_km_invalid =>
+      'Odometer or distance must be a whole number of km';
+
+  @override
+  String get pantryMergeAction => 'Same as another item? Merge';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return 'Which item is “$item” the same as?';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'Which name should stay?';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '“$a” and “$b” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'Merged into “$item”';
+  }
+
+  @override
+  String get pantryMergeFailed =>
+      'Nothing was merged. Check your connection and try again.';
+
+  @override
+  String get pantryMergeNotSame => 'Not the same product';
+
+  @override
+  String get pantryMergeNotSameDone =>
+      'Got it, we won\'t ask about these two again';
+
+  @override
+  String get pantryMergeNotSameFailed =>
+      'The answer was not saved. Check your connection and try again.';
+
+  @override
+  String get notifShareTitle =>
+      'Sharing what was learned from your notifications';
+
+  @override
+  String get notifShareNote =>
+      'Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'Let $name see them?';
+  }
+
+  @override
+  String get notifShareYes => 'Allow';
+
+  @override
+  String get notifShareNo => 'No';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name can see them';
+  }
+
+  @override
+  String get notifShareStop => 'Stop';
+
+  @override
+  String get notifShareSaved => 'Your choice is saved.';
+
+  @override
+  String get notifShareFailed => 'Not saved. Try again.';
+
+  @override
+  String get notifShareItemsTitle =>
+      'From their notifications (shared with you)';
+
+  @override
+  String get notifShareSomeone => 'A family member';
+
+  @override
+  String get familyPantryAlertHint =>
+      'When Zad tells them something is running out, you get a line with the items in Notifications.';
+
+  @override
+  String get familyPantryOpenNotifications => 'Open notifications';
+
+  @override
+  String get familyReportPantry =>
+      'Pantry shortages: sent to your notifications';
+
+  @override
+  String get familySharePantry => 'Pantry';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name wants to see whether things are in your pantry and be alerted when something runs low';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    String _temp0 = intl.Intl.selectLogic(day, {
+      'd1': 'Mon',
+      'd2': 'Tue',
+      'd3': 'Wed',
+      'd4': 'Thu',
+      'd5': 'Fri',
+      'd6': 'Sat',
+      'd7': 'Sun',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get schoolLoadFailed => 'Could not load the school timetable';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get loadFailedTitle => 'Could not load';
+
+  @override
+  String get loadFailedBody => 'Check your connection and try again.';
+
+  @override
+  String get traitPromptTitle => 'Let the family admin see your traits?';
+
+  @override
+  String get traitPromptBody =>
+      'Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.';
+
+  @override
+  String get traitPromptKeep => 'Keep private';
+
+  @override
+  String get traitCardTitle => 'Traits';
+
+  @override
+  String get traitCardPrivate =>
+      'Worked out from your own data. No one else sees what was inferred unless you approve.';
+
+  @override
+  String get traitCardShared =>
+      'You approved: the family admin can see what is below.';
+
+  @override
+  String get traitCardSharedWithYou =>
+      'This person approved you seeing what was inferred from their data.';
+
+  @override
+  String get traitCardMinor =>
+      'Nothing is inferred about a child. Only what was typed in is here.';
+
+  @override
+  String get traitCardNoAccount =>
+      'No account of their own, so nothing is inferred. Only what was typed in is here.';
+
+  @override
+  String get traitCardStopped => 'You stopped inference about you.';
+
+  @override
+  String get traitCardNotApproved =>
+      'Nothing inferred is shown to you until they approve it from their account.';
+
+  @override
+  String get traitCardEmpty => 'Nothing yet.';
+
+  @override
+  String get traitCardAdd => 'Add a note';
+
+  @override
+  String get traitCardAddHint => 'For example: likes food without chilli';
+
+  @override
+  String get traitCardSave => 'Save';
+
+  @override
+  String get traitCardDelete => 'Delete this note';
+
+  @override
+  String get traitCardApprove => 'Let the family admin see them';
+
+  @override
+  String get traitCardUnshare => 'Stop sharing';
+
+  @override
+  String get traitCardStop => 'Stop inference';
+
+  @override
+  String get traitCardResume => 'Turn inference back on';
+
+  @override
+  String traitCardSpending(String category, int share) {
+    return 'Often spends on «$category» ($share% of purchases)';
+  }
+
+  @override
+  String traitCardInterest(String name) {
+    return 'Keeps going back to «$name»';
+  }
+
+  @override
+  String traitCardCommitment(String title, String recurrence) {
+    String _temp0 = intl.Intl.selectLogic(recurrence, {
+      'monthly': 'monthly',
+      'quarterly': 'quarterly',
+      'yearly': 'yearly',
+      'other': 'recurring',
+    });
+    return 'Recurring commitment: $title ($_temp0)';
+  }
+
+  @override
+  String traitCardSubscription(String title) {
+    return 'Subscribes to $title';
+  }
+
+  @override
+  String traitCardAppointment(String title, String recurrence) {
+    String _temp0 = intl.Intl.selectLogic(recurrence, {
+      'daily': 'daily',
+      'weekly': 'weekly',
+      'monthly': 'monthly',
+      'other': 'recurring',
+    });
+    return 'Recurring appointment: $title ($_temp0)';
+  }
+
+  @override
+  String traitCardSource(String source) {
+    String _temp0 = intl.Intl.selectLogic(source, {
+      'you': 'You wrote it',
+      'member': 'They wrote it',
+      'holder': 'From the family admin',
+      'said': 'You told Zad in chat',
+      'transactions': 'From spending',
+      'obligations': 'From commitments',
+      'subscriptions': 'From subscriptions',
+      'appointments': 'From appointments',
+      'other': 'Another source',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String traitCardFrom(String source, String date) {
+    return '$source · $date';
+  }
+
+  @override
+  String get navMenu => 'Menu';
+
+  @override
+  String supportAgentLine(String body) {
+    return 'Support: $body';
+  }
+
+  @override
+  String get supportLiveStarted =>
+      'You are now with a support agent. Write here and they will get it; their reply shows here.';
+
+  @override
+  String get supportLiveFailed =>
+      'I couldn\'t connect you just now — try again in a little while.';
+
+  @override
+  String get supportLiveSendFailed =>
+      'Your message didn\'t arrive — send it again.';
+
+  @override
+  String get supportLiveNow => 'You\'re talking to a support agent';
+
+  @override
+  String get supportLiveEnd => 'End chat';
+
+  @override
+  String get supportLiveAsk => 'Live chat';
+
+  @override
+  String get custodyTitle => 'Where the child stays';
+
+  @override
+  String get custodyNote =>
+      'The other home must approve before a schedule works. Either home can stop it.';
+
+  @override
+  String get custodyPropose => 'Propose a schedule';
+
+  @override
+  String get custodyEdit => 'Propose a change';
+
+  @override
+  String get custodyOtherHome => 'the other home';
+
+  @override
+  String custodyTodayOurs(String child) {
+    return '$child is at our home today';
+  }
+
+  @override
+  String custodyTodayAt(String child, String home) {
+    return '$child is at $home today';
+  }
+
+  @override
+  String custodyNextOurs(String when) {
+    return 'Next handover to our home: $when';
+  }
+
+  @override
+  String custodyNextTheirs(String when) {
+    return 'Next handover to the other home: $when';
+  }
+
+  @override
+  String custodyZone(String zone) {
+    return '$zone time';
+  }
+
+  @override
+  String get custodyWaitingMine => 'Waiting for the other home to approve';
+
+  @override
+  String custodyWaitingTheirs(String child) {
+    return 'The other home proposed a schedule for $child';
+  }
+
+  @override
+  String get custodyOldStays =>
+      'The approved schedule keeps working until the change is approved.';
+
+  @override
+  String get custodyApprove => 'Approve';
+
+  @override
+  String get custodyDecline => 'Decline';
+
+  @override
+  String get custodyStop => 'Stop the schedule';
+
+  @override
+  String custodyStopAsk(String child) {
+    return 'Stop $child\'s schedule? It stops for both homes.';
+  }
+
+  @override
+  String get custodyWhichHome => 'With which home?';
+
+  @override
+  String get custodyChild => 'Child';
+
+  @override
+  String get custodyChildTyped => 'I\'ll type the name';
+
+  @override
+  String get custodyChildName => 'Child\'s name';
+
+  @override
+  String get custodyWeek => 'One week';
+
+  @override
+  String get custodyTwoWeeks => 'Two weeks';
+
+  @override
+  String get custodyDaysHint =>
+      'Tap a day to switch it. Each home needs at least one day.';
+
+  @override
+  String custodyWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String custodyDayOurs(String day) {
+    return '$day · ours';
+  }
+
+  @override
+  String custodyDayTheirs(String day) {
+    return '$day · theirs';
+  }
+
+  @override
+  String custodyHandover(String time) {
+    return 'Handover time: $time';
+  }
+
+  @override
+  String get custodyTimezone => 'Time zone';
+
+  @override
+  String get custodySend => 'Send the proposal';
+
+  @override
+  String get custodyStale => 'The proposal changed. Look at the latest one.';
+
+  @override
+  String get custodyChildExists => 'This child already has a schedule.';
+
+  @override
+  String get custodyFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get custodyDelegate => 'Hand responsibility to the other home';
+
+  @override
+  String get custodyDelegateUntil => 'Until the end of which day?';
+
+  @override
+  String custodyDelegatedOurs(String date) {
+    return 'Delegated to our home to the end of $date';
+  }
+
+  @override
+  String custodyDelegatedTheirs(String date) {
+    return 'Delegated to the other home to the end of $date';
+  }
+
+  @override
+  String custodyDelegationWaiting(String date) {
+    return 'Waiting for the other home to accept, to the end of $date';
+  }
+
+  @override
+  String custodyDelegationAsk(String child, String date) {
+    return 'The other home asks you to be responsible for $child to the end of $date';
+  }
+
+  @override
+  String get custodyDelegationAccept => 'Take it on';
+
+  @override
+  String get custodyDelegationDecline => 'Turn it down';
+
+  @override
+  String get custodyDelegationEnd => 'End the delegation';
+
+  @override
+  String get custodyDelegationWithdraw => 'Withdraw the offer';
+
+  @override
+  String get custodyDelegateNotYours =>
+      'Only the home responsible right now can delegate.';
+
+  @override
+  String get introCarQuestion => 'Do you have a car?';
+
+  @override
+  String get introCarYes => 'Yes';
+
+  @override
+  String get introCarNo => 'No';
+
+  @override
+  String scanBankDayQuestion(String amount, String merchant, String day) {
+    return '$amount at $merchant on $day: is this receipt that bank charge?';
+  }
+
+  @override
+  String get scanStockOnlySame => 'Stock only (same payment)';
+
+  @override
+  String get scanStockAndExpense => 'Stock + expense';
+
+  @override
+  String cashLeftRecorded(String amount) {
+    return 'Recorded, $amount cash left';
+  }
+
+  @override
+  String get heldReasonLowValue =>
+      'I was not sure it was worth interrupting you';
+
+  @override
+  String twinSpendStore(String name, int percent) {
+    return 'Most grocery shopping is at $name ($percent% of shopping days)';
+  }
+
+  @override
+  String twinSpendSmall(String name, String amount) {
+    return 'Small payments add up at $name: about $amount a month';
+  }
+
+  @override
+  String twinSpendDay(String day, int percent) {
+    return 'Spending runs high on $day: $percent% of everyday spending';
+  }
+
+  @override
+  String twinEvidenceSpend(int count) {
+    return 'this spend was recorded on $count days';
+  }
+
+  @override
+  String get tasteTitle => 'Food likes and dislikes';
+
+  @override
+  String get tasteBody =>
+      'Used only for meal suggestions, without names. No food is ruled out.';
+
+  @override
+  String get tasteEmpty => 'Nothing recorded yet.';
+
+  @override
+  String get tasteFailed => 'Could not read the food tastes right now.';
+
+  @override
+  String tasteLikes(String item) {
+    return 'Likes: $item';
+  }
+
+  @override
+  String tasteDislikes(String item) {
+    return 'Not to their taste: $item';
+  }
+
+  @override
+  String get tasteAddLike => 'Add a favourite';
+
+  @override
+  String get tasteAddDislike => 'Add a dislike';
+
+  @override
+  String get tasteHint => 'For example: okra';
 }

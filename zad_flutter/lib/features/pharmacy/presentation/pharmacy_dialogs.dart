@@ -6,14 +6,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Asks, then deletes [medicine].
 Future<void> confirmDeleteMedicine(
@@ -24,7 +27,10 @@ Future<void> confirmDeleteMedicine(
   final l = context.l10n;
   final ok = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.trash, size: 64),
+      tint: ZadColors.terracottaRust,
+      scrollable: true,
       title: Text(l.phDelete),
       content: Text(l.phDeleteBody(medicine.name)),
       actions: <Widget>[
@@ -67,7 +73,10 @@ Future<void> showConfirmQuantity(
       else
         '${medicine.unitsPerDose}',
     ],
-    builder: (c, fields) => AlertDialog(
+    builder: (c, fields) => ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.pill, size: 64),
+      tint: ZadWorldColors.pharmacy,
+      scrollable: true,
       title: Text(l.phHowMuchLeft),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -146,7 +155,10 @@ Future<void> showRefill(
       if (medicine.price > 0) medicine.price.toStringAsFixed(0) else '',
     ],
     builder: (c, fields) => StatefulBuilder(
-      builder: (c, setState) => AlertDialog(
+      builder: (c, setState) => ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.repeat, size: 64),
+        tint: ZadWorldColors.pharmacy,
+        scrollable: true,
         title: Text(l.phRefillTitle(medicine.name)),
         content: Column(
           mainAxisSize: MainAxisSize.min,

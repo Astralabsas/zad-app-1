@@ -1,11 +1,15 @@
 {
   "@@locale": "en",
   "appTitle": "Zad",
+  "splashSlogan": "Smart planning for a calm home",
+  "splashPrivacy": "Your data privacy always comes first",
   "settingsLanguageSection": "Language",
   "languageSystem": "Same as phone",
   "languageArabic": "العربية",
   "languageEnglish": "English",
   "languageEnglishPreview": "English is still being translated — many screens stay in Arabic until it is done.",
+  "languageTurkish": "Türkçe",
+  "languageTurkishPreview": "Turkish is still new — many screens stay in Arabic until it is done.",
   "authTagline": "Smart running for a calm home",
   "authSignInTitle": "Sign in",
   "authSignInSubtitle": "Enter your email and password",
@@ -81,13 +85,17 @@
   "paywallHeadline": "Choose the Zad plan that fits your family",
   "paywallSubhead": "No ads, more attempts, a place kept at busy times — paid through the official Google Play store.",
   "paywallSafePayment": "Safe, secure payment",
-  "paywallBillingNote": "Payment and monthly renewal go securely through your Google Play account, and you can cancel any time from the store.",
+  "paywallBillingNote": "Payment and renewal go securely through your Google Play account, and you can cancel any time from the store.",
   "paywallStayFree": "Or stay on the free plan",
   "paywallFreeTerms": "Every 2 hours: 20 messages, 3 voice questions and 2 images, and logging expenses is always free. A deep analysis costs 3 messages.",
   "paywallFromPlay": "From Google Play",
   "paywallAutoRenew": "Monthly, renews automatically",
   "paywallSubscribeTo": "Subscribe to {plan} on Google Play",
   "paywallAttemptsPerMonth": "{count} attempts a month",
+  "paywallPeriodMonthly": "Monthly",
+  "paywallPeriodYearly": "Yearly",
+  "paywallAutoRenewYearly": "Yearly, renews automatically",
+  "paywallPricePerYear": "{price} a year",
   "paywallPricePerMonth": "{price} a month",
   "paywallStatePlan": "Your plan now: {plan}",
   "paywallStateInvite": "Pick the plan that fits your home",
@@ -153,10 +161,10 @@
   "homeFxExcluded": "{count, plural, =1{One transaction left out of the total — its currency has no exchange rate} other{{count} transactions left out of the total — their currency has no exchange rate}}",
   "homeBankListening": "Listening to bank messages and updating your balance",
   "homeBankStopped": "Listening to bank messages stopped — tap to fix",
-  "homeBirthday": "Happy birthday! 🎂",
-  "homeBirthdayName": "Happy birthday, {who}! 🎂",
+  "homeBirthday": "Happy birthday!",
+  "homeBirthdayName": "Happy birthday, {who}!",
   "homeBirthdayWish": "Zad wishes you a lovely year full of good things and peace of mind.",
-  "homeBirthdayThanks": "Thank you, Zad 💚",
+  "homeBirthdayThanks": "Thank you, Zad",
   "commonHide": "Hide",
   "homeStoriesLabel": "Zad's stories: {name}",
   "homeStories": "Zad's stories",
@@ -207,7 +215,7 @@
   "groceryWhatToAdd": "You bought from {shop} for {amount} — what goes in the pantry?",
   "groceryOtherItem": "Another item's name…",
   "commonAdd": "Add",
-  "groceryAdded": "{count, plural, =1{Added 1 item ✅} other{Added {count} items ✅}}",
+  "groceryAdded": "{count, plural, =1{Added 1 item} other{Added {count} items}}",
   "commonDone": "Done",
   "activationTitle": "Set Zad up for your home",
   "activationSubtitle": "Four steps that make the balance, alerts and forecasts useful from day one",
@@ -220,7 +228,7 @@
   "activationFirstItemHint": "Start with something you buy often so Zad learns how fast you use it",
   "activationGoal": "Set your home's first goal",
   "activationGoalHint": "Zad follows it with you every week",
-  "activationAllSet": "All set! 🎉 Try telling Zad \"spent 50 on groceries\" by voice or in the Telegram bot — it asks you to confirm and records it.",
+  "activationAllSet": "All set! Try telling Zad \"spent 50 on groceries\" by voice or in the Telegram bot — it asks you to confirm and records it.",
   "commonOpen": "Open",
   "amazonOutOfStock": "Out of your pantry",
   "amazonRunningLow": "Running low",
@@ -239,14 +247,14 @@
   "amazonManyNeeds": "You're missing {count} things — order each with a tap",
   "amazonSuggest": "Suggestion",
   "amazonDeals": "Deals",
-  "amazonOrder": "🛒 Order it",
+  "amazonOrder": "Order it",
   "amazonBuyChip": "From Amazon",
   "amazonBuyChipLabel": "Order {name} from Amazon",
   "amazonChipsNote": "Amazon links · Zad may earn a commission",
   "homeOffline": "No internet connection",
   "homeOfflineHint": "Your data is saved on the phone and syncs as soon as you're back online",
   "homeTalkToZad": "Talk to Zad",
-  "homeHello": "Hello, {name}! 👋",
+  "homeHello": "Hello, {name}!",
   "homeBrainActive": "Zad's brain is on",
   "homeScanPantry": "Scan the pantry",
   "homeRecent": "Recent transactions",
@@ -289,8 +297,8 @@
   "recipeAskSpoil": "Suggest recipes with {items} before they spoil",
   "recipeAskRunOut": "Suggest recipes with {items} before they run out",
   "listSeparator": ", ",
-  "recipeStagnant": "You've had {names} a while and haven't used it 🤔",
-  "recipeRunningOut": "Your {names} will run out soon 👀",
+  "recipeStagnant": "You've had {names} a while and haven't used it",
+  "recipeRunningOut": "Your {names} will run out soon",
   "recipeStagnantHint": "Recipes to use it before it spoils",
   "recipeRunningOutHint": "Recipes with it before it goes to waste",
   "recipeOpenChat": "Tap for more in Zad's chat →",
@@ -309,6 +317,9 @@
   "chatBusy": "The AI is a bit busy right now Try again in a moment.",
   "chatUnexpected": "Something unexpected went wrong.",
   "chatResend": "Didn't arrive — send it again",
+  "chatUndo": "Undo",
+  "chatUndone": "Undone",
+  "chatUndoFailed": "Couldn't undo it, nothing changed",
   "chatStopVoice": "Stop the voice",
   "chatListen": "Hear the reply",
   "chatReport": "Report this reply",
@@ -326,6 +337,7 @@
   "chatStateEmpty": "I'm listening",
   "chatStateCount": "{count, plural, =1{1 message} other{{count} messages}}",
   "chatThinking": "Thinking…",
+  "chatChecking": "Checking…",
   "refillBack": "Your attempts are back — send your message again",
   "refillDays": "Your attempts refill in {days} days",
   "refillHour": "an hour",
@@ -383,6 +395,8 @@
   "voiceSheetDenied": "Give the app permission to use the microphone",
   "voiceSheetFailed": "Something went wrong recognising your voice",
   "voiceSheetOutToday": "That's your voice questions — 3 every 2 hours, back on their own",
+  "voiceOutOfAttempts": "You're out of attempts — watch an ad and I'll transcribe your recording without you repeating it.",
+  "voiceSheetOutOfAttempts": "You're out of attempts — watch an ad and I'll carry on",
   "voiceSheetTooShort": "I didn't hear anything clear — try again",
   "voiceSheetBrainDown": "I couldn't reach Zad's brain right now",
   "voiceSpeaking": "Zad is speaking…",
@@ -390,11 +404,11 @@
   "voiceThinking": "Thinking…",
   "voicePreparing": "Getting the voice ready…",
   "voiceTitle": "Zad's voice assistant",
-  "voiceErrorRetry": "⚠️ {error}\nTap the mic and try again",
+  "voiceErrorRetry": "{error}\nTap the mic and try again",
   "voiceInterruptHint": "Zad is speaking… talk any time to interrupt",
   "voiceWorking": "Zad's brain is thinking and doing what you asked…",
   "voiceListening": "Zad is listening — take your time",
-  "voiceTapMic": "Tap the mic and talk to Zad 🎙️",
+  "voiceTapMic": "Tap the mic and talk to Zad",
   "voiceHoldToTalk": "Press and hold to talk",
   "voiceReleaseToReply": "I'm listening… let go so I can answer",
   "voicePressToInterrupt": "Press and talk to interrupt me",
@@ -465,23 +479,23 @@
   "txForPerson": "For whom? (leave empty if for you or the whole house)",
   "txForPersonHint": "Mum, Dad, Youssef…",
   "txForPersonTag": "for {person}",
-  "habitTrialTitle": "🧪 Two-week trial",
-  "habitTrialTry": "✅ Try for two weeks",
-  "habitTrialNo": "🙅 No thanks",
-  "habitTrialKeep": "✅ Keep it",
-  "habitTrialDrop": "❌ Drop it",
-  "habitTrialStarted": "Let's go ✅ The trial starts today for two weeks, then I'll tell you how it went in numbers.",
+  "habitTrialTitle": "Two-week trial",
+  "habitTrialTry": "Try for two weeks",
+  "habitTrialNo": "No thanks",
+  "habitTrialKeep": "Keep it",
+  "habitTrialDrop": "Drop it",
+  "habitTrialStarted": "Let's go. The trial starts today for two weeks, then I'll tell you how it went in numbers.",
   "habitTrialDeclined": "OK, I won't suggest it again for a while.",
-  "habitTrialKept": "Done ✅ It's kept — I'll remember it and build on it.",
+  "habitTrialKept": "Done. It's kept — I'll remember it and build on it.",
   "habitTrialDropped": "OK, dropped. Thanks for trying.",
   "habitTrialAlready": "OK, your answer was already recorded.",
   "habitTrialGone": "That trial no longer exists.",
   "habitTrialFailed": "Sorry, I couldn't record your answer right now — try again in a bit.",
-  "learningTitle": "🧠 I've learned",
-  "learningRight": "✅ Right",
-  "learningWrong": "❌ Not right",
-  "openOfferSource": "🔗 Open the offer",
-  "learningKept": "Got it ✅ I'll remember that.",
+  "learningTitle": "I've learned",
+  "learningRight": "Right",
+  "learningWrong": "Not right",
+  "openOfferSource": "Open the offer",
+  "learningKept": "Got it. I'll remember that.",
   "learningCorrected": "OK, thanks for correcting me — I won't say it again.",
   "learningAlready": "OK, your answer was already recorded.",
   "learningGone": "That note no longer exists.",
@@ -615,7 +629,7 @@
   "dealDiscount": "{pct}% off",
   "dealAt": "{price} at {store}",
   "dealCached": "Search is busy right now — these are the last deals we found{when}",
-  "dealTitle": "Deals on what you're missing 🏷️",
+  "dealTitle": "Deals on what you're missing",
   "dealLive": "Live search result",
   "dealSubtitle": "Real deals on the items you're short of",
   "dealTapRefresh": "Tap to refresh the results from the web",
@@ -623,7 +637,7 @@
   "dealFailed": "Couldn't search right now — try refreshing in a bit",
   "dealFailedHint": "The search service is busy. Tap refresh again in a bit — and if it keeps happening, check your connection.",
   "dealNone": "No specific results right now",
-  "dealRefresh": "Refresh from the web 🔄",
+  "dealRefresh": "Refresh from the web",
   "goalTitle": "What's your home's most important goal right now?",
   "goalBody": "Pick one — Zad follows it with you every week for 3 months, and you can cancel any time.",
   "goalSave": "Save an amount every month",
@@ -765,22 +779,40 @@
   "introSkip": "Skip",
   "introSignUp": "No account? Create one",
   "introLogoLabel": "Zad logo",
-  "adWatchStep": "Watch an ad — {step} of 3",
-  "adThirdOpens": "This ad completes three and opens {attempts}",
-  "adThreeForOne": "Every 3 ads = {attempts} — {seen} of 3 watched",
   "appointmentGuardTitle": "Before I save it:",
   "appointmentGuardAsk": "Save it like this, or change the time?",
   "appointmentGuardKeep": "Save anyway",
   "qtyLeftLittle": "A little left",
   "qtyLeftHalf": "About half left",
   "qtyLeftMost": "Most of it left",
-  "scanLineToPharmacy": "To pharmacy 💊",
+  "scanLineToPharmacy": "To pharmacy",
   "scanPantryWithMedicines": "What you have goes up, what's on the shopping list comes off it, and medicines go to the pharmacy.",
-  "dealsTitle": "Deals and shops nearby",
-  "dealsTabDeals": "Deals",
+  "scanBankQuestion": "The bank already recorded {amount} at {merchant}. Is this receipt the same payment?",
+  "@scanBankQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "merchant": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBankSame": "Same payment (no second deduction)",
+  "scanBankCash": "I paid in cash",
+  "scanBankOther": "Something else (record both)",
+  "scanBankCashHint": "That bank record will count as a cash withdrawal, and this receipt comes out of your cash.",
+  "scanDeductQuestion": "Deduct {amount} from the balance and record the receipt, or record the items in the pantry/log only, with no deduction?",
+  "@scanDeductQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scanDeductYes": "Stock + expense",
+  "scanDeductLinesOnly": "Stock only",
   "dealsTabNearby": "Shops nearby",
-  "dealsEmptyTitle": "No deals yet",
-  "dealsEmptyBody": "Zad searches store pages, delivery apps and households' receipts every week. Anything it finds shows up here.",
   "dealsFailedTitle": "Couldn't load the deals",
   "dealsFailedBody": "Check your connection and pull down to try again.",
   "dealsCodesHeader": "Discount codes",
@@ -1030,9 +1062,9 @@
       }
     }
   },
-  "homeBankOffBanner": "⚠️ Bank message reading has stopped. Tap here to turn it back on so your balance and spending update by themselves.",
+  "homeBankOffBanner": "Bank message reading has stopped. Tap here to turn it back on so your balance and spending update by themselves.",
   "homeBankStalledHint": "If it is already on: switch it off and on again on the screen that opens.",
-  "homeLocationOffBanner": "📍 Your location is off. Turn it on so Zad can match supermarket deals and nearby shops and do its job properly.",
+  "homeLocationOffBanner": "Your location is off. Turn it on so Zad can match supermarket deals and nearby shops and do its job properly.",
   "homeLocationLater": "Not now",
   "channelCardTitle": "Zad has no way to reach you",
   "channelCardBody": "Notifications are off and Telegram isn't linked, so medicine times, bills and budget alerts won't reach you. Either one is enough.",
@@ -1080,6 +1112,8 @@
   "commuteConsentDecline": "Not now",
   "settingsPetCallsTitle": "Zado's calls",
   "settingsPetCallsBody": "Zado messages you when it's hungry or thirsty, on Telegram and by notification. Turning this off doesn't stop the morning greeting or the deals.",
+  "settingsFourthWallTitle": "Zado's chatter",
+  "settingsFourthWallBody": "Zado sometimes comments on taps or on you being away. Turn it off and he stays quiet; everything else works as before.",
   "homeWidgetSubs": "Subscriptions",
   "homeWidgetSubsEmpty": "Add one",
   "homeWidgetSubsToday": "Today",
@@ -1097,11 +1131,12 @@
   "homeWidgetShortages": "To buy",
   "homeWidgetShortagesCount": "{count} to get",
   "homeWidgetShortagesEmpty": "Nothing missing",
+  "placesOffersTitle": "My places and offers",
   "placesTabMine": "My places",
   "placesOutingsTurnOn": "Start recording my outings",
   "placesOutingsWaiting": "It's on. Your next trip out and back will appear here.",
   "familyHeaderTitle": "My family",
-  "shellLanguageShort": "ع",
+  "shellLanguageShort": "EN",
   "chefHomeTapHint": "Tap and I'll suggest a dish from your pantry.",
   "chefFullRecipe": "Full recipe and chef's secrets",
   "chefSecrets": "Chef's secrets",
@@ -1130,7 +1165,7 @@
   "pulseTop": "Biggest category",
   "pulseAskPrompt": "Analyse my spending on {category}",
   "brainReportWaits": "Log 3 expenses and Zad's full report is ready",
-  "profileLanguageSubtitle": "Arabic or English, one tap",
+  "profileLanguageSubtitle": "Arabic, English or Türkçe",
   "profileCompanionTitle": "Zad companion",
   "profileCompanionSubtitle": "Zado, outfits, games and level",
   "profilePremiumTitle": "Zad Premium",
@@ -1146,7 +1181,7 @@
   "tourHomeTitle": "Home",
   "tourHomeBody": "Your available money, and what matters most today.",
   "tourMoneyTitle": "My money",
-  "tourMoneyBody": "Your budget, spending and monthly commitments.",
+  "tourMoneyBody": "Your budget, spending and monthly commitments, from this menu.",
   "tourMicTitle": "Talk to Zad",
   "tourMicBody": "Say \"log 50 for coffee\" or ask anything, and Zad answers.",
   "tourCameraTitle": "Scan a receipt",
@@ -1154,14 +1189,14 @@
   "tourHouseTitle": "My home",
   "tourHouseBody": "Pantry, shopping list, pharmacy and the chef's recipes.",
   "tourMoreTitle": "More",
-  "tourMoreBody": "Family, Zad's brain, your account and every feature.",
+  "tourMoreBody": "Zad's brain, your account and every feature.",
+  "tourFamilyTitle": "My family",
+  "tourFamilyBody": "Family members, shared spending and tasks in one place.",
+  "homeQuickRecipes": "What to cook?",
+  "homeQuickOffers": "Today's offers",
   "tourBellTitle": "Notifications",
   "tourBellBody": "All of Zad's alerts and reminders in one place.",
   "shoppingBasketEmpty": "The basket is empty — add what you need",
-  "adWatchFor": "Watch an ad for {reward}",
-  "adLadderFirst": "The second ad adds a voice question, the third an image too",
-  "adLadderSecond": "The third ad gives an image too",
-  "adLadderAfter": "Every ad after that = {messages}",
   "rewardVoiceOne": "a voice question",
   "rewardVoiceMany": "{n} voice questions",
   "rewardImageOne": "an image",
@@ -1199,7 +1234,7 @@
   "notifNotImportant": "Not important",
   "notifWrongNumber": "The number is wrong",
   "notifAlreadyKnew": "I already knew",
-  "notifOnAmazon": "🛒 {name} on Amazon",
+  "notifOnAmazon": "{name} on Amazon",
   "notifBell": "Notifications",
   "notifBellUnread": "Notifications — {count} unread",
   "shopNoReach": "Couldn't reach Zad right now. Try again.",
@@ -1211,8 +1246,8 @@
   "shopPriorityHigh": "Urgent",
   "shopPriorityMedium": "Medium",
   "shopPriorityLow": "Low",
-  "shopEmptyTitle": "Your shopping list is empty",
-  "shopEmptyBody": "Zad will add what's running out automatically!",
+  "shopEmptyTitle": "Nothing missing right now",
+  "shopEmptyBody": "Add what you need to the shopping list and it shows up here with its picture",
   "shopFilterEmptyTitle": "Nothing with this priority",
   "shopFilterEmptyBody": "Try another priority.",
   "shopBought": "Bought",
@@ -1243,6 +1278,8 @@
   "pantryScan": "Scan",
   "pantrySearchEmptyTitle": "No results",
   "pantrySearchEmptyBody": "Try a different word",
+  "pantryAllOutTitle": "What ran out is on your shopping list",
+  "pantryAllOutBody": "Tick it there when you buy it and it comes back here",
   "pantryScanTooltip": "Scan the pantry",
   "pantryAddManual": "Add by hand",
   "pantryLowBanner": "Running low ({count})",
@@ -1318,6 +1355,12 @@
   "introHouseholdQuestion": "How many people live at home?",
   "introHouseholdHint": "Counting you. So I can work out what the home uses.",
   "introHouseholdMany": "7 or more",
+  "introTraitsQuestion": "What describes your home?",
+  "introTraitsHint": "Optional. Pick what applies, or skip it.",
+  "introTraitNewlywed": "Newly married",
+  "introTraitStudentAbroad": "Studying abroad",
+  "introTraitSingleParent": "Single parent",
+  "introTraitAlone": "Just me at home",
   "introPayDayQuestion": "Which day of the month are you paid?",
   "introPayDayHint": "Optional — so I count your month from payday.",
   "introPayDayNone": "It varies / I'd rather not say",
@@ -1338,18 +1381,19 @@
   "firstStepsTelegramBody": "Without it, reminders and the «close your day» question won't reach you outside the app.",
   "firstStepsGo": "On to Zad",
   "firstStepsLater": "Finish later — open Zad",
-  "petLinesHungry": "My tummy's rumbling… feed me? 🍎\nSo hungry 🥺 just a little something\nSmell food? No, that's me being hungry 😅",
-  "petLinesThirsty": "Thirsty… a little water? 💧\nMy mouth is dry 🥵 water me\nOne glass of water and I'm perfect 💧",
-  "petLinesSleepy": "Sleepy… 😴 good night\nYaaawn 🥱 carry on tomorrow?\nMy eyes are closing on their own… 💤",
-  "petLinesSad": "I missed you… and you forgot my food and water 🥺\n{name} is a little sad… come sit with me 💔",
-  "petLinesHappy": "I'm happy with you 💚\nThanks for remembering me 🥰\nYou're the best friend 🤗",
-  "petLinesIdleLogged": "How's your day? ✨\nI'm here if you need me 💚\nYou logged today — well done 👏",
-  "petLinesIdleNotLogged": "Logged your spending today? 📝\nJust one expense and I'll be proud of you 🌱",
-  "petLinesFed": "Yum yum! 😋\nThank you 🍎\nBest meal ever 🤤",
-  "petLinesFull": "I'm full 🤭\nI can't eat any more 😅",
-  "petLinesWatered": "Ahh, refreshed! 💧\nMuch better 😌",
-  "petLinesNotThirsty": "I don't want water now 🙈\nI've had enough 😄",
-  "petLinesPetted": "Hehe, that tickles 🤭\nMore! More! 🥰\nLove you 💚",
+  "petLinesHungry": "My tummy's rumbling… feed me?\nSo hungry, just a little something\nSmell food? No, that's me being hungry",
+  "petLinesThirsty": "Thirsty… a little water?\nMy mouth is dry, water me\nOne glass of water and I'm perfect",
+  "petLinesSleepy": "Sleepy… good night\nYaaawn, carry on tomorrow?\nMy eyes are closing on their own…",
+  "petLinesSad": "I missed you… and you forgot my food and water\n{name} is a little sad… come sit with me",
+  "petLinesHappy": "I'm happy with you\nThanks for remembering me\nYou're the best friend",
+  "petFirstMicHint": "Try saying: “add an expense of 50”\nTap here and talk to me",
+  "petLinesIdleLogged": "How's your day?\nI'm here if you need me\nYou logged today — well done",
+  "petLinesIdleNotLogged": "Logged your spending today?\nJust one expense and I'll be proud of you",
+  "petLinesFed": "Yum yum!\nThank you\nBest meal ever",
+  "petLinesFull": "I'm full\nI can't eat any more",
+  "petLinesWatered": "Ahh, refreshed!\nMuch better",
+  "petLinesNotThirsty": "I don't want water now\nI've had enough",
+  "petLinesPetted": "Hehe, that tickles\nMore! More!\nLove you",
   "cookDone": "Cooked it",
   "@cookDone": {
     "description": "Recipe: after cooking, take what it used off the pantry."
@@ -1375,7 +1419,7 @@
   "@cookNothing": {
     "description": "Cooked sheet: no pantry row matched."
   },
-  "cookDoneSnack": "Took {count} off the pantry ✅",
+  "cookDoneSnack": "Took {count} off the pantry",
   "@cookDoneSnack": {
     "description": "After the cooked sheet: snackbar.",
     "placeholders": {
@@ -1714,6 +1758,20 @@
   "zadStatusFixAllow": "Allow",
   "zadStatusFixLocationOn": "Turn location on",
   "zadStatusFixBattery": "Remove limits",
+  "zadStatusFixPaste": "Share or paste the message here",
+  "pasteMessageTitle": "Paste the bank message",
+  "pasteMessageBody": "Copy the bank or bill message and paste it here, or share it to Zad from your messages. Zad asks you before saving anything.",
+  "pasteMessageHint": "Paste the message here",
+  "pasteMessageSend": "Send to Zad",
+  "pasteMessageSent": "Zad got it — it will ask you before saving anything",
+  "pasteMessageFailed": "It was not sent — try again",
+  "rescueBankTitle": "Bank message reading stopped",
+  "rescueBankBody": "The phone shut Zad down in the background, so new payments are not being recorded. Turn notification access back on and remove the battery limits.",
+  "rescueLocationTitle": "Location was switched off for Zad",
+  "rescueLocationBody": "Without location, store and area alerts do not work. Allow it again.",
+  "rescueOpenListener": "Notification access",
+  "rescueBattery": "Battery limits",
+  "rescueAutostart": "Autostart",
   "gamesHubButton": "Zado's games",
   "gamesHubTitle": "Zado's games",
   "gamesBackTooltip": "Back",
@@ -1748,6 +1806,8 @@
   "gameContinue": "Continue from here",
   "gameContinueHint": "With a short ad, once per round",
   "gameAdUnavailable": "No ad available right now",
+  "gameAdDismissed": "The ad was closed early. Watch it to the end to double the seeds",
+  "gameAdFailed": "The ad didn't load. Try again in a moment",
   "gameAgain": "Play again",
   "gameDone": "Done",
   "gamePaused": "Game paused",
@@ -1769,6 +1829,15 @@
   "sortGameUp": "Up",
   "sortGameDown": "Down",
   "sortGameTile": "Seed of level {value}",
+  "sortGameStage": "Stage {stage}",
+  "@sortGameStage": {
+    "description": "Sort game: the stage (1 to 4) the board is in, harder as seeds grow.",
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
   "starGameTitle": "Catch the Stars",
   "starGameHint": "Drag {name} left and right to catch the stars",
   "starGameOver": "The stars got away",
@@ -1866,11 +1935,24 @@
   "phReviewTitle": "Review the medicine",
   "phReadFromBox": "Read from the box — fix anything wrong before you save.",
   "phFieldName": "Medicine name",
+  "phCareTitle": "Who gets the reminders?",
+  "phCareHint": "Dose and missed-dose reminders go to that person and say whose medicine it is. With no choice they stay with you.",
+  "phCareFor": "{person}'s medicines",
+  "phCarePending": "Waiting for a yes — reminders stay with you until then",
+  "phCareAccepted": "Accepted — reminders go there",
+  "phCareDeclined": "Declined — reminders stay with you",
+  "phCareRequest": "{owner} asked you to look after the reminders for {person}'s medicines",
+  "phCareMine": "You look after the reminders for {person}'s medicines",
+  "phCareOwner": "The head of the family",
+  "phCareAccept": "Accept",
+  "phCareReject": "I can't",
+  "phCareStop": "Stop looking after it",
+  "phCareFailed": "Not saved — check the connection and try again",
   "phFieldForWhom": "For whom? (leave empty if it is yours)",
   "phHintPeople": "Mum, Dad, Youssef…",
   "phFieldDosageNote": "Dosage (e.g. after food)",
   "phFieldTimesOptional": "Dose times (optional)",
-  "phTimesSuggested": "No times yet — suggested: {times}",
+  "phTimesNone": "No times, no reminders — pick the times yourself.",
   "phFieldAmount": "Amount",
   "phFieldAmountCur": "Amount ({currency})",
   "phMoreDetails": "More details (optional)",
@@ -2186,6 +2268,9 @@
   "settingsAdsTitle": "Ads",
   "settingsAdsBody": "Personalised for you? Change your choice any time",
   "settingsAdsUnavailable": "No privacy choices are available right now",
+  "crowdSharingTitle": "Share your prices with the crowd",
+  "crowdSharingBody": "The prices you report and items on your shopping list feed the cheapest prices and the trends. Medicine and health items never do. If you turn it off, your data drops out of the shared numbers from the next refresh. Nothing is deleted.",
+  "crowdSharingSaveFailed": "Couldn't save that just now. Try again when you're online.",
   "settingsTermsTitle": "Terms and conditions",
   "settingsTermsBody": "Usage and privacy policy",
   "worldLabelHome": "Home",
@@ -2275,7 +2360,7 @@
       }
     }
   },
-  "amazonShopEmoji": "🛍️ Shop on Amazon",
+  "amazonShopEmoji": "Shop on Amazon",
   "homeCareTitle": "Your subscriptions and medicines",
   "compEyebrow": "Level {level}",
   "@compEyebrow": {
@@ -2767,8 +2852,6 @@
   "offersFallbackTitle": "Special offer",
   "offersEmptyTitle": "No live offers",
   "offersEmptyMessage": "When a coupon for your country shows up, or a shopping app sends you a discount notification, it lands here. Pull down to refresh.",
-  "offersNearbyTitle": "Nearby shop deals",
-  "offersNearbyMessage": "This week's prices and shops around you",
   "offersOpenFailed": "Could not open the offer",
   "worldLabelFamily": "Family",
   "familyWorldNone": "No family yet",
@@ -2788,13 +2871,29 @@
   "familyCodeLabel": "Invite code",
   "familyCodeHint": "For example: ZAD-1234",
   "familyJoinPasteLink": "Have an invite link? Open the join window",
-  "familyTabChat": "Chat",
+  "familyChatCardTitle": "Family chat",
+  "@familyChatCardTitle": {"description": "The family chat card on the family home."},
+  "familyChatCardEmpty": "Start the family's first message",
+  "@familyChatCardEmpty": {"description": "Chat card when there are no messages yet."},
+  "familyChatCardYou": "You",
+  "@familyChatCardYou": {"description": "Prefix of the last message when the viewer sent it."},
+  "familyChatCardMedia": "Attachment",
+  "@familyChatCardMedia": {"description": "Chat card preview when the last message has no text."},
+  "familyChatCardTyping": "{name} is typing…",
+  "@familyChatCardTyping": {"description": "Chat line while a member types.", "placeholders": {"name": {"type": "String"}}},
+  "familyChatOnlineCount": "{count, plural, =1{1 online now} other{{count} online now}}",
+  "@familyChatOnlineCount": {"description": "Chat header: how many members are online.", "placeholders": {"count": {"type": "int"}}},
+  "familyAddTitle": "Add someone to the family",
+  "@familyAddTitle": {"description": "Title of the add-person sheet."},
+  "familyAddLabel": "Add",
+  "@familyAddLabel": {"description": "Label under the plus circle in the people row."},
+  "familySectionsTitle": "Family sections",
+  "@familySectionsTitle": {"description": "Heading above the section tiles."},
   "familyTabTasks": "Tasks",
   "familyTabMembers": "Members",
   "familyTabGroceries": "Groceries",
   "familyTabKids": "Kids",
   "familyTabGoals": "Goals",
-  "familyMoreTitle": "More for the family",
   "familyToolSavings": "Savings funds",
   "familyToolAchievements": "Achievements and ranks",
   "familyToolTasbiha": "Tasbiha",
@@ -2973,16 +3072,24 @@
   "permNotificationsTitle": "Notifications",
   "permNotificationsWhy": "Alerts for doses, appointments, bills and the morning brief.",
   "permBankTitle": "Reading bank notifications",
-  "permBankWhy": "Zad reads the notifications bank and payment messages arrive in, to record purchases for you, and keeps only the ones that look like a transaction.",
+  "permBankWhy": "Zad reads bank and payment notifications to record purchases for you. Before you turn it on you will see exactly what is read and who receives it.",
   "permBatteryTitle": "Background work",
   "permBatteryWhy": "So notification reading and reminders are not stopped when the phone saves battery.",
+  "permLocationAlwaysTitle": "Location all the time",
+  "permLocationAlwaysWhy": "So street alerts and the kids' zones work while the app is closed.",
   "permEnable": "Enable",
   "permLater": "Not now",
   "permDone": "Done",
   "permPrivacy": "Your data is handled as the published privacy policy says; Zad promises nothing beyond it.",
   "permCardBody": "Turn them on in one tap so Zad's alerts reach you.",
   "permCardTitle": "{count, plural, =1{One permission missing} other{{count} permissions missing}}",
-  "@permCardTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@permCardTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "tripTitle": "Your trip to {country}",
   "tripSpent": "You've spent about {amount} {currency} since the trip began",
   "tripLeft": "{amount} {currency} left of the trip budget",
@@ -3003,5 +3110,1316 @@
   "notifReadsLoadFailed": "Could not load, tap to try again",
   "notifReadsDate": "Date",
   "notifReadsTime": "Time",
-  "notifReadsPlace": "Place"
+  "notifReadsPlace": "Place",
+  "stuckNotificationRecord": "Record it",
+  "wsLowStock": "Running low",
+  "wsOutOfStock": "Out",
+  "wsExpiring7d": "{count, plural, =1{1 item expires this week} other{{count} items expire this week}}",
+  "@wsExpiring7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsRunsOut48h": "{count, plural, =1{1 item runs out within 48 hours} other{{count} items run out within 48 hours}}",
+  "@wsRunsOut48h": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsDaysLeft": "{days, plural, =0{Under a day left} =1{1 day left} other{{days} days left}}",
+  "@wsDaysLeft": {
+    "description": "World status card.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "wsMedicines": "Active medicines",
+  "wsMissed7d": "{count, plural, =1{1 dose missed in the last 7 days} other{{count} doses missed in the last 7 days}}",
+  "@wsMissed7d": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsNextAppointment": "Next: {title}",
+  "@wsNextAppointment": {
+    "description": "World status strip.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "wsNextDose": "Next dose: {name}",
+  "@wsNextDose": {
+    "description": "World status card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "wsAvailable": "Available",
+  "wsPerDay": "{amount} a day",
+  "@wsPerDay": {
+    "description": "World status card.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wsDebtsRow": "{count, plural, =1{1 open debt} other{{count} open debts}}",
+  "@wsDebtsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsSubsRow": "{count, plural, =1{1 subscription} other{{count} subscriptions}}",
+  "@wsSubsRow": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsFamilyMembers": "Family members",
+  "wsMemberMissed": "{count, plural, =1{1 missed dose} other{{count} missed doses}}",
+  "@wsMemberMissed": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsMemberTasks": "{count, plural, =0{No open tasks} =1{1 open task} other{{count} open tasks}}",
+  "@wsMemberTasks": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsOnlineNow": "Online now",
+  "wsLastSeenNever": "Not seen yet",
+  "wsLastSeen": "Last seen {when}",
+  "@wsLastSeen": {
+    "description": "World status card.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "wsAgoMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@wsAgoMinutes": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsAgoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@wsAgoHours": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsAgoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@wsAgoDays": {
+    "description": "World status card.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsRoleAdmin": "Admin",
+  "wsRoleChild": "Child",
+  "wsRoleMember": "Member",
+  "wsNumSpent30d": "Spent, last 30 days",
+  "wsNumAppts7d": "Appointments this week",
+  "wsNumGoals": "Active goals",
+  "wsNumInventory": "Pantry items",
+  "wsMemberDetails": "From Zad",
+  "storeTitle": "My store",
+  "storeSubtitle": "Pick a category and browse it in your Amazon store",
+  "storeDisclosure": "Affiliate links: Zad may earn a small commission at no extra cost to you",
+  "storeOpenError": "Couldn't open the store right now, try again shortly",
+  "storeChipClothes": "Clothes",
+  "storeChipHome": "Home items",
+  "storeChipKitchen": "Kitchen",
+  "storeChipElectronics": "Electronics",
+  "storeChipBeauty": "Beauty & care",
+  "storeChipKids": "Kids",
+  "storeChipGrocery": "Grocery",
+  "storeChipLabel": "Shop {category} in your store",
+  "@storeChipLabel": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "kidsPlayWithZado": "Play with Zado",
+  "kidsChoreDone": "Done",
+  "kidsSchoolToday": "Today's school timetable",
+  "familyChatAttachTooBig": "The file is over 10 MB",
+  "familyChatAttachFailed": "The attachment was not sent. Check your connection and try again.",
+  "familyChatPhoto": "Photo",
+  "familyChatFile": "File",
+  "familyChatTypingOne": "{name} is typing…",
+  "@familyChatTypingOne": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyChatTypingMany": "{count} people are typing…",
+  "@familyChatTypingMany": {
+    "description": "Family chat typing indicator.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "familyChatTickSent": "Sent",
+  "familyChatTickDelivered": "Delivered",
+  "familyChatTickRead": "Read",
+  "familyChatReceiptsTitle": "Message details",
+  "familyChatReceiptRead": "Read by",
+  "familyChatReceiptDelivered": "Delivered to",
+  "familyChatReceiptNobody": "Nobody has it yet",
+  "familyChatImageFailed": "The picture did not load",
+  "familyChatOpenFile": "Open file",
+  "schoolTimetableTitle": "School timetable",
+  "schoolTimetableEmpty": "No lessons yet",
+  "schoolTimetableAdd": "Add a lesson",
+  "schoolSubjectLabel": "Subject",
+  "schoolRoomLabel": "Room (optional)",
+  "schoolSlotFailed": "The lesson was not saved, try again",
+  "schoolDayLabel": "Day",
+  "sheinBarTitle": "Shop on SHEIN",
+  "sheinBarSub": "Trending now and what your home needs",
+  "sheinBarTrending": "Trending",
+  "sheinBarNeeded": "You need it",
+  "sheinBarOpen": "View item",
+  "homeSeeMore": "See more",
+  "@homeSeeMore": {
+    "description": "Home: expands the lower blocks."
+  },
+  "homeSeeLess": "Show less",
+  "@homeSeeLess": {
+    "description": "Home: collapses the lower blocks."
+  },
+  "homeFamilyStripTitle": "Family right now",
+  "@homeFamilyStripTitle": {
+    "description": "Home: the family strip title."
+  },
+  "homeCriticalTitle": "Critical shortages",
+  "@homeCriticalTitle": {
+    "description": "Home: critical shortages card title."
+  },
+  "homeCriticalPantry": "{count, plural, =1{1 pantry item is out or expired} other{{count} pantry items are out or expired}}",
+  "@homeCriticalPantry": {
+    "description": "Home: how many pantry items are out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCriticalMeds": "{count, plural, =1{1 medicine is out, running out or expired} other{{count} medicines are out, running out or expired}}",
+  "@homeCriticalMeds": {
+    "description": "Home: how many medicines are out, running out or expired.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallRepeatedPetTap1": "Enough tickling, I am a character in an app, not a tapping game.",
+  "@fourthWallRepeatedPetTap1": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 1."
+  },
+  "fourthWallRepeatedPetTap2": "Keep tapping like that and the carrot will get upset.",
+  "@fourthWallRepeatedPetTap2": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 2."
+  },
+  "fourthWallRepeatedPetTap3": "I can feel you from behind the screen.",
+  "@fourthWallRepeatedPetTap3": {
+    "description": "Zado breaking the fourth wall: RepeatedPetTap, variant 3."
+  },
+  "fourthWallLongIdle1": "You have been quiet for a while, need anything?",
+  "@fourthWallLongIdle1": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 1."
+  },
+  "fourthWallLongIdle2": "I am right here, on the screen in front of you.",
+  "@fourthWallLongIdle2": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 2."
+  },
+  "fourthWallLongIdle3": "If you do not know where to start, tap the mic and say anything.",
+  "@fourthWallLongIdle3": {
+    "description": "Zado breaking the fourth wall: LongIdle, variant 3."
+  },
+  "fourthWallPointAtAction1": "The button you are looking for is here.",
+  "@fourthWallPointAtAction1": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 1."
+  },
+  "fourthWallPointAtAction2": "This is the right place.",
+  "@fourthWallPointAtAction2": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 2."
+  },
+  "fourthWallPointAtAction3": "Tap here and I will go on with you.",
+  "@fourthWallPointAtAction3": {
+    "description": "Zado breaking the fourth wall: PointAtAction, variant 3."
+  },
+  "fourthWallReturnAfterAbsence1": "I missed you, where were you?",
+  "@fourthWallReturnAfterAbsence1": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 1."
+  },
+  "fourthWallReturnAfterAbsence2": "Welcome back, home was waiting for you.",
+  "@fourthWallReturnAfterAbsence2": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 2."
+  },
+  "fourthWallReturnAfterAbsence3": "You came back, and I am still here.",
+  "@fourthWallReturnAfterAbsence3": {
+    "description": "Zado breaking the fourth wall: ReturnAfterAbsence, variant 3."
+  },
+  "fourthWallAwayHours1": "You were gone {hours} hours, not that I missed you or anything.",
+  "@fourthWallAwayHours1": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 1.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayHours2": "You are back! {hours} hours of me staring at the door.",
+  "@fourthWallAwayHours2": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 2.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayHours3": "{hours} hours? I was counting tiles.",
+  "@fourthWallAwayHours3": {
+    "description": "Zado breaking the fourth wall: AwayHours, variant 3.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallAwayDay1": "A whole day without you, I thought you forgot me.",
+  "@fourthWallAwayDay1": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 1."
+  },
+  "fourthWallAwayDay2": "A full day? I was sitting here counting tiles.",
+  "@fourthWallAwayDay2": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 2."
+  },
+  "fourthWallAwayDay3": "A whole day without you, the house was very quiet.",
+  "@fourthWallAwayDay3": {
+    "description": "Zado breaking the fourth wall: AwayDay, variant 3."
+  },
+  "fourthWallSmallHours1": "It is {hour} at night! What are you doing up?",
+  "@fourthWallSmallHours1": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 1.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallSmallHours2": "We are both awake at {hour}, our secret.",
+  "@fourthWallSmallHours2": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 2.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallSmallHours3": "It is {hour} and everything is quiet, need anything?",
+  "@fourthWallSmallHours3": {
+    "description": "Zado breaking the fourth wall: SmallHours, variant 3.",
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "fourthWallDawn1": "Up early, or have you not slept yet?",
+  "@fourthWallDawn1": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 1."
+  },
+  "fourthWallDawn2": "Dawn has only just come up and you are here? Well done.",
+  "@fourthWallDawn2": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 2."
+  },
+  "fourthWallDawn3": "An early morning, I am ready if you are.",
+  "@fourthWallDawn3": {
+    "description": "Zado breaking the fourth wall: Dawn, variant 3."
+  },
+  "fourthWallPeek1": "Boo! I was hiding behind the edge of the screen.",
+  "fourthWallPeek2": "Looking for me? Right here.",
+  "fourthWallPeek3": "Back from behind the screen, and you are still here.",
+  "fourthWallPetMoved1": "Here? Fine, the view is better from here.",
+  "fourthWallPetMoved2": "Moving me? Warn me first.",
+  "fourthWallPetMoved3": "Okay, I will sit here and watch you.",
+  "fourthWallSpendLogged1": "I saw you log that, the numbers are straight.",
+  "fourthWallSpendLogged2": "Logged right in front of me, well done.",
+  "fourthWallSpendLogged3": "Every entry helps me know your home better.",
+  "fourthWallGameInvite1": "Fancy a quick game with me? Tap here.",
+  "@fourthWallGameInvite1": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 1."
+  },
+  "fourthWallGameInvite2": "I am free and a game is waiting, tap here.",
+  "@fourthWallGameInvite2": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 2."
+  },
+  "fourthWallGameInvite3": "I have a fun game, will you play? Tap here.",
+  "@fourthWallGameInvite3": {
+    "description": "Zado breaking the fourth wall: GameInvite, variant 3."
+  },
+  "fourthWallPaywall1": "I see you looking at the prices, take your time.",
+  "@fourthWallPaywall1": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 1.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fourthWallPaywall2": "I will not push you, but {name} would be very happy.",
+  "@fourthWallPaywall2": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 2.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fourthWallPaywall3": "Do not worry, I am with you either way.",
+  "@fourthWallPaywall3": {
+    "description": "Zado breaking the fourth wall: Paywall, variant 3.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameNameQuest": "Zado's Quest",
+  "gameBlurbQuest": "Run and jump over gaps and spikes, stomp enemies, collect seeds",
+  "questTitle": "{name}'s Quest",
+  "questHint": "Touch the screen to make {name} jump, keep touching to jump higher",
+  "questOver": "{name} ran out of hearts",
+  "questLevel": "Level {level}",
+  "questLivesSemantics": "Hearts {count}",
+  "questMoveLeft": "Slower",
+  "questMoveRight": "Faster",
+  "petPlayButton": "Play with it",
+  "petPlayedLine": "We played and I caught {score}!",
+  "ballGameTitle": "Play with {name}",
+  "ballGameHint": "Catch the ball before it gets away!",
+  "ballGameClock": "{n} s",
+  "ballVerdict0": "{name} is waiting to play again",
+  "ballVerdict1": "Nice! {name} is happy",
+  "ballVerdict2": "Bravo! {name} is over the moon",
+  "ballVerdict3": "Legend! {name} can't believe it",
+  "savingsSceneWaiting": "Gathering your funds, one moment…",
+  "savingsSceneEmpty": "No fund yet. Open the first one and I will count with you.",
+  "savingsSceneProgress": "{done} of {total} funds complete, keep going.",
+  "savingsSceneAllDone": "Every fund is complete. Well done, all of you!",
+  "aiSceneWaiting": "Reading your transactions and writing the report, one moment…",
+  "aiSceneEmpty": "{count} of 3 expenses logged. Keep going and I will analyse them with you.",
+  "aiSceneResult": "The report is ready. Here is what I found.",
+  "nearbySceneWaiting": "Looking around you, one moment…",
+  "nearbySceneEmpty": "Nothing near you right now. Set your location and I will look.",
+  "nearbySceneResult": "{count, plural, =1{Found 1 shop near you.} other{Found {count} shops near you.}}",
+  "scanSceneWaiting": "Reading your receipt, one moment…",
+  "scanSceneEmpty": "I can't make the paper out. Photograph it again and I'm with you.",
+  "scanSceneResult": "Read it. Check the amount and category, I'm right here.",
+  "supportSceneWaiting": "Ask me anything about Zad, I'm with you.",
+  "supportSceneChatting": "Keep going with me. If we get nowhere, talk to the support team.",
+  "supportSceneTicketSent": "Your message reached the support team. They will reply by email.",
+  "marketScenePicking": "Pick your country and I'll set the dialect and currency.",
+  "marketScenePicked": "Done. Tap continue and I'm with you.",
+  "bankSceneNotGranted": "Let me read your bank notifications and I'll log your spending.",
+  "bankSceneSilent": "Access is on but nothing reached me. Try turning it off and on.",
+  "bankSceneStalled": "I stopped seeing bank messages. Switch the access off and on again.",
+  "bankSceneFlowing": "Bank messages are coming in and I'm logging them with you.",
+  "bankSceneGuideStep": "One step at a time, I'm with you. You only turn this on once.",
+  "budgetSuggestionSceneIdle": "I worked out a budget closer to what you really spend. Want to apply it?",
+  "budgetSuggestionSceneApplied": "Applied. Your budget is updated.",
+  "budgetSuggestionSceneDismissed": "Okay, we left it as it is.",
+  "affiliateSuggestionSceneConsent": "I can suggest alternatives for what you ran out of. Your call.",
+  "affiliateSuggestionSceneBrowsing": "These are alternatives for what you finished. Pick what suits you.",
+  "chefSceneToss": "Hup! Flipped it in the air",
+  "chefSceneTaste": "Mmm... needs a pinch of salt",
+  "chefScenePot": "The pot is bubbling... smells amazing",
+  "chefSceneZadoLabel": "Zado the chef",
+  "chefScenePotLabel": "The chef's pot",
+  "chefCookStart": "Cook along with Zado",
+  "chefCookNext": "Next",
+  "chefCookBack": "Back",
+  "chefCookFinish": "We're done cooking",
+  "chefCookExit": "Leave cooking",
+  "chefCookIngredients": "Get the ingredients ready",
+  "chefCookTimerStart": "Start timer",
+  "chefCookTimerStop": "Stop timer",
+  "chefCookTimerDone": "Time is up",
+  "chefCookTimerLeft": "{time} left",
+  "@chefCookTimerLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chefCookPotLabel": "Pot: {n} of {total} ingredients in",
+  "@chefCookPotLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chefCookStarsLabel": "Three stars for the cook",
+  "chefCookStepOf": "Step {n} of {total}",
+  "@chefCookStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "chefPicksTitle": "Chef's picks",
+  "chefPicksSub": "From your pantry, your taste and today's trends",
+  "chefPicksFamily": "Sized for a household of {n}",
+  "@chefPicksFamily": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chefPickExpiring": "{items} will spoil soon, use it up",
+  "@chefPickExpiring": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "chefPickPantry": "You have {items}",
+  "@chefPickPantry": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "chefPickTrend": "Trending today",
+  "chefPickTrendItem": "Everyone is buying {item} today",
+  "@chefPickTrendItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "chefPickLiked": "You liked it before",
+  "chefPickDefault": "The chef's pick today",
+  "chefPickMissing": "Missing: {items}",
+  "@chefPickMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "chefChipAdd": "Add {name} to the shopping list",
+  "@chefChipAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chefChipAdded": "{name} is on the list",
+  "@chefChipAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chefSecretLocked": "Tap to open the chef's secret",
+  "chefSecretOpened": "The chef's secret is open",
+  "chefStuckButton": "Stuck on something?",
+  "chefStuckField": "Ask about this step",
+  "chefStuckSend": "Ask Zado",
+  "chefStuckCancel": "Cancel",
+  "chefStuckClose": "Close",
+  "chefStuckRetry": "Try again",
+  "chefStuckFailed": "Zado could not answer this time. Try again.",
+  "chefStuckBusy": "Zado is still answering another question. Wait a moment.",
+  "chefStuckLocked": "You reached today's question limit. We continue tomorrow.",
+  "chefStuckWait1": "Zado is stirring the pot and thinking…",
+  "chefStuckWait2": "Looking through the chef's notebook…",
+  "chefStuckWait3": "A moment, the answer is coming. Keep an eye on the pot.",
+  "chefStuckWait4": "Tasting and adjusting the salt…",
+  "chefStuckSaid": "Zado says",
+  "tasbihaHomeNudge": "No tasbih yet today, let us say one together",
+  "@tasbihaHomeNudge": {
+    "description": "Zado's one line on the Home tasbih card, before today's first tasbih."
+  },
+  "shopTitle": "Buy what you're missing",
+  "shopSub": "From Amazon and shops near you, in one tap",
+  "shopOrder": "Order it",
+  "shopNearbyTitle": "Near you",
+  "shopKindMarket": "Market",
+  "shopKindPharmacy": "Pharmacy",
+  "parentReportTitle": "Weekly report",
+  "parentReportSubtitle": "A summary for each child, not each purchase.",
+  "parentReportSceneWaiting": "Fetching the weekly reports…",
+  "parentReportSceneEmpty": "No report yet. One arrives every week.",
+  "parentReportSceneReady": "The weekly reports are in.",
+  "parentReportChildFallback": "Child",
+  "parentReportSpent": "Spent {amount}",
+  "parentReportTxCount": "{count, plural, =1{1 purchase} other{{count} purchases}}",
+  "parentReportTopCategory": "Top category: {name}",
+  "parentReportDeltaUp": "{pct}% more than last week",
+  "parentReportDeltaDown": "{pct}% less than last week",
+  "parentReportDeltaFlat": "Same as last week",
+  "parentReportDeltaNone": "No earlier week to compare with",
+  "parentReportLimitExceeded": "{count, plural, =1{Went over the daily limit on 1 day} other{Went over the daily limit on {count} days}}",
+  "parentReportWeekOf": "Week of {date}",
+  "parentReportEarlier": "Earlier weeks",
+  "txHeroExpense": "Say what you spent and the balance follows",
+  "txHeroIncome": "New income? Log it and the balance grows",
+  "txHeroEdit": "Fix whatever needs fixing",
+  "groceryHeroLine": "Pick what you bought to stock the pantry",
+  "proposalsHeroLine": "Nothing counts until you decide",
+  "proposalsLoading": "Checking for requests",
+  "proposalsLoadingHint": "One moment.",
+  "oblHeroLine": "Add it once and Zad keeps its date in view",
+  "familyLoading": "Loading your family's data…",
+  "morningDigestTitle": "Morning digest",
+  "morningDigestToday": "Today",
+  "morningDigestYesterday": "Yesterday",
+  "adOrPremiumSubscribe": "Go Premium",
+  "familyLoungeTitle": "Family living room",
+  "familyLoungeInventory": "Pantry items",
+  "familyLoungeMedicines": "Medicines you can see",
+  "familyLoungeChores": "Open chores",
+  "familyLoungeAdults": "Adults at home",
+  "familyLoungeBudget": "Family budget total",
+  "memberScoreLabel": "Done",
+  "memberTasksLabel": "Chores",
+  "memberTreesLabel": "Trees",
+  "memberRoleAdmin": "Family admin",
+  "memberRoleChild": "Child",
+  "memberRoleMember": "Member",
+  "familyReportTile": "Family report",
+  "familyAddWho": "Who are you adding?",
+  "familyAddKindDad": "Dad",
+  "familyAddKindMom": "Mom",
+  "familyAddKindSon": "Son",
+  "familyAddKindDaughter": "Daughter",
+  "familyAddKindElder": "Grandparent",
+  "choreAssignMinor": "A minor can't hand out chores.",
+  "choreAssignNotAllowed": "Only a family admin or whoever invited the member can assign a chore.",
+  "choreAssignInvalidTitle": "Write the chore's name (up to 120 characters).",
+  "choreAssignFailed": "The chore wasn't assigned. Try again.",
+  "choreAssignMessage": "{assigner} asked {assignee} to do: {title}",
+  "@choreAssignMessage": {"placeholders": {"assigner": {"type": "String"}, "assignee": {"type": "String"}, "title": {"type": "String"}}},
+  "choreRespondNotYours": "This chore is someone else's.",
+  "choreRespondNotPending": "This chore was already answered.",
+  "choreRespondFailed": "Couldn't save your answer. Try again.",
+  "choreSuggestFailed": "Couldn't get Zad's suggestion right now.",
+  "memberTraitsNotAllowed": "Only the admin or the member's inviter can edit this.",
+  "memberTraitsFailed": "Couldn't save. Try again.",
+  "memberTraitsSaved": "Member details saved.",
+  "choreCardAssignee": "Assigned to: {name}",
+  "@choreCardAssignee": {"placeholders": {"name": {"type": "String"}}},
+  "choreCardMinutes": "{minutes} min",
+  "@choreCardMinutes": {"placeholders": {"minutes": {"type": "String"}}},
+  "choreStatusPending": "Waiting for an answer",
+  "choreStatusAccepted": "Accepted",
+  "choreStatusRejected": "Declined",
+  "choreStatusDone": "Done",
+  "choreCardGone": "This chore was cancelled.",
+  "choreCardReason": "Reason: {reason}",
+  "@choreCardReason": {"placeholders": {"reason": {"type": "String"}}},
+  "choreAccept": "Accept",
+  "choreReject": "Decline",
+  "choreRejectReasonLabel": "Reason (optional)",
+  "choreRejectConfirm": "Decline the chore",
+  "choreUndoAssign": "Take the assignment back",
+  "memberAssignAction": "Give {name} a chore",
+  "@memberAssignAction": {"placeholders": {"name": {"type": "String"}}},
+  "memberAssignSheetTitle": "Assign a chore",
+  "memberAssignTitleLabel": "Chore name",
+  "memberAssignSuggest": "Zad suggests",
+  "memberAssignSuggestHint": "Zad ranks members by load and taste; you decide.",
+  "memberAssignNoMembers": "No members to rank.",
+  "memberAssignWho": "Assigned to",
+  "memberAssignSend": "Assign",
+  "memberAssignTitleFirst": "Write the chore's name first.",
+  "memberTraitsAction": "Member details",
+  "memberTraitsKindLabel": "Relation",
+  "memberTraitsBirthYear": "Birth year (optional)",
+  "memberTraitsSave": "Save",
+  "memberKindNone": "Not set",
+  "memberKindParent": "Parent",
+  "memberKindSpouse": "Spouse",
+  "memberKindChild": "Child",
+  "memberKindElder": "Grandparent",
+  "memberKindRelative": "Relative",
+  "memberKindOther": "Other",
+  "choreUndoAnswered": "This assignment was answered or is done, so it can't be taken back.",
+  "choreUndoFailed": "Couldn't take the assignment back. Try again.",
+  "profileTabTasks": "Tasks",
+  "profileTabTrees": "Trees",
+  "profileTabAbout": "About",
+  "profileDoneTitle": "Done ({count})",
+  "profileUpcomingTitle": "Upcoming ({count})",
+  "profileDoneEmpty": "Nothing done yet.",
+  "profileUpcomingEmpty": "Nothing coming up.",
+  "profileTreesEmpty": "No tasbiha tree yet. The first tasbiha plants one.",
+  "profileResponsibleBy": "Looked after by {name}",
+  "profileAge": "{age} years old",
+  "profileScoreHint": "Score = tasks and commitments, an adult's savings goal, and tasbiha. Never compared by money.",
+  "profileScoreNone": "Nothing to count yet. The first task starts the score.",
+  "profileReward": "Reward: {amount}",
+  "profileSpendLimit": "Spending limit",
+  "profileEdit": "Edit",
+  "profileDaily": "Daily",
+  "profileWeekly": "Weekly",
+  "profileRoleTitle": "Role in the family",
+  "profileRemove": "Remove from the family",
+  "profileRemoveAsk": "Remove {name} from the family?",
+  "profileRemoveYes": "Remove",
+  "profileReportAction": "Family report PDF",
+  "profileRetry": "Try again",
+  "familyAddBirthYear": "Birth year (optional)",
+  "familyAddResponsible": "When they join with the code, you are recorded as the one who invited them and look after them, and their kind and age are saved with them.",
+  "familyAddChildNote": "Children join with no money items, and you do the following.",
+  "profilePercent": "{value}%",
+  "familyAddBirthYearBad": "That year is not valid. Use four digits like 2012.",
+  "undoChoreAnswered": "This chore was already answered or finished, so it cannot be taken back.",
+  "undoChoreFinal": "Accepting or declining a chore is final, so it cannot be taken back.",
+  "familyAddPrepareFailed": "The invite went out, but the kind and year were not saved. You can add them from the profile after they join.",
+  "brainWeekTitle": "What I learned this week",
+  "brainWeekSubtitle": "What Zad found out about you in the last 7 days. Anything wrong, take it back.",
+  "brainWeekEmptyTitle": "Nothing new learned yet",
+  "brainWeekEmptyBody": "Whenever you talk to Zad or tell it about your home, what it understood shows up here.",
+  "brainDecisionsTitle": "Decisions you can undo",
+  "brainDecisionsSubtitle": "What Zad recorded or changed in the last 7 days. Undoing puts it back as it was.",
+  "brainDecisionsEmptyTitle": "No decisions this week",
+  "brainDecisionsEmptyBody": "Anything Zad records or changes for you shows up here, and you can undo it.",
+  "brainWeekFailedTitle": "Couldn't load Zad's week",
+  "brainWeekFailedBody": "Check your connection and try again.",
+  "brainWeekRetry": "Try again",
+  "brainWeekUndo": "Undo",
+  "brainWeekUndone": "Undone",
+  "brainWeekNotUndoable": "Can't be undone",
+  "brainWeekUndoConfirmTitle": "Undo \"{label}\"?",
+  "@brainWeekUndoConfirmTitle": {"placeholders": {"label": {"type": "String"}}},
+  "brainWeekUndoConfirmBody": "Zad will put it back as it was before the change. You won't be able to undo the undo.",
+  "brainWeekUndoKeep": "Wait",
+  "brainWeekUndoDone": "Undid \"{label}\"",
+  "@brainWeekUndoDone": {"placeholders": {"label": {"type": "String"}}},
+  "brainWeekShowAll": "Show all ({count})",
+  "@brainWeekShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "brainWeekShowLess": "Show less",
+  "brainLabCardTitle": "Zad's lab",
+  "brainLabCardBody": "Try before you decide: can your home afford it? What is the cheapest basket? Who does what?",
+  "brainLabEyebrow": "Experiments on your real data",
+  "brainLabState": "Calculations only, nothing changes",
+  "brainLabNotAllowedTitle": "The lab is for adults",
+  "brainLabNotAllowedBody": "These numbers belong to the adults of the home.",
+  "brainLabFailedTitle": "Couldn't calculate",
+  "brainLabFailedBody": "Check your connection and try again shortly.",
+  "brainLabResTitle": "Can your home afford it?",
+  "brainLabResBody": "Enter an amount you will pay once or every month, and Zad works it out over 6 months from your home's real history.",
+  "brainLabResOneTime": "One-time amount",
+  "brainLabResMonthly": "Monthly amount",
+  "brainLabResRun": "Calculate",
+  "brainLabResNeedAmount": "Enter an amount first",
+  "brainLabResNoHistoryTitle": "Not enough activity yet",
+  "brainLabResNoHistoryBody": "Record some income and spending first, and Zad will calculate it.",
+  "brainLabVerdictAffordable": "You can afford it comfortably",
+  "brainLabVerdictTight": "It will be tight, but you will not go under",
+  "brainLabVerdictNot": "You can't afford it: the balance goes below zero",
+  "brainLabResFirstNegative": "The balance first goes below zero in {month}",
+  "@brainLabResFirstNegative": {"placeholders": {"month": {"type": "String"}}},
+  "brainLabResLowest": "Lowest balance: {amount} in {month}",
+  "@brainLabResLowest": {"placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}},
+  "brainLabResPayback": "The monthly surplus pays it back in {months} months",
+  "@brainLabResPayback": {"placeholders": {"months": {"type": "int"}}},
+  "brainLabResDailyCut": "You would need to save {amount} a day to break even",
+  "@brainLabResDailyCut": {"placeholders": {"amount": {"type": "String"}}},
+  "brainLabResLowHistory": "Under two months of history, so this is approximate",
+  "brainLabResFits": "This cycle: absorbed without you noticing",
+  "brainLabResNoticeable": "This cycle: you will feel it a little",
+  "brainLabResHeavy": "This cycle: heavy on what is left",
+  "brainLabResOver": "This cycle: more than what is available",
+  "brainLabBasketTitle": "Cheapest basket",
+  "brainLabBasketBody": "Zad splits your shopping list across the stores for the lowest total from prices people reported.",
+  "brainLabBasketRun": "Calculate from my list",
+  "brainLabBasketEmptyTitle": "Your shopping list is empty",
+  "brainLabBasketEmptyBody": "Add things to the list and come back.",
+  "brainLabBasketNoPricesTitle": "Not enough trusted prices",
+  "brainLabBasketNoPricesBody": "Zad only quotes a price once at least three homes reported it.",
+  "brainLabBasketTotal": "Total: {amount}",
+  "@brainLabBasketTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "brainLabBasketLine": "{item} x {qty}: {amount}",
+  "@brainLabBasketLine": {"placeholders": {"item": {"type": "String"}, "qty": {"type": "int"}, "amount": {"type": "String"}}},
+  "brainLabBasketUnavailable": "No trusted price for {items}",
+  "@brainLabBasketUnavailable": {"placeholders": {"items": {"type": "String"}}},
+  "brainLabBasketThin": "Few prices are available, so the comparison is approximate",
+  "brainLabChoreTitle": "Who does what",
+  "brainLabChoreBody": "Zad proposes how to share the open chores by each person's time and taste. You decide.",
+  "brainLabChoreRun": "Propose a split",
+  "brainLabChoreApply": "Apply the split",
+  "brainLabChoreApplied": "Applied. If you change your mind, find it under \"Decisions you can undo\" above.",
+  "brainLabChoreNoFamily": "The split is for a family. Add members from My family first.",
+  "agentToolFamilyChorePlanApply": "Family chore split",
+  "balanceCardOwnLabel": "Your balance now",
+  "balanceCardFreeLine": "Free to spend {free} {currency}",
+  "@balanceCardFreeLine": {"placeholders": {"free": {"type": "String"}, "currency": {"type": "String"}}},
+  "monthlyLimitSpentCounted": "Spent, counted in the balance · {amount}",
+  "@monthlyLimitSpentCounted": {"placeholders": {"amount": {"type": "String"}}},
+  "monthlyLimitCycleTransactions": "This cycle's transactions",
+  "balanceCardSemantics": "Your balance {balance} {currency}, free to spend {free} {currency}, {days} days left",
+  "@balanceCardSemantics": {"placeholders": {"balance": {"type": "String"}, "free": {"type": "String"}, "currency": {"type": "String"}, "days": {"type": "int"}}},
+  "stockSignalsCardTitle": "Your home in numbers",
+  "stockSignalsCardBody": "Pantry, medicine, prices and bills, each number with its source.",
+  "stockSignalsEyebrow": "Numbers from the server, with their source",
+  "stockSignalsState": "Calculations only. Nothing changes unless you tap it",
+  "stockSignalsNotAllowedTitle": "These numbers are for adults",
+  "stockSignalsNotAllowedBody": "These are the pantry and money numbers of the adults in the home.",
+  "stockSignalsFailedTitle": "The numbers did not come",
+  "stockSignalsFailedBody": "Check your connection and try again shortly.",
+  "stockSignalsRetry": "Try again",
+  "stockSignalsChannelFailed": "This section could not be read, which is not the same as nothing to show. Try again shortly.",
+  "stockSignalsSugTitle": "Today's suggestions",
+  "stockSignalsSugBody": "Zad shows at most {count} suggestions a day so it does not nag. Medicine that ran out always shows.",
+  "@stockSignalsSugBody": {"placeholders": {"count": {"type": "int"}}},
+  "stockSignalsSugEmpty": "No suggestion today: nothing is running short.",
+  "stockSignalsSugHeld": "{count} more suggestions held for later so we do not nag",
+  "@stockSignalsSugHeld": {"placeholders": {"count": {"type": "int"}}},
+  "stockSignalsSugAdd": "Add to the list",
+  "stockSignalsOnList": "On the list",
+  "stockSignalsAdded": "Added {name} to the list",
+  "@stockSignalsAdded": {"placeholders": {"name": {"type": "String"}}},
+  "stockSignalsAlready": "{name} is already on the list",
+  "@stockSignalsAlready": {"placeholders": {"name": {"type": "String"}}},
+  "stockSignalsUndo": "Undo",
+  "stockSignalsUndone": "Took {name} off the list",
+  "@stockSignalsUndone": {"placeholders": {"name": {"type": "String"}}},
+  "stockSignalsAddFailed": "Could not add it. Try again.",
+  "stockSignalsOut": "Out",
+  "stockSignalsSoon": "Running out",
+  "stockSignalsMedOut": "Medicine is out",
+  "stockSignalsMedSoon": "Medicine is running out",
+  "stockSignalsEssential": "Needed",
+  "stockSignalsRegular": "Regular",
+  "stockSignalsStockTitle": "Pantry: out or running out",
+  "stockSignalsStockBody": "Judged from your home's buying cycle, not a guess. Needed means you buy it often or marked it a staple; the rest is bought when it comes to mind.",
+  "stockSignalsStockEmpty": "Everything in the pantry is there. Nothing is running out.",
+  "stockSignalsMedTitle": "Medicine: by dose and duration",
+  "stockSignalsMedBody": "Stock ÷ doses a day × units per dose, not a general consumption rate.",
+  "stockSignalsMedEmpty": "Every medicine has more than a week of stock.",
+  "stockSignalsMedDays": "Lasts {days} days",
+  "@stockSignalsMedDays": {"placeholders": {"days": {"type": "int"}}},
+  "stockSignalsMedNoForecast": "No forecast",
+  "stockSignalsMedAsNeeded": "As needed with no dose schedule, so we do not forecast when it runs out.",
+  "stockSignalsTrendsTitle": "What homes are buying today",
+  "stockSignalsTrendsBody": "Pooled numbers from 5 homes or more. A description, not buying advice.",
+  "stockSignalsTrendsEmpty": "No jump in buying today.",
+  "stockSignalsTrendLine": "{item}: {count} purchases today",
+  "@stockSignalsTrendLine": {"placeholders": {"item": {"type": "String"}, "count": {"type": "int"}}},
+  "stockSignalsAudTitle": "Where is what you are short of?",
+  "stockSignalsAudBody": "The chance the item is in stock at the store, from people's reports over the last 90 days.",
+  "stockSignalsAudEmpty": "Not enough reports yet about the items you are short of.",
+  "stockSignalsAudLine": "{item}: {store}, {pct}%",
+  "@stockSignalsAudLine": {"placeholders": {"item": {"type": "String"}, "store": {"type": "String"}, "pct": {"type": "int"}}},
+  "stockSignalsPriceTitle": "Prices that rose",
+  "stockSignalsPriceBody": "Median of the last 14 days against the median of the 15 to 60 days before.",
+  "stockSignalsPriceEmpty": "No item has clearly risen in price.",
+  "stockSignalsPriceLine": "{item}: +{pct}% ({before} → {recent})",
+  "@stockSignalsPriceLine": {"placeholders": {"item": {"type": "String"}, "pct": {"type": "int"}, "before": {"type": "String"}, "recent": {"type": "String"}}},
+  "stockSignalsPriceSource": "From {recent} recent reports and {before} before (at least 3 on each side)",
+  "@stockSignalsPriceSource": {"placeholders": {"recent": {"type": "int"}, "before": {"type": "int"}}},
+  "stockSignalsBillTitle": "Bills against last year",
+  "stockSignalsBillBody": "The same month last year, actual numbers. The seasonal forecast stays off until it is measured.",
+  "stockSignalsBillEmpty": "No utility bill this month or last.",
+  "stockSignalsBillLine": "{label} {month}: {amount}",
+  "@stockSignalsBillLine": {"placeholders": {"label": {"type": "String"}, "month": {"type": "String"}, "amount": {"type": "String"}}},
+  "stockSignalsBillVs": "Same month last year {last}: {pct}%",
+  "@stockSignalsBillVs": {"placeholders": {"last": {"type": "String"}, "pct": {"type": "int"}}},
+  "stockSignalsBillNoLastYear": "No bill from the same month last year to compare with.",
+  "agentToolStockSuggestionAdd": "Added a suggestion to the list",
+  "chefJourneyStock": "Pantry",
+  "chefJourneyAsk": "Ideas",
+  "chefJourneyCook": "Cook",
+  "chefJourneyStepLabel": "Stage {n} of 3: {name}",
+  "@chefJourneyStepLabel": {"placeholders": {"n": {"type": "int"}, "name": {"type": "String"}}},
+  "chefCookNowCount": "{count, plural, =1{1 dish ready from your pantry} other{{count} dishes ready from your pantry}}",
+  "@chefCookNowCount": {"placeholders": {"count": {"type": "int"}}},
+  "familyStockTitle": "Household stock",
+  "familyStockItems": "Items in stock",
+  "familyStockLow": "Running low",
+  "familyStockOut": "Finished",
+  "familyStockExpiring": "Expire within a week",
+  "familyStockLowListTitle": "Closest to running out",
+  "familyStockEmpty": "The stock is still empty. The first item anyone at home adds will show here.",
+  "remoteMemberTitle": "From afar",
+  "remoteBadge": "Away",
+  "remoteAskAction": "Ask permission",
+  "remoteAskPending": "Request sent. Waiting for their answer.",
+  "remoteAskSent": "Your request was sent. They will get a notification.",
+  "remoteAskFailed": "Could not send the request. Try again.",
+  "remoteStockTitle": "Their stock",
+  "remoteStockEmpty": "No items recorded on their side yet.",
+  "remoteMedicinesTitle": "Their medicines",
+  "remoteSpendingTitle": "Their spending, last 30 days",
+  "remoteLockedMedicines": "Their medicines need their consent before you can see them.",
+  "remoteLockedSpending": "Their spending needs their consent before you can see it.",
+  "familyStockLowItem": "{name}: {qty} left",
+  "@familyStockLowItem": {"placeholders": {"name": {"type": "String"}, "qty": {"type": "int"}}},
+  "remoteMedicinesLine": "{active} medicines in use, {missed} doses missed this week",
+  "@remoteMedicinesLine": {"placeholders": {"active": {"type": "int"}, "missed": {"type": "int"}}},
+  "remoteMedicinesLowLine": "{count} medicines nearly finished",
+  "@remoteMedicinesLowLine": {"placeholders": {"count": {"type": "int"}}},
+  "remoteStockLine": "{items} items, {low} running low",
+  "@remoteStockLine": {"placeholders": {"items": {"type": "int"}, "low": {"type": "int"}}},
+  "medTaskForPerson": "For {person}",
+  "@medTaskForPerson": {"placeholders": {"person": {"type": "String"}}},
+  "medTaskDaysLeft": "What is left lasts {count} days",
+  "@medTaskDaysLeft": {"placeholders": {"count": {"type": "int"}}},
+  "medTaskNotEnoughToday": "What is left will not cover today's doses",
+  "medTaskPharmacyStep": "Next step: the pharmacy",
+  "medTaskNearest": "{name}, {meters} m away",
+  "@medTaskNearest": {"placeholders": {"name": {"type": "String"}, "meters": {"type": "int"}}},
+  "medTaskNoPharmacy": "No recent location, so no pharmacy is suggested.",
+  "medTaskDoneButton": "Record the refill",
+  "medTaskQtyTitle": "How much did you get",
+  "medTaskQtyLabel": "Quantity",
+  "medTaskQtyInvalid": "Enter a number from 1 to 10000.",
+  "medTaskQtyConfirm": "Record",
+  "medTaskQueued": "Saved on your phone; it is sent as soon as you are back online.",
+  "medTaskRecorded": "Refill recorded and the stock went up.",
+  "medTaskDoneFailed": "Could not record the refill. Try again.",
+  "medTaskUndo": "Take the refill back",
+  "medTaskUndone": "The refill was taken back.",
+  "medTaskUndoFailed": "Could not take the refill back.",
+  "medTaskStripTitle": "Medicine to pick up",
+  "medTaskStripEmpty": "No medicine needs a refill right now.",
+  "medTaskUseCard": "Record the refill from the medicine card so the stock goes up.",
+  "settingsSeasonTitle": "Seasonal look",
+  "eidDateApprox": "The Eid date is approximate, subject to the official moon sighting.",
+  "widgetSeasonApprox": "{line} (approx., pending moon sighting)",
+  "settingsSeasonCountry": "Occasions of the country you are in",
+  "settingsSeasonBody": "Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.",
+  "settingsSeasonChristmas": "Christmas",
+  "settingsSeasonNewYear": "New Year",
+  "purchaseRatingTitle": "How was \"{item}\"?",
+  "purchaseRatingNecessary": "Needed it",
+  "purchaseRatingImpulse": "Impulse or by chance",
+  "purchaseRatingDisliked": "Did not like it",
+  "purchaseRatingDismiss": "Not now",
+  "purchaseRatingFailed": "Not saved — check your connection.",
+  "purchaseRatingSaved": "Saved, thanks.",
+  "rescuePlanTitle": "Rescue plan until payday",
+  "rescuePlanHint": "A suggestion only. Tap an item to open it and decide. Nothing is paid or postponed on its own.",
+  "rescuePlanPayNow": "Pay these first",
+  "rescuePlanDefer": "Can wait",
+  "rescuePlanUncovered": "Needs your decision",
+  "rescuePlanShortfall": "Short by {amount}",
+  "@rescuePlanShortfall": {"placeholders": {"amount": {"type": "String"}}},
+  "apptWentYes": "Yes, I went",
+  "apptWentTitle": "My appointments",
+  "apptWentDone": "Done, the appointment is marked as attended.",
+  "apptWentGone": "This appointment was cancelled or no longer exists, so nothing changed.",
+  "apptWentFailed": "Sorry, I couldn't record that — press “Done” in My appointments.",
+  "apptWentChildYes": "Yes, they went",
+  "apptWentChildDone": "Done, recorded that they went.",
+  "apptWentChildFailed": "Sorry, I couldn't record that — try again in a little while.",
+  "familyChatSosAck": "I saw it, I'm on it",
+  "familyChatSosAcked": "{name} confirmed seeing the call",
+  "familyChatSosAckFailed": "Couldn't record that. Try again.",
+  "familyLinksTitle": "Linked homes",
+  "familyLinksNote": "Linking alone opens no data. Only the people you pick by name can see your medicines.",
+  "familyLinksCreate": "Create a link code",
+  "familyLinksEnter": "I have a link code",
+  "familyLinksCodeLabel": "Link code",
+  "familyLinksLink": "Link the two homes",
+  "familyLinksOtherHome": "A linked home",
+  "familyLinksWithName": "{name}'s home",
+  "familyLinksWaiting": "Waiting for the other home. The code works once, for 7 days.",
+  "familyLinksCopy": "Copy the code",
+  "familyLinksCopied": "Code copied",
+  "familyLinksUnlink": "Unlink",
+  "familyLinksDropCode": "Cancel the code",
+  "familyLinksUnlinkAsk": "Unlink from this home?",
+  "familyLinksInvalidCode": "That code isn't right.",
+  "familyLinksUsedCode": "That code was already used or cancelled. Ask for a new one.",
+  "familyLinksExpiredCode": "That code has expired. Ask for a new one.",
+  "familyLinksSelf": "That's your own home's code. Send it to the other home.",
+  "familyLinksAlready": "These two homes are already linked.",
+  "familyLinksTooMany": "Too many tries. Try again later.",
+  "familyLinksTooManyCodes": "Too many codes are waiting. Cancel one first.",
+  "familyLinksFailed": "That didn't go through. Try again.",
+  "bankDiscloseTitle": "Zad needs to read your notifications",
+  "bankDiscloseBody": "\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. Zad checks them on the phone to record your spending and remind you of what concerns you.\n\nSent to Zad's server (title and text): bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept until you delete your account.\n\nWho receives it: Zad's server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone's settings at any time.",
+  "pharmacyNotMedical": "Zad is a household organiser, not a medical device: it does not diagnose, treat, cure or prevent any condition. Ask your doctor or pharmacist before any decision about medicine.",
+  "locationDiscloseTitle": "Zad needs your location",
+  "locationDiscloseBody": "Zad reads your phone's location when you open \"Near you\" or tap a button that needs it, to show nearby shops and pharmacies, to turn on street alerts, and to save a place you set for your children.\n\nWho receives it: an approximate point (about 100 m) goes to Zad's server and is kept as your last location, to map services (Google Places, LocationIQ, OpenStreetMap) and to a weather service (Open-Meteo). The AI assistant (Google Gemini or Groq) may receive your city and the names of nearby shops. If you save where you are as a place for your child, the exact point is stored and sent to their phone.\n\nThis permission is only while the app is open. Background use has its own separate permission.",
+  "locationDiscloseBackgroundTitle": "Location all the time, even when the app is closed",
+  "locationDiscloseBackgroundBody": "Zad uses your phone's location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Children's places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad's server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".",
+  "locationDiscloseAccept": "I agree",
+  "locationDiscloseDecline": "No thanks",
+  "staplesTitle": "Buying habits Zad noticed",
+  "staplesBody": "From your purchase days only. Confidence drops if the habit stops.",
+  "staplesEmpty": "None yet: it takes at least 3 purchase days of the same item, evenly spaced.",
+  "staplesFailed": "Could not read the habits right now.",
+  "staplesLine": "You buy {item} about every {days} days",
+  "staplesWhy": "Why: {count} different purchase days in the last {window} days, last on {date}. Zad is {confidence}% sure",
+  "staplesRight": "Right",
+  "staplesWrong": "Wrong",
+  "staplesConfirmed": "You said this is right",
+  "staplesRightSaid": "Noted",
+  "staplesWrongTitle": "Is this habit wrong?",
+  "staplesWrongBody": "It will be hidden for 30 days and {item} will not be suggested. It may show again after that, and you can bring it back any time.",
+  "staplesWrongYes": "Yes, wrong",
+  "staplesWrongSaid": "Hidden for 30 days",
+  "staplesUndo": "Undo",
+  "staplesMutedTitle": "Hidden for now",
+  "staplesMutedLine": "{item}: may show again from {date}",
+  "@staplesMutedLine": {"placeholders": {"item": {"type": "String"}, "date": {"type": "String"}}},
+  "staplesRestore": "Bring back",
+  "staplesRestored": "Brought back",
+  "staplesNotSaved": "That was not saved. Try again.",
+  "twinTitle": "Other things Zad noticed",
+  "twinBody": "From what you have recorded only. Confidence drops if the habit changes.",
+  "twinEmpty": "Not enough evidence yet.",
+  "twinConsumption": "{item}: about {amount} used a week",
+  "@twinConsumption": {"placeholders": {"item": {"type": "String"}, "amount": {"type": "String"}}},
+  "twinWeekly": "Home shopping repeats on {day}",
+  "@twinWeekly": {"placeholders": {"day": {"type": "String"}}},
+  "twinSeason": "Grocery spending rises about {percent}% in {season, select, winter{winter} spring{spring} summer{summer} other{autumn}}",
+  "@twinSeason": {"placeholders": {"season": {"type": "String"}, "percent": {"type": "int"}}},
+  "twinCommitment": "A monthly payment: {name}, about {amount}",
+  "@twinCommitment": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
+  "twinTransport": "{mode, select, fuel{You pay for fuel} ride{You pay for taxis or ride apps} other{You pay for public transport}} (about {count} a month)",
+  "@twinTransport": {"placeholders": {"mode": {"type": "String"}, "count": {"type": "int"}}},
+  "twinWhy": "Why: {evidence} in the last {window} days, last on {date}. Zad is {confidence}% sure",
+  "@twinWhy": {"placeholders": {"evidence": {"type": "String"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
+  "twinEvidenceUse": "the stock went down {count} times",
+  "@twinEvidenceUse": {"placeholders": {"count": {"type": "int"}}},
+  "twinEvidenceRepurchase": "an estimate from {count} repeat purchases",
+  "@twinEvidenceRepurchase": {"placeholders": {"count": {"type": "int"}}},
+  "twinEvidenceWeekly": "{count} of {total} shopping days fell on this day",
+  "@twinEvidenceWeekly": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "twinEvidenceSeason": "this season ran above usual in {count} years",
+  "@twinEvidenceSeason": {"placeholders": {"count": {"type": "int"}}},
+  "twinEvidenceCommitment": "{count} payments about a month apart",
+  "@twinEvidenceCommitment": {"placeholders": {"count": {"type": "int"}}},
+  "twinEvidenceTransport": "this spend was recorded on {count} days",
+  "@twinEvidenceTransport": {"placeholders": {"count": {"type": "int"}}},
+  "twinWrongBody": "It will be hidden for 30 days. It may show again after that, and you can bring it back any time.",
+  "sleepDiscloseTitle": "Let Zad learn your sleep times?",
+  "sleepDiscloseBody": "If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad's server. You can turn it off at any time, which clears what was learned.",
+  "adSheetWatch": "Watch an ad and carry on",
+  "adSheetBody": "One ad, and your request is sent again by itself.",
+  "adSheetConfirming": "Confirming the reward, then sending your request…",
+  "adSheetLate": "The reward has not reached your balance yet.",
+  "adSheetCheckAgain": "Check again",
+  "adCardTitle": "Watch an ad, get attempts",
+  "adCardGives": "This ad gives you {reward}",
+  "adCardMore": "Watch more, get more",
+  "pricesPrivateRefused": "The price for “{item}” was not shared: medicine and health prices are private and are never shown to others.",
+  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "familyLinksMeds": "Who sees my medicines",
+  "familyLinksMedsNote": "Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.",
+  "familyLinksMedsShared": "Medicines opened to you",
+  "familyLinksMedsFrom": "From {name}",
+  "familyLinksMedsNone": "No medicines to show yet.",
+  "familyLinksMedsFor": "For {name}",
+  "familyLinksSomeone": "Someone from the other home",
+  "urgentRelayTitle": "If I'm asleep, also tell someone awake",
+  "urgentRelayNote": "Urgent only (an unconfirmed dose or appointment, an SOS). You still get it; a copy goes to an awake family member who is allowed to know.",
+  "urgentRelayFailed": "That wasn't saved. Try again.",
+  "carsTitle": "Cars",
+  "carsHint": "Oil, tyres, battery, insurance and licence, by date and by km",
+  "carsStateCount": "Cars saved: {count}",
+  "carAdd": "Add a car",
+  "carName": "Car name",
+  "carOdometer": "Odometer now (km), optional",
+  "carReading": "Odometer: {km} km (on {date})",
+  "carReadingNoDate": "Odometer: {km} km",
+  "carReadingUnknown": "Odometer not entered",
+  "carUpdateReading": "Update odometer",
+  "carDelete": "Delete car",
+  "carDeleteConfirm": "\"{name}\" and all its items will be deleted.",
+  "carAddTask": "Add item",
+  "carTaskOil": "Engine oil",
+  "carTaskTyres": "Tyres",
+  "carTaskBattery": "Battery",
+  "carTaskInsurance": "Insurance",
+  "carTaskLicence": "Licence",
+  "carIntervalDays": "Every how many days, optional",
+  "carIntervalKm": "Every how many km, optional",
+  "carLastDate": "Last time (YYYY-MM-DD), optional",
+  "carLastKm": "Odometer last time (km), optional",
+  "carDueDate": "Expiry date (YYYY-MM-DD)",
+  "carDoneToday": "Done today",
+  "carDoneKm": "Odometer now (km); without it there is no km reminder",
+  "carEdit": "Edit",
+  "carSave": "Save",
+  "carCancel": "Cancel",
+  "carExpiresOn": "Expires on {date}",
+  "carExpiredOn": "Expired on {date}",
+  "carDueOn": "Due on {date}",
+  "carWasDueOn": "Was due on {date}",
+  "carKmLeft": "{left} km left until {due} km, from your last reading ({reading} km)",
+  "carKmOver": "Past due ({due} km), from your last reading ({reading} km)",
+  "carKmNeeds": "A km reminder needs the odometer now and at the last time",
+  "carUnknown": "Unknown yet, add its details",
+  "carSaveFailed": "Not saved, check your connection.",
+  "guardReason_car_task_invalid": "Unknown car item",
+  "guardReason_car_not_found": "That car is not saved in your account",
+  "guardReason_car_task_exists": "That item is already saved for this car",
+  "guardReason_car_field_invalid": "That field does not belong to this item",
+  "guardReason_km_invalid": "Odometer or distance must be a whole number of km",
+  "pantryMergeAction": "Same as another item? Merge",
+  "pantryMergeTitle": "Which item is “{item}” the same as?",
+  "@pantryMergeTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeKeepTitle": "Which name should stay?",
+  "pantryMergeKeepBody": "“{a}” and “{b}” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.",
+  "@pantryMergeKeepBody": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeDone": "Merged into “{item}”",
+  "@pantryMergeDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeFailed": "Nothing was merged. Check your connection and try again.",
+  "pantryMergeNotSame": "Not the same product",
+  "pantryMergeNotSameDone": "Got it, we won't ask about these two again",
+  "pantryMergeNotSameFailed": "The answer was not saved. Check your connection and try again.",
+  "notifShareTitle": "Sharing what was learned from your notifications",
+  "notifShareNote": "Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.",
+  "notifShareAsk": "Let {name} see them?",
+  "@notifShareAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareYes": "Allow",
+  "notifShareNo": "No",
+  "notifShareAllowed": "{name} can see them",
+  "@notifShareAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareStop": "Stop",
+  "notifShareSaved": "Your choice is saved.",
+  "notifShareFailed": "Not saved. Try again.",
+  "notifShareItemsTitle": "From their notifications (shared with you)",
+  "notifShareSomeone": "A family member",
+  "familyPantryAlertHint": "When Zad tells them something is running out, you get a line with the items in Notifications.",
+  "familyPantryOpenNotifications": "Open notifications",
+  "familyReportPantry": "Pantry shortages: sent to your notifications",
+  "trackRecordCardTitle": "Zad's record",
+  "trackRecordCardBody": "How accurate its memory is, what followed its messages, and what is trending.",
+  "trackRecordEyebrow": "In numbers",
+  "trackRecordTitle": "Zad's record",
+  "trackRecordState": "Counted from what actually happened",
+  "trackAccuracyTitle": "Memory accuracy (last 90 days)",
+  "trackAccuracyNone": "Zad has not asked you to check anything it remembers yet.",
+  "trackAccuracyFew": "You answered {answered} of {asked} questions. Too few for a percentage.",
+  "trackAccuracyScore": "{pct}% right ({yes} of {answered} answers)",
+  "trackOutcomesTitle": "What followed Zad's messages (last 60 days)",
+  "trackOutcomesNone": "No message has a counted outcome yet.",
+  "trackOutcomeCounts": "Sent {sent} · replied within a day {replied} · acted on {acted} · dismissed {dismissed}",
+  "trackKind": "{kind, select, bill_reminder{Bill reminder} car_reminder{Car reminder} goal_review{Goal review} habit_budget{Habit budget} habit_trial{Habit trial} habit_trial_result{Habit trial result} home_weekly_digest{Weekly summary} listener_gap_alert{Bank notifications stopped} med_followup{Medicine follow-up} memory_check{Memory check} pet_call{Companion call} predicted_shortage{Running out soon} restock_link{Restock link} spend_forecast{Spending forecast} spending_ahead{Spending ahead of the month} warranty_reminder{Warranty reminder} other{Other messages}}",
+  "trackTrendsTitle": "Trending in your country",
+  "trackTrendsNone": "No verified trending videos right now.",
+  "trackTrendSource": "A video on {platform}",
+  "trackTrendOpenFailed": "Could not open the link.",
+  "trackLoadFailed": "Could not load this from the server.",
+  "familySharePantry": "Pantry",
+  "familyShareAskPantry": "{name} wants to see whether things are in your pantry and be alerted when something runs low",
+  "@familyShareAskPantry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayShort": "{day, select, d1{Mon} d2{Tue} d3{Wed} d4{Thu} d5{Fri} d6{Sat} d7{Sun} other{}}",
+  "schoolLoadFailed": "Could not load the school timetable",
+  "commonRetry": "Try again",
+  "loadFailedTitle": "Could not load",
+  "loadFailedBody": "Check your connection and try again.",
+  "traitPromptTitle": "Let the family admin see your traits?",
+  "traitPromptBody": "Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.",
+  "traitPromptKeep": "Keep private",
+  "traitCardTitle": "Traits",
+  "traitCardPrivate": "Worked out from your own data. No one else sees what was inferred unless you approve.",
+  "traitCardShared": "You approved: the family admin can see what is below.",
+  "traitCardSharedWithYou": "This person approved you seeing what was inferred from their data.",
+  "traitCardMinor": "Nothing is inferred about a child. Only what was typed in is here.",
+  "traitCardNoAccount": "No account of their own, so nothing is inferred. Only what was typed in is here.",
+  "traitCardStopped": "You stopped inference about you.",
+  "traitCardNotApproved": "Nothing inferred is shown to you until they approve it from their account.",
+  "traitCardEmpty": "Nothing yet.",
+  "traitCardAdd": "Add a note",
+  "traitCardAddHint": "For example: likes food without chilli",
+  "traitCardSave": "Save",
+  "traitCardDelete": "Delete this note",
+  "traitCardApprove": "Let the family admin see them",
+  "traitCardUnshare": "Stop sharing",
+  "traitCardStop": "Stop inference",
+  "traitCardResume": "Turn inference back on",
+  "traitCardSpending": "Often spends on «{category}» ({share}% of purchases)",
+  "traitCardInterest": "Keeps going back to «{name}»",
+  "traitCardCommitment": "Recurring commitment: {title} ({recurrence, select, monthly{monthly} quarterly{quarterly} yearly{yearly} other{recurring}})",
+  "traitCardSubscription": "Subscribes to {title}",
+  "traitCardAppointment": "Recurring appointment: {title} ({recurrence, select, daily{daily} weekly{weekly} monthly{monthly} other{recurring}})",
+  "traitCardSource": "{source, select, you{You wrote it} member{They wrote it} holder{From the family admin} said{You told Zad in chat} transactions{From spending} obligations{From commitments} subscriptions{From subscriptions} appointments{From appointments} other{Another source}}",
+  "traitCardFrom": "{source} · {date}",
+  "navMenu": "Menu",
+  "supportAgentLine": "Support: {body}",
+  "supportLiveStarted": "You are now with a support agent. Write here and they will get it; their reply shows here.",
+  "supportLiveFailed": "I couldn't connect you just now — try again in a little while.",
+  "supportLiveSendFailed": "Your message didn't arrive — send it again.",
+  "supportLiveNow": "You're talking to a support agent",
+  "supportLiveEnd": "End chat",
+  "supportLiveAsk": "Live chat",
+  "custodyTitle": "Where the child stays",
+  "custodyNote": "The other home must approve before a schedule works. Either home can stop it.",
+  "custodyPropose": "Propose a schedule",
+  "custodyEdit": "Propose a change",
+  "custodyOtherHome": "the other home",
+  "custodyTodayOurs": "{child} is at our home today",
+  "custodyTodayAt": "{child} is at {home} today",
+  "custodyNextOurs": "Next handover to our home: {when}",
+  "custodyNextTheirs": "Next handover to the other home: {when}",
+  "custodyZone": "{zone} time",
+  "custodyWaitingMine": "Waiting for the other home to approve",
+  "custodyWaitingTheirs": "The other home proposed a schedule for {child}",
+  "custodyOldStays": "The approved schedule keeps working until the change is approved.",
+  "custodyApprove": "Approve",
+  "custodyDecline": "Decline",
+  "custodyStop": "Stop the schedule",
+  "custodyStopAsk": "Stop {child}'s schedule? It stops for both homes.",
+  "custodyWhichHome": "With which home?",
+  "custodyChild": "Child",
+  "custodyChildTyped": "I'll type the name",
+  "custodyChildName": "Child's name",
+  "custodyWeek": "One week",
+  "custodyTwoWeeks": "Two weeks",
+  "custodyDaysHint": "Tap a day to switch it. Each home needs at least one day.",
+  "custodyWeekOf": "Week of {date}",
+  "custodyDayOurs": "{day} · ours",
+  "custodyDayTheirs": "{day} · theirs",
+  "custodyHandover": "Handover time: {time}",
+  "custodyTimezone": "Time zone",
+  "custodySend": "Send the proposal",
+  "custodyStale": "The proposal changed. Look at the latest one.",
+  "custodyChildExists": "This child already has a schedule.",
+  "custodyFailed": "That didn't go through. Try again.",
+  "custodyDelegate": "Hand responsibility to the other home",
+  "custodyDelegateUntil": "Until the end of which day?",
+  "custodyDelegatedOurs": "Delegated to our home to the end of {date}",
+  "custodyDelegatedTheirs": "Delegated to the other home to the end of {date}",
+  "custodyDelegationWaiting": "Waiting for the other home to accept, to the end of {date}",
+  "custodyDelegationAsk": "The other home asks you to be responsible for {child} to the end of {date}",
+  "custodyDelegationAccept": "Take it on",
+  "custodyDelegationDecline": "Turn it down",
+  "custodyDelegationEnd": "End the delegation",
+  "custodyDelegationWithdraw": "Withdraw the offer",
+  "custodyDelegateNotYours": "Only the home responsible right now can delegate.",
+  "introCarQuestion": "Do you have a car?",
+  "introCarYes": "Yes",
+  "introCarNo": "No",
+  "scanBankDayQuestion": "{amount} at {merchant} on {day}: is this receipt that bank charge?",
+  "scanStockOnlySame": "Stock only (same payment)",
+  "scanStockAndExpense": "Stock + expense",
+  "cashLeftRecorded": "Recorded, {amount} cash left",
+  "heldReasonLowValue": "I was not sure it was worth interrupting you",
+  "twinSpendStore": "Most grocery shopping is at {name} ({percent}% of shopping days)",
+  "twinSpendSmall": "Small payments add up at {name}: about {amount} a month",
+  "twinSpendDay": "Spending runs high on {day}: {percent}% of everyday spending",
+  "twinEvidenceSpend": "this spend was recorded on {count} days",
+  "tasteTitle": "Food likes and dislikes",
+  "tasteBody": "Used only for meal suggestions, without names. No food is ruled out.",
+  "tasteEmpty": "Nothing recorded yet.",
+  "tasteFailed": "Could not read the food tastes right now.",
+  "tasteLikes": "Likes: {item}",
+  "tasteDislikes": "Not to their taste: {item}",
+  "tasteAddLike": "Add a favourite",
+  "tasteAddDislike": "Add a dislike",
+  "tasteHint": "For example: okra"
 }

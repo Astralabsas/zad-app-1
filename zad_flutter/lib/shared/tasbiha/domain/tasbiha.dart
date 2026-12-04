@@ -3,7 +3,21 @@
 /// `TasbihaLeaderboard`, with the same stage thresholds, names and emoji.
 library;
 
+import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/shared/family/domain/family.dart';
+
+/// A flower for every 33 counts.
+int flowersOf(int score) => score ~/ 33;
+
+/// Whether it is night where the account lives (18:00 to 05:00).
+bool tasbihaIsNight(DateTime now, String zone) {
+  try {
+    final h = tz.TZDateTime.from(now.toUtc(), tz.getLocation(zone)).hour;
+    return h >= 18 || h < 5;
+  } on Object {
+    return now.hour >= 18 || now.hour < 5;
+  }
+}
 
 /// One tree, a full `family_tasbiha` row.
 class GardenTree {
@@ -141,11 +155,11 @@ class GardenTree {
 
   /// The stage's name.
   String stageName() => switch (level) {
-    >= 5 => 'مثمرة 🍎',
-    4 => 'شجرة 🌳',
-    3 => 'شتلة 🌿',
-    2 => 'بذرة نبتت 🌱',
-    _ => 'بذرة 🌰',
+    >= 5 => 'مثمرة',
+    4 => 'شجرة',
+    3 => 'شتلة',
+    2 => 'بذرة نبتت',
+    _ => 'بذرة',
   };
 
   /// The type's badge.
@@ -205,14 +219,6 @@ List<MemberGarden> memberGardens(Family family, List<GardenTree> trees) {
 /// The longest streak on any of [trees].
 int longestStreak(List<GardenTree> trees) =>
     trees.fold<int>(0, (m, t) => t.streakDays > m ? t.streakDays : m);
-
-/// `TasbihaLeaderboard.medal`.
-String medal(int rank) => switch (rank) {
-  1 => '🥇',
-  2 => '🥈',
-  3 => '🥉',
-  _ => '$rank',
-};
 
 /// The seven quick dhikr chips.
 const List<String> kQuickDhikrs = <String>[

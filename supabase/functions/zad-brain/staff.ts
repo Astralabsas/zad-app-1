@@ -38,6 +38,7 @@ import { activityBudget, balanceFrom, type BudgetPace, isOutOfBalance, savedSoFa
 import { loadCircumstance } from "./circumstances.ts";
 import { type DocumentRow, documentNotes } from "./documents.ts";
 import { billAnomalies, billNote, billSubject, type BillTxn } from "./billAnomaly.ts";
+import { seasonalBillsOn } from "./seasonalBillWiring.ts";
 import { handoverNoteFor } from "./handover.ts";
 import { localNowContext } from "./shared.ts";
 
@@ -592,6 +593,7 @@ async function staffBills(sb: SupabaseClient, userId: string, now: Date): Promis
     const timeZone = typeof tz === "string" && tz ? tz : "UTC";
     const found = billAnomalies(txns as BillTxn[], {
       thisMonth: localNowContext(timeZone, now).date.slice(0, 7), timeZone, currency: user?.currency ?? null,
+      seasonal: seasonalBillsOn(),
     });
     if (!found.length) return [];
     const { data: said } = await sb.from("zad_agent_messages").select("subject").eq("user_id", userId)

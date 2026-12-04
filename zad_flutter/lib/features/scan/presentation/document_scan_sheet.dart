@@ -7,22 +7,31 @@
 /// A timetable shows each school day's subjects and asks whose it is.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/document_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Opens the document photo for [kind].
 Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
@@ -40,8 +49,9 @@ Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
   );
 }
 
-/// What a schedule line says, in words.
-String scheduleText(PrescriptionLine m) {
+/// What a schedule line says, in words. [noTimes] is added when the paper
+/// gave no clock times, so nothing will remind until they are chosen.
+String scheduleText(PrescriptionLine m, {required String noTimes}) {
   if (!m.legible) return 'مش واضحة في الصورة — صحّحها أو شيلها';
   if (m.asNeeded) return 'عند اللزوم — من غير مواعيد';
   final parts = <String>[
@@ -49,10 +59,15 @@ String scheduleText(PrescriptionLine m) {
     if (m.suggestedTimes case final t?) t.replaceAll(',', '، '),
     if (m.durationDays case final d?) 'لمدة $d يوم',
   ];
-  return parts.isEmpty
-      ? 'المرات مش مكتوبة — حددها في الصيدلية'
-      : parts.join(' · ');
+  if (parts.isEmpty) return 'المرات مش مكتوبة — حددها في الصيدلية';
+  if (m.suggestedTimes == null) parts.add(noTimes);
+  return parts.join(' · ');
 }
+
+ZadIconArt _artFor(DocumentKind kind) => switch (kind) {
+  DocumentKind.prescription => ZadIconArt.pill,
+  DocumentKind.timetable => ZadIconArt.school,
+};
 
 /// The sheet.
 class DocumentScanSheet extends ConsumerWidget {
@@ -66,6 +81,19 @@ class DocumentScanSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(documentScanControllerProvider);
     final isPrescription = kind == DocumentKind.prescription;
+    // Out of attempts: the ad sheet opens by itself, and the same picture is
+    // read again once the reward is in.
+    ref.listen(documentScanControllerProvider.select((v) => v.error), (
+      _,
+      error,
+    ) {
+      final controller = ref.read(documentScanControllerProvider.notifier);
+      if (controller.retriedAfterAd) return;
+      if (!(serverRefusal(error)?.outOfAttempts ?? false)) return;
+      unawaited(
+        offerAdThenRetry(context, AdKind.scan, controller.retryRefused),
+      );
+    });
     // The balance or the pace, said as the server said it (meter.ts).
     final refusal = serverRefusal(view.error);
     return Padding(
@@ -74,7 +102,7 @@ class DocumentScanSheet extends ConsumerWidget {
         padding: const EdgeInsets.all(ZadSpacing.xl),
         child: switch (view.stage) {
           ScanStage.idle => _Pick(kind: kind),
-          ScanStage.working => const _Working(),
+          ScanStage.working => _Working(kind: kind),
           ScanStage.unreadable => _Retry(
             kind: kind,
             title: isPrescription
@@ -98,7 +126,26 @@ class DocumentScanSheet extends ConsumerWidget {
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
-                const WatchAdButton(),
+                AdOrPremiumActions(
+                  kind: AdKind.scan,
+                  onEarned: () {
+                    final controller = ref.read(
+                      documentScanControllerProvider.notifier,
+                    );
+                    final container = ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    );
+                    unawaited(
+                      retryStateAfterAd(
+                        run: controller.retryRefused,
+                        error: () => container
+                            .read(documentScanControllerProvider)
+                            .error,
+                      ),
+                    );
+                  },
+                ),
               ],
             ],
           ),
@@ -125,18 +172,16 @@ class _Pick extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          isPrescription ? 'صوّر الروشتة' : 'صوّر جدول الحصص',
-          style: ZadType.titleMedium,
-        ),
-        const SizedBox(height: ZadSpacing.sm),
-        Text(
-          isPrescription
-              ? 'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما '
-                    'تدخل الصيدلية بمواعيدها.'
-              : 'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل '
-                    'أفكّرك بشنطة بكرة.',
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(_artFor(kind), size: 64),
+            title: isPrescription ? 'صوّر الروشتة' : 'صوّر جدول الحصص',
+            line: isPrescription
+                ? 'هنقل الأدوية والجرعات زي ما هي مكتوبة، وتراجعها قبل ما '
+                      'تدخل الصيدلية بمواعيدها.'
+                : 'هقرا الأيام والحصص، وتراجعها قبل ما أحفظها — وبالليل '
+                      'أفكّرك بشنطة بكرة.',
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
@@ -158,15 +203,15 @@ class _Pick extends ConsumerWidget {
 }
 
 class _Working extends StatelessWidget {
-  const new();
+  const new({required this.kind});
+
+  final DocumentKind kind;
 
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(height: ZadSpacing.xl),
-      const CircularProgressIndicator(),
-      const SizedBox(height: ZadSpacing.lg),
+      ZadArtLoading(art: ZadArt.icon(_artFor(kind), size: 64)),
       Text(
         'بقرا الورقة…',
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
@@ -202,17 +247,13 @@ class _Retry extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Icon(ZadIcons.failed, color: accent, size: 20),
-            const SizedBox(width: ZadSpacing.md),
-            Expanded(child: Text(title, style: ZadType.titleSmall)),
-          ],
-        ),
-        const SizedBox(height: ZadSpacing.md),
-        Text(
-          message,
-          style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(_artFor(kind), size: 64),
+            title: title,
+            line: message,
+            tint: accent,
+          ),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton(
@@ -276,7 +317,12 @@ class _PrescriptionReview extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('لقيت ${p.medicines.length} دوا', style: ZadType.titleMedium),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.pill, size: 64),
+            title: 'لقيت ${p.medicines.length} دوا',
+          ),
+        ),
         const SizedBox(height: ZadSpacing.sm),
         Container(
           padding: const EdgeInsets.all(ZadSpacing.md),
@@ -314,7 +360,7 @@ class _PrescriptionReview extends ConsumerWidget {
             subtitle: Text(
               <String>[
                 if (m.instructions case final t? when t.isNotEmpty) '«$t»',
-                scheduleText(m),
+                scheduleText(m, noTimes: context.l10n.phTimesNone),
               ].join('\n'),
               style: ZadType.labelSmall.copyWith(
                 color: m.legible
@@ -372,7 +418,12 @@ class _TimetableReview extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('جدول ${t.days.length} أيام', style: ZadType.titleMedium),
+        Center(
+          child: ZadSheetHero(
+            art: ZadArt.icon(ZadIconArt.school, size: 64),
+            title: 'جدول ${t.days.length} أيام',
+          ),
+        ),
         const SizedBox(height: ZadSpacing.md),
         _PersonField(
           label: 'الجدول ده لمين؟',

@@ -10,6 +10,8 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:zad/core/design/components/zad_lottie.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -23,6 +25,8 @@ class ZadEmptyState extends StatelessWidget {
     required this.message,
     this.action,
     this.tone = ZadEmptyTone.calm,
+    this.lottieAsset,
+    this.art,
     super.key,
   });
 
@@ -44,6 +48,25 @@ class ZadEmptyState extends StatelessWidget {
   /// Which reading this is.
   final ZadEmptyTone tone;
 
+  /// A Lottie drawn in place of the icon. The icon stays the fallback if the
+  /// animation cannot load.
+  final String? lottieAsset;
+
+  /// A drawing shown in a halo in place of the icon (see [ZadHeroArt]); it
+  /// wins over [lottieAsset].
+  final Widget? art;
+
+  Widget _iconCircle(Color accent) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: accent.withValues(alpha: 0.10),
+      shape: BoxShape.circle,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(ZadSpacing.lg),
+      child: Icon(icon, size: 28, color: accent),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final accent = switch (tone) {
@@ -61,16 +84,12 @@ class ZadEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.10),
-                shape: BoxShape.circle,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(ZadSpacing.lg),
-                child: Icon(icon, size: 28, color: accent),
-              ),
-            ),
+            if (art case final art?)
+              ZadHeroArt(art: art, size: 112, tint: accent)
+            else if (lottieAsset case final asset?)
+              ZadLottie(asset, size: 120, fallback: _iconCircle(accent))
+            else
+              _iconCircle(accent),
             const SizedBox(height: ZadSpacing.lg),
             Text(
               title,

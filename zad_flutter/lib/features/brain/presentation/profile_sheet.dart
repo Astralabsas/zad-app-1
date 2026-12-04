@@ -7,11 +7,14 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the form over [current].
 Future<CustomerProfile?> showProfileSheet(
@@ -109,6 +112,7 @@ class _ProfileSheetState extends State<ProfileSheet> {
       // different profile and is reported as not saved.
       caresFor: widget.initial.caresFor,
       zadVoice: _voice,
+      hasCar: widget.initial.hasCar,
       dialectRegion: _region,
     ).normalized(),
   );
@@ -132,7 +136,10 @@ class _ProfileSheetState extends State<ProfileSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const Text('إنت مين عند زاد', style: ZadType.titleMedium),
+              ZadSheetHero(
+                art: ZadArt.icon(ZadIconArt.person, size: 64),
+                title: 'إنت مين عند زاد',
+              ),
               const SizedBox(height: ZadSpacing.lg),
               TextField(
                 controller: _name,

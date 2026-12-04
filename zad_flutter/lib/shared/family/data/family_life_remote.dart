@@ -5,9 +5,21 @@
 /// later would reach the family after the moment it was meant for. Money only
 /// moves through the four server functions; nothing here writes a balance, a
 /// completion or a request's status.
+///
+/// The chat (a message, a pin, a reaction) and the last-seen stamp stay direct
+/// table writes: they are talk and a heartbeat, not data intents. Everything
+/// else that writes (chores, their preferences, goals, spending limits, savings
+/// funds, challenges) goes through the one door, `zad_commit_my_intent`, as
+/// `family.*` kinds (P1.6b), which keeps the admin-only rules and the minor's
+/// blindness to the family goals.
 library;
 
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
+import 'package:zad/core/data/edge_client.dart';
+import 'package:zad/core/data/sync/sync_failure.dart';
 
 /// Reads and writes a family's shared tables.
 class FamilyLifeRemote {
@@ -39,6 +51,57 @@ class FamilyLifeRemote {
     'message_type': type,
     'metadata': ?metadata,
   });
+
+  /// `zad_family_chat_state`: presence, who is typing and my messages'
+  /// receipts, already filtered by the server's visibility rules.
+  Future<Map<String, dynamic>> chatState(String familyId) =>
+      _rpc('zad_family_chat_state', <String, dynamic>{'p_family_id': familyId});
+
+  /// `zad_family_chat_mark`: the messages of others reached me (and, with
+  /// [read], I opened the chat on them).
+  Future<void> markChat(String familyId, {required bool read}) async {
+    await _rpc('zad_family_chat_mark', <String, dynamic>{
+      'p_family_id': familyId,
+      'p_read': read,
+    });
+  }
+
+  /// Who confirmed seeing each SOS (`zad_sos_acks`, the family's rows only).
+  Future<List<Map<String, dynamic>>> sosAcks(String familyId) => _client
+      .from('zad_sos_acks')
+      .select('message_id, user_id')
+      .eq('family_id', familyId)
+      .order('acked_at', ascending: false)
+      .limit(100);
+
+  /// `zad_sos_ack`: «I saw it» on an SOS; the server decides who may.
+  Future<Map<String, dynamic>> ackSos(String messageId) =>
+      _rpc('zad_sos_ack', <String, dynamic>{'p_message': messageId});
+
+  /// `zad_family_typing_set`: «بيكتب…» on or off. The only way to write it.
+  Future<void> setTyping(String familyId, {required bool typing}) async {
+    await _rpc('zad_family_typing_set', <String, dynamic>{
+      'p_family_id': familyId,
+      'p_typing': typing,
+    });
+  }
+
+  /// Uploads [bytes] to the private `family-chat` bucket at [path]
+  /// (`<family_id>/<my user id>/<file>`; the storage policy checks both).
+  Future<void> uploadAttachment(
+    String path,
+    Uint8List bytes, {
+    required String mime,
+  }) => _client.storage
+      .from('family-chat')
+      .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: mime));
+
+  /// A short-lived address for an attachment of my family.
+  Future<String> attachmentUrl(String path) =>
+      _client.storage.from('family-chat').createSignedUrl(path, 3600);
+
+  /// The signed-in account's id, or null.
+  String? get userId => _client.auth.currentUser?.id;
 
   /// Pins or unpins a message.
   Future<void> setPinned(String messageId, {required bool pinned}) => _client
@@ -108,6 +171,39 @@ class FamilyLifeRemote {
         'p_amount': amount,
       });
 
+  /// The child's own home screen in one answer (`zad_view_kid_home`): their
+  /// chores and school timetable. A child reads nothing else of the family's
+  /// tables for this.
+  Future<Map<String, dynamic>> fetchKidHome({String? memberId}) =>
+      _rpc('zad_view_kid_home', <String, dynamic>{'p_member_id': ?memberId});
+
+  /// `zad_set_school_slot` — an admin adds a lesson to a child's timetable, or
+  /// edits the one at [slotId].
+  Future<void> setSchoolSlot({
+    required String memberId,
+    required int weekday,
+    required String startsAt,
+    required String endsAt,
+    required String subject,
+    String? room,
+    String? slotId,
+  }) async {
+    await _rpc('zad_set_school_slot', <String, dynamic>{
+      'p_member': memberId,
+      'p_weekday': weekday,
+      'p_start': startsAt,
+      'p_end': endsAt,
+      'p_subject': subject,
+      'p_room': room,
+      'p_id': slotId,
+    });
+  }
+
+  /// `zad_delete_school_slot` — an admin removes a lesson.
+  Future<void> deleteSchoolSlot(String slotId) async {
+    await _rpc('zad_delete_school_slot', <String, dynamic>{'p_id': slotId});
+  }
+
   /// The family's chores.
   Future<List<Map<String, dynamic>>> fetchChores(String familyId) => _rows(
     _client
@@ -125,12 +221,12 @@ class FamilyLifeRemote {
     String? dueDate,
     double reward = 0,
     int? minutes,
-  }) => _client.from('family_chores').insert(<String, dynamic>{
+  }) => _door('family.chore_added', 'family_chore', <String, dynamic>{
     'family_id': familyId,
     'assigned_to': assignedTo,
     'title': title,
     'due_date': ?dueDate,
-    'reward_amount': reward,
+    'reward': reward,
     'minutes': ?minutes,
   });
 
@@ -151,19 +247,19 @@ class FamilyLifeRemote {
     required int minutesPerWeek,
     required List<String> dislikes,
     required List<String> likes,
-  }) => _client.from('family_chore_preferences').upsert(<String, dynamic>{
+  }) => _door('family.chore_pref_set', 'family_chore_pref', <String, dynamic>{
     'member_id': memberId,
     'family_id': familyId,
     'minutes_per_week': minutesPerWeek,
     'dislikes': dislikes,
     'likes': likes,
-    'updated_at': DateTime.now().toUtc().toIso8601String(),
   });
 
   /// The server's proposed distribution of the open chores (`chore_plan` on
   /// zad-core-intelligence). Nothing is written.
   Future<Map<String, dynamic>> chorePlan(String familyId) async {
-    final response = await _client.functions.invoke(
+    final response = await invokeEdge(
+      _client,
       'zad-core-intelligence',
       body: <String, dynamic>{
         'action': 'chore_plan',
@@ -184,6 +280,109 @@ class FamilyLifeRemote {
     'p_plan': plan,
   });
 
+  /// `zad_family_chore_assign` (E27c): hands a chore to a member, pending
+  /// their answer. The server checks who may, and never attaches money.
+  Future<Map<String, dynamic>> assignChore({
+    required String familyId,
+    required String assigneeMemberId,
+    required String title,
+    String? due,
+    int? minutes,
+  }) => _rpc('zad_family_chore_assign', <String, dynamic>{
+    'p_family': familyId,
+    'p_assignee_member': assigneeMemberId,
+    'p_title': title,
+    'p_due': due,
+    'p_minutes': minutes,
+  });
+
+  /// `zad_family_chore_respond`: the assignee takes or turns down a chore.
+  Future<Map<String, dynamic>> respondChore(
+    String choreId, {
+    required bool accept,
+    String? reason,
+  }) => _rpc('zad_family_chore_respond', <String, dynamic>{
+    'p_chore': choreId,
+    'p_accept': accept,
+    'p_reason': reason,
+  });
+
+  /// `zad_family_chore_suggest`: the members ranked for a chore, with the
+  /// server's words for each. Reads only.
+  Future<List<Map<String, dynamic>>> suggestChore({
+    required String familyId,
+    required String title,
+    int? minutes,
+  }) async {
+    final result = await _client.rpc<dynamic>(
+      'zad_family_chore_suggest',
+      params: <String, dynamic>{
+        'p_family': familyId,
+        'p_title': title,
+        'p_minutes': minutes,
+      },
+    );
+    if (result is! List) throw StateError('chore_suggest answered $result');
+    return <Map<String, dynamic>>[
+      for (final r in result)
+        if (r is Map) Map<String, dynamic>.from(r),
+    ];
+  }
+
+  /// `zad_family_set_member_traits`: kind and birth year; null keeps, and the
+  /// clear flags empty them.
+  Future<Map<String, dynamic>> setMemberTraits({
+    required String familyId,
+    required String memberId,
+    String? kind,
+    int? birthYear,
+    bool clearKind = false,
+    bool clearBirthYear = false,
+  }) => _rpc('zad_family_set_member_traits', <String, dynamic>{
+    'p_family': familyId,
+    'p_member': memberId,
+    'p_kind': kind,
+    'p_birth_year': birthYear,
+    'p_clear_kind': clearKind,
+    'p_clear_birth_year': clearBirthYear,
+  });
+
+  /// `zad_view_family_member_scores`: every member's 0–100% score, traits and
+  /// inviter, as the viewer may see them.
+  Future<Map<String, dynamic>> memberScores(String familyId) => _rpc(
+    'zad_view_family_member_scores',
+    <String, dynamic>{'p_family': familyId},
+  );
+
+  /// `zad_family_invite_prepare`: records the kind and birth year chosen for
+  /// the person about to be invited; the server applies them when they join.
+  Future<Map<String, dynamic>> prepareInvite({
+    required String familyId,
+    String? kind,
+    int? birthYear,
+  }) => _rpc('zad_family_invite_prepare', <String, dynamic>{
+    'p_family': familyId,
+    'p_kind': kind,
+    'p_birth_year': birthYear,
+  });
+
+  /// The undo handle of the assignment that made [choreId] (my own action).
+  Future<String?> choreAssignActionId(String choreId) async {
+    final rows = await _client
+        .from('agent_actions')
+        .select('id')
+        .eq('target_table', 'family_chores')
+        .eq('target_id', choreId)
+        .eq('tool_name', 'family_chore_assign')
+        .eq('status', 'applied')
+        .limit(1);
+    return rows.isEmpty ? null : rows.first['id'] as String?;
+  }
+
+  /// `zad_agent_undo` for one action; the function answers `{ok, error}`.
+  Future<Map<String, dynamic>> undoAction(String actionId) =>
+      _rpc('zad_agent_undo', <String, dynamic>{'p_action_id': actionId});
+
   /// `zad_complete_chore` — pays the reward once.
   Future<Map<String, dynamic>> completeChore(String choreId) =>
       _rpc('zad_complete_chore', <String, dynamic>{'p_chore': choreId});
@@ -202,26 +401,37 @@ class FamilyLifeRemote {
     required double target,
     required String monthYear,
     String? reward,
-  }) => _client.from('family_goals').insert(<String, dynamic>{
+  }) => _door('family.goal_added', 'family_goal', <String, dynamic>{
     'family_id': familyId,
     'target_amount': target,
-    'current_amount': 0,
     'month_year': monthYear,
     'reward_suggestion': ?reward,
   });
 
   /// Sets a member's spending caps, and returns the row as stored — null
-  /// when the update matched nothing (not an admin).
+  /// when the door refused because the caller is not an admin.
   Future<Map<String, dynamic>?> setSpendLimits(
     String memberId, {
     double? daily,
     double? weekly,
-  }) => _client
-      .from('family_members')
-      .update(<String, dynamic>{'daily_limit': daily, 'weekly_limit': weekly})
-      .eq('id', memberId)
-      .select('id, daily_limit, weekly_limit')
-      .maybeSingle();
+  }) async {
+    try {
+      final answer = await commitMyIntent(
+        _client,
+        kind: 'family.spend_limits_set',
+        clientEventId: 'family_limits:${newTraceId()}',
+        payload: <String, dynamic>{
+          'member_id': memberId,
+          'daily': daily,
+          'weekly': weekly,
+        },
+      );
+      return Map<String, dynamic>.from(answer['after'] as Map);
+    } on ServerRefusal catch (e) {
+      if (e.reason == 'admins_only') return null;
+      rethrow;
+    }
+  }
 
   /// Says the app is open, for the chat's "online" strip.
   Future<void> touchLastSeen(String memberId) => _client
@@ -258,13 +468,13 @@ class FamilyLifeRemote {
     if (userIds.isEmpty) return const <String, double>{};
     final rows = await _rows(
       _client
-          .from('zad_users')
-          .select('id, monthly_limit')
-          .inFilter('id', userIds),
+          .from('zad_user_budget')
+          .select('user_id, monthly_limit')
+          .inFilter('user_id', userIds),
     );
     return <String, double>{
       for (final r in rows)
-        r['id'] as String: (r['monthly_limit'] as num?)?.toDouble() ?? 0,
+        r['user_id'] as String: (r['monthly_limit'] as num?)?.toDouble() ?? 0,
     };
   }
 
@@ -274,7 +484,8 @@ class FamilyLifeRemote {
     String userId,
     Map<String, dynamic> payload,
   ) async {
-    final response = await _client.functions.invoke(
+    final response = await invokeEdge(
+      _client,
       'zad-core-intelligence',
       body: <String, dynamic>{
         'action': action,
@@ -290,6 +501,19 @@ class FamilyLifeRemote {
   Future<List<Map<String, dynamic>>> _rows(
     Future<List<Map<String, dynamic>>> query,
   ) async => (await query).cast<Map<String, dynamic>>();
+
+  /// One press, one intent: a fresh id per call, so a double tap is two
+  /// intents and a replay of one is the door's duplicate.
+  Future<void> _door(
+    String kind,
+    String prefix,
+    Map<String, dynamic> payload,
+  ) => commitMyIntent(
+    _client,
+    kind: kind,
+    clientEventId: '$prefix:${newTraceId()}',
+    payload: payload,
+  );
 
   Future<Map<String, dynamic>> _rpc(
     String name,

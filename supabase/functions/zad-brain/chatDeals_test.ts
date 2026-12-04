@@ -5,6 +5,9 @@ import {
   describeChatDeals,
   matchChatDeals,
   matchSheinOffers,
+  matchSheinPicks,
+  type SheinPickRow,
+  sheinPickLink,
   type SheinOfferRow,
 } from "./chatDeals.ts";
 import { codeStoreKey } from "./dealCodes.ts";
@@ -94,4 +97,47 @@ Deno.test("م٦.١: عرض الصنف الناقص بيتقدّم، ومن غي�
   const rows = [row("شاي", 20), row("رز", 10)];
   assertEquals(matchOwnOffers(rows, "", "").map((r) => r.item), ["شاي", "رز"]);
   assertEquals(matchOwnOffers(rows, "", "", 5, ["رز"]).map((r) => r.item), ["رز", "شاي"]);
+});
+
+const pick = (title: string, reason: string, url = ONE): SheinPickRow =>
+  ({ title, price: null, currency: null, reason, web_url: url, app_url: url });
+
+Deno.test("find_deals: SHEIN picks put the needed first, work for any country, and carry only dashboard deep links", () => {
+  const rows = [pick("فستان", "trending"), pick("علب تخزين", "needed"), pick("بلوزة", "trending", "https://ar.shein.com/p-1.html?aff_id=1")];
+  assertEquals(matchSheinPicks(rows, "", "").map((p) => p.title), ["علب تخزين", "فستان"]);
+  assertEquals(matchSheinPicks(rows, "", "زيت"), []);
+  assertEquals(matchSheinPicks(rows, "كارفور", ""), []);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null }), ONE);
+  // a template-composed affiliate link (owner's host) passes; a plain shein.com page or http never does
+  const composed = "https://aff.example/go?c=EGCODE&u=https%3A%2F%2Far.shein.com%2Fpdsearch%2Fx";
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: composed }), composed);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: "https://ar.shein.com/p-1.html" }), null);
+  assertEquals(sheinPickLink({ ...rows[0], app_url: null, web_url: "http://aff.example/x" }), null);
+  // Egypt (or an unknown country) gets the same text: nothing in it names the Gulf.
+  const text = describeChatDeals({ deals: [], codes: [], sheinPicks: matchSheinPicks(rows, "", "") }, "", "");
+  assertStringIncludes(text, `- علب تخزين — SHEIN (محتاجه) — ${ONE}`);
+  assert(!text.includes("السعودية"));
+});
+
+Deno.test("find_deals: the stored KFC menu-site row never reaches the answer; a flyer row does (E31-هـ)", async () => {
+  const { findChatDeals } = await import("./chatDeals.ts");
+  const fake = (tables: Record<string, unknown[]>) => {
+    const chain = (data: unknown): unknown =>
+      new Proxy({}, {
+        get(_t, prop) {
+          if (prop === "then") return (res: (v: unknown) => unknown) => Promise.resolve({ data, error: null }).then(res);
+          if (prop === "maybeSingle") return () => chain(Array.isArray(data) ? data[0] ?? null : data);
+          return () => chain(data);
+        },
+      });
+    // deno-lint-ignore no-explicit-any
+    return { from: (t: string) => chain(tables[t] ?? []), rpc: () => chain(null) } as any;
+  };
+  const kfc = {
+    store: "كنتاكي", item_name: "بطاطس زنجر", price: 13, price_before: null, currency: "EGP", source_kind: "search",
+    source_url: "https://arabicmenu.net/kfc-egypt-menu", valid_until: null, city: "",
+  };
+  const answer = (rows: unknown[]) => findChatDeals(fake({ zad_users: [{ country: "EG" }], zad_deals: rows }), "u", "كنتاكي", "");
+  assert(!(await answer([kfc])).includes("بطاطس زنجر"));
+  assertStringIncludes(await answer([{ ...kfc, source_kind: "flyer" }]), "بطاطس زنجر");
 });

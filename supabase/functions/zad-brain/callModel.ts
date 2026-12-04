@@ -25,7 +25,8 @@
 // ------------------------------------------------------------
 import { evalKeyOrder, internalKeyOrder, keyOrder, type Lane, paidReservedCount, reservedCount } from "./keyLanes.ts";
 import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
-import { freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys } from "../_shared/keyPool.ts";
+import { recordRound, routesAfterBreaker } from "./engineBreaker.ts";
+import { freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys, freeAfterPaidKeys } from "../_shared/keyPool.ts";
 export type ToolCall = { id: string; name: string; input: any; thoughtSignature?: string };
 
 export type Turn =
@@ -65,10 +66,8 @@ const EVAL_KEY = (Deno.env.get("ZAD_EVAL_KEY") ?? "").trim();
 const INTERNAL_KEYS: string[] = paidGeminiKeys((n) => Deno.env.get(n)).length > 0
   ? freeGeminiKeys((n) => Deno.env.get(n))
   : [];
-// المالك ١٢/١١: لما المدفوع يخلص على السلسلة كلها، السلسلة تتجرب تاني على المجاني قبل جروك — استقرار البداية.
-// بيرجع في قرار ٨.٢ (المدفوع لوحده لداتا العملاء)، فهو مفتاح صريح: `ZAD_FREE_AFTER_PAID=1`. سياسة الخصوصية v4
-// بتقول إن جيميناي المجاني ممكن جوجل تستخدم محتواه. من غير المفتاح، السلوك زي ما كان.
-const FREE_AFTER_PAID = INTERNAL_KEYS.length > 0 && (Deno.env.get("ZAD_FREE_AFTER_PAID") ?? "").trim() === "1";
+// المجاني بعد المدفوع: مقفول في keyPool.ts (freeAfterPaidKeys)، فالفرع اللي تحت مابيتنفذش.
+const FREE_AFTER_PAID = freeAfterPaidKeys((n) => Deno.env.get(n)).length > 0;
 // تهدئة لكل موديل على المجاني لوحده: تهدئة المدفوع ماتمنعش المجاني من المحاولة.
 const freeCooldownUntil = new Map<string, number>();
 // آخر مرة المدفوع اتقال عليه «خلص» (429) أو اترفض: لحد الوقت ده الطلبات اللي لاقية موديلاته في التهدئة
@@ -268,6 +267,14 @@ const cfg = () => {
   };
 };
 
+/** Free-text temperature of a voice_mode turn (app voice and Telegram voice replies): steadier and shorter. */
+export const VOICE_TEMPERATURE = 0.2;
+export const TEXT_TEMPERATURE = 0.4;
+/** The free-text temperature a turn uses: lower when the reply will be spoken. */
+export function turnTemperature(voiceMode: boolean): number {
+  return voiceMode ? VOICE_TEMPERATURE : TEXT_TEMPERATURE;
+}
+
 // ============================================================
 // المدخل الموحد
 // ============================================================
@@ -298,6 +305,9 @@ export async function callModel(opts: {
   /** اسم أداة لازم الموديل ينادِيها (جيميناي: `mode: ANY` عليها بس؛ جروك: `tool_choice`). لمحاولة
    *  تانية بعد لفة الرسالة فيها طلب واضح والموديل رد بكلام من غير أداة (index.ts، forcedLogRetry). */
   forceTool?: string;
+  /** Sampling temperature for free text (default 0.4). A structured decision is always 0.
+   *  Voice turns pass VOICE_TEMPERATURE: a spoken reply must not wander. */
+  temperature?: number;
 }): Promise<ModelReply> {
   const { provider } = cfg();
   if (provider !== "gemini") {
@@ -324,7 +334,12 @@ export async function callModel(opts: {
   let paidRefused = false;
   if (freeBusy) trail.push("free lane over its daily budget");
   else if (candidates.length === 0) trail.push("every gemini model cooling down");
-  for (const model of candidates) {
+  // P3.4: قاطع الدايرة المشترك (Postgres): موديل فاتح بيتخطى، ولو كله فاتح أو القاطع نفسه وقع بنكمّل زي ما كنا.
+  const breaker = await routesAfterBreaker(
+    candidates.map((m) => ({ provider: "gemini" as const, model: m, viaGateway: false })),
+  );
+  for (const k of breaker.skipped) trail.push(`${k}: breaker open`);
+  for (const model of breaker.routes.map((r) => r.model)) {
     const left = deadline - Date.now();
     // الميزانية خلصت وفيه جروك يلحق ⇒ ماتبدأش موديل جيميناي تاني.
     if (left < MIN_GEMINI_ATTEMPT_MS && GROQ_KEY_POOL.length > 0) {
@@ -332,9 +347,11 @@ export async function callModel(opts: {
       break;
     }
     const timeoutMs = Math.max(MIN_GEMINI_ATTEMPT_MS, Math.min(GEMINI_CALL_TIMEOUT_MS, left));
+    const t0 = Date.now();
     try {
       const reply = await withRetry(() => sendGemini({ ...opts, model, timeoutMs }));
       modelCooldownUntil.delete(model);
+      recordRound({ engine: `gemini:${model}`, ok: true, startedAtMs: t0 });
       return { ...reply, model };
     } catch (e) {
       // المدفوع اتلغى أو اتقفل (400/401/403): مع الاحتياطي المجاني، اللفة ماتقعش — السلسلة تكمّل على المجاني.
@@ -345,6 +362,7 @@ export async function callModel(opts: {
       }
       if (e instanceof ConfigError) throw e;
       if (!(e instanceof ProviderUnavailableError)) throw e;
+      recordRound({ engine: `gemini:${model}`, ok: false, startedAtMs: t0, error: e.short });
       if (modelCooldownMs > 0) modelCooldownUntil.set(model, Date.now() + modelCooldownMs);
       trail.push(`${model}: ${e.short}`);
       console.warn(`[zad-brain] model ${model} unavailable (${e.short}); falling over`);
@@ -366,9 +384,11 @@ export async function callModel(opts: {
         break;
       }
       const timeoutMs = Math.max(MIN_GEMINI_ATTEMPT_MS, Math.min(GEMINI_CALL_TIMEOUT_MS, left));
+      const t0 = Date.now();
       try {
         const reply = await inLane("internal", () => withRetry(() => sendGemini({ ...opts, model, timeoutMs })));
         freeCooldownUntil.delete(model);
+        recordRound({ engine: `gemini-free:${model}`, ok: true, startedAtMs: t0 });
         console.warn(`[zad-brain] paid key unavailable; ${model} answered on a free key`);
         return { ...reply, model };
       } catch (e) {
@@ -378,6 +398,7 @@ export async function callModel(opts: {
           continue;
         }
         if (!(e instanceof ProviderUnavailableError)) throw e;
+        recordRound({ engine: `gemini-free:${model}`, ok: false, startedAtMs: t0, error: e.short });
         if (modelCooldownMs > 0) freeCooldownUntil.set(model, Date.now() + modelCooldownMs);
         trail.push(`free ${model}: ${e.short}`);
       }
@@ -387,9 +408,13 @@ export async function callModel(opts: {
   if (GROQ_KEY_POOL.length > 0) {
     const groqModel = opts.groqModel ?? GROQ_MODEL;
     console.warn(`[zad-brain] whole Gemini chain unavailable [${trail.join(" | ")}]; falling back to Groq ${groqModel}`);
+    const t0 = Date.now();
     try {
-      return { ...(await withRetry(() => sendGroq({ ...opts, model: groqModel }))), model: groqModel };
+      const reply = await withRetry(() => sendGroq({ ...opts, model: groqModel }));
+      recordRound({ engine: `groq:${groqModel}`, ok: true, startedAtMs: t0 });
+      return { ...reply, model: groqModel };
     } catch (e) {
+      recordRound({ engine: `groq:${groqModel}`, ok: false, startedAtMs: t0, error: e instanceof Error ? e.message.slice(0, 100) : String(e) });
       throw new RetryableError(
         `every gemini model unavailable [${trail.join(" | ")}] and groq failed too: ${e instanceof Error ? e.message : String(e)}`,
       );
@@ -634,6 +659,7 @@ async function sendGemini(o: {
   timeoutMs?: number;
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
+  temperature?: number;
 }, retriedWithoutThinkingConfig = false, withDummySignatures = false): Promise<ModelReply> {
   const timeoutMs = o.timeoutMs ?? GEMINI_CALL_TIMEOUT_MS;
   const contents = buildGeminiContents(o.history, withDummySignatures);
@@ -658,7 +684,7 @@ async function sendGemini(o: {
     generationConfig: {
       maxOutputTokens: o.maxTokens ?? 1500,
       // القرار نفس الإجابة كل مرة لنفس الرسالة، مش تنويع.
-      temperature: o.responseSchema ? 0 : 0.4,
+      temperature: o.responseSchema ? 0 : (o.temperature ?? TEXT_TEMPERATURE),
       // See callModel's `thinking` docblock: thought tokens are billed against
       // maxOutputTokens, so leaving this unset let the model think itself out of an
       // answer. The lite models in the chain report 0 thought tokens either way; this is
@@ -879,6 +905,7 @@ async function sendGroq(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number; groqSystem?: string; groqTools?: ToolDef[];
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
+  temperature?: number;
 }): Promise<ModelReply> {
   o = fitForGroq({ ...o, system: o.groqSystem ?? o.system, tools: o.groqTools ?? o.tools });
   // تفكير gpt-oss «low» + إجابة JSON صغيرة: أقل من ٥٠٠ كان بيرجع فاضي (نفس قياس core-intelligence).
@@ -928,6 +955,7 @@ async function sendOpenAICompatible(o: {
   model: string; system: string; tools: ToolDef[]; history: Turn[]; maxTokens?: number;
   responseSchema?: Record<string, unknown>;
   forceTool?: string;
+  temperature?: number;
 }, override?: { key: string; baseUrl: string; who: string }): Promise<ModelReply> {
   const { key, baseUrl } = override ?? cfg();
   const who = override?.who ?? "openai_compatible";
@@ -969,7 +997,7 @@ async function sendOpenAICompatible(o: {
     body: JSON.stringify({
       model: o.model,
       max_tokens: o.maxTokens ?? 1500,
-      temperature: o.responseSchema || forced ? 0 : 0.4,
+      temperature: o.responseSchema || forced ? 0 : (o.temperature ?? TEXT_TEMPERATURE),
       // قايمة أدوات فاضية مالهاش لازمة، وفيه مزوّدين بيرفضوها ("[] is too short").
       ...(o.tools.length > 0 ? {
         tools: o.tools.map((t) => ({
@@ -1067,6 +1095,7 @@ export async function streamGeminiTurn(opts: {
   tools: ToolDef[];
   history: Turn[];
   maxTokens?: number;
+  temperature?: number;
   onText: (delta: string) => void;
   timeoutMs?: number;
 }): Promise<ModelReply> {
@@ -1089,7 +1118,7 @@ export async function streamGeminiTurn(opts: {
     }],
     generationConfig: {
       maxOutputTokens: opts.maxTokens ?? 1500,
-      temperature: 0.4,
+      temperature: opts.temperature ?? TEXT_TEMPERATURE,
       ...(sendThinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   });

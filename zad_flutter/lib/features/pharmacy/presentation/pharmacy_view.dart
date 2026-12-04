@@ -13,19 +13,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_tasks_strip.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_family.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_family_state.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_form_openers.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_own_section.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_scene.dart';
+import 'package:zad/features/pharmacy/presentation/relative_care_strip.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -112,43 +118,27 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             ref.invalidate(familyPharmacyItemsProvider);
             await ref.read(familyPharmacyItemsProvider.future);
           } else {
+            refreshWorldViews(ref);
             await controller.refresh();
           }
         },
-        // The buttons dock in their own strip under the list, so they never
-        // cover a medicine.
-        dockHeight: 80,
-        overlay: member != null
+        headerAction: member != null
             ? null
-            : Positioned(
-                right: ZadSpacing.lg,
-                bottom: ZadSpacing.md,
-                child: ZadStepsAside(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      FloatingActionButton.extended(
-                        heroTag: 'pharmacy-photo',
-                        onPressed: () => unawaited(_photo()),
-                        icon: ZadArt.icon(ZadIconArt.camera, size: 24),
-                        label: Text(l.phPhoto),
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        foregroundColor: Theme.of(context).colorScheme.primary,
-                        elevation: 2,
-                      ),
-                      const SizedBox(width: ZadSpacing.md),
-                      FloatingActionButton(
-                        heroTag: 'pharmacy-add',
-                        onPressed: () =>
-                            unawaited(showAddMedicineSheet(context)),
-                        tooltip: l.phAdd,
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Colors.white,
-                        child: const Icon(Icons.add),
-                      ),
-                    ],
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ZadHeaderAction(
+                    tooltip: l.phPhoto,
+                    onPressed: () => unawaited(_photo()),
+                    icon: ZadArt.icon(ZadIconArt.camera, size: 24),
+                    secondary: true,
                   ),
-                ),
+                  const SizedBox(width: ZadSpacing.sm),
+                  ZadHeaderAction(
+                    tooltip: l.phAdd,
+                    onPressed: () => unawaited(showAddMedicineSheet(context)),
+                  ),
+                ],
               ),
         slivers: <Widget>[
           SliverPadding(
@@ -161,8 +151,19 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                 ],
                 if (member != null)
                   FamilyMemberSection(member: member)
-                else
+                else ...<Widget>[
+                  const RelativeCareStrip(),
+                  const MedicineTasksStrip(),
+                  const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
+                ],
+                // Play's health policy: not a medical device, ask a doctor.
+                const SizedBox(height: ZadSpacing.md),
+                Text(
+                  l.pharmacyNotMedical,
+                  textAlign: TextAlign.center,
+                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+                ),
               ],
             ),
           ),

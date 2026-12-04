@@ -16,9 +16,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/presentation/purchase_rating_row.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
@@ -26,6 +28,8 @@ import 'package:zad/shared/inventory/data/consumption_observations.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 const String _promptedKey = 'grocery_prompted_tx_ids';
 
@@ -140,6 +144,8 @@ class _GroceryPurchaseDialog extends ConsumerStatefulWidget {
 class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
   final TextEditingController _name = TextEditingController();
   final Set<String> _added = <String>{};
+  String? _lastAdded;
+  final Set<String> _ratingClosed = <String>{};
 
   @override
   void dispose() {
@@ -149,7 +155,10 @@ class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
 
   void _add(String name) {
     unawaited(ref.read(groceryPurchasePromptProvider.notifier).add(name));
-    setState(() => _added.add(name));
+    setState(() {
+      _added.add(name);
+      _lastAdded = name;
+    });
   }
 
   @override
@@ -173,80 +182,100 @@ class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
       // A horizontal ListView inside AlertDialog needs a bounded width.
       content: SizedBox(
         width: double.maxFinite,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (inventory.isNotEmpty) ...<Widget>[
-              SizedBox(
-                height: 40,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: inventory.length > 20 ? 20 : inventory.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final item = inventory[i];
-                    final added = _added.contains(item.itemName);
-                    return ActionChip(
-                      onPressed: () {
-                        unawaited(HapticFeedback.heavyImpact());
-                        _add(item.itemName);
-                      },
-                      avatar: Icon(
-                        added ? Icons.check : Icons.add,
-                        size: 16,
-                        color: added ? scheme.primary : null,
-                      ),
-                      label: Text(item.itemName),
-                      backgroundColor: added
-                          ? scheme.primary.withValues(alpha: 0.12)
-                          : null,
-                      labelStyle: added
-                          ? TextStyle(color: scheme.primary)
-                          : null,
-                    );
-                  },
-                ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ZadSheetHero(
+                art: ZadArt.icon(ZadIconArt.cart, size: 64),
+                line: context.l10n.groceryHeroLine,
+                // Asked here: the dialog hides the keyboard from its content.
+                compact: ZadSheetHero.compactIn(context),
               ),
               const SizedBox(height: 12),
-            ],
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    controller: _name,
-                    decoration: InputDecoration(
-                      hintText: context.l10n.groceryOtherItem,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+              if (inventory.isNotEmpty) ...<Widget>[
+                SizedBox(
+                  height: 40,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: inventory.length > 20 ? 20 : inventory.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) {
+                      final item = inventory[i];
+                      final added = _added.contains(item.itemName);
+                      return ActionChip(
+                        onPressed: () {
+                          unawaited(HapticFeedback.heavyImpact());
+                          _add(item.itemName);
+                        },
+                        avatar: Icon(
+                          added ? Icons.check : Icons.add,
+                          size: 16,
+                          color: added ? scheme.primary : null,
+                        ),
+                        label: Text(item.itemName),
+                        backgroundColor: added
+                            ? scheme.primary.withValues(alpha: 0.12)
+                            : null,
+                        labelStyle: added
+                            ? TextStyle(color: scheme.primary)
+                            : null,
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _name,
+                      decoration: InputDecoration(
+                        hintText: context.l10n.groceryOtherItem,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: context.l10n.commonAdd,
-                  onPressed: () {
-                    final name = _name.text.trim();
-                    if (name.isEmpty) return;
-                    _add(name);
-                    _name.clear();
-                  },
-                  icon: Icon(Icons.add, color: scheme.primary),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: context.l10n.commonAdd,
+                    onPressed: () {
+                      final name = _name.text.trim();
+                      if (name.isEmpty) return;
+                      _add(name);
+                      _name.clear();
+                    },
+                    icon: Icon(Icons.add, color: scheme.primary),
+                  ),
+                ],
+              ),
+              if (_lastAdded != null &&
+                  !_ratingClosed.contains(_lastAdded)) ...<Widget>[
+                const SizedBox(height: 8),
+                KeyedSubtree(
+                  key: ValueKey<String>('rating_for_$_lastAdded'),
+                  child: PurchaseRatingRow(
+                    itemName: _lastAdded!,
+                    onClose: () => _ratingClosed.add(_lastAdded!),
+                  ),
                 ),
               ],
-            ),
-            if (_added.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 8),
-              Text(
-                context.l10n.groceryAdded(_added.length),
-                style: ZadType.labelSmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: context.zadExt.success,
+              if (_added.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.groceryAdded(_added.length),
+                  style: ZadType.labelSmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: context.zadExt.success,
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
       actions: <Widget>[

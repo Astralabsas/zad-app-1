@@ -11,3 +11,8 @@ tags:
   # To review or update them:
   #   flutter test --tags golden --update-goldens
   golden:
+
+  # Screens PNG is a camera, not a gate: a plain `flutter test` skips it.
+  # .github/workflows/screens-png.yml runs it with --run-skipped.
+  screens-png:
+    skip: "camera for the owner's eyes; run with --run-skipped"

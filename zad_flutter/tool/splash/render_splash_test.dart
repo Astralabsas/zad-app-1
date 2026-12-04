@@ -6,8 +6,8 @@
 // screen, the same design animated, between the native one and the app.
 //
 // So the design lives here: the warm canvas with its two soft blobs, the
-// carrot, «زاد», the slogan and the privacy line, rendered with the app's
-// own Cairo and carrot SVG into the PNGs `flutter_native_splash` needs.
+// waving Zado, «زاد», the slogan and the privacy line, rendered with the app's
+// own Cairo and `SplashZado` into the PNGs `flutter_native_splash` needs.
 //
 // Regenerate after changing anything below:
 //
@@ -22,9 +22,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
+import 'package:zad/features/onboarding/presentation/splash_moment.dart';
 
 /// The splash canvas — `zad_splash_background`, `#FBFAF8`.
 const Color canvas = Color(0xFFFBFAF8);
@@ -44,10 +44,10 @@ TextStyle _cairo(double size, double weight, Color color) => TextStyle(
   color: color,
 );
 
-Widget _carrot(double size) =>
-    SvgPicture.asset('assets/brand/carrot_logo.svg', width: size, height: size);
-
-Widget get _name => Text('زاد', style: _cairo(32, 800, _forestLight));
+Widget get _name => SizedBox(
+  height: kSplashNameHeight,
+  child: Center(child: Text('زاد', style: _cairo(32, 800, _forestLight))),
+);
 
 Widget get _slogan =>
     Text('تدبير ذكي لبيت هادئ', style: _cairo(15, 600, _inkMuted));
@@ -57,29 +57,39 @@ Widget get _privacy => Text(
   style: _cairo(12.5, 500, _textTertiary),
 );
 
-/// Before Android 12: the whole column, centred on the canvas. Padded, so
-/// Cairo's ink past the line's advance (the tanween on «دائماً») is not cut.
+/// Under «زاد» before Android 12: the two lines and the loading pill.
+Widget get _below => Column(
+  mainAxisSize: MainAxisSize.min,
+  children: <Widget>[
+    const SizedBox(height: 10),
+    _slogan,
+    const SizedBox(height: 2),
+    _privacy,
+    const SizedBox(height: 60),
+    Container(
+      width: 36,
+      height: 4,
+      decoration: BoxDecoration(
+        color: _ink.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(99),
+      ),
+    ),
+  ],
+);
+
+/// Before Android 12: the whole column, centred on the canvas. The unseen copy
+/// of [_below] on top keeps Zado and «زاد» dead centre, where `SplashMoment`
+/// draws them. Padded, so Cairo's ink past the line's advance (the tanween on
+/// «دائماً») is not cut.
 Widget get _logo => Padding(
   padding: const EdgeInsets.symmetric(horizontal: 12),
   child: Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      _carrot(80),
-      const SizedBox(height: 20),
+      Opacity(opacity: 0, child: _below),
+      const SplashZado(),
       _name,
-      const SizedBox(height: 10),
-      _slogan,
-      const SizedBox(height: 2),
-      _privacy,
-      const SizedBox(height: 60),
-      Container(
-        width: 36,
-        height: 4,
-        decoration: BoxDecoration(
-          color: _ink.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(99),
-        ),
-      ),
+      _below,
     ],
   ),
 );
@@ -129,13 +139,13 @@ Widget get _background => SizedBox(
 );
 
 /// Android 12+: the system draws the icon inside a circle two thirds of its
-/// 288dp box, so the carrot and «زاد» sit inside 192dp.
+/// 288dp box, so Zado, his raised hand and «زاد» sit inside 192dp.
 Widget get _android12Icon => SizedBox.square(
   dimension: 288,
   child: Center(
     child: Column(
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[_carrot(80), const SizedBox(height: 4), _name],
+      children: <Widget>[const SplashZado(), _name],
     ),
   ),
 );
@@ -174,10 +184,6 @@ void main() {
           child: RepaintBoundary(key: key, child: child),
         ),
       ),
-    );
-    // The SVG decodes off the frame; let it land, then draw it.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(seconds: 1)),
     );
     await tester.pumpAndSettle();
     await tester.runAsync(() async {

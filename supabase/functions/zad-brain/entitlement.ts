@@ -136,16 +136,19 @@ export async function consume(
  * `tz` is the account's market zone, so the time is the one on the customer's wall.
  */
 export function lockedReply(d: EntitlementDecision, tz = "UTC"): string {
+  if (d.reason === "retry_limit") {
+    return "الرسالة دي اتعادت كتير — اكتبها من جديد.";
+  }
   if (d.reason === "premium_only") {
-    return "🔒 الميزة دي متاحة للمشتركين. افتح التطبيق واشترك عشان تفعّلها.";
+    return "الميزة دي متاحة للمشتركين. افتح التطبيق واشترك عشان تفعّلها.";
   }
   if (d.reason === "quota_exhausted" && d.tier !== "free") {
     const when = d.cycle_reset_at ? ` رصيدك بيتجدد ${arabicDate(d.cycle_reset_at, tz)}.` : "";
-    return `🔒 خلصت محاولات باقتك الشهر ده.${when} تقدر ترقّي باقتك من التطبيق.`;
+    return `خلصت محاولات باقتك الشهر ده.${when} تقدر ترقّي باقتك من التطبيق.`;
   }
   const need = typeof d.cost === "number" && typeof d.left === "number"
-    ? `🔒 الطلب ده محتاج ${attempts(d.cost)} وفاضل معاك ${attempts(d.left)}.`
-    : "🔒 خلص رصيد محاولاتك دلوقتي.";
+    ? `الطلب ده محتاج ${attempts(d.cost)} وفاضل معاك ${attempts(d.left)}.`
+    : "خلص رصيد محاولاتك دلوقتي.";
   const refill = d.cycle_reset_at
     ? ` رصيدك المجاني بيتجدد لوحده الساعة ${arabicTime(d.cycle_reset_at, tz)} (كل ساعتين).`
     : " رصيدك المجاني بيتجدد لوحده كل ساعتين.";

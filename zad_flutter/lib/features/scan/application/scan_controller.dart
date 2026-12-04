@@ -8,6 +8,7 @@
 /// moment where anybody could have caught them.
 library;
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,12 +21,16 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
+import 'package:zad/shared/proposals/application/proposals_controller.dart';
+import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
 import 'package:zad/shared/purchases/data/purchases_repository.dart';
 import 'package:zad/shared/purchases/domain/purchase.dart';
+import 'package:zad/shared/scan/data/receipt_bank_door.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
+import 'package:zad/shared/transactions/data/cash_left.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
@@ -90,9 +95,11 @@ class ScanView {
     this.pharmacyCounts = const <int, int>{},
     this.addToPharmacy = true,
     this.lastPharmacyIntake,
-    this.bankTwin,
-    this.mergeWithBank = true,
+    this.bankCandidate,
+    this.bankChoice,
+    this.deductFromBalance = true,
     this.savedQueued = false,
+    this.cashLeft,
   });
 
   /// Where things stand.
@@ -131,17 +138,46 @@ class ScanView {
   /// What the last save did to the pharmacy.
   final PharmacyIntakeResult? lastPharmacyIntake;
 
-  /// The bank's expense for this same payment, when one was found
-  /// ([bankTwinOf]) — saving would otherwise count it twice.
-  final ZadTransaction? bankTwin;
+  /// The bank's record for this same payment, when the server found one
+  /// (`zad_receipt_bank_candidates`) — saving would otherwise count it twice.
+  final BankCandidate? bankCandidate;
 
-  /// Whether saving completes [bankTwin] with the receipt instead of adding a
-  /// second expense. Yes unless the customer says it is another payment.
-  final bool mergeWithBank;
+  /// What the customer picked for [bankCandidate]; null until they pick, then
+  /// the server's suggestion stands.
+  final BankAction? bankChoice;
+
+  /// With no bank match: whether saving deducts the total from the balance.
+  /// False records the lines only (server `lines_only`).
+  final bool deductFromBalance;
+
+  /// Whether the bank has a record for this receipt, recorded or pending.
+  bool get hasBankMatch => bankCandidate != null;
+
+  /// What saving does with [bankCandidate]: the customer's pick, else the
+  /// server's suggestion. «Paid in cash» only exists for a recorded row; for a
+  /// pending notification it is the receipt on its own.
+  BankAction get bankAction {
+    final candidate = bankCandidate;
+    final action = bankChoice ?? candidate?.suggested ?? BankAction.separate;
+    if (action == BankAction.treatAsWithdrawal &&
+        !(candidate?.canTreatAsWithdrawal ?? false)) {
+      return BankAction.separate;
+    }
+    return action;
+  }
+
+  /// Whether the «اخصم ولا بنود بس» question applies: no bank match, and
+  /// there are lines to record without a deduction.
+  bool get offersRecordOnly =>
+      !hasBankMatch && (offersPantry || offersPharmacy);
 
   /// The last save is queued with lines the pantry or the pharmacy will get
   /// once it is sent — no network, or older writes still ahead of it.
   final bool savedQueued;
+
+  /// The cash in hand after the receipt just saved was paid in cash; null
+  /// otherwise, or when the ledger could not be read.
+  final double? cashLeft;
 
   /// Whether this reading can go into the pharmacy.
   bool get offersPharmacy =>
@@ -175,9 +211,11 @@ class ScanView {
     List<RestockProposal>? pharmacy,
     Map<int, int>? pharmacyCounts,
     bool? addToPharmacy,
-    ZadTransaction? bankTwin,
-    bool clearBankTwin = false,
-    bool? mergeWithBank,
+    BankCandidate? bankCandidate,
+    bool clearBankCandidate = false,
+    BankAction? bankChoice,
+    bool clearBankChoice = false,
+    bool? deductFromBalance,
   }) => ScanView(
     stage: stage ?? this.stage,
     receipt: clearReceipt ? null : (receipt ?? this.receipt),
@@ -188,8 +226,11 @@ class ScanView {
     pharmacy: pharmacy ?? this.pharmacy,
     pharmacyCounts: pharmacyCounts ?? this.pharmacyCounts,
     addToPharmacy: addToPharmacy ?? this.addToPharmacy,
-    bankTwin: clearBankTwin ? null : (bankTwin ?? this.bankTwin),
-    mergeWithBank: mergeWithBank ?? this.mergeWithBank,
+    bankCandidate: clearBankCandidate
+        ? null
+        : (bankCandidate ?? this.bankCandidate),
+    bankChoice: clearBankChoice ? null : (bankChoice ?? this.bankChoice),
+    deductFromBalance: deductFromBalance ?? this.deductFromBalance,
   );
 }
 
@@ -202,6 +243,25 @@ class ScanController extends Notifier<ScanView> {
   Future<void> scan(ReceiptImageSource source) =>
       _read(() => ref.read(receiptCameraProvider).capture(source));
 
+  /// The picture whose reading failed, kept so an ad can pay for it without
+  /// a second shot.
+  ({Uint8List image, String mimeType})? _failed;
+
+  /// Whether the reading on screen was already sent again after an ad.
+  bool get retriedAfterAd => _retried;
+  bool _retried = false;
+
+  /// Reads the picture that failed again; nothing without one.
+  Future<void> retryRefused() async {
+    final failed = _failed;
+    if (failed == null || state.stage != ScanStage.failed) return;
+    await _read(
+      () async => failed.image,
+      mimeType: failed.mimeType,
+      afterAd: true,
+    );
+  }
+
   /// Has a picture that is already here read — one shared to Zad from
   /// another app (ZAD_PLAN ٣.٣).
   Future<void> scanImage(Uint8List image, {String mimeType = 'image/jpeg'}) =>
@@ -210,8 +270,11 @@ class ScanController extends Notifier<ScanView> {
   Future<void> _read(
     Future<Uint8List?> Function() take, {
     String mimeType = 'image/jpeg',
+    bool afterAd = false,
   }) async {
     if (!ref.mounted || state.isWorking) return;
+    _failed = null;
+    _retried = afterAd;
 
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) {
@@ -224,8 +287,9 @@ class ScanController extends Notifier<ScanView> {
 
     state = const ScanView(stage: ScanStage.working);
 
+    Uint8List? image;
     try {
-      final image = await take();
+      image = await take();
       if (!ref.mounted) return;
       // Backed out of the picker. Not a failure and not worth a message —
       // the screen goes back to where it was.
@@ -239,14 +303,17 @@ class ScanController extends Notifier<ScanView> {
           .scan(userId: userId, image: image, mimeType: mimeType);
       if (!ref.mounted) return;
 
+      final match = receipt.isUsable ? await _bankCandidateFor(receipt) : null;
+      if (!ref.mounted) return;
       state = ScanView(
         stage: receipt.isUsable ? ScanStage.ready : ScanStage.unreadable,
         receipt: receipt.isUsable ? receipt : null,
         pharmacy: receipt.isUsable ? _proposalsFor(receipt) : const [],
-        bankTwin: receipt.isUsable ? _bankTwinFor(receipt) : null,
+        bankCandidate: match,
       );
     } on Object catch (error) {
       if (!ref.mounted) return;
+      if (image != null) _failed = (image: image, mimeType: mimeType);
       state = ScanView(stage: ScanStage.failed, error: error);
     }
   }
@@ -266,39 +333,63 @@ class ScanController extends Notifier<ScanView> {
       type: type,
       paidWith: paidWith,
     );
-    final twin = _bankTwinFor(next);
     state = type == null || type == current.type
-        ? state.copyWith(
-            receipt: next,
-            bankTwin: twin,
-            clearBankTwin: twin == null,
-          )
+        ? state.copyWith(receipt: next)
         : state.copyWith(
             receipt: next,
             pharmacy: _proposalsFor(next),
             pharmacyCounts: const <int, int>{},
-            bankTwin: twin,
-            clearBankTwin: twin == null,
           );
+    // The bank's record depends on the amount and on how it was paid.
+    if (total != null || paidWith != null || type != null) {
+      unawaited(_refreshBank(next));
+    }
   }
 
-  /// "دي نفس العملية؟" — whether saving completes the bank's expense.
-  void setMergeWithBank({required bool value}) {
+  /// Asks the server again who the bank's record is, after a correction. An
+  /// answer for a reading that has since changed again is dropped.
+  Future<void> _refreshBank(ScannedReceipt asked) async {
+    final found = await _bankCandidateFor(asked);
     if (!ref.mounted) return;
-    state = state.copyWith(mergeWithBank: value);
+    final now = state.receipt;
+    if (now == null || now.total != asked.total || now.type != asked.type) {
+      return;
+    }
+    if (found == null) {
+      state = state.copyWith(clearBankCandidate: true, clearBankChoice: true);
+    } else if (found.id != state.bankCandidate?.id) {
+      state = state.copyWith(bankCandidate: found, clearBankChoice: true);
+    }
   }
 
-  ZadTransaction? _bankTwinFor(ScannedReceipt receipt) {
-    if (!receipt.type.isPurchase) return null;
+  /// The one question before saving, when the bank has a record for this
+  /// receipt: the same payment, paid in cash, or something else.
+  void setBankChoice(BankAction choice) {
+    if (!ref.mounted) return;
+    state = state.copyWith(bankChoice: choice);
+  }
+
+  /// «اخصم وسجّل ولا سجّل البنود بس» — with no bank match.
+  void setDeductFromBalance({required bool value}) {
+    if (!ref.mounted) return;
+    state = state.copyWith(deductFromBalance: value);
+  }
+
+  /// The server's first candidate for [receipt] — null for anything that is
+  /// not a purchase, with no amount, or when the server cannot be asked
+  /// (nothing to link then, save as usual).
+  Future<BankCandidate?> _bankCandidateFor(ScannedReceipt receipt) async {
+    if (!receipt.type.isPurchase || receipt.total <= 0) return null;
     try {
-      return bankTwinOf(
-        total: receipt.total,
-        spentAt: _spentAt(receipt),
-        rows: ref.read(transactionsRepositoryProvider).allCached(),
-        paidWith: receipt.paidWith,
-      );
+      final found = await ref
+          .read(receiptBankDoorProvider)
+          .candidates(
+            total: receipt.total,
+            spentAt: _spentAt(receipt),
+            paidWith: receipt.paidWith,
+          );
+      return found.isEmpty ? null : found.first;
     } on Object {
-      // No transactions to compare with: nothing to merge, save as usual.
       return null;
     }
   }
@@ -369,8 +460,19 @@ class ScanController extends Notifier<ScanView> {
       // or not at all — never an expense whose pantry failed after it.
       final purchases = ref.read(purchasesRepositoryProvider);
       final id = purchases.newId();
-      final twin = state.bankTwin;
-      final merge = twin != null && state.mergeWithBank;
+      final bank = state.bankCandidate;
+      final action = state.bankAction;
+      // «Same payment» completes the bank's record instead of adding one;
+      // «paid in cash» turns that record into a withdrawal and the receipt
+      // comes out of the cash wallet; «something else» records both.
+      final merge =
+          bank != null && !bank.isProposal && action == BankAction.link;
+      final mergeProposal =
+          bank != null && bank.isProposal && action == BankAction.link;
+      final cashPaid = bank != null && action == BankAction.treatAsWithdrawal;
+      final wallet = cashPaid ? Wallet.cash : receipt.paidWith ?? Wallet.card;
+      // No bank record and the customer chose «سجّل البنود بس».
+      final linesOnly = !state.hasBankMatch && !state.deductFromBalance;
       final category = receipt.hasKnownCategory ? receipt.category : null;
       final store = receipt.storeName.isEmpty ? null : receipt.storeName;
 
@@ -393,37 +495,99 @@ class ScanController extends Notifier<ScanView> {
           ? pharmacyLinesOf(ref, shopMedicines)
           : null;
       final lines = <PurchaseLine>[...pantry, ...?pharmacy?.lines];
+      if (linesOnly && lines.isEmpty) {
+        throw StateError('no lines to record without a deduction');
+      }
+
+      // A pending bank notification is completed, not duplicated: it is
+      // confirmed (the server posts the expense), then the receipt's lines
+      // go onto that expense through `merge_with`.
+      String? proposalTxnId;
+      if (mergeProposal) {
+        final outcome = await ref
+            .read(proposalsControllerProvider.notifier)
+            .decide(
+              bank.id,
+              bank.needsClassification
+                  ? ProposalDecision.expense
+                  : ProposalDecision.confirm,
+            );
+        proposalTxnId = outcome?.transactionId;
+        if (proposalTxnId == null) {
+          throw StateError('bank notification was not confirmed');
+        }
+      }
+
+      // The bank's record is settled through the one door before the receipt
+      // goes in: a transfer (an InstaPay payment) becomes the expense it was,
+      // a card row «paid in cash» becomes a withdrawal. Both are idempotent.
+      if (merge && bank.isRecordedTransfer) {
+        await ref
+            .read(receiptBankDoorProvider)
+            .link(
+              bank.id,
+              receiptId: id,
+              title: receipt.title,
+              category: category,
+              merchantName: store,
+            );
+      } else if (cashPaid) {
+        await ref
+            .read(receiptBankDoorProvider)
+            .treatAsWithdrawal(bank.id, receiptId: id);
+      }
+
+      // Read before the purchase goes, so the spend is counted once. A
+      // withdrawal this receipt reclassified is already on the ledger.
+      final cashLeft =
+          wallet == Wallet.cash && !linesOnly && !merge && !mergeProposal
+          ? await ref.read(cashLeftProvider)(receipt.total)
+          : null;
 
       final outcome = await purchases.record(
         Purchase(
           id: id,
           // On a merge the bank's row keeps its own amount and time; these
           // only have to be valid.
-          amount: merge ? twin.amount : receipt.total,
+          amount: linesOnly
+              ? null
+              : merge || mergeProposal
+              ? bank.amount
+              : receipt.total,
           title: receipt.title,
           // The printed date's month, not the scan's.
-          spentAt: merge ? twin.createdAt : _spentAt(receipt),
+          spentAt: merge || mergeProposal ? bank.at : _spentAt(receipt),
           // So the brain can tell a photographed receipt from a typed
           // figure (provenance, 2026-10-11).
           sourceType: 'receipt',
           category: category,
           // What the receipt says it was paid with (or what the customer
           // picked); card, the commoner, when it says nothing.
-          wallet: receipt.paidWith ?? Wallet.card,
+          wallet: wallet,
           merchantName: store,
-          mergeWith: merge ? twin.id : null,
-          // «عملية تانية»: the customer already answered the question the
-          // server would ask.
-          allowDuplicate: twin != null && !merge,
+          mergeWith: merge ? bank.id : proposalTxnId,
+          // «something else» or «paid in cash»: the customer already
+          // answered the question the server would ask.
+          allowDuplicate: bank != null && !merge && !mergeProposal,
           lines: lines,
         ),
         // One payment, one expense: the bank's row takes the shop and the
         // category, and keeps its amount and time (they are the bank's).
-        shownAs: merge
-            ? twin.edited(
+        shownAs: linesOnly
+            ? null
+            : merge
+            ? _bankRowShown(bank, title: receipt.title, category: category)
+            : mergeProposal
+            ? ZadTransaction.expense(
+                id: proposalTxnId!,
+                userId: userId,
+                amount: bank.amount,
                 title: receipt.title,
-                amount: twin.amount,
-                category: category ?? twin.category,
+                createdAt: bank.at,
+                wallet: wallet,
+                category: category,
+                merchantName: store,
+                sourceType: kBankSourceType,
               )
             : ZadTransaction.expense(
                 id: id,
@@ -431,7 +595,7 @@ class ScanController extends Notifier<ScanView> {
                 amount: receipt.total,
                 title: receipt.title,
                 createdAt: _spentAt(receipt),
-                wallet: receipt.paidWith ?? Wallet.card,
+                wallet: wallet,
                 category: category,
                 merchantName: store,
                 sourceType: 'receipt',
@@ -458,6 +622,7 @@ class ScanController extends Notifier<ScanView> {
                 )
               : null,
           savedQueued: outcome == null && lines.isNotEmpty,
+          cashLeft: cashLeft,
         );
       }
       return true;
@@ -466,6 +631,40 @@ class ScanController extends Notifier<ScanView> {
       state = state.copyWith(isSaving: false, error: error);
       return false;
     }
+  }
+
+  /// The bank's recorded row as the phone shows it once the receipt completes
+  /// it: its own amount and time, the receipt's shop and category.
+  ZadTransaction _bankRowShown(
+    BankCandidate bank, {
+    required String title,
+    String? category,
+  }) {
+    ZadTransaction? cached;
+    try {
+      for (final t in ref.read(transactionsRepositoryProvider).allCached()) {
+        if (t.id == bank.id) cached = t;
+      }
+    } on Object {
+      cached = null;
+    }
+    if (cached != null) {
+      return cached.edited(
+        title: title,
+        amount: bank.amount,
+        category: category ?? cached.category,
+      );
+    }
+    return ZadTransaction.expense(
+      id: bank.id,
+      userId: ref.read(signedInUserIdProvider)() ?? '',
+      amount: bank.amount,
+      title: title,
+      createdAt: bank.at,
+      wallet: Wallet.card,
+      category: category,
+      sourceType: kBankSourceType,
+    );
   }
 
   List<RestockProposal> _proposalsFor(ScannedReceipt receipt) =>

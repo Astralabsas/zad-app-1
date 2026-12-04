@@ -81,6 +81,12 @@ abstract final class OutboxKind {
   /// they are two purchases.
   static const String restockPharmacyItem = 'restock_pharmacy_item';
 
+  /// Record a medicine refill task as done through `zad_medicine_task_done`
+  /// (`medicine_task_done:<chore id>`): one entry per task, and the server keys
+  /// the refill on the task's id, so a replay answers `already` and adds no
+  /// stock a second time.
+  static const String medicineTaskDone = 'medicine_task_done';
+
   /// Put a dose off in `zad_dose_snoozes`, where the cron and the Telegram
   /// bot read it.
   ///

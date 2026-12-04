@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/features/statement/domain/statement_import.dart';
+import 'package:zad/shared/bank/domain/bank_notification.dart';
 
 /// One share. Exactly one of [text] and [path] is set, unless the share
 /// could not be taken ([tooLarge], [failed]).
@@ -68,6 +69,10 @@ enum ShareRoute {
   /// A draft in the chat composer.
   chat,
 
+  /// Text that reads like a bank, bill or life notification: forwarded to the
+  /// server's notification gate, marked `shared_text` (E28 item 8).
+  notification,
+
   /// The statement import, with the file.
   statement,
 
@@ -84,12 +89,29 @@ enum ShareRoute {
   failed,
 }
 
+/// Whether shared [text] reads like a notification: the same client verdict
+/// the listener uses, with anything but plain «informational» counting. A
+/// login code or an advert is set aside by that verdict and stays a draft.
+bool looksLikeNotificationText(String text) {
+  final verdict = classifyBankNotification(
+    title: '',
+    text: text,
+    packageName: 'zad.shared_text',
+  );
+  return verdict.reason == null &&
+      verdict.classification != BankNotificationClass.informationalOnly;
+}
+
 /// The route for [item].
 ShareRoute routeFor(SharedItem item) {
   if (item.tooLarge) return ShareRoute.tooLarge;
   if (item.failed) return ShareRoute.failed;
   if (item.path == null) {
-    return item.text == null ? ShareRoute.unsupported : ShareRoute.chat;
+    final text = item.text;
+    if (text == null) return ShareRoute.unsupported;
+    return looksLikeNotificationText(text)
+        ? ShareRoute.notification
+        : ShareRoute.chat;
   }
   final mime = item.mimeType ?? '';
   final kind =

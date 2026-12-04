@@ -2,7 +2,9 @@
 /// it says plainly that it cannot see the account), the crash-log button in
 /// the top bar that shows, shares or clears the on-phone log — and, above the
 /// chat, «كلّم فريق الدعم»: a complaint for a person, emailed to the support
-/// inbox with the chat and (if the customer agrees) the crash log.
+/// inbox with the chat and (if the customer agrees) the crash log. And «كلّم
+/// موظف دعم دلوقتي»: a live conversation in this same chat, during which the
+/// assistant is silent.
 library;
 
 import 'dart:async';
@@ -19,9 +21,16 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/support/data/support_assistant.dart';
+import 'package:zad/features/support/data/support_live.dart';
 import 'package:zad/features/support/data/support_tickets.dart';
+import 'package:zad/features/support/presentation/support_scene.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 
 /// Opens the support screen.
 Future<void> showHelpSupportScreen(BuildContext context) =>
@@ -58,9 +67,128 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   // (owner, 11/11: one ad per AI request). -1 = none, so none on failure.
   int _adAt = -1;
   int _answers = 0;
+  // A ticket reached the team; cleared when the customer writes again.
+  bool _ticketSent = false;
+
+  /// The open live handoff's ticket; null while the assistant answers.
+  String? _liveTicket;
+  StreamSubscription<List<SupportLine>>? _lines;
+  final Set<int> _seen = <int>{};
+  bool _historyLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_watchSupport());
+  }
+
+  /// The agent's lines arrive while the page is open.
+  Future<void> _watchSupport() async {
+    await _refreshLive();
+    if (!mounted) return;
+    try {
+      _lines = ref
+          .read(supportLiveProvider)
+          .lines()
+          .listen(
+            _onLines,
+            onError: (Object e) => debugPrint('support lines: $e'),
+          );
+    } on Object catch (e) {
+      debugPrint('support lines: $e');
+    }
+  }
+
+  Future<void> _refreshLive() async {
+    try {
+      final ticket = await ref.read(supportLiveProvider).openTicket();
+      if (mounted && ticket != _liveTicket) {
+        setState(() => _liveTicket = ticket);
+      }
+    } on Object catch (e) {
+      debugPrint('support state: $e');
+    }
+  }
+
+  void _onLines(List<SupportLine> lines) {
+    if (!mounted) return;
+    final fresh = <_Message>[];
+    var closed = false;
+    final since = DateTime.now().subtract(const Duration(days: 3));
+    for (final line in lines) {
+      if (!_seen.add(line.id)) continue;
+      if (line.sender == 'system') closed = true;
+      // On opening: the open conversation, and recent agent answers. After
+      // that the customer's own lines are already on the screen.
+      final show = _historyLoaded
+          ? line.sender != 'customer'
+          : line.ticketId == _liveTicket ||
+                (line.sender == 'agent' && line.createdAt.isAfter(since));
+      if (!show) continue;
+      fresh.add((
+        text: line.sender == 'agent'
+            ? context.l10n.supportAgentLine(line.body)
+            : line.body,
+        isUser: line.sender == 'customer',
+      ));
+    }
+    _historyLoaded = true;
+    if (fresh.isNotEmpty) {
+      setState(() => _messages.addAll(fresh));
+      _toBottom();
+    }
+    if (closed) unawaited(_refreshLive());
+  }
+
+  void _say(String text, {required bool isUser}) {
+    if (!mounted) return;
+    setState(() => _messages.add((text: text, isUser: isUser)));
+    _toBottom();
+  }
+
+  Future<void> _startLive() async {
+    try {
+      await ref
+          .read(supportLiveProvider)
+          .start(
+            _messages
+                .skip(1)
+                .map((m) => (text: m.text, isUser: m.isUser))
+                .toList(),
+          );
+      await _refreshLive();
+      if (mounted) _say(context.l10n.supportLiveStarted, isUser: false);
+    } on Object catch (e) {
+      debugPrint('support handoff: $e');
+      if (mounted) _say(context.l10n.supportLiveFailed, isUser: false);
+    }
+  }
+
+  Future<void> _endLive() async {
+    try {
+      await ref.read(supportLiveProvider).end();
+    } on Object catch (e) {
+      debugPrint('support handoff end: $e');
+    }
+    await _refreshLive();
+  }
+
+  /// The line to the agent; false when the handoff turned out to be closed.
+  Future<bool> _sendLive(String text) async {
+    try {
+      if (await ref.read(supportLiveProvider).say(text)) return true;
+      await _refreshLive();
+      return _liveTicket != null;
+    } on Object catch (e) {
+      debugPrint('support line: $e');
+      if (mounted) _say(context.l10n.supportLiveSendFailed, isUser: false);
+      return true;
+    }
+  }
 
   @override
   void dispose() {
+    unawaited(_lines?.cancel());
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -82,21 +210,55 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     _input.clear();
     setState(() {
       _messages.add((text: text, isUser: true));
+      _ticketSent = false;
+    });
+    if (_liveTicket != null) {
+      _toBottom();
+      if (await _sendLive(text) || !mounted) return;
+    }
+    await _ask(text);
+  }
+
+  /// The question refused for want of attempts, until it is answered.
+  String? _refused;
+
+  /// The refused question again, after the ad: the new answer takes the
+  /// refusal's place.
+  Future<void> _askAgain() async {
+    final question = _refused;
+    if (question == null || _typing || !mounted) return;
+    if (_messages.lastOrNull?.isUser == false) _messages.removeLast();
+    await _ask(question, afterAd: true);
+  }
+
+  Future<void> _ask(String text, {bool afterAd = false}) async {
+    setState(() {
       _typing = true;
+      _refused = null;
     });
     _toBottom();
-    final answer = await ref.read(supportAssistantProvider).ask(text);
+    var out = false;
+    final answer = await ref
+        .read(supportAssistantProvider)
+        .ask(text, onOutOfAttempts: () => out = true);
     if (!mounted) return;
     setState(() {
       _messages.add((text: answer, isUser: false));
       _typing = false;
-      // The fallback is the failure text, not an answer: no ad on it.
-      if (answer != SupportAssistant.fallback) {
+      if (out) _refused = text;
+      // The fallback is the failure text, not an answer: no ad on it. Nor
+      // beside the buttons of a refusal.
+      if (!out && answer != SupportAssistant.fallback) {
         _adAt = _messages.length - 1;
         _answers++;
       }
     });
     _toBottom();
+    // The assistant may have opened the handoff itself.
+    unawaited(_refreshLive());
+    if (out && !afterAd) {
+      await offerAdThenRetry(context, AdKind.chat, _askAgain);
+    }
   }
 
   bool get _showAd => !_typing && _adAt == _messages.length - 1;
@@ -191,14 +353,15 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     }
     if (!mounted) return;
     if (delivery == SupportDelivery.emailed) {
-      setState(
-        () => _messages.add((
+      setState(() {
+        _ticketSent = true;
+        _messages.add((
           text:
-              'وصلت رسالتك لفريق الدعم ✅ — هيردوا عليك على إيميلك في أقرب '
+              'وصلت رسالتك لفريق الدعم — هيردوا عليك على إيميلك في أقرب '
               'وقت.',
           isUser: false,
-        )),
-      );
+        ));
+      });
       _toBottom();
       return;
     }
@@ -245,14 +408,14 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                   ShareParams(text: text, subject: 'مشاركة السجل'),
                 ),
               ),
-              child: const Text('📤 مشاركة'),
+              child: const Text('مشاركة'),
             ),
             TextButton(
               onPressed: () async {
                 await log.clear();
                 setDialog(() => text = '');
               },
-              child: const Text('🗑️ مسح'),
+              child: const Text('مسح'),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
@@ -270,6 +433,13 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     appBar: AppBar(
       backgroundColor: ZadColors.surface,
       titleSpacing: 0,
+      // AppBar gives its title softWrap:false and an ellipsis, and the
+      // ellipsis alone keeps a Text on one line: both texts name their own
+      // lines, and the toolbar is tall enough for two of each.
+      // AppBar scales its title up to 1.34 with the user's text size.
+      toolbarHeight: MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: 1.34)
+          .scale(88),
       title: Row(
         children: <Widget>[
           const _AgentBadge(size: 40, filled: false),
@@ -280,6 +450,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
               children: <Widget>[
                 Text(
                   'مساعدة استخدام التطبيق',
+                  softWrap: true,
+                  maxLines: 2,
                   style: ZadType.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
                     color: ZadColors.ink,
@@ -287,6 +459,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
                 ),
                 Text(
                   'أسئلة عامة — مش وصل لحسابك الشخصي',
+                  softWrap: true,
+                  maxLines: 2,
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ],
@@ -313,34 +487,19 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     ),
     body: Column(
       children: <Widget>[
+        SupportScene(
+          phase: _ticketSent
+              ? SupportPhase.ticketSent
+              : _messages.length > 1
+              ? SupportPhase.chatting
+              : SupportPhase.waiting,
+        ),
         // A person, not only the helper: in plain sight, not behind a menu.
-        Material(
-          color: ZadColors.mint100,
-          child: InkWell(
-            onTap: () => unawaited(_contactSupport()),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ZadSpacing.lg,
-                vertical: ZadSpacing.md,
-              ),
-              child: Row(
-                children: <Widget>[
-                  const Icon(Icons.support_agent, color: ZadColors.green700),
-                  const SizedBox(width: ZadSpacing.md),
-                  Expanded(
-                    child: Text(
-                      'عندك شكوى أو مشكلة؟ كلّم فريق الدعم',
-                      style: ZadType.bodyMedium.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: ZadColors.green700,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_left, color: ZadColors.green700),
-                ],
-              ),
-            ),
-          ),
+        _PersonBar(
+          live: _liveTicket != null,
+          onForm: () => unawaited(_contactSupport()),
+          onStart: () => unawaited(_startLive()),
+          onEnd: () => unawaited(_endLive()),
         ),
         Expanded(
           child: ListView.separated(
@@ -349,11 +508,23 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
               horizontal: ZadSpacing.lg,
               vertical: ZadSpacing.lg,
             ),
-            itemCount: _messages.length + (_typing || _showAd ? 1 : 0),
+            itemCount:
+                _messages.length +
+                (_typing || _showAd || _refused != null ? 1 : 0),
             separatorBuilder: (_, _) => const SizedBox(height: ZadSpacing.md),
             itemBuilder: (context, i) => i == _messages.length
                 ? (_typing
                       ? const _Typing()
+                      : _refused != null
+                      ? AdOrPremiumActions(
+                          kind: AdKind.chat,
+                          onEarned: () => unawaited(
+                            Future<void>.delayed(
+                              adRetryDelays.first,
+                              _askAgain,
+                            ),
+                          ),
+                        )
                       : ZadInlineAd(key: ValueKey<int>(_answers)))
                 : _Bubble(_messages[i])
                       .animate()
@@ -418,6 +589,64 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
       ],
     ),
   );
+}
+
+/// The way to a person: a written request, a live conversation, or — while
+/// one is open — how to end it.
+class _PersonBar extends StatelessWidget {
+  const new({
+    required this.live,
+    required this.onForm,
+    required this.onStart,
+    required this.onEnd,
+  });
+
+  final bool live;
+  final VoidCallback onForm;
+  final VoidCallback onStart;
+  final VoidCallback onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = ZadType.bodyMedium.copyWith(
+      fontWeight: FontWeight.w700,
+      color: ZadColors.green700,
+    );
+    return Material(
+      color: ZadColors.mint100,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+        child: Row(
+          children: <Widget>[
+            const Icon(Icons.support_agent, color: ZadColors.green700),
+            const SizedBox(width: ZadSpacing.md),
+            Expanded(
+              child: InkWell(
+                onTap: live ? null : onForm,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: ZadSpacing.md),
+                  child: Text(
+                    live
+                        ? context.l10n.supportLiveNow
+                        : 'عندك شكوى أو مشكلة؟ كلّم فريق الدعم',
+                    style: style,
+                  ),
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: live ? onEnd : onStart,
+              child: Text(
+                live
+                    ? context.l10n.supportLiveEnd
+                    : context.l10n.supportLiveAsk,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _AgentBadge extends StatelessWidget {

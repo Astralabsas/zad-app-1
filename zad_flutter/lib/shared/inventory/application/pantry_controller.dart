@@ -1,7 +1,8 @@
 /// The pantry screen's state, and the one automatic write in the app.
 ///
 /// After every refresh and every count change, whatever has run out is put on
-/// the shopping list. That is safe to do on every pass because
+/// the shopping list (and leaves the pantry page; its row is kept). That is
+/// safe to do on every pass because
 /// `ShoppingListRepository.addShortages` only adds, adds each name at most
 /// once, and is idempotent — and it is worth doing on every pass because a
 /// pantry that ran out on another phone in the household should reach this
@@ -56,6 +57,23 @@ class PantryView {
 
   /// Whether the pantry is empty.
   bool get isEmpty => items.isEmpty;
+
+  /// Running low and still in the house: the pantry's badge and headline.
+  /// What ran out is not here — it is on the shopping list.
+  List<InventoryItem> get runningLow => <InventoryItem>[
+    for (final sh in shortages)
+      if (sh.reason == ShortageReason.runningLow && sh.item.quantity > 0)
+        sh.item,
+  ];
+
+  /// What is short at all: out of stock or running low (not the dated
+  /// ones).
+  List<InventoryItem> get lowStock => <InventoryItem>[
+    for (final sh in shortages)
+      if (sh.reason == ShortageReason.outOfStock ||
+          sh.reason == ShortageReason.runningLow)
+        sh.item,
+  ];
 
   /// A copy with the given fields replaced.
   PantryView copyWith({
@@ -116,6 +134,12 @@ class PantryController extends Notifier<PantryView> {
           .read(notYetDueProvider.future)
           .timeout(const Duration(seconds: 5), onTimeout: () => <String>{})
           .catchError((Object _) => <String>{});
+      if (!ref.mounted) return;
+      // The list as the server holds it before adding to it: the brain puts
+      // what ran out there too, and adding it again would be a second line.
+      await Future<void>(
+        () => ref.read(shoppingListRepositoryProvider).refresh(),
+      ).timeout(const Duration(seconds: 5)).catchError((Object _) {});
       if (!ref.mounted) return;
       _lastFetch = now;
       await _settle(items);
@@ -188,6 +212,29 @@ class PantryController extends Notifier<PantryView> {
     if (updated != null) await _reading(updated);
     await _reload();
     if (updated != null && delta > 0) await _tickOffRestocked(updated);
+  }
+
+  /// [quantity] bought and ticked off the shopping list onto row [id], told
+  /// to the learner as a purchase, before and after.
+  Future<void> restock(String id, num quantity) async {
+    final inventory = ref.read(inventoryRepositoryProvider);
+    final readings = ref.read(consumptionObservationsProvider);
+    final before = inventory.cached().where((i) => i.id == id).firstOrNull;
+    if (before == null) return;
+    await readings.record(
+      before.itemName,
+      before.quantity,
+      ObservationSource.manual,
+    );
+    final updated = await inventory.adjustQuantity(id, quantity);
+    if (updated != null) {
+      await readings.record(
+        updated.itemName,
+        updated.quantity,
+        ObservationSource.purchase,
+      );
+    }
+    await _reload();
   }
 
   /// «أسرع / أبطأ» on the estimate of [item] (م٣.٢), then reads the server's
@@ -278,6 +325,9 @@ class PantryController extends Notifier<PantryView> {
       shortages: shortages,
       addedToList: added.length,
     );
+    if (added.isNotEmpty && ref.exists(shoppingControllerProvider)) {
+      ref.read(shoppingControllerProvider.notifier).reload();
+    }
   }
 
   /// Today in the account's market zone, as a civil date.

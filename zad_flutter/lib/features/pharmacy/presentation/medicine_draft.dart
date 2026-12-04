@@ -33,8 +33,8 @@ class MedicineDraft {
   /// The unit.
   final String unit;
 
-  /// Doses a day.
-  final int dailyDoseCount;
+  /// Doses a day, or null when the customer left it empty.
+  final int? dailyDoseCount;
 
   /// `HH:mm,HH:mm` as the server's regex wants it, or empty.
   final String doseTimes;

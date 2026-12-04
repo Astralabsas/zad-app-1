@@ -91,6 +91,6 @@ void openAgentScreen(
     case AgentScreen.goals:
       unawaited(ZadScreens.showLifeGoalPickerSheet(context));
     case AgentScreen.nearby:
-      unawaited(ZadScreens.showNearbyDealsScreen(context));
+      unawaited(ZadScreens.showNearbyStores(context));
   }
 }

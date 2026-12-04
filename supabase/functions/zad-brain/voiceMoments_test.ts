@@ -5,6 +5,7 @@ import {
   MOMENT_SPACING_MS,
   tooSoonAfterLast,
   momentFallback,
+  genericDoseInApp,
   parseComposedMoment,
   processVoiceMoments,
   TEXT_ONLY_MOMENTS,
@@ -22,6 +23,7 @@ function fakeSb(tables: Record<string, Row[]>, opts: { claimWins?: boolean } = {
       select: () => q,
       eq: (c: string, v: unknown) => { filters.push([c, v]); return q; },
       gte: () => q,
+      in: () => q,
       or: () => q,
       order: () => q,
       limit: () => Promise.resolve({ data: rows(), error: null }),
@@ -332,7 +334,7 @@ Deno.test("the prompt carries what was said last time, to be avoided", () => {
   assert(!none.user.includes("ماتكرريش"));
 });
 
-import { isStillRelevant, MEDICINE_NAMED_MOMENTS } from "./voiceMoments.ts";
+import { isStillRelevant, MEDICINE_NAMED_MOMENTS, memberLeaks, NEVER_HELD_MOMENTS } from "./voiceMoments.ts";
 
 Deno.test("a guardian's missed-dose alert: only with consent, and only while the dose is still missing (2026-10-01)", async () => {
   const row = {
@@ -360,6 +362,29 @@ Deno.test("the guardian's alert names the member and the real medicine, and is c
   assertEquals(MEDICINE_NAMED_MOMENTS.has("family_dose_missed"), true);
 });
 
+Deno.test("guardian_dose_missed (P2.6): Arabic text names patient and medicine; sent only with consent and while the slot is unanswered", async () => {
+  const f = momentFallback("guardian_dose_missed", { patient_name: "ماما", medicine_name: "كونكور" });
+  assertStringIncludes(f.title, "ماما");
+  assertStringIncludes(f.text, "فوّت جرعة كونكور");
+  assertEquals(MEDICINE_NAMED_MOMENTS.has("guardian_dose_missed"), true);
+  const row = {
+    id: "g2", user_id: "son", moment: "guardian_dose_missed", status: "pending", attempts: 0,
+    created_at: new Date().toISOString(),
+    facts: { patient_user_id: "mom", patient_name: "ماما", medicine_name: "كونكور", item_id: "i1", scheduled_at: "2026-11-28T06:00:00Z" },
+  };
+  const tables = (shared: boolean, answer: string | null) => ({
+    zad_family_shares: shared ? [{ id: "s1", owner_id: "mom", viewer_id: "son", scope: "medicines", status: "granted" }] : [],
+    zad_pharmacy_doses: answer ? [{ id: "d1", user_id: "mom", item_id: "i1", status: answer }] : [],
+    zad_dose_log: [],
+  });
+  // deno-lint-ignore no-explicit-any
+  const relevant = (shared: boolean, answer: string | null) => isStillRelevant(fakeSb(tables(shared, answer)).sb, row as any);
+  assertEquals(await relevant(true, null), true);
+  assertEquals(await relevant(false, null), false, "consent revoked: no alert");
+  assertEquals(await relevant(true, "taken"), false, "dose was taken after all");
+  assertEquals(await relevant(true, "skipped"), false, "dose was skipped (an answer)");
+});
+
 Deno.test("a moment is written by the same Zad as the chat (one identity)", () => {
   const { system } = buildMomentPrompt({ moment: "morning_greeting", facts: {} }, "EG", null, {});
   assert(system.includes("=== SOUL — هويتك ==="));
@@ -377,9 +402,11 @@ Deno.test("no channel to reach the customer: the moment is not composed at all",
     pushTelegram: () => { pushed++; return Promise.resolve("delivered"); },
     hasChannel: (_u, o) => { asked.push(o); return Promise.resolve(false); },
   });
-  assertEquals(res, { sent: 0, skipped: 0, failed: 1 });
+  assertEquals(res, { sent: 0, skipped: 1, failed: 0 });
   assertEquals([composed, pushed], [0, 0]);
   assertEquals(asked, [{ device: true, telegram: true }]);
+  assertEquals(updates.at(-1)?.values.status, "skipped");
+  assertEquals(updates.at(-1)?.values.attempts, undefined);
   assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
 });
 
@@ -508,4 +535,373 @@ Deno.test("a moment's push carries the offer's own link, https only (ZAD_PLAN 4.
   assertEquals(momentSourceUrl({ deal_code: { url: "javascript:alert(1)" } }), null);
   assertEquals(momentSourceUrl({ taste_deal: { source: { url: null } } }), null);
   assertEquals(momentSourceUrl(null), null);
+});
+
+// م٧.٩: تنبيهات ولي الأمر عن فرد بتعدّي من crossMemberLeak. mutation check: شيل الاستدعاء ⇒ الفحص يقع.
+Deno.test("member privacy (م٧.٩): a guardian's alert about a member leaks unless the member consented", () => {
+  assertEquals(memberLeaks("dad", "son", false), true);
+  assertEquals(memberLeaks("dad", "son", true), false);
+  assertEquals(memberLeaks("son", "son", false), false, "own content is never a leak");
+  const src = Deno.readTextFileSync(new URL("./voiceMoments.ts", import.meta.url));
+  assertEquals(src.split("memberLeaks(row.user_id, memberId,").length - 1, 2, "both family-alert branches are guarded");
+});
+
+// ── إشعار التطبيق البديل لما اللحظة ماوصلتش (notifyInApp) ───────────────────
+const composedDose = '{"title":"💊 كونكور","text":"خده دلوقتي","speech":"خد الكونكور"}';
+function inAppDeps(over: Partial<Parameters<typeof processVoiceMoments>[1]>) {
+  const rows = new Map<string, { title: string; text: string }>();
+  const deps = {
+    compose: () => Promise.resolve(composedDose),
+    pushDevice: () => Promise.resolve("sent"),
+    pushTelegram: () => Promise.resolve("delivered"),
+    // the real table: unique (user_id, dedupe_key), on conflict do nothing.
+    notifyInApp: (u: string, title: string, text: string, key: string) => {
+      if (!rows.has(`${u}|${key}`)) rows.set(`${u}|${key}`, { title, text });
+      return Promise.resolve();
+    },
+    ...over,
+  };
+  return { deps, rows };
+}
+
+Deno.test("in-app fallback: a delivered moment writes no row", async () => {
+  const { sb } = fakeSb(pendingDose("dose_missed").tables);
+  const { deps, rows } = inAppDeps({});
+  assertEquals((await processVoiceMoments(sb, deps)).sent, 1);
+  assertEquals(rows.size, 0);
+});
+
+Deno.test("in-app fallback: device sent and telegram never needed, still no row", async () => {
+  const { sb } = fakeSb(pendingDose("dose_missed").tables);
+  const { deps, rows } = inAppDeps({ pushTelegram: () => Promise.resolve("failed") });
+  assertEquals((await processVoiceMoments(sb, deps)).sent, 1);
+  assertEquals(rows.size, 0);
+});
+
+Deno.test("in-app fallback: device and telegram both fail writes one row with the generic dose text", async () => {
+  const { sb, updates } = fakeSb(pendingDose("dose_missed").tables);
+  const { deps, rows } = inAppDeps({ pushDevice: () => Promise.resolve("no_token"), pushTelegram: () => Promise.resolve("failed") });
+  assertEquals(await processVoiceMoments(sb, deps), { sent: 0, skipped: 0, failed: 1 });
+  assertEquals(updates.at(-1)?.values.error, "no channel delivered");
+  // a medicine moment gets the fixed generic text, never the composed one with the medicine's name.
+  assertEquals([...rows.values()], [genericDoseInApp("dose_missed")]);
+  assertEquals([...rows.keys()], ["u1|voice_moment:m1"]);
+});
+
+Deno.test("in-app fallback: the moment's own dedupe_key is the row key, and a second failed run adds nothing", async () => {
+  const t = pendingDose("dose_missed").tables;
+  (t.zad_voice_moments[0] as Row).dedupe_key = "dose_missed:d1";
+  const { sb } = fakeSb(t);
+  const { deps, rows } = inAppDeps({ pushDevice: () => Promise.resolve("no_token"), pushTelegram: () => Promise.resolve("failed") });
+  await processVoiceMoments(sb, deps);
+  await processVoiceMoments(sb, deps);
+  assertEquals([...rows.keys()], ["u1|dose_missed:d1"]);
+});
+
+Deno.test("in-app fallback: telegram is tried when the device push failed (text moment), and a delivery there writes no row", async () => {
+  const { sb } = fakeSb(closeDayRow());
+  let telegramCalls = 0;
+  const { deps, rows } = inAppDeps({
+    ...atNight,
+    pushDevice: () => Promise.resolve("no_token"),
+    pushTelegram: () => { telegramCalls++; return Promise.resolve("delivered"); },
+  });
+  assertEquals((await processVoiceMoments(sb, deps)).sent, 1);
+  assertEquals(telegramCalls >= 1, true);
+  assertEquals(rows.size, 0);
+});
+
+Deno.test("in-app fallback: a plain text moment (rain_soon) whose device push failed still tries telegram", async () => {
+  const t = pendingDose("rain_soon").tables;
+  (t.zad_voice_moments[0] as Row).facts = { rain: { line: "احتمال مطر" }, time_zone: "UTC" };
+  const { sb } = fakeSb(t);
+  let telegramCalls = 0;
+  const { deps } = inAppDeps({
+    ...atNoon, // الساعة الحقيقية كانت بتوقّع التست بعد ٢٣:٠٠ UTC (ساعات الهدوء)
+    pushDevice: () => Promise.resolve("no_token"),
+    pushTelegram: () => { telegramCalls++; return Promise.resolve("delivered"); },
+  });
+  await processVoiceMoments(sb, deps);
+  assertEquals(telegramCalls, 1);
+});
+
+Deno.test("in-app fallback: no channel + non-dose model moment = not composed and no row", async () => {
+  const { sb } = fakeSb(pendingDose("morning_greeting").tables);
+  let composed = 0;
+  const { deps, rows } = inAppDeps({ compose: () => { composed++; return Promise.resolve("{}"); }, hasChannel: () => Promise.resolve(false) });
+  assertEquals((await processVoiceMoments(sb, deps)).skipped, 1);
+  assertEquals([composed, rows.size], [0, 0]);
+});
+
+Deno.test("in-app fallback: no channel + template moment (close_day) writes its template text once, without a model call", async () => {
+  const { sb, updates } = fakeSb(closeDayRow());
+  let composed = 0;
+  const { deps, rows } = inAppDeps({ ...atNight, compose: () => { composed++; return Promise.resolve("{}"); }, hasChannel: () => Promise.resolve(false) });
+  await processVoiceMoments(sb, deps);
+  await processVoiceMoments(sb, deps);
+  assertEquals(composed, 0);
+  assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
+  assertEquals(rows.size, 1);
+  assertEquals([...rows.values()][0].text.length > 0, true);
+});
+
+Deno.test("in-app fallback: a failing notifyInApp never breaks the moment", async () => {
+  const { sb, updates } = fakeSb(pendingDose("dose_missed").tables);
+  const { deps } = inAppDeps({
+    pushDevice: () => Promise.resolve("no_token"), pushTelegram: () => Promise.resolve("failed"),
+    notifyInApp: () => Promise.reject(new Error("db down")),
+  });
+  assertEquals((await processVoiceMoments(sb, deps)).failed, 1);
+  assertEquals(updates.at(-1)?.values.status, "failed");
+});
+
+Deno.test("in-app fallback: dose moment with no channel writes one generic row, no compose, no medicine name; twice still one", async () => {
+  for (const moment of ["dose_missed", "dose_missed_again"]) {
+    const { sb, updates } = fakeSb(pendingDose(moment).tables);
+    let composed = 0;
+    const { deps, rows } = inAppDeps({ compose: () => { composed++; return Promise.resolve("{}"); }, hasChannel: () => Promise.resolve(false) });
+    await processVoiceMoments(sb, deps);
+    await processVoiceMoments(sb, deps);
+    assertEquals(composed, 0, moment);
+    assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
+    assertEquals(rows.size, 1, moment);
+    const r = [...rows.values()][0];
+    assertEquals(r, genericDoseInApp(moment));
+    assertEquals((r.title + r.text).includes("كونكور"), false);
+  }
+  assertEquals(genericDoseInApp("guardian_dose_missed").text, "فيه جرعة فائتة عند فرد من العيلة — راجع التفاصيل");
+});
+
+Deno.test("in-app fallback: a failing insert on a dose moment with no channel still closes it", async () => {
+  const { sb, updates } = fakeSb(pendingDose("dose_missed").tables);
+  const { deps } = inAppDeps({ hasChannel: () => Promise.resolve(false), notifyInApp: () => Promise.reject(new Error("db down")) });
+  assertEquals((await processVoiceMoments(sb, deps)).skipped, 1);
+  assertEquals(updates.at(-1)?.values.error, "no channel (not composed)");
+});
+
+// E29-1 (20261202210000): الإخطار العاجل للطرف التاني.
+const urgentRow = (moment: string) => ({
+  id: "e1", user_id: "dad", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(), dedupe_key: "urgent:1",
+  facts: { primary_name: "ماما", subject_name: "يوسف", medicine_name: "أوجمنتين", title: "دكتور الأطفال", scheduled_at: new Date().toISOString() },
+});
+
+async function runUrgent(moment: string, relevant: boolean, channel = true) {
+  const { sb, updates } = fakeSb({ zad_voice_moments: [urgentRow(moment)], zad_users: [{ id: "dad", country: "EG" }] });
+  sb.rpc = (name: string) => Promise.resolve({ data: name === "zad_urgent_still_relevant" ? relevant : null, error: null });
+  const sent: string[] = [];
+  const inApp: string[] = [];
+  let composed = 0;
+  const res = await processVoiceMoments(sb, {
+    compose: () => { composed++; return Promise.resolve("{}"); },
+    pushDevice: (u, _t, body) => { sent.push(`${u}:${body}`); return Promise.resolve("sent"); },
+    pushTelegram: () => Promise.resolve("not_bound"),
+    hasChannel: () => Promise.resolve(channel),
+    notifyInApp: (_u, t, text) => { inApp.push(`${t} ${text}`); return Promise.resolve(); },
+    timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    now: () => Date.now(),
+  });
+  return { res, sent, inApp, composed, updates };
+}
+
+Deno.test("urgent (E29): template without a model call, never held, sent to the viewer on the moment", async () => {
+  for (const moment of ["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]) {
+    assert(NEVER_HELD_MOMENTS.has(moment));
+    const r = await runUrgent(moment, true);
+    assertEquals(r.res.sent, 1, moment);
+    assertEquals(r.composed, 0);
+    assertStringIncludes(r.sent[0], "dad:");
+    assertStringIncludes(r.sent[0], "المسؤولية لسه عند ماما");
+  }
+});
+
+Deno.test("urgent (E29): confirmed or no longer permitted ⇒ nothing is sent", async () => {
+  const r = await runUrgent("urgent_dose_unconfirmed", false);
+  assertEquals(r.res.skipped, 1);
+  assertEquals(r.sent, []);
+  assertEquals(r.inApp, []);
+});
+
+Deno.test("urgent (E29): the in-app row never names the medicine, the child or the appointment", async () => {
+  for (const moment of ["urgent_dose_unconfirmed", "urgent_appointment_unconfirmed"]) {
+    const r = await runUrgent(moment, true, false);
+    assertEquals(r.inApp.length, 1, moment);
+    for (const secret of ["أوجمنتين", "يوسف", "دكتور", "ماما"]) assert(!r.inApp[0].includes(secret), `${moment}: ${secret}`);
+  }
+});
+
+// «رحت الموعد؟» (20261202220000)
+async function runWent(appointment: Record<string, unknown>, startsAt: string) {
+  const { sb, updates } = fakeSb({
+    zad_voice_moments: [{ id: "w1", user_id: "u1", moment: "appointment_went_check", status: "pending", attempts: 0,
+      created_at: new Date().toISOString(), facts: { appointment_id: "a1", title: "دكتور", starts_at: startsAt } }],
+    zad_appointments: [{ id: "a1", status: "upcoming", starts_at: startsAt, ...appointment }],
+    zad_users: [{ id: "u1", country: "EG" }],
+  });
+  const push: Array<Record<string, string>> = [];
+  const telegram: Array<{ text: string; id?: string }> = [];
+  let composed = 0;
+  const res = await processVoiceMoments(sb, {
+    compose: () => { composed++; return Promise.resolve("{}"); },
+    pushDevice: (_u, _t, _b, data) => { push.push(data); return Promise.resolve("sent"); },
+    pushTelegram: (_u, _t, text, _v, _m, _s, _e, id) => { telegram.push({ text, id }); return Promise.resolve("delivered"); },
+  });
+  return { res, push, telegram, composed, updates };
+}
+
+Deno.test("went check: fixed question to the owner, with the confirm button's ids on both channels", async () => {
+  const r = await runWent({}, new Date(Date.now() - 60_000).toISOString());
+  assertEquals(r.composed, 0);
+  assertEquals(r.res.sent, 1);
+  assertStringIncludes(r.telegram[0].text, "رحت الموعد؟");
+  assertEquals(r.telegram[0].id, "w1");
+  assertEquals(r.push[0].kind, "appointment_went_check");
+  assertEquals(r.push[0].appointment_id, "a1");
+});
+
+Deno.test("went check: not sent once done, moved, or after the 15 minutes", async () => {
+  const now = new Date(Date.now() - 60_000).toISOString();
+  const cases = [
+    await runWent({ status: "done" }, now),
+    await runWent({ starts_at: new Date(Date.now() + 3600_000).toISOString() }, now),
+    await runWent({}, new Date(Date.now() - 16 * 60_000).toISOString()),
+  ];
+  for (const r of cases) {
+    assertEquals(r.res.skipped, 1);
+    assertEquals(r.telegram.length + r.push.length, 0);
+  }
+});
+
+Deno.test("went check (E29-2): recurring keeps its occurrence after the row advances; the push kind old apps ignore", async () => {
+  const startsAt = new Date(Date.now() - 60_000).toISOString();
+  const run = async (open: boolean) => {
+    const { sb } = fakeSb({
+      zad_voice_moments: [{ id: "w1", user_id: "u1", moment: "appointment_went_check", status: "pending", attempts: 0,
+        created_at: new Date().toISOString(), facts: { appointment_id: "a1", title: "جلسة", starts_at: startsAt, recurrence: "weekly" } }],
+      zad_appointments: [{ id: "a1", status: "upcoming", recurrence: "weekly", starts_at: new Date(Date.now() + 7 * 86400_000).toISOString() }],
+      zad_users: [{ id: "u1", country: "EG" }],
+    });
+    const asked: unknown[] = [];
+    // deno-lint-ignore no-explicit-any
+    (sb as any).rpc = (name: string, args: unknown) => {
+      if (name === "zad_appointment_occurrence_open") asked.push(args);
+      return Promise.resolve({ data: name === "zad_appointment_occurrence_open" ? open : null, error: null });
+    };
+    const push: Array<Record<string, string>> = [];
+    const res = await processVoiceMoments(sb, {
+      compose: () => Promise.resolve("{}"),
+      pushDevice: (_u, _t, _b, data) => { push.push(data); return Promise.resolve("sent"); },
+      pushTelegram: () => Promise.resolve("delivered"),
+    });
+    return { res, push, asked };
+  };
+  const sent = await run(true);
+  assertEquals(sent.res.sent, 1);
+  assertEquals(sent.asked, [{ p_owner: "u1", p_appt: "a1", p_occurrence: startsAt }]);
+  assertEquals(sent.push[0].kind, "appointment_went_occurrence");
+  assertEquals(sent.push[0].appointment_at, startsAt);
+  const confirmed = await run(false);
+  assertEquals(confirmed.res.skipped, 1);
+  assertEquals(confirmed.push, []);
+});
+
+// E29-3: ميعاد قاصر.
+async function runChild(moment: string, channel = true) {
+  const startsAt = new Date(Date.now() - 60_000).toISOString();
+  const { sb } = fakeSb({
+    zad_voice_moments: [{ id: "k1", user_id: "dad", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(),
+      facts: { child_user_id: "kid", child_name: "يوسف", primary_name: "خالو", appointment_id: "a1", title: "دكتور", starts_at: startsAt } }],
+    zad_users: [{ id: "dad", country: "EG" }],
+  });
+  sb.rpc = (name: string) => Promise.resolve({ data: name === "zad_urgent_still_relevant", error: null });
+  const push: Array<{ user: string; title: string; data: Record<string, string> }> = [];
+  const telegram: Array<string | undefined> = [];
+  const inApp: string[] = [];
+  let composed = 0;
+  await processVoiceMoments(sb, {
+    compose: () => { composed++; return Promise.resolve("{}"); },
+    pushDevice: (user, title, _b, data) => { push.push({ user, title, data }); return Promise.resolve("sent"); },
+    pushTelegram: (_u, _t, _x, _v, _m, _s, _e, id) => { telegram.push(id); return Promise.resolve("delivered"); },
+    hasChannel: () => Promise.resolve(channel),
+    notifyInApp: (_u, t, text) => { inApp.push(`${t} ${text}`); return Promise.resolve(); },
+    timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    now: () => Date.now(),
+  });
+  return { push, telegram, inApp, composed, startsAt };
+}
+
+Deno.test("child check (E29-3): asks the adult with a kind old apps ignore and a Telegram button", async () => {
+  const r = await runChild("child_appointment_check");
+  assertEquals(r.composed, 0);
+  assertEquals(r.push[0].user, "dad");
+  assertEquals(r.push[0].title, "يوسف راح الموعد؟");
+  assertEquals(r.push[0].data.kind, "appointment_went_child");
+  assertEquals(r.push[0].data.appointment_at, r.startsAt);
+  assertEquals(r.telegram, ["k1"]);
+});
+
+Deno.test("child escalation (E29-3): names the responsible, no button, generic in-app text", async () => {
+  const r = await runChild("urgent_child_appointment_unconfirmed");
+  assertEquals(r.push[0].data.kind, undefined);
+  assertEquals(r.telegram, [undefined]);
+  for (const moment of ["child_appointment_check", "urgent_child_appointment_unconfirmed"]) {
+    const quiet = await runChild(moment, false);
+    assertEquals(quiet.inApp.length, 1, moment);
+    for (const secret of ["يوسف", "دكتور", "خالو"]) assert(!quiet.inApp[0].includes(secret), `${moment}: ${secret}`);
+  }
+});
+
+Deno.test("unacknowledged SOS (E29): fixed text naming the sender, opens the family chat, Telegram button", async () => {
+  const facts = { sender_name: "يوسف", sender_user_id: "kid", message_id: "m1" };
+  const t = momentFallback("urgent_sos_unacked", facts);
+  assertStringIncludes(t.title, "يوسف");
+  assertStringIncludes(t.text, "يوسف");
+  const r = await runChild("urgent_sos_unacked");
+  assertEquals(r.composed, 0);
+  assertEquals(r.push[0].data.route, "family");
+  assertEquals(r.telegram, ["k1"]);
+  const quiet = await runChild("urgent_sos_unacked", false);
+  assertEquals(quiet.inApp.length, 1);
+  assert(!quiet.inApp[0].includes("يوسف"));
+});
+
+Deno.test("sleeping recipient (E31-د): the alert still reaches them, and only urgent ones ask for a copy", async () => {
+  for (const [moment, relayedFrom, expected] of [
+    ["urgent_sos_unacked", null, ["zad_urgent_still_relevant", "zad_urgent_relay"]],
+    // النسخة نفسها: فحصها الخاص، ومابتتنقلش تاني.
+    ["urgent_sos_unacked", "dad", ["zad_urgent_relay_relevant"]],
+    ["child_appointment_check", null, ["zad_urgent_still_relevant"]],
+  ] as const) {
+    const { sb } = fakeSb({
+      zad_voice_moments: [{ id: "k1", user_id: "u", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(),
+        facts: { sender_name: "يوسف", message_id: "m1", ...(relayedFrom ? { relayed_from: relayedFrom, relayed_from_name: "بابا" } : {}) } }],
+      zad_users: [{ id: "u", country: "EG" }],
+    });
+    const calls: string[] = [];
+    // نسخة السيرفر واقعة: اللحظة الأصلية لازم تتبعت برضه.
+    sb.rpc = (name: string) => {
+      calls.push(name);
+      return Promise.resolve(name === "zad_urgent_relay" ? { data: null, error: { message: "down" } } : { data: true, error: null });
+    };
+    const pushed: string[] = [];
+    await processVoiceMoments(sb, {
+      compose: () => Promise.resolve("{}"),
+      pushDevice: (_u, _t, body) => { pushed.push(body); return Promise.resolve("sent"); },
+      pushTelegram: () => Promise.resolve("delivered"),
+      timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+    });
+    assertEquals(calls.filter((c) => c.startsWith("zad_urgent")), [...expected]);
+    assertEquals(pushed.length, 1);
+    assertEquals(pushed[0].includes("لأن بابا نايم"), !!relayedFrom);
+  }
+});
+
+Deno.test("a relative's reminder says whose medicine it is, in the template and in the in-app line", () => {
+  const facts = { item_name: "Concor", person: "تيتا", scheduled_at: "2026-10-25T08:00:00.000Z", time_zone: "UTC" };
+  for (const moment of ["dose_due", "dose_missed", "dose_missed_again"]) {
+    const m = momentFallback(moment, facts);
+    assert(m.text.includes("دوا تيتا") && m.text.includes("Concor"), m.text);
+    assert(genericDoseInApp(moment, facts).text.includes("تيتا"));
+    assert(!genericDoseInApp(moment, facts).text.includes("Concor"));
+  }
+  assert(!momentFallback("dose_due", { item_name: "Concor" }).text.includes("تيتا"));
 });

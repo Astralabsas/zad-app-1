@@ -17,6 +17,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -47,10 +48,18 @@ class _KidFamily extends FamilyController {
 
 class _QuietLife extends FamilyLifeController {
   @override
-  FamilyLifeView build() => const FamilyLifeView(isLoading: false);
+  FamilyLifeView build() => const FamilyLifeView(
+    isLoading: false,
+    chores: <Chore>[Chore(id: 'c1', title: 'رتّب سريرك', assignedTo: 'm-kid')],
+  );
 
   @override
   Future<void> refresh() async {}
+
+  static final List<String> ticked = <String>[];
+
+  @override
+  Future<void> toggleChore(Chore chore) async => ticked.add(chore.id);
 }
 
 void main() {
@@ -94,6 +103,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(KidsHome), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('kids-play')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('kids-chore-done-c1')));
+    expect(_QuietLife.ticked, <String>['c1']);
     expect(find.text('اقتراحات التسوق'), findsNothing);
     expect(find.text(kDefaultAffiliateProducts.first.nameAr), findsNothing);
   });

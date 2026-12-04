@@ -24,12 +24,16 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// What the sheet shows.
 class ExecutiveDossier {
@@ -96,9 +100,9 @@ class ExecutiveDossier {
         null => '• الالتزام الدوائي: لسه مفيش جرعات كفاية مسجّلة لحساب نسبة.',
       }}';
 
-  /// What «📤 مشاركة التقرير» sends.
+  /// What «مشاركة التقرير» sends.
   String get shareText =>
-      '📄 تقرير عقل زاد:\n'
+      'تقرير عقل زاد:\n'
       '• إجمالي الصرف: ${_money(totalSpent)}\n'
       '${adherencePct == null ? '' : '• الالتزام الدوائي: $adherencePct%\n'}';
 }
@@ -179,7 +183,11 @@ class ExecutiveDossierSheet extends StatelessWidget {
             ),
             child: Column(
               children: <Widget>[
-                const Text('👑', style: TextStyle(fontSize: 28)),
+                ZadHeroArt(
+                  art: ZadArt.icon(ZadIconArt.crown, size: 64),
+                  size: ZadSheetHero.compactIn(context) ? 56 : 88,
+                  tint: _mint,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'التقرير الاستراتيجي الشامل لعقل زاد',
@@ -210,14 +218,14 @@ class ExecutiveDossierSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _Section(
-            emoji: '🔮',
+            art: ZadIconArt.chart,
             title: '1. التنبؤات والتدفق المالي للشهر القادم',
             tint: _amber,
             text: dossier.moneyText,
           ),
           const SizedBox(height: 16),
           _Section(
-            emoji: '🏡',
+            art: ZadIconArt.house,
             title: '2. كفاءة إدارة المنزل والعائلة',
             tint: _green,
             text: dossier.householdText,
@@ -243,9 +251,19 @@ class ExecutiveDossierSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: const Text(
-                    '📤 مشاركة التقرير',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      ZadArt.icon(ZadIconArt.chat, size: 24),
+                      const SizedBox(width: ZadSpacing.xs),
+                      const Flexible(
+                        child: Text(
+                          'مشاركة التقرير',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -279,13 +297,13 @@ class ExecutiveDossierSheet extends StatelessWidget {
 
 class _Section extends StatelessWidget {
   const new({
-    required this.emoji,
+    required this.art,
     required this.title,
     required this.tint,
     required this.text,
   });
 
-  final String emoji;
+  final ZadIconArt art;
   final String title;
   final Color tint;
   final String text;
@@ -303,7 +321,7 @@ class _Section extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text(emoji, style: const TextStyle(fontSize: 18)),
+            ZadArt.icon(art, size: 32),
             const SizedBox(width: 8),
             Expanded(
               child: Text(

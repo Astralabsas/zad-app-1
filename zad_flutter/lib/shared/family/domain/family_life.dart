@@ -10,6 +10,8 @@ library;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/shared/family/domain/family_chat_state.dart';
+import 'package:zad/shared/family/domain/medicine_task.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 
 /// A chat message's kind, as `chat_messages.message_type` stores it.
@@ -24,7 +26,17 @@ enum FamilyMessageType {
   purchaseRequest('PURCHASE_REQUEST'),
 
   /// A question with options everyone votes on.
-  poll('POLL');
+  poll('POLL'),
+
+  /// A picture in the family's private storage (`metadata` carries the path).
+  image('IMAGE'),
+
+  /// A document in the family's private storage.
+  file('FILE'),
+
+  /// A chore handed to a member; `metadata` is `{"chore_id": "<uuid>"}` and
+  /// the card reads the chore's own state (E27c).
+  choreAssign('CHORE_ASSIGN');
 
   new(this.wireName);
 
@@ -123,6 +135,12 @@ class FamilyMessage {
       return const <String, dynamic>{};
     }
   }
+
+  /// An image or file message's attachment; null for anything else.
+  ChatAttachment? get attachment =>
+      type == FamilyMessageType.image || type == FamilyMessageType.file
+      ? ChatAttachment.fromMeta(meta)
+      : null;
 
   /// A purchase request's state.
   RequestStatus get requestStatus => switch (meta['status']) {
@@ -249,6 +267,104 @@ double approvedSpendSince(
   return total;
 }
 
+/// One lesson on a child's school timetable (`zad_view_kid_home`).
+@immutable
+class SchoolSlot {
+  /// Creates a slot.
+  const new({
+    required this.id,
+    required this.weekday,
+    required this.startsAt,
+    required this.endsAt,
+    required this.subject,
+    this.room,
+  });
+
+  /// Reads a slot of the server's `timetable_today` / `timetable_week`.
+  factory fromJson(Map<String, dynamic> json) => SchoolSlot(
+    id: (json['id'] as String?) ?? '',
+    weekday: (json['weekday'] as num?)?.toInt() ?? 0,
+    startsAt: (json['starts_at'] as String?) ?? '',
+    endsAt: (json['ends_at'] as String?) ?? '',
+    subject: (json['subject'] as String?) ?? '',
+    room: json['room'] as String?,
+  );
+
+  /// The row id.
+  final String id;
+
+  /// ISO weekday, 1 Monday to 7 Sunday.
+  final int weekday;
+
+  /// `HH:MM`.
+  final String startsAt;
+
+  /// `HH:MM`.
+  final String endsAt;
+
+  /// The subject.
+  final String subject;
+
+  /// The room, when there is one.
+  final String? room;
+}
+
+/// Where a handed-over chore stands, as `family_chores.response_status` says.
+enum ChoreResponse {
+  /// Waiting for the assignee.
+  pending('pending'),
+
+  /// Taken.
+  accepted('accepted'),
+
+  /// Turned down; it went back to whoever handed it over.
+  rejected('rejected');
+
+  new(this.wireName);
+
+  /// The stored value.
+  final String wireName;
+
+  /// Reads a stored value; old rows and anything unknown are accepted.
+  static ChoreResponse fromWire(String? value) => values.firstWhere(
+    (r) => r.wireName == value,
+    orElse: () => ChoreResponse.accepted,
+  );
+}
+
+/// One member in `zad_family_chore_suggest`'s answer: the server ranks, and
+/// words the reason; the phone shows both and the father decides.
+@immutable
+class ChoreSuggestion {
+  /// Creates a suggestion.
+  const new({
+    required this.memberId,
+    required this.alias,
+    required this.reason,
+    this.canGetReward = true,
+  });
+
+  /// Reads one element of the answer.
+  factory fromJson(Map<String, dynamic> json) => ChoreSuggestion(
+    memberId: json['member_id'] as String,
+    alias: (json['alias'] as String?) ?? '',
+    reason: (json['reason'] as String?) ?? '',
+    canGetReward: (json['can_get_reward'] as bool?) ?? true,
+  );
+
+  /// The `family_members` row.
+  final String memberId;
+
+  /// What the family calls them.
+  final String alias;
+
+  /// The server's own words for why they rank here.
+  final String reason;
+
+  /// False for a minor; nothing money-related is shown for them.
+  final bool canGetReward;
+}
+
 /// One chore.
 @immutable
 class Chore {
@@ -262,6 +378,10 @@ class Chore {
     this.isCompleted = false,
     this.createdAt,
     this.minutes,
+    this.assignedBy,
+    this.response = ChoreResponse.accepted,
+    this.responseReason,
+    this.medicine,
   });
 
   /// Reads a `family_chores` row.
@@ -274,10 +394,30 @@ class Chore {
     isCompleted: (json['is_completed'] as bool?) ?? false,
     createdAt: DateTime.tryParse((json['created_at'] as String?) ?? ''),
     minutes: (json['minutes'] as num?)?.toInt(),
+    assignedBy: json['assigned_by'] as String?,
+    response: ChoreResponse.fromWire(json['response_status'] as String?),
+    responseReason: json['response_reason'] as String?,
+    medicine: MedicineTask.tryParse(
+      json['source_kind'] as String?,
+      json['source_meta'],
+    ),
   );
+
+  /// Set when the server opened this chore to refill a medicine: the pack,
+  /// the days left and the nearest pharmacies (E27c pilot chain).
+  final MedicineTask? medicine;
 
   /// The row id.
   final String id;
+
+  /// The member row that handed it over (E27c); null for older chores.
+  final String? assignedBy;
+
+  /// Whether the assignee accepted it (`response_status`; the server decides).
+  final ChoreResponse response;
+
+  /// Why the assignee turned it down, when they said.
+  final String? responseReason;
 
   /// How long it takes, in minutes (م٥.٢); null when nobody said.
   final int? minutes;

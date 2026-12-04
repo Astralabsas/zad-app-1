@@ -2,10 +2,11 @@
 /// pill at the bottom, the drawer behind the menu square — drawn once here
 /// and never by a screen.
 ///
-/// The bar has four places — زاد, فلوسي, بيتي, عيلتي (the owner's layout,
-/// 2026-09-30, docs/agent/ZAD_BRAIN_PLAN.md) — with the mic orb and the
-/// camera between them. عقل زاد and every other section open over the shell
-/// from زاد's brief or the drawer.
+/// The shell has four tabs — الرئيسية, فلوسي, بيتي, عيلتي. The bar shows three
+/// of them and «القائمة» (the drawer) in فلوسي's old place (owner, 2026-12-04),
+/// with the mic orb and the camera in the middle; فلوسي opens from the drawer
+/// and Home. عقل زاد and every other section open over the shell from زاد's
+/// brief or the drawer.
 library;
 
 import 'dart:async';
@@ -15,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/app/account_restore.dart';
 import 'package:zad/app/link/app_link.dart';
+import 'package:zad/app/places_offers_screen.dart';
 import 'package:zad/app/share/share_intake.dart';
 import 'package:zad/app/share/share_router.dart';
 import 'package:zad/app/shell/last_tab.dart';
@@ -22,6 +24,7 @@ import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/shell/zad_pulse_bar.dart';
 import 'package:zad/app/shell/zad_sky.dart';
+import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -42,8 +45,8 @@ import 'package:zad/features/home/presentation/season_header.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/features/household/presentation/household_screen.dart';
 import 'package:zad/features/kids/presentation/kids_shell.dart';
-import 'package:zad/features/nearby/presentation/nearby_deals_screen.dart';
 import 'package:zad/features/notifications/presentation/notification_center_screen.dart';
+import 'package:zad/features/onboarding/application/tour_controller.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/scan/presentation/camera_screen.dart';
 import 'package:zad/features/transactions/presentation/transactions_screen.dart';
@@ -54,8 +57,9 @@ import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
-import 'package:zad/shared/companion/presentation/companion_moments.dart';
+import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
+import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -68,6 +72,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_host.dart';
 import 'package:zad/shared/session/product_events.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sleep/application/sleep_sync.dart';
@@ -155,6 +160,13 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       await alerts.start();
       // ج١.٢: explain first, then the system dialog (from the sheet).
       if (mounted) await maybeShowPermissionsIntro(context, ref);
+      // The guided tour, once per phone, right after the first steps.
+      if (mounted && ref.read(tourDueProvider)) {
+        // Seen only once it has been finished or skipped: if the app dies
+        // mid-tour it is still due on the next launch.
+        await showZadTour(context);
+        if (mounted) ref.read(tourControllerProvider.notifier).markSeen();
+      }
       // Kotlin's on-phone reminders: doses, tasbih at 17:00, seasons.
       if (mounted) await ref.read(localRemindersProvider).resyncAll();
       // إيقاع النوم (الشريحة ٣٧): نافذة النوم من قفل الشاشة، مرة في اليوم.
@@ -252,7 +264,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     unawaited(switch (link.target) {
       AppLinkTarget.pet => showCompanionCareSheet(context),
-      AppLinkTarget.deals => showNearbyDealsScreen(context),
+      AppLinkTarget.deals => showPlacesOffers(
+        context,
+        PlacesOffersSection.offers,
+      ),
       AppLinkTarget.rewards => ZadScreens.showPaywallScreen(context),
       AppLinkTarget.invite => showJoinFamilyDialog(
         context,
@@ -290,7 +305,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     ZadNavDestination.money => context.l10n.navMoney,
     ZadNavDestination.inventory => context.l10n.navHomeStock,
     ZadNavDestination.family => context.l10n.navMyFamily,
-    ZadNavDestination.home || ZadNavDestination.more => context.l10n.navHome,
+    ZadNavDestination.home => context.l10n.navHome,
   };
 
   Future<void> _openBrain() => showBrainFamily(context);
@@ -311,7 +326,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       case 'assistant':
         await _openBrain();
       case 'deals':
-        await showNearbyDealsScreen(context);
+        await showPlacesOffers(context, PlacesOffersSection.offers);
       default:
         for (final s in zadSections) {
           if (s.id == id) {
@@ -431,84 +446,86 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       profileControllerProvider.select((v) => v.avatarUrl),
     );
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back();
-      },
-      child: DecoratedBox(
-        // Kotlin paints the canvas once, behind the whole scaffold.
-        decoration: BoxDecoration(gradient: ZadColors.canvas),
-        child: Scaffold(
-          key: _scaffold,
-          backgroundColor: Colors.transparent,
-          drawer: ZadDrawer(
-            current: _tab.name,
-            entries: drawer.shown,
-            more: drawer.more,
-            userName: name,
-            avatarUrl: avatar,
-            onNavigate: (id) {
-              _scaffold.currentState?.closeDrawer();
-              unawaited(_go(id));
-            },
-            onProfile: () {
-              _scaffold.currentState?.closeDrawer();
-              unawaited(showProfileScreen(context));
-            },
-          ),
-          body: Column(
-            children: <Widget>[
-              ZadTopHeader(
-                title: _title,
-                hasUnreadNotifications: unread,
+    // The ad sheet for a chat turn or a recording refused for want of
+    // attempts, wherever it was sent from.
+    return PetStageShell(
+      stage: ref.watch(petStageProvider),
+      child: OutOfAttemptsHost(
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _back();
+          },
+          child: DecoratedBox(
+            // Kotlin paints the canvas once, behind the whole scaffold.
+            decoration: BoxDecoration(gradient: ZadColors.canvas),
+            child: Scaffold(
+              key: _scaffold,
+              backgroundColor: Colors.transparent,
+              onDrawerChanged: (open) =>
+                  ref.read(petStageProvider).drawer(open: open),
+              drawer: ZadDrawer(
+                current: _tab.name,
+                entries: drawer.shown,
+                more: drawer.more,
+                userName: name,
                 avatarUrl: avatar,
-                onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-                onNotifications: () =>
-                    unawaited(showNotificationCenter(context)),
-                onAvatar: () => unawaited(showProfileScreen(context)),
-                balance: const AttemptsChip(),
-                season: const SeasonHeaderLayer(),
-                fold: _fold,
-                sky: skyPhaseAt(
-                  ref.watch(accountTimeZoneProvider),
-                  ref.read(nowProvider)(),
-                ),
+                onNavigate: (id) {
+                  _scaffold.currentState?.closeDrawer();
+                  unawaited(_go(id));
+                },
+                onProfile: () {
+                  _scaffold.currentState?.closeDrawer();
+                  unawaited(showProfileScreen(context));
+                },
               ),
-              const ZadPulseBar(),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _onScroll,
-                  child: ZadScrollAwayScope(
-                    resetWhenChanged: _tab,
-                    child: Stack(
-                      children: <Widget>[
-                        Positioned.fill(child: _tabStack()),
-                        // رفيق زاد floats over the bar on Home, by the corner;
-                        // its moments (a level, waking up, «+10 ⭐») play over
-                        // it. It roams the whole body; empty room lets taps
-                        // through.
-                        if (_tab == ZadNavDestination.home)
-                          const Positioned.fill(
-                            child: CompanionMoments(
-                              child: CompanionFloatingPet(),
-                            ),
-                          ),
-                      ],
+              body: Column(
+                children: <Widget>[
+                  ZadTopHeader(
+                    title: _title,
+                    hasUnreadNotifications: unread,
+                    avatarUrl: avatar,
+                    onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+                    onNotifications: () =>
+                        unawaited(showNotificationCenter(context)),
+                    onAvatar: () => unawaited(showProfileScreen(context)),
+                    balance: const AttemptsChip(),
+                    season: const SeasonHeaderLayer(),
+                    fold: _fold,
+                    sky: skyPhaseAt(
+                      ref.watch(accountTimeZoneProvider),
+                      ref.read(nowProvider)(),
                     ),
                   ),
-                ),
+                  const ZadPulseBar(),
+                  Expanded(
+                    // The header above already stands clear of the status bar:
+                    // left in, each tab's SafeArea added it a second time, an
+                    // empty band over فلوسي's and بيتي's tabs.
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: true,
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: _onScroll,
+                        child: ZadScrollAwayScope(
+                          resetWhenChanged: _tab,
+                          child: _tabStack(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          bottomNavigationBar: ZadBottomNavBar(
-            current: _tab,
-            onNavigate: _show,
-            onOpenCamera: () => unawaited(_openCamera()),
-            onOpenVoice: () => unawaited(_openVoice()),
-            onOpenMore: () => _scaffold.currentState?.openDrawer(),
-            // The occasion's colours on the bar every screen shares.
-            accent: campaignGradient(ref.watch(homeCampaignProvider)),
+              bottomNavigationBar: ZadBottomNavBar(
+                current: _tab,
+                onNavigate: _show,
+                onOpenCamera: () => unawaited(_openCamera()),
+                onOpenVoice: () => unawaited(_openVoice()),
+                onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+                // The occasion's colours on the bar every screen shares.
+                accent: campaignGradient(ref.watch(homeCampaignProvider)),
+              ),
+            ),
           ),
         ),
       ),

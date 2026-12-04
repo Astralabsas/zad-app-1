@@ -230,6 +230,9 @@ class ShellHarness {
 
   final DateTime now = DateTime.parse('2026-09-20T12:00:00Z');
 
+  /// The account's market.
+  final String country = 'EG';
+
   /// Opens in-memory boxes, the introduction seen, a budget and a market.
   Future<void> open() async {
     Hive.init('unused');
@@ -249,9 +252,7 @@ class ShellHarness {
     );
     await documents.put(
       'account_settings',
-      jsonEncode(
-        const AccountSettings(country: 'EG', currency: 'EGP').toJson(),
-      ),
+      jsonEncode(AccountSettings(country: country, currency: 'EGP').toJson()),
     );
   }
 

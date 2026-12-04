@@ -51,7 +51,7 @@ void main() {
   test('the shared text leaves out adherence it does not have', () {
     expect(
       _dossier().shareText,
-      '📄 تقرير عقل زاد:\n• إجمالي الصرف: 3,250 ج.م\n• الالتزام الدوائي: 91%\n',
+      'تقرير عقل زاد:\n• إجمالي الصرف: 3,250 ج.م\n• الالتزام الدوائي: 91%\n',
     );
     expect(_dossier(adherence: null).shareText, isNot(contains('الالتزام')));
   });
@@ -78,7 +78,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('2. كفاءة إدارة المنزل والعائلة'), findsOneWidget);
-    expect(find.text('📤 مشاركة التقرير'), findsOneWidget);
+    expect(find.text('مشاركة التقرير'), findsOneWidget);
 
     await tester.ensureVisible(find.text('إغلاق التقرير'));
     await tester.pumpAndSettle();

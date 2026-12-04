@@ -209,6 +209,6 @@ String clashWarning(
   }
 
   final names = clashes.take(2).map(one).join(' و');
-  return '⚠️ في نفس الوقت تقريباً عندك $names — '
+  return 'في نفس الوقت تقريباً عندك $names — '
       'تقدر تحفظ عادي أو تغيّر الوقت.';
 }

@@ -19,6 +19,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/chat/data/agent_remote.dart';
@@ -30,6 +31,9 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
@@ -41,6 +45,7 @@ class ChatView {
     this.messages = const <ChatMessage>[],
     this.isAwaitingReply = false,
     this.confirming = const <String>{},
+    this.checking = false,
     this.error,
   });
 
@@ -54,6 +59,10 @@ class ChatView {
   /// be disabled without freezing the rest of the reply.
   final Set<String> confirming;
 
+  /// The server is holding the first reply while it checks it is final text
+  /// (`{status: "checking"}`); the empty bubble then reads «جاري التحقق…».
+  final bool checking;
+
   /// The last failure worth a word.
   final Object? error;
 
@@ -65,12 +74,14 @@ class ChatView {
     List<ChatMessage>? messages,
     bool? isAwaitingReply,
     Set<String>? confirming,
+    bool? checking,
     Object? error,
     bool clearError = false,
   }) => ChatView(
     messages: messages ?? this.messages,
     isAwaitingReply: isAwaitingReply ?? this.isAwaitingReply,
     confirming: confirming ?? this.confirming,
+    checking: checking ?? this.checking,
     error: clearError ? null : (error ?? this.error),
   );
 }
@@ -78,6 +89,10 @@ class ChatView {
 /// Runs the conversation.
 class ChatController extends Notifier<ChatView> {
   StreamSubscription<AgentEvent>? _turn;
+  // The turn in flight, so a caller that no longer wants its answer (the chef
+  // step's cancel) can drop it whole instead of letting it land in the chat.
+  ({String mineId, String replyId, Completer<void> done})? _active;
+  bool _discarded = false;
 
   @override
   ChatView build() {
@@ -101,7 +116,16 @@ class ChatController extends Notifier<ChatView> {
   /// Sends one message. [viaVoice] marks one the customer spoke: the server
   /// keeps the reply short enough to hear (`voice_mode`), and Zad reads it
   /// aloud when it arrives — Kotlin's voice turn.
-  Future<void> send(String raw, {bool viaVoice = false}) async {
+  Future<void> send(String raw, {bool viaVoice = false}) =>
+      _send(raw, viaVoice: viaVoice);
+
+  /// [id] is the failed message being retried, so it keeps its request id.
+  Future<void> _send(
+    String raw, {
+    bool viaVoice = false,
+    String? id,
+    bool confirmWrites = false,
+  }) async {
     final text = raw.trim();
     if (text.isEmpty || !ref.mounted || state.isAwaitingReply) return;
 
@@ -118,6 +142,7 @@ class ChatController extends Notifier<ChatView> {
       isUser: true,
       at: now,
       status: ChatStatus.sending,
+      id: id,
     );
     final placeholder = ChatMessage(
       id: '${mine.id}:reply',
@@ -143,7 +168,30 @@ class ChatController extends Notifier<ChatView> {
       placeholder: placeholder,
       history: history,
       viaVoice: viaVoice,
+      confirmWrites: confirmWrites,
     );
+    _sayIfOut(placeholder.id, viaVoice: viaVoice);
+  }
+
+  /// True while [resendAfterAd] sends: that refusal raises no new sheet.
+  bool _afterAd = false;
+
+  /// Opens the ad sheet for a fresh turn refused for want of attempts.
+  void _sayIfOut(String replyId, {required bool viaVoice}) {
+    if (!ref.mounted || _afterAd) return;
+    final reply = state.messages.lastOrNull;
+    if (reply == null || reply.id != replyId) return;
+    if (!(reply.lock?.adCanHelp ?? false)) return;
+    ref
+        .read(outOfAttemptsSignalProvider.notifier)
+        .raise(
+          AdKind.chat,
+          () => resendAfterAd(
+            replyId,
+            viaVoice: viaVoice,
+            delays: const <Duration>[Duration.zero],
+          ),
+        );
   }
 
   /// Sends a failed message again, without making the customer retype it.
@@ -159,7 +207,72 @@ class ChatController extends Notifier<ChatView> {
     state = state.copyWith(
       messages: state.messages.where((m) => m.id != messageId).toList(),
     );
-    await send(message.text);
+    // The same id: the server may have run and charged the first try without
+    // the answer arriving, and a retry of it must not be charged again.
+    // And its writes may already be done: the server answers with a card to
+    // confirm instead of writing again (F4, `confirm_writes`).
+    await _send(message.text, id: message.id, confirmWrites: true);
+  }
+
+  /// After an ad paid for the reply that came back locked
+  /// ([lockedReplyId]), asks the same question again — the customer does not
+  /// retype it. The locked reply and the question are replaced by the new
+  /// turn; if the reward has not reached the server yet it tries once more
+  /// ([retryAfterAd]).
+  Future<void> resendAfterAd(
+    String lockedReplyId, {
+    bool viaVoice = false,
+    List<Duration> delays = adRetryDelays,
+    Future<void> Function(Duration)? wait,
+  }) async {
+    if (!ref.mounted || state.isAwaitingReply) return;
+    var replyId = lockedReplyId;
+    final firstAsk = _askBefore(replyId);
+    if (firstAsk == null) return;
+    final text = firstAsk.text;
+    await retryAfterAd<ChatMessage?>(
+      delays: delays,
+      wait: wait ?? _pause,
+      refusedResult: (reply) => reply?.lock != null,
+      run: () async {
+        if (!ref.mounted || state.isAwaitingReply) return null;
+        final ask = _askBefore(replyId);
+        if (ask == null) return null;
+        final repository = ref.read(chatRepositoryProvider);
+        await repository.remove(ask.id);
+        await repository.remove(replyId);
+        if (!ref.mounted) return null;
+        state = state.copyWith(
+          messages: state.messages
+              .where((m) => m.id != ask.id && m.id != replyId)
+              .toList(),
+        );
+        _afterAd = true;
+        try {
+          await send(text, viaVoice: viaVoice);
+        } finally {
+          _afterAd = false;
+        }
+        if (!ref.mounted) return null;
+        final reply = state.messages.lastOrNull;
+        if (reply != null && !reply.isUser) replyId = reply.id;
+        return reply;
+      },
+    );
+  }
+
+  static Future<void> _pause(Duration d) => Future<void>.delayed(d);
+
+  /// The question that [replyId] answered.
+  ChatMessage? _askBefore(String replyId) {
+    final i = state.messages.indexWhere((m) => m.id == replyId);
+    if (i <= 0 || state.messages[i].isUser) return null;
+    final ask = state.messages[i - 1];
+    return ask.isUser ? ask : null;
+  }
+
+  void _setChecking(bool value) {
+    if (state.checking != value) state = state.copyWith(checking: value);
   }
 
   Future<void> _run({
@@ -167,6 +280,7 @@ class ChatController extends Notifier<ChatView> {
     required ChatMessage placeholder,
     required List<AgentHistoryEntry> history,
     bool viaVoice = false,
+    bool confirmWrites = false,
   }) async {
     final repository = ref.read(chatRepositoryProvider);
     final completer = Completer<void>();
@@ -180,18 +294,36 @@ class ChatController extends Notifier<ChatView> {
         : null;
 
     await _turn?.cancel();
+    _discarded = false;
+    _active = (mineId: mine.id, replyId: placeholder.id, done: completer);
     _turn = ref
         .read(agentRemoteProvider)
-        .turn(message: mine.text, history: history, voiceMode: viaVoice)
+        .turn(
+          message: mine.text,
+          history: history,
+          voiceMode: viaVoice,
+          requestId: mine.id,
+          confirmWrites: confirmWrites,
+        )
         .listen(
           (event) {
             if (!ref.mounted) return;
             switch (event) {
+              case AgentChecking():
+                _setChecking(true);
+              case AgentReset():
+                // stream_reset: a retry replaces the reply. Spoken words
+                // cannot be taken back; the bubble can.
+                streamed = streamed.copyWith(text: '');
+                _setChecking(false);
+                _replace(streamed);
               case AgentChunk(:final text):
+                if (state.checking) _setChecking(false);
                 streamed = streamed.copyWith(text: streamed.text + text);
                 _replace(streamed);
                 voice?.add(text);
               case AgentDone(:final turn):
+                _setChecking(false);
                 streamed = _settle(streamed, turn);
             }
           },
@@ -207,6 +339,11 @@ class ChatController extends Notifier<ChatView> {
     try {
       await completer.future;
       if (!ref.mounted) return;
+      if (_discarded) {
+        _discarded = false;
+        voice?.cancel();
+        return;
+      }
 
       // A stream that finished without ever settling said nothing at all. From
       // the customer's side that is the same as a failure, and it has to read
@@ -256,6 +393,30 @@ class ChatController extends Notifier<ChatView> {
     }
   }
 
+  /// Drops the turn in flight as if it was never asked: the stream stops, the
+  /// question and its placeholder leave the screen and the box, and a reply
+  /// that is still on its way is never shown. For a side question (the chef
+  /// step's «واقف في حاجة؟») whose asker cancelled.
+  Future<void> discardTurn() async {
+    final active = _active;
+    if (!ref.mounted || active == null || !state.isAwaitingReply) return;
+    _discarded = true;
+    _active = null;
+    await _turn?.cancel();
+    _turn = null;
+    final repository = ref.read(chatRepositoryProvider);
+    await repository.remove(active.mineId);
+    await repository.remove(active.replyId);
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      messages: state.messages
+          .where((m) => m.id != active.mineId && m.id != active.replyId)
+          .toList(),
+      isAwaitingReply: false,
+    );
+    if (!active.done.isCompleted) active.done.complete();
+  }
+
   /// Applies the final frame to the reply on screen.
   ChatMessage _settle(ChatMessage streamed, AgentTurn turn) {
     final settled = streamed.copyWith(
@@ -268,7 +429,11 @@ class ChatController extends Notifier<ChatView> {
       proposals: turn.proposals,
       memoryAvailable: turn.memoryAvailable,
       specialist: turn.specialist,
-      lock: turn.lock,
+      // The daily-cap lock offers an ad, so it is not offered where ads are
+      // not allowed (kids, a plan without ads): the written reply stands alone.
+      lock: (turn.lock?.isDailyCap ?? false) && !ref.read(adsAllowedProvider)
+          ? null
+          : turn.lock,
     );
     _replace(settled);
     if (turn.touchedMoney) _refreshMoney();
@@ -338,6 +503,34 @@ class ChatController extends Notifier<ChatView> {
         confirming: {...state.confirming}..remove(proposal.tool),
         error: error,
       );
+      return false;
+    }
+  }
+
+  /// Takes back one of the writes under a reply.
+  ///
+  /// The receipt is marked only after the server says the row is back; on a
+  /// refusal or a failure the button stays and this answers false.
+  Future<bool> undo(String messageId, AgentExecuted receipt) async {
+    final actionId = receipt.undoId;
+    if (!ref.mounted || actionId == null || receipt.undone) return false;
+    try {
+      final ok = await ref.read(agentRemoteProvider).undo(actionId);
+      if (!ok || !ref.mounted) return ok;
+      final message = state.messages.firstWhere((m) => m.id == messageId);
+      final updated = message.copyWith(
+        executed: <AgentExecuted>[
+          for (final e in message.executed)
+            if (e.undoId == actionId) e.asUndone() else e,
+        ],
+      );
+      await ref.read(chatRepositoryProvider).save(updated);
+      if (!ref.mounted) return true;
+      _replace(updated);
+      if (receipt.touchedMoney) _refreshMoney();
+      if (receipt.touchedHousehold) _refreshHousehold();
+      return true;
+    } on Object {
       return false;
     }
   }

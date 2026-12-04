@@ -132,7 +132,7 @@ class SupabaseMemoryRemote implements MemoryRemote {
     try {
       return await _client
           .from('zad_customer_profile')
-          .select('$_profileColumns, zad_voice, dialect_region')
+          .select('$_profileColumns, zad_voice, dialect_region, has_car')
           .eq('user_id', userId)
           .maybeSingle();
     } on PostgrestException catch (e) {

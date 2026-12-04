@@ -285,7 +285,7 @@ Deno.test("store arrival merges the shopping list, low stock and device hints wi
     clientHints: ["عيش ", "زيت"],          // تلميح الجهاز فيه تكرار ومسافة زايدة
   })!;
   assertEquals(msg.itemCount, 4);
-  assertEquals(msg.title, "🛒 أنت جنب «كارفور»");
+  assertEquals(msg.title, "أنت جنب «كارفور»");
   assertEquals(msg.body, "ناقص في البيت، لو هتشتري:\n• لبن\n• عيش\n• سكر\n• زيت");
 });
 
@@ -293,7 +293,7 @@ Deno.test("store arrival lists ten items and counts the rest, and says nothing w
   const many = Array.from({ length: 14 }, (_, i) => `صنف ${i + 1}`);
   const msg = buildStoreArrivalMessage({ storeName: "مول", category: "mall", shopping: many, lowStock: [], clientHints: [] })!;
   assertEquals(msg.itemCount, 14);
-  assertStringIncludes(msg.title, "🛍️");
+  assertStringIncludes(msg.title, "أنت في «مول»");
   assertEquals(msg.body.split("\n").filter((l) => l.startsWith("• ")).length, 10);
   assertStringIncludes(msg.body, "… و4 كمان");
   // قايمة فاضية = مفيش رسالة خالص، مش رسالة «ناقص:» فاضية.
@@ -302,7 +302,7 @@ Deno.test("store arrival lists ten items and counts the rest, and says nothing w
 
 Deno.test("pharmacy arrival uses medication wording", () => {
   const msg = buildStoreArrivalMessage({ storeName: "صيدلية العزبي", category: "pharmacy", shopping: [], lowStock: ["بنادول"], clientHints: [] })!;
-  assertStringIncludes(msg.title, "💊");
+  assertStringIncludes(msg.title, "صيدلية العزبي");
   assertStringIncludes(msg.body, "أدوية قربت تخلص");
 });
 

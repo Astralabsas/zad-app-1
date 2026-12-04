@@ -8,17 +8,23 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
-import 'package:zad/features/inventory/domain/pantry_categories.dart';
+import 'package:zad/features/inventory/presentation/pantry_merge.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart'
     as pantry;
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/household_members.dart';
+import 'package:zad/shared/inventory/data/product_names_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart';
+import 'package:zad/shared/inventory/domain/pantry_categories.dart';
+import 'package:zad/shared/inventory/domain/product_names.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/worlds/world_card.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -107,6 +113,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(
@@ -133,7 +140,7 @@ void main() {
   });
 
   group('the screen', () {
-    final milk = _i('1', 'لبن', qty: 0, category: 'الألبان');
+    final milk = _i('1', 'لبن', qty: 1, category: 'الألبان');
     final rice = _i('2', 'أرز', category: 'البقالة');
     final yogurt = _i(
       '3',
@@ -146,10 +153,17 @@ void main() {
       WidgetTester tester, {
       QuietShopping? shopping,
       List<HouseholdSection>? opened,
+      bool ads = false,
+      ProductMerge? merge,
+      ProductNotSame? notSame,
     }) => tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(ads),
+          if (merge != null) productMergeProvider.overrideWithValue(merge),
+          if (notSame != null)
+            productNotSameProvider.overrideWithValue(notSame),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(
@@ -157,7 +171,7 @@ void main() {
               pantry.PantryView(
                 items: <InventoryItem>[milk, rice, yogurt],
                 shortages: <Shortage>[
-                  Shortage(item: milk, reason: ShortageReason.outOfStock),
+                  Shortage(item: milk, reason: ShortageReason.runningLow),
                 ],
               ),
             ),
@@ -182,6 +196,29 @@ void main() {
       ),
     );
 
+    testWidgets('one native ad, well below the − and + of the last row', (
+      tester,
+    ) async {
+      await pump(tester, ads: true);
+      await tester.pump();
+      expect(find.byType(ZadNativeAd), findsOneWidget);
+      final top = tester.getTopLeft(find.byType(ZadNativeAd)).dy;
+      for (final icon in <IconData>[Icons.add, Icons.remove]) {
+        // The floating add button is not a row control.
+        for (final e
+            in find
+                .descendant(
+                  of: find.byType(ZadWorldCard),
+                  matching: find.byIcon(icon),
+                )
+                .evaluate()) {
+          final box = e.renderObject! as RenderBox;
+          final bottom = box.localToGlobal(Offset(0, box.size.height)).dy;
+          expect(top - bottom, greaterThanOrEqualTo(32));
+        }
+      }
+    });
+
     testWidgets('a category chip keeps only its rows', (tester) async {
       await pump(tester);
       expect(find.text('أرز'), findsOneWidget);
@@ -205,32 +242,86 @@ void main() {
       expect(find.text('لا توجد نتائج'), findsOneWidget);
     });
 
-    testWidgets("Kotlin's banners: shortages and «ينتهي قريباً»", (
-      tester,
-    ) async {
+    testWidgets('«ينتهي قريباً», and no second shortage list here: what to '
+        'buy is on the shopping list', (tester) async {
       await pump(tester);
-      // One line of two spans since the strip stopped overflowing.
       expect(
-        find.textContaining('نواقص المخزون (1)', findRichText: true),
-        findsOneWidget,
+        find.textContaining('نواقص المخزون', findRichText: true),
+        findsNothing,
       );
+      expect(find.text('نزّلها في التسوق'), findsNothing);
       expect(find.text('ينتهي قريباً'), findsOneWidget);
       expect(find.textContaining('باقي 2 يوم'), findsOneWidget);
       expect(find.text('اقتراح وصفة'), findsOneWidget);
     });
 
-    testWidgets('the shortages are on the shopping list: the banner puts '
-        'them there and opens «نواقص وتسوق» (the owner, 2026-11-04)', (
+    testWidgets('«ادمجهم» merges two names and keeps the chosen one', (
       tester,
     ) async {
-      final shopping = QuietShopping();
-      final opened = <HouseholdSection>[];
-      await pump(tester, shopping: shopping, opened: opened);
-      expect(find.text('النواقص (2)'), findsNothing, reason: 'no second tab');
-      await tester.tap(find.text('نزّلها في التسوق'));
+      final merges = <String>[];
+      await pump(
+        tester,
+        merge: (keep, other) async => merges.add('$keep<$other'),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-card-1')));
       await tester.pump(const Duration(milliseconds: 500));
-      expect(shopping.added, <String>['لبن']);
-      expect(opened, <HouseholdSection>[HouseholdSection.shopping]);
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-edit-merge')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-with-أرز')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('مفيش رجوع'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-keep-أرز')),
+      );
+      await tester.pumpAndSettle();
+      expect(merges, <String>['أرز<لبن']);
+      expect(find.text('اتدمجوا في «أرز»'), findsOneWidget);
+    });
+
+    testWidgets('«حاجتين مختلفين» records the pair and merges nothing', (
+      tester,
+    ) async {
+      final merges = <String>[];
+      final different = <String>[];
+      await pump(
+        tester,
+        merge: (keep, other) async => merges.add('$keep<$other'),
+        notSame: (a, b) async => different.add('$a|$b'),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-card-1')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-edit-merge')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-with-أرز')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-not-same')),
+      );
+      await tester.pumpAndSettle();
+      expect(different, <String>['لبن|أرز']);
+      expect(merges, isEmpty);
+      expect(find.text('تمام، مش هنسألك عنهم تاني'), findsOneWidget);
+    });
+
+    test('a name answered «different» is not a merge candidate', () {
+      final answers = ProductNames.fromRows(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'a_key': productKey('أرز'),
+          'b_key': productKey('لبن'),
+          'verdict': 'different',
+          'canonical_name': null,
+          'created_at': '2026-10-11T08:00:00Z',
+        },
+      ]);
+      expect(
+        mergeCandidates(milk, <InventoryItem>[milk, rice, yogurt], answers),
+        <String>['زبادي'],
+        reason: 'the rice pair is answered; the yogurt one is still offered',
+      );
     });
 
     testWidgets('a tap on the card opens «تعديل الصنف» on that row', (
@@ -245,17 +336,24 @@ void main() {
   });
 
   group('an occasional item (ZAD_PLAN ٣.١٠)', () {
-    final milk = _i('1', 'لبن', qty: 0, category: 'الألبان');
-    const herring = InventoryItem(
-      id: '2',
-      userId: 'u',
-      itemName: 'رنجة',
-      quantity: 0,
-      category: 'اللحوم',
-      occasionalByHistory: true,
-    );
+    Future<_EditingPantry> pump(WidgetTester tester, {double qty = 1}) async {
+      final milk = InventoryItem(
+        id: '1',
+        userId: 'u',
+        itemName: 'لبن',
+        quantity: qty,
+        category: 'الألبان',
+        lowStockThreshold: 2,
+      );
+      final herring = InventoryItem(
+        id: '2',
+        userId: 'u',
+        itemName: 'رنجة',
+        quantity: qty,
+        category: 'اللحوم',
+        occasionalByHistory: true,
+      );
 
-    Future<_EditingPantry> pump(WidgetTester tester) async {
       final pantryCtl = _EditingPantry(
         pantry.PantryView(
           items: <InventoryItem>[milk, herring],
@@ -270,6 +368,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...quietOrbOverrides,
+            adsAllowedProvider.overrideWithValue(false),
             nowProvider.overrideWithValue(() => _now),
             accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
             pantry.pantryControllerProvider.overrideWith(() => pantryCtl),
@@ -288,13 +387,16 @@ void main() {
       return pantryCtl;
     }
 
-    testWidgets('at zero it is not one of the shortages', (tester) async {
+    testWidgets('at zero both leave the page, and it says where they are', (
+      tester,
+    ) async {
+      await pump(tester, qty: 0);
+      expect(_cards, findsNothing);
+      expect(find.text('كل اللي خلص على قايمة التسوق'), findsOneWidget);
+    });
+
+    testWidgets('only the staple wears «منخفض»', (tester) async {
       await pump(tester);
-      expect(
-        find.textContaining('نواقص المخزون (1)', findRichText: true),
-        findsOneWidget,
-        reason: 'the milk only',
-      );
       expect(
         find.textContaining('منخفض', findRichText: true),
         findsOneWidget,
@@ -356,6 +458,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(() => pantryCtl),
@@ -393,6 +496,7 @@ void main() {
         ProviderScope(
           overrides: [
             ...quietOrbOverrides,
+            adsAllowedProvider.overrideWithValue(false),
             nowProvider.overrideWithValue(() => late),
             householdMembersProvider.overrideWith((ref) async => members),
             accountTimeZoneProvider.overrideWithValue('Asia/Riyadh'),
@@ -426,6 +530,33 @@ void main() {
       await tester.tap(f);
       await tester.pumpAndSettle();
     }
+
+    testWidgets('on a 360x640 phone, with the keyboard up, the save and '
+        'cancel buttons stay inside the dialog', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await openAdd(tester);
+
+      final dialog = find.byType(Dialog);
+      void expectButtonsInside() {
+        final box = tester.getRect(dialog);
+        for (final button in <Finder>[
+          find.widgetWithText(FilledButton, 'حفظ'),
+          find.byType(OutlinedButton),
+        ]) {
+          final rect = tester.getRect(button);
+          expect(rect.top, greaterThanOrEqualTo(box.top));
+          expect(rect.bottom, lessThanOrEqualTo(box.bottom));
+        }
+      }
+
+      expectButtonsInside();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+      await tester.pumpAndSettle();
+      expectButtonsInside();
+      tester.view.resetViewInsets();
+    });
 
     testWidgets('«أسبوع» stores today + 7 in the account zone', (tester) async {
       final pantryCtl = await openAdd(tester);
@@ -530,6 +661,7 @@ void main() {
             key: UniqueKey(),
             overrides: [
               ...quietOrbOverrides,
+              adsAllowedProvider.overrideWithValue(false),
               nowProvider.overrideWithValue(() => late),
               accountTimeZoneProvider.overrideWithValue('Asia/Riyadh'),
               pantry.pantryControllerProvider.overrideWith(() => pantryCtl),

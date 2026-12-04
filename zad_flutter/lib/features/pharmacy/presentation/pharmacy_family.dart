@@ -15,6 +15,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -178,13 +179,16 @@ class FamilyMemberSection extends ConsumerWidget {
         ],
         const SizedBox(height: ZadSpacing.lg),
         if (items.isLoading && !items.hasValue)
-          const Padding(
-            padding: EdgeInsets.all(ZadSpacing.xl),
-            child: Center(child: CircularProgressIndicator()),
+          Center(
+            child: ZadArtLoading(
+              art: ZadArt.icon(ZadIconArt.pill, size: 64),
+              tint: ZadWorldColors.pharmacy,
+            ),
           )
         else if (meds.isEmpty)
           ZadEmptyState(
             icon: ZadIcons.pharmacy,
+            art: ZadArt.icon(ZadIconArt.pill, size: 64),
             title: items.hasError
                 ? l.phMemberLoadFailed(name)
                 : l.phMemberEmptyTitle,

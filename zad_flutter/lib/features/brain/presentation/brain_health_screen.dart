@@ -10,8 +10,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -21,6 +23,8 @@ import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/data/held_messages_remote.dart';
 import 'package:zad/features/brain/domain/brain_health.dart';
 import 'package:zad/features/brain/domain/held_messages.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the screen.
 Future<void> showBrainHealth(BuildContext context) => Navigator.of(context)
@@ -140,11 +144,12 @@ class _BrainHealthScreenState extends ConsumerState<BrainHealthScreen> {
           ],
         ),
         body: switch (health) {
-          null when view.isLoading => const Center(
-            child: CircularProgressIndicator(),
+          null when view.isLoading => Center(
+            child: ZadArtLoading(art: ZadArt.icon(ZadIconArt.brain, size: 64)),
           ),
           null => ZadEmptyState(
             icon: ZadIcons.failed,
+            art: ZadArt.icon(ZadIconArt.wrench, size: 64),
             title: 'مش شايف العقل دلوقتي',
             message: _cannotSee,
             tone: ZadEmptyTone.problem,
@@ -178,6 +183,10 @@ class _Body extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(ZadSpacing.gutter),
       children: <Widget>[
+        Center(
+          child: ZadSheetHero(art: ZadArt.icon(ZadIconArt.brain, size: 64)),
+        ),
+        const SizedBox(height: ZadSpacing.md),
         _StatusBanner(health: h),
         const SizedBox(height: ZadSpacing.md),
         _Section(
@@ -289,7 +298,7 @@ class _HeldThisWeek extends ConsumerWidget {
       title: l.heldTitle,
       children: switch (held) {
         AsyncData(:final value) when value.isEmpty => <Widget>[
-          Text(l.heldNone, style: muted),
+          _ArtLine(ZadIconArt.moon, Text(l.heldNone, style: muted)),
         ],
         AsyncData(:final value) => <Widget>[
           for (final line in value)
@@ -313,11 +322,32 @@ class _HeldThisWeek extends ConsumerWidget {
             style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
           ),
         ],
-        AsyncError() => <Widget>[Text(l.heldFailed, style: muted)],
-        _ => <Widget>[Text(l.heldLoading, style: muted)],
+        AsyncError() => <Widget>[
+          _ArtLine(ZadIconArt.wrench, Text(l.heldFailed, style: muted)),
+        ],
+        _ => <Widget>[
+          _ArtLine(ZadIconArt.bell, Text(l.heldLoading, style: muted)),
+        ],
       },
     );
   }
+}
+
+/// A small drawing beside one quiet line.
+class _ArtLine extends StatelessWidget {
+  const new(this.art, this.line);
+
+  final ZadIconArt art;
+  final Widget line;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: <Widget>[
+      ZadArt.icon(art, size: 32),
+      const SizedBox(width: ZadSpacing.sm),
+      Expanded(child: line),
+    ],
+  );
 }
 
 /// Why a guard held it.
@@ -334,6 +364,7 @@ String heldReasonText(ZadL10n l, HeldReason r) => switch (r) {
   HeldReason.expired => l.heldReasonExpired,
   HeldReason.notRelevant => l.heldReasonNotRelevant,
   HeldReason.nothingNew => l.heldReasonNothingNew,
+  HeldReason.lowValue => l.heldReasonLowValue,
   HeldReason.other => l.heldReasonOther,
 };
 
@@ -378,10 +409,13 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = health.status;
     final tint = _statusColor(status);
-    final (icon, title) = switch (status) {
-      BrainHealthStatus.healthy => (ZadIcons.selected, 'العقل شغال تمام'),
-      BrainHealthStatus.quiet => (ZadIcons.failed, 'فيه حاجة تستاهل نظرة'),
-      BrainHealthStatus.stalled => (ZadIcons.failed, 'العقل واقف ومحتاج تدخّل'),
+    final (art, title) = switch (status) {
+      BrainHealthStatus.healthy => (ZadIconArt.shield, 'العقل شغال تمام'),
+      BrainHealthStatus.quiet => (ZadIconArt.bell, 'فيه حاجة تستاهل نظرة'),
+      BrainHealthStatus.stalled => (
+        ZadIconArt.wrench,
+        'العقل واقف ومحتاج تدخّل',
+      ),
     };
 
     return DecoratedBox(
@@ -397,7 +431,7 @@ class _StatusBanner extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(icon, color: tint, size: 24),
+                ZadArt.icon(art, size: 40),
                 const SizedBox(width: ZadSpacing.md),
                 Expanded(child: Text(title, style: ZadType.titleMedium)),
               ],

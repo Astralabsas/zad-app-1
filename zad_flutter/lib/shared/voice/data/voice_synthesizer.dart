@@ -19,6 +19,25 @@ import 'package:zad/core/env/zad_env.dart';
 /// One synthesized chunk.
 typedef SpokenAudio = ({Uint8List pcm, String provider});
 
+/// The voice that spoke the first chunk of a reply: the same provider and
+/// model must speak every other chunk of it (the server refuses to switch
+/// mid-reply when it is sent back as `voice_lock`).
+typedef VoiceLock = ({String provider, String? model});
+
+/// A chunk with the voice that spoke it and its sample rate.
+typedef LockedAudio = ({SpokenAudio audio, VoiceLock lock, int rate});
+
+/// A synthesizer that can keep one reply in one voice.
+abstract interface class LockingVoiceSynthesizer implements VoiceSynthesizer {
+  /// Like [synthesize], asking for [lock]'s voice when it is given, and
+  /// reporting the voice and the PCM sample rate the answer came in.
+  Future<LockedAudio> synthesizeLocked(
+    String text, {
+    String? feelingFrom,
+    VoiceLock? lock,
+  });
+}
+
 /// Text to speech.
 abstract interface class VoiceSynthesizer {
   /// The speech for [text] in زاد's voice, or throws.
@@ -34,9 +53,15 @@ abstract interface class VoiceSynthesizer {
 /// persona name is sent; this one names زاد.
 const String zadVoicePersona = 'zad';
 
+/// The sample rate the server reports, 24 kHz when it says nothing usable.
+int pcmRateFromHeader(String? header) {
+  final rate = int.tryParse(header ?? '');
+  return rate != null && rate >= 8000 && rate <= 48000 ? rate : 24000;
+}
+
 /// Over plain http: `functions.invoke` decodes the body as text for a
 /// content type it does not know, and `audio/pcm` is one.
-class SupabaseVoiceSynthesizer implements VoiceSynthesizer {
+class SupabaseVoiceSynthesizer implements LockingVoiceSynthesizer {
   /// Creates a synthesizer over a Supabase client.
   const new(this._client, {http.Client Function()? clientFactory})
     : _clientFactory = clientFactory;
@@ -48,7 +73,15 @@ class SupabaseVoiceSynthesizer implements VoiceSynthesizer {
   static const Duration timeout = Duration(seconds: 30);
 
   @override
-  Future<SpokenAudio> synthesize(String text, {String? feelingFrom}) async {
+  Future<SpokenAudio> synthesize(String text, {String? feelingFrom}) async =>
+      (await synthesizeLocked(text, feelingFrom: feelingFrom)).audio;
+
+  @override
+  Future<LockedAudio> synthesizeLocked(
+    String text, {
+    String? feelingFrom,
+    VoiceLock? lock,
+  }) async {
     final client = _clientFactory?.call() ?? http.Client();
     try {
       final response = await client
@@ -71,6 +104,11 @@ class SupabaseVoiceSynthesizer implements VoiceSynthesizer {
                 'text': text,
                 'persona': zadVoicePersona,
                 'feeling_from': ?feelingFrom,
+                if (lock != null)
+                  'voice_lock': <String, dynamic>{
+                    'provider': lock.provider,
+                    'model': ?lock.model,
+                  },
               },
             }),
           )
@@ -84,9 +122,16 @@ class SupabaseVoiceSynthesizer implements VoiceSynthesizer {
       if (response.bodyBytes.isEmpty) {
         throw StateError('voice_synthesize returned no audio');
       }
+      final provider = response.headers['x-zad-voice-provider'] ?? 'gemini';
       return (
-        pcm: response.bodyBytes,
-        provider: response.headers['x-zad-voice-provider'] ?? 'gemini',
+        audio: (pcm: response.bodyBytes, provider: provider),
+        lock: (
+          provider: provider,
+          model: provider == 'azure'
+              ? null
+              : response.headers['x-zad-voice-model'],
+        ),
+        rate: pcmRateFromHeader(response.headers['x-zad-voice-rate']),
       );
     } finally {
       client.close();

@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/nearby/domain/shein_offers.dart';
 import 'package:zad/features/nearby/presentation/home_deals_carousel.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 
 import '../../support/fonts.dart';
 
@@ -63,6 +65,56 @@ void main() {
           f.path,
     ];
     expect(hits, isEmpty);
+  });
+
+  testWidgets('a tap opens the SHEIN app first and records the click', (
+    tester,
+  ) async {
+    const channel = MethodChannel('zad/amazon_app');
+    final calls = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      calls.add(call.method);
+      return true;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final clicks = <String>[];
+    final offer = sheinOffersFromJson(<Object?>[
+      <String, Object?>{'id': 1, 'title': 'مفارش', 'affiliate_url': _real},
+    ]).single;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          amazonClickLoggerProvider.overrideWithValue(
+            (s) async => clicks.add(s),
+          ),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                height: HomeDealCard.height,
+                child: SheinOfferCard(offer: offer),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('تسوّق على SHEIN'));
+    await tester.pump();
+    expect(calls, <String>['openShein']);
+    expect(clicks, <String>['shein_deals_bar']);
   });
 
   testWidgets('a full SHEIN card fits the deals bar', (tester) async {

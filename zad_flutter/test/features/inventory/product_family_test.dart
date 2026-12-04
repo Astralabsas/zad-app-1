@@ -32,7 +32,8 @@ void main() {
 
   test('brands of the same staple share a family; others do not', () {
     expect(sameProductFamily('ماء إيلان', 'مياه نستله'), isTrue);
-    expect(sameProductFamily('الأرز البسمتي', 'رز مصري'), isTrue);
+    expect(sameProductFamily('الأرز البسمتي', 'رز بسمتي الوليمة'), isTrue);
+    expect(sameProductFamily('الأرز البسمتي', 'رز مصري'), isFalse);
     expect(sameProductFamily('زيت زيتون', 'زيت عباد الشمس'), isFalse);
     expect(sameProductFamily('جبنة رومي', 'جبنة بيضاء'), isFalse);
     expect(productFamilyOf('شيبسي'), isNull);
@@ -151,7 +152,7 @@ void main() {
       expect(productFamilyOf('عبوة مياه'), 'مياه');
       expect(productFamilyOf('كرتونة ماية'), 'مياه');
       expect(productFamilyOf('كيس سكر'), 'سكر');
-      expect(productFamilyOf('كيلو رز مصري'), 'رز');
+      expect(productFamilyOf('كيلو رز مصري'), 'رز مصري');
       // A box is not a staple, and a word alone is not skipped away.
       expect(productFamilyOf('علبة حفظ طعام'), isNull);
       expect(productFamilyOf('علبة'), isNull);

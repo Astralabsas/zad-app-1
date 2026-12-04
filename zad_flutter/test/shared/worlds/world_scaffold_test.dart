@@ -11,10 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
@@ -156,6 +158,8 @@ void main() {
   });
 
   testWidgets('the loop runs normally', (tester) async {
+    ZadIdleMotion.loops = true;
+    addTearDown(() => ZadIdleMotion.loops = false);
     await tester.pumpWidget(_app(Scaffold(body: world())));
     await tester.pump(const Duration(milliseconds: 500));
     expect((_lastLoop as AnimationController).isAnimating, isTrue);
@@ -237,6 +241,7 @@ void main() {
         _app(
           const Scaffold(body: PantryView()),
           overrides: [
+            adsAllowedProvider.overrideWithValue(false),
             nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 25, 9)),
             accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
             pantry.pantryControllerProvider.overrideWith(
@@ -275,31 +280,14 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('the add button sits below the list and covers no row', (
+    testWidgets('the add button is at the top and covers nothing', (
       tester,
     ) async {
-      final many = <InventoryItem>[
-        for (var i = 0; i < 14; i++)
-          InventoryItem(
-            id: 'm$i',
-            userId: 'u',
-            itemName: 'صنف $i',
-            quantity: 5,
-            category: 'البقالة',
-          ),
-      ];
-      await pumpInv(tester, stock: many);
-      final fab = tester.getRect(find.byType(FloatingActionButton));
-      final scroll = tester.getRect(find.byType(CustomScrollView));
-      expect(scroll.bottom, lessThanOrEqualTo(fab.top));
-      // Scrolled to the end, the last rows are still clear of the button.
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
-      await tester.pump(const Duration(milliseconds: 600));
-      for (final e
-          in find.byKey(const ValueKey<String>('pantry-card-m13')).evaluate()) {
-        final r = tester.getRect(find.byWidget(e.widget));
-        expect(r.overlaps(fab), isFalse);
-      }
+      await pumpInv(tester);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final add = tester.getRect(find.byType(ZadHeaderAction));
+      final scene = tester.getRect(find.byType(CustomScrollView));
+      expect(add.top, lessThan(scene.height / 3));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

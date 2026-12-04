@@ -8,8 +8,10 @@ library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart' show newTraceId;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
@@ -17,8 +19,10 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_life_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_chat_state.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// What the tabs draw.
 class FamilyLifeView {
@@ -29,7 +33,10 @@ class FamilyLifeView {
     this.groceries = const <SharedGroceryItem>[],
     this.goals = const <FamilyGoal>[],
     this.trees = const <TasbihaTree>[],
+    this.schoolToday = const <SchoolSlot>[],
     this.childrenSpending = const <String, ChildSpending>{},
+    this.chat = const FamilyChatState(),
+    this.sosAcks = const <String, String>{},
     this.suggestion,
     this.isSuggesting = false,
     this.isLoading = true,
@@ -52,8 +59,17 @@ class FamilyLifeView {
   /// Tasbiha trees.
   final List<TasbihaTree> trees;
 
+  /// A child's lessons today, as the server answered (empty for a parent).
+  final List<SchoolSlot> schoolToday;
+
   /// By child member id; a parent's view only.
   final Map<String, ChildSpending> childrenSpending;
+
+  /// Presence, typing and receipts, from the server's last answer.
+  final FamilyChatState chat;
+
+  /// Who confirmed seeing an SOS: message id to the adult's user id.
+  final Map<String, String> sosAcks;
 
   /// A goal زاد suggested, waiting for an admin.
   final GoalSuggestion? suggestion;
@@ -81,7 +97,10 @@ class FamilyLifeView {
     List<SharedGroceryItem>? groceries,
     List<FamilyGoal>? goals,
     List<TasbihaTree>? trees,
+    List<SchoolSlot>? schoolToday,
     Map<String, ChildSpending>? childrenSpending,
+    FamilyChatState? chat,
+    Map<String, String>? sosAcks,
     GoalSuggestion? suggestion,
     bool clearSuggestion = false,
     bool? isSuggesting,
@@ -93,7 +112,10 @@ class FamilyLifeView {
     groceries: groceries ?? this.groceries,
     goals: goals ?? this.goals,
     trees: trees ?? this.trees,
+    schoolToday: schoolToday ?? this.schoolToday,
     childrenSpending: childrenSpending ?? this.childrenSpending,
+    chat: chat ?? this.chat,
+    sosAcks: sosAcks ?? this.sosAcks,
     suggestion: clearSuggestion ? null : (suggestion ?? this.suggestion),
     isSuggesting: isSuggesting ?? this.isSuggesting,
     isLoading: isLoading ?? this.isLoading,
@@ -103,23 +125,30 @@ class FamilyLifeView {
 }
 
 /// Kotlin's quick replies, in its order.
-const List<(String, String)> kFamilyQuickReplies = <(String, String)>[
-  ('👍', 'تمام'),
-  ('🕒', 'سأصل قريباً'),
-  ('🛒', 'أضف حليب إلى القائمة'),
-  ('🍞', 'أضف خبز إلى القائمة'),
-  ('💰', 'أحتاج مصروف'),
-  ('🍕', 'شو رأيكم نطلب أكل؟'),
-  ('🌟', 'أحسنتم جميعاً!'),
-  ('🙏', 'شكراً جزيلاً'),
-  ('😊', 'الله يسعدكم'),
-  ('🔥', 'استمرار في التسبيحة!'),
+const List<(ZadIconArt, String)> kFamilyQuickReplies = <(ZadIconArt, String)>[
+  (ZadIconArt.heart, 'تمام'),
+  (ZadIconArt.car, 'سأصل قريباً'),
+  (ZadIconArt.cart, 'أضف حليب إلى القائمة'),
+  (ZadIconArt.cart, 'أضف خبز إلى القائمة'),
+  (ZadIconArt.coin, 'أحتاج مصروف'),
+  (ZadIconArt.pot, 'شو رأيكم نطلب أكل؟'),
+  (ZadIconArt.star, 'أحسنتم جميعاً!'),
+  (ZadIconArt.heart, 'شكراً جزيلاً'),
+  (ZadIconArt.sun, 'الله يسعدكم'),
+  (ZadIconArt.beads, 'استمرار في التسبيحة!'),
 ];
 
 /// Holds the family's shared life and changes it.
 class FamilyLifeController extends Notifier<FamilyLifeView> {
   StreamSubscription<List<Map<String, dynamic>>>? _chat;
   Timer? _presence;
+  Timer? _chatSync;
+  Timer? _typingIdle;
+  bool _chatVisible = false;
+  bool _typingSent = false;
+  DateTime? _typingAt;
+  String? _markedUpTo;
+  bool _markedRead = false;
 
   FamilyLifeRemote get _remote => ref.read(familyLifeRemoteProvider);
 
@@ -138,6 +167,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     ref.onDispose(() {
       unawaited(_chat?.cancel());
       _presence?.cancel();
+      _chatSync?.cancel();
+      _typingIdle?.cancel();
     });
     if (familyId == null) return const FamilyLifeView(isLoading: false);
 
@@ -151,6 +182,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
                 for (final r in rows) FamilyMessage.fromJson(r),
               ],
             );
+            unawaited(_markArrived());
           },
           onError: (Object _) {
             // The chat keeps what it has; the next open resubscribes.
@@ -179,8 +211,34 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     if (family == null) return;
     try {
       unawaited(refreshGroceries());
+      // A child reads their chores and timetable from the server's view, not
+      // from the tables (the view is what the visibility matrix lets them see).
+      var kidChores = <Map<String, dynamic>>[];
+      var kidSlots = <Map<String, dynamic>>[];
+      final isKid = _me?.role == FamilyRole.child;
+      var kidOk = false;
+      if (isKid) {
+        try {
+          final home = await _remote.fetchKidHome();
+          kidChores = <Map<String, dynamic>>[
+            for (final c in (home['chores'] as List<dynamic>? ?? const []))
+              Map<String, dynamic>.from(c as Map),
+          ];
+          kidSlots = <Map<String, dynamic>>[
+            for (final c
+                in (home['timetable_today'] as List<dynamic>? ?? const []))
+              Map<String, dynamic>.from(c as Map),
+          ];
+          kidOk = true;
+        } on Object {
+          kidOk = false;
+        }
+      }
+      final choresRead = kidOk
+          ? Future<List<Map<String, dynamic>>>.value(kidChores)
+          : _remote.fetchChores(family.id);
       final results = await Future.wait(<Future<List<Map<String, dynamic>>>>[
-        _remote.fetchChores(family.id),
+        choresRead,
         _remote
             .fetchGoals(family.id)
             .catchError((_) => <Map<String, dynamic>>[]),
@@ -191,6 +249,9 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (!ref.mounted) return;
       state = state.copyWith(
         chores: <Chore>[for (final r in results[0]) Chore.fromJson(r)],
+        schoolToday: <SchoolSlot>[
+          for (final r in kidSlots) SchoolSlot.fromJson(r),
+        ],
         goals: <FamilyGoal>[for (final r in results[1]) FamilyGoal.fromJson(r)],
         trees: <TasbihaTree>[
           for (final r in results[2]) TasbihaTree.fromJson(r),
@@ -245,6 +306,163 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     }
   }
 
+  // ── Chat: receipts, typing, presence ──────────────────────────────────────
+
+  /// The chat tab is on screen (true) or gone (false). While it is, the
+  /// server's chat state is polled every few seconds and what arrived is
+  /// marked read; the tab's own timers stop with it.
+  void setChatVisible({required bool visible}) {
+    _chatVisible = visible;
+    _chatSync?.cancel();
+    _chatSync = null;
+    if (visible) {
+      _chatSync = Timer.periodic(
+        const Duration(seconds: 4),
+        (_) => unawaited(refreshChatState()),
+      );
+      unawaited(_markArrived());
+      unawaited(refreshChatState());
+    } else {
+      _stopTyping();
+    }
+  }
+
+  /// Reads presence, typing and receipts again.
+  Future<void> refreshChatState() async {
+    final family = _family;
+    if (family == null) return;
+    try {
+      final answer = await _remote.chatState(family.id);
+      if (!ref.mounted) return;
+      state = state.copyWith(chat: FamilyChatState.fromJson(answer));
+    } on Object {
+      // The ticks keep their last value; the next poll tries again.
+    }
+    await _readSosAcks(family.id);
+  }
+
+  Future<void> _readSosAcks(String familyId) async {
+    // Only a family with a call on screen has anything to ask about.
+    if (!state.messages.any((m) => m.type == FamilyMessageType.sos)) return;
+    try {
+      final rows = await _remote.sosAcks(familyId);
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        sosAcks: <String, String>{
+          for (final r in rows) '${r['message_id']}': '${r['user_id']}',
+        },
+      );
+    } on Object {
+      // The button stays; the next poll tries again.
+    }
+  }
+
+  /// Says «وصلت» (and «اتقرت» while the chat is open) for what others sent,
+  /// once per newest message, or again when the chat has just opened.
+  Future<void> _markArrived() async {
+    final family = _family;
+    final me = _me;
+    if (family == null || me == null) return;
+    final others = state.messages.where(
+      (m) => m.senderId != me.id && !m.isFromZad,
+    );
+    if (others.isEmpty) return;
+    final newest = others.last.id;
+    if (_markedUpTo == newest && (_markedRead || !_chatVisible)) return;
+    _markedUpTo = newest;
+    _markedRead = _chatVisible;
+    try {
+      await _remote.markChat(family.id, read: _chatVisible);
+    } on Object {
+      _markedUpTo = null; // try again on the next arrival or poll
+    }
+  }
+
+  /// The composer's text changed: «بيكتب…» for a few seconds, refreshed at
+  /// most every 3 s, and dropped after 5 s without a key.
+  void typingChanged({required bool hasText}) {
+    final family = _family;
+    if (family == null) return;
+    if (!hasText) {
+      _stopTyping();
+      return;
+    }
+    final now = ref.read(nowProvider)();
+    if (!_typingSent || now.difference(_typingAt ?? now).inSeconds >= 3) {
+      _typingSent = true;
+      _typingAt = now;
+      unawaited(_remote.setTyping(family.id, typing: true).catchError((_) {}));
+    }
+    _typingIdle?.cancel();
+    _typingIdle = Timer(const Duration(seconds: 5), _stopTyping);
+  }
+
+  void _stopTyping() {
+    _typingIdle?.cancel();
+    _typingIdle = null;
+    if (!_typingSent) return;
+    _typingSent = false;
+    final family = _family;
+    if (family != null) {
+      unawaited(_remote.setTyping(family.id, typing: false).catchError((_) {}));
+    }
+  }
+
+  /// Uploads a picture or document and sends it as one message. The path is
+  /// `<family id>/<my user id>/<uuid>.<ext>` (what the bucket policy and the
+  /// message trigger both demand); the family id comes from my own family,
+  /// and the server checks it again.
+  Future<bool> sendAttachment({
+    required Uint8List bytes,
+    required String name,
+    required String mime,
+    required bool image,
+  }) async {
+    final family = _family;
+    final me = _me;
+    final uid = _remote.userId;
+    if (family == null || me == null || uid == null) return false;
+    if (bytes.isEmpty || bytes.length > ChatAttachment.maxBytes) {
+      _say(_l.familyChatAttachTooBig);
+      return false;
+    }
+    final dot = name.lastIndexOf('.');
+    final ext = dot > 0 && name.length - dot <= 6
+        ? name.substring(dot).toLowerCase()
+        : '';
+    final path = '${family.id}/$uid/${newTraceId()}$ext';
+    try {
+      await _remote.uploadAttachment(path, bytes, mime: mime);
+      await _remote.sendMessage(
+        familyId: family.id,
+        senderId: me.id,
+        message: name,
+        type:
+            (image ? FamilyMessageType.image : FamilyMessageType.file).wireName,
+        metadata: jsonEncode(<String, dynamic>{
+          'path': path,
+          'name': name,
+          'mime': mime,
+          'size': bytes.length,
+        }),
+      );
+      _stopTyping();
+      return true;
+    } on Object {
+      _say(_l.familyChatAttachFailed);
+      return false;
+    }
+  }
+
+  /// A short-lived address for an attachment; null when it cannot be had.
+  Future<String?> attachmentUrl(String path) async {
+    try {
+      return await _remote.attachmentUrl(path);
+    } on Object {
+      return null;
+    }
+  }
+
   // ── Chat ──────────────────────────────────────────────────────────────────
 
   /// Sends a message, then does what Kotlin does with its words: "@زاد" asks
@@ -271,6 +489,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _say('الرسالة ماتبعتتش — اتأكد من النت.');
       return false;
     }
+    _stopTyping();
     if (type != FamilyMessageType.text) return true;
 
     final mentionsZad = RegExp('@(Zad|زاد)', caseSensitive: false);
@@ -316,8 +535,8 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     final added = await addGrocery(name, quiet: true);
     await _zadSays(
       added
-          ? "تم إضافة '$name' إلى قائمة التسوق بنجاح ✅"
-          : "عذراً، حدث خطأ أثناء إضافة '$name' ❌",
+          ? "تم إضافة '$name' إلى قائمة التسوق بنجاح"
+          : "عذراً، حدث خطأ أثناء إضافة '$name'",
     );
   }
 
@@ -337,7 +556,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       if (title.isNotEmpty) {
         final ok = await addChore(assignedTo: assignee.id, title: title);
         if (ok) {
-          await _zadSays("تم إضافة مهمة لـ ${assignee.alias}: '$title' ✅");
+          await _zadSays("تم إضافة مهمة لـ ${assignee.alias}: '$title'");
         }
         return;
       }
@@ -353,12 +572,10 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       );
       await _zadSays(
         (answer['text'] as String?) ??
-            'الذكاء الاصطناعي مشغول شوي دلوقتي 🙏 جرب تاني بعد لحظات.',
+            'الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.',
       );
     } on Object {
-      await _zadSays(
-        'الذكاء الاصطناعي مشغول شوي دلوقتي 🙏 جرب تاني بعد لحظات.',
-      );
+      await _zadSays('الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.');
     }
   }
 
@@ -449,7 +666,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         });
         return false;
       }
-      await send('حوّلت لـ${member.alias} مصروف ${_plain(amount)} 💰');
+      await send('حوّلت لـ${member.alias} مصروف ${_plain(amount)}');
       unawaited(ref.read(familyControllerProvider.notifier).refresh());
       return true;
     } on Object {
@@ -465,7 +682,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     List<String> options, {
     Duration? closesIn,
   }) => send(
-    '📊 $question',
+    question,
     type: FamilyMessageType.poll,
     metadata: jsonEncode(<String, dynamic>{
       'question': question,
@@ -483,6 +700,23 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// The SOS call.
   Future<bool> sendSos() =>
       send('الرجاء الانتباه، حالة طوارئ!', type: FamilyMessageType.sos);
+
+  /// «I saw it» on someone's SOS: it stops the escalation to another adult.
+  Future<void> ackSos(FamilyMessage sos) async {
+    final family = _family;
+    if (family == null) return;
+    try {
+      final result = await _remote.ackSos(sos.id);
+      if (!ref.mounted) return;
+      if (result['ok'] != true) {
+        _say(zadL10nArabic.familyChatSosAckFailed);
+        return;
+      }
+      await _readSosAcks(family.id);
+    } on Object {
+      _say(zadL10nArabic.familyChatSosAckFailed);
+    }
+  }
 
   /// An admin's decision on a request. On approval the server adds an
   /// allowance to the sender's balance or takes a purchase off it (refusing a
@@ -717,9 +951,175 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
     }
   }
 
+  // ── E27c: handing a chore over ─────────────────────────────────────────────
+  //
+  // Every decision (who may hand it over, no money, the answer, the undo) is
+  // the server's. These only call it, say its answer in the customer's words
+  // and post the chat card.
+
+  /// Hands [title] to [assignee], posts the card in the chat, and reads the
+  /// chores again. True when the server accepted it.
+  Future<bool> assignChore({
+    required FamilyMember assignee,
+    required String title,
+    String? due,
+    int? minutes,
+  }) async {
+    final family = _family;
+    final me = _me;
+    if (family == null || me == null) return false;
+    try {
+      final result = await _remote.assignChore(
+        familyId: family.id,
+        assigneeMemberId: assignee.id,
+        title: title,
+        due: due,
+        minutes: minutes,
+      );
+      if (result['ok'] != true) {
+        _say(switch (result['reason']) {
+          'minor_cannot_assign' => _l.choreAssignMinor,
+          'not_allowed' => _l.choreAssignNotAllowed,
+          'invalid_title' => _l.choreAssignInvalidTitle,
+          _ => _l.choreAssignFailed,
+        });
+        return false;
+      }
+      final choreId = result['chore_id'] as String?;
+      if (choreId != null) {
+        // The card itself is a chat message; the chore's state lives in the
+        // chore, so the card never goes stale.
+        await send(
+          _l.choreAssignMessage(me.alias, assignee.alias, title.trim()),
+          type: FamilyMessageType.choreAssign,
+          metadata: jsonEncode(<String, dynamic>{'chore_id': choreId}),
+        );
+      }
+      await refresh();
+      return true;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
+  /// The assignee's answer to a handed-over chore.
+  Future<bool> respondToChore(
+    Chore chore, {
+    required bool accept,
+    String? reason,
+  }) async {
+    try {
+      final result = await _remote.respondChore(
+        chore.id,
+        accept: accept,
+        reason: reason,
+      );
+      if (result['ok'] != true) {
+        _say(switch (result['reason']) {
+          'not_yours' => _l.choreRespondNotYours,
+          'not_pending' => _l.choreRespondNotPending,
+          _ => _l.choreRespondFailed,
+        });
+        await refresh();
+        return false;
+      }
+      await refresh();
+      return true;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
+  /// Takes back the hand-over that made [chore] (via `zad_agent_undo`).
+  /// True when it worked; the server's refusal is said otherwise.
+  Future<bool> undoChoreAssign(Chore chore) async {
+    try {
+      final actionId = await _remote.choreAssignActionId(chore.id);
+      final result = actionId == null
+          ? <String, dynamic>{'error': 'no_action_to_undo'}
+          : await _remote.undoAction(actionId);
+      await refresh();
+      if (result['ok'] == true) return true;
+      _say(switch (result['error']) {
+        'chore_already_answered' || 'chore_completed' => _l.choreUndoAnswered,
+        _ => _l.choreUndoFailed,
+      });
+      return false;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
+  /// The members ranked for [title], in the server's words; null (and said)
+  /// when it could not be read. Nothing is assigned.
+  Future<List<ChoreSuggestion>?> suggestForChore(
+    String title, {
+    int? minutes,
+  }) async {
+    final family = _family;
+    if (family == null) return null;
+    try {
+      final rows = await _remote.suggestChore(
+        familyId: family.id,
+        title: title,
+        minutes: minutes,
+      );
+      return <ChoreSuggestion>[
+        for (final r in rows) ChoreSuggestion.fromJson(r),
+      ];
+    } on Object {
+      _say(_l.choreSuggestFailed);
+      return null;
+    }
+  }
+
+  /// Sets a member's kind and birth year (the server decides who may).
+  Future<bool> setMemberTraits(
+    FamilyMember member, {
+    String? kind,
+    int? birthYear,
+    bool clearKind = false,
+    bool clearBirthYear = false,
+  }) async {
+    final family = _family;
+    if (family == null) return false;
+    try {
+      final result = await _remote.setMemberTraits(
+        familyId: family.id,
+        memberId: member.id,
+        kind: kind,
+        birthYear: birthYear,
+        clearKind: clearKind,
+        clearBirthYear: clearBirthYear,
+      );
+      if (result['ok'] != true) {
+        _say(switch (result['reason']) {
+          'not_allowed' => _l.memberTraitsNotAllowed,
+          _ => _l.memberTraitsFailed,
+        });
+        return false;
+      }
+      unawaited(ref.read(familyControllerProvider.notifier).refresh());
+      _say(_l.memberTraitsSaved);
+      return true;
+    } on Object {
+      _say(_l.choreServerUnreachable);
+      return false;
+    }
+  }
+
   /// Ticks a chore done (the server pays its reward once), or — an admin
   /// only — reopens it and takes the reward back.
   Future<void> toggleChore(Chore chore) async {
+    // A refill task closes only by recording the refill (the server refuses
+    // the plain tick), so say where instead of failing.
+    if (chore.medicine != null && !chore.isCompleted) {
+      _say(_l.medTaskUseCard);
+      return;
+    }
     try {
       final result = chore.isCompleted
           ? await _remote.reopenChore(chore.id)
@@ -734,7 +1134,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       }
       final paid = (result['paid'] as num?)?.toDouble() ?? 0;
       if (!chore.isCompleted && paid > 0) {
-        _say('عمل رائع! 🌟 اتضاف $paid للرصيد.');
+        _say('عمل رائع! اتضاف $paid للرصيد.');
       }
       await refresh();
       unawaited(ref.read(familyControllerProvider.notifier).refresh());
@@ -793,9 +1193,12 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
   /// Ticks or unticks a line.
   Future<void> toggleGrocery(SharedGroceryItem item) async {
     try {
-      await ref
-          .read(shoppingControllerProvider.notifier)
-          .toggle(item.id, purchased: !item.isPurchased);
+      final list = ref.read(shoppingControllerProvider.notifier);
+      if (item.isPurchased) {
+        await list.toggle(item.id, purchased: false);
+      } else {
+        await list.buy(<String>[item.id]);
+      }
       _showGroceries();
     } on Object {
       if (ref.mounted) state = state.copyWith(notice: 'التعديل ماتحفظش.');
@@ -889,6 +1292,9 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
       _say('الهدف ماتحفظش. جرّب تاني.');
     }
   }
+
+  /// Tells the customer something once (a picker's refusal, from the screen).
+  void showNotice(String words) => _say(words);
 
   void _say(String words) {
     if (ref.mounted) state = state.copyWith(notice: words);

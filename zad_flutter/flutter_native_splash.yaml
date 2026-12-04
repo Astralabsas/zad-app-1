@@ -8,15 +8,15 @@
 #   flutter test tool/splash/render_splash_test.dart
 #   dart run flutter_native_splash:create
 flutter_native_splash:
-  # The warm canvas with its two soft blobs, and the carrot, «زاد», the slogan
-  # and the privacy line centred on it.
+  # The warm canvas with its two soft blobs, and the waving Zado, «زاد», the
+  # slogan and the privacy line centred on it.
   color: "#FBFAF8"
   background_image: assets/splash/splash_background.png
   image: assets/splash/splash_logo.png
 
   # Android 12+ draws its own splash: an icon inside a circle, on a plain
-  # colour, with an optional branding strip at the bottom. The carrot and
-  # «زاد» go in the circle, the slogan and the privacy line in the strip.
+  # colour, with an optional branding strip at the bottom. Zado and «زاد» go
+  # in the circle, the slogan and the privacy line in the strip.
   android_12:
     color: "#FBFAF8"
     image: assets/splash/splash_android12_icon.png

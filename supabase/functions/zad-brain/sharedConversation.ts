@@ -113,11 +113,11 @@ export function spokenRecord(payload: { reply?: unknown; executed?: unknown; pro
   if (typeof payload.reply === "string" && payload.reply.trim()) lines.push(payload.reply.trim());
   for (const e of Array.isArray(payload.executed) ? payload.executed : []) {
     const summary = (e as { summary?: unknown })?.summary;
-    if (typeof summary === "string" && summary.trim()) lines.push(`✅ ${summary.trim()}`);
+    if (typeof summary === "string" && summary.trim()) lines.push(`• ${summary.trim()}`);
   }
   for (const p of Array.isArray(payload.proposals) ? payload.proposals : []) {
     const summary = (p as { summary?: unknown })?.summary;
-    if (typeof summary === "string" && summary.trim()) lines.push(`⏳ مستني تأكيد: ${summary.trim()}`);
+    if (typeof summary === "string" && summary.trim()) lines.push(`مستني تأكيد: ${summary.trim()}`);
   }
   return lines.join("\n");
 }

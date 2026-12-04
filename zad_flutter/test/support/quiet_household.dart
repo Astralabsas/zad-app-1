@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/family/application/family_chat_read.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -29,9 +30,24 @@ class QuietAccessory extends OrbAccessoryController {
   OrbAccessory build() => OrbAccessory.none;
 }
 
+/// A chat read-marker that keeps the times in memory only: the real one
+/// writes the device box, and a Hive write started under the fake clock never
+/// completes (it would block the box's teardown for the whole test timeout).
+class QuietChatRead extends FamilyChatReadController {
+  @override
+  Future<void> markRead(String userId, String familyId, DateTime at) async {
+    final key = 'family_chat_read_at:$userId:$familyId';
+    final when = at.toUtc();
+    final old = state[key];
+    if (old != null && !when.isAfter(old)) return;
+    state = <String, DateTime>{...state, key: when};
+  }
+}
+
 /// What a screen that draws the companion (every world) needs.
 List<Override> get quietOrbOverrides => <Override>[
   orbAccessoryProvider.overrideWith(QuietAccessory.new),
+  familyChatReadProvider.overrideWith(QuietChatRead.new),
 ];
 
 /// A pantry that shows [view] and does nothing else.

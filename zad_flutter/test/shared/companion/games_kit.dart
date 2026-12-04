@@ -19,6 +19,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/domain/orb_accessory.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 import 'companion_fakes.dart';
 
@@ -57,8 +58,14 @@ class FakeRewarded implements RewardedAds {
   /// How many ads were asked for.
   int watched = 0;
 
+  /// How many times an ad was loaded ahead.
+  int preloads = 0;
+
   @override
-  Future<RewardedOutcome> watch({required String userId}) async {
+  Future<void> preload() async => preloads++;
+
+  @override
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
     watched++;
     return outcome;
   }
@@ -131,6 +138,7 @@ class GamesWorld {
         petClockProvider.overrideWithValue(() => now),
         accountTimeZoneProvider.overrideWithValue(zone),
         kidsModeActiveProvider.overrideWithValue(kids),
+        isChildRoleProvider.overrideWithValue(kids),
         attemptsBalanceProvider.overrideWith((ref) async => null),
         rewardedAdsProvider.overrideWithValue(ads),
         gameRewardRepositoryProvider.overrideWithValue(

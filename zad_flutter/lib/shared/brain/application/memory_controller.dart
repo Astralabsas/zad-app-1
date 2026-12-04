@@ -7,6 +7,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
@@ -94,7 +95,10 @@ class MemoryController extends Notifier<MemoryView> {
     _fetching = true;
     state = state.copyWith(isRefreshing: true, clearError: true);
     try {
-      final snapshot = await ref.read(memoryRepositoryProvider).refresh();
+      final snapshot = await ref
+          .read(memoryRepositoryProvider)
+          .refresh()
+          .timeout(kScreenReadTimeout);
       if (!ref.mounted) return;
       state = state.copyWith(
         snapshot: snapshot,

@@ -16,7 +16,13 @@ const ROOT = new URL("../../../", import.meta.url);
 const KNOWN: Record<string, string> = {
   shopping_recommendations: "كاتبه zad-market-intelligence اتشال 2026-09-05؛ الشاشة بتخبيه لما يفضى. مسحه قرار المالك.",
   shared_grocery_list: "اتقاعد 2026-10-11 (20261011140000): صفوفه المفتوحة اتنقلت لقايمة البيت والتطبيق بطّل يكتب. مسحه قرار.",
-  family_typing_status: "كان بيكتبه تطبيق Kotlin؛ Flutter مابيعرضش «بيكتب…». صفّين على الحي من قبل 2026-09-29.",
+  zad_crowd_price_index: "view فوق price_index (20261202200000) من غير القاصر واللي قفل المشاركة والصحة؛ الكتابة في price_index.",
+  zad_my_staples: "view فوق zad_household_twin (20261203050000)؛ الكاتب zad_twin_write_staples.",
+  zad_my_muted_staples: "view فوق zad_household_twin (20261203090000)؛ الكاتب zad_twin_apply_verdict من الباب.",
+  zad_my_traits: "view فوق zad_household_twin (20261203130000)؛ الكاتب zad_twin_write_traits.",
+  zad_my_muted_traits: "view فوق zad_household_twin (20261203130000)؛ الكاتب zad_twin_apply_verdict من الباب.",
+  zad_my_all_traits: "view فوق zad_household_twin (20261209000100)؛ الكاتب zad_twin_write_traits.",
+  zad_my_all_muted_traits: "view فوق zad_household_twin (20261209000100)؛ الكاتب zad_twin_apply_verdict من الباب.",
 };
 
 async function readAll(dir: URL, ext: string[], out: string[] = []): Promise<string[]> {

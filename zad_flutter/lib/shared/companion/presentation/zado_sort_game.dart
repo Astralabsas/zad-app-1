@@ -10,11 +10,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_celebration.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/companion/application/game_round.dart';
 import 'package:zad/shared/companion/application/game_stats_controller.dart';
 import 'package:zad/shared/companion/domain/sort_game.dart';
@@ -22,7 +24,9 @@ import 'package:zad/shared/companion/domain/zad_game.dart';
 import 'package:zad/shared/companion/presentation/game_end_card.dart';
 import 'package:zad/shared/companion/presentation/game_hud.dart';
 import 'package:zad/shared/companion/presentation/game_pause.dart';
+import 'package:zad/shared/companion/presentation/game_title.dart';
 import 'package:zad/shared/companion/presentation/sort_board.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the game.
 Future<int?> showZadoSortGame(BuildContext context) =>
@@ -45,11 +49,13 @@ class ZadoSortGame extends ConsumerStatefulWidget {
   ConsumerState<ZadoSortGame> createState() => _ZadoSortGameState();
 }
 
-class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
+class _ZadoSortGameState extends ConsumerState<ZadoSortGame> with AdFreePlay {
   late SortGame _game;
   late GameRound _round = GameRound(ref.read, ZadGame.zadoSort);
   final ValueNotifier<int> _frame = ValueNotifier<int>(0);
   bool _daily = false;
+  // The stage the player has seen; a rise plays the celebration once.
+  int _stage = 1;
   bool _over = false;
   bool _newBest = false;
   int _bestBefore = 0;
@@ -66,6 +72,7 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
     // The daily puzzle is the first board of the market day.
     _daily = widget.rng == null && stats.day != today;
     _game = _daily ? SortGame.daily(today) : SortGame(rng: widget.rng);
+    _stage = _game.stage;
   }
 
   @override
@@ -86,6 +93,10 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
           ref.read(gameStatsProvider(ZadGame.zadoSort.id)).best > _bestBefore;
       setState(() => _over = true);
     } else {
+      if (_game.stage > _stage) {
+        _stage = _game.stage;
+        celebrate(context);
+      }
       setState(() {});
       _frame.value++;
     }
@@ -97,6 +108,7 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
     setState(() {
       _round = GameRound(ref.read, ZadGame.zadoSort);
       _game = SortGame();
+      _stage = _game.stage;
       _daily = false;
       _over = false;
       _newBest = false;
@@ -121,7 +133,7 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
       backgroundColor: ZadColors.surface,
       appBar: AppBar(
         leading: BackButton(onPressed: _leave),
-        title: Text(l.sortGameTitle),
+        title: GameTitle(art: ZadIconArt.seed, title: l.sortGameTitle),
       ),
       body: SafeArea(
         child: Stack(
@@ -135,15 +147,27 @@ class _ZadoSortGameState extends ConsumerState<ZadoSortGame> {
                     best: math.max(stats.best, _over ? 0 : _bestBefore),
                     frame: _frame,
                     scoreKey: const ValueKey<String>('sort-score'),
-                    extra: _daily
-                        ? () => Text(
+                    extra: () => Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: ZadSpacing.md,
+                      children: <Widget>[
+                        if (_daily)
+                          Text(
                             l.sortGameDaily,
                             key: const ValueKey<String>('sort-daily'),
                             style: ZadType.titleSmall.copyWith(
                               color: ZadColors.mustardOchre,
                             ),
-                          )
-                        : null,
+                          ),
+                        Text(
+                          l.sortGameStage(_game.stage),
+                          key: const ValueKey<String>('sort-stage'),
+                          style: ZadType.titleSmall.copyWith(
+                            color: ZadColors.mustardOchre,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   Text(
                     l.sortGameHint,

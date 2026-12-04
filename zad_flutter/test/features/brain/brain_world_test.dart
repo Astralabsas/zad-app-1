@@ -84,7 +84,7 @@ void main() {
     // A chip and a node each: the area is on the map and in the filters.
     expect(find.text('المخزون'), findsNWidgets(2));
     expect(find.byKey(brainNodeKey(MapDomainKey.pantry)), findsOneWidget);
-    expect(find.text('5 عنصر متصل'), findsOneWidget);
+    expect(find.text('3 عنصر متصل'), findsOneWidget);
     // The stability and decisions card sits under the map.
     expect(find.text('مؤشر الثبات'), findsOneWidget);
   });
@@ -94,6 +94,20 @@ void main() {
 
     expect(find.text('زاد لسه بيتعلم عنك'), findsOneWidget);
     expect(find.text('الكل'), findsNothing);
+    // Nothing drawn, so the eyebrow counts nothing, not the budget hub.
+    expect(find.text('لسه مفيش عناصر'), findsOneWidget);
+    expect(find.text('1 عنصر متصل'), findsNothing);
+  });
+
+  testWidgets('a ceiling with nothing committed has no stability index', (
+    tester,
+  ) async {
+    await pump(tester, const MapInputs(limit: 1000, available: 1000));
+
+    expect(find.text('مؤشر الثبات'), findsOneWidget);
+    expect(find.text('100%'), findsNothing);
+    expect(find.text('مستقر'), findsNothing);
+    expect(find.text('—'), findsNWidgets(2));
   });
 
   testWidgets('a chip dims the areas it does not touch', (tester) async {
@@ -137,11 +151,13 @@ void main() {
       'شبكة زاد',
       'خريطة زاد',
       'سجل تعديلات زاد',
+      'سجل زاد',
       'صحة عقل زاد',
     ]) {
+      // Small steps: a 300px one can jump clean over a card.
       await tester.scrollUntilVisible(
         find.text(title),
-        300,
+        100,
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text(title), findsOneWidget);

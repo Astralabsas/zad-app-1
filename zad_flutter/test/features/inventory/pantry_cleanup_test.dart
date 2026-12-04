@@ -11,11 +11,13 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/inventory/domain/starter_essentials.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart'
     as pantry;
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -98,6 +100,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           accountCountryProvider.overrideWithValue(country),
@@ -127,14 +130,13 @@ void main() {
     lowStockThreshold: 0.5,
   );
 
-  testWidgets('one add button, on the right, and no second camera', (
+  testWidgets('one add button, at the top, nothing floating, no camera', (
     tester,
   ) async {
     await pump(tester, <InventoryItem>[rice]);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byType(ZadHeaderAction), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
     expect(find.byIcon(Icons.document_scanner), findsNothing);
-    final fab = tester.getCenter(find.byType(FloatingActionButton));
-    expect(fab.dx, greaterThan(tester.view.physicalSize.width / 2.75 / 2));
   });
 
   testWidgets('«خلص» takes the row to zero as one use, and undoes', (

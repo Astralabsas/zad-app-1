@@ -2,7 +2,8 @@
 /// service due within 14 days, warranty ending within 30), the overdue
 /// banner, the appliances overdue-first then by days to service — each with
 /// its warranty line, status chip, «تمت الصيانة اليوم» and delete — and the
-/// + button's add dialog. Rows live in `zad_maintenance_items`.
+/// + button's add dialog. Rows live in `zad_maintenance_items`; the cars and
+/// their items live there too and are shown by their own card.
 library;
 
 import 'dart:async';
@@ -11,8 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/data/sync/sync_failure.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -20,8 +25,10 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/maintenance/presentation/cars_card.dart';
 import 'package:zad/features/maintenance/presentation/maintenance_scene.dart';
 import 'package:zad/features/maintenance/presentation/trusted_technicians_sheet.dart';
+import 'package:zad/shared/brain/domain/guard_reason_label.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -93,6 +100,7 @@ class MaintenanceScreen extends ConsumerStatefulWidget {
 
 class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
   List<Map<String, dynamic>> _rows = const <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _cars = const <Map<String, dynamic>>[];
   bool _loading = true;
 
   DateTime get _today {
@@ -128,6 +136,7 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
       if (cache.read('maintenance', userId) case final cached?) {
         setState(() {
           _rows = cached;
+          _cars = cache.read('maintenance_cars', userId) ?? _cars;
           _loading = false;
         });
       }
@@ -147,6 +156,46 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
       debugPrint('maintenance read failed: $e');
       if (mounted) setState(() => _loading = false);
     }
+    try {
+      final state = await client.rpc<dynamic>('zad_my_cars');
+      final list = (state as Map?)?['cars'] as List<dynamic>?;
+      final cars = <Map<String, dynamic>>[
+        for (final c in list ?? const <dynamic>[])
+          Map<String, dynamic>.from(c as Map),
+      ];
+      unawaited(cache.write('maintenance_cars', userId, cars));
+      if (mounted) setState(() => _cars = cars);
+    } on Object catch (e) {
+      debugPrint('cars read failed: $e');
+    }
+  }
+
+  /// A car write: the screen redraws from the server's answer, as what is due
+  /// is worked out there.
+  Future<void> _carWrite(String kind, Map<String, dynamic> payload) async {
+    final l = context.l10n;
+    try {
+      await commitMyIntent(
+        ref.read(supabaseClientProvider),
+        kind: kind,
+        clientEventId: const Uuid().v4(),
+        payload: payload,
+      );
+    } on Object catch (e) {
+      debugPrint('car write failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e is ServerRefusal
+                  ? guardReasonLabel(l, e.reason)
+                  : l.carSaveFailed,
+            ),
+          ),
+        );
+      }
+    }
+    await _load();
   }
 
   Future<void> _serviced(String id) async {
@@ -162,11 +211,15 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
     });
     unawaited(HapticFeedback.lightImpact());
     try {
-      await ref
-          .read(supabaseClientProvider)
-          .from('zad_maintenance_items')
-          .update(<String, dynamic>{'last_service_date': today})
-          .eq('id', id);
+      await commitMyIntent(
+        ref.read(supabaseClientProvider),
+        kind: 'maintenance.updated',
+        clientEventId: const Uuid().v4(),
+        payload: <String, dynamic>{
+          'item_id': id,
+          'patch': <String, dynamic>{'last_service_date': today},
+        },
+      );
     } on Object catch (e) {
       debugPrint('maintenance serviced failed: $e');
     }
@@ -180,11 +233,12 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
       ];
     });
     try {
-      await ref
-          .read(supabaseClientProvider)
-          .from('zad_maintenance_items')
-          .delete()
-          .eq('id', id);
+      await commitMyIntent(
+        ref.read(supabaseClientProvider),
+        kind: 'maintenance.deleted',
+        clientEventId: const Uuid().v4(),
+        payload: <String, dynamic>{'item_id': id},
+      );
     } on Object catch (e) {
       debugPrint('maintenance delete failed: $e');
       await _load();
@@ -198,12 +252,13 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
       builder: (_) => const _AddDialog(),
     );
     if (row == null) return;
-    final client = ref.read(supabaseClientProvider);
     try {
-      await client.from('zad_maintenance_items').insert(<String, dynamic>{
-        ...row,
-        'user_id': client.auth.currentUser?.id,
-      });
+      await commitMyIntent(
+        ref.read(supabaseClientProvider),
+        kind: 'maintenance.added',
+        clientEventId: const Uuid().v4(),
+        payload: <String, dynamic>{...row},
+      );
     } on Object catch (e) {
       debugPrint('maintenance insert failed: $e');
       if (mounted) {
@@ -226,6 +281,12 @@ class _MaintenanceState extends ConsumerState<MaintenanceScreen> {
       onTechnicians: () => unawaited(showTrustedTechnicians(context)),
       onServiced: (id) => unawaited(_serviced(id)),
       onDelete: (id) => unawaited(_delete(id)),
+      carCount: _cars.length,
+      cars: CarsCard(
+        cars: _cars,
+        todayIso: _todayIso,
+        onWrite: (kind, payload) => unawaited(_carWrite(kind, payload)),
+      ),
     ),
   );
 }
@@ -251,8 +312,16 @@ class MaintenanceWorld extends StatelessWidget {
     required this.onTechnicians,
     required this.onServiced,
     required this.onDelete,
+    this.cars,
+    this.carCount = 0,
     super.key,
   });
+
+  /// The cars card, above the appliances.
+  final Widget? cars;
+
+  /// How many cars it holds.
+  final int carCount;
 
   /// The rows, any order.
   final List<Map<String, dynamic>> rows;
@@ -289,7 +358,11 @@ class MaintenanceWorld extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final items = <_Item>[for (final r in rows) _Item(r, today)];
+    // Cars and their items have their own card and their own due rules.
+    final items = <_Item>[
+      for (final r in rows)
+        if (r['is_car'] != true && r['car_id'] == null) _Item(r, today),
+    ];
     final dueSoon = items.where((i) {
       final d = i.daysUntilService;
       return d != null && d >= 0 && d <= 14;
@@ -311,7 +384,7 @@ class MaintenanceWorld extends StatelessWidget {
     final next = sorted.where((i) => i.daysUntilService != null).firstOrNull;
     final String state;
     if (items.isEmpty) {
-      state = l.maintStateNone;
+      state = carCount > 0 ? l.carsStateCount(carCount) : l.maintStateNone;
     } else if (next == null) {
       state = l.maintStateNoSchedule;
     } else if ((next.daysUntilService ?? 0) < 0) {
@@ -332,20 +405,7 @@ class MaintenanceWorld extends StatelessWidget {
           state: overdue > 0 ? CompanionState.idle : CompanionState.happy,
         ),
         onRefresh: onRefresh,
-        dockHeight: 80,
-        overlay: Positioned(
-          right: ZadSpacing.lg,
-          bottom: ZadSpacing.md,
-          child: ZadStepsAside(
-            child: FloatingActionButton.extended(
-              heroTag: 'maintenance-add',
-              tooltip: l.maintAdd,
-              onPressed: onAdd,
-              icon: const Icon(ZadIcons.add),
-              label: Text(l.maintAdd),
-            ),
-          ),
-        ),
+        headerAction: ZadHeaderAction(tooltip: l.maintAdd, onPressed: onAdd),
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -398,17 +458,14 @@ class MaintenanceWorld extends StatelessWidget {
                   const SizedBox(height: ZadSpacing.md),
                 ],
                 if (loading)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (sorted.isEmpty)
+                  ZadArtLoading(art: ZadArt.icon(ZadIconArt.wrench, size: 64))
+                else if (sorted.isEmpty && carCount == 0)
                   ZadEmptyState(
                     icon: ZadIcons.maintenance,
                     title: l.maintEmptyTitle,
                     message: l.maintEmptyMessage,
                   )
-                else
+                else if (sorted.isNotEmpty)
                   ZadWorldCard(
                     child: Column(
                       children: <Widget>[
@@ -419,6 +476,10 @@ class MaintenanceWorld extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (cars case final card?) ...<Widget>[
+                  const SizedBox(height: ZadSpacing.md),
+                  card,
+                ],
                 const SizedBox(height: ZadSpacing.md),
                 ZadWorldCard(
                   child: ZadWorldRow(

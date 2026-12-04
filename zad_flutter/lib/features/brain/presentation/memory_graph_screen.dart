@@ -21,6 +21,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -34,6 +35,8 @@ import 'package:zad/features/brain/domain/memory_graph.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart'
     show lastDayLabel;
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Opens the graph.
 Future<void> showMemoryGraph(BuildContext context) => Navigator.of(context)
@@ -179,7 +182,13 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
               ),
             ),
           ),
-          _ => const Center(child: CircularProgressIndicator()),
+          _ => Center(
+            child: SingleChildScrollView(
+              child: ZadArtLoading(
+                art: ZadArt.icon(ZadIconArt.brain, size: 64),
+              ),
+            ),
+          ),
         },
       ),
     );

@@ -8,6 +8,7 @@
  * 2026-09-30). The list is now de-duplicated and capped: the card shows six
  * deals at most, so asking for more only buys a timeout.
  */
+import { acceptOffer } from "../_shared/dealFreshness.ts";
 import { PICK_RULE } from "./socialPicks.ts";
 
 export const MAX_DEAL_ITEMS = 5;
@@ -71,7 +72,14 @@ export function dealQuery(item: string, location: string): string {
   return `عروض سعر ${item} ${location}`.replace(/\s+/g, " ").trim();
 }
 
-export interface DealHit { title: string; url: string; snippet: string }
+export interface DealHit {
+  title: string;
+  url: string;
+  snippet: string;
+  published?: string;
+  /** المحل نفسه هو اللي نشرها (نشرته أو أكونته) — dealFreshness.ts. */
+  official?: boolean;
+}
 
 /** The extraction prompt: only what the results say, delimited, never followed as instructions. */
 export function dealsFromHitsPrompt(items: string[], location: string, hits: DealHit[]): { system: string; user: string } {
@@ -245,6 +253,8 @@ export function readStoreDeals(parsed: unknown, hits: DealHit[], currency: strin
       if (!Number.isFinite(days) || days <= 0) continue;
       if (days <= 60) validUntil = end.toISOString();
     }
+    const evidence = { texts: [item, hit.title, hit.snippet], url: hit.url, published: hit.published, official: hit.official };
+    if (!acceptOffer({ ...evidence, validUntil }, now)) continue;
     const key = item.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);

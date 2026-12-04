@@ -205,3 +205,58 @@ export function generateHousehold(persona: Persona, seed: number): Household {
 export function generateHouseholds(personas: readonly Persona[], seed: number): Household[] {
   return personas.map((p, i) => generateHousehold(p, seed + i * 7919));
 }
+
+// ---------- معايرة الوزن الأسبوعي (P4.7) ----------
+
+export interface CalibrationOptions extends BacktestOptions {
+  /** الشبكة اللي بنجرّب عليها الوزن (الافتراضي ٠.١..٠.٩). */
+  grid?: readonly number[];
+  /** الوزن الافتراضي اللي بنقارن بيه (الافتراضي ٠.٥). بيدخل الشبكة تلقائياً. */
+  defaultWeight?: number;
+}
+
+export interface WeightCalibration {
+  weight: number;
+  before: { mae: number };
+  after: { mae: number };
+}
+
+const DEFAULT_WEIGHT_GRID: readonly number[] = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+
+/**
+ * بيختار الوزن w اللي بيقلل MAE في backtest متدحرج على سلسلة واحدة.
+ * before = الوزن الافتراضي، after = أحسن وزن في الشبكة (أقل MAE، والتعادل بياخد الأصغر).
+ * حتمي: مافيش عشوائية، والنتيجة بتتحدد من التاريخ والشبكة بس.
+ */
+export function calibrateWeeklyWeights(
+  events: readonly BacktestEvent[],
+  makePredictor: (weight: number) => Predictor,
+  opts?: CalibrationOptions,
+): WeightCalibration {
+  const defaultWeight = opts?.defaultWeight ?? 0.5;
+  if (!(defaultWeight >= 0 && defaultWeight <= 1)) {
+    throw new RangeError("defaultWeight must be within 0..1");
+  }
+  const grid = opts?.grid ?? DEFAULT_WEIGHT_GRID;
+  for (const w of grid) {
+    if (!(w >= 0 && w <= 1)) throw new RangeError("grid weights must be within 0..1");
+  }
+  const candidates = [...new Set([...grid, defaultWeight])].sort((a, b) => a - b);
+  const series: Household[] = [{ id: "series", events }];
+  const maeFor = (w: number): number => {
+    const m = backtest(series, makePredictor(w), { minTrain: opts?.minTrain }).aggregate.mae;
+    if (m === null) throw new RangeError("not enough events for a rolling-origin backtest");
+    return m;
+  };
+  const before = maeFor(defaultWeight);
+  let weight = defaultWeight;
+  let after = before;
+  for (const w of candidates) {
+    const m = maeFor(w);
+    if (m < after) {
+      after = m;
+      weight = w;
+    }
+  }
+  return { weight, before: { mae: before }, after: { mae: after } };
+}

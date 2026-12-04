@@ -17,17 +17,21 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/auth_gate.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
+import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/login_screen.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
 import 'package:zad/features/market/presentation/market_selection_screen.dart';
+import 'package:zad/features/onboarding/application/intro_controller.dart';
 import 'package:zad/features/onboarding/presentation/first_steps_screen.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
+import 'package:zad/features/onboarding/presentation/splash_moment.dart';
 import 'package:zad/shared/auth/data/auth_gateway.dart';
 import 'package:zad/shared/budget/data/budget_repository.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
@@ -264,6 +268,7 @@ void main() {
     // A phone that has already been through the introduction — what every
     // case outside the introduction's own group is about.
     await deviceBox.put('intro_seen', 'true');
+    await deviceBox.put('splash_seen', 'true');
     chatBox = await Hive.openBox<String>('chat', bytes: Uint8List(0));
     settingsRemote = _OfflineSettings();
     await documents.put(
@@ -420,14 +425,14 @@ void main() {
       expect(container.read(shellNavigationProvider), isNull);
     });
 
-    testWidgets('the bar is الرئيسية · فلوسي · بيتي · المزيد, and each '
+    testWidgets('the bar is الرئيسية · القائمة · بيتي · عيلتي, and every tab '
         'can be asked for', (tester) async {
       final container = containerFor('user-1');
       addTearDown(container.dispose);
 
       await pumpGate(tester, container);
       await tester.pump(Duration.zero);
-      for (final label in <String>['الرئيسية', 'فلوسي', 'بيتي', 'المزيد']) {
+      for (final label in <String>['الرئيسية', 'القائمة', 'بيتي', 'عيلتي']) {
         expect(
           find.descendant(
             of: find.byType(ZadBottomNavBar),
@@ -449,6 +454,73 @@ void main() {
         await tester.pump();
         expect(bar().current, shown, reason: '$asked');
       }
+
+      // Tapping each of the bar's tabs shows it. فلوسي and «المزيد» have no
+      // place there.
+      expect(
+        find.descendant(
+          of: find.byType(ZadBottomNavBar),
+          matching: find.text('المزيد'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ZadBottomNavBar),
+          matching: find.text('فلوسي'),
+        ),
+        findsNothing,
+      );
+      for (final (label, shown) in <(String, ZadNavDestination)>[
+        ('بيتي', ZadNavDestination.inventory),
+        ('عيلتي', ZadNavDestination.family),
+        ('الرئيسية', ZadNavDestination.home),
+      ]) {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ZadBottomNavBar),
+            matching: find.text(label),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(bar().current, shown, reason: label);
+      }
+      // The assistant button stays in the centre.
+      expect(
+        find.descendant(
+          of: find.byType(ZadBottomNavBar),
+          matching: find.bySemanticsLabel(
+            tester.element(find.byType(ZadBottomNavBar)).l10n.navVoiceAssistant,
+          ),
+        ),
+        findsWidgets,
+      );
+      // «القائمة» in the bar opens the drawer, and فلوسي is in it.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ZadBottomNavBar),
+          matching: find.text('القائمة'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(ZadDrawer), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ZadDrawer),
+          matching: find.text('فلوسي'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(bar().current, ZadNavDestination.money);
+
+      // The header's menu square still opens it too.
+      await tester.tap(find.bySemanticsLabel('المزيد').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(ZadDrawer), findsOneWidget);
     });
 
     testWidgets('a screen the agent asks for opens with no chat on screen', (
@@ -591,6 +663,51 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.text('اسم المستخدم'), findsOneWidget);
+    });
+  });
+
+  group('the launch moment', () {
+    setUp(() async {
+      await deviceBox.delete('intro_seen');
+      await deviceBox.delete('splash_seen');
+    });
+
+    testWidgets('a fresh phone, signed out, sees it before the introduction', (
+      tester,
+    ) async {
+      final container = containerFor(null);
+      addTearDown(container.dispose);
+
+      await pumpGate(tester, container);
+      expect(find.byType(SplashMoment), findsOneWidget);
+      expect(find.byType(IntroScreen), findsNothing);
+
+      await tester.tap(find.byType(SplashMoment));
+      await tester.pump();
+      expect(find.byType(SplashMoment), findsNothing);
+      expect(find.byType(IntroScreen), findsOneWidget);
+      expect(container.read(splashSeenProvider), isTrue);
+    });
+
+    testWidgets('the second launch skips it', (tester) async {
+      await deviceBox.put('splash_seen', 'true');
+      final container = containerFor(null);
+      addTearDown(container.dispose);
+
+      await pumpGate(tester, container);
+      expect(find.byType(SplashMoment), findsNothing);
+      expect(find.byType(IntroScreen), findsOneWidget);
+    });
+
+    testWidgets('a signed-in customer never sees it', (tester) async {
+      await seedSettings(const AccountSettings(country: 'EG', currency: 'EGP'));
+      final container = containerFor('user-1');
+      addTearDown(container.dispose);
+
+      await pumpGate(tester, container);
+      await tester.pump(Duration.zero);
+      expect(find.byType(SplashMoment), findsNothing);
+      expect(find.byType(ZadShell), findsOneWidget);
     });
   });
 

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -19,6 +20,8 @@ import 'package:zad/core/money/money.dart';
 import 'package:zad/features/obligations/application/obligations_controller.dart';
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 String _money(double v) => NumberFormat('#,##0.##', 'en').format(v);
 
@@ -49,6 +52,12 @@ class ObligationsSection extends ConsumerWidget {
           ),
           child: Row(
             children: <Widget>[
+              ZadHeroArt(
+                art: ZadArt.icon(ZadIconArt.calendar, size: 40),
+                size: 44,
+                tint: ZadColors.mustardOchre,
+              ),
+              const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Text(
                   context.l10n.oblTotal,
@@ -73,6 +82,7 @@ class ObligationsSection extends ConsumerWidget {
         const SizedBox(height: ZadSpacing.md),
         if (view.items.isEmpty)
           ZadEmptyState(
+            art: ZadArt.icon(ZadIconArt.calendar, size: 64),
             icon: ZadIcons.obligation,
             title: context.l10n.oblNone,
             message: context.l10n.oblNoneHint,
@@ -361,11 +371,13 @@ class _ObligationSheetState extends ConsumerState<ObligationSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              widget.obligation == null
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.calendar, size: 64),
+              tint: ZadColors.mustardOchre,
+              title: widget.obligation == null
                   ? context.l10n.oblAddNew
                   : context.l10n.oblEdit,
-              style: ZadType.titleMedium,
+              line: context.l10n.oblHeroLine,
             ),
             const SizedBox(height: ZadSpacing.lg),
             TextField(

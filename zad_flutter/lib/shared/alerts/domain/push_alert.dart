@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 
 /// Where a tap on an alert should land.
 enum AlertDestination {
@@ -20,6 +21,10 @@ enum AlertDestination {
 
   /// The family chat — a message or an SOS from someone in the family.
   family,
+
+  /// The home, where the rescue card is (the server's «bank reading
+  /// stopped» push, P1.8).
+  rescue,
 }
 
 /// An alert.
@@ -35,6 +40,7 @@ class PushAlert {
     this.habitTrial,
     this.houseLearningId,
     this.sourceUrl,
+    this.appointmentId,
   });
 
   /// Reads a message: the notification block when there is one, the data
@@ -48,6 +54,7 @@ class PushAlert {
     final trial = (data['trial_id'] as String? ?? '').trim();
     final stage = habitTrialStageFor(data['stage'] as String?);
     final learning = (data['learning_id'] as String? ?? '').trim();
+    final appointment = (data['appointment_id'] as String? ?? '').trim();
     return PushAlert(
       title: (notificationTitle ?? data['title'] as String? ?? '').trim(),
       body: (notificationBody ?? data['body'] as String? ?? '').trim(),
@@ -68,6 +75,16 @@ class PushAlert {
           ? learning
           : null,
       sourceUrl: sourceUrlFromData(data),
+      appointmentId:
+          data['kind'] == kAppointmentCheckKind && appointment.isNotEmpty
+          ? appointment
+          : data['kind'] == kAppointmentOccurrenceKind && appointment.isNotEmpty
+          // A recurring one carries which time was asked about.
+          ? '$appointment@${(data['appointment_at'] as String? ?? '').trim()}'
+          : data['kind'] == kAppointmentChildKind && appointment.isNotEmpty
+          ? '$appointment@${(data['appointment_at'] as String? ?? '').trim()}'
+                '$kChildReferenceSuffix'
+          : null,
     );
   }
 
@@ -100,6 +117,10 @@ class PushAlert {
   /// the notification opens it (ZAD_PLAN ٤.٢٢).
   final String? sourceUrl;
 
+  /// A medical appointment Zad asks «رحت الموعد؟» about — the notification
+  /// then carries one confirm button.
+  final String? appointmentId;
+
   /// Worth showing at all.
   bool get isShowable => title.isNotEmpty || body.isNotEmpty;
 }
@@ -114,7 +135,9 @@ String? _nonEmpty(String? s) {
 /// tampered value from reaching the browser.
 String? safeSourceUrl(String? url) {
   final u = url?.trim() ?? '';
-  return RegExp(r'^https://\S{4,500}$').hasMatch(u) ? u : null;
+  if (!RegExp(r'^https://\S{4,500}$').hasMatch(u)) return null;
+  // Amazon earns or becomes a tagged search; an unpaid SHEIN link is no link.
+  return commissionUrl(u, null);
 }
 
 /// The offer link a push's `data` carries, or null.
@@ -153,6 +176,34 @@ String? withoutSourceLink(String? payload) {
   return rest.isEmpty ? null : rest;
 }
 
+/// `data.kind` of zad-brain's «رحت الموعد؟» push.
+const String kAppointmentCheckKind = 'appointment_went_check';
+
+/// The same question about one time of a recurring appointment. A kind of its
+/// own, so an app that would write `done` over the series shows no button.
+const String kAppointmentOccurrenceKind = 'appointment_went_occurrence';
+
+/// The question to the adult responsible for a minor: «`<name>` راح الموعد؟».
+const String kAppointmentChildKind = 'appointment_went_child';
+
+/// Ends the reference of a minor's appointment; the adult cannot read its row.
+const String kChildReferenceSuffix = '@child';
+
+/// Its one button, «أيوه رحت».
+const String kAppointmentWentActionId = 'zad_appointment_went';
+
+const String _appointmentPayloadPrefix = 'appt_went:';
+
+/// The payload of a «رحت الموعد؟» notification.
+String appointmentCheckPayload(String appointmentId) =>
+    '$_appointmentPayloadPrefix$appointmentId';
+
+/// The appointment a payload asks about, or null.
+String? appointmentFromCheckPayload(String? payload) =>
+    payload == null || !payload.startsWith(_appointmentPayloadPrefix)
+    ? null
+    : _nonEmpty(payload.substring(_appointmentPayloadPrefix.length));
+
 /// The voice moment notification's «اسمع زاد» button.
 const String kListenActionId = 'zad_listen';
 
@@ -175,6 +226,7 @@ AlertDestination? destinationFor(String? route) => switch (route) {
   'pharmacy' => AlertDestination.pharmacy,
   'home' => AlertDestination.home,
   'family' => AlertDestination.family,
+  'bank_fix' => AlertDestination.rescue,
   _ => null,
 };
 
@@ -355,6 +407,7 @@ String? payloadFor(AlertDestination? d) => switch (d) {
   AlertDestination.pharmacy => 'pharmacy',
   AlertDestination.home => 'home',
   AlertDestination.family => 'family',
+  AlertDestination.rescue => 'bank_fix',
   null => null,
 };
 

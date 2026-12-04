@@ -44,6 +44,23 @@ abstract final class ZadEnv {
     defaultValue: 'zad04-21',
   );
 
+  /// The store ids for amazon.ae, amazon.com.tr and amazon.com. Empty until
+  /// the owner joins that programme: such a link then becomes a tagged search
+  /// in the account's own store (`commissionUrl`).
+  static const String amazonAssociateTagAe = String.fromEnvironment(
+    'AMAZON_ASSOCIATE_TAG_AE',
+  );
+
+  /// See [amazonAssociateTagAe].
+  static const String amazonAssociateTagTr = String.fromEnvironment(
+    'AMAZON_ASSOCIATE_TAG_TR',
+  );
+
+  /// See [amazonAssociateTagAe].
+  static const String amazonAssociateTagUs = String.fromEnvironment(
+    'AMAZON_ASSOCIATE_TAG_US',
+  );
+
   /// Where crash reports go (Sentry, org `zad-9u`, project `flutter`). A DSN
   /// is public by design — it ships inside every APK and only lets a client
   /// *send* events — so it defaults here, like the associate tag, and every
@@ -79,7 +96,8 @@ abstract final class ZadEnv {
   );
 
   /// The AdMob App Open unit: one full-screen ad when the customer comes
-  /// back after four hours away (`AppOpen`, ZAD_PLAN ١٠.٣ د). Empty turns it
+  /// back after half an hour away, four a day at most (`AppOpen`). Empty
+  /// turns it
   /// off in release; debug builds use Google's test unit.
   static const String admobAppOpenUnit = String.fromEnvironment(
     'ADMOB_APP_OPEN_UNIT',

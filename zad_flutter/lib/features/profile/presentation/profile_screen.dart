@@ -20,8 +20,8 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
-import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/core/money/fx.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/profile/presentation/automation_diagnostics_screen.dart';
@@ -198,17 +198,7 @@ class ProfileScreen extends ConsumerWidget {
                         color: color,
                         title: l.settingsLanguageSection,
                         subtitle: l.profileLanguageSubtitle,
-                        onTap: () {
-                          final isEnglish =
-                              ref.read(appLocaleProvider).languageCode == 'en';
-                          ref
-                              .read(appLanguageProvider.notifier)
-                              .choose(
-                                isEnglish
-                                    ? AppLanguage.arabic
-                                    : AppLanguage.english,
-                              );
-                        },
+                        onTap: () => unawaited(showLanguagePicker(context)),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.pin,

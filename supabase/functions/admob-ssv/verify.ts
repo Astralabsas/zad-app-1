@@ -89,8 +89,21 @@ export function isFreshTimestamp(tsMs: string | null, nowMs: number, maxAgeMs = 
  */
 export function grantTarget(customData: string | null): string | null {
   if (!customData) return null;
-  const v = customData.trim().toLowerCase();
+  // التطبيق الجديد بيزوّد النوع بعد «:» (rewardKind). القديم بيبعت الـUUID لوحده.
+  const v = customData.trim().toLowerCase().split(":")[0];
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) ? v : null;
+}
+
+export type RewardKind = "chat" | "voice" | "scan";
+const REWARD_KINDS: readonly string[] = ["chat", "voice", "scan"];
+
+/**
+ * النوع اللي خلص عند العميل، من `<uuid>:<kind>`. null = من غير نوع (تطبيق قديم) أو قيمة غير
+ * معروفة: الاتنين بياخدوا السلّم القديم، فالإعلان اللي اتشاف مايضيعش.
+ */
+export function rewardKind(customData: string | null): RewardKind | null {
+  const parts = (customData ?? "").trim().toLowerCase().split(":");
+  return parts.length === 2 && REWARD_KINDS.includes(parts[1]) ? parts[1] as RewardKind : null;
 }
 
 /**

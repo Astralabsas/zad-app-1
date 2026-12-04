@@ -165,18 +165,32 @@ void main() {
     expect(household.single.toString(), contains('pharmacy'));
   });
 
-  Future<void> pumpTasbih(WidgetTester tester, GardenTree? tree) async {
+  Future<void> pumpTasbih(
+    WidgetTester tester,
+    GardenTree? tree, {
+    bool startedToday = true,
+    bool mayNudge = true,
+  }) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ZadTheme.light(),
-        locale: const Locale('ar'),
-        localizationsDelegates: ZadL10n.localizationsDelegates,
-        supportedLocales: ZadL10n.supportedLocales,
-        home: Scaffold(
-          body: TasbihaHomeWidget(tree: tree, onTasbih: () {}, onOpen: () {}),
+      ProviderScope(
+        overrides: quietOrbOverrides,
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          locale: const Locale('ar'),
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          supportedLocales: ZadL10n.supportedLocales,
+          home: Scaffold(
+            body: TasbihaHomeWidget(
+              tree: tree,
+              startedToday: startedToday,
+              mayNudge: mayNudge,
+              onTasbih: () {},
+              onOpen: () {},
+            ),
+          ),
         ),
       ),
     );
@@ -199,5 +213,19 @@ void main() {
     );
     expect(find.text('40 / 99'), findsOneWidget);
     expect(find.text('سبحان الله'), findsOneWidget);
+  });
+
+  testWidgets('Zado nudges before the first tasbih of the day, not after', (
+    tester,
+  ) async {
+    const tree = GardenTree(id: 't', familyId: 'f', userId: 'u', score: 40);
+    const nudge = ValueKey<String>('tasbiha-home-nudge');
+    await pumpTasbih(tester, tree, startedToday: false);
+    expect(find.byKey(nudge), findsOneWidget);
+    expect(find.text('لسه ماسبّحتش النهارده، تعالى نسبّح سوا'), findsOneWidget);
+    await pumpTasbih(tester, tree);
+    expect(find.byKey(nudge), findsNothing);
+    await pumpTasbih(tester, tree, startedToday: false, mayNudge: false);
+    expect(find.byKey(nudge), findsNothing);
   });
 }

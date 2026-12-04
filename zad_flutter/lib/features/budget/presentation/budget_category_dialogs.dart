@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
+import 'package:zad/core/design/components/zad_shop_motion.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
@@ -16,6 +18,7 @@ import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/budget/data/category_budgets_store.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 String _money(double v) => NumberFormat('#,##0.##', 'en').format(v);
 
@@ -62,7 +65,9 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => ZadHeroDialog(
+    art: ZadArt.icon(ZadIconArt.coin, size: 64),
+    scrollable: true,
     title: Text(
       widget.category == null
           ? context.l10n.financesSetCategoryBudget
@@ -130,20 +135,27 @@ Future<void> showCategoryInsight(
       .analyze(userId: userId, category: category, transactions: text);
   await showDialog<void>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.chart, size: 64),
+      scrollable: true,
       title: Text(c.l10n.financesInsightTitle(category)),
       content: FutureBuilder<BehaviorAnalysis>(
         future: future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return Row(
+            // The head holds the picture; the wait is a bar and a line.
+            return Column(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const SizedBox.square(
-                  dimension: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                const ClipRRect(
+                  borderRadius: BorderRadius.all(Radius.circular(4)),
+                  child: SizedBox(width: 120, height: 8, child: ZadShimmer()),
                 ),
-                const SizedBox(width: 10),
-                Text(context.l10n.financesAnalysing),
+                const SizedBox(height: ZadSpacing.sm),
+                Text(
+                  context.l10n.financesAnalysing,
+                  textAlign: TextAlign.center,
+                ),
               ],
             );
           }

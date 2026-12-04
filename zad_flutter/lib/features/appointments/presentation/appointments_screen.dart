@@ -19,8 +19,8 @@ import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
-import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -175,7 +175,19 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
   }
 
   Future<void> _setStatus(Appointment a, String status) async {
-    await ref.read(appointmentsRepositoryProvider).setStatus(a.id, status);
+    final repository = ref.read(appointmentsRepositoryProvider);
+    // «تم» on a recurring one is about this time only: `done` would end the
+    // whole series.
+    if (status == 'done' && a.recurrence != 'once') {
+      await repository.confirmOccurrence(a.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('سجلت المرة دي، والميعاد لسه متكرر.')),
+        );
+      }
+    } else {
+      await repository.setStatus(a.id, status);
+    }
     await _afterWrite();
   }
 
@@ -301,19 +313,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
             state: next == null ? CompanionState.idle : CompanionState.happy,
           ),
           onRefresh: _load,
-          // «ميعاد جديد» docks under the list (the thumb zone), so it never
-          // covers a row.
-          dockHeight: 80,
-          overlay: Positioned(
-            right: 16,
-            bottom: 12,
-            child: ZadStepsAside(
-              child: FloatingActionButton.extended(
-                onPressed: () => unawaited(_add()),
-                icon: const Icon(ZadIcons.add),
-                label: const Text('ميعاد جديد'),
-              ),
-            ),
+          headerAction: ZadHeaderAction(
+            tooltip: 'ميعاد جديد',
+            onPressed: () => unawaited(_add()),
           ),
           slivers: <Widget>[
             SliverPadding(
@@ -327,9 +329,8 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                 // «صفحة المواعيد غير منظمة»).
                 children: <Widget>[
                   if (_loading && items == null)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 48),
-                      child: Center(child: CircularProgressIndicator()),
+                    ZadArtLoading(
+                      art: ZadArt.icon(ZadIconArt.calendar, size: 64),
                     )
                   else if (_failed && items == null)
                     ZadEmptyState(

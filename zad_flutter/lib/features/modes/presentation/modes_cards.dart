@@ -10,7 +10,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -22,6 +24,8 @@ import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/modes/domain/modes.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 String _money(double v, String currency) =>
     '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
@@ -50,8 +54,7 @@ class BrokeModeSlot extends ConsumerWidget {
     }
     if (!offerEntry) return const SizedBox.shrink();
     return _EntryCard(
-      icon: ZadIcons.budget,
-      tint: ZadColors.terracottaRust,
+      art: ZadIconArt.coin,
       title: 'مفلس لآخر الشهر؟',
       subtitle: 'زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء',
       action: 'فعّل وضع الطوارئ',
@@ -82,16 +85,7 @@ class _BrokeBanner extends ConsumerWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: ink.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const SizedBox.square(
-                  dimension: 40,
-                  child: Icon(ZadIcons.failed, size: 22, color: ink),
-                ),
-              ),
+              ZadArt.icon(ZadIconArt.shield, size: 40),
               const SizedBox(width: ZadSpacing.md),
               Expanded(
                 child: Column(
@@ -167,7 +161,9 @@ Future<void> showBrokeModeDialog(
         // still say so.
         final zero = RegExp(r'^[0٠]+([.,][0٠]*)?$').hasMatch(text);
         final ok = text.isEmpty || parsed != null || zero;
-        return AlertDialog(
+        return ZadHeroDialog(
+          art: ZadArt.icon(ZadIconArt.coin, size: 64),
+          scrollable: true,
           title: const Text('وضع الطوارئ'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -230,8 +226,7 @@ class SavingsChallengeSlot extends ConsumerWidget {
     if (challenge == null) {
       if (!offerEntry) return const SizedBox.shrink();
       return _EntryCard(
-        icon: ZadIcons.leaderboard,
-        tint: ZadColors.mustardOchre,
+        art: ZadIconArt.star,
         title: 'تحدي ٣٠ يوم توفير',
         subtitle: 'سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة',
         action: 'ابدأ التحدي',
@@ -290,11 +285,7 @@ class _ChallengeCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(
-                ZadIcons.leaderboard,
-                size: 22,
-                color: ZadColors.mustardOchre,
-              ),
+              ZadArt.icon(ZadIconArt.star, size: 32),
               const SizedBox(width: ZadSpacing.sm),
               Expanded(
                 child: Column(
@@ -321,7 +312,7 @@ class _ChallengeCard extends StatelessWidget {
                     ShareParams(
                       text:
                           'أنا في اليوم $dayIndex من تحدي '
-                          '${challenge.lengthDays} يوم توفير مع زاد 🔥 وسلسلتي '
+                          '${challenge.lengthDays} يوم توفير مع زاد وسلسلتي '
                           '${challenge.streak} يوم ورا بعض! تيجي تتحداني؟',
                     ),
                   ),
@@ -334,7 +325,11 @@ class _ChallengeCard extends StatelessWidget {
           const SizedBox(height: ZadSpacing.sm),
           Row(
             children: <Widget>[
-              _Stat(value: '🔥 ${challenge.streak}', label: 'ورا بعض'),
+              _Stat(
+                value: '${challenge.streak}',
+                label: 'ورا بعض',
+                icon: ZadAnimKind.fire,
+              ),
               const SizedBox(width: ZadSpacing.lg),
               _Stat(value: '${challenge.daysWon}', label: 'يوم كسبته'),
               const SizedBox(width: ZadSpacing.lg),
@@ -366,8 +361,9 @@ class _ChallengeCard extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const new({required this.value, required this.label});
+  const new({required this.value, required this.label, this.icon});
 
+  final ZadAnimKind? icon;
   final String value;
   final String label;
 
@@ -375,9 +371,18 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      Text(
-        value,
-        style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w700),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            ZadAnimIcon(icon!, size: 20),
+            const SizedBox(width: ZadSpacing.xs),
+          ],
+          Text(
+            value,
+            style: ZadType.titleMedium.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
       ),
       Text(
         label,
@@ -389,16 +394,14 @@ class _Stat extends StatelessWidget {
 
 class _EntryCard extends StatelessWidget {
   const new({
-    required this.icon,
-    required this.tint,
+    required this.art,
     required this.title,
     required this.subtitle,
     required this.action,
     required this.onTap,
   });
 
-  final IconData icon;
-  final Color tint;
+  final ZadIconArt art;
   final String title;
   final String subtitle;
   final String action;
@@ -414,30 +417,43 @@ class _EntryCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(ZadRadii.card),
       border: Border.all(color: ZadColors.outlineVariant),
     ),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Icon(icon, size: 24, color: tint),
-        const SizedBox(width: ZadSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                title,
-                style: ZadType.bodyLarge.copyWith(fontWeight: FontWeight.w600),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            ZadArt.icon(art, size: 40),
+            const SizedBox(width: ZadSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: ZadType.bodyLarge.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: ZadType.bodySmall.copyWith(
+                      color: ZadColors.inkMuted,
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                subtitle,
-                style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(width: ZadSpacing.sm),
-        OutlinedButton(
-          onPressed: onTap,
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
-          child: Text(action),
+        const SizedBox(height: ZadSpacing.sm),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: OutlinedButton(
+            onPressed: onTap,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+            child: Text(action),
+          ),
         ),
       ],
     ),
@@ -468,7 +484,9 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
         final cap = fields[0];
         final parsed = parseMoneyInput(cap.text);
         final valid = parsed != null && parsed >= 1;
-        return AlertDialog(
+        return ZadHeroDialog(
+          art: ZadArt.icon(ZadIconArt.star, size: 64),
+          scrollable: true,
           title: const Text('تحدي ٣٠ يوم توفير'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -540,7 +558,9 @@ double? _averageDailySpend(WidgetRef ref, ModesController controller) {
 Future<void> _confirmStop(BuildContext context, WidgetRef ref) async {
   final ok = await showDialog<bool>(
     context: context,
-    builder: (c) => AlertDialog(
+    builder: (c) => ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.flame, size: 64),
+      scrollable: true,
       title: const Text('توقف التحدي؟'),
       content: const Text(
         'السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت '

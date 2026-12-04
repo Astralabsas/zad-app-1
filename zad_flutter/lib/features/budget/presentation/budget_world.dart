@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_scroll_away.dart';
-import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -22,6 +21,7 @@ import 'package:zad/features/budget/presentation/budget_categories.dart';
 import 'package:zad/features/budget/presentation/budget_suggestion.dart';
 import 'package:zad/features/budget/presentation/budget_transactions_section.dart';
 import 'package:zad/features/budget/presentation/budget_world_scene.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -30,6 +30,8 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
+import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -105,10 +107,15 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
         (budget.spendable ?? 0) < 0 ||
         lines.any((x) => x.budget > 0 && x.spent > x.budget);
 
-    final available = budget.spendable;
-    final perDay = available == null || snapshot == null
-        ? 0.0
-        : available / math.max(1, snapshot.daysLeft);
+    // The headline figures are the server's (zad_view_money); the local
+    // computation is only the fallback while it is unavailable.
+    final server = ref.watch(moneyViewProvider).value;
+    final available = server?.available?.value ?? budget.spendable;
+    final perDay =
+        server?.dailyAllowanceLeft?.value ??
+        (available == null || snapshot == null
+            ? 0.0
+            : available / math.max(1, snapshot.daysLeft));
     String money(double v) =>
         '${NumberFormat('#,##0', 'en').format(v)} $currency'.trim();
 
@@ -129,7 +136,11 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
           stateLine: available == null
               ? l.financesNoBudget
               : perDay > 0
-              ? l.budgetWorldState(money(available), money(perDay))
+              ? l.budgetWorldState(
+                  money(available),
+                  // The currency once: «متاح 5,427 EGP · 180 في اليوم».
+                  NumberFormat('#,##0', 'en').format(perDay),
+                )
               : l.budgetWorldAvailable(money(available)),
           scene: (loop) => BudgetWorldScene(loop, _coin, jars),
           zado: ZadWorldZado(
@@ -138,37 +149,25 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
             size: 140,
             state: tight ? CompanionState.alert : CompanionState.happy,
           ),
-          // The two ways in sit under the list, in the thumb zone.
-          dockHeight: 80,
-          overlay: PositionedDirectional(
-            end: ZadSpacing.lg,
-            bottom: ZadSpacing.md,
-            child: ZadStepsAside(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  FloatingActionButton.small(
-                    heroTag: 'finances-scan',
-                    onPressed: () =>
-                        unawaited(ZadScreens.openZadCamera(context)),
-                    tooltip: l.txScanReceipt,
-                    backgroundColor: ZadColors.surface,
-                    foregroundColor: ZadColors.green800,
-                    child: const Icon(ZadIcons.scan),
-                  ),
-                  const SizedBox(width: ZadSpacing.md),
-                  FloatingActionButton.extended(
-                    heroTag: 'finances-add',
-                    onPressed: () =>
-                        ZadScreens.showAddTransactionSheet(context),
-                    icon: const Icon(ZadIcons.add),
-                    label: Text(l.financesAddTx),
-                    backgroundColor: ZadColors.green800,
-                    foregroundColor: Colors.white,
-                  ),
-                ],
+          headerAction: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // The shell's bar has the camera under this tab; only the pushed
+              // page, which has no bar, needs its own.
+              if (ModalRoute.of(context)?.canPop ?? false) ...<Widget>[
+                ZadHeaderAction(
+                  tooltip: l.txScanReceipt,
+                  onPressed: () => unawaited(ZadScreens.openZadCamera(context)),
+                  icon: const Icon(ZadIcons.scan),
+                  secondary: true,
+                ),
+                const SizedBox(width: ZadSpacing.sm),
+              ],
+              ZadHeaderAction(
+                tooltip: l.financesAddTx,
+                onPressed: () => ZadScreens.showAddTransactionSheet(context),
               ),
-            ),
+            ],
           ),
           slivers: <Widget>[
             SliverPadding(
@@ -180,8 +179,13 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
               ),
               sliver: SliverList.list(
                 children: <Widget>[
+                  MoneyStatusCard(currency: currency),
                   BudgetAvailableCard(view: budget, currency: currency),
                   const SizedBox(height: ZadSpacing.md),
+                  // The one ad of the money tab, between two sections that
+                  // are only read: neither has a button on the edge it
+                  // shares with the ad.
+                  const ZadInlineAd(),
                   BudgetSummaryCard(
                     income: income,
                     spent: spent,

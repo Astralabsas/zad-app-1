@@ -10,10 +10,15 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
+import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/inventory/data/consumption_observations.dart';
 import 'package:zad/shared/inventory/data/inventory_remote.dart';
 import 'package:zad/shared/inventory/data/inventory_repository.dart';
 import 'package:zad/shared/inventory/data/shopping_list_repository.dart';
@@ -21,6 +26,7 @@ import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 
 class _FakeInventoryRemote implements InventoryRemote {
   List<Map<String, dynamic>> rows = <Map<String, dynamic>>[];
@@ -78,6 +84,16 @@ class _FakeInventoryRemote implements InventoryRemote {
   }
 }
 
+class _NoReadings implements ObservationRemote {
+  @override
+  Future<Object?> record({
+    required String userId,
+    required String item,
+    required num quantity,
+    required String source,
+  }) async => null;
+}
+
 class _FakeShoppingRemote implements ShoppingListRemote {
   List<Map<String, dynamic>> rows = <Map<String, dynamic>>[];
   final List<String> removed = <String>[];
@@ -105,6 +121,8 @@ class _FakeShoppingRemote implements ShoppingListRemote {
 }
 
 void main() {
+  setUpAll(tz_data.initializeTimeZones);
+
   late Directory dir;
   late Box<String> pantryBox;
   late Box<String> shoppingBox;
@@ -905,5 +923,128 @@ void main() {
       expect(shopping.cached(), isEmpty);
       expect(shoppingRemote.removed, <String>[line.id]);
     });
+  });
+
+  group('what ran out and what was bought', () {
+    InventoryItem row(String name, double qty) => InventoryItem(
+      id: name,
+      userId: 'user-1',
+      itemName: name,
+      quantity: qty,
+      lowStockThreshold: 2,
+    );
+    Shortage short(String name, ShortageReason reason) =>
+        Shortage(item: row(name, 0), reason: reason);
+
+    test(
+      'a stock already on the list under another brand is not added',
+      () async {
+        await shopping.add(itemName: 'ماء إيلان');
+
+        final added = await shopping.addShortages(<Shortage>[
+          short('مياه', ShortageReason.outOfStock),
+          short('رز بسمتي', ShortageReason.outOfStock),
+        ]);
+
+        expect(added.map((l) => l.itemName), <String>['رز بسمتي']);
+      },
+    );
+
+    test('just ticked: back for running out, not for running low', () async {
+      final line = await shopping.add(itemName: 'لبن');
+      await shopping.setPurchased(line.id, purchased: true);
+      await shopping.rememberTick(
+        <ShoppingItem>[line],
+        rowId: 'r',
+        quantity: 1,
+        at: now,
+      );
+
+      expect(
+        await shopping.addShortages(<Shortage>[
+          short('لبن', ShortageReason.runningLow),
+        ], at: now),
+        isEmpty,
+      );
+      expect(
+        await shopping.addShortages(<Shortage>[
+          short('لبن', ShortageReason.outOfStock),
+        ], at: now),
+        hasLength(1),
+      );
+    });
+
+    test('a stocked tick is told to the server, and taken back', () async {
+      final line = await shopping.add(itemName: 'لبن');
+      await shopping.setPurchased(line.id, purchased: true);
+      await shopping.rememberTick(
+        <ShoppingItem>[line],
+        rowId: 'r',
+        quantity: 1,
+        at: now,
+      );
+      // The receipt that follows reads this and adds no stock.
+      expect(
+        queued(OutboxKind.upsertShoppingItem).single.payload['stocked_at'],
+        now.toUtc().toIso8601String(),
+      );
+
+      await shopping.setPurchased(line.id, purchased: false);
+      await shopping.takeTick(line.id);
+      final sent = queued(OutboxKind.upsertShoppingItem).single.payload;
+      expect(sent['is_purchased'], isFalse);
+      expect(sent['stocked_at'], isNull);
+    });
+
+    test('a tick is taken back once', () async {
+      final line = await shopping.add(itemName: 'لبن');
+      await shopping.rememberTick(
+        <ShoppingItem>[line],
+        rowId: 'r',
+        quantity: 2,
+        at: now,
+      );
+
+      expect(shopping.wasStocked(line.id), isTrue);
+      expect(await shopping.takeTick(line.id), (rowId: 'r', quantity: 2));
+      expect(await shopping.takeTick(line.id), isNull);
+    });
+
+    test(
+      'buying puts the pantry back up once, and unticking takes it back',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            nowProvider.overrideWithValue(() => now),
+            accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+            inventoryRepositoryProvider.overrideWithValue(pantry),
+            shoppingListRepositoryProvider.overrideWithValue(shopping),
+            consumptionObservationsProvider.overrideWithValue(
+              ConsumptionObservations(
+                remote: _NoReadings(),
+                outbox: () => outbox,
+                newId: () => 'o${ids++}',
+                signedInUserId: () => 'user-1',
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final water = await pantry.add(itemName: 'ماء إيلان');
+        await pantry.adjustQuantity(water.id, -1);
+        final one = await shopping.add(itemName: 'مياه', quantity: 6);
+        final two = await shopping.add(itemName: 'عبوة مياه');
+        final other = await shopping.add(itemName: 'مفك');
+        final list = container.read(shoppingControllerProvider.notifier);
+
+        await list.buy(<String>[one.id, two.id, other.id]);
+
+        expect(pantry.cached().single.quantity, 6, reason: 'one need, once');
+
+        await list.toggle(one.id, purchased: false);
+
+        expect(pantry.cached().single.quantity, 0);
+      },
+    );
   });
 }

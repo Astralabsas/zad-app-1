@@ -27,6 +27,7 @@ AttemptsBalance _plan({required bool ads}) => AttemptsBalance(
 Future<bool> _allowed({
   bool signedIn = true,
   bool kids = false,
+  bool child = false,
   AttemptsBalance? balance,
 }) async {
   final c = ProviderContainer(
@@ -35,6 +36,7 @@ Future<bool> _allowed({
         signedIn ? _SignedIn.new : _SignedOut.new,
       ),
       kidsModeActiveProvider.overrideWithValue(kids),
+      isChildRoleProvider.overrideWithValue(child),
       attemptsBalanceProvider.overrideWith((ref) => Future.value(balance)),
     ],
   );
@@ -52,6 +54,10 @@ void main() {
   test('kids mode: never, whatever the plan', () async {
     expect(await _allowed(kids: true, balance: _plan(ads: true)), isFalse);
     expect(await _allowed(kids: true), isFalse);
+  });
+
+  test('a child account: never, even with the PIN lock lifted', () async {
+    expect(await _allowed(child: true, balance: _plan(ads: true)), isFalse);
   });
 
   test('a plan without ads: never', () async {

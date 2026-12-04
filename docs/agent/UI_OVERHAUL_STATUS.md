@@ -139,3 +139,58 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 ## م٦.٤ Flutter (2026-11-22, `worktree-agent-af341907c24a18648`)
 
 `features/notification_reads`: three switches (appointment, trip, document_due), all off by default, each with the one-line honest explanation, and the screen «زاد قرا إيه النهارده» (day starts at midnight in `accountTimeZoneProvider`). Data goes through `NotificationReadsRepository` (Supabase impl on `zad_notification_switches` / `zad_notification_reads`, the server half owns the migration; tests use a fake). Not yet wired to a route or to Settings, and م٦.٤ is not ticked until the server half is merged and a real notification is read end to end.
+
+## جرد الميزات (P0.5، ٢٠٢٦-١١-٢٧)
+
+٤٧ مجلد تحت `zad_flutter/lib/features/` (الخطة قالت ٤٦). الفحص وجود بس: كل جدول وRPC وedge function بتشاور عليه الميزات موجود في `supabase/migrations` و`supabase/functions`. مفيش ميزة بتشاور على حاجة ناقصة، فمفيش حاجة تتقفل بفلاج دلوقتي.
+الوصول بيتم من `ZadScreens.*` (`lib/app/wiring/screens_wiring.dart`) و`ZadSlots.*` وقايمة `zadSections` (`sections_grid.dart`).
+
+| الميزة | الحالة | ملاحظة |
+|---|---|---|
+| brain_family | وصول ضعيف | بتتفتح من `zad_shell` بس، و`ZadScreens.showBrainFamily` مابتتنادى من برا الـwiring |
+| goals | من غير تست | بتتفتح من `home_activation_card.dart:124`، ومفيش تست |
+| affiliate | جزئي | مفيش شاشة ليها، بتتستخدم من مركز الإشعارات |
+| proposals | وصول ما اتأكدش | الشاشة في `wiring:63` |
+| باقي الـ٤٣ | سليمة | شاشة متوصلة، وbackend موجود، وتست واحد على الأقل |
+
+**ماتفحصش:** وصول كل ميزة من الرئيسية، والسلوك وقت التشغيل، والكيانات اللي اتحذفت بعد ما اتعملت (ده بيغطيه `_schema/from_tables_test.ts` للجداول).
+
+## بار SHEIN على الرئيسية (٢٠٢٦-١١-٢٩، `feat/shein-strip`)
+
+`HomeSheinStrip` (`features/home/presentation/home_shein_strip.dart`) جنب بار أمازون، بيقرا `zad_shein_picks(p_limit)` عن طريق `worldRpcProvider`. السيرفر بيرتّب ويختار الدولة، ومفيش قايمة دول في Dart: الشريط بيظهر لأي حساب، ويتخفى بس لو الـRPC فشل أو رجّع فاضي أو `ok:false`. الضغط بيفتح `app_url` وبعده `web_url`. تست: `test/features/home/home_shein_strip_test.dart`. **ماتفحصش على جهاز:** الديب لينك الحقيقي، والـRPC على السيرفر (بيتبني على `feat/shein-server`).
+
+## E25 دفعة ١ (٢٠٢٦-١٢-٠١، `feat/e25-visual-b1`)
+
+`ZadSheetHero`/`ZadHeroArt` (`core/design/components/zad_sheet_hero.dart`) و`ZadEmptyState(art:)`، متوصّلين بشيتات المصاريف وإقفال اليوم وحد الشهر وبلوكات الرئيسية والاقتراحات والديون والالتزامات. تست: `test/core/design/zad_sheet_hero_test.dart`. **ماتفحصش على جهاز ولا لقطات.** الخطة: `docs/agent/E25_VISUAL_PLAN.md`.
+
+## E25 تلميع الرئيسية (٢٠٢٦-١٢-٠١، `feat/e25-home-polish`)
+
+أسماء «عوالمك» و«معدل الصرف اليومي الآمن» بتظهر كاملة (سطرين، والاسم الأعرض من البلاطة بيصغر) والكارتين نفس الارتفاع؛ «النهارده في بيتك» الفاضي برسمة، وكارتين العروض و«جنبك» الفاضيين بقوا `NearbyInviteCard` (`features/nearby/presentation/nearby_invite_card.dart`). تست: `home_polish_test.dart` و`nearby_invite_card_test.dart`. **ماتفحصش على جهاز ولا لقطات.** المواصفة: `docs/agent/E25_HOME_POLISH.md`.
+
+## E25 دفعة ٢: العيلة (٢٠٢٦-١٢-٠١، `feat/e25-visual-b2`)
+
+تابات المهام والأعضاء والبقالة والأبناء والأهداف وشيت العضو، وتحميل/فاضي الشات، وشيتات المتابعة وتوزيع المهام، وحوارات العيلة: رسومات `ZadArt` و`ZadSheetHero` و`ZadSlideIn`، والقطع المشتركة في `features/family/presentation/family_art.dart` (رأس الحوار بيختفي مع الكيبورد أو الشاشة القصيرة). هيدر الشات والإيموجي المخزّن أو اللي التستات بتطابقه زي ما هم. تست: `test/features/family/family_visual_test.dart`. **ماتفحصش على جهاز ولا لقطات.**
+
+## remaining-ui-2: البنود ١٣ و١٦ و١٩ (٢٠٢٦-١٢-٠٣، `feat/remaining-ui-2`)
+
+- **الرفيق** مابقاش عايم: `CompanionDockedPet` في آخر سطر عنوان الرئيسية (`ZadTopHeader.pet`)، وبيتطوي مع العنوان في السكرول. السحب و«الاستغماية» اتشالوا.
+- **الستارة:** `ZadWorldScaffold.floatClearance` للزراير العايمة (المحتوى بيعدي وراها وفيه مساحة في الآخر)، و`dockHeight` فضل للبارات الكاملة بس.
+- «فلوسي» التاب من غير زرار كاميرا (الصفحة المفتوحة لوحدها لسه فيها).
+- كارت مخزن العيلة من غير «عند مين».
+- العقل: عداد العناصر صفر لما الخريطة فاضية، ومؤشر الثبات «—» من غير التزامات، وعقدة المخزن/الصيدلية بنفس عدّ صفحتها.
+- **متفحصش على جهاز ولا لقطات** (widget tests بس).
+
+## ZAD_REMAINING 12 و15 و17 و23 (٢٠٢٦-١٢-٠٣، `feat/remaining-ui-1`)
+
+أفاتار واحد لأفراد العيلة (`shared/worlds/presentation/roster_avatar.dart`) في الرئيسية والعقل والمهام والأبناء والشات، و«آخر ظهور» بتلف سطرين. صفحة الشيف: الوصفات الأول ومشهد المطبخ أصغر بعدها. `AmazonNamedBuys` جنب النواقص (مخزون العيلة، العاجل في الرئيسية، موجز النهارده، قايمة «جنبك»)، **والأدوية من غير لينك شرا**. دعوة زادو للعب: مرة في اليوم، مش من ١١ بالليل لـ٧، ومقفولة مع قفل النداءات؛ **إيقاف الحارس لنداء `pet_call` سيرفر بس ومش مقري في التطبيق**. تست ملفات مستهدفة بس، **ماتفحصش على جهاز ولا لقطات.**
+
+## ملاحظات لقطات المحاكي (٢٠٢٦-١٢-٠٣، `fix/emulator-findings`)
+
+- أسماء الأيام القصيرة تحت أعمدة «سلوكك في الصرف»؛ جدول المدرسة بيقول «ماقدرتش أحمّل» مع إعادة.
+- الشل بيشيل `padding.top` تحت الهيدر (كان فيه شريط فاضي في «فلوسي» و«بيتي»).
+- `ZadWorldScaffold.headerAction`: زرار طوارئ العيلة بقى جنب العنوان وبيتسكرل معاه (مش عايم فوق الكروت).
+- زرار «أماكني» بيتنحّى وقت القراية زي باقي الزراير العايمة.
+- القراءات بتقف بعد `kScreenReadTimeout` (١٢ث) وبتعرض «ماقدرتش أحمّل»؛ الذاكرة وبستان التسبيح مابيقولوش «مفيش» لقراية فشلت.
+- لعبة الكورة: كور بس (التنس كان مضرب).
+- **متفحصش على جهاز ولا لقطات جديدة** (widget tests بس).
+- من تشغيل `47230690982`: أيام التغطية كانت ١١٩ بدل ١٢٠؛ ورقة الرصيد مابتقولش «ماوصلش للسيرفر» غير لو فيه كتابة مستنية؛ الجولة مابتدورش على المفتاح السنوي في مصر، وحسابها بقى فاضي بعد الرحلات.

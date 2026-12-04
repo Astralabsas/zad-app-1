@@ -16,13 +16,22 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/nearby/application/nearby_controller.dart';
+import 'package:zad/features/nearby/presentation/nearby_scene.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/affiliate/domain/buy_item.dart';
+import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The "near you" tab.
 class NearbyList extends ConsumerStatefulWidget {
   /// Creates the tab.
-  const new({super.key});
+  const new({this.header, super.key});
+
+  /// Scrolls with the list, above it (the section's drawn street).
+  final Widget? header;
 
   @override
   ConsumerState<NearbyList> createState() => _NearbyListState();
@@ -47,6 +56,25 @@ class _NearbyListState extends ConsumerState<NearbyList> {
     super.dispose();
   }
 
+  Future<void> _locate(NearbyController controller) async {
+    await controller.locate(
+      consent: (use) async => mounted && await discloseLocation(context, use),
+    );
+    if (!mounted) return;
+    final v = ref.read(nearbyControllerProvider);
+    if (v.error != null || v.noFix) return;
+    final any =
+        v.storesOf(StoreKind.supermarket).isNotEmpty ||
+        v.storesOf(StoreKind.pharmacy).isNotEmpty;
+    // A finished search that found shops is a natural break; the pacer and
+    // kids mode decide if an ad shows.
+    if (any) {
+      unawaited(
+        ref.read(interstitialsProvider).atBreak(InterstitialBreak.nearbyFound),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final view = ref.watch(nearbyControllerProvider);
@@ -57,17 +85,29 @@ class _NearbyListState extends ConsumerState<NearbyList> {
         view.access == LocationAccess.deniedForever ||
         view.access == LocationAccess.serviceOff;
 
+    final found = markets.length + pharmacies.length;
     return Column(
       children: <Widget>[
+        NearbyScene(
+          phase: view.isLocating
+              ? NearbyPhase.waiting
+              : blocked || view.snapshot == null || found == 0
+              ? NearbyPhase.empty
+              : NearbyPhase.result,
+          count: found,
+        ),
         Expanded(
           child: CustomScrollView(
             slivers: <Widget>[
+              if (widget.header case final header?)
+                SliverToBoxAdapter(child: header),
               if (view.snapshot == null || blocked)
                 SliverFillRemaining(
                   hasScrollBody: false,
                   child: switch (view.access) {
                     LocationAccess.deniedForever => ZadEmptyState(
                       icon: ZadIcons.location,
+                      art: ZadArt.icon(ZadIconArt.pin, size: 64),
                       title: 'الموقع مقفول لزاد',
                       message:
                           'افتحه من الإعدادات لو عايز تشوف المحلات اللي '
@@ -80,6 +120,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                     ),
                     LocationAccess.serviceOff => ZadEmptyState(
                       icon: ZadIcons.location,
+                      art: ZadArt.icon(ZadIconArt.pin, size: 64),
                       title: 'الموقع مقفول في الموبايل',
                       message: 'شغّله، وبعدين دوس «حدّد مكاني».',
                       tone: ZadEmptyTone.waiting,
@@ -88,8 +129,9 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                         child: const Text('افتح إعدادات الموقع'),
                       ),
                     ),
-                    _ => const ZadEmptyState(
+                    _ => ZadEmptyState(
                       icon: ZadIcons.store,
+                      art: ZadArt.icon(ZadIconArt.store, size: 64),
                       title: 'نشوف إيه حواليك؟',
                       message:
                           'دوس «حدّد مكاني». بناخد مكانك مرة واحدة وقت ما '
@@ -134,6 +176,24 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                       : 'على قايمتك: ${view.onList.take(3).join('، ')}',
                   view.radius,
                 ),
+                if (view.onList.isNotEmpty)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      ZadSpacing.gutter,
+                      ZadSpacing.sm,
+                      ZadSpacing.gutter,
+                      0,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: AmazonNamedBuys(
+                        items: <BuyItem>[
+                          for (final n in view.onList)
+                            (name: n, category: null),
+                        ],
+                        sourceScreen: 'nearby',
+                      ),
+                    ),
+                  ),
                 ..._group(
                   'صيدليات',
                   pharmacies,
@@ -163,7 +223,7 @@ class _NearbyListState extends ConsumerState<NearbyList> {
             child: FilledButton.icon(
               onPressed: view.isLocating
                   ? null
-                  : () => unawaited(controller.locate()),
+                  : () => unawaited(_locate(controller)),
               icon: view.isLocating
                   ? const SizedBox(
                       width: 18,

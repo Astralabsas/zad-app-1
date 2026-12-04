@@ -1,5 +1,5 @@
 /// Kotlin HomeScreen's blocks that had no Flutter counterpart yet: the
-/// offline banner, the companion header row (0b), and the recent
+/// offline banner and the recent
 /// transactions (`PremiumTransactionsRow`). Measures and strings are
 /// Kotlin's.
 library;
@@ -12,21 +12,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/core/design/components/zad_pulses.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/compose_shadow.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
-import 'package:zad/shared/companion/application/companion_controller.dart';
-import 'package:zad/shared/companion/domain/companion_status.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
-import 'package:zad/shared/navigation/zad_screens.dart';
-import 'package:zad/shared/orb/application/pet_sound.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Kotlin's `primary` — `ZadLuxe.emerald`.
 Color get _emerald => ZadColors.forestEmerald;
@@ -45,9 +42,6 @@ Color get _warning => ZadColors.mustardOchre;
 
 /// Kotlin's `dangerColor` (`error`, ZadTerracottaRust).
 Color get _danger => ZadColors.terracottaRust;
-
-/// Kotlin's `outline`.
-Color get _outline => ZadColors.outline;
 
 // ── offline ──────────────────────────────────────────────────────────────────
 
@@ -84,7 +78,11 @@ class HomeOfflineBanner extends ConsumerWidget {
         ),
         child: Row(
           children: <Widget>[
-            Icon(Icons.cloud_off, size: 28, color: _warning),
+            ZadHeroArt(
+              art: ZadArt.icon(ZadIconArt.sleep, size: 48),
+              size: 52,
+              tint: _warning,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -111,186 +109,6 @@ class HomeOfflineBanner extends ConsumerWidget {
       ),
     );
   }
-}
-
-// ── 0b. the companion header ─────────────────────────────────────────────────
-
-/// Kotlin's 0b row: a white 20dp card with the mic (the companion itself sits
-/// on the header since 2026-10-13), «كلّم زاد»
-/// over the pulsing «عقل زاد نشط», and the 40dp camera circle.
-/// Tapping the card talks to زاد; the circle opens the camera.
-class HomeCompanionHeader extends ConsumerWidget {
-  /// Creates the row.
-  const new({required this.onOpenVoice, required this.onOpenCamera, super.key});
-
-  /// The card and the orb.
-  final VoidCallback onOpenVoice;
-
-  /// The camera circle.
-  final VoidCallback onOpenCamera;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // A seasonal campaign rims the card in its colour and pins its badge to
-    // the orb; without one the row is exactly as it was.
-    final campaign = ref.watch(homeCampaignProvider)?.campaign;
-    const radius = BorderRadius.all(Radius.circular(20));
-    // رفيق زاد moved up onto the header (`companion_pet.dart`), so the row
-    // keeps a mic where the orb was: the card still opens the voice.
-    final orb = Material(
-      color: _emerald.withValues(alpha: 0.10),
-      shape: const CircleBorder(),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey<String>('home-companion-mic'),
-        onTap: () {
-          playPetSound(PetSound.happyChirp);
-          onOpenVoice();
-        },
-        child: SizedBox.square(
-          dimension: 48,
-          child: Icon(
-            Icons.mic_rounded,
-            size: 24,
-            color: _emerald,
-            semanticLabel: context.l10n.homeTalkToZad,
-          ),
-        ),
-      ),
-    );
-    final companion = ref.watch(companionProvider).value;
-    return Material(
-      color: ZadColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: campaign == null
-            ? BorderSide(color: _outline, width: 0.5)
-            // A hint of the occasion, not a frame: at full strength White
-            // Friday's near-black drew a heavy outline (emulator, 2026-11-10).
-            : BorderSide(
-                color: Color(campaign.primary).withValues(alpha: 0.35),
-              ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        // Kotlin plays the happy chirp, then opens the voice.
-        onTap: () {
-          playPetSound(PetSound.happyChirp);
-          onOpenVoice();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: <Widget>[
-              // Kotlin: the living orb on the shared mood; a tap on it
-              // plays its own squeeze-blink-glow before opening the voice.
-              if (campaign == null || campaign.badge.isEmpty)
-                orb
-              else
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    orb,
-                    PositionedDirectional(
-                      top: -6,
-                      end: -6,
-                      child: IgnorePointer(
-                        child: Text(
-                          campaign.badge,
-                          style: ZadType.titleMedium.copyWith(height: 1),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      context.l10n.homeTalkToZad,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ZadType.titleMedium.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: _emerald,
-                      ),
-                    ),
-                    Row(
-                      children: <Widget>[
-                        ZadDotPulse(
-                          child: SizedBox.square(
-                            dimension: 6,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: _emerald,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          context.l10n.homeBrainActive,
-                          style: ZadType.labelMedium.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: _emerald.withValues(alpha: 0.75),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (companion != null)
-                      InkWell(
-                        borderRadius: BorderRadius.circular(8),
-                        onTap: () =>
-                            unawaited(ZadScreens.showCompanionStudio(context)),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Text(
-                            _companionLine(companion, context.l10n),
-                            key: const ValueKey<String>('home-companion-line'),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ZadType.labelMedium.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: ZadColors.mustardOchre,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Material(
-                color: _emerald.withValues(alpha: 0.08),
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onOpenCamera,
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Icon(
-                      Icons.camera_alt,
-                      size: 19,
-                      color: _emerald,
-                      semanticLabel: context.l10n.homeScanPantry,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-String _companionLine(CompanionStatus c, ZadL10n l10n) {
-  final streak = c.streak > 0 ? ' · ${c.streak}' : '';
-  return '${l10n.shellCompanionTag(c.persona.name, c.level)}'
-      '$streak · ${c.seeds}';
 }
 
 // ── recent transactions ──────────────────────────────────────────────────────
@@ -355,18 +173,18 @@ class HomeRecentTransactions extends ConsumerWidget {
               color: ZadColors.surface,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(Icons.receipt_long, size: 18, color: _textTertiary),
-                const SizedBox(width: 8),
-                // Flexible: a large font scale wraps instead of overflowing.
-                Flexible(
-                  child: Text(
-                    context.l10n.homeRecentEmpty,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: _textTertiary),
-                  ),
+                ZadHeroArt(
+                  art: ZadArt.icon(ZadIconArt.receipt, size: 64),
+                  size: 80,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  context.l10n.homeRecentEmpty,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: _textTertiary),
                 ),
               ],
             ),

@@ -105,6 +105,9 @@ enum ZadStatusFix {
 
   /// The battery exemption dialog.
   askBattery,
+
+  /// E28 item 8: no listening, so paste or share the message by hand.
+  pasteMessage,
 }
 
 /// One row.
@@ -115,6 +118,7 @@ class ZadStatusRow {
     required this.level,
     required this.reason,
     this.fix,
+    this.alt,
     this.snoozed = false,
   });
 
@@ -129,6 +133,10 @@ class ZadStatusRow {
 
   /// The button, null when working.
   final ZadStatusFix? fix;
+
+  /// A second way out when the fix is not enough (the bank row's «paste the
+  /// message here»).
+  final ZadStatusFix? alt;
 
   /// «مش دلوقتي» was tapped: still listed, but not counted as broken.
   final bool snoozed;
@@ -225,6 +233,7 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
             level: ZadStatusLevel.off,
             reason: ZadStatusReason.bankStalled,
             fix: ZadStatusFix.openBankSettings,
+            alt: ZadStatusFix.pasteMessage,
           ),
         );
       case BankAccessHealth.grantedButSilent:
@@ -244,6 +253,7 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
               level: ZadStatusLevel.off,
               reason: ZadStatusReason.bankOff,
               fix: ZadStatusFix.openBankSettings,
+              alt: ZadStatusFix.pasteMessage,
             ),
           );
         }

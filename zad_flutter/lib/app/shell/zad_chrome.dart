@@ -3,6 +3,7 @@
 /// sheet and the camera sheet. Same measures, same colours, same strings.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -19,8 +20,8 @@ import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_shell_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
-import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -55,7 +56,6 @@ class ZadTopHeader extends StatelessWidget {
     this.avatarUrl,
     this.kidsMode = false,
     this.onExitKidsMode,
-    this.pet,
     this.balance,
     this.sky = SkyPhase.day,
     this.season,
@@ -77,10 +77,6 @@ class ZadTopHeader extends StatelessWidget {
 
   /// The screen's title.
   final String title;
-
-  /// رفيق زاد, perched at the end of the title line on the header's rule
-  /// (Home only).
-  final Widget? pet;
 
   /// The attempts balance (`AttemptsChip`), before the avatar. Shown on
   /// every tab, not only the chat's bar: the owner could not find it
@@ -126,21 +122,26 @@ class ZadTopHeader extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      _Square(
-                        size: 32,
-                        radius: 10,
-                        color: kShellPrimary.withValues(alpha: 0.08),
-                        onTap: onOpenDrawer,
-                        semantic: context.l10n.navMore,
-                        child: const Icon(
-                          Icons.menu,
-                          size: 18,
-                          color: kShellPrimary,
+                      KeyedSubtree(
+                        key: ZadTourKeys.more,
+                        child: _Square(
+                          size: 44,
+                          radius: 13,
+                          color: kShellPrimary.withValues(alpha: 0.08),
+                          onTap: onOpenDrawer,
+                          semantic: context.l10n.navMore,
+                          child: const Icon(
+                            Icons.menu,
+                            size: 24,
+                            color: kShellPrimary,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      // A real gap after the menu, so the title never touches
+                      // or slides under it.
+                      const SizedBox(width: 14),
                       const _CarrotTile(size: 32, radius: 9, glyph: 18),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       // «زاد», and the tab's name in its place once the large
                       // title has folded (the bar has no room for both).
                       // flex 100: the Spacer shares free space with this on
@@ -163,8 +164,12 @@ class ZadTopHeader extends StatelessWidget {
                             return Stack(
                               alignment: AlignmentDirectional.centerStart,
                               children: <Widget>[
+                                // Out first, then in: both at once drew
+                                // «زاد» and
+                                // the start of the tab's name on top of each
+                                // other («زادية», owner's phone, 2026-12-02).
                                 Opacity(
-                                  opacity: 1 - p,
+                                  opacity: (1 - 2 * t).clamp(0.0, 1.0),
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
                                     alignment: AlignmentDirectional.centerStart,
@@ -237,7 +242,7 @@ class ZadTopHeader extends StatelessWidget {
                         heightFactor: 1 - t,
                         child: Opacity(
                           opacity: (1 - t * 1.6).clamp(0.0, 1.0),
-                          child: _LargeTitle(title: title, pet: pet),
+                          child: _LargeTitle(title: title),
                         ),
                       ),
                     ),
@@ -277,16 +282,17 @@ class _Folded extends StatelessWidget {
   }
 }
 
-/// The 26sp title on its own line, and the companion on the rule.
+/// The 26sp title on its own line.
 class _LargeTitle extends StatelessWidget {
-  const new({required this.title, this.pet});
+  const new({required this.title});
 
   final String title;
-  final Widget? pet;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    // Room under the line box: Cairo paints the dots of a final «ي» below
+    // it, and the folding header clips there.
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
@@ -304,9 +310,6 @@ class _LargeTitle extends StatelessWidget {
             ),
           ),
         ),
-        // Down by the bottom padding, so it sits on the rule.
-        if (pet case final pet?)
-          Transform.translate(offset: const Offset(0, 14), child: pet),
       ],
     ),
   );
@@ -453,19 +456,16 @@ class _Avatar extends StatelessWidget {
 }
 
 /// The trailing pill: the bell, shaking and dotted while anything is unread.
-/// Arabic or English, one tap from the bell (owner, 2026-11-09). Shows the
-/// language it will switch to.
-class _LanguagePill extends ConsumerWidget {
+/// The language, one tap from the bell (owner, 2026-11-09). Shows the one on
+/// screen and opens the list.
+class _LanguagePill extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isEnglish = ref.watch(appLocaleProvider).languageCode == 'en';
+  Widget build(BuildContext context) {
     return ZadPressable(
       semanticLabel: context.l10n.settingsLanguageSection,
-      onPressed: () => ref
-          .read(appLanguageProvider.notifier)
-          .choose(isEnglish ? AppLanguage.arabic : AppLanguage.english),
+      onPressed: () => unawaited(showLanguagePicker(context)),
       child: Container(
         width: 44,
         height: 44,

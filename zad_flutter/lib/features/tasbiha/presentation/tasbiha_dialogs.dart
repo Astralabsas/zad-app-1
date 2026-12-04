@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Renames [tree].
 Future<void> showRenameTreeDialog(
@@ -23,7 +26,9 @@ Future<void> showRenameTreeDialog(
     initial: <String>[tree.treeName],
     builder: (dialogContext, fields) {
       final l = dialogContext.l10n;
-      return AlertDialog(
+      return ZadHeroDialog(
+        art: ZadArt.icon(ZadIconArt.tree, size: 64),
+        scrollable: true,
         title: Text(l.tasRenameTitle),
         content: TextField(
           controller: fields[0],
@@ -83,7 +88,9 @@ class _CreateTreeDialogState extends State<_CreateTreeDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
+    return ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.sprout, size: 64),
+      scrollable: true,
       title: Text(l.tasNewTree),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -166,61 +173,59 @@ class _CreateChallengeDialogState extends State<_CreateChallengeDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
+    return ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.beads, size: 64),
+      scrollable: true,
       title: Text(
         l.tasNewChallenge,
         style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(
-              controller: _title,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                labelText: l.tasChallengeTitleLabel,
-                border: const OutlineInputBorder(),
-              ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          TextField(
+            controller: _title,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: l.tasChallengeTitleLabel,
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: ZadSpacing.md),
-            TextField(
-              controller: _description,
-              decoration: InputDecoration(
-                labelText: l.tasChallengeDescLabel,
-                border: const OutlineInputBorder(),
-              ),
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          TextField(
+            controller: _description,
+            decoration: InputDecoration(
+              labelText: l.tasChallengeDescLabel,
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: ZadSpacing.md),
-            TextField(
-              controller: _target,
-              keyboardType: TextInputType.number,
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.digitsOnly,
-              ],
-              decoration: InputDecoration(
-                labelText: l.tasChallengeTargetLabel,
-                border: const OutlineInputBorder(),
-              ),
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          TextField(
+            controller: _target,
+            keyboardType: TextInputType.number,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            decoration: InputDecoration(
+              labelText: l.tasChallengeTargetLabel,
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: ZadSpacing.md),
-            Row(
-              children: <Widget>[
-                for (final t in const <String>['weekly', 'monthly'])
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: ZadSpacing.sm,
-                    ),
-                    child: FilterChip(
-                      selected: _type == t,
-                      onSelected: (_) => setState(() => _type = t),
-                      label: Text(t),
-                    ),
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          Row(
+            children: <Widget>[
+              for (final t in const <String>['weekly', 'monthly'])
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: ZadSpacing.sm),
+                  child: FilterChip(
+                    selected: _type == t,
+                    onSelected: (_) => setState(() => _type = t),
+                    label: Text(t),
                   ),
-              ],
-            ),
-          ],
-        ),
+                ),
+            ],
+          ),
+        ],
       ),
       actions: <Widget>[
         TextButton(

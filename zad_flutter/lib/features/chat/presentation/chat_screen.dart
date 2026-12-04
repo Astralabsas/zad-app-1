@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_lottie.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -22,15 +23,18 @@ import 'package:zad/features/chat/presentation/chat_world_header.dart';
 import 'package:zad/features/chat/presentation/reply_report_button.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/application/voice_input_controller.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
+import 'package:zad/shared/companion/application/pet_stage_provider.dart';
+import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/household/domain/home_emergency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/voice/application/voice_output_controller.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -188,99 +192,105 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     }
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: <Color>[
-            ZadWorldColors.tint(world.color),
-            ZadColors.canvasMid,
-          ],
-        ),
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: <Widget>[
-              ChatWorldHeader(
-                title: l.worldLabelChat,
-                eyebrow: l.chatWorldEyebrow,
-                stateLine: line,
-                pose: pose,
-                collapsed: _collapsed || keyboard,
-                showClear: !view.isEmpty,
-                onClear: () => _confirmClear(context),
-              ),
-              Expanded(
-                child: view.isEmpty
-                    ? const _Welcome()
-                    : ListView.builder(
-                        controller: _scroll,
-                        // Reversed, so a new message lands at the visually
-                        // bottom without anyone having to animate a scroll to
-                        // it — and so the keyboard opening does not push the
-                        // conversation out of view.
-                        reverse: true,
-                        padding: const EdgeInsets.all(ZadSpacing.gutter),
-                        itemCount: view.messages.length,
-                        itemBuilder: (_, i) {
-                          final message =
-                              view.messages[view.messages.length - 1 - i];
-                          final bubble = _Bubble(message: message);
-                          // Reply pending: one ad under the thinking
-                          // indicator; the per-answer ad takes over when it
-                          // lands.
-                          if (message.isStreaming && message.text.isEmpty) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: <Widget>[
-                                bubble,
-                                ZadAiWaitAd(
-                                  key: ValueKey<String>(
-                                    'pending-${message.id}',
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-                          // The ad sits under the reply, in its own room —
-                          // never inside the bubble or by its buttons.
-                          return _adAfter.contains(message.id)
-                              ? Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    bubble,
-                                    const ZadInlineAd(),
-                                  ],
-                                )
-                              : bubble;
-                        },
-                      ),
-              ),
-              if (_emergency case final trade?)
-                EmergencyTechniciansCard(
-                  trade: trade,
-                  onOpen: () => unawaited(
-                    ZadScreens.showTrustedTechnicians(
-                      context,
-                      trade: trade.wire,
-                    ),
-                  ),
-                  onDismiss: () => setState(() => _emergency = null),
-                ),
-              _Composer(
-                controller: _composer,
-                busy: view.isAwaitingReply,
-                onChanged: () => setState(() {
-                  if (_composer.text.trim().isEmpty) _spoken = false;
-                }),
-                onSend: _send,
-              ),
+    return PetFreePage(
+      stage: ref.watch(petStageProvider),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[
+              ZadWorldColors.tint(world.color),
+              ZadColors.canvasMid,
             ],
+          ),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: <Widget>[
+                ChatWorldHeader(
+                  title: l.worldLabelChat,
+                  eyebrow: l.chatWorldEyebrow,
+                  stateLine: line,
+                  pose: pose,
+                  collapsed: _collapsed || keyboard,
+                  showClear: !view.isEmpty,
+                  onClear: () => _confirmClear(context),
+                ),
+                Expanded(
+                  child: view.isEmpty
+                      ? const _Welcome()
+                      : ListView.builder(
+                          controller: _scroll,
+                          // Reversed, so a new message lands at the visually
+                          // bottom without anyone having to animate a scroll to
+                          // it — and so the keyboard opening does not push the
+                          // conversation out of view.
+                          reverse: true,
+                          padding: const EdgeInsets.all(ZadSpacing.gutter),
+                          itemCount: view.messages.length,
+                          itemBuilder: (_, i) {
+                            final message =
+                                view.messages[view.messages.length - 1 - i];
+                            final bubble = _Bubble(message: message);
+                            // Reply pending: one ad under the thinking
+                            // indicator; the per-answer ad takes over when it
+                            // lands.
+                            if (message.isStreaming && message.text.isEmpty) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  bubble,
+                                  ZadAiWaitAd(
+                                    key: ValueKey<String>(
+                                      'pending-${message.id}',
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                            // The ad sits under the reply, in its own room —
+                            // never inside the bubble or by its buttons.
+                            // A refused reply carries the ad and plans
+                            // buttons, so no banner by them.
+                            return _adAfter.contains(message.id) &&
+                                    message.lock == null
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: <Widget>[
+                                      bubble,
+                                      const ZadInlineAd(),
+                                    ],
+                                  )
+                                : bubble;
+                          },
+                        ),
+                ),
+                if (_emergency case final trade?)
+                  EmergencyTechniciansCard(
+                    trade: trade,
+                    onOpen: () => unawaited(
+                      ZadScreens.showTrustedTechnicians(
+                        context,
+                        trade: trade.wire,
+                      ),
+                    ),
+                    onDismiss: () => setState(() => _emergency = null),
+                  ),
+                _Composer(
+                  controller: _composer,
+                  busy: view.isAwaitingReply,
+                  onChanged: () => setState(() {
+                    if (_composer.text.trim().isEmpty) _spoken = false;
+                  }),
+                  onSend: _send,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -322,7 +332,12 @@ class _Welcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(ZadSpacing.gutter),
-    children: <Widget>[_Bubble(message: zadWelcomeMessage(context.l10n))],
+    children: <Widget>[
+      const Center(
+        child: ZadLottie('assets/lottie/lottie_empty_chat.json', size: 120),
+      ),
+      _Bubble(message: zadWelcomeMessage(context.l10n)),
+    ],
   );
 }
 
@@ -390,7 +405,16 @@ class _Bubble extends ConsumerWidget {
                       vertical: ZadSpacing.md,
                     ),
                     child: message.isStreaming && message.text.isEmpty
-                        ? const _Thinking()
+                        ? _Thinking(
+                            label:
+                                ref.watch(
+                                  chatControllerProvider.select(
+                                    (v) => v.checking,
+                                  ),
+                                )
+                                ? context.l10n.chatChecking
+                                : context.l10n.chatThinking,
+                          )
                         : Text(
                             message.text,
                             style: ZadType.bodyLarge.copyWith(
@@ -424,13 +448,18 @@ class _Bubble extends ConsumerWidget {
 
           // Receipts for what the server already did, not buttons. The write
           // has happened; this is the record of it.
-          for (final receipt in message.executed) ChatReceipt(receipt: receipt),
+          for (final receipt in message.executed) ...<Widget>[
+            ChatReceipt(receipt: receipt),
+            if (receipt.undoId != null)
+              ChatUndoButton(messageId: message.id, receipt: receipt),
+          ],
 
           // And the opposite: nothing has happened yet.
           for (final proposal in message.proposals)
             ChatProposal(messageId: message.id, proposal: proposal),
 
-          if (message.lock case final lock?) ChatLockCard(lock: lock),
+          if (message.lock case final lock?)
+            ChatLockCard(lock: lock, replyId: message.id),
 
           if (failed && mine) ...<Widget>[
             const SizedBox(height: ZadSpacing.xs),
@@ -495,24 +524,80 @@ class _SpeakButton extends ConsumerWidget {
 }
 
 class _Thinking extends StatelessWidget {
-  const new();
+  const new({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(
-        width: 14,
-        height: 14,
-        child: CircularProgressIndicator(strokeWidth: 2),
+      // Zad's orb while he thinks. If it cannot load, the thinking animation;
+      // if that cannot either, the plain spinner.
+      const ZadLottie(
+        'assets/lottie/zad_v4_ai_orb.json',
+        size: 28,
+        fallback: ZadLottie(
+          'assets/lottie/lottie_ai_thinking.json',
+          size: 28,
+          fallback: SizedBox(
+            width: 14,
+            height: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
       ),
       const SizedBox(width: ZadSpacing.sm),
-      Text(
-        context.l10n.chatThinking,
-        style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-      ),
+      Text(label, style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted)),
     ],
   );
+}
+
+/// «ارجع فيه» under a write the server already made (F4).
+class ChatUndoButton extends ConsumerStatefulWidget {
+  /// Creates the button.
+  const new({required this.messageId, required this.receipt, super.key});
+
+  /// The reply the receipt belongs to.
+  final String messageId;
+
+  /// The write to take back.
+  final AgentExecuted receipt;
+
+  @override
+  ConsumerState<ChatUndoButton> createState() => _ChatUndoButtonState();
+}
+
+class _ChatUndoButtonState extends ConsumerState<ChatUndoButton> {
+  bool _busy = false;
+
+  Future<void> _undo() async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.chatUndoFailed;
+    setState(() => _busy = true);
+    final ok = await ref
+        .read(chatControllerProvider.notifier)
+        .undo(widget.messageId, widget.receipt);
+    if (mounted) setState(() => _busy = false);
+    if (!ok) messenger?.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final undone = widget.receipt.undone;
+    return Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: TextButton(
+        onPressed: undone || _busy ? null : _undo,
+        style: TextButton.styleFrom(
+          foregroundColor: ZadColors.terracottaRust,
+          textStyle: ZadType.labelSmall,
+          minimumSize: const Size(48, 44),
+        ),
+        child: Text(undone ? context.l10n.chatUndone : context.l10n.chatUndo),
+      ),
+    );
+  }
 }
 
 /// Something the server did.
@@ -600,10 +685,13 @@ String refillPhrase(DateTime refillAt, DateTime now, [ZadL10n? l10n]) {
 /// already said «تقدر تشوف إعلان»; this is the button it promised.
 class ChatLockCard extends ConsumerWidget {
   /// Creates the card.
-  const new({required this.lock, super.key});
+  const new({required this.lock, this.replyId, super.key});
 
   /// Why the turn was refused.
   final AgentLock lock;
+
+  /// The locked reply: after an ad the question before it is asked again.
+  final String? replyId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -626,7 +714,24 @@ class ChatLockCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              if (lock.adCanHelp) const WatchAdButton(),
+              AdOrPremiumActions(
+                kind: AdKind.chat,
+                watchAd: lock.adCanHelp,
+                onEarned: replyId == null
+                    ? null
+                    : () => unawaited(
+                        ref
+                            .read(chatControllerProvider.notifier)
+                            .resendAfterAd(replyId!),
+                      ),
+                premiumKey: 'chat-lock-subscribe',
+                premiumLabel: lock.reason == 'premium_only'
+                    ? context.l10n.chatSubscribeFeature
+                    : null,
+                paidLabel: lock.reason == 'premium_only'
+                    ? context.l10n.chatSubscribeFeature
+                    : context.l10n.chatSubscribeMore,
+              ),
               if (refill != null) ...<Widget>[
                 const SizedBox(height: ZadSpacing.sm),
                 Text(
@@ -635,17 +740,6 @@ class ChatLockCard extends ConsumerWidget {
                   style: ZadType.labelMedium.copyWith(color: ZadColors.slate),
                 ),
               ],
-              const SizedBox(height: ZadSpacing.sm),
-              FilledButton(
-                key: const ValueKey<String>('chat-lock-subscribe'),
-                onPressed: () => ZadScreens.showPaywallScreen(context),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                child: Text(
-                  lock.reason == 'premium_only'
-                      ? context.l10n.chatSubscribeFeature
-                      : context.l10n.chatSubscribeMore,
-                ),
-              ),
             ],
           ),
         ),
@@ -771,6 +865,21 @@ class _Composer extends ConsumerWidget {
                   ),
                 ),
               ],
+              // The balance is empty: an ad pays for this very clip, which is
+              // sent again without the customer speaking twice.
+              if (voice.stage == VoiceStage.outOfAttempts) ...<Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
+                  child: AdOrPremiumActions(
+                    kind: AdKind.voice,
+                    onEarned: () => unawaited(
+                      ref
+                          .read(voiceInputControllerProvider.notifier)
+                          .transcribeAgain(),
+                    ),
+                  ),
+                ),
+              ],
               if (voice.isRecording)
                 _Recording(amplitude: voice.amplitude)
               else
@@ -828,6 +937,7 @@ class _Composer extends ConsumerWidget {
     VoiceStage.denied => l10n.voiceDenied,
     VoiceStage.failed => l10n.voiceFailed,
     VoiceStage.outOfVoiceToday => l10n.voiceOutToday,
+    VoiceStage.outOfAttempts => l10n.voiceOutOfAttempts,
     _ => null,
   };
 }

@@ -1,6 +1,9 @@
 /// One inline AdMob banner in its own room (owner 11/11: an ad with every
 /// AI request and every receipt scan, and never over a task or a button).
 ///
+/// A failed load is tried again ([AdRetry]), and a loaded ad is kept alive
+/// when it scrolls out of a list.
+///
 /// It takes no room until an ad has loaded, sits under the content it follows
 /// with a small «إعلان» label above it, and is never placed inside a card,
 /// over a list item, or next to a button. Nothing loads unless
@@ -20,6 +23,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/ad_retry.dart';
 import 'package:zad/shared/ads/data/ad_revenue.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 
@@ -38,10 +42,19 @@ class ZadInlineAd extends ConsumerStatefulWidget {
   ConsumerState<ZadInlineAd> createState() => _ZadInlineAdState();
 }
 
-class _ZadInlineAdState extends ConsumerState<ZadInlineAd> {
+class _ZadInlineAdState extends ConsumerState<ZadInlineAd>
+    with AutomaticKeepAliveClientMixin {
   BannerAd? _ad;
   AdSize? _size;
   bool _asked = false;
+  final AdRetry _retry = AdRetry();
+
+  @override
+  bool get wantKeepAlive => _ad != null;
+
+  void _retryLater(double width) {
+    if (mounted) _retry.schedule(() => unawaited(_load(width)));
+  }
 
   Future<void> _load(double width) async {
     _asked = true;
@@ -70,6 +83,7 @@ class _ZadInlineAdState extends ConsumerState<ZadInlineAd> {
         onAdFailedToLoad: (ad, e) {
           logAdLoadFailure('inline', e);
           unawaited(ad.dispose());
+          _retryLater(width);
         },
       ),
     );
@@ -78,17 +92,20 @@ class _ZadInlineAdState extends ConsumerState<ZadInlineAd> {
     } on Object catch (e) {
       debugPrint('[ads] inline load threw: $e');
       unawaited(ad.dispose());
+      _retryLater(width);
     }
   }
 
   @override
   void dispose() {
+    _retry.cancel();
     unawaited(_ad?.dispose());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     if (!ref.watch(adsAllowedProvider)) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, box) {

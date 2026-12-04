@@ -21,7 +21,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -29,13 +31,16 @@ import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/data/emergency_fund_remote.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/monthly_analysis.dart';
 import 'package:zad/features/intelligence/domain/monthly_report.dart';
+import 'package:zad/features/intelligence/presentation/ai_scene.dart';
 import 'package:zad/features/intelligence/presentation/behavior_card.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/intelligence/presentation/export_report_button.dart';
 import 'package:zad/features/intelligence/presentation/spending_charts.dart';
+import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -56,11 +61,11 @@ Future<void> showIntelligenceScreen(BuildContext context) =>
       MaterialPageRoute<void>(builder: (_) => const IntelligenceScreen()),
     );
 
-const List<String> _quickPrompts = <String>[
-  'حلل مصاريفي 📊',
-  'توقع مصاريف الشهر القادم 🔮',
-  'اقترح وجبة للغداء 🍲',
-  'هل وضعي المالي آمن؟ 💰',
+const List<(String, ZadAnimKind)> _quickPrompts = <(String, ZadAnimKind)>[
+  ('حلل مصاريفي', ZadAnimKind.chart),
+  ('توقع مصاريف الشهر القادم', ZadAnimKind.sparkle),
+  ('اقترح وجبة للغداء', ZadAnimKind.apple),
+  ('هل وضعي المالي آمن؟', ZadAnimKind.money),
 ];
 
 const List<Color> _palette = <Color>[
@@ -304,8 +309,8 @@ class _Hero extends ConsumerWidget {
             const SizedBox(height: ZadSpacing.xs),
             Text(
               typing
-                  ? 'زاد يحلل بياناتك الآن 🧠✨'
-                  : 'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية ⚡',
+                  ? 'زاد يحلل بياناتك الآن'
+                  : 'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية',
               textAlign: TextAlign.center,
               style: ZadType.bodySmall.copyWith(
                 fontWeight: FontWeight.w600,
@@ -321,12 +326,13 @@ class _Hero extends ConsumerWidget {
                 separatorBuilder: (_, _) =>
                     const SizedBox(width: ZadSpacing.sm),
                 itemBuilder: (context, i) => ActionChip(
-                  onPressed: () => onPrompt(_quickPrompts[i]),
+                  onPressed: () => onPrompt(_quickPrompts[i].$1),
                   backgroundColor: ZadColors.green800.withValues(alpha: 0.12),
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
+                  avatar: ZadAnimIcon(_quickPrompts[i].$2, size: 18),
                   label: Text(
-                    _quickPrompts[i],
+                    _quickPrompts[i].$1,
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -532,19 +538,7 @@ class _NotEnough extends StatelessWidget {
   Widget build(BuildContext context) => _Card(
     child: Column(
       children: <Widget>[
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ZadColors.green700.withValues(alpha: 0.12),
-          ),
-          child: const Icon(
-            ZadIcons.assistant,
-            size: 30,
-            color: ZadColors.green700,
-          ),
-        ),
+        AiScene(phase: AiPhase.empty, count: count),
         const SizedBox(height: 14),
         Text(
           context.l10n.brainReportWaits,
@@ -612,7 +606,7 @@ class _NotEnough extends StatelessWidget {
             ),
             onPressed: onTalk,
             icon: const Icon(ZadIcons.ask, size: 18),
-            label: const Text('تحدث مع زاد الآن 💬'),
+            label: const Text('تحدث مع زاد الآن'),
           ),
         ),
       ],
@@ -667,7 +661,8 @@ class _ReportState extends ConsumerState<_ReportCard> {
         : DateFormat('MMMM yyyy', 'ar').format(widget.cycleStart!);
     try {
       final client = ref.read(supabaseClientProvider);
-      final response = await client.functions.invoke(
+      final response = await invokeEdge(
+        client,
         'zad-core-intelligence',
         body: <String, dynamic>{
           'action': 'monthly_expense_report',
@@ -694,6 +689,10 @@ class _ReportState extends ConsumerState<_ReportCard> {
         _loading = false;
         _reports++;
       });
+      // A natural break; the pacer and kids mode decide if an ad shows.
+      unawaited(
+        ref.read(interstitialsProvider).atBreak(InterstitialBreak.aiReport),
+      );
     } on Object catch (e) {
       debugPrint('monthly_expense_report failed: $e');
       if (mounted) {
@@ -790,27 +789,9 @@ class _ReportState extends ConsumerState<_ReportCard> {
                 color: ZadColors.surfaceVariant.withValues(alpha: 0.4),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(ZadSpacing.lg),
-                child: Row(
-                  children: <Widget>[
-                    const SizedBox.square(
-                      dimension: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                    const SizedBox(width: ZadSpacing.md),
-                    Expanded(
-                      child: Text(
-                        'جاري تحليل الحركات وتوليد التقرير بالذكاء '
-                        'الاصطناعي...',
-                        style: ZadType.bodySmall.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: ZadColors.green700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+              child: const Padding(
+                padding: EdgeInsets.all(ZadSpacing.lg),
+                child: AiScene(phase: AiPhase.waiting),
               ),
             )
           else if (_failed) ...<Widget>[
@@ -844,6 +825,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
               ),
             )
           else ...<Widget>[
+            const AiScene(phase: AiPhase.result),
             if (report.health.isNotEmpty) ...<Widget>[
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -889,7 +871,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
               child: OutlinedButton.icon(
                 onPressed: () => unawaited(_generate()),
                 icon: const Icon(ZadIcons.retry, size: 16),
-                label: const Text('تحديث التقرير 🔄'),
+                label: const Text('تحديث التقرير'),
               ),
             ),
           ],
@@ -963,9 +945,9 @@ class _StressState extends ConsumerState<_StressTestCard> {
     if (uid == null) return;
     try {
       final row = await client
-          .from('zad_users')
+          .from('zad_user_budget')
           .select('emergency_fund_balance')
-          .eq('id', uid)
+          .eq('user_id', uid)
           .maybeSingle();
       final v = (row?['emergency_fund_balance'] as num?)?.toDouble() ?? 0;
       if (mounted) setState(() => _fund = v);
@@ -1013,10 +995,7 @@ class _StressState extends ConsumerState<_StressTestCard> {
     setState(() => _fund = value);
     final client = ref.read(supabaseClientProvider);
     try {
-      await client
-          .from('zad_users')
-          .update(<String, dynamic>{'emergency_fund_balance': value})
-          .eq('id', client.auth.currentUser?.id ?? '');
+      await writeEmergencyFund(client, value);
     } on Object catch (e) {
       debugPrint('emergency fund write failed: $e');
     }
@@ -1050,7 +1029,8 @@ class _StressState extends ConsumerState<_StressTestCard> {
         : allTotal > 0
         ? (allTotal / 30).clamp(1, double.infinity).toDouble()
         : 1.0;
-    final coverage = (savings / safeDaily).floor().clamp(0, 1 << 30);
+    // 1000 / (250 / 30) is 119.999…: the margin keeps it 120.
+    final coverage = (savings / safeDaily + 1e-9).floor().clamp(0, 1 << 30);
     final gap = (targetDays - coverage).clamp(0, targetDays);
     final suggested = daily > 0 && gap > 0 ? gap * daily / 6 : 0.0;
     final (color, label, status) = coverage < 30
@@ -1241,13 +1221,21 @@ class _DistributionCard extends ConsumerWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(10),
-                child: Text(
-                  '💡 أعلى استهلاك في فئة [${categories.first.key}] بنسبة '
-                  '${(categories.first.value / safeTotal * 100).toInt()}% من '
-                  'إجمالي مصروفاتك',
-                  style: ZadType.bodySmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  children: <Widget>[
+                    const ZadAnimIcon(ZadAnimKind.sparkle, size: 20),
+                    const SizedBox(width: ZadSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'أعلى استهلاك في فئة [${categories.first.key}] بنسبة '
+                        '${categories.first.value * 100 ~/ safeTotal}% '
+                        'من إجمالي مصروفاتك',
+                        style: ZadType.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -67,11 +67,11 @@ void main() {
     test('the thanks says the points and the dinner once', () {
       expect(
         closeDayThanks(already: false, xp: 20, petAte: true),
-        'يومك اتقفل ✅ +20 نقطة لرفيقك، واتعشى 🍽️',
+        'يومك اتقفل +20 نقطة لرفيقك، واتعشى',
       );
       expect(
         closeDayThanks(already: true, xp: 0, petAte: false),
-        'يومك متقفل خلاص ✅',
+        'يومك متقفل خلاص',
       );
     });
   });
@@ -206,13 +206,10 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.text('✅ تمام كده'));
+      await tester.tap(find.text('تمام كده'));
       await tester.pumpAndSettle();
       expect(remote.closes, <DayCloseOutcome>[DayCloseOutcome.allGood]);
-      expect(
-        find.text('يومك اتقفل ✅ +20 نقطة لرفيقك، واتعشى 🍽️'),
-        findsOneWidget,
-      );
+      expect(find.text('يومك اتقفل +20 نقطة لرفيقك، واتعشى'), findsOneWidget);
       expect(find.text('اقفل يومك'), findsNothing);
     });
 

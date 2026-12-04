@@ -14,6 +14,11 @@
 /// nothing streamed (a tool turn, a fast reply) the server sends the reply as
 /// chunks, as it always did. A `done` frame with `ok: false` is a failed turn.
 ///
+/// A tool-hinted turn first says `{status: "checking"}` (the reply is held
+/// until it is known to be final text), and a retry that replaces
+/// streamed text sends `{reset: true}` (`stream_reset`): [AgentReset] tells
+/// the bubble to clear.
+///
 /// The server may still answer plain JSON (an older deploy), so both content
 /// types are accepted.
 library;
@@ -24,6 +29,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
@@ -45,6 +51,20 @@ class AgentChunk extends AgentEvent {
   final String text;
 }
 
+/// The server is holding the first reply until it knows it is final text and
+/// not a tool call (`{status: "checking"}`). The bubble says «جاري التحقق…».
+class AgentChecking extends AgentEvent {
+  /// Creates the event.
+  const new();
+}
+
+/// `stream_reset` (`{reset: true}`): a retry is replacing the reply, so the
+/// text streamed so far into the bubble is void. What follows is the new reply.
+class AgentReset extends AgentEvent {
+  /// Creates the event.
+  const new();
+}
+
 /// The turn, finished.
 class AgentDone extends AgentEvent {
   /// Creates a completion.
@@ -61,10 +81,18 @@ abstract interface class AgentRemote {
   /// Emits [AgentChunk]s as text arrives and exactly one [AgentDone] at the
   /// end. Errors on the stream are transport failures; a turn that simply had
   /// nothing to say arrives as an [AgentDone] carrying an empty [AgentTurn].
+  ///
+  /// [requestId] names the customer's message. The same one sent again (a
+  /// retry) is not charged again (`zad_charge_once`).
+  ///
+  /// [confirmWrites] marks a retry: the first try may have written already, so
+  /// the server proposes instead of writing.
   Stream<AgentEvent> turn({
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode,
+    String? requestId,
+    bool confirmWrites,
   });
 
   /// Says yes to a proposal.
@@ -76,6 +104,12 @@ abstract interface class AgentRemote {
     required String tool,
     required Map<String, dynamic> input,
   });
+
+  /// Takes back a write the server already made (`zad_agent_undo`).
+  ///
+  /// True only when the row is back: either this call undid it, or it was
+  /// already undone.
+  Future<bool> undo(String actionId);
 }
 
 /// The real agent.
@@ -105,6 +139,8 @@ class SupabaseAgentRemote implements AgentRemote {
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode = false,
+    String? requestId,
+    bool confirmWrites = false,
   }) async* {
     final client = _clientFactory?.call() ?? http.Client();
 
@@ -126,6 +162,8 @@ class SupabaseAgentRemote implements AgentRemote {
               'action': 'agent_turn_stream',
               'message': message,
               'voice_mode': voiceMode,
+              'request_id': ?requestId,
+              if (confirmWrites) 'confirm_writes': true,
               'history': <Map<String, String>>[
                 for (final entry in history.take(historyLimit))
                   <String, String>{'role': entry.role, 'text': entry.text},
@@ -166,6 +204,13 @@ class SupabaseAgentRemote implements AgentRemote {
         if (frame['t'] case final String piece) {
           buffer.write(piece);
           yield AgentChunk(piece);
+        } else if (frame['status'] == 'checking') {
+          yield const AgentChecking();
+        } else if (frame['reset'] == true) {
+          // stream_reset: the fallback reply (no `done.reply`) must not
+          // include the voided text either.
+          buffer.clear();
+          yield const AgentReset();
         } else if (frame['done'] == true) {
           sawDone = true;
           if (frame['ok'] == false) {
@@ -206,7 +251,8 @@ class SupabaseAgentRemote implements AgentRemote {
     required String tool,
     required Map<String, dynamic> input,
   }) async {
-    final response = await _client.functions.invoke(
+    final response = await invokeEdge(
+      _client,
       function,
       body: <String, dynamic>{
         'action': 'agent_confirm',
@@ -229,6 +275,16 @@ class SupabaseAgentRemote implements AgentRemote {
       summary: (data['summary'] as String?) ?? '',
       ok: data['ok'] as bool? ?? false,
     );
+  }
+
+  @override
+  Future<bool> undo(String actionId) async {
+    final result = await _client.rpc<dynamic>(
+      'zad_agent_undo',
+      params: <String, dynamic>{'p_action_id': actionId},
+    );
+    return result is Map &&
+        (result['ok'] == true || result['error'] == 'already_undone');
   }
 
   /// The session's token, or the publishable key before anybody signs in.

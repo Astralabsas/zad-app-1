@@ -131,6 +131,7 @@ void main() {
       double? spendable = 4820.5,
       double spent = 3179.5,
       double committed = 0,
+      double? balance,
       bool isStale = false,
       VoidCallback? onQuickExpense,
       VoidCallback? onEditBalance,
@@ -144,6 +145,7 @@ void main() {
               spent: spent,
               openingBalance: 8000,
               committed: committed,
+              balance: balance,
               currency: 'ج.م',
               period: period(cycleStartDay: cycleStartDay),
               now: now,
@@ -169,6 +171,22 @@ void main() {
       final semantics = tester.getSemantics(find.byType(ZadBalanceCard).first);
       expect(semantics.label, contains('باقي 6 يوم'));
       expect(find.text('المتاح في دورة الراتب'), findsOneWidget);
+    });
+
+    testWidgets('the big number is the balance, the free part is under it', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        cycleStartDay: 25,
+        balance: 5130,
+        spendable: 840,
+        committed: 4290,
+      );
+      expect(find.text('5,130'), findsOneWidget);
+      expect(find.text('رصيدك الحالي'), findsOneWidget);
+      expect(find.text('المتاح للصرف الحر 840 ج.م'), findsOneWidget);
+      expect(find.text('محجوز 4,290 ج.م'), findsOneWidget);
     });
 
     testWidgets('the commitment ring glows on pace and turns once ahead', (

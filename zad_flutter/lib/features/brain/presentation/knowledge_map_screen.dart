@@ -30,6 +30,7 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
@@ -51,6 +52,11 @@ const Color _banking = Color(0xFF3B82F6);
 
 String _money(double v, String? currency) =>
     '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+
+/// What the map draws: its areas and the family under them, and nothing while
+/// it shows its empty state.
+int drawnNodeCount(KnowledgeMap map, int members) =>
+    map.isBlank ? 0 : map.domains.length + members;
 
 /// Opens the map.
 Future<void> showKnowledgeMap(BuildContext context) => Navigator.of(context)
@@ -88,7 +94,10 @@ class KnowledgeMapScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nodes = ref.watch(knowledgeMapControllerProvider).map.nodeCount;
+    final nodes = drawnNodeCount(
+      ref.watch(knowledgeMapControllerProvider).map,
+      ref.watch(brainMemberNodesProvider).length,
+    );
     return Scaffold(
       backgroundColor: ZadWorldColors.darkBottom,
       body: DecoratedBox(
@@ -221,11 +230,11 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final view = ref.watch(knowledgeMapControllerProvider);
+    final members = ref.watch(brainMemberNodesProvider);
     final map = view.map;
     final selected = _selected == null ? null : map.domain(_selected!);
     final inputs = map.inputs;
-    final nothingYet =
-        (inputs.limit ?? 0) <= 0 && map.domains.every((d) => d.count == 0);
+    final nothingYet = map.isBlank;
 
     return PopScope(
       canPop: _selected == null,
@@ -312,6 +321,9 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                         lit: _lit(map),
                         label: mapDomainLabel,
                         onSelect: (k) => setState(() => _selected = k),
+                        members: members,
+                        onSelectMember: (_) =>
+                            unawaited(ZadScreens.showFamilyScreen(context)),
                       ),
                       MapDomain(key: MapDomainKey.budget) => _BudgetPanel(
                         key: const ValueKey<String>('budget'),
@@ -348,11 +360,14 @@ class BrainStatsCard extends ConsumerWidget {
     final map = ref.watch(knowledgeMapControllerProvider).map;
     final inputs = map.inputs;
     final limit = inputs.limit ?? 0;
-    final ratio = limit > 0
+    // The index is the share of the ceiling not committed. No ceiling, or
+    // nothing committed, is nothing to measure: blank, not «100% stable».
+    final measured = limit > 0 && inputs.committed > 0;
+    final ratio = measured
         ? ((limit - inputs.committed) / limit).clamp(0.1, 1.0)
-        : 0.85;
-    final stability = (ratio * 100).toInt().clamp(10, 100);
-    final stable = stability >= 75;
+        : 0.0;
+    final stability = (ratio * 100).toInt();
+    final stable = !measured || stability >= 75;
     final tone = stable ? _emerald : _amber;
     final solid = map.edges.where((e) => e.solid).length;
     return DecoratedBox(
@@ -374,7 +389,7 @@ class BrainStatsCard extends ConsumerWidget {
                     painter: _GaugePainter(stability / 100, tone),
                     child: Center(
                       child: Text(
-                        '$stability%',
+                        measured ? '$stability%' : '—',
                         style: ZadType.labelSmall.copyWith(
                           color: _text,
                           fontWeight: FontWeight.w800,
@@ -393,7 +408,11 @@ class BrainStatsCard extends ConsumerWidget {
                         style: ZadType.labelSmall.copyWith(color: _textDim),
                       ),
                       Text(
-                        stable ? l.brainTelemetryStable : l.brainTelemetryAlert,
+                        !measured
+                            ? '—'
+                            : stable
+                            ? l.brainTelemetryStable
+                            : l.brainTelemetryAlert,
                         style: ZadType.titleSmall.copyWith(
                           color: tone,
                           fontWeight: FontWeight.w800,
@@ -421,11 +440,15 @@ class BrainStatsCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              l.brainTelemetryLinks(solid, map.edges.length),
-              style: ZadType.labelSmall.copyWith(color: _textDim),
-            ),
+            // «0/0» beside a drawn map reads as broken: say it only when
+            // there is a link to count.
+            if (map.edges.isNotEmpty) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                l.brainTelemetryLinks(solid, map.edges.length),
+                style: ZadType.labelSmall.copyWith(color: _textDim),
+              ),
+            ],
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,

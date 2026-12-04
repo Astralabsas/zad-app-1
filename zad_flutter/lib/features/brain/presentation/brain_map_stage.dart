@@ -25,6 +25,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_map_style.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
@@ -33,10 +34,17 @@ import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/domain/orb_occasion.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/presentation/roster_avatar.dart';
 
 /// The Key of the node for [key], for tests.
 Key brainNodeKey(MapDomainKey key) =>
     ValueKey<String>('brain-node-${key.name}');
+
+/// The Key of the family member node for [id], for tests.
+Key brainMemberKey(String id) => ValueKey<String>('brain-member-$id');
+
+/// Height of the band under the map that holds the family's nodes.
+const double kBrainMemberBand = 88;
 
 /// A node, placed.
 class _Placed {
@@ -83,6 +91,8 @@ class BrainMapStage extends ConsumerStatefulWidget {
     required this.onSelect,
     required this.label,
     this.lit,
+    this.members = const <BrainMemberNode>[],
+    this.onSelectMember,
     super.key,
   });
 
@@ -97,6 +107,13 @@ class BrainMapStage extends ConsumerStatefulWidget {
 
   /// Areas shown bright; null means all.
   final Set<MapDomainKey>? lit;
+
+  /// The family, as nodes in a band under the areas, each linked to the
+  /// companion. Empty: no band.
+  final List<BrainMemberNode> members;
+
+  /// A family node was tapped.
+  final ValueChanged<BrainMemberNode>? onSelectMember;
 
   @override
   ConsumerState<BrainMapStage> createState() => _BrainMapStageState();
@@ -156,6 +173,24 @@ class _BrainMapStageState extends ConsumerState<BrainMapStage>
     super.dispose();
   }
 
+  double get _band => widget.members.isEmpty ? 0 : kBrainMemberBand;
+
+  /// The part of [size] the areas use; the family band is under it.
+  Size _mapSize(Size size) => Size(size.width, size.height - _band);
+
+  /// Where the companion sits.
+  Offset _core(Size size) => _mapSize(size).center(Offset.zero);
+
+  /// Where member [i] of [n] sits in the band.
+  Offset _memberPos(Size size, int i, int n) => Offset(
+    size.width * (i + 1) / (n + 1),
+    size.height - _band + 30 + (_still ? 0 : math.sin(_t * 0.9 + i * 1.9) * 2),
+  );
+
+  /// How big a member's disc is: 20, less when many share the width.
+  double _memberRadius(Size size, int n) =>
+      math.min(20, size.width / (n + 1) / 2 - 3);
+
   /// Everything back where it belongs, at once.
   void _rest() {
     _off.clear();
@@ -210,9 +245,10 @@ class _BrainMapStageState extends ConsumerState<BrainMapStage>
   List<_Placed> _place(Size size) {
     final ds = widget.map.domains;
     final n = ds.length;
-    final c = size.center(Offset.zero);
-    final rx = size.width * 0.36;
-    final ry = size.height * 0.32;
+    final ms = _mapSize(size);
+    final c = ms.center(Offset.zero);
+    final rx = ms.width * 0.36;
+    final ry = ms.height * 0.32;
     final lit = widget.lit;
     return <_Placed>[
       for (var i = 0; i < n; i++)
@@ -361,6 +397,7 @@ class _BrainMapStageState extends ConsumerState<BrainMapStage>
                           state: this,
                           map: widget.map,
                           lit: widget.lit,
+                          members: widget.members,
                           repaint: _frame,
                         ),
                       ),
@@ -383,13 +420,15 @@ class _BrainMapStageState extends ConsumerState<BrainMapStage>
 
   Widget _overlay(Size size, CompanionLook look) {
     final placed = _place(size);
-    final c = size.center(Offset.zero);
+    final c = _core(size);
     final bob = _still ? 0.0 : math.sin(_t * 1.1) * 3;
     const orb = 96.0;
     return Stack(
       clipBehavior: Clip.none,
       children: <Widget>[
         for (final p in placed) _node(p),
+        for (var i = 0; i < widget.members.length; i++)
+          _member(widget.members[i], size, i),
         Positioned(
           left: c.dx - orb / 2 + _pan.dx * 0.5,
           top: c.dy - orb / 2 + _pan.dy * 0.5 + bob,
@@ -407,6 +446,71 @@ class _BrainMapStageState extends ConsumerState<BrainMapStage>
           ),
         ),
       ],
+    );
+  }
+
+  Widget _member(BrainMemberNode m, Size size, int i) {
+    final n = widget.members.length;
+    final pos = _memberPos(size, i, n);
+    final r = _memberRadius(size, n);
+    final width = math.max(r * 2 + 8, size.width / (n + 1));
+    final color = m.online ? kMapEmerald : kMapCyan;
+    return Positioned(
+      key: brainMemberKey(m.id),
+      left: pos.dx - width / 2,
+      top: pos.dy - math.max(r, 22),
+      width: width,
+      child: Semantics(
+        button: true,
+        label: m.name,
+        onTap: () => widget.onSelectMember?.call(m),
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              unawaited(HapticFeedback.selectionClick());
+              widget.onSelectMember?.call(m);
+            },
+            child: SizedBox(
+              // A 44 high target at least, whatever the disc shrinks to.
+              height: 44 + 20,
+              child: Column(
+                children: <Widget>[
+                  SizedBox(
+                    height: math.max(r * 2, 44),
+                    child: Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ZadPalette.sciFiNodeBg,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: color, width: 2),
+                        ),
+                        child: SizedBox.square(
+                          dimension: r * 2,
+                          child: Center(
+                            child: RepaintBoundary(
+                              child: RosterAvatar(
+                                member: m.face,
+                                size: math.max(r * 2 - 4, 0),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text(
+                    m.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ZadType.labelSmall.copyWith(color: color),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -517,19 +621,22 @@ class _StagePainter extends CustomPainter {
     required this.state,
     required this.map,
     required this.lit,
+    required this.members,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
   final _BrainMapStageState state;
   final KnowledgeMap map;
   final Set<MapDomainKey>? lit;
+  final List<BrainMemberNode> members;
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = state;
     final t = s._t;
     final still = s._still;
-    final c = size.center(Offset.zero);
+    final c = s._core(size);
+    final ms = s._mapSize(size);
     final placed = s._place(size);
     final byKey = <MapDomainKey, _Placed>{for (final p in placed) p.key: p};
 
@@ -564,8 +671,8 @@ class _StagePainter extends CustomPainter {
       canvas.drawOval(
         Rect.fromCenter(
           center: c,
-          width: size.width * 0.72 * f * s._zoom,
-          height: size.height * 0.64 * f * s._zoom,
+          width: ms.width * 0.72 * f * s._zoom,
+          height: ms.height * 0.64 * f * s._zoom,
         ),
         orbit,
       );
@@ -584,6 +691,37 @@ class _StagePainter extends CustomPainter {
           ])
           ..strokeWidth = 1.4,
       );
+    }
+
+    // Core → family filaments and their glow: the people Zad knows.
+    for (var i = 0; i < members.length; i++) {
+      final m = members[i];
+      final pos = s._memberPos(size, i, members.length);
+      final color = m.online ? kMapEmerald : kMapCyan;
+      canvas
+        ..drawLine(
+          c + s._pan * 0.5,
+          pos,
+          Paint()
+            ..shader = ui.Gradient.linear(c + s._pan * 0.5, pos, <Color>[
+              color.withValues(alpha: 0.02),
+              color.withValues(alpha: 0.4),
+            ])
+            ..strokeWidth = 1.4,
+        )
+        ..drawCircle(
+          pos,
+          s._memberRadius(size, members.length) * 2,
+          Paint()
+            ..shader = ui.Gradient.radial(
+              pos,
+              s._memberRadius(size, members.length) * 2,
+              <Color>[
+                color.withValues(alpha: 0.28),
+                color.withValues(alpha: 0),
+              ],
+            ),
+        );
     }
 
     // The real relations.
@@ -778,5 +916,8 @@ class _StagePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StagePainter old) =>
-      old.map != map || old.lit != lit || old.state != state;
+      old.map != map ||
+      old.lit != lit ||
+      old.members != members ||
+      old.state != state;
 }

@@ -6,6 +6,7 @@
 // ٣. مفيش رابط مضمون ⇒ الرسالة زي ما هي، نص بس.
 
 import { marketFor } from "../_shared/amazonMarket.ts";
+import { commissionAmazonUrl, commissionUrl, isAmazonUrl, sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 import { dropLink, videosForChat } from "./videoLinks.ts";
 
 /**
@@ -20,7 +21,6 @@ export function amazonTag(country: string, env: (k: string) => string | undefine
   return marketFor(country, (k) => env(k)?.trim() || (k === `AMAZON_ASSOCIATE_TAG_${country}` ? legacy : undefined)).tag;
 }
 
-const AMAZON_HOST: Record<string, string> = { EG: "www.amazon.eg", SA: "www.amazon.sa" };
 const AMAZON_STORE = /amazon|أمازون|امازون/i;
 
 /** رقم المنتج في أمازون من رابطه، أو null. */
@@ -55,11 +55,12 @@ export function candidateLink(
   const q = encodeURIComponent(item);
   if (AMAZON_STORE.test(deal.store) || asinOf(deal.product_url)) {
     const tag = amazonTag(country, env);
-    const host = AMAZON_HOST[country];
+    const host = country === "EG" || country === "SA" ? marketFor(country, () => undefined).domain : null;
     if (!tag || !host) return null;
     const asin = asinOf(deal.product_url);
-    const t = encodeURIComponent(tag);
-    return { kind: "amazon", url: asin ? `https://${host}/dp/${asin}?tag=${t}` : `https://${host}/s?k=${q}&tag=${t}` };
+    // الرابط بيتبني من الباب الوحيد (commissionLinks.ts): التاج بتاعنا بيتحط هناك مش هنا.
+    const url = commissionAmazonUrl(asin ? `https://${host}/dp/${asin}` : `https://${host}/s?k=${q}`, { country, env });
+    return url ? { kind: "amazon", url } : null;
   }
   const search = STORE_SEARCH.find((s) => s.country === country && s.store.test(deal.store));
   return search ? { kind: "store_search", url: search.url(q) } : null;
@@ -91,7 +92,14 @@ export async function withDealLink<T extends { item: string; store: string; prod
   deps: { fetcher?: typeof fetch; env?: (k: string) => string | undefined } = {},
 ): Promise<T | null> {
   if (!deal) return deal;
-  if (typeof deal.source?.url === "string" && /^https:\/\/\S{4,500}$/.test(deal.source.url)) return deal;
+  const own = deal.source?.url;
+  if (deal.source && typeof own === "string" && /^https:\/\/\S{4,500}$/.test(own)) {
+    // لينك المصدر بيعدّي على العمولة: أمازون بتاجنا، وSHEIN من غير لينك أفلييت مايتبعتش (commissionLinks.ts).
+    const safe = commissionUrl(own, { country, env: deps.env, term: deal.item });
+    if (safe === own) return deal;
+    if (safe) return { ...deal, source: { ...deal.source, url: safe } };
+    deal = { ...deal, source: { ...deal.source, url: null } };
+  }
   const link = candidateLink(deal, country, deps.env);
   if (!link || !(await answers200(link.url, deps.fetcher))) return deal;
   return { ...deal, source: { kind: link.kind, url: link.url, until: deal.source?.until ?? null } };
@@ -103,9 +111,8 @@ export async function withDealLink<T extends { item: string; store: string; prod
 // (تطبيق أمازون بيلقطه)، ورابط أمازون مصر/السعودية بياخد التاج، وبيتبعت بس لو ردّ 200 — وإلا النص لوحده.
 
 const MD_LINK = /\[([^\]\n]{1,80})\]\((https?:\/\/[^\s)]+)\)/g;
+const HTTPS_URL = /https:\/\/[^\s)\]»"'<>]+/g;
 // المسار اختياري: «https://www.amazon.eg» لوحده اتبعت من غير تاج (بلاغ المالك ١٠/١١، بعد #٤٥٧).
-const AMAZON_URL = /https?:\/\/(?:www\.)?amazon\.(eg|sa)(?:\/[^\s)\]»"'<>]*)?/gi;
-
 /** رابط أمازون بالتاج بتاعنا (بدل أي تاج تاني)، أو null لو مش أمازون مصر/السعودية. */
 export function withAmazonTag(raw: string, env?: (k: string) => string | undefined): string | null {
   let url: URL;
@@ -122,21 +129,29 @@ export function withAmazonTag(raw: string, env?: (k: string) => string | undefin
   return url.toString();
 }
 
-/** الرد زي ما هيتبعت: روابط Markdown نضيفة، وروابط أمازون بالتاج ومفحوصة. */
+/**
+ * الرد زي ما هيتبعت: روابط Markdown نضيفة، أمازون بعمولتنا (تاجنا أو بحث في متجر سوق العميل) ومفحوصة، وSHEIN
+ * اللي جه من قاعدة البيانات في اللفة دي بس (commissionLinks.ts).
+ */
 export async function linksForChat(
   reply: string,
-  deps: { fetcher?: typeof fetch; env?: (k: string) => string | undefined; isKnownLink?: (url: string) => Promise<boolean> } = {},
+  deps: {
+    fetcher?: typeof fetch;
+    env?: (k: string) => string | undefined;
+    isKnownLink?: (url: string) => Promise<boolean>;
+    country?: string | null;
+    allowedShein?: Iterable<string>;
+  } = {},
 ): Promise<string> {
   let text = reply.replace(MD_LINK, (_m, label: string, url: string) => `${label.trim()}: ${url}`);
   // فيديوهات يوتيوب وتيك توك مفحوصة قبل ما تتبعت (videoLinks.ts، بلاغ المالك ١٠/١١).
   text = await videosForChat(text, { fetcher: deps.fetcher, env: deps.env, isKnownLink: deps.isKnownLink });
-  const found = [...new Set((text.match(AMAZON_URL) ?? []).map((u) => u.replace(/[.,،؛!؟?]+$/u, "")))];
-  for (const original of found) {
-    const tagged = withAmazonTag(original, deps.env);
-    const ok = tagged !== null && await answers200(tagged, deps.fetcher);
-    text = ok
-      ? text.split(original).join(tagged!)
-      : dropLink(text, original);
+  text = sanitizeCommerceText(text, { country: deps.country, env: deps.env, allowedShein: deps.allowedShein });
+  const found = [...new Set((text.match(HTTPS_URL) ?? []).map((u) => u.replace(/[.,،؛!؟?:*]+$/u, "")))]
+    .filter((u) => isAmazonUrl(u));
+  // الأطول الأول، عشان لينك قصير مايتشالش من جوه لينك أطول.
+  for (const url of found.sort((a, b) => b.length - a.length)) {
+    if (!(await answers200(url, deps.fetcher))) text = dropLink(text, url);
   }
   return text.trimEnd();
 }

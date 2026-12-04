@@ -21,14 +21,19 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/companion/application/fourth_wall.dart';
+import 'package:zad/shared/crowd/application/crowd_sharing_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/seasons/season_controller.dart';
+import 'package:zad/shared/seasons/season_theme.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -142,6 +147,63 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       SwitchListTile(
+                        key: const ValueKey<String>('fourth-wall'),
+                        secondary: _tile(ZadIconArt.sprout, color),
+                        title: Text(l.settingsFourthWallTitle),
+                        subtitle: Text(l.settingsFourthWallBody),
+                        value: ref.watch(fourthWallEnabledProvider),
+                        onChanged: (on) => ref
+                            .read(fourthWallEnabledProvider.notifier)
+                            .set(enabled: on),
+                      ),
+                      SwitchListTile(
+                        key: const ValueKey<String>('season-look'),
+                        secondary: _tile(ZadIconArt.sprout, color),
+                        title: Text(l.settingsSeasonTitle),
+                        subtitle: Text(l.settingsSeasonBody),
+                        value: ref.watch(
+                          seasonPrefsProvider.select((p) => p.enabled),
+                        ),
+                        onChanged: (on) => ref
+                            .read(seasonPrefsProvider.notifier)
+                            .setEnabled(enabled: on),
+                      ),
+                      if (ref.watch(
+                        seasonPrefsProvider.select((p) => p.enabled),
+                      ))
+                        for (final s in ZadSeason.yearEnd)
+                          CheckboxListTile(
+                            key: ValueKey<String>('season-${s.name}'),
+                            title: Text(
+                              s == ZadSeason.christmas
+                                  ? l.settingsSeasonChristmas
+                                  : l.settingsSeasonNewYear,
+                            ),
+                            value: ref.watch(
+                              seasonPrefsProvider.select(
+                                (p) => p.chosen.contains(s),
+                              ),
+                            ),
+                            onChanged: (on) => ref
+                                .read(seasonPrefsProvider.notifier)
+                                .setChosen(s, on: on ?? false),
+                          ),
+                      if (ref.watch(
+                        seasonPrefsProvider.select((p) => p.enabled),
+                      ))
+                        CheckboxListTile(
+                          key: const ValueKey<String>('season-country'),
+                          title: Text(l.settingsSeasonCountry),
+                          value: ref.watch(
+                            seasonPrefsProvider.select(
+                              (p) => p.countryOccasions,
+                            ),
+                          ),
+                          onChanged: (on) => ref
+                              .read(seasonPrefsProvider.notifier)
+                              .setCountryOccasions(on: on ?? false),
+                        ),
+                      SwitchListTile(
                         key: const ValueKey<String>('food-pattern'),
                         secondary: _tile(ZadIconArt.pot, color),
                         title: Text(l.settingsFoodPatternTitle),
@@ -217,6 +279,29 @@ class SettingsScreen extends ConsumerWidget {
                   ZadWorldGroup(
                     title: l.settingsGroupPrivacy,
                     children: <Widget>[
+                      SwitchListTile(
+                        key: const ValueKey<String>('crowd-sharing'),
+                        secondary: _tile(ZadIconArt.shield, color),
+                        title: Text(l.crowdSharingTitle),
+                        subtitle: Text(l.crowdSharingBody),
+                        // The server's value, and nothing until it has
+                        // answered: a switch that shows "off" before the
+                        // truth is known would be a lie in the other direction.
+                        value: ref.watch(
+                          crowdSharingControllerProvider.select(
+                            (s) => s.sharing ?? false,
+                          ),
+                        ),
+                        onChanged:
+                            ref.watch(
+                              crowdSharingControllerProvider.select(
+                                (s) => s.sharing == null || s.saving,
+                              ),
+                            )
+                            ? null
+                            : (on) =>
+                                  unawaited(_setCrowdSharing(context, ref, on)),
+                      ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.noads,
                         color: color,
@@ -260,6 +345,21 @@ class SettingsScreen extends ConsumerWidget {
     }
   }
 
+  /// Stores the crowd-sharing choice. When the server did not keep it, the
+  /// switch stays where the server left it and the customer is told why.
+  static Future<void> _setCrowdSharing(
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.crowdSharingSaveFailed;
+    final kept = await ref
+        .read(crowdSharingControllerProvider.notifier)
+        .setSharing(on: on);
+    if (!kept) messenger?.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
   /// What the cycle currently does, in words rather than a bare number.
   ///
   /// Null is a working state, not a blank: both clients fall back to the
@@ -284,7 +384,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// اللغة (ZAD_PLAN ٦.١): زي الموبايل، عربي، أو English — on this phone.
+/// اللغة (ZAD_PLAN ٦.١): the phone's, or one picked by name.
 class _LanguageRows extends ConsumerWidget {
   const new();
 
@@ -292,7 +392,11 @@ class _LanguageRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final choice = ref.watch(appLanguageProvider);
-    final english = ref.watch(appLocaleProvider).languageCode == 'en';
+    final incomplete = switch (ref.watch(appLocaleProvider).languageCode) {
+      'en' => l10n.languageEnglishPreview,
+      'tr' => l10n.languageTurkishPreview,
+      _ => null,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -300,32 +404,29 @@ class _LanguageRows extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
           child: Text(l10n.settingsLanguageSection, style: ZadType.titleSmall),
         ),
-        SegmentedButton<AppLanguage>(
+        // Chips, not segments: four names do not fit one row on a phone.
+        Wrap(
           key: const ValueKey<String>('app-language'),
-          showSelectedIcon: false,
-          segments: <ButtonSegment<AppLanguage>>[
-            ButtonSegment<AppLanguage>(
-              value: AppLanguage.system,
-              label: Text(l10n.languageSystem),
-            ),
-            ButtonSegment<AppLanguage>(
-              value: AppLanguage.arabic,
-              label: Text(l10n.languageArabic),
-            ),
-            ButtonSegment<AppLanguage>(
-              value: AppLanguage.english,
-              label: Text(l10n.languageEnglish),
-            ),
+          spacing: ZadSpacing.sm,
+          children: <Widget>[
+            for (final MapEntry(:key, :value) in <AppLanguage, String>{
+              AppLanguage.system: l10n.languageSystem,
+              ...languageNames(l10n),
+            }.entries)
+              ChoiceChip(
+                label: Text(value),
+                selected: choice == key,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) =>
+                    ref.read(appLanguageProvider.notifier).choose(key),
+              ),
           ],
-          selected: <AppLanguage>{choice},
-          onSelectionChanged: (s) =>
-              ref.read(appLanguageProvider.notifier).choose(s.single),
         ),
-        if (english && !kEnglishFollowsPhone)
+        if (incomplete != null && !kEnglishFollowsPhone)
           Padding(
             padding: const EdgeInsets.only(top: ZadSpacing.sm),
             child: Text(
-              l10n.languageEnglishPreview,
+              incomplete,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
           ),

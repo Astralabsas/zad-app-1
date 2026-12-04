@@ -156,15 +156,17 @@ abstract final class ZadScreens {
   static late OpenScreen showDocumentsScreen;
 
   // ── nearby
-  /// Shops near the customer.
-  static late OpenScreen showNearbyDealsScreen;
+  /// «أماكني وعروضي» on the shops near the customer.
+  static late OpenScreen showNearbyStores;
 
   // ── offers
-  /// «عروضي»: coupons, notification offers and nearby deals.
+  /// «أماكني وعروضي» on the offers: coupons, notification offers and the
+  /// deals Zad found.
   static late OpenScreen showOffersScreen;
 
   // ── places
-  /// «أماكني»: place reminders, outings and the habits learned from them.
+  /// «أماكني وعروضي» on «أماكني»: place reminders, outings and the habits
+  /// learned from them.
   static late OpenScreen showMyPlaces;
 
   // ── notifications

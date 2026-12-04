@@ -19,6 +19,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
 import { decideOpsAlert, type CronJobRow } from "../_shared/opsAlert.ts";
+import { type CoverageReport, decideForecastReport } from "../_shared/forecastReport.ts";
 import { recentOutbound } from "../_shared/outbound.ts";
 import { type ForecastInput, lastAskedDaysAgo, weeklyGateClosed, weeklyPick } from "./weeklyCheckin.ts";
 import { proactiveTurn, recordConversation, trimProactive } from "../_shared/conversationLog.ts";
@@ -28,6 +29,9 @@ import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
 import { decideNotificationPush, notificationText, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
+import {
+  type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
+} from "./receiptBankMatch.ts";
 import { alertEmotion, alertSpeechText, geminiKeysFromEnv, pcmToMp3, synthesizeAlertPcm, wantsVoice, speechLimitForMoment } from "./voiceAlert.ts";
 import { detectDialectFromText, voiceCountry } from "../_shared/dialect.ts";
 import { type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
@@ -35,29 +39,34 @@ import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallb
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
 import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion, type ZadVoiceGender, zadVoiceGender } from "../_shared/zadVoice.ts";
 import { voiceReplyEmotion } from "./voiceReply.ts";
+import { agentTurnPayload } from "./turnPayload.ts";
 import {
   parsePurchaseCallback, purchaseDoneLine, purchaseFromPending, purchaseKeyboard, purchaseLinesFromPhoto,
   purchasePreview, type PendingPurchase, type PurchaseLine, type PurchaseMode,
 } from "./purchasePhoto.ts";
 import {
-  batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, parseBatchCallback, routedMemberName,
-  splitPhotoMedicines,
+  batchDoneMessage, batchMedicineKeyboard, batchMedicineMessage, captionPerson, parseBatchCallback, parseWhoCallback,
+  routedMemberName, splitPhotoMedicines, whoKeyboard, whoTarget,
 } from "./pharmacyPhoto.ts";
-import { familyMedicineCandidates } from "../_shared/familyMembers.ts";
+import { ambiguousPerson, familyMedicineCandidates, medicineWhoOptions } from "../_shared/familyMembers.ts";
+import { medicinesOfPerson, normalizeForPerson } from "../zad-brain/shared.ts";
 import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
 import { priorDaysMap } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { marketFor } from "../_shared/amazonMarket.ts";
 import { checkInBasis, checkInPriority, checkInScore, openedLeftDays } from "../_shared/consumptionRate.ts";
-import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey } from "../_shared/restockCycle.ts";
-import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
+import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
+import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
+import { cashLeftNote } from "../zad-brain/cashLeft.ts";
+import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
+import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
 import { AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
   InlineKeyboardButton, mainMenuKeyboard, dismissKeyboard,
   proactiveDismissKeyboard, parseProactiveDismissCallback, proactiveDismissReply,
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
-  reasonForCode, parseDismissCallback, appLinkRedirect, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, amazonOpenUrl, amazonAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
+  reasonForCode, parseDismissCallback, appLinkRedirect, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
   formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
   confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, refusedSpendReply,
   transactionProposalKeyboard, parseTransactionProposalCallback,
@@ -68,8 +77,8 @@ import {
   confirmMedicationKeyboard, parseMedicationCallback,
   checkInKeyboard, parseCheckInCallback, parseCheckinTextReply, checkInPromptMessage, checkInBundleMessage, checkInBundleKeyboard, type CheckinWhy, FOOD_PROFILE_QUESTION, foodProfileQuestionDue, deferForRecentOutbound, ignoredCheckinStreak, checkinPlan, CHECKIN_OFF_CALLBACK,
   confirmToolKeyboard, parseToolCallback, pendingConfirmsBlock, planConfirmations,
-  isHumanUpdate, type UpdateEnvelope,
-  doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
+  isAdminUpdate, isHumanUpdate, isPrivateUpdate, type UpdateEnvelope,
+  appointmentCheckKeyboard, parseAppointmentCheckCallback, sosAckKeyboard, parseSosAckCallback, sosAckReply, doseKeyboard, parseDoseCallback, DOSE_MOMENTS, type DoseAction,
   closeDayKeyboard, closeDayReply, parseCloseDayCallback, salaryKeyboard, parseSalaryCallback, salaryReply, nightMessage,
   dealKeyboard, dealPhotoUrl, dealSourceRow, parseDealCallback, dealReply, lifeEventKeyboard, lifeEventReply, parseLifeEventCallback,
   type DigestCard, type DigestCode, digestButtons, digestCaption, digestCodesMessage, digestHeader, digestPhoto,
@@ -77,13 +86,26 @@ import {
   learningKeyboard, parseLearningCallback, learningReply,
   memoryCheckBlock, parseMemoryCheckCallback, memoryCheckReply, type MemoryCheck,
   habitTrialBlock, parseHabitTrialCallback, habitTrialReply, type HabitTrial,
-  parseAmountWrongCallback, parseDoseReply, parseYesNoReply, type TransactionProposalDecision, doseSlots,
+  parseAmountWrongCallback, parseDoseReply, parseYesNoReply, replyIntentHint, parsePaydayCorrectionDay, type TransactionProposalDecision, doseSlots,
+  undoReply,
+  undoRows,
+  commerceSummary,
+  commerceTurn,
 } from "./telegram.ts";
+import { cancelThenPlanCorrection, PENDING_CANCELLED_NOTE, withCancelNote } from "./negatedPayday.ts";
+import { parseUndoCallback } from "../_shared/or/undoPolicy.ts";
 import {
-  clampForTelegram,
+  clampForTelegram, stripEmoji,
   confirmSpendMessage, deriveWebhookSecret, money, receiptWallet,
   isolate, sanitizeName,
 } from "./context.ts";
+import { listBoundChats, resolveChatId } from "./boundChats.ts";
+import { isCustomerChatId } from "../_shared/telegramChat.ts";
+import {
+  closeByAdmin, deliverSupportReply, END_KEYBOARD, endByCustomer, LIVE_TEXT, liveCustomerMessage, openFromTelegram,
+  relaySupportMessage, sendTicketToAdmin,
+} from "./supportReply.ts";
+import { pushToDevice } from "../zad-brain/push.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -137,8 +159,8 @@ function toGrammyKeyboard(rows: InlineKeyboardButton[][]): InlineKeyboard {
     row.forEach((btn, i) => {
       // زر رابط مقابل زر callback. من غير الفرع ده، btn.url بيتجاهَل و
       // kb.text بتتنادى بـcallback_data = undefined فالزر بيطلع ميت.
-      if (btn.url) kb.url(btn.text, btn.url);
-      else kb.text(btn.text, btn.callback_data ?? "");
+      if (btn.url) kb.url(stripEmoji(btn.text), btn.url);
+      else kb.text(stripEmoji(btn.text), btn.callback_data ?? "");
       if (i < row.length - 1) kb.row();
     });
     kb.row();
@@ -153,6 +175,11 @@ async function resolveUserId(sb: SupabaseClient, chatId: number): Promise<string
     .not("bound_at", "is", null)
     .maybeSingle();
   return (data as { user_id: string } | null)?.user_id ?? null;
+}
+
+/** إشعار الجهاز لرسالة دعم، في الخلفية. */
+function supportPush(sb: SupabaseClient): (userId: string, title: string, body: string) => void {
+  return (userId, title, body) => runInBackground(pushToDevice(sb, userId, title, body.slice(0, 200), { route: "support" }));
 }
 
 /** «انت في أنهي بلد؟» — مرة واحدة لحساب من غير بلد (countryAsk.ts). مابيوقفش الرسالة:
@@ -174,19 +201,6 @@ async function maybeAskCountry(sb: SupabaseClient, chatId: number, userId: strin
   } catch (e) {
     console.error("country ask failed:", e);
   }
-}
-
-/** Reverse of resolveUserId — the realtime_push job only knows user_id (from a DB trigger
- * row), never chat_id. Returns null for an unbound user, which the caller treats as a
- * silent no-op (most users won't have Telegram linked at all). */
-async function resolveChatId(sb: SupabaseClient, userId: string): Promise<number | null> {
-  const { data, error } = await sb.from("telegram_bindings")
-    .select("chat_id")
-    .eq("user_id", userId)
-    .not("bound_at", "is", null)
-    .maybeSingle();
-  if (error) throw new Error(`telegram binding lookup failed (${error.code ?? "unknown"})`);
-  return (data as { chat_id: number } | null)?.chat_id ?? null;
 }
 
 /** «اتعلمت إن» اللي اتقال في مهمة [taskId] ولسه مااتجاوبش ⇐ «صح / مش صح». أي فشل = من غير أزرار. */
@@ -298,8 +312,8 @@ async function sendTelegramMessage(chatId: number, text: string, keyboard?: Inli
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
-      text,
-      ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+      text: stripEmoji(text),
+      ...(keyboard ? { reply_markup: { inline_keyboard: keyboard.map((r) => r.map((b) => ({ ...b, text: stripEmoji(b.text) }))) } } : {}),
     }),
   });
   const result = await response.json().catch(() => null) as { ok?: boolean } | null;
@@ -458,6 +472,19 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
 
   const boughtOn = purchaseDaysByItem((seen ?? []) as Array<{ item_name: string; observed_at: string }>);
 
+  // P3.5: حقائق دورة الشرا المؤكدة (said) خلف ZAD_FACT_INFERENCE. مقفول = صفر قراية والسلوك القديم بالظبط.
+  let factCycles = new Map<string, number>();
+  if (factInferenceEnabled()) {
+    try {
+      const { data, error } = await sb.from("zad_member_facts").select("key,value,confidence,source,denied_at,expires_at")
+        .eq("user_id", userId).is("expires_at", null).like("key", "restock_cycle:%").limit(500);
+      if (error) console.error("checkin: facts read failed:", error.message);
+      else factCycles = factCycleMap((data ?? []) as FactCycleRow[]);
+    } catch (e) {
+      console.error("checkin: facts read threw:", (e as Error)?.message ?? e);
+    }
+  }
+
   // الأقرب يخلص الأول (checkInPriority): قبل كده الترتيب كان ترتيب الداتابيز، فسقف الاتنين في اليوم كان
   // بيروح لنفس الحلاوة ومسحوق الغسيل كل ليلة واللبن مابيجيش دوره.
   return ((inv ?? []) as Array<{
@@ -471,10 +498,19 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
       const prior = priorByItem.get(item.item_name);
       const opened = openedLeftDays(item.opened_at, item.opened_life_days);
       const bought = boughtOn.get(restockKey(item.item_name)) ?? (item.created_at ? [item.created_at] : []);
+      // الحقيقة بتحل محل الدورة المبدئية بس (زي restockVerdict.factCycleDays): الدورة النهائية بتتحسب هنا
+      // وتتبعت كـ cycleOverride (checkInPriority مش بتاخد حقائق)؛ من غير حقيقة = نفس القيمة القديمة.
+      const factCycle = factCycles.get(restockKey(item.item_name)) ?? null;
+      const cycleOverride = item.restock_cycle_days == null && factCycle != null
+        ? restockVerdict({
+          name: item.item_name, quantity: item.quantity, category: item.category, restockMode: item.restock_mode,
+          purchaseDays: bought, factCycleDays: factCycle,
+        }).cycleDays
+        : item.restock_cycle_days;
       const priority = checkInPriority(
         {
           name: item.item_name, quantity: item.quantity, category: item.category,
-          restockMode: item.restock_mode, cycleOverride: item.restock_cycle_days,
+          restockMode: item.restock_mode, cycleOverride,
         },
         cons?.avg_daily_qty,
         // صنف اتضاف بإيده من غير شرا متسجل: يوم إضافته هو أول شرا.
@@ -687,7 +723,7 @@ async function answerCheckinsByText(ctx: Context, sb: SupabaseClient, userId: st
         answer_fraction: a.level.fraction,
       })
       .eq("id", prompt.id).eq("status", "pending");
-    lines.push(a.level.fraction === 0 ? `سجلتها خلصت ✅ ${label}` : `تمام ✅ ${label}: ${a.level.label}`);
+    lines.push(a.level.fraction === 0 ? `سجلتها خلصت: ${label}` : `تمام، ${label}: ${a.level.label}`);
   }
   await ctx.reply(lines.join("\n"));
   return true;
@@ -707,12 +743,7 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
     .eq("status", "pending")
     .lt("expires_at", new Date().toISOString());
 
-  const { data: bindings } = await sb.from("telegram_bindings")
-    .select("user_id,chat_id")
-    .not("bound_at", "is", null)
-    .not("chat_id", "is", null);
-
-  const rows = (bindings ?? []) as Array<{ user_id: string; chat_id: number }>;
+  const rows = await listBoundChats(sb);
   let promptsSent = 0;
 
   for (const b of rows) {
@@ -765,12 +796,7 @@ async function runDailyCheckins(sb: SupabaseClient): Promise<{ usersChecked: num
  * reimplementation of the same recurrence rules already in BudgetMath.kt and zad-brain.
  */
 async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersChecked: number; alertsSent: number }> {
-  const { data: bindings } = await sb.from("telegram_bindings")
-    .select("user_id,chat_id")
-    .not("bound_at", "is", null)
-    .not("chat_id", "is", null);
-
-  const rows = (bindings ?? []) as Array<{ user_id: string; chat_id: number }>;
+  const rows = await listBoundChats(sb);
   let alertsSent = 0;
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
@@ -804,7 +830,7 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersCh
       if (daysLeft < 0 || daysLeft > 3) continue;
       const amountText = `${sub.amount}${currency ? " " + currency : ""}`;
       const when = daysLeft === 0 ? "اليوم" : `خلال ${daysLeft} يوم`;
-      const alertText = `🔔 ${isolate(sanitizeName(sub.title))} يتجدد ${when} (${isolate(amountText)})`;
+      const alertText = `${isolate(sanitizeName(sub.title))} يتجدد ${when} (${isolate(amountText)})`;
       await sendTelegramMessage(b.chat_id, alertText);
       await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
       alertsSent++;
@@ -821,7 +847,7 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersCh
       if (daysLeft < 0 || daysLeft > 3) continue;
       const amountText = `${ob.amount}${currency ? " " + currency : ""}`;
       const when = daysLeft === 0 ? "اليوم" : `خلال ${daysLeft} يوم`;
-      const alertText = `🔔 ${isolate(sanitizeName(ob.title))} مستحق ${when} (${isolate(amountText)})`;
+      const alertText = `${isolate(sanitizeName(ob.title))} مستحق ${when} (${isolate(amountText)})`;
       await sendTelegramMessage(b.chat_id, alertText);
       await recordConversation(sb, b.user_id, [{ role: "assistant", text: proactiveTurn("", alertText) }]);
       alertsSent++;
@@ -834,7 +860,7 @@ async function runDailySubscriptionAlerts(sb: SupabaseClient): Promise<{ usersCh
 
 
 /** أداة اتنفذت فعلاً سيرفر-سايد، أو اقتراح مالي مستني تأكيد — نفس شكل رد agent_turn. */
-interface AgentExecuted { tool: string; summary: string }
+interface AgentExecuted { tool: string; summary: string; undo_id?: string }
 interface AgentProposal { tool: string; summary: string; input: Record<string, unknown> }
 interface AgentTurnResult {
   ok: boolean;
@@ -843,6 +869,8 @@ interface AgentTurnResult {
   proposals: AgentProposal[];
   /** العقل رفض اللفة لنفاد رصيد الإعلانات — الرد بياخد زر شحن بدل نص وبس. */
   needs_ad_credit?: boolean;
+  /** لينكات SHEIN اللي العقل جابها من القاعدة في اللفة دي: دي بس تبقى زرار. */
+  shein_links?: string[];
 }
 
 /**
@@ -872,7 +900,7 @@ interface AgentTurnResult {
 function userFacingFailure(reason: string): string {
   const r = reason.toLowerCase();
   if (r.includes("429") || r.includes("quota") || r.includes("exhausted")) {
-    return "عقلي وصل حد الاستخدام دلوقتي — رجّعني تاني بعد شوية وهنفذ الطلب فوراً 🙏";
+    return "عقلي وصل حد الاستخدام دلوقتي — رجّعني تاني بعد شوية وهنفذ الطلب فوراً";
   }
   if (r.includes("503") || r.includes("unavailable") || r.includes("high demand") || r.includes("overload")) {
     return "مفكر بالحاجة دي، بس الخدمة زحمة لحظة — ابعت الطلب تاني وأنا منفذهولك";
@@ -988,7 +1016,15 @@ async function recordChatTurn(
   }
 }
 
-async function agentTurn(userId: string, message: string, history: Array<{ role: "user" | "assistant"; text: string }> = []): Promise<{ result: AgentTurnResult | null; errorReason?: string }> {
+/** F4: `userText` = كلام العميل من غير بلوكاتنا؛ `confirmWrites` = المصدر مش طلب صريح (إشعار، محوّلة، إعادة). */
+type TurnOrigin = { userText?: string; confirmWrites?: boolean; voiceMode?: boolean };
+
+async function agentTurn(
+  userId: string,
+  message: string,
+  history: Array<{ role: "user" | "assistant"; text: string }> = [],
+  origin: TurnOrigin = {},
+): Promise<{ result: AgentTurnResult | null; errorReason?: string }> {
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
       method: "POST",
@@ -1000,7 +1036,11 @@ async function agentTurn(userId: string, message: string, history: Array<{ role:
       // حقيقية 2026-09-06 راح فيها مبلغ ("اخصم 50 جنيه" ← "مصروف" ← العقل سأل عن
       // المبلغ تاني) لأن الرسالة الأولى عمرها ما وصلت. العقل بيدعمها من زمان
       // (handleAgentTurn بيتحقق من الأدوار وبيقص على ٨) — تليجرام بس ماكانش بيبعت.
-      body: JSON.stringify({ action: "agent_turn", user_id: userId, message, source: "telegram", history }),
+      // voice_mode: الرد هيتقال بصوت زاد (فويس نوت وارد) ⇒ نفس تعليمات الصوت والحرارة بتاعة التطبيق.
+      body: JSON.stringify(agentTurnPayload({
+        userId, message, history, userText: origin.userText,
+        confirmWrites: origin.confirmWrites, voiceMode: origin.voiceMode,
+      })),
     });
     if (!res.ok) {
       const bodyText = await res.text().catch(() => "");
@@ -1044,7 +1084,7 @@ async function agentConfirm(userId: string, tool: string, input: Record<string, 
       return { ok: false };
     }
     const data = await res.json() as { ok?: boolean; summary?: string };
-    return { ok: data.ok === true, summary: data.summary };
+    return { ok: data.ok === true, summary: data.summary && commerceSummary(data.summary) };
   } catch (error) {
     console.error("agentConfirm failed:", error);
     return { ok: false };
@@ -1066,7 +1106,7 @@ async function agentExecute(userId: string, tool: string, input: Record<string, 
       return { ok: false };
     }
     const data = await res.json() as { ok?: boolean; summary?: string };
-    return { ok: data.ok === true, summary: data.summary };
+    return { ok: data.ok === true, summary: data.summary && commerceSummary(data.summary) };
   } catch (error) {
     console.error("agentExecute failed:", error);
     return { ok: false };
@@ -1154,6 +1194,13 @@ interface AnalyzeReceiptResult {
 // module still loads and the GET probe can explain the misconfiguration. No request is
 // ever routed to this bot in that state — Deno.serve short-circuits below.
 const bot = new Bot(BOT_CONFIGURED ? BOT_TOKEN : "0:placeholder");
+// بدون إيموجي في أي رد (ctx.reply وغيره): نص الرسالة والكابشن بس.
+bot.api.config.use((prev, method, payload, signal) => {
+  const p = payload as Record<string, unknown>;
+  if (p && typeof p.text === "string") p.text = stripEmoji(p.text);
+  if (p && typeof p.caption === "string") p.caption = stripEmoji(p.caption);
+  return prev(method, payload, signal);
+});
 
 // ── لهجة رسايل البوت الثابتة (botDialect.ts) ─────────────────────────────────
 // كل رسالة طالعة من البوت (ctx.reply وغيره عبر grammY) بتعدّي على localizeBotText بلهجة الشات:
@@ -1190,6 +1237,47 @@ async function chatDialect(chatId: number): Promise<BotDialect> {
   return dialect;
 }
 
+// شات الأدمن: وظايف الأدمن بس (adminRoute). أول middleware عن قصد، فمفيش handler عميل بيشوفه — لا ربط
+// ولا لفة وكيل ولا قراية بيانات حساب.
+bot.use(async (ctx, next) => {
+  const admin = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+  if (admin === null || ctx.chat?.id !== admin) return await next();
+  const route = adminRoute(ctx.update as AdminUpdate, ctx.me.id);
+  if (route.kind === "desk") return await next(); // /support و/extend وsx: تحت، وبيتحققوا بـisAdminChat
+  if (route.kind === "ignore") return;
+  if (route.kind === "flyer") return await handleFlyerPhoto(ctx as Parameters<typeof handleFlyerPhoto>[0]);
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  if (route.kind === "button") await ctx.answerCallbackQuery().catch(() => {});
+  if (!(await isAdminChat(sb, admin))) return;
+  if (route.kind === "button") {
+    await ctx.reply(replyPrompt(route.ticketId), { reply_markup: { force_reply: true } });
+    return;
+  }
+  const said = route.kind === "close"
+    ? await closeByAdmin(sb, route.ticketId)
+    : route.text === null
+    ? SUPPORT_TEXT.replyTextOnly
+    : await deliverSupportReply(
+      sb,
+      { adminChat: admin, messageId: ctx.message!.message_id, ticketId: route.ticketId, text: route.text },
+      sendTelegramMessage,
+      supportPush(sb),
+    );
+  if (said) await ctx.reply(said);
+});
+
+// محادثة حية مع موظف دعم (من تليجرام): رسايل العميل بتروح للأدمن والمساعد ساكت. الأوامر (/end) والأزرار بتعدّي.
+bot.use(async (ctx, next) => {
+  const msg = ctx.message;
+  if (!msg || ctx.chat?.type !== "private" || msg.text?.startsWith("/")) return await next();
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat.id);
+  if (!userId) return await next();
+  const state = await liveCustomerMessage(sb, userId, { text: msg.text, messageId: msg.message_id });
+  if (state === "pass") return await next();
+  if (state !== "relayed") await ctx.reply(LIVE_TEXT[state]);
+});
+
 // كلام العميل نفسه تلميح للهجة (لو واضح) — قبل أي handler.
 bot.use(async (ctx, next) => {
   const chatId = ctx.chat?.id;
@@ -1206,7 +1294,8 @@ bot.use(async (ctx, next) => {
 
 bot.api.config.use(async (prev, method, payload, signal) => {
   const p = payload as { chat_id?: number | string; text?: string };
-  if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number") {
+  const isAdmin = p.chat_id === adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+  if ((method === "sendMessage" || method === "editMessageText") && typeof p.text === "string" && typeof p.chat_id === "number" && !isAdmin) {
     const dialect = await chatDialect(p.chat_id);
     if (dialect !== "EG") (payload as { text: string }).text = localizeBotText(p.text, dialect);
   }
@@ -1238,6 +1327,7 @@ bot.command("start", async (ctx) => {
  * transaction واحدة جوه الداتابيز (20261010120000). من «/start الكود» أو الكود لوحده كرسالة. */
 async function redeemLinkCode(ctx: Context, sb: SupabaseClient, code: string): Promise<void> {
   const chatId = ctx.chat!.id;
+  if (!isCustomerChatId(chatId)) return; // جروب أو شات الأدمن مابيتربطوش
   const { data, error } = await sb.rpc("zad_redeem_telegram_code", { p_code: code, p_chat_id: chatId });
   if (error) console.error("[start] redeem failed:", error.message);
   const status = error ? null : ((data as { status?: BindingStatus } | null)?.status ?? null);
@@ -1251,6 +1341,28 @@ async function redeemLinkCode(ctx: Context, sb: SupabaseClient, code: string): P
     await ctx.reply(bindingReply(status));
   }
 }
+
+/** «كلّم موظف دعم» و«إنهاء» من العميل: /human و/end وأزرار se:. */
+async function liveSupportFromCustomer(ctx: Context, action: "start" | "end"): Promise<void> {
+  const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const userId = await resolveUserId(sb, ctx.chat!.id);
+  if (!userId) {
+    await ctx.reply(LIVE_TEXT.needLink);
+    return;
+  }
+  const said = action === "start" ? await openFromTelegram(sb, userId) : await endByCustomer(sb, userId);
+  await ctx.reply(
+    LIVE_TEXT[said],
+    said === "opened" || said === "already" ? { reply_markup: toGrammyKeyboard(END_KEYBOARD) } : undefined,
+  );
+}
+
+bot.command("human", (ctx) => liveSupportFromCustomer(ctx, "start"));
+bot.command("end", (ctx) => liveSupportFromCustomer(ctx, "end"));
+bot.callbackQuery(/^se:(start|end)$/, async (ctx) => {
+  await ctx.answerCallbackQuery().catch(() => {});
+  await liveSupportFromCustomer(ctx, ctx.callbackQuery.data === "se:start" ? "start" : "end");
+});
 
 bot.command("unlink", async (ctx) => {
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -1310,8 +1422,8 @@ bot.command("extend", async (ctx) => {
   await ctx.reply(`تجديد ${cmd.tier ?? "الباقة الحالية (أو pro)"} ${cmd.days} يوم للحساب ${cmd.userId}؟`, {
     reply_markup: {
       inline_keyboard: [[
-        { text: "✅ جدّد", callback_data: extendCallback(cmd.userId, cmd.days, cmd.tier) },
-        { text: "❌ إلغاء", callback_data: "sx:cancel" },
+        { text: "جدّد", callback_data: extendCallback(cmd.userId, cmd.days, cmd.tier) },
+        { text: "إلغاء", callback_data: "sx:cancel" },
       ]],
     },
   });
@@ -1385,7 +1497,7 @@ bot.command("tahlil", async (ctx) => {
   await ctx.replyWithChatAction("typing");
   // نفس لفة العقل اللي الرسالة النصية بتاخدها — عقل واحد.
   const analysisPrompt = "اعملي تحليل سريع لوضعي المالي وحالة البيت: أهم ٣ ملاحظات، وأهم حاجة أعملها دلوقتي.";
-  const { result: turn, errorReason } = await agentTurn(userId, analysisPrompt);
+  const { result: turn, errorReason } = await agentTurn(userId, analysisPrompt, [], { confirmWrites: true });
   if (turn?.reply.trim()) {
     await ctx.reply(clampForTelegram(turn.reply.trim()));
     return;
@@ -1393,7 +1505,7 @@ bot.command("tahlil", async (ctx) => {
   // من غير عقل احتياطي (تشخيص زاد ١.٢): كان بيرد بتحليل من موديل تاني بشخصية تانية لما العقل يقع.
   if (errorReason) console.error("tahlil: the brain did not answer:", errorReason);
   await ctx.reply(errorReason
-    ? `⚠️ ${userFacingFailure(errorReason)} — ابعت /tahlil تاني كمان شوية.`
+    ? `${userFacingFailure(errorReason)} — ابعت /tahlil تاني كمان شوية.`
     : "معلش، التحليل مش متاح دلوقتي — جرب كمان شوية.");
 });
 
@@ -1425,13 +1537,14 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
   for (const row of (rows ?? []) as Array<{ id: string; user_id: string; user_message: string; attempts: number; created_at: string }>) {
     let msg: { chat_id?: number; text?: string } = {};
     try { msg = JSON.parse(row.user_message ?? "{}"); } catch { /* صف بايظ: بيتشال تحت */ }
-    const chatId = Number(msg.chat_id);
+    // صف قديم من جروب أو شات الأدمن = من غير شات: بيتشال من غير لفة ولا رد.
+    const chatId = isCustomerChatId(msg.chat_id) ? Number(msg.chat_id) : 0;
     const text = String(msg.text ?? "").trim();
     const expired = Date.now() - Date.parse(row.created_at) > RETRY_WINDOW_MS || row.attempts >= RETRY_MAX_ATTEMPTS;
     if (!chatId || !text || expired) {
       await sb.from("zad_brain_queue").delete().eq("id", row.id);
       if (chatId && text) {
-        const giveUp = `معلش، ماقدرتش أرد على «${text.slice(0, 80)}» — ابعتها تاني لو لسه محتاجها 🙏`;
+        const giveUp = `معلش، ماقدرتش أرد على «${text.slice(0, 80)}» — ابعتها تاني لو لسه محتاجها`;
         await sendTelegramMessage(chatId, giveUp);
         await recordChatTurn(sb, row.user_id, "assistant", giveUp);
       }
@@ -1442,15 +1555,15 @@ async function retryFailedTurns(sb: SupabaseClient): Promise<{ answered: number;
     const { data: claimed } = await sb.from("zad_brain_queue")
       .update({ attempts: row.attempts + 1 }).eq("id", row.id).eq("attempts", row.attempts).select("id");
     if (!claimed?.length) continue;
-    const turn = await agentTurnReply(sb, row.user_id, chatId, text, false);
+    // إعادة محاولة: العميل مش مستني الرد، واللفة الأولى يمكن كتبت ⇒ الفلوس بكارت تأكيد.
+    const turn = await agentTurnReply(sb, row.user_id, chatId, text, false, true);
     if (turn.lines.length === 0) {
       waiting++;
       continue;
     }
     const body = clampForTelegram(`بخصوص «${text.slice(0, 60)}»:\n\n${turn.lines.join("\n\n")}`);
-    const keyboard = turn.pendingId ? confirmSpendKeyboard(turn.pendingId)
-      : turn.toolPendingId ? confirmToolKeyboard(turn.toolPendingId) : undefined;
-    await sendTelegramMessage(chatId, body, keyboard);
+    const rows = turnKeyboard(turn);
+    await sendTelegramMessage(chatId, body, rows.length ? rows : undefined);
     for (const f of turn.followUps ?? []) await sendTelegramMessage(chatId, f.text, f.keyboard);
     await sb.from("zad_brain_queue").delete().eq("id", row.id);
     answered++;
@@ -1467,7 +1580,9 @@ async function agentTurnReply(
   chatId: number,
   text: string,
   recordUser = true,
-): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean }> {
+  confirmWrites = false,
+  voiceMode = false,
+): Promise<{ lines: string[]; pendingId?: string; toolPendingId?: string; followUps?: ConfirmFollowUp[]; errorReason?: string; needsAdCredit?: boolean; sheinLinks?: string[]; undo?: InlineKeyboardButton[][] }> {
   // ── ربط الإجابة بالسؤال ──────────────────────────────────────────────────
   // زاد بيبعت أسئلة على تليجرام ("راتبك بيجي يوم ١٦ من كل شهر — أظبط الشهر عندك على
   // كده؟") والرد بييجي كرسالة عادية مالهاش أي علاقة بالسؤال. حصل فعلاً: السؤال كان عن
@@ -1479,6 +1594,7 @@ async function agentTurnReply(
   // طلب جديد تماماً والسؤال لسه معلّق ("سجل ٥٠ قهوة"). السياق بيدّي النموذج القدرة
   // يربط، والتعليمات بتقوله يتجاهل لو مفيش علاقة. الجزم بيغلط، الاختيار لأ.
   let outgoing = text;
+  const intentHint = replyIntentHint(text);
   const { data: openQ } = await sb.from("zad_insights")
     .select("id,title,body,about_item,created_at")
     .eq("user_id", userId)
@@ -1527,10 +1643,15 @@ async function agentTurnReply(
     if (block) outgoing = outgoing === text ? block + text : outgoing.slice(0, outgoing.length - text.length) + block + text;
   }
 
+  // قبل الرسالة نفسها مش قبل بلوك السؤال (عدّاد السؤال المعلّق بيدوّر على أول الرسالة).
+  if (intentHint) outgoing = outgoing.slice(0, outgoing.length - text.length) + intentHint + text;
+
   // السياق بيتقرا **قبل** ما رسالة اللفة دي تتسجل، عشان الرسالة الحالية تتبعت
   // مرة واحدة (في `message`) مش مرتين.
   const history = await loadChatHistory(sb, userId);
-  const { result: turn, errorReason } = await agentTurn(userId, outgoing, history);
+  const { result, errorReason } = await agentTurn(userId, outgoing, history, { userText: text, confirmWrites, voiceMode });
+  // ملخصات الأدوات بتتعرض وبتتحفظ (telegram_pending_tools) بعد باب العمولة.
+  const turn = result && commerceTurn(result);
   // بتتسجل حتى لو اللفة فشلت: العميل قالها فعلاً، والرسالة الجاية محتاجة تشوفها.
   // ده بالظبط سيناريو "اخصم 50 جنيه" ← "مصروف" — الأولى لازم تعيش عشان التانية تفهم.
   if (recordUser) await recordChatTurn(sb, userId, "user", outgoing);
@@ -1558,7 +1679,7 @@ async function agentTurnReply(
 
   const lines: string[] = [];
   if (turn.reply.trim()) lines.push(turn.reply.trim());
-  for (const done of turn.executed) lines.push(`✅ ${isolate(sanitizeName(done.summary))}`);
+  for (const done of turn.executed) lines.push(`• ${isolate(sanitizeName(done.summary))}`);
   // رد العقل بيتسجل كمان — من غيره العميل يفتكر إن البوت سأله سؤال، والبوت
   // يشوف رسالة العميل بلا السؤال اللي ردّت عليه. بالإيصالات (✅) كمان: لفة ردها كله
   // إيصال كانت بتتسجل من غير رد خالص (٢٠٢٦-٠٩-٣٠ ٢٢:٣٤ «اصحي كمان دقيقة»)، فتاني يوم
@@ -1571,8 +1692,22 @@ async function agentTurnReply(
   let pendingId: string | undefined;
   let toolPendingId: string | undefined;
   const followUps: ConfirmFollowUp[] = [];
+  const whoAsks: ConfirmFollowUp[] = [];
   let currency: string | null = null;
   for (const proposal of ordered) {
+    if (isWhoAsk(proposal.tool, proposal.input)) {
+      const { data: row, error } = await sb.from("telegram_pending_tools").insert({
+        user_id: userId, chat_id: chatId, tool: proposal.tool, input: proposal.input, summary: proposal.summary,
+      }).select("id").single();
+      if (error || !row) {
+        console.error("pending who insert failed:", error);
+        lines.push(`${proposal.summary} — ردّ عليّ بالاسم.`);
+        continue;
+      }
+      const options = await medicineWhoOptions(sb, userId).catch(() => []);
+      whoAsks.push({ text: proposal.summary, keyboard: whoKeyboard((row as { id: string }).id, options) });
+      continue;
+    }
     let confirm: { text: string; keyboard: InlineKeyboardButton[][]; spendId?: string; toolId?: string } | null;
     if (proposal.tool === "log_transaction") {
       currency ??= String((await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle()).data?.currency ?? "غير معروف");
@@ -1616,11 +1751,11 @@ async function agentTurnReply(
       }).select("id").single();
       if (error || !row) {
         console.error("pending tool insert failed:", error);
-        lines.push(`ℹ️ ${proposal.summary} — معلش، مقدرتش أجهّز التأكيد. جرب تاني.`);
+        lines.push(`${proposal.summary} — معلش، مقدرتش أجهّز التأكيد. جرب تاني.`);
         continue;
       }
       const toolId = (row as { id: string }).id;
-      confirm = { text: `⚠️ ${proposal.summary}\n\nأأكدها؟`, keyboard: confirmToolKeyboard(toolId), toolId };
+      confirm = { text: `${proposal.summary}\n\nأأكدها؟`, keyboard: confirmToolKeyboard(toolId), toolId };
     }
     if (!pendingId && !toolPendingId) {
       lines.push(confirm.text);
@@ -1631,10 +1766,26 @@ async function agentTurnReply(
     }
   }
   for (const extra of overflow) {
-    lines.push(`ℹ️ ${extra.summary} — ابعتها في رسالة لوحدها عشان أقدر أحط ليها زر تأكيد.`);
+    lines.push(`${extra.summary} — ابعتها في رسالة لوحدها عشان أقدر أحط ليها زر تأكيد.`);
   }
-  if (followUps.length > 0) lines.push(`👇 وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
-  return { lines, pendingId, toolPendingId, followUps };
+  if (followUps.length > 0) lines.push(`وتحت ${followUps.length === 1 ? "تأكيد تاني" : `${followUps.length} تأكيدات كمان`} — كل عملية بزرارها.`);
+  followUps.push(...whoAsks);
+  if (lines.length === 0) lines.push("محتاج أعرف الأول لمين.");
+  return { lines, pendingId, toolPendingId, followUps, sheinLinks: turn.shein_links, undo: undoRows(turn.executed ?? []) };
+}
+
+/** اقتراح دوا من غير «لمين» (zad-brain agent_turn) = سؤال بأزرار، مش تأكيد. */
+function isWhoAsk(tool: string, input: Record<string, unknown> | null | undefined): boolean {
+  return tool === "add_pharmacy_item" && !input?.for_person && !input?.for_member_id;
+}
+
+/** كيبورد رسالة الرد: تأكيد (لو فيه) وبعده زراير «ارجع فيه» للي اتنفذ. */
+function turnKeyboard(
+  turn: { pendingId?: string; toolPendingId?: string; undo?: InlineKeyboardButton[][] },
+): InlineKeyboardButton[][] {
+  const confirm = turn.pendingId ? confirmSpendKeyboard(turn.pendingId)
+    : turn.toolPendingId ? confirmToolKeyboard(turn.toolPendingId) : [];
+  return [...confirm, ...(turn.undo ?? [])];
 }
 
 /** تأكيد زيادة في نفس اللفة: رسالة لوحدها بزرارها، بعد رسالة الرد. */
@@ -1668,7 +1819,7 @@ async function handleSpendCallbackText(
 
   if (!isAffirm) {
     await sb.from("telegram_pending_writes").update({ status: "cancelled" }).eq("id", row.id).eq("status", "pending");
-    await ctx.reply("تمام، ملغيته ✖️");
+    await ctx.reply("تمام، ملغيته");
     return true;
   }
   if (new Date(row.expires_at) < new Date()) {
@@ -1714,7 +1865,7 @@ async function handleSpendCallbackText(
   }
   const { data: u } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
   const cur = (u as { currency?: string } | null)?.currency ?? "غير معروف";
-  await ctx.reply(`اتسجل ✅ ${isolate(sanitizeName(row.title))} — ${isolate(money(row.amount, cur))}` + bankTwinNote(confirmed.summary));
+  await ctx.reply(`اتسجل: ${isolate(sanitizeName(row.title))} — ${isolate(money(row.amount, cur))}` + bankTwinNote(confirmed.summary));
   return true;
 }
 
@@ -1733,16 +1884,17 @@ async function handleToolCallbackText(
     .eq("user_id", userId)
     .eq("status", "pending")
     .order("created_at", { ascending: false })
-    .limit(1);
+    .limit(5);
+  // سؤال «لمين الدوا؟» مش «أيوه/لا»: بيتجاوب بزراره أو بكلام يوصل العقل.
   const row = (rows as {
     id: string; user_id: string; tool: string; input: Record<string, unknown>;
     summary: string; status: string; expires_at: string;
-  }[] | null)?.[0];
+  }[] | null)?.find((r) => !isWhoAsk(r.tool, r.input));
   if (!row || row.user_id !== userId) return false;
 
   if (!isAffirm) {
     await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", row.id).eq("status", "pending");
-    await ctx.reply("تمام، ملغيته ✖️");
+    await ctx.reply("تمام، ملغيته");
     return true;
   }
   if (new Date(row.expires_at).getTime() < Date.now()) {
@@ -1767,7 +1919,7 @@ async function handleToolCallbackText(
     await ctx.reply("معلش، التنفيذ فشل — جرب تاني.");
     return true;
   }
-  await ctx.reply(`تنفذ ✅ ${row.summary}`);
+  await ctx.reply(`تنفذ: ${row.summary}`);
   return true;
 }
 
@@ -1795,7 +1947,15 @@ bot.on("message:text", async (ctx) => {
   // ٢٠٢٦-٠٩-٢٥: الـregex القديم كان بـ`\b` فمكانش بيشوف أي رد عربي خالص (parseYesNoReply
   // في telegram.ts فيها السبب بالتفصيل)، وكان بيدوّر على المصروف المكتوب والأداة بس — لا
   // تذكير الجرعة ولا اقتراح الإشعار البنكي. دلوقتي الاتنين بيتقفلوا بالكلام كمان.
-  const yesNo = parseYesNoReply(ctx.message.text);
+  // «لا قبضت يوم ٢٦» تصحيح لبداية الدورة مش رفض ولا قبول لكارت: بتروح للوكيل مع تلميح (replyIntentHint).
+  const yesNo = parsePaydayCorrectionDay(ctx.message.text) !== null ? null : parseYesNoReply(ctx.message.text);
+  // «لا قبضت يوم ٢٦» مع سجل فلوس معلّق: الأول السجل يتلغي («لا» عادية)، وبعدها التصحيح بيكمّل للوكيل
+  // بمساره وتأكيده العادي، وكله في رد واحد (negatedPayday.ts). مفيش موافقة على السجل أبداً.
+  const noop = { reply: async () => undefined };
+  const negPayday = await cancelThenPlanCorrection(ctx.message.text, [
+    () => handleSpendCallbackText(noop, sb, userId, false),
+    () => handleToolCallbackText(noop, sb, userId, false),
+  ]);
   if (yesNo) {
     const isAffirm = yesNo === "yes";
     if (await handleSpendCallbackText(ctx, sb, userId, isAffirm)) return;
@@ -1803,10 +1963,19 @@ bot.on("message:text", async (ctx) => {
   }
   const doseReply = parseDoseReply(ctx.message.text);
   if (yesNo || doseReply) {
-    const [dose, proposal] = await Promise.all([openDoseMoment(sb, userId), yesNo ? openProposal(sb, userId) : null]);
+    const [doses, proposal] = await Promise.all([openDoseMoments(sb, userId), yesNo ? openProposal(sb, userId) : null]);
+    const dose = doses[0];
     // «لا» لوحدها ممكن تبقى على الجرعة أو على الإشعار البنكي — بتروح للي اتبعت آخر.
     // «أخدته» / «مخدتش» عن الدوا بس، مهما كان فيه اقتراح.
     const toDose = dose && (doseReply || !proposal || dose.sentAt >= proposal.createdAt);
+    if (toDose && doses.length > 1) {
+      // تذكيرين مفتوحين لشخصين مختلفين: «أخدته» لوحدها ماتقولش مين — بالأزرار، مايتخمّنش.
+      await ctx.reply("تقصد جرعة مين؟ دوس على زرار صاحبها.");
+      for (const d of doses) {
+        await sendTelegramMessage(ctx.chat.id, `${d.person ? `دوا ${d.person}` : "دواك"}: ${d.names}`, doseKeyboard(d.id));
+      }
+      return;
+    }
     if (toDose) {
       const action = doseReply ?? (yesNo === "yes" ? "taken" : "skipped");
       await ctx.reply(await settleDose(sb, userId, dose.id, action));
@@ -1836,25 +2005,29 @@ bot.on("message:text", async (ctx) => {
   // المرحلة ٢-د — نداء واحد بكل الأدوات، بدل تلات مرات تصنيف نية منفصلة. الأدوات
   // المباشرة (مخزون/صيدلية/تسوق/بلد وعملة) بتكون اتنفذت خلاص لما الرد ده يوصل؛ أدوات
   // الفلوس بترجع كاقتراح لسه ماحصلش، وبيتحوّل لنفس زر التأكيد الموجود من الأول.
-  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, ctx.message.text);
+  // رسالة محوّلة = كلام حد تاني (رسالة بنك، عرض…): أي كتابة فلوس منها بكارت تأكيد.
+  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, ctx.message.text, true, !!ctx.message.forward_origin);
   const errorReason = turnReply.errorReason;
+  // لو الوكيل ماردش (مفيش سطور) الإلغاء بيتقال مع رسالة الـholding تحت، مش لوحده.
+  if (negPayday?.cancelled && turnReply.lines.length > 0) turnReply.lines = withCancelNote(turnReply.lines, true);
 
   if (turnReply.lines.length > 0) {
     const body = clampForTelegram(turnReply.lines.join("\n\n"));
     if (turnReply.needsAdCredit) {
       await ctx.reply(body, { reply_markup: toGrammyKeyboard(adCreditKeyboard(SUPABASE_URL)) });
-    } else if (turnReply.pendingId) {
-      await ctx.reply(body, { reply_markup: toGrammyKeyboard(confirmSpendKeyboard(turnReply.pendingId)) });
-    } else if (turnReply.toolPendingId) {
-      await ctx.reply(body, { reply_markup: toGrammyKeyboard(confirmToolKeyboard(turnReply.toolPendingId)) });
+    } else if (turnReply.pendingId || turnReply.toolPendingId) {
+      await ctx.reply(body, { reply_markup: toGrammyKeyboard(turnKeyboard(turnReply)) });
     }
     if (turnReply.pendingId || turnReply.toolPendingId) {
       for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     } else if (!turnReply.needsAdCredit) {
-      const shop = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
+      const amz = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
+      const sh = sheinLinkButtons(amz.text, turnReply.sheinLinks, (u) => sheinOpenUrl(SUPABASE_URL, u));
+      const shop = { text: sh.text, rows: [...(turnReply.undo ?? []), ...amz.rows, ...sh.rows] };
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // رد فيه إحساس (تشجيع، قلق، عتاب خفيف) ⇒ بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
       runInBackground(maybeVoiceReply(sb, userId, ctx.chat.id, turnReply.lines.join("\n\n"), false));
+      for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     }
     return;
   }
@@ -1871,9 +2044,10 @@ bot.on("message:text", async (ctx) => {
     user_message: JSON.stringify({ chat_id: ctx.chat.id, text: ctx.message.text }),
     last_error: (errorReason ?? "").slice(0, 300),
   });
-  const holding = queueErr
-    ? "معلش، مش قادر أرد دلوقتي ومقدرتش أحفظ رسالتك — ابعتها تاني كمان شوية 🙏"
-    : "معلش، مش قادر أرد دلوقتي 🙏 رسالتك محفوظة، وهرد عليك هنا أول ما أرجع — مش محتاج تبعتها تاني.";
+  const holding0 = queueErr
+    ? "معلش، مش قادر أرد دلوقتي ومقدرتش أحفظ رسالتك — ابعتها تاني كمان شوية"
+    : "معلش، مش قادر أرد دلوقتي. رسالتك محفوظة، وهرد عليك هنا أول ما أرجع — مش محتاج تبعتها تاني.";
+  const holding = negPayday?.cancelled ? `${PENDING_CANCELLED_NOTE}\n${holding0}` : holding0;
   await ctx.reply(holding);
   await recordChatTurn(sb, userId, "assistant", holding);
 });
@@ -1915,7 +2089,7 @@ bot.on("message:voice", async (ctx) => {
     await ctx.reply("معلش، مسمعتش كلام واضح في الرسالة الصوتية — جرب تاني.");
     return;
   }
-  const heard = `🎤 "${isolate(sanitizeName(result.transcript))}"\n\n`;
+  const heard = `"${isolate(sanitizeName(result.transcript))}"\n\n`;
 
   // كان هنا dispatch يدوي على `result.action` — ٧ أفعال بس (مصروف/دخل/مخزون/دوا/
   // ميزانية/جرعة/دردشة)، بينما نفس الجملة مكتوبة كانت بتوصل لـ٣٦ أداة. الفرق مكانش
@@ -1925,24 +2099,25 @@ bot.on("message:voice", async (ctx) => {
   // التفريغ هو الحاجة الوحيدة اللي محتاجينها من voice_agent دلوقتي. النص الناتج بيدخل
   // نفس agentTurnReply اللي الكتابة بتدخله — نفس الأدوات، نفس التحقق، نفس سجل التدقيق،
   // ونفس زر التأكيد على الفلوس. مفيش مسار كتابة تاني اتفتح هنا.
-  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, result.transcript);
+  const turnReply = await agentTurnReply(sb, userId, ctx.chat.id, result.transcript, true, !!ctx.message.forward_origin, true);
 
   if (turnReply.lines.length > 0) {
     const body = clampForTelegram(heard + turnReply.lines.join("\n\n"));
     if (turnReply.needsAdCredit) {
       await ctx.reply(body, { reply_markup: toGrammyKeyboard(adCreditKeyboard(SUPABASE_URL)) });
-    } else if (turnReply.pendingId) {
-      await ctx.reply(body, { reply_markup: toGrammyKeyboard(confirmSpendKeyboard(turnReply.pendingId)) });
-    } else if (turnReply.toolPendingId) {
-      await ctx.reply(body, { reply_markup: toGrammyKeyboard(confirmToolKeyboard(turnReply.toolPendingId)) });
+    } else if (turnReply.pendingId || turnReply.toolPendingId) {
+      await ctx.reply(body, { reply_markup: toGrammyKeyboard(turnKeyboard(turnReply)) });
     }
     if (turnReply.pendingId || turnReply.toolPendingId) {
       for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     } else if (!turnReply.needsAdCredit) {
-      const shop = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
+      const amz = amazonLinkButtons(body, (u) => amazonOpenUrl(SUPABASE_URL, u));
+      const sh = sheinLinkButtons(amz.text, turnReply.sheinLinks, (u) => sheinOpenUrl(SUPABASE_URL, u));
+      const shop = { text: sh.text, rows: [...(turnReply.undo ?? []), ...amz.rows, ...sh.rows] };
       await ctx.reply(shop.text, shop.rows.length ? { reply_markup: toGrammyKeyboard(shop.rows) } : undefined);
       // بعت فويس ⇒ الرد يتقال بصوت زاد كمان (voiceReply.ts)، بعد النص وفي الخلفية.
       runInBackground(maybeVoiceReply(sb, userId, ctx.chat.id, turnReply.lines.join("\n\n"), true));
+      for (const f of turnReply.followUps ?? []) await ctx.reply(f.text, { reply_markup: toGrammyKeyboard(f.keyboard) });
     }
     return;
   }
@@ -1954,7 +2129,7 @@ bot.on("message:voice", async (ctx) => {
     logAgentFallback(sb, userId, "voice", turnReply.errorReason);
   }
   await ctx.reply(clampForTelegram(
-    heard + `⚠️ ${userFacingFailure(turnReply.errorReason ?? "")}. اللي قلته **ماتسجّلش** — جرب تبعته تاني كمان شوية.`,
+    heard + `${userFacingFailure(turnReply.errorReason ?? "")}. اللي قلته **ماتسجّلش** — جرب تبعته تاني كمان شوية.`,
   ));
   await recordChatTurn(sb, userId, "assistant", "ماقدرتش أنفّذ الرسالة الصوتية دي وقتها، ومااتسجلش منها حاجة.");
 });
@@ -2154,12 +2329,24 @@ bot.on("message:photo", async (ctx) => {
       return false;
     }
     const preview = purchasePreview(input.lines);
+    const pendingId = (pending as { id: string }).id;
+    // فاتورة كارت ليها إشعار بنك (متسجل أو لسه مستني) = نفس الدفعة: نسأل نربطها بدل ما تتخصم مرتين (P2.10b).
+    const match = total ? await findBankMatch(sb, userId as string, total, wallet) : null;
+    if (total && match) {
+      await ctx.reply(
+        [input.before, preview, linkQuestion(match, money(match.amount, await currencyOf()))].filter((s) => s).join("\n\n"),
+        { reply_markup: toGrammyKeyboard(linkKeyboard(pendingId, match)) },
+      );
+      return true;
+    }
+    const hasLines = input.lines.length > 0;
     const body = total
-      ? confirmSpendMessage({ is_spend: true, kind: "expense", amount: total, title: input.title, category: input.category, confidence: 0.75 }, await currencyOf(), wallet)
+      ? confirmSpendMessage({ is_spend: true, kind: "expense", amount: total, title: input.title, category: input.category, confidence: 0.75 }, await currencyOf(), wallet) +
+        (hasLines ? `\n\nاخصم ${money(total, await currencyOf())} من الرصيد وسجّل الفاتورة، ولا أسجّل البنود في المخزن/السجل بس من غير خصم؟` : "")
       : "مقريتش مبلغ واضح في الفاتورة — أضيف الأصناف من غير مصروف؟";
     await ctx.reply(
       [input.before, preview, body].filter((s) => s).join("\n\n"),
-      { reply_markup: toGrammyKeyboard(purchaseKeyboard((pending as { id: string }).id, { hasAmount: total !== null, hasLines: input.lines.length > 0 })) },
+      { reply_markup: toGrammyKeyboard(purchaseKeyboard(pendingId, { hasAmount: total !== null, hasLines })) },
     );
     return true;
   }
@@ -2168,13 +2355,20 @@ bot.on("message:photo", async (ctx) => {
     // المعروف يدخل مع الشرا، والجديد بتأكيد واحد للفاتورة كلها (قرار المالك ١٣/١١ — كانت رسالة لكل دوا):
     // دوا جديد بيفتح تذكيرات، فمايتضافش من غير ضغطة. ولمين من الكابشن («دا دوا مامتي»)، ولو مقالش
     // الأزرار بتسأل — والعقل (add_pharmacy_item) هو اللي بيقرر صيدلية مين.
-    const { data: meds } = await sb.from("zad_pharmacy_items").select("name").eq("user_id", userId);
-    const { known, fresh } = splitPhotoMedicines(
-      result.items,
-      ((meds ?? []) as Array<{ name: string | null }>).map((m) => m.name ?? ""),
+    let who = captionPerson(ctx.message.caption);
+    // «دوا بنتي» وعنده بنتين ⇒ نسأل، مانختارش.
+    if (who?.kind === "person") {
+      const members = await familyMedicineCandidates(sb, userId).catch(() => []);
+      if (ambiguousPerson(normalizeForPerson(who.label) ?? who.label, members)) who = null;
+    }
+    const { data: meds } = await sb.from("zad_pharmacy_items").select("name,for_person").eq("user_id", userId);
+    // «موجود» = موجود عند نفس الشخص: نفس الدوا لماما مش معناه إنه عند بابا.
+    const owned = medicinesOfPerson(
+      (meds ?? []) as Array<{ name: string | null; for_person: string | null }>,
+      who === null ? null : who.kind === "self" ? "أنا" : who.label,
     );
+    const { known, fresh } = splitPhotoMedicines(result.items, owned.map((m) => m.name ?? ""));
     if (fresh.length > 0) {
-      const who = captionPerson(ctx.message.caption);
       const batchId = crypto.randomUUID();
       const { error: medErr } = await sb.from("telegram_pending_pharmacy").insert(fresh.map((med) => ({
         user_id: userId, chat_id: ctx.chat.id, name: med.name, unit: med.unit, quantity: med.quantity,
@@ -2184,11 +2378,9 @@ bot.on("message:photo", async (ctx) => {
       if (medErr) {
         console.error("photo pharmacy pending insert failed:", medErr.message);
       } else {
-        const members = who === null
-          ? (await familyMedicineCandidates(sb, userId).catch(() => [])).filter((m) => m.granted)
-          : [];
+        const options = who === null ? await medicineWhoOptions(sb, userId).catch(() => []) : [];
         await ctx.reply(batchMedicineMessage(fresh, who, known.length), {
-          reply_markup: toGrammyKeyboard(batchMedicineKeyboard(batchId, who, members)),
+          reply_markup: toGrammyKeyboard(batchMedicineKeyboard(batchId, who, options)),
         });
       }
     }
@@ -2220,6 +2412,23 @@ bot.on("message:photo", async (ctx) => {
 });
 
 /**
+ * مقابل البنك لفاتورة (P2.10b، E22): القرار في السيرفر (zad_receipt_bank_candidates_service، نفس RPC التطبيق)،
+ * فاتورة الكاش وتحويل إنستاباي داخلين. أي فشل = مفيش مقابل.
+ */
+async function findBankMatch(sb: SupabaseClient, userId: string, total: number, wallet: string | null): Promise<BankMatch | null> {
+  try {
+    const { data, error } = await sb.rpc("zad_receipt_bank_candidates_service", {
+      p_user: userId, p_total: total, p_spent_at: new Date().toISOString(), p_paid_with: wallet,
+    });
+    if (error) throw new Error(error.message);
+    return pickLinkCandidate(parseBankCandidates(data));
+  } catch (e) {
+    console.error("bank match lookup failed:", e instanceof Error ? e.message : String(e));
+    return null;
+  }
+}
+
+/**
  * «سجّل الكل» / «المخزن بس» على صف محجوز: نفس بروتوكول تأكيد المصروف (claim بـstatus، ولو فشل
  * يرجع pending)، والكتابة كلها في zad_record_purchase_service. مفتاح الشرا = id الصف، فداسة مرتين
  * أو إعادة بعد فشل ملتبس بترجع نفس الرد. مصروف بنفس المبلغ من دقايق (غالباً صف البنك لنفس الدفعة)
@@ -2231,6 +2440,7 @@ async function recordPendingPurchase(
   userId: string,
   row: PendingPurchase & { status: string; expires_at: string },
   mode: PurchaseMode,
+  link?: { mergeWith?: string; separate?: boolean },
 ): Promise<void> {
   if (row.status !== "pending") {
     await ctx.reply("الطلب ده اتعامل معاه قبل كده.");
@@ -2241,7 +2451,9 @@ async function recordPendingPurchase(
     await ctx.reply("الطلب ده انتهت صلاحيته — ابعت الفاتورة تاني.");
     return;
   }
-  const purchase = purchaseFromPending(row, mode);
+  const base = purchaseFromPending(row, mode);
+  const purchase = base && link?.mergeWith ? { ...base, merge_with: link.mergeWith }
+    : base && link?.separate ? { ...base, allow_duplicate: true } : base;
   if (!purchase) {
     await ctx.reply(mode === "all" ? "مفيش مبلغ في الفاتورة دي أسجله." : "مفيش أصناف في الفاتورة دي أضيفها.");
     return;
@@ -2271,14 +2483,15 @@ async function recordPendingPurchase(
 
   const done = purchaseDoneLine(result);
   if (mode === "lines") {
-    await ctx.reply(`تمام ✅ ${done || "الأصناف اتضافت"} — من غير مصروف.`);
+    await ctx.reply(`تمام، ${done || "الأصناف اتضافت"} — من غير مصروف.`);
     return;
   }
   const { data: u } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
   const cur = (u as { currency?: string } | null)?.currency ?? "غير معروف";
   const merged = result.status === "merged" ? " (على نفس عملية البنك)" : "";
+  const left = row.wallet === "cash" && !merged ? await cashLeftNote(sb, userId) : "";
   await ctx.reply(
-    `اتسجل ✅ ${isolate(sanitizeName(row.title))} — ${isolate(money(Number(row.amount), cur))}${merged}` +
+    `اتسجل: ${isolate(sanitizeName(row.title))} — ${isolate(money(Number(row.amount), cur))}${merged}${left}` +
       (done ? `\n${done}` : ""),
   );
 }
@@ -2355,7 +2568,11 @@ async function settleDose(_sb: SupabaseClient, userId: string, momentId: string,
  * آخر تذكير جرعة اتبعت للعميل من ٣ ساعات ومحدش رد عليه — عشان «أخدته» / «لا» المكتوبة
  * تتربط بيه. «محدش رد» = مفيش صف في `zad_pharmacy_doses` للخانة دي لأي دوا فيها.
  */
-async function openDoseMoment(sb: SupabaseClient, userId: string): Promise<{ id: string; sentAt: number } | null> {
+async function openDoseMoments(
+  sb: SupabaseClient, userId: string,
+): Promise<Array<{ id: string; sentAt: number; person: string; names: string }>> {
+  // آخر تذكير مفتوح لكل شخص (facts.person فاضي = العميل نفسه).
+  const open = new Map<string, { id: string; sentAt: number; person: string; names: string }>();
   const since = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
   const { data } = await sb.from("zad_voice_moments")
     .select("id,facts,sent_at,created_at")
@@ -2372,16 +2589,23 @@ async function openDoseMoment(sb: SupabaseClient, userId: string): Promise<{ id:
     const slotOf = doseSlots(row.facts, scheduledAt);
     const { data: answered } = await sb.from("zad_pharmacy_doses")
       .select("item_id,scheduled_at")
-      .eq("user_id", userId).in("item_id", ids);
+      // معرّفات الأدوية من لحظة السيرفر نفسها؛ دوا قريب جرعاته على حساب صاحبه مش حساب اللي بيرد.
+      .in("item_id", ids);
     const done = new Set(((answered ?? []) as Array<{ item_id: string; scheduled_at: string | null }>)
       .filter((a) => a.scheduled_at)
       .map((a) => `${a.item_id}|${new Date(a.scheduled_at!).getTime()}`));
     // مفتوح لو أي دوا في التذكير لسه ماتجاوبش عليه في خانته.
     if (ids.some((id) => !done.has(`${id}|${new Date(slotOf(id)).getTime()}`))) {
-      return { id: row.id, sentAt: new Date(row.sent_at ?? row.created_at).getTime() };
+      const person = typeof row.facts?.person === "string" ? row.facts.person : "";
+      if (!open.has(person)) {
+        open.set(person, {
+          id: row.id, sentAt: new Date(row.sent_at ?? row.created_at).getTime(), person,
+          names: String(row.facts?.item_name ?? "الدوا"),
+        });
+      }
     }
   }
-  return null;
+  return [...open.values()];
 }
 
 /** آخر اقتراح معاملة بنكية لسه مستني قرار (نفس الحالات اللي الأزرار بتشتغل عليها). */
@@ -2413,6 +2637,24 @@ bot.on("callback_query:data", async (ctx) => {
 
   const data = ctx.callbackQuery.data;
 
+  // «ارجع فيه» (F4): الداتابيز الأول والرد بعدين. الملكية بتتحقق جوه zad_agent_undo بهوية صاحب الربط.
+  const undo = parseUndoCallback(data);
+  if (undo) {
+    const { data: result, error } = await sb.rpc("zad_agent_undo_service", { p_user: userId, p_action_id: undo.actionId });
+    if (error) console.error("[undo] rpc failed:", error.message);
+    const reply = undoReply(error ? null : result as { ok?: boolean; error?: string });
+    const done = !error && ["already_undone", undefined].includes((result as { error?: string } | null)?.error);
+    if (done) {
+      // الزرار ده بس بيتشال — زراير التأكيد وباقي التراجعات بتفضل.
+      const rows = (ctx.callbackQuery.message?.reply_markup?.inline_keyboard ?? [])
+        .map((r) => r.filter((b) => !("callback_data" in b) || b.callback_data !== data))
+        .filter((r) => r.length > 0);
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: rows } }).catch(() => {});
+    }
+    await ctx.reply(reply);
+    return;
+  }
+
   const country = parseCountryCallback(data);
   if (country) {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
@@ -2436,6 +2678,25 @@ bot.on("callback_query:data", async (ctx) => {
   if (doseCallback) {
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
     await ctx.reply(await settleDose(sb, userId, doseCallback.momentId, doseCallback.action));
+    return;
+  }
+
+  // «رحت الموعد؟»: الكتابة في أداة العقل (الباب)، والرد بعدين.
+  const wentCheck = parseAppointmentCheckCallback(data);
+  if (wentCheck) {
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    const done = await agentExecute(userId, "confirm_appointment_attended", { moment_id: wentCheck.momentId });
+    await ctx.reply(done.summary?.replace(/^مرفوض:\s*/, "") ?? "معلش، مقدرتش أسجّل ده دلوقتي — دوس «تم» من مواعيدي في التطبيق.");
+    return;
+  }
+
+  // نداء طوارئ محدش أكده: التأكيد في الداتابيز الأول (الملكية من اللحظة جوه الـRPC)، والرد بعدين.
+  const sosAck = parseSosAckCallback(data);
+  if (sosAck) {
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    const { data: result, error } = await sb.rpc("zad_sos_ack_service", { p_user: userId, p_moment: sosAck.momentId });
+    if (error) console.error("[sos_ack] rpc failed:", error.message);
+    await ctx.reply(sosAckReply(error ? null : result as Parameters<typeof sosAckReply>[0]));
     return;
   }
 
@@ -2565,7 +2826,7 @@ bot.on("callback_query:data", async (ctx) => {
       .maybeSingle();
     if (careErr || !careRow) {
       if (careErr) console.error("[pet_care] update failed:", careErr.message);
-      await ctx.reply("معرفتش أوصله دلوقتي — افتح زاد واهتم بيه من هناك 💛");
+      await ctx.reply("معرفتش أوصله دلوقتي — افتح زاد واهتم بيه من هناك");
       return;
     }
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
@@ -2582,12 +2843,12 @@ bot.on("callback_query:data", async (ctx) => {
     if (proactiveReply?.kind === "more") {
       await ctx.replyWithChatAction("typing");
       const more = await agentTurnReply(sb, userId, chatId, PROACTIVE_MORE_PROMPT);
-      await ctx.reply(more.lines.length ? clampForTelegram(more.lines.join("\n\n")) : "معلش، مش قادر أشرح دلوقتي — ابعتلي سؤالك وهرد عليك أول ما أقدر 🙏");
+      await ctx.reply(more.lines.length ? clampForTelegram(more.lines.join("\n\n")) : "معلش، مش قادر أشرح دلوقتي — ابعتلي سؤالك وهرد عليك أول ما أقدر");
       return;
     }
     // لفة من العميل: حارس النتيجة (zad_guardian_outcomes) بيعدّها رد، فالنوع مابيسكتش لوحده بعدين كأنه اتجاهل.
     await recordChatTurn(sb, userId, "user", PROACTIVE_OK_TURN);
-    await ctx.reply("💛");
+    await ctx.reply("تمام، معاك");
     return;
   }
 
@@ -2624,7 +2885,7 @@ bot.on("callback_query:data", async (ctx) => {
     }
     const snippet = `${ev.title ?? ""} ${ev.body}`.trim().slice(0, 200);
     const directionText = reviewCallback.direction === "expense" ? "ده مصروف/سحب" : "ده إيداع";
-    const turn = await agentTurn(userId, `${directionText}. الإشعار: ${snippet}`);
+    const turn = await agentTurn(userId, `${directionText}. الإشعار: ${snippet}`, [], { confirmWrites: true });
     if (turn.result?.reply) {
       await ctx.reply(turn.result.reply);
     } else {
@@ -2694,7 +2955,7 @@ bot.on("callback_query:data", async (ctx) => {
       await ctx.reply("معلش، مقدرتش أنفذها — جرب تاني كمان شوية.");
       return;
     }
-    await ctx.reply(`✅ ${isolate(sanitizeName(done.summary ?? row.summary))}`);
+    await ctx.reply(`تمام، ${isolate(sanitizeName(done.summary ?? row.summary))}`);
     return;
   }
 
@@ -2740,12 +3001,79 @@ bot.on("callback_query:data", async (ctx) => {
       .limit(5);
     const rows = (insights ?? []) as Array<{ id: string; title: string; body: string }>;
     if (rows.length === 0) {
-      await ctx.reply("مفيش تنبيهات معلقة دلوقتي 👍");
+      await ctx.reply("مفيش تنبيهات معلقة دلوقتي");
     } else {
       for (const insight of rows) {
         await ctx.reply(formatInsightTitle(insight), { reply_markup: toGrammyKeyboard(dismissKeyboard(insight.id)) });
       }
     }
+    return;
+  }
+
+  // «اربطها» / «سجّلها لوحدها» على فاتورة ليها إشعار بنك (P2.10b). الحالة في telegram_pending_writes،
+  // والهدف (إشعار أو عملية) في الـcallback نفسه، وبنتأكد إنه بتاع العميل قبل أي كتابة.
+  const linkPick = parseLinkCallback(data);
+  const separatePick = linkPick ? null : parseSeparateCallback(data);
+  if (linkPick || separatePick) {
+    const { data: pendingRow } = await sb.from("telegram_pending_writes")
+      .select("id,amount,title,category,status,expires_at,wallet,merchant_name,source_type,purchase_lines")
+      .eq("id", linkPick?.pendingId ?? separatePick!)
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!pendingRow) {
+      await ctx.reply("الطلب ده مش موجود أو مش بتاعك.");
+      return;
+    }
+    const row = pendingRow as PendingPurchase & { status: string; expires_at: string };
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    if (!linkPick) {
+      await recordPendingPurchase(ctx, sb, userId, row, "all", { separate: true });
+      return;
+    }
+    if (row.status !== "pending" || new Date(row.expires_at) < new Date()) {
+      await recordPendingPurchase(ctx, sb, userId, row, "all");
+      return;
+    }
+    let mergeWith: string | null = null;
+    if (linkPick.targetKind === "transaction") {
+      const { data: t } = await sb.from("zad_transactions").select("id,txn_kind")
+        .eq("id", linkPick.targetId).eq("user_id", userId).eq("source_type", "notification_listener").maybeSingle();
+      mergeWith = (t as { id?: string } | null)?.id ?? null;
+      // دفع إنستاباي لمحل جاي تحويل: يتحوّل مصروف من الباب الوحيد (money.logged + links_to) وبعدها باب الشرا يدمج فيه.
+      if (mergeWith && (t as { txn_kind?: string }).txn_kind === "transfer") {
+        const { data: door, error: doorErr } = await sb.rpc("zad_commit_intent", {
+          p_intent: {
+            user_id: userId, kind: "money.logged", client_event_id: `receipt_link:${row.id}`, source: "receipt",
+            payload: { links_to: mergeWith, title: row.title, category: row.category, merchant_name: row.merchant_name },
+          },
+        });
+        if (doorErr || (door as { ok?: boolean } | null)?.ok !== true) {
+          console.error("receipt link: transfer reclassify failed:", doorErr?.message ?? JSON.stringify(door));
+          mergeWith = null;
+        }
+      }
+    } else {
+      const { data: p } = await sb.from("zad_transaction_proposals").select("status")
+        .eq("id", linkPick.targetId).eq("user_id", userId).maybeSingle();
+      const status = (p as { status?: string } | null)?.status;
+      if (status === "awaiting_confirmation" || status === "needs_classification") {
+        const { data: res, error } = await sb.rpc("zad_resolve_transaction_proposal_service", {
+          p_user: userId, p_proposal: linkPick.targetId,
+          p_decision: status === "needs_classification" ? "expense" : "confirm", p_channel: "telegram",
+        });
+        if (error) console.error("receipt link: proposal confirm failed:", error.message);
+        mergeWith = (res as { transaction_id?: string | null } | null)?.transaction_id ?? null;
+      } else if (status === "posted") {
+        const { data: done } = await sb.from("zad_transaction_proposals").select("transaction_id")
+          .eq("id", linkPick.targetId).eq("user_id", userId).maybeSingle();
+        mergeWith = (done as { transaction_id?: string | null } | null)?.transaction_id ?? null;
+      }
+    }
+    if (!mergeWith) {
+      await ctx.reply("مقدرتش أربط الفاتورة بإشعار البنك دلوقتي — رد على إشعار البنك الأول، أو ابعت الفاتورة تاني.");
+      return;
+    }
+    await recordPendingPurchase(ctx, sb, userId, row, "all", { mergeWith });
     return;
   }
 
@@ -2799,7 +3127,7 @@ bot.on("callback_query:data", async (ctx) => {
 
     if (spend.action === "cancel") {
       await sb.from("telegram_pending_writes").update({ status: "cancelled" }).eq("id", row.id);
-      await ctx.reply("تمام، ملغي ✖️");
+      await ctx.reply("تمام، ملغي");
       return;
     }
 
@@ -2838,7 +3166,7 @@ bot.on("callback_query:data", async (ctx) => {
 
     const { data: u } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
     const cur = (u as { currency?: string } | null)?.currency ?? "غير معروف";
-    await ctx.reply(`اتسجل ✅ ${isolate(sanitizeName(row.title))} — ${isolate(money(row.amount, cur))}` + bankTwinNote(confirmed.summary));
+    await ctx.reply(`اتسجل: ${isolate(sanitizeName(row.title))} — ${isolate(money(row.amount, cur))}` + bankTwinNote(confirmed.summary));
     return;
   }
 
@@ -2869,24 +3197,29 @@ bot.on("callback_query:data", async (ctx) => {
       await sb.from("telegram_pending_pharmacy").update({ status: "cancelled" })
         .eq("batch_id", pharmacyBatch.batchId).eq("user_id", userId).eq("status", "pending");
       await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
-      await ctx.reply(expired ? "الطلب ده انتهت صلاحيته — ابعت الصورة تاني." : "تمام، ملغي ✖️");
+      await ctx.reply(expired ? "الطلب ده انتهت صلاحيته — ابعت الصورة تاني." : "تمام، ملغي");
       return;
     }
 
-    let target: Record<string, unknown> = {};
+    if (pharmacyBatch.choice.kind === "other") {
+      await sb.from("telegram_pending_pharmacy").update({ status: "cancelled" })
+        .eq("batch_id", pharmacyBatch.batchId).eq("user_id", userId).eq("status", "pending");
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+      await ctx.reply("ماسجلتش حاجة. ابعت الصورة تاني واكتب في التعليق «دوا» وبعدها اسمه، زي «دوا تيتا».");
+      return;
+    }
+    let target: Record<string, unknown> | null;
     let forLabel: string | null = null;
-    if (pharmacyBatch.choice.kind === "caption" && open[0].for_person) {
-      target = { for_person: open[0].for_person };
+    if (pharmacyBatch.choice.kind === "caption") {
       forLabel = open[0].for_person;
-    } else if (pharmacyBatch.choice.kind === "member") {
-      const prefix = pharmacyBatch.choice.prefix;
-      const match = (await familyMedicineCandidates(sb, userId).catch(() => []))
-        .filter((m) => m.granted && m.userId.toLowerCase().startsWith(prefix));
-      if (match.length !== 1) {
-        await ctx.reply("مقدرتش ألاقي الفرد ده في عيلتك، أو مابقاش موافق إنك تتابع أدويته. سجّلهم «بتوعي» أو ابعت الصورة تاني.");
-        return;
-      }
-      target = { for_member_id: match[0].userId };
+      target = forLabel ? { for_person: forLabel } : null;
+    } else {
+      target = whoTarget(pharmacyBatch.choice, await medicineWhoOptions(sb, userId).catch(() => []));
+      forLabel = typeof target?.for_person === "string" && pharmacyBatch.choice.kind === "named" ? target.for_person : null;
+    }
+    if (!target) {
+      await ctx.reply("مقدرتش أعرف ده مين دلوقتي. ابعت الصورة تاني.");
+      return;
     }
 
     const { data: claimedRows, error: claimError } = await sb.from("telegram_pending_pharmacy")
@@ -2924,6 +3257,56 @@ bot.on("callback_query:data", async (ctx) => {
     return;
   }
 
+  // «لمين الدوا؟» بعد رسالة كتابة أو صوت: الإضافة بتحصل بعد الاختيار بس.
+  const whoPress = parseWhoCallback(data);
+  if (whoPress) {
+    const { data: pendingRow } = await sb.from("telegram_pending_tools")
+      .select("id,tool,input,status,expires_at")
+      .eq("id", whoPress.pendingId).eq("user_id", userId).maybeSingle();
+    const row = pendingRow as {
+      id: string; tool: string; input: Record<string, unknown>; status: string; expires_at: string;
+    } | null;
+    if (!row || row.tool !== "add_pharmacy_item") {
+      await ctx.reply("الطلب ده مش موجود أو مش بتاعك.");
+      return;
+    }
+    if (row.status !== "pending") {
+      await ctx.reply("الطلب ده اتعامل معاه قبل كده.");
+      return;
+    }
+    const expired = new Date(row.expires_at) < new Date();
+    if (whoPress.choice.kind === "cancel" || expired) {
+      await sb.from("telegram_pending_tools").update({ status: "cancelled" }).eq("id", row.id);
+      await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+      await ctx.reply(expired ? "الطلب ده انتهت صلاحيته — ابعته تاني." : "تمام، ملغي");
+      return;
+    }
+    const target = whoTarget(whoPress.choice, await medicineWhoOptions(sb, userId).catch(() => []));
+    if (!target) {
+      await ctx.reply("مقدرتش أعرف ده مين دلوقتي. قولّي اسمه في رسالة.");
+      return;
+    }
+    const { data: claimed } = await sb.from("telegram_pending_tools")
+      .update({ status: "confirmed" }).eq("id", row.id).eq("status", "pending").select("id");
+    if (!claimed?.length) return;
+    const res = await agentExecute(userId, row.tool, { ...row.input, ...target });
+    if (!res.ok) {
+      console.error("telegram who add_pharmacy through zad-brain failed:", (res.summary ?? "no summary").slice(0, 300));
+      await sb.from("telegram_pending_tools").update({ status: "pending" }).eq("id", row.id);
+      await ctx.reply("معلش، التسجيل فشل — جرب تاني.");
+      return;
+    }
+    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    await ctx.reply(batchDoneMessage({
+      added: [String(row.input.name ?? "الدوا")],
+      failed: [],
+      memberName: routedMemberName(res.summary),
+      forLabel: whoPress.choice.kind === "named" ? String(target.for_person) : null,
+      timed: typeof row.input.dose_times === "string" && !!res.summary?.includes("المواعيد:"),
+    }));
+    return;
+  }
+
   // تأكيد/إلغاء دواء جديد بجدول جرعات (Smart Medication Parsing). الكتابة الوحيدة في
   // zad_pharmacy_items من الشات بتحصل هنا بس، بعد ضغطة تأكيد صريحة — نفس مبدأ تسجيل
   // المصروف فوق بالظبط، لأن دواء جديد بيفتح تذكيرات متكررة لما التطبيق يعمل sync.
@@ -2957,7 +3340,7 @@ bot.on("callback_query:data", async (ctx) => {
 
     if (medication.action === "cancel") {
       await sb.from("telegram_pending_pharmacy").update({ status: "cancelled" }).eq("id", row.id);
-      await ctx.reply("تمام، ملغي ✖️");
+      await ctx.reply("تمام، ملغي");
       return;
     }
 
@@ -2975,6 +3358,8 @@ bot.on("callback_query:data", async (ctx) => {
       dosage: row.dosage,
       daily_dose_count: row.daily_dose_count,
       dose_times: row.dose_times,
+      // المواعيد دي اتعرضت على العميل في رسالة التأكيد وضغط عليها — تتسجل زي ما شافها، حتى لو بالليل.
+      times_explicit: Boolean(row.dose_times),
       unit: row.unit,
       quantity: row.quantity,
       category: row.category,
@@ -2992,8 +3377,8 @@ bot.on("callback_query:data", async (ctx) => {
     // اللي بتشتغل تلقائي عند أي تغيير في قائمة الأدوية).
     // من صورة: مفيش مواعيد لسه — السؤال هنا، وتحية الصبح بتسأل تاني مرة لو ماتردش (الموجة ٣، ٧أ).
     await ctx.reply(row.dose_times
-      ? `اتسجل ✅ ${isolate(sanitizeName(row.name))} — المواعيد: ${isolate(row.dose_times)}\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.`
-      : `اتسجل ✅ ${isolate(sanitizeName(row.name))}. بتاخده الساعة كام؟ قولي («٨ الصبح و٨ بالليل») وأفعّل التذكير.`);
+      ? `اتسجل: ${isolate(sanitizeName(row.name))} — المواعيد: ${isolate(row.dose_times)}\nهتلاقي التذكير شغال في التطبيق بعد أول فتح.`
+      : `اتسجل: ${isolate(sanitizeName(row.name))}. بتاخده الساعة كام؟ قولي («٨ الصبح و٨ بالليل») وأفعّل التذكير.`);
     return;
   }
 
@@ -3007,7 +3392,7 @@ bot.on("callback_query:data", async (ctx) => {
       return;
     }
     await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
-    await ctx.reply("خلاص، مش هسألك عن المخزون بالليل تاني 👌 لو حبيت أرجع أسأل، قولّي.");
+    await ctx.reply("خلاص، مش هسألك عن المخزون بالليل تاني. لو حبيت أرجع أسأل، قولّي.");
     return;
   }
 
@@ -3066,9 +3451,9 @@ bot.on("callback_query:data", async (ctx) => {
 
     const itemLabel = isolate(sanitizeName(prompt.item_name));
     await ctx.reply(
-      !checkin.stillInStock ? `سجلتها خلصت ✅ ${itemLabel}`
-        : checkin.label ? `تمام ✅ ${itemLabel}: فاضل ${checkin.label} — كده بتعلم بيخلص في قد إيه.`
-        : "تمام ✅ هفتكر إني سألت عنه.",
+      !checkin.stillInStock ? `سجلتها خلصت: ${itemLabel}`
+        : checkin.label ? `تمام، ${itemLabel}: فاضل ${checkin.label} — كده بتعلم بيخلص في قد إيه.`
+        : "تمام، هفتكر إني سألت عنه.",
     );
     return;
   }
@@ -3091,7 +3476,7 @@ bot.on("callback_query:data", async (ctx) => {
     if (note) {
       await sb.rpc("zad_memory_upsert", { p_user: userId, p_scope: note.scope, p_note: note.note, p_conf: note.confidence });
     }
-    await ctx.reply("تم ✅");
+    await ctx.reply("تم");
   }
 });
 
@@ -3271,8 +3656,11 @@ Deno.serve(async (req: Request) => {
     const query = new URL(req.url).searchParams;
     const open = query.get("open");
     if (open !== null) {
+      const agent = req.headers.get("user-agent");
       const location = open === "amazon"
-        ? amazonAppRedirect(query.get("u"), req.headers.get("user-agent"))
+        ? amazonAppRedirect(query.get("u"), agent)
+        : open === "shein"
+        ? sheinAppRedirect(query.get("u"), agent)
         : appLinkRedirect(open, query.get("code"));
       return location
         ? new Response(null, { status: 302, headers: { Location: location, "Cache-Control": "no-store" } })
@@ -3479,6 +3867,30 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  // تذكرة دعم جديدة، أو رسالة محادثة حية/إغلاق (تريجرات 20261206100000). الأدمن بس، مرة واحدة لكل صف.
+  const supportJob = new URL(req.url).searchParams.get("job");
+  if (req.method === "POST" && (supportJob === "support_ticket" || supportJob === "support_message")) {
+    if (!(await secretMatches(req.headers.get("X-Realtime-Push-Secret"), "ZAD_REALTIME_PUSH_SECRET"))) {
+      return new Response("unauthorized", { status: 401 });
+    }
+    if (!BOT_CONFIGURED) return Response.json({ ok: false, reason: "bot not configured" }, { status: 503 });
+    try {
+      const { id } = await req.json() as { id?: string | number };
+      if (!id) return Response.json({ ok: false, reason: "missing id" }, { status: 400 });
+      const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      let admin = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+      if (admin !== null && await resolveUserId(sb, admin)) admin = null; // شات عميل مش شات أدمن
+      if (admin === null) console.warn(`[${supportJob}] no usable admin chat`);
+      const delivered = supportJob === "support_ticket"
+        ? await sendTicketToAdmin(sb, String(id), admin, sendTelegramMessage)
+        : await relaySupportMessage(sb, Number(id), admin, sendTelegramMessage, supportPush(sb));
+      return Response.json({ ok: true, delivered });
+    } catch (e) {
+      console.error(`${supportJob} failed:`, e);
+      return Response.json({ ok: false, error: String(e) }, { status: 502 });
+    }
+  }
+
   // تنبيهات صحة النظام (zad_notify_admin، 20261010130000) — لشات الأدمن السري بس، عمرها
   // ما بتروح لشات عميل. من غير ZAD_ADMIN_CHAT_ID التنبيه بيتسجل في اللوج ومابيتبعتش.
   if (req.method === "POST" && new URL(req.url).searchParams.get("job") === "admin_alert") {
@@ -3545,7 +3957,7 @@ Deno.serve(async (req: Request) => {
         console.error("[search_health] ZAD_ADMIN_CHAT_ID is a customer chat — refused");
         return new Response(JSON.stringify({ ok: false, delivered: false, reason: "admin chat is a customer chat" }), { status: 409 });
       }
-      await sendTelegramMessage(chatId, `🔎 صحة البحث\n\n${d.message}`);
+      await sendTelegramMessage(chatId, `صحة البحث\n\n${d.message}`);
       await sb.from("zad_admin_alert_log").upsert({ kind: "search_health", last_sent: now.toISOString() });
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
@@ -3554,8 +3966,8 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  // قراية النشرات الأسبوعية فشلت أو رجّعت صفر عروض ⇒ تنبيه لشات الأدمن بس، مرة كل ٢٤ ساعة (flyerHealthAlert.ts).
-  // الحالة في zad_admin_alert_log (kind='flyer_health').
+  // قراية النشرات الأسبوعية فشلت أو رجّعت صفر عروض ⇒ تنبيه لشات الأدمن بس، لما الحالة تتغير بس (flyerHealthAlert.ts).
+  // الحالة (توقيع المحلات الفاشلة) في zad_admin_alert_log (kind='flyer_health', state).
   if (req.method === "POST" && new URL(req.url).searchParams.get("job") === "flyer_health") {
     if (!(await secretMatches(req.headers.get("X-Realtime-Push-Secret"), "ZAD_REALTIME_PUSH_SECRET"))) {
       return new Response("unauthorized", { status: 401 });
@@ -3565,14 +3977,14 @@ Deno.serve(async (req: Request) => {
       const now = new Date();
       const [reads, last] = await Promise.all([
         sb.from("zad_flyer_reads").select("store,ok,deals,reason,read_at").gte("read_at", new Date(now.getTime() - 48 * 3600_000).toISOString()).limit(500),
-        sb.from("zad_admin_alert_log").select("last_sent").eq("kind", "flyer_health").maybeSingle(),
+        sb.from("zad_admin_alert_log").select("last_sent,state").eq("kind", "flyer_health").maybeSingle(),
       ]);
       if (reads.error || last.error) {
         console.error("[flyer_health] read failed:", reads.error?.message ?? last.error?.message);
         return new Response(JSON.stringify({ ok: false, reason: "read_failed" }), { status: 500 });
       }
-      const lastSent = (last.data as { last_sent?: string } | null)?.last_sent;
-      const d = decideFlyerAlert({ reads: (reads.data ?? []) as FlyerReadRow[], now, lastAlertAt: lastSent ? new Date(lastSent) : null });
+      const lastState = (last.data as { state?: string | null } | null)?.state ?? null;
+      const d = decideFlyerAlert({ reads: (reads.data ?? []) as FlyerReadRow[], now, lastState });
       if (!d.alert) return new Response(JSON.stringify({ ok: true, alert: false, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
       const chatId = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
       if (chatId === null) {
@@ -3583,8 +3995,8 @@ Deno.serve(async (req: Request) => {
         console.error("[flyer_health] ZAD_ADMIN_CHAT_ID is a customer chat — refused");
         return new Response(JSON.stringify({ ok: false, delivered: false, reason: "admin chat is a customer chat" }), { status: 409 });
       }
-      await sendTelegramMessage(chatId, `📰 صحة النشرات\n\n${d.message}`);
-      await sb.from("zad_admin_alert_log").upsert({ kind: "flyer_health", last_sent: now.toISOString() });
+      await sendTelegramMessage(chatId, `صحة النشرات\n\n${d.message}`);
+      await sb.from("zad_admin_alert_log").upsert({ kind: "flyer_health", last_sent: now.toISOString(), state: d.state });
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("flyer_health failed:", e);
@@ -3675,11 +4087,45 @@ Deno.serve(async (req: Request) => {
         console.error("[ops_alert] ZAD_ADMIN_CHAT_ID is a customer chat — refused");
         return new Response(JSON.stringify({ ok: false, delivered: false, reason: "admin chat is a customer chat" }), { status: 409 });
       }
-      await sendTelegramMessage(chatId, `🚨 أعطال\n\n${d.message}`);
+      await sendTelegramMessage(chatId, `أعطال\n\n${d.message}`);
       await sb.from("zad_admin_alert_log").upsert({ kind: "ops_alert", last_sent: now.toISOString() });
       return new Response(JSON.stringify({ ok: true, alert: true, delivered: true, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
     } catch (e) {
       console.error("ops_alert failed:", e);
+      return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500 });
+    }
+  }
+
+  // P3.5: تقرير تغطية نطاق التوقعات للمالك، مرة في الأسبوع (_shared/forecastReport.ts). لشات الأدمن بس.
+  if (req.method === "POST" && new URL(req.url).searchParams.get("job") === "forecast_report") {
+    if (!(await secretMatches(req.headers.get("X-Realtime-Push-Secret"), "ZAD_REALTIME_PUSH_SECRET"))) {
+      return new Response("unauthorized", { status: 401 });
+    }
+    try {
+      const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const now = new Date();
+      const [cov, last] = await Promise.all([
+        sb.rpc("zad_forecast_range_coverage"),
+        sb.from("zad_admin_alert_log").select("last_sent").eq("kind", "forecast_report").maybeSingle(),
+      ]);
+      if (cov.error || last.error) {
+        console.error("[forecast_report] read failed:", cov.error?.message ?? last.error?.message);
+        return new Response(JSON.stringify({ ok: false, reason: "read_failed" }), { status: 500 });
+      }
+      const lastSent = (last.data as { last_sent?: string } | null)?.last_sent;
+      const d = decideForecastReport(cov.data as CoverageReport | null, now, lastSent ? new Date(lastSent) : null);
+      if (!d.send) return new Response(JSON.stringify({ ok: true, sent: false, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
+      const chatId = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+      if (chatId === null) return new Response(JSON.stringify({ ok: true, sent: false, reason: "no admin chat" }), { headers: { "Content-Type": "application/json" } });
+      if (await resolveUserId(sb, chatId)) {
+        console.error("[forecast_report] ZAD_ADMIN_CHAT_ID is a customer chat — refused");
+        return new Response(JSON.stringify({ ok: false, sent: false, reason: "admin chat is a customer chat" }), { status: 409 });
+      }
+      await sendTelegramMessage(chatId, d.message);
+      await sb.from("zad_admin_alert_log").upsert({ kind: "forecast_report", last_sent: now.toISOString() });
+      return new Response(JSON.stringify({ ok: true, sent: true }), { headers: { "Content-Type": "application/json" } });
+    } catch (e) {
+      console.error("forecast_report failed:", e);
       return new Response(JSON.stringify({ ok: false, error: String(e) }), { status: 500 });
     }
   }
@@ -3693,7 +4139,7 @@ Deno.serve(async (req: Request) => {
     }
     try {
       const payload = await req.json();
-      const { user_id, title, body, dismiss_task_id, speech, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
+      const { user_id, title, body, dismiss_task_id, speech, appointment_moment_id, appointment_child, sos_moment_id, dose_moment_id, close_day_moment_id, salary_moment_id, deal_moment_id, map_url, amazon_links, pet_need, life_event_id, life_event_offer, life_event_link } = payload as {
         // اختياري: حدث حياة (٢.٨) — زرار الرابط و[سجّله وفكّرني] [لأ] لو فيه ميعاد جاي.
         life_event_id?: string; life_event_offer?: boolean; life_event_link?: unknown;
         user_id?: string; title?: string; body?: string; dismiss_task_id?: string;
@@ -3703,6 +4149,11 @@ Deno.serve(async (req: Request) => {
         speech?: string;
         // اختياري: تنبيه جرعة — معرّف صف zad_voice_moments، بيتحوّل لزرار «أخدت الجرعة».
         dose_moment_id?: string;
+        // اختياري: «رحت الموعد؟» — معرّف اللحظة، بيتحوّل لزرار «أيوه رحت».
+        appointment_moment_id?: string;
+        appointment_child?: boolean;
+        // اختياري: نداء طوارئ محدش أكده — معرّف اللحظة، بيتحوّل لزرار تأكيد.
+        sos_moment_id?: string;
         // اختياري: «اقفل يومك» — معرّف اللحظة، بيتحوّل لأزرارها الـ٣.
         close_day_moment_id?: string;
         // اختياري: «ده المرتب؟» — معرّف اللحظة، بيتحوّل لزرارين.
@@ -3774,13 +4225,17 @@ Deno.serve(async (req: Request) => {
           ?.facts?.taste_deal;
         dealSource.row = dealSourceRow(deal?.source);
         dealSource.photo = dealPhotoUrl(deal?.source, FLYER_PREFIX);
-        dealSource.caption = `🏷️ ${String(deal?.item ?? "")}${deal?.store ? ` — ${String(deal.store)}` : ""}`;
+        dealSource.caption = `${String(deal?.item ?? "")}${deal?.store ? ` — ${String(deal.store)}` : ""}`;
       }
       const lifeRows = life_event_id && /^[0-9a-fA-F-]{36}$/.test(life_event_id)
         ? lifeEventKeyboard(life_event_id, life_event_offer === true, life_event_link)
         : [];
       const keyboard = lifeRows.length
         ? lifeRows
+        : appointment_moment_id && /^[0-9a-fA-F-]{36}$/.test(appointment_moment_id)
+        ? appointmentCheckKeyboard(appointment_moment_id, appointment_child === true)
+        : sos_moment_id && /^[0-9a-fA-F-]{36}$/.test(sos_moment_id)
+        ? sosAckKeyboard(sos_moment_id)
         : dose_moment_id && /^[0-9a-fA-F-]{36}$/.test(dose_moment_id)
         ? doseKeyboard(dose_moment_id)
         : closeDay
@@ -4035,6 +4490,11 @@ Deno.serve(async (req: Request) => {
       kind: update?.message ? "message" : update?.callback_query ? "callback_query" : "other",
       is_bot: update?.message?.from?.is_bot ?? update?.callback_query?.from?.is_bot ?? null,
     }));
+    return new Response("OK", { status: 200 });
+  }
+
+  // الشات الخاص بس: جروب أو قناة = صمت تام، قبل حتى حجز التحديث في الداتابيز. الاستثناء شات الأدمن (adminRoute).
+  if (!isPrivateUpdate(update) && !isAdminUpdate(update, adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID")))) {
     return new Response("OK", { status: 200 });
   }
 

@@ -22,6 +22,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/transactions/presentation/add_transaction_sheet.dart';
 import 'package:zad/features/transactions/presentation/transactions_world_scene.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -33,6 +35,10 @@ import 'package:zad/shared/transactions/presentation/tx_source.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
+
+/// Where the list places its native ads: after the 4th row and after the
+/// 14th (every 10th), and no more than these two, so at most two are alive.
+bool txAdAfter(int index) => index == 3 || index == 13;
 
 /// The list.
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -120,7 +126,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
         backgroundColor: Colors.transparent,
         body: ZadWorldScaffold(
           world: ZadWorld.tx,
-          eyebrow: l.txWorldEyebrow(view.rows.length),
+          // A failed load with nothing in hand shows the error alone, not
+          // «لسه مفيش معاملات» above it.
+          eyebrow: view.isEmpty && view.error != null
+              ? null
+              : l.txWorldEyebrow(view.rows.length),
           title: l.worldLabelTx,
           stateLine: l.txWorldState(itself),
           scene: (loop) => TransactionsWorldScene(loop, _print),
@@ -132,40 +142,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           // force: the cooldown stops *automatic* refetching on re-entry.
           // Someone who pulled the list down asked for it.
           onRefresh: () => controller.refresh(force: true),
-          dockHeight: 80,
-          overlay: PositionedDirectional(
-            end: ZadSpacing.lg,
-            bottom: ZadSpacing.md,
-            child: ZadStepsAside(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  // Scanning is the faster way in when there is paper in
-                  // hand, but typing always works, so it keeps the larger
-                  // target.
-                  FloatingActionButton.small(
-                    heroTag: 'scan',
-                    onPressed: () => ZadScreens.showCameraScreen(
-                      context,
-                      CameraMode.receipt,
-                    ),
-                    tooltip: l.txScanReceipt,
-                    backgroundColor: ZadColors.surface,
-                    foregroundColor: ZadColors.green800,
-                    child: const Icon(ZadIcons.scan),
-                  ),
-                  const SizedBox(width: ZadSpacing.md),
-                  FloatingActionButton.extended(
-                    heroTag: 'add',
-                    onPressed: () => showAddTransactionSheet(context),
-                    icon: const Icon(ZadIcons.add),
-                    label: Text(l.txLog),
-                    backgroundColor: ZadColors.green800,
-                    foregroundColor: Colors.white,
-                  ),
-                ],
+          // Both sit beside the title: floating, they covered the rows under
+          // them (emulator, 2026-12-04).
+          headerAction: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ZadHeaderAction(
+                tooltip: l.txScanReceipt,
+                onPressed: () =>
+                    ZadScreens.showCameraScreen(context, CameraMode.receipt),
+                icon: const Icon(ZadIcons.scan),
+                secondary: true,
               ),
-            ),
+              const SizedBox(width: ZadSpacing.sm),
+              ZadHeaderAction(
+                tooltip: l.txLog,
+                onPressed: () => showAddTransactionSheet(context),
+              ),
+            ],
           ),
           slivers: <Widget>[
             if (view.pendingCount > 0)
@@ -219,7 +213,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
                 ),
               )
             else
-              ..._daySlivers(rows, zone),
+              ..._daySlivers(rows, zone, ads: ref.watch(adsAllowedProvider)),
           ],
         ),
       ),
@@ -231,7 +225,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
   /// Grouped because a flat list of forty rows is a wall: the day boundary is
   /// the only structure spending actually has, and it is what someone scanning
   /// for "what did I spend on Tuesday" is looking for.
-  List<Widget> _daySlivers(List<ZadTransaction> rows, String zone) {
+  ///
+  /// With [ads], a day's card is cut where [txAdAfter] says and the ad sits
+  /// between the two parts, never inside a card.
+  List<Widget> _daySlivers(
+    List<ZadTransaction> rows,
+    String zone, {
+    required bool ads,
+  }) {
     final byDay = <String, List<ZadTransaction>>{};
     for (final row in rows) {
       // Grouped on the account's calendar, not the device's: a purchase at
@@ -244,8 +245,33 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           )
           .add(row);
     }
-    return <Widget>[
-      for (final entry in byDay.entries)
+    var shown = 0;
+    final slivers = <Widget>[];
+    for (final entry in byDay.entries) {
+      final children = <Widget>[
+        Text(
+          entry.key,
+          style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
+        ),
+        const SizedBox(height: ZadSpacing.sm),
+      ];
+      var part = <ZadTransaction>[];
+      for (var i = 0; i < entry.value.length; i++) {
+        part.add(entry.value[i]);
+        final at = shown++;
+        final ad = ads && txAdAfter(at);
+        final last = i == entry.value.length - 1;
+        if (!ad && !last) continue;
+        children.add(_card(part));
+        part = <ZadTransaction>[];
+        if (ad) {
+          children.add(
+            ZadNativeAd(key: ValueKey<String>('tx-ad-$at'), gap: ZadSpacing.lg),
+          );
+          if (!last) children.add(const SizedBox(height: ZadSpacing.sm));
+        }
+      }
+      slivers.add(
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             ZadSpacing.gutter,
@@ -253,31 +279,23 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
             ZadSpacing.gutter,
             0,
           ),
-          sliver: SliverList.list(
-            children: <Widget>[
-              Text(
-                entry.key,
-                style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
-              ),
-              const SizedBox(height: ZadSpacing.sm),
-              ZadWorldCard(
-                child: Column(
-                  children: <Widget>[
-                    for (var i = 0; i < entry.value.length; i++) ...<Widget>[
-                      if (i > 0) const Divider(height: 1),
-                      TransactionRow(
-                        key: ValueKey<String>(entry.value[i].id),
-                        txn: entry.value[i],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
+          sliver: SliverList.list(children: children),
         ),
-    ];
+      );
+    }
+    return slivers;
   }
+
+  Widget _card(List<ZadTransaction> rows) => ZadWorldCard(
+    child: Column(
+      children: <Widget>[
+        for (var i = 0; i < rows.length; i++) ...<Widget>[
+          if (i > 0) const Divider(height: 1),
+          TransactionRow(key: ValueKey<String>(rows[i].id), txn: rows[i]),
+        ],
+      ],
+    ),
+  );
 }
 
 /// The civil date [at] falls on in the account's [zone].

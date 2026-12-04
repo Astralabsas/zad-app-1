@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `hide TextDirection`: intl exports one of its own, and the amount field
 // needs dart:ui's — digits read left to right inside a right-to-left sheet.
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -28,18 +29,36 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/scan/application/receipt_purchase.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
+import 'package:zad/features/scan/presentation/scan_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
-import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
+import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
+import 'package:zad/shared/transactions/data/cash_left.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+
+/// The one question about the bank's record; it names the day when the charge
+/// was not today's.
+String bankQuestion(ZadL10n l, BankCandidate bank, DateTime now) {
+  final at = bank.at.toLocal();
+  final today = now.toLocal();
+  final amount = _plain(bank.amount);
+  return at.year == today.year && at.month == today.month && at.day == today.day
+      ? l.scanBankQuestion(amount, bank.merchant)
+      : l.scanBankDayQuestion(amount, bank.merchant, '${at.day}/${at.month}');
+}
 
 /// Opens the scanner.
 ///
@@ -76,6 +95,16 @@ class ReceiptScanSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(scanControllerProvider);
 
+    // Out of attempts: the ad sheet opens by itself, and the same picture is
+    // read again once the reward is in.
+    ref.listen(scanControllerProvider.select((v) => v.error), (_, error) {
+      final controller = ref.read(scanControllerProvider.notifier);
+      if (controller.retriedAfterAd) return;
+      if (!(serverRefusal(error)?.outOfAttempts ?? false)) return;
+      unawaited(
+        offerAdThenRetry(context, AdKind.scan, controller.retryRefused),
+      );
+    });
     // The balance or the pace, said as the server said it (meter.ts).
     final refusal = serverRefusal(view.error);
     return Padding(
@@ -85,12 +114,18 @@ class ReceiptScanSheet extends ConsumerWidget {
         child: switch (view.stage) {
           ScanStage.idle => const _Pick(),
           ScanStage.working => const _Working(),
-          ScanStage.unreadable => const _Retry(
-            title: 'مقدرتش أقرا الفاتورة',
-            message:
-                'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ '
-                'الأخير ظاهر في الصورة.',
-            tone: ZadEmptyTone.waiting,
+          ScanStage.unreadable => const Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              ScanScene(phase: ScanPhase.empty),
+              _Retry(
+                title: 'مقدرتش أقرا الفاتورة',
+                message:
+                    'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ '
+                    'الأخير ظاهر في الصورة.',
+                tone: ZadEmptyTone.waiting,
+              ),
+            ],
           ),
           ScanStage.failed => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,7 +142,25 @@ class ReceiptScanSheet extends ConsumerWidget {
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),
-                const WatchAdButton(),
+                AdOrPremiumActions(
+                  kind: AdKind.scan,
+                  onEarned: () {
+                    final controller = ref.read(
+                      scanControllerProvider.notifier,
+                    );
+                    final container = ProviderScope.containerOf(
+                      context,
+                      listen: false,
+                    );
+                    unawaited(
+                      retryStateAfterAd(
+                        run: controller.retryRefused,
+                        error: () =>
+                            container.read(scanControllerProvider).error,
+                      ),
+                    );
+                  },
+                ),
               ],
             ],
           ),
@@ -166,21 +219,16 @@ class _Working extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => const Column(
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      const SizedBox(height: ZadSpacing.xl),
-      const CircularProgressIndicator(),
-      const SizedBox(height: ZadSpacing.lg),
-      Text(
-        'بقرا الفاتورة…',
-        style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
-      ),
-      const SizedBox(height: ZadSpacing.lg),
+      SizedBox(height: ZadSpacing.xl),
+      ScanScene(phase: ScanPhase.waiting),
+      SizedBox(height: ZadSpacing.lg),
       // One ad with every scan (owner 11/11), while the customer waits and
       // there is nothing on this screen to tap.
-      const ZadAiWaitAd(),
-      const SizedBox(height: ZadSpacing.lg),
+      ZadAiWaitAd(),
+      SizedBox(height: ZadSpacing.lg),
     ],
   );
 }
@@ -260,6 +308,7 @@ class _ReadingState extends ConsumerState<_Reading> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        const ScanScene(phase: ScanPhase.result),
         Text(
           receipt.type.isPurchase ? 'اتأكد من الفاتورة' : 'دي مش فاتورة شراء',
           style: ZadType.titleMedium,
@@ -355,50 +404,72 @@ class _ReadingState extends ConsumerState<_Reading> {
             ],
           ),
 
-          if (view.bankTwin case final twin?) ...<Widget>[
+          if (view.hasBankMatch) ...<Widget>[
             const SizedBox(height: ZadSpacing.lg),
-            // One card payment, two messages: the bank's and this paper.
-            // Saved twice, it would be counted twice.
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: ZadColors.mustardOchre.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(ZadRadii.card),
+            // One payment, two messages: the bank's and this paper. Saved
+            // twice, it would be counted twice, so it is asked, whatever the
+            // receipt was said to be paid with. The server's suggestion is
+            // the one selected until the customer picks.
+            _questionBox(
+              text: bankQuestion(
+                context.l10n,
+                view.bankCandidate!,
+                ref.watch(nowProvider)(),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(ZadSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'المبلغ ده اتسجل من البنك'
-                      '${twin.bankName == null ? '' : ' (${twin.bankName})'}: '
-                      '${_plain(twin.amount)} — «${twin.title}»',
-                      style: ZadType.bodyMedium,
-                    ),
-                    const SizedBox(height: ZadSpacing.sm),
-                    Wrap(
-                      spacing: ZadSpacing.sm,
-                      children: <Widget>[
-                        ChoiceChip(
-                          label: const Text('نفس العملية'),
-                          selected: view.mergeWithBank,
-                          onSelected: busy
-                              ? null
-                              : (_) => controller.setMergeWithBank(value: true),
-                        ),
-                        ChoiceChip(
-                          label: const Text('عملية تانية'),
-                          selected: !view.mergeWithBank,
-                          onSelected: busy
-                              ? null
-                              : (_) =>
-                                    controller.setMergeWithBank(value: false),
-                        ),
-                      ],
-                    ),
-                  ],
+              choices: <Widget>[
+                for (final (action, label) in <(BankAction, String)>[
+                  (
+                    BankAction.link,
+                    view.offersPantry || view.offersPharmacy
+                        ? context.l10n.scanStockOnlySame
+                        : context.l10n.scanBankSame,
+                  ),
+                  if (view.bankCandidate!.canTreatAsWithdrawal)
+                    (BankAction.treatAsWithdrawal, context.l10n.scanBankCash),
+                  (
+                    BankAction.separate,
+                    view.offersPantry || view.offersPharmacy
+                        ? context.l10n.scanStockAndExpense
+                        : context.l10n.scanBankOther,
+                  ),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: view.bankAction == action,
+                    onSelected: busy
+                        ? null
+                        : (_) => controller.setBankChoice(action),
+                  ),
+              ],
+            ),
+            if (view.bankAction == BankAction.treatAsWithdrawal)
+              Padding(
+                padding: const EdgeInsets.only(top: ZadSpacing.xs),
+                child: Text(
+                  context.l10n.scanBankCashHint,
+                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
+          ] else if (view.offersRecordOnly) ...<Widget>[
+            const SizedBox(height: ZadSpacing.lg),
+            _questionBox(
+              text: context.l10n.scanDeductQuestion(_plain(receipt.total)),
+              choices: <Widget>[
+                ChoiceChip(
+                  label: Text(context.l10n.scanDeductYes),
+                  selected: view.deductFromBalance,
+                  onSelected: busy
+                      ? null
+                      : (_) => controller.setDeductFromBalance(value: true),
+                ),
+                ChoiceChip(
+                  label: Text(context.l10n.scanDeductLinesOnly),
+                  selected: !view.deductFromBalance,
+                  onSelected: busy
+                      ? null
+                      : (_) => controller.setDeductFromBalance(value: false),
+                ),
+              ],
             ),
           ],
 
@@ -534,6 +605,10 @@ class _ReadingState extends ConsumerState<_Reading> {
           onPressed: busy ? null : controller.reset,
           child: const Text('صوّر تاني'),
         ),
+        // One small native ad, below every action with clear space so it is
+        // never tapped for a button. It takes no room until an ad loads, and
+        // there is none in kids mode or where ads are off.
+        if (receipt.type.isPurchase) const ZadNativeAd(gap: ZadSpacing.xxl),
       ],
     );
   }
@@ -545,11 +620,16 @@ class _ReadingState extends ConsumerState<_Reading> {
     if (saved) {
       // Said on the screen underneath, which outlives this sheet.
       final after = ref.read(scanControllerProvider);
-      final said = after.savedQueued
+      final stocked = after.savedQueued
           ? 'اتسجل المصروف، والأصناف هتدخل أول ما النت يرجع.'
           : _intakeMessage(after.lastIntake) ??
                 _pharmacyMessage(after.lastPharmacyIntake);
-      if (said != null) {
+      final left = after.cashLeft;
+      final said = <String>[
+        ?stocked,
+        if (left != null) context.l10n.cashLeftRecorded(cashFigure(left)),
+      ].join('\n');
+      if (said.isNotEmpty) {
         messenger?.showSnackBar(SnackBar(content: Text(said)));
       }
       ref.read(uiSoundsProvider.notifier).play(UiSound.scan);
@@ -804,6 +884,26 @@ class _ButtonSpinner extends StatelessWidget {
     child: CircularProgressIndicator(strokeWidth: 2),
   );
 }
+
+/// A tinted question with its choices.
+Widget _questionBox({required String text, required List<Widget> choices}) =>
+    DecoratedBox(
+      decoration: BoxDecoration(
+        color: ZadColors.mustardOchre.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(ZadRadii.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(ZadSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(text, style: ZadType.bodyMedium),
+            const SizedBox(height: ZadSpacing.sm),
+            Wrap(spacing: ZadSpacing.sm, children: choices),
+          ],
+        ),
+      ),
+    );
 
 /// A figure with no grouping separators, for an editable field.
 String _plain(double value) {

@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/application/play_hold.dart';
 import 'package:zad/shared/ads/data/interstitial_ads.dart';
 import 'package:zad/shared/ads/domain/interstitial_pacer.dart';
 
@@ -22,14 +23,20 @@ enum InterstitialBreak {
   /// An expense or income was saved and its sheet closed.
   saved,
 
-  /// An AI request was sent and Zad is working; the full-screen ad covers
-  /// the wait (owner 15/11). Paced by InterstitialPacer like every break —
-  /// 4 min gap, 4 per hour — never every request; AdMob forbids an
-  /// interstitial after every action.
-  aiWait,
-
   /// A scanned receipt was saved (owner 11/11: an ad with every scan).
   scanSaved,
+
+  /// A «اللي جنبك» search finished with shops found (E7/E13).
+  nearbyFound,
+
+  /// The AI wrote the monthly report on the brain screen (E7/E13).
+  aiReport,
+
+  /// An amount was added to a family savings fund (E7/E13).
+  savingsSaved,
+
+  /// A tick on the shopping list left nothing to buy (E13).
+  shoppingDone,
 }
 
 /// The pacing and the showing.
@@ -95,6 +102,7 @@ class Interstitials with WidgetsBindingObserver {
   /// one showed.
   Future<bool> atBreak(InterstitialBreak kind) async {
     if (_showing || !_ref.read(adsAllowedProvider)) return false;
+    if (_ref.read(playHoldProvider).playing) return false;
     final ads = _ref.read(interstitialAdsProvider);
     if (!ads.configured) return false;
     final now = _now();
@@ -157,7 +165,7 @@ final interstitialsProvider = Provider<Interstitials>((ref) {
 /// Warms the interstitial when a full screen opens. Closing a screen is not
 /// an ad break any more (owner 15/11): an ad after back felt like a
 /// punishment for moving around the app, and AdMob forbids an interstitial
-/// after every action. The breaks are a save, a scan and a long AI wait.
+/// after every action. The breaks are the [InterstitialBreak] values.
 class InterstitialRouteObserver extends NavigatorObserver {
   /// Creates it.
   new(this._interstitials);

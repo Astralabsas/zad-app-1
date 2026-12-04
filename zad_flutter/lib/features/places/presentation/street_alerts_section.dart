@@ -7,12 +7,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/places/application/street_alerts_controller.dart';
+import 'package:zad/shared/nearby/data/location_source.dart';
+import 'package:zad/shared/places/presentation/location_disclosure.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// Street alerts: on, off, and what is missing when it is on but cannot work.
 class StreetAlertsSection extends ConsumerStatefulWidget {
@@ -58,6 +62,9 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
     await notifier.setCommute(on: on);
   }
 
+  Future<bool> _consent(LocationUse use) async =>
+      mounted && await discloseLocation(context, use);
+
   Future<void> _toggle(bool on) async {
     final controller = ref.read(streetAlertsControllerProvider.notifier);
     if (!on) {
@@ -76,7 +83,7 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
       ),
       builder: (_) => const _WhySheet(),
     );
-    if (agreed ?? false) await controller.turnOn();
+    if (agreed ?? false) await controller.turnOn(consent: _consent);
   }
 
   @override
@@ -183,9 +190,11 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
                       ZadSpacing.md,
                     ),
                     child: FilledButton(
-                      onPressed: ref
-                          .read(streetAlertsControllerProvider.notifier)
-                          .openSettings,
+                      onPressed: () => unawaited(
+                        ref
+                            .read(streetAlertsControllerProvider.notifier)
+                            .openSettings(consent: _consent),
+                      ),
                       child: Text(fix),
                     ),
                   ),
@@ -198,7 +207,6 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
   }
 }
 
-/// Why, before Android asks — and what never leaves the phone.
 /// Asks before Zad learns the routine. Nothing is learned unless «موافق».
 class _CommuteConsent extends StatelessWidget {
   const new();
@@ -207,13 +215,16 @@ class _CommuteConsent extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(ZadSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(l.commuteConsentTitle, style: ZadType.titleLarge),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.house, size: 64),
+              title: l.commuteConsentTitle,
+            ),
             const SizedBox(height: ZadSpacing.md),
             Text(l.commuteConsentBody, style: ZadType.bodyMedium),
             const SizedBox(height: ZadSpacing.lg),
@@ -234,6 +245,7 @@ class _CommuteConsent extends StatelessWidget {
   }
 }
 
+/// Why, before Android asks — and what never leaves the phone.
 class _WhySheet extends StatelessWidget {
   const new();
 
@@ -252,7 +264,7 @@ class _WhySheet extends StatelessWidget {
     );
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           ZadSpacing.xl,
           ZadSpacing.xl,
@@ -263,7 +275,10 @@ class _WhySheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Text('زاد معاك في الشارع', style: ZadType.titleLarge),
+            ZadSheetHero(
+              art: ZadArt.icon(ZadIconArt.pin, size: 64),
+              title: 'زاد معاك في الشارع',
+            ),
             const SizedBox(height: ZadSpacing.lg),
             point(
               ZadIcons.shopping,

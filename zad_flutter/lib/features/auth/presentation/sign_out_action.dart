@@ -3,11 +3,14 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
 import 'package:zad/shared/auth/domain/auth_failure.dart';
+import 'package:zad/shared/worlds/art/zad_art.dart';
+import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 /// Signs out, after asking — and after saying what it would cost.
 class SignOutAction extends ConsumerWidget {
@@ -52,7 +55,10 @@ Future<void> confirmAndSignOut(BuildContext context, WidgetRef ref) async {
 
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
+    builder: (dialogContext) => ZadHeroDialog(
+      art: ZadArt.icon(ZadIconArt.person, size: 64),
+      tint: ZadColors.terracottaRust,
+      scrollable: true,
       title: Text(dialogContext.l10n.authSignOutTitle),
       content: Text(
         pending == 0

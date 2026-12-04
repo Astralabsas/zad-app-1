@@ -24,6 +24,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/application/orb_accessory_controller.dart';
 import 'package:zad/shared/orb/domain/orb_accessory.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 
 import 'companion_fakes.dart';
 
@@ -39,7 +40,10 @@ class _FakeAds implements RewardedAds {
   int watched = 0;
 
   @override
-  Future<RewardedOutcome> watch({required String userId}) async {
+  Future<void> preload() async {}
+
+  @override
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
     watched++;
     return outcome;
   }

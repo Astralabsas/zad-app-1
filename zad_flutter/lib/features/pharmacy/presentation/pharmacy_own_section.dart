@@ -22,6 +22,7 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/worlds/art/art.dart';
 
 /// The own tab.
 class PharmacyOwnSection extends ConsumerWidget {
@@ -55,20 +56,15 @@ class PharmacyOwnSection extends ConsumerWidget {
         if ((daysTo(m) ?? -1) >= 0 && daysTo(m)! <= 30) m,
     ];
     final expired = medicines.where((m) => (daysTo(m) ?? 0) < 0).length;
-    final low = medicines
-        .where(
-          (m) =>
-              !m.isFinishedCourse &&
-              (m.isOutOfStock ||
-                  m.isRunningOut ||
-                  (m.daysOfSupplyLeft ?? 99) <= 5),
-        )
-        .length;
+    final low = medicines.where((m) => m.needsRestock).length;
     final currency = ref.watch(
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
     final periodRows = ref.watch(transactionsControllerProvider).rows;
     final cost = pharmacyMonthlyCost(medicines, periodRows);
+    // No price anywhere (boxes at zero, no health spending): the card is
+    // hidden rather than showing a 0.
+    final showCost = cost > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,11 +74,15 @@ class PharmacyOwnSection extends ConsumerWidget {
         ),
         PharmacyOverview(
           adherence: view.adherence,
-          costLabel: switch (pharmacyCostKind(medicines, periodRows)) {
-            PharmacyCostKind.spending => l.phCostSpending,
-            PharmacyCostKind.boxes => l.phCostBoxes,
-          },
-          costValue: '${pharmacyMoney(cost)} $currency'.trim(),
+          costLabel: !showCost
+              ? null
+              : switch (pharmacyCostKind(medicines, periodRows)) {
+                  PharmacyCostKind.spending => l.phCostSpending,
+                  PharmacyCostKind.boxes => l.phCostBoxes,
+                },
+          costValue: showCost
+              ? '${pharmacyMoney(cost)} $currency'.trim()
+              : null,
           total: medicines.length,
           low: low,
           expired: expired,
@@ -114,6 +114,7 @@ class PharmacyOwnSection extends ConsumerWidget {
         if (medicines.isEmpty)
           ZadEmptyState(
             icon: ZadIcons.pharmacy,
+            art: ZadArt.icon(ZadIconArt.pill, size: 64),
             title: view.error != null ? l.phLoadFailed : l.phEmptyTitle,
             message: view.error != null ? l.phPullRetry : l.phEmptyGuide,
             tone: view.error != null ? ZadEmptyTone.problem : ZadEmptyTone.calm,

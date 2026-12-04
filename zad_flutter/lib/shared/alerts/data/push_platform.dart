@@ -11,10 +11,13 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 
 /// The channel alerts arrive on. Kotlin's id, so an alert is the same channel
@@ -29,7 +32,8 @@ abstract interface class PushPlatform {
   /// [onAnswer] gets a bank confirmation settled from a notification button;
   /// [onDose] a dose reminder's «أخدتها» (taken) or «أجّل» (not taken);
   /// [onSpeak] a voice moment's «اسمع زاد»; [onHabit] a two-week trial's
-  /// yes or no; [onLearning] a weekly learning's «صح» or «مش صح».
+  /// yes or no; [onLearning] a weekly learning's «صح» or «مش صح»; [onWent]
+  /// «أيوه رحت» under an appointment check.
   Future<void> start({
     required void Function(PushAlert alert) onAlert,
     required void Function(AlertDestination? destination) onOpened,
@@ -39,6 +43,7 @@ abstract interface class PushPlatform {
     void Function(String speech)? onSpeak,
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
+    void Function(String appointmentId)? onWent,
   });
 
   /// This device's push token, or null when there is none to have.
@@ -69,6 +74,7 @@ class SilentPushPlatform implements PushPlatform {
     void Function(String speech)? onSpeak,
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
+    void Function(String appointmentId)? onWent,
   }) async {}
 
   @override
@@ -180,13 +186,23 @@ Future<void> _showLocal(PushAlert alert) async {
             ? _habitActions(alert.habitTrial!.stage)
             : alert.houseLearningId != null
             ? _learningActions()
+            : alert.appointmentId != null
+            ? <AndroidNotificationAction>[
+                AndroidNotificationAction(
+                  kAppointmentWentActionId,
+                  alert.appointmentId!.endsWith(kChildReferenceSuffix)
+                      ? zadL10nArabic.apptWentChildYes
+                      : zadL10nArabic.apptWentYes,
+                  showsUserInterface: true,
+                ),
+              ]
             : alert.speech != null
             ? <AndroidNotificationAction>[
                 // Speaking needs the app's player, so the press brings the
                 // app up and زاد says it there (AlertsController).
                 const AndroidNotificationAction(
                   kListenActionId,
-                  '🔊 اسمع زاد',
+                  'اسمع زاد',
                   showsUserInterface: true,
                 ),
                 if (alert.sourceUrl != null)
@@ -221,6 +237,8 @@ String? _innerPayload(PushAlert alert) => alert.habitTrial != null
     ? habitTrialPayload(alert.habitTrial!)
     : alert.houseLearningId != null
     ? houseLearningPayload(alert.houseLearningId!)
+    : alert.appointmentId != null
+    ? appointmentCheckPayload(alert.appointmentId!)
     : alert.speech != null
     ? speakPayload(alert.speech!)
     : alert.proposalId == null
@@ -230,9 +248,26 @@ String? _innerPayload(PushAlert alert) => alert.habitTrial != null
 /// Opens an offer's own post or video in its app (TikTok, Instagram,
 /// YouTube) or the browser. A link that will not open is let go: the
 /// notification has done its part.
-Future<void> openSourceLink(String url) async {
-  final uri = Uri.tryParse(url);
+///
+/// The link passes [commissionUrl] again (a payload kept from an older build):
+/// an Amazon one opens in its app and its click is recorded.
+Future<void> openSourceLink(
+  String url, {
+  AmazonOpener? amazon,
+  AmazonClickLogger? log,
+}) async {
+  final safe = safeSourceUrl(url);
+  final uri = safe == null ? null : Uri.tryParse(safe);
   if (uri == null) return;
+  if (isAmazonUrl('$uri')) {
+    unawaited(
+      (log ?? recordShopClick)('push').catchError((Object e) {
+        debugPrint('shop click not recorded: $e');
+      }),
+    );
+    await (amazon ?? openAmazonUri)(uri);
+    return;
+  }
   try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } on Object {
@@ -295,7 +330,7 @@ const String kSharingChannelId = 'zad_family_sharing';
   required List<String> watchers,
   required List<String> places,
 }) => (
-  title: '📍 بتشارك دخولك وخروجك',
+  title: 'بتشارك دخولك وخروجك',
   body:
       '${watchers.isEmpty ? 'حد من العيلة' : watchers.join(' و')} '
       'بيعرف لما تدخل أو تخرج من: ${places.join('، ')}. '
@@ -381,6 +416,7 @@ void routeNotificationResponse({
   void Function(String speech)? onSpeak,
   void Function(HabitTrialRef trial, {required bool yes})? onHabit,
   void Function(String learningId, {required bool yes})? onLearning,
+  void Function(String appointmentId)? onWent,
   void Function(String url)? onLink,
 }) {
   // The offer's own post or video rides in front (ZAD_PLAN ٤.٢٢): a tap on the
@@ -405,6 +441,7 @@ void routeNotificationResponse({
       onSpeak: onSpeak,
       onHabit: onHabit,
       onLearning: onLearning,
+      onWent: onWent,
     );
     return;
   }
@@ -418,6 +455,17 @@ void routeNotificationResponse({
   final right = learningAnswerFromAction(actionId);
   if (learning != null && right != null && onLearning != null) {
     onLearning(learning, yes: right);
+    return;
+  }
+  final appointment = appointmentFromCheckPayload(payload);
+  if (appointment != null &&
+      actionId == kAppointmentWentActionId &&
+      onWent != null) {
+    onWent(appointment);
+    return;
+  }
+  if (appointment != null) {
+    onOpened(AlertDestination.home);
     return;
   }
   final proposal = proposalIdFromPayload(payload);
@@ -491,6 +539,7 @@ class FirebasePushPlatform implements PushPlatform {
     void Function(String speech)? onSpeak,
     void Function(HabitTrialRef trial, {required bool yes})? onHabit,
     void Function(String learningId, {required bool yes})? onLearning,
+    void Function(String appointmentId)? onWent,
   }) async {
     if (_started) return;
     _started = true;
@@ -506,6 +555,7 @@ class FirebasePushPlatform implements PushPlatform {
         onSpeak: onSpeak,
         onHabit: onHabit,
         onLearning: onLearning,
+        onWent: onWent,
         onLink: (url) => unawaited(openSourceLink(url)),
       ),
     );
@@ -546,6 +596,7 @@ class FirebasePushPlatform implements PushPlatform {
           onSpeak: onSpeak,
           onHabit: onHabit,
           onLearning: onLearning,
+          onWent: onWent,
           onLink: (url) => unawaited(openSourceLink(url)),
         );
       }

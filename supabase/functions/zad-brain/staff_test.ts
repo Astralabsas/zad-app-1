@@ -100,9 +100,9 @@ Deno.test("the researcher looks up the house's own staples, in its own country",
     [{ item_name: "ماء إيلان" }, { item_name: "مياه نستله" }, { item_name: "رز مصري" }, { item_name: "شيبسي" }],
     [{ item_name: "كيس سكر" }, { item_name: "مياه داساني" }],
   );
-  assertEquals(staples, ["مياه", "رز", "سكر"]);
+  assertEquals(staples, ["مياه", "رز مصري", "سكر"]);
   assertEquals(researchQueries(staples, "EG"), [
-    "سعر مياه اليوم في مصر", "سعر رز اليوم في مصر", "سعر سكر اليوم في مصر",
+    "سعر مياه اليوم في مصر", "سعر رز مصري اليوم في مصر", "سعر سكر اليوم في مصر",
   ]);
   assertEquals(researchQueries(staples, "السعودية")[0], "سعر مياه اليوم في السعودية");
   assertEquals(researchQueries(staples, null), [], "no country, no price search");

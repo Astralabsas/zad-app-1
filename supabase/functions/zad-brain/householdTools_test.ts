@@ -246,6 +246,21 @@ Deno.test("once the family said «حليب» is «لبن», «اشتريت حل�
   assertEquals(tables.zad_shopping_list[0].is_purchased, true, "the list line under the chosen name was not ticked");
 });
 
+Deno.test("a bot tick restocks the pantry once, and add_inventory_item does not add it again", async () => {
+  const { sb, tables, rpcs } = fakeDb({
+    family_members: FAMILY,
+    zad_inventory: [{ id: "milk", user_id: "mom", family_id: "f1", item_name: "لبن", quantity: 1, unit: null, created_at: "2026-10-10" }],
+    zad_shopping_list: [{ id: "l1", user_id: "mom", family_id: "f1", item_name: "لبن", quantity: 2, is_purchased: false, created_at: "2026-10-10" }],
+  });
+  const ctx = freshContext("dad");
+  const out = await executeTool(sb, "dad", "complete_shopping_item", { item_name: "لبن" }, {}, ctx, RUN);
+  assert(out.includes("بقى 3"), out);
+  await executeTool(sb, "dad", "add_inventory_item", { item_name: "لبن", quantity: 2 }, {}, ctx, RUN);
+  assertEquals(tables.zad_inventory[0].quantity, 3);
+  const tick = rpcs.find((r) => r.fn === "zad_commit_intent" && (r.args.p_intent as Row).kind === "shopping.completed")!;
+  assertEquals(((tick.args.p_intent as Row).payload as Row).stocked, true);
+});
+
 // «شربنا ٣ مية» (pantry plan step 2, consumeItem.ts).
 Deno.test("dad's «شربنا ٣ مية» takes half a 6-bottle pack from the household's water and teaches its owner's rate", async () => {
   const { sb, rpcs, tables } = fakeDb({

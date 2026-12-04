@@ -9,6 +9,8 @@
 /// timetable whole.
 library;
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
@@ -84,7 +86,7 @@ class DocumentScanView {
 ({
   int quantity,
   String unit,
-  int dailyDoseCount,
+  int? dailyDoseCount,
   String? doseTimes,
   String? dosage,
   bool isRecurring,
@@ -94,7 +96,8 @@ pharmacyRowFor(PrescriptionLine m) => (
   // never a count the paper did not give.
   quantity: m.courseDoses ?? 0,
   unit: (m.form?.trim().isNotEmpty ?? false) ? m.form!.trim() : 'قرص',
-  dailyDoseCount: m.timesPerDay ?? 1,
+  dailyDoseCount: m.timesPerDay,
+  // Clock times written on the paper only; the server derives none.
   doseTimes: m.legible ? m.suggestedTimes : null,
   dosage: _dosage(m),
   // No duration written and not «as needed»: an ongoing medicine.
@@ -114,9 +117,32 @@ class DocumentScanController extends Notifier<DocumentScanView> {
   @override
   DocumentScanView build() => const DocumentScanView();
 
+  /// The picture whose reading failed, kept so an ad can pay for it.
+  ({DocumentKind kind, Uint8List image})? _failed;
+
+  /// Whether the reading on screen was already sent again after an ad.
+  bool get retriedAfterAd => _retried;
+  bool _retried = false;
+
   /// Takes a photograph and has it read as [kind].
-  Future<void> scan(DocumentKind kind, ReceiptImageSource source) async {
+  Future<void> scan(DocumentKind kind, ReceiptImageSource source) =>
+      _scan(kind, () => ref.read(receiptCameraProvider).capture(source));
+
+  /// Reads the picture that failed again; nothing without one.
+  Future<void> retryRefused() async {
+    final failed = _failed;
+    if (failed == null || state.stage != ScanStage.failed) return;
+    await _scan(failed.kind, () async => failed.image, afterAd: true);
+  }
+
+  Future<void> _scan(
+    DocumentKind kind,
+    Future<Uint8List?> Function() take, {
+    bool afterAd = false,
+  }) async {
     if (!ref.mounted || state.stage == ScanStage.working) return;
+    _failed = null;
+    _retried = afterAd;
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) {
       state = DocumentScanView(
@@ -126,8 +152,9 @@ class DocumentScanController extends Notifier<DocumentScanView> {
       return;
     }
     state = const DocumentScanView(stage: ScanStage.working);
+    Uint8List? image;
     try {
-      final image = await ref.read(receiptCameraProvider).capture(source);
+      image = await take();
       if (!ref.mounted) return;
       if (image == null) {
         state = const DocumentScanView();
@@ -162,6 +189,7 @@ class DocumentScanController extends Notifier<DocumentScanView> {
       }
     } on Object catch (error) {
       if (!ref.mounted) return;
+      if (image != null) _failed = (kind: kind, image: image);
       state = DocumentScanView(stage: ScanStage.failed, error: error);
     }
   }

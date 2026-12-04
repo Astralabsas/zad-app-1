@@ -11,20 +11,22 @@
 // الفشل fire-and-forget: الإشعار ده تحسين، مش مسار حياة — لو وقع مفيش حاجة تتكسر.
 
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
+import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 
-const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
+export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
 const TOKEN_CACHE_TTL_MS = 50 * 60 * 1000; // توكن OAuth2 صالح ساعة — نجدده قبلها بـ10 دقايق
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
 let cachedProjectId = "";
 
-interface ServiceAccount {
+export interface ServiceAccount {
   project_id: string;
   client_email: string;
   private_key: string;
 }
 
-function parseServiceAccount(raw: string): ServiceAccount | null {
+export function parseServiceAccount(raw: string): ServiceAccount | null {
   try {
     const parsed = JSON.parse(raw);
     if (parsed?.project_id && parsed?.client_email && parsed?.private_key) {
@@ -42,7 +44,7 @@ function base64UrlEncode(data: Uint8Array): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-async function getAccessToken(sa: ServiceAccount): Promise<string> {
+export async function getAccessToken(sa: ServiceAccount): Promise<string> {
   const now = Date.now();
   if (cachedToken && cachedProjectId === sa.project_id && cachedToken.expiresAt > now) {
     return cachedToken.value;
@@ -112,7 +114,7 @@ export function proposalPushText(p: {
   const verb = p.txn_kind === "income" ? "دخلك" : p.txn_kind === "transfer" ? "اتحوّل" : "اتخصم";
   const who = (p.merchant_name ?? p.title ?? "").trim();
   return {
-    title: amount ? `${verb} ${amount} — إنت؟` : "زاد محتاج رأيك 💭",
+    title: amount ? `${verb} ${amount} — إنت؟` : "زاد محتاج رأيك",
     body: who
       ? `${who}. أكّدها أو قولي مش إنت من هنا.`
       : "في معاملة بنكية مستنية تأكيدك — أكّدها أو قولي مش إنت من هنا.",
@@ -137,6 +139,9 @@ export async function pushToDevice(
   // عشان يتكلم بصوت زاد (ZadFirebaseMessagingService).
   dataOnly = false,
 ): Promise<PushDelivery> {
+  // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
+  title = guardHealthInference(title).text;
+  body = guardHealthInference(body).text;
   try {
     const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "";
     if (!saRaw) return "no_credentials";
@@ -250,6 +255,9 @@ export async function pushToTelegram(
   // حدث حياة من إشعار (ZAD_PLAN ٢.٨): البوت بيحط [✅ سجّله وفكّرني] [🙅 لأ] لو فيه ميعاد جاي، وزرار الرابط لو https.
   lifeEvent?: { id: string; offered: boolean; link: string | null },
 ): Promise<TelegramDelivery> {
+  // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
+  title = guardHealthInference(title).text;
+  body = sanitizeCommerceText(guardHealthInference(body).text);
   const secret = Deno.env.get("ZAD_REALTIME_PUSH_SECRET");
   const baseUrl = Deno.env.get("SUPABASE_URL");
   if (!secret || !baseUrl) {
@@ -276,6 +284,9 @@ export async function pushToTelegram(
           : moment === "salary_cycle" ? { salary_moment_id: doseMomentId }
           // عرض الصبح (ZAD_PLAN ٤.٢٠): [🛒 ضيفه لقايمتي] [🙅 مش مهتم].
           : moment === "morning_greeting" ? { deal_moment_id: doseMomentId }
+          : moment === "appointment_went_check" ? { appointment_moment_id: doseMomentId }
+          : moment === "child_appointment_check" ? { appointment_moment_id: doseMomentId, appointment_child: true }
+          : moment === "urgent_sos_unacked" ? { sos_moment_id: doseMomentId }
           : { dose_moment_id: doseMomentId }
           : {}),
         ...(mapUrl ? { map_url: mapUrl } : {}),

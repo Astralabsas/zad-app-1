@@ -8,6 +8,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_anim_icon.dart';
+import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -141,7 +143,8 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
       currency: currency,
     );
     return SafeArea(
-      child: Padding(
+      // Scrolls rather than overflows on a short screen with large text.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           ZadSpacing.lg + 4,
           0,
@@ -152,20 +155,21 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const Text('🌙 اقفل يومك', style: ZadType.titleMedium),
-            const SizedBox(height: ZadSpacing.sm),
+            ZadSheetHero(
+              art: const ZadAnimIcon(ZadAnimKind.moon, size: 64),
+              tint: ZadColors.mustardOchre,
+              title: 'اقفل يومك',
+              line: 'أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.',
+            ),
+            const SizedBox(height: ZadSpacing.md),
             Text(
               line,
               style: ZadType.bodyMedium.copyWith(color: ZadColors.ink),
             ),
-            const SizedBox(height: ZadSpacing.xs),
-            Text(
-              'أي إجابة بتقفل يومك، ورفيقك بياكل عشاه.',
-              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-            ),
             const SizedBox(height: ZadSpacing.lg),
             _Answer(
-              label: '✅ تمام كده',
+              label: 'تمام كده',
+              kind: ZadAnimKind.done,
               primary: true,
               busy: _sending == DayCloseOutcome.allGood,
               onPressed: _sending == null
@@ -177,7 +181,8 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
               children: <Widget>[
                 Expanded(
                   child: _Answer(
-                    label: '💵 صرفت كاش',
+                    label: 'صرفت كاش',
+                    kind: ZadAnimKind.money,
                     busy: _sending == DayCloseOutcome.cash,
                     onPressed: _sending == null
                         ? () => _close(DayCloseOutcome.cash)
@@ -187,7 +192,8 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
                 const SizedBox(width: ZadSpacing.sm),
                 Expanded(
                   child: _Answer(
-                    label: '➕ في حاجة ناقصة',
+                    label: 'في حاجة ناقصة',
+                    kind: ZadAnimKind.sparkle,
                     busy: _sending == DayCloseOutcome.missing,
                     onPressed: _sending == null
                         ? () => _close(DayCloseOutcome.missing)
@@ -213,12 +219,14 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
 class _Answer extends StatelessWidget {
   const new({
     required this.label,
+    required this.kind,
     required this.onPressed,
     this.primary = false,
     this.busy = false,
   });
 
   final String label;
+  final ZadAnimKind kind;
   final VoidCallback? onPressed;
   final bool primary;
   final bool busy;
@@ -233,7 +241,14 @@ class _Answer extends StatelessWidget {
             dimension: 18,
             child: CircularProgressIndicator(strokeWidth: 2),
           )
-        : Text(label);
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ZadAnimIcon(kind, size: 20),
+              const SizedBox(width: ZadSpacing.xs),
+              Flexible(child: Text(label)),
+            ],
+          );
     return SizedBox(
       height: 52,
       child: primary

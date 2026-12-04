@@ -13,6 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/chat/data/transcriber.dart';
 import 'package:zad/shared/chat/data/voice_recorder.dart';
+import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 
 /// Where the microphone is.
@@ -39,6 +42,11 @@ enum VoiceStage {
   /// (3 a day, `20261028020000_three_voice_questions_a_day.sql`). Not a
   /// failure — retrying will not help until tomorrow, so it is worded apart.
   outOfVoiceToday,
+
+  /// The server refused with 402 `no_attempts`: the balance is empty. The clip
+  /// is kept in memory so an ad can pay for it and it is transcribed again
+  /// ([VoiceInputController.transcribeAgain]).
+  outOfAttempts,
 }
 
 /// What the composer's microphone draws.
@@ -82,6 +90,9 @@ class VoiceInputView {
 /// Drives one recording.
 class VoiceInputController extends Notifier<VoiceInputView> {
   StreamSubscription<double>? _amplitude;
+
+  /// The clip the server refused for want of attempts, kept for the retry.
+  VoiceClip? _refusedClip;
 
   @override
   VoiceInputView build() {
@@ -142,7 +153,8 @@ class VoiceInputController extends Notifier<VoiceInputView> {
     final recorder = ref.read(voiceRecorderProvider);
     try {
       final clip = await recorder.stop();
-      final heard = await ref.read(transcriberProvider).transcribe(clip);
+      _refusedClip = null;
+      final heard = await _transcribe(clip);
       if (!ref.mounted) return;
 
       // Trimmed here as well as in the transcriber. Whether a whitespace-only
@@ -162,6 +174,69 @@ class VoiceInputController extends Notifier<VoiceInputView> {
       state = VoiceInputView(
         stage: isVoiceQuestionsDone(error)
             ? VoiceStage.outOfVoiceToday
+            : _refusedClip != null &&
+                  (serverRefusal(error)?.outOfAttempts ?? false)
+            ? VoiceStage.outOfAttempts
+            : VoiceStage.failed,
+      );
+      if (state.stage == VoiceStage.outOfAttempts) {
+        ref
+            .read(outOfAttemptsSignalProvider.notifier)
+            .raise(
+              AdKind.voice,
+              () => transcribeAgain(delays: const <Duration>[Duration.zero]),
+            );
+      }
+    }
+  }
+
+  static Future<void> _pause(Duration d) => Future<void>.delayed(d);
+
+  Future<String?> _transcribe(VoiceClip clip) async {
+    try {
+      return await ref.read(transcriberProvider).transcribe(clip);
+    } on Object catch (error) {
+      // Kept so the ad's reward can pay for this very clip.
+      if (serverRefusal(error)?.outOfAttempts ?? false) _refusedClip = clip;
+      rethrow;
+    }
+  }
+
+  /// After an ad paid for the refused clip: transcribes it again, without the
+  /// customer speaking twice. Tries once more if the reward is still on its
+  /// way ([retryAfterAd]).
+  Future<void> transcribeAgain({
+    List<Duration> delays = adRetryDelays,
+    Future<void> Function(Duration)? wait,
+  }) async {
+    final clip = _refusedClip;
+    if (!ref.mounted ||
+        clip == null ||
+        state.stage != VoiceStage.outOfAttempts) {
+      return;
+    }
+    state = const VoiceInputView(stage: VoiceStage.transcribing);
+    try {
+      final heard = await retryAfterAd<String?>(
+        delays: delays,
+        wait: wait ?? _pause,
+        run: () => ref.read(transcriberProvider).transcribe(clip),
+      );
+      if (!ref.mounted) return;
+      _refusedClip = null;
+      final transcript = heard?.trim();
+      state = transcript == null || transcript.isEmpty
+          ? const VoiceInputView(stage: VoiceStage.tooShort)
+          : VoiceInputView(transcript: transcript);
+    } on Object catch (error) {
+      if (!ref.mounted) return;
+      final stillOut = serverRefusal(error)?.outOfAttempts ?? false;
+      if (!stillOut) _refusedClip = null;
+      state = VoiceInputView(
+        stage: isVoiceQuestionsDone(error)
+            ? VoiceStage.outOfVoiceToday
+            : stillOut
+            ? VoiceStage.outOfAttempts
             : VoiceStage.failed,
       );
     }

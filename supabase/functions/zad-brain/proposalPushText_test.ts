@@ -17,7 +17,7 @@ Deno.test("proposalPushText: falls back to the title, then to a generic question
   assertEquals(proposalPushText({ amount: 12.345, title: "Uber" }).body, "Uber. أكّدها أو قولي مش إنت من هنا.");
   assertEquals(proposalPushText({ amount: 12.345 }).title, "اتخصم 12.35 — إنت؟");
   const empty = proposalPushText({});
-  assertEquals(empty.title, "زاد محتاج رأيك 💭");
+  assertEquals(empty.title, "زاد محتاج رأيك");
   assertEquals(empty.body.includes("مستنية تأكيدك"), true);
-  assertEquals(proposalPushText({ amount: 0, merchant_name: "x" }).title, "زاد محتاج رأيك 💭");
+  assertEquals(proposalPushText({ amount: 0, merchant_name: "x" }).title, "زاد محتاج رأيك");
 });

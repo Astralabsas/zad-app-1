@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
@@ -19,15 +20,20 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/application/chef_picks_providers.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/chef_dish_plate.dart';
+import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
+import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
+import 'package:zad/features/recipes/presentation/chef_picks_row.dart';
+import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
 import 'package:zad/features/recipes/presentation/chef_world_scene.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
-import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -37,6 +43,9 @@ import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
+
+/// How much of the page's width the kitchen scene takes.
+const double kChefStageFactor = 0.65;
 
 /// The recipes section.
 class RecipesView extends ConsumerWidget {
@@ -55,6 +64,7 @@ class RecipesView extends ConsumerWidget {
         suggestions != null &&
         suggestions.pantrySignature != pantrySignature(pantry);
     final controller = ref.read(recipesControllerProvider.notifier);
+    final picks = ref.watch(chefPicksProvider);
 
     final stateLine = view.isAsking
         ? l.chefStateThinking
@@ -69,22 +79,12 @@ class RecipesView extends ConsumerWidget {
 
     return ZadWorldScaffold(
       world: ZadWorld.chef,
-      // The household page owns the back button (its app bar).
-      showBack: false,
+      // The chef is a page of its own: back shows when the route can pop.
       eyebrow: l.pantryWorldEyebrow(stocked.length),
       title: l.worldLabelChef,
       stateLine: stateLine,
-      scene: (loop) => ChefWorldScene(loop, cooking: view.isAsking),
-      zado: ZadWorldZado(
-        left: 24,
-        top: 64,
-        size: 128,
-        state: view.isAsking
-            ? CompanionState.focused
-            : !hasStock
-            ? CompanionState.hungry
-            : CompanionState.happy,
-      ),
+      // The recipes lead the page; the kitchen is a small scene after them.
+      stage: const SizedBox.shrink(),
       // The one action, docked in the thumb's reach — once there is
       // something to cook from; before that the empty state has the way in.
       dockHeight: hasStock ? 88 : 0,
@@ -154,17 +154,8 @@ class RecipesView extends ConsumerWidget {
             text: l.chefStale,
           ),
         // The chef is thinking: one ad while the customer waits (owner
-        // 15/11), above the list so it is on screen either way.
-        if (view.isAsking)
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              ZadSpacing.gutter,
-              ZadSpacing.md,
-              ZadSpacing.gutter,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(child: ZadAiWaitAd()),
-          ),
+        // 15/11). With an old answer it sits under the first recipes.
+        if (view.isAsking && suggestions == null) _waitAd,
         if (suggestions == null)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
@@ -212,6 +203,19 @@ class RecipesView extends ConsumerWidget {
               ),
               sliver: SliverToBoxAdapter(child: _ChefLine(text: text)),
             ),
+          if (picks.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.only(top: ZadSpacing.lg),
+              sliver: SliverToBoxAdapter(
+                child: ChefPicksRow(
+                  picks: picks,
+                  familySize: ref.watch(chefFamilySizeProvider),
+                  onOpen: (r) => unawaited(showRecipeSheet(context, r)),
+                  photoBuilder: (r) => _DishPhoto(recipe: r),
+                ),
+              ),
+            ),
+          if (view.isAsking) _waitAd,
           ..._group(
             l.recipesWeekGroup,
             suggestions.weekPlan,
@@ -233,9 +237,53 @@ class RecipesView extends ConsumerWidget {
             ads: !view.isAsking,
           ),
         ],
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            ZadSpacing.gutter,
+            ZadSpacing.lg,
+            ZadSpacing.gutter,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: <Widget>[
+                FractionallySizedBox(
+                  widthFactor: kChefStageFactor,
+                  child: ChefKitchenStage(
+                    cooking: view.isAsking,
+                    mood: view.isAsking
+                        ? CompanionState.focused
+                        : !hasStock
+                        ? CompanionState.hungry
+                        : CompanionState.happy,
+                  ),
+                ),
+                const SizedBox(height: ZadSpacing.md),
+                ChefJourneyStrip(
+                  stage: !hasStock
+                      ? 0
+                      : suggestions == null
+                      ? 1
+                      : 2,
+                  readyNow: suggestions?.fromPantry.length ?? 0,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
+
+  static const Widget _waitAd = SliverPadding(
+    padding: EdgeInsets.fromLTRB(
+      ZadSpacing.gutter,
+      ZadSpacing.md,
+      ZadSpacing.gutter,
+      0,
+    ),
+    sliver: SliverToBoxAdapter(child: ZadAiWaitAd()),
+  );
 
   // [ads] is off while the chef works on a new ask: the waiting ad at the
   // top is the one ad then, never a second from the old list (owner 15/11).
@@ -274,7 +322,10 @@ class RecipesView extends ConsumerWidget {
                   ],
                 )
               : const SizedBox(height: ZadSpacing.sm),
-          itemBuilder: (_, i) => _RecipeCard(recipe: recipes[i]),
+          itemBuilder: (_, i) => _RecipeCard(
+            key: ValueKey<String>('recipe-card-${recipes[i].name}'),
+            recipe: recipes[i],
+          ),
         ),
       ),
       // A reading page: one banner at its end, after the last card (10.3 e).
@@ -345,7 +396,7 @@ class _ChefLine extends StatelessWidget {
 }
 
 class _RecipeCard extends ConsumerWidget {
-  const new({required this.recipe});
+  const new({required this.recipe, super.key});
 
   final Recipe recipe;
 
@@ -354,23 +405,62 @@ class _RecipeCard extends ConsumerWidget {
     final currency = ref.watch(
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
-    return ZadWorldCard(
+    return ZadCard(
       onTap: () => unawaited(showRecipeSheet(context, recipe)),
-      child: Row(
+      padding: EdgeInsets.zero,
+      radius: ZadRadii.cardLarge,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _Dish(recipe: recipe, size: 48),
-          const SizedBox(width: ZadSpacing.md),
-          Expanded(
+          // Picture first: the dish's photo, or its drawing on the chef's
+          // gradient, with the one fact that decides dinner on top of it.
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(ZadRadii.cardLarge),
+            ),
+            child: SizedBox(
+              height: 132,
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  _DishPhoto(recipe: recipe),
+                  PositionedDirectional(
+                    top: ZadSpacing.sm,
+                    start: ZadSpacing.sm,
+                    child: _Completeness(recipe: recipe, onPhoto: true),
+                  ),
+                  if (recipe.day case final day?)
+                    PositionedDirectional(
+                      top: ZadSpacing.sm,
+                      end: ZadSpacing.sm,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ZadWorldColors.chef,
+                          borderRadius: BorderRadius.circular(ZadRadii.chip),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ZadSpacing.sm,
+                            vertical: ZadSpacing.xs,
+                          ),
+                          child: Text(
+                            context.l10n.recipesWeekDay(day),
+                            style: ZadType.labelSmall.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(ZadSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                if (recipe.day case final day?)
-                  Text(
-                    context.l10n.recipesWeekDay(day),
-                    style: ZadType.labelSmall.copyWith(
-                      color: ZadWorldColors.chef,
-                    ),
-                  ),
                 Text(
                   recipe.name,
                   maxLines: 2,
@@ -392,19 +482,30 @@ class _RecipeCard extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: ZadSpacing.sm),
-          _Completeness(recipe: recipe),
         ],
       ),
     );
   }
 }
 
-/// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.
-class _Completeness extends StatelessWidget {
+/// The card's picture: see [ChefDishPicture].
+class _DishPhoto extends StatelessWidget {
   const new({required this.recipe});
 
   final Recipe recipe;
+
+  @override
+  Widget build(BuildContext context) => ChefDishPicture(recipe: recipe);
+}
+
+/// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.
+class _Completeness extends StatelessWidget {
+  const new({required this.recipe, this.onPhoto = false});
+
+  final Recipe recipe;
+
+  /// Sits on a picture: a white plate under the tint so it stays readable.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +514,7 @@ class _Completeness extends StatelessWidget {
     final l = context.l10n;
     return DecoratedBox(
       decoration: ShapeDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: onPhoto ? Colors.white : color.withValues(alpha: 0.10),
         shape: zadSquircle(ZadRadii.chip),
       ),
       child: Padding(
@@ -524,20 +625,15 @@ class RecipeSheet extends ConsumerWidget {
             ),
             if (recipe.chefSecret case final secret?) ...<Widget>[
               const SizedBox(height: ZadSpacing.lg),
-              _ChefSecret(secret),
+              ChefSecretChest(secret),
             ],
             if (recipe.used.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.xl),
-              _Heading(context.l10n.chefHaveHeading),
-              for (final item in recipe.used)
-                _Ingredient(name: item, have: true),
+              ChefHaveChips(names: recipe.used),
             ],
             if (recipe.missing.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.lg),
-              _Heading(context.l10n.chefMissingHeading),
-              for (final item in recipe.missing)
-                _Ingredient(name: item, have: false),
-              const AmazonChipsNote(),
+              ChefMissingChips(names: recipe.missing),
             ],
             if (recipe.deals.isNotEmpty) ...<Widget>[
               const SizedBox(height: ZadSpacing.lg),
@@ -546,7 +642,14 @@ class RecipeSheet extends ConsumerWidget {
                 InkWell(
                   onTap: d.url == null
                       ? null
-                      : () => unawaited(openAmazonLink(d.url!)),
+                      : () => unawaited(
+                          openAmazonLink(
+                            d.url!,
+                            ref: ref,
+                            sourceScreen: 'recipe_deal',
+                            term: d.item,
+                          ),
+                        ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 44),
                     child: Align(
@@ -564,7 +667,9 @@ class RecipeSheet extends ConsumerWidget {
             if (recipe.sourceUrl case final url?) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
               TextButton(
-                onPressed: () => unawaited(openAmazonLink(url)),
+                onPressed: () => unawaited(
+                  openAmazonLink(url, ref: ref, sourceScreen: 'recipe_source'),
+                ),
                 child: Text(
                   context.l10n.recipesFromCreator(recipe.sourceHandle ?? ''),
                 ),
@@ -635,35 +740,6 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
     child: Text(text, style: ZadType.titleSmall),
-  );
-}
-
-class _Ingredient extends StatelessWidget {
-  const new({required this.name, required this.have});
-
-  final String name;
-  final bool have;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
-    child: Row(
-      children: <Widget>[
-        Icon(
-          have ? ZadIcons.selected : ZadIcons.shopping,
-          size: 16,
-          color: have ? ZadColors.green600 : ZadColors.mustardOchre,
-        ),
-        const SizedBox(width: ZadSpacing.sm),
-        Expanded(
-          child: Text(
-            name,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
-          ),
-        ),
-        if (!have) AmazonBuyChip(itemName: name, sourceScreen: 'chef_missing'),
-      ],
-    ),
   );
 }
 
@@ -773,47 +849,4 @@ class RecipeRatingRow extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// «سر الشيف»: the one trick that makes this dish, on a warm card.
-class _ChefSecret extends StatelessWidget {
-  const new(this.secret);
-
-  final String secret;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    key: const ValueKey<String>('recipe-chef-secret'),
-    padding: const EdgeInsets.all(ZadSpacing.md),
-    decoration: BoxDecoration(
-      color: ZadColors.mustardLight.withValues(alpha: 0.22),
-      borderRadius: BorderRadius.circular(ZadRadii.chip),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Icon(
-          Icons.auto_awesome_rounded,
-          size: 20,
-          color: ZadColors.mustardOchre,
-        ),
-        const SizedBox(width: ZadSpacing.sm),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                context.l10n.recipesChefSecret,
-                style: ZadType.labelMedium.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: ZadSpacing.xs),
-              Text(secret, style: ZadType.bodyMedium),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 }

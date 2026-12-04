@@ -26,7 +26,7 @@ Deno.test("receipts: the profile write stays out of what the customer sees", () 
 
 Deno.test("receipts: a silent write with no model text still answers, never an empty turn", () => {
   const silent = [{ tool: "update_customer_profile" }];
-  assertEquals(silentWriteFallback("", silent, 0), "تمام 👍");
+  assertEquals(silentWriteFallback("", silent, 0), "تمام");
   assertEquals(silentWriteFallback("أهلاً يا مو!", silent, 0), "أهلاً يا مو!");
   assertEquals(silentWriteFallback("", [{ tool: "add_inventory_item" }], 0), "");
   assertEquals(silentWriteFallback("", [], 0), "");

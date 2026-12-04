@@ -16,6 +16,7 @@
 
 import { MARKET_CURRENCY, PARTNER_CONFIDENCE, priceFromTitle } from "../sync-admitad-offers/admitad.ts";
 import type { CouponRow } from "./hasoffers.ts";
+import { commissionTrackedUrl } from "../_shared/commissionLinks.ts";
 
 export const DCM_API = "https://api.dcmnetwork.com/affiliate-user";
 export const DCM_PAGE_SIZE = 50;
@@ -94,6 +95,8 @@ export function mapCoupon(c: DcmCoupon, nowMs: number): Mapped {
   const markets = countries.filter((r) => parsed.currencies.includes(MARKET_CURRENCY[r]));
   if (!markets.length) return { ok: false, reason: "no_market" };
   if (new Set(markets.map((r) => MARKET_CURRENCY[r])).size > 1) return { ok: false, reason: "ambiguous_market" };
+  const sourceUrl = commissionTrackedUrl(link, { country: markets[0], term: parsed.item });
+  if (!sourceUrl) return { ok: false, reason: "no_link" };
 
   return {
     ok: true,
@@ -108,7 +111,7 @@ export function mapCoupon(c: DcmCoupon, nowMs: number): Mapped {
       deal_kind: parsed.before ? "discount" : "price",
       valid_until: until,
       source_kind: "partner",
-      source_url: link,
+      source_url: sourceUrl,
       confidence: PARTNER_CONFIDENCE,
     },
   };
@@ -159,22 +162,26 @@ export function couponRows(c: DcmCoupon, nowMs: number, syncedAt: string): Coupo
   const code = field(c, "coupon", "code", "coupon_code").slice(0, 60) || null;
   const logo = field(c, "logo", "logo_url", "image");
   const countries = countriesOf(c.countries ?? c.country ?? c.Countries);
-  return (countries.length ? countries : ["GLOBAL"]).map((cc) => ({
-    source: "dcm_coupon",
-    external_id: id,
-    country_code: cc,
-    store,
-    title: field(c, "coupon_desc", "coupon_description", "description", "desc", "title").slice(0, 200),
-    code,
-    category: null,
-    click_url: link,
-    logo_url: /^https:\/\//.test(logo) && logo.length <= 500 ? logo : null,
-    payout_percent: null,
-    payout_flat: null,
-    payout_currency: null,
-    is_trending: false,
-    valid_until: until,
-    active: true,
-    synced_at: syncedAt,
-  }));
+  const rows = (countries.length ? countries : ["GLOBAL"]).flatMap((cc): CouponRow[] => {
+    const clickUrl = commissionTrackedUrl(link, { country: cc });
+    return clickUrl ? [{
+      source: "dcm_coupon",
+      external_id: id,
+      country_code: cc,
+      store,
+      title: field(c, "coupon_desc", "coupon_description", "description", "desc", "title").slice(0, 200),
+      code,
+      category: null,
+      click_url: clickUrl,
+      logo_url: /^https:\/\//.test(logo) && logo.length <= 500 ? logo : null,
+      payout_percent: null,
+      payout_flat: null,
+      payout_currency: null,
+      is_trending: false,
+      valid_until: until,
+      active: true,
+      synced_at: syncedAt,
+    }] : [];
+  });
+  return rows.length ? rows : null;
 }

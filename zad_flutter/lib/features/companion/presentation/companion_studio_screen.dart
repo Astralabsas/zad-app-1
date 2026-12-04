@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -245,10 +246,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     final Widget body;
     if (s == null) {
       body = async.isLoading
-          ? const Padding(
-              padding: EdgeInsets.all(ZadSpacing.xl),
-              child: Center(child: CircularProgressIndicator()),
-            )
+          ? ZadArtLoading(art: ZadArt.icon(ZadIconArt.heart, size: 64))
           : ZadEmptyState(
               icon: Icons.pets_rounded,
               title: l.compUnreachableTitle,

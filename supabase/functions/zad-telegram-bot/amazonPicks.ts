@@ -32,10 +32,11 @@ export const AMAZON_DISCLOSURE = "روابط أمازون دي بالعمولة 
 
 /** نص الرسالة (اللينكات بتروح زراير تحتها، مش في النص). فاضي = مفيش حاجة ناقصة. */
 export function amazonPicksReply(picks: AmazonPick[], storeDomain: string): string {
-  const store = storeDomain.replace(/^www\./, "");
+  // اسم من غير دومين: تليجرام بيحوّل «amazon.eg» للينك من غير تاجنا.
+  const store = /amazon\.eg$/.test(storeDomain) ? "أمازون مصر" : /amazon\.sa$/.test(storeDomain) ? "أمازون السعودية" : "أمازون";
   if (picks.length === 0) {
-    return "مفيش حاجة ناقصة عندك دلوقتي 👌\nلما صنف يقرّب يخلص من المخزن أو تضيفه لقايمة التسوق، هرشّحهولك من " + store + ".";
+    return "مفيش حاجة ناقصة عندك دلوقتي\nلما صنف يقرّب يخلص من المخزن أو تضيفه لقايمة التسوق، هرشّحهولك من " + store + ".";
   }
   const lines = picks.map((p) => `• ${p.name} — ${p.reason}`).join("\n");
-  return `🛒 من ${store}، على قد اللي ناقصك:\n${lines}\n\n${AMAZON_DISCLOSURE}`;
+  return `من ${store}، على قد اللي ناقصك:\n${lines}\n\n${AMAZON_DISCLOSURE}`;
 }
