@@ -11467,6 +11467,71 @@ class ZadL10nTr extends ZadL10n {
       'Fotoğraftaki birim seçtiğinden farklı. Cihazı kontrol edip sayıyı yaz.';
 
   @override
+  String get prayerTitle => 'Namaz ve Ramazan';
+
+  @override
+  String get prayerFajr => 'İmsak (sabah)';
+
+  @override
+  String get prayerSunrise => 'Güneş';
+
+  @override
+  String get prayerDhuhr => 'Öğle';
+
+  @override
+  String get prayerAsr => 'İkindi';
+
+  @override
+  String get prayerMaghrib => 'Akşam (iftar)';
+
+  @override
+  String get prayerIsha => 'Yatsı';
+
+  @override
+  String get prayerFromPhone =>
+      'Telefonunda konumuna göre hesaplanır. Konum gönderilmez.';
+
+  @override
+  String get prayerFromCapital =>
+      'Bunlar başkentin vakitleri. Kendi vakitlerin için Yerlerim\'den konuma izin ver.';
+
+  @override
+  String get prayerCheck =>
+      'Dakika hassasiyetinde hesap. Camininkiyle karşılaştırıp artı eksiyle düzelt.';
+
+  @override
+  String get prayerHanafi => 'Hanefi ikindi';
+
+  @override
+  String get prayerIftarAlert => 'Akşam vaktinde uyar';
+
+  @override
+  String get prayerSuhoorAlert =>
+      'Sahur uyarısı (evin saati veya imsaktan 45 dakika önce)';
+
+  @override
+  String get prayerThirstTitle => 'Daha az susamak için';
+
+  @override
+  String get prayerThirstBody =>
+      'Sahurda tuzlu, turşu, kafein ve ağır tatlıyı azalt. Su, yoğurt, salatalık ve meyve yardımcı olur. Suyu iftarla imsak arasına yay. Kronik hastalık, ilaç ya da gebelik varsa orucu ve ilaç saatlerini doktoruna sor.';
+
+  @override
+  String get prayerChannel => 'Zad — iftar ve sahur';
+
+  @override
+  String get prayerIftarTitle => 'Akşam vakti';
+
+  @override
+  String get prayerIftarBody => 'Su ve hurmayla yavaşça başla';
+
+  @override
+  String get prayerSuhoorTitle => 'Sahur vakti';
+
+  @override
+  String get prayerSuhoorBody => 'İmsaktan önce ye';
+
+  @override
   String get glPatterns => 'Bu ayın gözlemleri';
 
   @override
@@ -11623,4 +11688,117 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get hcSaveFailed =>
       'Kaydedilmedi. Bu yalnızca yetişkinler içindir ve internet gerektirir.';
+
+  @override
+  String get rmFasting => 'Oruçluyum';
+
+  @override
+  String get rmWaterAlert => 'Akşam ile imsak arasında su içmeyi hatırlat';
+
+  @override
+  String get rmWaterHint => 'Ramazan\'da veya “Oruçluyum” açıkken çalışır';
+
+  @override
+  String get rmWaterTitle => 'Su vakti';
+
+  @override
+  String get rmWaterBody => 'İmsaktan önce yavaşça bir bardak';
+
+  @override
+  String rmEasyOn(String items) {
+    return 'Kilerinizden sahurda az tüketin: $items';
+  }
+
+  @override
+  String rmPrefer(String items) {
+    return 'Kilerinizden sahura iyi gelenler: $items';
+  }
+
+  @override
+  String get rmMedsTitle => 'Bazı ilaç saatleri oruç vaktine denk geliyor';
+
+  @override
+  String get rmMedsBody =>
+      'Doktoruna danış, saati kendin değiştirme. İlaç hatırlatmaları aynen kalır.';
+
+  @override
+  String get rmOpenPharmacy => 'Eczaneyi aç';
+
+  @override
+  String get rmFamilyTitle => 'Evin sahuru';
+
+  @override
+  String get rmFamilyNone => 'Henüz saat belirlenmedi';
+
+  @override
+  String rmFamilyTime(String time) {
+    return 'Saat: $time';
+  }
+
+  @override
+  String rmFamilySuggest(String time) {
+    return 'Çoğunuza uyan: $time';
+  }
+
+  @override
+  String get rmFamilySet => 'Saati belirle';
+
+  @override
+  String get rmFamilyUse => 'Öneriyi kullan';
+
+  @override
+  String rmNotSuit(String names) {
+    return 'Bu saat $names için uygun değil';
+  }
+
+  @override
+  String rmUnknown(int count) {
+    return 'Uyku saatini söylemeyen kişi sayısı: $count. Onlara sorun.';
+  }
+
+  @override
+  String get rmBeforeFajr => 'Sahur imsaktan önce olmalı';
+
+  @override
+  String get rmSaveFailed => 'Kaydedilmedi. İnternet gerekiyor.';
+
+  @override
+  String get rmPlanTitle => 'Sahur çevresinde uykun';
+
+  @override
+  String get rmPlanAsk =>
+      'Genelde ne zaman yatıp kalktığını söyle. Söylemeden tahmin yürütmeyiz.';
+
+  @override
+  String get rmPlanSet => 'Uyku saatlerimi gir';
+
+  @override
+  String get rmPlanBed => 'Genelde kaçta yatarsın?';
+
+  @override
+  String get rmPlanWake => 'Kaçta kalkarsın?';
+
+  @override
+  String rmPlanFirst(String from, String to) {
+    return '$from ile $to arasında uyu';
+  }
+
+  @override
+  String rmPlanSecond(String from, String to) {
+    return 'Sabah namazından sonra $from ile $to arası';
+  }
+
+  @override
+  String rmPlanNap(int minutes) {
+    return 'Öğleden sonra yaklaşık $minutes dakika kestir';
+  }
+
+  @override
+  String rmPlanBusy(String time) {
+    return 'O sabahki ilk işin: $time';
+  }
+
+  @override
+  String get rmSleepRange =>
+      'Yatış 20.00–03.00, kalkış 04.00–12.00 arası olmalı';
 }

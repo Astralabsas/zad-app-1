@@ -18806,6 +18806,126 @@ abstract class ZadL10n {
   /// **'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.'**
   String get glOtherUnit;
 
+  /// Item 48: Prayer and Ramadan
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة ورمضان'**
+  String get prayerTitle;
+
+  /// Item 48: Fajr (fast begins)
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر (والإمساك)'**
+  String get prayerFajr;
+
+  /// Item 48: Sunrise
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروق'**
+  String get prayerSunrise;
+
+  /// Item 48: Dhuhr
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر'**
+  String get prayerDhuhr;
+
+  /// Item 48: Asr
+  ///
+  /// In ar, this message translates to:
+  /// **'العصر'**
+  String get prayerAsr;
+
+  /// Item 48: Maghrib (iftar)
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب (الفطار)'**
+  String get prayerMaghrib;
+
+  /// Item 48: Isha
+  ///
+  /// In ar, this message translates to:
+  /// **'العشا'**
+  String get prayerIsha;
+
+  /// Item 48: Computed on your phone from its location. The location is no
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوبة على موبايلك من مكانه. المكان مابيتبعتش.'**
+  String get prayerFromPhone;
+
+  /// Item 48: These are your country capital's times. Allow location in My
+  ///
+  /// In ar, this message translates to:
+  /// **'دي مواقيت عاصمة بلدك. فعّل المكان من «أماكني» عشان تبقى لمكانك.'**
+  String get prayerFromCapital;
+
+  /// Item 48: Calculated to the minute. Compare with your mosque and corre
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب تقريبي بالدقيقة. قارنه بأذان مسجدك وظبطه بالزايد والناقص.'**
+  String get prayerCheck;
+
+  /// Item 48: Hanafi Asr
+  ///
+  /// In ar, this message translates to:
+  /// **'العصر على المذهب الحنفي'**
+  String get prayerHanafi;
+
+  /// Item 48: Alert me at Maghrib
+  ///
+  /// In ar, this message translates to:
+  /// **'نبّهني على المغرب'**
+  String get prayerIftarAlert;
+
+  /// Item 48: Suhoor alert 45 minutes before Fajr
+  ///
+  /// In ar, this message translates to:
+  /// **'نبّهني على السحور (ميعاد البيت، أو قبل الفجر بـ٤٥ دقيقة)'**
+  String get prayerSuhoorAlert;
+
+  /// Item 48: To be less thirsty
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان العطش في الصيام'**
+  String get prayerThirstTitle;
+
+  /// Item 48: At suhoor go easy on salty and pickled food, caffeine and he
+  ///
+  /// In ar, this message translates to:
+  /// **'في السحور خفّف المالح والمخلل والكافيين والحلو التقيل. المية والزبادي والخيار والفاكهة بيساعدوا. ووزّع المية على فترات من المغرب للفجر. لو عندك مرض مزمن أو دوا أو حمل، اسأل دكتورك عن الصيام ومواعيد الدوا.'**
+  String get prayerThirstBody;
+
+  /// Item 48: Zad — iftar and suhoor
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد — الفطار والسحور'**
+  String get prayerChannel;
+
+  /// Item 48: It is Maghrib
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب أذّن'**
+  String get prayerIftarTitle;
+
+  /// Item 48: Start gently with water and dates
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بمية وتمر على مهلك'**
+  String get prayerIftarBody;
+
+  /// Item 48: Suhoor time
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت السحور'**
+  String get prayerSuhoorTitle;
+
+  /// Item 48: 45 minutes until Fajr
+  ///
+  /// In ar, this message translates to:
+  /// **'كُل قبل ما الفجر يأذّن'**
+  String get prayerSuhoorBody;
+
   /// E50: This month's observations
   ///
   /// In ar, this message translates to:
@@ -19063,6 +19183,186 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتحفظش. الخانة دي للكبار بس، ومحتاجة نت.'**
   String get hcSaveFailed;
+
+  /// Item 48: I am fasting
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا صايم'**
+  String get rmFasting;
+
+  /// Item 48: Remind me to drink water between Maghrib and Fajr
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني أشرب مية من المغرب للفجر'**
+  String get rmWaterAlert;
+
+  /// Item 48: Works in Ramadan, or while “I am fasting” is on
+  ///
+  /// In ar, this message translates to:
+  /// **'بتشتغل في رمضان، أو لما «أنا صايم» تبقى مفتوحة'**
+  String get rmWaterHint;
+
+  /// Item 48: Time for water
+  ///
+  /// In ar, this message translates to:
+  /// **'اشرب مية'**
+  String get rmWaterTitle;
+
+  /// Item 48: A glass, slowly, before Fajr
+  ///
+  /// In ar, this message translates to:
+  /// **'كوباية على مهلك قبل الفجر'**
+  String get rmWaterBody;
+
+  /// Item 48: From your pantry, go easy on these at suhoor: {items}
+  ///
+  /// In ar, this message translates to:
+  /// **'من مخزنكم، خففوا منه في السحور: {items}'**
+  String rmEasyOn(String items);
+
+  /// Item 48: Good at suhoor from your pantry: {items}
+  ///
+  /// In ar, this message translates to:
+  /// **'ومن مخزنكم، ينفعوا في السحور: {items}'**
+  String rmPrefer(String items);
+
+  /// Item 48: Some medicine times fall while fasting
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك مواعيد دوا في وقت الصيام'**
+  String get rmMedsTitle;
+
+  /// Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل دكتورك عنها، وماتغيّرش ميعاد من نفسك. تذكيرات الدوا زي ما هي.'**
+  String get rmMedsBody;
+
+  /// Item 48: Open the pharmacy
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الصيدلية'**
+  String get rmOpenPharmacy;
+
+  /// Item 48: Household suhoor
+  ///
+  /// In ar, this message translates to:
+  /// **'سحور البيت'**
+  String get rmFamilyTitle;
+
+  /// Item 48: No time set yet
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه الميعاد ما اتحددش'**
+  String get rmFamilyNone;
+
+  /// Item 48: Time: {time}
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد: {time}'**
+  String rmFamilyTime(String time);
+
+  /// Item 48: Suits the most of you: {time}
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح يناسب أكتر ناس: {time}'**
+  String rmFamilySuggest(String time);
+
+  /// Item 48: Set the time
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد الميعاد'**
+  String get rmFamilySet;
+
+  /// Item 48: Use the suggestion
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتمد الاقتراح'**
+  String get rmFamilyUse;
+
+  /// Item 48: This time does not suit {names}
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد ده ما يناسبش {names}'**
+  String rmNotSuit(String names);
+
+  /// Item 48: Members who have not said when they sleep: {count}. Ask them.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفراد لسه ما قالوش بينامو إمتى: {count}. اسألوهم.'**
+  String rmUnknown(int count);
+
+  /// Item 48: Suhoor has to be before Fajr
+  ///
+  /// In ar, this message translates to:
+  /// **'السحور لازم يبقى قبل الفجر'**
+  String get rmBeforeFajr;
+
+  /// Item 48: Not saved. It needs the internet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. محتاج نت.'**
+  String get rmSaveFailed;
+
+  /// Item 48: Your sleep around suhoor
+  ///
+  /// In ar, this message translates to:
+  /// **'نومك حوالين السحور'**
+  String get rmPlanTitle;
+
+  /// Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول لزاد بتنام وتصحى إمتى في العادي. من غير كده مش هنخمّن.'**
+  String get rmPlanAsk;
+
+  /// Item 48: Set my sleep times
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد مواعيد نومي'**
+  String get rmPlanSet;
+
+  /// Item 48: When do you usually go to bed?
+  ///
+  /// In ar, this message translates to:
+  /// **'بتنام في العادي إمتى؟'**
+  String get rmPlanBed;
+
+  /// Item 48: And when do you wake?
+  ///
+  /// In ar, this message translates to:
+  /// **'وبتصحى إمتى؟'**
+  String get rmPlanWake;
+
+  /// Item 48: Sleep from {from} to {to}
+  ///
+  /// In ar, this message translates to:
+  /// **'نام من {from} لحد {to}'**
+  String rmPlanFirst(String from, String to);
+
+  /// Item 48: After Fajr, from {from} to {to}
+  ///
+  /// In ar, this message translates to:
+  /// **'وبعد الفجر من {from} لحد {to}'**
+  String rmPlanSecond(String from, String to);
+
+  /// Item 48: And a nap of about {minutes} minutes after midday
+  ///
+  /// In ar, this message translates to:
+  /// **'وقيلولة حوالي {minutes} دقيقة بعد الضهر'**
+  String rmPlanNap(int minutes);
+
+  /// Item 48: Your first thing that morning: {time}
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ميعاد عليك الصبح: {time}'**
+  String rmPlanBusy(String time);
+
+  /// Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon
+  ///
+  /// In ar, this message translates to:
+  /// **'النوم من ٨ بالليل لـ٣ الفجر، والصحيان من ٤ لـ١٢ الضهر'**
+  String get rmSleepRange;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

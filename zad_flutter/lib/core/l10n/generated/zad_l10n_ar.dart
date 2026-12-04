@@ -11337,6 +11337,71 @@ class ZadL10nAr extends ZadL10n {
       'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.';
 
   @override
+  String get prayerTitle => 'الصلاة ورمضان';
+
+  @override
+  String get prayerFajr => 'الفجر (والإمساك)';
+
+  @override
+  String get prayerSunrise => 'الشروق';
+
+  @override
+  String get prayerDhuhr => 'الظهر';
+
+  @override
+  String get prayerAsr => 'العصر';
+
+  @override
+  String get prayerMaghrib => 'المغرب (الفطار)';
+
+  @override
+  String get prayerIsha => 'العشا';
+
+  @override
+  String get prayerFromPhone =>
+      'محسوبة على موبايلك من مكانه. المكان مابيتبعتش.';
+
+  @override
+  String get prayerFromCapital =>
+      'دي مواقيت عاصمة بلدك. فعّل المكان من «أماكني» عشان تبقى لمكانك.';
+
+  @override
+  String get prayerCheck =>
+      'الحساب تقريبي بالدقيقة. قارنه بأذان مسجدك وظبطه بالزايد والناقص.';
+
+  @override
+  String get prayerHanafi => 'العصر على المذهب الحنفي';
+
+  @override
+  String get prayerIftarAlert => 'نبّهني على المغرب';
+
+  @override
+  String get prayerSuhoorAlert =>
+      'نبّهني على السحور (ميعاد البيت، أو قبل الفجر بـ٤٥ دقيقة)';
+
+  @override
+  String get prayerThirstTitle => 'عشان العطش في الصيام';
+
+  @override
+  String get prayerThirstBody =>
+      'في السحور خفّف المالح والمخلل والكافيين والحلو التقيل. المية والزبادي والخيار والفاكهة بيساعدوا. ووزّع المية على فترات من المغرب للفجر. لو عندك مرض مزمن أو دوا أو حمل، اسأل دكتورك عن الصيام ومواعيد الدوا.';
+
+  @override
+  String get prayerChannel => 'زاد — الفطار والسحور';
+
+  @override
+  String get prayerIftarTitle => 'المغرب أذّن';
+
+  @override
+  String get prayerIftarBody => 'ابدأ بمية وتمر على مهلك';
+
+  @override
+  String get prayerSuhoorTitle => 'وقت السحور';
+
+  @override
+  String get prayerSuhoorBody => 'كُل قبل ما الفجر يأذّن';
+
+  @override
   String get glPatterns => 'ملاحظات الشهر';
 
   @override
@@ -11491,6 +11556,119 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get hcSaveFailed => 'ماتحفظش. الخانة دي للكبار بس، ومحتاجة نت.';
+
+  @override
+  String get rmFasting => 'أنا صايم';
+
+  @override
+  String get rmWaterAlert => 'فكّرني أشرب مية من المغرب للفجر';
+
+  @override
+  String get rmWaterHint => 'بتشتغل في رمضان، أو لما «أنا صايم» تبقى مفتوحة';
+
+  @override
+  String get rmWaterTitle => 'اشرب مية';
+
+  @override
+  String get rmWaterBody => 'كوباية على مهلك قبل الفجر';
+
+  @override
+  String rmEasyOn(String items) {
+    return 'من مخزنكم، خففوا منه في السحور: $items';
+  }
+
+  @override
+  String rmPrefer(String items) {
+    return 'ومن مخزنكم، ينفعوا في السحور: $items';
+  }
+
+  @override
+  String get rmMedsTitle => 'عندك مواعيد دوا في وقت الصيام';
+
+  @override
+  String get rmMedsBody =>
+      'اسأل دكتورك عنها، وماتغيّرش ميعاد من نفسك. تذكيرات الدوا زي ما هي.';
+
+  @override
+  String get rmOpenPharmacy => 'افتح الصيدلية';
+
+  @override
+  String get rmFamilyTitle => 'سحور البيت';
+
+  @override
+  String get rmFamilyNone => 'لسه الميعاد ما اتحددش';
+
+  @override
+  String rmFamilyTime(String time) {
+    return 'الميعاد: $time';
+  }
+
+  @override
+  String rmFamilySuggest(String time) {
+    return 'اقتراح يناسب أكتر ناس: $time';
+  }
+
+  @override
+  String get rmFamilySet => 'حدد الميعاد';
+
+  @override
+  String get rmFamilyUse => 'اعتمد الاقتراح';
+
+  @override
+  String rmNotSuit(String names) {
+    return 'الميعاد ده ما يناسبش $names';
+  }
+
+  @override
+  String rmUnknown(int count) {
+    return 'أفراد لسه ما قالوش بينامو إمتى: $count. اسألوهم.';
+  }
+
+  @override
+  String get rmBeforeFajr => 'السحور لازم يبقى قبل الفجر';
+
+  @override
+  String get rmSaveFailed => 'ماتحفظش. محتاج نت.';
+
+  @override
+  String get rmPlanTitle => 'نومك حوالين السحور';
+
+  @override
+  String get rmPlanAsk =>
+      'قول لزاد بتنام وتصحى إمتى في العادي. من غير كده مش هنخمّن.';
+
+  @override
+  String get rmPlanSet => 'حدد مواعيد نومي';
+
+  @override
+  String get rmPlanBed => 'بتنام في العادي إمتى؟';
+
+  @override
+  String get rmPlanWake => 'وبتصحى إمتى؟';
+
+  @override
+  String rmPlanFirst(String from, String to) {
+    return 'نام من $from لحد $to';
+  }
+
+  @override
+  String rmPlanSecond(String from, String to) {
+    return 'وبعد الفجر من $from لحد $to';
+  }
+
+  @override
+  String rmPlanNap(int minutes) {
+    return 'وقيلولة حوالي $minutes دقيقة بعد الضهر';
+  }
+
+  @override
+  String rmPlanBusy(String time) {
+    return 'أول ميعاد عليك الصبح: $time';
+  }
+
+  @override
+  String get rmSleepRange =>
+      'النوم من ٨ بالليل لـ٣ الفجر، والصحيان من ٤ لـ١٢ الضهر';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16901,6 +17079,39 @@ class ZadL10nArSa extends ZadL10nAr {
   String get glUnclear => 'الصورة مو واضحة. اكتب الرقم بيدك.';
 
   @override
+  String get prayerTitle => 'الصلاة ورمضان';
+
+  @override
+  String get prayerIsha => 'العشاء';
+
+  @override
+  String get prayerFromPhone => 'محسوبة على جوالك من موقعه. الموقع ما ينرسل.';
+
+  @override
+  String get prayerFromCapital =>
+      'هذي مواقيت عاصمة بلدك. فعّل الموقع من «أماكني» عشان تصير لموقعك.';
+
+  @override
+  String get prayerCheck =>
+      'الحساب تقريبي بالدقيقة. قارنه بأذان مسجدك وعدّله بالزايد والناقص.';
+
+  @override
+  String get prayerThirstBody =>
+      'في السحور خفف المالح والمخلل والكافيين والحلا الثقيل. الموية والزبادي والخيار والفواكه تساعد. ووزع الموية على فترات من المغرب للفجر. إذا عندك مرض مزمن أو دواء أو حمل، اسأل دكتورك عن الصيام ومواعيد الدواء.';
+
+  @override
+  String get prayerChannel => 'زاد — الفطور والسحور';
+
+  @override
+  String get prayerIftarTitle => 'المغرب أذن';
+
+  @override
+  String get prayerIftarBody => 'ابدأ بموية وتمر على مهلك';
+
+  @override
+  String get prayerSuhoorBody => 'كُل قبل أذان الفجر';
+
+  @override
   String glPatternsNotEnough(int min, int count) {
     return 'ما فيه قياسات كافية للحين. نحتاج $min قياس على الأقل في آخر شهر، وعندك $count.';
   }
@@ -17000,4 +17211,99 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcSaveFailed => 'ما انحفظ. هذي الخانة للكبار فقط، وتحتاج إنترنت.';
+
+  @override
+  String get rmWaterAlert => 'ذكّرني أشرب موية من المغرب للفجر';
+
+  @override
+  String get rmWaterHint => 'تشتغل في رمضان، أو إذا فعّلت «أنا صايم»';
+
+  @override
+  String get rmWaterTitle => 'اشرب موية';
+
+  @override
+  String get rmWaterBody => 'كاسة على مهلك قبل الفجر';
+
+  @override
+  String rmPrefer(String items) {
+    return 'ومن مخزنكم، تنفع في السحور: $items';
+  }
+
+  @override
+  String get rmMedsTitle => 'عندك مواعيد دواء في وقت الصيام';
+
+  @override
+  String get rmMedsBody =>
+      'اسأل دكتورك عنها، ولا تغيّر موعد من نفسك. تذكيرات الدواء مثل ما هي.';
+
+  @override
+  String get rmFamilyNone => 'الموعد ما تحدد للحين';
+
+  @override
+  String rmFamilyTime(String time) {
+    return 'الموعد: $time';
+  }
+
+  @override
+  String rmFamilySuggest(String time) {
+    return 'اقتراح يناسب أكثر الأشخاص: $time';
+  }
+
+  @override
+  String get rmFamilySet => 'حدد الموعد';
+
+  @override
+  String rmNotSuit(String names) {
+    return 'هذا الموعد ما يناسب $names';
+  }
+
+  @override
+  String rmUnknown(int count) {
+    return 'أفراد ما قالوا للحين متى ينامون: $count. اسألوهم.';
+  }
+
+  @override
+  String get rmBeforeFajr => 'السحور لازم يكون قبل الفجر';
+
+  @override
+  String get rmSaveFailed => 'ما انحفظ. تحتاج إنترنت.';
+
+  @override
+  String get rmPlanTitle => 'نومك حول السحور';
+
+  @override
+  String get rmPlanAsk => 'قل لزاد متى تنام وتصحى عادةً. بدون كذا ما نخمّن.';
+
+  @override
+  String get rmPlanSet => 'حدد أوقات نومي';
+
+  @override
+  String get rmPlanBed => 'متى تنام عادةً؟';
+
+  @override
+  String get rmPlanWake => 'ومتى تصحى؟';
+
+  @override
+  String rmPlanFirst(String from, String to) {
+    return 'نم من $from إلى $to';
+  }
+
+  @override
+  String rmPlanSecond(String from, String to) {
+    return 'وبعد الفجر من $from إلى $to';
+  }
+
+  @override
+  String rmPlanNap(int minutes) {
+    return 'وقيلولة تقريباً $minutes دقيقة بعد الظهر';
+  }
+
+  @override
+  String rmPlanBusy(String time) {
+    return 'أول موعد عليك الصباح: $time';
+  }
+
+  @override
+  String get rmSleepRange =>
+      'النوم من ٨ الليل إلى ٣ الفجر، والصحيان من ٤ إلى ١٢ الظهر';
 }

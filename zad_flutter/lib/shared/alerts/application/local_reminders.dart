@@ -24,6 +24,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
@@ -34,11 +35,16 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/prayer/data/prayer_store.dart';
+import 'package:zad/shared/prayer/data/suhoor_repository.dart';
+import 'package:zad/shared/prayer/domain/fasting.dart';
+import 'package:zad/shared/prayer/domain/prayer_day.dart';
 
 const String _doseChannel = 'zad_pharmacy_reminders';
 const String _tasbihChannel = 'zad_tasbih_reminder';
 const String _seasonChannel = 'zad_seasonal_reminders';
 const String _documentChannel = 'zad_document_reminders';
+const String _prayerChannel = 'zad_prayer_reminders';
 
 const String _doseIdsKey = 'reminder_dose_ids';
 const String _seasonKeyPrefix = 'reminder_season_';
@@ -48,6 +54,23 @@ const String _companionChannel = 'zad_companion_nap';
 const int _napFirstId = 0x7A000002;
 const int _napSecondId = 0x7A000003;
 const int _careId = 0x7A000004;
+
+/// When the suhoor reminder rings: the household's time on Fajr's morning when
+/// it is before Fajr, else [PrayerSettings.suhoorLead] before it.
+tz.TZDateTime suhoorRing(tz.TZDateTime fajr, int? household) {
+  if (household != null) {
+    final at = tz.TZDateTime(
+      fajr.location,
+      fajr.year,
+      fajr.month,
+      fajr.day,
+      household ~/ 60,
+      household % 60,
+    );
+    if (at.isBefore(fajr)) return at;
+  }
+  return fajr.subtract(PrayerSettings.suhoorLead);
+}
 
 /// The follow-ups after the first care call (`companionCareCalls`).
 const List<int> _careFollowUpIds = <int>[
@@ -274,6 +297,7 @@ class LocalReminders {
       await syncTasbih();
       await syncSeasons();
       await syncDocuments();
+      await syncPrayer();
       await syncCompanionNap();
     } on Object catch (e) {
       debugPrint('local reminders resync failed: $e');
@@ -462,6 +486,99 @@ class LocalReminders {
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       payload: payloadFor(AlertDestination.home),
     );
+  }
+
+  /// Iftar, suhoor and water reminders for the coming week, for whoever turned
+  /// them on (item 48). Computed from the point already on the device. Suhoor
+  /// rings at the household's time when there is one.
+  Future<void> syncPrayer() async {
+    final store = _ref.read(prayerStoreProvider);
+    final settings = store.settings();
+    for (var i = 0; i < 7; i++) {
+      await _plugin.cancel(id: _stableId('prayer|iftar|$i'));
+      await _plugin.cancel(id: _stableId('prayer|suhoor|$i'));
+    }
+    // From -1: tonight's water can belong to yesterday's fast.
+    for (var i = -1; i < 7; i++) {
+      for (var k = 0; k < 4; k++) {
+        await _plugin.cancel(id: _stableId('prayer|water|$i|$k'));
+      }
+    }
+    if (!settings.iftarAlert && !settings.suhoorAlert && !settings.waterAlert) {
+      return;
+    }
+    final suhoors = _ref.read(suhoorRepositoryProvider);
+    if (settings.suhoorAlert) await suhoors.refreshHouseholdTime();
+    final household = suhoors.cachedHouseholdTime();
+    final l = _ref.read(zadL10nProvider);
+    await _android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        _prayerChannel,
+        l.prayerChannel,
+        importance: Importance.high,
+      ),
+    );
+    final zone = _zone;
+    final now = tz.TZDateTime.now(zone);
+    final mode = await _mode();
+    final point = store.savedPoint().at;
+    final country = _ref.read(accountCountryProvider);
+    Map<PrayerSlot, DateTime> dayTimes(int i) => prayerDay(
+      day: DateTime(now.year, now.month, now.day + i),
+      at: point,
+      country: country,
+      settings: settings,
+    );
+    for (var i = settings.waterAlert ? -1 : 0; i < 7; i++) {
+      final times = dayTimes(i);
+      final day = DateTime(now.year, now.month, now.day + i);
+      final rings = <(String, String, String, DateTime)>[
+        if (settings.waterAlert && settings.fastingOn(day))
+          for (final (k, at) in waterTimes(
+            times[PrayerSlot.maghrib]!,
+            dayTimes(i + 1)[PrayerSlot.fajr]!,
+          ).indexed)
+            ('prayer|water|$i|$k', l.rmWaterTitle, l.rmWaterBody, at),
+        if (settings.iftarAlert && i >= 0)
+          (
+            'prayer|iftar|$i',
+            l.prayerIftarTitle,
+            l.prayerIftarBody,
+            times[PrayerSlot.maghrib]!,
+          ),
+        if (settings.suhoorAlert && i >= 0)
+          (
+            'prayer|suhoor|$i',
+            l.prayerSuhoorTitle,
+            l.prayerSuhoorBody,
+            suhoorRing(
+              tz.TZDateTime.from(times[PrayerSlot.fajr]!, zone),
+              household,
+            ),
+          ),
+      ];
+      for (final (key, title, body, instant) in rings) {
+        final at = tz.TZDateTime.from(instant, zone);
+        if (!at.isAfter(now)) continue;
+        try {
+          await _plugin.zonedSchedule(
+            id: _stableId(key),
+            title: title,
+            body: body,
+            scheduledDate: at,
+            notificationDetails: _details(
+              _prayerChannel,
+              l.prayerChannel,
+              high: true,
+            ),
+            androidScheduleMode: mode,
+            payload: payloadFor(AlertDestination.home),
+          );
+        } on Object catch (e) {
+          debugPrint('prayer reminder $key failed: $e');
+        }
+      }
+    }
   }
 
   /// One reminder per upcoming season, 30 days ahead, once a year.

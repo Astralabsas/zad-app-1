@@ -11514,6 +11514,71 @@ class ZadL10nEn extends ZadL10n {
       'The photo shows a different unit from yours. Check the meter and type the number.';
 
   @override
+  String get prayerTitle => 'Prayer and Ramadan';
+
+  @override
+  String get prayerFajr => 'Fajr (fast begins)';
+
+  @override
+  String get prayerSunrise => 'Sunrise';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib (iftar)';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get prayerFromPhone =>
+      'Computed on your phone from its location. The location is not sent.';
+
+  @override
+  String get prayerFromCapital =>
+      'These are your country capital\'s times. Allow location in My places for your own.';
+
+  @override
+  String get prayerCheck =>
+      'Calculated to the minute. Compare with your mosque and correct with plus and minus.';
+
+  @override
+  String get prayerHanafi => 'Hanafi Asr';
+
+  @override
+  String get prayerIftarAlert => 'Alert me at Maghrib';
+
+  @override
+  String get prayerSuhoorAlert =>
+      'Suhoor alert (household time, or 45 minutes before Fajr)';
+
+  @override
+  String get prayerThirstTitle => 'To be less thirsty';
+
+  @override
+  String get prayerThirstBody =>
+      'At suhoor go easy on salty and pickled food, caffeine and heavy sweets. Water, yoghurt, cucumber and fruit help. Spread your water between Maghrib and Fajr. With a chronic condition, medicine or pregnancy, ask your doctor about fasting and dose times.';
+
+  @override
+  String get prayerChannel => 'Zad — iftar and suhoor';
+
+  @override
+  String get prayerIftarTitle => 'It is Maghrib';
+
+  @override
+  String get prayerIftarBody => 'Start gently with water and dates';
+
+  @override
+  String get prayerSuhoorTitle => 'Suhoor time';
+
+  @override
+  String get prayerSuhoorBody => 'Eat before Fajr';
+
+  @override
   String get glPatterns => 'This month\'s observations';
 
   @override
@@ -11670,4 +11735,118 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get hcSaveFailed =>
       'Not saved. This is for adults only and needs the internet.';
+
+  @override
+  String get rmFasting => 'I am fasting';
+
+  @override
+  String get rmWaterAlert =>
+      'Remind me to drink water between Maghrib and Fajr';
+
+  @override
+  String get rmWaterHint => 'Works in Ramadan, or while “I am fasting” is on';
+
+  @override
+  String get rmWaterTitle => 'Time for water';
+
+  @override
+  String get rmWaterBody => 'A glass, slowly, before Fajr';
+
+  @override
+  String rmEasyOn(String items) {
+    return 'From your pantry, go easy on these at suhoor: $items';
+  }
+
+  @override
+  String rmPrefer(String items) {
+    return 'Good at suhoor from your pantry: $items';
+  }
+
+  @override
+  String get rmMedsTitle => 'Some medicine times fall while fasting';
+
+  @override
+  String get rmMedsBody =>
+      'Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are.';
+
+  @override
+  String get rmOpenPharmacy => 'Open the pharmacy';
+
+  @override
+  String get rmFamilyTitle => 'Household suhoor';
+
+  @override
+  String get rmFamilyNone => 'No time set yet';
+
+  @override
+  String rmFamilyTime(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String rmFamilySuggest(String time) {
+    return 'Suits the most of you: $time';
+  }
+
+  @override
+  String get rmFamilySet => 'Set the time';
+
+  @override
+  String get rmFamilyUse => 'Use the suggestion';
+
+  @override
+  String rmNotSuit(String names) {
+    return 'This time does not suit $names';
+  }
+
+  @override
+  String rmUnknown(int count) {
+    return 'Members who have not said when they sleep: $count. Ask them.';
+  }
+
+  @override
+  String get rmBeforeFajr => 'Suhoor has to be before Fajr';
+
+  @override
+  String get rmSaveFailed => 'Not saved. It needs the internet.';
+
+  @override
+  String get rmPlanTitle => 'Your sleep around suhoor';
+
+  @override
+  String get rmPlanAsk =>
+      'Tell Zad when you usually sleep and wake. Without that we will not guess.';
+
+  @override
+  String get rmPlanSet => 'Set my sleep times';
+
+  @override
+  String get rmPlanBed => 'When do you usually go to bed?';
+
+  @override
+  String get rmPlanWake => 'And when do you wake?';
+
+  @override
+  String rmPlanFirst(String from, String to) {
+    return 'Sleep from $from to $to';
+  }
+
+  @override
+  String rmPlanSecond(String from, String to) {
+    return 'After Fajr, from $from to $to';
+  }
+
+  @override
+  String rmPlanNap(int minutes) {
+    return 'And a nap of about $minutes minutes after midday';
+  }
+
+  @override
+  String rmPlanBusy(String time) {
+    return 'Your first thing that morning: $time';
+  }
+
+  @override
+  String get rmSleepRange =>
+      'Bedtime from 8 pm to 3 am, waking from 4 am to noon';
 }
