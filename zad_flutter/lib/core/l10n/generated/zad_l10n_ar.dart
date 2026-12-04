@@ -965,7 +965,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String metricsDays(int days) {
-    return '$days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -11627,6 +11635,19 @@ class ZadL10nArSa extends ZadL10nAr {
   String get metricsToPayday => 'لين الراتب';
 
   @override
+  String metricsDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get commonNotNow => 'مو الحين';
 
   @override
@@ -16624,7 +16645,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'تنراعى في اقتراحات الأكل بس، بدون أسماء. ما فيه أكل ممنوع.';
 
   @override
-  String get tasteEmpty => 'لسه ما فيه شي مسجل.';
+  String get tasteEmpty => 'للحين ما فيه شي مسجل.';
 
   @override
   String get tasteFailed => 'ما قدرت أقرأ الأذواق الحين.';
