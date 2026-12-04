@@ -44,6 +44,13 @@ Deno.test("relay: partner without Telegram is chat-only, Telegram failure does n
   assertEquals(b.log.inserted.length, 1);
 });
 
+Deno.test("relay: a partner bound to a group chat gets the family chat row only", async () => {
+  const { p, log } = port({ partners: [{ ...mama, chatId: -100123 }] });
+  assert((await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "x" }, p))?.includes("not_bound"));
+  assertEquals(log.telegram.length, 0);
+  assertEquals(log.inserted.length, 1);
+});
+
 Deno.test("relay: cap blocks without inserting", async () => {
   const { p, log } = port({ count: RELAY_DAILY_CAP });
   const r = await execFamilyRelay("relay_to_partner", "u", { to: "ماما", text: "x" }, p);
