@@ -35,6 +35,26 @@ abstract final class PlushPainting {
   /// Below this radius the fine layers are left out: they only muddy it.
   static const double _fine = 18;
 
+  /// Where the eyes sit and how big they are open, in radii of the face.
+  static const double _eyeSpacing = 0.31;
+  static const double _eyeDrop = 0.02;
+  static const double _eyeRx = 0.145;
+  static const double _eyeRy = 0.19;
+
+  /// The open eye on [side] (-1 left, 1 right) of a face at [c].
+  static Rect eyeRect(Offset c, double r, double side) => Rect.fromCenter(
+    center: c + Offset(side * r * _eyeSpacing, r * _eyeDrop),
+    width: r * _eyeRx * 2,
+    height: r * _eyeRy * 2,
+  );
+
+  /// The sunglasses' lens over that eye: centred on it and larger than it.
+  static Rect lensRect(Offset c, double r, double side) => Rect.fromCenter(
+    center: eyeRect(c, r, side).center,
+    width: r * 0.44,
+    height: r * 0.46,
+  );
+
   /// The silhouette: a round crown, the widest point a little below the
   /// middle, and a flattened base — a body that sits, not a ball that rolls.
   static Path silhouette(Offset c, double r) {
@@ -353,10 +373,8 @@ abstract final class PlushPainting {
     final glow = r >= _fine && iris != null
         ? Color.lerp(iris, Colors.white, 0.3)
         : null;
-    final spacing = r * 0.31;
-    final y = c.dy + r * 0.02;
     for (final side in <double>[-1, 1]) {
-      final at = Offset(c.dx + side * spacing, y) + look;
+      final at = eyeRect(c, r, side).center + look;
       if (asleep) {
         _arc(canvas, at, r * 0.2, r * 0.07, r * 0.055, down: true);
         continue;
@@ -386,7 +404,7 @@ abstract final class PlushPainting {
             CompanionState.focused => 0.9,
             _ => 1.0,
           };
-          _eye(canvas, at, r * 0.145 * grow, r * 0.19 * grow, open, glow);
+          _eye(canvas, at, r * _eyeRx * grow, r * _eyeRy * grow, open, glow);
           if (state == CompanionState.alert) {
             // A raised, tilted brow — concern, not anger.
             final inner = Offset(at.dx - side * r * 0.1, at.dy - r * 0.27);
