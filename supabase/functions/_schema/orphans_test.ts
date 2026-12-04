@@ -21,6 +21,8 @@ const KNOWN: Record<string, string> = {
   zad_my_muted_staples: "view فوق zad_household_twin (20261203090000)؛ الكاتب zad_twin_apply_verdict من الباب.",
   zad_my_traits: "view فوق zad_household_twin (20261203130000)؛ الكاتب zad_twin_write_traits.",
   zad_my_muted_traits: "view فوق zad_household_twin (20261203130000)؛ الكاتب zad_twin_apply_verdict من الباب.",
+  zad_my_all_traits: "view فوق zad_household_twin (20261209000100)؛ الكاتب zad_twin_write_traits.",
+  zad_my_all_muted_traits: "view فوق zad_household_twin (20261209000100)؛ الكاتب zad_twin_apply_verdict من الباب.",
 };
 
 async function readAll(dir: URL, ext: string[], out: string[] = []): Promise<string[]> {

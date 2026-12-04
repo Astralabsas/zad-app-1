@@ -6,6 +6,7 @@
 //   season_rhythm : موسم صرف البقالة فيه أعلى، متكرر في سنتين على الأقل (سنة واحدة مش دليل على موسم).
 //   commitment    : دفعة شهرية متكررة لنفس الجهة بنفس المبلغ تقريباً.
 //   transport     : بنزين / عربية أجرة / مواصلات عامة. بيوصف اللي اتدفع بس: مابيفترضش إن عنده عربية.
+//   spend_pattern : E33 7.11 بصمة الصرف: محل البقالة المعتاد، ومبالغ صغيرة بتتكرر، ويوم الصرف بيعلى فيه.
 // الكلمات تحت بيانات مطابقة مع المعاملات: ممنوع تترجم. مفيش أي استنتاج صحي: الصحة برّه الالتزامات خالص.
 
 import { PURCHASE_SOURCES, restockKey } from "../_shared/restockCycle.ts";
@@ -14,7 +15,7 @@ import type { StapleTrait } from "./staples.ts";
 
 const DAY_MS = 86_400_000;
 
-export type BehaviourKind = "consumption" | "weekly_rhythm" | "season_rhythm" | "commitment" | "transport";
+export type BehaviourKind = "consumption" | "weekly_rhythm" | "season_rhythm" | "commitment" | "transport" | "spend_pattern";
 
 export const CONSUMPTION_WINDOW_DAYS = 120;
 export const WEEKLY_WINDOW_DAYS = 90;
@@ -336,6 +337,72 @@ export function commitmentTraits(txns: readonly TwinTxn[], tz: string, now = Dat
   return out.sort((a, b) => b.confidence - a.confidence).slice(0, 15);
 }
 
+// ── بصمة الصرف ونقط الضعف (E33 7.11) ────────────────────────────────────────────────────────────────
+
+export const SPEND_WINDOW_DAYS = 90;
+export const STORE_MIN_DAYS = 6;
+export const SMALL_MIN_DAYS = 8;
+export const WEEKDAY_MIN_DAYS = 4;
+
+/** من معاملات البيت بس. الصحة والتحويلات برّه، والمبالغ الكبيرة (إيجار وقسط) مش من أيام الصرف. */
+export function spendPatternTraits(txns: readonly TwinTxn[], tz: string, now = Date.now()): TraitRow[] {
+  const all = spends(txns, tz, SPEND_WINDOW_DAYS, now)
+    .filter((s) => !HEALTH.test(`${s.t.category ?? ""} ${s.t.merchant_name ?? ""} ${s.t.title ?? ""}`));
+  if (all.length < SMALL_MIN_DAYS) return [];
+  const usual = median(all.map((s) => s.amount));
+  const out: TraitRow[] = [];
+  const row = (key: string, value: Record<string, string | number>, lastSeen: string, evidence: number, confidence: number) =>
+    out.push({
+      trait: "spend_pattern",
+      key,
+      value: { ...value, last_seen: lastSeen, cycle_days: 30 },
+      evidence_count: evidence,
+      window_days: SPEND_WINDOW_DAYS,
+      confidence: round2(Math.min(1, confidence)),
+    });
+
+  const merchants = new Map<string, { name: string; grocery: boolean; days: Set<string>; amounts: number[] }>();
+  for (const s of all) {
+    const name = String(s.t.merchant_name ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
+    const key = restockKey(name);
+    if (!key || name.length < 2 || NOT_A_PAYEE.test(name)) continue;
+    const e = merchants.get(key) ?? { name, grocery: isGrocery(s.t), days: new Set<string>(), amounts: [] };
+    e.days.add(s.date);
+    e.amounts.push(s.amount);
+    merchants.set(key, e);
+  }
+  const groceryDays = new Set(all.filter((s) => isGrocery(s.t)).map((s) => s.date));
+  const small: Array<[string, { name: string; days: Set<string>; amounts: number[] }]> = [];
+  for (const [key, e] of merchants) {
+    const lastSeen = [...e.days].sort().at(-1)!;
+    if (e.grocery) {
+      const share = e.days.size / groceryDays.size;
+      if (e.days.size >= STORE_MIN_DAYS && share > 0.5) {
+        row(`store:${key}`, { type: "store", name: e.name, share_pct: Math.round(share * 100) }, lastSeen, e.days.size, share);
+      }
+    } else if (e.days.size >= SMALL_MIN_DAYS && median(e.amounts) <= usual) {
+      small.push([key, e]);
+    }
+  }
+  for (const [key, e] of small.sort((a, b) => b[1].days.size - a[1].days.size).slice(0, 3)) {
+    const perMonth = e.amounts.reduce((a, b) => a + b, 0) / SPEND_WINDOW_DAYS * 30;
+    row(`small:${key}`, { type: "small", name: e.name, per_month: round2(perMonth) },
+      [...e.days].sort().at(-1)!, e.days.size, e.days.size / 12);
+  }
+
+  const everyday = all.filter((s) => s.amount <= usual * 20);
+  const total = everyday.reduce((a, s) => a + s.amount, 0);
+  for (let weekday = 0; weekday < 7 && total > 0; weekday++) {
+    const on = everyday.filter((s) => new Date(`${s.date}T00:00:00Z`).getUTCDay() === weekday);
+    const days = [...new Set(on.map((s) => s.date))].sort();
+    const share = on.reduce((a, s) => a + s.amount, 0) / total;
+    if (days.length < WEEKDAY_MIN_DAYS || share < 0.3) continue;
+    row(`day:${weekday}`, { type: "weekday", weekday, share_pct: Math.round(share * 100) }, days.at(-1)!, days.length,
+      (share / 0.4) * (days.length / 8));
+  }
+  return out;
+}
+
 // ── التجميع ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export interface TraitSources {
@@ -363,6 +430,7 @@ export function behaviourTraits(s: TraitSources, tz: string, now = Date.now()): 
     add("season_rhythm", seasonTraits(s.txns, tz, now));
     add("commitment", commitmentTraits(s.txns, tz, now));
     add("transport", transportTraits(s.txns, tz, now));
+    add("spend_pattern", spendPatternTraits(s.txns, tz, now));
   }
   return { kinds, rows };
 }

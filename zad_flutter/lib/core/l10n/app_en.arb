@@ -4407,5 +4407,19 @@
   "scanBankDayQuestion": "{amount} at {merchant} on {day}: is this receipt that bank charge?",
   "scanStockOnlySame": "Stock only (same payment)",
   "scanStockAndExpense": "Stock + expense",
-  "cashLeftRecorded": "Recorded, {amount} cash left"
+  "cashLeftRecorded": "Recorded, {amount} cash left",
+  "heldReasonLowValue": "I was not sure it was worth interrupting you",
+  "twinSpendStore": "Most grocery shopping is at {name} ({percent}% of shopping days)",
+  "twinSpendSmall": "Small payments add up at {name}: about {amount} a month",
+  "twinSpendDay": "Spending runs high on {day}: {percent}% of everyday spending",
+  "twinEvidenceSpend": "this spend was recorded on {count} days",
+  "tasteTitle": "Food likes and dislikes",
+  "tasteBody": "Used only for meal suggestions, without names. No food is ruled out.",
+  "tasteEmpty": "Nothing recorded yet.",
+  "tasteFailed": "Could not read the food tastes right now.",
+  "tasteLikes": "Likes: {item}",
+  "tasteDislikes": "Not to their taste: {item}",
+  "tasteAddLike": "Add a favourite",
+  "tasteAddDislike": "Add a dislike",
+  "tasteHint": "For example: okra"
 }

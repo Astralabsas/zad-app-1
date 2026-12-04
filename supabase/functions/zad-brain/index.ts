@@ -116,6 +116,7 @@ import { type FastIntent, formatBalanceReply, parseFastPath } from "./fastPath.t
 import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
+import { statedFoodTaste } from "../_shared/householdTastes.ts";
 import { commitIntent, DUPLICATE_REPLY, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
@@ -3254,6 +3255,12 @@ async function handleAgentTurnInLane(
   const stated = statedPreference(message);
   if (stated && !sensitiveTopic(stated.term)) {
     afterResponse("stated preference", bumpAffinity(sb, userId, stated.polarity, stated.term, 0.95));
+  }
+
+  // E33 7.9: كلامه عن أكله هو بيتسجل ذوق له من الباب (يظهر في ملفه ويتمسح منه). الهزار لأ.
+  const food = jokeTurn ? null : statedFoodTaste(message);
+  if (food) {
+    afterResponse("food taste", commitIntent(sb, userId, scope, "food_taste", food, "trait.taste_set", { ...food, source: "said" }));
   }
 
   if (ctx.mutationCount > 0 || mentionsLifeFact(message)) {

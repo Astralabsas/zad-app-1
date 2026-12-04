@@ -24,7 +24,7 @@ export type IntentKind =
   | "settings.cycle_start_set" | "settings.market_set" | "settings.emergency_fund_set" | "settings.sleep_set"
   | "settings.sleep_cleared" | "settings.app_flag_set"
   | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped"
-  | "trait.set" | "trait.end"
+  | "trait.set" | "trait.end" | "trait.taste_set"
   | "profile.fact_set" | "profile.fact_forget" | "profile.fact_asked" | "profile.fact_deny"
   | "purchase.rated";
 export type IntentSource = "manual" | "receipt" | "bank" | "model" | "cron";

@@ -88,8 +88,8 @@ class MutedStaple {
 }
 
 /// E33-2: one other thing the server derived about the household
-/// (`zad_my_traits`): how fast a staple runs out, a shopping day, a season, a
-/// monthly payment or how they pay to get around.
+/// (`zad_my_all_traits`): how fast a staple runs out, a shopping day, a season,
+/// a monthly payment or how they pay to get around.
 @immutable
 class TwinTrait {
   /// Creates one.
@@ -104,7 +104,7 @@ class TwinTrait {
     this.confirmed = false,
   });
 
-  /// Reads a `zad_my_traits` row.
+  /// Reads a `zad_my_all_traits` row.
   factory fromJson(Map<String, dynamic> j) => TwinTrait(
     id: j['id'] as String,
     kind: j['trait'] as String,
@@ -119,8 +119,8 @@ class TwinTrait {
   /// The trait row.
   final String id;
 
-  /// `consumption`, `weekly_rhythm`, `season_rhythm`, `commitment` or
-  /// `transport`.
+  /// `consumption`, `weekly_rhythm`, `season_rhythm`, `commitment`,
+  /// `transport` or `spend_pattern`.
   final String kind;
 
   /// What was found, as the server wrote it.
@@ -153,7 +153,7 @@ class MutedTrait {
     required this.until,
   });
 
-  /// Reads a `zad_my_muted_traits` row.
+  /// Reads a `zad_my_all_muted_traits` row.
   factory fromJson(Map<String, dynamic> j) => MutedTrait(
     id: j['id'] as String,
     kind: j['trait'] as String,
@@ -226,7 +226,7 @@ class SupabaseStaplesRemote implements StaplesRemote {
   @override
   Future<List<TwinTrait>> fetchTraits() async {
     final rows = await _client
-        .from('zad_my_traits')
+        .from('zad_my_all_traits')
         .select()
         .order('trait', ascending: true)
         .order('confidence_pct')
@@ -237,7 +237,7 @@ class SupabaseStaplesRemote implements StaplesRemote {
   @override
   Future<List<MutedTrait>> fetchMutedTraits() async {
     final rows = await _client
-        .from('zad_my_muted_traits')
+        .from('zad_my_all_muted_traits')
         .select()
         .order('muted_until', ascending: true)
         .limit(40);

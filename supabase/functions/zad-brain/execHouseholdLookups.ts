@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { loadHouseholdTastes } from "../_shared/householdTastes.ts";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
@@ -603,7 +604,8 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       if ("error" in parsed) return parsed.error;
       const { data: fbRows } = await sb.from("zad_recipe_feedback").select("recipe_name,liked").eq("user_id", userId).limit(300);
       const maxRepeat = Math.min(7, Math.max(1, Math.floor(Number(input?.max_repeat) || 1)));
-      const menu = await buildMenu(parsed.dishes, feedbackMap(fbRows ?? []), { days, budget, maxRepeat });
+      const tastes = await loadHouseholdTastes(sb, userId);
+      const menu = await buildMenu(parsed.dishes, feedbackMap(fbRows ?? []), { days, budget, maxRepeat }, tastes);
       const costs = new Map([...menu.names].map(([id, n]) => [id, parsed.dishes.find((d) => d.name === n)?.cost ?? 0]));
       return describeMenu(menu, costs, snap?.currency ?? "");
     }

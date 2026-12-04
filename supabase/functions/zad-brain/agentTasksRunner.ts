@@ -108,13 +108,16 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
     return list;
   };
   // م٥.١: قرارات ميزانية الانتباه لكل عميل، مرة في اللفة، على مهامه المستحقة بترتيب dueTasks.
-  const planByUser = new Map<string, Map<string, "send" | "defer">>();
-  const planFor = async (userId: string, tz: string) => {
+  const planByUser = new Map<string, Map<string, "send" | "defer" | "silent">>();
+  const planFor = async (userId: string, tz: string, quiet: ReturnType<typeof quietWindowOf>) => {
     let m = planByUser.get(userId);
     if (!m) {
+      const outcomes = await outcomesFor(userId);
       m = attentionDecisions(
-        dueTasks.filter((t) => t.user_id === userId).map((t) => ({ id: t.id, kind: t.kind, stance: stances.get(t.id) ?? "normal" })),
-        await deliveredFor(userId), tz, Date.now(),
+        dueTasks.filter((t) => t.user_id === userId).map((t) => ({
+          id: t.id, kind: t.kind, stance: stances.get(t.id) ?? "normal", outcome: outcomes.get(t.kind ?? ""),
+        })),
+        await deliveredFor(userId), tz, Date.now(), { quiet, hours: await engagementHoursFor(userId) },
       );
       planByUser.set(userId, m);
     }
@@ -215,7 +218,13 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const capTz = await accountTimeZone(sb, task.user_id);
       const capWindow = quietWindowOf((sleep as { sleep_bed?: string | null } | null)?.sleep_bed, (sleep as { sleep_wake?: string | null } | null)?.sleep_wake);
       // م٥.١: خطة الميزانية — اللي الخطة أجّلته ياخد خانة بكرة، واللي بعتته بيعدّي على السقف كشبكة أمان.
-      const plan = await planFor(task.user_id, capTz);
+      const plan = await planFor(task.user_id, capTz, capWindow);
+      // E33 7.5: معلومة ضعيفة أو وقت غلط ⇒ سكوت، والسبب بيتسجل (held_reason = low_value) ويتعرض في «اللي سكتّ عنه».
+      if (plan.get(task.id) === "silent") {
+        const until = capPostponeUntil((task.kind ?? "").trim(), capTz, Date.now(), capWindow, await parkedFor(task.user_id));
+        if (await park(task, until, "low_value")) postponed++;
+        continue;
+      }
       const cap = plan.get(task.id) === "defer"
         ? { action: "postpone" as const, until: capPostponeUntil((task.kind ?? "").trim(), capTz, Date.now(), capWindow, await parkedFor(task.user_id)) }
         : dailyCapDecision(task.kind, await deliveredFor(task.user_id), capTz, Date.now(), capWindow, await parkedFor(task.user_id));

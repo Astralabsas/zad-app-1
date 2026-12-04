@@ -1594,5 +1594,19 @@
   "scanStockAndExpense": "المخزون + مصروف",
   "cashLeftRecorded": "انحفظ، باقي معك {amount} كاش",
   "scanDeductYes": "المخزون + مصروف",
-  "scanDeductLinesOnly": "المخزون بس"
+  "scanDeductLinesOnly": "المخزون بس",
+  "heldReasonLowValue": "ما كنت متأكد إنها تستاهل أقاطعك",
+  "twinSpendStore": "أغلب مشتريات البقالة من {name} ({percent}٪ من أيام الشرا)",
+  "twinSpendSmall": "مبالغ صغيرة تتكرر عند {name}: تقريباً {amount} بالشهر",
+  "twinSpendDay": "الصرف يزيد يوم {day}: {percent}٪ من المصاريف اليومية",
+  "twinEvidenceSpend": "انسجل صرف في {count} أيام",
+  "tasteTitle": "الأكل: يحب وما يحب",
+  "tasteBody": "تنراعى في اقتراحات الأكل بس، بدون أسماء. ما فيه أكل ممنوع.",
+  "tasteEmpty": "لسه ما فيه شي مسجل.",
+  "tasteFailed": "ما قدرت أقرأ الأذواق الحين.",
+  "tasteLikes": "يحب: {item}",
+  "tasteDislikes": "مو على ذوقه: {item}",
+  "tasteAddLike": "أضف أكلة محبوبة",
+  "tasteAddDislike": "أضف أكلة مو على الذوق",
+  "tasteHint": "مثلاً: ملوخية"
 }

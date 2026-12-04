@@ -2992,5 +2992,19 @@
   "scanBankDayQuestion": "{day} tarihinde {merchant} için {amount}: bu fiş o banka çekimi mi?",
   "scanStockOnlySame": "Yalnızca stok (aynı ödeme)",
   "scanStockAndExpense": "Stok + gider",
-  "cashLeftRecorded": "Kaydedildi, {amount} nakit kaldı"
+  "cashLeftRecorded": "Kaydedildi, {amount} nakit kaldı",
+  "heldReasonLowValue": "seni rahatsız etmeye değeceğinden emin değildim",
+  "twinSpendStore": "Market alışverişinin çoğu {name} üzerinden (alışveriş günlerinin %{percent}'i)",
+  "twinSpendSmall": "{name} için küçük ödemeler birikiyor: ayda yaklaşık {amount}",
+  "twinSpendDay": "{day} günü harcama yükseliyor: günlük harcamaların %{percent}'i",
+  "twinEvidenceSpend": "bu harcama {count} günde kaydedildi",
+  "tasteTitle": "Sevilen ve sevilmeyen yemekler",
+  "tasteBody": "Yalnızca yemek önerilerinde, isimsiz kullanılır. Hiçbir yemek yasaklanmaz.",
+  "tasteEmpty": "Henüz bir şey kaydedilmedi.",
+  "tasteFailed": "Yemek tercihleri şu anda okunamadı.",
+  "tasteLikes": "Seviyor: {item}",
+  "tasteDislikes": "Damak tadına uymuyor: {item}",
+  "tasteAddLike": "Sevilen ekle",
+  "tasteAddDislike": "Sevilmeyen ekle",
+  "tasteHint": "Örneğin: bamya"
 }

@@ -58,3 +58,18 @@ Deno.test("yesterday's deliveries (by the account's clock) don't count", () => {
   assertEquals(d.get("b"), "send");
   assertEquals(d.get("c"), "defer");
 });
+
+Deno.test("a kind this home ignores stays silent; money is never silenced", () => {
+  const ignored = { sent: 20, acted: 0 };
+  const d = attentionDecisions(
+    [{ ...t("pet", "pet_call"), outcome: ignored }, { ...t("bill", "bill_reminder"), outcome: ignored }],
+    [], TZ, NOW,
+  );
+  assertEquals(d.get("pet"), "silent");
+  assertEquals(d.get("bill"), "send");
+});
+
+Deno.test("inside the sleep window the optional one waits", () => {
+  const d = attentionDecisions([t("a", "predicted_shortage")], [], TZ, NOW, { quiet: { start: 17, end: 19 } });
+  assertEquals(d.get("a"), "defer");
+});

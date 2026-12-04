@@ -5,6 +5,7 @@ import {
   consumptionTraits,
   type Reading,
   seasonTraits,
+  spendPatternTraits,
   transportMode,
   transportTraits,
   type TwinTxn,
@@ -146,8 +147,27 @@ Deno.test("commitments: never health, groceries, transport, transfers or income"
 
 Deno.test("a source that could not be read leaves its traits alone", () => {
   const all = { txns: [], purchases: [], readings: [], pantry: [], staples: [] };
-  assertEquals(behaviourTraits(all, TZ, NOW).kinds, ["consumption", "weekly_rhythm", "season_rhythm", "commitment", "transport"]);
+  assertEquals(behaviourTraits(all, TZ, NOW).kinds, ["consumption", "weekly_rhythm", "season_rhythm", "commitment", "transport", "spend_pattern"]);
   assertEquals(behaviourTraits({ ...all, txns: null }, TZ, NOW).kinds, ["consumption"]);
-  assertEquals(behaviourTraits({ ...all, readings: null, purchases: null }, TZ, NOW).kinds, ["season_rhythm", "commitment", "transport"]);
+  assertEquals(behaviourTraits({ ...all, readings: null, purchases: null }, TZ, NOW).kinds, ["season_rhythm", "commitment", "transport", "spend_pattern"]);
   assertEquals(behaviourTraits(all, TZ, NOW).rows, []);
+});
+
+Deno.test("spend patterns: usual store, small repeats, heavy weekday; health and transfers left out", () => {
+  const at = (daysAgo: number, amount: number, merchant: string, category: string, txn_kind = "expense") => ({
+    created_at: new Date(NOW - daysAgo * 86_400_000).toISOString(), amount, merchant_name: merchant, category, title: null,
+    is_expense: true, txn_kind,
+  });
+  const txns = [
+    ...[1, 8, 15, 22, 29, 36].map((d) => at(d, 400, "سوق البيت", "البقالة")),
+    ...[2, 5, 9, 12, 16, 19, 23, 26].map((d) => at(d, 30, "قهوة الناصية", "المطاعم")),
+    ...[3, 6, 10, 13, 17, 20, 24, 27].map((d) => at(d, 30, "صيدلية الشفا", "الصحة")),
+    ...[4, 7, 11, 14, 18, 21, 25, 28].map((d) => at(d, 30, "حساب تاني", "تحويل", "transfer")),
+  ];
+  const rows = spendPatternTraits(txns, TZ, NOW);
+  assertEquals(rows.map((r) => r.value.type).sort(), ["small", "store", "weekday"]);
+  assertEquals(rows.find((r) => r.value.type === "store")?.value.name, "سوق البيت");
+  assertEquals(rows.find((r) => r.value.type === "small")?.value.name, "قهوة الناصية");
+  assertEquals(rows.every((r) => r.evidence_count >= 4 && r.window_days === 90), true);
+  assertEquals(spendPatternTraits(txns.slice(0, 5), TZ, NOW), []);
 });

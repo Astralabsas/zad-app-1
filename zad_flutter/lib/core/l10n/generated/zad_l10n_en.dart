@@ -11093,4 +11093,60 @@ class ZadL10nEn extends ZadL10n {
   String cashLeftRecorded(String amount) {
     return 'Recorded, $amount cash left';
   }
+
+  @override
+  String get heldReasonLowValue =>
+      'I was not sure it was worth interrupting you';
+
+  @override
+  String twinSpendStore(String name, int percent) {
+    return 'Most grocery shopping is at $name ($percent% of shopping days)';
+  }
+
+  @override
+  String twinSpendSmall(String name, String amount) {
+    return 'Small payments add up at $name: about $amount a month';
+  }
+
+  @override
+  String twinSpendDay(String day, int percent) {
+    return 'Spending runs high on $day: $percent% of everyday spending';
+  }
+
+  @override
+  String twinEvidenceSpend(int count) {
+    return 'this spend was recorded on $count days';
+  }
+
+  @override
+  String get tasteTitle => 'Food likes and dislikes';
+
+  @override
+  String get tasteBody =>
+      'Used only for meal suggestions, without names. No food is ruled out.';
+
+  @override
+  String get tasteEmpty => 'Nothing recorded yet.';
+
+  @override
+  String get tasteFailed => 'Could not read the food tastes right now.';
+
+  @override
+  String tasteLikes(String item) {
+    return 'Likes: $item';
+  }
+
+  @override
+  String tasteDislikes(String item) {
+    return 'Not to their taste: $item';
+  }
+
+  @override
+  String get tasteAddLike => 'Add a favourite';
+
+  @override
+  String get tasteAddDislike => 'Add a dislike';
+
+  @override
+  String get tasteHint => 'For example: okra';
 }

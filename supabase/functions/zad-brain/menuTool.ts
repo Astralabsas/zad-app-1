@@ -34,6 +34,8 @@ export function parseMenuDishes(raw: unknown): { dishes: MenuInput[] } | { error
 
 export const LIKED_TASTE = 8;
 export const NEUTRAL_TASTE = 5;
+/** E33 7.9: ذوق الأفراد بيزق الدرجة بس، عمره ما بيشيل طبق. */
+export const MEMBER_NUDGE = 2;
 
 export function feedbackMap(rows: ReadonlyArray<{ recipe_name: string | null; liked: boolean | null }>): Feedback {
   const m = new Map<string, boolean>();
@@ -47,6 +49,7 @@ export async function buildMenu(
   inputs: readonly MenuInput[],
   feedback: Feedback,
   rules: { days: number; budget: number; maxRepeat?: number; minDistinctTags?: number },
+  tastes: { likes: readonly string[]; dislikes: readonly string[] } = { likes: [], dislikes: [] },
 ): Promise<MenuResult> {
   const names = new Map<string, string>();
   const dropped: string[] = [];
@@ -59,7 +62,10 @@ export async function buildMenu(
     }
     const id = `d${i}`;
     names.set(id, d.name);
-    dishes.push({ id, cost: d.cost, taste: liked === true ? LIKED_TASTE : NEUTRAL_TASTE, tags: d.tags });
+    const name = norm(d.name);
+    const has = (list: readonly string[]) => list.some((t) => name.includes(norm(t)));
+    const nudge = (has(tastes.likes) ? MEMBER_NUDGE : 0) - (has(tastes.dislikes) ? MEMBER_NUDGE : 0);
+    dishes.push({ id, cost: d.cost, taste: (liked === true ? LIKED_TASTE : NEUTRAL_TASTE) + nudge, tags: d.tags });
   });
   const plan = await planMenu(dishes, rules);
   return { plan, names, dropped, budget: rules.budget, days: rules.days };

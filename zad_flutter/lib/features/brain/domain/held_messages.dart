@@ -49,6 +49,9 @@ enum HeldReason {
   /// Nothing new to say.
   nothingNew,
 
+  /// Not sure enough it was worth interrupting for.
+  lowValue,
+
   /// A guard this build has no words for.
   other;
 
@@ -66,6 +69,7 @@ enum HeldReason {
     'expired' => expired,
     'not_relevant' => notRelevant,
     'nothing_new' => nothingNew,
+    'low_value' => lowValue,
     _ => other,
   };
 }
