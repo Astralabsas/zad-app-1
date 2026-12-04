@@ -142,33 +142,24 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
           // force: the cooldown stops *automatic* refetching on re-entry.
           // Someone who pulled the list down asked for it.
           onRefresh: () => controller.refresh(force: true),
-          floatClearance: 80,
-          // Scanning a receipt sits beside the title: floating next to the
-          // add button it covered the rows under it (emulator, 2026-12-04).
-          headerAction: IconButton(
-            tooltip: l.txScanReceipt,
-            onPressed: () =>
-                ZadScreens.showCameraScreen(context, CameraMode.receipt),
-            icon: const Icon(ZadIcons.scan),
-            style: IconButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              foregroundColor: ZadColors.green800,
-              backgroundColor: ZadColors.surface,
-            ),
-          ),
-          overlay: PositionedDirectional(
-            end: ZadSpacing.lg,
-            bottom: ZadSpacing.md,
-            child: ZadStepsAside(
-              child: FloatingActionButton.extended(
-                heroTag: 'add',
-                onPressed: () => showAddTransactionSheet(context),
-                icon: const Icon(ZadIcons.add),
-                label: Text(l.txLog),
-                backgroundColor: ZadColors.green800,
-                foregroundColor: Colors.white,
+          // Both sit beside the title: floating, they covered the rows under
+          // them (emulator, 2026-12-04).
+          headerAction: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ZadHeaderAction(
+                tooltip: l.txScanReceipt,
+                onPressed: () =>
+                    ZadScreens.showCameraScreen(context, CameraMode.receipt),
+                icon: const Icon(ZadIcons.scan),
+                secondary: true,
               ),
-            ),
+              const SizedBox(width: ZadSpacing.sm),
+              ZadHeaderAction(
+                tooltip: l.txLog,
+                onPressed: () => showAddTransactionSheet(context),
+              ),
+            ],
           ),
           slivers: <Widget>[
             if (view.pendingCount > 0)

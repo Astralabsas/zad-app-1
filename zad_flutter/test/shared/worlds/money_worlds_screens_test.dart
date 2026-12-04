@@ -254,8 +254,9 @@ void main() {
       ]),
     );
     await tester.pump(const Duration(milliseconds: 900));
-    // Only «سجّل عملية» floats; the camera is part of the page.
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    // Add and camera are both part of the page; nothing floats.
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byType(ZadHeaderAction), findsNWidgets(2));
     await tester.tap(find.byIcon(ZadIcons.scan));
     expect(opened, CameraMode.receipt);
     expect(tester.takeException(), isNull);

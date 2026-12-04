@@ -132,7 +132,6 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.onRefresh,
     this.bottomInset = ZadSpacing.xl,
     this.dockHeight = 0,
-    this.floatClearance = 0,
     this.tone = ZadWorldTone.light,
     this.scrollKey,
     this.onZadoTap,
@@ -211,12 +210,6 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// A strip at the bottom the scroll never enters: for an [overlay] that is
   /// a full-width bar (a pay or add bar).
   final double dockHeight;
-
-  /// For an [overlay] of floating buttons: the scroll runs behind them to the
-  /// bottom, with this much room after the last row so it can be brought
-  /// clear of them. A reserved strip there read as a curtain (owner,
-  /// 2026-12-03).
-  final double floatClearance;
 
   @override
   ConsumerState<ZadWorldScaffold> createState() => _ZadWorldScaffoldState();
@@ -315,7 +308,7 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             ZadSpacing.gutter,
             ZadSpacing.lg,
             ZadSpacing.gutter,
-            widget.bottomInset + widget.floatClearance,
+            widget.bottomInset,
           ),
           sliver: SliverToBoxAdapter(child: ZadWorldLinks(world: w)),
         ),
