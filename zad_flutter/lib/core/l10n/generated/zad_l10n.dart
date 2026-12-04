@@ -15649,6 +15649,114 @@ abstract class ZadL10n {
   /// **'أرقام بيتك'**
   String get stockSignalsCardTitle;
 
+  /// No description provided for @trackRecordCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل زاد'**
+  String get trackRecordCardTitle;
+
+  /// No description provided for @trackRecordCardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.'**
+  String get trackRecordCardBody;
+
+  /// No description provided for @trackRecordEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالأرقام'**
+  String get trackRecordEyebrow;
+
+  /// No description provided for @trackRecordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل زاد'**
+  String get trackRecordTitle;
+
+  /// No description provided for @trackRecordState.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام محسوبة من اللي حصل فعلاً'**
+  String get trackRecordState;
+
+  /// No description provided for @trackAccuracyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة اللي زاد فاكره (آخر ٩٠ يوم)'**
+  String get trackAccuracyTitle;
+
+  /// No description provided for @trackAccuracyNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد لسه ماسألكش عن حاجة من اللي فاكرها.'**
+  String get trackAccuracyNone;
+
+  /// No description provided for @trackAccuracyFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاوبت على {answered} من {asked} سؤال. لسه قليل على نسبة.'**
+  String trackAccuracyFew(int answered, int asked);
+
+  /// No description provided for @trackAccuracyScore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pct}٪ صح ({yes} من {answered} إجابة)'**
+  String trackAccuracyScore(int pct, int yes, int answered);
+
+  /// No description provided for @trackOutcomesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي حصل بعد تنبيهات زاد (آخر ٦٠ يوم)'**
+  String get trackOutcomesTitle;
+
+  /// No description provided for @trackOutcomesNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تنبيهات اتحسبت نتيجتها لسه.'**
+  String get trackOutcomesNone;
+
+  /// No description provided for @trackOutcomeCounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت {sent} · رديت خلال يوم {replied} · اتعمل بيه {acted} · رفضت {dismissed}'**
+  String trackOutcomeCounts(int sent, int replied, int acted, int dismissed);
+
+  /// No description provided for @trackKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك واقفة} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}'**
+  String trackKind(String kind);
+
+  /// No description provided for @trackTrendsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنتشر في بلدك'**
+  String get trackTrendsTitle;
+
+  /// No description provided for @trackTrendsNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش فيديوهات منتشرة متأكدين منها دلوقتي.'**
+  String get trackTrendsNone;
+
+  /// No description provided for @trackTrendSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو على {platform}'**
+  String trackTrendSource(String platform);
+
+  /// No description provided for @trackTrendOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أفتح اللينك.'**
+  String get trackTrendOpenFailed;
+
+  /// No description provided for @trackLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أجيبها من السيرفر دلوقتي.'**
+  String get trackLoadFailed;
+
   /// No description provided for @stockSignalsCardBody.
   ///
   /// In ar, this message translates to:
