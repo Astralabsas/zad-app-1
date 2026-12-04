@@ -8172,6 +8172,9 @@ class ZadL10nAr extends ZadL10n {
   String get schoolDayLabel => 'اليوم';
 
   @override
+  String get picksBarTitle => 'ترشيحات زاد';
+
+  @override
   String get sheinBarTitle => 'تسوق من SHEIN';
 
   @override
@@ -15144,6 +15147,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get schoolTimetableEmpty => 'للحين ما فيه حصص';
+
+  @override
+  String get picksBarTitle => 'ترشيحات زاد';
 
   @override
   String get sheinBarTitle => 'تسوق من SHEIN';

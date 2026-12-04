@@ -7376,6 +7376,8 @@
   "schoolRoomLabel": "الفصل (اختياري)",
   "schoolSlotFailed": "ماحفظتش الحصة، جرّب تاني",
   "schoolDayLabel": "اليوم",
+  "picksBarTitle": "ترشيحات زاد",
+  "@picksBarTitle": {"description": "Home bar of social picks."},
   "sheinBarTitle": "تسوق من SHEIN",
   "sheinBarSub": "الرائج الآن وما يحتاجه بيتك",
   "sheinBarTrending": "رائج",
