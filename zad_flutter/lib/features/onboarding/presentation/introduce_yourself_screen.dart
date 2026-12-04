@@ -108,6 +108,8 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
   // How many live at home, the customer counted in. The pantry's forecasts
   // (ZAD_PLAN ١٠.١) scale with it; on 2026-11-12 the live profile had none.
   late int? _householdSize = _start?.householdSize;
+  // Optional: asked, never guessed from the country (E33-3).
+  late bool? _hasCar = _start?.hasCar;
   // Optional: what describes the home. The traits already open, and what
   // was tapped since; only a tap that differs is written.
   Set<String> _openTraits = const <String>{};
@@ -183,6 +185,7 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
       dialect: base.dialect,
       caresFor: _caresFor!.toList(),
       zadVoice: base.zadVoice,
+      hasCar: _hasCar,
     );
     // The first steps (ZAD_PLAN ٢.٩) follow the introduction, and only it:
     // armed before the save, so the gate finds them when it opens.
@@ -350,6 +353,18 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
                         '${n.clamp(1, _householdSizes.last)}',
                     },
                     onTap: (n) => setState(() => _householdSize = int.parse(n)),
+                  ),
+                ),
+                _Question(
+                  title: l.introCarQuestion,
+                  child: _Chips(
+                    options: const <String>['yes', 'no'],
+                    label: (v) => v == 'yes' ? l.introCarYes : l.introCarNo,
+                    selected: <String>{
+                      if (_hasCar == true) 'yes',
+                      if (_hasCar == false) 'no',
+                    },
+                    onTap: (v) => setState(() => _hasCar = v == 'yes'),
                   ),
                 ),
                 _Question(

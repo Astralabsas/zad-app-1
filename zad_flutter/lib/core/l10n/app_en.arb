@@ -4387,5 +4387,8 @@
   "custodySend": "Send the proposal",
   "custodyStale": "The proposal changed. Look at the latest one.",
   "custodyChildExists": "This child already has a schedule.",
-  "custodyFailed": "That didn't go through. Try again."
+  "custodyFailed": "That didn't go through. Try again.",
+  "introCarQuestion": "Do you have a car?",
+  "introCarYes": "Yes",
+  "introCarNo": "No"
 }

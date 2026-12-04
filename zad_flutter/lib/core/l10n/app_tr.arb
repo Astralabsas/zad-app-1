@@ -2939,5 +2939,8 @@
   "supportLiveSendFailed": "Mesajın ulaşmadı — tekrar gönder.",
   "supportLiveNow": "Bir destek temsilcisiyle konuşuyorsun",
   "supportLiveEnd": "Sohbeti bitir",
-  "supportLiveAsk": "Canlı sohbet"
+  "supportLiveAsk": "Canlı sohbet",
+  "introCarQuestion": "Arabanız var mı?",
+  "introCarYes": "Evet",
+  "introCarNo": "Hayır"
 }

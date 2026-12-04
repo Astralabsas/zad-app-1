@@ -9092,5 +9092,17 @@
   "custodySend": "ابعت الاقتراح",
   "custodyStale": "الاقتراح اتغيّر. شوف آخر نسخة.",
   "custodyChildExists": "الطفل ده عنده جدول بالفعل.",
-  "custodyFailed": "ماتمّتش. جرّبوا تاني."
+  "custodyFailed": "ماتمّتش. جرّبوا تاني.",
+  "introCarQuestion": "عندكم عربية؟",
+  "@introCarQuestion": {
+    "description": "Introduce-yourself: the optional car question (zad_customer_profile.has_car)."
+  },
+  "introCarYes": "أيوه",
+  "@introCarYes": {
+    "description": "Introduce-yourself: yes, there is a car."
+  },
+  "introCarNo": "لأ",
+  "@introCarNo": {
+    "description": "Introduce-yourself: no car."
+  }
 }

@@ -359,11 +359,11 @@ const LIFE_CLUES: ReadonlyArray<{ key: string; pattern: RegExp; known: RegExp; q
 ];
 
 /** اسم في المشتريات بيدل على حاجة زاد لسه مايعرفهاش. */
-export function lifeClues(names: readonly string[], knownNotes: readonly string[], kidsCount = 0): Curiosity[] {
+export function lifeClues(names: readonly string[], knownNotes: readonly string[], kidsCount = 0, hasCar: boolean | null = null): Curiosity[] {
   const text = names.map(itemKey).join(" | ");
   const notes = knownNotes.map(itemKey).join(" | ");
   return LIFE_CLUES
-    .filter((c) => c.pattern.test(text) && !c.known.test(notes) && !(c.key === "clue:baby" && kidsCount > 0))
+    .filter((c) => c.pattern.test(text) && !c.known.test(notes) && !(c.key === "clue:baby" && kidsCount > 0) && !(c.key === "clue:car" && hasCar !== null))
     .map((c) => ({ key: c.key, kind: "life_clue" as const, question: c.question, record: c.record }));
 }
 
@@ -396,6 +396,8 @@ export function curiosityFor(input: {
   /** أسامي مشتريات البيت (المخزن وقايمة الشرا). */
   boughtNames?: readonly string[];
   kidsCount?: number;
+  /** جواب سؤال العربية؛ متجاوب = مايتسألش تاني. */
+  hasCar?: boolean | null;
   /** سؤال ولّده التأمل الليلي من كلام العميل نفسه (zad_life_tracks). */
   lifeTracks?: readonly Curiosity[];
   /** صورة أكل البيت أو عرض تفعيلها (foodPattern.ts). */
@@ -422,7 +424,7 @@ export function curiosityFor(input: {
     ...weeklyRitual(spends, input.now, input.todayStart, input.knownNotes ?? []),
     // مرة في الشهر بالكتير، مش مرة لكل ملاحظة.
     ...(input.foodNote && ![...input.askedKeys].some((k) => k.startsWith("food:")) ? [input.foodNote] : []),
-    ...lifeClues([...(input.boughtNames ?? []), ...spends.flatMap((t) => [t.title ?? "", t.merchant_name ?? ""])], input.knownNotes ?? [], input.kidsCount ?? 0),
+    ...lifeClues([...(input.boughtNames ?? []), ...spends.flatMap((t) => [t.title ?? "", t.merchant_name ?? ""])], input.knownNotes ?? [], input.kidsCount ?? 0, input.hasCar ?? null),
     ...unlabelledSpend(spends, input.now, input.todayStart),
   ];
   return candidates.find((c) => !input.askedKeys.has(c.key)) ?? null;
@@ -480,7 +482,7 @@ export async function curiosityQuestion(
       // المشتريات نفسها، من غير الصيدلية عن قصد: مفيش استنتاج صحي.
       sb.from("zad_inventory").select("item_name,created_at").or(householdFilter(userId, family)).limit(300),
       sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, family)).limit(100),
-      sb.from("zad_customer_profile").select("kids_count").eq("user_id", userId).maybeSingle(),
+      sb.from("zad_customer_profile").select("kids_count,has_car").eq("user_id", userId).maybeSingle(),
       sb.from("zad_users").select("food_pattern_enabled").eq("id", userId).maybeSingle(),
       sb.from("zad_life_tracks").select("id,question,because").eq("user_id", userId).gt("expires_at", new Date(now).toISOString())
         .order("created_at", { ascending: false }).limit(5),
@@ -508,6 +510,7 @@ export async function curiosityQuestion(
       })),
       foodNote: foodRes.error ? null : foodOn ? foodPatternNote(bought, now) : foodPatternInvite(bought, now),
       kidsCount: Number((profileRes.data as { kids_count?: number | null } | null)?.kids_count) || 0,
+      hasCar: (profileRes.data as { has_car?: boolean | null } | null)?.has_car ?? null,
     });
   } catch (e) {
     console.warn("[curiosity] read failed:", (e as Error)?.message);

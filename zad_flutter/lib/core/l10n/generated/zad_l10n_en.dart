@@ -11019,4 +11019,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get custodyFailed => 'That didn\'t go through. Try again.';
+
+  @override
+  String get introCarQuestion => 'Do you have a car?';
+
+  @override
+  String get introCarYes => 'Yes';
+
+  @override
+  String get introCarNo => 'No';
 }
