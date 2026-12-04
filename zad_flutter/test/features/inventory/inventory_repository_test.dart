@@ -974,6 +974,28 @@ void main() {
       );
     });
 
+    test('a stocked tick is told to the server, and taken back', () async {
+      final line = await shopping.add(itemName: 'لبن');
+      await shopping.setPurchased(line.id, purchased: true);
+      await shopping.rememberTick(
+        <ShoppingItem>[line],
+        rowId: 'r',
+        quantity: 1,
+        at: now,
+      );
+      // The receipt that follows reads this and adds no stock.
+      expect(
+        queued(OutboxKind.upsertShoppingItem).single.payload['stocked_at'],
+        now.toUtc().toIso8601String(),
+      );
+
+      await shopping.setPurchased(line.id, purchased: false);
+      await shopping.takeTick(line.id);
+      final sent = queued(OutboxKind.upsertShoppingItem).single.payload;
+      expect(sent['is_purchased'], isFalse);
+      expect(sent['stocked_at'], isNull);
+    });
+
     test('a tick is taken back once', () async {
       final line = await shopping.add(itemName: 'لبن');
       await shopping.rememberTick(

@@ -2719,10 +2719,10 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get scanDeductYes => 'اخصم وسجّل';
+  String get scanDeductYes => 'المخزن + مصروف';
 
   @override
-  String get scanDeductLinesOnly => 'سجّل البنود بس';
+  String get scanDeductLinesOnly => 'المخزن بس';
 
   @override
   String get dealsTabNearby => 'المحلات القريبة';
@@ -10888,6 +10888,31 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get custodyDelegateNotYours => 'التفويض من البيت المسؤول دلوقتي بس.';
+
+  @override
+  String get introCarQuestion => 'عندكم عربية؟';
+
+  @override
+  String get introCarYes => 'أيوه';
+
+  @override
+  String get introCarNo => 'لأ';
+
+  @override
+  String scanBankDayQuestion(String amount, String merchant, String day) {
+    return '$amount من $merchant يوم $day: الفاتورة دي هي خصم البنك ده؟';
+  }
+
+  @override
+  String get scanStockOnlySame => 'المخزن بس (نفس الدفعة)';
+
+  @override
+  String get scanStockAndExpense => 'المخزن + مصروف';
+
+  @override
+  String cashLeftRecorded(String amount) {
+    return 'اتسجّل، فاضل معاك $amount كاش';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -11625,6 +11650,12 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get scanBankCashHint =>
       'حركة البنك هذي بتنحسب سحب كاش، والفاتورة بتنخصم من الكاش.';
+
+  @override
+  String get scanDeductYes => 'المخزون + مصروف';
+
+  @override
+  String get scanDeductLinesOnly => 'المخزون بس';
 
   @override
   String dealsUntil(String date) {
@@ -16125,4 +16156,26 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get custodyDelegateNotYours => 'التفويض من البيت المسؤول الحين بس.';
+
+  @override
+  String get introCarYes => 'نعم';
+
+  @override
+  String get introCarNo => 'لا';
+
+  @override
+  String scanBankDayQuestion(String amount, String merchant, String day) {
+    return '$amount من $merchant يوم $day: هل هذه الفاتورة هي خصم البنك هذا؟';
+  }
+
+  @override
+  String get scanStockOnlySame => 'المخزون بس (نفس الدفعة)';
+
+  @override
+  String get scanStockAndExpense => 'المخزون + مصروف';
+
+  @override
+  String cashLeftRecorded(String amount) {
+    return 'انحفظ، باقي معك $amount كاش';
+  }
 }

@@ -1588,5 +1588,11 @@
   "custodyDelegationWithdraw": "اسحب التفويض",
   "custodyDelegateNotYours": "التفويض من البيت المسؤول الحين بس.",
   "introCarYes": "نعم",
-  "introCarNo": "لا"
+  "introCarNo": "لا",
+  "scanBankDayQuestion": "{amount} من {merchant} يوم {day}: هل هذه الفاتورة هي خصم البنك هذا؟",
+  "scanStockOnlySame": "المخزون بس (نفس الدفعة)",
+  "scanStockAndExpense": "المخزون + مصروف",
+  "cashLeftRecorded": "انحفظ، باقي معك {amount} كاش",
+  "scanDeductYes": "المخزون + مصروف",
+  "scanDeductLinesOnly": "المخزون بس"
 }

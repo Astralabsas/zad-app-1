@@ -30,6 +30,7 @@ import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
+import 'package:zad/shared/transactions/data/cash_left.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
@@ -98,6 +99,7 @@ class ScanView {
     this.bankChoice,
     this.deductFromBalance = true,
     this.savedQueued = false,
+    this.cashLeft,
   });
 
   /// Where things stand.
@@ -172,6 +174,10 @@ class ScanView {
   /// The last save is queued with lines the pantry or the pharmacy will get
   /// once it is sent — no network, or older writes still ahead of it.
   final bool savedQueued;
+
+  /// The cash in hand after the receipt just saved was paid in cash; null
+  /// otherwise, or when the ledger could not be read.
+  final double? cashLeft;
 
   /// Whether this reading can go into the pharmacy.
   bool get offersPharmacy =>
@@ -531,6 +537,13 @@ class ScanController extends Notifier<ScanView> {
             .treatAsWithdrawal(bank.id, receiptId: id);
       }
 
+      // Read before the purchase goes, so the spend is counted once. A
+      // withdrawal this receipt reclassified is already on the ledger.
+      final cashLeft =
+          wallet == Wallet.cash && !linesOnly && !merge && !mergeProposal
+          ? await ref.read(cashLeftProvider)(receipt.total)
+          : null;
+
       final outcome = await purchases.record(
         Purchase(
           id: id,
@@ -609,6 +622,7 @@ class ScanController extends Notifier<ScanView> {
                 )
               : null,
           savedQueued: outcome == null && lines.isNotEmpty,
+          cashLeft: cashLeft,
         );
       }
       return true;

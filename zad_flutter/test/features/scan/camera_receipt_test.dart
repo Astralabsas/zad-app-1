@@ -311,6 +311,28 @@ void main() {
     },
   );
 
+  test('a charge from an earlier day is asked about; «another payment» is '
+      'its own expense', () async {
+    final actions = container.read(cameraActionsProvider.notifier);
+    door.answer = <BankCandidate>[
+      bankCandidate('bank-1', amount: _receipt().total, at: now),
+    ];
+    expect(await actions.olderBankCharge(_receipt().total), isNull);
+
+    door.answer = <BankCandidate>[
+      bankCandidate(
+        'bank-1',
+        amount: _receipt().total,
+        at: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+    expect((await actions.olderBankCharge(_receipt().total))?.id, 'bank-1');
+
+    await actions.saveReceipt(_receipt(), separate: true);
+    expect(purchases().single.containsKey('merge_with'), isFalse);
+    expect(purchases().single['allow_duplicate'], isTrue);
+  });
+
   test('the bank row for the same payment takes the receipt', () async {
     // The camera never looked for it, so a card receipt was a second expense.
     final bank = ZadTransaction.fromJson(<String, dynamic>{

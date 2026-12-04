@@ -65,6 +65,42 @@ class CameraActions extends Notifier<void> {
         category: m.category,
       );
 
+  /// The bank's recorded expense the server says to link a receipt of
+  /// [amount] to, if any. Only a plain bank expense is completed.
+  Future<BankCandidate?> _bankTwin(double amount, DateTime now) async {
+    try {
+      final found = await ref
+          .read(receiptBankDoorProvider)
+          .candidates(total: amount, spentAt: now);
+      for (final c in found) {
+        if (!c.isProposal &&
+            c.txnKind == 'expense' &&
+            c.suggested == BankAction.link) {
+          return c;
+        }
+      }
+    } on Object {
+      return null;
+    }
+    return null;
+  }
+
+  /// The bank charge of an earlier day that a receipt of [amount] may be: the
+  /// camera asks about that one before saving. Today's is one payment.
+  Future<BankCandidate?> olderBankCharge(double amount) async {
+    if (amount <= 0) return null;
+    final now = ref.read(nowProvider)();
+    final twin = await _bankTwin(amount, now);
+    if (twin == null) return null;
+    final at = twin.at.toLocal();
+    final today = now.toLocal();
+    return at.year == today.year &&
+            at.month == today.month &&
+            at.day == today.day
+        ? null
+        : twin;
+  }
+
   /// The receipt as one purchase through `zad_record_purchase` (ZAD_PLAN
   /// ٣.٦): the expense and its lines together, or neither. The bank's row
   /// for the same payment takes the shop instead of a second expense, as on
@@ -76,6 +112,7 @@ class CameraActions extends Notifier<void> {
     required List<PurchaseLine> lines,
     String? category,
     String? merchantName,
+    bool separate = false,
   }) async {
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) return null;
@@ -86,24 +123,9 @@ class CameraActions extends Notifier<void> {
         ? null
         : merchantName!.trim();
     final name = title.trim().isEmpty ? 'فاتورة' : title.trim();
-    // The server says who the bank's record is. With no question to ask here,
-    // only a plain bank expense it says to link is completed.
-    BankCandidate? twin;
-    try {
-      final found = await ref
-          .read(receiptBankDoorProvider)
-          .candidates(total: amount, spentAt: now);
-      for (final c in found) {
-        if (!c.isProposal &&
-            c.txnKind == 'expense' &&
-            c.suggested == BankAction.link) {
-          twin = c;
-          break;
-        }
-      }
-    } on Object {
-      twin = null;
-    }
+    // The server says who the bank's record is. [separate]: the customer was
+    // asked and said it is another payment.
+    final twin = separate ? null : await _bankTwin(amount, now);
     ZadTransaction? bankRow;
     if (twin != null) {
       for (final t in ref.read(transactionsRepositoryProvider).allCached()) {
@@ -120,6 +142,7 @@ class CameraActions extends Notifier<void> {
         category: category,
         merchantName: store,
         mergeWith: twin?.id,
+        allowDuplicate: separate,
         lines: lines,
       ),
       shownAs: twin == null
@@ -155,7 +178,11 @@ class CameraActions extends Notifier<void> {
 
   /// A receipt's lines into the pantry, through the purchase when it has a
   /// total. Returns the pantry summary.
-  Future<String> _pantryReceipt(ScannedReceipt r, {String? category}) async {
+  Future<String> _pantryReceipt(
+    ScannedReceipt r, {
+    String? category,
+    bool separate = false,
+  }) async {
     final pantry = pantryLinesOf(r);
     // A supermarket's Panadol goes to the pharmacy, not the pantry.
     final medicines = groceryMedicineProposals(ref, r);
@@ -173,6 +200,7 @@ class CameraActions extends Notifier<void> {
       sourceType: 'receipt',
       merchantName: r.storeName,
       lines: lines,
+      separate: separate,
     );
     await afterReceiptPurchase(ref, lines: lines, pharmacy: pharmacy?.plan);
     if (outcome == null) return 'الأصناف هتدخل المخزن أول ما النت يرجع';
@@ -192,7 +220,10 @@ class CameraActions extends Notifier<void> {
 
   /// Kotlin's `injectPharmacyReceipt`: the medicines restocked, and the
   /// whole receipt as one الرعاية الصحية expense — one purchase.
-  Future<void> savePharmacyReceipt(ScannedReceipt r) async {
+  Future<void> savePharmacyReceipt(
+    ScannedReceipt r, {
+    bool separate = false,
+  }) async {
     final pharmacy = pharmacyLinesOf(ref, pharmacyProposalsFor(ref, r));
     final total = r.total > 0
         ? r.total
@@ -207,6 +238,7 @@ class CameraActions extends Notifier<void> {
         category: 'الرعاية الصحية',
         sourceType: 'pharmacy',
         lines: pharmacy.lines,
+        separate: separate,
       );
     }
     await afterReceiptPurchase(
@@ -239,13 +271,19 @@ class CameraActions extends Notifier<void> {
 
   /// A household receipt: one أدوات منزلية expense, and the lines into the
   /// pantry. Returns the pantry summary.
-  Future<String> saveHouseholdReceipt(ScannedReceipt r) =>
-      _pantryReceipt(r, category: 'أدوات منزلية');
+  Future<String> saveHouseholdReceipt(
+    ScannedReceipt r, {
+    bool separate = false,
+  }) => _pantryReceipt(r, category: 'أدوات منزلية', separate: separate);
 
   /// Any other receipt: the expense in its category, and the lines into the
   /// pantry. Returns the pantry summary.
-  Future<String> saveReceipt(ScannedReceipt r) =>
-      _pantryReceipt(r, category: r.category.isEmpty ? null : r.category);
+  Future<String> saveReceipt(ScannedReceipt r, {bool separate = false}) =>
+      _pantryReceipt(
+        r,
+        category: r.category.isEmpty ? null : r.category,
+        separate: separate,
+      );
 }
 
 /// The camera screen's writes.

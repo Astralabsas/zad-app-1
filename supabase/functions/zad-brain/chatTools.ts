@@ -291,7 +291,7 @@ export const CHAT_TOOLS: ToolDef[] = [
   },
   {
     name: "complete_shopping_item",
-    description: "علّم صنفاً في قائمة التسوق أنه تم شراؤه، ولا تضف للمخزون تلقائياً إلا إذا طلب العميل ذلك صراحة.",
+    description: "علّم صنفاً في قائمة التسوق أنه تم شراؤه. لو المخزن عنده منه صف بيتزود لوحده بكمية السطر، فماتنادِيش add_inventory_item لنفس الصنف.",
     input_schema: { type: "object", properties: { item_name: { type: "string" } }, required: ["item_name"] },
   },
   {

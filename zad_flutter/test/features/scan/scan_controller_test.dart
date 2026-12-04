@@ -33,6 +33,7 @@ import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
+import 'package:zad/shared/transactions/data/cash_left.dart';
 import 'package:zad/shared/transactions/data/transactions_remote.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -267,6 +268,7 @@ void main() {
         receiptCameraProvider.overrideWithValue(camera),
         receiptScannerProvider.overrideWithValue(scanner),
         receiptBankDoorProvider.overrideWithValue(door),
+        serverCashProvider.overrideWithValue(() async => 1000),
         pricesRepositoryProvider.overrideWithValue(
           PricesRepository(
             cache: documents,
@@ -910,6 +912,25 @@ void main() {
         },
       );
     });
+
+    test(
+      'a receipt paid in cash says what cash is left; a card one does not',
+      () async {
+        scanner.answer = _receipt(paymentMethod: 'cash');
+        final container = containerWith();
+        addTearDown(container.dispose);
+        final controller = container.read(scanControllerProvider.notifier);
+
+        await controller.scan(ReceiptImageSource.camera);
+        await controller.saveAsTransaction();
+        expect(container.read(scanControllerProvider).cashLeft, 751.25);
+
+        scanner.answer = _receipt(paymentMethod: 'card');
+        await controller.scan(ReceiptImageSource.camera);
+        await controller.saveAsTransaction();
+        expect(container.read(scanControllerProvider).cashLeft, isNull);
+      },
+    );
 
     test(
       '«سجّل البنود بس» sends the lines with no amount and no expense',

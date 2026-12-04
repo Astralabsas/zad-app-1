@@ -2048,8 +2048,8 @@
       }
     }
   },
-  "scanDeductYes": "اخصم وسجّل",
-  "scanDeductLinesOnly": "سجّل البنود بس",
+  "scanDeductYes": "المخزن + مصروف",
+  "scanDeductLinesOnly": "المخزن بس",
   "dealsTabNearby": "المحلات القريبة",
   "dealsFailedTitle": "ماقدرناش نجيب العروض",
   "dealsFailedBody": "اتأكد من النت واسحب لتحت عشان تجرب تاني.",
@@ -9121,5 +9121,11 @@
   "introCarYes": "أيوه",
   "@introCarYes": {"description": "Introduce-yourself: yes, there is a car."},
   "introCarNo": "لأ",
-  "@introCarNo": {"description": "Introduce-yourself: no car."}
+  "@introCarNo": {"description": "Introduce-yourself: no car."},
+  "scanBankDayQuestion": "{amount} من {merchant} يوم {day}: الفاتورة دي هي خصم البنك ده؟",
+  "@scanBankDayQuestion": {"placeholders": {"amount": {"type": "String"}, "merchant": {"type": "String"}, "day": {"type": "String"}}},
+  "scanStockOnlySame": "المخزن بس (نفس الدفعة)",
+  "scanStockAndExpense": "المخزن + مصروف",
+  "cashLeftRecorded": "اتسجّل، فاضل معاك {amount} كاش",
+  "@cashLeftRecorded": {"placeholders": {"amount": {"type": "String"}}}
 }

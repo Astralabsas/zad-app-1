@@ -1750,7 +1750,7 @@ async function tickBoughtLine(
   if (!line) return null;
   // من الباب (م٢.٥). رفض الباب متسجل هناك؛ هنا الشطب بس مابيحصلش والإضافة اللي حصلت بتفضل.
   const ticked = await commitIntent(sb, userId, scope, "complete_shopping_item",
-    { via: "add_inventory_item", item_id: line.id }, "shopping.completed", { item_id: line.id });
+    { via: "add_inventory_item", item_id: line.id }, "shopping.completed", { item_id: line.id, stocked: true });
   if (!ticked.ok) {
     console.error("[add_inventory_item] list tick refused:", ticked.reason);
     return null;

@@ -23,6 +23,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
+import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
@@ -356,19 +357,49 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     setState(() => _image = null);
     final actions = ref.read(cameraActionsProvider.notifier);
     final total = _money(receipt.total);
+    // A bank charge from an earlier day: asked once. Dismissed means «the
+    // same payment» — when in doubt, nothing is charged.
+    var separate = false;
+    final older = await actions.olderBankCharge(receipt.total);
+    if (!mounted) return;
+    if (older != null) {
+      final same = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          content: Text(
+            bankQuestion(dialog.l10n, older, ref.read(nowProvider)()),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: Text(dialog.l10n.scanStockAndExpense),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: Text(dialog.l10n.scanStockOnlySame),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      separate = same == false;
+    }
     if (receipt.type == ReceiptType.pharmacy) {
-      await actions.savePharmacyReceipt(receipt);
+      await actions.savePharmacyReceipt(receipt, separate: separate);
       _say('تم تسجيل فاتورة ${receipt.storeName} ($total) في الصيدلية!');
     } else if (isHouseholdReceipt(receipt)) {
       _say('تم تسجيل فاتورة ${receipt.storeName} ($total) وتحديث المخزون!');
-      final summary = await actions.saveHouseholdReceipt(receipt);
+      final summary = await actions.saveHouseholdReceipt(
+        receipt,
+        separate: separate,
+      );
       _say('فاتورة ${receipt.storeName}: $summary');
     } else {
       _say(
         'تم تسجيل فاتورة ${receipt.storeName} بقيمة $total والمنتجات في '
         'المخزون!',
       );
-      final summary = await actions.saveReceipt(receipt);
+      final summary = await actions.saveReceipt(receipt, separate: separate);
       _say('فاتورة ${receipt.storeName} ($total): $summary');
     }
   }

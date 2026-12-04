@@ -53,6 +53,20 @@ ScannedReceipt _receipt({Wallet? paidWith}) => ScannedReceipt(
   ],
 );
 
+/// A charge the bank recorded today.
+BankCandidate today(
+  String id, {
+  String txnKind = 'expense',
+  bool proposal = false,
+  BankAction suggested = BankAction.link,
+}) => bankCandidate(
+  id,
+  txnKind: txnKind,
+  proposal: proposal,
+  suggested: suggested,
+  at: DateTime.now(),
+);
+
 void main() {
   late _Scan fake;
 
@@ -95,9 +109,9 @@ void main() {
       .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label))
       .selected;
 
-  const same = 'نفس الدفعة (من غير خصم تاني)';
+  const same = 'المخزن بس (نفس الدفعة)';
   const cash = 'دفعتها كاش';
-  const other = 'حاجة تانية (سجّل الاتنين)';
+  const other = 'المخزن + مصروف';
 
   testWidgets('no bank record, no question', (tester) async {
     await pump(tester);
@@ -109,7 +123,7 @@ void main() {
   testWidgets('a card payment: asked, and «same payment» is the default', (
     tester,
   ) async {
-    await pump(tester, candidate: bankCandidate('bank-1'));
+    await pump(tester, candidate: today('bank-1'));
 
     expect(
       find.text(
@@ -124,13 +138,29 @@ void main() {
     expect(selected(tester, other), isFalse);
   });
 
+  testWidgets('a charge from an earlier day is asked about with its day, '
+      'stock only chosen', (tester) async {
+    final at = DateTime.now().subtract(const Duration(days: 2));
+    await pump(tester, candidate: bankCandidate('bank-1', at: at));
+
+    expect(
+      find.text(
+        '248.75 من كازيون يوم ${at.day}/${at.month}: '
+        'الفاتورة دي هي خصم البنك ده؟',
+      ),
+      findsOneWidget,
+    );
+    expect(selected(tester, same), isTrue);
+    expect(selected(tester, other), isFalse);
+  });
+
   testWidgets('a cash receipt is asked too, and still defaults to linking', (
     tester,
   ) async {
     // The owner's case: he said he had cash; the bank had deducted already.
     await pump(
       tester,
-      candidate: bankCandidate('bank-1', txnKind: 'transfer'),
+      candidate: today('bank-1', txnKind: 'transfer'),
       paidWith: Wallet.cash,
     );
 
@@ -139,7 +169,7 @@ void main() {
   });
 
   testWidgets('the three answers reach the controller', (tester) async {
-    await pump(tester, candidate: bankCandidate('bank-1'));
+    await pump(tester, candidate: today('bank-1'));
 
     await tester.ensureVisible(find.text(cash));
     await tester.tap(find.text(cash));
@@ -171,7 +201,7 @@ void main() {
   ) async {
     await pump(
       tester,
-      candidate: bankCandidate(
+      candidate: today(
         'atm-1',
         txnKind: 'transfer',
         suggested: BankAction.treatAsWithdrawal,
@@ -184,7 +214,7 @@ void main() {
   testWidgets('a pending notification cannot be «paid in cash»', (
     tester,
   ) async {
-    await pump(tester, candidate: bankCandidate('p-1', proposal: true));
+    await pump(tester, candidate: today('p-1', proposal: true));
 
     expect(find.text(same), findsOneWidget);
     expect(find.text(cash), findsNothing);

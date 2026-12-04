@@ -16,6 +16,7 @@ import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 import { pharmacyUnit } from "./pharmacyUnit.ts";
+import { rowToRestock, tickQuantity, tickStockedKey, type StockRow } from "./tickRestock.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execInventoryPharmacy(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
@@ -95,6 +96,9 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const houseRows = (own ?? []) as HouseRow[];
       const existing = pickPantryMatch(houseRows.filter((r) => r.user_id === userId), itemName, unit) ??
         pickPantryMatch(houseRows, itemName, unit);
+      if (existing && ctx.counts[tickStockedKey(existing.id)]) {
+        return `"${existing.item_name}" اتزود خلاص مع شطب قايمة التسوق — ماتزودش تاني.`;
+      }
       if (existing) {
         const previous = { quantity: existing.quantity, category: existing.category, expiry_date: existing.expiry_date };
         // التزويد من الباب (م٢.٥): inventory.added على نفس الصف بـitem_id، والجمع على الكمية المقفولة وقت الكتابة.
@@ -329,14 +333,35 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const { data: open } = await sb.from("zad_shopping_list").select("*").or(householdFilter(userId, familyId)).eq("item_name", itemName).eq("is_purchased", false);
       const before = pickInventoryRow(open as any[], userId, familyId);
       if (!before) return `مرفوض: "${itemName}" مش موجود في قائمة التسوق المفتوحة.`;
-      const ticked = await commitIntent(sb, userId, scope, name, input, "shopping.completed", { item_id: before.id });
+      // الشطب = اتشرى: المخزن بيتزود زي التطبيق (tickRestock.ts)، والسطر بيتختم عشان الفاتورة اللي بعده
+      // ماتزودش تاني (20261208000200).
+      const { data: stock, error: stockErr } = await sb.from("zad_inventory")
+        .select("id,user_id,item_name,quantity").or(householdFilter(userId, familyId)).limit(500);
+      if (stockErr) console.error("[complete_shopping_item] pantry lookup failed:", stockErr.message);
+      const shelf = rowToRestock((stock ?? []) as StockRow[], before.item_name);
+      const ticked = await commitIntent(sb, userId, scope, name, input, "shopping.completed", { item_id: before.id, ...(shelf ? { stocked: true } : {}) });
       if (!ticked.ok) return refusalText(ticked.reason);
       if (ticked.duplicate) return DUPLICATE_REPLY;
       const after = { id: before.id, is_purchased: true };
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: before, new: after });
       await recordAction(sb, userId, scope, { tool: name, input, table: "zad_shopping_list", targetId: before.id, previous: before, next: after });
-      return `اتشطب "${itemName}" من قائمة التسوق`;
+      const done = `اتشطب "${itemName}" من قائمة التسوق`;
+      if (!shelf) return done;
+      const bought = tickQuantity(before.quantity);
+      const stocked = await commitIntent(sb, userId, scope, `${name}:stock`, input, "inventory.added", {
+        item_id: shelf.id, item_name: shelf.item_name, quantity: bought,
+      });
+      if (!stocked.ok) return `${done}، بس المخزن ماتزودش: ${refusalText(stocked.reason)}`;
+      if (stocked.duplicate) return done;
+      const total = stocked.after ?? Math.max(Number(shelf.quantity ?? 0), 0) + bought;
+      ctx.counts[tickStockedKey(shelf.id)] = 1;
+      ctx.mutations.push({ tool: name, old: shelf.quantity, new: { item: shelf.item_name, qty: total } });
+      await recordAction(sb, userId, scope, {
+        tool: name, input, table: "zad_inventory", targetId: shelf.id,
+        previous: { quantity: shelf.quantity }, next: { id: shelf.id, item_name: shelf.item_name, quantity: total },
+      });
+      return `${done}، و"${shelf.item_name}" في المخزن بقى ${total}`;
     }
     case "delete_shopping_item": {
       const itemName = await householdName(sb, userId, String(input.item_name).trim());
