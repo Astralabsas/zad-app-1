@@ -480,8 +480,9 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     }
     case "query_family": {
       const { data: membership } = await sb.from("family_members")
-        .select("family_id").eq("user_id", userId).maybeSingle();
+        .select("family_id,role").eq("user_id", userId).maybeSingle();
       const familyId = (membership as { family_id: string } | null)?.family_id;
+      const isFamilyAdmin = (membership as { role?: string | null } | null)?.role === "admin";
       if (!familyId) return "العميل مش منضم لعيلة في التطبيق — مفيش أفراد أو أولاد مسجلين.";
       const { data: members, error } = await sb.from("family_members")
         .select("user_id,role,alias,balance").eq("family_id", familyId).limit(20);
@@ -491,8 +492,9 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const detail = rows.map((m) => {
         const label = (m.alias ?? "").trim() || (m.role === "child" ? "طفل" : "فرد");
         const roleText = m.role === "child" ? "طفل" : m.role === "admin" ? "ولي أمر" : "فرد";
-        // رصيد العميل نفسه بس: رقم أي فرد تاني مابيوصلش للموديل (نفس قاعدة اللقطة، snapshotFamily.ts).
-        return `${label} (${roleText}${m.user_id === userId && m.balance != null ? `، رصيده ${m.balance}` : ""})`;
+        // رصيد العميل نفسه، ولولي الأمر (admin) أرصدة الأطفال. رقم أي كبير تاني مابيوصلش للموديل.
+        const visible = m.user_id === userId || (isFamilyAdmin && m.role === "child");
+        return `${label} (${roleText}${visible && m.balance != null ? `، رصيده ${m.balance}` : ""})`;
       }).join("، ");
       return `العيلة فيها ${rows.length} فرد منهم ${kids.length} أطفال: ${detail}`;
     }

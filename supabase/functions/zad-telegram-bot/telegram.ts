@@ -4,6 +4,7 @@
 // grammY or Supabase.
 
 // تسوية الجرعة اتنقلت لباب واحد (ZAD_PLAN ٣.٤): العقل بيكتب، والبوت بيعرض.
+import { adminChatId } from "../_shared/telegramChat.ts";
 import { type HabitTrial, habitTrialLabels, habitTrialStage, habitTrialText } from "../_shared/habitTrial.ts";
 import { DOSE_SNOOZE_MINUTES, type DoseAction } from "../_shared/doseDoor.ts";
 import { type Env, isButtonSafeUrl, isOwnerAmazonUrl, sanitizeCommerceText, stripUnapprovedShein } from "../_shared/commissionLinks.ts";
@@ -48,6 +49,7 @@ export function mainMenuKeyboard(): InlineKeyboardButton[][] {
     [{ text: "آخر المعاملات", callback_data: "t" }],
     [{ text: "التنبيهات المعلقة", callback_data: "i" }],
     [{ text: "ناقصك إيه من أمازون؟", callback_data: "az" }],
+    [{ text: "كلّم موظف دعم", callback_data: "se:start" }],
   ];
 }
 
@@ -290,16 +292,7 @@ export function unlinkReply(status: "unlinked" | "not_bound" | null): string {
   }
 }
 
-/** `ZAD_ADMIN_CHAT_ID` — the private chat (a group or channel the bot is in) that system
- * health alerts go to, never a customer's chat (2026-10-10: «العقل ساكت» reached the owner's
- * own customer chat because alerts went to each admin's Telegram binding). A group's id is
- * negative. Anything that is not a whole number = no admin chat. */
-export function adminChatId(raw: string | undefined | null): number | null {
-  const trimmed = (raw ?? "").trim();
-  if (!/^-?\d{1,20}$/.test(trimmed)) return null;
-  const id = Number(trimmed);
-  return Number.isSafeInteger(id) && id !== 0 ? id : null;
-}
+export { adminChatId };
 
 /** «📍 افتح على الخريطة» تحت رسالة المحل. بيقبل بس الشكل اللي zad-brain بيبنيه
  * (storeMapUrl) — أي رابط تاني مايتحطش زرار، حتى لو جاي من مسار محمي بسر. */
@@ -982,9 +975,9 @@ export function formatInsightTitle(insight: { title: string; body: string }): st
 /** الحد الأدنى من شكل تحديث تليجرام اللي الفلتر بيحتاجه. */
 export interface UpdateEnvelope {
   update_id?: number;
-  message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown; chat?: { type?: string } };
+  message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown; chat?: { id?: number; type?: string } };
   edited_message?: { from?: { is_bot?: boolean }; via_bot?: unknown; sender_chat?: unknown };
-  callback_query?: { from?: { is_bot?: boolean }; message?: { chat?: { type?: string } } };
+  callback_query?: { from?: { is_bot?: boolean }; message?: { chat?: { id?: number; type?: string } } };
   channel_post?: unknown;
   edited_channel_post?: unknown;
   [k: string]: unknown;
@@ -1019,6 +1012,11 @@ export function isHumanUpdate(update: UpdateEnvelope | null | undefined): boolea
 /** الشات خاص؟ `false` = جروب/قناة/من غير شات: يتسقط في صمت قبل أي قراية أو موديل (رسايل وأزرار و/start). */
 export function isPrivateUpdate(update: UpdateEnvelope | null | undefined): boolean {
   return (update?.message?.chat ?? update?.callback_query?.message?.chat)?.type === "private";
+}
+
+/** الاستثناء الوحيد من «خاص بس»: شات الأدمن نفسه (حتى لو جروب). من غير ZAD_ADMIN_CHAT_ID صحيح = مفيش استثناء. */
+export function isAdminUpdate(update: UpdateEnvelope | null | undefined, admin: number | null): boolean {
+  return admin !== null && (update?.message?.chat ?? update?.callback_query?.message?.chat)?.id === admin;
 }
 
 // ── أزرار الجرعة (٢٠٢٦-٠٩-١٩) ────────────────────────────────────────────────

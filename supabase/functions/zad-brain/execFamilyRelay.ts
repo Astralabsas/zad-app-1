@@ -4,7 +4,7 @@
 // السيرفر هو الباب الوحيد: التطبيق والبوت بيوصلوا هنا من agent_turn. القرار في _shared/familyRelay.ts (خالص).
 // الـI/O ورا RelayPort عشان التست يشتغل من غير قاعدة بيانات.
 
-import { isPrivateChatId } from "../_shared/telegramChat.ts";
+import { isCustomerChatId } from "../_shared/telegramChat.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
@@ -70,7 +70,7 @@ export async function execFamilyRelay(
   if (err) return `مقدرتش أبعت الرسالة: ${err}`;
   // الإشعار (FCM) بيتبعت من تريجر chat_messages؛ التريجر مابيغطيش تليجرام، فبنبعته هنا. فشله مايلغيش الرسالة.
   let telegram: "sent" | "not_bound" | "failed" = "not_bound";
-  if (isPrivateChatId(partner.chatId)) {
+  if (isCustomerChatId(partner.chatId)) {
     try {
       await port.sendTelegram(partner.chatId!, `${me.alias ? `${me.alias}: ` : ""}${text}`);
       telegram = "sent";

@@ -1221,7 +1221,7 @@ export const CHAT_TOOLS: ToolDef[] = [
   },
   {
     name: "query_family",
-    description: "اقرا العيلة والأولاد (عددهم وأدوارهم، ورصيد العميل نفسه بس). نادِها لما العميل يسأل عن عيلته أو أولاده.",
+    description: "اقرا العيلة والأولاد (عددهم وأدوارهم، ورصيد العميل نفسه، ولولي الأمر أرصدة الأطفال). نادِها لما العميل يسأل عن عيلته أو أولاده.",
     input_schema: { type: "object", properties: {} },
   },
   {
@@ -1454,6 +1454,7 @@ export const CHAT_TOOLS: ToolDef[] = [
       properties: {
         subject: { type: "string", description: "موضوع قصير (مثال: صفحة الصيدلية فاضية)" },
         message: { type: "string", description: "المشكلة بالتفصيل بكلام العميل" },
+        live: { type: "boolean", description: "true لما يطلب يكلم موظف/إنسان دلوقتي: محادثة مباشرة بدل شكوى" },
       },
       required: ["subject", "message"],
     },
