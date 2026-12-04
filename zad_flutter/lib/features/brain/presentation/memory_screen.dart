@@ -27,6 +27,8 @@ import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
+import 'package:zad/shared/family/data/member_traits_remote.dart';
+import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -195,7 +197,8 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     ..invalidate(staplesProvider)
     ..invalidate(mutedStaplesProvider)
     ..invalidate(twinTraitsProvider)
-    ..invalidate(mutedTwinTraitsProvider);
+    ..invalidate(mutedTwinTraitsProvider)
+    ..invalidate(memberTraitsProvider(null));
 
   Future<void> _editProfile(CustomerProfile? current) async {
     final edited = await showProfileSheet(context, current);
@@ -332,6 +335,9 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                   ),
                   const SizedBox(height: ZadSpacing.sm),
                 ],
+              // The account's own traits: reachable without a family too.
+              const SizedBox(height: ZadSpacing.md),
+              const ZadCard(child: MemberTraitsCard(memberId: null)),
               const SizedBox(height: ZadSpacing.xxl),
             ],
           ),

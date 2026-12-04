@@ -17375,6 +17375,150 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اتأكد من النت وجرّب تاني.'**
   String get loadFailedBody;
+
+  /// No description provided for @traitCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمات'**
+  String get traitCardTitle;
+
+  /// No description provided for @traitCardPrivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'محسوبة من بياناتك إنت، ومحدش غيرك شايف المستنتج منها غير لو وافقت.'**
+  String get traitCardPrivate;
+
+  /// No description provided for @traitCardShared.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت وافقت إن مسؤول العيلة يشوف اللي تحت.'**
+  String get traitCardShared;
+
+  /// No description provided for @traitCardSharedWithYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي تحت وافق إنك تشوف المستنتج من بياناته.'**
+  String get traitCardSharedWithYou;
+
+  /// No description provided for @traitCardMinor.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أي استنتاج للأطفال. اللي هنا هو اللي اتكتب بالإيد بس.'**
+  String get traitCardMinor;
+
+  /// No description provided for @traitCardNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مالوش حساب، فمفيش استنتاج. اللي هنا هو اللي اتكتب بس.'**
+  String get traitCardNoAccount;
+
+  /// No description provided for @traitCardStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت الاستنتاج عنك.'**
+  String get traitCardStopped;
+
+  /// No description provided for @traitCardNotApproved.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجة مستنتجة هتظهر لك غير لو وافق من حسابه.'**
+  String get traitCardNotApproved;
+
+  /// No description provided for @traitCardEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة.'**
+  String get traitCardEmpty;
+
+  /// No description provided for @traitCardAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف معلومة'**
+  String get traitCardAdd;
+
+  /// No description provided for @traitCardAddHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: بيحب الأكل من غير شطة'**
+  String get traitCardAddHint;
+
+  /// No description provided for @traitCardSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get traitCardSave;
+
+  /// No description provided for @traitCardDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح المعلومة'**
+  String get traitCardDelete;
+
+  /// No description provided for @traitCardApprove.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّي مسؤول العيلة يشوفها'**
+  String get traitCardApprove;
+
+  /// No description provided for @traitCardUnshare.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطّل المشاركة'**
+  String get traitCardUnshare;
+
+  /// No description provided for @traitCardStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقّف الاستنتاج'**
+  String get traitCardStop;
+
+  /// No description provided for @traitCardResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل الاستنتاج تاني'**
+  String get traitCardResume;
+
+  /// No description provided for @traitCardSpending.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف متكرر على «{category}» ({share}٪ من المرات)'**
+  String traitCardSpending(String category, int share);
+
+  /// No description provided for @traitCardInterest.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتكرر على «{name}»'**
+  String traitCardInterest(String name);
+
+  /// No description provided for @traitCardCommitment.
+  ///
+  /// In ar, this message translates to:
+  /// **'التزام متكرر: {title} ({recurrence, select, monthly{شهري} quarterly{كل ٣ شهور} yearly{سنوي} other{متكرر}})'**
+  String traitCardCommitment(String title, String recurrence);
+
+  /// No description provided for @traitCardSubscription.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشترك في {title}'**
+  String traitCardSubscription(String title);
+
+  /// No description provided for @traitCardAppointment.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد متكرر: {title} ({recurrence, select, daily{يومي} weekly{أسبوعي} monthly{شهري} other{متكرر}})'**
+  String traitCardAppointment(String title, String recurrence);
+
+  /// No description provided for @traitCardSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'{source, select, you{إنت كتبتها} member{كتبها بنفسه} holder{من مسؤول العيلة} said{قلتها لزاد في الشات} transactions{من المصاريف} obligations{من الالتزامات} subscriptions{من الاشتراكات} appointments{من المواعيد} other{مصدر تاني}}'**
+  String traitCardSource(String source);
+
+  /// No description provided for @traitCardFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'{source} · {date}'**
+  String traitCardFrom(String source, String date);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

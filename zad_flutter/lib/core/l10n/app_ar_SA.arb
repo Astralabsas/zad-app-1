@@ -1496,5 +1496,12 @@
   "schoolLoadFailed": "ما قدرت أحمّل جدول المدرسة",
   "commonRetry": "جرّب مرة ثانية",
   "loadFailedTitle": "ما قدرت أحمّل",
-  "loadFailedBody": "تأكد من النت وجرّب مرة ثانية."
+  "loadFailedBody": "تأكد من النت وجرّب مرة ثانية.",
+  "traitCardPrivate": "محسوبة من بياناتك أنت، وما أحد غيرك يشوف المستنتج منها إلا إذا وافقت.",
+  "traitCardShared": "أنت وافقت إن مسؤول العيلة يشوف اللي تحت.",
+  "traitCardMinor": "ما فيه أي استنتاج للأطفال. اللي هنا هو اللي انكتب باليد بس.",
+  "traitCardNotApproved": "ما يظهر لك شي مستنتج إلا إذا وافق من حسابه.",
+  "traitCardEmpty": "للحين ما فيه شي.",
+  "traitCardStopped": "وقفت الاستنتاج عنك.",
+  "traitCardSource": "{source, select, you{أنت كتبتها} member{كتبها بنفسه} holder{من مسؤول العيلة} said{قلتها لزاد في الشات} transactions{من المصاريف} obligations{من الالتزامات} subscriptions{من الاشتراكات} appointments{من المواعيد} other{مصدر ثاني}}"
 }
