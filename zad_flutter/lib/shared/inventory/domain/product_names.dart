@@ -22,16 +22,18 @@ String productKey(String name) => name
     .map((w) => w.startsWith('ال') && w.length > 2 ? w.substring(2) : w)
     .join(' ');
 
-/// The home's chosen names, by the key of every name it answered «same» for.
+/// The home's chosen names, by the key of every name it answered «same» for,
+/// and the pairs it answered «different» for (never offered again).
 @immutable
 class ProductNames {
-  /// Wraps a key → chosen name map.
-  const new(this._chosen);
+  /// Wraps a key → chosen name map and the set of «different» pair keys.
+  const new(this._chosen, [this._different = const <String>{}]);
 
   /// Reads `zad_product_pairs` rows: the newest «same» answer for a key wins,
   /// as `private.zad_product_canonical_for` orders them.
   factory fromRows(Iterable<Map<String, dynamic>> rows) {
-    final same = rows.where((r) => r['verdict'] == 'same').toList()
+    final all = rows.toList();
+    final same = all.where((r) => r['verdict'] == 'same').toList()
       ..sort(
         (a, b) => (b['created_at']?.toString() ?? '').compareTo(
           a['created_at']?.toString() ?? '',
@@ -47,13 +49,33 @@ class ProductNames {
         chosen.putIfAbsent(key, () => name);
       }
     }
-    return ProductNames(chosen);
+    final different = <String>{
+      for (final r in all)
+        if (r['verdict'] == 'different' &&
+            r['a_key'] is String &&
+            r['b_key'] is String)
+          _pairKey(r['a_key'] as String, r['b_key'] as String),
+    };
+    return ProductNames(chosen, different);
   }
 
   /// No answers: every name is itself.
   static const ProductNames none = ProductNames(<String, String>{});
 
   final Map<String, String> _chosen;
+  final Set<String> _different;
+
+  static String _pairKey(String a, String b) =>
+      a.compareTo(b) <= 0 ? '$a\u0000$b' : '$b\u0000$a';
+
+  /// Whether the home answered «حاجتين مختلفين» for [a] and [b]: those two
+  /// names are not offered to merge again.
+  bool areDifferent(String a, String b) {
+    final ka = productKey(a);
+    final kb = productKey(b);
+    if (ka.isEmpty || kb.isEmpty) return false;
+    return _different.contains(_pairKey(ka, kb));
+  }
 
   /// The name the home chose for [name], following a chain of answers up to
   /// three steps (the server's limit); [name] itself when there is none.

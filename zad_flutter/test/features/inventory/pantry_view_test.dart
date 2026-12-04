@@ -8,6 +8,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/inventory/presentation/pantry_merge.dart';
 import 'package:zad/features/inventory/presentation/pantry_view.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
@@ -19,6 +20,7 @@ import 'package:zad/shared/inventory/data/product_names_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart';
 import 'package:zad/shared/inventory/domain/pantry_categories.dart';
+import 'package:zad/shared/inventory/domain/product_names.dart';
 import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -153,12 +155,15 @@ void main() {
       List<HouseholdSection>? opened,
       bool ads = false,
       ProductMerge? merge,
+      ProductNotSame? notSame,
     }) => tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
           adsAllowedProvider.overrideWithValue(ads),
           if (merge != null) productMergeProvider.overrideWithValue(merge),
+          if (notSame != null)
+            productNotSameProvider.overrideWithValue(notSame),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(
@@ -288,6 +293,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(merges, <String>['أرز<لبن']);
       expect(find.text('اتدمجوا في «أرز»'), findsOneWidget);
+    });
+
+    testWidgets('«حاجتين مختلفين» records the pair and merges nothing', (
+      tester,
+    ) async {
+      final merges = <String>[];
+      final different = <String>[];
+      await pump(
+        tester,
+        merge: (keep, other) async => merges.add('$keep<$other'),
+        notSame: (a, b) async => different.add('$a|$b'),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-card-1')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-edit-merge')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-with-أرز')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-not-same')),
+      );
+      await tester.pumpAndSettle();
+      expect(different, <String>['لبن|أرز']);
+      expect(merges, isEmpty);
+      expect(find.text('تمام، مش هنسألك عنهم تاني'), findsOneWidget);
+    });
+
+    test('a name answered «different» is not a merge candidate', () {
+      final answers = ProductNames.fromRows(<Map<String, dynamic>>[
+        <String, dynamic>{
+          'a_key': productKey('أرز'),
+          'b_key': productKey('لبن'),
+          'verdict': 'different',
+          'canonical_name': null,
+          'created_at': '2026-10-11T08:00:00Z',
+        },
+      ]);
+      expect(
+        mergeCandidates(milk, <InventoryItem>[milk, rice, yogurt], answers),
+        <String>['زبادي'],
+        reason: 'the rice pair is answered; the yogurt one is still offered',
+      );
     });
 
     testWidgets('a tap on the card opens «تعديل الصنف» on that row', (

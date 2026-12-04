@@ -10547,6 +10547,17 @@ class ZadL10nEn extends ZadL10n {
       'Nothing was merged. Check your connection and try again.';
 
   @override
+  String get pantryMergeNotSame => 'Not the same product';
+
+  @override
+  String get pantryMergeNotSameDone =>
+      'Got it, we won\'t ask about these two again';
+
+  @override
+  String get pantryMergeNotSameFailed =>
+      'The answer was not saved. Check your connection and try again.';
+
+  @override
   String get notifShareTitle =>
       'Sharing what was learned from your notifications';
 

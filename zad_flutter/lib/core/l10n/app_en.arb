@@ -4246,6 +4246,9 @@
     }
   },
   "pantryMergeFailed": "Nothing was merged. Check your connection and try again.",
+  "pantryMergeNotSame": "Not the same product",
+  "pantryMergeNotSameDone": "Got it, we won't ask about these two again",
+  "pantryMergeNotSameFailed": "The answer was not saved. Check your connection and try again.",
   "notifShareTitle": "Sharing what was learned from your notifications",
   "notifShareNote": "Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.",
   "notifShareAsk": "Let {name} see them?",
