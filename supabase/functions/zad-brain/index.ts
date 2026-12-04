@@ -5372,7 +5372,7 @@ async function handleRequest(req: Request): Promise<Response> {
       if (body.action === "agent_turn_stream") return await handleAgentTurnStream(sbChat, authedUserId, body);
       if (body.action === "agent_confirm") return await handleAgentConfirm(sbChat, authedUserId, body);
       if (body.action === "notification_ingest") return await handleNotificationIngest(sbChat, authedUserId, body);
-      if (body.action === "store_arrival") return await handleStoreArrival(sbChat, authedUserId, body);
+      if (body.action === "store_arrival") return await handleStoreArrival(sbChat, authedUserId, body, callCoreIntel);
       return await handleAgentExecute(sbChat, authedUserId, body);
     }
 

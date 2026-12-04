@@ -13,3 +13,4 @@ $$;
 create table if not exists public.ai_response_cache (cache_key text primary key, action text, response jsonb, created_at timestamptz default now());
 insert into public.ai_response_cache (cache_key, action, response) values
   ('nearby_pois:pharmacy:30,31:3000', 'nearby_pois', '{"stores":[{"name":"x"}]}'), ('other:1', 'x', '{}');
+create or replace function public.zad_market_timezone(p_country text) returns text language sql immutable as $$ select 'Africa/Cairo' $$;

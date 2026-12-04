@@ -28,13 +28,26 @@ import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
  * بتتسجّل صف agent_tasks (kind=store_arrival, status=done) — للمراقبة، ولأن أزرار الرفض
  * محتاجة معرّف مهمة.
  */
-export async function handleStoreArrival(sb: SupabaseClient, userId: string, body: any): Promise<Response> {
+export async function handleStoreArrival(
+  sb: SupabaseClient,
+  userId: string,
+  body: any,
+  callCoreIntel?: (action: string, payload: unknown, userId: string) => Promise<unknown>,
+): Promise<Response> {
   const json = (payload: Record<string, unknown>, status = 200) =>
     new Response(JSON.stringify(payload), { status, headers: CORS_HEADERS });
 
   const category = normalizeStoreCategory(body?.category);
   const storeName = sanitizeStoreName(body?.store_name);
   if (!category || !storeName) return json({ ok: false, error: "bad_request" }, 400);
+
+  // بند ٥١: وصول الصيدلية إشارة «حد كان عندها» لمن وافق على مشاركتها بس. مستقلة عن كتم الرسايل.
+  if (category === "pharmacy" && callCoreIntel) {
+    const work = shareArrivalSignal(userId, storeName, body, callCoreIntel);
+    const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+    if (runtime?.waitUntil) runtime.waitUntil(work);
+    else await work;
+  }
 
   const nowIso = new Date().toISOString();
   const { data: mutes, error: muteErr } = await sb.from("zad_memory")
@@ -333,4 +346,19 @@ function runVoiceMomentsInBackground(sb: SupabaseClient, userId: string, label: 
     .catch((e) => console.error(`${label} processing failed:`, (e as Error)?.message));
   const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
   if (runtime?.waitUntil) runtime.waitUntil(work);
+}
+
+/**
+ * بنفس حدث الجيوفنس الموجود (مفيش تتبع جديد). core-intelligence بيسأل عن الموافقة وحساب الطفل الأول، وبعدين المدينة من نقطة
+ * المحل (مش من مكان العميل)، والاسم بيتخزن هاش بس.
+ */
+export async function shareArrivalSignal(
+  userId: string,
+  storeName: string,
+  body: { store_lat?: unknown; store_lon?: unknown },
+  callCoreIntel: (action: string, payload: unknown, userId: string) => Promise<unknown>,
+): Promise<void> {
+  const lat = body?.store_lat, lon = body?.store_lon;
+  if (typeof lat !== "number" || typeof lon !== "number") return;
+  await callCoreIntel("pharmacy_signal", { kind: "visited", pharmacy: storeName, lat, lon }, userId);
 }

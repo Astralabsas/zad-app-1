@@ -401,9 +401,9 @@ grant execute on function public.zad_places_quota_take(text, int, uuid, int) to 
 -- ── السفر ─────────────────────────────────────────────────────────────────
 -- رحلة بدأت من ٣ أيام وعنده دوا: تذكير واحد للرحلة (zad-pharmacy-shortage).
 create or replace function public.zad_travel_medicine_candidates(p_limit int default 200)
-returns table (user_id uuid, trip date, sleep_bed text, sleep_wake text, country text)
+returns table (user_id uuid, trip date, sleep_bed text, sleep_wake text, tz text)
 language sql stable security definer set search_path = public, pg_temp as $$
-  select u.id, (u.travel_since at time zone 'utc')::date, u.sleep_bed::text, u.sleep_wake::text, u.travel_country::text
+  select u.id, (u.travel_since at time zone 'utc')::date, u.sleep_bed::text, u.sleep_wake::text, public.zad_market_timezone(u.travel_country)
     from public.zad_users u
    where u.travel_country is not null and u.travel_since > now() - interval '3 days'
      and exists (select 1 from public.zad_pharmacy_items i where i.user_id = u.id)
