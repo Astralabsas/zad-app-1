@@ -8876,5 +8876,69 @@
   "guardReason_km_invalid": "العداد أو المسافة لازم رقم كيلومترات صحيح",
   "@guardReason_km_invalid": {
     "description": "Car maintenance."
+  },
+  "pantryMergeAction": "ده نفس صنف تاني؟ ادمجهم",
+  "pantryMergeTitle": "«{item}» هو نفس إيه؟",
+  "@pantryMergeTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeKeepTitle": "تسمّيهم إيه؟",
+  "pantryMergeKeepBody": "«{a}» و«{b}» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.",
+  "@pantryMergeKeepBody": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeDone": "اتدمجوا في «{item}»",
+  "@pantryMergeDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeFailed": "الدمج مااتعملش. اتأكد من النت وجرّب تاني.",
+  "notifShareTitle": "مشاركة اللي اتعلّمته من إشعاراتك",
+  "notifShareNote": "العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.",
+  "notifShareAsk": "تسمح لـ{name} يشوفها؟",
+  "@notifShareAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareYes": "اسمح",
+  "notifShareNo": "لأ",
+  "notifShareAllowed": "{name} بيشوفها",
+  "@notifShareAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareStop": "إلغاء",
+  "notifShareSaved": "اتحفظ اختيارك.",
+  "notifShareFailed": "ماتحفظش. جرّب تاني.",
+  "notifShareItemsTitle": "من إشعاراته (شاركها معاك)",
+  "notifShareSomeone": "حد من العيلة",
+  "familySharePantry": "المخزون",
+  "familyShareAskPantry": "{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص",
+  "@familyShareAskPantry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

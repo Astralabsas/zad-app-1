@@ -27,6 +27,7 @@ import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/features/family/presentation/morning_digest_card.dart';
+import 'package:zad/features/family/presentation/notification_sharing.dart';
 import 'package:zad/features/family/presentation/parent_report_section.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
@@ -376,6 +377,7 @@ class FamilyMembersTab extends ConsumerWidget {
           _subtitle('اضغط على أي عضو لتفاصيل إنجازاته'),
           const FamilyStatusCard(),
           const FamilyFollowRequestsCard(),
+          const NotificationSharingCard(),
           if (view.isAdmin && !sole)
             Padding(
               padding: const EdgeInsets.only(bottom: ZadSpacing.lg),

@@ -17231,6 +17231,120 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'العداد أو المسافة لازم رقم كيلومترات صحيح'**
   String get guardReason_km_invalid;
+
+  /// No description provided for @pantryMergeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده نفس صنف تاني؟ ادمجهم'**
+  String get pantryMergeAction;
+
+  /// No description provided for @pantryMergeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{item}» هو نفس إيه؟'**
+  String pantryMergeTitle(String item);
+
+  /// No description provided for @pantryMergeKeepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسمّيهم إيه؟'**
+  String get pantryMergeKeepTitle;
+
+  /// No description provided for @pantryMergeKeepBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{a}» و«{b}» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.'**
+  String pantryMergeKeepBody(String a, String b);
+
+  /// No description provided for @pantryMergeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدمجوا في «{item}»'**
+  String pantryMergeDone(String item);
+
+  /// No description provided for @pantryMergeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدمج مااتعملش. اتأكد من النت وجرّب تاني.'**
+  String get pantryMergeFailed;
+
+  /// No description provided for @notifShareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة اللي اتعلّمته من إشعاراتك'**
+  String get notifShareTitle;
+
+  /// No description provided for @notifShareNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.'**
+  String get notifShareNote;
+
+  /// No description provided for @notifShareAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسمح لـ{name} يشوفها؟'**
+  String notifShareAsk(String name);
+
+  /// No description provided for @notifShareYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح'**
+  String get notifShareYes;
+
+  /// No description provided for @notifShareNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لأ'**
+  String get notifShareNo;
+
+  /// No description provided for @notifShareAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} بيشوفها'**
+  String notifShareAllowed(String name);
+
+  /// No description provided for @notifShareStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get notifShareStop;
+
+  /// No description provided for @notifShareSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ اختيارك.'**
+  String get notifShareSaved;
+
+  /// No description provided for @notifShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get notifShareFailed;
+
+  /// No description provided for @notifShareItemsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من إشعاراته (شاركها معاك)'**
+  String get notifShareItemsTitle;
+
+  /// No description provided for @notifShareSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من العيلة'**
+  String get notifShareSomeone;
+
+  /// No description provided for @familySharePantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزون'**
+  String get familySharePantry;
+
+  /// No description provided for @familyShareAskPantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص'**
+  String familyShareAskPantry(String name);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

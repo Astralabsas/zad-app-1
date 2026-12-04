@@ -58,7 +58,5 @@
     "zad_updated",
     "zad_voice"
   ],
-  "server_only": {
-    "zad_view_notification_items": "E28-5: another household member reading shared items; no screen yet, closed by default"
-  }
+  "server_only": {}
 }

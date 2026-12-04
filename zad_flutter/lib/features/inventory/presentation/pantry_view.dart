@@ -26,6 +26,7 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/inventory/presentation/pantry_merge.dart';
 import 'package:zad/features/inventory/presentation/pantry_starter_card.dart';
 import 'package:zad/features/inventory/presentation/pantry_world_scene.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
@@ -1597,6 +1598,25 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
             ),
             const SizedBox(height: ZadSpacing.sm),
             ..._rateTap(),
+            if (mergeCandidates(
+              widget.item,
+              ref.watch(pantryControllerProvider).items,
+            ).isNotEmpty)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey<String>('pantry-edit-merge'),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    if (await showPantryMerge(context, ref, widget.item)) {
+                      navigator.pop();
+                    }
+                  },
+                  icon: const Icon(Icons.merge, size: 18),
+                  label: Text(context.l10n.pantryMergeAction),
+                ),
+              ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _occasional,

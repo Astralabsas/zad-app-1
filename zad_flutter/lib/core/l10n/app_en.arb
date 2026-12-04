@@ -4215,5 +4215,69 @@
   "guardReason_car_not_found": "That car is not saved in your account",
   "guardReason_car_task_exists": "That item is already saved for this car",
   "guardReason_car_field_invalid": "That field does not belong to this item",
-  "guardReason_km_invalid": "Odometer or distance must be a whole number of km"
+  "guardReason_km_invalid": "Odometer or distance must be a whole number of km",
+  "pantryMergeAction": "Same as another item? Merge",
+  "pantryMergeTitle": "Which item is “{item}” the same as?",
+  "@pantryMergeTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeKeepTitle": "Which name should stay?",
+  "pantryMergeKeepBody": "“{a}” and “{b}” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.",
+  "@pantryMergeKeepBody": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeDone": "Merged into “{item}”",
+  "@pantryMergeDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeFailed": "Nothing was merged. Check your connection and try again.",
+  "notifShareTitle": "Sharing what was learned from your notifications",
+  "notifShareNote": "Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.",
+  "notifShareAsk": "Let {name} see them?",
+  "@notifShareAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareYes": "Allow",
+  "notifShareNo": "No",
+  "notifShareAllowed": "{name} can see them",
+  "@notifShareAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareStop": "Stop",
+  "notifShareSaved": "Your choice is saved.",
+  "notifShareFailed": "Not saved. Try again.",
+  "notifShareItemsTitle": "From their notifications (shared with you)",
+  "notifShareSomeone": "A family member",
+  "familySharePantry": "Pantry",
+  "familyShareAskPantry": "{name} wants to see whether things are in your pantry and be alerted when something runs low",
+  "@familyShareAskPantry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
