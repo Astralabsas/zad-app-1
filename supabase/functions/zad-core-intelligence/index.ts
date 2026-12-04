@@ -29,6 +29,7 @@ import { receiptPaymentMethod, receiptPurchaseDate } from "./receiptDate.ts";
 import { RECEIPT_SYSTEM_PROMPT } from "./receiptPrompt.ts";
 import { inventoryPrompt, medicinePrompt, medicineSchedule } from "./visionPrompts.ts";
 import { meterFor, openGate, scanCameBackEmpty, settleCharge } from "./meter.ts";
+import { scanRequestKey } from "../_shared/requestKey.ts";
 
 /**
  * بلد العميل لبرومبتات الرؤية (visionPrompts.ts): بس لو user_id هو صاحب التوكن (نفس حراسة PERSONAL_ACTIONS)، أو النداء
@@ -1962,8 +1963,9 @@ async function logged<T>(
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return handle(req);
   let action: unknown;
+  let payload: unknown;
   try {
-    action = (await req.clone().json())?.action;
+    ({ action, payload } = (await req.clone().json()) ?? {});
   } catch {
     return handle(req);
   }
@@ -1977,10 +1979,11 @@ Deno.serve(async (req: Request) => {
     // مفتاح anon (اللي جوه الـAPK) من غير حساب: مفيش رصيد يتخصم منه، فالمسح والصوت مقفولين.
     return meter.kind ? jsonResponse({ error: "unauthorized" }, 401) : handle(req);
   }
+  const key = meter.kind ? await scanRequestKey(action as string, payload) : undefined;
   const gate = await openGate(async (fn, args) => {
     const { data, error } = await supabase.rpc(fn, args);
     return { data, error };
-  }, userId, meter);
+  }, userId, meter, key);
   if (gate.refusal) return jsonResponse(gate.refusal.body, gate.refusal.status);
   const res = await handle(req);
   if (gate.charged) {

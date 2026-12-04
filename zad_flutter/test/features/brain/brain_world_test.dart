@@ -151,11 +151,13 @@ void main() {
       'شبكة زاد',
       'خريطة زاد',
       'سجل تعديلات زاد',
+      'سجل زاد',
       'صحة عقل زاد',
     ]) {
+      // Small steps: a 300px one can jump clean over a card.
       await tester.scrollUntilVisible(
         find.text(title),
-        300,
+        100,
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text(title), findsOneWidget);

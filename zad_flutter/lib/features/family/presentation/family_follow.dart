@@ -28,6 +28,7 @@ import 'package:zad/shared/family/data/family_shares_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_share.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/application/child_zones.dart';
 import 'package:zad/shared/places/data/background_location.dart';
@@ -444,6 +445,11 @@ class MemberFollowSection extends ConsumerWidget {
                 label: const Text('اطلب متابعة'),
               ),
             ),
+          // Where the pantry yes shows up: the server's partner alert lands
+          // in the notification centre (`partnerPantryAlert`).
+          if (view.statusOf(FamilyShareScope.pantry) ==
+              FamilyShareStatus.granted)
+            _PantryAlertNote(),
           if (view.medicines case final meds?) _Medicines(meds: meds),
           if (view.spent30d case final spent?)
             _Spending(
@@ -459,6 +465,26 @@ class MemberFollowSection extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _PantryAlertNote extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: ZadSpacing.md),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(context.l10n.familyPantryAlertHint, style: ZadType.bodySmall),
+        TextButton.icon(
+          onPressed: () =>
+              unawaited(ZadScreens.showNotificationCenter(context)),
+          style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
+          icon: const Icon(Icons.notifications_none, size: 18),
+          label: Text(context.l10n.familyPantryOpenNotifications),
+        ),
+      ],
+    ),
+  );
 }
 
 class _AskSheet extends StatefulWidget {
@@ -636,7 +662,11 @@ class _Tasks extends StatelessWidget {
 
 /// «تقرير العيلة» in one line per member — what [view] shows of them, or what
 /// is still to be asked. Pure, so it can be tested without a server.
-String familyReportLine(FollowedMember? view, String currency) {
+String familyReportLine(
+  FollowedMember? view,
+  String currency, {
+  String? pantryLine,
+}) {
   if (view == null) return 'بجيب…';
   final parts = <String>[];
   if (view.medicines case final meds?) {
@@ -673,6 +703,12 @@ String familyReportLine(FollowedMember? view, String currency) {
           )
           .join('، '),
     );
+  }
+  // A pantry yes has no figures here (its alerts go to notifications), but
+  // it is a yes: the line must not read as «agreed to nothing».
+  if (view.statusOf(FamilyShareScope.pantry) == FamilyShareStatus.granted &&
+      pantryLine != null) {
+    parts.add(pantryLine);
   }
   if (parts.isEmpty) return 'لسه ماوافقش على أي متابعة';
   final missing = <String>[
@@ -749,6 +785,7 @@ class _FamilyReportSheet extends ConsumerWidget {
                         familyReportLine(
                           ref.watch(followedMemberProvider(m.userId)).value,
                           currency,
+                          pantryLine: context.l10n.familyReportPantry,
                         ),
                         style: ZadType.bodySmall.copyWith(
                           color: ZadColors.inkMuted,

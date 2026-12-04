@@ -9395,6 +9395,90 @@ class ZadL10nAr extends ZadL10n {
   String get stockSignalsCardTitle => 'أرقام بيتك';
 
   @override
+  String get trackRecordCardTitle => 'سجل زاد';
+
+  @override
+  String get trackRecordCardBody =>
+      'دقة اللي فاكره، وإيه اللي حصل بعد تنبيهاته، والمنتشر في بلدك.';
+
+  @override
+  String get trackRecordEyebrow => 'بالأرقام';
+
+  @override
+  String get trackRecordTitle => 'سجل زاد';
+
+  @override
+  String get trackRecordState => 'أرقام محسوبة من اللي حصل فعلاً';
+
+  @override
+  String get trackAccuracyTitle => 'دقة اللي زاد فاكره (آخر ٩٠ يوم)';
+
+  @override
+  String get trackAccuracyNone => 'زاد لسه ماسألكش عن حاجة من اللي فاكرها.';
+
+  @override
+  String trackAccuracyFew(int answered, int asked) {
+    return 'جاوبت على $answered من $asked سؤال. لسه قليل على نسبة.';
+  }
+
+  @override
+  String trackAccuracyScore(int pct, int yes, int answered) {
+    return '$pct٪ صح ($yes من $answered إجابة)';
+  }
+
+  @override
+  String get trackOutcomesTitle => 'إيه اللي حصل بعد تنبيهات زاد (آخر ٦٠ يوم)';
+
+  @override
+  String get trackOutcomesNone => 'مفيش تنبيهات اتحسبت نتيجتها لسه.';
+
+  @override
+  String trackOutcomeCounts(int sent, int replied, int acted, int dismissed) {
+    return 'اتبعت $sent · رديت خلال يوم $replied · اتعمل بيه $acted · رفضت $dismissed';
+  }
+
+  @override
+  String trackKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'bill_reminder': 'تذكير فاتورة',
+      'car_reminder': 'تذكير العربية',
+      'goal_review': 'مراجعة هدف',
+      'habit_budget': 'ميزانية عادة',
+      'habit_trial': 'تجربة عادة',
+      'habit_trial_result': 'نتيجة تجربة عادة',
+      'home_weekly_digest': 'ملخص الأسبوع',
+      'listener_gap_alert': 'قراية إشعارات البنك واقفة',
+      'med_followup': 'متابعة دوا',
+      'memory_check': 'مراجعة اللي زاد فاكره',
+      'pet_call': 'نداء رفيق زاد',
+      'predicted_shortage': 'حاجة قربت تخلص',
+      'restock_link': 'لينك شرا ناقص',
+      'spend_forecast': 'توقع المصروف',
+      'spending_ahead': 'الصرف سابق الشهر',
+      'warranty_reminder': 'تذكير ضمان',
+      'other': 'رسايل تانية',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trackTrendsTitle => 'المنتشر في بلدك';
+
+  @override
+  String get trackTrendsNone => 'مفيش فيديوهات منتشرة متأكدين منها دلوقتي.';
+
+  @override
+  String trackTrendSource(String platform) {
+    return 'فيديو على $platform';
+  }
+
+  @override
+  String get trackTrendOpenFailed => 'مقدرتش أفتح اللينك.';
+
+  @override
+  String get trackLoadFailed => 'مقدرتش أجيبها من السيرفر دلوقتي.';
+
+  @override
   String get stockSignalsCardBody =>
       'المخزن والدوا والأسعار والفواتير، وكل رقم معاه مصدره.';
 
@@ -10430,6 +10514,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get notifShareSomeone => 'حد من العيلة';
+
+  @override
+  String get familyPantryAlertHint =>
+      'لما زاد ينبّهه إن حاجة ناقصة، هيوصلك سطر بالأصناف في الإشعارات.';
+
+  @override
+  String get familyPantryOpenNotifications => 'افتح الإشعارات';
+
+  @override
+  String get familyReportPantry => 'نواقص المخزون: بتوصلك في الإشعارات';
 
   @override
   String get familySharePantry => 'المخزون';
@@ -14725,6 +14819,90 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get trackRecordCardTitle => 'سجل زاد';
+
+  @override
+  String get trackRecordCardBody =>
+      'دقة اللي يتذكره، ووش صار بعد تنبيهاته، والمنتشر في بلدك.';
+
+  @override
+  String get trackRecordEyebrow => 'بالأرقام';
+
+  @override
+  String get trackRecordTitle => 'سجل زاد';
+
+  @override
+  String get trackRecordState => 'أرقام محسوبة من اللي صار فعلاً';
+
+  @override
+  String get trackAccuracyTitle => 'دقة اللي يتذكره زاد (آخر ٩٠ يوم)';
+
+  @override
+  String get trackAccuracyNone => 'زاد ما سألك للحين عن شي من اللي يتذكره.';
+
+  @override
+  String trackAccuracyFew(int answered, int asked) {
+    return 'جاوبت على $answered من $asked سؤال. قليلة للحين على نسبة.';
+  }
+
+  @override
+  String trackAccuracyScore(int pct, int yes, int answered) {
+    return '$pct٪ صح ($yes من $answered إجابة)';
+  }
+
+  @override
+  String get trackOutcomesTitle => 'وش صار بعد تنبيهات زاد (آخر ٦٠ يوم)';
+
+  @override
+  String get trackOutcomesNone => 'ما فيه تنبيهات انحسبت نتيجتها للحين.';
+
+  @override
+  String trackOutcomeCounts(int sent, int replied, int acted, int dismissed) {
+    return 'انرسل $sent · رديت خلال يوم $replied · انعمل به $acted · رفضت $dismissed';
+  }
+
+  @override
+  String trackKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'bill_reminder': 'تذكير فاتورة',
+      'car_reminder': 'تذكير السيارة',
+      'goal_review': 'مراجعة هدف',
+      'habit_budget': 'ميزانية عادة',
+      'habit_trial': 'تجربة عادة',
+      'habit_trial_result': 'نتيجة تجربة عادة',
+      'home_weekly_digest': 'ملخص الأسبوع',
+      'listener_gap_alert': 'قراءة إشعارات البنك متوقفة',
+      'med_followup': 'متابعة دوا',
+      'memory_check': 'مراجعة اللي زاد فاكره',
+      'pet_call': 'نداء رفيق زاد',
+      'predicted_shortage': 'حاجة قربت تخلص',
+      'restock_link': 'لينك شرا ناقص',
+      'spend_forecast': 'توقع المصروف',
+      'spending_ahead': 'الصرف سابق الشهر',
+      'warranty_reminder': 'تذكير ضمان',
+      'other': 'رسائل ثانية',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trackTrendsTitle => 'المنتشر في بلدك';
+
+  @override
+  String get trackTrendsNone => 'ما فيه مقاطع منتشرة متأكدين منها الحين.';
+
+  @override
+  String trackTrendSource(String platform) {
+    return 'مقطع على $platform';
+  }
+
+  @override
+  String get trackTrendOpenFailed => 'ما قدرت أفتح الرابط.';
+
+  @override
+  String get trackLoadFailed => 'ما قدرت أجيبها من السيرفر الحين.';
+
+  @override
   String get stockSignalsState =>
       'حسابات بس. ما فيه شي يتغير إلا اللي تضغط عليه';
 
@@ -15477,6 +15655,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get notifShareSomeone => 'أحد من العائلة';
+
+  @override
+  String get familyPantryAlertHint =>
+      'لما زاد ينبهه إن شي ناقص، بيوصلك سطر بالأصناف في الإشعارات.';
+
+  @override
+  String get familyPantryOpenNotifications => 'افتح الإشعارات';
+
+  @override
+  String get familyReportPantry => 'نواقص المخزون: توصلك في الإشعارات';
 
   @override
   String get familySharePantry => 'المخزون';

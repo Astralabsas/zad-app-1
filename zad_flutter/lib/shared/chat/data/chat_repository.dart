@@ -95,8 +95,9 @@ class ChatRepository {
     required bool isUser,
     required DateTime at,
     ChatStatus status = ChatStatus.done,
+    String? id,
   }) => ChatMessage(
-    id: _newId(),
+    id: id ?? _newId(),
     text: text,
     isUser: isUser,
     createdAt: at,

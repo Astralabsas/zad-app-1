@@ -98,10 +98,17 @@ export interface GateResult {
   charged?: "scan" | "voice";
   /** صف الدفتر (zad_energy_ledger) للخصم ده — لو اتسجّل. من غيره الرجوع بالطريقة القديمة. */
   chargeId?: string;
+  /** إعادة لنفس الطلب (zad_charge_once): اتخصم قبل كده، ففشلها مابيرجّعش خصم الأولاني. */
+  replay?: boolean;
 }
 
-/** حد العميل، وبعده الخصم. الحد اللي فشل في الداتابيز مفتوح؛ الخصم اللي فشل مقفول. */
-export async function openGate(rpc: Rpc, userId: string, meter: Meter): Promise<GateResult> {
+export const RETRY_LIMIT_MESSAGE = "الطلب ده اتعاد كتير — جرّب بصورة أو تسجيل جديد.";
+
+/**
+ * حد العميل، وبعده الخصم. الحد اللي فشل في الداتابيز مفتوح؛ الخصم اللي فشل مقفول.
+ * [requestKey] = بصمة الطلب: إعادة نفس الصورة/الملف/التسجيل مابتتخصمش تاني (zad_charge_once).
+ */
+export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKey?: string): Promise<GateResult> {
   const { data: rate, error: rateErr } = await rpc("zad_rate_take", {
     p_user: userId, p_bucket: meter.bucket, p_per_minute: meter.perMinute, p_per_day: meter.perDay,
   });
@@ -125,12 +132,17 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter): Promise<
     if (!usedErr && typeof used === "number" && used >= PHOTOS_PER_DAY) return photoCapped;
   }
 
-  const { data, error } = await rpc("zad_entitlement_consume", { p_user: userId, p_kind: meter.kind, p_tz: "UTC" });
+  const { data, error } = requestKey
+    ? await rpc("zad_charge_once", { p_user: userId, p_key: requestKey, p_kind: meter.kind, p_tz: "UTC" })
+    : await rpc("zad_entitlement_consume", { p_user: userId, p_kind: meter.kind, p_tz: "UTC" });
   if (error) {
-    console.error("[meter] zad_entitlement_consume failed:", error.message);
+    console.error("[meter] charge failed:", error.message);
     return { refusal: { status: 503, body: { error: "entitlement_unavailable" } } };
   }
-  const c = data as { allowed?: boolean; reason?: string } | null;
+  const c = data as { allowed?: boolean; reason?: string; charge_id?: string } | null;
+  if (c?.allowed !== true && c?.reason === "retry_limit") {
+    return { refusal: { status: 429, body: { error: "daily_cap", message: RETRY_LIMIT_MESSAGE } } };
+  }
   if (c?.allowed !== true && c?.reason === "voice_daily_cap") {
     return { refusal: { status: 402, body: { error: "no_voice_today", message: NO_VOICE_TODAY_MESSAGE, entitlement: c } } };
   }
@@ -159,12 +171,19 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter): Promise<
     if (takeErr) console.error("[meter] photo_day take failed, letting the call through:", takeErr.message);
     // طلبين في نفس اللحظة على آخر صورة: الخصم بيرجع.
     if (!takeErr && (taken as { ok?: boolean } | null)?.ok === false) {
-      if (c.reason === "quota") await rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
+      // خصم ليه صف دفتر لازم يرجع منه، وإلا الإعادة تعدّي ببلاش والكرون يرجّعه مرة تانية.
+      if (c.reason === "quota") {
+        if (c.charge_id) await rpc("zad_energy_refund", { p_id: c.charge_id, p_by: "function" });
+        else await rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
+      }
       return photoCapped;
     }
   }
+  if (c.reason === "already_charged") return { charged: meter.kind, chargeId: c.charge_id, replay: true };
   // 'quota' بس معناها إن فيه خصم حصل؛ media_pass و unlimited مابيخصموش.
   if (c.reason !== "quota") return {};
+  // zad_charge_once فتح صف الدفتر بنفسه.
+  if (c.charge_id) return { charged: meter.kind, chargeId: c.charge_id };
   // الدفتر: الخصم من غير نتيجة أو الرجوع الفاشل بيتسوّى بالكرون بعد ١٠ دقايق (zad_energy_settle).
   // تسجيل الدفتر فشل = نفس السلوك القديم، مايوقفش الأكشن.
   const { data: id, error: ledgerErr } = await rpc("zad_energy_open", { p_user: userId, p_kind: meter.kind });
@@ -179,6 +198,7 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter): Promise<
 export async function settleCharge(rpc: Rpc, gate: GateResult, userId: string, empty: boolean): Promise<void> {
   if (!gate.charged) return;
   if (empty) {
+    if (gate.replay) return;
     const { error } = gate.chargeId
       ? await rpc("zad_energy_refund", { p_id: gate.chargeId, p_by: "function" })
       : await rpc("zad_entitlement_refund", { p_user: userId, p_kind: gate.charged });

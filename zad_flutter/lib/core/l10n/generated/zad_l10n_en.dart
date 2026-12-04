@@ -9544,6 +9544,92 @@ class ZadL10nEn extends ZadL10n {
   String get stockSignalsCardTitle => 'Your home in numbers';
 
   @override
+  String get trackRecordCardTitle => 'Zad\'s record';
+
+  @override
+  String get trackRecordCardBody =>
+      'How accurate its memory is, what followed its messages, and what is trending.';
+
+  @override
+  String get trackRecordEyebrow => 'In numbers';
+
+  @override
+  String get trackRecordTitle => 'Zad\'s record';
+
+  @override
+  String get trackRecordState => 'Counted from what actually happened';
+
+  @override
+  String get trackAccuracyTitle => 'Memory accuracy (last 90 days)';
+
+  @override
+  String get trackAccuracyNone =>
+      'Zad has not asked you to check anything it remembers yet.';
+
+  @override
+  String trackAccuracyFew(int answered, int asked) {
+    return 'You answered $answered of $asked questions. Too few for a percentage.';
+  }
+
+  @override
+  String trackAccuracyScore(int pct, int yes, int answered) {
+    return '$pct% right ($yes of $answered answers)';
+  }
+
+  @override
+  String get trackOutcomesTitle =>
+      'What followed Zad\'s messages (last 60 days)';
+
+  @override
+  String get trackOutcomesNone => 'No message has a counted outcome yet.';
+
+  @override
+  String trackOutcomeCounts(int sent, int replied, int acted, int dismissed) {
+    return 'Sent $sent · replied within a day $replied · acted on $acted · dismissed $dismissed';
+  }
+
+  @override
+  String trackKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(kind, {
+      'bill_reminder': 'Bill reminder',
+      'car_reminder': 'Car reminder',
+      'goal_review': 'Goal review',
+      'habit_budget': 'Habit budget',
+      'habit_trial': 'Habit trial',
+      'habit_trial_result': 'Habit trial result',
+      'home_weekly_digest': 'Weekly summary',
+      'listener_gap_alert': 'Bank notifications stopped',
+      'med_followup': 'Medicine follow-up',
+      'memory_check': 'Memory check',
+      'pet_call': 'Companion call',
+      'predicted_shortage': 'Running out soon',
+      'restock_link': 'Restock link',
+      'spend_forecast': 'Spending forecast',
+      'spending_ahead': 'Spending ahead of the month',
+      'warranty_reminder': 'Warranty reminder',
+      'other': 'Other messages',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get trackTrendsTitle => 'Trending in your country';
+
+  @override
+  String get trackTrendsNone => 'No verified trending videos right now.';
+
+  @override
+  String trackTrendSource(String platform) {
+    return 'A video on $platform';
+  }
+
+  @override
+  String get trackTrendOpenFailed => 'Could not open the link.';
+
+  @override
+  String get trackLoadFailed => 'Could not load this from the server.';
+
+  @override
   String get stockSignalsCardBody =>
       'Pantry, medicine, prices and bills, each number with its source.';
 
@@ -10602,6 +10688,17 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get notifShareSomeone => 'A family member';
+
+  @override
+  String get familyPantryAlertHint =>
+      'When Zad tells them something is running out, you get a line with the items in Notifications.';
+
+  @override
+  String get familyPantryOpenNotifications => 'Open notifications';
+
+  @override
+  String get familyReportPantry =>
+      'Pantry shortages: sent to your notifications';
 
   @override
   String get familySharePantry => 'Pantry';

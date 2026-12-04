@@ -28,6 +28,7 @@ import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
 import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
+import 'package:zad/features/brain/presentation/track_record_screen.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
@@ -92,6 +93,12 @@ class BrainHubScreen extends ConsumerWidget {
         l.stockSignalsCardTitle,
         l.stockSignalsCardBody,
         showStockSignals,
+      ),
+      _Entry(
+        ZadIcons.onPace,
+        l.trackRecordCardTitle,
+        l.trackRecordCardBody,
+        showTrackRecord,
       ),
       _Entry(
         ZadIcons.brainHealth,

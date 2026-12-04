@@ -11,21 +11,51 @@
 //     الدفتر نفسه بيمنع التكرار (open -> refunded)، وكمان settled هنا.
 //   * تسجيل الدفتر فشل = السلوك القديم (من غير رجوع)، مايوقفش الرد. والكرون بيرجّع أي open أقدم من ١٠ دقايق.
 
-import { consume as consumeEntitlement, type EntitlementDecision, type EntitlementKind } from "./entitlement.ts";
+import {
+  classifyMessage, consume as consumeEntitlement, type EntitlementDecision, type EntitlementKind,
+} from "./entitlement.ts";
 
 export interface ChatCharge {
   kind?: EntitlementKind;
   chargeId?: string;
   settled?: boolean;
+  /** إعادة لنفس الرسالة (zad_charge_once): اتخصمت قبل كده، ففشلها مابيرجّعش خصم الأولانية. */
+  replay?: boolean;
 }
 
 // deno-lint-ignore no-explicit-any
 type Sb = any;
 
-/** حجز المحاولة. بيملا `charge` لو اتخصم فعلاً. */
+/** مدة مفتاح الرسالة: «جرّب تاني» ممكن يتداس بعد أيام، ومعرف الرسالة مابيتكررش لرسالة تانية. */
+const CHAT_KEY_TTL = "7 days";
+
+/** زي consume (مفتوح لو الداتابيز وقعت)، بس نفس [key] مابيتخصمش مرتين. */
+async function chargeOnce(sb: Sb, userId: string, kind: EntitlementKind, tz: string, key: string) {
+  try {
+    const { data, error } = await sb.rpc("zad_charge_once", {
+      p_user: userId, p_key: key, p_kind: kind, p_tz: tz, p_ttl: CHAT_KEY_TTL,
+    });
+    if (!error && data) return data as EntitlementDecision & { charge_id?: string };
+    console.error("zad_charge_once failed, failing open:", error?.message);
+  } catch (e) {
+    console.error("zad_charge_once threw, failing open:", e);
+  }
+  return { allowed: true, reason: "gate_unavailable" } as EntitlementDecision & { charge_id?: string };
+}
+
+/** حجز المحاولة. بيملا `charge` لو اتخصم فعلاً. [key] = مفتاح الرسالة (requestKey.ts) لو العميل بعته. */
 export async function openChatCharge(
-  sb: Sb, userId: string, kind: EntitlementKind, tz: string, charge: ChatCharge,
+  sb: Sb, userId: string, kind: EntitlementKind, tz: string, charge: ChatCharge, key?: string | null,
 ): Promise<EntitlementDecision> {
+  if (key) {
+    const d = await chargeOnce(sb, userId, kind, tz, key);
+    if (d.allowed && d.charge_id) {
+      charge.kind = kind;
+      charge.chargeId = d.charge_id;
+      charge.replay = d.reason === "already_charged";
+    }
+    return d;
+  }
   const decision = await consumeEntitlement(sb, userId, kind, tz);
   if (!decision.allowed || decision.reason !== "quota") return decision;
   charge.kind = kind;
@@ -37,6 +67,18 @@ export async function openChatCharge(
     console.error("[gate] zad_energy_open threw:", e);
   }
   return decision;
+}
+
+/**
+ * سقف اليوم المجاني (W4): بعده الرسالة بتتخصم من الرصيد. غير الروتينية بتتخصم أصلاً من البوابة التجارية على نفس
+ * الرصيد، فخصمها هنا كمان كان محاولتين لنفس الرسالة (بند ٢٨). فالخصم هنا للروتينية بس، وبيرجع false لو مفيش رصيد.
+ */
+export async function openDailyCapCharge(
+  sb: Sb, userId: string, message: string, tz: string, charge: ChatCharge, key?: string | null,
+): Promise<boolean> {
+  if (classifyMessage(message) !== "routine") return true;
+  const d = await openChatCharge(sb, userId, "chat", tz, charge, key);
+  return d.allowed && d.reason !== "gate_unavailable";
 }
 
 /** الرد رجع من غير حاجة تتسلّم: خطأ، أو نص فاضي من غير أي تنفيذ أو اقتراح. */
@@ -55,6 +97,7 @@ export async function settleChatCharge(sb: Sb, charge: ChatCharge, outcome: "don
   if (!charge.kind || charge.settled) return;
   charge.settled = true;
   try {
+    if (outcome === "refund" && charge.replay) return;
     if (outcome === "refund") {
       const { error } = charge.chargeId
         ? await sb.rpc("zad_energy_refund", { p_id: charge.chargeId, p_by: "function" })

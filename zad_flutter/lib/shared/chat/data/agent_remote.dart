@@ -81,10 +81,14 @@ abstract interface class AgentRemote {
   /// Emits [AgentChunk]s as text arrives and exactly one [AgentDone] at the
   /// end. Errors on the stream are transport failures; a turn that simply had
   /// nothing to say arrives as an [AgentDone] carrying an empty [AgentTurn].
+  ///
+  /// [requestId] names the customer's message. The same one sent again (a
+  /// retry) is not charged again (`zad_charge_once`).
   Stream<AgentEvent> turn({
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode,
+    String? requestId,
   });
 
   /// Says yes to a proposal.
@@ -131,6 +135,7 @@ class SupabaseAgentRemote implements AgentRemote {
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode = false,
+    String? requestId,
   }) async* {
     final client = _clientFactory?.call() ?? http.Client();
 
@@ -152,6 +157,7 @@ class SupabaseAgentRemote implements AgentRemote {
               'action': 'agent_turn_stream',
               'message': message,
               'voice_mode': voiceMode,
+              'request_id': ?requestId,
               'history': <Map<String, String>>[
                 for (final entry in history.take(historyLimit))
                   <String, String>{'role': entry.role, 'text': entry.text},
