@@ -5,7 +5,8 @@ import { assert, assertEquals, assertRejects } from "https://deno.land/std@0.224
 function load(env: Record<string, string>, tag: string) {
   for (const [k, v] of Object.entries(env)) Deno.env.set(k, v);
   return import(`./callModel.ts?${tag}`).finally(() => {
-    for (const k of Object.keys(env)) Deno.env.delete(k);
+    // ZAD_PROVIDER بيتقري وقت النداء (cfg)، فبيفضل زي callModel_free_after_paid_test.ts.
+    for (const k of Object.keys(env)) if (k !== "ZAD_PROVIDER") Deno.env.delete(k);
   }) as Promise<typeof import("./callModel.ts")>;
 }
 
