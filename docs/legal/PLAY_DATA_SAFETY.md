@@ -62,6 +62,21 @@ AM account management.
 | Crash logs, diagnostics | Yes (Sentry, only if a DSN is built in; no PII, no screenshots; a crash log can also be sent with a support request) | No | Required | AN | `zad_flutter/lib/app/bootstrap.dart`, `zad_flutter/lib/features/support/data/support_tickets.dart` |
 | Device or other IDs (FCM token, advertising ID) | Yes | Yes (advertising ID, AdMob) | Required (no ads on paid and child accounts) | AF, AD, FR | `zad_flutter/pubspec.yaml` (`firebase_messaging`, `google_mobile_ads`), `zad_flutter/lib/shared/ads/` |
 
+## Pharmacy radar (item 51)
+
+- **Approximate location**: the radar sends the same coarse point (about 100 m) to find pharmacies
+  (`supabase/functions/zad-core-intelligence/pharmacyRadar.ts`). Already declared above.
+- **Health info / In-app search history**: an optional medicine name typed in the radar; with web
+  search ticked it goes with the city to the search services, without identity (service providers).
+- **Shared signals** (`supabase/migrations/20261223000000_pharmacy_radar.sql`): off by default, separate
+  consent, never for child accounts; medicine, pharmacy, city, week, with no user identifier, shown to
+  other users after 3 to 6 days. The data cannot be linked to a person and the user agrees to it in the
+  app, so under the "Shared" rule above it is not declared as shared. This reading of Google's
+  anonymised-data and user-consent exceptions was not reviewed by the owner or a lawyer.
+- The per-account weekly count (`zad_pharmacy_signal_rate`) and the consent row are deleted with the
+  account and included in the data export. The signals have no person column, so deletion does not
+  reach them; they expire after about 12 weeks.
+
 ## Kept after account deletion
 
 Since `supabase/migrations/20261203080000_account_purge_complete.sql` (#931) the purge removes the budget row,

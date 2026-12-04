@@ -1,6 +1,6 @@
 # Zad Privacy Policy
 
-**Version 4.0. Last updated: December 3, 2026.**
+**Version 4.0. Last updated: December 4, 2026.**
 Developer: AstraLabs. Contact: astralabs.supp@gmail.com
 
 Zad is a household money and home assistant. This policy explains what Zad collects, why, who
@@ -74,6 +74,24 @@ private; a family member you allow to follow your medicines.
 times); the voice service for spoken replies; search services receive a medicine's name and your
 country when you ask its price; Telegram if you link it. Zad does not put health records in its ad
 requests.
+
+### Pharmacy radar
+
+- **Finding pharmacies.** The point rounded to about 100 m and the local day and time are sent to our
+  server, which asks OpenStreetMap, LocationIQ and, within a daily limit, Google Places for pharmacies,
+  phone numbers and opening hours. From Google's answer we keep nothing but the place identifier. If
+  you ask Zad to search web pages, the medicine name and city are sent to the search services we use,
+  without your identity.
+- **Helping others find medicine (separate switch, off until you turn it on; never for a child
+  account).** What is shared: a medicine name from a pharmacy receipt or from "I found the medicine",
+  the pharmacy, the city and the week; "I found it open"; and, if street alerts are on, that someone
+  reached a pharmacy. No name, account, price, photo or time of day is stored with it. It appears to
+  others after a few days and is deleted after about 12 weeks. Psychiatric, addiction, sexually
+  transmitted disease, fertility, contraception and abortion medicines are excluded by a list of names,
+  and medicines you marked private are excluded. Turning the switch off stops new signals; signals
+  already shared are anonymous and cannot be traced back or removed per person. To limit abuse we keep a
+  weekly count of how many signals your account sent, without what or where.
+- Zad never states that a medicine is in stock and never suggests a substitute.
 
 ## 3. Financial data
 
