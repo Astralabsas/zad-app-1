@@ -21,7 +21,6 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
-import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -314,19 +313,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
             state: next == null ? CompanionState.idle : CompanionState.happy,
           ),
           onRefresh: _load,
-          // «ميعاد جديد» floats over the list (the thumb zone); the room after
-          // it lets the last row come clear.
-          floatClearance: 80,
-          overlay: Positioned(
-            right: 16,
-            bottom: 12,
-            child: ZadStepsAside(
-              child: FloatingActionButton.extended(
-                onPressed: () => unawaited(_add()),
-                icon: const Icon(ZadIcons.add),
-                label: const Text('ميعاد جديد'),
-              ),
-            ),
+          headerAction: ZadHeaderAction(
+            tooltip: 'ميعاد جديد',
+            onPressed: () => unawaited(_add()),
           ),
           slivers: <Widget>[
             SliverPadding(

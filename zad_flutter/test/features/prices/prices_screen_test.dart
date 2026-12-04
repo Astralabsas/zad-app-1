@@ -176,7 +176,7 @@ void main() {
   });
 
   Future<void> openForm(WidgetTester tester) async {
-    await tester.tap(find.text('سجّل سعر جديد'));
+    await tester.tap(find.byTooltip('سجّل سعر جديد'));
     await tester.pumpAndSettle();
     expect(find.text('سجّل السعر'), findsOneWidget);
   }
@@ -230,12 +230,12 @@ void main() {
     expect(find.text('دهب ٢١ طالع'), findsOneWidget);
   });
 
-  testWidgets('no known prices: a neutral line; the add stays docked', (
+  testWidgets('no known prices: a neutral line; the add is at the top', (
     tester,
   ) async {
     await pump(tester, _view());
     expect(find.text('أسعار السوق من بلاغات الناس'), findsOneWidget);
-    expect(find.text('سجّل سعر جديد'), findsOneWidget);
+    expect(find.byTooltip('سجّل سعر جديد'), findsOneWidget);
   });
 
   testWidgets('screenshot: the prices world', (tester) async {

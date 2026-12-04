@@ -82,7 +82,7 @@ void main() {
     expect(find.text('مفيش أماكن · تنبيهات الشارع مقفولة'), findsOneWidget);
     expect(find.text('مفيش خروجات متسجّلة'), findsOneWidget);
     expect(find.textContaining('فكّريني لما أروح'), findsOneWidget);
-    expect(find.text('تذكير بمكان'), findsOneWidget);
+    expect(find.byTooltip('تذكير بمكان'), findsOneWidget);
   });
 
   testWidgets('with data: count and alerts-on in the state line', (
@@ -103,31 +103,6 @@ void main() {
     expect(find.text('مكانين · تنبيهات الشارع شغالة'), findsOneWidget);
     expect(find.text('بنادول'), findsOneWidget);
     expect(find.byTooltip('إلغاء التذكير'), findsNWidgets(2));
-  });
-
-  testWidgets('the add button steps aside while the page is read down', (
-    tester,
-  ) async {
-    tester.view
-      ..physicalSize = const Size(393, 700)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_app(status: StreetAlertsStatus.off));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    double shown() => tester
-        .widget<AnimatedOpacity>(
-          find.ancestor(
-            of: find.text('تذكير بمكان'),
-            matching: find.byType(AnimatedOpacity),
-          ),
-        )
-        .opacity;
-    expect(shown(), 1);
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(shown(), 0);
   });
 
   testWidgets('screenshot', (tester) async {
