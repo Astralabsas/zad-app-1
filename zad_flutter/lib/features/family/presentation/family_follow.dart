@@ -43,6 +43,14 @@ String _aliasOf(WidgetRef ref, String userId) {
   return 'حد من العيلة';
 }
 
+String _scopeLabel(BuildContext context, FamilyShareScope s) =>
+    s == FamilyShareScope.pantry ? context.l10n.familySharePantry : s.label;
+
+String _askText(BuildContext context, FamilyShareScope s, String asker) =>
+    s == FamilyShareScope.pantry
+    ? context.l10n.familyShareAskPantry(asker)
+    : shareAskText(s, asker);
+
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.maybeOf(context)
         ?.showSnackBar(SnackBar(content: Text(text)));
@@ -218,7 +226,7 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          shareAskText(s.scope, _aliasOf(ref, s.viewerId)),
+                          _askText(context, s.scope, _aliasOf(ref, s.viewerId)),
                           style: ZadType.bodyMedium,
                         ),
                       ),
@@ -241,7 +249,8 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                                   context,
                                   ref,
                                   (r) => r.answer(s.id, accept: true),
-                                  'وافقت — يقدر يتابع ${s.scope.label}.',
+                                  'وافقت — يقدر يتابع '
+                                  '${_scopeLabel(context, s.scope)}.',
                                 ),
                         ),
                         style: FilledButton.styleFrom(
@@ -270,7 +279,8 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        '${_aliasOf(ref, s.viewerId)} — ${s.scope.label}',
+                        '${_aliasOf(ref, s.viewerId)} — '
+                        '${_scopeLabel(context, s.scope)}',
                         style: ZadType.bodyMedium,
                       ),
                     ),
@@ -326,6 +336,11 @@ class MemberFollowSection extends ConsumerWidget {
       ? FamilyShareStatus.granted
       : view.statusOf(s);
 
+  List<FamilyShareScope> _scopes(FollowedMember view) => <FamilyShareScope>[
+    for (final s in view.followableIn(kidsGeofencing: kidsGeofencing))
+      if (s != FamilyShareScope.pantry || !followsAutomatically) s,
+  ];
+
   /// The member.
   final String ownerId;
 
@@ -341,7 +356,7 @@ class MemberFollowSection extends ConsumerWidget {
     FollowedMember view,
   ) async {
     final askable = <FamilyShareScope>{
-      for (final s in view.followableIn(kidsGeofencing: kidsGeofencing))
+      for (final s in _scopes(view))
         if (!_auto(s))
           if (view.statusOf(s) case final st when st == null || st.canAskAgain)
             s,
@@ -400,12 +415,11 @@ class MemberFollowSection extends ConsumerWidget {
             spacing: ZadSpacing.sm,
             runSpacing: ZadSpacing.xs,
             children: <Widget>[
-              for (final scope in view.followableIn(
-                kidsGeofencing: kidsGeofencing,
-              ))
+              for (final scope in _scopes(view))
                 Chip(
                   label: Text(
-                    '${scope.label}: ${switch (_status(view, scope)) {
+                    '${_scopeLabel(context, scope)}: '
+                    '${switch (_status(view, scope)) {
                       null => 'مش متطلبة',
                       FamilyShareStatus.pending => 'مستني موافقته',
                       FamilyShareStatus.granted => 'وافق',
@@ -417,13 +431,11 @@ class MemberFollowSection extends ConsumerWidget {
                 ),
             ],
           ),
-          if (view
-              .followableIn(kidsGeofencing: kidsGeofencing)
-              .any(
-                (s) =>
-                    !_auto(s) &&
-                    (view.statusOf(s) == null || view.statusOf(s)!.canAskAgain),
-              ))
+          if (_scopes(view).any(
+            (s) =>
+                !_auto(s) &&
+                (view.statusOf(s) == null || view.statusOf(s)!.canAskAgain),
+          ))
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
@@ -484,7 +496,7 @@ class _AskSheetState extends State<_AskSheet> {
               onChanged: (v) => setState(
                 () => (v ?? false) ? _chosen.add(s) : _chosen.remove(s),
               ),
-              title: Text(s.label),
+              title: Text(_scopeLabel(context, s)),
               contentPadding: EdgeInsets.zero,
             ),
           const SizedBox(height: ZadSpacing.md),
@@ -665,7 +677,9 @@ String familyReportLine(FollowedMember? view, String currency) {
   if (parts.isEmpty) return 'لسه ماوافقش على أي متابعة';
   final missing = <String>[
     for (final s in view.followable)
-      if (view.statusOf(s) != FamilyShareStatus.granted) s.label,
+      if (s != FamilyShareScope.pantry &&
+          view.statusOf(s) != FamilyShareStatus.granted)
+        s.label,
   ];
   return [
     ...parts,

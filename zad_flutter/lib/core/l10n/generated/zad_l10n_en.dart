@@ -9929,8 +9929,20 @@ class ZadL10nEn extends ZadL10n {
   String get settingsSeasonTitle => 'Seasonal look';
 
   @override
+  String get eidDateApprox =>
+      'The Eid date is approximate, subject to the official moon sighting.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (approx., pending moon sighting)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'Occasions of the country you are in';
+
+  @override
   String get settingsSeasonBody =>
-      'From Dec 25 to Jan 7 the app dresses in Christmas and New Year colours by itself. Turn it off if you prefer.';
+      'Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.';
 
   @override
   String get settingsSeasonChristmas => 'Christmas';
@@ -10508,6 +10520,79 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get guardReason_km_invalid =>
       'Odometer or distance must be a whole number of km';
+
+  @override
+  String get pantryMergeAction => 'Same as another item? Merge';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return 'Which item is “$item” the same as?';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'Which name should stay?';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '“$a” and “$b” become one item in the pantry and shopping list, and their quantities add up. Merging cannot be undone.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'Merged into “$item”';
+  }
+
+  @override
+  String get pantryMergeFailed =>
+      'Nothing was merged. Check your connection and try again.';
+
+  @override
+  String get notifShareTitle =>
+      'Sharing what was learned from your notifications';
+
+  @override
+  String get notifShareNote =>
+      'Titles, dates and offers only: no notification text, amounts or codes. Without your yes nobody sees anything.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'Let $name see them?';
+  }
+
+  @override
+  String get notifShareYes => 'Allow';
+
+  @override
+  String get notifShareNo => 'No';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name can see them';
+  }
+
+  @override
+  String get notifShareStop => 'Stop';
+
+  @override
+  String get notifShareSaved => 'Your choice is saved.';
+
+  @override
+  String get notifShareFailed => 'Not saved. Try again.';
+
+  @override
+  String get notifShareItemsTitle =>
+      'From their notifications (shared with you)';
+
+  @override
+  String get notifShareSomeone => 'A family member';
+
+  @override
+  String get familySharePantry => 'Pantry';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name wants to see whether things are in your pantry and be alerted when something runs low';
+  }
 
   @override
   String weekdayShort(String day) {

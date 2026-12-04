@@ -170,7 +170,7 @@ class SettingsScreen extends ConsumerWidget {
                       if (ref.watch(
                         seasonPrefsProvider.select((p) => p.enabled),
                       ))
-                        for (final s in ZadSeason.values)
+                        for (final s in ZadSeason.yearEnd)
                           CheckboxListTile(
                             key: ValueKey<String>('season-${s.name}'),
                             title: Text(
@@ -187,6 +187,21 @@ class SettingsScreen extends ConsumerWidget {
                                 .read(seasonPrefsProvider.notifier)
                                 .setChosen(s, on: on ?? false),
                           ),
+                      if (ref.watch(
+                        seasonPrefsProvider.select((p) => p.enabled),
+                      ))
+                        CheckboxListTile(
+                          key: const ValueKey<String>('season-country'),
+                          title: Text(l.settingsSeasonCountry),
+                          value: ref.watch(
+                            seasonPrefsProvider.select(
+                              (p) => p.countryOccasions,
+                            ),
+                          ),
+                          onChanged: (on) => ref
+                              .read(seasonPrefsProvider.notifier)
+                              .setCountryOccasions(on: on ?? false),
+                        ),
                       SwitchListTile(
                         key: const ValueKey<String>('food-pattern'),
                         secondary: _tile(ZadIconArt.pot, color),

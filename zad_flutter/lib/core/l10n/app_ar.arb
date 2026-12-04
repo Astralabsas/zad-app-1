@@ -8487,7 +8487,11 @@
   "medTaskStripEmpty": "مفيش دوا محتاج توريد دلوقتي.",
   "medTaskUseCard": "سجّل التوريد من كارت الدوا عشان الكمية تتضاف للمخزن.",
   "settingsSeasonTitle": "شكل المواسم",
-  "settingsSeasonBody": "من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.",
+  "eidDateApprox": "تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.",
+  "widgetSeasonApprox": "{line} (تقريباً، حسب رؤية الهلال)",
+  "@widgetSeasonApprox": {"placeholders": {"line": {"type": "String"}}},
+  "settingsSeasonCountry": "مناسبات البلد اللي إنت فيها",
+  "settingsSeasonBody": "ألوان هادية من نفسها: من ٢٥ ديسمبر لـ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي إنت فيها. اقفله لو مش عايزه.",
   "settingsSeasonChristmas": "الكريسماس",
   "settingsSeasonNewYear": "رأس السنة",
   "purchaseRatingTitle": "كانت إزاي «{item}»؟",
@@ -8873,14 +8877,93 @@
   "@guardReason_km_invalid": {
     "description": "Car maintenance."
   },
+  "pantryMergeAction": "ده نفس صنف تاني؟ ادمجهم",
+  "pantryMergeTitle": "«{item}» هو نفس إيه؟",
+  "@pantryMergeTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeKeepTitle": "تسمّيهم إيه؟",
+  "pantryMergeKeepBody": "«{a}» و«{b}» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.",
+  "@pantryMergeKeepBody": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeDone": "اتدمجوا في «{item}»",
+  "@pantryMergeDone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "pantryMergeFailed": "الدمج مااتعملش. اتأكد من النت وجرّب تاني.",
+  "notifShareTitle": "مشاركة اللي اتعلّمته من إشعاراتك",
+  "notifShareNote": "العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.",
+  "notifShareAsk": "تسمح لـ{name} يشوفها؟",
+  "@notifShareAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareYes": "اسمح",
+  "notifShareNo": "لأ",
+  "notifShareAllowed": "{name} بيشوفها",
+  "@notifShareAllowed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifShareStop": "إلغاء",
+  "notifShareSaved": "اتحفظ اختيارك.",
+  "notifShareFailed": "ماتحفظش. جرّب تاني.",
+  "notifShareItemsTitle": "من إشعاراته (شاركها معاك)",
+  "notifShareSomeone": "حد من العيلة",
+  "familySharePantry": "المخزون",
+  "familyShareAskPantry": "{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص",
+  "@familyShareAskPantry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "weekdayShort": "{day, select, d1{اتنين} d2{تلات} d3{أربع} d4{خميس} d5{جمعة} d6{سبت} d7{حد} other{}}",
-  "@weekdayShort": {"description": "A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.", "placeholders": {"day": {"type": "String"}}},
+  "@weekdayShort": {
+    "description": "A weekday's short name under a chart bar; d1 (Monday) .. d7 (Sunday), DateTime.weekday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "schoolLoadFailed": "ماقدرتش أحمّل جدول المدرسة",
-  "@schoolLoadFailed": {"description": "School timetable card: the week could not be read (not a save failure)."},
+  "@schoolLoadFailed": {
+    "description": "School timetable card: the week could not be read (not a save failure)."
+  },
   "commonRetry": "جرّب تاني",
-  "@commonRetry": {"description": "Button: read again after a failed load."},
+  "@commonRetry": {
+    "description": "Button: read again after a failed load."
+  },
   "loadFailedTitle": "ماقدرتش أحمّل",
-  "@loadFailedTitle": {"description": "A screen whose read failed or timed out."},
+  "@loadFailedTitle": {
+    "description": "A screen whose read failed or timed out."
+  },
   "loadFailedBody": "اتأكد من النت وجرّب تاني.",
-  "@loadFailedBody": {"description": "Under loadFailedTitle."}
+  "@loadFailedBody": {
+    "description": "Under loadFailedTitle."
+  }
 }

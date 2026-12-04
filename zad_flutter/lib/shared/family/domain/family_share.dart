@@ -23,7 +23,12 @@ enum FamilyShareScope {
   /// Coming to and leaving the zones a parent sets (school, club) — for a
   /// child only. Google Play forbids following an adult's location, a
   /// spouse's included, even with their yes (migration 20261003110000).
-  location('location', 'الأماكن (المدرسة…)');
+  location('location', 'الأماكن (المدرسة…)'),
+
+  /// Whether something is in their pantry, and an alert when it runs low
+  /// (`partnerPantryAlert`, migration 20261130110000). Between adults. The
+  /// screen words it from the ARB, so [label] is only the wire name.
+  pantry('pantry', 'pantry');
 
   new(this.wire, this.label);
 
@@ -361,8 +366,12 @@ class FollowedMember {
   List<FamilyShareScope> followableIn({required bool kidsGeofencing}) =>
       <FamilyShareScope>[
         for (final s in FamilyShareScope.values)
-          if (s != FamilyShareScope.location ||
-              (canFollowLocation && kidsGeofencing))
+          if (switch (s) {
+            FamilyShareScope.location => canFollowLocation && kidsGeofencing,
+            // [canFollowLocation] is the server's «this is a child».
+            FamilyShareScope.pantry => !canFollowLocation,
+            _ => true,
+          })
             s,
       ];
 

@@ -150,6 +150,14 @@ class _OccasionCardSlotState extends ConsumerState<OccasionCardSlot> {
               o.question,
               style: ZadType.bodyMedium.copyWith(color: ZadColors.ink),
             ),
+            if (o.kind == OccasionKind.eidFitr ||
+                o.kind == OccasionKind.eidAdha) ...<Widget>[
+              const SizedBox(height: ZadSpacing.xs),
+              Text(
+                context.l10n.eidDateApprox,
+                style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+              ),
+            ],
             const SizedBox(height: ZadSpacing.lg),
             Row(
               children: <Widget>[

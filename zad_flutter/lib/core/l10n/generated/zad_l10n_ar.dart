@@ -9772,8 +9772,20 @@ class ZadL10nAr extends ZadL10n {
   String get settingsSeasonTitle => 'شكل المواسم';
 
   @override
+  String get eidDateApprox =>
+      'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (تقريباً، حسب رؤية الهلال)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'مناسبات البلد اللي إنت فيها';
+
+  @override
   String get settingsSeasonBody =>
-      'من ٢٥ ديسمبر لـ٧ يناير التطبيق بيلبس ألوان الكريسماس ورأس السنة لوحده. اقفله لو مش عايزه.';
+      'ألوان هادية من نفسها: من ٢٥ ديسمبر لـ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي إنت فيها. اقفله لو مش عايزه.';
 
   @override
   String get settingsSeasonChristmas => 'الكريسماس';
@@ -10340,6 +10352,76 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get guardReason_km_invalid =>
       'العداد أو المسافة لازم رقم كيلومترات صحيح';
+
+  @override
+  String get pantryMergeAction => 'ده نفس صنف تاني؟ ادمجهم';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return '«$item» هو نفس إيه؟';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'تسمّيهم إيه؟';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '«$a» و«$b» هيبقوا صنف واحد في المخزن وقايمة الشرا، والكميات هتتجمع. مفيش رجوع بعد الدمج.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'اتدمجوا في «$item»';
+  }
+
+  @override
+  String get pantryMergeFailed => 'الدمج مااتعملش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get notifShareTitle => 'مشاركة اللي اتعلّمته من إشعاراتك';
+
+  @override
+  String get notifShareNote =>
+      'العناوين والمواعيد والعروض بس: من غير نص الإشعار ولا مبالغ ولا أكواد. من غير موافقتك محدش بيشوف حاجة.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'تسمح لـ$name يشوفها؟';
+  }
+
+  @override
+  String get notifShareYes => 'اسمح';
+
+  @override
+  String get notifShareNo => 'لأ';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name بيشوفها';
+  }
+
+  @override
+  String get notifShareStop => 'إلغاء';
+
+  @override
+  String get notifShareSaved => 'اتحفظ اختيارك.';
+
+  @override
+  String get notifShareFailed => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get notifShareItemsTitle => 'من إشعاراته (شاركها معاك)';
+
+  @override
+  String get notifShareSomeone => 'حد من العيلة';
+
+  @override
+  String get familySharePantry => 'المخزون';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص';
+  }
 
   @override
   String weekdayShort(String day) {
@@ -14731,8 +14813,20 @@ class ZadL10nArSa extends ZadL10nAr {
       'سجّل التوريد من كارت الدواء عشان تنضاف الكمية للمخزون.';
 
   @override
+  String get eidDateApprox =>
+      'تاريخ العيد تقريبي، ويتأكد برؤية الهلال الرسمية.';
+
+  @override
+  String widgetSeasonApprox(String line) {
+    return '$line (تقريباً، حسب رؤية الهلال)';
+  }
+
+  @override
+  String get settingsSeasonCountry => 'مناسبات البلد اللي أنت فيه';
+
+  @override
   String get settingsSeasonBody =>
-      'من ٢٥ ديسمبر إلى ٧ يناير يلبس التطبيق ألوان الكريسماس ورأس السنة من نفسه. اقفله لو ما تبيه.';
+      'ألوان هادية من نفسها: من ٢٥ ديسمبر إلى ٧ يناير للكريسماس ورأس السنة، وفي أيام مناسبات البلد اللي أنت فيه. اقفله لو ما تبيه.';
 
   @override
   String purchaseRatingTitle(String item) {
@@ -15135,6 +15229,76 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get guardReason_km_invalid =>
       'العداد أو المسافة لازم رقم كيلومترات صحيح';
+
+  @override
+  String get pantryMergeAction => 'هذا نفس صنف ثاني؟ ادمجهم';
+
+  @override
+  String pantryMergeTitle(String item) {
+    return '«$item» هو نفس إيش؟';
+  }
+
+  @override
+  String get pantryMergeKeepTitle => 'وش تسمّيهم؟';
+
+  @override
+  String pantryMergeKeepBody(String a, String b) {
+    return '«$a» و«$b» بيصيرون صنف واحد في المخزون وقائمة المشتريات، والكميات تنجمع. ما فيه تراجع بعد الدمج.';
+  }
+
+  @override
+  String pantryMergeDone(String item) {
+    return 'اندمجوا في «$item»';
+  }
+
+  @override
+  String get pantryMergeFailed => 'ما تم الدمج. تأكد من النت وحاول مرة ثانية.';
+
+  @override
+  String get notifShareTitle => 'مشاركة اللي تعلّمته من إشعاراتك';
+
+  @override
+  String get notifShareNote =>
+      'العناوين والمواعيد والعروض بس: بدون نص الإشعار ولا مبالغ ولا أكواد. بدون موافقتك ما أحد يشوف شي.';
+
+  @override
+  String notifShareAsk(String name) {
+    return 'تسمح لـ$name يشوفها؟';
+  }
+
+  @override
+  String get notifShareYes => 'اسمح';
+
+  @override
+  String get notifShareNo => 'لا';
+
+  @override
+  String notifShareAllowed(String name) {
+    return '$name يشوفها';
+  }
+
+  @override
+  String get notifShareStop => 'إلغاء';
+
+  @override
+  String get notifShareSaved => 'انحفظ اختيارك.';
+
+  @override
+  String get notifShareFailed => 'ما انحفظ. حاول مرة ثانية.';
+
+  @override
+  String get notifShareItemsTitle => 'من إشعاراته (شاركها معك)';
+
+  @override
+  String get notifShareSomeone => 'أحد من العائلة';
+
+  @override
+  String get familySharePantry => 'المخزون';
+
+  @override
+  String familyShareAskPantry(String name) {
+    return '$name يبي يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه إذا نقص شي';
+  }
 
   @override
   String weekdayShort(String day) {

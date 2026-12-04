@@ -61,6 +61,26 @@ final Provider<ProductNamesRepository> productNamesRepositoryProvider =
       );
     });
 
+/// «دول نفس الحاجة، سمّيها [keep]» from a button (`zad_product_merge`,
+/// 20261011210000): pantry rows, list lines and learned rates of both names
+/// become [keep], for the whole home. There is no way back.
+typedef ProductMerge = Future<void> Function(String keep, String other);
+
+/// The merge, over Supabase; throws when the server did not say yes.
+final Provider<ProductMerge> productMergeProvider = Provider<ProductMerge>(
+  (ref) => (keep, other) async {
+    final answer = await ref
+        .read(supabaseClientProvider)
+        .rpc<Object?>(
+          'zad_product_merge',
+          params: <String, dynamic>{'p_keep': keep, 'p_other': other},
+        );
+    if (answer is! Map || answer['ok'] != true) {
+      throw StateError('merge refused: $answer');
+    }
+  },
+);
+
 /// The home's chosen names now, or none when the store is not there (a test
 /// without it, or signed out): matching then works on names as typed.
 ProductNames householdProductNames(Ref ref) {

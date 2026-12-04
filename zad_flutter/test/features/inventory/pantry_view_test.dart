@@ -15,6 +15,7 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart'
     as pantry;
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/household_members.dart';
+import 'package:zad/shared/inventory/data/product_names_repository.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart';
 import 'package:zad/shared/inventory/domain/pantry_categories.dart';
@@ -151,11 +152,13 @@ void main() {
       QuietShopping? shopping,
       List<HouseholdSection>? opened,
       bool ads = false,
+      ProductMerge? merge,
     }) => tester.pumpWidget(
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
           adsAllowedProvider.overrideWithValue(ads),
+          if (merge != null) productMergeProvider.overrideWithValue(merge),
           nowProvider.overrideWithValue(() => _now),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           pantry.pantryControllerProvider.overrideWith(
@@ -260,6 +263,31 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(shopping.added, <String>['لبن']);
       expect(opened, <HouseholdSection>[HouseholdSection.shopping]);
+    });
+
+    testWidgets('«ادمجهم» merges two names and keeps the chosen one', (
+      tester,
+    ) async {
+      final merges = <String>[];
+      await pump(
+        tester,
+        merge: (keep, other) async => merges.add('$keep<$other'),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-card-1')));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.byKey(const ValueKey<String>('pantry-edit-merge')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-with-أرز')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('مفيش رجوع'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('pantry-merge-keep-أرز')),
+      );
+      await tester.pumpAndSettle();
+      expect(merges, <String>['أرز<لبن']);
+      expect(find.text('اتدمجوا في «أرز»'), findsOneWidget);
     });
 
     testWidgets('a tap on the card opens «تعديل الصنف» on that row', (

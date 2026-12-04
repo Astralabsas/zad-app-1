@@ -27,6 +27,7 @@ import 'package:zad/features/family/presentation/family_roster_widgets.dart';
 import 'package:zad/features/family/presentation/family_tabs.dart'
     show SpendLimitBar, familyTreeArt;
 import 'package:zad/features/family/presentation/member_responsibility.dart';
+import 'package:zad/features/family/presentation/notification_sharing.dart';
 import 'package:zad/features/family/presentation/school_timetable_editor.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
@@ -464,6 +465,8 @@ class _About extends ConsumerWidget {
                   viewerIsAdmin && member.role == FamilyRole.child,
             ),
           ),
+        if (viewerIsAdult && !isMe)
+          SharedNotificationItemsSection(ownerId: member.userId, builder: card),
         if (viewerIsAdult)
           card(
             MemberResponsibilitySection(

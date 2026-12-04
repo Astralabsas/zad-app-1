@@ -124,6 +124,15 @@ void main() {
       expect(chat.sent, isEmpty);
     });
 
+    testWidgets('an Eid says its date is approximate; New Year does not', (
+      tester,
+    ) async {
+      await pump(tester, occasionOn(DateTime(2027, 3, 9)));
+      expect(find.textContaining('رؤية الهلال'), findsOneWidget);
+      await pump(tester, occasionOn(DateTime(2027)));
+      expect(find.textContaining('رؤية الهلال'), findsNothing);
+    });
+
     testWidgets('no occasion, no card', (tester) async {
       await pump(tester, null);
       expect(find.byType(FilledButton), findsNothing);

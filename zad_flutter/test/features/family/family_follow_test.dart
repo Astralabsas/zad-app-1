@@ -332,9 +332,38 @@ void main() {
       findsOneWidget,
     );
     expect(find.widgetWithText(CheckboxListTile, 'المصروف'), findsNothing);
+    expect(find.widgetWithText(CheckboxListTile, 'المخزون'), findsOneWidget);
     await tester.tap(find.text('ابعت الطلب'));
     await tester.pumpAndSettle();
-    expect(remote.calls, <String>['request son tasks']);
+    expect(remote.calls, <String>['request son tasks,pantry']);
+  });
+
+  testWidgets('a pantry follow request is shown and answered', (tester) async {
+    final remote = _Remote(
+      rows: const <FamilyShare>[
+        FamilyShare(
+          id: 'p1',
+          ownerId: 'me',
+          viewerId: 'dad',
+          scope: FamilyShareScope.pantry,
+          status: FamilyShareStatus.pending,
+        ),
+      ],
+    );
+    await pump(tester, remote, const FamilyFollowRequestsCard());
+    await tester.pump();
+
+    expect(find.textContaining('تنبيه لما حاجة تنقص'), findsOneWidget);
+    await tester.tap(find.text('وافق'));
+    await tester.pump();
+    expect(remote.calls, <String>['answer p1 true']);
+  });
+
+  test('a child has no pantry to follow', () {
+    expect(
+      FollowedMember.fromJson(_childView).followableIn(kidsGeofencing: true),
+      isNot(contains(FamilyShareScope.pantry)),
+    );
   });
 
   test('«تقرير العيلة»: one line per member, granted data only', () {
