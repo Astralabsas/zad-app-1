@@ -216,7 +216,7 @@ related:
 | 🔧 | 34 | كتالوج شي إن بصور ولينكات | المالك: يتعمل مع 49 في دفعة واحدة. مستني لينكاته (لينك، اسم، سعر، صورة، بلد) |
 | ✅ | 35 | إلغاء توكن GitHub اللي اتلزق في الشات، ومفتاح حساب خدمة Play بعد ما خلص دوره | المالك أكد إنهم اتحلوا (٤/١٢). مااتأكدش من هنا |
 | ✅ | 36 | تأكيد سر `ZAD_PHARMACY_SHORTAGE_CRON_SECRET` | اتأكد ٤/١٢ من لوجات الإنتاج: `zad-pharmacy-shortage` رد 200 في ٣/١٢ ١٦:٠٠ |
-| ⛔ | 37 | `ZAD_WEATHER_ALERTS=1` و`app-ads.txt` | `app-ads.txt` شغال واتعتمد في AdMob (المالك أكد ٤/١٢). فاضل `ZAD_WEATHER_ALERTS=1` من لوحة Supabase بإيد المالك |
+| ✅ | 37 | `ZAD_WEATHER_ALERTS=1` و`app-ads.txt` | المالك أكد (٤/١٢) إن `ZAD_WEATHER_ALERTS=1` في أسرار Supabase، و`app-ads.txt` شغال. القيمة مااتشافتش من هنا |
 
 ## تحديث ٢٠٢٦-١٢-٠٣ (بعد مراجعة الـ١٣٤ لقطة وشكاوى المالك)
 
@@ -420,5 +420,5 @@ PRs مفتوحة ومستنية المالك: #937 ← #936 (build 18)، #938 (�
 ## قرار الفلاجات (بند ٤٤، ٢٠٢٦-١٢-٠٤، تفويض هندسي من المالك)
 
 - تفضل **مقفولة** لحد ما تتقاس على داتا حقيقية: `ZAD_FACT_INFERENCE`، `ZAD_FAMILY_DIGEST`، `ZAD_MEMBER_GOALS`، `ZAD_BANDIT_TONE`، `ZAD_HYBRID_MEMORY`، `ZAD_LAYERED_SOLVE`، `ZAD_RECURRING_BILLS`، `ZAD_SEASONAL_BILLS`، `ZAD_CALIBRATED_TSB`، `ZAD_NATIVE_ALARM`، `ZAD_ONDEMAND_PROMPT`.
-- `ZAD_WEATHER_ALERTS=1`: المالك وافق، ولسه بإيده من لوحة Supabase (بند ٣٧).
+- `ZAD_WEATHER_ALERTS=1`: المالك أكد إنه متحط (٤/١٢).
 - مفيش مسح كود قبل الإطلاق. قيم الأسرار على الإنتاج مااتشافتش، فلو فلاج منهم متحط هناك فهو اللي بيغلب.
