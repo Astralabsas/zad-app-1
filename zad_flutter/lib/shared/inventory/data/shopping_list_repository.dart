@@ -108,6 +108,24 @@ class ShoppingListRepository {
       '$_boughtPrefix${needKey(lines.first.itemName)}',
       at.toUtc().toIso8601String(),
     );
+    // Told to the server too: the receipt that follows closes the line
+    // without stocking it again (`stocked_at`, 20261208000200).
+    await _stamp(lines.first.id, at);
+  }
+
+  /// Sends [lineId] with when its tick moved the pantry, or that it no longer
+  /// does. On one line of a need: one purchase, one stock entry.
+  Future<void> _stamp(String lineId, DateTime? at) async {
+    final line = _read(_cache.get(lineId) ?? '');
+    if (line == null) return;
+    await _outbox().enqueue(
+      id: 'shopping:$lineId',
+      kind: OutboxKind.upsertShoppingItem,
+      payload: <String, dynamic>{
+        ...line.toUpsertJson(),
+        'stocked_at': at?.toUtc().toIso8601String(),
+      },
+    );
   }
 
   /// Whether ticking [lineId] already moved the pantry.
@@ -123,6 +141,7 @@ class ShoppingListRepository {
       for (final id in tick['lines'] as List<dynamic>) '$_tickPrefix$id',
       '$_boughtPrefix${tick['need']}',
     ]);
+    await _stamp((tick['lines'] as List<dynamic>).first as String, null);
     return (rowId: tick['row'] as String, quantity: tick['qty'] as int);
   }
 

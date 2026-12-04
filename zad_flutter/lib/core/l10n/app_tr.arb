@@ -793,8 +793,8 @@
   "scanBankOther": "Başka bir şey (ikisini de kaydet)",
   "scanBankCashHint": "O banka kaydı nakit çekim sayılır ve bu fiş nakdinden düşülür.",
   "scanDeductQuestion": "{amount} bakiyeden düşülüp fiş kaydedilsin mi, yoksa hiçbir şey düşülmeden yalnızca ürünler kilere/kayda mı eklensin?",
-  "scanDeductYes": "Düş ve kaydet",
-  "scanDeductLinesOnly": "Yalnızca ürünleri kaydet",
+  "scanDeductYes": "Stok + gider",
+  "scanDeductLinesOnly": "Yalnızca stok",
   "dealsTabNearby": "Yakındaki dükkanlar",
   "dealsFailedTitle": "Fırsatlar yüklenemedi",
   "dealsFailedBody": "Bağlantını kontrol et ve tekrar denemek için aşağı çek.",
@@ -2988,5 +2988,9 @@
   "custodyDelegateNotYours": "Yalnızca şu an sorumlu olan ev devredebilir.",
   "introCarQuestion": "Arabanız var mı?",
   "introCarYes": "Evet",
-  "introCarNo": "Hayır"
+  "introCarNo": "Hayır",
+  "scanBankDayQuestion": "{day} tarihinde {merchant} için {amount}: bu fiş o banka çekimi mi?",
+  "scanStockOnlySame": "Yalnızca stok (aynı ödeme)",
+  "scanStockAndExpense": "Stok + gider",
+  "cashLeftRecorded": "Kaydedildi, {amount} nakit kaldı"
 }

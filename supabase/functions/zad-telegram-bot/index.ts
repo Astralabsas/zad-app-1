@@ -57,6 +57,7 @@ import { marketFor } from "../_shared/amazonMarket.ts";
 import { checkInBasis, checkInPriority, checkInScore, openedLeftDays } from "../_shared/consumptionRate.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
 import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
+import { cashLeftNote } from "../zad-brain/cashLeft.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
 import { AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
@@ -2488,8 +2489,9 @@ async function recordPendingPurchase(
   const { data: u } = await sb.from("zad_users").select("currency").eq("id", userId).maybeSingle();
   const cur = (u as { currency?: string } | null)?.currency ?? "غير معروف";
   const merged = result.status === "merged" ? " (على نفس عملية البنك)" : "";
+  const left = row.wallet === "cash" && !merged ? await cashLeftNote(sb, userId) : "";
   await ctx.reply(
-    `اتسجل: ${isolate(sanitizeName(row.title))} — ${isolate(money(Number(row.amount), cur))}${merged}` +
+    `اتسجل: ${isolate(sanitizeName(row.title))} — ${isolate(money(Number(row.amount), cur))}${merged}${left}` +
       (done ? `\n${done}` : ""),
   );
 }

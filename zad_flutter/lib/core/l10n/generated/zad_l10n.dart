@@ -4861,13 +4861,13 @@ abstract class ZadL10n {
   /// No description provided for @scanDeductYes.
   ///
   /// In ar, this message translates to:
-  /// **'اخصم وسجّل'**
+  /// **'المخزن + مصروف'**
   String get scanDeductYes;
 
   /// No description provided for @scanDeductLinesOnly.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل البنود بس'**
+  /// **'المخزن بس'**
   String get scanDeductLinesOnly;
 
   /// No description provided for @dealsTabNearby.
@@ -18043,6 +18043,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لأ'**
   String get introCarNo;
+
+  /// No description provided for @scanBankDayQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} من {merchant} يوم {day}: الفاتورة دي هي خصم البنك ده؟'**
+  String scanBankDayQuestion(String amount, String merchant, String day);
+
+  /// No description provided for @scanStockOnlySame.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن بس (نفس الدفعة)'**
+  String get scanStockOnlySame;
+
+  /// No description provided for @scanStockAndExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن + مصروف'**
+  String get scanStockAndExpense;
+
+  /// No description provided for @cashLeftRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل، فاضل معاك {amount} كاش'**
+  String cashLeftRecorded(String amount);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

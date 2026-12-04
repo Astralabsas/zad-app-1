@@ -2776,10 +2776,10 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get scanDeductYes => 'Düş ve kaydet';
+  String get scanDeductYes => 'Stok + gider';
 
   @override
-  String get scanDeductLinesOnly => 'Yalnızca ürünleri kaydet';
+  String get scanDeductLinesOnly => 'Yalnızca stok';
 
   @override
   String get dealsTabNearby => 'Yakındaki dükkanlar';
@@ -11029,4 +11029,20 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get introCarNo => 'Hayır';
+
+  @override
+  String scanBankDayQuestion(String amount, String merchant, String day) {
+    return '$day tarihinde $merchant için $amount: bu fiş o banka çekimi mi?';
+  }
+
+  @override
+  String get scanStockOnlySame => 'Yalnızca stok (aynı ödeme)';
+
+  @override
+  String get scanStockAndExpense => 'Stok + gider';
+
+  @override
+  String cashLeftRecorded(String amount) {
+    return 'Kaydedildi, $amount nakit kaldı';
+  }
 }

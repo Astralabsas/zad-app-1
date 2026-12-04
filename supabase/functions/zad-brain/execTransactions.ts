@@ -10,6 +10,7 @@ import { txnSourceType } from "./provenance.ts";
 import { recordAction } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { bankTwinMergedReply } from "./bankTwin.ts";
+import { cashLeftNote } from "./cashLeft.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execTransactions(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
@@ -140,7 +141,7 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
           tool: name, input, table: "zad_transactions", targetId: reply.transactionId!,
           previous: null, next: { id: reply.transactionId, amount, title, purchase: bought },
         });
-        return reply.text;
+        return input.wallet === "cash" ? reply.text + await cashLeftNote(sb, userId) : reply.text;
       }
 
       // من الباب (م٢.٥). الباب بيكتب العمودين is_expense وtxn_kind مع بعض دايماً (الكلاينت بيقرا الأول والسيرفر
@@ -168,7 +169,8 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         previous: null, next: logged.payload.after ?? { id: logged.rowId },
       });
       return `اتسجلت المعاملة: ${input.title} — ${input.amount}` +
-        (occurredAt ? ` بتاريخ ${String(input.occurred_on)} (اتحسبت في شهرها، مش الشهر ده)` : "");
+        (occurredAt ? ` بتاريخ ${String(input.occurred_on)} (اتحسبت في شهرها، مش الشهر ده)` : "") +
+        (isExpense && input.wallet === "cash" ? await cashLeftNote(sb, userId) : "");
     }
     case "update_transaction": {
       const { data: before } = await sb.from("zad_transactions")
@@ -229,7 +231,9 @@ export async function execTransactions(name: string, sb: SupabaseClient, userId:
         tool: name, input, table: "zad_transactions", targetId: w.rowId,
         previous: null, next: { id: w.rowId, amount, title },
       });
-      return withdraw ? `اتسجّل سحب كاش ${amount} (تحويل من البنك للكاش)` : `اتسجّل مصروف كاش ${amount}: ${title}`;
+      return withdraw
+        ? `اتسجّل سحب كاش ${amount} (تحويل من البنك للكاش)`
+        : `اتسجّل مصروف كاش ${amount}: ${title}` + await cashLeftNote(sb, userId, w.payload.cash_after);
     }
     case "delete_transaction": {
       // الصف كامل: التراجع (zad_agent_undo) بيرجّعه بـjsonb_populate_record، ومن غير user_id كان بيرد

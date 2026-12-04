@@ -28,6 +28,7 @@ import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/transactions/data/cash_left.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/expense_categories.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -101,6 +102,15 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
     setState(() => _sending = true);
     final category = _category ?? 'أخرى'; // l10n: data
     try {
+      // Read before the row is written, so it is counted once.
+      final cashLeft = widget.wallet == Wallet.cash
+          ? await ref.read(cashLeftProvider)(amount)
+          : null;
+      if (!mounted) return;
+      final said = cashLeft == null
+          ? null
+          : context.l10n.cashLeftRecorded(cashFigure(cashLeft));
+      final messenger = ScaffoldMessenger.maybeOf(context);
       await ref
           .read(transactionsRepositoryProvider)
           .record(
@@ -120,6 +130,7 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
       unawaited(HapticFeedback.mediumImpact());
       // The save is a natural break: the pacer decides if an ad may follow.
       final interstitials = ref.read(interstitialsProvider);
+      if (said != null) messenger?.showSnackBar(SnackBar(content: Text(said)));
       if (mounted) Navigator.of(context).pop();
       unawaited(interstitials.atBreak(InterstitialBreak.saved));
     } on Object {

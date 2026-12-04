@@ -2781,10 +2781,10 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get scanDeductYes => 'Deduct and record';
+  String get scanDeductYes => 'Stock + expense';
 
   @override
-  String get scanDeductLinesOnly => 'Record items only';
+  String get scanDeductLinesOnly => 'Stock only';
 
   @override
   String get dealsTabNearby => 'Shops nearby';
@@ -11077,4 +11077,20 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get introCarNo => 'No';
+
+  @override
+  String scanBankDayQuestion(String amount, String merchant, String day) {
+    return '$amount at $merchant on $day: is this receipt that bank charge?';
+  }
+
+  @override
+  String get scanStockOnlySame => 'Stock only (same payment)';
+
+  @override
+  String get scanStockAndExpense => 'Stock + expense';
+
+  @override
+  String cashLeftRecorded(String amount) {
+    return 'Recorded, $amount cash left';
+  }
 }

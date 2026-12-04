@@ -1,6 +1,6 @@
 // receiptBankMatch.ts — صورة فاتورة في تليجرام تتربط بإشعار البنك بتاعها (P2.10b، E22).
 //
-// القرار بقى في السيرفر: الـRPC zad_receipt_bank_candidates_service (نفس قاعدة التطبيق، ±٢٤ ساعة، ±٢٪، تحويل
+// القرار بقى في السيرفر: الـRPC zad_receipt_bank_candidates_service (نفس قاعدة التطبيق، لحد ٣ أيام قبلها، ±٢٪، تحويل
 // وسحب كاش وفاتورة كاش داخلين) بيرجّع المرشحين، والبوت بس بيحوّلهم لسؤال زراير. مفيش قاعدة مطابقة هنا (كانت
 // منسوخة من bank_twin.dart وماكانتش بتشوف التحويل ولا الفاتورة الكاش). الدوال هنا نقية عشان تتختبر من غير بوت.
 
@@ -77,6 +77,8 @@ export function parseSeparateCallback(data: string): string | null {
   return m ? m[1] : null;
 }
 
-export function linkQuestion(match: BankMatch, amountText: string): string {
-  return `لقيت إشعار فيزا بـ ${amountText} من ${match.merchant}. أربط الفاتورة بيه من غير خصم تاني؟`;
+export function linkQuestion(match: BankMatch, amountText: string, now: Date = new Date()): string {
+  // خصم أقدم من يوم (السيرفر بيدوّر لحد ٣ أيام): السؤال بيقول يوم كام.
+  const day = now.getTime() - match.at.getTime() > 86_400_000 ? ` يوم ${match.at.getUTCDate()}/${match.at.getUTCMonth() + 1}` : "";
+  return `لقيت إشعار فيزا${day} بـ ${amountText} من ${match.merchant}. أربط الفاتورة بيه من غير خصم تاني؟`;
 }

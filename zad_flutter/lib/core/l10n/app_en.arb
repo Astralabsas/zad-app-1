@@ -810,8 +810,8 @@
       }
     }
   },
-  "scanDeductYes": "Deduct and record",
-  "scanDeductLinesOnly": "Record items only",
+  "scanDeductYes": "Stock + expense",
+  "scanDeductLinesOnly": "Stock only",
   "dealsTabNearby": "Shops nearby",
   "dealsFailedTitle": "Couldn't load the deals",
   "dealsFailedBody": "Check your connection and pull down to try again.",
@@ -4403,5 +4403,9 @@
   "custodyDelegateNotYours": "Only the home responsible right now can delegate.",
   "introCarQuestion": "Do you have a car?",
   "introCarYes": "Yes",
-  "introCarNo": "No"
+  "introCarNo": "No",
+  "scanBankDayQuestion": "{amount} at {merchant} on {day}: is this receipt that bank charge?",
+  "scanStockOnlySame": "Stock only (same payment)",
+  "scanStockAndExpense": "Stock + expense",
+  "cashLeftRecorded": "Recorded, {amount} cash left"
 }

@@ -99,4 +99,30 @@ begin
   assert private.zad_resolve_transaction_proposal_impl(u, p, 'confirm', 'app') = typed, '15 minutes broke';
 end $$;
 
+\ir ../../migrations/20261208000100_bank_after_receipt_row.sql
+
+do $$
+declare
+  u uuid := '00000000-0000-0000-0000-0000000000d2';
+  bank_at timestamptz := '2026-10-09 10:00+00';
+  receipt uuid;
+  p uuid;
+begin
+  -- The app's receipt carries source_type 'receipt', with or without a shop name.
+  insert into zad_transactions (user_id, amount, title, source_type, created_at)
+    values (u, 61, 'فاتورة', 'receipt', bank_at - interval '14 hours') returning id into receipt;
+  insert into zad_transaction_proposals (user_id, amount, created_at) values (u, 61, bank_at) returning id into p;
+  assert private.zad_resolve_transaction_proposal_impl(u, p, 'confirm', 'app') = receipt, 'an app receipt was not the twin';
+
+  insert into zad_transactions (user_id, amount, title, source_type, created_at)
+    values (u, 62, 'صيدلية', 'pharmacy', bank_at - interval '2 hours') returning id into receipt;
+  insert into zad_transaction_proposals (user_id, amount, created_at) values (u, 62, bank_at) returning id into p;
+  assert private.zad_resolve_transaction_proposal_impl(u, p, 'confirm', 'app') = receipt, 'a pharmacy receipt was not the twin';
+
+  insert into zad_transactions (user_id, amount, title, source_type, wallet, created_at)
+    values (u, 63, 'بقالة', 'receipt', 'cash', bank_at - interval '1 hour');
+  insert into zad_transaction_proposals (user_id, amount, created_at) values (u, 63, bank_at) returning id into p;
+  assert private.zad_resolve_transaction_proposal_impl(u, p, 'confirm', 'app') is null, 'a cash receipt matched';
+end $$;
+
 select 'receipt_then_bank_test: all passed' as result;

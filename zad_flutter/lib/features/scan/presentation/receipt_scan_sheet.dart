@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `hide TextDirection`: intl exports one of its own, and the amount field
 // needs dart:ui's — digits read left to right inside a right-to-left sheet.
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -45,7 +46,19 @@ import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
+import 'package:zad/shared/transactions/data/cash_left.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+
+/// The one question about the bank's record; it names the day when the charge
+/// was not today's.
+String bankQuestion(ZadL10n l, BankCandidate bank, DateTime now) {
+  final at = bank.at.toLocal();
+  final today = now.toLocal();
+  final amount = _plain(bank.amount);
+  return at.year == today.year && at.month == today.month && at.day == today.day
+      ? l.scanBankQuestion(amount, bank.merchant)
+      : l.scanBankDayQuestion(amount, bank.merchant, '${at.day}/${at.month}');
+}
 
 /// Opens the scanner.
 ///
@@ -398,16 +411,27 @@ class _ReadingState extends ConsumerState<_Reading> {
             // receipt was said to be paid with. The server's suggestion is
             // the one selected until the customer picks.
             _questionBox(
-              text: context.l10n.scanBankQuestion(
-                _plain(view.bankCandidate!.amount),
-                view.bankCandidate!.merchant,
+              text: bankQuestion(
+                context.l10n,
+                view.bankCandidate!,
+                ref.watch(nowProvider)(),
               ),
               choices: <Widget>[
                 for (final (action, label) in <(BankAction, String)>[
-                  (BankAction.link, context.l10n.scanBankSame),
+                  (
+                    BankAction.link,
+                    view.offersPantry || view.offersPharmacy
+                        ? context.l10n.scanStockOnlySame
+                        : context.l10n.scanBankSame,
+                  ),
                   if (view.bankCandidate!.canTreatAsWithdrawal)
                     (BankAction.treatAsWithdrawal, context.l10n.scanBankCash),
-                  (BankAction.separate, context.l10n.scanBankOther),
+                  (
+                    BankAction.separate,
+                    view.offersPantry || view.offersPharmacy
+                        ? context.l10n.scanStockAndExpense
+                        : context.l10n.scanBankOther,
+                  ),
                 ])
                   ChoiceChip(
                     label: Text(label),
@@ -596,11 +620,16 @@ class _ReadingState extends ConsumerState<_Reading> {
     if (saved) {
       // Said on the screen underneath, which outlives this sheet.
       final after = ref.read(scanControllerProvider);
-      final said = after.savedQueued
+      final stocked = after.savedQueued
           ? 'اتسجل المصروف، والأصناف هتدخل أول ما النت يرجع.'
           : _intakeMessage(after.lastIntake) ??
                 _pharmacyMessage(after.lastPharmacyIntake);
-      if (said != null) {
+      final left = after.cashLeft;
+      final said = <String>[
+        ?stocked,
+        if (left != null) context.l10n.cashLeftRecorded(cashFigure(left)),
+      ].join('\n');
+      if (said.isNotEmpty) {
         messenger?.showSnackBar(SnackBar(content: Text(said)));
       }
       ref.read(uiSoundsProvider.notifier).play(UiSound.scan);
