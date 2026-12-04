@@ -35,6 +35,13 @@ class ZadL10nAr extends ZadL10n {
       'الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.';
 
   @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageTurkishPreview =>
+      'التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.';
+
+  @override
   String get authTagline => 'تدبير ذكي لبيت هادئ';
 
   @override
@@ -3420,7 +3427,7 @@ class ZadL10nAr extends ZadL10n {
   String get familyHeaderTitle => 'عيلتي';
 
   @override
-  String get shellLanguageShort => 'EN';
+  String get shellLanguageShort => 'ع';
 
   @override
   String get chefHomeTapHint =>
@@ -3538,7 +3545,7 @@ class ZadL10nAr extends ZadL10n {
   String get brainReportWaits => 'سجل 3 مصاريف وتقرير زاد الكامل يجهز';
 
   @override
-  String get profileLanguageSubtitle => 'عربي أو English، بضغطة واحدة';
+  String get profileLanguageSubtitle => 'عربي أو English أو Türkçe';
 
   @override
   String get profileCompanionTitle => 'رفيق زاد';
@@ -10710,6 +10717,130 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get supportLiveAsk => 'موظف دلوقتي';
+
+  @override
+  String get custodyTitle => 'جدول الإقامة';
+
+  @override
+  String get custodyNote =>
+      'البيت التاني لازم يوافق قبل ما الجدول يشتغل. وأي بيت يقدر يوقفه.';
+
+  @override
+  String get custodyPropose => 'اقترح جدول';
+
+  @override
+  String get custodyEdit => 'اقترح تعديل';
+
+  @override
+  String get custodyOtherHome => 'البيت التاني';
+
+  @override
+  String custodyTodayOurs(String child) {
+    return '$child النهارده في بيتنا';
+  }
+
+  @override
+  String custodyTodayAt(String child, String home) {
+    return '$child النهارده عند $home';
+  }
+
+  @override
+  String custodyNextOurs(String when) {
+    return 'التسليم الجاي لبيتنا: $when';
+  }
+
+  @override
+  String custodyNextTheirs(String when) {
+    return 'التسليم الجاي للبيت التاني: $when';
+  }
+
+  @override
+  String custodyZone(String zone) {
+    return 'بتوقيت $zone';
+  }
+
+  @override
+  String get custodyWaitingMine => 'مستني موافقة البيت التاني';
+
+  @override
+  String custodyWaitingTheirs(String child) {
+    return 'البيت التاني اقترح جدول لـ$child';
+  }
+
+  @override
+  String get custodyOldStays =>
+      'الجدول المعتمد شغال لحد ما التعديل يتوافق عليه.';
+
+  @override
+  String get custodyApprove => 'موافق';
+
+  @override
+  String get custodyDecline => 'ارفض';
+
+  @override
+  String get custodyStop => 'وقّف الجدول';
+
+  @override
+  String custodyStopAsk(String child) {
+    return 'توقف جدول $child؟ هيقف للبيتين.';
+  }
+
+  @override
+  String get custodyWhichHome => 'مع أنهي بيت؟';
+
+  @override
+  String get custodyChild => 'الطفل';
+
+  @override
+  String get custodyChildTyped => 'هكتب الاسم';
+
+  @override
+  String get custodyChildName => 'اسم الطفل';
+
+  @override
+  String get custodyWeek => 'أسبوع';
+
+  @override
+  String get custodyTwoWeeks => 'أسبوعين';
+
+  @override
+  String get custodyDaysHint =>
+      'دوس على اليوم عشان تبدّله. لازم يوم على الأقل لكل بيت.';
+
+  @override
+  String custodyWeekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String custodyDayOurs(String day) {
+    return '$day · عندنا';
+  }
+
+  @override
+  String custodyDayTheirs(String day) {
+    return '$day · عندهم';
+  }
+
+  @override
+  String custodyHandover(String time) {
+    return 'ميعاد التسليم: $time';
+  }
+
+  @override
+  String get custodyTimezone => 'المنطقة الزمنية';
+
+  @override
+  String get custodySend => 'ابعت الاقتراح';
+
+  @override
+  String get custodyStale => 'الاقتراح اتغيّر. شوف آخر نسخة.';
+
+  @override
+  String get custodyChildExists => 'الطفل ده عنده جدول بالفعل.';
+
+  @override
+  String get custodyFailed => 'ماتمّتش. جرّبوا تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -10725,6 +10856,10 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get languageEnglishPreview =>
       'الإنجليزي للحين ينترجم — شاشات كثير بتظل عربي لين يخلص.';
+
+  @override
+  String get languageTurkishPreview =>
+      'التركي للحين جديد — شاشات كثير بتظل عربي لين يخلص.';
 
   @override
   String get authSignOutBody => 'بنحتاجك تدخل مرة ثانية عشان توصل لحساباتك.';
@@ -15772,4 +15907,128 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get supportLiveAsk => 'موظف الحين';
+
+  @override
+  String get custodyTitle => 'جدول الإقامة';
+
+  @override
+  String get custodyNote =>
+      'البيت الثاني لازم يوافق قبل ما يشتغل الجدول. وأي بيت يقدر يوقفه.';
+
+  @override
+  String get custodyPropose => 'اقترح جدول';
+
+  @override
+  String get custodyEdit => 'اقترح تعديل';
+
+  @override
+  String get custodyOtherHome => 'البيت الثاني';
+
+  @override
+  String custodyTodayOurs(String child) {
+    return '$child اليوم في بيتنا';
+  }
+
+  @override
+  String custodyTodayAt(String child, String home) {
+    return '$child اليوم عند $home';
+  }
+
+  @override
+  String custodyNextOurs(String when) {
+    return 'التسليم الجاي لبيتنا: $when';
+  }
+
+  @override
+  String custodyNextTheirs(String when) {
+    return 'التسليم الجاي للبيت الثاني: $when';
+  }
+
+  @override
+  String custodyZone(String zone) {
+    return 'بتوقيت $zone';
+  }
+
+  @override
+  String get custodyWaitingMine => 'بانتظار موافقة البيت الثاني';
+
+  @override
+  String custodyWaitingTheirs(String child) {
+    return 'البيت الثاني اقترح جدول لـ$child';
+  }
+
+  @override
+  String get custodyOldStays =>
+      'الجدول المعتمد شغال لين تتم الموافقة على التعديل.';
+
+  @override
+  String get custodyApprove => 'موافق';
+
+  @override
+  String get custodyDecline => 'ارفض';
+
+  @override
+  String get custodyStop => 'وقّف الجدول';
+
+  @override
+  String custodyStopAsk(String child) {
+    return 'تبي توقف جدول $child؟ بيوقف للبيتين.';
+  }
+
+  @override
+  String get custodyWhichHome => 'مع أي بيت؟';
+
+  @override
+  String get custodyChild => 'الطفل';
+
+  @override
+  String get custodyChildTyped => 'بكتب الاسم';
+
+  @override
+  String get custodyChildName => 'اسم الطفل';
+
+  @override
+  String get custodyWeek => 'أسبوع';
+
+  @override
+  String get custodyTwoWeeks => 'أسبوعين';
+
+  @override
+  String get custodyDaysHint =>
+      'اضغط على اليوم عشان تبدّله. لازم يوم على الأقل لكل بيت.';
+
+  @override
+  String custodyWeekOf(String date) {
+    return 'أسبوع $date';
+  }
+
+  @override
+  String custodyDayOurs(String day) {
+    return '$day · عندنا';
+  }
+
+  @override
+  String custodyDayTheirs(String day) {
+    return '$day · عندهم';
+  }
+
+  @override
+  String custodyHandover(String time) {
+    return 'ميعاد التسليم: $time';
+  }
+
+  @override
+  String get custodyTimezone => 'المنطقة الزمنية';
+
+  @override
+  String get custodySend => 'أرسل الاقتراح';
+
+  @override
+  String get custodyStale => 'الاقتراح تغيّر. شوف آخر نسخة.';
+
+  @override
+  String get custodyChildExists => 'الطفل هذا له جدول من قبل.';
+
+  @override
+  String get custodyFailed => 'ما تمت. جربوا مرة ثانية.';
 }

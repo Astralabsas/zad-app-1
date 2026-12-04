@@ -84,11 +84,15 @@ abstract interface class AgentRemote {
   ///
   /// [requestId] names the customer's message. The same one sent again (a
   /// retry) is not charged again (`zad_charge_once`).
+  ///
+  /// [confirmWrites] marks a retry: the first try may have written already, so
+  /// the server proposes instead of writing.
   Stream<AgentEvent> turn({
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode,
     String? requestId,
+    bool confirmWrites,
   });
 
   /// Says yes to a proposal.
@@ -136,6 +140,7 @@ class SupabaseAgentRemote implements AgentRemote {
     required List<AgentHistoryEntry> history,
     bool voiceMode = false,
     String? requestId,
+    bool confirmWrites = false,
   }) async* {
     final client = _clientFactory?.call() ?? http.Client();
 
@@ -158,6 +163,7 @@ class SupabaseAgentRemote implements AgentRemote {
               'message': message,
               'voice_mode': voiceMode,
               'request_id': ?requestId,
+              if (confirmWrites) 'confirm_writes': true,
               'history': <Map<String, String>>[
                 for (final entry in history.take(historyLimit))
                   <String, String>{'role': entry.role, 'text': entry.text},

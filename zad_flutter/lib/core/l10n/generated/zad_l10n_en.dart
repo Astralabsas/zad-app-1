@@ -35,6 +35,13 @@ class ZadL10nEn extends ZadL10n {
       'English is still being translated — many screens stay in Arabic until it is done.';
 
   @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageTurkishPreview =>
+      'Turkish is still new — many screens stay in Arabic until it is done.';
+
+  @override
   String get authTagline => 'Smart running for a calm home';
 
   @override
@@ -3488,7 +3495,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyHeaderTitle => 'My family';
 
   @override
-  String get shellLanguageShort => 'ع';
+  String get shellLanguageShort => 'EN';
 
   @override
   String get chefHomeTapHint =>
@@ -3604,7 +3611,7 @@ class ZadL10nEn extends ZadL10n {
       'Log 3 expenses and Zad\'s full report is ready';
 
   @override
-  String get profileLanguageSubtitle => 'Arabic or English, one tap';
+  String get profileLanguageSubtitle => 'Arabic, English or Türkçe';
 
   @override
   String get profileCompanionTitle => 'Zad companion';
@@ -10888,4 +10895,128 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get supportLiveAsk => 'Live chat';
+
+  @override
+  String get custodyTitle => 'Where the child stays';
+
+  @override
+  String get custodyNote =>
+      'The other home must approve before a schedule works. Either home can stop it.';
+
+  @override
+  String get custodyPropose => 'Propose a schedule';
+
+  @override
+  String get custodyEdit => 'Propose a change';
+
+  @override
+  String get custodyOtherHome => 'the other home';
+
+  @override
+  String custodyTodayOurs(String child) {
+    return '$child is at our home today';
+  }
+
+  @override
+  String custodyTodayAt(String child, String home) {
+    return '$child is at $home today';
+  }
+
+  @override
+  String custodyNextOurs(String when) {
+    return 'Next handover to our home: $when';
+  }
+
+  @override
+  String custodyNextTheirs(String when) {
+    return 'Next handover to the other home: $when';
+  }
+
+  @override
+  String custodyZone(String zone) {
+    return '$zone time';
+  }
+
+  @override
+  String get custodyWaitingMine => 'Waiting for the other home to approve';
+
+  @override
+  String custodyWaitingTheirs(String child) {
+    return 'The other home proposed a schedule for $child';
+  }
+
+  @override
+  String get custodyOldStays =>
+      'The approved schedule keeps working until the change is approved.';
+
+  @override
+  String get custodyApprove => 'Approve';
+
+  @override
+  String get custodyDecline => 'Decline';
+
+  @override
+  String get custodyStop => 'Stop the schedule';
+
+  @override
+  String custodyStopAsk(String child) {
+    return 'Stop $child\'s schedule? It stops for both homes.';
+  }
+
+  @override
+  String get custodyWhichHome => 'With which home?';
+
+  @override
+  String get custodyChild => 'Child';
+
+  @override
+  String get custodyChildTyped => 'I\'ll type the name';
+
+  @override
+  String get custodyChildName => 'Child\'s name';
+
+  @override
+  String get custodyWeek => 'One week';
+
+  @override
+  String get custodyTwoWeeks => 'Two weeks';
+
+  @override
+  String get custodyDaysHint =>
+      'Tap a day to switch it. Each home needs at least one day.';
+
+  @override
+  String custodyWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String custodyDayOurs(String day) {
+    return '$day · ours';
+  }
+
+  @override
+  String custodyDayTheirs(String day) {
+    return '$day · theirs';
+  }
+
+  @override
+  String custodyHandover(String time) {
+    return 'Handover time: $time';
+  }
+
+  @override
+  String get custodyTimezone => 'Time zone';
+
+  @override
+  String get custodySend => 'Send the proposal';
+
+  @override
+  String get custodyStale => 'The proposal changed. Look at the latest one.';
+
+  @override
+  String get custodyChildExists => 'This child already has a schedule.';
+
+  @override
+  String get custodyFailed => 'That didn\'t go through. Try again.';
 }

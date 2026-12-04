@@ -23,6 +23,14 @@ import 'package:zad/shared/seasons/season_theme.dart';
     const Color(0xFF0F766E),
     const Color(0xFF854D0E),
   ),
+  // The colours of the same occasions' campaigns (`app_campaigns`).
+  ZadSeason.ramadan => (const Color(0xFF172554), const Color(0xFF854D0E)),
+  ZadSeason.eidFitr => (const Color(0xFF0F766E), const Color(0xFF6D28D9)),
+  ZadSeason.eidAdha => (const Color(0xFF065F46), const Color(0xFF92400E)),
+  ZadSeason.copticChristmas => (
+    const Color(0xFF0F3D3E),
+    const Color(0xFF1E3A8A),
+  ),
 };
 
 /// Draws [child] with the wash on top, not catching touches.
