@@ -1604,6 +1604,7 @@
   "scanDeductYes": "المخزون + مصروف",
   "scanDeductLinesOnly": "المخزون بس",
   "heldReasonLowValue": "ما كنت متأكد إنها تستاهل أقاطعك",
+  "heldReasonFasting": "انتظرت لين المغرب وأنت صايم",
   "twinSpendStore": "أغلب مشتريات البقالة من {name} ({percent}٪ من أيام الشرا)",
   "twinSpendSmall": "مبالغ صغيرة تتكرر عند {name}: تقريباً {amount} بالشهر",
   "twinSpendDay": "الصرف يزيد يوم {day}: {percent}٪ من المصاريف اليومية",

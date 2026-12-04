@@ -32,7 +32,9 @@ import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/documents/domain/important_document.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/prayer/data/prayer_store.dart';
@@ -193,6 +195,8 @@ String doseAlarmBody(Medicine m) {
   return '$whose'
       'حان موعد جرعة ${m.name}';
 }
+
+const String _holdKey = 'alert_hold_sent';
 
 /// Schedules and cancels the local reminders.
 class LocalReminders {
@@ -504,6 +508,7 @@ class LocalReminders {
         await _plugin.cancel(id: _stableId('prayer|water|$i|$k'));
       }
     }
+    await _syncAlertHold(settings, store.savedPoint().at);
     if (!settings.iftarAlert && !settings.suhoorAlert && !settings.waterAlert) {
       return;
     }
@@ -578,6 +583,58 @@ class LocalReminders {
           debugPrint('prayer reminder $key failed: $e');
         }
       }
+    }
+  }
+
+  /// Tells the server which hours of a fast Zad's non-urgent alerts wait
+  /// through: two clock times and a last day, never the position. Sent only
+  /// when it changes; a child's account sends nothing (item 48).
+  Future<void> _syncAlertHold(PrayerSettings settings, GeoPoint point) async {
+    if (_ref.read(isChildRoleProvider)) return;
+    try {
+      final zone = _zone;
+      final now = tz.TZDateTime.now(zone);
+      final country = _ref.read(accountCountryProvider);
+      int minutes(DateTime t) {
+        final local = tz.TZDateTime.from(t, zone);
+        return local.hour * 60 + local.minute;
+      }
+
+      final days = <({int fajr, int maghrib})>[];
+      DateTime? until;
+      for (var i = 0; i < 7; i++) {
+        final day = DateTime(now.year, now.month, now.day + i);
+        if (!settings.fastingOn(day)) break;
+        final times = prayerDay(
+          day: day,
+          at: point,
+          country: country,
+          settings: settings,
+        );
+        days.add((
+          fajr: minutes(times[PrayerSlot.fajr]!),
+          maghrib: minutes(times[PrayerSlot.maghrib]!),
+        ));
+        until = day;
+      }
+      final window = alertHoldWindow(days);
+      final params = <String, dynamic>{
+        'p_from': window == null ? null : clockText(window.from),
+        'p_to': window == null ? null : clockText(window.to),
+        'p_until': until?.toIso8601String().substring(0, 10),
+      };
+      final device = _ref.read(localStoreProvider).device;
+      final sent = device.get(_holdKey);
+      // Never fasted on this phone: nothing to clear.
+      if (window == null && sent == null) return;
+      final next = jsonEncode(params);
+      if (sent == next) return;
+      await _ref
+          .read(supabaseClientProvider)
+          .rpc<dynamic>('zad_set_alert_hold', params: params);
+      await device.put(_holdKey, next);
+    } on Object catch (e) {
+      debugPrint('alert hold sync failed: $e');
     }
   }
 

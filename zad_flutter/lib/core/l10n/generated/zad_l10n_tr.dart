@@ -11051,6 +11051,9 @@ class ZadL10nTr extends ZadL10n {
       'seni rahatsız etmeye değeceğinden emin değildim';
 
   @override
+  String get heldReasonFasting => 'oruçluyken akşam ezanını bekledim';
+
+  @override
   String twinSpendStore(String name, int percent) {
     return 'Market alışverişinin çoğu $name üzerinden (alışveriş günlerinin %$percent\'i)';
   }

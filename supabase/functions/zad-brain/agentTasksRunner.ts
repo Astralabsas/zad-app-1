@@ -10,7 +10,7 @@ import { callModel, type Turn } from "./callModel.ts";
 import {
   agentTaskNotice, agentTaskPushData, attentionDecisions, capPostponeUntil, dailyCapDecision, type HoldCode, outlivesShelf,
   pacingDecision, pacingPriority, PACING_DUPLICATE_HOURS, postponeForQuietHours, postponeForSuppression,
-  quietWindowOf, responsiveHourDecision,
+  quietWindowOf, responsiveHourDecision, fastingHoldUntil,
 } from "./shared.ts";
 import { type KindOutcome, LEARN_WINDOW_DAYS, learnedPriority, learnedQuietUntil, outcomesByKind, type Stance, stanceOf } from "./outcomeLearning.ts";
 import { deliverCarReminder } from "./carReminder.ts";
@@ -191,6 +191,15 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       );
       if (quietUntil) {
         if (await park(task, quietUntil, "quiet_hours")) postponed++;
+        continue;
+      }
+      // بند ٤٨: وهو صايم المبادرة بتستنى المغرب. أعمدة لوحدها عشان لو القراية فشلت الهدوء يفضل شغال.
+      const { data: hold, error: holdErr } = await sb.from("zad_users")
+        .select("alert_hold_from,alert_hold_to,alert_hold_until").eq("id", task.user_id).maybeSingle();
+      if (holdErr) console.error(`[agent_tasks] alert hold lookup failed for task ${task.id}:`, holdErr.message);
+      const iftar = fastingHoldUntil(task.kind, await accountTimeZone(sb, task.user_id), Date.now(), hold);
+      if (iftar) {
+        if (await park(task, iftar, "fasting")) postponed++;
         continue;
       }
       // المنسّق ٥ (ZAD_PLAN ١.٦): الاختيارية تستنى أقرب ساعة العميل بيرد فيها. لو الساعة دي بعد عمرها،

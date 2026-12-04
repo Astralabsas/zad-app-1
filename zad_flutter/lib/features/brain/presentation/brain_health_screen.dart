@@ -365,6 +365,7 @@ String heldReasonText(ZadL10n l, HeldReason r) => switch (r) {
   HeldReason.notRelevant => l.heldReasonNotRelevant,
   HeldReason.nothingNew => l.heldReasonNothingNew,
   HeldReason.lowValue => l.heldReasonLowValue,
+  HeldReason.fasting => l.heldReasonFasting,
   HeldReason.other => l.heldReasonOther,
 };
 

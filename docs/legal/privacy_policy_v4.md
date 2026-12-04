@@ -75,6 +75,8 @@ times); the voice service for spoken replies; search services receive a medicine
 country when you ask its price; Telegram if you link it. Zad does not put health records in its ad
 requests.
 
+**Fasting hours.** While you use fasting mode, or during Ramadan once the prayer screen is set up, your phone sends our server the daily start and end time of the fast (rounded) and the last day it applies, so non-urgent alerts wait until Maghrib. No position is sent with it, and a child account sends nothing.
+
 ## 3. Financial data
 
 - **Money records:** income and expenses (amount, title, category, merchant, bank or wallet name,
