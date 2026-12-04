@@ -87,7 +87,8 @@ void main() {
       for (final c in <String>['SA', 'AE', 'KW', 'QA']) {
         expect(on(2027, 3, 9, c), ZadSeason.eidFitr);
         expect(on(2027, 5, 16, c), ZadSeason.eidAdha);
-        expect(on(2027, 3, 8, c), isNull);
+        // The day before Eid is still Ramadan.
+        expect(on(2027, 3, 8, c), ZadSeason.ramadan);
         expect(on(2027, 5, 20, c), isNull);
         expect(on(2028, 3, 9, c), isNull);
       }
@@ -95,12 +96,16 @@ void main() {
       expect(on(2027, 3, 11, 'SA'), ZadSeason.saudi);
     });
 
-    test('Ramadan 2027 in Turkey only; the Gulf waits for its sighting', () {
+    test('Ramadan 2027 in Turkey and the Gulf', () {
       expect(on(2027, 2, 7, 'TR'), isNull);
       expect(on(2027, 2, 8, 'TR'), ZadSeason.ramadan);
       expect(on(2027, 3, 7, 'TR'), ZadSeason.ramadan);
       expect(on(2027, 3, 8, 'TR'), ZadSeason.turkeyReligious);
-      expect(on(2027, 2, 8, 'SA'), isNull);
+      for (final c in <String>['SA', 'AE', 'KW', 'QA']) {
+        expect(on(2027, 2, 7, c), isNull);
+        expect(on(2027, 2, 8, c), ZadSeason.ramadan);
+        expect(on(2027, 3, 8, c), ZadSeason.ramadan);
+      }
     });
 
     test('Egypt is written and locked', () {

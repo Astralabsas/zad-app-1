@@ -100,8 +100,10 @@ const Set<String> _eidAdhaDays = <String>{
 };
 
 /// Ramadan 2027 (the same table's window). Turkey's start is Diyanet's; the
-/// Gulf's waits for its sighting, so it is not listed.
-const Set<String> _ramadanCountries = <String>{'TR', 'EG'};
+/// Gulf's is APPROXIMATE (owner approved 8 February, 2026-12-04).
+const Set<String> _ramadanCountries = <String>{
+  'TR', 'SA', 'AE', 'KW', 'QA', 'EG', //
+};
 const String _ramadanFrom = '2027-02-08';
 const String _ramadanTo = '2027-03-08';
 
