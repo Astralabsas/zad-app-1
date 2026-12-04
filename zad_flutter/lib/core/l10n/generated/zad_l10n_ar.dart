@@ -35,6 +35,13 @@ class ZadL10nAr extends ZadL10n {
       'الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.';
 
   @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageTurkishPreview =>
+      'التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.';
+
+  @override
   String get authTagline => 'تدبير ذكي لبيت هادئ';
 
   @override
@@ -3420,7 +3427,7 @@ class ZadL10nAr extends ZadL10n {
   String get familyHeaderTitle => 'عيلتي';
 
   @override
-  String get shellLanguageShort => 'EN';
+  String get shellLanguageShort => 'ع';
 
   @override
   String get chefHomeTapHint =>
@@ -3538,7 +3545,7 @@ class ZadL10nAr extends ZadL10n {
   String get brainReportWaits => 'سجل 3 مصاريف وتقرير زاد الكامل يجهز';
 
   @override
-  String get profileLanguageSubtitle => 'عربي أو English، بضغطة واحدة';
+  String get profileLanguageSubtitle => 'عربي أو English أو Türkçe';
 
   @override
   String get profileCompanionTitle => 'رفيق زاد';
@@ -10725,6 +10732,10 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get languageEnglishPreview =>
       'الإنجليزي للحين ينترجم — شاشات كثير بتظل عربي لين يخلص.';
+
+  @override
+  String get languageTurkishPreview =>
+      'التركي للحين جديد — شاشات كثير بتظل عربي لين يخلص.';
 
   @override
   String get authSignOutBody => 'بنحتاجك تدخل مرة ثانية عشان توصل لحساباتك.';

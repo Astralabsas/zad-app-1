@@ -35,6 +35,13 @@ class ZadL10nEn extends ZadL10n {
       'English is still being translated — many screens stay in Arabic until it is done.';
 
   @override
+  String get languageTurkish => 'Türkçe';
+
+  @override
+  String get languageTurkishPreview =>
+      'Turkish is still new — many screens stay in Arabic until it is done.';
+
+  @override
   String get authTagline => 'Smart running for a calm home';
 
   @override
@@ -3488,7 +3495,7 @@ class ZadL10nEn extends ZadL10n {
   String get familyHeaderTitle => 'My family';
 
   @override
-  String get shellLanguageShort => 'ع';
+  String get shellLanguageShort => 'EN';
 
   @override
   String get chefHomeTapHint =>
@@ -3604,7 +3611,7 @@ class ZadL10nEn extends ZadL10n {
       'Log 3 expenses and Zad\'s full report is ready';
 
   @override
-  String get profileLanguageSubtitle => 'Arabic or English, one tap';
+  String get profileLanguageSubtitle => 'Arabic, English or Türkçe';
 
   @override
   String get profileCompanionTitle => 'Zad companion';
