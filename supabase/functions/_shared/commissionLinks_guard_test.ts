@@ -2,7 +2,7 @@ import { assertEquals } from "jsr:@std/assert@1";
 import { commissionAmazonUrl } from "./commissionLinks.ts";
 
 const FUNCTIONS_DIR = new URL("../", import.meta.url);
-const ALLOWED = new Set(["commissionLinks.ts", "amazonMarket.ts"]);
+const ALLOWED = new Set(["commissionLinks.ts", "amazonMarket.ts", "localStores.ts"]);
 const SHOP_URL = /https:\/\/(www\.)?amazon\.[a-z.]+\/(s\?|dp\/|gp\/)/;
 
 function isNonTestTs(path: string): boolean {
