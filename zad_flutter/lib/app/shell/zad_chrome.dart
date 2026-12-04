@@ -201,6 +201,7 @@ class ZadTopHeader extends StatelessWidget {
                           },
                         ),
                       ),
+                      const SizedBox(width: 12),
                       if (kidsMode) ...<Widget>[
                         const SizedBox(width: 8),
                         _KidsPill(context.l10n.drawerKidsMode, fontSize: 11),
