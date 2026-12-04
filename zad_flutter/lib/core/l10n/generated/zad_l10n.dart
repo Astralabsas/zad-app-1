@@ -18074,6 +18074,12 @@ abstract class ZadL10n {
   /// **'ماكنتش متأكد إنها تستاهل أقاطعك'**
   String get heldReasonLowValue;
 
+  /// Guard: waiting for Maghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنيت لحد المغرب وإنت صايم'**
+  String get heldReasonFasting;
+
   /// Spending fingerprint: usual grocery store.
   ///
   /// In ar, this message translates to:

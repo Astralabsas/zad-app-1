@@ -9130,6 +9130,8 @@
   "@cashLeftRecorded": {"placeholders": {"amount": {"type": "String"}}},
   "heldReasonLowValue": "ماكنتش متأكد إنها تستاهل أقاطعك",
   "@heldReasonLowValue": {"description": "Guard: not worth an interruption."},
+  "heldReasonFasting": "استنيت لحد المغرب وإنت صايم",
+  "@heldReasonFasting": {"description": "Guard: waiting for Maghrib."},
   "twinSpendStore": "أغلب مشتريات البقالة من {name} ({percent}٪ من أيام الشرا)",
   "@twinSpendStore": {"description": "Spending fingerprint: usual grocery store.", "placeholders": {"name": {"type": "String"}, "percent": {"type": "int"}}},
   "twinSpendSmall": "مبالغ صغيرة بتتكرر عند {name}: حوالي {amount} في الشهر",

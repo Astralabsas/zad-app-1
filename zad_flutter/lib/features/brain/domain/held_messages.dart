@@ -52,6 +52,9 @@ enum HeldReason {
   /// Not sure enough it was worth interrupting for.
   lowValue,
 
+  /// Waiting for Maghrib on a fasting day.
+  fasting,
+
   /// A guard this build has no words for.
   other;
 
@@ -70,6 +73,7 @@ enum HeldReason {
     'not_relevant' => notRelevant,
     'nothing_new' => nothingNew,
     'low_value' => lowValue,
+    'fasting' => fasting,
     _ => other,
   };
 }

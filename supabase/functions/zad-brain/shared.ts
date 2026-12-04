@@ -844,6 +844,31 @@ export function postponeForQuietHours(
   return quietEndsAt(timeZone, nowMs, w);
 }
 
+/** نافذة الصيام اللي الموبايل بعتها (`zad_set_alert_hold`): ساعات بتوقيت الحساب وآخر يوم. */
+export interface AlertHold {
+  alert_hold_from?: string | null;
+  alert_hold_to?: string | null;
+  alert_hold_until?: string | null;
+}
+
+/**
+ * مبادرة استحقت وهو صايم ⇐ تستنى المغرب (بند ٤٨). `null` = نفّذ. الدوا وطلبات العميل
+ * وإنذار إن قراءة البنك وقفت مابيستنوش. نافذة ناقصة أو خلصت = مفيش حبس.
+ */
+export function fastingHoldUntil(
+  kind: string | null | undefined, timeZone: string, nowMs: number, hold: AlertHold | null | undefined,
+): string | null {
+  const k = (kind ?? "").trim();
+  if (!agentTaskNotice(k).proactive || k === "med_followup" || k === "listener_gap_alert") return null;
+  const from = String(hold?.alert_hold_from ?? "").slice(0, 5);
+  const to = String(hold?.alert_hold_to ?? "").slice(0, 5);
+  if (!from || !to || !hold?.alert_hold_until) return null;
+  const local = localNowContext(timeZone, new Date(nowMs));
+  const time = local.time.slice(0, 5);
+  if (local.date > hold.alert_hold_until || time < from || time >= to) return null;
+  return resolveLocalIso(`${local.date}T${to}`, local.utc_offset);
+}
+
 /**
  * وقت كتبه الموديل ⇐ لحظة مطلقة بتوقيت العميل (٢٠٢٦-٠٩-١٩).
  *
@@ -1285,7 +1310,7 @@ export function responsiveHourDecision(
 
 export type HoldCode =
   | "muted" | "learned_quiet" | "quiet_hours" | "reply_hour" | "pacing" | "daily_cap" | "busy_day" | "circumstance"
-  | "low_value"
+  | "low_value" | "fasting"
   | "duplicate" | "expired" | "not_relevant" | "nothing_new" | "other";
 
 export const HOLD_REASON_AR: Record<HoldCode, string> = {
@@ -1298,6 +1323,7 @@ export const HOLD_REASON_AR: Record<HoldCode, string> = {
   busy_day: "يومك كان مليان مواعيد",
   circumstance: "كنت مراعي ظرفك",
   low_value: "ماكنتش متأكد إنها تستاهل أقاطعك",
+  fasting: "استنيت لحد المغرب وإنت صايم",
   duplicate: "كنت قلتهالك قبلها بشوية",
   expired: "كلامها قدم قبل ما ألاقي وقت مناسب",
   not_relevant: "مابقتش تفرق (اتعملت أو اتغيرت)",

@@ -136,3 +136,19 @@ SleepPlan sleepPlan({
 /// Whether a dose at [minutes] after midnight falls between Fajr and Maghrib.
 bool doseWhileFasting(int minutes, {required int fajr, required int maghrib}) =>
     minutes >= fajr && minutes < maghrib;
+
+/// The daily stretch (minutes after midnight) Zad's non-urgent alerts wait
+/// through, from the fasting [days] ahead: the earliest Fajr rounded down and
+/// the latest Maghrib rounded up to 15 minutes.
+({int from, int to})? alertHoldWindow(
+  Iterable<({int fajr, int maghrib})> days,
+) {
+  int? from;
+  int? to;
+  for (final d in days) {
+    if (from == null || d.fajr < from) from = d.fajr;
+    if (to == null || d.maghrib > to) to = d.maghrib;
+  }
+  if (from == null || to == null) return null;
+  return (from: from - from % 15, to: (to + 14) ~/ 15 * 15);
+}
