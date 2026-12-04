@@ -85,9 +85,12 @@ class _CardState extends ConsumerState<FamilyCustodyCard> {
 
   Future<void> _approve(Custody data, CustodyChild child) async {
     final id = child.pending!.version.id;
-    if (!child.needsChild) return _run((r) => r.confirm(id));
+    if (!child.needsChild) {
+      await _run((r) => r.confirm(id));
+      return;
+    }
     final l = context.l10n;
-    String? member = data.myChildren.firstOrNull?.id;
+    var member = data.myChildren.firstOrNull?.id;
     final pick = await showFieldDialog<ChildPick>(
       context: context,
       initial: const <String>[''],
@@ -309,7 +312,7 @@ List<Widget> _summary(BuildContext context, CustodyVersion v) {
         <String>[
           for (var i = week * 7; i < week * 7 + 7; i++)
             _dayLabel(context, v.days, _day(v.cycleStart, i), i),
-        ].join('، '),
+        ].join(' · '),
         style: ZadType.bodySmall,
       ),
     ],

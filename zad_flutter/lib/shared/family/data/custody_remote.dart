@@ -9,8 +9,8 @@ import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 
-/// One version of a schedule. [days] is `o` (ours) or `t` (theirs) per day,
-/// 7 or 14 of them, starting at [cycleStart] (`yyyy-MM-dd`).
+/// One version of a schedule. `days` is `o` (ours) or `t` (theirs) per day,
+/// 7 or 14 of them, starting at `cycleStart` (`yyyy-MM-dd`).
 typedef CustodyVersion = ({
   String id,
   String days,
@@ -19,7 +19,7 @@ typedef CustodyVersion = ({
   String timezone,
 });
 
-/// The approved version, with the server's answer for now. [next] is the next
+/// The approved version, with the server's answer for now. `next` is the next
 /// handover in the schedule's own zone (`yyyy-MM-ddTHH:mm`).
 typedef CustodyActive = ({
   CustodyVersion version,
@@ -28,7 +28,7 @@ typedef CustodyActive = ({
   bool nextOurs,
 });
 
-/// A version waiting for the other home; [mine] when this home proposed it.
+/// A version waiting for the other home; `mine` when this home proposed it.
 typedef CustodyPending = ({CustodyVersion version, bool mine});
 
 /// One child with something approved or waiting.

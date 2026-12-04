@@ -262,8 +262,7 @@ void main() {
     await tap(tester, find.text('Stop the schedule'));
     await tap(tester, find.widgetWithText(FilledButton, 'Stop the schedule'));
     expect(remote.calls, <String>[
-      'propose null c1 null null oootttt'
-          'oootttt 18:00 Africa/Cairo',
+      'propose null c1 null null ${_v.days}${_v.days} 18:00 Africa/Cairo',
       'stop c1',
     ]);
   });

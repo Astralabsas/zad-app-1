@@ -1508,6 +1508,7 @@
   "traitCardEmpty": "للحين ما فيه شي.",
   "traitCardStopped": "وقفت الاستنتاج عنك.",
   "traitCardSource": "{source, select, you{أنت كتبتها} member{كتبها بنفسه} holder{من مسؤول العيلة} said{قلتها لزاد في الشات} transactions{من المصاريف} obligations{من الالتزامات} subscriptions{من الاشتراكات} appointments{من المواعيد} other{مصدر ثاني}}",
+  "tourMoneyBody": "ميزانيتك ومصاريفك والتزاماتك الشهرية، من هذي القائمة.",
   "custodyTitle": "جدول الإقامة",
   "custodyNote": "البيت الثاني لازم يوافق قبل ما يشتغل الجدول. وأي بيت يقدر يوقفه.",
   "custodyPropose": "اقترح جدول",
