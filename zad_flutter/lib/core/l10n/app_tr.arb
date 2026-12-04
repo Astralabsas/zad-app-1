@@ -3111,5 +3111,9 @@
   "glChildTracking": "Çocuğum için şeker takibi",
   "glAteQuestion": "Yemek yedin mi?",
   "glAteQuestionBody": "Öğün dozu kaydettin ama sonrasında yemek kaydı yok. Yemek yemezsen şeker düşebilir. Yediysen “Yemek yedim”e dokun.",
-  "glChannelChecks": "Şeker takibi hatırlatmaları"
+  "glChannelChecks": "Şeker takibi hatırlatmaları",
+  "glPhoto": "Cihazın fotoğrafını çek",
+  "glPhotoPrivacy": "Cihaz fotoğrafı yalnızca ücretli hizmetle okunur ve saklanmaz; sen onaylamadan hiçbir şey kaydedilmez.",
+  "glUnclear": "Fotoğraf net değil. Sayıyı kendin yaz.",
+  "glOtherUnit": "Fotoğraftaki birim seçtiğinden farklı. Cihazı kontrol edip sayıyı yaz."
 }

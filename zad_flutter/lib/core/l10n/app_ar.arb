@@ -9365,5 +9365,13 @@
   "glAteQuestionBody": "سجّلت جرعة قبل الأكل ومفيش أكل متسجل بعدها. من غير أكل ممكن السكر يهبط. لو أكلت دوس «أكلت».",
   "@glAteQuestionBody": {"description": "E50: You recorded a meal-time dose and no meal after it. Without food, sugar can drop"},
   "glChannelChecks": "تذكيرات متابعة السكر",
-  "@glChannelChecks": {"description": "E50: Glucose tracking reminders"}
+  "@glChannelChecks": {"description": "E50: Glucose tracking reminders"},
+  "glPhoto": "صوّر الجهاز",
+  "@glPhoto": {"description": "E50: Photograph the meter"},
+  "glPhotoPrivacy": "صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.",
+  "@glPhotoPrivacy": {"description": "E50: The meter photo is read by a paid service only and is not stored; nothing is rec"},
+  "glUnclear": "الصورة مش واضحة. اكتب الرقم بإيدك.",
+  "@glUnclear": {"description": "E50: The photo is not clear. Type the number yourself."},
+  "glOtherUnit": "الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.",
+  "@glOtherUnit": {"description": "E50: The photo shows a different unit from yours. Check the meter and type the number"}
 }

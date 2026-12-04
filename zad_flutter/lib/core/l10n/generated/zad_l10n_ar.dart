@@ -11313,6 +11313,20 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get glChannelChecks => 'تذكيرات متابعة السكر';
+
+  @override
+  String get glPhoto => 'صوّر الجهاز';
+
+  @override
+  String get glPhotoPrivacy =>
+      'صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.';
+
+  @override
+  String get glUnclear => 'الصورة مش واضحة. اكتب الرقم بإيدك.';
+
+  @override
+  String get glOtherUnit =>
+      'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16663,4 +16677,8 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get glAteQuestionBody =>
       'سجّلت جرعة قبل الأكل وما فيه أكل مسجل بعدها. بدون أكل ممكن ينزل السكر. إذا أكلت اضغط «أكلت».';
+
+  @override
+  String get glPhotoPrivacy =>
+      'صورة الجهاز تنقرا بخدمة مدفوعة بس وما تنحفظ، وما يتسجل شي لين تأكد.';
 }

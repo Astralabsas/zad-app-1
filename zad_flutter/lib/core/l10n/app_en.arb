@@ -4526,5 +4526,9 @@
   "glChildTracking": "Glucose tracking for my child",
   "glAteQuestion": "Did you eat?",
   "glAteQuestionBody": "You recorded a meal-time dose and no meal after it. Without food, sugar can drop. If you ate, tap “I ate”.",
-  "glChannelChecks": "Glucose tracking reminders"
+  "glChannelChecks": "Glucose tracking reminders",
+  "glPhoto": "Photograph the meter",
+  "glPhotoPrivacy": "The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.",
+  "glUnclear": "The photo is not clear. Type the number yourself.",
+  "glOtherUnit": "The photo shows a different unit from yours. Check the meter and type the number."
 }

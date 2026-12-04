@@ -11451,4 +11451,18 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get glChannelChecks => 'Şeker takibi hatırlatmaları';
+
+  @override
+  String get glPhoto => 'Cihazın fotoğrafını çek';
+
+  @override
+  String get glPhotoPrivacy =>
+      'Cihaz fotoğrafı yalnızca ücretli hizmetle okunur ve saklanmaz; sen onaylamadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get glUnclear => 'Fotoğraf net değil. Sayıyı kendin yaz.';
+
+  @override
+  String get glOtherUnit =>
+      'Fotoğraftaki birim seçtiğinden farklı. Cihazı kontrol edip sayıyı yaz.';
 }

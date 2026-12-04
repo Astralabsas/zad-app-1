@@ -18781,6 +18781,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'تذكيرات متابعة السكر'**
   String get glChannelChecks;
+
+  /// E50: Photograph the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الجهاز'**
+  String get glPhoto;
+
+  /// E50: The meter photo is read by a paid service only and is not stored; nothing is rec
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة الجهاز بتتقري بخدمة مدفوعة بس ومابتتحفظش، ومفيش حاجة بتتسجل غير لما تأكد.'**
+  String get glPhotoPrivacy;
+
+  /// E50: The photo is not clear. Type the number yourself.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة مش واضحة. اكتب الرقم بإيدك.'**
+  String get glUnclear;
+
+  /// E50: The photo shows a different unit from yours. Check the meter and type the number
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة في الصورة غير اللي مختارها. راجع الجهاز واكتب الرقم بإيدك.'**
+  String get glOtherUnit;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

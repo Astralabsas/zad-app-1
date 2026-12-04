@@ -16,7 +16,9 @@ import 'package:zad/features/glucose/presentation/glucose_danger_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_dialogs.dart';
 import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
+import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
+import 'package:zad/shared/scan/data/receipt_scanner.dart';
 
 /// Opens the screen.
 Future<void> showGlucoseScreen(BuildContext context) => Navigator.of(context)
@@ -35,10 +37,71 @@ class GlucoseScreen extends ConsumerWidget {
     final unit = ref.read(glucoseControllerProvider).data.settings.unit;
     if (unit == null) return;
     final entry = await showReadingDialog(context, unit: unit);
-    if (entry == null) return;
+    if (entry == null || !context.mounted) return;
+    await _save(context, ref, entry);
+  }
+
+  /// A photo only fills the confirm dialog. Nothing is saved or alerted
+  /// unless the patient confirms the value, unit and time.
+  Future<void> _fromPhoto(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final unit = ref.read(glucoseControllerProvider).data.settings.unit;
+    if (unit == null) return;
+    MeterRead? read;
+    try {
+      final image = await ref
+          .read(receiptCameraProvider)
+          .capture(ReceiptImageSource.camera);
+      if (image == null) return;
+      read = await ref.read(meterScanProvider)(image);
+    } on Object catch (e) {
+      debugPrint('meter read failed: $e');
+    }
+    if (!context.mounted) return;
+    // Unread, or in the other unit: typed by hand, never converted.
+    if (read == null || (read.unit != null && read.unit != unit)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(read == null ? l.glUnclear : l.glOtherUnit)),
+      );
+      await _addReading(context, ref);
+      return;
+    }
+    final now = DateTime.now();
+    final parts = read.time?.split(':');
+    var at = parts == null
+        ? now
+        : DateTime(
+            now.year,
+            now.month,
+            now.day,
+            int.parse(parts[0]),
+            int.parse(parts[1]),
+          );
+    if (at.isAfter(now)) at = now;
+    final entry = await showReadingDialog(
+      context,
+      unit: unit,
+      initialValue: read.value,
+      initialAt: at,
+    );
+    if (entry == null || !context.mounted) return;
+    await _save(context, ref, entry, fromPhoto: true);
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    WidgetRef ref,
+    ReadingEntry entry, {
+    bool fromPhoto = false,
+  }) async {
     final saved = await ref
         .read(glucoseControllerProvider.notifier)
-        .addReading(value: entry.value, at: entry.at, context: entry.context);
+        .addReading(
+          value: entry.value,
+          at: entry.at,
+          context: entry.context,
+          fromPhoto: fromPhoto,
+        );
     final danger = saved.danger;
     if (danger == null || !context.mounted) return;
     final again = await Navigator.of(context).push<bool>(
@@ -154,6 +217,13 @@ class GlucoseScreen extends ConsumerWidget {
                     icon: const Icon(Icons.add),
                     label: Text(l.glAddReading),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: settings.unit == null
+                        ? null
+                        : () => _fromPhoto(context, ref),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(l.glPhoto),
+                  ),
                   OutlinedButton(
                     onPressed: () => _addDose(context, ref),
                     child: Text(l.glAddDose),
@@ -164,6 +234,7 @@ class GlucoseScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              Text(l.glPhotoPrivacy, style: muted),
               _Heading(l.glReadings),
               if (data.readings.isEmpty) Text(l.glNoReadings),
               for (final r in data.readings.take(20))

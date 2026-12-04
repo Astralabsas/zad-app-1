@@ -22,6 +22,7 @@ import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRo
 import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, GEMINI_TTS_MODEL } from "./voice.ts";
 import { azureSpeechConfig, azureTtsHealth } from "./azureVoice.ts";
 import { voiceNameFor, zadVoiceGender } from "../_shared/zadVoice.ts";
+import { METER_PROMPT, readGlucoseMeter } from "./glucoseMeter.ts";
 import { normalizePrescription, normalizeTimetable, PRESCRIPTION_PROMPT, TIMETABLE_PROMPT } from "./documentScan.ts";
 import { normalizeStatement, STATEMENT_PROMPT, statementMimeOk } from "./statementScan.ts";
 import { mealSuggestionsCacheKey, mealSuggestionsCachePattern } from "../_shared/recipeCache.ts";
@@ -2868,6 +2869,16 @@ async function handle(req: Request): Promise<Response> {
           }
         }
         return jsonResponse({ medicine: null });
+      }
+
+      // بند ٥٠: شاشة جهاز السكر (glucoseMeter.ts). مدفوع بس، من غير سجل، والمريض هو اللي بيأكد.
+      case "analyze_glucose_meter": {
+        const { image_base64, mime_type } = payload || {};
+        if (!image_base64) return jsonResponse({ reading: null, reason: "unclear" });
+        return jsonResponse(await readGlucoseMeter({
+          paid: PAID_TIER,
+          vision: () => callVisionModel(METER_PROMPT, "Read the meter.", image_base64, mime_type || "image/jpeg"),
+        }));
       }
 
       // ──────────────────────────────────────────────────────────

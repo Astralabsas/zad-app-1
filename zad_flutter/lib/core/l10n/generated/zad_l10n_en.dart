@@ -11498,4 +11498,18 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get glChannelChecks => 'Glucose tracking reminders';
+
+  @override
+  String get glPhoto => 'Photograph the meter';
+
+  @override
+  String get glPhotoPrivacy =>
+      'The meter photo is read by a paid service only and is not stored; nothing is recorded until you confirm.';
+
+  @override
+  String get glUnclear => 'The photo is not clear. Type the number yourself.';
+
+  @override
+  String get glOtherUnit =>
+      'The photo shows a different unit from yours. Check the meter and type the number.';
 }
