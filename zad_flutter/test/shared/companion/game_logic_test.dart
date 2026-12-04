@@ -121,12 +121,12 @@ void main() {
       expect(g.stage, 3);
     });
 
-    test('a level-2 seed is 15, 10, 6 and 3 per cent of spawns by stage', () {
+    test('a level-2 seed is 15, 22, 30 and 38 per cent of spawns by stage', () {
       expect(SortGame.levelOneBelow.map((v) => ((1 - v) * 100).round()), <int>[
         15,
-        10,
-        6,
-        3,
+        22,
+        30,
+        38,
       ]);
     });
 
