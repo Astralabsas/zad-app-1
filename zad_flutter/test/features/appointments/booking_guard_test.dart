@@ -20,6 +20,7 @@ import 'package:zad/features/appointments/data/booking_guard.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -122,7 +123,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.byType(ZadHeaderAction));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'دكتور الأسنان');
     await tester.pump();

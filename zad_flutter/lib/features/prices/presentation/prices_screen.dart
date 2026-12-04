@@ -424,30 +424,6 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
     final goingUp = live.any((p) => p.trend == 'up');
     final goingDown = live.any((p) => p.trend == 'down');
 
-    final report = PositionedDirectional(
-      start: ZadSpacing.lg,
-      end: ZadSpacing.lg,
-      bottom: ZadSpacing.md,
-      child: SafeArea(
-        child: ZadStepsAside(
-          child: FilledButton.icon(
-            onPressed: widget.onReportPrice,
-            style: FilledButton.styleFrom(
-              backgroundColor: ZadWorldColors.prices,
-              foregroundColor: ZadColors.ink,
-              minimumSize: const Size.fromHeight(52),
-              elevation: 4,
-            ),
-            icon: const Icon(ZadIcons.add),
-            label: Text(
-              l.pricesReportNew,
-              style: ZadType.labelLarge.copyWith(fontWeight: FontWeight.w900),
-            ),
-          ),
-        ),
-      ),
-    );
-
     return Scaffold(
       backgroundColor: ZadWorldColors.tint(ZadWorld.prices.color),
       body: SafeArea(
@@ -471,8 +447,10 @@ class _DashboardState extends ConsumerState<CrowdsourceDashboard> {
                   : CompanionState.idle,
             ),
             onRefresh: controller.refresh,
-            floatClearance: 80,
-            overlay: report,
+            headerAction: ZadHeaderAction(
+              tooltip: l.pricesReportNew,
+              onPressed: widget.onReportPrice,
+            ),
             slivers: <Widget>[
               SliverPadding(
                 padding: const EdgeInsets.symmetric(

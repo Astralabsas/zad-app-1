@@ -33,6 +33,7 @@ import 'package:zad/shared/subscriptions/application/subscriptions_controller.da
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -255,7 +256,7 @@ void main() {
     await tester.pumpWidget(_app(world, overrides));
     await tester.pump(const Duration(milliseconds: 900));
     // As a tab the shell's bar holds the camera.
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byType(ZadHeaderAction), findsOneWidget);
     expect(find.byIcon(ZadIcons.scan), findsNothing);
     // The list runs to the bottom: no reserved strip over the bar.
     expect(tester.getRect(find.byType(CustomScrollView)).bottom, 800);

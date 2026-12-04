@@ -33,7 +33,6 @@ import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as ph;
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/worlds/art/art.dart';
-import 'package:zad/shared/worlds/world_links.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
 
@@ -281,41 +280,14 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('the list runs behind the add button, no band, and the end '
-        'comes clear of it', (tester) async {
-      final many = <InventoryItem>[
-        for (var i = 0; i < 14; i++)
-          InventoryItem(
-            id: 'm$i',
-            userId: 'u',
-            itemName: 'صنف $i',
-            quantity: 5,
-            category: 'البقالة',
-          ),
-      ];
-      await pumpInv(tester, stock: many);
-      final fab = tester.getRect(find.byType(FloatingActionButton));
-      final scroll = tester.getRect(find.byType(CustomScrollView));
-      expect(scroll.bottom, 640);
-      expect(scroll.bottom, greaterThan(fab.bottom));
-      // To the very end (a drag past it would leave it overscrolled); twice,
-      // as the extent grows while rows are built.
-      final pos = tester
-          .state<ScrollableState>(
-            find
-                .descendant(
-                  of: find.byType(CustomScrollView),
-                  matching: find.byType(Scrollable),
-                )
-                .first,
-          )
-          .position;
-      for (var i = 0; i < 3; i++) {
-        pos.jumpTo(pos.maxScrollExtent);
-        await tester.pump(const Duration(milliseconds: 600));
-      }
-      final last = tester.getRect(find.byType(ZadWorldLinks));
-      expect(last.bottom, lessThanOrEqualTo(fab.top));
+    testWidgets('the add button is at the top and covers nothing', (
+      tester,
+    ) async {
+      await pumpInv(tester);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      final add = tester.getRect(find.byType(ZadHeaderAction));
+      final scene = tester.getRect(find.byType(CustomScrollView));
+      expect(add.top, lessThan(scene.height / 3));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

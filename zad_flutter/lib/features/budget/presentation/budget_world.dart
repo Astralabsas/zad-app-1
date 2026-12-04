@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_scroll_away.dart';
-import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -150,41 +149,25 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
             size: 140,
             state: tight ? CompanionState.alert : CompanionState.happy,
           ),
-          // The way in floats over the list, in the thumb zone.
-          floatClearance: 80,
-          overlay: PositionedDirectional(
-            end: ZadSpacing.lg,
-            bottom: ZadSpacing.md,
-            child: ZadStepsAside(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  // The shell's bar has the camera under this tab; only the
-                  // pushed page, which has no bar, needs its own.
-                  if (ModalRoute.of(context)?.canPop ?? false) ...<Widget>[
-                    FloatingActionButton.small(
-                      heroTag: 'finances-scan',
-                      onPressed: () =>
-                          unawaited(ZadScreens.openZadCamera(context)),
-                      tooltip: l.txScanReceipt,
-                      backgroundColor: ZadColors.surface,
-                      foregroundColor: ZadColors.green800,
-                      child: const Icon(ZadIcons.scan),
-                    ),
-                    const SizedBox(width: ZadSpacing.md),
-                  ],
-                  FloatingActionButton.extended(
-                    heroTag: 'finances-add',
-                    onPressed: () =>
-                        ZadScreens.showAddTransactionSheet(context),
-                    icon: const Icon(ZadIcons.add),
-                    label: Text(l.financesAddTx),
-                    backgroundColor: ZadColors.green800,
-                    foregroundColor: Colors.white,
-                  ),
-                ],
+          headerAction: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // The shell's bar has the camera under this tab; only the pushed
+              // page, which has no bar, needs its own.
+              if (ModalRoute.of(context)?.canPop ?? false) ...<Widget>[
+                ZadHeaderAction(
+                  tooltip: l.txScanReceipt,
+                  onPressed: () => unawaited(ZadScreens.openZadCamera(context)),
+                  icon: const Icon(ZadIcons.scan),
+                  secondary: true,
+                ),
+                const SizedBox(width: ZadSpacing.sm),
+              ],
+              ZadHeaderAction(
+                tooltip: l.financesAddTx,
+                onPressed: () => ZadScreens.showAddTransactionSheet(context),
               ),
-            ),
+            ],
           ),
           slivers: <Widget>[
             SliverPadding(

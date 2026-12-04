@@ -405,20 +405,7 @@ class MaintenanceWorld extends StatelessWidget {
           state: overdue > 0 ? CompanionState.idle : CompanionState.happy,
         ),
         onRefresh: onRefresh,
-        floatClearance: 80,
-        overlay: Positioned(
-          right: ZadSpacing.lg,
-          bottom: ZadSpacing.md,
-          child: ZadStepsAside(
-            child: FloatingActionButton.extended(
-              heroTag: 'maintenance-add',
-              tooltip: l.maintAdd,
-              onPressed: onAdd,
-              icon: const Icon(ZadIcons.add),
-              label: Text(l.maintAdd),
-            ),
-          ),
-        ),
+        headerAction: ZadHeaderAction(tooltip: l.maintAdd, onPressed: onAdd),
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(

@@ -69,6 +69,46 @@ class ZadWorldZado {
   final CompanionState state;
 }
 
+/// A page's add (or scan) button, for [ZadWorldScaffold.headerAction]: at the
+/// top, covering nothing. Only the companion floats (owner, 2026-12-04).
+class ZadHeaderAction extends StatelessWidget {
+  /// [secondary] is the quieter look, for a second button beside the add.
+  const new({
+    required this.tooltip,
+    required this.onPressed,
+    this.icon = const Icon(Icons.add),
+    this.secondary = false,
+    super.key,
+  });
+
+  /// What it does, for a long press and a screen reader.
+  final String tooltip;
+
+  /// The tap.
+  final VoidCallback? onPressed;
+
+  /// Defaults to a plus.
+  final Widget icon;
+
+  /// Light instead of filled.
+  final bool secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton.filled(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      icon: icon,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        backgroundColor: secondary ? scheme.surface : scheme.primary,
+        foregroundColor: secondary ? scheme.primary : scheme.onPrimary,
+      ),
+    );
+  }
+}
+
 /// One world's page.
 class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// Creates a world page. [slivers] are the body, under the scene; the

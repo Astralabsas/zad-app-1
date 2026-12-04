@@ -280,20 +280,7 @@ class DocumentsWorld extends StatelessWidget {
         scene: (loop) => DocumentsWorldScene(loop, urgent: due > 0),
         zado: const ZadWorldZado(left: 30, top: 50, state: CompanionState.idle),
         onRefresh: onRefresh,
-        floatClearance: 80,
-        overlay: Positioned(
-          right: ZadSpacing.lg,
-          bottom: ZadSpacing.md,
-          child: ZadStepsAside(
-            child: FloatingActionButton.extended(
-              heroTag: 'documents-add',
-              tooltip: l.docsAdd,
-              onPressed: onAdd,
-              icon: const Icon(ZadIcons.add),
-              label: Text(l.docsAdd),
-            ),
-          ),
-        ),
+        headerAction: ZadHeaderAction(tooltip: l.docsAdd, onPressed: onAdd),
         slivers: <Widget>[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
