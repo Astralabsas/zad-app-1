@@ -120,7 +120,12 @@ class ChatController extends Notifier<ChatView> {
       _send(raw, viaVoice: viaVoice);
 
   /// [id] is the failed message being retried, so it keeps its request id.
-  Future<void> _send(String raw, {bool viaVoice = false, String? id}) async {
+  Future<void> _send(
+    String raw, {
+    bool viaVoice = false,
+    String? id,
+    bool confirmWrites = false,
+  }) async {
     final text = raw.trim();
     if (text.isEmpty || !ref.mounted || state.isAwaitingReply) return;
 
@@ -163,6 +168,7 @@ class ChatController extends Notifier<ChatView> {
       placeholder: placeholder,
       history: history,
       viaVoice: viaVoice,
+      confirmWrites: confirmWrites,
     );
     _sayIfOut(placeholder.id, viaVoice: viaVoice);
   }
@@ -203,7 +209,9 @@ class ChatController extends Notifier<ChatView> {
     );
     // The same id: the server may have run and charged the first try without
     // the answer arriving, and a retry of it must not be charged again.
-    await _send(message.text, id: message.id);
+    // And its writes may already be done: the server answers with a card to
+    // confirm instead of writing again (F4, `confirm_writes`).
+    await _send(message.text, id: message.id, confirmWrites: true);
   }
 
   /// After an ad paid for the reply that came back locked
@@ -272,6 +280,7 @@ class ChatController extends Notifier<ChatView> {
     required ChatMessage placeholder,
     required List<AgentHistoryEntry> history,
     bool viaVoice = false,
+    bool confirmWrites = false,
   }) async {
     final repository = ref.read(chatRepositoryProvider);
     final completer = Completer<void>();
@@ -294,6 +303,7 @@ class ChatController extends Notifier<ChatView> {
           history: history,
           voiceMode: viaVoice,
           requestId: mine.id,
+          confirmWrites: confirmWrites,
         )
         .listen(
           (event) {

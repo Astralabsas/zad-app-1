@@ -49,6 +49,7 @@ class _FakeAgent implements AgentRemote {
   String? sentMessage;
   bool? sentVoiceMode;
   final sentRequestIds = <String?>[];
+  final sentConfirmWrites = <bool>[];
 
   /// How many turns have been opened.
   int turns = 0;
@@ -66,8 +67,10 @@ class _FakeAgent implements AgentRemote {
     required List<AgentHistoryEntry> history,
     bool voiceMode = false,
     String? requestId,
+    bool confirmWrites = false,
   }) {
     sentRequestIds.add(requestId);
+    sentConfirmWrites.add(confirmWrites);
     turns++;
     sentMessage = message;
     sentHistory = history;
@@ -688,6 +691,8 @@ void main() {
       expect(view.messages.where((m) => m.isUser), hasLength(1));
       // The same request id both times, so the server charges it once.
       expect(agent.sentRequestIds, <String>[failedId, failedId]);
+      // The retry may follow a write: the server proposes instead.
+      expect(agent.sentConfirmWrites, <bool>[false, true]);
     });
   });
 
