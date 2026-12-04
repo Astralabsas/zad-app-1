@@ -53,3 +53,16 @@ Deno.test("an order already granted to another account is a 409", async () => {
   assertEquals(res.status, 409);
   assertEquals((await res.json()).valid, false);
 });
+
+Deno.test("a token that paid for another product grants nothing", async () => {
+  const r = run({ body: { purchaseState: 0, orderId: "GPA.8", productId: "zad_pet_bg_night" } });
+  const res = await r.res;
+  assertEquals(res.status, 409);
+  assertEquals((await res.json()).reason, "product_mismatch");
+  assertEquals(r.grants.length, 0);
+});
+
+Deno.test("an order already used for another product is a 409", async () => {
+  const r = run({ body: { purchaseState: 0, orderId: "GPA.9" } }, { ok: false, reason: "order_product_mismatch" });
+  assertEquals((await r.res).status, 409);
+});
