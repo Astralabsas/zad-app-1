@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { type ChatCharge, chatBodyEmpty, openChatCharge, withChargeSettlement } from "./gate.ts";
+import { type ChatCharge, chatBodyEmpty, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
+import { chatRequestKey } from "../_shared/requestKey.ts";
 
 // دفتر وهمي بنفس ضمانات SQL: الاستهلاك ذرّي، والرجوع open -> refunded مرة واحدة.
 function fakeDb(balance: number, opts: { consumeError?: boolean; openError?: boolean } = {}) {
@@ -166,4 +167,73 @@ Deno.test("coverage: every model-calling action is gated or carries a documented
   // الاستريم بيعدّي على handleAgentTurn (فيه البوابة)، والحجز بيتفتح من مكان واحد.
   assertEquals(/handleAgentTurnStream[\s\S]*?await handleAgentTurn\(sb, userId/.test(src), true);
   assertEquals(src.split("openChatCharge(").length - 1, 1);
+});
+
+/** zad_charge_once as the SQL test proves it: one live charge per key. */
+function keyedDb(balance: number) {
+  const base = fakeDb(balance);
+  const keys = new Map<string, string>();
+  const rpc = async (fn: string, args: Record<string, unknown>) => {
+    if (fn !== "zad_charge_once") return await base.sb.rpc(fn, args);
+    const id = keys.get(args.p_key as string);
+    if (id && base.ledger.get(id) !== "refunded") {
+      return { data: { allowed: true, reason: "already_charged", charge_id: id }, error: null };
+    }
+    const c = (await base.sb.rpc("zad_entitlement_consume", args)).data as { allowed: boolean };
+    if (!c.allowed) return { data: c, error: null };
+    const opened = (await base.sb.rpc("zad_energy_open", args)).data as string;
+    keys.set(args.p_key as string, opened);
+    return { data: { ...c, charge_id: opened }, error: null };
+  };
+  return { ...base, sb: { rpc } };
+}
+
+const keyedTurn = async (db: ReturnType<typeof keyedDb>, key: string | null, run: () => Promise<Response>) => {
+  const charge: ChatCharge = {};
+  await openChatCharge(db.sb, "u1", "chat", "UTC", charge, key);
+  return await withChargeSettlement(db.sb, "u1", charge, run);
+};
+
+Deno.test("the same message retried is charged once; another message is charged", async () => {
+  const db = keyedDb(3);
+  const key = await chatRequestKey("msg-0001-abc", "حلل مصاريفي");
+  await keyedTurn(db, key, () => Promise.resolve(ok()));
+  await keyedTurn(db, key, () => Promise.resolve(ok()));
+  assertEquals(db.balance(), 2);
+  await keyedTurn(db, await chatRequestKey("msg-0002-abc", "حلل مصاريفي"), () => Promise.resolve(ok()));
+  assertEquals(db.balance(), 1);
+});
+
+Deno.test("a failing retry never gives back the charge of the delivered first try", async () => {
+  const db = keyedDb(3);
+  const charge: ChatCharge = {};
+  await openChatCharge(db.sb, "u1", "chat", "UTC", charge, "chat:k");
+  // The first try is still in flight (ledger open) when the retry fails.
+  await keyedTurn(db, "chat:k", () => Promise.resolve(new Response("{}", { status: 500 })));
+  assertEquals(db.balance(), 2);
+  assertEquals([...db.ledger.values()], ["open"]);
+});
+
+Deno.test("the key follows the text, and without a valid id there is no key", async () => {
+  const a = await chatRequestKey("msg-0001-abc", "أ");
+  assertEquals(a === await chatRequestKey("msg-0001-abc", "أ"), true);
+  assertEquals(a === await chatRequestKey("msg-0001-abc", "ب"), false);
+  assertEquals(await chatRequestKey(undefined, "أ"), null);
+  assertEquals(await chatRequestKey("x", "أ"), null);
+});
+
+Deno.test("past the daily cap a message costs one charge, not two", async () => {
+  for (const message of ["حلل مصاريفي", "صرفت ٥٠ قهوة"]) {
+    const db = fakeDb(5);
+    const charge: ChatCharge = {};
+    assertEquals(await openDailyCapCharge(db.sb, "u1", message, "UTC", charge), true);
+    // The commercial gate, as agent_turn runs it for anything not routine.
+    if (!message.startsWith("صرفت")) await openChatCharge(db.sb, "u1", "brain", "UTC", charge);
+    assertEquals(db.balance(), 4, message);
+    assertEquals(db.calls.includes("zad_chat_credit_consume"), false);
+  }
+});
+
+Deno.test("past the daily cap with nothing left, a routine message is refused", async () => {
+  assertEquals(await openDailyCapCharge(fakeDb(0).sb, "u1", "صرفت ٥٠ قهوة", "UTC", {}), false);
 });

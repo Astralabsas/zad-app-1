@@ -120,7 +120,8 @@ import { commitIntent, DUPLICATE_REPLY, isDoorRefusal, logGuard, refusalText } f
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
-import { type ChatCharge, openChatCharge, withChargeSettlement } from "./gate.ts";
+import { type ChatCharge, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
+import { chatRequestKey } from "../_shared/requestKey.ts";
 import { hasServiceRoleAuthorization, resolveAuthedUserId } from "./auth.ts";
 import { DEVICE_KEY_PLACE_HOURLY_LIMIT, type DeviceKeyCall, resolveDeviceKeyCall } from "./deviceKey.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
@@ -2377,6 +2378,8 @@ async function handleAgentTurnInLane(
   // حساب الفحص وحساب الطفل بتاع التقييم برّه السقف ده زي ما هم برّه zad_entitlement_consume (#٣٣٥):
   // التقييم بينادي اللفة كمجاني، فمن ٢٩/١٠ كان بيقف بعد ٦ لفات (٢٠٠ ألف توكن) على chat_left = صفر،
   // و~٧٠ حالة في الليلة رجعت الرد ده بدل ما تتقاس. سقفهم zad_test_turn_take وحارة eval.
+  // «جرّب تاني» لنفس الرسالة بيبعت نفس request_id، فمابيتخصمش تاني (zad_charge_once).
+  const chargeKey = await chatRequestKey(body.request_id, message);
   if (!isPaidSubscriber && !quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])) {
     const today = new Date().toISOString().slice(0, 10);
     const { data: usageRow } = await sb.from("agent_usage")
@@ -2385,11 +2388,8 @@ async function handleAgentTurnInLane(
     const overFreeQuota = usageRow && (usageRow.request_count >= DAILY_REQUEST_CAP ||
       (usageRow.input_tokens + usageRow.output_tokens) >= DAILY_TOKEN_CAP);
     if (overFreeQuota) {
-      const { data: consumed, error: consumeErr } = await sb
-        .rpc("zad_chat_credit_consume", { p_user: userId });
-      if (consumeErr) console.error("zad_chat_credit_consume failed:", consumeErr);
-      const allowed = !consumeErr && (consumed as { allowed?: boolean } | null)?.allowed === true;
-      if (!allowed) {
+      // خصم واحد للرسالة (gate.ts): الروتينية من هنا، وغيرها من البوابة التجارية تحت.
+      if (!await openDailyCapCharge(sb, userId, message, String(body.tz ?? "UTC"), charge, chargeKey)) {
         return new Response(JSON.stringify({
           ok: true,
           reply: "خلص رصيدي المجاني لليوم. تقدر تشوف إعلان قصير من التطبيق وتاخد محاولات زيادة على طول، أو تشترك وتستخدم زاد من غير إعلانات.",
@@ -2459,7 +2459,7 @@ async function handleAgentTurnInLane(
     ? { allowed: true, reason: "routine_free" }
     : quotaExempt(userId, [ACCEPTANCE_USER_ID, Deno.env.get("ZAD_EVAL_CHILD_USER_ID")])
     ? { allowed: true, reason: "test_account" }
-    : await openChatCharge(sb, userId, entitlementKind, String(body.tz ?? "UTC"), charge);
+    : await openChatCharge(sb, userId, entitlementKind, String(body.tz ?? "UTC"), charge, chargeKey);
   if (!entitlement.allowed) {
     // ok:true مش خطأ: ده رد فعلي للعميل، والتطبيق بيعرضه في نفس فقاعة الشات. الكتلة
     // entitlement جنبه هي اللي الواجهة بتقرا منها عشان تفتح شاشة الباقات/الإعلانات.
@@ -2467,7 +2467,8 @@ async function handleAgentTurnInLane(
       ok: true,
       reply: lockedReply(entitlement, String(body.tz ?? "UTC")),
       executed: [], proposals: [], tool_attempted: false,
-      entitlement,
+      // حد الإعادات مش «خلص رصيدك»: من غيرها التطبيق مايعرضش إعلان.
+      ...(entitlement.reason === "retry_limit" ? {} : { entitlement }),
     }), { headers: CORS_HEADERS });
   }
 

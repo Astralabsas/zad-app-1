@@ -136,6 +136,9 @@ export async function consume(
  * `tz` is the account's market zone, so the time is the one on the customer's wall.
  */
 export function lockedReply(d: EntitlementDecision, tz = "UTC"): string {
+  if (d.reason === "retry_limit") {
+    return "الرسالة دي اتعادت كتير — اكتبها من جديد.";
+  }
   if (d.reason === "premium_only") {
     return "الميزة دي متاحة للمشتركين. افتح التطبيق واشترك عشان تفعّلها.";
   }

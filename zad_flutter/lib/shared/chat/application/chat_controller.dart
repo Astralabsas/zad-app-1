@@ -116,7 +116,11 @@ class ChatController extends Notifier<ChatView> {
   /// Sends one message. [viaVoice] marks one the customer spoke: the server
   /// keeps the reply short enough to hear (`voice_mode`), and Zad reads it
   /// aloud when it arrives — Kotlin's voice turn.
-  Future<void> send(String raw, {bool viaVoice = false}) async {
+  Future<void> send(String raw, {bool viaVoice = false}) =>
+      _send(raw, viaVoice: viaVoice);
+
+  /// [id] is the failed message being retried, so it keeps its request id.
+  Future<void> _send(String raw, {bool viaVoice = false, String? id}) async {
     final text = raw.trim();
     if (text.isEmpty || !ref.mounted || state.isAwaitingReply) return;
 
@@ -133,6 +137,7 @@ class ChatController extends Notifier<ChatView> {
       isUser: true,
       at: now,
       status: ChatStatus.sending,
+      id: id,
     );
     final placeholder = ChatMessage(
       id: '${mine.id}:reply',
@@ -196,7 +201,9 @@ class ChatController extends Notifier<ChatView> {
     state = state.copyWith(
       messages: state.messages.where((m) => m.id != messageId).toList(),
     );
-    await send(message.text);
+    // The same id: the server may have run and charged the first try without
+    // the answer arriving, and a retry of it must not be charged again.
+    await _send(message.text, id: message.id);
   }
 
   /// After an ad paid for the reply that came back locked
@@ -282,7 +289,12 @@ class ChatController extends Notifier<ChatView> {
     _active = (mineId: mine.id, replyId: placeholder.id, done: completer);
     _turn = ref
         .read(agentRemoteProvider)
-        .turn(message: mine.text, history: history, voiceMode: viaVoice)
+        .turn(
+          message: mine.text,
+          history: history,
+          voiceMode: viaVoice,
+          requestId: mine.id,
+        )
         .listen(
           (event) {
             if (!ref.mounted) return;

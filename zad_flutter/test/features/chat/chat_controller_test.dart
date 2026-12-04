@@ -48,6 +48,7 @@ class _FakeAgent implements AgentRemote {
   List<AgentHistoryEntry>? sentHistory;
   String? sentMessage;
   bool? sentVoiceMode;
+  final sentRequestIds = <String?>[];
 
   /// How many turns have been opened.
   int turns = 0;
@@ -64,7 +65,9 @@ class _FakeAgent implements AgentRemote {
     required String message,
     required List<AgentHistoryEntry> history,
     bool voiceMode = false,
+    String? requestId,
   }) {
+    sentRequestIds.add(requestId);
     turns++;
     sentMessage = message;
     sentHistory = history;
@@ -683,6 +686,8 @@ void main() {
       expect(view.messages.first.status, ChatStatus.done);
       // One question, not two.
       expect(view.messages.where((m) => m.isUser), hasLength(1));
+      // The same request id both times, so the server charges it once.
+      expect(agent.sentRequestIds, <String>[failedId, failedId]);
     });
   });
 
