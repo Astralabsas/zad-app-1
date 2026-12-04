@@ -4,8 +4,9 @@
 /// switches in settings, and the first language comes from the phone. Not an
 /// English launch — a choice for whoever is used to it.
 ///
-/// A phone preference, kept in the `device` box like the UI sounds: the
-/// account is shared by a household, the language is per person and phone.
+/// Each member picks their own: the choice is kept in the `device` box and,
+/// when signed in, on the member's own account ([AccountLanguage]), so it
+/// follows them to another phone.
 library;
 
 import 'dart:async';
@@ -32,6 +33,9 @@ enum AppLanguage {
 
   /// English.
   english,
+
+  /// Turkish.
+  turkish,
 }
 
 /// Saudi Arabic (ZAD_PLAN ١٠.١٦): `app_ar_SA.arb` overrides the strings that
@@ -43,6 +47,7 @@ const List<Locale> kZadLocales = <Locale>[
   Locale('ar'),
   kSaudiArabic,
   Locale('en'),
+  Locale('tr'),
 ];
 
 /// The Arabic the account speaks — `'SA'` for Saudi, null for the default
@@ -60,40 +65,99 @@ Locale resolveAppLocale(
   String? arabicVariant,
 }) {
   final arabic = arabicVariant == 'SA' ? kSaudiArabic : const Locale('ar');
+  const english = Locale('en');
+  const turkish = Locale('tr');
   return switch (choice) {
     AppLanguage.arabic => arabic,
-    AppLanguage.english => const Locale('en'),
+    AppLanguage.english => english,
+    AppLanguage.turkish => turkish,
+    // Turkish waits for the same thing English does: screens with Arabic
+    // still written in the code.
     AppLanguage.system =>
-      englishFollowsPhone && phone.languageCode != 'ar'
-          ? const Locale('en')
-          : arabic,
+      !englishFollowsPhone
+          ? arabic
+          : switch (phone.languageCode) {
+              'ar' => arabic,
+              'tr' => turkish,
+              _ => english,
+            },
   };
 }
 
-/// The choice, remembered on this phone.
+/// Where the signed-in member's account keeps their language.
+abstract interface class AccountLanguage {
+  /// The account.
+  String get userId;
+
+  /// The [AppLanguage] name stored on the account, or null.
+  String? get saved;
+
+  /// Stores [name] on the account. Throws when it did not get there.
+  Future<void> save(String name);
+}
+
+/// The signed-in account's language store; null signed out and in tests. The
+/// app binds it at start (`app/bootstrap.dart`).
+final accountLanguageProvider = Provider<AccountLanguage?>((ref) => null);
+
+/// The choice, remembered on this phone and on the member's account.
 class AppLanguageController extends Notifier<AppLanguage> {
   static const String _key = 'app_language';
 
+  /// The account whose choice has not reached the server yet.
+  static const String _unsentKey = 'app_language_unsent';
+
   @override
   AppLanguage build() {
+    final account = ref.watch(accountLanguageProvider);
+    String? stored;
+    String? unsent;
     try {
-      final stored = ref.read(localStoreProvider).device.get(_key);
-      return AppLanguage.values.firstWhere(
-        (l) => l.name == stored,
-        orElse: () => AppLanguage.system,
-      );
+      final device = ref.read(localStoreProvider).device;
+      stored = device.get(_key);
+      unsent = device.get(_unsentKey);
     } on Object {
       // No store (a test): the phone decides.
-      return AppLanguage.system;
     }
+    final local = _parse(stored) ?? AppLanguage.system;
+    if (account == null) return local;
+    // Chosen on this phone while it could not be sent: that is the newer one.
+    if (unsent == account.userId) {
+      unawaited(_send(account, local));
+      return local;
+    }
+    final saved = _parse(account.saved);
+    if (saved == null) return local;
+    if (saved != local) _write(_key, saved.name);
+    return saved;
   }
 
-  /// Switches to [language]. The app redraws at once; the write follows.
+  /// Switches to [language]. The app redraws at once; the writes follow.
   void choose(AppLanguage language) {
     if (state == language) return;
     state = language;
+    _write(_key, language.name);
+    final account = ref.read(accountLanguageProvider);
+    if (account != null) unawaited(_send(account, language));
+  }
+
+  static AppLanguage? _parse(String? name) =>
+      AppLanguage.values.where((l) => l.name == name).firstOrNull;
+
+  Future<void> _send(AccountLanguage account, AppLanguage language) async {
+    _write(_unsentKey, account.userId);
     try {
-      unawaited(ref.read(localStoreProvider).device.put(_key, language.name));
+      await account.save(language.name);
+      _write(_unsentKey, null);
+    } on Object {
+      // Offline: the mark stays and the next start sends it.
+    }
+  }
+
+  void _write(String key, String? value) {
+    try {
+      final device = ref.read(localStoreProvider).device;
+      unawaited(value == null ? device.delete(key) : device.put(key, value));
     } on Object {
       // No store (a test): the choice lives for this run only.
     }

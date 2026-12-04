@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' as intl;
 
 import 'zad_l10n_ar.dart';
 import 'zad_l10n_en.dart';
+import 'zad_l10n_tr.dart';
 
 // ignore_for_file: type=lint
 
@@ -96,6 +97,7 @@ abstract class ZadL10n {
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
+    Locale('tr'),
   ];
 
   /// The app's name, in the task switcher.
@@ -145,6 +147,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الإنجليزي لسه بيتترجم — شاشات كتير هتفضل عربي لحد ما يخلص.'**
   String get languageEnglishPreview;
+
+  /// No description provided for @languageTurkish.
+  ///
+  /// In ar, this message translates to:
+  /// **'Türkçe'**
+  String get languageTurkish;
+
+  /// No description provided for @languageTurkishPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.'**
+  String get languageTurkishPreview;
 
   /// Login: the line under the logo.
   ///
@@ -6029,7 +6043,7 @@ abstract class ZadL10n {
   /// No description provided for @shellLanguageShort.
   ///
   /// In ar, this message translates to:
-  /// **'EN'**
+  /// **'ع'**
   String get shellLanguageShort;
 
   /// No description provided for @chefHomeTapHint.
@@ -6203,7 +6217,7 @@ abstract class ZadL10n {
   /// No description provided for @profileLanguageSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'عربي أو English، بضغطة واحدة'**
+  /// **'عربي أو English أو Türkçe'**
   String get profileLanguageSubtitle;
 
   /// No description provided for @profileCompanionTitle.
@@ -17945,7 +17959,7 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
+      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
@@ -17970,6 +17984,8 @@ ZadL10n lookupZadL10n(Locale locale) {
       return ZadL10nAr();
     case 'en':
       return ZadL10nEn();
+    case 'tr':
+      return ZadL10nTr();
   }
 
   throw FlutterError(

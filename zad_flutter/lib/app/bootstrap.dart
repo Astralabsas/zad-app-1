@@ -24,6 +24,7 @@ import 'package:zad/features/bank/background/bank_background_main.dart';
 import 'package:zad/features/places/background/place_background_main.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
+import 'package:zad/shared/auth/application/account_language.dart';
 import 'package:zad/shared/market/application/arabic_variant.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
 import 'package:zad/shared/places/data/background_location.dart';
@@ -79,6 +80,7 @@ Future<void> bootstrap(Widget app) async {
     initializeDateFormatting('ar'),
     // And English, for the second language (ZAD_PLAN ٦.١).
     initializeDateFormatting('en'),
+    initializeDateFormatting('tr'),
     _startSentry(),
     Supabase.initialize(
       url: ZadEnv.supabaseUrl,
@@ -124,6 +126,10 @@ Future<void> bootstrap(Widget app) async {
           // keep the default Arabic.
           arabicVariantProvider.overrideWith(
             (ref) => ref.watch(accountArabicVariantProvider),
+          ),
+          // Each member's language follows their account.
+          accountLanguageProvider.overrideWith(
+            (ref) => ref.watch(supabaseAccountLanguageProvider),
           ),
           // The alerts, real on a phone. Firebase starts on first use, after
           // the first frame; everything outside this function (every test)

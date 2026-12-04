@@ -80,6 +80,19 @@ void main() {
     },
   );
 
+  testWidgets('the Turkish first page fits a 360x640 phone', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(_app());
+    ProviderScope.containerOf(tester.element(find.byType(IntroScreen)))
+        .read(appLanguageProvider.notifier)
+        .choose(AppLanguage.turkish);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final signUp = find.text('Hesabın yok mu? Oluştur');
+    expect(tester.getRect(signUp).bottom, lessThanOrEqualTo(640));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets("page 0's bubble pops in after about 500ms", (tester) async {
     phone(tester);
     await tester.pumpWidget(_app());

@@ -232,6 +232,7 @@
   "cookDoneSnack": "خصمت {count} من البيت",
   "cookMore": "أكثر",
   "languageEnglishPreview": "الإنجليزي للحين ينترجم — شاشات كثير بتظل عربي لين يخلص.",
+  "languageTurkishPreview": "التركي للحين جديد — شاشات كثير بتظل عربي لين يخلص.",
   "authSignOutBody": "بنحتاجك تدخل مرة ثانية عشان توصل لحساباتك.",
   "authErrorInvalidCredentials": "الإيميل أو كلمة السر مو صحيحة.",
   "authErrorEmailTaken": "الإيميل هذا مسجّل من قبل. جرّب تدخل فيه، أو غيّر كلمة السر.",

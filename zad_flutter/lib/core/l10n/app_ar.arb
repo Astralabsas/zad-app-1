@@ -32,6 +32,8 @@
   "@languageEnglishPreview": {
     "description": "Settings: shown under the language picker while the English translation is incomplete."
   },
+  "languageTurkish": "Türkçe",
+  "languageTurkishPreview": "التركي لسه جديد — شاشات كتير هتفضل عربي لحد ما يخلص.",
   "authTagline": "تدبير ذكي لبيت هادئ",
   "@authTagline": {
     "description": "Login: the line under the logo."
@@ -2567,7 +2569,7 @@
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
   "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.",
   "familyHeaderTitle": "عيلتي",
-  "shellLanguageShort": "EN",
+  "shellLanguageShort": "ع",
   "chefHomeTapHint": "اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.",
   "chefFullRecipe": "الشرح الكامل وأسرار الشيف",
   "chefSecrets": "أسرار الشيف",
@@ -2596,7 +2598,7 @@
   "pulseTop": "أكبر بند",
   "pulseAskPrompt": "حلل صرفي على {category}",
   "brainReportWaits": "سجل 3 مصاريف وتقرير زاد الكامل يجهز",
-  "profileLanguageSubtitle": "عربي أو English، بضغطة واحدة",
+  "profileLanguageSubtitle": "عربي أو English أو Türkçe",
   "profileCompanionTitle": "رفيق زاد",
   "profileCompanionSubtitle": "زادو، هدومه وألعابه ولفله",
   "profilePremiumTitle": "زاد بريميوم",

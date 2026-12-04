@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
@@ -383,7 +384,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// اللغة (ZAD_PLAN ٦.١): زي الموبايل، عربي، أو English — on this phone.
+/// اللغة (ZAD_PLAN ٦.١): the phone's, or one picked by name.
 class _LanguageRows extends ConsumerWidget {
   const new();
 
@@ -391,7 +392,11 @@ class _LanguageRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final choice = ref.watch(appLanguageProvider);
-    final english = ref.watch(appLocaleProvider).languageCode == 'en';
+    final incomplete = switch (ref.watch(appLocaleProvider).languageCode) {
+      'en' => l10n.languageEnglishPreview,
+      'tr' => l10n.languageTurkishPreview,
+      _ => null,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -399,32 +404,29 @@ class _LanguageRows extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
           child: Text(l10n.settingsLanguageSection, style: ZadType.titleSmall),
         ),
-        SegmentedButton<AppLanguage>(
+        // Chips, not segments: four names do not fit one row on a phone.
+        Wrap(
           key: const ValueKey<String>('app-language'),
-          showSelectedIcon: false,
-          segments: <ButtonSegment<AppLanguage>>[
-            ButtonSegment<AppLanguage>(
-              value: AppLanguage.system,
-              label: Text(l10n.languageSystem),
-            ),
-            ButtonSegment<AppLanguage>(
-              value: AppLanguage.arabic,
-              label: Text(l10n.languageArabic),
-            ),
-            ButtonSegment<AppLanguage>(
-              value: AppLanguage.english,
-              label: Text(l10n.languageEnglish),
-            ),
+          spacing: ZadSpacing.sm,
+          children: <Widget>[
+            for (final MapEntry(:key, :value) in <AppLanguage, String>{
+              AppLanguage.system: l10n.languageSystem,
+              ...languageNames(l10n),
+            }.entries)
+              ChoiceChip(
+                label: Text(value),
+                selected: choice == key,
+                materialTapTargetSize: MaterialTapTargetSize.padded,
+                onSelected: (_) =>
+                    ref.read(appLanguageProvider.notifier).choose(key),
+              ),
           ],
-          selected: <AppLanguage>{choice},
-          onSelectionChanged: (s) =>
-              ref.read(appLanguageProvider.notifier).choose(s.single),
         ),
-        if (english && !kEnglishFollowsPhone)
+        if (incomplete != null && !kEnglishFollowsPhone)
           Padding(
             padding: const EdgeInsets.only(top: ZadSpacing.sm),
             child: Text(
-              l10n.languageEnglishPreview,
+              incomplete,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
           ),

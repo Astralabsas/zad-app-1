@@ -28,30 +28,49 @@ class _App extends ConsumerWidget {
 }
 
 void main() {
-  testWidgets('the intro opens in Arabic and switches to English and back', (
-    tester,
-  ) async {
-    final container = ProviderContainer(
-      overrides: [phoneLocaleProvider.overrideWithValue(const Locale('ar'))],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: const _App()),
-    );
-    await tester.pump();
-    expect(find.text('التالي'), findsOneWidget);
-    expect(find.text('إدارة المخزون'), findsOneWidget);
+  testWidgets(
+    'the intro opens in Arabic and switches to Turkish, English and back',
+    (tester) async {
+      final container = ProviderContainer(
+        overrides: [phoneLocaleProvider.overrideWithValue(const Locale('ar'))],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: container, child: const _App()),
+      );
+      await tester.pump();
+      expect(find.text('التالي'), findsOneWidget);
+      expect(find.text('إدارة المخزون'), findsOneWidget);
 
-    await tester.tap(find.text('English'));
-    await tester.pump();
-    expect(container.read(appLanguageProvider), AppLanguage.english);
-    expect(find.text('Next'), findsOneWidget);
-    expect(find.text('Your pantry'), findsOneWidget);
-    expect(find.text('التالي'), findsNothing);
+      Future<void> pick(AppLanguage language) async {
+        await tester.tap(find.byType(IntroLanguageToggle));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(
+          find.byKey(ValueKey<String>('language-${language.name}')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
 
-    await tester.tap(find.text('العربية'));
-    await tester.pump();
-    expect(container.read(appLanguageProvider), AppLanguage.arabic);
-    expect(find.text('التالي'), findsOneWidget);
-  });
+      await pick(AppLanguage.turkish);
+      expect(container.read(appLanguageProvider), AppLanguage.turkish);
+      expect(find.text('İleri'), findsOneWidget);
+      expect(find.text('Kilerin'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('İleri'))),
+        TextDirection.ltr,
+      );
+
+      await pick(AppLanguage.english);
+      expect(container.read(appLanguageProvider), AppLanguage.english);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.text('Your pantry'), findsOneWidget);
+      expect(find.text('التالي'), findsNothing);
+
+      await pick(AppLanguage.arabic);
+      expect(container.read(appLanguageProvider), AppLanguage.arabic);
+      expect(find.text('التالي'), findsOneWidget);
+    },
+  );
 }
