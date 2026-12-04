@@ -244,13 +244,14 @@ void main() {
     final box = tester.getRect(drag);
     expect(box.left, greaterThanOrEqualTo(0));
     expect(box.bottom, lessThanOrEqualTo(600 - 72 + 1));
-    await tester.drag(drag, const Offset(300, -250));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.drag(drag, const Offset(500, -250));
+    await tester.pump(const Duration(seconds: 6));
     final after = tester.getCenter(drag);
-    expect(after.dx, greaterThan(before.dx + 250));
+    // Parked on the nearer side, at the height it was left.
+    expect(after.dx, greaterThan(600));
     expect(after.dy, lessThan(before.dy - 200));
     // Kept for the next launch.
-    expect(device.get(CompanionFloatingPet.positionKey), isNotNull);
+    expect(device.get(CompanionFloatingPet.positionKey), startsWith('1.000,'));
   });
 
   testWidgets('with reduced motion the floating pet holds still', (

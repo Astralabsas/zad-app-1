@@ -606,7 +606,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                       ?.copyWith(color: scheme.onSurface),
                                 ),
                                 // The way out of the dead end: a refused
-                                // permission never shows the system dialog again.
+                                // permission never shows the system dialog
+                                // again.
                                 if (_permanentlyDenied) ...<Widget>[
                                   const SizedBox(height: 12),
                                   FilledButton.icon(
@@ -638,7 +639,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                             ),
                           ),
                   ),
-                  // The balance ran out: an ad pays for the photo already taken.
+                  // The balance ran out: an ad pays for the photo already
+                  // taken.
                   if (_refusedImage != null) ...<Widget>[
                     const SizedBox(height: 12),
                     AdOrPremiumActions(
@@ -653,7 +655,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                     const ZadAiWaitAd(),
                   ],
                   // The empty room under the buttons (owner 2/12): one inline ad
-                  // while nothing is being read, set apart from the buttons so it
+                  // while nothing is being read, set apart from the buttons so
+                  // it
                   // is never tapped by mistake. Not on the medicine scanner.
                   if (!_analyzing && !pharmacy) ...<Widget>[
                     const SizedBox(height: 32),

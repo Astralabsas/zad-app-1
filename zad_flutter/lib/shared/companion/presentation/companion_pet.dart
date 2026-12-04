@@ -703,9 +703,10 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
   bool _dragging = false;
   bool _talking = false;
 
-  /// How much of its box a quiet pet at a side keeps off the screen: full on
-  /// the page it stood on the balance and the cards (render, 2026-12-03).
-  static const double _tuck = 0.45;
+  /// How much of its box a quiet pet at a side keeps off the screen, so it
+  /// stands less on the page. At 0.45 its face was past the edge and it did
+  /// not read as Zado (render, 2026-12-04).
+  static const double _tuck = 0.2;
 
   final GlobalKey<_CompanionHeaderPetState> _pet =
       GlobalKey<_CompanionHeaderPetState>();
