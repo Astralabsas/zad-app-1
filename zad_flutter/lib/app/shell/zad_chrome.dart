@@ -3,6 +3,7 @@
 /// sheet and the camera sheet. Same measures, same colours, same strings.
 library;
 
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -19,8 +20,8 @@ import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_shell_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
-import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
@@ -455,19 +456,16 @@ class _Avatar extends StatelessWidget {
 }
 
 /// The trailing pill: the bell, shaking and dotted while anything is unread.
-/// Arabic or English, one tap from the bell (owner, 2026-11-09). Shows the
-/// language it will switch to.
-class _LanguagePill extends ConsumerWidget {
+/// The language, one tap from the bell (owner, 2026-11-09). Shows the one on
+/// screen and opens the list.
+class _LanguagePill extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final isEnglish = ref.watch(appLocaleProvider).languageCode == 'en';
+  Widget build(BuildContext context) {
     return ZadPressable(
       semanticLabel: context.l10n.settingsLanguageSection,
-      onPressed: () => ref
-          .read(appLanguageProvider.notifier)
-          .choose(isEnglish ? AppLanguage.arabic : AppLanguage.english),
+      onPressed: () => unawaited(showLanguagePicker(context)),
       child: Container(
         width: 44,
         height: 44,

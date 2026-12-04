@@ -75,6 +75,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 - الفلوس `Double` بـ`asMoney()`. مفيش DI framework.
 - البرومبت: البيانات اللي جاية من العميل أو من الـOCR تفضل جوه بلوكات `=== SECTION ===`، والقواعد فوقها.
 - Flutter: `ZadSpacing` و`ZadType` و`ZadColors`، وحالة فاضي حقيقية لكل لستة، والأهداف اللي بتتلمس ≥ ٤٤dp، و`showFieldDialog` للحقول. والـfeature مابيستوردش feature تانية (`feature_boundaries_test`).
+- لغات الواجهة: `app_ar.arb` (القالب) و`app_en.arb` و`app_tr.arb` (+`app_ar_SA` للسعودي). **أي مفتاح جديد يتضاف للتلاتة** (`turkish_test.dart` بيقع). لغة كل فرد على جهازه وحسابه (`auth` user_metadata `app_language`، `shared/auth/application/account_language.dart`). السيرفر لسه بيرد بلهجة البيت العربي.
 - الوقت المدني = منطقة السوق بتاعة الحساب (`accountTimeZoneProvider`)، مش الجهاز.
 - **خصوصية العيلة (من غير فلاج):** رصيد أو هدف أو تسبيحة فرد تاني مابتتقراش في اللقطة (`zad-brain/snapshotFamily.ts`). `query_family`: رصيد السائل، ولو `admin` أرصدة الأطفال بس. صرف فرد تاني من أدوات المشاركة (`zad_family_shares`).
 - **تليجرام خاص بس:** أي تحديث من جروب/قناة بيترمي في صمت، إلا شات الأدمن (`isAdminUpdate`) وجواه وظايف الأدمن بس (`adminRoute`، أول middleware). أي إرسال أو ربط لعميل بيعدّي على `isCustomerChatId` (`_shared/telegramChat.ts`، `zad-telegram-bot/boundChats.ts`).
