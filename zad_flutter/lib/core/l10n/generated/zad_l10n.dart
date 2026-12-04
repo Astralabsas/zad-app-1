@@ -17358,6 +17358,24 @@ abstract class ZadL10n {
   /// **'حد من العيلة'**
   String get notifShareSomeone;
 
+  /// No description provided for @familyPantryAlertHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما زاد ينبّهه إن حاجة ناقصة، هيوصلك سطر بالأصناف في الإشعارات.'**
+  String get familyPantryAlertHint;
+
+  /// No description provided for @familyPantryOpenNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإشعارات'**
+  String get familyPantryOpenNotifications;
+
+  /// No description provided for @familyReportPantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'نواقص المخزون: بتوصلك في الإشعارات'**
+  String get familyReportPantry;
+
   /// No description provided for @familySharePantry.
   ///
   /// In ar, this message translates to:

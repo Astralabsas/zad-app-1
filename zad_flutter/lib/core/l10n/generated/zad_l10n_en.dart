@@ -10604,6 +10604,17 @@ class ZadL10nEn extends ZadL10n {
   String get notifShareSomeone => 'A family member';
 
   @override
+  String get familyPantryAlertHint =>
+      'When Zad tells them something is running out, you get a line with the items in Notifications.';
+
+  @override
+  String get familyPantryOpenNotifications => 'Open notifications';
+
+  @override
+  String get familyReportPantry =>
+      'Pantry shortages: sent to your notifications';
+
+  @override
   String get familySharePantry => 'Pantry';
 
   @override

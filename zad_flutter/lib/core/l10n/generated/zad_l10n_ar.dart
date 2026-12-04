@@ -10432,6 +10432,16 @@ class ZadL10nAr extends ZadL10n {
   String get notifShareSomeone => 'حد من العيلة';
 
   @override
+  String get familyPantryAlertHint =>
+      'لما زاد ينبّهه إن حاجة ناقصة، هيوصلك سطر بالأصناف في الإشعارات.';
+
+  @override
+  String get familyPantryOpenNotifications => 'افتح الإشعارات';
+
+  @override
+  String get familyReportPantry => 'نواقص المخزون: بتوصلك في الإشعارات';
+
+  @override
   String get familySharePantry => 'المخزون';
 
   @override
@@ -15453,6 +15463,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get notifShareSomeone => 'أحد من العائلة';
+
+  @override
+  String get familyPantryAlertHint =>
+      'لما زاد ينبهه إن شي ناقص، بيوصلك سطر بالأصناف في الإشعارات.';
+
+  @override
+  String get familyPantryOpenNotifications => 'افتح الإشعارات';
+
+  @override
+  String get familyReportPantry => 'نواقص المخزون: توصلك في الإشعارات';
 
   @override
   String get familySharePantry => 'المخزون';

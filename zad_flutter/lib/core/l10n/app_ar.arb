@@ -8944,6 +8944,9 @@
   "notifShareFailed": "ماتحفظش. جرّب تاني.",
   "notifShareItemsTitle": "من إشعاراته (شاركها معاك)",
   "notifShareSomeone": "حد من العيلة",
+  "familyPantryAlertHint": "لما زاد ينبّهه إن حاجة ناقصة، هيوصلك سطر بالأصناف في الإشعارات.",
+  "familyPantryOpenNotifications": "افتح الإشعارات",
+  "familyReportPantry": "نواقص المخزون: بتوصلك في الإشعارات",
   "familySharePantry": "المخزون",
   "familyShareAskPantry": "{name} عايز يعرف مخزون بيتك (موجود ولا ناقص) ويوصله تنبيه لما حاجة تنقص",
   "@familyShareAskPantry": {

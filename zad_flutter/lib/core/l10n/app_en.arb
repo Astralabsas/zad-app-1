@@ -4283,6 +4283,9 @@
   "notifShareFailed": "Not saved. Try again.",
   "notifShareItemsTitle": "From their notifications (shared with you)",
   "notifShareSomeone": "A family member",
+  "familyPantryAlertHint": "When Zad tells them something is running out, you get a line with the items in Notifications.",
+  "familyPantryOpenNotifications": "Open notifications",
+  "familyReportPantry": "Pantry shortages: sent to your notifications",
   "familySharePantry": "Pantry",
   "familyShareAskPantry": "{name} wants to see whether things are in your pantry and be alerted when something runs low",
   "@familyShareAskPantry": {

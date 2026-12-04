@@ -378,6 +378,40 @@ void main() {
     expect(familyReportLine(null, 'EGP'), 'بجيب…');
   });
 
+  test('a pantry yes alone is not «agreed to nothing» in the report', () {
+    final view = FollowedMember.fromJson(const <String, dynamic>{
+      'ok': true,
+      'shares': <String, dynamic>{
+        'pantry': <String, dynamic>{'id': 'p1', 'status': 'granted'},
+      },
+    });
+    final line = familyReportLine(view, 'EGP', pantryLine: 'PANTRY');
+    expect(line, startsWith('PANTRY'));
+    expect(line, isNot(contains('لسه ماوافقش')));
+  });
+
+  testWidgets('a granted pantry follow says where its alerts arrive', (
+    tester,
+  ) async {
+    final remote = _Remote(
+      view: FollowedMember.fromJson(const <String, dynamic>{
+        'ok': true,
+        'shares': <String, dynamic>{
+          'pantry': <String, dynamic>{'id': 'p1', 'status': 'granted'},
+        },
+      }),
+    );
+    await pump(
+      tester,
+      remote,
+      const MemberFollowSection(ownerId: 'dad', currency: 'EGP'),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('هيوصلك سطر بالأصناف'), findsOneWidget);
+    expect(find.text('افتح الإشعارات'), findsOneWidget);
+  });
+
   test('location is followable for a child only — Play forbids an adult', () {
     expect(
       FollowedMember.fromJson(_dryRun).followableIn(kidsGeofencing: true),
