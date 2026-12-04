@@ -106,6 +106,7 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 | توزيع الشغل على عمّال | `.claude/skills/orchestrate-workers/SKILL.md` (المراجعة والدمج) و`.claude/skills/external-workers/SKILL.md` (NVIDIA وGemini وGroq عبر opencode) |
 | مواصفات شرايح م٣ الجاهزة للعمّال | `.claude/tasks/<slice>/TASK_WORKER.md` (مش متتبعة في git) |
 | الترندز / تيك توك / العروض مابتوصلش | `docs/agent/SEARCH_HEALTH_RUNBOOK.md` |
+| «نفس المنتج؟» (نوع + صنف + ماركة) | `supabase/functions/_shared/productKind.ts` ونسختها `zad_flutter/lib/shared/inventory/domain/product_identity.dart`، وأمثلة مشتركة `zad_flutter/test/fixtures/product_identity_cases.json`. المية والملح والسكر والبيض مخزون واحد بأي ماركة، والباقي كل صنف لوحده، وكلمة مش معروفة = الاسم لوحده. السؤال للملتبس بس (`unclearPair`). `STAPLE_GROUPS` لمطابقة العروض بس |
 | عرض قديم أو من غير مصدر (بوابة الحداثة) | `supabase/functions/_shared/dealFreshness.ts` ونسختها SQL `zad_deal_fresh` (ميجريشن `20261202190000`)؛ أي تغيير في القاعدة يتعمل في الاتنين |
 
 ## آخر الجلسة

@@ -8,6 +8,8 @@
 // - الحد كان ≤1 ثابت ومتجاهل low_stock_threshold اللي العميل حاطه للصنف.
 // الدالة هنا نقية: بتاخد المخزون والبنود المفتوحة وترجّع اللي يتضاف.
 
+import { productFamilyOf } from "../_shared/productKind.ts";
+
 export interface PantryRow {
   item_name: string | null;
   quantity: number | string | null;
@@ -23,58 +25,14 @@ export function normalizeItemName(s: string): string {
     .replace(/\s+/g, " ");
 }
 
-/**
- * عائلات المنتجات — نفس جدول التطبيق (zad_flutter/lib/shared/inventory/domain/product_family.dart).
- * ٨ إزازات مية من ٥ ماركات كانت بتتحسب ٥ نواقص وتنزل القايمة ٥ مرات (٢٠٢٦-٠٩-٣٠). السلعة
- * الأساسية بماركاتها مخزون واحد: مجموعهم، وأعلى حد، وبتنزل القايمة مرة باسم السلعة.
- * الكلمات دي بتتطابق مع اللي العميل والماسح كتبوه — بيانات، مش نص واجهة.
- */
-const STAPLES: Record<string, string> = {
-  "ماء": "مياه", "مياه": "مياه", "ميه": "مياه", "مايه": "مياه", "ميا": "مياه", "water": "مياه",
-  "رز": "رز", "ارز": "رز", "سكر": "سكر", "ملح": "ملح", "دقيق": "دقيق",
-  "بيض": "بيض", "بيضه": "بيض", "عيش": "عيش", "خبز": "عيش",
-  "مكرونه": "مكرونه", "معكرونه": "مكرونه", "شاي": "شاي",
-  "حليب": "حليب", "لبن": "لبن", "زبادي": "زبادي", "مناديل": "مناديل",
-};
-
-/** التعبئة قبل السلعة («عبوة مياه»، «كرتونة ماية»، «كيس سكر») — بتتفوت، نفس جدول التطبيق. */
-const PACKAGING = new Set([
-  "عبوه", "كرتونه", "كرتون", "زجاجه", "ازازه", "قزازه", "جالون", "باكو", "باكت", "كيس", "علبه",
-  "شكاره", "كيلو", "لتر", "صندوق",
-]);
-
-/**
- * ماركات مية بتتكتب لوحدها: «إيلان»، «داساني»، «صافي 1.5 لتر» — نفس جدول التطبيق (#56). من غيرها
- * العقل كان بيعدّ «إيلان» لوحدها والشاشة بتحطها تحت المية: رقمين لنفس المخزون (٢٠٢٦-١٠-٠٢).
- * بس لما الماركة هي الاسم كله أو الماركة ومقاس: «نستله» مية، «نستله نيدو» لأ.
- */
-const WATER_BRANDS = new Set([
-  "ايلان", "ايلانو", "داساني", "بوفانا", "اكوافينا", "بركه", "صافي", "صافى", "نستله", "حياه", "نوفا", "مسافي", "اروي",
-]);
-
-/** كلمة بتقول الكمية بس: «1.5»، «لتر»، «مل»، «×6». */
-function isSize(w: string): boolean {
-  return /^[x×]?[0-9٠-٩.,/]+[x×]?$/.test(w) || ["لتر", "مل", "ملي", "ml", "l", "جالون"].includes(w) || PACKAGING.has(w);
-}
-
-/** العائلة اللي الاسم ده منها، أو null لو مش سلعة أساسية. */
-export function productFamilyOf(name: string): string | null {
-  const words = normalizeItemName(name).split(" ").filter(Boolean)
-    .map((w) => (w.startsWith("ال") ? w.slice(2) : w));
-  let i = 0;
-  while (i < words.length - 1 && PACKAGING.has(words[i])) i++;
-  const first = STAPLES[words[i] ?? ""];
-  if (first) return first;
-  if (WATER_BRANDS.has(words[i] ?? "") && words.slice(i + 1).every(isSize)) return "مياه";
-  // الماركة قبل السلعة: «صافي مياه معدنية 1.5 لتر» كانت صف لوحدها جنب ٩ صفوف مية (٢٠٢٦-١٠-٠١).
-  // للمية بس: «بسكويت شاي» مش شاي، و«عصير بالسكر» مش سكر.
-  return STAPLES[words[i + 1] ?? ""] === "مياه" ? "مياه" : null;
-}
+// المنتج = نوع + صنف + ماركة (`_shared/productKind.ts`، نفس قاعدة التطبيق). «مخزون واحد» = نفس الـlabel.
+export { productFamilyOf };
 
 /**
  * الأصناف اللي وصلت حدها (low_stock_threshold لو محطوط، وإلا ١) ومش على القايمة كبند
- * مفتوح. كل اسم مرة واحدة حتى لو متكرر في المخزون، وكل سلعة أساسية مرة واحدة باسمها
- * لما مجموع ماركاتها يوصل الحد.
+ * مفتوح. كل اسم مرة واحدة حتى لو متكرر في المخزون، وكل مخزون واحد (مية بأي ماركة، رز
+ * بسمتي بماركتين) مرة واحدة لما مجموعه يوصل الحد: باسم الصف لو صف واحد، وإلا باسم السلعة
+ * (زي PantryGroup.name في التطبيق). سطر مفتوح من نفس السلعة بأي ماركة = على القايمة خلاص.
  */
 /**
  * [occasional] = أصناف البيت اللي على فترات (zad_occasional_items، ZAD_PLAN ٣.١٠): الرنجة اللي
@@ -90,10 +48,12 @@ export function lowStockToAdd(
    */
   isDue?: (row: PantryRow) => boolean,
 ): string[] {
-  const open = new Set(openShoppingNames.filter((n): n is string => !!n?.trim()).map(normalizeItemName));
+  const openNames = openShoppingNames.filter((n): n is string => !!n?.trim());
+  const open = new Set(openNames.map(normalizeItemName));
+  const openStocks = new Set(openNames.map(productFamilyOf).filter((f) => f !== null));
   const skip = new Set([...occasional].filter((n) => !!n?.trim()).map(normalizeItemName));
   const out: string[] = [];
-  const families = new Map<string, { total: number; threshold: number; due: boolean }>();
+  const families = new Map<string, { total: number; threshold: number; due: boolean; name: string; rows: number }>();
   const familyOrder: string[] = [];
   for (const row of pantry ?? []) {
     const name = row.item_name?.trim();
@@ -111,8 +71,9 @@ export function lowStockToAdd(
         f.total += qty;
         f.threshold = Math.max(f.threshold, threshold);
         f.due = f.due && due;
+        f.rows += 1;
       } else {
-        families.set(family, { total: qty, threshold, due });
+        families.set(family, { total: qty, threshold, due, name, rows: 1 });
         familyOrder.push(family);
       }
       continue;
@@ -126,10 +87,12 @@ export function lowStockToAdd(
   for (const family of familyOrder) {
     const f = families.get(family)!;
     if (isDue ? !f.due : f.total > f.threshold) continue;
-    const key = normalizeItemName(family);
+    if (openStocks.has(family)) continue;
+    const said = f.rows === 1 ? f.name : family;
+    const key = normalizeItemName(said);
     if (open.has(key)) continue;
     open.add(key);
-    out.push(family);
+    out.push(said);
   }
   return out;
 }

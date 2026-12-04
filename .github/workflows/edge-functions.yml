@@ -29,6 +29,9 @@ on:
   pull_request:
     paths:
       - "supabase/functions/**"
+      # The app's copy of the product rules: its test lives in _shared/productKind_test.ts.
+      - "zad_flutter/lib/shared/inventory/domain/product_identity.dart"
+      - "zad_flutter/test/fixtures/product_identity_cases.json"
       - "supabase/migrations/**"
       - "supabase/config.toml"
       - "supabase/sql/**"
