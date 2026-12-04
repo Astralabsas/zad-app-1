@@ -14,8 +14,10 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 
 /// Writes one rating. Overridden in tests.
-typedef PurchaseRatingWriter =
-    Future<void> Function(String itemName, String rating);
+typedef PurchaseRatingWriter = Future<void> Function(
+  String itemName,
+  String rating,
+);
 
 /// The real writer: `purchase.rated` with a fresh client event id.
 final purchaseRatingWriterProvider = Provider<PurchaseRatingWriter>((ref) {
@@ -63,15 +65,11 @@ class _PurchaseRatingRowState extends ConsumerState<PurchaseRatingRow> {
         rating,
       );
       if (!mounted) return;
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l.purchaseRatingSaved)),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(l.purchaseRatingSaved)));
       _close();
     } on Object catch (e) {
       debugPrint('purchase rating failed: $e');
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l.purchaseRatingFailed)),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(l.purchaseRatingFailed)));
       if (mounted) setState(() => _busy = false);
     }
   }

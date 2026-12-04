@@ -13588,6 +13588,12 @@ abstract class ZadL10n {
   /// **'اليوم'**
   String get schoolDayLabel;
 
+  /// Home bar of social picks.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترشيحات زاد'**
+  String get picksBarTitle;
+
   /// No description provided for @sheinBarTitle.
   ///
   /// In ar, this message translates to:

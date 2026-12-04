@@ -8270,6 +8270,9 @@ class ZadL10nEn extends ZadL10n {
   String get schoolDayLabel => 'Day';
 
   @override
+  String get picksBarTitle => 'Picks from Zad';
+
+  @override
   String get sheinBarTitle => 'Shop on SHEIN';
 
   @override
