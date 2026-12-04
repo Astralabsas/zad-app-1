@@ -22,6 +22,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/shell/zad_tour.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/data/providers.dart';
@@ -308,7 +309,14 @@ Future<void> _expense(_Journey j, ProviderContainer container) async {
       ..check('the old figure 1,000 to be gone', ok: !figure('1,000'));
   });
   await j.step('money tab agrees', () async {
-    await j.tap(find.byKey(ZadTourKeys.money), 'the money tab');
+    await j.tap(find.byKey(ZadTourKeys.menu), 'the menu in the bar');
+    await j.tap(
+      find.descendant(
+        of: find.byType(ZadDrawer),
+        matching: find.text(l.navMoney),
+      ),
+      'the money entry in the drawer',
+    );
     await j.dismissOverlays();
     final available = find.byType(BudgetAvailableCard);
     await j.reveal(available, 'the available card');

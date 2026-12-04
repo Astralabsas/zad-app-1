@@ -425,14 +425,14 @@ void main() {
       expect(container.read(shellNavigationProvider), isNull);
     });
 
-    testWidgets('the bar is الرئيسية · فلوسي · بيتي · عيلتي (no المزيد), and '
-        'each can be asked for', (tester) async {
+    testWidgets('the bar is الرئيسية · القائمة · بيتي · عيلتي, and every tab '
+        'can be asked for', (tester) async {
       final container = containerFor('user-1');
       addTearDown(container.dispose);
 
       await pumpGate(tester, container);
       await tester.pump(Duration.zero);
-      for (final label in <String>['الرئيسية', 'فلوسي', 'بيتي', 'عيلتي']) {
+      for (final label in <String>['الرئيسية', 'القائمة', 'بيتي', 'عيلتي']) {
         expect(
           find.descendant(
             of: find.byType(ZadBottomNavBar),
@@ -455,8 +455,8 @@ void main() {
         expect(bar().current, shown, reason: '$asked');
       }
 
-      // Tapping each of the four tabs shows it, and there is no «المزيد» tab:
-      // the old menu is the drawer behind the header's square.
+      // Tapping each of the bar's tabs shows it. فلوسي and «المزيد» have no
+      // place there.
       expect(
         find.descendant(
           of: find.byType(ZadBottomNavBar),
@@ -464,8 +464,14 @@ void main() {
         ),
         findsNothing,
       );
+      expect(
+        find.descendant(
+          of: find.byType(ZadBottomNavBar),
+          matching: find.text('فلوسي'),
+        ),
+        findsNothing,
+      );
       for (final (label, shown) in <(String, ZadNavDestination)>[
-        ('فلوسي', ZadNavDestination.money),
         ('بيتي', ZadNavDestination.inventory),
         ('عيلتي', ZadNavDestination.family),
         ('الرئيسية', ZadNavDestination.home),
@@ -490,8 +496,27 @@ void main() {
         ),
         findsWidgets,
       );
-      // And the drawer, where every former «المزيد» entry lives, opens from
-      // the header's menu square.
+      // «القائمة» in the bar opens the drawer, and فلوسي is in it.
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ZadBottomNavBar),
+          matching: find.text('القائمة'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(ZadDrawer), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ZadDrawer),
+          matching: find.text('فلوسي'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(bar().current, ZadNavDestination.money);
+
+      // The header's menu square still opens it too.
       await tester.tap(find.bySemanticsLabel('المزيد').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

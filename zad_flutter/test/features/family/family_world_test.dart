@@ -201,16 +201,24 @@ void main() {
     tester,
   ) async {
     await pump(tester, const FamilyScreen(), InFamily(_family()));
-    expect(find.byType(TraitConsentPrompt), findsNothing, reason: 'lone admin');
+    expect(
+      find.byType(TraitConsentPrompt, skipOffstage: false),
+      findsNothing,
+      reason: 'lone admin',
+    );
     await pump(
       tester,
       const FamilyScreen(showFinancials: false),
       InFamily(_family()),
     );
-    expect(find.byType(TraitConsentPrompt), findsNothing, reason: 'kids mode');
+    expect(
+      find.byType(TraitConsentPrompt, skipOffstage: false),
+      findsNothing,
+      reason: 'kids mode',
+    );
   });
 
-  testWidgets('the trait question is on an adult member\'s family screen', (
+  testWidgets("the trait question is on an adult member's family screen", (
     tester,
   ) async {
     final family = _family();
@@ -233,7 +241,10 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(TraitConsentPrompt), findsOneWidget);
+    expect(
+      find.byType(TraitConsentPrompt, skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('360dp: SOS is 48dp beside the title, part of the page, over '

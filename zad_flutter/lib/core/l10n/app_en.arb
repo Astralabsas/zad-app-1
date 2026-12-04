@@ -1179,7 +1179,7 @@
   "tourHomeTitle": "Home",
   "tourHomeBody": "Your available money, and what matters most today.",
   "tourMoneyTitle": "My money",
-  "tourMoneyBody": "Your budget, spending and monthly commitments.",
+  "tourMoneyBody": "Your budget, spending and monthly commitments, from this menu.",
   "tourMicTitle": "Talk to Zad",
   "tourMicBody": "Say \"log 50 for coffee\" or ask anything, and Zad answers.",
   "tourCameraTitle": "Scan a receipt",
@@ -1825,6 +1825,15 @@
   "sortGameUp": "Up",
   "sortGameDown": "Down",
   "sortGameTile": "Seed of level {value}",
+  "sortGameStage": "Stage {stage}",
+  "@sortGameStage": {
+    "description": "Sort game: the stage (1 to 4) the board is in, harder as seeds grow.",
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
   "starGameTitle": "Catch the Stars",
   "starGameHint": "Drag {name} left and right to catch the stars",
   "starGameOver": "The stars got away",
@@ -4288,6 +4297,9 @@
   "commonRetry": "Try again",
   "loadFailedTitle": "Could not load",
   "loadFailedBody": "Check your connection and try again.",
+  "traitPromptTitle": "Let the family admin see your traits?",
+  "traitPromptBody": "Zad works some things out from your own data, and only you see them. You can let the family admin see them, or keep them private. You can change this from your own page in Family.",
+  "traitPromptKeep": "Keep private",
   "traitCardTitle": "Traits",
   "traitCardPrivate": "Worked out from your own data. No one else sees what was inferred unless you approve.",
   "traitCardShared": "You approved: the family admin can see what is below.",
@@ -4311,5 +4323,6 @@
   "traitCardSubscription": "Subscribes to {title}",
   "traitCardAppointment": "Recurring appointment: {title} ({recurrence, select, daily{daily} weekly{weekly} monthly{monthly} other{recurring}})",
   "traitCardSource": "{source, select, you{You wrote it} member{They wrote it} holder{From the family admin} said{You told Zad in chat} transactions{From spending} obligations{From commitments} subscriptions{From subscriptions} appointments{From appointments} other{Another source}}",
-  "traitCardFrom": "{source} · {date}"
+  "traitCardFrom": "{source} · {date}",
+  "navMenu": "Menu"
 }
