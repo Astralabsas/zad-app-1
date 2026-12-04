@@ -11534,6 +11534,10 @@ class ZadL10nArSa extends ZadL10nAr {
   String get tourHomeBody => 'فلوسك المتاحة، وأهم شي لازم يتسوّى اليوم.';
 
   @override
+  String get tourMoneyBody =>
+      'ميزانيتك ومصاريفك والتزاماتك الشهرية، من هذي القائمة.';
+
+  @override
   String get tourMicBody =>
       'قل «سجّل ٥٠ ريال قهوة» أو اسأل أي سؤال، وزاد يرد عليك.';
 
