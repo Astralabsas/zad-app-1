@@ -55,3 +55,11 @@ final healthContextRemoteProvider = Provider<HealthContextRemote>(
     ref.watch(nowProvider),
   ),
 );
+
+/// What this account has declared, for a badge; empty on any failure.
+final FutureProvider<Set<String>> healthConditionsProvider =
+    FutureProvider.autoDispose<Set<String>>(
+      (ref) async =>
+          (await ref.watch(healthContextRemoteProvider).mine()).keys.toSet(),
+      retry: (_, _) => null,
+    );

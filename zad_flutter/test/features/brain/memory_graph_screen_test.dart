@@ -108,7 +108,7 @@ void main() {
       'زاد knows about it', (tester) async {
     await pump(tester, () async => _graph);
     expect(find.text('ماما'), findsOneWidget);
-    expect(find.text('شخص · 1 ملاحظة'), findsOneWidget);
+    expect(find.text('شخص · ملاحظة واحدة'), findsOneWidget);
     await tester.tap(find.text('ماما'));
     await tester.pumpAndSettle();
     expect(find.text('ماما بتحب الشاي بالنعناع'), findsOneWidget);

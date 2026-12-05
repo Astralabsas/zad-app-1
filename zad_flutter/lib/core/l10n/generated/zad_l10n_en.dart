@@ -11790,7 +11790,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.';
+      'It only reorders food ideas and never blocks one. The AI gets a short preference without your name, diagnosis or history.';
 
   @override
   String get hcDiabetes => 'I have diabetes';
@@ -12616,4 +12616,66 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get bankDiscloseTls =>
       'Your data is encrypted in transit with the global security standard (TLS).';
+
+  @override
+  String get brainStatusTitle => 'Zad\'s status';
+
+  @override
+  String get brainStatusConnected => 'Connected';
+
+  @override
+  String get brainStatusOffline => 'Can\'t reach Zad right now';
+
+  @override
+  String get brainStatusChecking => 'Checking…';
+
+  @override
+  String get brainStatusNotifications => 'Notifications';
+
+  @override
+  String get brainStatusBank => 'Reading bank messages';
+
+  @override
+  String get brainStatusAllowed => 'Allowed';
+
+  @override
+  String get brainStatusAllow => 'Allow';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'You\'ve used $percent% of today\'s allowance';
+  }
+
+  @override
+  String get brainMapTabSections => 'Sections';
+
+  @override
+  String get brainMapTabNetwork => 'People and places';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+      zero: 'no notes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hcBadgeDiabetes => 'Diabetes';
+
+  @override
+  String get hcBadgeHypertension => 'Blood pressure';
+
+  @override
+  String get hcBadgeAllergy => 'Food allergy';
+
+  @override
+  String get hcBadgePregnancy => 'Pregnancy';
+
+  @override
+  String get hcMenuSubtitle => 'What Zad takes into account with food';
 }

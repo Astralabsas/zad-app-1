@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
+import 'package:zad/features/glucose/presentation/health_art.dart';
 import 'package:zad/features/glucose/presentation/health_context_screen.dart';
 import 'package:zad/shared/glucose/data/health_context_repository.dart';
+
+import '../../support/quiet_household.dart';
 
 class _Remote implements HealthContextRemote {
   final Map<String, String> rows = <String, String>{};
@@ -30,7 +33,10 @@ void main() {
     final remote = _Remote();
     await t.pumpWidget(
       ProviderScope(
-        overrides: [healthContextRemoteProvider.overrideWithValue(remote)],
+        overrides: [
+          ...quietOrbOverrides,
+          healthContextRemoteProvider.overrideWithValue(remote),
+        ],
         child: const MaterialApp(
           locale: Locale('ar'),
           localizationsDelegates: ZadL10n.localizationsDelegates,
@@ -40,6 +46,8 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
+    // One page per condition, each with Zado holding what it is about.
+    expect(find.byType(HealthArt), findsOneWidget);
     expect(
       t
           .widgetList<SwitchListTile>(find.byType(SwitchListTile))
@@ -47,6 +55,8 @@ void main() {
       everyElement(isFalse),
     );
     expect(remote.writes, isEmpty);
+    await t.tap(find.widgetWithText(ChoiceChip, l.hcBadgeAllergy));
+    await t.pumpAndSettle();
 
     await t.tap(find.text(l.hcAllergy));
     await t.pumpAndSettle();
