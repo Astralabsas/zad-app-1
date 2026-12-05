@@ -3421,5 +3421,21 @@
   "periodReportByCategory": "Kategoriye göre",
   "periodReportByDay": "Gün gün",
   "periodReportShare": "PDF indir veya paylaş",
-  "periodReportFailed": "Dosya oluşturulamadı, tekrar deneyin."
+  "periodReportFailed": "Dosya oluşturulamadı, tekrar deneyin.",
+  "zadStatusNotOn": "Açık değil",
+  "zadStatusStreets": "Mağaza yakını uyarıları",
+  "zadStatusSleep": "Uyku saati öğrenme",
+  "zadStatusBankIdle": "Zad banka bildirimlerini okumuyor. Açarsan harcamaların kendiliğinden kaydedilir.",
+  "zadStatusStreetsIdle": "Market veya eczane yanından geçerken evin eksiklerini hatırlatır.",
+  "zadStatusStreetsNoLocation": "Konum kapalı veya reddedilmiş, mağaza uyarıları durdu.",
+  "zadStatusSleepOk": "Gece ekran kilidi saatlerinden öğrenir; sen uyurken Zad bildirim göndermez.",
+  "zadStatusSleepIdle": "Gece ekran kilidi saatlerini kullanır. Bildirim erişimi gerekir.",
+  "zadStatusSleepNoAccess": "Açık, ama bildirim erişimi olmadan hiçbir şey kaydedilmiyor.",
+  "zadStatusTurnOn": "Aç",
+  "zadStatusTurnOff": "Kapat",
+  "zadStatusTurnOffSettings": "Ayarlardan kapat",
+  "zadStatusYourCall": "Neyin açık olacağına sen karar verirsin; istediğin zaman değiştirebilirsin.",
+  "activationStreetsFailed": "Şu an açılamadı. «Yerlerim» sayfasından tekrar dene.",
+  "activationReminderTitle": "Aç: {what}",
+  "activationReminderBody": "Açıktı ve durdu. Geri açmak istersen Zad'ı aç."
 }

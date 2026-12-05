@@ -1,5 +1,5 @@
-/// What home's «حالة زاد» card says: every permission or channel Zad needs,
-/// and whether it works right now (owner, 2026-11-20).
+/// What home's «حالة زاد» card says: every permission, channel or switch Zad
+/// can turn on, and whether it works right now (owner, 2026-11-20; item 61).
 ///
 /// Pure: the card reads the phone and hands the answers in; this decides
 /// which rows exist, how they stand and in what order. It replaces the two
@@ -21,8 +21,15 @@ enum ZadStatusKind {
   /// Location while the app is in use, and the phone's location switch.
   location,
 
-  /// Location «طول الوقت», for street alerts and a child's zones.
+  /// Location «طول الوقت», for a child's zones (street alerts report it on
+  /// their own row).
   background,
+
+  /// Street alerts near shops.
+  streets,
+
+  /// Learning bedtime and wake time from the screen.
+  sleep,
 
   /// Battery optimisation.
   battery,
@@ -39,6 +46,9 @@ enum ZadStatusLevel {
 
   /// Stopped.
   off,
+
+  /// Never turned on, or turned off in the app: offered, nothing to fix.
+  idle,
 }
 
 /// Why a row stands as it does; the card turns it into words.
@@ -54,6 +64,30 @@ enum ZadStatusReason {
 
   /// Granted, nothing captured yet.
   bankSilent,
+
+  /// Bank reading was never turned on.
+  bankIdle,
+
+  /// Street alerts are working.
+  streetsOk,
+
+  /// Street alerts are off.
+  streetsIdle,
+
+  /// On, but «طول الوقت» is missing.
+  streetsNeedsAlways,
+
+  /// On, but location is off or refused.
+  streetsNeedsLocation,
+
+  /// Sleep learning is on and recording.
+  sleepOk,
+
+  /// Sleep learning is off.
+  sleepIdle,
+
+  /// On, but notification access is missing, so nothing is recorded.
+  sleepNoAccess,
 
   /// Notifications are allowed.
   notificationsOk,
@@ -108,6 +142,15 @@ enum ZadStatusFix {
 
   /// E28 item 8: no listening, so paste or share the message by hand.
   pasteMessage,
+
+  /// The bank reading guide, for a first time.
+  enableBank,
+
+  /// Street alerts, through their own explanation.
+  enableStreets,
+
+  /// Sleep learning, through its own disclosure.
+  enableSleep,
 }
 
 /// One row.
@@ -142,7 +185,16 @@ class ZadStatusRow {
   final bool snoozed;
 
   /// Whether it asks anything of the customer now.
-  bool get needsAttention => level != ZadStatusLevel.ok && !snoozed;
+  bool get needsAttention =>
+      level != ZadStatusLevel.ok && level != ZadStatusLevel.idle && !snoozed;
+
+  /// Whether the card offers to turn it off: what is on, except the battery
+  /// setting (nothing to switch off), and a switch that is on but stopped.
+  bool get canTurnOff =>
+      kind != ZadStatusKind.battery &&
+      (level == ZadStatusLevel.ok ||
+          ((kind == ZadStatusKind.streets || kind == ZadStatusKind.sleep) &&
+              level != ZadStatusLevel.idle));
 }
 
 /// What the phone said, read on open and on every return to the app. Null
@@ -157,6 +209,9 @@ class ZadStatusReading {
     this.backgroundNeeded = false,
     this.backgroundGranted,
     this.batteryUnrestricted,
+    this.streetsEnabled,
+    this.sleepOn,
+    this.child = false,
   });
 
   /// The bank channel.
@@ -180,6 +235,16 @@ class ZadStatusReading {
 
   /// Whether battery optimisation exempts Zad.
   final bool? batteryUnrestricted;
+
+  /// Whether street alerts are switched on; null without a geofence plugin.
+  final bool? streetsEnabled;
+
+  /// Whether sleep learning is switched on; null when it cannot be read.
+  final bool? sleepOn;
+
+  /// A child's account: bank reading, street alerts and sleep learning are
+  /// not theirs to switch, so those rows are left out.
+  final bool child;
 }
 
 /// Whether the bank row is a problem for [s]. A brand-new account never had
@@ -216,7 +281,7 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
   final rows = <ZadStatusRow>[];
 
   final bank = r.bank;
-  if (bank.checkedAt != null) {
+  if (bank.checkedAt != null && !r.child) {
     switch (bank.health) {
       case BankAccessHealth.flowing:
         rows.add(
@@ -254,6 +319,15 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
               reason: ZadStatusReason.bankOff,
               fix: ZadStatusFix.openBankSettings,
               alt: ZadStatusFix.pasteMessage,
+            ),
+          );
+        } else {
+          rows.add(
+            const ZadStatusRow(
+              kind: ZadStatusKind.bank,
+              level: ZadStatusLevel.idle,
+              reason: ZadStatusReason.bankIdle,
+              fix: ZadStatusFix.enableBank,
             ),
           );
         }
@@ -307,7 +381,48 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
     });
   }
 
-  if (r.backgroundNeeded && r.backgroundGranted != null) {
+  final streets = r.child ? null : r.streetsEnabled;
+  if (streets == false) {
+    rows.add(
+      const ZadStatusRow(
+        kind: ZadStatusKind.streets,
+        level: ZadStatusLevel.idle,
+        reason: ZadStatusReason.streetsIdle,
+        fix: ZadStatusFix.enableStreets,
+      ),
+    );
+  } else if (streets == true &&
+      location != null &&
+      r.backgroundGranted != null) {
+    final (level, reason, fix) = location != LocationAccess.granted
+        ? (
+            ZadStatusLevel.off,
+            ZadStatusReason.streetsNeedsLocation,
+            switch (location) {
+              LocationAccess.serviceOff => ZadStatusFix.openLocationSettings,
+              LocationAccess.deniedForever => ZadStatusFix.openAppSettings,
+              _ => ZadStatusFix.askLocation,
+            },
+          )
+        : r.backgroundGranted!
+        ? (ZadStatusLevel.ok, ZadStatusReason.streetsOk, null)
+        : (
+            ZadStatusLevel.off,
+            ZadStatusReason.streetsNeedsAlways,
+            ZadStatusFix.askBackground,
+          );
+    rows.add(
+      ZadStatusRow(
+        kind: ZadStatusKind.streets,
+        level: level,
+        reason: reason,
+        fix: fix,
+      ),
+    );
+  }
+
+  // Street alerts that are on already say «طول الوقت» on their own row.
+  if (r.backgroundNeeded && r.backgroundGranted != null && streets != true) {
     final granted = r.backgroundGranted!;
     rows.add(
       ZadStatusRow(
@@ -317,6 +432,33 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
             ? ZadStatusReason.backgroundOk
             : ZadStatusReason.backgroundOff,
         fix: granted ? null : ZadStatusFix.askBackground,
+      ),
+    );
+  }
+
+  // The screen moments are recorded by the notification listener service, so
+  // without notification access sleep learning records nothing.
+  final sleep = r.sleepOn;
+  if (sleep != null && !r.child && bank.checkedAt != null) {
+    final (level, reason, fix) = !sleep
+        ? (
+            ZadStatusLevel.idle,
+            ZadStatusReason.sleepIdle,
+            ZadStatusFix.enableSleep,
+          )
+        : bank.granted
+        ? (ZadStatusLevel.ok, ZadStatusReason.sleepOk, null)
+        : (
+            ZadStatusLevel.off,
+            ZadStatusReason.sleepNoAccess,
+            ZadStatusFix.openBankSettings,
+          );
+    rows.add(
+      ZadStatusRow(
+        kind: ZadStatusKind.sleep,
+        level: level,
+        reason: reason,
+        fix: fix,
       ),
     );
   }
@@ -337,13 +479,70 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
 
   int rank(ZadStatusRow row) => row.needsAttention
       ? 0
-      : row.level != ZadStatusLevel.ok
-      ? 1
-      : 2;
+      : switch (row.level) {
+          ZadStatusLevel.warn || ZadStatusLevel.off => 1,
+          ZadStatusLevel.ok => 2,
+          ZadStatusLevel.idle => 3,
+        };
   final indexed = rows.asMap().entries.toList()
     ..sort((a, b) {
       final byRank = rank(a.value).compareTo(rank(b.value));
       return byRank != 0 ? byRank : a.key.compareTo(b.key);
     });
   return <ZadStatusRow>[for (final e in indexed) e.value];
+}
+
+/// The activation was working at the last reading.
+const String kActivationOn = 'on';
+
+/// It stopped, and the one reminder for this stop has been set.
+const String kActivationTold = 'told';
+
+/// The customer put it away or turned it off from the card: no reminder.
+const String kActivationMine = 'mine';
+
+/// The kinds the phone itself reminds about. Notifications off cannot be said
+/// by a notification, and a revoked bank access (which is also what stops
+/// sleep learning) already has the listener watchdog's own alert.
+const Set<ZadStatusKind> kActivationRemindable = <ZadStatusKind>{
+  ZadStatusKind.location,
+  ZadStatusKind.background,
+  ZadStatusKind.streets,
+};
+
+/// What one reading of [rows] means against what was remembered: the new
+/// memory, the stops to remind about (each once) and the reminders to take
+/// back. A row that cannot be read leaves its memory as it was.
+({
+  Map<String, String> memory,
+  List<ZadStatusKind> remind,
+  List<ZadStatusKind> clear,
+})
+activationChanges(List<ZadStatusRow> rows, Map<String, String> memory) {
+  final next = <String, String>{...memory};
+  final remind = <ZadStatusKind>[];
+  final clear = <ZadStatusKind>[];
+  for (final row in rows) {
+    if (!kActivationRemindable.contains(row.kind)) continue;
+    final key = row.kind.name;
+    switch (row.level) {
+      case ZadStatusLevel.ok:
+        if (memory[key] == kActivationTold) clear.add(row.kind);
+        next[key] = kActivationOn;
+      case ZadStatusLevel.idle:
+        if (memory[key] == kActivationTold) clear.add(row.kind);
+        next.remove(key);
+      case ZadStatusLevel.warn || ZadStatusLevel.off:
+        // Location missing is the location row's to say.
+        if (row.reason == ZadStatusReason.streetsNeedsLocation) continue;
+        if (row.snoozed) {
+          if (memory[key] == kActivationTold) clear.add(row.kind);
+          if (memory.containsKey(key)) next[key] = kActivationMine;
+        } else if (memory[key] == kActivationOn) {
+          remind.add(row.kind);
+          next[key] = kActivationTold;
+        }
+    }
+  }
+  return (memory: next, remind: remind, clear: clear);
 }

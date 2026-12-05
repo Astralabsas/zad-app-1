@@ -4836,5 +4836,21 @@
   "periodReportByCategory": "By category",
   "periodReportByDay": "Day by day",
   "periodReportShare": "Save or share PDF",
-  "periodReportFailed": "Could not build the file, try again."
+  "periodReportFailed": "Could not build the file, try again.",
+  "zadStatusNotOn": "Not on",
+  "zadStatusStreets": "Alerts near shops",
+  "zadStatusSleep": "Sleep time learning",
+  "zadStatusBankIdle": "Zad is not reading bank notifications. Turn it on to record purchases automatically.",
+  "zadStatusStreetsIdle": "A reminder of what home is missing when you pass a shop or pharmacy.",
+  "zadStatusStreetsNoLocation": "Location is off or refused, so shop alerts are stopped.",
+  "zadStatusSleepOk": "Learned from screen lock times at night, so Zad stays quiet while you sleep.",
+  "zadStatusSleepIdle": "Uses screen lock times at night. Needs notification access.",
+  "zadStatusSleepNoAccess": "On, but nothing is recorded without notification access.",
+  "zadStatusTurnOn": "Turn on",
+  "zadStatusTurnOff": "Turn off",
+  "zadStatusTurnOffSettings": "Turn off in settings",
+  "zadStatusYourCall": "You decide what is on, and can change it any time.",
+  "activationStreetsFailed": "Could not turn it on just now. Try again from “My places”.",
+  "activationReminderTitle": "Turn on: {what}",
+  "activationReminderBody": "It was on and has stopped. Open Zad if you want it back."
 }
