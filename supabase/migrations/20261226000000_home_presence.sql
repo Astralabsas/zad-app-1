@@ -256,8 +256,10 @@ create trigger zad_sos_home_route after insert on public.chat_messages
   for each row when (new.message_type = 'SOS') execute function public.zad_sos_home_route();
 
 -- السكر: المرافقين المختارين بياخدوا أول تنبيه كلهم فوراً زي ما هو. متابعة الـ١٥ دقيقة بتروح لمستلمها زي ما هو، ومعاها
--- نسخة للمرافق المختار الصاحي في البيت (أو لرأس العيلة لو هو مرافق مختار وكل اللي في البيت نايمين). محدش جديد بيعرف.
-create or replace function public.zad_glucose_home_route()
+-- نسخة للمرافق الصاحي في البيت (أو لرأس العيلة لو هو منهم وكل اللي في البيت نايمين). «المرافقين» هنا = اللي وصلهم أول
+-- تنبيه لنفس النداء (طابور اللحظات) — محدش جديد بيعرف، ومن غير ما الدالة تلمس جداول الصحة. وقت الإرسال المُرسِل بيتأكد
+-- تاني إنه لسه مسموح له.
+create or replace function public.zad_urgent_home_route()
 returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_patient uuid := (new.facts ->> 'patient_user_id')::uuid;
@@ -265,7 +267,8 @@ declare
   v_chosen uuid[];
   v_to uuid;
 begin
-  v_chosen := public.zad_glucose_caregivers(v_patient);
+  v_chosen := array(select v.user_id from public.zad_voice_moments v
+                     where v.moment = 'urgent_glucose_check' and v.dedupe_key = 'glucose:' || (new.facts ->> 'alert_id'));
   select family_id into v_family from public.family_members where user_id = v_patient order by created_at limit 1;
   if v_family is null or coalesce(array_length(v_chosen, 1), 0) = 0 then return new; end if;
   v_to := public.zad_home_awake_adult(v_family, v_patient, v_chosen);
@@ -279,14 +282,14 @@ begin
   on conflict (user_id, dedupe_key) do nothing;
   return new;
 exception when others then
-  raise warning 'zad_glucose_home_route: %', sqlerrm;
+  raise warning 'zad_urgent_home_route: %', sqlerrm;
   return new;
 end $$;
-revoke all on function public.zad_glucose_home_route() from public, anon, authenticated;
-drop trigger if exists zad_glucose_home_route on public.zad_voice_moments;
-create trigger zad_glucose_home_route after insert on public.zad_voice_moments
+revoke all on function public.zad_urgent_home_route() from public, anon, authenticated;
+drop trigger if exists zad_urgent_home_route on public.zad_voice_moments;
+create trigger zad_urgent_home_route after insert on public.zad_voice_moments
   for each row when (new.moment = 'urgent_glucose_unacked' and not new.facts ? 'home')
-  execute function public.zad_glucose_home_route();
+  execute function public.zad_urgent_home_route();
 
 -- من 20261203020000 غير سطر `not v.facts ? 'home'`: نداء البيت الفوري مايلغيش الاحتياطي بعد ١٥ دقيقة.
 create or replace function public.zad_enqueue_sos_unacked()

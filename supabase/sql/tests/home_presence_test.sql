@@ -1,5 +1,5 @@
 -- ٧٫٨ «مين في البيت». Scratch only. Order: the urgent_relay_test chain up to 20261203190000, then
---   home_presence_scaffold.sql ; 20261226000000_home_presence.sql ; this file.
+--   20261226000000_home_presence.sql ; this file.
 \set ON_ERROR_STOP on
 create function pg_temp.check(cond boolean, what text) returns void language plpgsql as $$
 begin if not coalesce(cond, false) then raise exception 'FAILED: %', what; end if; end $$;
@@ -96,10 +96,12 @@ delete from public.zad_voice_moments;
 select pg_temp.waking('b2');
 select pg_temp.share('c3', true);
 select pg_temp.put('c3', 'home', 'manual');
-insert into public.test_chosen values (pg_temp.u('d4'), pg_temp.u('a1'), 1), (pg_temp.u('d4'), pg_temp.u('b2'), 2);
+insert into public.zad_voice_moments (user_id, moment, facts, dedupe_key)
+select pg_temp.u(x), 'urgent_glucose_check', jsonb_build_object('patient_user_id', pg_temp.u('d4'), 'alert_id', 'x'), 'glucose:x'
+  from unnest(array['a1','b2']) x;
 insert into public.zad_voice_moments (user_id, moment, facts, dedupe_key) values (pg_temp.u('a1'), 'urgent_glucose_unacked',
   jsonb_build_object('patient_user_id', pg_temp.u('d4'), 'alert_id', 'x'), 'glucose_unacked:x');
-select pg_temp.check((select string_agg(right(user_id::text, 2), ',' order by user_id) from public.zad_voice_moments) = 'a1,b2',
+select pg_temp.check((select string_agg(right(user_id::text, 2), ',' order by user_id) from public.zad_voice_moments where moment = 'urgent_glucose_unacked') = 'a1,b2',
   'the original stays, the chosen one at home is added, c3 (not chosen) is not');
 
 -- الخلفية: مفيش واي فاي ⇒ مش معروف، للي من الواي فاي بس.
