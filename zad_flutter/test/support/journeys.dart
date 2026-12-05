@@ -585,6 +585,11 @@ Future<void> _brain(_Journey j, ProviderContainer container) async {
     await j.tap(find.text(l.drawerBrain), 'the brain entry');
     await j.dismissOverlays();
   });
+  await j.step('open the analysis from the brain', () async {
+    final card = find.text(l.brainCardAnalysisTitle);
+    await j.reveal(card, 'the analysis card');
+    await j.tap(card, 'the analysis card');
+  });
   await j.step('the money pulse totals the expenses', () async {
     await j.reveal(
       find.descendant(

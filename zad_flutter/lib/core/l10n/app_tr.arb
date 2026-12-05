@@ -283,7 +283,6 @@
   "sectionPantry": "Kiler",
   "sectionBudget": "Bütçe",
   "sectionSubscriptions": "Abonelikler",
-  "sectionMap": "Zad'ın haritası",
   "sectionStatement": "Ekstre içe aktar",
   "sectionPlans": "Zad'ın akıllı aylık planları",
   "sectionWithBadge": "{name}, {count}",
@@ -3380,5 +3379,8 @@
   "psSupplyHint": "Bu telefonda ayrıntı göstermeyen bir hatırlatma",
   "psReminderText": "Zad'dan bir hatırlatma",
   "homeDealsCheaperBy": "Son ödediğinden {amount} ucuz",
-  "homeDealsPaid": "{name} için {price} ödedin"
+  "homeDealsPaid": "{name} için {price} ödedin",
+  "brainCardAnalysisTitle": "Zad analizi",
+  "brainCardAnalysisBody": "Paran nereye gidiyor ve ne değişti, rakamlarla",
+  "brainCardFamilyBody": "Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında"
 }

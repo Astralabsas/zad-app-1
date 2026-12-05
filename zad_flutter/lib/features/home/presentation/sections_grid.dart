@@ -121,7 +121,6 @@ String _drawerMaintenance(ZadL10n l) => l.drawerMaintenance;
 String _drawerDocuments(ZadL10n l) => l.drawerDocuments;
 String _drawerCompanion(ZadL10n l) => l.drawerCompanion;
 String _drawerBrain(ZadL10n l) => l.drawerBrain;
-String _sectionMap(ZadL10n l) => l.sectionMap;
 String _drawerNotifications(ZadL10n l) => l.drawerNotifications;
 String _sectionStatement(ZadL10n l) => l.sectionStatement;
 String _sectionPlans(ZadL10n l) => l.sectionPlans;
@@ -239,13 +238,6 @@ final List<ZadSection> zadSections = <ZadSection>[
     open: _openAssistantTab,
   ),
   ZadSection(
-    id: 'knowledge_map',
-    icon: Icons.hub,
-    label: _sectionMap,
-    accent: ZadSectionAccent.blue,
-    open: ZadScreens.showKnowledgeMap,
-  ),
-  ZadSection(
     id: 'notifications',
     icon: Icons.notifications,
     label: _drawerNotifications,
@@ -349,7 +341,6 @@ const Map<String, (ZadIconArt, ZadWorld?)> _sectionArt =
       'documents': (ZadIconArt.folder, ZadWorld.docs),
       'companion': (ZadIconArt.sprout, ZadWorld.comp),
       'assistant': (ZadIconArt.brain, ZadWorld.brain),
-      'knowledge_map': (ZadIconArt.tree, ZadWorld.brain),
       'notifications': (ZadIconArt.bell, ZadWorld.notif),
       'statement': (ZadIconArt.chart, ZadWorld.stmt),
       'premium': (ZadIconArt.crown, ZadWorld.prem),

@@ -1798,12 +1798,6 @@ abstract class ZadL10n {
   /// **'الاشتراكات'**
   String get sectionSubscriptions;
 
-  /// No description provided for @sectionMap.
-  ///
-  /// In ar, this message translates to:
-  /// **'خريطة زاد'**
-  String get sectionMap;
-
   /// No description provided for @sectionStatement.
   ///
   /// In ar, this message translates to:
@@ -20215,6 +20209,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'دفعت {price} في {name}'**
   String homeDealsPaid(String price, String name);
+
+  /// No description provided for @brainCardAnalysisTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل زاد'**
+  String get brainCardAnalysisTitle;
+
+  /// No description provided for @brainCardAnalysisBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام'**
+  String get brainCardAnalysisBody;
+
+  /// No description provided for @brainCardFamilyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها'**
+  String get brainCardFamilyBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
