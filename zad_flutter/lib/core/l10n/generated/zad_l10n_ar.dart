@@ -9677,7 +9677,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String stockSignalsPriceSource(int recent, int before) {
-    return 'من $recent ملاحظة حديثة و$before قبلها (٣ على الأقل في كل جهة)';
+    String _temp0 = intl.Intl.pluralLogic(
+      recent,
+      locale: localeName,
+      other: 'من $recent ملاحظة حديثة',
+      few: 'من $recent ملاحظات حديثة',
+    );
+    return '$_temp0 و$before قبلها (٣ على الأقل في كل جهة)';
   }
 
   @override
@@ -11605,7 +11611,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'قول لزاد اللي عايزه ياخده في حسابه. بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. زاد مابيستنتجش حاجة من عنده. اللي بيروح للموديل المدفوع تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
+      'بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
 
   @override
   String get hcDiabetes => 'عندي سكر';
@@ -12331,6 +12337,71 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get presenceFailed => 'معرفتش أعمل ده، جرّب تاني';
+
+  @override
+  String get brainStatusTitle => 'حالة زاد';
+
+  @override
+  String get brainStatusConnected => 'الاتصال شغال';
+
+  @override
+  String get brainStatusOffline => 'مش قادر أوصل لزاد دلوقتي';
+
+  @override
+  String get brainStatusChecking => 'بشوف الحالة…';
+
+  @override
+  String get brainStatusNotifications => 'الإشعارات';
+
+  @override
+  String get brainStatusBank => 'قراية رسايل البنك';
+
+  @override
+  String get brainStatusAllowed => 'مسموح';
+
+  @override
+  String get brainStatusAllow => 'اسمح';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'استخدمت $percent٪ من رصيد النهارده';
+  }
+
+  @override
+  String get brainMapTabSections => 'الأقسام';
+
+  @override
+  String get brainMapTabNetwork => 'الناس والأماكن';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة',
+      many: '$count ملاحظة',
+      few: '$count ملاحظات',
+      two: 'ملاحظتين',
+      one: 'ملاحظة واحدة',
+      zero: 'مفيش ملاحظات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hcBadgeDiabetes => 'سكر';
+
+  @override
+  String get hcBadgeHypertension => 'ضغط';
+
+  @override
+  String get hcBadgeAllergy => 'حساسية أكل';
+
+  @override
+  String get hcBadgePregnancy => 'حمل';
+
+  @override
+  String get hcMenuSubtitle => 'اللي زاد ياخده في حسابه في الأكل';
 
   @override
   String get photoCapTitle => 'خلصت صور النهارده';
@@ -16675,7 +16746,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String stockSignalsPriceSource(int recent, int before) {
-    return 'من $recent ملاحظة حديثة و$before قبلها (٣ على الأقل في كل جهة)';
+    String _temp0 = intl.Intl.pluralLogic(
+      recent,
+      locale: localeName,
+      other: 'من $recent ملاحظة حديثة',
+      few: 'من $recent ملاحظات حديثة',
+    );
+    return '$_temp0 و$before قبلها (٣ على الأقل في كل جهة)';
   }
 
   @override
@@ -17972,7 +18049,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcIntro =>
-      'قل لزاد وش تبغاه يحسب حسابه. يأثر على ترتيب اقتراحات الأكل بس، وما يمنع شي. زاد ما يستنتج شي من عنده. اللي يوصل للنموذج المدفوع تفضيل مختصر بدون اسمك ولا تشخيص ولا سجل.';
+      'يأثر على ترتيب اقتراحات الأكل بس، بدون ما يمنع شي. اللي يروح للذكاء الاصطناعي تفضيل مختصر بدون اسمك ولا تشخيص ولا تاريخ.';
 
   @override
   String get hcDiabetes => 'عندي سكري';
@@ -18379,6 +18456,71 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get presenceFailed => 'ما قدرت أسويها، جرّب مرة ثانية';
+
+  @override
+  String get brainStatusTitle => 'حالة زاد';
+
+  @override
+  String get brainStatusConnected => 'الاتصال شغال';
+
+  @override
+  String get brainStatusOffline => 'ما أقدر أوصل لزاد الحين';
+
+  @override
+  String get brainStatusChecking => 'أشيّك على الحالة…';
+
+  @override
+  String get brainStatusNotifications => 'الإشعارات';
+
+  @override
+  String get brainStatusBank => 'قراءة رسائل البنك';
+
+  @override
+  String get brainStatusAllowed => 'مسموح';
+
+  @override
+  String get brainStatusAllow => 'اسمح';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'استخدمت $percent٪ من رصيد اليوم';
+  }
+
+  @override
+  String get brainMapTabSections => 'الأقسام';
+
+  @override
+  String get brainMapTabNetwork => 'الناس والأماكن';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة',
+      many: '$count ملاحظة',
+      few: '$count ملاحظات',
+      two: 'ملاحظتين',
+      one: 'ملاحظة وحدة',
+      zero: 'ما فيه ملاحظات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hcBadgeDiabetes => 'سكر';
+
+  @override
+  String get hcBadgeHypertension => 'ضغط';
+
+  @override
+  String get hcBadgeAllergy => 'حساسية أكل';
+
+  @override
+  String get hcBadgePregnancy => 'حمل';
+
+  @override
+  String get hcMenuSubtitle => 'اللي ياخذه زاد في حسابه بالأكل';
 
   @override
   String get photoCapTitle => 'خلصت صور اليوم';

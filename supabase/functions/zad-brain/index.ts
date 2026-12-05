@@ -97,7 +97,7 @@ import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
 import { findChatDeals } from "./chatDeals.ts";
-import { dropRepeatSearchOffer } from "./chatShop.ts";
+import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
@@ -2623,6 +2623,9 @@ async function handleAgentTurnInLane(
     ...pickHistory(await sharedHistoryEarly, clientHistory).slice(isPaidSubscriber ? 0 : -historyTurns),
     { role: "user", text: message },
   ]);
+  // «لأ» على عرض زاد في الرد اللي فات بتتحفظ (بند ٢١). بتتستنى عشان رد اللفة دي مايعرضش تاني.
+  const refused = declinedNow(message, priorAssistantText(history));
+  if (refused.length) await rememberDeclined(sb, userId, refused);
   // كلام العميل نفسه في المحادثة (كل القنوات) — الأدوات اللي بتاخد قيمة منه بالحرف (رقم فني) بتتحقق عليه.
   ctx.heard = history.filter((t) => t.role === "user").map((t) => String((t as { text?: string }).text ?? "")).join("\n").slice(-3000);
   ctx.said = String(message ?? "");
@@ -3238,7 +3241,8 @@ async function handleAgentTurnInLane(
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
   // «تحب أدوّرلك؟» مرة في المحادثة (بند ٥٢).
-  reply = dropRepeatSearchOffer(reply, priorAssistantText(history));
+  const earlierReplies = history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? "")).join("\n");
+  reply = dropRepeatSearchOffer(reply, earlierReplies, offeredIn(reply).length ? await loadDeclined(sb, userId) : new Set());
   // روابط نضيفة يفتحها الموبايل، وأمازون بالتاج ومفحوص بـ200 (dealLink.ts، بلاغ المالك ١٠/١١).
   reply = await linksForChat(reply, {
     fetcher: linkCheck.fetcher,

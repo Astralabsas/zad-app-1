@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/family/application/family_chat_read.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
@@ -173,4 +174,13 @@ class QuietLiveChanges implements LiveChanges {
   @override
   Stream<String> watch(String userId, {String? familyId}) =>
       const Stream<String>.empty();
+}
+
+/// Bank reading that shows «not allowed» and asks no platform.
+class QuietBank extends BankAccessController {
+  @override
+  BankAccessState build() => const BankAccessState(granted: false, pending: 0);
+
+  @override
+  Future<void> refresh() async {}
 }

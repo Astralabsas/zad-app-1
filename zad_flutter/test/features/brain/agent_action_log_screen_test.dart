@@ -16,6 +16,7 @@ import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 import '../../support/quiet_household.dart';
@@ -87,6 +88,7 @@ void main() {
         overrides: [
           agentActionsControllerProvider.overrideWith(() => fake),
           ...quietOrbOverrides,
+          bankAccessControllerProvider.overrideWith(QuietBank.new),
           knowledgeMapControllerProvider.overrideWith(_EmptyMap.new),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 21, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),

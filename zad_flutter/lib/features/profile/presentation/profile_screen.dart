@@ -126,6 +126,15 @@ class ProfileScreen extends ConsumerWidget {
                           ),
                         ),
                       ZadWorldMenuRow(
+                        art: ZadIconArt.shield,
+                        color: color,
+                        title: context.l10n.hcTitle,
+                        subtitle: context.l10n.hcMenuSubtitle,
+                        onTap: () => unawaited(
+                          ZadScreens.showHealthContextScreen(context),
+                        ),
+                      ),
+                      ZadWorldMenuRow(
                         art: ZadIconArt.brain,
                         color: color,
                         title: 'زاد عارف عني إيه',

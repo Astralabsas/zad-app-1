@@ -1,6 +1,7 @@
 // chatShop.ts — «عايز أشتري كذا» (بند ٥٢): لينك الشرا المربوط بعمولة المالك الأول، وإلا بحث المتاجر المحلية، ومعاه
 // أي سعر معروف بمصدره. كله نقي. لينكات أمازون بتتبني من amazonMarket.ts وبتعدّي على commissionLinks.ts في الرد.
 
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { productUrl, searchUrl, marketFor } from "../_shared/amazonMarket.ts";
 import { type CatalogRow, matchCatalog } from "../_shared/amazonNeeds.ts";
 import { commissionAmazonUrl, type Env, ownerTag } from "../_shared/commissionLinks.ts";
@@ -61,19 +62,63 @@ export function pickAuthor(url: string, store: string | null): string | null {
   return /tiktok\.com\/(@[\w.]+)\//.exec(url)?.[1] ?? (store?.trim() || null);
 }
 
-// «تحب أدوّرلك؟» (بند ٥٢) و«تحب أرشحلك خروجة؟» (بند ٢١): كل واحدة مرة في المحادثة، وبعد «لأ» تسكت (قرار ٧٫٥).
+// «تحب أدوّرلك؟» (بند ٥٢) و«تحب أرشحلك خروجة؟» (بند ٢١): كل واحدة مرة في المحادثة، و«لأ» بتتفتكر بين المحادثات.
 const ASK = "(تحب|تحبي|تبي|تبغي|تبغى|عايزني|عاوزني|تريدني)[^.!؟?\\n]{0,20}";
-const OFFERS = [
-  new RegExp(`${ASK}(أ|ا)دو[ّ]?ر[^.!؟?\\n]{0,40}[؟?]`, "u"),
-  new RegExp(`${ASK}(أ|ا)(رشح|قترح)[^.!؟?\\n]{0,20}(خروج|فسح|مطعم|سينما|سفر|رحل)[^.!؟?\\n]{0,30}[؟?]`, "u"),
+export type OfferKind = "search" | "outing";
+
+const OFFERS: Array<[OfferKind, RegExp]> = [
+  ["search", new RegExp(`${ASK}(أ|ا)دو[ّ]?ر[^.!؟?\\n]{0,40}[؟?]`, "u")],
+  ["outing", new RegExp(`${ASK}(أ|ا)(رشح|قترح)[^.!؟?\\n]{0,20}(خروج|فسح|مطعم|سينما|سفر|رحل)[^.!؟?\\n]{0,30}[؟?]`, "u")],
 ];
 
-/** يشيل العرض من الرد لو اتعرض قبل كده في المحادثة. نقي. */
-export function dropRepeatSearchOffer(reply: string, earlierReplies: string): string {
+/** العروض اللي في النص ده. نقي. */
+export function offeredIn(text: string): OfferKind[] {
+  return OFFERS.filter(([, re]) => re.test(text)).map(([kind]) => kind);
+}
+
+/** يشيل العرض من الرد لو اتعرض قبل كده في المحادثة، أو العميل قال لأ عليه قبل كده. نقي. */
+export function dropRepeatSearchOffer(reply: string, earlierReplies: string, declined: ReadonlySet<string> = new Set()): string {
   let out = reply;
-  for (const offer of OFFERS) {
-    if (offer.test(earlierReplies)) out = out.replace(new RegExp(offer.source, "gu"), "");
+  for (const [kind, offer] of OFFERS) {
+    if (declined.has(kind) || offer.test(earlierReplies)) out = out.replace(new RegExp(offer.source, "gu"), "");
   }
   if (out === reply) return reply;
   return out.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim() || reply;
+}
+
+// «لأ» صريحة وبس: «لا، عايز خلاط» طلب مش رفض، و«مش دلوقتي» تأجيل مش لأ.
+const NO = /^(لا|لأ|لاء|لا لا|no|nope)([ ،,]+(شكرا|شكراً|تسلم|مرسي|خلاص|مش عايز|مش عاوز|ما ابغى|ما ابي|مش محتاج|يا زاد|thanks|thank you))*$|^(مش عايز|مش عاوز|ما ابغى|ما ابي|ما أبغى|ما أبي|مش محتاج)( شكرا| شكراً| خلاص)?$/i;
+
+/** اللي العميل رفضه دلوقتي: رسالته «لأ» وبس، وآخر رد لزاد كان فيه العرض. نقي. */
+export function declinedNow(message: string, lastReply: string): OfferKind[] {
+  const text = message.trim().replace(/[.!؟?…]+$/u, "").replace(/\s+/g, " ");
+  return NO.test(text) ? offeredIn(lastReply) : [];
+}
+
+// بيتحفظ في ذاكرة العميل (zad_memory) من غير جدول جديد: بيشوفه ويمسحه من «زاد عارف عني إيه» فيرجع يتعرض.
+export const OFFER_DECLINED_SCOPE = "offer_declined";
+const NOTE: Record<OfferKind, string> = {
+  search: "قال لأ على «تحب أدوّرلك؟» — ماتعرضش عليه تدوّر من نفسك",
+  outing: "قال لأ على اقتراح الخروجات والمطاعم — ماتعرضهاش من نفسك",
+};
+
+export async function rememberDeclined(sb: SupabaseClient, userId: string, kinds: readonly OfferKind[]): Promise<void> {
+  for (const kind of kinds) {
+    const { error } = await sb.rpc("zad_memory_upsert", {
+      p_user: userId, p_scope: OFFER_DECLINED_SCOPE, p_note: NOTE[kind], p_conf: 1, p_family_id: null, p_valid_until: null,
+    });
+    if (error) console.warn("[offer_declined] write failed:", error.message);
+  }
+}
+
+/** فشل القراية = مفيش رفض متسجل (فلتر المحادثة لسه شغال). */
+export async function loadDeclined(sb: SupabaseClient, userId: string): Promise<Set<string>> {
+  try {
+    const { data } = await sb.from("zad_memory").select("note").eq("user_id", userId)
+      .eq("scope", OFFER_DECLINED_SCOPE).is("superseded_by", null).limit(10);
+    const notes = new Set(((data ?? []) as Array<{ note: string }>).map((r) => r.note));
+    return new Set((Object.keys(NOTE) as OfferKind[]).filter((k) => notes.has(NOTE[k])));
+  } catch {
+    return new Set();
+  }
 }
