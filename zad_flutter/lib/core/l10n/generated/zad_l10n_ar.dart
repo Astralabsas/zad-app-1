@@ -10083,7 +10083,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get locationDiscloseBackgroundBody =>
-      'زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».';
+      'زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• رادار الصيدليات: لو فعّلت «أساعد غيري يلاقي الدوا»، وصولك لصيدلية بيتشارك كإشارة مجهولة إن حد كان عندها.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».';
 
   @override
   String get locationDiscloseAccept => 'موافق';
@@ -11675,6 +11675,131 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get rmSleepRange =>
       'النوم من ٨ بالليل لـ٣ الفجر، والصحيان من ٤ لـ١٢ الضهر';
+
+  @override
+  String get rxTitle => 'رادار الصيدليات';
+
+  @override
+  String get rxIntro => 'أقرب الصيدليات المفتوحة حواليك، حتى وانت مسافر.';
+
+  @override
+  String get rxTravel =>
+      'مسافر؟ خد معاك دوا يكفّي السفرية وزيادة، ومعاك الروشتة. لو بتاخد إنسولين وفيه فرق توقيت، اسأل دكتورك على المواعيد.';
+
+  @override
+  String get rxMedicine => 'اسم الدوا (اختياري)';
+
+  @override
+  String get rxFind => 'دوّر حواليا';
+
+  @override
+  String get rxWebToo => 'ودوّر في صفحات الويب عن الدوا';
+
+  @override
+  String get rxNoLocation => 'محتاج مكانك عشان أعرف أقرب صيدلية.';
+
+  @override
+  String get rxFailed => 'مقدرتش أدوّر دلوقتي. جرّب تاني.';
+
+  @override
+  String get rxNone => 'ملقيتش صيدليات حواليك.';
+
+  @override
+  String get rxOpen24 => 'مفتوحة ٢٤ ساعة';
+
+  @override
+  String get rxOpenNow => 'مفتوحة دلوقتي';
+
+  @override
+  String get rxClosedNow => 'مقفولة دلوقتي';
+
+  @override
+  String get rxUnknownHours => 'المواعيد غير محددة — اتصل للتأكد قبل المشوار';
+
+  @override
+  String rxToday(String hours) {
+    return 'النهارده: $hours';
+  }
+
+  @override
+  String get rxSourceOfficial => 'المواعيد من موقع الصيدلية';
+
+  @override
+  String get rxSourceOsm => 'المواعيد من OpenStreetMap';
+
+  @override
+  String get rxSourceGoogle => 'المواعيد من Google';
+
+  @override
+  String get rxAttribution =>
+      'بيانات الأماكن: © مساهمي OpenStreetMap، وبعضها من Google.';
+
+  @override
+  String rxSold(String week) {
+    return 'إشارة: اتباع هنا، أسبوع $week (من فاتورة عميل)';
+  }
+
+  @override
+  String rxFound(String week) {
+    return 'إشارة: حد لقى الدوا هنا، أسبوع $week';
+  }
+
+  @override
+  String rxSeenOpen(String week) {
+    return 'إشارة: حد لقاها مفتوحة، أسبوع $week';
+  }
+
+  @override
+  String rxVisited(String week) {
+    return 'إشارة: حد كان عندها، أسبوع $week';
+  }
+
+  @override
+  String get rxCallFirst => 'اتصل للتأكد قبل المشوار.';
+
+  @override
+  String get rxSightings => 'الدوا ده اتشاف في مدينتك';
+
+  @override
+  String get rxWeb => 'من البحث، مش تأكيد';
+
+  @override
+  String get rxNeverAvailable =>
+      'زاد مايقدرش يضمن إن الدوا موجود، ومابيقترحش دوا غيره. المادة الفعالة تتسأل للصيدلي بس.';
+
+  @override
+  String get rxCall => 'اتصل';
+
+  @override
+  String get rxMap => 'الخريطة';
+
+  @override
+  String get rxFoundOpen => 'لقيتها مفتوحة';
+
+  @override
+  String get rxFoundIt => 'لقيت الدوا';
+
+  @override
+  String get rxShareTitle => 'أساعد غيري يلاقي الدوا';
+
+  @override
+  String get rxShareBody =>
+      'مقفولة لحد ما تفتحها. بيتشارك: اسم الدوا من فاتورة الصيدلية، واسم الصيدلية، والمدينة، والأسبوع. ولما تقرب من صيدلية وتنبيهات الشارع شغالة: إن حد كان عندها. من غير اسمك ولا سعر ولا صورة ولا ساعة، وبتظهر بعد كام يوم. الأدوية النفسية وأدوية الإدمان والأمراض المنقولة والخصوبة والإجهاض مابتتشاركش. تقدر تقفلها في أي وقت، واللي اتشارك قبلها مجهول ومابيرجعلكش.';
+
+  @override
+  String get rxShareFirst => 'افتح «أساعد غيري يلاقي الدوا» الأول.';
+
+  @override
+  String get rxShareFailed => 'ماتحفظش. محتاج نت.';
+
+  @override
+  String get rxThanks => 'شكراً. هتظهر لغيرك بعد كام يوم.';
+
+  @override
+  String get rxSensitive => 'الدوا ده من الأدوية اللي مابتتشاركش.';
+
+  @override
+  String get rxNotSaved => 'ماقدرتش أسجلها دلوقتي.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16302,7 +16427,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get locationDiscloseBackgroundBody =>
-      'زاد يستخدم موقع جوالك في الخلفية، حتى والتطبيق مقفل أو ما تستخدمه، عشان:\n• تنبيهات الشارع: يذكّرك بنواقصك وأنت قريب من سوبرماركت أو صيدلية، ويعرف متى طلعت ورجعت البيت.\n• أماكن العيال: لو وافقت على المتابعة، اللي يتابعك يعرف إنك دخلت أو طلعت من مكان حدده.\n\nمين يوصله: سيرفر زاد ياخذ اسم وموقع المحل اللي تمر عليه، ووقت طلعتك ورجعتك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرائط (Google Places وLocationIQ وOpenStreetMap) تاخذ النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف طلعاتك وأسماء المحلات. اللي يتابعك يوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الجوال في أي وقت. في الخطوة الجاية اختر «السماح طول الوقت».';
+      'زاد يستخدم موقع جوالك في الخلفية، حتى والتطبيق مقفل أو ما تستخدمه، عشان:\n• تنبيهات الشارع: يذكّرك بنواقصك وأنت قريب من سوبرماركت أو صيدلية، ويعرف متى طلعت ورجعت البيت.\n• رادار الصيدليات: لو فعّلت «أساعد غيري يلاقي الدوا»، وصولك لصيدلية ينشارك كإشارة مجهولة إن أحد كان عندها.\n• أماكن العيال: لو وافقت على المتابعة، اللي يتابعك يعرف إنك دخلت أو طلعت من مكان حدده.\n\nمين يوصله: سيرفر زاد ياخذ اسم وموقع المحل اللي تمر عليه، ووقت طلعتك ورجعتك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرائط (Google Places وLocationIQ وOpenStreetMap) تاخذ النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف طلعاتك وأسماء المحلات. اللي يتابعك يوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الجوال في أي وقت. في الخطوة الجاية اختر «السماح طول الوقت».';
 
   @override
   String get locationDiscloseAccept => 'موافق';
@@ -17318,4 +17443,34 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get rmSleepRange =>
       'النوم من ٨ الليل إلى ٣ الفجر، والصحيان من ٤ إلى ١٢ الظهر';
+
+  @override
+  String get rxFailed => 'ما قدرت أبحث الحين. جرّب مرة ثانية.';
+
+  @override
+  String get rxOpenNow => 'فاتحة الحين';
+
+  @override
+  String get rxClosedNow => 'مقفلة الحين';
+
+  @override
+  String rxToday(String hours) {
+    return 'اليوم: $hours';
+  }
+
+  @override
+  String get rxSightings => 'هذا الدوا انشاف في مدينتك';
+
+  @override
+  String get rxWeb => 'من البحث، موب تأكيد';
+
+  @override
+  String get rxShareBody =>
+      'مقفلة لين تفتحها. اللي ينشارك: اسم الدوا من فاتورة الصيدلية، واسم الصيدلية، والمدينة، والأسبوع. ولما تقرب من صيدلية وتنبيهات الشارع شغالة: إن أحد كان عندها. بدون اسمك ولا سعر ولا صورة ولا ساعة، وتظهر بعد كم يوم. الأدوية النفسية وأدوية الإدمان والأمراض المنقولة والخصوبة والإجهاض ما تنشارك. تقدر تقفلها أي وقت، واللي انشارك قبلها مجهول وما يرجع لك.';
+
+  @override
+  String get rxSensitive => 'هذا الدوا من الأدوية اللي ما تنشارك.';
+
+  @override
+  String get rxNotSaved => 'ما قدرت أسجلها الحين.';
 }

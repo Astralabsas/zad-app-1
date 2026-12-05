@@ -53,6 +53,7 @@ import 'package:zad/features/obligations/application/obligations_controller.dart
 import 'package:zad/features/obligations/domain/obligation.dart';
 import 'package:zad/features/obligations/presentation/obligations_section.dart';
 import 'package:zad/features/paywall/presentation/paywall_screen.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_radar_screen.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_view.dart';
 import 'package:zad/features/places/presentation/keep_alive_guide.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
@@ -91,6 +92,7 @@ void wireScreens() {
   ZadScreens.showGlucoseScreen = showGlucoseScreen;
   ZadScreens.showPrayerScreen = showPrayerScreen;
   ZadScreens.showHealthContextScreen = showHealthContextScreen;
+  ZadScreens.showPharmacyRadar = showPharmacyRadar;
   ZadScreens.showMyPlaces = (c) =>
       showPlacesOffers(c, PlacesOffersSection.places);
   ZadScreens.confirmAndSignOut = confirmAndSignOut;

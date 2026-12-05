@@ -10239,7 +10239,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get locationDiscloseBackgroundBody =>
-      'Zad uses your phone\'s location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Children\'s places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad\'s server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".';
+      'Zad uses your phone\'s location in the background, even when the app is closed or not in use, for:\n• Street alerts: reminding you of what you are missing near a supermarket or pharmacy, and noticing when you leave home and come back.\n• Pharmacy radar: if you turned on \"Help others find medicine\", reaching a pharmacy is shared as an anonymous signal that someone was there.\n• Children\'s places: if you agreed to be followed, the person following learns that you entered or left a place they set.\n\nWho receives it: Zad\'s server gets the name and position of a shop you pass, the times you left and returned, and an approximate point (about 100 m) when it looks for shops. Map services (Google Places, LocationIQ, OpenStreetMap) get the approximate point, and the AI assistant (Google Gemini or Groq) may see your outings and shop names. The person following you gets entered and left only.\n\nYou can stop it in Zad or in Android settings at any time. On the next step, choose \"Allow all the time\".';
 
   @override
   String get locationDiscloseAccept => 'I agree';
@@ -11855,4 +11855,131 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get rmSleepRange =>
       'Bedtime from 8 pm to 3 am, waking from 4 am to noon';
+
+  @override
+  String get rxTitle => 'Pharmacy radar';
+
+  @override
+  String get rxIntro =>
+      'The nearest open pharmacies around you, also while travelling.';
+
+  @override
+  String get rxTravel =>
+      'Travelling? Carry enough medicine for the trip and some spare, with your prescription. If you take insulin and the time zone changes, ask your doctor about the timing.';
+
+  @override
+  String get rxMedicine => 'Medicine name (optional)';
+
+  @override
+  String get rxFind => 'Search around me';
+
+  @override
+  String get rxWebToo => 'Also search web pages for the medicine';
+
+  @override
+  String get rxNoLocation =>
+      'I need your location to find the nearest pharmacy.';
+
+  @override
+  String get rxFailed => 'The search did not work. Try again.';
+
+  @override
+  String get rxNone => 'No pharmacies found around you.';
+
+  @override
+  String get rxOpen24 => 'Open 24 hours';
+
+  @override
+  String get rxOpenNow => 'Open now';
+
+  @override
+  String get rxClosedNow => 'Closed now';
+
+  @override
+  String get rxUnknownHours => 'Hours unknown: call to check before you go';
+
+  @override
+  String rxToday(String hours) {
+    return 'Today: $hours';
+  }
+
+  @override
+  String get rxSourceOfficial => 'Hours from the pharmacy\'s website';
+
+  @override
+  String get rxSourceOsm => 'Hours from OpenStreetMap';
+
+  @override
+  String get rxSourceGoogle => 'Hours from Google';
+
+  @override
+  String get rxAttribution =>
+      'Place data: © OpenStreetMap contributors, some from Google.';
+
+  @override
+  String rxSold(String week) {
+    return 'Signal: sold here, week of $week (from a customer\'s receipt)';
+  }
+
+  @override
+  String rxFound(String week) {
+    return 'Signal: someone found it here, week of $week';
+  }
+
+  @override
+  String rxSeenOpen(String week) {
+    return 'Signal: someone found it open, week of $week';
+  }
+
+  @override
+  String rxVisited(String week) {
+    return 'Signal: someone was there, week of $week';
+  }
+
+  @override
+  String get rxCallFirst => 'Call to check before you go.';
+
+  @override
+  String get rxSightings => 'Seen for this medicine in your city';
+
+  @override
+  String get rxWeb => 'From web search, not a confirmation';
+
+  @override
+  String get rxNeverAvailable =>
+      'Zad cannot promise a medicine is in stock and never suggests another one. Ask only a pharmacist about the active ingredient.';
+
+  @override
+  String get rxCall => 'Call';
+
+  @override
+  String get rxMap => 'Map';
+
+  @override
+  String get rxFoundOpen => 'I found it open';
+
+  @override
+  String get rxFoundIt => 'I found the medicine';
+
+  @override
+  String get rxShareTitle => 'Help others find medicine';
+
+  @override
+  String get rxShareBody =>
+      'Off until you turn it on. Shared: a medicine name from a pharmacy receipt, the pharmacy, the city and the week. If street alerts are on and you reach a pharmacy: that someone was there. No name, price, photo or time of day, and it appears days later. Psychiatric, addiction, sexually transmitted disease, fertility and abortion medicines are never shared. Turn it off at any time; what was shared before is anonymous and cannot be traced to you.';
+
+  @override
+  String get rxShareFirst => 'Turn on \"Help others find medicine\" first.';
+
+  @override
+  String get rxShareFailed => 'Not saved. It needs the internet.';
+
+  @override
+  String get rxThanks => 'Thank you. Others will see it in a few days.';
+
+  @override
+  String get rxSensitive => 'This medicine is one that is never shared.';
+
+  @override
+  String get rxNotSaved => 'It could not be recorded now.';
 }

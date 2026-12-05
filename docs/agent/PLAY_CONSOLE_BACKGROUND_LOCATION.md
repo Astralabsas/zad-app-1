@@ -15,6 +15,19 @@ only.
 - Video (30 seconds or less, on an Android phone): turn street alerts on, show the disclosure, tap I agree,
   choose "Allow all the time", then show an alert arriving with the app closed. YouTube link preferred.
 
+## Scope grew with the pharmacy radar (item 51): update the declaration before release
+
+A new purpose for the same street-alert geofences, only for users who also switch on "Help others find
+medicine" (separate consent, off by default, never for child accounts): entering a pharmacy fence shares an
+anonymous, city-level, week-dated "someone was there" signal, shown to others after 3 to 6 days. No new
+fence, sample or route tracking, and nothing identifies the user. The in-app background disclosure
+(`locationDiscloseBackgroundBody`) names it in all languages.
+
+Add to the form's description: "If the user also turns on pharmacy-signal sharing, reaching a pharmacy
+shares an anonymous, delayed, city-level signal that someone was there." The video should show that switch
+in the pharmacy radar screen and its text. The "declare one feature only" note above still applies to the
+feature being declared (street alerts); whether Play wants this listed separately was not verified.
+
 ## Feature this permission serves
 
 `LocationAlertsCard` (Home screen) + `GroceryGeofenceManager` +

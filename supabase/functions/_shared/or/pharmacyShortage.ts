@@ -110,3 +110,8 @@ export function shortageMessage(meds: readonly ShortMed[], nearest: NearPharmacy
 export function shortageDedupeKey(itemId: string, nowMs: number): string {
   return `pharmacy_short:${itemId}:${new Date(nowMs).toISOString().slice(0, 10)}`;
 }
+
+export const TRAVEL_MEDICINE_TITLE = "دواك في السفر";
+/** ثابت: كفاية وروشتة، وفرق توقيت الإنسولين سؤال للدكتور. مفيش جرعة ولا بديل. */
+export const TRAVEL_MEDICINE_MESSAGE =
+  "خد معاك دوا يكفّي السفرية وزيادة، ومعاك الروشتة. لو بتاخد إنسولين وفيه فرق توقيت، اسأل دكتورك على المواعيد.";

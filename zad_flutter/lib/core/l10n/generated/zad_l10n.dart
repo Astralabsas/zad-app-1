@@ -16769,7 +16769,7 @@ abstract class ZadL10n {
   /// No description provided for @locationDiscloseBackgroundBody.
   ///
   /// In ar, this message translates to:
-  /// **'زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».'**
+  /// **'زاد بيستخدم مكان موبايلك في الخلفية، حتى والتطبيق مقفول أو مش بتستخدمه، عشان:\n• تنبيهات الشارع: يفكّرك بنواقصك وانت جنب ماركت أو صيدلية، ويعرف إمتى خرجت ورجعت البيت.\n• رادار الصيدليات: لو فعّلت «أساعد غيري يلاقي الدوا»، وصولك لصيدلية بيتشارك كإشارة مجهولة إن حد كان عندها.\n• أماكن الأولاد: لو وافقت على المتابعة، اللي بيتابعك بيعرف إنك دخلت أو خرجت من مكان حدده.\n\nمين بيوصله: سيرفر زاد بياخد اسم ومكان المحل اللي بتعدّي عليه، ووقت خروجك ورجوعك، ونقطة تقريبية (حوالي ١٠٠ متر) لما يدوّر على محلات. خدمات الخرايط (Google Places وLocationIQ وOpenStreetMap) بتاخد النقطة التقريبية، والمساعد الذكي (Google Gemini أو Groq) ممكن يشوف خروجاتك وأسامي المحلات. اللي بيتابعك بيوصله الدخول والخروج بس.\n\nتقدر توقفه من زاد أو من إعدادات الموبايل في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».'**
   String get locationDiscloseBackgroundBody;
 
   /// No description provided for @locationDiscloseAccept.
@@ -19375,6 +19375,228 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'النوم من ٨ بالليل لـ٣ الفجر، والصحيان من ٤ لـ١٢ الضهر'**
   String get rmSleepRange;
+
+  /// Item 51: Pharmacy radar
+  ///
+  /// In ar, this message translates to:
+  /// **'رادار الصيدليات'**
+  String get rxTitle;
+
+  /// Item 51: The nearest open pharmacies around you, also while travelling.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب الصيدليات المفتوحة حواليك، حتى وانت مسافر.'**
+  String get rxIntro;
+
+  /// Item 51: Travelling? Carry enough medicine for the trip and some spare, with your prescri
+  ///
+  /// In ar, this message translates to:
+  /// **'مسافر؟ خد معاك دوا يكفّي السفرية وزيادة، ومعاك الروشتة. لو بتاخد إنسولين وفيه فرق توقيت، اسأل دكتورك على المواعيد.'**
+  String get rxTravel;
+
+  /// Item 51: Medicine name (optional)
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الدوا (اختياري)'**
+  String get rxMedicine;
+
+  /// Item 51: Search around me
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر حواليا'**
+  String get rxFind;
+
+  /// Item 51: Also search web pages for the medicine
+  ///
+  /// In ar, this message translates to:
+  /// **'ودوّر في صفحات الويب عن الدوا'**
+  String get rxWebToo;
+
+  /// Item 51: I need your location to find the nearest pharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج مكانك عشان أعرف أقرب صيدلية.'**
+  String get rxNoLocation;
+
+  /// Item 51: The search did not work. Try again.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أدوّر دلوقتي. جرّب تاني.'**
+  String get rxFailed;
+
+  /// Item 51: No pharmacies found around you.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملقيتش صيدليات حواليك.'**
+  String get rxNone;
+
+  /// Item 51: Open 24 hours
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة ٢٤ ساعة'**
+  String get rxOpen24;
+
+  /// Item 51: Open now
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة دلوقتي'**
+  String get rxOpenNow;
+
+  /// Item 51: Closed now
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة دلوقتي'**
+  String get rxClosedNow;
+
+  /// Item 51: Hours unknown: call to check before you go
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد غير محددة — اتصل للتأكد قبل المشوار'**
+  String get rxUnknownHours;
+
+  /// Item 51: Today: hours
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده: {hours}'**
+  String rxToday(String hours);
+
+  /// Item 51: Hours from the pharmacy's website
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد من موقع الصيدلية'**
+  String get rxSourceOfficial;
+
+  /// Item 51: Hours from OpenStreetMap
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد من OpenStreetMap'**
+  String get rxSourceOsm;
+
+  /// Item 51: Hours from Google
+  ///
+  /// In ar, this message translates to:
+  /// **'المواعيد من Google'**
+  String get rxSourceGoogle;
+
+  /// Item 51: Place data: © OpenStreetMap contributors, some from Google.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الأماكن: © مساهمي OpenStreetMap، وبعضها من Google.'**
+  String get rxAttribution;
+
+  /// Item 51: Signal: sold here, week of week (from a customer's receipt)
+  ///
+  /// In ar, this message translates to:
+  /// **'إشارة: اتباع هنا، أسبوع {week} (من فاتورة عميل)'**
+  String rxSold(String week);
+
+  /// Item 51: Signal: someone found it here, week of week
+  ///
+  /// In ar, this message translates to:
+  /// **'إشارة: حد لقى الدوا هنا، أسبوع {week}'**
+  String rxFound(String week);
+
+  /// Item 51: Signal: someone found it open, week of week
+  ///
+  /// In ar, this message translates to:
+  /// **'إشارة: حد لقاها مفتوحة، أسبوع {week}'**
+  String rxSeenOpen(String week);
+
+  /// Item 51: Signal: someone was there, week of week
+  ///
+  /// In ar, this message translates to:
+  /// **'إشارة: حد كان عندها، أسبوع {week}'**
+  String rxVisited(String week);
+
+  /// Item 51: Call to check before you go.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل للتأكد قبل المشوار.'**
+  String get rxCallFirst;
+
+  /// Item 51: Seen for this medicine in your city
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا ده اتشاف في مدينتك'**
+  String get rxSightings;
+
+  /// Item 51: From web search, not a confirmation
+  ///
+  /// In ar, this message translates to:
+  /// **'من البحث، مش تأكيد'**
+  String get rxWeb;
+
+  /// Item 51: Zad cannot promise a medicine is in stock and never suggests another one. Ask on
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مايقدرش يضمن إن الدوا موجود، ومابيقترحش دوا غيره. المادة الفعالة تتسأل للصيدلي بس.'**
+  String get rxNeverAvailable;
+
+  /// Item 51: Call
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل'**
+  String get rxCall;
+
+  /// Item 51: Map
+  ///
+  /// In ar, this message translates to:
+  /// **'الخريطة'**
+  String get rxMap;
+
+  /// Item 51: I found it open
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيتها مفتوحة'**
+  String get rxFoundOpen;
+
+  /// Item 51: I found the medicine
+  ///
+  /// In ar, this message translates to:
+  /// **'لقيت الدوا'**
+  String get rxFoundIt;
+
+  /// Item 51: Help others find medicine
+  ///
+  /// In ar, this message translates to:
+  /// **'أساعد غيري يلاقي الدوا'**
+  String get rxShareTitle;
+
+  /// Item 51: Off until you turn it on. Shared: a medicine name from a pharmacy receipt, the p
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة لحد ما تفتحها. بيتشارك: اسم الدوا من فاتورة الصيدلية، واسم الصيدلية، والمدينة، والأسبوع. ولما تقرب من صيدلية وتنبيهات الشارع شغالة: إن حد كان عندها. من غير اسمك ولا سعر ولا صورة ولا ساعة، وبتظهر بعد كام يوم. الأدوية النفسية وأدوية الإدمان والأمراض المنقولة والخصوبة والإجهاض مابتتشاركش. تقدر تقفلها في أي وقت، واللي اتشارك قبلها مجهول ومابيرجعلكش.'**
+  String get rxShareBody;
+
+  /// Item 51: Turn on "Help others find medicine" first.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح «أساعد غيري يلاقي الدوا» الأول.'**
+  String get rxShareFirst;
+
+  /// Item 51: Not saved. It needs the internet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. محتاج نت.'**
+  String get rxShareFailed;
+
+  /// Item 51: Thank you. Others will see it in a few days.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكراً. هتظهر لغيرك بعد كام يوم.'**
+  String get rxThanks;
+
+  /// Item 51: This medicine is one that is never shared.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدوا ده من الأدوية اللي مابتتشاركش.'**
+  String get rxSensitive;
+
+  /// Item 51: It could not be recorded now.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أسجلها دلوقتي.'**
+  String get rxNotSaved;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
