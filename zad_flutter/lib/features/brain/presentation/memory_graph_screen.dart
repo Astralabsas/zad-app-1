@@ -81,15 +81,34 @@ Color entityColor(EntityKind kind) => switch (kind) {
 };
 
 /// The screen.
-class MemoryGraphScreen extends ConsumerStatefulWidget {
+class MemoryGraphScreen extends StatelessWidget {
   /// Creates the screen.
   const new({super.key});
 
   @override
-  ConsumerState<MemoryGraphScreen> createState() => _MemoryGraphScreenState();
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(gradient: ZadColors.canvas),
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        title: const Text('شبكة زاد'),
+        actions: const <Widget>[MemoryGraphExportButton()],
+      ),
+      body: const MemoryGraphView(),
+    ),
+  );
 }
 
-class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
+/// «صدّر لأوبسيديان»: the whole graph as a vault of notes.
+class MemoryGraphExportButton extends ConsumerStatefulWidget {
+  /// Creates the button.
+  const new({super.key});
+
+  @override
+  ConsumerState<MemoryGraphExportButton> createState() => _ExportState();
+}
+
+class _ExportState extends ConsumerState<MemoryGraphExportButton> {
   bool _exporting = false;
 
   Future<void> _export(MemoryGraph graph) async {
@@ -115,6 +134,34 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
     }
   }
 
+  @override
+  Widget build(BuildContext context) {
+    final graph = ref.watch(memoryGraphProvider).value;
+    return IconButton(
+      onPressed: graph == null || graph.isEmpty || _exporting
+          ? null
+          : () => unawaited(_export(graph)),
+      tooltip: 'صدّر لأوبسيديان',
+      icon: _exporting
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.ios_share),
+    );
+  }
+}
+
+/// The graph and its list, without a screen of its own.
+class MemoryGraphView extends ConsumerStatefulWidget {
+  /// Creates the view.
+  const new({super.key});
+
+  @override
+  ConsumerState<MemoryGraphView> createState() => _MemoryGraphViewState();
+}
+
+class _MemoryGraphViewState extends ConsumerState<MemoryGraphView> {
   Future<void> _show(MemoryGraph graph, GraphEntity entity) {
     final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
     return showModalBottomSheet<void>(
@@ -128,70 +175,44 @@ class _MemoryGraphScreenState extends ConsumerState<MemoryGraphScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(memoryGraphProvider);
-    final graph = async.value;
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: ZadColors.canvas),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: const Text('شبكة زاد'),
-          actions: <Widget>[
-            IconButton(
-              onPressed: graph == null || graph.isEmpty || _exporting
-                  ? null
-                  : () => unawaited(_export(graph)),
-              tooltip: 'صدّر لأوبسيديان',
-              icon: _exporting
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.ios_share),
-            ),
-          ],
+    return switch (async) {
+      AsyncValue(:final value?) when value.isEmpty => const Padding(
+        padding: EdgeInsets.all(ZadSpacing.xl),
+        child: Center(
+          child: ZadEmptyState(
+            icon: ZadIcons.memoryGraph,
+            title: 'لسه مفيش شبكة',
+            message:
+                'كل ما تكلّم زاد عن ناسك وأماكنك وحاجاتك، '
+                'هيظهروا هنا ويترابطوا ببعض.',
+          ),
         ),
-        body: switch (async) {
-          AsyncValue(:final value?) when value.isEmpty => const Padding(
-            padding: EdgeInsets.all(ZadSpacing.xl),
-            child: Center(
-              child: ZadEmptyState(
-                icon: ZadIcons.memoryGraph,
-                title: 'لسه مفيش شبكة',
-                message:
-                    'كل ما تكلّم زاد عن ناسك وأماكنك وحاجاتك، '
-                    'هيظهروا هنا ويترابطوا ببعض.',
-              ),
-            ),
-          ),
-          AsyncValue(:final value?) => _GraphBody(
-            graph: value,
-            onOpen: (e) => _show(value, e),
-          ),
-          AsyncError() => Padding(
-            padding: const EdgeInsets.all(ZadSpacing.xl),
-            child: Center(
-              child: ZadEmptyState(
-                icon: ZadIcons.memoryGraph,
-                title: 'مقدرتش أجيب الشبكة',
-                message: 'اتأكد من النت وجرّب تاني.',
-                action: FilledButton(
-                  onPressed: () => ref.invalidate(memoryGraphProvider),
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                  child: const Text('جرّب تاني'),
-                ),
-              ),
-            ),
-          ),
-          _ => Center(
-            child: SingleChildScrollView(
-              child: ZadArtLoading(
-                art: ZadArt.icon(ZadIconArt.brain, size: 64),
-              ),
-            ),
-          ),
-        },
       ),
-    );
+      AsyncValue(:final value?) => _GraphBody(
+        graph: value,
+        onOpen: (e) => _show(value, e),
+      ),
+      AsyncError() => Padding(
+        padding: const EdgeInsets.all(ZadSpacing.xl),
+        child: Center(
+          child: ZadEmptyState(
+            icon: ZadIcons.memoryGraph,
+            title: 'مقدرتش أجيب الشبكة',
+            message: 'اتأكد من النت وجرّب تاني.',
+            action: FilledButton(
+              onPressed: () => ref.invalidate(memoryGraphProvider),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+              child: const Text('جرّب تاني'),
+            ),
+          ),
+        ),
+      ),
+      _ => Center(
+        child: SingleChildScrollView(
+          child: ZadArtLoading(art: ZadArt.icon(ZadIconArt.brain, size: 64)),
+        ),
+      ),
+    };
   }
 }
 
@@ -209,6 +230,9 @@ class _GraphBody extends StatefulWidget {
 }
 
 class _GraphBodyState extends State<_GraphBody> with TickerProviderStateMixin {
+  String _notes(BuildContext context, GraphEntity entity) =>
+      context.l10n.brainNotesCount(widget.graph.notesAbout(entity.id).length);
+
   late Map<String, GraphPoint> _layout = _lay();
   late List<GraphEdge> _edges = widget.graph.edges;
 
@@ -512,8 +536,7 @@ class _GraphBodyState extends State<_GraphBody> with TickerProviderStateMixin {
                               child: Text(e.name, style: ZadType.bodyMedium),
                             ),
                             Text(
-                              '${e.kind.singular} · '
-                              '${graph.notesAbout(e.id).length} ملاحظة',
+                              '${e.kind.singular} · ${_notes(context, e)}',
                               style: ZadType.labelSmall.copyWith(
                                 color: ZadColors.inkMuted,
                               ),

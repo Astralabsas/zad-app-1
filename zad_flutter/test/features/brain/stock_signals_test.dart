@@ -280,7 +280,7 @@ void main() {
     expect(find.text('عيش: كارفور بنسبة 82٪'), findsOneWidget);
     expect(find.text('زيت: +40٪ (50 EGP ← 70 EGP)'), findsOneWidget);
     expect(
-      find.text('من 3 ملاحظة حديثة و4 قبلها (٣ على الأقل في كل جهة)'),
+      find.text('من 3 ملاحظات حديثة و4 قبلها (٣ على الأقل في كل جهة)'),
       findsOneWidget,
     );
     expect(find.text('الكهربا 2026-12: 300 EGP'), findsOneWidget);
