@@ -10,6 +10,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/glucose/presentation/health_art.dart';
 import 'package:zad/shared/glucose/data/health_context_repository.dart';
 
 /// Opens the screen.
@@ -69,16 +70,37 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  final PageController _pages = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _go(int page) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pages.jumpToPage(page);
+    } else {
+      _pages.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final mine = _mine;
     final muted = ZadType.labelSmall.copyWith(color: ZadColors.inkMuted);
-    final conditions = <(String, String)>[
-      ('diabetes', l.hcDiabetes),
-      ('hypertension', l.hcHypertension),
-      ('allergy', l.hcAllergy),
-      ('pregnancy', l.hcPregnancy),
+    final conditions = <(String, String, String)>[
+      ('diabetes', l.hcDiabetes, l.hcBadgeDiabetes),
+      ('hypertension', l.hcHypertension, l.hcBadgeHypertension),
+      ('allergy', l.hcAllergy, l.hcBadgeAllergy),
+      ('pregnancy', l.hcPregnancy, l.hcBadgePregnancy),
     ];
     final allergens = <(String, String)>[
       ('milk', l.hcAllergenMilk),
@@ -97,48 +119,88 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
     };
     return Scaffold(
       appBar: AppBar(title: Text(l.hcTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(ZadSpacing.gutter),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(l.hcIntro),
-          const SizedBox(height: ZadSpacing.sm),
-          Text(l.glNotMedical, style: muted),
-          if (_failed) Text(l.glLoadFailed),
-          if (mine == null && !_failed)
-            const Center(child: CircularProgressIndicator()),
-          if (mine != null)
-            for (final (key, label) in conditions) ...<Widget>[
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(label),
-                value: mine.containsKey(key),
-                onChanged: _busy ? null : (v) => _set(key, on: v),
-              ),
-              if (key == 'allergy' && mine.containsKey(key)) ...<Widget>[
-                Text(l.hcAllergens),
+          Padding(
+            padding: const EdgeInsets.all(ZadSpacing.gutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(l.hcIntro),
+                const SizedBox(height: ZadSpacing.xs),
+                Text(l.glNotMedical, style: muted),
+                if (_failed) Text(l.glLoadFailed),
+                const SizedBox(height: ZadSpacing.sm),
                 Wrap(
                   spacing: ZadSpacing.sm,
                   children: <Widget>[
-                    for (final (code, name) in allergens)
-                      FilterChip(
-                        label: Text(name),
-                        selected: picked.contains(code),
-                        onSelected: _busy
-                            ? null
-                            : (v) => _set(
-                                key,
-                                on: true,
-                                note: <String>{
-                                  ...picked.where((a) => a != code),
-                                  if (v) code,
-                                }.join(','),
-                              ),
+                    for (final (i, (key, _, short)) in conditions.indexed)
+                      ChoiceChip(
+                        avatar: mine?.containsKey(key) ?? false
+                            ? const Icon(Icons.check_circle, size: 18)
+                            : null,
+                        showCheckmark: false,
+                        label: Text(short),
+                        selected: _page == i,
+                        onSelected: (_) => _go(i),
                       ),
                   ],
                 ),
-                Text(l.hcAllergyWarning, style: muted),
               ],
-            ],
+            ),
+          ),
+          if (mine == null && !_failed)
+            const Center(child: CircularProgressIndicator()),
+          if (mine != null)
+            Expanded(
+              child: PageView(
+                controller: _pages,
+                onPageChanged: (i) => setState(() => _page = i),
+                children: <Widget>[
+                  for (final (key, label, _) in conditions)
+                    ListView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ZadSpacing.gutter,
+                      ),
+                      children: <Widget>[
+                        HealthArt(condition: key),
+                        SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(label),
+                          value: mine.containsKey(key),
+                          onChanged: _busy ? null : (v) => _set(key, on: v),
+                        ),
+                        if (key == 'allergy' &&
+                            mine.containsKey(key)) ...<Widget>[
+                          Text(l.hcAllergens),
+                          Wrap(
+                            spacing: ZadSpacing.sm,
+                            children: <Widget>[
+                              for (final (code, name) in allergens)
+                                FilterChip(
+                                  label: Text(name),
+                                  selected: picked.contains(code),
+                                  onSelected: _busy
+                                      ? null
+                                      : (v) => _set(
+                                          key,
+                                          on: true,
+                                          note: <String>{
+                                            ...picked.where((a) => a != code),
+                                            if (v) code,
+                                          }.join(','),
+                                        ),
+                                ),
+                            ],
+                          ),
+                          Text(l.hcAllergyWarning, style: muted),
+                        ],
+                      ],
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );

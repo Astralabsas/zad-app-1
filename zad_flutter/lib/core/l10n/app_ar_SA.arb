@@ -1699,7 +1699,7 @@
   "glReportPrivacy": "التقرير ينعمل على جوالك، وما يوصل لأحد إلا إذا أنت شاركته.",
   "glReportPeriod": "من {from} إلى {to}",
   "glReportFailed": "ما انعمل التقرير. جرّب مرة ثانية.",
-  "hcIntro": "قل لزاد وش تبغاه يحسب حسابه. يأثر على ترتيب اقتراحات الأكل بس، وما يمنع شي. زاد ما يستنتج شي من عنده. اللي يوصل للنموذج المدفوع تفضيل مختصر بدون اسمك ولا تشخيص ولا سجل.",
+  "hcIntro": "يأثر على ترتيب اقتراحات الأكل بس، بدون ما يمنع شي. اللي يروح للذكاء الاصطناعي تفضيل مختصر بدون اسمك ولا تشخيص ولا تاريخ.",
   "hcDiabetes": "عندي سكري",
   "hcHypertension": "عندي ضغط",
   "hcAllergens": "من وش؟",
@@ -1813,5 +1813,10 @@
   "brainStatusQuota": "استخدمت {percent}٪ من رصيد اليوم",
   "brainMapTabSections": "الأقسام",
   "brainMapTabNetwork": "الناس والأماكن",
-  "brainNotesCount": "{count, plural, =0{ما فيه ملاحظات} =1{ملاحظة وحدة} =2{ملاحظتين} few{{count} ملاحظات} many{{count} ملاحظة} other{{count} ملاحظة}}"
+  "brainNotesCount": "{count, plural, =0{ما فيه ملاحظات} =1{ملاحظة وحدة} =2{ملاحظتين} few{{count} ملاحظات} many{{count} ملاحظة} other{{count} ملاحظة}}",
+  "hcBadgeDiabetes": "سكر",
+  "hcBadgeHypertension": "ضغط",
+  "hcBadgeAllergy": "حساسية أكل",
+  "hcBadgePregnancy": "حمل",
+  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل"
 }

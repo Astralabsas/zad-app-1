@@ -11791,7 +11791,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.';
+      'It only reorders food ideas and never blocks one. The AI gets a short preference without your name, diagnosis or history.';
 
   @override
   String get hcDiabetes => 'I have diabetes';
@@ -12527,4 +12527,19 @@ class ZadL10nEn extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hcBadgeDiabetes => 'Diabetes';
+
+  @override
+  String get hcBadgeHypertension => 'Blood pressure';
+
+  @override
+  String get hcBadgeAllergy => 'Food allergy';
+
+  @override
+  String get hcBadgePregnancy => 'Pregnancy';
+
+  @override
+  String get hcMenuSubtitle => 'What Zad takes into account with food';
 }

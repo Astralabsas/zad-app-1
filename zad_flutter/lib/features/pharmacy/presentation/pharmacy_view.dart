@@ -23,6 +23,7 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_family_state.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_form_openers.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_own_section.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_quick_actions.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_scene.dart';
 import 'package:zad/features/pharmacy/presentation/relative_care_strip.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -149,6 +150,7 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                   const FamilyTabs(),
                   const SizedBox(height: ZadSpacing.lg),
                 ],
+                if (member == null) const PharmacyQuickActions(),
                 if (member != null)
                   FamilyMemberSection(member: member)
                 else ...<Widget>[
@@ -156,25 +158,6 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
                   const MedicineTasksStrip(),
                   const PharmacyStatusCard(),
                   const PharmacyOwnSection(),
-                  FilledButton.tonalIcon(
-                    onPressed: () =>
-                        unawaited(ZadScreens.showPharmacyRadar(context)),
-                    icon: const Icon(Icons.local_pharmacy_outlined),
-                    label: Text(l.rxTitle),
-                  ),
-                  const SizedBox(height: ZadSpacing.sm),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        unawaited(ZadScreens.showGlucoseScreen(context)),
-                    icon: const Icon(Icons.monitor_heart_outlined),
-                    label: Text(l.glTitle),
-                  ),
-                  TextButton.icon(
-                    onPressed: () =>
-                        unawaited(ZadScreens.showHealthContextScreen(context)),
-                    icon: const Icon(Icons.favorite_outline),
-                    label: Text(l.hcTitle),
-                  ),
                 ],
                 // Play's health policy: not a medical device, ask a doctor.
                 const SizedBox(height: ZadSpacing.md),

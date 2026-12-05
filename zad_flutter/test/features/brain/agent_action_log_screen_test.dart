@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
-import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/brain/application/agent_actions_controller.dart';
@@ -17,6 +16,7 @@ import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 import '../../support/quiet_household.dart';

@@ -11611,7 +11611,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'قول لزاد اللي عايزه ياخده في حسابه. بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. زاد مابيستنتجش حاجة من عنده. اللي بيروح للموديل المدفوع تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
+      'بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
 
   @override
   String get hcDiabetes => 'عندي سكر';
@@ -12341,6 +12341,21 @@ class ZadL10nAr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hcBadgeDiabetes => 'سكر';
+
+  @override
+  String get hcBadgeHypertension => 'ضغط';
+
+  @override
+  String get hcBadgeAllergy => 'حساسية أكل';
+
+  @override
+  String get hcBadgePregnancy => 'حمل';
+
+  @override
+  String get hcMenuSubtitle => 'اللي زاد ياخده في حسابه في الأكل';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -17968,7 +17983,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcIntro =>
-      'قل لزاد وش تبغاه يحسب حسابه. يأثر على ترتيب اقتراحات الأكل بس، وما يمنع شي. زاد ما يستنتج شي من عنده. اللي يوصل للنموذج المدفوع تفضيل مختصر بدون اسمك ولا تشخيص ولا سجل.';
+      'يأثر على ترتيب اقتراحات الأكل بس، بدون ما يمنع شي. اللي يروح للذكاء الاصطناعي تفضيل مختصر بدون اسمك ولا تشخيص ولا تاريخ.';
 
   @override
   String get hcDiabetes => 'عندي سكري';
@@ -18378,4 +18393,19 @@ class ZadL10nArSa extends ZadL10nAr {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hcBadgeDiabetes => 'سكر';
+
+  @override
+  String get hcBadgeHypertension => 'ضغط';
+
+  @override
+  String get hcBadgeAllergy => 'حساسية أكل';
+
+  @override
+  String get hcBadgePregnancy => 'حمل';
+
+  @override
+  String get hcMenuSubtitle => 'اللي ياخذه زاد في حسابه بالأكل';
 }

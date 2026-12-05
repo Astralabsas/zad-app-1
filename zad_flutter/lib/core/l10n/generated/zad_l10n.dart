@@ -19277,7 +19277,7 @@ abstract class ZadL10n {
   /// E50: Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.
   ///
   /// In ar, this message translates to:
-  /// **'قول لزاد اللي عايزه ياخده في حسابه. بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. زاد مابيستنتجش حاجة من عنده. اللي بيروح للموديل المدفوع تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
+  /// **'بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
   String get hcIntro;
 
   /// E50: I have diabetes
@@ -20551,6 +20551,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count, plural, =0{مفيش ملاحظات} =1{ملاحظة واحدة} =2{ملاحظتين} few{{count} ملاحظات} many{{count} ملاحظة} other{{count} ملاحظة}}'**
   String brainNotesCount(int count);
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكر'**
+  String get hcBadgeDiabetes;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضغط'**
+  String get hcBadgeHypertension;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساسية أكل'**
+  String get hcBadgeAllergy;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمل'**
+  String get hcBadgePregnancy;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد ياخده في حسابه في الأكل'**
+  String get hcMenuSubtitle;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

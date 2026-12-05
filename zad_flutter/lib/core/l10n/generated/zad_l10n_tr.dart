@@ -11740,7 +11740,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'Zad\'ın dikkate almasını istediklerini söyle. Yalnızca hangi yemek fikirlerinin önce geleceğini değiştirir, hiçbir şeyi engellemez. Zad kendiliğinden çıkarım yapmaz. Ücretli modele yalnızca kısa bir tercih gider: ad, tanı veya geçmiş yok.';
+      'Yalnızca yemek önerilerinin sırasını değiştirir, hiçbirini engellemez. Yapay zekâya adın, tanın ya da geçmişin olmadan kısa bir tercih gider.';
 
   @override
   String get hcDiabetes => 'Diyabetim var';
@@ -12473,4 +12473,19 @@ class ZadL10nTr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hcBadgeDiabetes => 'Şeker';
+
+  @override
+  String get hcBadgeHypertension => 'Tansiyon';
+
+  @override
+  String get hcBadgeAllergy => 'Gıda alerjisi';
+
+  @override
+  String get hcBadgePregnancy => 'Hamilelik';
+
+  @override
+  String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';
 }

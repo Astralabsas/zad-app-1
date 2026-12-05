@@ -100,11 +100,6 @@ void main() {
   );
 
   Finder node(MapDomainKey k) => find.byKey(brainNodeKey(k));
-  double opacity(WidgetTester tester, MapDomainKey k) => tester
-      .widget<Opacity>(
-        find.descendant(of: node(k), matching: find.byType(Opacity)),
-      )
-      .opacity;
 
   testWidgets('draws the areas with real data and says how many', (
     tester,
