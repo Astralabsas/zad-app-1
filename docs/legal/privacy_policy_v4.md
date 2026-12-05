@@ -38,6 +38,7 @@ feature):
   those areas, and our server receives the shop you pass, the times you left and returned home, an
   approximate point when shops are looked up, or the "entered" and "left" events for a family place.
   You can turn it off in Zad or in Android settings at any time.
+  When you return from an outing, Zad also keeps, for up to 90 days and only for you, when you left and came back, what you spent in between and the shop names; you can delete any of them.
 - **Camera and photos.** Used for scanning receipts, pantry items, medicines, documents and
   bank statements that you choose to photograph.
 - **Microphone.** Used only while you hold the voice button to speak to Zad.
@@ -59,6 +60,7 @@ Zad is a household organiser, not a medical service.
   day, dose times, expiry date, price, who it is for, and whether you marked it private.
 - **Dose records:** when a dose was due and whether and when it was taken.
 - **Medicine photos:** a photo of a box you scan is sent to an AI service to read it.
+- **Blood glucose and insulin:** Off until you turn it on. Zad stores the readings you enter, insulin doses, meter photos you take, and the limits you give from your doctor, and builds patterns and a report from them. Only people you name can see them, and an alert sent to them about a dangerous reading carries no numbers. It is not a medical device and gives no diagnosis or dosing advice.
 - **Appointments:** including medical ones you add, or read from a booking notice if you turned that
   switch on.
 - **Sleep window:** usual bedtime and wake time estimated from when the screen is locked and unlocked.
@@ -148,6 +150,10 @@ through the assistant; to keep your family's shared data in sync; to prevent abu
 usage limits; to fix crashes; to process purchases; and, on the free plan, to show ads. We do not
 sell your personal data.
 
+You can switch off sharing the prices you report and your shopping-list items with other households in
+Settings, under Privacy; once it is off, they stop counting in the shared price figures from the next
+update, and nothing already stored is deleted.
+
 ## 5. Who processes your data
 
 | Service | What it does | What it receives |
@@ -156,7 +162,7 @@ sell your personal data.
 | **Google Gemini API** | Main AI: chat answers, receipt and document reading, bank-message classification, voice | The text, image or audio needed for the request you made |
 | **Groq** | Backup AI when Gemini is unavailable; speech-to-text | The text or audio needed for that request |
 | **Microsoft Azure Speech** | Backup voice for spoken replies | The reply text to be spoken |
-| **Google AdMob** | Ads on the free plan (rewarded and occasional full-screen ads) | Advertising ID, device and usage data, approximate location from IP |
+| **Google AdMob** | Ads on the free plan | Advertising ID, device and usage data, approximate location from IP |
 | **Google Play Billing** | Subscriptions and purchases | Purchase details; Zad never sees your card |
 | **Firebase Cloud Messaging** | Push notifications | A device token |
 | **Sentry** | Crash reporting | Crash data, device and app version, no personal data |
@@ -164,7 +170,7 @@ sell your personal data.
 | **Open-Meteo** | Weather | An approximate location or city |
 | **Tavily, Microsoft Bing, Google Custom Search** | Finding prices, offers and recipes | Product, store and city names. Never your identity |
 | **Telegram** | Only if you link Zad's Telegram bot | The messages, photos and voice notes you send the bot, under Telegram's own policy |
-| **Amazon Associates and other affiliate programs** | Product suggestions | Nothing from your account. Amazon sees you only if you open its link |
+| **Amazon Associates and other affiliate programs** | Product suggestions | Nothing from your account. Amazon sees you only if you open its link. Zad keeps a record of the product links you open. |
 
 **About the Gemini API.** Zad sends your requests to Google's Gemini API on a paid (billed) project. Under Google's terms for paid services, Google does not use that content to improve its products, and keeps it for a limited period to detect abuse. Zad sends only what each request needs. See Google's Gemini API terms for details.
 
@@ -174,7 +180,9 @@ YouTube posts found through search) contains none of your data.
 ## 6. Ads
 
 The free plan shows ads from Google AdMob: rewarded ads you choose to watch for extra messages,
-voice or images, and occasional full-screen ads at natural pauses. Paid plans show no ads. Child
+voice or images, occasional full-screen ads at natural pauses, small banner and native ads (marked as
+ads) between content on some screens, including while the assistant is working, and an occasional
+app-open ad when you come back to the app. Paid plans show no ads. Child
 accounts and kids mode show no ads at all. Where the law requires it, Google's consent form asks
 for your choice before any ad. You can reset or delete your advertising ID in Android settings.
 
