@@ -8632,8 +8632,7 @@ class ZadL10nEn extends ZadL10n {
       'Let me read your bank notifications and I\'ll log your spending.';
 
   @override
-  String get bankSceneSilent =>
-      'Access is on but nothing reached me. Try turning it off and on.';
+  String get bankSceneSilent => 'On • waiting for the first notification.';
 
   @override
   String get bankSceneStalled =>
@@ -12515,7 +12514,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get appChoiceWhatIsSent =>
-      'Sorting happens on the phone: what carries an amount, a declined or pending payment, an offer, an appointment, a parcel or government paperwork is sent to Zad\'s server and its AI service (Google Gemini or Groq), and a copy with numbers masked is kept until you delete your account.';
+      'Sorting happens on the phone: what carries an amount, a declined or pending payment, an offer, an appointment, a result, a parcel or government paperwork, and any message from a bank app Zad knows even without an amount, is sent to Zad\'s server and its AI service (Google Gemini or Groq), and a copy with numbers masked is kept until you delete your account.';
 
   @override
   String get appChoiceAbsher =>
@@ -12540,4 +12539,29 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get appChoiceEmpty =>
       'No apps to show yet. Any app that sends a notification will appear here.';
+
+  @override
+  String get bankDiscloseReads =>
+      'Read, even when the app is closed: notifications of your SMS app, the banks Zad knows, and only the apps you choose.';
+
+  @override
+  String get bankDiscloseSends =>
+      'For what concerns you (an amount, a payment, an offer, an appointment, a parcel), the title and text are sent to Zad\'s server, its AI service (Google Gemini or Groq), and Telegram if you linked it.';
+
+  @override
+  String get bankDiscloseWhy =>
+      'Why: to record your spending and remind you. We do not sell it or use it for ads.';
+
+  @override
+  String get bankDiscloseOtp => 'One-time passcodes (OTP) are ignored.';
+
+  @override
+  String get bankDiscloseOff =>
+      'You can switch it off any time in your phone\'s settings.';
+
+  @override
+  String get bankDiscloseMore => 'Full details';
+
+  @override
+  String get bankWaitingFirst => 'On • waiting for the first notification';
 }

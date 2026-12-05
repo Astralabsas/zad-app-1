@@ -3,6 +3,7 @@ package com.aistudio.zad.banklistener
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import android.os.Parcelable
 import android.provider.Telephony
 
 /**
@@ -55,7 +56,7 @@ internal object ReadingPrefs {
         // QUERY_ALL_PACKAGES. لو مش موجود الواجهة بتعرض اسم الحزمة.
         val label = try {
             @Suppress("DEPRECATION")
-            val info = extras.getParcelable("android.appInfo") as? ApplicationInfo
+            val info = extras.getParcelable<Parcelable>("android.appInfo") as? ApplicationInfo
             info?.loadLabel(context.packageManager)?.toString().orEmpty()
         } catch (e: Exception) {
             ""

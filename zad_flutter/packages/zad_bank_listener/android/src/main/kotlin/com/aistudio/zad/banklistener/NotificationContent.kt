@@ -46,7 +46,7 @@ internal object NotificationContent {
         "jp.naver.line.android", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill",
         // بند ٦٠: تطبيقات شات تانية ماتتختارش خالص.
         "com.imo.android.imoim", "com.skype.raider", "com.microsoft.teams", "com.Slack",
-        "com.tencent.mm", "com.kakao.talk",
+        "com.tencent.mm", "com.kakao.talk", "com.google.android.apps.dynamite",
     )
 
     fun isIgnored(packageName: String, ownPackage: String): Boolean =

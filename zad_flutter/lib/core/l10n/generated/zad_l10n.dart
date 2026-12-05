@@ -14113,7 +14113,7 @@ abstract class ZadL10n {
   /// Bank scene: granted, but nothing was ever captured.
   ///
   /// In ar, this message translates to:
-  /// **'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.'**
+  /// **'مفعّل • في انتظار أول إشعار.'**
   String get bankSceneSilent;
 
   /// Bank scene: the listener stopped receiving.
@@ -20537,7 +20537,7 @@ abstract class ZadL10n {
   /// No description provided for @appChoiceWhatIsSent.
   ///
   /// In ar, this message translates to:
-  /// **'الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو شحنة أو ورقة حكومية بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.'**
+  /// **'الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو نتيجة أو شحنة أو ورقة حكومية، وأي رسالة من تطبيق بنك معروف حتى من غير مبلغ، بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.'**
   String get appChoiceWhatIsSent;
 
   /// No description provided for @appChoiceAbsher.
@@ -20581,6 +20581,48 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.'**
   String get appChoiceEmpty;
+
+  /// No description provided for @bankDiscloseReads.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتقري، حتى والتطبيق مقفول: إشعارات تطبيق الرسايل SMS، والبنوك اللي زاد يعرفها، والتطبيقات اللي تختارها بس.'**
+  String get bankDiscloseReads;
+
+  /// No description provided for @bankDiscloseSends.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) عنوانه ونصه بيتبعتوا لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.'**
+  String get bankDiscloseSends;
+
+  /// No description provided for @bankDiscloseWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه: عشان يسجّل مصروفك ويفكّرك باللي يخصك. مابنبيعوش ولا بنستخدمه في الإعلانات.'**
+  String get bankDiscloseWhy;
+
+  /// No description provided for @bankDiscloseOtp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد التأكيد (OTP) بيتجاهلها.'**
+  String get bankDiscloseOtp;
+
+  /// No description provided for @bankDiscloseOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تقفله في أي وقت من إعدادات الموبايل.'**
+  String get bankDiscloseOff;
+
+  /// No description provided for @bankDiscloseMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل كاملة'**
+  String get bankDiscloseMore;
+
+  /// No description provided for @bankWaitingFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل • في انتظار أول إشعار'**
+  String get bankWaitingFirst;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

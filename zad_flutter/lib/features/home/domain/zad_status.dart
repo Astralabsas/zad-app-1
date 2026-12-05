@@ -65,7 +65,7 @@ enum ZadStatusReason {
   /// Granted, but the service has gone silent.
   bankStalled,
 
-  /// Granted, nothing captured yet.
+  /// Granted, waiting for the first message.
   bankSilent,
 
   /// Bank reading was never turned on.
@@ -323,12 +323,12 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
           ),
         );
       case BankAccessHealth.grantedButSilent:
+        // Waiting for the first message: on, with nothing to fix.
         rows.add(
           const ZadStatusRow(
             kind: ZadStatusKind.bank,
-            level: ZadStatusLevel.warn,
+            level: ZadStatusLevel.ok,
             reason: ZadStatusReason.bankSilent,
-            fix: ZadStatusFix.openBankSettings,
           ),
         );
       case BankAccessHealth.notGranted:

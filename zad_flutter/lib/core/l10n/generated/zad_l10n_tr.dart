@@ -8592,8 +8592,7 @@ class ZadL10nTr extends ZadL10n {
       'Banka bildirimlerini okumama izin ver, harcamalarını kaydedeyim.';
 
   @override
-  String get bankSceneSilent =>
-      'Erişim açık ama bana bir şey ulaşmadı. Kapatıp açmayı dene.';
+  String get bankSceneSilent => 'Açık • ilk bildirim bekleniyor.';
 
   @override
   String get bankSceneStalled =>
@@ -12462,7 +12461,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get appChoiceWhatIsSent =>
-      'Ayıklama telefonda yapılır: tutar, reddedilen veya bekleyen ödeme, teklif, randevu, kargo ya da resmi işlem içerenler Zad sunucusuna ve yapay zeka hizmetine (Google Gemini veya Groq) gönderilir; numaraları maskelenmiş bir kopya hesabını silene kadar saklanır.';
+      'Ayıklama telefonda yapılır: tutar, reddedilen veya bekleyen ödeme, teklif, randevu, sonuç, kargo ya da resmi işlem içerenler ve tanınan bir banka uygulamasının tutarsız mesajları da Zad sunucusuna ve yapay zeka hizmetine (Google Gemini veya Groq) gönderilir; numaraları maskelenmiş bir kopya hesabını silene kadar saklanır.';
 
   @override
   String get appChoiceAbsher =>
@@ -12488,4 +12487,29 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get appChoiceEmpty =>
       'Henüz gösterilecek uygulama yok. Bildirim gönderen her uygulama burada görünür.';
+
+  @override
+  String get bankDiscloseReads =>
+      'Uygulama kapalıyken bile okunur: SMS uygulamanın, Zad\'ın tanıdığı bankaların ve yalnızca senin seçtiğin uygulamaların bildirimleri.';
+
+  @override
+  String get bankDiscloseSends =>
+      'Seni ilgilendirenlerin (tutar, ödeme, teklif, randevu, kargo) başlığı ve metni Zad sunucusuna, yapay zeka hizmetine (Google Gemini veya Groq) ve bağladıysan Telegram\'a gönderilir.';
+
+  @override
+  String get bankDiscloseWhy =>
+      'Neden: harcamalarını kaydetmek ve sana hatırlatmak için. Satmayız, reklam için kullanmayız.';
+
+  @override
+  String get bankDiscloseOtp => 'Tek kullanımlık şifreler (OTP) yok sayılır.';
+
+  @override
+  String get bankDiscloseOff =>
+      'İstediğin zaman telefon ayarlarından kapatabilirsin.';
+
+  @override
+  String get bankDiscloseMore => 'Tüm ayrıntılar';
+
+  @override
+  String get bankWaitingFirst => 'Açık • ilk bildirim bekleniyor';
 }

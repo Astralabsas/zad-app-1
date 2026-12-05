@@ -53,6 +53,7 @@ import 'package:zad/features/transactions/presentation/transactions_screen.dart'
 import 'package:zad/features/voice/presentation/zad_voice_sheet.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/application/child_reading_gate.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -219,6 +220,13 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       onResume: () {
         if (!mounted) return;
         logAppOpen(ref.read(productEventsProvider));
+        // Back from the system's pages: look at notification access again,
+        // and ask Android to rebind the listener if it let go.
+        try {
+          unawaited(ref.read(bankAccessControllerProvider.notifier).refresh());
+        } on Object catch (e) {
+          debugPrint('[bank] not rechecked: $e');
+        }
         // Access may have just been given on the system's page.
         unawaited(maybeAskAppChoice(context, ref));
         unawaited(ref.read(alertsControllerProvider.notifier).greetMorning());

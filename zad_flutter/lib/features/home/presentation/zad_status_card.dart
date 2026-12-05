@@ -722,7 +722,7 @@ class _RowTile extends StatelessWidget {
         ZadStatusReason.bankOk => l10n.zadStatusBankOk,
         ZadStatusReason.bankOff => l10n.zadStatusBankOff,
         ZadStatusReason.bankStalled => l10n.zadStatusBankStalled,
-        ZadStatusReason.bankSilent => l10n.zadStatusBankSilent,
+        ZadStatusReason.bankSilent => l10n.bankWaitingFirst,
         ZadStatusReason.bankIdle => l10n.zadStatusBankIdle,
         ZadStatusReason.streetsOk => l10n.zadStatusBackgroundOk,
         ZadStatusReason.streetsIdle => l10n.zadStatusStreetsIdle,

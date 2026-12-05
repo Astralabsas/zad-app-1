@@ -11,7 +11,8 @@ internal object AbsherNotice {
     const val TITLE = "أبشر"
 
     fun isAbsher(packageName: String): Boolean =
-        packageName == "sa.gov.moi" || packageName.startsWith("sa.gov.moi.")
+        packageName == "sa.gov.moi" || packageName.startsWith("sa.gov.moi.") ||
+            packageName.contains("absher", ignoreCase = true)
 
     // أول تطابق بيكسب: المخالفة قبل الرخصة (نص المخالفة ممكن يذكر الرخصة).
     private val KINDS: List<Pair<Regex, String>> = listOf(

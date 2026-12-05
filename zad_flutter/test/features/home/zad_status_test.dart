@@ -164,11 +164,12 @@ void main() {
       expect(row.alt, ZadStatusFix.pasteMessage);
     });
 
-    test('granted but silent is its own explained state', () {
+    test('granted and nothing yet: on, waiting, nothing to open', () {
       final silent = BankAccessState(granted: true, pending: 0, checkedAt: now);
       final row = zadStatusRows(ZadStatusReading(bank: silent)).single;
       expect(row.reason, ZadStatusReason.bankSilent);
-      expect(row.needsAttention, isTrue);
+      expect(row.level, ZadStatusLevel.ok);
+      expect(row.fix, isNull);
     });
 
     test('a brand-new account: bank reading is offered, nothing to fix', () {

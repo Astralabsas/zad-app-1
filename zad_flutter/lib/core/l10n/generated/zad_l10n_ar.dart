@@ -8518,8 +8518,7 @@ class ZadL10nAr extends ZadL10n {
       'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.';
 
   @override
-  String get bankSceneSilent =>
-      'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.';
+  String get bankSceneSilent => 'مفعّل • في انتظار أول إشعار.';
 
   @override
   String get bankSceneStalled =>
@@ -12320,7 +12319,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get appChoiceWhatIsSent =>
-      'الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو شحنة أو ورقة حكومية بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.';
+      'الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو نتيجة أو شحنة أو ورقة حكومية، وأي رسالة من تطبيق بنك معروف حتى من غير مبلغ، بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.';
 
   @override
   String get appChoiceAbsher =>
@@ -12345,6 +12344,30 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get appChoiceEmpty =>
       'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.';
+
+  @override
+  String get bankDiscloseReads =>
+      'بيتقري، حتى والتطبيق مقفول: إشعارات تطبيق الرسايل SMS، والبنوك اللي زاد يعرفها، والتطبيقات اللي تختارها بس.';
+
+  @override
+  String get bankDiscloseSends =>
+      'اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) عنوانه ونصه بيتبعتوا لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.';
+
+  @override
+  String get bankDiscloseWhy =>
+      'ليه: عشان يسجّل مصروفك ويفكّرك باللي يخصك. مابنبيعوش ولا بنستخدمه في الإعلانات.';
+
+  @override
+  String get bankDiscloseOtp => 'أكواد التأكيد (OTP) بيتجاهلها.';
+
+  @override
+  String get bankDiscloseOff => 'تقدر تقفله في أي وقت من إعدادات الموبايل.';
+
+  @override
+  String get bankDiscloseMore => 'التفاصيل كاملة';
+
+  @override
+  String get bankWaitingFirst => 'مفعّل • في انتظار أول إشعار';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16062,7 +16085,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'اسمح لي أقرأ إشعارات البنك وأنا أسجّل مصروفك.';
 
   @override
-  String get bankSceneSilent => 'الإذن شغال بس ما وصلني شي. جرّب تعيد التفعيل.';
+  String get bankSceneSilent => 'مفعّل • في انتظار أول إشعار.';
 
   @override
   String get bankSceneStalled =>
@@ -18361,7 +18384,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get appChoiceWhatIsSent =>
-      'الفرز يتم في الجوال: اللي فيه مبلغ أو عملية مرفوضة أو معلّقة أو عرض أو موعد أو شحنة أو معاملة حكومية ينرسل لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وتنحفظ منه نسخة مغطّاة الأرقام لين تحذف حسابك.';
+      'الفرز يتم في الجوال: اللي فيه مبلغ أو عملية مرفوضة أو معلّقة أو عرض أو موعد أو نتيجة أو شحنة أو معاملة حكومية، وأي رسالة من تطبيق بنك معروف حتى بدون مبلغ، ينرسل لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وتنحفظ منه نسخة مغطّاة الأرقام لين تحذف حسابك.';
 
   @override
   String get appChoiceAbsher =>
@@ -18386,4 +18409,28 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get appChoiceEmpty =>
       'للحين ما فيه تطبيقات. أي تطبيق يرسل إشعار بيظهر هنا.';
+
+  @override
+  String get bankDiscloseReads =>
+      'ينقرأ، حتى والتطبيق مقفل: إشعارات تطبيق رسائل SMS، والبنوك اللي يعرفها زاد، والتطبيقات اللي تختارها فقط.';
+
+  @override
+  String get bankDiscloseSends =>
+      'اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) ينرسل عنوانه ونصه لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.';
+
+  @override
+  String get bankDiscloseWhy =>
+      'ليش: عشان يسجّل مصروفك ويذكّرك باللي يخصك. ما نبيعه ولا نستخدمه في الإعلانات.';
+
+  @override
+  String get bankDiscloseOtp => 'رموز التحقق (OTP) يتجاهلها.';
+
+  @override
+  String get bankDiscloseOff => 'تقدر توقفه في أي وقت من إعدادات الجوال.';
+
+  @override
+  String get bankDiscloseMore => 'التفاصيل كاملة';
+
+  @override
+  String get bankWaitingFirst => 'مفعّل • في انتظار أول إشعار';
 }
