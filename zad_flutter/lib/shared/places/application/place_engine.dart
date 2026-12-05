@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
@@ -139,7 +140,9 @@ class PlaceEngine {
     required ShopFinder findShops,
     required Future<void> Function(PushAlert alert) notify,
     required DateTime Function() now,
-  }) : _host = host,
+    Future<void> Function()? onWifiGone,
+  }) : _onWifiGone = onWifiGone,
+       _host = host,
        _server = server,
        _findShops = findShops,
        _notify = notify,
@@ -150,19 +153,12 @@ class PlaceEngine {
   final ShopFinder _findShops;
   final Future<void> Function(PushAlert alert) _notify;
   final DateTime Function() _now;
+  final Future<void> Function()? _onWifiGone;
 
   /// The stored state; the default when there is none or it is unreadable.
   Future<PlaceState> state() async {
     final raw = await _host.readState();
-    if (raw == null) return const PlaceState();
-    try {
-      final json = jsonDecode(raw);
-      return json is Map<String, dynamic>
-          ? PlaceState.fromJson(json)
-          : const PlaceState();
-    } on FormatException {
-      return const PlaceState();
-    }
+    return raw == null ? const PlaceState() : placeStateFromBlob(raw);
   }
 
   Future<void> _save(PlaceState state) =>
@@ -323,6 +319,21 @@ class PlaceEngine {
   Future<void> handlePending() async {
     var state = await this.state();
     final all = [...await _host.peek()]..sort((a, b) => a.at.compareTo(b.at));
+    // Who is home: «no Wi-Fi left» has nothing to do with street alerts. One
+    // that cannot be sent waits for the next run.
+    final gone = <int>[
+      for (final e in all)
+        if (e.fence == ZadGeofence.wifiGoneFence) e.key,
+    ];
+    if (gone.isNotEmpty) {
+      all.removeWhere((e) => e.fence == ZadGeofence.wifiGoneFence);
+      try {
+        await _onWifiGone?.call();
+        await _host.acknowledge(gone);
+      } on Object catch (err) {
+        debugPrint('[places] wifi gone not sent: $err');
+      }
+    }
     if (all.isEmpty) return;
     // Child zones first, street alerts on or off: each goes to the server,
     // which decides whether a parent hears of it. One that cannot be sent
@@ -496,6 +507,8 @@ final Provider<PlaceEngine?> placeEngineProvider = Provider<PlaceEngine?>((
         remote.stores(at: at, kind: kind, radius: kSearchRadius),
     notify: push.show,
     now: ref.watch(nowProvider),
+    onWifiGone: () =>
+        invokeEdge(supabase, 'zad-brain', body: wifiGoneBody()).then((_) {}),
   );
 });
 

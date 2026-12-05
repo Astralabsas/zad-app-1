@@ -12293,6 +12293,52 @@ class ZadL10nAr extends ZadL10n {
       'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.';
 
   @override
+  String get presenceTitle => 'مين في البيت';
+
+  @override
+  String get presenceShare => 'شارك حالتي مع العيلة';
+
+  @override
+  String get presenceShareNote => 'في البيت ولا برا بس. موقعك مابيتبعتش لحد.';
+
+  @override
+  String get presenceHome => 'في البيت 🏠';
+
+  @override
+  String get presenceAway => 'برا البيت 🚗';
+
+  @override
+  String get presenceAsleep => 'في البيت — نايم 😴';
+
+  @override
+  String get presenceUnknown => 'مش معروف';
+
+  @override
+  String get presenceSomeone => 'حد من العيلة';
+
+  @override
+  String get presenceSaveWifi => 'احفظ واي فاي البيت';
+
+  @override
+  String get presenceUpdateWifi => 'حدّث واي فاي البيت';
+
+  @override
+  String get presenceWifiSaved => 'اتحفظ واي فاي البيت';
+
+  @override
+  String get presenceNoWifi => 'اتوصّل بواي فاي البيت وشغّل الموقع وجرّب تاني';
+
+  @override
+  String get presenceLocationWhy =>
+      'عشان زاد يعرف إنك في البيت، أندرويد محتاج إذن الموقع أثناء استخدام التطبيق: يقرا واي فاي البيت، ويقارن مكانك على موبايلك بس. مكانك مابيتبعتش.';
+
+  @override
+  String get presenceContinue => 'كمّل';
+
+  @override
+  String get presenceFailed => 'معرفتش أعمل ده، جرّب تاني';
+
+  @override
   String get brainStatusTitle => 'حالة زاد';
 
   @override
@@ -18343,6 +18389,53 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get activationReminderBody =>
       'كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.';
+
+  @override
+  String get presenceTitle => 'مين في البيت';
+
+  @override
+  String get presenceShare => 'شارك حالتي مع العايلة';
+
+  @override
+  String get presenceShareNote => 'في البيت أو برا بس. موقعك ما ينرسل لأحد.';
+
+  @override
+  String get presenceHome => 'في البيت 🏠';
+
+  @override
+  String get presenceAway => 'برا البيت 🚗';
+
+  @override
+  String get presenceAsleep => 'في البيت — نايم 😴';
+
+  @override
+  String get presenceUnknown => 'غير معروف';
+
+  @override
+  String get presenceSomeone => 'أحد من العايلة';
+
+  @override
+  String get presenceSaveWifi => 'احفظ واي فاي البيت';
+
+  @override
+  String get presenceUpdateWifi => 'حدّث واي فاي البيت';
+
+  @override
+  String get presenceWifiSaved => 'انحفظ واي فاي البيت';
+
+  @override
+  String get presenceNoWifi =>
+      'اتصل بواي فاي البيت وشغّل الموقع وجرّب مرة ثانية';
+
+  @override
+  String get presenceLocationWhy =>
+      'عشان زاد يعرف إنك في البيت، أندرويد يحتاج إذن الموقع أثناء استخدام التطبيق: يقرأ واي فاي البيت، ويقارن مكانك على جوالك بس. مكانك ما ينرسل.';
+
+  @override
+  String get presenceContinue => 'كمّل';
+
+  @override
+  String get presenceFailed => 'ما قدرت أسويها، جرّب مرة ثانية';
 
   @override
   String get brainStatusTitle => 'حالة زاد';
