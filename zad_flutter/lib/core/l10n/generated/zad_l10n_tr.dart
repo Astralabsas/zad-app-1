@@ -10173,7 +10173,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get bankDiscloseBody =>
-      '\"Bildirim erişimi\", uygulama kapalıyken bile Zad\'ın telefonundaki tüm bildirimleri görmesini sağlar. Zad harcamalarını kaydetmek ve seni ilgilendirenleri hatırlatmak için onları telefonda kontrol eder.\n\nZad\'ın sunucusuna gönderilenler (başlık ve metin): banka ve cüzdan bildirimleri, tutar içeren her bildirim (mesajlaşma uygulamasından bile olsa), alışveriş ve teslimat uygulamalarının teklifleri ve randevular, resmi evrak işleri, sonuçlar (tahlil sonuçları dahil) ve kargolarla ilgili duyurular. Hesap ve kart numaraları maskelenmiş bir kopya, hesabını silene kadar saklanır.\n\nKimler alır: Zad\'ın sunucusu, anlamak için yapay zeka hizmeti (Google Gemini veya Groq) ve bağladıysan Telegram. Satmayız ve reklam için kullanmayız. Tek kullanımlık şifreler (OTP) yok sayılır.\n\nErişimi istediğin zaman telefonunun ayarlarından kapatabilirsin.';
+      '\"Bildirim erişimi\", uygulama kapalıyken bile Zad\'ın telefonundaki tüm bildirimleri görmesini sağlar. Zad harcamalarını kaydetmek ve seni ilgilendirenleri hatırlatmak için telefonda yalnızca SMS uygulamanın, tanıdığı bankaların ve senin seçtiğin uygulamaların metnini alır. Sohbet uygulamalarının ve seçmediğin uygulamaların metnini almaz; çocuk hesabında hiçbir şey okunmaz.\n\nZad\'ın sunucusuna gönderilenler (başlık ve metin): yalnızca bunlardan: banka ve cüzdan bildirimleri, tutar içeren her bildirim (mesajlaşma uygulamasından bile olsa), alışveriş ve teslimat uygulamalarının teklifleri ve randevular, resmi evrak işleri, sonuçlar (tahlil sonuçları dahil) ve kargolarla ilgili duyurular. Hesap ve kart numaraları maskelenmiş bir kopya, hesabını silene kadar saklanır.\n\nKimler alır: Zad\'ın sunucusu, anlamak için yapay zeka hizmeti (Google Gemini veya Groq) ve bağladıysan Telegram. Satmayız ve reklam için kullanmayız. Tek kullanımlık şifreler (OTP) yok sayılır.\n\nErişimi istediğin zaman telefonunun ayarlarından kapatabilirsin.';
 
   @override
   String get pharmacyNotMedical =>
@@ -12394,4 +12394,65 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get activationReminderBody =>
       'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+
+  @override
+  String get zadStatusApps => 'Uygulamaların';
+
+  @override
+  String get zadStatusAppsOk => 'Zad seçtiğin uygulamaları okuyor.';
+
+  @override
+  String get zadStatusAppsIdle =>
+      'Uygulama seçilmedi. Banka ve SMS, banka okumasına dahil.';
+
+  @override
+  String get zadStatusChoose => 'Seç';
+
+  @override
+  String get appChoiceTitle => 'Zad neleri okuyor?';
+
+  @override
+  String get appChoiceAskBody =>
+      'Zad artık yalnızca SMS uygulamanı ve tanıdığı bankaları okuyor. Diğer uygulamalar (teslimat, mağaza, Absher veya tanımadığı bir banka) sen seçmedikçe okunmaz.';
+
+  @override
+  String get appChoiceAlways =>
+      'SMS uygulaman ve Zad\'ın tanıdığı bankalar, erişim açıkken okunur. Bankanın uygulaması kaydedilmiyorsa aşağıdan seç.';
+
+  @override
+  String get appChoiceOffByDefault =>
+      'Diğer her uygulama, sen açana kadar kapalıdır. Burada listelemek için telefonunda yalnızca adı tutulur.';
+
+  @override
+  String get appChoiceNeverChat =>
+      'WhatsApp ve Telegram gibi sohbet uygulamaları asla okunmaz; tek kullanımlık şifreler (OTP) gönderilmez.';
+
+  @override
+  String get appChoiceWhatIsSent =>
+      'Ayıklama telefonda yapılır: tutar, reddedilen veya bekleyen ödeme, teklif, randevu, kargo ya da resmi işlem içerenler Zad sunucusuna ve yapay zeka hizmetine (Google Gemini veya Groq) gönderilir; numaraları maskelenmiş bir kopya hesabını silene kadar saklanır.';
+
+  @override
+  String get appChoiceAbsher =>
+      'Absher uygulamasından yalnızca tür ve tarih alınır; kimlik numarası, plaka veya kod alınmaz.';
+
+  @override
+  String get appChoiceChildNothing =>
+      'Çocuk hesabında hiçbir bildirim okunmaz.';
+
+  @override
+  String get appChoiceChild => 'Çocuk hesabında hiçbir bildirim okunmaz.';
+
+  @override
+  String get appChoiceNeedsAccess =>
+      'Seçimlerin çalışması için bildirim erişimi gerekir.';
+
+  @override
+  String get appChoiceSuggested => 'Telefonundan öneriler';
+
+  @override
+  String get appChoiceOthers => 'Bildirim gönderen uygulamalar';
+
+  @override
+  String get appChoiceEmpty =>
+      'Henüz gösterilecek uygulama yok. Bildirim gönderen her uygulama burada görünür.';
 }

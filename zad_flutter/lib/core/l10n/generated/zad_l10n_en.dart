@@ -10217,7 +10217,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get bankDiscloseBody =>
-      '\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. Zad checks them on the phone to record your spending and remind you of what concerns you.\n\nSent to Zad\'s server (title and text): bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept until you delete your account.\n\nWho receives it: Zad\'s server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone\'s settings at any time.';
+      '\"Notification access\" lets Zad see all notifications on your phone, even when the app is closed. On the phone, Zad takes the text only from your SMS app, the banks it knows and the apps you choose, to record your spending and remind you of what concerns you. It does not take the text of chat apps or of apps you did not choose, and nothing is read on a child\'s account.\n\nSent to Zad\'s server (title and text): from those only: bank and wallet notifications, any notification that carries an amount (even from a messaging app), offers from shopping and delivery apps, and notices about appointments, government paperwork, results (including lab results) and parcels. A copy with account and card numbers masked is kept until you delete your account.\n\nWho receives it: Zad\'s server, the AI service (Google Gemini or Groq) to understand it, and Telegram if you linked it. We do not sell it or use it for ads. One-time passcodes (OTP) are ignored.\n\nYou can turn the access off in your phone\'s settings at any time.';
 
   @override
   String get pharmacyNotMedical =>
@@ -12447,4 +12447,64 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get activationReminderBody =>
       'It was on and has stopped. Open Zad if you want it back.';
+
+  @override
+  String get zadStatusApps => 'Your apps';
+
+  @override
+  String get zadStatusAppsOk => 'Zad reads the apps you chose.';
+
+  @override
+  String get zadStatusAppsIdle =>
+      'No app chosen. Banks and SMS are covered by bank reading.';
+
+  @override
+  String get zadStatusChoose => 'Choose';
+
+  @override
+  String get appChoiceTitle => 'What does Zad read?';
+
+  @override
+  String get appChoiceAskBody =>
+      'Zad now reads only your SMS app and the banks it knows. Any other app (delivery, shops, Absher, or a bank it does not know) is not read unless you choose it.';
+
+  @override
+  String get appChoiceAlways =>
+      'Your SMS app and the banks Zad knows are read while access is on. If your bank\'s app is not being recorded, choose it below.';
+
+  @override
+  String get appChoiceOffByDefault =>
+      'Every other app is off until you switch it on. Only its name is kept on your phone, to list it here.';
+
+  @override
+  String get appChoiceNeverChat =>
+      'Chat apps such as WhatsApp and Telegram are never read, and one-time passcodes (OTP) are not sent.';
+
+  @override
+  String get appChoiceWhatIsSent =>
+      'Sorting happens on the phone: what carries an amount, a declined or pending payment, an offer, an appointment, a parcel or government paperwork is sent to Zad\'s server and its AI service (Google Gemini or Groq), and a copy with numbers masked is kept until you delete your account.';
+
+  @override
+  String get appChoiceAbsher =>
+      'From the Absher app: only the type and the date, no ID numbers, plates or codes.';
+
+  @override
+  String get appChoiceChildNothing => 'Nothing is read on a child\'s account.';
+
+  @override
+  String get appChoiceChild => 'Nothing is read on a child\'s account.';
+
+  @override
+  String get appChoiceNeedsAccess =>
+      'Notification access is needed for any choice to work.';
+
+  @override
+  String get appChoiceSuggested => 'Suggested, from your phone';
+
+  @override
+  String get appChoiceOthers => 'Apps that sent notifications';
+
+  @override
+  String get appChoiceEmpty =>
+      'No apps to show yet. Any app that sends a notification will appear here.';
 }

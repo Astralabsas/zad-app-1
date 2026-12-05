@@ -282,6 +282,21 @@ void main() {
       expect(kinds, isEmpty);
     });
 
+    test('chosen apps: offered when none, stopped without access', () {
+      final none = row(
+        ZadStatusReading(bank: flowing, chosenApps: 0),
+        ZadStatusKind.apps,
+      )!;
+      expect(none.level, ZadStatusLevel.idle);
+      expect(none.canTurnOff, isFalse);
+      final stopped = row(
+        ZadStatusReading(bank: noAccess, chosenApps: 2),
+        ZadStatusKind.apps,
+      )!;
+      expect(stopped.reason, ZadStatusReason.appsNoAccess);
+      expect(stopped.canTurnOff, isTrue);
+    });
+
     test("a child: only the phone's own permissions", () {
       final kinds = zadStatusRows(
         ZadStatusReading(
@@ -292,6 +307,7 @@ void main() {
           backgroundGranted: true,
           streetsEnabled: false,
           sleepOn: false,
+          chosenApps: 1,
           child: true,
         ),
       ).map((x) => x.kind).toSet();
