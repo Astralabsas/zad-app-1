@@ -171,9 +171,12 @@ void main() {
       expect(row.needsAttention, isTrue);
     });
 
-    test('a brand-new account has no bank row: the setup card asks', () {
+    test('a brand-new account: bank reading is offered, nothing to fix', () {
       final fresh = BankAccessState(granted: false, pending: 0, checkedAt: now);
-      expect(zadStatusRows(ZadStatusReading(bank: fresh)), isEmpty);
+      final row = zadStatusRows(ZadStatusReading(bank: fresh)).single;
+      expect(row.level, ZadStatusLevel.idle);
+      expect(row.fix, ZadStatusFix.enableBank);
+      expect(row.needsAttention, isFalse);
     });
 
     test('location fixes follow how it is refused', () {
@@ -226,6 +229,125 @@ void main() {
         zadStatusRows(ZadStatusReading(bank: flowing)).map((r) => r.kind),
         <ZadStatusKind>[ZadStatusKind.bank],
       );
+    });
+  });
+
+  group('streets, sleep and a child (item 61)', () {
+    final flowing = BankAccessState(
+      granted: true,
+      pending: 0,
+      lastConnectedAt: now,
+      lastCapturedAt: now,
+      lastSeenAnyAt: now,
+      checkedAt: now,
+    );
+    final noAccess = BankAccessState(
+      granted: false,
+      pending: 0,
+      checkedAt: now,
+    );
+    ZadStatusRow? row(ZadStatusReading r, ZadStatusKind kind) =>
+        zadStatusRows(r).where((x) => x.kind == kind).firstOrNull;
+
+    test('street alerts on without «طول الوقت»: their own row, once', () {
+      final r = ZadStatusReading(
+        bank: flowing,
+        location: LocationAccess.granted,
+        backgroundNeeded: true,
+        backgroundGranted: false,
+        streetsEnabled: true,
+      );
+      expect(
+        row(r, ZadStatusKind.streets)!.reason,
+        ZadStatusReason.streetsNeedsAlways,
+      );
+      expect(row(r, ZadStatusKind.background), isNull);
+    });
+
+    test('sleep learning without notification access records nothing', () {
+      final r = ZadStatusReading(bank: noAccess, sleepOn: true);
+      final sleep = row(r, ZadStatusKind.sleep)!;
+      expect(sleep.reason, ZadStatusReason.sleepNoAccess);
+      expect(sleep.needsAttention, isTrue);
+      expect(sleep.canTurnOff, isTrue);
+    });
+
+    test('no platform answer: no sleep or streets row', () {
+      final kinds = zadStatusRows(
+        const ZadStatusReading(
+          bank: BankAccessState(granted: false, pending: 0),
+          sleepOn: false,
+        ),
+      );
+      expect(kinds, isEmpty);
+    });
+
+    test("a child: only the phone's own permissions", () {
+      final kinds = zadStatusRows(
+        ZadStatusReading(
+          bank: flowing,
+          notificationsOn: true,
+          location: LocationAccess.granted,
+          backgroundNeeded: true,
+          backgroundGranted: true,
+          streetsEnabled: false,
+          sleepOn: false,
+          child: true,
+        ),
+      ).map((x) => x.kind).toSet();
+      expect(kinds, <ZadStatusKind>{
+        ZadStatusKind.notifications,
+        ZadStatusKind.location,
+        ZadStatusKind.background,
+      });
+    });
+  });
+
+  group('activationChanges: one reminder per stop', () {
+    List<ZadStatusRow> location({required bool on, bool snoozed = false}) =>
+        <ZadStatusRow>[
+          ZadStatusRow(
+            kind: ZadStatusKind.location,
+            level: on ? ZadStatusLevel.ok : ZadStatusLevel.off,
+            reason: on
+                ? ZadStatusReason.locationOk
+                : ZadStatusReason.locationDenied,
+            snoozed: snoozed,
+          ),
+        ];
+
+    test('never on: silent', () {
+      final c = activationChanges(location(on: false), <String, String>{});
+      expect(c.remind, isEmpty);
+    });
+
+    test('on then off: once, taken back when it works again', () {
+      final on = activationChanges(location(on: true), <String, String>{});
+      final stopped = activationChanges(location(on: false), on.memory);
+      expect(stopped.remind, <ZadStatusKind>[ZadStatusKind.location]);
+      final again = activationChanges(location(on: false), stopped.memory);
+      expect(again.remind, isEmpty);
+      final back = activationChanges(location(on: true), again.memory);
+      expect(back.clear, <ZadStatusKind>[ZadStatusKind.location]);
+      expect(
+        activationChanges(location(on: false), back.memory).remind,
+        isNotEmpty,
+      );
+    });
+
+    test("put away or the customer's own no: silent", () {
+      expect(
+        activationChanges(location(on: false), <String, String>{
+          'location': kActivationMine,
+        }).remind,
+        isEmpty,
+      );
+      final put = activationChanges(
+        location(on: false, snoozed: true),
+        <String, String>{'location': kActivationTold},
+      );
+      expect(put.remind, isEmpty);
+      expect(put.clear, <ZadStatusKind>[ZadStatusKind.location]);
     });
   });
 }
