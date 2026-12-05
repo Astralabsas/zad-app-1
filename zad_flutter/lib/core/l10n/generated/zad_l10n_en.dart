@@ -12482,6 +12482,54 @@ class ZadL10nEn extends ZadL10n {
       'It was on and has stopped. Open Zad if you want it back.';
 
   @override
+  String get presenceTitle => 'Who\'s home';
+
+  @override
+  String get presenceShare => 'Share my status with the family';
+
+  @override
+  String get presenceShareNote =>
+      'Only at home or out. Your location is not sent to anyone.';
+
+  @override
+  String get presenceHome => 'Home 🏠';
+
+  @override
+  String get presenceAway => 'Out 🚗';
+
+  @override
+  String get presenceAsleep => 'Home — asleep 😴';
+
+  @override
+  String get presenceUnknown => 'Unknown';
+
+  @override
+  String get presenceSomeone => 'A family member';
+
+  @override
+  String get presenceSaveWifi => 'Save the home Wi-Fi';
+
+  @override
+  String get presenceUpdateWifi => 'Update the home Wi-Fi';
+
+  @override
+  String get presenceWifiSaved => 'Home Wi-Fi saved';
+
+  @override
+  String get presenceNoWifi =>
+      'Connect to the home Wi-Fi, turn location on and try again';
+
+  @override
+  String get presenceLocationWhy =>
+      'So Zad can tell you are home, Android needs location permission while you use the app: to read the home Wi-Fi, and to compare where you are on your phone only. Your location is not sent.';
+
+  @override
+  String get presenceContinue => 'Continue';
+
+  @override
+  String get presenceFailed => 'That didn\'t work, try again';
+
+  @override
   String get photoCapTitle => 'Today\'s photos are used';
 
   @override

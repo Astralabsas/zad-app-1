@@ -20480,6 +20480,96 @@ abstract class ZadL10n {
   /// **'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.'**
   String get activationReminderBody;
 
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين في البيت'**
+  String get presenceTitle;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك حالتي مع العيلة'**
+  String get presenceShare;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت ولا برا بس. موقعك مابيتبعتش لحد.'**
+  String get presenceShareNote;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت 🏠'**
+  String get presenceHome;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'برا البيت 🚗'**
+  String get presenceAway;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت — نايم 😴'**
+  String get presenceAsleep;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش معروف'**
+  String get presenceUnknown;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من العيلة'**
+  String get presenceSomeone;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ واي فاي البيت'**
+  String get presenceSaveWifi;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث واي فاي البيت'**
+  String get presenceUpdateWifi;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ واي فاي البيت'**
+  String get presenceWifiSaved;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتوصّل بواي فاي البيت وشغّل الموقع وجرّب تاني'**
+  String get presenceNoWifi;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان زاد يعرف إنك في البيت، أندرويد محتاج إذن الموقع أثناء استخدام التطبيق: يقرا واي فاي البيت، ويقارن مكانك على موبايلك بس. مكانك مابيتبعتش.'**
+  String get presenceLocationWhy;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get presenceContinue;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أعمل ده، جرّب تاني'**
+  String get presenceFailed;
+
   /// Photo cap or photo reader down.
   ///
   /// In ar, this message translates to:

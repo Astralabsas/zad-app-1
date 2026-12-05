@@ -138,6 +138,21 @@ class ZadGeofence {
   /// The fence id of the nightly sample.
   static const String nightFence = 'zad_night';
 
+  /// The event of [watchWifi]: the phone has no Wi-Fi at all any more.
+  static const String wifiGoneFence = 'zad_wifi_gone';
+
+  /// Whether there is a Wi-Fi network, and its access point when Android
+  /// allows reading it (foreground, with location allowed and on).
+  Future<({bool wifi, String? bssid})> homeWifi() async {
+    final map = await channel.invokeMapMethod<String, Object?>('homeWifi');
+    return (wifi: map?['wifi'] == true, bssid: map?['bssid'] as String?);
+  }
+
+  /// A rough check about every quarter hour, with no location and no Wi-Fi
+  /// name: it only raises [wifiGoneFence] once when no Wi-Fi is left.
+  Future<void> watchWifi({required bool on}) =>
+      channel.invokeMethod<void>('watchWifi', <String, Object>{'on': on});
+
   /// Location granted "all the time" — what fences need to fire with the app
   /// closed.
   Future<bool> hasBackgroundPermission() async =>

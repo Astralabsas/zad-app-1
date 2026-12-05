@@ -16,6 +16,8 @@
 ///   misses a customer who went across town at noon.
 library;
 
+import 'dart:convert';
+
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/places/domain/commute.dart';
@@ -124,6 +126,18 @@ const String kAreaFence = 'zad_area';
 
 /// A place a fence stands for.
 typedef FencedShop = ({String name, StoreKind kind});
+
+/// The stored blob read back; the default when it is unreadable.
+PlaceState placeStateFromBlob(String raw) {
+  try {
+    final json = jsonDecode(raw);
+    return json is Map<String, dynamic>
+        ? PlaceState.fromJson(json)
+        : const PlaceState();
+  } on FormatException {
+    return const PlaceState();
+  }
+}
 
 /// Where the phone was one night.
 typedef NightSample = ({GeoPoint at, String date});
