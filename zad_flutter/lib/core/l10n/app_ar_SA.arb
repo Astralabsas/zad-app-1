@@ -1833,5 +1833,9 @@
   "hcBadgeHypertension": "ضغط",
   "hcBadgeAllergy": "حساسية أكل",
   "hcBadgePregnancy": "حمل",
-  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل"
+  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل",
+  "scanMismatch": "مجموع الأصناف {sum} ما يطابق الإجمالي {total}. يمكن ضريبة أو توصيل أو خصم، أو سطر انقرأ غلط. أي رقم تسجّل؟",
+  "scanMismatchPrinted": "الإجمالي {total}",
+  "scanMismatchSum": "مجموع الأصناف {sum}",
+  "scanMismatchRetake": "صوّر مرة ثانية"
 }

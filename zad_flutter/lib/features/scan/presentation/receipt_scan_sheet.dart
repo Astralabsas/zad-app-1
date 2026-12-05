@@ -29,6 +29,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/scan/application/receipt_purchase.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
+import 'package:zad/features/scan/presentation/receipt_mismatch.dart';
 import 'package:zad/features/scan/presentation/scan_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
@@ -44,6 +45,7 @@ import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
+import 'package:zad/shared/scan/domain/receipt_check.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/sound/ui_sounds.dart';
 import 'package:zad/shared/transactions/data/cash_left.dart';
@@ -60,6 +62,22 @@ String bankQuestion(ZadL10n l, BankCandidate bank, DateTime now) {
       : l.scanBankDayQuestion(amount, bank.merchant, '${at.day}/${at.month}');
 }
 
+/// Whether a mismatched receipt was already photographed again in this sheet.
+class ReceiptRetaken extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// The one retake is used.
+  void use() => state = true;
+
+  /// A new sheet.
+  void clear() => state = false;
+
+/// One per sheet.
+final receiptRetakenProvider = NotifierProvider<ReceiptRetaken, bool>(
+  ReceiptRetaken.new,
+);
+
 /// Opens the scanner.
 ///
 /// With [image] (a picture shared to Zad from another app) the sheet opens
@@ -70,6 +88,7 @@ Future<void> showReceiptScanSheet(
   Uint8List? image,
   String mimeType = 'image/jpeg',
 }) {
+  ref.read(receiptRetakenProvider.notifier).clear();
   // A sheet left open from a previous scan would show that receipt again.
   final controller = ref.read(scanControllerProvider.notifier)..reset();
   if (image != null) {
@@ -288,6 +307,9 @@ class _ReadingState extends ConsumerState<_Reading> {
   late final TextEditingController _total = TextEditingController(
     text: _plain(widget.receipt.total),
   );
+  // Of the reading as it came, before the customer corrects anything.
+  late final double _printed = widget.receipt.total;
+  late final double? _linesSum = receiptLinesMismatch(widget.receipt);
 
   @override
   void dispose() {
@@ -353,6 +375,26 @@ class _ReadingState extends ConsumerState<_Reading> {
             if (parsed != null) controller.correct(total: parsed);
           },
         ),
+
+        if (_linesSum case final sum?) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          ReceiptMismatchCard(
+            printed: _printed,
+            sum: sum,
+            chosen: _parsedTotal,
+            money: _plain,
+            onChoose: (v) {
+              setState(() => _total.text = _plain(v));
+              controller.correct(total: v);
+            },
+            onRetake: ref.watch(receiptRetakenProvider)
+                ? null
+                : () {
+                    ref.read(receiptRetakenProvider.notifier).use();
+                    controller.reset();
+                  },
+          ),
+        ],
 
         if (receipt.type.isPurchase) ...<Widget>[
           const SizedBox(height: ZadSpacing.lg),

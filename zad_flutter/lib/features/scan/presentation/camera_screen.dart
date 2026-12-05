@@ -23,6 +23,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
+import 'package:zad/features/scan/presentation/receipt_mismatch.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
@@ -39,6 +40,7 @@ import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/receipt_check.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
@@ -344,12 +346,27 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     },
   );
 
+  /// A mismatched receipt was already photographed again.
+  bool _receiptRetaken = false;
+
   Future<void> _confirmReceipt(ScannedReceipt parsed) async {
-    final receipt = await showDialog<ScannedReceipt>(
+    final answer = await showDialog<Object>(
       context: context,
-      builder: (_) => _ReceiptConfirmDialog(receipt: parsed, money: _money),
+      builder: (_) => _ReceiptConfirmDialog(
+        receipt: parsed,
+        money: _money,
+        canRetake: !_receiptRetaken,
+      ),
     );
     if (!mounted) return;
+    if (answer == _retake) {
+      _receiptRetaken = true;
+      setState(() => _image = null);
+      await _shoot(CameraMode.receipt);
+      return;
+    }
+    _receiptRetaken = false;
+    final receipt = answer as ScannedReceipt?;
     if (receipt == null) {
       _say('تم إلغاء الفاتورة');
       return;
@@ -919,8 +936,17 @@ class _MedicineConfirmDialog extends StatelessWidget {
   }
 }
 
+/// The receipt dialog's «صوّر تاني».
+const String _retake = 'retake';
+
 class _ReceiptConfirmDialog extends StatefulWidget {
-  const new({required this.receipt, required this.money});
+  const new({
+    required this.receipt,
+    required this.money,
+    required this.canRetake,
+  });
+
+  final bool canRetake;
 
   final ScannedReceipt receipt;
   final String Function(double) money;
@@ -931,6 +957,9 @@ class _ReceiptConfirmDialog extends StatefulWidget {
 
 class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
   late ReceiptType _type = widget.receipt.type;
+  late double _total = widget.receipt.total;
+  // Of the reading as it came: lines removed here are for the pantry only.
+  late final double? _linesSum = receiptLinesMismatch(widget.receipt);
   late final List<ScannedReceiptItem> _items = <ScannedReceiptItem>[
     ...widget.receipt.items,
   ];
@@ -962,7 +991,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              '${r.storeName}  •  ${widget.money(r.total)}',
+              '${r.storeName}  •  ${widget.money(_total)}',
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
@@ -970,6 +999,19 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
               'راجع المنتجات قبل التسجيل في المصروفات والمخزون:',
               style: text.bodySmall,
             ),
+            if (_linesSum case final sum?) ...<Widget>[
+              const SizedBox(height: 8),
+              ReceiptMismatchCard(
+                printed: r.total,
+                sum: sum,
+                chosen: _total,
+                money: widget.money,
+                onChoose: (v) => setState(() => _total = v),
+                onRetake: widget.canRetake
+                    ? () => Navigator.of(context).pop(_retake)
+                    : null,
+              ),
+            ],
             const SizedBox(height: 12),
             Text(
               'نوع الفاتورة (زاد صنّفها تلقائياً، وتقدر تغيّرها):',
@@ -1056,7 +1098,8 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
         ),
         FilledButton.icon(
           onPressed: () =>
-              Navigator.of(context).pop(r.copyWith(type: _type, items: _items)),
+              Navigator.of(context)
+                  .pop(r.copyWith(type: _type, items: _items, total: _total)),
           icon: const Icon(Icons.check, size: 18),
           label: const Text('   تسجيل الفاتورة'),
         ),

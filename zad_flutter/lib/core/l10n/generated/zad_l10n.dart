@@ -20671,6 +20671,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد ياخده في حسابه في الأكل'**
   String get hcMenuSubtitle;
+
+  /// No description provided for @scanMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الأصناف {sum} مش زي الإجمالي {total}. ممكن ضريبة أو توصيل أو خصم، أو سطر اتقرا غلط. تسجّل أنهي؟'**
+  String scanMismatch(String sum, String total);
+
+  /// No description provided for @scanMismatchPrinted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي {total}'**
+  String scanMismatchPrinted(String total);
+
+  /// No description provided for @scanMismatchSum.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الأصناف {sum}'**
+  String scanMismatchSum(String sum);
+
+  /// No description provided for @scanMismatchRetake.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر تاني'**
+  String get scanMismatchRetake;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

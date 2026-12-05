@@ -12536,4 +12536,22 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'Kalemlerin toplamı $sum, genel toplam $total ile uyuşmuyor. Vergi, teslimat, indirim ya da yanlış okunan bir satır olabilir. Hangisi kaydedilsin?';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'Genel toplam $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'Kalemler $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'Tekrar çek';
 }
