@@ -65,7 +65,10 @@ void main() {
     await _pump(tester, BankPhase.silent, locale: const Locale('ar', 'SA'));
     expect(find.textContaining('في انتظار أول إشعار'), findsOneWidget);
     await _pump(tester, BankPhase.silent, locale: const Locale('en'));
-    expect(find.textContaining('waiting for the first notification'), findsOneWidget);
+    expect(
+      find.textContaining('waiting for the first notification'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

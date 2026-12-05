@@ -1825,5 +1825,20 @@
   "bankDiscloseOtp": "رموز التحقق (OTP) يتجاهلها.",
   "bankDiscloseOff": "تقدر توقفه في أي وقت من إعدادات الجوال.",
   "bankDiscloseMore": "التفاصيل كاملة",
-  "bankWaitingFirst": "مفعّل • في انتظار أول إشعار"
+  "bankWaitingFirst": "مفعّل • في انتظار أول إشعار",
+  "presenceTitle": "مين في البيت",
+  "presenceShare": "شارك حالتي مع العايلة",
+  "presenceShareNote": "في البيت أو برا بس. موقعك ما ينرسل لأحد.",
+  "presenceHome": "في البيت 🏠",
+  "presenceAway": "برا البيت 🚗",
+  "presenceAsleep": "في البيت — نايم 😴",
+  "presenceUnknown": "غير معروف",
+  "presenceSomeone": "أحد من العايلة",
+  "presenceSaveWifi": "احفظ واي فاي البيت",
+  "presenceUpdateWifi": "حدّث واي فاي البيت",
+  "presenceWifiSaved": "انحفظ واي فاي البيت",
+  "presenceNoWifi": "اتصل بواي فاي البيت وشغّل الموقع وجرّب مرة ثانية",
+  "presenceLocationWhy": "عشان زاد يعرف إنك في البيت، أندرويد يحتاج إذن الموقع أثناء استخدام التطبيق: يقرأ واي فاي البيت، ويقارن مكانك على جوالك بس. مكانك ما ينرسل.",
+  "presenceContinue": "كمّل",
+  "presenceFailed": "ما قدرت أسويها، جرّب مرة ثانية"
 }

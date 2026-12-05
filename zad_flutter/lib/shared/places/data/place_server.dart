@@ -219,6 +219,12 @@ Map<String, dynamic> backHomeBody(DateTime leftAt) => <String, dynamic>{
   'left_at': leftAt.toUtc().toIso8601String(),
 };
 
+/// The `place_event` body when the phone has no Wi-Fi left (who is home).
+Map<String, dynamic> wifiGoneBody() => <String, dynamic>{
+  'action': 'place_event',
+  'event': 'wifi_gone',
+};
+
 /// The `commute_summary` body; null clears it.
 Map<String, dynamic> commuteSummaryBody(CommutePattern? pattern) =>
     <String, dynamic>{
