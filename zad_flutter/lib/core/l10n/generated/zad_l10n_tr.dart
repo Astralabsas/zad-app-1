@@ -12427,4 +12427,50 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get activationReminderBody =>
       'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+
+  @override
+  String get brainStatusTitle => 'Zad\'ın durumu';
+
+  @override
+  String get brainStatusConnected => 'Bağlı';
+
+  @override
+  String get brainStatusOffline => 'Şu an Zad’a ulaşılamıyor';
+
+  @override
+  String get brainStatusChecking => 'Kontrol ediliyor…';
+
+  @override
+  String get brainStatusNotifications => 'Bildirimler';
+
+  @override
+  String get brainStatusBank => 'Banka mesajlarını okuma';
+
+  @override
+  String get brainStatusAllowed => 'İzinli';
+
+  @override
+  String get brainStatusAllow => 'İzin ver';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'Bugünkü hakkının %$percent kadarını kullandın';
+  }
+
+  @override
+  String get brainMapTabSections => 'Bölümler';
+
+  @override
+  String get brainMapTabNetwork => 'Kişiler ve yerler';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not',
+      zero: 'not yok',
+    );
+    return '$_temp0';
+  }
 }

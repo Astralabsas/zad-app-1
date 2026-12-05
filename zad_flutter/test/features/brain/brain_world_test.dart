@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
@@ -47,6 +48,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          bankAccessControllerProvider.overrideWith(QuietBank.new),
           knowledgeMapControllerProvider.overrideWith(() => _Map(inputs)),
         ],
         child: MaterialApp(
@@ -73,20 +75,21 @@ void main() {
     lowPantry: <MapStock>[MapStock('لبن', '1 علبة')],
   );
 
-  testWidgets('renders the title, the state line, the filters and the map', (
+  testWidgets('renders the title, the state line, the map and the status', (
     tester,
   ) async {
     await pump(tester, inputs);
 
     expect(find.text('عقل زاد'), findsOneWidget);
     expect(find.text('متصل ويتعلم'), findsOneWidget);
-    expect(find.text('الكل'), findsOneWidget);
-    // A chip and a node each: the area is on the map and in the filters.
-    expect(find.text('المخزون'), findsNWidgets(2));
+    // One node per area, and no filter bar repeating them.
+    expect(find.text('المخزون'), findsOneWidget);
     expect(find.byKey(brainNodeKey(MapDomainKey.pantry)), findsOneWidget);
-    expect(find.text('3 عنصر متصل'), findsOneWidget);
-    // The stability and decisions card sits under the map.
-    expect(find.text('مؤشر الثبات'), findsOneWidget);
+    expect(find.text('الكل'), findsNothing);
+    // No technical indicators for the customer.
+    expect(find.text('مؤشر الثبات'), findsNothing);
+    expect(find.text('قرارات النهارده'), findsNothing);
+    expect(find.text('حالة زاد'), findsOneWidget);
   });
 
   testWidgets('says so when there is nothing to draw yet', (tester) async {
@@ -99,60 +102,15 @@ void main() {
     expect(find.text('1 عنصر متصل'), findsNothing);
   });
 
-  testWidgets('a ceiling with nothing committed has no stability index', (
-    tester,
-  ) async {
-    await pump(tester, const MapInputs(limit: 1000, available: 1000));
-
-    expect(find.text('مؤشر الثبات'), findsOneWidget);
-    expect(find.text('100%'), findsNothing);
-    expect(find.text('مستقر'), findsNothing);
-    expect(find.text('—'), findsNWidgets(2));
-  });
-
-  testWidgets('a chip dims the areas it does not touch', (tester) async {
-    await pump(
-      tester,
-      const MapInputs(
-        limit: 5000,
-        committed: 1200,
-        subscriptions: <MapLine>[MapLine('نتفليكس', 200)],
-        lowPantry: <MapStock>[MapStock('لبن', '1 علبة')],
-        pendingShopping: <MapStock>[MapStock('لبن', '1')],
-      ),
-    );
-    double opacity(MapDomainKey k) => tester
-        .widget<Opacity>(
-          find.descendant(
-            of: find.byKey(brainNodeKey(k)),
-            matching: find.byType(Opacity),
-          ),
-        )
-        .opacity;
-    expect(opacity(MapDomainKey.shopping), 1);
-
-    // The subscriptions touch the pantry and the budget, never the shopping
-    // list. The chip row scrolls sideways: bring the chip into view.
-    final chip = find.text('الاشتراكات والأقساط').first;
-    await tester.ensureVisible(chip);
-    await tester.pumpAndSettle();
-    await tester.tap(chip);
-    await tester.pumpAndSettle();
-    expect(opacity(MapDomainKey.shopping), lessThan(1));
-    expect(opacity(MapDomainKey.subscriptions), 1);
-  });
-
   testWidgets('keeps every card of the old hub', (tester) async {
     await pump(tester, inputs);
 
     for (final title in <String>[
       'فريق زاد',
       'زاد عارف عني إيه',
-      'شبكة زاد',
       'خريطة زاد',
       'سجل تعديلات زاد',
       'سجل زاد',
-      'صحة عقل زاد',
     ]) {
       // Small steps: a 300px one can jump clean over a card.
       await tester.scrollUntilVisible(

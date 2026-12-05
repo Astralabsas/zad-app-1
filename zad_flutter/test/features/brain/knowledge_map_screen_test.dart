@@ -116,12 +116,15 @@ void main() {
     expect(node(MapDomainKey.pantry), findsOneWidget);
     // Empty areas are not drawn.
     expect(node(MapDomainKey.debts), findsNothing);
-    // The three areas drawn; what is inside them is not a node.
-    expect(find.text('3 عنصر متصل'), findsOneWidget);
     expect(find.text('علاقة محسوبة فعليًا'), findsOneWidget);
-    // The stability index and the decisions today, in words.
-    expect(find.text('مؤشر الثبات'), findsOneWidget);
-    expect(find.text('قرارات النهارده'), findsOneWidget);
+    // No filter bar and no technical indicators.
+    expect(find.text('الكل'), findsNothing);
+    expect(find.text('مؤشر الثبات'), findsNothing);
+    expect(find.text('قرارات النهارده'), findsNothing);
+    // One screen: the sections, and the people and places with the export.
+    expect(find.text('الأقسام'), findsOneWidget);
+    expect(find.text('الناس والأماكن'), findsOneWidget);
+    expect(find.byTooltip('صدّر لأوبسيديان'), findsOneWidget);
   });
 
   testWidgets('an area opens to its items; the budget to its figures', (
@@ -247,46 +250,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(spread(), closeTo(before, 0.5));
     });
-  });
-
-  testWidgets('a chip dims what it does not pick; «الكل» brightens it', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      const MapInputs(
-        limit: 5000,
-        committed: 1200,
-        subscriptions: <MapLine>[MapLine('نتفليكس', 200)],
-        lowPantry: <MapStock>[MapStock('لبن', '1 علبة')],
-        pendingShopping: <MapStock>[MapStock('لبن', '1')],
-      ),
-    );
-    expect(opacity(tester, MapDomainKey.shopping), 1);
-
-    // The subscriptions touch the pantry and the budget, never the shopping
-    // list.
-    final chip = find.descendant(
-      of: find.byType(SingleChildScrollView),
-      matching: find.text('الاشتراكات والأقساط'),
-    );
-    await tester.ensureVisible(chip);
-    await tester.pumpAndSettle();
-    await tester.tap(chip);
-    await tester.pumpAndSettle();
-    expect(opacity(tester, MapDomainKey.shopping), lessThan(1));
-    expect(opacity(tester, MapDomainKey.subscriptions), 1);
-    expect(opacity(tester, MapDomainKey.pantry), 1);
-
-    final all = find.descendant(
-      of: find.byType(SingleChildScrollView),
-      matching: find.text('الكل'),
-    );
-    await tester.ensureVisible(all);
-    await tester.pumpAndSettle();
-    await tester.tap(all);
-    await tester.pumpAndSettle();
-    expect(opacity(tester, MapDomainKey.shopping), 1);
   });
 
   group('motion', () {

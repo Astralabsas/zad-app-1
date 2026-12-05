@@ -1,16 +1,10 @@
 /// خريطة زاد, the brain map: the companion at the centre of a dark grid and
-/// one glowing node per area of the customer's life (see `BrainMapStage`),
-/// the filter chips above it, a tapped area opening its panel (the budget's
-/// figures, or the area's items with «فتح الشاشة» and «اسأل زاد»), and under it
-/// the stability index, the decisions today and the legend (`BrainStatsCard`).
+/// one glowing node per area of the customer's life (see `BrainMapStage`); a
+/// tapped area opens its panel (the budget's figures, or the area's items
+/// with «فتح الشاشة» and «اسأل زاد»).
 ///
-/// The brain hub embeds [KnowledgeMapBody]; [KnowledgeMapScreen] is the same
-/// thing full screen. The sci-fi look is this map's own (the same exception
-/// CLAUDE.md makes for Kids Mode), so its colours are the `ZadPalette.sciFi*`
-/// constants.
-///
-/// One number differs from Kotlin: its «decisions today» adds 12 to the
-/// insight count. Here it is the insight count itself.
+/// The brain hub embeds [KnowledgeMapBody]; [KnowledgeMapScreen] is the full
+/// screen, with the people-and-places graph as its second tab.
 library;
 
 import 'dart:async';
@@ -23,6 +17,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
+import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_motion.dart';
@@ -35,15 +30,13 @@ import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
 import 'package:zad/features/brain/presentation/brain_map_style.dart';
+import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 
 const Color _bg = ZadPalette.sciFiBg;
-const Color _emerald = kMapEmerald;
-const Color _cyan = kMapCyan;
-const Color _amber = kMapAmber;
 const Color _text = ZadPalette.sciFiTextPrimary;
 const Color _textDim = ZadPalette.sciFiTextSecondary;
 
@@ -87,63 +80,56 @@ IconData _icon(MapDomainKey key) => switch (key) {
   MapDomainKey.maintenance => Icons.build,
 };
 
-/// The map, full screen.
+/// The one map screen: the areas of the customer's life with the family,
+/// and the people, places and notes زاد knows, with the export.
 class KnowledgeMapScreen extends ConsumerWidget {
   /// Creates the screen.
   const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nodes = drawnNodeCount(
-      ref.watch(knowledgeMapControllerProvider).map,
-      ref.watch(brainMemberNodesProvider).length,
-    );
-    return Scaffold(
-      backgroundColor: ZadWorldColors.darkBottom,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[ZadWorldColors.darkTop, ZadWorldColors.darkBottom],
+    final l = context.l10n;
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: ZadWorldColors.darkBottom,
+        appBar: AppBar(
+          backgroundColor: ZadWorldColors.darkTop,
+          foregroundColor: _text,
+          title: Text(
+            l.brainCardMapTitle,
+            style: ZadType.titleMedium.copyWith(
+              fontWeight: FontWeight.bold,
+              color: _text,
+            ),
+          ),
+          actions: const <Widget>[MemoryGraphExportButton()],
+          bottom: TabBar(
+            labelColor: _text,
+            unselectedLabelColor: _textDim,
+            tabs: <Widget>[
+              Tab(text: l.brainMapTabSections),
+              Tab(text: l.brainMapTabNetwork),
+            ],
           ),
         ),
-        child: SafeArea(
-          child: Column(
+        body: SafeArea(
+          child: TabBarView(
+            // The map and the graph are dragged sideways themselves.
+            physics: const NeverScrollableScrollPhysics(),
             children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Row(
-                  children: <Widget>[
-                    IconButton(
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.arrow_back, color: _textDim),
-                    ),
-                    // Flexible: a long name at large text ran off a 360dp
-                    // screen.
-                    Flexible(
-                      child: Text(
-                        'خريطة زاد',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ZadType.titleMedium.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: _text,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      '$nodes عنصر متصل',
-                      style: ZadType.labelSmall.copyWith(color: _textDim),
-                    ),
-                  ],
-                ),
+              const Column(
+                children: <Widget>[
+                  Expanded(child: KnowledgeMapBody()),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: BrainMapLegend(),
+                  ),
+                ],
               ),
-              const Expanded(child: KnowledgeMapBody()),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(12, 0, 12, 12),
-                child: BrainStatsCard(),
+              ColoredBox(
+                color: ZadColors.surface,
+                child: const MemoryGraphView(),
               ),
             ],
           ),
@@ -165,9 +151,6 @@ class KnowledgeMapBody extends ConsumerStatefulWidget {
 
 class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
   MapDomainKey? _selected;
-
-  /// The chip the customer picked; null is «الكل».
-  MapDomainKey? _focus;
 
   @override
   void initState() {
@@ -213,19 +196,6 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
     _ => null,
   };
 
-  /// The areas that stay bright under the picked chip: it and what it
-  /// touches. Null is all of them.
-  Set<MapDomainKey>? _lit(KnowledgeMap map) {
-    final focus = _focus;
-    if (focus == null || map.domain(focus) == null) return null;
-    final keep = <MapDomainKey>{focus};
-    for (final e in map.edges) {
-      if (e.from == focus) keep.add(e.to);
-      if (e.to == focus) keep.add(e.from);
-    }
-    return keep;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -243,17 +213,6 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
       },
       child: Column(
         children: <Widget>[
-          if (!nothingYet)
-            _DomainChips(
-              domains: map.domains,
-              focus: _focus != null && map.domain(_focus!) != null
-                  ? _focus
-                  : null,
-              onPick: (k) => setState(() {
-                _focus = k;
-                _selected = null;
-              }),
-            ),
           if (selected != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -318,7 +277,6 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
                       null => BrainMapStage(
                         key: const ValueKey<String>('stage'),
                         map: map,
-                        lit: _lit(map),
                         label: mapDomainLabel,
                         onSelect: (k) => setState(() => _selected = k),
                         members: members,
@@ -347,233 +305,28 @@ class _KnowledgeMapBodyState extends ConsumerState<KnowledgeMapBody> {
   }
 }
 
-/// The calm card under the stage: how stable the budget is, how many
-/// decisions Zad made today, how many links are computed, and what the lines
-/// mean.
-class BrainStatsCard extends ConsumerWidget {
-  /// Creates the card.
+/// What the lines of the map mean.
+class BrainMapLegend extends StatelessWidget {
+  /// Creates the legend.
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final map = ref.watch(knowledgeMapControllerProvider).map;
-    final inputs = map.inputs;
-    final limit = inputs.limit ?? 0;
-    // The index is the share of the ceiling not committed. No ceiling, or
-    // nothing committed, is nothing to measure: blank, not «100% stable».
-    final measured = limit > 0 && inputs.committed > 0;
-    final ratio = measured
-        ? ((limit - inputs.committed) / limit).clamp(0.1, 1.0)
-        : 0.0;
-    final stability = (ratio * 100).toInt();
-    final stable = !measured || stability >= 75;
-    final tone = stable ? _emerald : _amber;
-    final solid = map.edges.where((e) => e.solid).length;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ZadWorldColors.darkSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: ZadWorldColors.darkOutline),
+  Widget build(BuildContext context) => Wrap(
+    spacing: 16,
+    runSpacing: 6,
+    children: <Widget>[
+      const _LegendDot(
+        color: _textDim,
+        dashed: false,
+        label: 'علاقة محسوبة فعليًا',
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                SizedBox.square(
-                  dimension: 48,
-                  child: CustomPaint(
-                    painter: _GaugePainter(stability / 100, tone),
-                    child: Center(
-                      child: Text(
-                        measured ? '$stability%' : '—',
-                        style: ZadType.labelSmall.copyWith(
-                          color: _text,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        l.brainTelemetryGauge,
-                        style: ZadType.labelSmall.copyWith(color: _textDim),
-                      ),
-                      Text(
-                        !measured
-                            ? '—'
-                            : stable
-                            ? l.brainTelemetryStable
-                            : l.brainTelemetryAlert,
-                        style: ZadType.titleSmall.copyWith(
-                          color: tone,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Text(
-                      l.brainTelemetryDecisions,
-                      style: ZadType.labelSmall.copyWith(color: _textDim),
-                    ),
-                    Text(
-                      // LRM first: in an RTL run a bare «+0» reads «0+».
-                      '\u200e+${inputs.insights.length}',
-                      style: ZadType.titleMedium.copyWith(
-                        color: _cyan,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            // «0/0» beside a drawn map reads as broken: say it only when
-            // there is a link to count.
-            if (map.edges.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 12),
-              Text(
-                l.brainTelemetryLinks(solid, map.edges.length),
-                style: ZadType.labelSmall.copyWith(color: _textDim),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 16,
-              runSpacing: 6,
-              children: <Widget>[
-                const _LegendDot(
-                  color: _textDim,
-                  dashed: false,
-                  label: 'علاقة محسوبة فعليًا',
-                ),
-                const _LegendDot(
-                  color: _textDim,
-                  dashed: true,
-                  label: 'لسه برا الحساب',
-                ),
-                _LegendDot(
-                  color: context.zadExt.primaryLight,
-                  dashed: false,
-                  label: 'فيه رؤية حية من زاد الآن',
-                ),
-              ],
-            ),
-          ],
-        ),
+      const _LegendDot(color: _textDim, dashed: true, label: 'لسه برا الحساب'),
+      _LegendDot(
+        color: context.zadExt.primaryLight,
+        dashed: false,
+        label: 'فيه رؤية حية من زاد الآن',
       ),
-    );
-  }
-}
-
-/// One chip per area, plus «الكل»: a picked area shows only itself and the
-/// areas it touches.
-class _DomainChips extends StatelessWidget {
-  const new({required this.domains, required this.focus, required this.onPick});
-
-  final List<MapDomain> domains;
-  final MapDomainKey? focus;
-  final ValueChanged<MapDomainKey?> onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return Semantics(
-      container: true,
-      label: l.brainFilterLabel,
-      child: SizedBox(
-        height: 52,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          // A handful of chips at most: all built, so none hides.
-          child: Row(
-            children: <Widget>[
-              _Chip(
-                label: l.brainFilterAll,
-                color: _cyan,
-                selected: focus == null,
-                onTap: () => onPick(null),
-              ),
-              for (final d in domains)
-                _Chip(
-                  label: mapDomainLabel(d.key),
-                  color: mapDomainColor(d),
-                  selected: focus == d.key,
-                  onTap: () => onPick(d.key),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: 8),
-    child: Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: selected
-                  ? color.withValues(alpha: 0.18)
-                  : ZadPalette.sciFiCardBg,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: selected
-                    ? color.withValues(alpha: 0.8)
-                    : ZadPalette.sciFiBorder,
-              ),
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text(
-                  label,
-                  style: ZadType.labelMedium.copyWith(
-                    color: selected ? color : _textDim,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
+    ],
   );
 }
 
@@ -601,45 +354,6 @@ class _LegendDot extends StatelessWidget {
       ),
     ],
   );
-}
-
-class _GaugePainter extends CustomPainter {
-  new(this.fraction, this.color);
-
-  final double fraction;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const w = 3.0;
-    final rect = (Offset.zero & size).deflate(w / 2);
-    canvas
-      ..drawArc(
-        rect,
-        -math.pi / 2,
-        2 * math.pi,
-        false,
-        Paint()
-          ..color = ZadPalette.sciFiBorder
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w,
-      )
-      ..drawArc(
-        rect,
-        -math.pi / 2,
-        fraction * 2 * math.pi,
-        false,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = w
-          ..strokeCap = StrokeCap.round,
-      );
-  }
-
-  @override
-  bool shouldRepaint(_GaugePainter old) =>
-      old.fraction != fraction || old.color != color;
 }
 
 /// Kotlin's `DomainActionButton`.

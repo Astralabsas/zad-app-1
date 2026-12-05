@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
@@ -68,6 +69,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          bankAccessControllerProvider.overrideWith(QuietBank.new),
           knowledgeMapControllerProvider.overrideWith(_Map.new),
           brainWeekRemoteProvider.overrideWithValue(_Week()),
           familyRosterProvider.overrideWith((_) async => roster),

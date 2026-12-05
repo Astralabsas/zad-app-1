@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/brain/application/agent_actions_controller.dart';
@@ -87,6 +88,7 @@ void main() {
         overrides: [
           agentActionsControllerProvider.overrideWith(() => fake),
           ...quietOrbOverrides,
+          bankAccessControllerProvider.overrideWith(QuietBank.new),
           knowledgeMapControllerProvider.overrideWith(_EmptyMap.new),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 21, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),

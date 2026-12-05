@@ -18,13 +18,12 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
-import 'package:zad/features/brain/presentation/brain_health_screen.dart';
 import 'package:zad/features/brain/presentation/brain_lab_screen.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart'
     show kBrainMemberBand;
+import 'package:zad/features/brain/presentation/brain_status_card.dart';
 import 'package:zad/features/brain/presentation/brain_week_cards.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
-import 'package:zad/features/brain/presentation/memory_graph_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
 import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
@@ -79,12 +78,6 @@ class BrainHubScreen extends ConsumerWidget {
         showMemoryScreen,
       ),
       _Entry(
-        ZadIcons.memoryGraph,
-        l.brainCardGraphTitle,
-        l.brainCardGraphBody,
-        showMemoryGraph,
-      ),
-      _Entry(
         ZadIcons.knowledgeMap,
         l.brainCardMapTitle,
         l.brainCardMapBody,
@@ -114,12 +107,6 @@ class BrainHubScreen extends ConsumerWidget {
         l.trackRecordCardBody,
         showTrackRecord,
       ),
-      _Entry(
-        ZadIcons.brainHealth,
-        l.brainCardHealthTitle,
-        l.brainCardHealthBody,
-        showBrainHealth,
-      ),
     ];
 
     // The route is a world with no app bar; the Scaffold is the Material the
@@ -144,7 +131,7 @@ class BrainHubScreen extends ConsumerWidget {
               ZadSpacing.gutter,
               0,
             ),
-            sliver: SliverToBoxAdapter(child: BrainStatsCard()),
+            sliver: SliverToBoxAdapter(child: BrainStatusCard()),
           ),
           // E27d: added to the page, same world. What Zad learned this week
           // and what it decided, each with the server's undo.

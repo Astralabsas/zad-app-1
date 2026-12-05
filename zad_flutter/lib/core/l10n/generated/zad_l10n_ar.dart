@@ -9677,7 +9677,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String stockSignalsPriceSource(int recent, int before) {
-    return 'من $recent ملاحظة حديثة و$before قبلها (٣ على الأقل في كل جهة)';
+    String _temp0 = intl.Intl.pluralLogic(
+      recent,
+      locale: localeName,
+      other: 'من $recent ملاحظة حديثة',
+      few: 'من $recent ملاحظات حديثة',
+    );
+    return '$_temp0 و$before قبلها (٣ على الأقل في كل جهة)';
   }
 
   @override
@@ -12285,6 +12291,56 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get activationReminderBody =>
       'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.';
+
+  @override
+  String get brainStatusTitle => 'حالة زاد';
+
+  @override
+  String get brainStatusConnected => 'الاتصال شغال';
+
+  @override
+  String get brainStatusOffline => 'مش قادر أوصل لزاد دلوقتي';
+
+  @override
+  String get brainStatusChecking => 'بشوف الحالة…';
+
+  @override
+  String get brainStatusNotifications => 'الإشعارات';
+
+  @override
+  String get brainStatusBank => 'قراية رسايل البنك';
+
+  @override
+  String get brainStatusAllowed => 'مسموح';
+
+  @override
+  String get brainStatusAllow => 'اسمح';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'استخدمت $percent٪ من رصيد النهارده';
+  }
+
+  @override
+  String get brainMapTabSections => 'الأقسام';
+
+  @override
+  String get brainMapTabNetwork => 'الناس والأماكن';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة',
+      many: '$count ملاحظة',
+      few: '$count ملاحظات',
+      two: 'ملاحظتين',
+      one: 'ملاحظة واحدة',
+      zero: 'مفيش ملاحظات',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16609,7 +16665,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String stockSignalsPriceSource(int recent, int before) {
-    return 'من $recent ملاحظة حديثة و$before قبلها (٣ على الأقل في كل جهة)';
+    String _temp0 = intl.Intl.pluralLogic(
+      recent,
+      locale: localeName,
+      other: 'من $recent ملاحظة حديثة',
+      few: 'من $recent ملاحظات حديثة',
+    );
+    return '$_temp0 و$before قبلها (٣ على الأقل في كل جهة)';
   }
 
   @override
@@ -18266,4 +18328,54 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get activationReminderBody =>
       'كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.';
+
+  @override
+  String get brainStatusTitle => 'حالة زاد';
+
+  @override
+  String get brainStatusConnected => 'الاتصال شغال';
+
+  @override
+  String get brainStatusOffline => 'ما أقدر أوصل لزاد الحين';
+
+  @override
+  String get brainStatusChecking => 'أشيّك على الحالة…';
+
+  @override
+  String get brainStatusNotifications => 'الإشعارات';
+
+  @override
+  String get brainStatusBank => 'قراءة رسائل البنك';
+
+  @override
+  String get brainStatusAllowed => 'مسموح';
+
+  @override
+  String get brainStatusAllow => 'اسمح';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'استخدمت $percent٪ من رصيد اليوم';
+  }
+
+  @override
+  String get brainMapTabSections => 'الأقسام';
+
+  @override
+  String get brainMapTabNetwork => 'الناس والأماكن';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة',
+      many: '$count ملاحظة',
+      few: '$count ملاحظات',
+      two: 'ملاحظتين',
+      one: 'ملاحظة وحدة',
+      zero: 'ما فيه ملاحظات',
+    );
+    return '$_temp0';
+  }
 }

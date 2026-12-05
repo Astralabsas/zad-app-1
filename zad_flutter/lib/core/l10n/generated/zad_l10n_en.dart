@@ -12480,4 +12480,51 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get activationReminderBody =>
       'It was on and has stopped. Open Zad if you want it back.';
+
+  @override
+  String get brainStatusTitle => 'Zad\'s status';
+
+  @override
+  String get brainStatusConnected => 'Connected';
+
+  @override
+  String get brainStatusOffline => 'Can\'t reach Zad right now';
+
+  @override
+  String get brainStatusChecking => 'Checking…';
+
+  @override
+  String get brainStatusNotifications => 'Notifications';
+
+  @override
+  String get brainStatusBank => 'Reading bank messages';
+
+  @override
+  String get brainStatusAllowed => 'Allowed';
+
+  @override
+  String get brainStatusAllow => 'Allow';
+
+  @override
+  String brainStatusQuota(int percent) {
+    return 'You\'ve used $percent% of today\'s allowance';
+  }
+
+  @override
+  String get brainMapTabSections => 'Sections';
+
+  @override
+  String get brainMapTabNetwork => 'People and places';
+
+  @override
+  String brainNotesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+      zero: 'no notes',
+    );
+    return '$_temp0';
+  }
 }

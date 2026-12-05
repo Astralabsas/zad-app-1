@@ -4863,5 +4863,17 @@
   "zadStatusYourCall": "You decide what is on, and can change it any time.",
   "activationStreetsFailed": "Could not turn it on just now. Try again from “My places”.",
   "activationReminderTitle": "Turn on: {what}",
-  "activationReminderBody": "It was on and has stopped. Open Zad if you want it back."
+  "activationReminderBody": "It was on and has stopped. Open Zad if you want it back.",
+  "brainStatusTitle": "Zad's status",
+  "brainStatusConnected": "Connected",
+  "brainStatusOffline": "Can't reach Zad right now",
+  "brainStatusChecking": "Checking…",
+  "brainStatusNotifications": "Notifications",
+  "brainStatusBank": "Reading bank messages",
+  "brainStatusAllowed": "Allowed",
+  "brainStatusAllow": "Allow",
+  "brainStatusQuota": "You've used {percent}% of today's allowance",
+  "brainMapTabSections": "Sections",
+  "brainMapTabNetwork": "People and places",
+  "brainNotesCount": "{count, plural, =0{no notes} =1{1 note} other{{count} notes}}"
 }

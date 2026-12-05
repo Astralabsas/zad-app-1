@@ -3448,5 +3448,17 @@
   "zadStatusYourCall": "Neyin açık olacağına sen karar verirsin; istediğin zaman değiştirebilirsin.",
   "activationStreetsFailed": "Şu an açılamadı. «Yerlerim» sayfasından tekrar dene.",
   "activationReminderTitle": "Aç: {what}",
-  "activationReminderBody": "Açıktı ve durdu. Geri açmak istersen Zad'ı aç."
+  "activationReminderBody": "Açıktı ve durdu. Geri açmak istersen Zad'ı aç.",
+  "brainStatusTitle": "Zad'ın durumu",
+  "brainStatusConnected": "Bağlı",
+  "brainStatusOffline": "Şu an Zad’a ulaşılamıyor",
+  "brainStatusChecking": "Kontrol ediliyor…",
+  "brainStatusNotifications": "Bildirimler",
+  "brainStatusBank": "Banka mesajlarını okuma",
+  "brainStatusAllowed": "İzinli",
+  "brainStatusAllow": "İzin ver",
+  "brainStatusQuota": "Bugünkü hakkının %{percent} kadarını kullandın",
+  "brainMapTabSections": "Bölümler",
+  "brainMapTabNetwork": "Kişiler ve yerler",
+  "brainNotesCount": "{count, plural, =0{not yok} other{{count} not}}"
 }
