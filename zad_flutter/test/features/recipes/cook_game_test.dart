@@ -3,13 +3,19 @@
 // none, and the last step finishes after three stars.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/domain/step_scene.dart';
+import 'package:zad/features/recipes/presentation/chef_dish_plate.dart';
 import 'package:zad/features/recipes/presentation/cook_along.dart';
 import 'package:zad/features/recipes/presentation/cook_game_bits.dart';
+import 'package:zad/features/recipes/presentation/cook_scene.dart';
+import 'package:zad/shared/orb/presentation/companion_orb.dart';
 
 import '../../support/fonts.dart';
+import '../../support/quiet_household.dart';
 
 Future<void> _pump(WidgetTester tester, {bool still = true}) async {
   tester.view
@@ -17,25 +23,28 @@ Future<void> _pump(WidgetTester tester, {bool still = true}) async {
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: ZadTheme.light(),
-      locale: const Locale('ar'),
-      supportedLocales: ZadL10n.supportedLocales,
-      localizationsDelegates: ZadL10n.localizationsDelegates,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          disableAnimations: still,
-          textScaler: const TextScaler.linear(1.3),
+    ProviderScope(
+      overrides: quietOrbOverrides,
+      child: MaterialApp(
+        theme: ZadTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: ZadL10n.supportedLocales,
+        localizationsDelegates: ZadL10n.localizationsDelegates,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            disableAnimations: still,
+            textScaler: const TextScaler.linear(1.3),
+          ),
+          child: child!,
         ),
-        child: child!,
-      ),
-      home: Scaffold(
-        body: CookAlongView(
-          recipeName: 'شكشوكة',
-          ingredients: const <String>['بيض', 'طماطم'],
-          steps: const <String>['قطّع الطماطم', 'اطبخ ٢ دقيقة', 'قدّم'],
-          onFinish: () {},
-          onExit: () {},
+        home: Scaffold(
+          body: CookAlongView(
+            recipeName: 'شكشوكة',
+            ingredients: const <String>['بيض', 'طماطم'],
+            steps: const <String>['قطّع الطماطم', 'اطبخ ٢ دقيقة', 'قدّم'],
+            onFinish: () {},
+            onExit: () {},
+          ),
         ),
       ),
     ),
@@ -80,6 +89,9 @@ void main() {
     // Big enough to tap.
     expect(tester.getSize(find.byType(CookTimerRing)).shortestSide, 48 + 48);
 
+    // Under the scene on a small phone: scroll to it.
+    await tester.ensureVisible(find.byType(CookTimerRing));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(CookTimerRing));
     await tester.pump(const Duration(seconds: 3));
     expect(find.bySemanticsLabel('فاضل 01:57'), findsOneWidget);
@@ -103,6 +115,26 @@ void main() {
     expect(find.byType(CookStars), findsOneWidget);
     expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
     await tester.pump(const Duration(seconds: 2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('each step is a scene with Zado and the painted dish', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(
+      tester.widget<CookScene>(find.byType(CookScene)).action,
+      CookAction.chop,
+    );
+    expect(find.byType(CompanionOrb), findsOneWidget);
+    expect(find.byType(ChefDishPlate), findsOneWidget);
+    expect(find.text('زاد بيقطّع'), findsOneWidget);
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    expect(find.text('على النار'), findsOneWidget);
+    // The step's words and its timer are still there under the scene.
+    expect(find.text('اطبخ ٢ دقيقة'), findsOneWidget);
+    expect(find.byType(CookTimerRing), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
