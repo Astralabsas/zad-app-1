@@ -12317,4 +12317,14 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get psReminderText => 'A reminder from Zad';
+
+  @override
+  String homeDealsCheaperBy(String amount) {
+    return '$amount less than you paid';
+  }
+
+  @override
+  String homeDealsPaid(String price, String name) {
+    return 'You paid $price for $name';
+  }
 }

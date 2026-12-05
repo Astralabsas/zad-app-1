@@ -33,6 +33,19 @@ void main() {
     expect(d.code?.percent, 10);
   });
 
+  test('what was paid is read, and a half-filled one is dropped', () {
+    List<HomeDeal> read(Object? paid) => homeDealsFromJson(<String, Object?>{
+      'cards': <Object?>[
+        card(<String, Object?>{'paid': paid}),
+      ],
+    });
+    final p = read(<String, Object?>{'name': 'milk', 'price': 40}).single.paid;
+    expect(p?.price, 40);
+    expect(p?.cheaperBy, isNull);
+    expect(read(<String, Object?>{'price': 40}).single.paid, isNull);
+    expect(read(null).single.paid, isNull);
+  });
+
   test("every reason the server sends is read — a new home's «top» cards were all dropped (5.9, 7/11)", () {
     for (final (wire, why) in <(String, HomeDealWhy)>[
       ('need', HomeDealWhy.need),

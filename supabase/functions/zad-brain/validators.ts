@@ -1510,6 +1510,8 @@ export const CHILD_BLOCKED_TOOLS = [
   "apply_goal_adjustment",
   // كارت التسليم فيه المصروف والمستحقات — حاجة ولي الأمر.
   "handover_card",
+  // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩).
+  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product",
 ];
 
 /** Whether the snapshot is a child's (family_members.role = 'child'). */

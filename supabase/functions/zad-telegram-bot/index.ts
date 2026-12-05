@@ -1453,6 +1453,12 @@ bot.callbackQuery(/^sx:/, async (ctx) => {
  * من غير موديل — نفس الاحتياج والكتالوج بتوع شريط أمازون في الرئيسية. المخزن مخزن البيت (زي restock_link).
  */
 async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Context["reply"]): Promise<void> {
+  // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩). فشل القراءة = مفيش ترشيح.
+  const role = await sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1);
+  if (role.error || (role.data?.length ?? 0) > 0) {
+    await reply("ترشيحات الشرا مش متاحة على الحساب ده — اطلبها من بابا أو ماما.");
+    return;
+  }
   const family = await householdFamilyId(sb, userId);
   const [inv, cons, shop, catalog, user] = await Promise.all([
     sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,unit").or(householdFilter(userId, family)).limit(300),

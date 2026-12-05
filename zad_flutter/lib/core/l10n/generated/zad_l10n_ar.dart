@@ -12124,6 +12124,16 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get psReminderText => 'تذكير من زاد';
+
+  @override
+  String homeDealsCheaperBy(String amount) {
+    return 'أرخص من آخر مرة بـ$amount';
+  }
+
+  @override
+  String homeDealsPaid(String price, String name) {
+    return 'دفعت $price في $name';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18004,4 +18014,14 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get psSupplyHint => 'تذكير على الجوال بدون أي تفاصيل على الشاشة';
+
+  @override
+  String homeDealsCheaperBy(String amount) {
+    return 'أرخص من آخر مرة بـ$amount';
+  }
+
+  @override
+  String homeDealsPaid(String price, String name) {
+    return 'دفعت $price في $name';
+  }
 }

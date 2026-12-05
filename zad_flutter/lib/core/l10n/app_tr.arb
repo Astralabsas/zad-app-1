@@ -3378,5 +3378,7 @@
   "psSeeDoctor": "Bir doktora danışman iyi olur",
   "psSupply": "Öncesinde malzemeleri hatırlat",
   "psSupplyHint": "Bu telefonda ayrıntı göstermeyen bir hatırlatma",
-  "psReminderText": "Zad'dan bir hatırlatma"
+  "psReminderText": "Zad'dan bir hatırlatma",
+  "homeDealsCheaperBy": "Son ödediğinden {amount} ucuz",
+  "homeDealsPaid": "{name} için {price} ödedin"
 }

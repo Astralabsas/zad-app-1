@@ -4793,5 +4793,7 @@
   "psSeeDoctor": "It is better to ask a doctor",
   "psSupply": "Remind me about supplies before then",
   "psSupplyHint": "A reminder on this phone that shows no details",
-  "psReminderText": "A reminder from Zad"
+  "psReminderText": "A reminder from Zad",
+  "homeDealsCheaperBy": "{amount} less than you paid",
+  "homeDealsPaid": "You paid {price} for {name}"
 }
