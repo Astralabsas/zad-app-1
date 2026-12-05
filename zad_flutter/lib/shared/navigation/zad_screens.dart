@@ -91,11 +91,6 @@ abstract final class ZadScreens {
   /// Why a figure changed.
   static late void Function(BuildContext context) openWhyChanged;
 
-  // ── brain & family
-  /// The brain and family screen, on `tab`.
-  static late Future<void> Function(BuildContext context, {BrainFamilyTab tab})
-  showBrainFamily;
-
   // ── budget
   /// الحسابات, on `initialTab`.
   static late Future<void> Function(BuildContext context, {int initialTab})

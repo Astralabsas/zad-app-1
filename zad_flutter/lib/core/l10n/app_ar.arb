@@ -681,7 +681,6 @@
   "sectionPantry": "المخزون",
   "sectionBudget": "الميزانية",
   "sectionSubscriptions": "الاشتراكات",
-  "sectionMap": "خريطة زاد",
   "sectionStatement": "استيراد كشف حساب",
   "sectionPlans": "باقات زاد الشهرية الذكية",
   "sectionWithBadge": "{name}، {count}",
@@ -9861,6 +9860,9 @@
       }
     }
   },
+  "brainCardAnalysisTitle": "تحليل زاد",
+  "brainCardAnalysisBody": "مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام",
+  "brainCardFamilyBody": "مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها",
   "presenceTitle": "مين في البيت",
   "@presenceTitle": {"description": "Who is home card."},
   "presenceShare": "شارك حالتي مع العيلة",

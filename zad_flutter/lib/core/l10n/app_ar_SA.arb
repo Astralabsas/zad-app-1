@@ -1776,6 +1776,7 @@
   "psSupplyHint": "تذكير على الجوال بدون أي تفاصيل على الشاشة",
   "homeDealsCheaperBy": "أرخص من آخر مرة بـ{amount}",
   "homeDealsPaid": "دفعت {price} في {name}",
+  "brainCardAnalysisBody": "مصاريفك وين تروح ووش اللي تغيّر، بالأرقام",
   "presenceTitle": "مين في البيت",
   "presenceShare": "شارك حالتي مع العايلة",
   "presenceShareNote": "في البيت أو برا بس. موقعك ما ينرسل لأحد.",
