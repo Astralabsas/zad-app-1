@@ -83,9 +83,6 @@ abstract final class ZadSlots {
   static late Widget Function({VoidCallback? onOpenCamera}) homeInsightsSection;
 
   // ── intelligence
-  /// عقل زاد's analysis, full screen or `embedded`.
-  static late Widget Function({Key? key, bool embedded}) intelligenceScreen;
-
   /// Home's reports row.
   static late Widget Function({
     required double spent,

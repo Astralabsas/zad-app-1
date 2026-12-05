@@ -30,15 +30,6 @@ class OpenHouseholdSection extends Notification {
   final HouseholdSection section;
 }
 
-/// The two tabs.
-enum BrainFamilyTab {
-  /// عقل زاد.
-  intelligence,
-
-  /// العائلة.
-  family,
-}
-
 /// What the screen scans.
 enum CameraMode {
   /// The pantry.

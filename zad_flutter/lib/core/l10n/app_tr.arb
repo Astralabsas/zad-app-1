@@ -283,7 +283,6 @@
   "sectionPantry": "Kiler",
   "sectionBudget": "Bütçe",
   "sectionSubscriptions": "Abonelikler",
-  "sectionMap": "Zad'ın haritası",
   "sectionStatement": "Ekstre içe aktar",
   "sectionPlans": "Zad'ın akıllı aylık planları",
   "sectionWithBadge": "{name}, {count}",
@@ -3308,5 +3307,8 @@
   "rxShareFailed": "Kaydedilmedi. İnternet gerekiyor.",
   "rxThanks": "Teşekkürler. Birkaç gün içinde başkaları görecek.",
   "rxSensitive": "Bu ilaç asla paylaşılmayanlardan.",
-  "rxNotSaved": "Şu an kaydedilemedi."
+  "rxNotSaved": "Şu an kaydedilemedi.",
+  "brainCardAnalysisTitle": "Zad analizi",
+  "brainCardAnalysisBody": "Paran nereye gidiyor ve ne değişti, rakamlarla",
+  "brainCardFamilyBody": "Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında"
 }

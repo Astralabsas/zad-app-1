@@ -681,7 +681,6 @@
   "sectionPantry": "المخزون",
   "sectionBudget": "الميزانية",
   "sectionSubscriptions": "الاشتراكات",
-  "sectionMap": "خريطة زاد",
   "sectionStatement": "استيراد كشف حساب",
   "sectionPlans": "باقات زاد الشهرية الذكية",
   "sectionWithBadge": "{name}، {count}",
@@ -9699,5 +9698,8 @@
   "rxSensitive": "الدوا ده من الأدوية اللي مابتتشاركش.",
   "@rxSensitive": {"description": "Item 51: This medicine is one that is never shared."},
   "rxNotSaved": "ماقدرتش أسجلها دلوقتي.",
-  "@rxNotSaved": {"description": "Item 51: It could not be recorded now."}
+  "@rxNotSaved": {"description": "Item 51: It could not be recorded now."},
+  "brainCardAnalysisTitle": "تحليل زاد",
+  "brainCardAnalysisBody": "مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام",
+  "brainCardFamilyBody": "مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها"
 }

@@ -1000,9 +1000,6 @@ class ZadL10nAr extends ZadL10n {
   String get sectionSubscriptions => 'الاشتراكات';
 
   @override
-  String get sectionMap => 'خريطة زاد';
-
-  @override
   String get sectionStatement => 'استيراد كشف حساب';
 
   @override
@@ -11896,6 +11893,17 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get rxNotSaved => 'ماقدرتش أسجلها دلوقتي.';
+
+  @override
+  String get brainCardAnalysisTitle => 'تحليل زاد';
+
+  @override
+  String get brainCardAnalysisBody =>
+      'مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام';
+
+  @override
+  String get brainCardFamilyBody =>
+      'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

@@ -1026,9 +1026,6 @@ class ZadL10nTr extends ZadL10n {
   String get sectionSubscriptions => 'Abonelikler';
 
   @override
-  String get sectionMap => 'Zad\'ın haritası';
-
-  @override
   String get sectionStatement => 'Ekstre içe aktar';
 
   @override
@@ -12035,4 +12032,15 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get rxNotSaved => 'Şu an kaydedilemedi.';
+
+  @override
+  String get brainCardAnalysisTitle => 'Zad analizi';
+
+  @override
+  String get brainCardAnalysisBody =>
+      'Paran nereye gidiyor ve ne değişti, rakamlarla';
+
+  @override
+  String get brainCardFamilyBody =>
+      'Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında';
 }

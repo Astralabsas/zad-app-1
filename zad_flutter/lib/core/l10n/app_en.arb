@@ -283,7 +283,6 @@
   "sectionPantry": "Pantry",
   "sectionBudget": "Budget",
   "sectionSubscriptions": "Subscriptions",
-  "sectionMap": "Zad's map",
   "sectionStatement": "Import a statement",
   "sectionPlans": "Zad's smart monthly plans",
   "sectionWithBadge": "{name}, {count}",
@@ -4723,5 +4722,8 @@
   "rxShareFailed": "Not saved. It needs the internet.",
   "rxThanks": "Thank you. Others will see it in a few days.",
   "rxSensitive": "This medicine is one that is never shared.",
-  "rxNotSaved": "It could not be recorded now."
+  "rxNotSaved": "It could not be recorded now.",
+  "brainCardAnalysisTitle": "Zad analysis",
+  "brainCardAnalysisBody": "Where the money goes and what changed, in numbers",
+  "brainCardFamilyBody": "The home's dates, tasks and family medicine, on their own page"
 }
