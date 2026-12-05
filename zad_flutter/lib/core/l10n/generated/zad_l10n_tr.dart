@@ -12335,4 +12335,37 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get periodReportFailed => 'Dosya oluşturulamadı, tekrar deneyin.';
+
+  @override
+  String get chefSceneWash => 'Zado yıkıyor';
+
+  @override
+  String get chefSceneChop => 'Zado doğruyor';
+
+  @override
+  String get chefSceneKnead => 'Zado yoğuruyor';
+
+  @override
+  String get chefSceneStir => 'Zado karıştırıyor';
+
+  @override
+  String get chefScenePour => 'Zado ekliyor';
+
+  @override
+  String get chefSceneFry => 'Zado kızartıyor';
+
+  @override
+  String get chefSceneBoil => 'Ocakta';
+
+  @override
+  String get chefSceneBake => 'Fırında';
+
+  @override
+  String get chefSceneRest => 'Dinlenmeye bırak';
+
+  @override
+  String get chefSceneServe => 'Servis zamanı';
+
+  @override
+  String get chefSceneOther => 'Zado yanında';
 }

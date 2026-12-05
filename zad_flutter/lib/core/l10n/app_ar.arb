@@ -9901,5 +9901,49 @@
   "periodReportByCategory": "حسب البند",
   "periodReportByDay": "يوم بيوم",
   "periodReportShare": "تنزيل أو مشاركة PDF",
-  "periodReportFailed": "ماقدرتش أعمل الملف، جرّب تاني."
+  "periodReportFailed": "ماقدرتش أعمل الملف، جرّب تاني.",
+  "chefSceneWash": "زاد بيغسل",
+  "@chefSceneWash": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneChop": "زاد بيقطّع",
+  "@chefSceneChop": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneKnead": "زاد بيعجن",
+  "@chefSceneKnead": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneStir": "زاد بيقلّب",
+  "@chefSceneStir": {
+    "description": "Cooking mode scene label."
+  },
+  "chefScenePour": "زاد بيضيف",
+  "@chefScenePour": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneFry": "زاد بيقلي",
+  "@chefSceneFry": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneBoil": "على النار",
+  "@chefSceneBoil": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneBake": "في الفرن",
+  "@chefSceneBake": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneRest": "سيبها ترتاح",
+  "@chefSceneRest": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneServe": "وقت التقديم",
+  "@chefSceneServe": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneOther": "زاد معاك",
+  "@chefSceneOther": {
+    "description": "Cooking mode scene label."
+  }
 }

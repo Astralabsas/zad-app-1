@@ -12388,4 +12388,37 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get periodReportFailed => 'Could not build the file, try again.';
+
+  @override
+  String get chefSceneWash => 'Zado is washing';
+
+  @override
+  String get chefSceneChop => 'Zado is chopping';
+
+  @override
+  String get chefSceneKnead => 'Zado is kneading';
+
+  @override
+  String get chefSceneStir => 'Zado is stirring';
+
+  @override
+  String get chefScenePour => 'Zado is adding';
+
+  @override
+  String get chefSceneFry => 'Zado is frying';
+
+  @override
+  String get chefSceneBoil => 'On the stove';
+
+  @override
+  String get chefSceneBake => 'In the oven';
+
+  @override
+  String get chefSceneRest => 'Let it rest';
+
+  @override
+  String get chefSceneServe => 'Time to serve';
+
+  @override
+  String get chefSceneOther => 'Zado is with you';
 }

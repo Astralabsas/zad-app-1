@@ -377,6 +377,7 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
                 : cooking
                 ? CookAlongView(
                     recipeName: widget.recipe.name,
+                    sourceUrl: widget.recipe.sourceUrl,
                     ingredients: parsed.ingredients,
                     steps: parsed.steps,
                     onExit: () => setState(() => _cookAlong = false),

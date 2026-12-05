@@ -1,5 +1,5 @@
-/// «اطبخ مع زاد»: the recipe's own steps as one card at a time. Each card has a
-/// small drawn scene that moves (chop, stir, bake, simmer), the ingredients
+/// «اطبخ مع زاد»: the recipe's own steps one at a time. Each step is a scene
+/// (`cook_scene.dart`) with Zado doing it, then the step's words; ingredients
 /// are chips that pop when ticked, a trail shows how far along the cook is with
 /// a little Zado walking it, and the last «التالي» throws confetti before the
 /// caller's finish (the existing cooked sheet).
@@ -18,50 +18,10 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/domain/step_scene.dart';
 import 'package:zad/features/recipes/presentation/chef_step_ask.dart';
 import 'package:zad/features/recipes/presentation/cook_game_bits.dart';
-
-/// What a step's little scene shows.
-enum CookMotion {
-  /// A knife on a board.
-  chop,
-
-  /// A spoon circling a bowl.
-  stir,
-
-  /// An oven with something rising.
-  bake,
-
-  /// A pot with steam and bubbles (also the default).
-  simmer,
-}
-
-/// Picks the scene from the step's words. Display only: the step text is
-/// shown as written and nothing is stored.
-@visibleForTesting
-// l10n: data-begin
-CookMotion cookMotionFor(String step) {
-  bool has(List<String> words) => words.any(step.contains);
-  if (has(const <String>['قطع', 'قطّع', 'افرم', 'شرح', 'قشر', 'فرم'])) {
-    return CookMotion.chop;
-  }
-  if (has(const <String>[
-    'قلب',
-    'قلّب',
-    'اخلط',
-    'حرك',
-    'حرّك',
-    'اعجن',
-    'اخفق',
-  ])) {
-    return CookMotion.stir;
-  }
-  if (has(const <String>['فرن', 'اخبز', 'احمر', 'حمّر', 'شوي', 'اشوي'])) {
-    return CookMotion.bake;
-  }
-  return CookMotion.simmer;
-}
-// l10n: data-end
+import 'package:zad/features/recipes/presentation/cook_scene.dart';
 
 /// The cook-along body (under the dialog's photo).
 class CookAlongView extends StatefulWidget {
@@ -73,8 +33,12 @@ class CookAlongView extends StatefulWidget {
     required this.steps,
     required this.onFinish,
     required this.onExit,
+    this.sourceUrl,
     super.key,
   });
+
+  /// The video the recipe came from, for the dish's own picture.
+  final String? sourceUrl;
 
   /// The dish, for the question «واقف في حاجة؟» sends.
   final String recipeName;
@@ -264,6 +228,8 @@ class _CookAlongViewState extends State<CookAlongView>
                         text: widget.steps[_step],
                         index: _step + 1,
                         loop: _loop,
+                        recipeName: widget.recipeName,
+                        sourceUrl: widget.sourceUrl,
                       ),
                     ),
                     const SizedBox(height: ZadSpacing.md),
@@ -442,12 +408,16 @@ class _StepCard extends StatelessWidget {
     required this.text,
     required this.index,
     required this.loop,
+    required this.recipeName,
+    required this.sourceUrl,
     super.key,
   });
 
   final String text;
   final int index;
   final Animation<double> loop;
+  final String recipeName;
+  final String? sourceUrl;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -460,14 +430,11 @@ class _StepCard extends StatelessWidget {
       padding: const EdgeInsets.all(ZadSpacing.lg),
       child: Column(
         children: <Widget>[
-          SizedBox(
-            height: 112,
-            width: double.infinity,
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: _MotionPainter(cookMotionFor(text), loop),
-              ),
-            ),
+          CookScene(
+            action: cookActionFor(text),
+            loop: loop,
+            recipeName: recipeName,
+            sourceUrl: sourceUrl,
           ),
           const SizedBox(height: ZadSpacing.md),
           Text(
@@ -483,214 +450,6 @@ class _StepCard extends StatelessWidget {
       ),
     ),
   );
-}
-
-// A step's scene, drawn in a 160x112 box centred in whatever it gets.
-class _MotionPainter extends CustomPainter {
-  new(this.kind, this.loop) : super(repaint: loop);
-
-  final CookMotion kind;
-  final Animation<double> loop;
-
-  static const Color _steel = Color(0xFF8E959E);
-  static const Color _wood = Color(0xFFC9955C);
-  static const Color _red = Color(0xFFE5473C);
-  static const Color _orange = Color(0xFFFFA23A);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final t = loop.value;
-    final s = math.min(size.width / 160, size.height / 112);
-    canvas
-      ..translate((size.width - 160 * s) / 2, (size.height - 112 * s) / 2)
-      ..scale(s);
-    switch (kind) {
-      case CookMotion.chop:
-        _chop(canvas, t);
-      case CookMotion.stir:
-        _stir(canvas, t);
-      case CookMotion.bake:
-        _bake(canvas, t);
-      case CookMotion.simmer:
-        _simmer(canvas, t);
-    }
-  }
-
-  void _chop(Canvas canvas, double t) {
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(20, 78, 120, 20),
-        const Radius.circular(8),
-      ),
-      Paint()..color = _wood,
-    );
-    for (var i = 0; i < 4; i++) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(46 + i * 17.0, 72),
-          width: 12,
-          height: 8,
-        ),
-        Paint()..color = _orange,
-      );
-    }
-    // The knife comes down twice a loop.
-    final down = (math.sin(t * 4 * math.pi) + 1) / 2;
-    canvas
-      ..save()
-      ..translate(102, 36 + down * 28)
-      ..rotate(0.12)
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-4, -34, 8, 26),
-          const Radius.circular(4),
-        ),
-        Paint()..color = const Color(0xFF5A3A22),
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(-9, -8)
-          ..lineTo(9, -8)
-          ..lineTo(9, 28)
-          ..lineTo(-9, 12)
-          ..close(),
-        Paint()..color = _steel,
-      )
-      ..restore();
-  }
-
-  void _stir(Canvas canvas, double t) {
-    final a = t * 2 * math.pi;
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(32, 56)
-          ..lineTo(128, 56)
-          ..quadraticBezierTo(124, 100, 80, 100)
-          ..quadraticBezierTo(36, 100, 32, 56)
-          ..close(),
-        Paint()..color = _red,
-      )
-      ..drawOval(
-        Rect.fromCenter(center: const Offset(80, 56), width: 96, height: 18),
-        Paint()..color = const Color(0xFFFFE1A8),
-      )
-      ..drawArc(
-        Rect.fromCenter(center: const Offset(80, 56), width: 60, height: 10),
-        a,
-        math.pi * 1.3,
-        false,
-        Paint()
-          ..color = _orange
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round,
-      );
-    final sx = 80 + math.cos(a) * 24;
-    final sy = 56 + math.sin(a) * 4;
-    canvas.drawLine(
-      Offset(sx, sy),
-      Offset(sx + 24, sy - 44),
-      Paint()
-        ..color = _wood
-        ..strokeWidth = 6
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  void _bake(Canvas canvas, double t) {
-    final glow = 0.55 + 0.25 * math.sin(t * 2 * math.pi);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(30, 22, 100, 78),
-          const Radius.circular(12),
-        ),
-        Paint()..color = _steel,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(42, 44, 76, 46),
-          const Radius.circular(8),
-        ),
-        Paint()..color = _orange.withValues(alpha: glow),
-      );
-    // The loaf rises and falls a little.
-    final rise = 1 + 0.12 * math.sin(t * 2 * math.pi);
-    canvas
-      ..save()
-      ..translate(80, 84)
-      ..scale(1, rise)
-      ..drawOval(
-        Rect.fromCenter(center: const Offset(0, -9), width: 44, height: 22),
-        Paint()..color = const Color(0xFFD9923B),
-      )
-      ..restore();
-    for (final x in <double>[44, 60, 76, 92, 108]) {
-      canvas.drawCircle(
-        Offset(x, 30),
-        3,
-        Paint()..color = _orange.withValues(alpha: 0.5 + 0.4 * glow),
-      );
-    }
-  }
-
-  void _simmer(Canvas canvas, double t) {
-    for (var i = 0; i < 3; i++) {
-      final p = (t + i / 3) % 1;
-      final x = 60.0 + i * 20;
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, 40 - p * 28)
-          ..quadraticBezierTo(x - 7, 32 - p * 28, x, 24 - p * 28),
-        Paint()
-          ..color = const Color(0xFFB9BDB6).withValues(alpha: 1 - p)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-    canvas
-      ..drawPath(
-        Path()
-          ..moveTo(36, 50)
-          ..lineTo(124, 50)
-          ..lineTo(124, 76)
-          ..quadraticBezierTo(120, 100, 96, 100)
-          ..lineTo(64, 100)
-          ..quadraticBezierTo(40, 100, 36, 76)
-          ..close(),
-        Paint()..color = _red,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(26, 56, 14, 8),
-          const Radius.circular(4),
-        ),
-        Paint()..color = _red,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(120, 56, 14, 8),
-          const Radius.circular(4),
-        ),
-        Paint()..color = _red,
-      );
-    for (var i = 0; i < 3; i++) {
-      final p = (t * 2 + i / 3) % 1;
-      canvas.drawCircle(
-        Offset(66 + i * 14.0, 50 - p * 8),
-        2 + p * 2,
-        Paint()
-          ..color = Colors.white.withValues(alpha: 1 - p)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MotionPainter old) => old.kind != kind;
 }
 
 // The path: one node per step, the finished ones filled, Zado (a green head

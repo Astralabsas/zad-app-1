@@ -4836,5 +4836,16 @@
   "periodReportByCategory": "By category",
   "periodReportByDay": "Day by day",
   "periodReportShare": "Save or share PDF",
-  "periodReportFailed": "Could not build the file, try again."
+  "periodReportFailed": "Could not build the file, try again.",
+  "chefSceneWash": "Zado is washing",
+  "chefSceneChop": "Zado is chopping",
+  "chefSceneKnead": "Zado is kneading",
+  "chefSceneStir": "Zado is stirring",
+  "chefScenePour": "Zado is adding",
+  "chefSceneFry": "Zado is frying",
+  "chefSceneBoil": "On the stove",
+  "chefSceneBake": "In the oven",
+  "chefSceneRest": "Let it rest",
+  "chefSceneServe": "Time to serve",
+  "chefSceneOther": "Zado is with you"
 }
