@@ -12229,6 +12229,64 @@ class ZadL10nAr extends ZadL10n {
   String get chefSceneOther => 'زاد معاك';
 
   @override
+  String get zadStatusNotOn => 'مش مفعّلة';
+
+  @override
+  String get zadStatusStreets => 'تنبيهات قرب المحلات';
+
+  @override
+  String get zadStatusSleep => 'تعلّم مواعيد النوم';
+
+  @override
+  String get zadStatusBankIdle =>
+      'زاد مابيقراش إشعارات البنك. لو شغّلتها مشترياتك تتسجل لوحدها.';
+
+  @override
+  String get zadStatusStreetsIdle =>
+      'تذكير بنواقص البيت وانت معدّي جنب ماركت أو صيدلية.';
+
+  @override
+  String get zadStatusStreetsNoLocation =>
+      'الموقع مقفول أو مرفوض، فتنبيهات المحلات واقفة.';
+
+  @override
+  String get zadStatusSleepOk =>
+      'من أوقات قفل الشاشة بالليل، عشان زاد مايبعتش وإنت نايم.';
+
+  @override
+  String get zadStatusSleepIdle =>
+      'من أوقات قفل الشاشة بالليل. محتاج إذن قراءة الإشعارات.';
+
+  @override
+  String get zadStatusSleepNoAccess =>
+      'مفعّل، بس مابيسجلش حاجة من غير إذن قراءة الإشعارات.';
+
+  @override
+  String get zadStatusTurnOn => 'شغّلها';
+
+  @override
+  String get zadStatusTurnOff => 'اقفلها';
+
+  @override
+  String get zadStatusTurnOffSettings => 'اقفلها من الإعدادات';
+
+  @override
+  String get zadStatusYourCall => 'إنت اللي بتشغّل وبتقفل، في أي وقت.';
+
+  @override
+  String get activationStreetsFailed =>
+      'ماقدرتش أشغّلها دلوقتي. جرّب تاني من «أماكني».';
+
+  @override
+  String activationReminderTitle(String what) {
+    return 'افتح $what';
+  }
+
+  @override
+  String get activationReminderBody =>
+      'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.';
+
+  @override
   String get presenceTitle => 'مين في البيت';
 
   @override
@@ -18205,6 +18263,55 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chefSceneOther => 'زاد معك';
+
+  @override
+  String get zadStatusNotOn => 'غير مفعّلة';
+
+  @override
+  String get zadStatusBankIdle =>
+      'زاد ما يقرأ إشعارات البنك. إذا شغّلتها تتسجل مشترياتك لحالها.';
+
+  @override
+  String get zadStatusStreetsIdle =>
+      'تذكير بنواقص البيت وأنت مارّ جنب ماركت أو صيدلية.';
+
+  @override
+  String get zadStatusStreetsNoLocation =>
+      'الموقع مقفول أو مرفوض، فتنبيهات المحلات متوقفة.';
+
+  @override
+  String get zadStatusSleepOk =>
+      'من أوقات قفل الشاشة بالليل، عشان زاد ما يرسل وأنت نايم.';
+
+  @override
+  String get zadStatusSleepIdle =>
+      'من أوقات قفل الشاشة بالليل. يحتاج إذن قراءة الإشعارات.';
+
+  @override
+  String get zadStatusSleepNoAccess =>
+      'مفعّل، بس ما يسجّل شي بدون إذن قراءة الإشعارات.';
+
+  @override
+  String get zadStatusTurnOff => 'طفّها';
+
+  @override
+  String get zadStatusTurnOffSettings => 'طفّها من الإعدادات';
+
+  @override
+  String get zadStatusYourCall => 'أنت اللي تشغّل وتطفّي، في أي وقت.';
+
+  @override
+  String get activationStreetsFailed =>
+      'ما قدرت أشغّلها الحين. جرّب مرة ثانية من «أماكني».';
+
+  @override
+  String activationReminderTitle(String what) {
+    return 'شغّل $what';
+  }
+
+  @override
+  String get activationReminderBody =>
+      'كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.';
 
   @override
   String get presenceTitle => 'مين في البيت';

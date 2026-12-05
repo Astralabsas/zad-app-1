@@ -99,6 +99,8 @@ void wireScreens() {
   ZadScreens.confirmAndSignOut = confirmAndSignOut;
   ZadScreens.showBankAccessGuide = showBankAccessGuide;
   ZadScreens.openBankReading = openBankReading;
+  ZadScreens.turnOnStreetAlerts = turnOnStreetAlerts;
+  ZadScreens.turnOffStreetAlerts = turnOffStreetAlerts;
   ZadScreens.showAgentActionLog = showAgentActionLog;
   ZadScreens.showBrainHealth = showBrainHealth;
   ZadScreens.showGuardEvents = showGuardEvents;

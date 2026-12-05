@@ -12370,6 +12370,65 @@ class ZadL10nTr extends ZadL10n {
   String get chefSceneOther => 'Zado yanında';
 
   @override
+  String get zadStatusNotOn => 'Açık değil';
+
+  @override
+  String get zadStatusStreets => 'Mağaza yakını uyarıları';
+
+  @override
+  String get zadStatusSleep => 'Uyku saati öğrenme';
+
+  @override
+  String get zadStatusBankIdle =>
+      'Zad banka bildirimlerini okumuyor. Açarsan harcamaların kendiliğinden kaydedilir.';
+
+  @override
+  String get zadStatusStreetsIdle =>
+      'Market veya eczane yanından geçerken evin eksiklerini hatırlatır.';
+
+  @override
+  String get zadStatusStreetsNoLocation =>
+      'Konum kapalı veya reddedilmiş, mağaza uyarıları durdu.';
+
+  @override
+  String get zadStatusSleepOk =>
+      'Gece ekran kilidi saatlerinden öğrenir; sen uyurken Zad bildirim göndermez.';
+
+  @override
+  String get zadStatusSleepIdle =>
+      'Gece ekran kilidi saatlerini kullanır. Bildirim erişimi gerekir.';
+
+  @override
+  String get zadStatusSleepNoAccess =>
+      'Açık, ama bildirim erişimi olmadan hiçbir şey kaydedilmiyor.';
+
+  @override
+  String get zadStatusTurnOn => 'Aç';
+
+  @override
+  String get zadStatusTurnOff => 'Kapat';
+
+  @override
+  String get zadStatusTurnOffSettings => 'Ayarlardan kapat';
+
+  @override
+  String get zadStatusYourCall =>
+      'Neyin açık olacağına sen karar verirsin; istediğin zaman değiştirebilirsin.';
+
+  @override
+  String get activationStreetsFailed =>
+      'Şu an açılamadı. «Yerlerim» sayfasından tekrar dene.';
+
+  @override
+  String activationReminderTitle(String what) {
+    return 'Aç: $what';
+  }
+
+  @override
+  String get activationReminderBody =>
+      'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+
+  @override
   String get presenceTitle => 'Evde kim var';
 
   @override
