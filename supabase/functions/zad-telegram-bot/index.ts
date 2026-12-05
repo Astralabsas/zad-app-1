@@ -1505,7 +1505,7 @@ bot.command("tahlil", async (ctx) => {
   const analysisPrompt = "اعملي تحليل سريع لوضعي المالي وحالة البيت: أهم ٣ ملاحظات، وأهم حاجة أعملها دلوقتي.";
   const { result: turn, errorReason } = await agentTurn(userId, analysisPrompt, [], { confirmWrites: true });
   if (turn?.reply.trim()) {
-    await ctx.reply(clampForTelegram(turn.reply.trim()));
+    await ctx.reply(clampForTelegram(`${turn.reply.trim()}\n\nالتحليل العميق في التطبيق.`));
     return;
   }
   // من غير عقل احتياطي (تشخيص زاد ١.٢): كان بيرد بتحليل من موديل تاني بشخصية تانية لما العقل يقع.
