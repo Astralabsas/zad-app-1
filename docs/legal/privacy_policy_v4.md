@@ -1,6 +1,6 @@
 # Zad Privacy Policy
 
-**Version 4.0. Last updated: December 4, 2026.**
+**Version 4.0. Last updated: December 5, 2026.**
 Developer: AstraLabs. Contact: astralabs.supp@gmail.com
 
 Zad is a household money and home assistant. This policy explains what Zad collects, why, who
@@ -95,6 +95,28 @@ requests.
 
 **Fasting hours.** While you use fasting mode, or during Ramadan once the prayer screen is set up, your phone sends our server the daily start and end time of the fast (rounded) and the last day it applies, so non-urgent alerts wait until Maghrib. No position is sent with it, and a child account sends nothing.
 
+
+### The private space and cycle tracking («حاجتي أنا»)
+
+An adult can turn on a private space inside the app: private notes, a list of their own things, their
+own spending, and a menstrual cycle log (start and end days and symptoms). The cycle log is
+**reproductive health data**. It is optional, and it does not exist for child accounts or in kids mode.
+
+- **Encrypted on your phone.** Each entry is encrypted on the phone before it is sent, with a key made
+  on that phone. We never receive the key. Our server stores only the encrypted result and cannot read
+  it, and neither can we. This statement is about what is inside this space only.
+- **What the server can still see:** that the entries belong to your account, how many there are, their
+  approximate size, and when they were created and changed.
+- **Recovery key:** the app shows it so you can copy it and keep it. A new phone needs it. If you lose
+  it and your phone, the entries cannot be recovered by anyone.
+- **Not used elsewhere:** the entries are not shown to your family or its head, and do not go to the
+  assistant, AI services, Telegram, shared lists, reports, crowd prices or ads. Spending written there
+  is not added to the household budget.
+- **Estimate and reminder:** the next period is estimated on your phone, as a range. It is not
+  contraception, fertility planning or diagnosis. The optional supplies reminder is made on your phone
+  and its text says nothing about what it is for.
+- **Control:** delete an entry or the whole space in the app at any time. Account deletion erases it.
+  A data export includes these entries only in their encrypted form.
 
 ## 3. Financial data
 
