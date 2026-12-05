@@ -15,11 +15,13 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/nearby/application/nearby_controller.dart';
 import 'package:zad/features/nearby/presentation/nearby_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/affiliate/domain/buy_item.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -201,6 +203,22 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                       ? null
                       : 'هيخلص: ${view.runningOut.take(3).join('، ')}',
                   view.radius,
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ZadSpacing.gutter,
+                    ZadSpacing.sm,
+                    ZadSpacing.gutter,
+                    0,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: OutlinedButton.icon(
+                      onPressed: () =>
+                          unawaited(ZadScreens.showPharmacyRadar(context)),
+                      icon: const Icon(ZadIcons.pharmacy),
+                      label: Text(context.l10n.rxTitle),
+                    ),
+                  ),
                 ),
                 const _Note(
                   text: 'المسافات من خرائط مفتوحة — مش أسعار ولا عروض.',

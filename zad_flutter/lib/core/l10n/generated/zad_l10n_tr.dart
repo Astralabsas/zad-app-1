@@ -10195,7 +10195,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get locationDiscloseBackgroundBody =>
-      'Zad, uygulama kapalı veya kullanılmıyorken bile telefonunun konumunu arka planda şunlar için kullanır:\n• Sokak uyarıları: bir marketin veya eczanenin yakınında eksiklerini hatırlatmak ve evden çıkıp döndüğünü fark etmek.\n• Çocukların yerleri: takip edilmeyi kabul ettiysen, takip eden kişi onun belirlediği bir yere girdiğini veya oradan çıktığını öğrenir.\n\nKimler alır: Zad\'ın sunucusu yanından geçtiğin bir dükkanın adını ve konumunu, çıkış ve dönüş saatlerini ve dükkan ararken yaklaşık bir noktayı (yaklaşık 100 m) alır. Harita hizmetleri (Google Places, LocationIQ, OpenStreetMap) yaklaşık noktayı alır; yapay zeka asistanı (Google Gemini veya Groq) gezilerini ve dükkan adlarını görebilir. Seni takip eden kişi yalnızca girdi ve çıktı bilgisini alır.\n\nİstediğin zaman Zad\'dan veya Android ayarlarından durdurabilirsin. Sonraki adımda \"Her zaman izin ver\"i seç.';
+      'Zad, uygulama kapalı veya kullanılmıyorken bile telefonunun konumunu arka planda şunlar için kullanır:\n• Sokak uyarıları: bir marketin veya eczanenin yakınında eksiklerini hatırlatmak ve evden çıkıp döndüğünü fark etmek.\n• Eczane radarı: \"Başkalarının ilaç bulmasına yardım et\" açıksa, bir eczaneye ulaşman birinin orada olduğuna dair anonim bir işaret olarak paylaşılır.\n• Çocukların yerleri: takip edilmeyi kabul ettiysen, takip eden kişi onun belirlediği bir yere girdiğini veya oradan çıktığını öğrenir.\n\nKimler alır: Zad\'ın sunucusu yanından geçtiğin bir dükkanın adını ve konumunu, çıkış ve dönüş saatlerini ve dükkan ararken yaklaşık bir noktayı (yaklaşık 100 m) alır. Harita hizmetleri (Google Places, LocationIQ, OpenStreetMap) yaklaşık noktayı alır; yapay zeka asistanı (Google Gemini veya Groq) gezilerini ve dükkan adlarını görebilir. Seni takip eden kişi yalnızca girdi ve çıktı bilgisini alır.\n\nİstediğin zaman Zad\'dan veya Android ayarlarından durdurabilirsin. Sonraki adımda \"Her zaman izin ver\"i seç.';
 
   @override
   String get locationDiscloseAccept => 'Kabul ediyorum';
@@ -11809,6 +11809,7 @@ class ZadL10nTr extends ZadL10n {
       'Yatış 20.00–03.00, kalkış 04.00–12.00 arası olmalı';
 
   @override
+<<<<<<< HEAD
   String get psTitle => 'Bana özel';
 
   @override
@@ -12037,4 +12038,132 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get psReminderText => 'Zad\'dan bir hatırlatma';
+=======
+  String get rxTitle => 'Eczane radarı';
+
+  @override
+  String get rxIntro =>
+      'Seyahatte de olsan çevrendeki en yakın açık eczaneler.';
+
+  @override
+  String get rxTravel =>
+      'Seyahatte misin? Yolculuğa yetecek ve biraz fazla ilacını reçetenle birlikte yanına al. İnsülin kullanıyorsan ve saat farkı varsa saatleri doktoruna sor.';
+
+  @override
+  String get rxMedicine => 'İlaç adı (isteğe bağlı)';
+
+  @override
+  String get rxFind => 'Çevremde ara';
+
+  @override
+  String get rxWebToo => 'İlacı web sayfalarında da ara';
+
+  @override
+  String get rxNoLocation => 'En yakın eczaneyi bulmak için konumun gerekiyor.';
+
+  @override
+  String get rxFailed => 'Arama yapılamadı. Tekrar dene.';
+
+  @override
+  String get rxNone => 'Çevrende eczane bulunamadı.';
+
+  @override
+  String get rxOpen24 => '24 saat açık';
+
+  @override
+  String get rxOpenNow => 'Şu an açık';
+
+  @override
+  String get rxClosedNow => 'Şu an kapalı';
+
+  @override
+  String get rxUnknownHours =>
+      'Saatler bilinmiyor: gitmeden önce arayıp doğrula';
+
+  @override
+  String rxToday(String hours) {
+    return 'Bugün: $hours';
+  }
+
+  @override
+  String get rxSourceOfficial => 'Saatler eczanenin sitesinden';
+
+  @override
+  String get rxSourceOsm => 'Saatler OpenStreetMap\'ten';
+
+  @override
+  String get rxSourceGoogle => 'Saatler Google\'dan';
+
+  @override
+  String get rxAttribution =>
+      'Yer verileri: © OpenStreetMap katkıcıları, bir kısmı Google\'dan.';
+
+  @override
+  String rxSold(String week) {
+    return 'İşaret: burada satıldı, $week haftası (bir müşteri fişinden)';
+  }
+
+  @override
+  String rxFound(String week) {
+    return 'İşaret: biri ilacı burada buldu, $week haftası';
+  }
+
+  @override
+  String rxSeenOpen(String week) {
+    return 'İşaret: biri açık buldu, $week haftası';
+  }
+
+  @override
+  String rxVisited(String week) {
+    return 'İşaret: biri oradaydı, $week haftası';
+  }
+
+  @override
+  String get rxCallFirst => 'Gitmeden önce arayıp doğrula.';
+
+  @override
+  String get rxSightings => 'Bu ilaç için şehrinde görülenler';
+
+  @override
+  String get rxWeb => 'Web aramasından, doğrulama değil';
+
+  @override
+  String get rxNeverAvailable =>
+      'Zad bir ilacın stokta olduğunu garanti edemez ve başka ilaç önermez. Etken maddeyi yalnızca eczacıya sor.';
+
+  @override
+  String get rxCall => 'Ara';
+
+  @override
+  String get rxMap => 'Harita';
+
+  @override
+  String get rxFoundOpen => 'Açık buldum';
+
+  @override
+  String get rxFoundIt => 'İlacı buldum';
+
+  @override
+  String get rxShareTitle => 'Başkalarının ilaç bulmasına yardım et';
+
+  @override
+  String get rxShareBody =>
+      'Sen açana kadar kapalı. Paylaşılan: eczane fişindeki ilaç adı, eczane, şehir ve hafta. Sokak uyarıları açıkken bir eczaneye ulaşırsan: birinin orada olduğu. Ad, fiyat, fotoğraf veya saat yok; günler sonra görünür. Psikiyatri, bağımlılık, cinsel yolla bulaşan hastalık, doğurganlık ve kürtaj ilaçları asla paylaşılmaz. İstediğin zaman kapatabilirsin; önceden paylaşılanlar anonimdir ve sana bağlanamaz.';
+
+  @override
+  String get rxShareFirst =>
+      'Önce \"Başkalarının ilaç bulmasına yardım et\" seçeneğini aç.';
+
+  @override
+  String get rxShareFailed => 'Kaydedilmedi. İnternet gerekiyor.';
+
+  @override
+  String get rxThanks => 'Teşekkürler. Birkaç gün içinde başkaları görecek.';
+
+  @override
+  String get rxSensitive => 'Bu ilaç asla paylaşılmayanlardan.';
+
+  @override
+  String get rxNotSaved => 'Şu an kaydedilemedi.';
+>>>>>>> origin/main
 }

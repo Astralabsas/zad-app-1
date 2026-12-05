@@ -51,6 +51,8 @@
 - التفويض المؤقت (`20261206400000`، تست `custody_delegation_test.sql`): `family.custody_delegated {child_id, until}` من أدمن البيت المسؤول دلوقتي بس، و`family.custody_delegation_accepted/declined/stopped {delegation_id}`. البيت التاني لازم يقبل، وأي طرف ينهي. الجدول وقف أو خروج اللي عرض/قبل = بيقف. **التصعيد لما يتبني: المسؤول = صاحب التفويض الشغال (`status='active' and ends_at > now()`) وإلا `zad_custody_at`.** آخر تعريف لـ`zad_commit_my_intent` و`zad_intent_family` و`zad_custody_view` و`zad_export_my_data` بقى في الميجريشن دي.
 - `oneDoor_test.ts` بيفشل لو أي ملف في `zad-brain` (أو `_shared/doseDoor.ts`) كتب مباشرة في جدول من الـ١٦ اللي ورا الباب.
 
+- **رادار الصيدليات (بند ٥١، `20261223000000`، تست `pharmacy_radar_test.sql` و`pharmacyRadar_test.ts`):** أكشن `pharmacy_radar`/`pharmacy_signal` في core-intelligence. المواعيد: مواقع السلاسل (`PHARMACY_CHAINS` فاضية لحد ما `pharmacy_chain_probe` يثبت صفحة) ← OpenStreetMap ← Google بحصة (`zad_places_quota_take`: ٣٠ يوم للمواعيد، ١٥٠ لـ`nearby_pois`). **مابيتخزنش من Google غير place_id**: لا كاش ولا إشعار باسم منه. الإشارات `zad_pharmacy_signals` من غير شخص، **مش من الباب عن قصد** (zad_events خط زمني): بموافقة `zad_set_pharmacy_sharing`، من الفاتورة (جوه `zad_record_purchase`) والزرارين ووصول الصيدلية. دوا حساس = `zad_sensitive_medicine` (القايمة تتزود هناك). **مفيش «متوفر» ولا دوا بديل.**
+
 ## قاعدة العمّال والتحقق (توجيه المالك ٢٠٢٦-١١-٢٩)
 
 - **٢ عمّال بالكتير في نفس الوقت.** مراقبة الانتظار بخلفية واحدة من غير تكرار تقارير.
