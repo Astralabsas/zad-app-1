@@ -41,6 +41,10 @@ abstract final class ZadScreens {
   /// المواعيد.
   static late OpenScreen showAppointmentsScreen;
 
+  // ── private space
+  /// «حاجتي أنا»: only for an adult, on their own phone.
+  static late OpenScreen showPrivateSpaceScreen;
+
   // ── prayer
   /// الصلاة ورمضان.
   static late OpenScreen showPrayerScreen;

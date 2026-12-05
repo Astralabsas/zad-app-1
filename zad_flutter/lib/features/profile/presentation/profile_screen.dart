@@ -114,6 +114,17 @@ class ProfileScreen extends ConsumerWidget {
                   ZadWorldGroup(
                     title: l.profileGroupMe,
                     children: <Widget>[
+                      // Not drawn at all for a child or in kids mode.
+                      if (ref.watch(privateSpaceAllowedProvider))
+                        ZadWorldMenuRow(
+                          art: ZadIconArt.shield,
+                          color: color,
+                          title: l.psTitle,
+                          subtitle: l.psMenuSubtitle,
+                          onTap: () => unawaited(
+                            ZadScreens.showPrivateSpaceScreen(context),
+                          ),
+                        ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.brain,
                         color: color,
