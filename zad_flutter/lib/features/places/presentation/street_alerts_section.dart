@@ -18,6 +18,40 @@ import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 
+/// Turns street alerts on: why first, then the controller and its location
+/// disclosures. False when the customer agreed and Android or the phone's
+/// position still would not have it.
+Future<bool> turnOnStreetAlerts(BuildContext context, WidgetRef ref) async {
+  final controller = ref.read(streetAlertsControllerProvider.notifier);
+  final agreed = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(ZadRadii.sheet)),
+    ),
+    builder: (_) => const _WhySheet(),
+  );
+  if (!(agreed ?? false)) return true;
+  await controller.turnOn(
+    consent: (use) async =>
+        context.mounted && await discloseLocation(context, use),
+  );
+  if (!context.mounted) return true;
+  return switch (ref.read(streetAlertsControllerProvider).status) {
+    StreetAlertsStatus.needsAlways ||
+    StreetAlertsStatus.needsLocation ||
+    StreetAlertsStatus.noFix ||
+    StreetAlertsStatus.failed => false,
+    _ => true,
+  };
+}
+
+/// Turns them off.
+Future<void> turnOffStreetAlerts(WidgetRef ref) =>
+    ref.read(streetAlertsControllerProvider.notifier).turnOff();
+
 /// Street alerts: on, off, and what is missing when it is on but cannot work.
 class StreetAlertsSection extends ConsumerStatefulWidget {
   /// Creates the section.
@@ -65,26 +99,8 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
   Future<bool> _consent(LocationUse use) async =>
       mounted && await discloseLocation(context, use);
 
-  Future<void> _toggle(bool on) async {
-    final controller = ref.read(streetAlertsControllerProvider.notifier);
-    if (!on) {
-      await controller.turnOff();
-      return;
-    }
-    final agreed = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ZadRadii.sheet),
-        ),
-      ),
-      builder: (_) => const _WhySheet(),
-    );
-    if (agreed ?? false) await controller.turnOn(consent: _consent);
-  }
+  Future<void> _toggle(bool on) async =>
+      on ? await turnOnStreetAlerts(context, ref) : turnOffStreetAlerts(ref);
 
   @override
   Widget build(BuildContext context) {

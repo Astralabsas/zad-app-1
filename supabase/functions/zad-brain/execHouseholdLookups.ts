@@ -13,6 +13,7 @@ import { dismissalNote, type DismissReason, type ShownInsight, matchInsight } fr
 import { localNowContext, itemKey } from "./shared.ts";
 import { storeLocationFrom } from "./storeFit.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { decideRestock } from "./decideRestock.ts";
 import { findOutings, outingKind } from "./outings.ts";
 import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
@@ -658,6 +659,11 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       ]);
       if (state.error || txns.error) return "مقدرتش أقرا ميزانيتك أو حركاتك دلوقتي — قول للعميل كده.";
       return describeSafeSpend(state.data as Parameters<typeof describeSafeSpend>[0], (txns.data ?? []) as SpendRow[], localNowContext(timeZone).date, timeZone);
+    }
+
+    case "decide_restock": {
+      // ٧٫١٢ (E33-12): حساب من المخزن والعروض والفواتير، قراءة بس (decideRestock.ts).
+      return await decideRestock(sb, userId, localNowContext(snap?.cycle?.timezone ?? "UTC").date);
     }
 
     case "check_constraint_conflicts": {

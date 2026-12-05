@@ -57,6 +57,13 @@ class ZadGeofencePlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Activi
                     Fences.cancelNight(context)
                     result.success(null)
                 }
+                "homeWifi" -> result.success(
+                    mapOf("wifi" to Presence.hasWifi(context), "bssid" to Presence.bssid(context)),
+                )
+                "watchWifi" -> {
+                    Presence.watch(context, call.argument<Boolean>("on") == true)
+                    result.success(null)
+                }
                 "peek" -> result.success(PlaceEventStore.get(context).peek())
                 "acknowledge" -> {
                     val keys = call.argument<List<Number>>("keys").orEmpty().map { it.toLong() }.toSet()

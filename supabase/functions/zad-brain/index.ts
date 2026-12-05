@@ -5169,6 +5169,12 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!placeUserId) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
+      // ٧٫٨: فحص الخلفية لقى مفيش واي فاي خالص ⇒ حالة البيت «مش معروف» (للي اتحددت من الواي فاي بس).
+      if (String(body.event) === "wifi_gone") {
+        const { error } = await createClient(SUPABASE_URL, SERVICE_ROLE_KEY).rpc("zad_presence_wifi_gone", { p_user: placeUserId });
+        if (error) console.error("[place_event] wifi_gone failed:", error.message);
+        return new Response(JSON.stringify({ ok: !error }), { status: error ? 500 : 200, headers: CORS_HEADERS });
+      }
       const leftAt = new Date(String(body.left_at ?? ""));
       const returnedAt = new Date();
       const away = returnedAt.getTime() - leftAt.getTime();

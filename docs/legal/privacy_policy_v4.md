@@ -193,6 +193,15 @@ own phone**. The child's phone shows a permanent notice while it is on, and eith
 it. Zad sends only "entered" and "left" events. It does not store the child's route or position, and the server keeps no last location for a child account.
 Zad does not offer location tracking of any adult.
 
+**Who is home** (optional, adults only, off by default): an adult can let their family see whether
+they are "at home" or "out". The family head may save the home Wi-Fi once; Zad stores only a salted
+hash of that access point. While the app is open, the phone compares the Wi-Fi it is on, or its own
+location against the home it learned, **on the phone**; no location and no Wi-Fi name is sent. In
+the background Zad only notices that the phone has no Wi-Fi at all, and the state becomes unknown.
+A state older than about 14 hours is treated as unknown. It is used to show the family who is home
+and to send an SOS or an unacknowledged glucose alert also to the right adult at home. Turning the
+switch off erases the state.
+
 ## 8. Retention and deletion
 
 Your data stays while your account is active. To delete your account: **Zad → My account → Delete

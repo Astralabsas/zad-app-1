@@ -62,6 +62,15 @@ abstract final class ZadScreens {
   static late Future<void> Function(BuildContext context, WidgetRef ref)
   openBankReading;
 
+  // ── places
+  /// Street alerts on, through their explanation and disclosures; false when
+  /// agreed to but not turned on.
+  static late Future<bool> Function(BuildContext context, WidgetRef ref)
+  turnOnStreetAlerts;
+
+  /// Street alerts off.
+  static late Future<void> Function(WidgetRef ref) turnOffStreetAlerts;
+
   // ── brain
   /// سجل تعديلات زاد.
   static late OpenScreen showAgentActionLog;

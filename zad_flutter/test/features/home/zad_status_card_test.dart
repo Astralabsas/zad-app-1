@@ -11,6 +11,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
+import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
@@ -71,6 +72,14 @@ final BankAccessState _stalled = BankAccessState(
   checkedAt: _now,
 );
 
+class _Prefs implements AlertPrefs {
+  @override
+  bool isEnabled(String key) => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Widget _app({
   required BankAccessState bank,
   required _Phone phone,
@@ -92,8 +101,8 @@ Widget _app({
     localizationsDelegates: ZadL10n.localizationsDelegates,
     home: Scaffold(
       backgroundColor: ZadColors.canvasTop,
-      body: const Align(
-        alignment: Alignment.topCenter,
+      // Scrolls, as the card does on home.
+      body: const SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.fromLTRB(20, 64, 20, 0),
           child: ZadStatusCard(),
@@ -205,6 +214,51 @@ void main() {
     await tester.tap(find.text('كله شغال ما عدا: الموقع'));
     await tester.pumpAndSettle();
     expect(find.text('شغّل الموقع'), findsOneWidget);
+  });
+
+  testWidgets('sleep learning: off is offered, asked for through the '
+      'disclosure, and a child sees no switch', (tester) async {
+    Widget app({required bool child}) => ProviderScope(
+      overrides: [
+        zadStatusSnoozedAtProvider.overrideWithValue(() => null),
+        zadStatusChildProvider.overrideWithValue(child),
+        nowProvider.overrideWithValue(() => _now),
+        bankAccessControllerProvider.overrideWith(() => _Bank(_flowing)),
+        locationSourceProvider.overrideWithValue(
+          _Phone(LocationAccess.granted),
+        ),
+        batteryUnrestrictedProvider.overrideWithValue(() async => true),
+        alertPrefsProvider.overrideWithValue(_Prefs()),
+      ],
+      child: MaterialApp(
+        theme: ZadTheme.light(),
+        locale: const Locale('ar'),
+        supportedLocales: ZadL10n.supportedLocales,
+        localizationsDelegates: ZadL10n.localizationsDelegates,
+        home: const Scaffold(
+          body: SingleChildScrollView(child: ZadStatusCard()),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(app(child: false));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('زاد شغال وبيتابع'));
+    await tester.pumpAndSettle();
+    expect(find.text('مش مفعّلة'), findsOneWidget);
+    await tester.ensureVisible(find.text('شغّلها'));
+    await tester.tap(find.text('شغّلها'));
+    await tester.pumpAndSettle();
+    expect(find.text('زاد يتعلّم مواعيد نومك؟'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(app(child: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('زاد شغال وبيتابع'));
+    await tester.pumpAndSettle();
+    expect(find.text('تعلّم مواعيد النوم'), findsNothing);
+    expect(find.text('قراءة رسائل البنك'), findsNothing);
+    expect(find.textContaining('اقفلها'), findsNothing);
   });
 
   testWidgets('screenshot: snoozed, collapsed amber', (tester) async {

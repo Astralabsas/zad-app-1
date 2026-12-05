@@ -12368,4 +12368,111 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get chefSceneOther => 'Zado yanında';
+
+  @override
+  String get zadStatusNotOn => 'Açık değil';
+
+  @override
+  String get zadStatusStreets => 'Mağaza yakını uyarıları';
+
+  @override
+  String get zadStatusSleep => 'Uyku saati öğrenme';
+
+  @override
+  String get zadStatusBankIdle =>
+      'Zad banka bildirimlerini okumuyor. Açarsan harcamaların kendiliğinden kaydedilir.';
+
+  @override
+  String get zadStatusStreetsIdle =>
+      'Market veya eczane yanından geçerken evin eksiklerini hatırlatır.';
+
+  @override
+  String get zadStatusStreetsNoLocation =>
+      'Konum kapalı veya reddedilmiş, mağaza uyarıları durdu.';
+
+  @override
+  String get zadStatusSleepOk =>
+      'Gece ekran kilidi saatlerinden öğrenir; sen uyurken Zad bildirim göndermez.';
+
+  @override
+  String get zadStatusSleepIdle =>
+      'Gece ekran kilidi saatlerini kullanır. Bildirim erişimi gerekir.';
+
+  @override
+  String get zadStatusSleepNoAccess =>
+      'Açık, ama bildirim erişimi olmadan hiçbir şey kaydedilmiyor.';
+
+  @override
+  String get zadStatusTurnOn => 'Aç';
+
+  @override
+  String get zadStatusTurnOff => 'Kapat';
+
+  @override
+  String get zadStatusTurnOffSettings => 'Ayarlardan kapat';
+
+  @override
+  String get zadStatusYourCall =>
+      'Neyin açık olacağına sen karar verirsin; istediğin zaman değiştirebilirsin.';
+
+  @override
+  String get activationStreetsFailed =>
+      'Şu an açılamadı. «Yerlerim» sayfasından tekrar dene.';
+
+  @override
+  String activationReminderTitle(String what) {
+    return 'Aç: $what';
+  }
+
+  @override
+  String get activationReminderBody =>
+      'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+
+  @override
+  String get presenceTitle => 'Evde kim var';
+
+  @override
+  String get presenceShare => 'Durumumu aileyle paylaş';
+
+  @override
+  String get presenceShareNote =>
+      'Yalnızca evde ya da dışarıda. Konumun kimseye gönderilmez.';
+
+  @override
+  String get presenceHome => 'Evde 🏠';
+
+  @override
+  String get presenceAway => 'Dışarıda 🚗';
+
+  @override
+  String get presenceAsleep => 'Evde — uyuyor 😴';
+
+  @override
+  String get presenceUnknown => 'Bilinmiyor';
+
+  @override
+  String get presenceSomeone => 'Aileden biri';
+
+  @override
+  String get presenceSaveWifi => 'Ev Wi-Fi ağını kaydet';
+
+  @override
+  String get presenceUpdateWifi => 'Ev Wi-Fi ağını güncelle';
+
+  @override
+  String get presenceWifiSaved => 'Ev Wi-Fi ağı kaydedildi';
+
+  @override
+  String get presenceNoWifi =>
+      'Ev Wi-Fi ağına bağlan, konumu aç ve tekrar dene';
+
+  @override
+  String get presenceLocationWhy =>
+      'Zad evde olduğunu anlayabilsin diye Android, uygulamayı kullanırken konum izni ister: ev Wi-Fi ağını okumak ve bulunduğun yeri yalnızca telefonunda karşılaştırmak için. Konumun gönderilmez.';
+
+  @override
+  String get presenceContinue => 'Devam';
+
+  @override
+  String get presenceFailed => 'Olmadı, tekrar dene';
 }

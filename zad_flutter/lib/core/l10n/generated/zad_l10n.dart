@@ -20383,6 +20383,192 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'زاد معاك'**
   String get chefSceneOther;
+
+  /// No description provided for @zadStatusNotOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مفعّلة'**
+  String get zadStatusNotOn;
+
+  /// No description provided for @zadStatusStreets.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات قرب المحلات'**
+  String get zadStatusStreets;
+
+  /// No description provided for @zadStatusSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعلّم مواعيد النوم'**
+  String get zadStatusSleep;
+
+  /// No description provided for @zadStatusBankIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مابيقراش إشعارات البنك. لو شغّلتها مشترياتك تتسجل لوحدها.'**
+  String get zadStatusBankIdle;
+
+  /// No description provided for @zadStatusStreetsIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بنواقص البيت وانت معدّي جنب ماركت أو صيدلية.'**
+  String get zadStatusStreetsIdle;
+
+  /// No description provided for @zadStatusStreetsNoLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع مقفول أو مرفوض، فتنبيهات المحلات واقفة.'**
+  String get zadStatusStreetsNoLocation;
+
+  /// No description provided for @zadStatusSleepOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أوقات قفل الشاشة بالليل، عشان زاد مايبعتش وإنت نايم.'**
+  String get zadStatusSleepOk;
+
+  /// No description provided for @zadStatusSleepIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أوقات قفل الشاشة بالليل. محتاج إذن قراءة الإشعارات.'**
+  String get zadStatusSleepIdle;
+
+  /// No description provided for @zadStatusSleepNoAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل، بس مابيسجلش حاجة من غير إذن قراءة الإشعارات.'**
+  String get zadStatusSleepNoAccess;
+
+  /// No description provided for @zadStatusTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّلها'**
+  String get zadStatusTurnOn;
+
+  /// No description provided for @zadStatusTurnOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفلها'**
+  String get zadStatusTurnOff;
+
+  /// No description provided for @zadStatusTurnOffSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفلها من الإعدادات'**
+  String get zadStatusTurnOffSettings;
+
+  /// No description provided for @zadStatusYourCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت اللي بتشغّل وبتقفل، في أي وقت.'**
+  String get zadStatusYourCall;
+
+  /// No description provided for @activationStreetsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أشغّلها دلوقتي. جرّب تاني من «أماكني».'**
+  String get activationStreetsFailed;
+
+  /// No description provided for @activationReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح {what}'**
+  String activationReminderTitle(String what);
+
+  /// No description provided for @activationReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.'**
+  String get activationReminderBody;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين في البيت'**
+  String get presenceTitle;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك حالتي مع العيلة'**
+  String get presenceShare;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت ولا برا بس. موقعك مابيتبعتش لحد.'**
+  String get presenceShareNote;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت 🏠'**
+  String get presenceHome;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'برا البيت 🚗'**
+  String get presenceAway;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'في البيت — نايم 😴'**
+  String get presenceAsleep;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش معروف'**
+  String get presenceUnknown;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد من العيلة'**
+  String get presenceSomeone;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ واي فاي البيت'**
+  String get presenceSaveWifi;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث واي فاي البيت'**
+  String get presenceUpdateWifi;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ واي فاي البيت'**
+  String get presenceWifiSaved;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتوصّل بواي فاي البيت وشغّل الموقع وجرّب تاني'**
+  String get presenceNoWifi;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان زاد يعرف إنك في البيت، أندرويد محتاج إذن الموقع أثناء استخدام التطبيق: يقرا واي فاي البيت، ويقارن مكانك على موبايلك بس. مكانك مابيتبعتش.'**
+  String get presenceLocationWhy;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمّل'**
+  String get presenceContinue;
+
+  /// Who is home card.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أعمل ده، جرّب تاني'**
+  String get presenceFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -669,4 +669,36 @@ void main() {
       expect(server.commutes, <CommutePattern?>[null]);
     });
   });
+
+  test('no Wi-Fi left is told once, street alerts on or off', () async {
+    final host = _Host()
+      ..events.add(
+        PlaceEvent(
+          key: 1,
+          fence: ZadGeofence.wifiGoneFence,
+          transition: PlaceTransition.exit,
+          at: DateTime.utc(2026, 12, 5),
+        ),
+      );
+    var told = 0;
+    var offline = true;
+    final engine = PlaceEngine(
+      host: host,
+      server: _Server(),
+      findShops: (_, _) async => const <NearbyStore>[],
+      notify: (_) async {},
+      now: () => DateTime.utc(2026, 12, 5),
+      onWifiGone: () async {
+        if (offline) throw StateError('offline');
+        told++;
+      },
+    );
+    await engine.handlePending();
+    expect(host.acked, isEmpty, reason: 'kept for the next run');
+    offline = false;
+    await engine.handlePending();
+    await engine.handlePending();
+    expect(told, 1);
+    expect(host.acked, <int>[1]);
+  });
 }

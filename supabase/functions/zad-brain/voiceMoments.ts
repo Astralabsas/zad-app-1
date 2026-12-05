@@ -706,6 +706,13 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
         const other = `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} ولسه محدش أكد إنه شافه. كلّم أهله واطمن.`;
         return { title: `نداء ${who} من غير رد`, text: other, speech: other };
       }
+      // ٧٫٨: نسخة البيت الفورية (zad_sos_home_route).
+      if (facts.home === true) {
+        const now = facts.all_asleep === true
+          ? `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} وكل اللي في البيت نايمين. اصحى وكلّمه دلوقتي.`
+          : `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} وإنت في البيت دلوقتي. كلّمه حالاً واطمن، وبعدها أكد إنك شفت النداء.`;
+        return { title: `نداء طوارئ من ${who}`, text: now, speech: now };
+      }
       return { title: `نداء ${who} من غير رد`, text, speech: text };
     }
     case "travel_arrived": {
