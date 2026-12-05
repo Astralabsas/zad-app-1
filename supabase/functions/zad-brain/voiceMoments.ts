@@ -17,7 +17,8 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, EMOTION_DIRECTIONS, emotionRangeForMoment, isVoiceEmotion, MALE_EMOTION_DIRECTIONS, situationalEmotion, voiceEmotionalRange, type VoiceEmotion, zadVoiceGender } from "../_shared/zadVoice.ts";
 import { conversationProfile } from "./persona.ts";
 import { soulBlock } from "./soul.ts";
-import { countryNameAr, DEFAULT_QUIET, isQuietHourIn, localHourIn, localNowContext, type QuietWindow, quietWindowOf, resolveLocalIso } from "./shared.ts";
+import { countryNameAr, DEFAULT_QUIET, isQuietHourIn, localHourIn, localNowContext, type QuietWindow, quietWindowOf, resolveLocalIso, repliesAround } from "./shared.ts";
+import { DEFAULT_CONFIDENCE, importanceOfPriority, interruptCostOf, speakDecision } from "../_shared/or/speakDecision.ts";
 import { challengeDayIndex } from "../_shared/savingsChallenge.ts";
 import { seasonFor } from "../_shared/season.ts";
 import { curiosityQuestion } from "./curiosity.ts";
@@ -2365,7 +2366,7 @@ export const UNCOUNTED_MOMENTS: readonly string[] = [...NEVER_HELD_MOMENTS, CHAT
  */
 const SPOKEN_IN_QUIET_HOURS: ReadonlySet<string> = new Set(["good_night", ...CLIENT_MOMENTS, SALARY_CYCLE_MOMENT]);
 
-export type MomentHold = "quiet_hours" | "daily_cap" | "busy_day" | "circumstance" | "silent_account";
+export type MomentHold = "quiet_hours" | "daily_cap" | "busy_day" | "circumstance" | "silent_account" | "low_value";
 
 /**
  * «يوم مزحوم» (ZAD_LIVING_BRAIN.md الشريحة ١٨): لحظات تقدر تستنى يوم تاني — تذكير، عتاب على الغياب، حكاية
@@ -2397,6 +2398,29 @@ export function silentAccountHold(moment: string, silent: boolean): MomentHold |
   if (!silent) return null;
   if (NEVER_HELD_MOMENTS.has(moment) || moment === TELEGRAM_WELCOME_MOMENT || moment === CHAT_VOICE_REPLY_MOMENT) return null;
   return "silent_account";
+}
+
+/** لحظات خفيفة (تذكير تسبيح، غياب، احتفال، سؤال تعارف): أهميتها أقل من قصة الفلوس وأمثالها. */
+const LIGHT_MOMENTS: ReadonlySet<string> = new Set([
+  "tasbiha_reminder", "ignored_days", "challenge_milestone", "challenge_completed", "challenge_streak_broken", NEWCOMER_MOMENT, "fact_checkin",
+]);
+
+/**
+ * ٧٫٥ «أقول ولا أسكت» للّحظات الاختيارية بس (CIRCUMSTANCE_OPTIONAL_MOMENTS): نفس speakDecision بتاعة مهام العقل —
+ * أهمية × ثقة × (١ − تكلفة المقاطعة). الأمان والدوا والسكر والطوارئ والمواعيد واللي العميل طلبه مش في القايمة دي
+ * فمابيوصلوش هنا أصلاً.
+ */
+export function momentWorth(moment: string, sentToday: number, hours: readonly number[] | null, localHour: number): MomentHold | null {
+  // اللي الموبايل نفسه طلبها العميل صاحي وبيعمل حاجة (CLIENT_MOMENTS): دي رد مش مقاطعة.
+  if (!CIRCUMSTANCE_OPTIONAL_MOMENTS.has(moment) || NEVER_HELD_MOMENTS.has(moment) || CLIENT_MOMENTS.has(moment)) return null;
+  const say = speakDecision({
+    importance: importanceOfPriority(LIGHT_MOMENTS.has(moment) ? 4 : 3),
+    confidence: DEFAULT_CONFIDENCE,
+    interruptCost: interruptCostOf(sentToday, repliesAround(hours, localHour)),
+    urgent: false,
+    quiet: false,
+  });
+  return say.speak ? null : "low_value";
 }
 
 /** قرار نقي: `null` = اتقال، وإلا سبب التخطي. */
@@ -2530,7 +2554,17 @@ async function holdMoment(
   // حالة البيت: فشل القراية = عادي (loadCircumstance مابيرميش).
   const circumstance = await loadCircumstance(sb, row.user_id, nowMs);
   // وصل هنا في ساعات الهدوء = تقيل أو صاحي أو بيتقال فيها أصلاً.
-  return momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet, critical || isQuietHourIn(hour, quiet) && AWAKE_OVERRIDES_QUIET.has(row.moment));
+  const held = momentGate(row.moment, hour, sentToday, appointmentsToday, circumstance.mode, quiet, critical || isQuietHourIn(hour, quiet) && AWAKE_OVERRIDES_QUIET.has(row.moment));
+  if (held || !CIRCUMSTANCE_OPTIONAL_MOMENTS.has(row.moment)) return held;
+  // ساعات رده (zad_engagement_hours). فشل القراية = بيرد عادي.
+  let hours: number[] | null = null;
+  try {
+    const { data } = await sb.rpc("zad_engagement_hours", { p_user: row.user_id });
+    if (Array.isArray(data)) hours = (data as unknown[]).map((n) => Number(n) || 0);
+  } catch (e) {
+    console.warn("[voice_moments] engagement hours read failed:", (e as Error)?.message);
+  }
+  return momentWorth(row.moment, sentToday, hours, hour);
 }
 
 /**
