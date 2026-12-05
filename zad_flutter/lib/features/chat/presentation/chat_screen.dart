@@ -31,6 +31,7 @@ import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/household/domain/home_emergency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/onboarding/presentation/discovery.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
@@ -222,7 +223,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
                 Expanded(
                   child: view.isEmpty
-                      ? const _Welcome()
+                      ? _Welcome(onPrefill: _prefill)
                       : ListView.builder(
                           controller: _scroll,
                           // Reversed, so a new message lands at the visually
@@ -281,6 +282,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                     onDismiss: () => setState(() => _emergency = null),
                   ),
+                if (!keyboard)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: () => unawaited(_whatCanI()),
+                      child: Text(l.discWhatCanI),
+                    ),
+                  ),
                 _Composer(
                   controller: _composer,
                   busy: view.isAwaitingReply,
@@ -295,6 +304,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
       ),
     );
+  }
+
+  /// An example lands in the box; the customer edits and sends it.
+  void _prefill(String text) {
+    _composer
+      ..text = text
+      ..selection = TextSelection.collapsed(offset: text.length);
+    setState(() {});
+  }
+
+  Future<void> _whatCanI() async {
+    final example = await showWhatCanI(context);
+    if (example != null && mounted) _prefill(example);
   }
 
   Future<void> _confirmClear(BuildContext context) async {
@@ -327,7 +349,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 }
 
 class _Welcome extends StatelessWidget {
-  const new();
+  const new({required this.onPrefill});
+
+  final ValueChanged<String> onPrefill;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -337,6 +361,30 @@ class _Welcome extends StatelessWidget {
         child: ZadLottie('assets/lottie/lottie_empty_chat.json', size: 120),
       ),
       _Bubble(message: zadWelcomeMessage(context.l10n)),
+      const SizedBox(height: ZadSpacing.sm),
+      Text(
+        '${context.l10n.discWelcomeSafety}\n${context.l10n.discSendAnything}',
+        style: ZadType.bodyMedium,
+      ),
+      const SizedBox(height: ZadSpacing.sm),
+      Wrap(
+        spacing: ZadSpacing.sm,
+        runSpacing: ZadSpacing.sm,
+        children: <Widget>[
+          ActionChip(
+            label: Text(context.l10n.discButtonExpense),
+            onPressed: () => onPrefill(context.l10n.discExampleExpense),
+          ),
+          ActionChip(
+            label: Text(context.l10n.discButtonTour),
+            onPressed: () => unawaited(showQuickTour(context)),
+          ),
+          ActionChip(
+            label: Text(context.l10n.discPrivacyTitle),
+            onPressed: () => unawaited(showPrivacyShield(context)),
+          ),
+        ],
+      ),
     ],
   );
 }
