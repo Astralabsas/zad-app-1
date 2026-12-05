@@ -18074,6 +18074,192 @@ abstract class ZadL10n {
   /// **'اتسجّل، فاضل معاك {amount} كاش'**
   String cashLeftRecorded(String amount);
 
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'أمان وخصوصية بيتك'**
+  String get discPrivacyTitle;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتك أمانة: إزاي بياناتك محمية'**
+  String get discPrivacySubtitle;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك معزولة عن أي بيت تاني.'**
+  String get discPrivacyIsolated;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'مشفّرة وهي في الطريق بين موبايلك والسيرفر.'**
+  String get discPrivacyTransit;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'أي مشاركة مقفولة لحد ما إنت تفتحها.'**
+  String get discPrivacySharing;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'مابنبيعش بياناتك لحد.'**
+  String get discPrivacyNoSale;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزّلها أو تمسحها وقت ما تحب.'**
+  String get discPrivacyControl;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيل ومسح الحساب موجودين في «حسابي».'**
+  String get discPrivacyWhere;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية كاملة'**
+  String get discPrivacyFull;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب'**
+  String get discTry;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة سريعة في زاد'**
+  String get discTourTitle;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'أهم ٤ حاجات في دقيقة'**
+  String get discTourSubtitle;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت أي حاجة'**
+  String get discTourChat;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة فاتورة، رسالة بنك، فويس أو سؤال، من نفس الخانة.'**
+  String get discTourChatBody;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريف ومخزون البيت'**
+  String get discTourHome;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرف عندك إيه، وإيه قرب يخلص، وصرفت كام.'**
+  String get discTourHomeBody;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'صحة ودوا العيلة'**
+  String get discTourHealth;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الجرعات وتنبيه قبل ما الدوا يخلص.'**
+  String get discTourHealthBody;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض وتوفير'**
+  String get discTourOffers;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض على اللي بيتك محتاجه.'**
+  String get discTourOffersBody;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'أقدر أعمل إيه؟'**
+  String get discWhatCanI;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعت أي حاجة هنا (صورة، فويس، رسالة بنك، أو سؤال) وأنا أرتبها في مكانها.'**
+  String get discSendAnything;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'🔒 بياناتك معزولة عن أي بيت تاني، وأي مشاركة مقفولة لحد ما تفتحها.'**
+  String get discWelcomeSafety;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تسجّل مصروف'**
+  String get discButtonExpense;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة سريعة'**
+  String get discButtonTour;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت ٥٠ على المواصلات'**
+  String get discExampleExpense;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف لبن وعيش لقايمة التسوق'**
+  String get discExampleShopping;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بدوا الضغط كل يوم ٩ الصبح'**
+  String get discExampleMedicine;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'أطبخ إيه من اللي عندي؟'**
+  String get discExampleMeal;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي ميعاد دكتور الخميس ٦ المغرب'**
+  String get discExampleAppointment;
+
+  /// Discovery (item 59).
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت كام الشهر ده؟'**
+  String get discExampleMonth;
+
   /// Guard: not worth an interruption.
   ///
   /// In ar, this message translates to:

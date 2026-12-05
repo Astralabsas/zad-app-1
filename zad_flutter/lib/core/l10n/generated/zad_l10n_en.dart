@@ -11098,6 +11098,110 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get discPrivacyTitle => 'Your home’s safety and privacy';
+
+  @override
+  String get discPrivacySubtitle =>
+      'Your home is a trust: how your data is protected';
+
+  @override
+  String get discPrivacyIsolated =>
+      'Your data is kept apart from every other home.';
+
+  @override
+  String get discPrivacyTransit =>
+      'Encrypted on the way between your phone and our server.';
+
+  @override
+  String get discPrivacySharing =>
+      'Optional sharing stays off until you turn it on.';
+
+  @override
+  String get discPrivacyNoSale => 'We do not sell your data.';
+
+  @override
+  String get discPrivacyControl => 'Download or delete it whenever you like.';
+
+  @override
+  String get discPrivacyWhere =>
+      'Download and account deletion are in your account screen.';
+
+  @override
+  String get discPrivacyFull => 'The full privacy policy';
+
+  @override
+  String get discTry => 'Try';
+
+  @override
+  String get discTourTitle => 'A quick tour of Zad';
+
+  @override
+  String get discTourSubtitle => 'The four main things in a minute';
+
+  @override
+  String get discTourChat => 'Send anything';
+
+  @override
+  String get discTourChatBody =>
+      'A receipt photo, a bank message, a voice note or a question, in one box.';
+
+  @override
+  String get discTourHome => 'Spending and the pantry';
+
+  @override
+  String get discTourHomeBody =>
+      'What you have, what is running out, what you spent.';
+
+  @override
+  String get discTourHealth => 'Family health and medicines';
+
+  @override
+  String get discTourHealthBody =>
+      'Dose times and a warning before a medicine runs out.';
+
+  @override
+  String get discTourOffers => 'Offers and saving';
+
+  @override
+  String get discTourOffersBody => 'Offers on what your home needs.';
+
+  @override
+  String get discWhatCanI => 'What can I do?';
+
+  @override
+  String get discSendAnything =>
+      'Send anything here (photo, voice, bank message or a question) and I will file it.';
+
+  @override
+  String get discWelcomeSafety =>
+      '🔒 Your data is kept apart from other homes, and sharing is off until you turn it on.';
+
+  @override
+  String get discButtonExpense => 'Try recording an expense';
+
+  @override
+  String get discButtonTour => 'Quick tour';
+
+  @override
+  String get discExampleExpense => 'I spent 50 on transport';
+
+  @override
+  String get discExampleShopping => 'Add milk and bread to the shopping list';
+
+  @override
+  String get discExampleMedicine => 'Remind me of my medicine daily at 9 am';
+
+  @override
+  String get discExampleMeal => 'What can I cook with what I have?';
+
+  @override
+  String get discExampleAppointment =>
+      'I have a doctor’s appointment Thursday at 6 pm';
+
+  @override
+  String get discExampleMonth => 'How much did I spend this month?';
+
+  @override
   String get heldReasonLowValue =>
       'I was not sure it was worth interrupting you';
 
