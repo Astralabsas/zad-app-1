@@ -12088,6 +12088,237 @@ class ZadL10nEn extends ZadL10n {
   String get rxNotSaved => 'It could not be recorded now.';
 
   @override
+  String get psTitle => 'Just mine';
+
+  @override
+  String get psMenuSubtitle => 'Your own notes, things and spending, encrypted';
+
+  @override
+  String get psOnlyYou =>
+      'What is in here is only yours. Even we cannot see it';
+
+  @override
+  String get psIntro =>
+      'Private notes, your own things and spending, and a cycle log. All of it is encrypted on your phone before it is saved.';
+
+  @override
+  String get psNotInBudget =>
+      'Spending written here is not added to the household budget.';
+
+  @override
+  String get psStart => 'Turn it on';
+
+  @override
+  String get psRecoveryTitle => 'Recovery key';
+
+  @override
+  String get psRecoveryExplain =>
+      'This is the only key that brings your data back on a new phone. Copy it and keep it somewhere safe, away from this phone.';
+
+  @override
+  String get psRecoveryWarning =>
+      'If you lose both this key and your phone, this data is gone for good. We cannot recover it.';
+
+  @override
+  String get psCopy => 'Copy the key';
+
+  @override
+  String get psCopied => 'Copied';
+
+  @override
+  String get psSavedConfirm => 'I saved the key somewhere safe';
+
+  @override
+  String get psPin => 'PIN (4 to 8 digits)';
+
+  @override
+  String get psPinAgain => 'PIN again';
+
+  @override
+  String get psActivate => 'Activate';
+
+  @override
+  String get psRestoreExplain =>
+      'This space is already on for your account. Enter the recovery key and choose a PIN for this phone.';
+
+  @override
+  String get psRestore => 'Restore';
+
+  @override
+  String get psMistyped => 'The key is incomplete or mistyped';
+
+  @override
+  String get psWrongKey => 'That is not the key of this space';
+
+  @override
+  String get psFailed =>
+      'Could not connect. Check your internet and try again.';
+
+  @override
+  String get psRetry => 'Try again';
+
+  @override
+  String get psUnlock => 'Open';
+
+  @override
+  String get psWrongPin => 'Wrong PIN';
+
+  @override
+  String psPinWait(int seconds) {
+    return 'Wait $seconds seconds and try again';
+  }
+
+  @override
+  String get psForgotPin => 'I forgot the PIN';
+
+  @override
+  String get psStartOver => 'I lost my key: delete the space and start over';
+
+  @override
+  String get psDeleteSpace => 'Delete the whole space';
+
+  @override
+  String get psDeleteSpaceConfirm =>
+      'Everything in the space will be permanently deleted from the server and this phone. Continue?';
+
+  @override
+  String get psShowKey => 'Show the recovery key';
+
+  @override
+  String get psLock => 'Lock';
+
+  @override
+  String get psTabNotes => 'Notes';
+
+  @override
+  String get psTabItems => 'My things';
+
+  @override
+  String get psTabExpenses => 'My spending';
+
+  @override
+  String get psTabCycle => 'Cycle';
+
+  @override
+  String get psEmptyNotes => 'No notes yet';
+
+  @override
+  String get psEmptyItems => 'No things yet';
+
+  @override
+  String get psEmptyExpenses => 'No spending yet';
+
+  @override
+  String get psEmptyCycle => 'No periods logged yet';
+
+  @override
+  String get psEmptyHint => 'Tap + to add';
+
+  @override
+  String get psAdd => 'Add';
+
+  @override
+  String get psSave => 'Save';
+
+  @override
+  String get psCancel => 'Cancel';
+
+  @override
+  String get psDelete => 'Delete';
+
+  @override
+  String get psDeleteConfirm => 'Delete this entry?';
+
+  @override
+  String get psNote => 'Note';
+
+  @override
+  String get psItemName => 'What it is';
+
+  @override
+  String get psAmount => 'Amount';
+
+  @override
+  String get psExpenseWhat => 'What for';
+
+  @override
+  String psTotal(String total) {
+    return 'This month: $total';
+  }
+
+  @override
+  String psPeriodStart(String day) {
+    return 'Start: $day';
+  }
+
+  @override
+  String psPeriodEnd(String day) {
+    return 'End: $day';
+  }
+
+  @override
+  String get psPeriodEndOpen => 'End: not yet';
+
+  @override
+  String get psSevere => 'The symptoms are severe';
+
+  @override
+  String get psSymCramps => 'Cramps';
+
+  @override
+  String get psSymHeadache => 'Headache';
+
+  @override
+  String get psSymBack => 'Back pain';
+
+  @override
+  String get psSymFatigue => 'Tiredness';
+
+  @override
+  String get psSymMood => 'Mood changes';
+
+  @override
+  String get psSymBloating => 'Bloating';
+
+  @override
+  String get psSymNausea => 'Nausea';
+
+  @override
+  String get psSymDizzy => 'Dizziness';
+
+  @override
+  String get psSymHeavy => 'Heavy flow';
+
+  @override
+  String psEstimate(String day) {
+    return 'Next one (estimate): around $day';
+  }
+
+  @override
+  String psEstimateRange(String from, String to) {
+    return 'Likely range: $from to $to';
+  }
+
+  @override
+  String get psEstimateNeeds => 'Log at least two starts to see an estimate';
+
+  @override
+  String get psEstimateNote =>
+      'This is only an estimate: not contraception, fertility planning or a diagnosis.';
+
+  @override
+  String get psSeeDoctor => 'It is better to ask a doctor';
+
+  @override
+  String get psSupply => 'Remind me about supplies before then';
+
+  @override
+  String get psSupplyHint => 'A reminder on this phone that shows no details';
+
+  @override
+  String get psReminderText => 'A reminder from Zad';
+
+  @override
   String homeDealsCheaperBy(String amount) {
     return '$amount less than you paid';
   }

@@ -56,6 +56,8 @@ const String _companionChannel = 'zad_companion_nap';
 const int _napFirstId = 0x7A000002;
 const int _napSecondId = 0x7A000003;
 const int _careId = 0x7A000004;
+const int _privateId = 0x7A000005;
+const String _privateChannel = 'zad_private_reminders';
 
 /// When the suhoor reminder rings: the household's time on Fajr's morning when
 /// it is before Fajr, else [PrayerSettings.suhoorLead] before it.
@@ -759,6 +761,30 @@ class LocalReminders {
       await _plugin.cancel(id: stale);
     }
     await device.put(_documentIdsKey, jsonEncode(scheduled.toList()));
+  }
+
+  /// The one reminder of «حاجتي أنا», at 10:00 on [day]; null cancels it.
+  /// [text] must say nothing: it shows on a locked screen, and it is also the
+  /// channel's name in the system's settings.
+  Future<void> syncPrivateReminder(DateTime? day, String text) async {
+    try {
+      await _plugin.cancel(id: _privateId);
+      if (day == null) return;
+      final zone = _zone;
+      final at = tz.TZDateTime(zone, day.year, day.month, day.day, 10);
+      if (!at.isAfter(tz.TZDateTime.now(zone))) return;
+      await _plugin.zonedSchedule(
+        id: _privateId,
+        title: 'Zad',
+        body: text,
+        scheduledDate: at,
+        notificationDetails: _details(_privateChannel, text),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payloadFor(AlertDestination.home),
+      );
+    } on Object catch (e) {
+      debugPrint('private reminder skipped: $e');
+    }
   }
 
   /// Kotlin's `cancelAll` before an account leaves the phone.
