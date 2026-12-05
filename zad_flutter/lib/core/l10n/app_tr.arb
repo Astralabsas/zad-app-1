@@ -3487,5 +3487,6 @@
   "presenceNoWifi": "Ev Wi-Fi ağına bağlan, konumu aç ve tekrar dene",
   "presenceLocationWhy": "Zad evde olduğunu anlayabilsin diye Android, uygulamayı kullanırken konum izni ister: ev Wi-Fi ağını okumak ve bulunduğun yeri yalnızca telefonunda karşılaştırmak için. Konumun gönderilmez.",
   "presenceContinue": "Devam",
-  "presenceFailed": "Olmadı, tekrar dene"
+  "presenceFailed": "Olmadı, tekrar dene",
+  "bankDiscloseTls": "Verilerin aktarım sırasında küresel güvenlik standardıyla (TLS) şifrelenir."
 }

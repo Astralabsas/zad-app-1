@@ -104,7 +104,7 @@ class _Disclosure extends StatelessWidget {
         line(Icons.cloud_upload_outlined, l.bankDiscloseSends),
         line(Icons.receipt_long_outlined, l.bankDiscloseWhy),
         line(Icons.password_outlined, l.bankDiscloseOtp),
-        line(Icons.lock_outline, l.discPrivacyTransit),
+        line(Icons.lock_outline, l.bankDiscloseTls),
         line(Icons.toggle_off_outlined, l.bankDiscloseOff),
         ExpansionTile(
           tilePadding: EdgeInsets.zero,

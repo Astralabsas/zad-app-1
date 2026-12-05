@@ -34,6 +34,7 @@ void main() {
       l.bankDiscloseWhy,
       l.bankDiscloseOtp,
       l.bankDiscloseOff,
+      l.bankDiscloseTls,
     ]) {
       expect(find.text(line), findsOneWidget);
     }

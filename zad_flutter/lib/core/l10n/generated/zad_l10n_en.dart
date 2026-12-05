@@ -12612,4 +12612,8 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get presenceFailed => 'That didn\'t work, try again';
+
+  @override
+  String get bankDiscloseTls =>
+      'Your data is encrypted in transit with the global security standard (TLS).';
 }

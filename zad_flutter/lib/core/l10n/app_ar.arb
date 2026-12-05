@@ -10052,5 +10052,6 @@
   "presenceFailed": "معرفتش أعمل ده، جرّب تاني",
   "@presenceFailed": {
     "description": "Who is home card."
-  }
+  },
+  "bankDiscloseTls": "بياناتك مشفّرة وهي في الطريق بمعيار الأمان العالمي (TLS)."
 }

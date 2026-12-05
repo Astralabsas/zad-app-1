@@ -4902,5 +4902,6 @@
   "presenceNoWifi": "Connect to the home Wi-Fi, turn location on and try again",
   "presenceLocationWhy": "So Zad can tell you are home, Android needs location permission while you use the app: to read the home Wi-Fi, and to compare where you are on your phone only. Your location is not sent.",
   "presenceContinue": "Continue",
-  "presenceFailed": "That didn't work, try again"
+  "presenceFailed": "That didn't work, try again",
+  "bankDiscloseTls": "Your data is encrypted in transit with the global security standard (TLS)."
 }

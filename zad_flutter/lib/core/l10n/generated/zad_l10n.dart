@@ -20713,6 +20713,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'معرفتش أعمل ده، جرّب تاني'**
   String get presenceFailed;
+
+  /// No description provided for @bankDiscloseTls.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك مشفّرة وهي في الطريق بمعيار الأمان العالمي (TLS).'**
+  String get bankDiscloseTls;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
