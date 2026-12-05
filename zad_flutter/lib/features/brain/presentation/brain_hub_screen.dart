@@ -29,6 +29,7 @@ import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
 import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
 import 'package:zad/features/brain/presentation/track_record_screen.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
@@ -52,6 +53,19 @@ class BrainHubScreen extends ConsumerWidget {
       ref.watch(brainMemberNodesProvider).length,
     );
     final entries = <_Entry>[
+      // The family is its own page, reached from inside the brain (item 55).
+      _Entry(
+        ZadIcons.family,
+        l.worldLabelFamily,
+        l.brainCardFamilyBody,
+        ZadScreens.showFamilyScreen,
+      ),
+      _Entry(
+        ZadIcons.onPace,
+        l.brainCardAnalysisTitle,
+        l.brainCardAnalysisBody,
+        ZadScreens.showIntelligenceScreen,
+      ),
       _Entry(
         ZadIcons.assistant,
         l.brainCardStaffTitle,

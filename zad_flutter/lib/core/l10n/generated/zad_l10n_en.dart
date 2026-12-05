@@ -1029,9 +1029,6 @@ class ZadL10nEn extends ZadL10n {
   String get sectionSubscriptions => 'Subscriptions';
 
   @override
-  String get sectionMap => 'Zad\'s map';
-
-  @override
   String get sectionStatement => 'Import a statement';
 
   @override
@@ -12327,6 +12324,17 @@ class ZadL10nEn extends ZadL10n {
   String homeDealsPaid(String price, String name) {
     return 'You paid $price for $name';
   }
+
+  @override
+  String get brainCardAnalysisTitle => 'Zad analysis';
+
+  @override
+  String get brainCardAnalysisBody =>
+      'Where the money goes and what changed, in numbers';
+
+  @override
+  String get brainCardFamilyBody =>
+      'The home\'s dates, tasks and family medicine, on their own page';
 
   @override
   String get periodReportTitle => 'Report for a period';

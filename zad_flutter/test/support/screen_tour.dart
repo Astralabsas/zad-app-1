@@ -559,7 +559,6 @@ class ScreenTour {
       () => _pushPage(const ZadCard(child: MemberTraitsCard(memberId: null))),
       pages: 1,
     );
-    await _visit('brain_family', () => ZadScreens.showBrainFamily(_shell));
     await screen('agent_log', () => ZadScreens.showAgentActionLog, pages: 1);
     await screen('brain_health', () => ZadScreens.showBrainHealth, pages: 1);
     await screen('chat', () => ZadScreens.worldScreen(ZadWorld.chat), pages: 1);
@@ -573,10 +572,7 @@ class ScreenTour {
     await screen('transactions', () => ZadScreens.worldScreen(ZadWorld.tx));
     await screen('subscriptions', () => ZadScreens.showSubscriptionsScreen);
     await screen('savings', () => ZadScreens.showFamilySavingsScreen);
-    await _visit(
-      'family_custody',
-      () => _pushPage(const FamilyCustodyCard()),
-    );
+    await _visit('family_custody', () => _pushPage(const FamilyCustodyCard()));
     await screen('statement', () => ZadScreens.showStatementImportScreen);
     await _visit(
       'receipt_scan',
