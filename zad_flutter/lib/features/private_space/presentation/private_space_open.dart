@@ -249,7 +249,7 @@ class PrivateSpaceOpen extends ConsumerWidget {
           else
             l.psPeriodEnd(_date(context, e.end!)),
           if (e.symptoms.isNotEmpty)
-            e.symptoms.map((s) => symptomName(l, s)).join('، '),
+            e.symptoms.map((s) => symptomName(l, s)).join(' · '),
           if (e.severe) l.psSevere,
           if (e.text.isNotEmpty) e.text,
         ].join('\n'),
