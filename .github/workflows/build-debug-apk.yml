@@ -162,7 +162,10 @@ jobs:
           export KEYSTORE_PATH="$RUNNER_TEMP/upload.jks" KEY_ALIAS=releasekey \
                  STORE_PASSWORD="$UPLOAD_PASSWORD" KEY_PASSWORD="$UPLOAD_PASSWORD"
           keytool -list -keystore "$KEYSTORE_PATH" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" | grep -i fingerprint
+          # Play refuses a versionCode it has seen (build 18 blocked every later upload):
+          # the AAB takes the run number, which only grows. The name stays in pubspec.
           flutter build appbundle --release \
+            --build-number="$GITHUB_RUN_NUMBER" \
             --obfuscate --split-debug-info=build/symbols/aab \
             --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
             --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}" \
