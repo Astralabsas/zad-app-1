@@ -22,6 +22,7 @@ import { upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
 import { SCHOOL_WINDOW_MARKETS } from "./eventAhead.ts";
 import { customerCity, dealCountry, dealsForCity, FAVORITE_WINDOW_DAYS, favoriteStores, runningOutNames } from "./tasteDeals.ts";
 import { commissionUrl } from "../_shared/commissionLinks.ts";
+import { loadPaidRows, type PaidBefore, paidBefore } from "./ownPurchasePrice.ts";
 
 /** أقصى عدد كروت في رسالة الموسم. */
 export const DIGEST_MAX_DEALS = 4;
@@ -307,6 +308,10 @@ export function safeDealUrl(url: string | null | undefined, country: string, ite
 }
 
 async function loadDealInputs(sb: SupabaseClient, userId: string, now: number): Promise<DealInputs | null> {
+  // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩). فشل القراءة = مفيش عرض.
+  const child = await sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1)
+    .then((r) => r.error ? true : ((r.data ?? []) as Array<{ role?: string }>).some((m) => m.role === "child"), () => true);
+  if (child) return null;
   const family = await householdFamilyId(sb, userId);
   const [{ data: user }, { data: shop }, { data: home }, { data: txns }, { data: bought }, broke, { data: sentRows }] = await Promise.all([
     sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle(),
@@ -400,6 +405,8 @@ export const HOME_MAX_CODES = 4;
 /** كارت الرئيسية: عرض الكارت، ومعاه كود خصم المحل نفسه لو فيه واحد شغال. */
 export interface HomeDealCard extends DigestCard {
   code: { code: string; percent: number | null; amount: number | null; currency: string | null } | null;
+  /** آخر سعر دفعه هو في الصنف ده (فواتيره)، لو فيه (بند ٤٩). */
+  paid?: PaidBefore | null;
 }
 
 const numOrNull = (v: unknown) => {
@@ -514,7 +521,9 @@ export async function loadHomeDeals(
     .map((r) => ({ ...r, source_url: safeDealUrl(r.source_url, input.country) }));
   const picked = pickHomeDeals({ ...input, own });
   const others = input.deals.map((d) => d.source_url ?? "").filter((u) => u && !picked.cards.some((c) => c.url === u));
-  const cards = await withPagePreviews(sb, picked.cards, others);
+  const previewed = await withPagePreviews(sb, picked.cards, others);
+  const bills = await loadPaidRows(sb, userId, now);
+  const cards = previewed.map((c) => ({ ...c, paid: paidBefore(bills, c.item, c.price, c.currency) }));
   return { country: input.country, ...picked, cards };
 }
 

@@ -97,6 +97,7 @@ import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { dropRepeatSearchOffer } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
@@ -3236,6 +3237,8 @@ async function handleAgentTurnInLane(
   }
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
+  // «تحب أدوّرلك؟» مرة في المحادثة (بند ٥٢).
+  reply = dropRepeatSearchOffer(reply, priorAssistantText(history));
   // روابط نضيفة يفتحها الموبايل، وأمازون بالتاج ومفحوص بـ200 (dealLink.ts، بلاغ المالك ١٠/١١).
   reply = await linksForChat(reply, {
     fetcher: linkCheck.fetcher,
@@ -3637,7 +3640,7 @@ ${(offers("start_savings_challenge") || snap?.savings_challenge) ? `13. **تحد
 ${snap?.commute ? `13هـ. **مواعيد يومه (commute)**: ${snap.commute} استخدمها في توقيت كلامك واقتراحاتك، ومتقولش تفاصيل عن مكانه؛ زاد مايعرفش أماكن.\n` : ""}${snap?.fuel_forecast ? `13د. **البنزين (fuel_forecast)**: ${snap.fuel_forecast}\n` : ""}${snap?.season_plan ? `13ج. **مواسم بلده (season_plan)**: ${snap.season_plan}\n` : ""}${(snap?.season_ahead) ? `13ب. **الموسم الجاي (season_ahead)**: اتبع season_ahead.instruction مرة في المحادثة لو الكلام عن البيت أو الشراء أو الميزانية — مش في كل رد، ومش في أول سطر.
 ` : ""}${(snap?.season) ? `14. **المواسم (season)**: لو season مش null، اتبع season.instruction في كل كلامك واقتراحاتك (رمضان: مفيش أكل بالنهار، فطار وسحور؛ العيد: العيدية والعزومات متوقعة). متفترضش إن العميل صايم أو بيحتفل لو قال غير كده.` : ""}
 ${(offers("set_item_preference")) ? `15ب. **تفضيلات الصنف (set_item_preference)**: العميل قال البراند اللي بيجيبه أو اللي مش بيجيبه، أو إن صنف اتجاب صدفة ⇒ set_item_preference (مش remember)، ورد بسطر.
-` : ""}${(offers("find_deals")) ? `15أ. **العروض (find_deals)**: «هاتلي عروض/دوّرلي على عرض/فيه عروض إيه/كود خصم» ⇒ نادِ find_deals الأول واعرض العروض بأسعارها ولينكاتها. الميزانية عمرها ما تكون سبب ترفض أو تأجّل بيه البحث أو تقول «انزل بص بنفسك» — ممكن يكون بيخطط للشهر الجاي أو عنده فلوس تانية. نصيحة الفلوس لو لازمة: سطر واحد في آخر الرد بعد العروض.
+` : ""}${(offers("find_deals")) ? `15أ. **العروض (find_deals)**: «هاتلي عروض/دوّرلي على عرض/فيه عروض إيه/كود خصم/عايز أشتري كذا/عروض السينما/اقترح خروجة أو مطعم أو سفرية» ⇒ نادِ find_deals الأول واعرض العروض بأسعارها ولينكاتها. الميزانية عمرها ما تكون سبب ترفض أو تأجّل بيه البحث أو تقول «انزل بص بنفسك» — ممكن يكون بيخطط للشهر الجاي أو عنده فلوس تانية. نصيحة الفلوس لو لازمة: سطر واحد في آخر الرد بعد العروض. لو جاب سيرة حاجة ناوي يجيبها من غير ما يطلب بحث: «تحب أدوّرلك؟» مرة واحدة في المحادثة، ولو قال لأ ماتعرضش تاني. ونفس الكلام على «تحب أرشحلك خروجة أو مطعم؟».
 ` : ""}${(offers("suggest_recipes")) ? `15. **شيف زاد (suggest_recipes)**: «أطبخ إيه؟/أعمل أكل إيه من اللي عندي؟» ⇒ نادِ suggest_recipes واعرض من الوصفات اللي رجعت بس، باختصار — ممنوع تخترع وصفة من عندك. «افتحلي الشيف/صفحة الوصفات» ⇒ app_command(screen=recipes).` : ""}
 
 ${pinnedFactsBlock(snap?.pinned_facts)}

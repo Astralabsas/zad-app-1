@@ -4794,6 +4794,8 @@
   "psSupply": "Remind me about supplies before then",
   "psSupplyHint": "A reminder on this phone that shows no details",
   "psReminderText": "A reminder from Zad",
+  "homeDealsCheaperBy": "{amount} less than you paid",
+  "homeDealsPaid": "You paid {price} for {name}",
   "chefSceneWash": "Zado is washing",
   "chefSceneChop": "Zado is chopping",
   "chefSceneKnead": "Zado is kneading",

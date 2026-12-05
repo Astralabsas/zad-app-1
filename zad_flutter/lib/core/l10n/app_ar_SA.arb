@@ -1774,6 +1774,8 @@
   "psSeeDoctor": "يستحسن تسألين دكتورة",
   "psSupply": "ذكّرني بالمستلزمات قبل الموعد",
   "psSupplyHint": "تذكير على الجوال بدون أي تفاصيل على الشاشة",
+  "homeDealsCheaperBy": "أرخص من آخر مرة بـ{amount}",
+  "homeDealsPaid": "دفعت {price} في {name}",
   "chefSceneWash": "زاد يغسل",
   "chefSceneChop": "زاد يقطّع",
   "chefSceneKnead": "زاد يعجن",

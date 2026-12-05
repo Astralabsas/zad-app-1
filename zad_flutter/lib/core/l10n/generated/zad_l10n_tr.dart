@@ -12267,6 +12267,16 @@ class ZadL10nTr extends ZadL10n {
   String get psReminderText => 'Zad\'dan bir hatırlatma';
 
   @override
+  String homeDealsCheaperBy(String amount) {
+    return 'Son ödediğinden $amount ucuz';
+  }
+
+  @override
+  String homeDealsPaid(String price, String name) {
+    return '$name için $price ödedin';
+  }
+
+  @override
   String get chefSceneWash => 'Zado yıkıyor';
 
   @override
