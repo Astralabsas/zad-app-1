@@ -9902,34 +9902,108 @@
   "periodReportByDay": "يوم بيوم",
   "periodReportShare": "تنزيل أو مشاركة PDF",
   "periodReportFailed": "ماقدرتش أعمل الملف، جرّب تاني.",
+  "chefSceneWash": "زاد بيغسل",
+  "@chefSceneWash": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneChop": "زاد بيقطّع",
+  "@chefSceneChop": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneKnead": "زاد بيعجن",
+  "@chefSceneKnead": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneStir": "زاد بيقلّب",
+  "@chefSceneStir": {
+    "description": "Cooking mode scene label."
+  },
+  "chefScenePour": "زاد بيضيف",
+  "@chefScenePour": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneFry": "زاد بيقلي",
+  "@chefSceneFry": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneBoil": "على النار",
+  "@chefSceneBoil": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneBake": "في الفرن",
+  "@chefSceneBake": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneRest": "سيبها ترتاح",
+  "@chefSceneRest": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneServe": "وقت التقديم",
+  "@chefSceneServe": {
+    "description": "Cooking mode scene label."
+  },
+  "chefSceneOther": "زاد معاك",
+  "@chefSceneOther": {
+    "description": "Cooking mode scene label."
+  },
   "presenceTitle": "مين في البيت",
-  "@presenceTitle": {"description": "Who is home card."},
+  "@presenceTitle": {
+    "description": "Who is home card."
+  },
   "presenceShare": "شارك حالتي مع العيلة",
-  "@presenceShare": {"description": "Who is home card."},
+  "@presenceShare": {
+    "description": "Who is home card."
+  },
   "presenceShareNote": "في البيت ولا برا بس. موقعك مابيتبعتش لحد.",
-  "@presenceShareNote": {"description": "Who is home card."},
+  "@presenceShareNote": {
+    "description": "Who is home card."
+  },
   "presenceHome": "في البيت 🏠",
-  "@presenceHome": {"description": "Who is home card."},
+  "@presenceHome": {
+    "description": "Who is home card."
+  },
   "presenceAway": "برا البيت 🚗",
-  "@presenceAway": {"description": "Who is home card."},
+  "@presenceAway": {
+    "description": "Who is home card."
+  },
   "presenceAsleep": "في البيت — نايم 😴",
-  "@presenceAsleep": {"description": "Who is home card."},
+  "@presenceAsleep": {
+    "description": "Who is home card."
+  },
   "presenceUnknown": "مش معروف",
-  "@presenceUnknown": {"description": "Who is home card."},
+  "@presenceUnknown": {
+    "description": "Who is home card."
+  },
   "presenceSomeone": "حد من العيلة",
-  "@presenceSomeone": {"description": "Who is home card."},
+  "@presenceSomeone": {
+    "description": "Who is home card."
+  },
   "presenceSaveWifi": "احفظ واي فاي البيت",
-  "@presenceSaveWifi": {"description": "Who is home card."},
+  "@presenceSaveWifi": {
+    "description": "Who is home card."
+  },
   "presenceUpdateWifi": "حدّث واي فاي البيت",
-  "@presenceUpdateWifi": {"description": "Who is home card."},
+  "@presenceUpdateWifi": {
+    "description": "Who is home card."
+  },
   "presenceWifiSaved": "اتحفظ واي فاي البيت",
-  "@presenceWifiSaved": {"description": "Who is home card."},
+  "@presenceWifiSaved": {
+    "description": "Who is home card."
+  },
   "presenceNoWifi": "اتوصّل بواي فاي البيت وشغّل الموقع وجرّب تاني",
-  "@presenceNoWifi": {"description": "Who is home card."},
+  "@presenceNoWifi": {
+    "description": "Who is home card."
+  },
   "presenceLocationWhy": "عشان زاد يعرف إنك في البيت، أندرويد محتاج إذن الموقع أثناء استخدام التطبيق: يقرا واي فاي البيت، ويقارن مكانك على موبايلك بس. مكانك مابيتبعتش.",
-  "@presenceLocationWhy": {"description": "Who is home card."},
+  "@presenceLocationWhy": {
+    "description": "Who is home card."
+  },
   "presenceContinue": "كمّل",
-  "@presenceContinue": {"description": "Who is home card."},
+  "@presenceContinue": {
+    "description": "Who is home card."
+  },
   "presenceFailed": "معرفتش أعمل ده، جرّب تاني",
-  "@presenceFailed": {"description": "Who is home card."}
+  "@presenceFailed": {
+    "description": "Who is home card."
+  }
 }
