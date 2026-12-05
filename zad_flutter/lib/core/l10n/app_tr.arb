@@ -3382,5 +3382,44 @@
   "homeDealsPaid": "{name} için {price} ödedin",
   "brainCardAnalysisTitle": "Zad analizi",
   "brainCardAnalysisBody": "Paran nereye gidiyor ve ne değişti, rakamlarla",
-  "brainCardFamilyBody": "Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında"
+  "brainCardFamilyBody": "Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında",
+  "periodReportTitle": "Dönem raporu",
+  "periodReportBody": "Bir hafta, ay veya üç ay; ev veya tek kişi",
+  "periodReportWeek": "Hafta",
+  "periodReportMonth": "Ay",
+  "periodReportQuarter": "3 ay",
+  "periodReportEveryone": "Herkes",
+  "periodReportTotal": "Harcanan",
+  "periodReportCount": "İşlem sayısı: {count}",
+  "@periodReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodReportRange": "{from} – {to}",
+  "@periodReportRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReportChange": "Önceki döneme göre %{pct}",
+  "@periodReportChange": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReportTooFew": "Oran veya karşılaştırma için işlem sayısı çok az.",
+  "periodReportByCategory": "Kategoriye göre",
+  "periodReportByDay": "Gün gün",
+  "periodReportShare": "PDF indir veya paylaş",
+  "periodReportFailed": "Dosya oluşturulamadı, tekrar deneyin."
 }

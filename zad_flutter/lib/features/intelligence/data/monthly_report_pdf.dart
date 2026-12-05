@@ -161,7 +161,7 @@ Future<Uint8List> buildMonthlyReportPdf(
             pw.SizedBox(width: 12),
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 12),
-              child: _stamp(),
+              child: zadPdfStamp(),
             ),
           ],
         ),
@@ -688,7 +688,8 @@ List<pw.Widget> _savingsSection(
 }
 
 /// Kotlin's stamp: two red rings, «زاد» over «معتمد من عقل زاد», tilted.
-pw.Widget _stamp() {
+/// The round «معتمد من عقل زاد» stamp every Zad report carries.
+pw.Widget zadPdfStamp() {
   const size = 104.0;
   const ring = PdfColor(0.776, 0.157, 0.157, 0.8);
   return pw.Transform.rotate(
