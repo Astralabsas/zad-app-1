@@ -19784,6 +19784,426 @@ abstract class ZadL10n {
   /// **'ماقدرتش أسجلها دلوقتي.'**
   String get rxNotSaved;
 
+  /// Private space: Just mine
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجتي أنا'**
+  String get psTitle;
+
+  /// Private space: Your own notes, things and spending, encrypted
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات وحاجات ومصاريف ليك إنت بس، متشفرة'**
+  String get psMenuSubtitle;
+
+  /// Private space: What is in here is only yours. Even we cannot see it
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي هنا ليك إنت بس، حتى إحنا مانقدرش نشوفه'**
+  String get psOnlyYou;
+
+  /// Private space: Private notes, your own things and spending, and a cycle log. All of it is encrypted on your phone before it is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات خاصة، حاجاتك، مصاريفك، ومتابعة الدورة. كله بيتشفر على موبايلك قبل ما يتحفظ.'**
+  String get psIntro;
+
+  /// Private space: Spending written here is not added to the household budget.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف اللي هنا مابتدخلش ميزانية البيت.'**
+  String get psNotInBudget;
+
+  /// Private space: Turn it on
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل المساحة'**
+  String get psStart;
+
+  /// Private space: Recovery key
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاح الاسترجاع'**
+  String get psRecoveryTitle;
+
+  /// Private space: This is the only key that brings your data back on a new phone. Copy it and keep it somewhere safe, away from this phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده المفتاح الوحيد اللي يرجّع بياناتك على موبايل جديد. انسخه واحفظه في مكان أمان برّه الموبايل.'**
+  String get psRecoveryExplain;
+
+  /// Private space: If you lose both this key and your phone, this data is gone for good. We cannot recover it.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو ضاع المفتاح ومعاه الموبايل، البيانات دي راحت للأبد. إحنا مانقدرش نرجّعها.'**
+  String get psRecoveryWarning;
+
+  /// Private space: Copy the key
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ المفتاح'**
+  String get psCopy;
+
+  /// Private space: Copied
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ'**
+  String get psCopied;
+
+  /// Private space: I saved the key somewhere safe
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظت المفتاح في مكان أمان'**
+  String get psSavedConfirm;
+
+  /// Private space: PIN (4 to 8 digits)
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم سري (٤ إلى ٨ أرقام)'**
+  String get psPin;
+
+  /// Private space: PIN again
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم السري تاني'**
+  String get psPinAgain;
+
+  /// Private space: Activate
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get psActivate;
+
+  /// Private space: This space is already on for your account. Enter the recovery key and choose a PIN for this phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة دي متفعلة على حسابك. اكتب مفتاح الاسترجاع وحط رقم سري للموبايل ده.'**
+  String get psRestoreExplain;
+
+  /// Private space: Restore
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع'**
+  String get psRestore;
+
+  /// Private space: The key is incomplete or mistyped
+  ///
+  /// In ar, this message translates to:
+  /// **'المفتاح ناقص أو فيه حرف غلط'**
+  String get psMistyped;
+
+  /// Private space: That is not the key of this space
+  ///
+  /// In ar, this message translates to:
+  /// **'ده مش مفتاح المساحة دي'**
+  String get psWrongKey;
+
+  /// Private space: Could not connect. Check your internet and try again.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نوصل. اتأكد من النت وجرّب تاني.'**
+  String get psFailed;
+
+  /// Private space: Try again
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get psRetry;
+
+  /// Private space: Open
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get psUnlock;
+
+  /// Private space: Wrong PIN
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم غلط'**
+  String get psWrongPin;
+
+  /// Private space: Wait {seconds} seconds and try again
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى {seconds} ثانية وجرّب تاني'**
+  String psPinWait(int seconds);
+
+  /// Private space: I forgot the PIN
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت الرقم السري'**
+  String get psForgotPin;
+
+  /// Private space: I lost my key: delete the space and start over
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتاحي ضاع: امسح المساحة وابدأ من جديد'**
+  String get psStartOver;
+
+  /// Private space: Delete the whole space
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح المساحة كلها'**
+  String get psDeleteSpace;
+
+  /// Private space: Everything in the space will be permanently deleted from the server and this phone. Continue?
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي في المساحة هيتمسح نهائياً من السيرفر ومن الموبايل ده. تكمّل؟'**
+  String get psDeleteSpaceConfirm;
+
+  /// Private space: Show the recovery key
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرض مفتاح الاسترجاع'**
+  String get psShowKey;
+
+  /// Private space: Lock
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل'**
+  String get psLock;
+
+  /// Private space: Notes
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get psTabNotes;
+
+  /// Private space: My things
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجاتي'**
+  String get psTabItems;
+
+  /// Private space: My spending
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريفي'**
+  String get psTabExpenses;
+
+  /// Private space: Cycle
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة'**
+  String get psTabCycle;
+
+  /// Private space: No notes yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملاحظات'**
+  String get psEmptyNotes;
+
+  /// Private space: No things yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش حاجات متسجلة'**
+  String get psEmptyItems;
+
+  /// Private space: No spending yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مصاريف متسجلة'**
+  String get psEmptyExpenses;
+
+  /// Private space: No periods logged yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش دورات متسجلة'**
+  String get psEmptyCycle;
+
+  /// Private space: Tap + to add
+  ///
+  /// In ar, this message translates to:
+  /// **'دوس + للإضافة'**
+  String get psEmptyHint;
+
+  /// Private space: Add
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get psAdd;
+
+  /// Private space: Save
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get psSave;
+
+  /// Private space: Cancel
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get psCancel;
+
+  /// Private space: Delete
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get psDelete;
+
+  /// Private space: Delete this entry?
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح السطر ده؟'**
+  String get psDeleteConfirm;
+
+  /// Private space: Note
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get psNote;
+
+  /// Private space: What it is
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الحاجة'**
+  String get psItemName;
+
+  /// Private space: Amount
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get psAmount;
+
+  /// Private space: What for
+  ///
+  /// In ar, this message translates to:
+  /// **'في إيه'**
+  String get psExpenseWhat;
+
+  /// Private space: This month: {total}
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع الشهر ده: {total}'**
+  String psTotal(String total);
+
+  /// Private space: Start: {day}
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية: {day}'**
+  String psPeriodStart(String day);
+
+  /// Private space: End: {day}
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية: {day}'**
+  String psPeriodEnd(String day);
+
+  /// Private space: End: not yet
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية: لسه'**
+  String get psPeriodEndOpen;
+
+  /// Private space: The symptoms are severe
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعراض شديدة'**
+  String get psSevere;
+
+  /// Private space: Cramps
+  ///
+  /// In ar, this message translates to:
+  /// **'مغص'**
+  String get psSymCramps;
+
+  /// Private space: Headache
+  ///
+  /// In ar, this message translates to:
+  /// **'صداع'**
+  String get psSymHeadache;
+
+  /// Private space: Back pain
+  ///
+  /// In ar, this message translates to:
+  /// **'ألم ضهر'**
+  String get psSymBack;
+
+  /// Private space: Tiredness
+  ///
+  /// In ar, this message translates to:
+  /// **'تعب'**
+  String get psSymFatigue;
+
+  /// Private space: Mood changes
+  ///
+  /// In ar, this message translates to:
+  /// **'تغير المزاج'**
+  String get psSymMood;
+
+  /// Private space: Bloating
+  ///
+  /// In ar, this message translates to:
+  /// **'انتفاخ'**
+  String get psSymBloating;
+
+  /// Private space: Nausea
+  ///
+  /// In ar, this message translates to:
+  /// **'غثيان'**
+  String get psSymNausea;
+
+  /// Private space: Dizziness
+  ///
+  /// In ar, this message translates to:
+  /// **'دوخة'**
+  String get psSymDizzy;
+
+  /// Private space: Heavy flow
+  ///
+  /// In ar, this message translates to:
+  /// **'نزيف غزير'**
+  String get psSymHeavy;
+
+  /// Private space: Next one (estimate): around {day}
+  ///
+  /// In ar, this message translates to:
+  /// **'الجاية (تقديري): حوالي {day}'**
+  String psEstimate(String day);
+
+  /// Private space: Likely range: {from} to {to}
+  ///
+  /// In ar, this message translates to:
+  /// **'المدى المتوقع: من {from} إلى {to}'**
+  String psEstimateRange(String from, String to);
+
+  /// Private space: Log at least two starts to see an estimate
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلي بدايتين على الأقل عشان يظهر تقدير'**
+  String get psEstimateNeeds;
+
+  /// Private space: This is only an estimate: not contraception, fertility planning or a diagnosis.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده تقدير بس: مش وسيلة منع حمل ولا تخطيط خصوبة ولا تشخيص.'**
+  String get psEstimateNote;
+
+  /// Private space: It is better to ask a doctor
+  ///
+  /// In ar, this message translates to:
+  /// **'يستحسن تسألي دكتورة'**
+  String get psSeeDoctor;
+
+  /// Private space: Remind me about supplies before then
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني بالمستلزمات قبل الميعاد'**
+  String get psSupply;
+
+  /// Private space: A reminder on this phone that shows no details
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير على الموبايل من غير أي تفاصيل على الشاشة'**
+  String get psSupplyHint;
+
+  /// Private space: A reminder from Zad
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير من زاد'**
+  String get psReminderText;
+
   /// Deal beats the price on the customer's own receipt.
   ///
   /// In ar, this message translates to:
