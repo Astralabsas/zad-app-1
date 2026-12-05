@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 
 /// What the phone knows about kids mode.
@@ -123,6 +124,16 @@ final kidsModeProvider = NotifierProvider<KidsModeController, KidsModeState>(
 final isChildRoleProvider = Provider<bool>((ref) {
   final view = ref.watch(familyControllerProvider);
   return view.family?.me(view.userId)?.role == FamilyRole.child;
+});
+
+/// Whether «حاجتي أنا» exists for whoever holds the phone: never for a child
+/// account or in kids mode, and not before the family has been read at all,
+/// so a child's new phone cannot show it for a moment.
+final privateSpaceAllowedProvider = Provider<bool>((ref) {
+  final view = ref.watch(familyControllerProvider);
+  return view.status is! FamilyUnknown &&
+      !ref.watch(isChildRoleProvider) &&
+      !ref.watch(kidsModeActiveProvider);
 });
 
 /// Kotlin's `kidsModeEffective`.
