@@ -32,6 +32,8 @@ const Map<String, String> _openers = <String, String>{
   'lib/features/maintenance/presentation/trusted_technicians_sheet.dart':
       'a phone call',
   'lib/features/glucose/presentation/glucose_call.dart': 'a phone call',
+  'lib/features/pharmacy/presentation/pharmacy_radar_screen.dart':
+      'a phone call, a map, or a web page the server filtered of shops',
 };
 
 final RegExp _launch = RegExp(r'\blaunchUrl(String)?\(');

@@ -1,6 +1,7 @@
 // zad-pharmacy-shortage — E10: كرون يومي بيبعت «دواءك قرب يخلص + أقرب صيدلية» في مركز الإشعارات (bot_push).
 // الحارس: هيدر X-Pharmacy-Shortage-Cron-Secret (verify_jwt = false زي zad-restock-alerts). القرار والنص في _shared/or/pharmacyShortage.ts.
-// مابيكتبش غير app_notifications (والكاش ai_response_cache لقوايم الصيدليات). الإشعار لصاحب الأدوية بس.
+// مابيكتبش غير app_notifications (والكاش ai_response_cache لقوايم الصيدليات من OpenStreetMap).
+// وبند ٥١: تذكير الدوا لمن بدأ رحلة. الإشعار لصاحب الأدوية بس.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import {
@@ -10,10 +11,12 @@ import {
   SHORTAGE_TITLE,
   shortageDedupeKey,
   shortageMessage,
+  TRAVEL_MEDICINE_MESSAGE,
+  TRAVEL_MEDICINE_TITLE,
 } from "../_shared/or/pharmacyShortage.ts";
-import { localHourIn, quietWindowOf } from "../zad-brain/shared.ts";
+import { isQuietHourIn, localHourIn, quietWindowOf } from "../zad-brain/shared.ts";
 import { runMedicineTasks, type TaskRow } from "./medicineTasks.ts";
-import { googleNearbyAny, googlePlacesKeys, type NearbyPlace } from "../zad-core-intelligence/googlePlaces.ts";
+import { type BasePharmacy, overpassQuery, parseOverpass } from "../zad-core-intelligence/pharmacyRadar.ts";
 
 interface Candidate {
   user_id: string;
@@ -35,32 +38,70 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }
 
-// نفس مفتاح الكاش بتاع nearby_pois في zad-core-intelligence (شبكة ٣ خانات، TTL ٧ أيام) فالنداء بيتشارك.
-async function nearbyPharmacies(sb: Sb, lat: number, lon: number): Promise<NearbyPlace[]> {
+// OpenStreetMap بس: الاسم بيتكتب في الإشعار والمهمة، وشروط Places مابتسمحش بتخزين اسم من Google.
+async function nearbyPharmacies(sb: Sb, lat: number, lon: number): Promise<BasePharmacy[]> {
   const latGrid = Math.round(lat * 1000) / 1000;
   const lonGrid = Math.round(lon * 1000) / 1000;
-  const cacheKey = `nearby_pois:pharmacy:${latGrid}:${lonGrid}:${RADIUS}`;
+  const cacheKey = `pharmacy_osm:${latGrid}:${lonGrid}:${RADIUS}`;
   try {
     const { data } = await sb.from("ai_response_cache").select("response, created_at").eq("cache_key", cacheKey).maybeSingle();
     if (data?.created_at && Date.now() - new Date(data.created_at).getTime() < POI_TTL_MS) {
-      const stores = (data.response as { stores?: NearbyPlace[] })?.stores;
+      const stores = (data.response as { stores?: BasePharmacy[] })?.stores;
       if (Array.isArray(stores)) return stores;
     }
   } catch (e) {
     console.error("[pharmacy-shortage] cache read:", (e as Error).message);
   }
-  const keys = googlePlacesKeys((n) => Deno.env.get(n));
-  if (keys.length === 0) return [];
-  const r = await googleNearbyAny(fetch, keys, { lat: latGrid, lon: lonGrid, tag: "pharmacy", radius: RADIUS });
-  if (!r || r.places.length === 0) return [];
+  let stores: BasePharmacy[] = [];
+  try {
+    const res = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST",
+      headers: { "User-Agent": "Zad/1.0 (family app)", "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ data: overpassQuery(latGrid, lonGrid, RADIUS) }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) stores = parseOverpass(await res.json());
+    else await res.body?.cancel();
+  } catch (e) {
+    console.error("[pharmacy-shortage] overpass:", (e as Error).message);
+  }
+  if (stores.length === 0) return [];
   try {
     await sb.from("ai_response_cache").upsert({
-      cache_key: cacheKey, action: "nearby_pois", response: { stores: r.places, source: "google" }, created_at: new Date().toISOString(),
+      cache_key: cacheKey, action: "pharmacy_radar", response: { stores }, created_at: new Date().toISOString(),
     });
   } catch (e) {
     console.error("[pharmacy-shortage] cache write:", (e as Error).message);
   }
-  return r.places;
+  return stores;
+}
+
+interface Traveller {
+  user_id: string;
+  trip: string;
+  sleep_bed: string | null;
+  sleep_wake: string | null;
+  tz: string;
+}
+
+/** بند ٥١: تذكير واحد لكل رحلة لمن عنده دوا. مفيش اسم دوا في النص. */
+async function remindTravellers(sb: Sb, now: number): Promise<number> {
+  const { data, error } = await sb.rpc("zad_travel_medicine_candidates", { p_limit: 200 });
+  if (error) throw new Error(error.message);
+  let sent = 0;
+  for (const t of (data ?? []) as Traveller[]) {
+    if (isQuietHourIn(localHourIn(t.tz, now), quietWindowOf(t.sleep_bed, t.sleep_wake))) continue;
+    const note = await sb.from("app_notifications").insert({
+      user_id: t.user_id,
+      title: TRAVEL_MEDICINE_TITLE,
+      message: TRAVEL_MEDICINE_MESSAGE,
+      bot_push: true,
+      dedupe_key: `travel_medicine:${t.trip}`,
+    });
+    if (!note.error) sent++;
+    else if (note.error.code !== "23505") console.error("[pharmacy-shortage] travel note:", note.error.message);
+  }
+  return sent;
 }
 
 Deno.serve(async (req) => {
@@ -132,6 +173,12 @@ Deno.serve(async (req) => {
   } catch (e) {
     stats.task_scan_failed = 1;
     console.error("[pharmacy-shortage] medicine tasks:", (e as Error).message);
+  }
+  try {
+    stats.travel = await remindTravellers(sb, now);
+  } catch (e) {
+    stats.travel_failed = 1;
+    console.error("[pharmacy-shortage] travel:", (e as Error).message);
   }
   console.log("[pharmacy-shortage]", JSON.stringify(stats));
   return json({ ok: true, ...stats });

@@ -49,7 +49,10 @@ async function callerCountry(req: Request, userId: unknown): Promise<string | nu
     return null;
   }
 }
-import { googleNearbyAny, googlePlacesKeys } from "./googlePlaces.ts";
+import { googleNearbyAny, googlePharmacyHours, googlePlacesKeys } from "./googlePlaces.ts";
+import {
+  chainBranchesFrom, PHARMACY_CHAINS, pharmacyRadar, pharmacySignal, type RadarDeps, readRadarInput, readSignalInput,
+} from "./pharmacyRadar.ts";
 import { dealRelevance, loadAffinity, rankByRelevance } from "../_shared/dealRelevance.ts";
 import { acceptOffer, acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { cseCaps, type SearchPurpose, takeCse } from "./cseBudget.ts";
@@ -441,6 +444,64 @@ const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const supabase = createClient(supabaseUrl, supabaseKey);
+
+/** أطراف رادار الصيدليات الحقيقية (pharmacyRadar.ts). */
+function radarDeps(): RadarDeps {
+  return {
+    fetch,
+    cacheGet: getCachedAiResponse,
+    cacheSet: setCachedAiResponse,
+    rpc: async (fn, args) => {
+      const { data, error } = await supabase.rpc(fn, args);
+      if (error) console.error(`[pharmacy-radar] ${fn}:`, error.message);
+      return { data, error };
+    },
+    googleHours: (lat, lon, radius) => googlePharmacyHours(fetch, GOOGLE_PLACES_KEYS, { lat, lon, radius }),
+    reverseCity: async (lat, lon) => {
+      if (!LOCATIONIQ_API_KEY) return "";
+      try {
+        const resp = await fetch(reverseCityUrl(LOCATIONIQ_API_KEY, lat, lon), { signal: AbortSignal.timeout(8000) });
+        if (!resp.ok) return "";
+        const raw = await resp.json();
+        return readReverseCity(raw, String(raw?.address?.country_code ?? "")).city;
+      } catch {
+        return "";
+      }
+    },
+    fallbackList: async (lat, lon, radius) => {
+      if (!LOCATIONIQ_API_KEY) return [];
+      try {
+        const resp = await fetch(
+          `https://us1.locationiq.com/v1/nearby?key=${LOCATIONIQ_API_KEY}&lat=${lat}&lon=${lon}&tag=pharmacy&radius=${radius}&format=json`,
+          { signal: AbortSignal.timeout(8000) },
+        );
+        const raw = resp.ok ? await resp.json() : [];
+        return (Array.isArray(raw) ? raw : [])
+          .filter((p) => typeof p?.name === "string" && p.name)
+          .map((p) => ({ name: p.name as string, lat: Number(p.lat), lon: Number(p.lon), phone: null, week: null }));
+      } catch {
+        return [];
+      }
+    },
+    search: (query) => webSearchSnippets(query),
+    chains: PHARMACY_CHAINS,
+    renderChainPage: async (chain) => {
+      const page = new URL(chain.page);
+      const robots = await fetch(new URL("/robots.txt", page), {
+        headers: { "User-Agent": OFFICIAL_FLYER_UA }, signal: AbortSignal.timeout(10_000),
+      }).catch(() => null);
+      if (!robots) return null;
+      const text = robots.ok ? await robots.text() : (await robots.body?.cancel(), "");
+      if ((!robots.ok && robots.status !== 404) || !robotsAllows(text, page.pathname)) return null;
+      const rendered = await renderPageWithApify(page.toString(), apifyTokens((n) => Deno.env.get(n)));
+      return rendered.ok ? rendered.html : null;
+    },
+    background: (work) => {
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      runtime?.waitUntil?.(work);
+    },
+  };
+}
 
 function corsHeaders() {
   return {
@@ -3152,15 +3213,14 @@ async function handle(req: Request): Promise<Response> {
         const cached = await getCachedAiResponse(cacheKey, POI_CACHE_TTL_MS);
         if (cached) return jsonResponse(cached);
 
-        // جوجل الأول (تغطية المحلات في مصر والخليج أحسن)، وبعده LocationIQ.
-        if (GOOGLE_PLACES_KEYS.length > 0) {
+        // جوجل الأول (تغطية المحلات في مصر والخليج أحسن)، وبعده LocationIQ. رد جوجل مابيتخزنش (شروط Places)،
+        // فله سقف يومي للتطبيق عشان مايعدّيش المجاني.
+        if (GOOGLE_PLACES_KEYS.length > 0 && (await supabase.rpc("zad_places_quota_take", { p_bucket: "nearby", p_limit: 150 })).data === true) {
           const fromGoogle = await googleNearbyAny(fetch, GOOGLE_PLACES_KEYS, {
             lat: latGrid, lon: lonGrid, tag: String(tag), radius: radius_meters || 3000,
           });
           if (fromGoogle && fromGoogle.places.length > 0) {
-            const response = { stores: fromGoogle.places, source: "google" };
-            await setCachedAiResponse(cacheKey, "nearby_pois", response);
-            return jsonResponse(response);
+            return jsonResponse({ stores: fromGoogle.places, source: "google" });
           }
         }
 
@@ -3193,6 +3253,45 @@ async function handle(req: Request): Promise<Response> {
           console.error("[CoreIntel] nearby_pois FAILED:", (e as Error).message);
           return jsonResponse({ stores: [] });
         }
+      }
+
+      // ──────────────────────────────────────────────
+      // PHARMACY_RADAR / PHARMACY_SIGNAL (بند ٥١، pharmacyRadar.ts). صاحب التوكن بس؛ العقل (وصول الصيدلية) بمفتاح الخدمة.
+      // مفيش حاجة من الـpayload بتتسجل في اللوج: اسم الدوا بيانات صحية.
+      // ──────────────────────────────────────────────
+      case "pharmacy_radar":
+      case "pharmacy_signal": {
+        const radarToken = bearerToken(req);
+        let radarUser: string | undefined;
+        if (isServiceRoleToken(radarToken, supabaseKey)) {
+          radarUser = typeof user_id === "string" && user_id ? user_id : undefined;
+        } else if (radarToken) {
+          radarUser = (await supabase.auth.getUser(radarToken)).data.user?.id;
+        }
+        if (!radarUser) return jsonResponse({ ok: false, reason: "unauthorized" }, 401);
+        if (action === "pharmacy_signal") {
+          const signal = readSignalInput(payload);
+          if (!signal) return jsonResponse({ ok: false, reason: "bad_input" }, 400);
+          return jsonResponse(await pharmacySignal(radarDeps(), radarUser, signal));
+        }
+        const input = readRadarInput(payload);
+        if (!input) return jsonResponse({ ok: false, reason: "bad_input" }, 400);
+        return jsonResponse(await pharmacyRadar(radarDeps(), radarUser, input));
+      }
+
+      // قياس صفحة فروع سلسلة قبل ما تتضاف لـPHARMACY_CHAINS. service role بس، مابيكتبش.
+      case "pharmacy_chain_probe": {
+        if (!isServiceRoleToken(bearerToken(req), supabaseKey)) return jsonResponse({ error: "unauthorized" }, 401);
+        const url = String(payload?.url ?? "");
+        if (!url.startsWith("https://")) return jsonResponse({ ok: false, reason: "https_only" }, 400);
+        const chain = { id: "probe", names: [], page: url };
+        const html = await radarDeps().renderChainPage(chain);
+        if (!html) return jsonResponse({ ok: false, reason: "robots_or_render" });
+        const branches = chainBranchesFrom(html, chain);
+        return jsonResponse({
+          ok: true, html_chars: html.length, branches: branches.length,
+          with_hours: branches.filter((b) => b.week).length, sample: branches.slice(0, 3),
+        });
       }
 
       // ──────────────────────────────────────────────

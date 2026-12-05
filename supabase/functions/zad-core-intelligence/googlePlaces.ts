@@ -1,12 +1,15 @@
 // Google Places (New) Nearby Search — أول مصدر لـ nearby_pois (٢٠٢٦-٠٩-٢٨).
+// شروط Places: مابيتخزنش من الرد غير place_id، فالنتايج دي مابتتكتبش في أي كاش.
 //
 // المفاتيح بتتجرّب بالترتيب لحد واحد يرد: يوم ٢٠٢٦-٠٩-٢٩ كان `GOOGLE_MAPS_API_KEY` مرفوض
 // من جوجل ("Requests to this API … SearchNearby are blocked" — مفتاح Maps مقيّد) والمالك ضاف
 // `GOOGLE_PLACES_API_KEY` جنبه؛ مع «أول اسم موجود» المفتاح المرفوض كان هيفضل هو المستخدم.
 // provider_health بيقول أنهي اسم اشتغل. المفتاح على السيرفر بس: الموبايل بيبعت نقطة تقريبية (٣ خانات) والرد
-// بيتخزن لكل خلية، فالجيران بيشاركوا نداء واحد — Nearby Search بيتحاسب بعد حد شهري مجاني.
+// مابيتخزنش (شروط Places)، وNearby Search بيتحاسب بعد حد شهري مجاني فعليه حصة يومية (zad_places_quota_take).
 //
 // null = فشل (مفتاح غلط، API مش مفعّل، شبكة) → nearby_pois بيكمّل على LocationIQ ثم Overpass.
+
+import type { Week } from "./pharmacyRadar.ts";
 
 export const GOOGLE_PLACES_KEY_NAMES = [
   "GOOGLE_PLACES_API_KEY",
@@ -116,6 +119,94 @@ export async function googleNearbyAny(
   for (const k of keys) {
     const places = await googleNearby(fetchImpl, k.key, q);
     if (places !== null) return { places, name: k.name };
+  }
+  return null;
+}
+
+export interface GoogleHoursPlace {
+  place_id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  phone: string | null;
+  openNow: boolean | null;
+  week: Week | null;
+}
+
+/** أيام Google من الحد (0)؛ أيامنا من الاتنين. فترة واحدة من غير قفل = ٢٤ ساعة. */
+export function googleWeek(periods: unknown): Week | null {
+  if (!Array.isArray(periods) || periods.length === 0) return null;
+  type Point = { day?: number; hour?: number; minute?: number };
+  if (periods.length === 1 && !periods[0]?.close) return Array.from({ length: 7 }, () => [[0, 1440]]);
+  const week: Week = Array.from({ length: 7 }, () => []);
+  for (const p of periods as Array<{ open?: Point; close?: Point }>) {
+    if (!p.open || !p.close) return null;
+    const day = ((p.open.day ?? 0) + 6) % 7;
+    const from = (p.open.hour ?? 0) * 60 + (p.open.minute ?? 0);
+    let to = (p.close.hour ?? 0) * 60 + (p.close.minute ?? 0);
+    to += (((p.close.day ?? 0) - (p.open.day ?? 0) + 7) % 7) * 1440;
+    if (to <= from) to += 1440;
+    week[day].push([from, Math.min(to, 2880)]);
+  }
+  return week;
+}
+
+export function parseHoursPlaces(raw: unknown): GoogleHoursPlace[] {
+  const places = (raw as { places?: unknown })?.places;
+  if (!Array.isArray(places)) return [];
+  const out: GoogleHoursPlace[] = [];
+  for (const p of places) {
+    const name = p?.displayName?.text;
+    const lat = p?.location?.latitude, lon = p?.location?.longitude;
+    if (typeof p?.id !== "string" || typeof name !== "string" || typeof lat !== "number" || typeof lon !== "number") continue;
+    const openNow = p?.currentOpeningHours?.openNow;
+    out.push({
+      place_id: p.id,
+      name: name.trim(),
+      lat,
+      lon,
+      phone: typeof p.nationalPhoneNumber === "string" ? p.nationalPhoneNumber.replace(/[^\d+]/g, "") : null,
+      openNow: typeof openNow === "boolean" ? openNow : null,
+      week: googleWeek(p?.regularOpeningHours?.periods),
+    });
+  }
+  return out;
+}
+
+/** صيدليات بمواعيدها وتليفونها (Nearby Search Enterprise، المجاني حوالي ألف في الشهر). أول مفتاح يرد. */
+export async function googlePharmacyHours(
+  fetchImpl: typeof fetch,
+  keys: Array<{ name: string; key: string }>,
+  q: { lat: number; lon: number; radius: number },
+): Promise<GoogleHoursPlace[] | null> {
+  for (const k of keys) {
+    try {
+      const res = await fetchImpl("https://places.googleapis.com/v1/places:searchNearby", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": k.key,
+          "X-Goog-FieldMask": "places.id,places.displayName,places.location,places.nationalPhoneNumber," +
+            "places.currentOpeningHours.openNow,places.regularOpeningHours.periods",
+        },
+        body: JSON.stringify({
+          includedTypes: PLACE_TYPES.pharmacy,
+          maxResultCount: 20,
+          rankPreference: "DISTANCE",
+          languageCode: "ar",
+          locationRestriction: { circle: { center: { latitude: q.lat, longitude: q.lon }, radius: q.radius } },
+        }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) {
+        console.error(`[CoreIntel] google hours HTTP ${res.status}`);
+        await res.body?.cancel();
+        continue;
+      }
+      return parseHoursPlaces(await res.json());
+    } catch (e) {
+      console.error("[CoreIntel] google hours failed:", (e as Error).message);
+    }
   }
   return null;
 }
