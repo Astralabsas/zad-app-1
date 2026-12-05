@@ -35,6 +35,7 @@ import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/onboarding/presentation/discovery.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
@@ -252,6 +253,20 @@ class ProfileScreen extends ConsumerWidget {
                         subtitle: 'سياسة الاستخدام والخصوصية',
                         onTap: () =>
                             unawaited(ZadScreens.showTermsScreen(context)),
+                      ),
+                      ZadWorldMenuRow(
+                        art: ZadIconArt.shield,
+                        color: color,
+                        title: l.discPrivacyTitle,
+                        subtitle: l.discPrivacySubtitle,
+                        onTap: () => unawaited(showPrivacyShield(context)),
+                      ),
+                      ZadWorldMenuRow(
+                        art: ZadIconArt.sprout,
+                        color: color,
+                        title: l.discTourTitle,
+                        subtitle: l.discTourSubtitle,
+                        onTap: () => unawaited(showQuickTour(context)),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.download,

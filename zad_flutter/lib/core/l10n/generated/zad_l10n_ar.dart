@@ -10926,6 +10926,102 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get discPrivacyTitle => 'أمان وخصوصية بيتك';
+
+  @override
+  String get discPrivacySubtitle => 'بيتك أمانة: إزاي بياناتك محمية';
+
+  @override
+  String get discPrivacyIsolated => 'بياناتك معزولة عن أي بيت تاني.';
+
+  @override
+  String get discPrivacyTransit => 'مشفّرة وهي في الطريق بين موبايلك والسيرفر.';
+
+  @override
+  String get discPrivacySharing => 'أي مشاركة مقفولة لحد ما إنت تفتحها.';
+
+  @override
+  String get discPrivacyNoSale => 'مابنبيعش بياناتك لحد.';
+
+  @override
+  String get discPrivacyControl => 'تنزّلها أو تمسحها وقت ما تحب.';
+
+  @override
+  String get discPrivacyWhere => 'التنزيل ومسح الحساب موجودين في «حسابي».';
+
+  @override
+  String get discPrivacyFull => 'سياسة الخصوصية كاملة';
+
+  @override
+  String get discTry => 'جرّب';
+
+  @override
+  String get discTourTitle => 'جولة سريعة في زاد';
+
+  @override
+  String get discTourSubtitle => 'أهم ٤ حاجات في دقيقة';
+
+  @override
+  String get discTourChat => 'ابعت أي حاجة';
+
+  @override
+  String get discTourChatBody =>
+      'صورة فاتورة، رسالة بنك، فويس أو سؤال، من نفس الخانة.';
+
+  @override
+  String get discTourHome => 'مصاريف ومخزون البيت';
+
+  @override
+  String get discTourHomeBody => 'تعرف عندك إيه، وإيه قرب يخلص، وصرفت كام.';
+
+  @override
+  String get discTourHealth => 'صحة ودوا العيلة';
+
+  @override
+  String get discTourHealthBody => 'مواعيد الجرعات وتنبيه قبل ما الدوا يخلص.';
+
+  @override
+  String get discTourOffers => 'عروض وتوفير';
+
+  @override
+  String get discTourOffersBody => 'عروض على اللي بيتك محتاجه.';
+
+  @override
+  String get discWhatCanI => 'أقدر أعمل إيه؟';
+
+  @override
+  String get discSendAnything =>
+      'ابعت أي حاجة هنا (صورة، فويس، رسالة بنك، أو سؤال) وأنا أرتبها في مكانها.';
+
+  @override
+  String get discWelcomeSafety =>
+      '🔒 بياناتك معزولة عن أي بيت تاني، وأي مشاركة مقفولة لحد ما تفتحها.';
+
+  @override
+  String get discButtonExpense => 'جرّب تسجّل مصروف';
+
+  @override
+  String get discButtonTour => 'جولة سريعة';
+
+  @override
+  String get discExampleExpense => 'صرفت ٥٠ على المواصلات';
+
+  @override
+  String get discExampleShopping => 'ضيف لبن وعيش لقايمة التسوق';
+
+  @override
+  String get discExampleMedicine => 'فكّرني بدوا الضغط كل يوم ٩ الصبح';
+
+  @override
+  String get discExampleMeal => 'أطبخ إيه من اللي عندي؟';
+
+  @override
+  String get discExampleAppointment => 'عندي ميعاد دكتور الخميس ٦ المغرب';
+
+  @override
+  String get discExampleMonth => 'صرفت كام الشهر ده؟';
+
+  @override
   String get heldReasonLowValue => 'ماكنتش متأكد إنها تستاهل أقاطعك';
 
   @override
@@ -17309,6 +17405,102 @@ class ZadL10nArSa extends ZadL10nAr {
   String cashLeftRecorded(String amount) {
     return 'انحفظ، باقي معك $amount كاش';
   }
+
+  @override
+  String get discPrivacyTitle => 'أمان وخصوصية بيتك';
+
+  @override
+  String get discPrivacySubtitle => 'بيتك أمانة: كيف بياناتك محمية';
+
+  @override
+  String get discPrivacyIsolated => 'بياناتك معزولة عن أي بيت ثاني.';
+
+  @override
+  String get discPrivacyTransit => 'مشفّرة وهي في الطريق بين جوالك والخادم.';
+
+  @override
+  String get discPrivacySharing => 'أي مشاركة مقفلة لين تفتحها أنت.';
+
+  @override
+  String get discPrivacyNoSale => 'ما نبيع بياناتك لأحد.';
+
+  @override
+  String get discPrivacyControl => 'تنزّلها أو تمسحها متى ما تبي.';
+
+  @override
+  String get discPrivacyWhere => 'التنزيل ومسح الحساب موجودين في «حسابي».';
+
+  @override
+  String get discPrivacyFull => 'سياسة الخصوصية كاملة';
+
+  @override
+  String get discTry => 'جرّب';
+
+  @override
+  String get discTourTitle => 'جولة سريعة في زاد';
+
+  @override
+  String get discTourSubtitle => 'أهم ٤ أشياء في دقيقة';
+
+  @override
+  String get discTourChat => 'أرسل أي شي';
+
+  @override
+  String get discTourChatBody =>
+      'صورة فاتورة، رسالة بنك، مقطع صوتي أو سؤال، من نفس الخانة.';
+
+  @override
+  String get discTourHome => 'مصاريف ومخزون البيت';
+
+  @override
+  String get discTourHomeBody => 'تعرف وش عندك، ووش قرب يخلص، وكم صرفت.';
+
+  @override
+  String get discTourHealth => 'صحة وأدوية العائلة';
+
+  @override
+  String get discTourHealthBody => 'مواعيد الجرعات وتنبيه قبل ما يخلص الدوا.';
+
+  @override
+  String get discTourOffers => 'عروض وتوفير';
+
+  @override
+  String get discTourOffersBody => 'عروض على اللي يحتاجه بيتك.';
+
+  @override
+  String get discWhatCanI => 'وش أقدر أسوي؟';
+
+  @override
+  String get discSendAnything =>
+      'أرسل أي شي هنا (صورة، صوت، رسالة بنك، أو سؤال) وأرتبه في مكانه.';
+
+  @override
+  String get discWelcomeSafety =>
+      '🔒 بياناتك معزولة عن أي بيت ثاني، وأي مشاركة مقفلة لين تفتحها.';
+
+  @override
+  String get discButtonExpense => 'جرّب تسجّل مصروف';
+
+  @override
+  String get discButtonTour => 'جولة سريعة';
+
+  @override
+  String get discExampleExpense => 'صرفت ٥٠ على المواصلات';
+
+  @override
+  String get discExampleShopping => 'أضف حليب وخبز لقائمة المقاضي';
+
+  @override
+  String get discExampleMedicine => 'ذكّرني بدواء الضغط كل يوم ٩ الصبح';
+
+  @override
+  String get discExampleMeal => 'وش أطبخ من اللي عندي؟';
+
+  @override
+  String get discExampleAppointment => 'عندي موعد دكتور الخميس ٦ المغرب';
+
+  @override
+  String get discExampleMonth => 'كم صرفت هالشهر؟';
 
   @override
   String get heldReasonLowValue => 'ما كنت متأكد إنها تستاهل أقاطعك';
