@@ -1777,6 +1777,7 @@
   "homeDealsCheaperBy": "أرخص من آخر مرة بـ{amount}",
   "homeDealsPaid": "دفعت {price} في {name}",
   "brainCardAnalysisBody": "مصاريفك وين تروح ووش اللي تغيّر، بالأرقام",
+  "periodReportRange": "من {from} إلى {to}",
   "presenceTitle": "مين في البيت",
   "presenceShare": "شارك حالتي مع العايلة",
   "presenceShareNote": "في البيت أو برا بس. موقعك ما ينرسل لأحد.",
