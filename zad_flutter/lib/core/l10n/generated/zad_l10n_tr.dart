@@ -11050,6 +11050,106 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
+  String get discPrivacyTitle => 'Evinizin güvenliği ve gizliliği';
+
+  @override
+  String get discPrivacySubtitle =>
+      'Eviniz bize emanet: verileriniz nasıl korunuyor';
+
+  @override
+  String get discPrivacyIsolated =>
+      'Verileriniz diğer tüm evlerden ayrı tutulur.';
+
+  @override
+  String get discPrivacyTransit =>
+      'Telefonunuz ile sunucumuz arasında şifrelenir.';
+
+  @override
+  String get discPrivacySharing =>
+      'İsteğe bağlı paylaşım, siz açana kadar kapalıdır.';
+
+  @override
+  String get discPrivacyNoSale => 'Verilerinizi satmayız.';
+
+  @override
+  String get discPrivacyControl => 'İstediğiniz zaman indirin veya silin.';
+
+  @override
+  String get discPrivacyWhere => 'İndirme ve hesap silme hesap ekranınızdadır.';
+
+  @override
+  String get discPrivacyFull => 'Gizlilik politikasının tamamı';
+
+  @override
+  String get discTry => 'Dene';
+
+  @override
+  String get discTourTitle => 'Zad’da hızlı tur';
+
+  @override
+  String get discTourSubtitle => 'Bir dakikada dört temel özellik';
+
+  @override
+  String get discTourChat => 'Her şeyi gönderin';
+
+  @override
+  String get discTourChatBody =>
+      'Fiş fotoğrafı, banka mesajı, sesli not veya soru, tek kutuda.';
+
+  @override
+  String get discTourHome => 'Harcamalar ve kiler';
+
+  @override
+  String get discTourHomeBody => 'Evde ne var, ne bitiyor, ne harcadınız.';
+
+  @override
+  String get discTourHealth => 'Aile sağlığı ve ilaçlar';
+
+  @override
+  String get discTourHealthBody => 'Doz saatleri ve ilaç bitmeden uyarı.';
+
+  @override
+  String get discTourOffers => 'Fırsatlar ve tasarruf';
+
+  @override
+  String get discTourOffersBody => 'Evinizin ihtiyaçlarında fırsatlar.';
+
+  @override
+  String get discWhatCanI => 'Neler yapabilirim?';
+
+  @override
+  String get discSendAnything =>
+      'Buraya her şeyi gönderin (fotoğraf, ses, banka mesajı veya soru), yerine koyayım.';
+
+  @override
+  String get discWelcomeSafety =>
+      '🔒 Verileriniz diğer evlerden ayrıdır; paylaşım siz açana kadar kapalıdır.';
+
+  @override
+  String get discButtonExpense => 'Bir harcama kaydedin';
+
+  @override
+  String get discButtonTour => 'Hızlı tur';
+
+  @override
+  String get discExampleExpense => 'Ulaşıma 50 harcadım';
+
+  @override
+  String get discExampleShopping => 'Alışveriş listesine süt ve ekmek ekle';
+
+  @override
+  String get discExampleMedicine => 'İlacımı her gün 9’da hatırlat';
+
+  @override
+  String get discExampleMeal => 'Evdekilerle ne pişirebilirim?';
+
+  @override
+  String get discExampleAppointment => 'Perşembe 18:00’de doktor randevum var';
+
+  @override
+  String get discExampleMonth => 'Bu ay ne kadar harcadım?';
+
+  @override
   String get heldReasonLowValue =>
       'seni rahatsız etmeye değeceğinden emin değildim';
 
