@@ -11898,6 +11898,234 @@ class ZadL10nAr extends ZadL10n {
   String get rxNotSaved => 'ماقدرتش أسجلها دلوقتي.';
 
   @override
+  String get psTitle => 'حاجتي أنا';
+
+  @override
+  String get psMenuSubtitle => 'ملاحظات وحاجات ومصاريف ليك إنت بس، متشفرة';
+
+  @override
+  String get psOnlyYou => 'اللي هنا ليك إنت بس، حتى إحنا مانقدرش نشوفه';
+
+  @override
+  String get psIntro =>
+      'ملاحظات خاصة، حاجاتك، مصاريفك، ومتابعة الدورة. كله بيتشفر على موبايلك قبل ما يتحفظ.';
+
+  @override
+  String get psNotInBudget => 'المصاريف اللي هنا مابتدخلش ميزانية البيت.';
+
+  @override
+  String get psStart => 'فعّل المساحة';
+
+  @override
+  String get psRecoveryTitle => 'مفتاح الاسترجاع';
+
+  @override
+  String get psRecoveryExplain =>
+      'ده المفتاح الوحيد اللي يرجّع بياناتك على موبايل جديد. انسخه واحفظه في مكان أمان برّه الموبايل.';
+
+  @override
+  String get psRecoveryWarning =>
+      'لو ضاع المفتاح ومعاه الموبايل، البيانات دي راحت للأبد. إحنا مانقدرش نرجّعها.';
+
+  @override
+  String get psCopy => 'انسخ المفتاح';
+
+  @override
+  String get psCopied => 'اتنسخ';
+
+  @override
+  String get psSavedConfirm => 'حفظت المفتاح في مكان أمان';
+
+  @override
+  String get psPin => 'رقم سري (٤ إلى ٨ أرقام)';
+
+  @override
+  String get psPinAgain => 'الرقم السري تاني';
+
+  @override
+  String get psActivate => 'تفعيل';
+
+  @override
+  String get psRestoreExplain =>
+      'المساحة دي متفعلة على حسابك. اكتب مفتاح الاسترجاع وحط رقم سري للموبايل ده.';
+
+  @override
+  String get psRestore => 'استرجاع';
+
+  @override
+  String get psMistyped => 'المفتاح ناقص أو فيه حرف غلط';
+
+  @override
+  String get psWrongKey => 'ده مش مفتاح المساحة دي';
+
+  @override
+  String get psFailed => 'ماقدرناش نوصل. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get psRetry => 'جرّب تاني';
+
+  @override
+  String get psUnlock => 'افتح';
+
+  @override
+  String get psWrongPin => 'الرقم غلط';
+
+  @override
+  String psPinWait(int seconds) {
+    return 'استنى $seconds ثانية وجرّب تاني';
+  }
+
+  @override
+  String get psForgotPin => 'نسيت الرقم السري';
+
+  @override
+  String get psStartOver => 'مفتاحي ضاع: امسح المساحة وابدأ من جديد';
+
+  @override
+  String get psDeleteSpace => 'امسح المساحة كلها';
+
+  @override
+  String get psDeleteSpaceConfirm =>
+      'كل اللي في المساحة هيتمسح نهائياً من السيرفر ومن الموبايل ده. تكمّل؟';
+
+  @override
+  String get psShowKey => 'اعرض مفتاح الاسترجاع';
+
+  @override
+  String get psLock => 'اقفل';
+
+  @override
+  String get psTabNotes => 'ملاحظات';
+
+  @override
+  String get psTabItems => 'حاجاتي';
+
+  @override
+  String get psTabExpenses => 'مصاريفي';
+
+  @override
+  String get psTabCycle => 'الدورة';
+
+  @override
+  String get psEmptyNotes => 'مفيش ملاحظات';
+
+  @override
+  String get psEmptyItems => 'مفيش حاجات متسجلة';
+
+  @override
+  String get psEmptyExpenses => 'مفيش مصاريف متسجلة';
+
+  @override
+  String get psEmptyCycle => 'مفيش دورات متسجلة';
+
+  @override
+  String get psEmptyHint => 'دوس + للإضافة';
+
+  @override
+  String get psAdd => 'إضافة';
+
+  @override
+  String get psSave => 'حفظ';
+
+  @override
+  String get psCancel => 'إلغاء';
+
+  @override
+  String get psDelete => 'مسح';
+
+  @override
+  String get psDeleteConfirm => 'تمسح السطر ده؟';
+
+  @override
+  String get psNote => 'ملاحظة';
+
+  @override
+  String get psItemName => 'اسم الحاجة';
+
+  @override
+  String get psAmount => 'المبلغ';
+
+  @override
+  String get psExpenseWhat => 'في إيه';
+
+  @override
+  String psTotal(String total) {
+    return 'المجموع الشهر ده: $total';
+  }
+
+  @override
+  String psPeriodStart(String day) {
+    return 'البداية: $day';
+  }
+
+  @override
+  String psPeriodEnd(String day) {
+    return 'النهاية: $day';
+  }
+
+  @override
+  String get psPeriodEndOpen => 'النهاية: لسه';
+
+  @override
+  String get psSevere => 'الأعراض شديدة';
+
+  @override
+  String get psSymCramps => 'مغص';
+
+  @override
+  String get psSymHeadache => 'صداع';
+
+  @override
+  String get psSymBack => 'ألم ضهر';
+
+  @override
+  String get psSymFatigue => 'تعب';
+
+  @override
+  String get psSymMood => 'تغير المزاج';
+
+  @override
+  String get psSymBloating => 'انتفاخ';
+
+  @override
+  String get psSymNausea => 'غثيان';
+
+  @override
+  String get psSymDizzy => 'دوخة';
+
+  @override
+  String get psSymHeavy => 'نزيف غزير';
+
+  @override
+  String psEstimate(String day) {
+    return 'الجاية (تقديري): حوالي $day';
+  }
+
+  @override
+  String psEstimateRange(String from, String to) {
+    return 'المدى المتوقع: من $from إلى $to';
+  }
+
+  @override
+  String get psEstimateNeeds => 'سجلي بدايتين على الأقل عشان يظهر تقدير';
+
+  @override
+  String get psEstimateNote =>
+      'ده تقدير بس: مش وسيلة منع حمل ولا تخطيط خصوبة ولا تشخيص.';
+
+  @override
+  String get psSeeDoctor => 'يستحسن تسألي دكتورة';
+
+  @override
+  String get psSupply => 'فكّرني بالمستلزمات قبل الميعاد';
+
+  @override
+  String get psSupplyHint => 'تذكير على الموبايل من غير أي تفاصيل على الشاشة';
+
+  @override
+  String get psReminderText => 'تذكير من زاد';
+
+  @override
   String get periodReportTitle => 'تقرير عن مدة';
 
   @override
@@ -17717,4 +17945,115 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get rxNotSaved => 'ما قدرت أسجلها الحين.';
+
+  @override
+  String get psMenuSubtitle => 'ملاحظات وأغراض ومصاريف لك أنت بس، مشفّرة';
+
+  @override
+  String get psOnlyYou => 'اللي هنا لك أنت بس، حتى إحنا ما نقدر نشوفه';
+
+  @override
+  String get psIntro =>
+      'ملاحظات خاصة وأغراضك ومصاريفك ومتابعة الدورة. كله يتشفّر على جوالك قبل ما ينحفظ.';
+
+  @override
+  String get psNotInBudget => 'المصاريف اللي هنا ما تدخل ميزانية البيت.';
+
+  @override
+  String get psRecoveryExplain =>
+      'هذا المفتاح الوحيد اللي يرجّع بياناتك على جوال جديد. انسخه واحفظه في مكان آمن برّا الجوال.';
+
+  @override
+  String get psRecoveryWarning =>
+      'لو ضاع المفتاح ومعه الجوال، راحت هذي البيانات للأبد. ما نقدر نرجّعها.';
+
+  @override
+  String get psCopied => 'انتسخ';
+
+  @override
+  String get psPinAgain => 'الرقم السري مرة ثانية';
+
+  @override
+  String get psRestoreExplain =>
+      'هذي المساحة مفعّلة على حسابك. اكتب مفتاح الاسترجاع وحط رقم سري لهذا الجوال.';
+
+  @override
+  String get psWrongKey => 'هذا مو مفتاح هذي المساحة';
+
+  @override
+  String get psFailed => 'ما قدرنا نوصل. تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get psRetry => 'جرّب مرة ثانية';
+
+  @override
+  String psPinWait(int seconds) {
+    return 'انتظر $seconds ثانية وجرّب مرة ثانية';
+  }
+
+  @override
+  String get psStartOver => 'ضاع مفتاحي: امسح المساحة وابدأ من جديد';
+
+  @override
+  String get psDeleteSpaceConfirm =>
+      'كل اللي في المساحة بينمسح نهائياً من السيرفر ومن هذا الجوال. تكمّل؟';
+
+  @override
+  String get psTabItems => 'أغراضي';
+
+  @override
+  String get psEmptyNotes => 'ما فيه ملاحظات';
+
+  @override
+  String get psEmptyItems => 'ما فيه أغراض مسجلة';
+
+  @override
+  String get psEmptyExpenses => 'ما فيه مصاريف مسجلة';
+
+  @override
+  String get psEmptyCycle => 'ما فيه دورات مسجلة';
+
+  @override
+  String get psEmptyHint => 'اضغط + للإضافة';
+
+  @override
+  String get psDeleteConfirm => 'تمسح هذا السطر؟';
+
+  @override
+  String get psItemName => 'اسم الغرض';
+
+  @override
+  String get psExpenseWhat => 'في ويش';
+
+  @override
+  String psTotal(String total) {
+    return 'مجموع هذا الشهر: $total';
+  }
+
+  @override
+  String get psPeriodEndOpen => 'النهاية: للحين';
+
+  @override
+  String get psSymBack => 'ألم ظهر';
+
+  @override
+  String psEstimate(String day) {
+    return 'الجاية (تقديري): تقريباً $day';
+  }
+
+  @override
+  String get psEstimateNeeds => 'سجلي بدايتين على الأقل عشان يطلع تقدير';
+
+  @override
+  String get psEstimateNote =>
+      'هذا تقدير بس: مو وسيلة منع حمل ولا تخطيط خصوبة ولا تشخيص.';
+
+  @override
+  String get psSeeDoctor => 'يستحسن تسألين دكتورة';
+
+  @override
+  String get psSupply => 'ذكّرني بالمستلزمات قبل الموعد';
+
+  @override
+  String get psSupplyHint => 'تذكير على الجوال بدون أي تفاصيل على الشاشة';
 }

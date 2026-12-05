@@ -12037,6 +12037,236 @@ class ZadL10nTr extends ZadL10n {
   String get rxNotSaved => 'Şu an kaydedilemedi.';
 
   @override
+  String get psTitle => 'Bana özel';
+
+  @override
+  String get psMenuSubtitle =>
+      'Sana ait notlar, eşyalar ve harcamalar, şifreli';
+
+  @override
+  String get psOnlyYou => 'Buradakiler yalnızca sana ait. Biz bile göremeyiz';
+
+  @override
+  String get psIntro =>
+      'Özel notlar, eşyaların, harcamaların ve döngü takibi. Hepsi kaydedilmeden önce telefonunda şifrelenir.';
+
+  @override
+  String get psNotInBudget =>
+      'Buraya yazılan harcamalar ev bütçesine eklenmez.';
+
+  @override
+  String get psStart => 'Alanı aç';
+
+  @override
+  String get psRecoveryTitle => 'Kurtarma anahtarı';
+
+  @override
+  String get psRecoveryExplain =>
+      'Verilerini yeni telefonda geri getiren tek anahtar budur. Kopyala ve bu telefonun dışında güvenli bir yerde sakla.';
+
+  @override
+  String get psRecoveryWarning =>
+      'Hem bu anahtarı hem telefonunu kaybedersen veriler kalıcı olarak gider. Biz kurtaramayız.';
+
+  @override
+  String get psCopy => 'Anahtarı kopyala';
+
+  @override
+  String get psCopied => 'Kopyalandı';
+
+  @override
+  String get psSavedConfirm => 'Anahtarı güvenli bir yere kaydettim';
+
+  @override
+  String get psPin => 'PIN (4-8 rakam)';
+
+  @override
+  String get psPinAgain => 'PIN tekrar';
+
+  @override
+  String get psActivate => 'Etkinleştir';
+
+  @override
+  String get psRestoreExplain =>
+      'Bu alan hesabında zaten açık. Kurtarma anahtarını gir ve bu telefon için bir PIN seç.';
+
+  @override
+  String get psRestore => 'Geri yükle';
+
+  @override
+  String get psMistyped => 'Anahtar eksik veya yanlış yazılmış';
+
+  @override
+  String get psWrongKey => 'Bu, bu alanın anahtarı değil';
+
+  @override
+  String get psFailed => 'Bağlanılamadı. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get psRetry => 'Tekrar dene';
+
+  @override
+  String get psUnlock => 'Aç';
+
+  @override
+  String get psWrongPin => 'PIN yanlış';
+
+  @override
+  String psPinWait(int seconds) {
+    return '$seconds saniye bekleyip tekrar dene';
+  }
+
+  @override
+  String get psForgotPin => 'PIN kodumu unuttum';
+
+  @override
+  String get psStartOver => 'Anahtarım kayboldu: alanı sil ve baştan başla';
+
+  @override
+  String get psDeleteSpace => 'Tüm alanı sil';
+
+  @override
+  String get psDeleteSpaceConfirm =>
+      'Alandaki her şey sunucudan ve bu telefondan kalıcı olarak silinecek. Devam edilsin mi?';
+
+  @override
+  String get psShowKey => 'Kurtarma anahtarını göster';
+
+  @override
+  String get psLock => 'Kilitle';
+
+  @override
+  String get psTabNotes => 'Notlar';
+
+  @override
+  String get psTabItems => 'Eşyalarım';
+
+  @override
+  String get psTabExpenses => 'Harcamalarım';
+
+  @override
+  String get psTabCycle => 'Döngü';
+
+  @override
+  String get psEmptyNotes => 'Henüz not yok';
+
+  @override
+  String get psEmptyItems => 'Henüz eşya yok';
+
+  @override
+  String get psEmptyExpenses => 'Henüz harcama yok';
+
+  @override
+  String get psEmptyCycle => 'Henüz kayıt yok';
+
+  @override
+  String get psEmptyHint => 'Eklemek için + tuşuna bas';
+
+  @override
+  String get psAdd => 'Ekle';
+
+  @override
+  String get psSave => 'Kaydet';
+
+  @override
+  String get psCancel => 'Vazgeç';
+
+  @override
+  String get psDelete => 'Sil';
+
+  @override
+  String get psDeleteConfirm => 'Bu kayıt silinsin mi?';
+
+  @override
+  String get psNote => 'Not';
+
+  @override
+  String get psItemName => 'Ne olduğu';
+
+  @override
+  String get psAmount => 'Tutar';
+
+  @override
+  String get psExpenseWhat => 'Ne için';
+
+  @override
+  String psTotal(String total) {
+    return 'Bu ay: $total';
+  }
+
+  @override
+  String psPeriodStart(String day) {
+    return 'Başlangıç: $day';
+  }
+
+  @override
+  String psPeriodEnd(String day) {
+    return 'Bitiş: $day';
+  }
+
+  @override
+  String get psPeriodEndOpen => 'Bitiş: henüz değil';
+
+  @override
+  String get psSevere => 'Belirtiler şiddetli';
+
+  @override
+  String get psSymCramps => 'Kramp';
+
+  @override
+  String get psSymHeadache => 'Baş ağrısı';
+
+  @override
+  String get psSymBack => 'Bel ağrısı';
+
+  @override
+  String get psSymFatigue => 'Yorgunluk';
+
+  @override
+  String get psSymMood => 'Ruh hali değişimi';
+
+  @override
+  String get psSymBloating => 'Şişkinlik';
+
+  @override
+  String get psSymNausea => 'Bulantı';
+
+  @override
+  String get psSymDizzy => 'Baş dönmesi';
+
+  @override
+  String get psSymHeavy => 'Yoğun kanama';
+
+  @override
+  String psEstimate(String day) {
+    return 'Sonraki (tahmini): $day civarı';
+  }
+
+  @override
+  String psEstimateRange(String from, String to) {
+    return 'Olası aralık: $from - $to';
+  }
+
+  @override
+  String get psEstimateNeeds => 'Tahmin için en az iki başlangıç kaydet';
+
+  @override
+  String get psEstimateNote =>
+      'Bu yalnızca bir tahmindir: doğum kontrolü, doğurganlık planlaması veya teşhis değildir.';
+
+  @override
+  String get psSeeDoctor => 'Bir doktora danışman iyi olur';
+
+  @override
+  String get psSupply => 'Öncesinde malzemeleri hatırlat';
+
+  @override
+  String get psSupplyHint => 'Bu telefonda ayrıntı göstermeyen bir hatırlatma';
+
+  @override
+  String get psReminderText => 'Zad\'dan bir hatırlatma';
+
+  @override
   String get periodReportTitle => 'Dönem raporu';
 
   @override
