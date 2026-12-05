@@ -61,13 +61,19 @@ export function pickAuthor(url: string, store: string | null): string | null {
   return /tiktok\.com\/(@[\w.]+)\//.exec(url)?.[1] ?? (store?.trim() || null);
 }
 
-// «تحب أدوّرلك؟» — مرة واحدة في المحادثة، وبعد «لأ» تسكت (بند ٥٢، قرار ٧٫٥).
-const SEARCH_OFFER = /(تحب|تحبي|تبي|تبغي|تبغى|عايزني|عاوزني|تريدني)[^.!؟?\n]{0,20}(أ|ا)دو[ّ]?ر[^.!؟?\n]{0,40}[؟?]/u;
-const SEARCH_OFFER_ALL = new RegExp(SEARCH_OFFER.source, "gu");
+// «تحب أدوّرلك؟» (بند ٥٢) و«تحب أرشحلك خروجة؟» (بند ٢١): كل واحدة مرة في المحادثة، وبعد «لأ» تسكت (قرار ٧٫٥).
+const ASK = "(تحب|تحبي|تبي|تبغي|تبغى|عايزني|عاوزني|تريدني)[^.!؟?\\n]{0,20}";
+const OFFERS = [
+  new RegExp(`${ASK}(أ|ا)دو[ّ]?ر[^.!؟?\\n]{0,40}[؟?]`, "u"),
+  new RegExp(`${ASK}(أ|ا)(رشح|قترح)[^.!؟?\\n]{0,20}(خروج|فسح|مطعم|سينما|سفر|رحل)[^.!؟?\\n]{0,30}[؟?]`, "u"),
+];
 
-/** يشيل عرض البحث من الرد لو اتعرض قبل كده في المحادثة. نقي. */
+/** يشيل العرض من الرد لو اتعرض قبل كده في المحادثة. نقي. */
 export function dropRepeatSearchOffer(reply: string, earlierReplies: string): string {
-  if (!SEARCH_OFFER.test(earlierReplies)) return reply;
-  const out = reply.replace(SEARCH_OFFER_ALL, "").replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
-  return out || reply;
+  let out = reply;
+  for (const offer of OFFERS) {
+    if (offer.test(earlierReplies)) out = out.replace(new RegExp(offer.source, "gu"), "");
+  }
+  if (out === reply) return reply;
+  return out.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim() || reply;
 }
