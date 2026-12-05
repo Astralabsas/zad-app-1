@@ -1204,7 +1204,7 @@ export function attentionDecisions(
 }
 
 /** بيرد حوالين الساعة دي؟ داتا قليلة = آه (نفس حدود responsiveHourDecision). */
-function repliesAround(hours: readonly number[] | null | undefined, hour: number): boolean {
+export function repliesAround(hours: readonly number[] | null | undefined, hour: number): boolean {
   if (!hours || hours.length !== 24) return true;
   if (hours.reduce((a, b) => a + (Number.isFinite(b) ? b : 0), 0) < RESPONSIVE_MIN_EVENTS) return true;
   const at = (h: number) => hours[((h % 24) + 24) % 24] || 0;
