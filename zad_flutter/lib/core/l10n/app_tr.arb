@@ -3379,6 +3379,8 @@
   "psSupply": "Öncesinde malzemeleri hatırlat",
   "psSupplyHint": "Bu telefonda ayrıntı göstermeyen bir hatırlatma",
   "psReminderText": "Zad'dan bir hatırlatma",
+  "homeDealsCheaperBy": "Son ödediğinden {amount} ucuz",
+  "homeDealsPaid": "{name} için {price} ödedin",
   "periodReportTitle": "Dönem raporu",
   "periodReportBody": "Bir hafta, ay veya üç ay; ev veya tek kişi",
   "periodReportWeek": "Hafta",

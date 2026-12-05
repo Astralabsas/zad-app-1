@@ -13,6 +13,11 @@ import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
 import { itemKey } from "./shared.ts";
 import { customerCity, dealCountry, dealsForCity, runningOutNames } from "./tasteDeals.ts";
+import type { CatalogRow } from "../_shared/amazonNeeds.ts";
+import type { Env } from "../_shared/commissionLinks.ts";
+import { pickAuthor, shopOptions, type ShopOption, type WebPriceRow, webPriceLine } from "./chatShop.ts";
+import { loadPaidRows, paidBefore, type PaidRow } from "./ownPurchasePrice.ts";
+import { WEB_PRICE_TTL_DAYS, webPriceKey } from "./webPrice.ts";
 
 export const CHAT_DEALS_MAX = 8;
 export const CHAT_CODES_MAX = 4;
@@ -259,6 +264,9 @@ export function describeChatDeals(
     shein?: SheinOfferRow[];
     sheinPicks?: SheinPickRow[];
     own?: OwnOfferRow[];
+    shop?: ShopOption[];
+    web?: WebPriceRow | null;
+    paid?: PaidRow[];
   },
   store: string,
   item: string,
@@ -268,7 +276,9 @@ export function describeChatDeals(
   const shein = found.shein ?? [];
   const sheinPicks = found.sheinPicks ?? [];
   const own = found.own ?? [];
-  if (!found.deals.length && !found.codes.length && !picks.length && !shein.length && !sheinPicks.length && !own.length) {
+  const shop = found.shop ?? [];
+  const webLine = webPriceLine(found.web ?? null);
+  if (!shop.length && !webLine && !found.deals.length && !found.codes.length && !picks.length && !shein.length && !sheinPicks.length && !own.length) {
     return `مفيش عروض متخزنة شغالة ${what} دلوقتي. قول كده للعميل بوضوح، واعرض تدوّر على النت (web_search) لو عايز.`;
   }
   const lines = found.deals.map((d) => {
@@ -276,7 +286,11 @@ export function describeChatDeals(
     const before = s !== null ? ` بدل ${Number(d.price_before)} (خصم ${s}٪)` : "";
     const until = d.valid_until ? ` لحد ${String(d.valid_until).slice(0, 10)}` : "";
     const link = https(d.source_url);
-    return `- ${d.item_name} — ${d.store}: ${Number(d.price)} ${d.currency ?? ""}${before}${until}${link ? ` — ${link}` : ""}`;
+    const mine = paidBefore(found.paid ?? [], d.item_name, Number(d.price), d.currency);
+    const paid = mine
+      ? ` (هو دفع ${mine.price} ${d.currency ?? ""} في «${mine.name}»${mine.at ? ` يوم ${mine.at.slice(0, 10)}` : ""}${mine.cheaper_by ? ` — العرض أرخص بـ${mine.cheaper_by}` : ""})`
+      : "";
+    return `- ${d.item_name} — ${d.store}: ${Number(d.price)} ${d.currency ?? ""}${before}${until}${paid}${link ? ` — ${link}` : ""}`;
   });
   const codeLines = found.codes.map((c) => {
     const off = Number(c.discount_percent) > 0 ? `${Number(c.discount_percent)}٪` : Number(c.discount_amount) > 0 ? `${Number(c.discount_amount)} ${c.currency ?? ""}` : "خصم";
@@ -289,7 +303,8 @@ export function describeChatDeals(
     const where = p.platform === "instagram" ? "إنستجرام" : p.platform === "youtube" ? "يوتيوب" : "تيك توك";
     const off = Number(p.discount_percent) > 0 ? ` (خصم ${Number(p.discount_percent)}٪)` : "";
     const summary = p.summary ? ` — ${p.summary}` : "";
-    return `- ${PICK_KIND_WORD[p.kind] ?? "ترشيح"} على ${where}: ${p.title}${p.store ? ` (${p.store})` : ""}${off}${summary} — ${p.source_url}`;
+    const author = pickAuthor(p.source_url, p.store);
+    return `- ${PICK_KIND_WORD[p.kind] ?? "ترشيح"} على ${where}: ${p.title}${author ? ` (${author})` : ""}${off}${summary} — ${p.source_url}`;
   });
   const ownLines = own.map((o) => {
     const off = Number(o.discount_percent) > 0
@@ -306,14 +321,14 @@ export function describeChatDeals(
     const code = o.coupon_code ? ` — كود خصم للمشتري: ${o.coupon_code}` : "";
     return `- ${o.title} — SHEIN${code} — ${o.affiliate_url.trim()}`;
   });
-  return [
-    ...(ownLines.length
-      ? ["عروض جاتله هو في إشعارات تطبيقاته (بتاعته هو بس — ماتقولش إن حد تاني جاله نفس العرض):", ...ownLines]
-      : []),
-    ...(lines.length ? [`العروض الشغالة ${what} (من صفحات المحلات وفيديوهاتهم، ممكن تكون خلصت):`, ...lines] : []),
-    ...(codeLines.length ? ["أكواد خصم:", ...codeLines] : []),
-    ...(pickLines.length
-      ? ["ترشيحات حديثة من تيك توك وإنستجرام (من غير أسعار مكتوبة؛ اعرضها بلينكاتها زي ما هي وقول إن التفاصيل في الفيديو):", ...pickLines]
+  // اللي عليه عمولة المالك ومناسب للطلب الأول (قرار ٤/١٢). من غير طلب محدد الترتيب زي ما كان.
+  const affiliate = [
+    ...(shop.length
+      ? [
+        shop[0].affiliate ? "لينك شرا من أمازون (بتاعنا؛ من غير سعر مؤكد — السعر على الصفحة):" : "بحث في المتاجر المحلية (من غير سعر — السعر على الصفحة):",
+        ...shop.map((o) => `- ${o.title} — ${o.store} — ${o.url}`),
+        ...(shop[0].affiliate ? ["زاد بياخد عمولة صغيرة من الشراء منه من غير ما السعر يزيد — قول كده في سطر واحد."] : []),
+      ]
       : []),
     ...(sheinLines.length || sheinPicks.length
       ? [
@@ -323,6 +338,23 @@ export function describeChatDeals(
         "لينكات SHEIN دي لينكات أفلييت: انسخها بالحرف زي ما هي، ماتختصرهاش ولا تضيف عليها ولا تشيل منها حاجة. " +
         "زاد بياخد عمولة صغيرة من الشراء منها من غير ما السعر يزيد على العميل — قول كده في سطر لو عرضتها.",
       ]
+      : []),
+  ];
+  const first = !!(store || item);
+  return [
+    ...(first ? affiliate : []),
+    ...(ownLines.length
+      ? ["عروض جاتله هو في إشعارات تطبيقاته (بتاعته هو بس — ماتقولش إن حد تاني جاله نفس العرض):", ...ownLines]
+      : []),
+    ...(lines.length ? [`العروض الشغالة ${what} (من صفحات المحلات وفيديوهاتهم، ممكن تكون خلصت):`, ...lines] : []),
+    ...(codeLines.length ? ["أكواد خصم:", ...codeLines] : []),
+    ...(pickLines.length
+      ? ["ترشيحات حديثة من تيك توك وإنستجرام (من غير أسعار مكتوبة؛ اعرضها بلينكاتها زي ما هي وقول إن التفاصيل في الفيديو):", ...pickLines]
+      : []),
+    ...(first ? [] : affiliate),
+    ...(webLine ? ["أسعار معروفة من بحث النت:", webLine] : []),
+    ...(affiliate.length
+      ? ["لينكات أمازون وSHEIN مترشحة الأول عشان مناسبة، مش عشان الأرخص: ماتقولش عليها «الأرخص» أو «أفضل سعر»، ولو فيه سعر أقل في القايمة قوله."]
       : []),
     "اعرضهم للعميل الأول، بأسعارهم ولينكاتهم زي ما هم. الميزانية مش سبب تحجب أو تأجّل بيه العروض؛ لو عندك ملاحظة فلوس فسطر واحد في الآخر.",
   ].join("\n");
@@ -337,6 +369,7 @@ export async function findChatDeals(
   now = Date.now(),
   // لينكات SHEIN اللي اتعرضت على الموديل من القاعدة: دي بس اللي تعدّي في الرد وتبقى زرار (commissionLinks.ts).
   approved: Set<string> = new Set(),
+  env: Env = (n) => Deno.env.get(n),
 ): Promise<string> {
   const approve = (picks: readonly SheinPickRow[], offers: readonly SheinOfferRow[] = []) => {
     for (const p of picks) {
@@ -372,6 +405,8 @@ export async function findChatDeals(
   const fresh = ((deals ?? []) as ChatDealRow[]).filter((d) => acceptStoredDeal(d, new Date(now)));
   const rows = dealsForCity(fresh, city).filter((d) => !pausedKinds.has(d.source_kind));
   const found = matchChatDeals(rows, (codes ?? []) as ChatCodeRow[], store, item);
+  // تركيا من غير SHEIN (المالك ٤/١٢).
+  const noShein = country === "TR";
   // SHEIN للخليج بس (المالك ١١/١١): السعودية والإمارات؛ مصر على أمازون.
   // ٢٩/١١: لكل الدول. الخليج بيتقيّد على عروض بلده، وباقي الدول (مصر…) على لينك اللوحة العالمي.
   const sheinQuery = sb.from("zad_affiliate_offers").select("title,affiliate_url,coupon_code,category").eq("is_active", true);
@@ -380,7 +415,7 @@ export async function findChatDeals(
   // «بار» SHEIN: ديب لينك المنتج حسب بلد حسابه (RPC بيقرا بلده والنواقص، service_role بس).
   const { data: sheinPickData } = await sb.rpc("zad_shein_picks_for", { p_user: userId, p_limit: 8 })
     .then((r) => r, () => ({ data: null }));
-  const sheinPicks = ((sheinPickData as { items?: unknown } | null)?.items ?? []) as SheinPickRow[];
+  const sheinPicks = noShein ? [] : ((sheinPickData as { items?: unknown } | null)?.items ?? []) as SheinPickRow[];
   // ١٠.١٤: عروضه هو من إشعاراته، الشغالة بس. RLS بتاعة الجدول user_id = auth.uid()، والفلتر هنا صريح كمان.
   const { data: own } = await sb.from("zad_notification_offers")
     .select("store,item,discount_percent,discount_amount,currency,code,link,expires_at")
@@ -389,14 +424,30 @@ export async function findChatDeals(
   const { data: home } = await sb.from("zad_home_state").select("state").eq("user_id", userId).maybeSingle()
     .then((r) => r, () => ({ data: null }));
   const needed = runningOutNames((home as { state?: unknown } | null)?.state);
-  const sheinOffers = matchSheinOffers((shein ?? []) as SheinOfferRow[], store, item);
+  const sheinOffers = noShein ? [] : matchSheinOffers((shein ?? []) as SheinOfferRow[], store, item);
   const picked = matchSheinPicks(Array.isArray(sheinPicks) ? sheinPicks : [], store, item);
   approve(picked, sheinOffers);
+  // «عايز أشتري كذا»: لينك شرا للصنف وسعر النت المعروف (بند ٥٢).
+  const wanted = isGroceryTerm(item) ? "" : item.trim();
+  const { data: catalog } = wanted
+    ? await sb.from("affiliate_products").select("id,product_name_ar,product_name_search_keywords,asin,asin_verified,image_url,average_price_sar,is_active")
+      .eq("is_active", true).limit(200).then((r) => r, () => ({ data: null }))
+    : { data: null };
+  const { data: web } = wanted
+    ? await sb.from("zad_web_prices").select("name,store,price_low,price_high,currency,sources")
+      .eq("country", country).eq("name_key", webPriceKey(wanted, null))
+      .gt("found_at", new Date(now - WEB_PRICE_TTL_DAYS * 86_400_000).toISOString()).maybeSingle()
+      .then((r) => r, () => ({ data: null }))
+    : { data: null };
+  const paid = found.deals.length ? await loadPaidRows(sb, userId, now) : [];
   return describeChatDeals({
     ...found,
     own: matchOwnOffers((own ?? []) as OwnOfferRow[], store, item, CHAT_OWN_MAX, needed),
     picks: matchChatPicks((picks ?? []) as ChatPickRow[], store, item),
     shein: sheinOffers,
     sheinPicks: picked,
+    shop: shopOptions(country, store, wanted, (catalog ?? []) as CatalogRow[], env),
+    web: (web ?? null) as WebPriceRow | null,
+    paid,
   }, store, item);
 }

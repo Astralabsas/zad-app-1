@@ -4794,6 +4794,8 @@
   "psSupply": "Remind me about supplies before then",
   "psSupplyHint": "A reminder on this phone that shows no details",
   "psReminderText": "A reminder from Zad",
+  "homeDealsCheaperBy": "{amount} less than you paid",
+  "homeDealsPaid": "You paid {price} for {name}",
   "periodReportTitle": "Report for a period",
   "periodReportBody": "A week, a month or three, for the home or one person",
   "periodReportWeek": "Week",

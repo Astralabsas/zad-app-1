@@ -403,7 +403,15 @@ class HomeDealCard extends ConsumerWidget {
                           ),
                           const SizedBox(height: ZadSpacing.xs),
                           Text(
-                            deal.store,
+                            switch (deal.paid) {
+                              null => deal.store,
+                              (cheaperBy: final d?, name: _, price: _) =>
+                                '${deal.store} · '
+                                    '${l.homeDealsCheaperBy(dealMoney(d))}',
+                              (name: final n, price: final was, cheaperBy: _) =>
+                                '${deal.store} · '
+                                    '${l.homeDealsPaid(dealMoney(was), n)}',
+                            },
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: ZadType.labelSmall.copyWith(
