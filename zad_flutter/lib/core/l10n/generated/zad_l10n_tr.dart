@@ -11935,4 +11935,14 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get rxNotSaved => 'Şu an kaydedilemedi.';
+
+  @override
+  String homeDealsCheaperBy(String amount) {
+    return 'Son ödediğinden $amount ucuz';
+  }
+
+  @override
+  String homeDealsPaid(String price, String name) {
+    return '$name için $price ödedin';
+  }
 }

@@ -4692,5 +4692,7 @@
   "rxShareFailed": "Not saved. It needs the internet.",
   "rxThanks": "Thank you. Others will see it in a few days.",
   "rxSensitive": "This medicine is one that is never shared.",
-  "rxNotSaved": "It could not be recorded now."
+  "rxNotSaved": "It could not be recorded now.",
+  "homeDealsCheaperBy": "{amount} less than you paid",
+  "homeDealsPaid": "You paid {price} for {name}"
 }

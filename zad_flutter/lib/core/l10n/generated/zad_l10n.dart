@@ -19597,6 +19597,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماقدرتش أسجلها دلوقتي.'**
   String get rxNotSaved;
+
+  /// Deal beats the price on the customer's own receipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرخص من آخر مرة بـ{amount}'**
+  String homeDealsCheaperBy(String amount);
+
+  /// What the customer last paid, from their receipts.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت {price} في {name}'**
+  String homeDealsPaid(String price, String name);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

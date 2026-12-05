@@ -3277,5 +3277,7 @@
   "rxShareFailed": "Kaydedilmedi. İnternet gerekiyor.",
   "rxThanks": "Teşekkürler. Birkaç gün içinde başkaları görecek.",
   "rxSensitive": "Bu ilaç asla paylaşılmayanlardan.",
-  "rxNotSaved": "Şu an kaydedilemedi."
+  "rxNotSaved": "Şu an kaydedilemedi.",
+  "homeDealsCheaperBy": "Son ödediğinden {amount} ucuz",
+  "homeDealsPaid": "{name} için {price} ödedin"
 }
