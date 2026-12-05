@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/shared/alerts/data/push_platform.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
@@ -62,6 +63,21 @@ PlaceEngine backgroundPlaceEngine({
         remote.stores(at: at, kind: kind, radius: kSearchRadius),
     notify: notify,
     now: now,
+    onWifiGone: () async {
+      if (client != null) {
+        await invokeEdge(client, 'zad-brain', body: wifiGoneBody());
+      } else if (deviceKey != null) {
+        await sendIngestWithDeviceKey(
+          client: httpClient,
+          supabaseUrl: ZadEnv.supabaseUrl,
+          anonKey: ZadEnv.supabaseAnonKey,
+          deviceKey: deviceKey,
+          payload: wifiGoneBody(),
+        );
+      } else {
+        throw const PlaceServerUnauthorized();
+      }
+    },
   );
 }
 

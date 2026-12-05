@@ -69,6 +69,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
+import 'package:zad/shared/presence/application/presence_controller.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
@@ -420,6 +421,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
 
     // Kids mode replaces the whole shell: home and family, nothing else.
     if (ref.watch(kidsModeActiveProvider)) return const KidsShell();
+    // Who is home: checked on open and resume, for adults who share it.
+    ref.watch(presenceWatcherProvider);
     final drawer = focusDrawer(
       zadDrawerEntries,
       ref.watch(touchedSectionsProvider),
