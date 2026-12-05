@@ -243,7 +243,10 @@ export async function relayIfAsleep(sb: SupabaseClient, row: VoiceMomentRow): Pr
 /** النسخة بتقول إنها وصلت ليه: الأصلي نايم. */
 export function relayNote<T extends { text: string; speech?: string }>(composed: T, facts: Record<string, unknown> | null | undefined): T {
   if (!facts?.relayed_from) return composed;
-  const note = `وصلك إنت كمان لأن ${str(facts.relayed_from_name, 40) || "فرد من العيلة"} نايم دلوقتي. `;
+  // بند ٥: البيت المربوط مابيتقالوش مين نايم ولا أسامي البيت التاني.
+  const note = facts.linked
+    ? "وصلك لأن بيتكم مربوط ببيت تاني ومحدش أكد هناك. المسؤولية ماتنقلتش. "
+    : `وصلك إنت كمان لأن ${str(facts.relayed_from_name, 40) || "فرد من العيلة"} نايم دلوقتي. `;
   return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
 }
 
@@ -698,6 +701,11 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     case SOS_UNACKED_MOMENT: {
       const who = str(facts.sender_name, 40) || "حد من العيلة";
       const text = `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} ولسه محدش أكد إنه شافه. كلّمه دلوقتي واطمن، وبعدها أكد إنك شفت النداء.`;
+      // البيت المربوط (بند ٥): مفيش زرار تأكيد من برا العيلة.
+      if (facts.linked) {
+        const other = `${who} بعت نداء طوارئ${at ? ` الساعة ${at}` : ""} ولسه محدش أكد إنه شافه. كلّم أهله واطمن.`;
+        return { title: `نداء ${who} من غير رد`, text: other, speech: other };
+      }
       return { title: `نداء ${who} من غير رد`, text, speech: text };
     }
     case "travel_arrived": {
@@ -1651,7 +1659,7 @@ export async function processVoiceMoments(
         data.appointment_at = str(row.facts?.starts_at, 40);
       }
       // لمسة الإشعار تفتح شات العيلة: زرار التأكيد تحت النداء نفسه.
-      if (deliveryMoment === SOS_UNACKED_MOMENT) data.route = "family";
+      if (deliveryMoment === SOS_UNACKED_MOMENT && !row.facts?.linked) data.route = "family";
       if (GLUCOSE_MOMENTS.has(deliveryMoment)) data.route = "glucose";
       if (voice) {
         data.voice = "1";
@@ -1672,7 +1680,7 @@ export async function processVoiceMoments(
           : await deps.pushTelegram(
             row.user_id, composed.title, composed.text, voice, deliveryMoment,
             composed.speech || composed.text, emotion,
-            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || deliveryMoment === SOS_UNACKED_MOMENT || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
+            DOSE_MOMENTS.has(deliveryMoment) || deliveryMoment === APPOINTMENT_CHECK_MOMENT || deliveryMoment === CHILD_CHECK_MOMENT || (deliveryMoment === SOS_UNACKED_MOMENT && !row.facts?.linked) || TELEGRAM_TEXT_MOMENTS.has(deliveryMoment) || hasDealButtons(deliveryMoment, row.facts, composed.text)
               ? row.id : undefined,
           );
 
