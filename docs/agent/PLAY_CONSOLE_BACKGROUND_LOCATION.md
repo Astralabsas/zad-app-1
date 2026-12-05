@@ -15,6 +15,14 @@ only.
 - Video (30 seconds or less, on an Android phone): turn street alerts on, show the disclosure, tap I agree,
   choose "Allow all the time", then show an alert arriving with the app closed. YouTube link preferred.
 
+## Child places use the same permission: declare them too
+
+Places a parent saves for a child (school, home, club), with the child's yes, are geofences watched in the
+background by the same plugin (`zad_flutter/lib/features/places/background/place_background_main.dart`,
+`ChildZonesSync`). Add to the form's description: "With the child's consent, arriving at or leaving a place
+the parent saved notifies the parent while the app is closed." The "declare one feature only" line above
+does not cover this; whether Play wants it as a separate feature was not verified.
+
 ## Scope grew with the pharmacy radar (item 51): update the declaration before release
 
 A new purpose for the same street-alert geofences, only for users who also switch on "Help others find
