@@ -15,6 +15,7 @@ import 'package:zad/features/brain/domain/brain_week.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
@@ -68,6 +69,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          bankAccessControllerProvider.overrideWith(QuietBank.new),
           knowledgeMapControllerProvider.overrideWith(_Map.new),
           brainWeekRemoteProvider.overrideWithValue(_Week()),
           familyRosterProvider.overrideWith((_) async => roster),

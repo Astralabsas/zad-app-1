@@ -16073,7 +16073,7 @@ abstract class ZadL10n {
   /// No description provided for @stockSignalsPriceSource.
   ///
   /// In ar, this message translates to:
-  /// **'من {recent} ملاحظة حديثة و{before} قبلها (٣ على الأقل في كل جهة)'**
+  /// **'{recent, plural, few{من {recent} ملاحظات حديثة} other{من {recent} ملاحظة حديثة}} و{before} قبلها (٣ على الأقل في كل جهة)'**
   String stockSignalsPriceSource(int recent, int before);
 
   /// No description provided for @stockSignalsBillTitle.
@@ -19277,7 +19277,7 @@ abstract class ZadL10n {
   /// E50: Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.
   ///
   /// In ar, this message translates to:
-  /// **'قول لزاد اللي عايزه ياخده في حسابه. بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. زاد مابيستنتجش حاجة من عنده. اللي بيروح للموديل المدفوع تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
+  /// **'بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
   String get hcIntro;
 
   /// E50: I have diabetes
@@ -20569,6 +20569,108 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'معرفتش أعمل ده، جرّب تاني'**
   String get presenceFailed;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة زاد'**
+  String get brainStatusTitle;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتصال شغال'**
+  String get brainStatusConnected;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش قادر أوصل لزاد دلوقتي'**
+  String get brainStatusOffline;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'بشوف الحالة…'**
+  String get brainStatusChecking;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get brainStatusNotifications;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراية رسايل البنك'**
+  String get brainStatusBank;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسموح'**
+  String get brainStatusAllowed;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح'**
+  String get brainStatusAllow;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمت {percent}٪ من رصيد النهارده'**
+  String brainStatusQuota(int percent);
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقسام'**
+  String get brainMapTabSections;
+
+  /// Brain status card and map tabs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناس والأماكن'**
+  String get brainMapTabNetwork;
+
+  /// How many notes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{مفيش ملاحظات} =1{ملاحظة واحدة} =2{ملاحظتين} few{{count} ملاحظات} many{{count} ملاحظة} other{{count} ملاحظة}}'**
+  String brainNotesCount(int count);
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكر'**
+  String get hcBadgeDiabetes;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضغط'**
+  String get hcBadgeHypertension;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساسية أكل'**
+  String get hcBadgeAllergy;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمل'**
+  String get hcBadgePregnancy;
+
+  /// Health context badge and menu.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد ياخده في حسابه في الأكل'**
+  String get hcMenuSubtitle;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
