@@ -1801,5 +1801,11 @@
   "zadStatusYourCall": "أنت اللي تشغّل وتطفّي، في أي وقت.",
   "activationStreetsFailed": "ما قدرت أشغّلها الحين. جرّب مرة ثانية من «أماكني».",
   "activationReminderTitle": "شغّل {what}",
-  "activationReminderBody": "كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع."
+  "activationReminderBody": "كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.",
+  "photoCapTitle": "خلصت صور اليوم",
+  "photoCapMessage": "خلصت صور اليوم المجانية (٣ في اليوم) — ترجع بكرة. سجّلها بالصوت أو اكتبها بيدك.",
+  "photoUnavailableTitle": "القراءة مو متاحة الحين",
+  "photoUnavailableMessage": "ما قدرت أقرأ الصورة الحين — جرّب بعد شوي أو سجّلها بالصوت.",
+  "photoSayIt": "سجّلها بالصوت",
+  "photoTypeIt": "اكتبها بيدك"
 }

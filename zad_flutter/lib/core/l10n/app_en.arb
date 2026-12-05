@@ -4863,5 +4863,11 @@
   "zadStatusYourCall": "You decide what is on, and can change it any time.",
   "activationStreetsFailed": "Could not turn it on just now. Try again from “My places”.",
   "activationReminderTitle": "Turn on: {what}",
-  "activationReminderBody": "It was on and has stopped. Open Zad if you want it back."
+  "activationReminderBody": "It was on and has stopped. Open Zad if you want it back.",
+  "photoCapTitle": "Today's photos are used",
+  "photoCapMessage": "You've used today's free photos (3 a day). They come back tomorrow. Say it by voice or type it.",
+  "photoUnavailableTitle": "Photo reading is unavailable",
+  "photoUnavailableMessage": "I couldn't read the photo just now. Try again in a while, or say it by voice.",
+  "photoSayIt": "Say it by voice",
+  "photoTypeIt": "Type it"
 }

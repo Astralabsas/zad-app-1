@@ -12480,4 +12480,24 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get activationReminderBody =>
       'It was on and has stopped. Open Zad if you want it back.';
+
+  @override
+  String get photoCapTitle => 'Today\'s photos are used';
+
+  @override
+  String get photoCapMessage =>
+      'You\'ve used today\'s free photos (3 a day). They come back tomorrow. Say it by voice or type it.';
+
+  @override
+  String get photoUnavailableTitle => 'Photo reading is unavailable';
+
+  @override
+  String get photoUnavailableMessage =>
+      'I couldn\'t read the photo just now. Try again in a while, or say it by voice.';
+
+  @override
+  String get photoSayIt => 'Say it by voice';
+
+  @override
+  String get photoTypeIt => 'Type it';
 }

@@ -9968,5 +9968,17 @@
       }
     }
   },
-  "activationReminderBody": "كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع."
+  "activationReminderBody": "كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.",
+  "photoCapTitle": "خلصت صور النهارده",
+  "@photoCapTitle": {"description": "Photo cap or photo reader down."},
+  "photoCapMessage": "خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.",
+  "@photoCapMessage": {"description": "Photo cap or photo reader down."},
+  "photoUnavailableTitle": "القراية مش متاحة دلوقتي",
+  "@photoUnavailableTitle": {"description": "Photo cap or photo reader down."},
+  "photoUnavailableMessage": "معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.",
+  "@photoUnavailableMessage": {"description": "Photo cap or photo reader down."},
+  "photoSayIt": "سجّلها بالصوت",
+  "@photoSayIt": {"description": "Photo cap or photo reader down."},
+  "photoTypeIt": "اكتبها بإيدك",
+  "@photoTypeIt": {"description": "Photo cap or photo reader down."}
 }

@@ -12285,6 +12285,26 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get activationReminderBody =>
       'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.';
+
+  @override
+  String get photoCapTitle => 'خلصت صور النهارده';
+
+  @override
+  String get photoCapMessage =>
+      'خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.';
+
+  @override
+  String get photoUnavailableTitle => 'القراية مش متاحة دلوقتي';
+
+  @override
+  String get photoUnavailableMessage =>
+      'معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.';
+
+  @override
+  String get photoSayIt => 'سجّلها بالصوت';
+
+  @override
+  String get photoTypeIt => 'اكتبها بإيدك';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18266,4 +18286,24 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get activationReminderBody =>
       'كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.';
+
+  @override
+  String get photoCapTitle => 'خلصت صور اليوم';
+
+  @override
+  String get photoCapMessage =>
+      'خلصت صور اليوم المجانية (٣ في اليوم) — ترجع بكرة. سجّلها بالصوت أو اكتبها بيدك.';
+
+  @override
+  String get photoUnavailableTitle => 'القراءة مو متاحة الحين';
+
+  @override
+  String get photoUnavailableMessage =>
+      'ما قدرت أقرأ الصورة الحين — جرّب بعد شوي أو سجّلها بالصوت.';
+
+  @override
+  String get photoSayIt => 'سجّلها بالصوت';
+
+  @override
+  String get photoTypeIt => 'اكتبها بيدك';
 }

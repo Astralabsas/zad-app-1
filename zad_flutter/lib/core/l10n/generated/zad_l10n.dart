@@ -20479,6 +20479,42 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.'**
   String get activationReminderBody;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت صور النهارده'**
+  String get photoCapTitle;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.'**
+  String get photoCapMessage;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراية مش متاحة دلوقتي'**
+  String get photoUnavailableTitle;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.'**
+  String get photoUnavailableMessage;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلها بالصوت'**
+  String get photoSayIt;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبها بإيدك'**
+  String get photoTypeIt;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

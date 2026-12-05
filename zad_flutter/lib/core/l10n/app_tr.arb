@@ -3448,5 +3448,11 @@
   "zadStatusYourCall": "Neyin açık olacağına sen karar verirsin; istediğin zaman değiştirebilirsin.",
   "activationStreetsFailed": "Şu an açılamadı. «Yerlerim» sayfasından tekrar dene.",
   "activationReminderTitle": "Aç: {what}",
-  "activationReminderBody": "Açıktı ve durdu. Geri açmak istersen Zad'ı aç."
+  "activationReminderBody": "Açıktı ve durdu. Geri açmak istersen Zad'ı aç.",
+  "photoCapTitle": "Bugünkü fotoğraflar bitti",
+  "photoCapMessage": "Bugünkü ücretsiz fotoğraf hakkın doldu (günde 3). Yarın yenilenir. Sesle söyle ya da yaz.",
+  "photoUnavailableTitle": "Fotoğraf okuma şu an kullanılamıyor",
+  "photoUnavailableMessage": "Fotoğrafı şu an okuyamadım. Biraz sonra tekrar dene ya da sesle söyle.",
+  "photoSayIt": "Sesle söyle",
+  "photoTypeIt": "Elle yaz"
 }

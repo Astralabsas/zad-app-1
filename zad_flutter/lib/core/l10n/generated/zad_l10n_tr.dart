@@ -12427,4 +12427,24 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get activationReminderBody =>
       'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+
+  @override
+  String get photoCapTitle => 'Bugünkü fotoğraflar bitti';
+
+  @override
+  String get photoCapMessage =>
+      'Bugünkü ücretsiz fotoğraf hakkın doldu (günde 3). Yarın yenilenir. Sesle söyle ya da yaz.';
+
+  @override
+  String get photoUnavailableTitle => 'Fotoğraf okuma şu an kullanılamıyor';
+
+  @override
+  String get photoUnavailableMessage =>
+      'Fotoğrafı şu an okuyamadım. Biraz sonra tekrar dene ya da sesle söyle.';
+
+  @override
+  String get photoSayIt => 'Sesle söyle';
+
+  @override
+  String get photoTypeIt => 'Elle yaz';
 }
