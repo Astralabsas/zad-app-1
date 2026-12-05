@@ -12035,4 +12035,56 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get rxNotSaved => 'Şu an kaydedilemedi.';
+
+  @override
+  String get periodReportTitle => 'Dönem raporu';
+
+  @override
+  String get periodReportBody => 'Bir hafta, ay veya üç ay; ev veya tek kişi';
+
+  @override
+  String get periodReportWeek => 'Hafta';
+
+  @override
+  String get periodReportMonth => 'Ay';
+
+  @override
+  String get periodReportQuarter => '3 ay';
+
+  @override
+  String get periodReportEveryone => 'Herkes';
+
+  @override
+  String get periodReportTotal => 'Harcanan';
+
+  @override
+  String periodReportCount(int count) {
+    return 'İşlem sayısı: $count';
+  }
+
+  @override
+  String periodReportRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String periodReportChange(String pct) {
+    return 'Önceki döneme göre %$pct';
+  }
+
+  @override
+  String get periodReportTooFew =>
+      'Oran veya karşılaştırma için işlem sayısı çok az.';
+
+  @override
+  String get periodReportByCategory => 'Kategoriye göre';
+
+  @override
+  String get periodReportByDay => 'Gün gün';
+
+  @override
+  String get periodReportShare => 'PDF indir veya paylaş';
+
+  @override
+  String get periodReportFailed => 'Dosya oluşturulamadı, tekrar deneyin.';
 }

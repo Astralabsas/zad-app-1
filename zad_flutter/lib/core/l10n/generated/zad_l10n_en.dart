@@ -12086,4 +12086,57 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get rxNotSaved => 'It could not be recorded now.';
+
+  @override
+  String get periodReportTitle => 'Report for a period';
+
+  @override
+  String get periodReportBody =>
+      'A week, a month or three, for the home or one person';
+
+  @override
+  String get periodReportWeek => 'Week';
+
+  @override
+  String get periodReportMonth => 'Month';
+
+  @override
+  String get periodReportQuarter => '3 months';
+
+  @override
+  String get periodReportEveryone => 'Everyone';
+
+  @override
+  String get periodReportTotal => 'Spent';
+
+  @override
+  String periodReportCount(int count) {
+    return 'Transactions: $count';
+  }
+
+  @override
+  String periodReportRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String periodReportChange(String pct) {
+    return '$pct% against the period before';
+  }
+
+  @override
+  String get periodReportTooFew =>
+      'Too few transactions to draw shares or a comparison.';
+
+  @override
+  String get periodReportByCategory => 'By category';
+
+  @override
+  String get periodReportByDay => 'Day by day';
+
+  @override
+  String get periodReportShare => 'Save or share PDF';
+
+  @override
+  String get periodReportFailed => 'Could not build the file, try again.';
 }
