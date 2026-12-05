@@ -681,7 +681,6 @@
   "sectionPantry": "المخزون",
   "sectionBudget": "الميزانية",
   "sectionSubscriptions": "الاشتراكات",
-  "sectionMap": "خريطة زاد",
   "sectionStatement": "استيراد كشف حساب",
   "sectionPlans": "باقات زاد الشهرية الذكية",
   "sectionWithBadge": "{name}، {count}",
@@ -9861,26 +9860,90 @@
       }
     }
   },
+  "brainCardAnalysisTitle": "تحليل زاد",
+  "brainCardAnalysisBody": "مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام",
+  "brainCardFamilyBody": "مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها",
+  "periodReportTitle": "تقرير عن مدة",
+  "periodReportBody": "أسبوع أو شهر أو ٣ شهور، للبيت أو لفرد",
+  "periodReportWeek": "أسبوع",
+  "periodReportMonth": "شهر",
+  "periodReportQuarter": "٣ شهور",
+  "periodReportEveryone": "الكل",
+  "periodReportTotal": "المصروف",
+  "periodReportCount": "عدد العمليات: {count}",
+  "@periodReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodReportRange": "من {from} لحد {to}",
+  "@periodReportRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReportChange": "{pct}٪ عن المدة اللي قبلها",
+  "@periodReportChange": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReportTooFew": "العمليات قليلة على إني أطلّع منها نسب أو مقارنة.",
+  "periodReportByCategory": "حسب البند",
+  "periodReportByDay": "يوم بيوم",
+  "periodReportShare": "تنزيل أو مشاركة PDF",
+  "periodReportFailed": "ماقدرتش أعمل الملف، جرّب تاني.",
   "chefSceneWash": "زاد بيغسل",
-  "@chefSceneWash": {"description": "Cooking mode scene label."},
+  "@chefSceneWash": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneChop": "زاد بيقطّع",
-  "@chefSceneChop": {"description": "Cooking mode scene label."},
+  "@chefSceneChop": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneKnead": "زاد بيعجن",
-  "@chefSceneKnead": {"description": "Cooking mode scene label."},
+  "@chefSceneKnead": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneStir": "زاد بيقلّب",
-  "@chefSceneStir": {"description": "Cooking mode scene label."},
+  "@chefSceneStir": {
+    "description": "Cooking mode scene label."
+  },
   "chefScenePour": "زاد بيضيف",
-  "@chefScenePour": {"description": "Cooking mode scene label."},
+  "@chefScenePour": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneFry": "زاد بيقلي",
-  "@chefSceneFry": {"description": "Cooking mode scene label."},
+  "@chefSceneFry": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneBoil": "على النار",
-  "@chefSceneBoil": {"description": "Cooking mode scene label."},
+  "@chefSceneBoil": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneBake": "في الفرن",
-  "@chefSceneBake": {"description": "Cooking mode scene label."},
+  "@chefSceneBake": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneRest": "سيبها ترتاح",
-  "@chefSceneRest": {"description": "Cooking mode scene label."},
+  "@chefSceneRest": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneServe": "وقت التقديم",
-  "@chefSceneServe": {"description": "Cooking mode scene label."},
+  "@chefSceneServe": {
+    "description": "Cooking mode scene label."
+  },
   "chefSceneOther": "زاد معاك",
-  "@chefSceneOther": {"description": "Cooking mode scene label."}
+  "@chefSceneOther": {
+    "description": "Cooking mode scene label."
+  }
 }

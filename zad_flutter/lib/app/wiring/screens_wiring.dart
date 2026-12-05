@@ -22,7 +22,6 @@ import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
 import 'package:zad/features/brain/presentation/why_changed_sheet.dart';
-import 'package:zad/features/brain_family/presentation/brain_family_screen.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
 import 'package:zad/features/chat/presentation/intelligence_chat_card.dart';
@@ -108,7 +107,6 @@ void wireScreens() {
   ZadScreens.showMemoryScreen = showMemoryScreen;
   ZadScreens.showProfileSheet = showProfileSheet;
   ZadScreens.openWhyChanged = openWhyChanged;
-  ZadScreens.showBrainFamily = showBrainFamily;
   ZadScreens.showFinancesScreen = showFinancesScreen;
   ZadScreens.showFamilyScreen = showFamilyScreen;
   ZadScreens.showLifeGoalPickerSheet = showLifeGoalPickerSheet;
@@ -251,8 +249,6 @@ void wireSlots() {
       );
   ZadSlots.homeInsightsSection = ({onOpenCamera}) =>
       HomeInsightsSection(onOpenCamera: onOpenCamera);
-  ZadSlots.intelligenceScreen = ({key, embedded = false}) =>
-      IntelligenceScreen(key: key, embedded: embedded);
   ZadSlots.homeReportsRow =
       ({
         required spent,

@@ -39,6 +39,7 @@ import 'package:zad/features/intelligence/presentation/ai_scene.dart';
 import 'package:zad/features/intelligence/presentation/behavior_card.dart';
 import 'package:zad/features/intelligence/presentation/brain_pulse.dart';
 import 'package:zad/features/intelligence/presentation/export_report_button.dart';
+import 'package:zad/features/intelligence/presentation/period_report_screen.dart';
 import 'package:zad/features/intelligence/presentation/spending_charts.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
@@ -181,6 +182,12 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                         categories: categoryList,
                       ),
                       const ExportReportButton(),
+                      ListTile(
+                        leading: const Icon(Icons.bar_chart),
+                        title: Text(context.l10n.periodReportTitle),
+                        subtitle: Text(context.l10n.periodReportBody),
+                        onTap: () => unawaited(showPeriodReport(context)),
+                      ),
                     ],
                     ZadSlots.chatSectionCard(
                       expanded: _chatExpanded,

@@ -283,7 +283,6 @@
   "sectionPantry": "Pantry",
   "sectionBudget": "Budget",
   "sectionSubscriptions": "Subscriptions",
-  "sectionMap": "Zad's map",
   "sectionStatement": "Import a statement",
   "sectionPlans": "Zad's smart monthly plans",
   "sectionWithBadge": "{name}, {count}",
@@ -4796,6 +4795,48 @@
   "psReminderText": "A reminder from Zad",
   "homeDealsCheaperBy": "{amount} less than you paid",
   "homeDealsPaid": "You paid {price} for {name}",
+  "brainCardAnalysisTitle": "Zad analysis",
+  "brainCardAnalysisBody": "Where the money goes and what changed, in numbers",
+  "brainCardFamilyBody": "The home's dates, tasks and family medicine, on their own page",
+  "periodReportTitle": "Report for a period",
+  "periodReportBody": "A week, a month or three, for the home or one person",
+  "periodReportWeek": "Week",
+  "periodReportMonth": "Month",
+  "periodReportQuarter": "3 months",
+  "periodReportEveryone": "Everyone",
+  "periodReportTotal": "Spent",
+  "periodReportCount": "Transactions: {count}",
+  "@periodReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodReportRange": "{from} to {to}",
+  "@periodReportRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReportChange": "{pct}% against the period before",
+  "@periodReportChange": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "periodReportTooFew": "Too few transactions to draw shares or a comparison.",
+  "periodReportByCategory": "By category",
+  "periodReportByDay": "Day by day",
+  "periodReportShare": "Save or share PDF",
+  "periodReportFailed": "Could not build the file, try again.",
   "chefSceneWash": "Zado is washing",
   "chefSceneChop": "Zado is chopping",
   "chefSceneKnead": "Zado is kneading",

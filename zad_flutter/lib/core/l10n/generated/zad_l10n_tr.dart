@@ -1026,9 +1026,6 @@ class ZadL10nTr extends ZadL10n {
   String get sectionSubscriptions => 'Abonelikler';
 
   @override
-  String get sectionMap => 'Zad\'ın haritası';
-
-  @override
   String get sectionStatement => 'Ekstre içe aktar';
 
   @override
@@ -12275,6 +12272,69 @@ class ZadL10nTr extends ZadL10n {
   String homeDealsPaid(String price, String name) {
     return '$name için $price ödedin';
   }
+
+  @override
+  String get brainCardAnalysisTitle => 'Zad analizi';
+
+  @override
+  String get brainCardAnalysisBody =>
+      'Paran nereye gidiyor ve ne değişti, rakamlarla';
+
+  @override
+  String get brainCardFamilyBody =>
+      'Evin randevuları, görevleri ve aile ilaçları, kendi sayfasında';
+
+  @override
+  String get periodReportTitle => 'Dönem raporu';
+
+  @override
+  String get periodReportBody => 'Bir hafta, ay veya üç ay; ev veya tek kişi';
+
+  @override
+  String get periodReportWeek => 'Hafta';
+
+  @override
+  String get periodReportMonth => 'Ay';
+
+  @override
+  String get periodReportQuarter => '3 ay';
+
+  @override
+  String get periodReportEveryone => 'Herkes';
+
+  @override
+  String get periodReportTotal => 'Harcanan';
+
+  @override
+  String periodReportCount(int count) {
+    return 'İşlem sayısı: $count';
+  }
+
+  @override
+  String periodReportRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String periodReportChange(String pct) {
+    return 'Önceki döneme göre %$pct';
+  }
+
+  @override
+  String get periodReportTooFew =>
+      'Oran veya karşılaştırma için işlem sayısı çok az.';
+
+  @override
+  String get periodReportByCategory => 'Kategoriye göre';
+
+  @override
+  String get periodReportByDay => 'Gün gün';
+
+  @override
+  String get periodReportShare => 'PDF indir veya paylaş';
+
+  @override
+  String get periodReportFailed => 'Dosya oluşturulamadı, tekrar deneyin.';
 
   @override
   String get chefSceneWash => 'Zado yıkıyor';

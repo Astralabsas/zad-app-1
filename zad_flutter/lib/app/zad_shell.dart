@@ -30,7 +30,6 @@ import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
-import 'package:zad/features/brain_family/presentation/brain_family_screen.dart';
 import 'package:zad/features/budget/presentation/budget_gate_screen.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/agent_screen_router.dart';
@@ -311,7 +310,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     ZadNavDestination.home => context.l10n.navHome,
   };
 
-  Future<void> _openBrain() => showBrainFamily(context);
+  Future<void> _openBrain() => ZadScreens.showBrainHub(context);
 
   /// A route id from the drawer or a section tile.
   Future<void> _go(String id) async {

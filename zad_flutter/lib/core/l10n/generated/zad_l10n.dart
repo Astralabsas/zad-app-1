@@ -1798,12 +1798,6 @@ abstract class ZadL10n {
   /// **'الاشتراكات'**
   String get sectionSubscriptions;
 
-  /// No description provided for @sectionMap.
-  ///
-  /// In ar, this message translates to:
-  /// **'خريطة زاد'**
-  String get sectionMap;
-
   /// No description provided for @sectionStatement.
   ///
   /// In ar, this message translates to:
@@ -20215,6 +20209,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'دفعت {price} في {name}'**
   String homeDealsPaid(String price, String name);
+
+  /// No description provided for @brainCardAnalysisTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل زاد'**
+  String get brainCardAnalysisTitle;
+
+  /// No description provided for @brainCardAnalysisBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام'**
+  String get brainCardAnalysisBody;
+
+  /// No description provided for @brainCardFamilyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها'**
+  String get brainCardFamilyBody;
+
+  /// No description provided for @periodReportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير عن مدة'**
+  String get periodReportTitle;
+
+  /// No description provided for @periodReportBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع أو شهر أو ٣ شهور، للبيت أو لفرد'**
+  String get periodReportBody;
+
+  /// No description provided for @periodReportWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get periodReportWeek;
+
+  /// No description provided for @periodReportMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهر'**
+  String get periodReportMonth;
+
+  /// No description provided for @periodReportQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'٣ شهور'**
+  String get periodReportQuarter;
+
+  /// No description provided for @periodReportEveryone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get periodReportEveryone;
+
+  /// No description provided for @periodReportTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف'**
+  String get periodReportTotal;
+
+  /// No description provided for @periodReportCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد العمليات: {count}'**
+  String periodReportCount(int count);
+
+  /// No description provided for @periodReportRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {from} لحد {to}'**
+  String periodReportRange(String from, String to);
+
+  /// No description provided for @periodReportChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pct}٪ عن المدة اللي قبلها'**
+  String periodReportChange(String pct);
+
+  /// No description provided for @periodReportTooFew.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمليات قليلة على إني أطلّع منها نسب أو مقارنة.'**
+  String get periodReportTooFew;
+
+  /// No description provided for @periodReportByCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب البند'**
+  String get periodReportByCategory;
+
+  /// No description provided for @periodReportByDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم بيوم'**
+  String get periodReportByDay;
+
+  /// No description provided for @periodReportShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل أو مشاركة PDF'**
+  String get periodReportShare;
+
+  /// No description provided for @periodReportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أعمل الملف، جرّب تاني.'**
+  String get periodReportFailed;
 
   /// Cooking mode scene label.
   ///

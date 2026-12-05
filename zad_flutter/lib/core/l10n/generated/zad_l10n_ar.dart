@@ -1000,9 +1000,6 @@ class ZadL10nAr extends ZadL10n {
   String get sectionSubscriptions => 'الاشتراكات';
 
   @override
-  String get sectionMap => 'خريطة زاد';
-
-  @override
   String get sectionStatement => 'استيراد كشف حساب';
 
   @override
@@ -12136,6 +12133,69 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get brainCardAnalysisTitle => 'تحليل زاد';
+
+  @override
+  String get brainCardAnalysisBody =>
+      'مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام';
+
+  @override
+  String get brainCardFamilyBody =>
+      'مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها';
+
+  @override
+  String get periodReportTitle => 'تقرير عن مدة';
+
+  @override
+  String get periodReportBody => 'أسبوع أو شهر أو ٣ شهور، للبيت أو لفرد';
+
+  @override
+  String get periodReportWeek => 'أسبوع';
+
+  @override
+  String get periodReportMonth => 'شهر';
+
+  @override
+  String get periodReportQuarter => '٣ شهور';
+
+  @override
+  String get periodReportEveryone => 'الكل';
+
+  @override
+  String get periodReportTotal => 'المصروف';
+
+  @override
+  String periodReportCount(int count) {
+    return 'عدد العمليات: $count';
+  }
+
+  @override
+  String periodReportRange(String from, String to) {
+    return 'من $from لحد $to';
+  }
+
+  @override
+  String periodReportChange(String pct) {
+    return '$pct٪ عن المدة اللي قبلها';
+  }
+
+  @override
+  String get periodReportTooFew =>
+      'العمليات قليلة على إني أطلّع منها نسب أو مقارنة.';
+
+  @override
+  String get periodReportByCategory => 'حسب البند';
+
+  @override
+  String get periodReportByDay => 'يوم بيوم';
+
+  @override
+  String get periodReportShare => 'تنزيل أو مشاركة PDF';
+
+  @override
+  String get periodReportFailed => 'ماقدرتش أعمل الملف، جرّب تاني.';
+
+  @override
   String get chefSceneWash => 'زاد بيغسل';
 
   @override
@@ -18056,6 +18116,15 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String homeDealsPaid(String price, String name) {
     return 'دفعت $price في $name';
+  }
+
+  @override
+  String get brainCardAnalysisBody =>
+      'مصاريفك وين تروح ووش اللي تغيّر، بالأرقام';
+
+  @override
+  String periodReportRange(String from, String to) {
+    return 'من $from إلى $to';
   }
 
   @override
