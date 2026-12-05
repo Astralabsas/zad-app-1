@@ -12275,4 +12275,52 @@ class ZadL10nTr extends ZadL10n {
   String homeDealsPaid(String price, String name) {
     return '$name için $price ödedin';
   }
+
+  @override
+  String get presenceTitle => 'Evde kim var';
+
+  @override
+  String get presenceShare => 'Durumumu aileyle paylaş';
+
+  @override
+  String get presenceShareNote =>
+      'Yalnızca evde ya da dışarıda. Konumun kimseye gönderilmez.';
+
+  @override
+  String get presenceHome => 'Evde 🏠';
+
+  @override
+  String get presenceAway => 'Dışarıda 🚗';
+
+  @override
+  String get presenceAsleep => 'Evde — uyuyor 😴';
+
+  @override
+  String get presenceUnknown => 'Bilinmiyor';
+
+  @override
+  String get presenceSomeone => 'Aileden biri';
+
+  @override
+  String get presenceSaveWifi => 'Ev Wi-Fi ağını kaydet';
+
+  @override
+  String get presenceUpdateWifi => 'Ev Wi-Fi ağını güncelle';
+
+  @override
+  String get presenceWifiSaved => 'Ev Wi-Fi ağı kaydedildi';
+
+  @override
+  String get presenceNoWifi =>
+      'Ev Wi-Fi ağına bağlan, konumu aç ve tekrar dene';
+
+  @override
+  String get presenceLocationWhy =>
+      'Zad evde olduğunu anlayabilsin diye Android, uygulamayı kullanırken konum izni ister: ev Wi-Fi ağını okumak ve bulunduğun yeri yalnızca telefonunda karşılaştırmak için. Konumun gönderilmez.';
+
+  @override
+  String get presenceContinue => 'Devam';
+
+  @override
+  String get presenceFailed => 'Olmadı, tekrar dene';
 }

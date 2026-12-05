@@ -23,6 +23,7 @@ class PlaceEventReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         when (intent.action) {
             Fences.ACTION_FENCE -> onFence(app, intent)
+            Presence.ACTION_WIFI -> Presence.check(app)
             Fences.ACTION_NIGHT -> onNight(app)
         }
     }
@@ -82,8 +83,10 @@ class PlaceEventReceiver : BroadcastReceiver() {
 class RestoreReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED ->
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 Fences.restore(context.applicationContext)
+                Presence.restore(context.applicationContext)
+            }
         }
     }
 }

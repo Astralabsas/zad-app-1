@@ -3380,5 +3380,20 @@
   "psSupplyHint": "Bu telefonda ayrıntı göstermeyen bir hatırlatma",
   "psReminderText": "Zad'dan bir hatırlatma",
   "homeDealsCheaperBy": "Son ödediğinden {amount} ucuz",
-  "homeDealsPaid": "{name} için {price} ödedin"
+  "homeDealsPaid": "{name} için {price} ödedin",
+  "presenceTitle": "Evde kim var",
+  "presenceShare": "Durumumu aileyle paylaş",
+  "presenceShareNote": "Yalnızca evde ya da dışarıda. Konumun kimseye gönderilmez.",
+  "presenceHome": "Evde 🏠",
+  "presenceAway": "Dışarıda 🚗",
+  "presenceAsleep": "Evde — uyuyor 😴",
+  "presenceUnknown": "Bilinmiyor",
+  "presenceSomeone": "Aileden biri",
+  "presenceSaveWifi": "Ev Wi-Fi ağını kaydet",
+  "presenceUpdateWifi": "Ev Wi-Fi ağını güncelle",
+  "presenceWifiSaved": "Ev Wi-Fi ağı kaydedildi",
+  "presenceNoWifi": "Ev Wi-Fi ağına bağlan, konumu aç ve tekrar dene",
+  "presenceLocationWhy": "Zad evde olduğunu anlayabilsin diye Android, uygulamayı kullanırken konum izni ister: ev Wi-Fi ağını okumak ve bulunduğun yeri yalnızca telefonunda karşılaştırmak için. Konumun gönderilmez.",
+  "presenceContinue": "Devam",
+  "presenceFailed": "Olmadı, tekrar dene"
 }

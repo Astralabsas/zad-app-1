@@ -9860,5 +9860,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "presenceTitle": "مين في البيت",
+  "@presenceTitle": {"description": "Who is home card."},
+  "presenceShare": "شارك حالتي مع العيلة",
+  "@presenceShare": {"description": "Who is home card."},
+  "presenceShareNote": "في البيت ولا برا بس. موقعك مابيتبعتش لحد.",
+  "@presenceShareNote": {"description": "Who is home card."},
+  "presenceHome": "في البيت 🏠",
+  "@presenceHome": {"description": "Who is home card."},
+  "presenceAway": "برا البيت 🚗",
+  "@presenceAway": {"description": "Who is home card."},
+  "presenceAsleep": "في البيت — نايم 😴",
+  "@presenceAsleep": {"description": "Who is home card."},
+  "presenceUnknown": "مش معروف",
+  "@presenceUnknown": {"description": "Who is home card."},
+  "presenceSomeone": "حد من العيلة",
+  "@presenceSomeone": {"description": "Who is home card."},
+  "presenceSaveWifi": "احفظ واي فاي البيت",
+  "@presenceSaveWifi": {"description": "Who is home card."},
+  "presenceUpdateWifi": "حدّث واي فاي البيت",
+  "@presenceUpdateWifi": {"description": "Who is home card."},
+  "presenceWifiSaved": "اتحفظ واي فاي البيت",
+  "@presenceWifiSaved": {"description": "Who is home card."},
+  "presenceNoWifi": "اتوصّل بواي فاي البيت وشغّل الموقع وجرّب تاني",
+  "@presenceNoWifi": {"description": "Who is home card."},
+  "presenceLocationWhy": "عشان زاد يعرف إنك في البيت، أندرويد محتاج إذن الموقع أثناء استخدام التطبيق: يقرا واي فاي البيت، ويقارن مكانك على موبايلك بس. مكانك مابيتبعتش.",
+  "@presenceLocationWhy": {"description": "Who is home card."},
+  "presenceContinue": "كمّل",
+  "@presenceContinue": {"description": "Who is home card."},
+  "presenceFailed": "معرفتش أعمل ده، جرّب تاني",
+  "@presenceFailed": {"description": "Who is home card."}
 }

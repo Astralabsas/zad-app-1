@@ -4795,5 +4795,20 @@
   "psSupplyHint": "A reminder on this phone that shows no details",
   "psReminderText": "A reminder from Zad",
   "homeDealsCheaperBy": "{amount} less than you paid",
-  "homeDealsPaid": "You paid {price} for {name}"
+  "homeDealsPaid": "You paid {price} for {name}",
+  "presenceTitle": "Who's home",
+  "presenceShare": "Share my status with the family",
+  "presenceShareNote": "Only at home or out. Your location is not sent to anyone.",
+  "presenceHome": "Home 🏠",
+  "presenceAway": "Out 🚗",
+  "presenceAsleep": "Home — asleep 😴",
+  "presenceUnknown": "Unknown",
+  "presenceSomeone": "A family member",
+  "presenceSaveWifi": "Save the home Wi-Fi",
+  "presenceUpdateWifi": "Update the home Wi-Fi",
+  "presenceWifiSaved": "Home Wi-Fi saved",
+  "presenceNoWifi": "Connect to the home Wi-Fi, turn location on and try again",
+  "presenceLocationWhy": "So Zad can tell you are home, Android needs location permission while you use the app: to read the home Wi-Fi, and to compare where you are on your phone only. Your location is not sent.",
+  "presenceContinue": "Continue",
+  "presenceFailed": "That didn't work, try again"
 }
