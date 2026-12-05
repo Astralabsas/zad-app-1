@@ -37,6 +37,9 @@ enum InterstitialBreak {
 
   /// A tick on the shopping list left nothing to buy (E13).
   shoppingDone,
+
+  /// A free customer asked to share a period report (item 54).
+  reportExport,
 }
 
 /// The pacing and the showing.

@@ -40,7 +40,17 @@ def check_pubspec(last_build):
         report(name, False, "no version: x.y.z+N line found")
         return
     build = int(m.group(2))
-    report(name, build > last_build, f"version {m.group(1)}+{build}, floor {last_build}")
+    # CI gives the bundle its run number as versionCode; pubspec's build then
+    # only matters for a bundle built by hand.
+    workflow = os.path.join(REPO, ".github", "workflows", "build-debug-apk.yml")
+    ci_numbers = False
+    if os.path.isfile(workflow):
+        with open(workflow, encoding="utf-8") as f:
+            ci_numbers = '--build-number="$GITHUB_RUN_NUMBER"' in f.read()
+    note = f"version {m.group(1)}+{build}, floor {last_build}"
+    if ci_numbers:
+        note += "; CI bundles use the run number"
+    report(name, ci_numbers or build > last_build, note)
 
 
 def check_android():

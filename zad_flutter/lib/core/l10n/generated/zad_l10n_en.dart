@@ -12337,6 +12337,59 @@ class ZadL10nEn extends ZadL10n {
       'The home\'s dates, tasks and family medicine, on their own page';
 
   @override
+  String get periodReportTitle => 'Report for a period';
+
+  @override
+  String get periodReportBody =>
+      'A week, a month or three, for the home or one person';
+
+  @override
+  String get periodReportWeek => 'Week';
+
+  @override
+  String get periodReportMonth => 'Month';
+
+  @override
+  String get periodReportQuarter => '3 months';
+
+  @override
+  String get periodReportEveryone => 'Everyone';
+
+  @override
+  String get periodReportTotal => 'Spent';
+
+  @override
+  String periodReportCount(int count) {
+    return 'Transactions: $count';
+  }
+
+  @override
+  String periodReportRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String periodReportChange(String pct) {
+    return '$pct% against the period before';
+  }
+
+  @override
+  String get periodReportTooFew =>
+      'Too few transactions to draw shares or a comparison.';
+
+  @override
+  String get periodReportByCategory => 'By category';
+
+  @override
+  String get periodReportByDay => 'Day by day';
+
+  @override
+  String get periodReportShare => 'Save or share PDF';
+
+  @override
+  String get periodReportFailed => 'Could not build the file, try again.';
+
+  @override
   String get placesNeedHome =>
       'On, but Zad does not know where home is yet. If you are home now, tap “This is my home”, or let it learn over two nights. The place stays on your phone.';
 
