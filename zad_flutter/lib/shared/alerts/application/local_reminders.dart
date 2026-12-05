@@ -58,6 +58,11 @@ const int _napSecondId = 0x7A000003;
 const int _careId = 0x7A000004;
 const int _privateId = 0x7A000005;
 const String _privateChannel = 'zad_private_reminders';
+const String _activationChannel = 'zad_activation_reminders';
+const int _activationFirstId = 0x7A000020;
+
+/// What home's activation card remembers; forgotten with the account.
+const String _activationStateKey = 'activation_state';
 
 /// When the suhoor reminder rings: the household's time on Fajr's morning when
 /// it is before Fajr, else [PrayerSettings.suhoorLead] before it.
@@ -787,12 +792,44 @@ class LocalReminders {
     }
   }
 
+  /// «افتح كذا» for something that was on and stopped (item 61): one
+  /// notification, in the daytime two hours on, so a switch turned back on
+  /// meanwhile takes it back. Without [title] it is only cancelled.
+  Future<void> syncActivationReminder(
+    int slot, {
+    String? title,
+    String? body,
+  }) async {
+    try {
+      final id = _activationFirstId + slot;
+      await _plugin.cancel(id: id);
+      if (title == null || body == null) return;
+      await _plugin.zonedSchedule(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: _daytime(
+          tz.TZDateTime.now(_zone).add(const Duration(hours: 2)),
+        ),
+        notificationDetails: _details(
+          _activationChannel,
+          _ref.read(zadL10nProvider).zadStatusTitle,
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payloadFor(AlertDestination.home),
+      );
+    } on Object catch (e) {
+      debugPrint('activation reminder skipped: $e');
+    }
+  }
+
   /// Kotlin's `cancelAll` before an account leaves the phone.
   Future<void> cancelAll() async {
     final device = _ref.read(localStoreProvider).device;
     await _plugin.cancelAll();
     await device.delete(_doseIdsKey);
     await device.delete(_documentIdsKey);
+    await device.delete(_activationStateKey);
     for (final k in device.keys.whereType<String>().toList()) {
       if (k.startsWith(_seasonKeyPrefix)) await device.delete(k);
     }

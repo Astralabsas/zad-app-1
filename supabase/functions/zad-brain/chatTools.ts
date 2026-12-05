@@ -1604,6 +1604,13 @@ export const CHAT_TOOLS: ToolDef[] = [
     input_schema: { type: "object", properties: {} },
   },
   {
+    name: "decide_restock",
+    description:
+      "قراءة بس: مين من المخزن هيخلص قبل الويك إند، وأحسن عرض متخزن لكل صنف وتوفيره بمصدره وتاريخه، ووزن الحساسية. " +
+      "نادِها لما يسأل «إيه هيخلص قبل الويك إند؟» أو «أشتري إيه ومنين قبل الويك إند؟». الأرقام من الأداة بس.",
+    input_schema: { type: "object", properties: {} },
+  },
+  {
     name: "check_constraint_conflicts",
     description:
       "قراءة بس: لو العميل هيلتزم بمبلغ أو يشتري حاجة (وممكن بتاريخ)، بتطابقه على المتاح في ميزانية الشهر وأقساطه والتزاماته " +
