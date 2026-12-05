@@ -194,6 +194,8 @@ const MEDICINE_REORDER_INTENT = /(الدوا|الدواء|ادويه|ادويت�
 const SAFE_SPEND_INTENT = /(اصرف|اقدر اصرف|ينفع اصرف) (كام|قد ايه) (النهارده|اليوم)|مصروف (ال)?(نهارده|يوم|اليوم) (ال)?امن|(ال)?مصروف (ال)?امن|هوصل (ل)?(لاخر الشهر|للقبض)|هكمل (ال)?شهر/;
 // م٥: «ينفع أقسّط غسالة بـ٥٠٠٠؟»، «ده هيتعارض مع حاجة؟» ⇒ check_constraint_conflicts (constraintConflicts.ts).
 const CONFLICT_INTENT = /تعارض|(ينفع|اقدر|هقدر|اعرف|الحق).{0,15}(اشتري|اقسط|اجيب|التزم|احجز).{0,40}[\d٠-٩]|لو (اشتريت|قسطت|التزمت|حجزت).{0,40}[\d٠-٩]/;
+// ٧٫١٢: «إيه هيخلص قبل الويك إند؟».
+const RUNOUT_INTENT = /(يخلص|هيخلص|تخلص|بيخلص).{0,25}(ويك ?اند|الويكند|نهايه الاسبوع|اخر الاسبوع|weekend)|(ويك ?اند|الويكند|نهايه الاسبوع|weekend).{0,25}(يخلص|هيخلص|اشتري|نشتري|اجيب)|(اشتري|نشتري|اجيب|نجيب) ايه.{0,20}(ويك ?اند|الويكند|نهايه الاسبوع)/;
 const BROKE_INTENT = /مفلس|طفران|خلصت فلوسي|فلوسي خلصت|مفيش فلوس|معيش فلوس|معنديش فلوس|ماعنديش فلوس|مخلص فلوسي/;
 const RECIPE_INTENT = /اطبخ|نطبخ|تطبخ|طبخه|وصفه|وصفات|(اعمل|نعمل|ناكل|اكل)\s*(اكل)?\s*ايه|(غدا|عشا|فطار|سحور)\s*(ايه|النهارده)|شيف/;
 // «هاتلي عروض كيتا»، «فيه عروض إيه؟»، «في كود خصم لطلبات؟» (طلب المالك ٧/١١): من غيرها الوكيل كان بيرد بنصيحة ميزانية.
@@ -334,6 +336,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (MEDICINE_REORDER_INTENT.test(norm)) tools.push("check_medicine_reorder");
   if (SAFE_SPEND_INTENT.test(norm)) tools.push("safe_daily_spend");
   if (CONFLICT_INTENT.test(norm)) tools.push("check_constraint_conflicts");
+  if (RUNOUT_INTENT.test(norm)) tools.push("decide_restock");
   if (SAVINGS_CHALLENGE_INTENT.test(norm)) tools.push("start_savings_challenge", "stop_savings_challenge");
   if (RECIPE_INTENT.test(norm)) tools.push("suggest_recipes");
   if (NEARBY_INTENT.test(norm)) tools.push("find_nearby_stores");
@@ -569,7 +572,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "add_shopping_item", "complete_shopping_item", "delete_shopping_item",
     "suggest_product", "check_price_online", "find_nearby_stores", "web_search", "where_to_buy",
     "suggest_recipes", "area_trends", "plan_gathering", "add_gathering_to_list",
-    "answer_same_product", "restock_on_budget", "plan_menu", "plan_gathering_time",
+    "answer_same_product", "restock_on_budget", "plan_menu", "plan_gathering_time", "decide_restock",
   ],
   pharmacy: [
     "add_pharmacy_item", "update_pharmacy_item", "delete_pharmacy_item",
