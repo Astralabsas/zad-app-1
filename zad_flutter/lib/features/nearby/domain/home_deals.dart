@@ -38,6 +38,10 @@ typedef HomeDealCode = ({
   String? currency,
 });
 
+/// What the account's own receipts say it last paid; `cheaperBy` only when
+/// the server could compare the very same pack.
+typedef HomeDealPaid = ({String name, double price, double? cheaperBy});
+
 /// One card.
 typedef HomeDeal = ({
   String item,
@@ -51,6 +55,7 @@ typedef HomeDeal = ({
   String source,
   String? photo,
   HomeDealCode? code,
+  HomeDealPaid? paid,
 });
 
 double? _num(Object? v) => switch (v) {
@@ -118,6 +123,9 @@ List<HomeDeal> homeDealsFromJson(Object? raw) {
     final k = c['code'];
     final code = k is Map ? _str(k['code']) : '';
     final percent = k is Map ? _num(k['percent']) : null;
+    final p = c['paid'];
+    final paidName = p is Map ? _str(p['name']) : '';
+    final paidPrice = p is Map ? _num(p['price']) : null;
     final amount = k is Map ? _num(k['amount']) : null;
     out.add((
       item: item,
@@ -138,6 +146,13 @@ List<HomeDeal> homeDealsFromJson(Object? raw) {
               currency: k is Map && k['currency'] is String
                   ? k['currency'] as String
                   : null,
+            )
+          : null,
+      paid: paidName.isNotEmpty && paidPrice != null && paidPrice > 0
+          ? (
+              name: paidName,
+              price: paidPrice,
+              cheaperBy: p is Map ? _num(p['cheaper_by']) : null,
             )
           : null,
     ));

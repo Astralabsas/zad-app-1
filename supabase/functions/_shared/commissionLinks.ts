@@ -2,6 +2,7 @@
 //
 // أمازون: متجر ليه تاج عندنا (مصر، السعودية، أو AMAZON_ASSOCIATE_TAG_<CC>) ⇒ نفس اللينك بتاجنا (بدل أي تاج تاني).
 // متجر من غير تاج أو لينك مختصر (amzn.to) ⇒ بحث بتاجنا في متجر سوق العميل (marketFor).
+// الاستثناء: amazon.com.tr لعميل تركيا (مفيش تاج) ⇒ اللينك نفسه من غير تاج.
 // SHEIN: لينك بيعدّي بس لو هو بالحرف لينك جه من قاعدة البيانات في نفس اللفة (`allowedShein`). مفيش باراميتر بيتركّب.
 // كله نقي: مفيش شبكة.
 
@@ -86,6 +87,12 @@ export function commissionAmazonUrl(raw: string, opts: CommerceOptions = {}): st
   if (tag) {
     url.protocol = "https:";
     url.searchParams.set("tag", tag);
+    return url.toString();
+  }
+  // تركيا مالناش تاج فيها: بحث متجرها المحلي بيفضل زي ما هو من غير تاج، بدل ما يتحول لسوق بلد تانية (المالك ٤/١٢).
+  if (cc === "TR" && String(opts.country ?? "").toUpperCase() === "TR") {
+    url.protocol = "https:";
+    url.searchParams.delete("tag");
     return url.toString();
   }
   const asin = /\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?]|$)/.exec(url.pathname)?.[1];

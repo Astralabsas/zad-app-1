@@ -9839,6 +9839,27 @@
   "@psSupplyHint": {"description": "Private space: A reminder on this phone that shows no details"},
   "psReminderText": "تذكير من زاد",
   "@psReminderText": {"description": "Private space: A reminder from Zad"},
+  "homeDealsCheaperBy": "أرخص من آخر مرة بـ{amount}",
+  "@homeDealsCheaperBy": {
+    "description": "Deal beats the price on the customer's own receipt.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDealsPaid": "دفعت {price} في {name}",
+  "@homeDealsPaid": {
+    "description": "What the customer last paid, from their receipts.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "brainCardAnalysisTitle": "تحليل زاد",
   "brainCardAnalysisBody": "مصاريفك رايحة فين وإيه اللي اتغير، بالأرقام",
   "brainCardFamilyBody": "مواعيد البيت ومهامه ودوا العيلة، في صفحة لوحدها"

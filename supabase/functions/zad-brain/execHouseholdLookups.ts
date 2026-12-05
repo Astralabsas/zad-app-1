@@ -13,6 +13,7 @@ import { dismissalNote, type DismissReason, type ShownInsight, matchInsight } fr
 import { localNowContext, itemKey } from "./shared.ts";
 import { storeLocationFrom } from "./storeFit.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { findOutings, outingKind } from "./outings.ts";
 import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
@@ -44,7 +45,7 @@ const areaTrendsCache = makeReadCache<string>(AREA_TRENDS_TTL_MS);
 
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execHouseholdLookups(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
-  const { bumpAffinity } = deps;
+  const { bumpAffinity, callCoreIntel } = deps;
   switch (name) {
     case "dismiss_insight": {
       // ZAD_PLAN ١٠.٢(أ): أزرار القفل على الكارت بالكلام — من المعروض عليه بس، بنفس الملاحظة للعقل.
@@ -564,6 +565,9 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     case "find_deals": {
       const store = String(input?.store ?? "").trim().slice(0, 60);
       const item = String(input?.item_name ?? "").trim().slice(0, 60);
+      // سينما أو خروجة أو مطعم أو سفرية (البندين ٢٠ و٢١): بحث حقيقي وصرفه هو، مش العروض المتخزنة.
+      const outing = outingKind(store, item);
+      if (outing) return await findOutings(sb, userId, outing, (p) => callCoreIntel("web_search", p, userId));
       // العميل طلبها بنفسه: بتعلّي العروض دي بعد كده.
       for (const t of signalTerms(item, store)) await bumpAffinity(sb, userId, "like", t, 0.6);
       return await findChatDeals(sb, userId, store, item, Date.now(), ctx.sheinLinks ??= new Set());

@@ -27,6 +27,11 @@ void main() {
           'why': 'favorite',
           'url': 'https://www.amazon.eg/dp/B000000000',
           'code': <String, Object?>{'code': 'RAMADAN2026', 'percent': 10},
+          'paid': <String, Object?>{
+            'name': 'زيت عباد الشمس', // l10n: data
+            'price': 1300,
+            'cheaper_by': 50.25,
+          },
         },
       ],
     }).single;
@@ -51,5 +56,8 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.byTooltip(RegExp('RAMADAN2026')), findsOneWidget);
+    // The saving against the customer's own receipt, as the server sent it.
+    expect(deal.paid?.cheaperBy, 50.25);
+    expect(find.textContaining('50.25'), findsOneWidget);
   });
 }
