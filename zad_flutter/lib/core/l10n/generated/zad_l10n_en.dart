@@ -12645,4 +12645,9 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get placesOutingsFailedBody =>
       'Your outings are there, the connection did not bring them.';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'Your household paid $price for $name';
+  }
 }

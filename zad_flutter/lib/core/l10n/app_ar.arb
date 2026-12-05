@@ -10096,5 +10096,17 @@
   "placesOutingsOff": "لما تفعّل تنبيهات الشارع، زاد يعرف إمتى خرجت ورجعت وصرفت كام — من غير ما مكان بيتك يسيب موبايلك.",
   "placesOutingsFailed": "ماقدرتش أقرا خروجاتك",
   "placesRetry": "جرّب تاني",
-  "placesOutingsFailedBody": "خروجاتك موجودة، بس الاتصال ماجابهاش."
+  "placesOutingsFailedBody": "خروجاتك موجودة، بس الاتصال ماجابهاش.",
+  "homeDealsPaidHome": "البيت دفع {price} في {name}",
+  "@homeDealsPaidHome": {
+    "description": "What someone in the household last paid.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

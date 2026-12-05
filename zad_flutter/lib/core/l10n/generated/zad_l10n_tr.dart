@@ -12591,4 +12591,9 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get placesOutingsFailedBody =>
       'Çıkışların duruyor, bağlantı getiremedi.';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'Evde $name için $price ödendi';
+  }
 }

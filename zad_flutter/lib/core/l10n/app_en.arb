@@ -4911,5 +4911,6 @@
   "placesOutingsOff": "With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.",
   "placesOutingsFailed": "Could not read your outings",
   "placesRetry": "Try again",
-  "placesOutingsFailedBody": "Your outings are there, the connection did not bring them."
+  "placesOutingsFailedBody": "Your outings are there, the connection did not bring them.",
+  "homeDealsPaidHome": "Your household paid {price} for {name}"
 }
