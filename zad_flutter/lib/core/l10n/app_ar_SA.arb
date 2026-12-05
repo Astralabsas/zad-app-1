@@ -1788,5 +1788,18 @@
   "chefSceneBake": "في الفرن",
   "chefSceneRest": "خلّها ترتاح",
   "chefSceneServe": "وقت التقديم",
-  "chefSceneOther": "زاد معك"
+  "chefSceneOther": "زاد معك",
+  "zadStatusNotOn": "غير مفعّلة",
+  "zadStatusBankIdle": "زاد ما يقرأ إشعارات البنك. إذا شغّلتها تتسجل مشترياتك لحالها.",
+  "zadStatusStreetsIdle": "تذكير بنواقص البيت وأنت مارّ جنب ماركت أو صيدلية.",
+  "zadStatusStreetsNoLocation": "الموقع مقفول أو مرفوض، فتنبيهات المحلات متوقفة.",
+  "zadStatusSleepOk": "من أوقات قفل الشاشة بالليل، عشان زاد ما يرسل وأنت نايم.",
+  "zadStatusSleepIdle": "من أوقات قفل الشاشة بالليل. يحتاج إذن قراءة الإشعارات.",
+  "zadStatusSleepNoAccess": "مفعّل، بس ما يسجّل شي بدون إذن قراءة الإشعارات.",
+  "zadStatusTurnOff": "طفّها",
+  "zadStatusTurnOffSettings": "طفّها من الإعدادات",
+  "zadStatusYourCall": "أنت اللي تشغّل وتطفّي، في أي وقت.",
+  "activationStreetsFailed": "ما قدرت أشغّلها الحين. جرّب مرة ثانية من «أماكني».",
+  "activationReminderTitle": "شغّل {what}",
+  "activationReminderBody": "كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع."
 }

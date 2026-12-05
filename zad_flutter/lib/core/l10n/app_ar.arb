@@ -9945,5 +9945,28 @@
   "chefSceneOther": "زاد معاك",
   "@chefSceneOther": {
     "description": "Cooking mode scene label."
-  }
+  },
+  "zadStatusNotOn": "مش مفعّلة",
+  "zadStatusStreets": "تنبيهات قرب المحلات",
+  "zadStatusSleep": "تعلّم مواعيد النوم",
+  "zadStatusBankIdle": "زاد مابيقراش إشعارات البنك. لو شغّلتها مشترياتك تتسجل لوحدها.",
+  "zadStatusStreetsIdle": "تذكير بنواقص البيت وانت معدّي جنب ماركت أو صيدلية.",
+  "zadStatusStreetsNoLocation": "الموقع مقفول أو مرفوض، فتنبيهات المحلات واقفة.",
+  "zadStatusSleepOk": "من أوقات قفل الشاشة بالليل، عشان زاد مايبعتش وإنت نايم.",
+  "zadStatusSleepIdle": "من أوقات قفل الشاشة بالليل. محتاج إذن قراءة الإشعارات.",
+  "zadStatusSleepNoAccess": "مفعّل، بس مابيسجلش حاجة من غير إذن قراءة الإشعارات.",
+  "zadStatusTurnOn": "شغّلها",
+  "zadStatusTurnOff": "اقفلها",
+  "zadStatusTurnOffSettings": "اقفلها من الإعدادات",
+  "zadStatusYourCall": "إنت اللي بتشغّل وبتقفل، في أي وقت.",
+  "activationStreetsFailed": "ماقدرتش أشغّلها دلوقتي. جرّب تاني من «أماكني».",
+  "activationReminderTitle": "افتح {what}",
+  "@activationReminderTitle": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "activationReminderBody": "كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع."
 }

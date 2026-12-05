@@ -12421,4 +12421,63 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get chefSceneOther => 'Zado is with you';
+
+  @override
+  String get zadStatusNotOn => 'Not on';
+
+  @override
+  String get zadStatusStreets => 'Alerts near shops';
+
+  @override
+  String get zadStatusSleep => 'Sleep time learning';
+
+  @override
+  String get zadStatusBankIdle =>
+      'Zad is not reading bank notifications. Turn it on to record purchases automatically.';
+
+  @override
+  String get zadStatusStreetsIdle =>
+      'A reminder of what home is missing when you pass a shop or pharmacy.';
+
+  @override
+  String get zadStatusStreetsNoLocation =>
+      'Location is off or refused, so shop alerts are stopped.';
+
+  @override
+  String get zadStatusSleepOk =>
+      'Learned from screen lock times at night, so Zad stays quiet while you sleep.';
+
+  @override
+  String get zadStatusSleepIdle =>
+      'Uses screen lock times at night. Needs notification access.';
+
+  @override
+  String get zadStatusSleepNoAccess =>
+      'On, but nothing is recorded without notification access.';
+
+  @override
+  String get zadStatusTurnOn => 'Turn on';
+
+  @override
+  String get zadStatusTurnOff => 'Turn off';
+
+  @override
+  String get zadStatusTurnOffSettings => 'Turn off in settings';
+
+  @override
+  String get zadStatusYourCall =>
+      'You decide what is on, and can change it any time.';
+
+  @override
+  String get activationStreetsFailed =>
+      'Could not turn it on just now. Try again from “My places”.';
+
+  @override
+  String activationReminderTitle(String what) {
+    return 'Turn on: $what';
+  }
+
+  @override
+  String get activationReminderBody =>
+      'It was on and has stopped. Open Zad if you want it back.';
 }
