@@ -3378,5 +3378,16 @@
   "psSeeDoctor": "Bir doktora danışman iyi olur",
   "psSupply": "Öncesinde malzemeleri hatırlat",
   "psSupplyHint": "Bu telefonda ayrıntı göstermeyen bir hatırlatma",
-  "psReminderText": "Zad'dan bir hatırlatma"
+  "psReminderText": "Zad'dan bir hatırlatma",
+  "chefSceneWash": "Zado yıkıyor",
+  "chefSceneChop": "Zado doğruyor",
+  "chefSceneKnead": "Zado yoğuruyor",
+  "chefSceneStir": "Zado karıştırıyor",
+  "chefScenePour": "Zado ekliyor",
+  "chefSceneFry": "Zado kızartıyor",
+  "chefSceneBoil": "Ocakta",
+  "chefSceneBake": "Fırında",
+  "chefSceneRest": "Dinlenmeye bırak",
+  "chefSceneServe": "Servis zamanı",
+  "chefSceneOther": "Zado yanında"
 }

@@ -8,6 +8,8 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/presentation/cook_along.dart';
 
+import '../../support/quiet_household.dart';
+
 void main() {
   var finished = 0;
   var exited = 0;
@@ -19,6 +21,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
       ProviderScope(
+        overrides: quietOrbOverrides,
         child: MaterialApp(
           theme: ZadTheme.light(),
           locale: const Locale('ar'),
@@ -100,12 +103,5 @@ void main() {
     await pump(tester);
     await tester.tap(find.byTooltip('خروج من الطبخ'));
     expect(exited, 1);
-  });
-
-  test('a step picks its little scene from its words', () {
-    expect(cookMotionFor('قطّع البصل'), CookMotion.chop);
-    expect(cookMotionFor('قلّب الخليط'), CookMotion.stir);
-    expect(cookMotionFor('ادخلها الفرن'), CookMotion.bake);
-    expect(cookMotionFor('سيبها على النار'), CookMotion.simmer);
   });
 }

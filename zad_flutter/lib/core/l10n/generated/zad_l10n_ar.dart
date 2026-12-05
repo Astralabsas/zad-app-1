@@ -12124,6 +12124,39 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get psReminderText => 'تذكير من زاد';
+
+  @override
+  String get chefSceneWash => 'زاد بيغسل';
+
+  @override
+  String get chefSceneChop => 'زاد بيقطّع';
+
+  @override
+  String get chefSceneKnead => 'زاد بيعجن';
+
+  @override
+  String get chefSceneStir => 'زاد بيقلّب';
+
+  @override
+  String get chefScenePour => 'زاد بيضيف';
+
+  @override
+  String get chefSceneFry => 'زاد بيقلي';
+
+  @override
+  String get chefSceneBoil => 'على النار';
+
+  @override
+  String get chefSceneBake => 'في الفرن';
+
+  @override
+  String get chefSceneRest => 'سيبها ترتاح';
+
+  @override
+  String get chefSceneServe => 'وقت التقديم';
+
+  @override
+  String get chefSceneOther => 'زاد معاك';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18004,4 +18037,37 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get psSupplyHint => 'تذكير على الجوال بدون أي تفاصيل على الشاشة';
+
+  @override
+  String get chefSceneWash => 'زاد يغسل';
+
+  @override
+  String get chefSceneChop => 'زاد يقطّع';
+
+  @override
+  String get chefSceneKnead => 'زاد يعجن';
+
+  @override
+  String get chefSceneStir => 'زاد يقلّب';
+
+  @override
+  String get chefScenePour => 'زاد يضيف';
+
+  @override
+  String get chefSceneFry => 'زاد يقلي';
+
+  @override
+  String get chefSceneBoil => 'على النار';
+
+  @override
+  String get chefSceneBake => 'في الفرن';
+
+  @override
+  String get chefSceneRest => 'خلّها ترتاح';
+
+  @override
+  String get chefSceneServe => 'وقت التقديم';
+
+  @override
+  String get chefSceneOther => 'زاد معك';
 }

@@ -4793,5 +4793,16 @@
   "psSeeDoctor": "It is better to ask a doctor",
   "psSupply": "Remind me about supplies before then",
   "psSupplyHint": "A reminder on this phone that shows no details",
-  "psReminderText": "A reminder from Zad"
+  "psReminderText": "A reminder from Zad",
+  "chefSceneWash": "Zado is washing",
+  "chefSceneChop": "Zado is chopping",
+  "chefSceneKnead": "Zado is kneading",
+  "chefSceneStir": "Zado is stirring",
+  "chefScenePour": "Zado is adding",
+  "chefSceneFry": "Zado is frying",
+  "chefSceneBoil": "On the stove",
+  "chefSceneBake": "In the oven",
+  "chefSceneRest": "Let it rest",
+  "chefSceneServe": "Time to serve",
+  "chefSceneOther": "Zado is with you"
 }

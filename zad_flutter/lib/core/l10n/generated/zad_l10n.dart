@@ -20203,6 +20203,72 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'تذكير من زاد'**
   String get psReminderText;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيغسل'**
+  String get chefSceneWash;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقطّع'**
+  String get chefSceneChop;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيعجن'**
+  String get chefSceneKnead;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقلّب'**
+  String get chefSceneStir;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيضيف'**
+  String get chefScenePour;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقلي'**
+  String get chefSceneFry;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'على النار'**
+  String get chefSceneBoil;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الفرن'**
+  String get chefSceneBake;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيبها ترتاح'**
+  String get chefSceneRest;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت التقديم'**
+  String get chefSceneServe;
+
+  /// Cooking mode scene label.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد معاك'**
+  String get chefSceneOther;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

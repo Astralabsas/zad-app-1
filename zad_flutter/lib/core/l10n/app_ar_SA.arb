@@ -1773,5 +1773,16 @@
   "psEstimateNote": "هذا تقدير بس: مو وسيلة منع حمل ولا تخطيط خصوبة ولا تشخيص.",
   "psSeeDoctor": "يستحسن تسألين دكتورة",
   "psSupply": "ذكّرني بالمستلزمات قبل الموعد",
-  "psSupplyHint": "تذكير على الجوال بدون أي تفاصيل على الشاشة"
+  "psSupplyHint": "تذكير على الجوال بدون أي تفاصيل على الشاشة",
+  "chefSceneWash": "زاد يغسل",
+  "chefSceneChop": "زاد يقطّع",
+  "chefSceneKnead": "زاد يعجن",
+  "chefSceneStir": "زاد يقلّب",
+  "chefScenePour": "زاد يضيف",
+  "chefSceneFry": "زاد يقلي",
+  "chefSceneBoil": "على النار",
+  "chefSceneBake": "في الفرن",
+  "chefSceneRest": "خلّها ترتاح",
+  "chefSceneServe": "وقت التقديم",
+  "chefSceneOther": "زاد معك"
 }
