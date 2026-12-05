@@ -38,7 +38,8 @@ class CycleEstimate {
   bool isLate(DateTime today) => today.difference(to).inDays > kLateAfterDays;
 
   /// The day the supplies reminder belongs to.
-  DateTime get supplyDay => from.subtract(const Duration(days: kSupplyLeadDays));
+  DateTime get supplyDay =>
+      from.subtract(const Duration(days: kSupplyLeadDays));
 }
 
 /// Null until two starts a plausible cycle apart are logged. Uses the last six

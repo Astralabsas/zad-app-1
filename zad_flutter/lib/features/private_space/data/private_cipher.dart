@@ -113,7 +113,7 @@ String recoveryKeyOf(Uint8List key) {
 Uint8List? keyFromRecovery(String typed) {
   final text = typed
       .toUpperCase()
-      .replaceAll(RegExp(r'[^0-9A-Z]'), '')
+      .replaceAll(RegExp('[^0-9A-Z]'), '')
       .replaceAll('O', '0')
       .replaceAll('I', '1')
       .replaceAll('L', '1');

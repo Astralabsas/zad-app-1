@@ -60,6 +60,7 @@ import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/features/prayer/presentation/prayer_screen.dart';
 import 'package:zad/features/prices/presentation/live_market_ticker.dart';
 import 'package:zad/features/prices/presentation/prices_screen.dart';
+import 'package:zad/features/private_space/presentation/private_space_screen.dart';
 import 'package:zad/features/profile/presentation/profile_screen.dart';
 import 'package:zad/features/proposals/presentation/proposals_screen.dart';
 import 'package:zad/features/recipes/presentation/home_chef_section.dart';
@@ -91,6 +92,7 @@ void wireScreens() {
   ZadScreens.showAppointmentsScreen = showAppointmentsScreen;
   ZadScreens.showGlucoseScreen = showGlucoseScreen;
   ZadScreens.showPrayerScreen = showPrayerScreen;
+  ZadScreens.showPrivateSpaceScreen = showPrivateSpaceScreen;
   ZadScreens.showHealthContextScreen = showHealthContextScreen;
   ZadScreens.showPharmacyRadar = showPharmacyRadar;
   ZadScreens.showMyPlaces = (c) =>

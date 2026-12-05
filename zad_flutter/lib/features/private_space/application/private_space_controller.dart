@@ -117,10 +117,10 @@ class PrivateSpaceController extends Notifier<PrivateSpaceState> {
     return true;
   }
 
-  static List<PrivateEntry> _sorted(List<PrivateEntry> entries) =>
-      entries..sort(
-        (a, b) => (b.day ?? DateTime.utc(0)).compareTo(a.day ?? DateTime.utc(0)),
-      );
+  static List<PrivateEntry> _sorted(List<PrivateEntry> entries) => entries
+    ..sort(
+      (a, b) => (b.day ?? DateTime.utc(0)).compareTo(a.day ?? DateTime.utc(0)),
+    );
 
   /// A first activation with a [key] the user has just saved.
   Future<bool> activate(Uint8List key, String pin) async {
@@ -242,6 +242,8 @@ class PrivateSpaceController extends Notifier<PrivateSpaceState> {
 }
 
 /// The space. Dropped, with everything decrypted, when the screen closes.
+// The family of autoDispose providers has no public name to annotate with.
+// ignore: specify_nonobvious_property_types
 final privateSpaceControllerProvider =
     NotifierProvider.autoDispose<PrivateSpaceController, PrivateSpaceState>(
       PrivateSpaceController.new,

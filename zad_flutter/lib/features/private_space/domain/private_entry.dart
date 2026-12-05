@@ -60,20 +60,19 @@ class PrivateEntry {
   });
 
   /// Reads what [toJson] wrote.
-  factory PrivateEntry.fromJson(String id, Map<String, dynamic> json) =>
-      PrivateEntry(
-        id: id,
-        kind: PrivateKind.values.byName(json['k'] as String),
-        text: json['t'] as String? ?? '',
-        amount: (json['a'] as num?)?.toDouble(),
-        day: dayFrom(json['d'] as String?),
-        end: dayFrom(json['e'] as String?),
-        symptoms: <String>[
-          for (final s in json['s'] as List<dynamic>? ?? const <dynamic>[])
-            s as String,
-        ],
-        severe: json['v'] == true,
-      );
+  factory fromJson(String id, Map<String, dynamic> json) => PrivateEntry(
+    id: id,
+    kind: PrivateKind.values.byName(json['k'] as String),
+    text: json['t'] as String? ?? '',
+    amount: (json['a'] as num?)?.toDouble(),
+    day: dayFrom(json['d'] as String?),
+    end: dayFrom(json['e'] as String?),
+    symptoms: <String>[
+      for (final s in json['s'] as List<dynamic>? ?? const <dynamic>[])
+        s as String,
+    ],
+    severe: json['v'] == true,
+  );
 
   /// The row's id, a UUID made on the phone.
   final String id;
