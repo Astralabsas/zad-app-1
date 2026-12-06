@@ -148,61 +148,70 @@ class HomeScreen extends ConsumerWidget {
       onZadoTap: () => onOpenVoice?.call(),
       zadoLine: () => _zadoLine(context, ref),
       momentLine: () => _momentLine(context, ref),
-      // The first screen, in the published world's order (owner): the
-      // greeting and the scene (the scaffold's header), the
-      // money, the household's stock (for the father, when the server sends
-      // it), «عوالمك», «النهارده في بيتك», the family and زاد's brief, the
-      // tasbih and the offers. The rest is under «شوف أكتر».
+      // One ordered column, nothing folded (owner, 2026-12-06): the money
+      // first, then what needs the customer or happens today, then «عوالمك»,
+      // then the extras. Every block shows real content or takes no room, and
+      // each is followed by the same gap.
       slivers: <Widget>[
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
             ZadSpacing.gutter,
             ZadSpacing.lg,
             ZadSpacing.gutter,
-            0,
+            ZadSpacing.lg,
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              // 1. The money.
               _Budget(view: view),
-              // The bank operations waiting for a yes: right under the
-              // budget, not under «شوف أكتر». Hidden for a child account
-              // by the section itself.
-              ZadSlots.homeProposalsSection(),
-              const HomeCriticalCard(),
-              // On the page itself, not under «شوف أكتر»: the permissions,
-              // the ad and the chef were never found there (owner, 3/12).
-              const ZadStatusCard(),
               // The voluntary rewarded ad (owner, 3/12): under the money,
               // nothing for a child, a subscriber or where ads are off.
-              // Always the five messages here (owner, 3/12); the sheet that
-              // opens when something runs out pays for that kind.
-              const WatchAdButton(
-                kind: AdKind.chat,
-                margin: EdgeInsets.only(bottom: ZadSpacing.lg),
-              ),
-              // E28-3: only while the server says there is a crisis.
-              RescuePlanCard(currency: view.snapshot?.currency),
-              // The household's stock, for the father: the server decides
-              // (nothing for a minor, a stranger or a failed call).
-              const ZadAppearOnEntry(delayMs: 25, child: FamilyStockCard()),
-              const ZadAppearOnEntry(delayMs: 25, child: _WorldsCard()),
-              const SizedBox(height: ZadSpacing.lg),
-              const ZadAppearOnEntry(delayMs: 25, child: HomeTodayCard()),
-              const SizedBox(height: ZadSpacing.lg),
-              const HomeFamilyStrip(),
-              // «موجز زاد النهارده»: the brain says what matters today.
-              const ZadAppearOnEntry(delayMs: 50, child: DailyBriefCard()),
-              // One native ad (owner, 15/11), between two reading sections —
-              // never beside a task or a button (owner 11/11). It takes no
-              // room until an ad loads, and none for subscribers, kids or
-              // where ads are off.
-              const ZadNativeAd(templateType: TemplateType.medium),
-              // شيف زاد: the last recipes asked for, a tap to ask.
-              ZadAppearOnEntry(delayMs: 45, child: ZadSlots.homeChefSection()),
-              const ZadAppearOnEntry(delayMs: 25, child: TasbihaHomeSlot()),
-              ZadAppearOnEntry(
-                delayMs: 30,
-                child: ZadSlots.homeDealsCarousel(
+              _block(const WatchAdButton(kind: AdKind.chat)),
+              // 2. What waits on the customer.
+              _block(const AiAlertBannerSlot()),
+              _block(ZadSlots.homeProposalsSection()),
+              _block(const HomeCriticalCard()),
+              _block(const RescueCard()),
+              _block(const QuietModeBanner()),
+              _block(const HomeOfflineBanner()),
+              _block(const ZadStatusCard()),
+              _block(const HomeActivationSlot()),
+              _block(RescuePlanCard(currency: view.snapshot?.currency)),
+              _block(ZadSlots.stuckNotificationsSlot()),
+              _block(const OutOfAttemptsCard()),
+              _block(const GroceryPurchasePromptHost()),
+              _block(const InventoryCheckInSlot()),
+              _block(const WhoAreYouCard()),
+              // 3. Today.
+              _block(const OccasionCardSlot()),
+              _block(const BirthdayCelebration()),
+              _block(const TravelBannerSlot()),
+              _block(const TripCardSlot()),
+              _block(const ZadAppearOnEntry(child: HomeTodayCard())),
+              _block(const HomeFamilyStrip()),
+              _block(const ZadAppearOnEntry(child: DailyBriefCard())),
+              _block(const ZadAppearOnEntry(child: FamilyStockCard())),
+              _block(const HomeViewStrip()),
+              _block(const HomeRecentTransactions()),
+              _block(const CloseDayCard()),
+              _block(ZadSlots.brokeModeSlot()),
+              _block(ZadSlots.savingsChallengeSlot()),
+              _block(const UrgentRecipeSlot()),
+              // 4. «عوالمك»: every section, none folded.
+              _block(const ZadAppearOnEntry(child: _WorldsCard())),
+              // 5. The rest.
+              _block(ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot())),
+              _block(const ZadAppearOnEntry(child: CampaignBannerSlot())),
+              _block(const ZadAppearOnEntry(child: CampaignStoriesStrip())),
+              _block(const FxExcludedNotice()),
+              // One native ad between reading sections, never beside a task
+              // or a button (owner 11/11); no room until an ad loads.
+              _block(const ZadNativeAd(templateType: TemplateType.medium)),
+              _block(ZadSlots.homeChefSection()),
+              _block(const RewardsCard()),
+              _block(const TasbihaHomeSlot()),
+              _block(
+                ZadSlots.homeDealsCarousel(
                   // The occasion's mark beside the title (HOME_REVIEW ٢),
                   // when its colours read on white.
                   occasion: switch (ref.watch(homeCampaignProvider)?.campaign) {
@@ -211,16 +220,24 @@ class HomeScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              const ZadAppearOnEntry(delayMs: 31, child: HomePicksStrip()),
-              const ZadAppearOnEntry(delayMs: 32, child: HomeSheinStrip()),
-              const ZadAppearOnEntry(delayMs: 35, child: HomeShopBlock()),
-              HomeSeeMore(children: _more(context, ref)),
+              _block(const HomePicksStrip()),
+              _block(const HomeSheinStrip()),
+              _block(const HomeShopBlock()),
+              _block(const SubscribePulseCard()),
+              _block(const AdWeekCard()),
+              _block(ZadSlots.homeTelegramBlocks()),
+              _block(ZadSlots.homeInsightsSection(onOpenCamera: onOpenCamera)),
             ]),
           ),
         ),
       ],
     );
   }
+
+  /// One block followed by the one gap Home uses; nothing at all while the
+  /// block draws nothing.
+  Widget _block(Widget child) =>
+      ZadTrailingGap(gap: ZadSpacing.lg, child: child);
 
   /// What Zado says on a tap, from the one throttled engine (silent in kids
   /// mode, when switched off, and with reduced motion).
@@ -245,67 +262,6 @@ class HomeScreen extends ConsumerWidget {
           reducedMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
         );
   }
-
-  /// Everything else Home carries, in its old order — behind «شوف أكتر».
-  List<Widget> _more(BuildContext context, WidgetRef ref) => <Widget>[
-    // What waits on the customer comes first: the brain's alert.
-    const AiAlertBannerSlot(),
-    // Rescue (P1.8): bank reading or location was taken away.
-    const RescueCard(),
-    // A quiet period the customer asked for, with the way out of it.
-    const QuietModeBanner(),
-    // The day's occasion first: it is there one day a year.
-    const OccasionCardSlot(),
-    // The customer's own birthday opens with the cake, once a year.
-    const BirthdayCelebration(),
-    // Kotlin's order: the travel suggestion, then the offline banner.
-    const TravelBannerSlot(),
-    const TripCardSlot(),
-    const GroceryPurchasePromptHost(),
-    const HomeOfflineBanner(),
-    const HomeViewStrip(),
-    const HomeActivationSlot(),
-    // 1. Live prices at the top (owner, 2026-11-09).
-    ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot()),
-    // The occasion's banner (app_campaigns), when one runs; the
-    // balance card already wears the occasion's colours.
-    const ZadAppearOnEntry(child: CampaignBannerSlot()),
-    // «حكايات زاد», the occasion's story, when it has one.
-    const ZadAppearOnEntry(child: CampaignStoriesStrip()),
-    const FxExcludedNotice(),
-    // Out of attempts: the ad button where it can be found, then
-    // «مكافآت زاد». OutOfAttemptsCard must stay immediately before
-    // RewardsCard.
-    const OutOfAttemptsCard(),
-    const RewardsCard(),
-    // The bank channel's state lives in «حالة زاد» at the top (one
-    // place for every permission); here only what it brought.
-    ZadSlots.stuckNotificationsSlot(),
-    const HomeRecentTransactions(),
-    const SizedBox(height: 18),
-    // ZAD_PLAN ٣.٢: in the evening, close the day.
-    const ZadTrailingGap(
-      gap: 16,
-      child: ZadAppearOnEntry(delayMs: 30, child: CloseDayCard()),
-    ),
-    // «اشترك» (ZAD_PLAN ٨ب.٣): free customers, once a session.
-    const SubscribePulseCard(),
-    // «شفت ١٥ إعلان الأسبوع ده» — once a week, free customers only.
-    const AdWeekCard(),
-    ZadTrailingGap(gap: 16, child: ZadSlots.brokeModeSlot()),
-    ZadTrailingGap(gap: 16, child: ZadSlots.savingsChallengeSlot()),
-    const WhoAreYouCard(),
-    const InventoryCheckInSlot(),
-    // The bot's link, while it is missing (owner, 2026-10-13).
-    ZadAppearOnEntry(delayMs: 40, child: ZadSlots.homeTelegramBlocks()),
-    const SizedBox(height: ZadSpacing.lg),
-    ZadTrailingGap(
-      gap: 18,
-      child: ZadSlots.homeInsightsSection(onOpenCamera: onOpenCamera),
-    ),
-    // «العقل → الوصفات».
-    const UrgentRecipeSlot(),
-  ];
 
   /// One line of real money: what can be spent and how long it has to last.
   String _stateLine(BuildContext context, WidgetRef ref, BudgetView view) {

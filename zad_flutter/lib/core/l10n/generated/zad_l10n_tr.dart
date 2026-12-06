@@ -1037,14 +1037,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get sectionsFewer => 'Daha az bölüm';
-
-  @override
-  String sectionsAll(int count) {
-    return 'Tüm bölümler ($count)';
-  }
-
-  @override
   String get tasbihaGarden => 'Tesbih bahçesi';
 
   @override
@@ -8255,12 +8247,6 @@ class ZadL10nTr extends ZadL10n {
   String get sheinBarOpen => 'Ürünü gör';
 
   @override
-  String get homeSeeMore => 'Daha fazla göster';
-
-  @override
-  String get homeSeeLess => 'Daha az göster';
-
-  @override
   String get homeFamilyStripTitle => 'Ailen şu anda';
 
   @override
@@ -12453,7 +12439,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get appChoiceOffByDefault =>
-      'Diğer her uygulama, sen açana kadar kapalıdır. Burada listelemek için telefonunda yalnızca adı tutulur.';
+      'Diğer her uygulama, sen açana kadar kapalıdır. Uygulama listesi yalnızca burada göstermek için telefonundan okunur; gönderilmez ve saklanmaz. Telefonunda yalnızca seçimin ve bildirim gönderen uygulamaların adları tutulur.';
 
   @override
   String get appChoiceNeverChat =>
@@ -12482,11 +12468,13 @@ class ZadL10nTr extends ZadL10n {
   String get appChoiceSuggested => 'Telefonundan öneriler';
 
   @override
-  String get appChoiceOthers => 'Bildirim gönderen uygulamalar';
+  String get appChoiceOthers => 'Telefonundaki diğer uygulamalar';
 
   @override
-  String get appChoiceEmpty =>
-      'Henüz gösterilecek uygulama yok. Bildirim gönderen her uygulama burada görünür.';
+  String get appChoiceEmpty => 'Henüz gösterilecek uygulama yok.';
+
+  @override
+  String get appChoiceSearch => 'Uygulama ara';
 
   @override
   String get bankDiscloseReads =>

@@ -113,7 +113,6 @@ void main() {
         const ZadWorldCard(child: SectionsGrid()),
       );
       final l10n = tester.element(find.byType(SectionsGrid)).l10n;
-      await tester.tap(find.text(l10n.sectionsAll(zadSections.length)));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final tiles = find.byType(SectionTile);

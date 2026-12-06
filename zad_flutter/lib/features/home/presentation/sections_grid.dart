@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
-import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -354,27 +353,12 @@ const Map<String, (ZadIconArt, ZadWorld?)> _sectionArt =
 /// How many columns the grid has.
 const int kSectionColumns = 4;
 
-/// How many sections show before "كل الأقسام".
-const int kSectionsCollapsed = 8;
-
-/// Home's grid: two rows, and the rest behind "كل الأقسام".
-class SectionsGrid extends ConsumerStatefulWidget {
+/// Home's grid: every section, none folded (owner, 2026-12-06).
+class SectionsGrid extends ConsumerWidget {
   /// Creates the grid.
-  const new({this.compact = false, super.key});
+  const new({super.key});
 
-  /// Only the «كل الأقسام» line, every section behind it. Home uses it
-  /// under the four glance tiles (ZAD_PLAN ١٠.٨): the first two rows showed
-  /// the same pantry, shopping, subscriptions and pharmacy a second time.
-  final bool compact;
-
-  @override
-  ConsumerState<SectionsGrid> createState() => _SectionsGridState();
-}
-
-class _SectionsGridState extends ConsumerState<SectionsGrid> {
-  bool _expanded = false;
-
-  int _badgeFor(SectionBadge badge) => switch (badge) {
+  int _badgeFor(WidgetRef ref, SectionBadge badge) => switch (badge) {
     SectionBadge.none => 0,
     SectionBadge.shortages => ref.watch(
       pantryControllerProvider.select((v) => v.runningLow.length),
@@ -388,60 +372,8 @@ class _SectionsGridState extends ConsumerState<SectionsGrid> {
   };
 
   @override
-  Widget build(BuildContext context) {
-    final shown = widget.compact ? 0 : kSectionsCollapsed;
-    final head = zadSections.take(shown).toList();
-    final rest = zadSections.skip(shown).toList();
-    return Column(
-      children: <Widget>[
-        if (head.isNotEmpty) _Rows(sections: head, badgeFor: _badgeFor),
-        AnimatedSize(
-          duration: ZadDuration.enter,
-          curve: ZadCurves.standard,
-          alignment: Alignment.topCenter,
-          child: _expanded
-              ? Padding(
-                  padding: const EdgeInsets.only(top: ZadSpacing.md),
-                  child: _Rows(sections: rest, badgeFor: _badgeFor),
-                )
-              : const SizedBox(width: double.infinity),
-        ),
-        if (rest.isNotEmpty)
-          TextButton(
-            onPressed: () => setState(() => _expanded = !_expanded),
-            style: TextButton.styleFrom(
-              foregroundColor: ZadColors.forestEmerald,
-              minimumSize: const Size(44, 44),
-              shape: const StadiumBorder(),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  _expanded
-                      ? context.l10n.sectionsFewer
-                      : context.l10n.sectionsAll(zadSections.length),
-                  style: ZadType.labelLarge.copyWith(
-                    color: ZadColors.forestEmerald,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: ZadSpacing.xs),
-                AnimatedRotation(
-                  turns: _expanded ? 0.5 : 0,
-                  duration: ZadDuration.quick,
-                  child: Icon(
-                    Icons.expand_more,
-                    size: 20,
-                    color: ZadColors.forestEmerald,
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) =>
+      _Rows(sections: zadSections, badgeFor: (badge) => _badgeFor(ref, badge));
 }
 
 /// The count of running subscriptions renewing within seven days — Kotlin's

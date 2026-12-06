@@ -78,6 +78,42 @@ Future<void> maybeAskAppChoice(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// The name the customer knows, else Android's package name.
+String readableAppName(ReadableApp a) => a.label ?? a.packageName;
+
+/// The apps listed after the suggested ones: every launchable app, the apps
+/// seen notifying, and anything chosen that is gone; none of the suggested,
+/// one row per package (a name beats a bare package), sorted by name.
+List<ReadableApp> mergeOtherApps({
+  required List<ReadableApp> suggested,
+  required List<ReadableApp> launchable,
+  required List<ReadableApp> seen,
+  required Set<String> chosen,
+}) {
+  final skip = <String>{for (final a in suggested) a.packageName};
+  final byPackage = <String, ReadableApp>{};
+  void add(ReadableApp a) {
+    if (skip.contains(a.packageName)) return;
+    final old = byPackage[a.packageName];
+    if (old == null || (old.label == null && a.label != null)) {
+      byPackage[a.packageName] = a;
+    }
+  }
+
+  launchable.forEach(add);
+  seen.forEach(add);
+  // Chosen but no longer installed or seen: still switchable off.
+  for (final p in chosen) {
+    add(ReadableApp(packageName: p));
+  }
+  return byPackage.values.toList()..sort(
+    (a, b) =>
+        readableAppName(a)
+            .toLowerCase()
+            .compareTo(readableAppName(b).toLowerCase()),
+  );
+}
+
 /// The screen.
 class AppChoiceScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
@@ -93,6 +129,7 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
   List<ReadableApp> _suggested = const <ReadableApp>[];
   List<ReadableApp> _others = const <ReadableApp>[];
   bool _loaded = false;
+  String _query = '';
 
   @override
   void initState() {
@@ -117,16 +154,21 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
     try {
       final chosen = (await listener.chosenApps()).toSet();
       final installed = await listener.installedApps(kSuggestedReadApps);
-      final suggested = <String>{for (final a in installed) a.packageName};
       final seen = await listener.seenApps();
-      final known = <String>{...suggested, for (final a in seen) a.packageName};
-      final others = <ReadableApp>[
-        for (final a in seen)
-          if (!suggested.contains(a.packageName)) a,
-        // Chosen but no longer seen or installed: still switchable off.
-        for (final p in chosen)
-          if (!known.contains(p)) ReadableApp(packageName: p),
-      ]..sort((a, b) => _name(a).compareTo(_name(b)));
+      // Every app with a launcher icon; an older plugin or a host without it
+      // still shows the rest.
+      var launchable = const <ReadableApp>[];
+      try {
+        launchable = await listener.launchableApps();
+      } on Object catch (e) {
+        debugPrint('[reading] launchable apps not read: $e');
+      }
+      final others = mergeOtherApps(
+        suggested: installed,
+        launchable: launchable,
+        seen: seen,
+        chosen: chosen,
+      );
       if (!mounted) return;
       setState(() {
         _chosen = chosen;
@@ -140,7 +182,7 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
     }
   }
 
-  static String _name(ReadableApp a) => a.label ?? a.packageName;
+  static String _name(ReadableApp a) => readableAppName(a);
 
   Future<void> _set(String package, {required bool on}) async {
     final next = <String>{..._chosen};
@@ -179,8 +221,14 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
       ),
     );
 
-    List<Widget> section(String title, List<ReadableApp> apps) => <Widget>[
-      if (apps.isNotEmpty) ...<Widget>[
+    final q = _query.trim().toLowerCase();
+    bool matches(ReadableApp a) =>
+        q.isEmpty ||
+        _name(a).toLowerCase().contains(q) ||
+        a.packageName.toLowerCase().contains(q);
+
+    List<Widget> section(String title, List<ReadableApp> all) => <Widget>[
+      if (all.where(matches).isNotEmpty) ...<Widget>[
         const SizedBox(height: ZadSpacing.lg),
         Text(title, style: ZadType.titleSmall),
         const SizedBox(height: ZadSpacing.sm),
@@ -190,7 +238,7 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
             type: MaterialType.transparency,
             child: Column(
               children: <Widget>[
-                for (final a in apps)
+                for (final a in all.where(matches))
                   SwitchListTile(
                     key: ValueKey<String>('read-${a.packageName}'),
                     title: Text(_name(a)),
@@ -246,6 +294,17 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
                   ),
                   onPressed: () => unawaited(openBankReading(context, ref)),
                   child: Text(l.zadStatusTurnOn),
+                ),
+              ],
+              if (_suggested.isNotEmpty || _others.isNotEmpty) ...<Widget>[
+                const SizedBox(height: ZadSpacing.lg),
+                TextField(
+                  key: const ValueKey<String>('app-choice-search'),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    hintText: l.appChoiceSearch,
+                  ),
+                  onChanged: (v) => setState(() => _query = v),
                 ),
               ],
               ...section(l.appChoiceSuggested, _suggested),

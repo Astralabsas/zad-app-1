@@ -1,5 +1,5 @@
 /// What Home's first screen is made of besides the money: the family strip,
-/// the critical-shortages card and the «شوف أكتر» fold that holds the rest.
+/// and the critical-shortages card.
 ///
 /// Read-only: each block shows what an existing provider already knows (the
 /// roster, the pantry's own shortage rule, the pharmacy's own flags) and
@@ -230,42 +230,4 @@ class _Line extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// «شوف أكتر»: closed on every visit, it holds [children] in their order and
-/// builds none of them until it is opened.
-class HomeSeeMore extends StatefulWidget {
-  /// Creates the fold.
-  const new({required this.children, super.key});
-
-  /// The blocks, in the order Home has always shown them.
-  final List<Widget> children;
-
-  @override
-  State<HomeSeeMore> createState() => _HomeSeeMoreState();
-}
-
-class _HomeSeeMoreState extends State<HomeSeeMore> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (_open) ...widget.children,
-        Center(
-          child: TextButton.icon(
-            key: const ValueKey<String>('home-see-more'),
-            style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-            onPressed: () => setState(() => _open = !_open),
-            icon: Icon(_open ? Icons.expand_less : Icons.expand_more),
-            label: Text(_open ? l10n.homeSeeLess : l10n.homeSeeMore),
-          ),
-        ),
-        const SizedBox(height: ZadSpacing.lg),
-      ],
-    );
-  }
 }
