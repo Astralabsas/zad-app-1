@@ -1410,6 +1410,19 @@
     "store_code",
     "updated_at"
   ],
+  "zad_shein_member_picks": [
+    "category",
+    "currency",
+    "expires_at",
+    "found_at",
+    "id",
+    "image_url",
+    "page_url",
+    "price",
+    "signal",
+    "title",
+    "user_id"
+  ],
   "zad_shein_products": [
     "affiliate_url",
     "category",
