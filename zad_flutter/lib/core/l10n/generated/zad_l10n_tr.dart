@@ -12815,4 +12815,10 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get scanMismatchRetake => 'Tekrar çek';
+
+  @override
+  String get profileEditName => 'Adı değiştir';
+
+  @override
+  String get profileEditNameFailed => 'Ad şu anda kaydedilemedi. Tekrar dene.';
 }

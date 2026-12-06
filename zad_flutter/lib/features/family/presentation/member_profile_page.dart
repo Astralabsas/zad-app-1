@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/design/components/zad_field_dialog.dart';
 import 'package:zad/core/design/components/zad_hero_dialog.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -98,6 +99,47 @@ class MemberProfilePage extends ConsumerStatefulWidget {
 class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
   int _tab = 0;
 
+  Future<void> _rename(FamilyMember member) async {
+    final l = context.l10n;
+    final name = await showFieldDialog<String>(
+      context: context,
+      initial: <String>[
+        if (!isDefaultFamilyAlias(member.alias)) member.alias else '',
+      ],
+      builder: (context, fields) => AlertDialog(
+        title: Text(l.profileEditName),
+        content: TextField(
+          key: const ValueKey<String>('profile-rename-field'),
+          controller: fields.first,
+          autofocus: true,
+          maxLength: 40,
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, fields.first.text),
+            child: Text(l.commonSave),
+          ),
+        ],
+      ),
+    );
+    if (name == null || !mounted) return;
+    final ok = await ref
+        .read(familyControllerProvider.notifier)
+        .updateIdentity(
+          member,
+          alias: name.trim(),
+          avatarEmoji: member.avatarEmoji,
+        );
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.profileEditNameFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -136,9 +178,20 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
     return Scaffold(
       backgroundColor: ZadColors.canvasTop,
       appBar: AppBar(
-        title: Text(member.alias, style: ZadType.titleMedium),
+        title: Text(_shownName(l, member), style: ZadType.titleMedium),
         backgroundColor: Colors.transparent,
         elevation: 0,
+        actions: <Widget>[
+          // Only the member themself or the family's admin may rename; the
+          // server says no to anyone else.
+          if (isMe || widget.viewerIsAdmin)
+            IconButton(
+              key: const ValueKey<String>('profile-rename'),
+              tooltip: l.profileEditName,
+              icon: const Icon(Icons.edit_rounded),
+              onPressed: () => _rename(member),
+            ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -244,6 +297,17 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
   }
 }
 
+/// The name to show: a stored default alias names nobody, so the role is
+/// shown instead.
+String _shownName(ZadL10n l, FamilyMember member) =>
+    isDefaultFamilyAlias(member.alias) || member.alias.trim().isEmpty
+    ? switch (member.role) {
+        FamilyRole.admin => l.memberRoleAdmin,
+        FamilyRole.child => l.memberRoleChild,
+        FamilyRole.member => l.memberRoleMember,
+      }
+    : member.alias;
+
 class _Header extends StatelessWidget {
   const new({
     required this.member,
@@ -268,7 +332,7 @@ class _Header extends StatelessWidget {
         RosterMember(
           id: member.id,
           userId: member.userId,
-          name: member.alias,
+          name: _shownName(l, member),
           isMe: false,
           kind: member.role == FamilyRole.child ? 'child' : 'adult',
           role: member.role.wireName,
@@ -351,7 +415,7 @@ class _Header extends StatelessWidget {
           ],
         ),
         const SizedBox(height: ZadSpacing.md),
-        Text(member.alias, style: ZadType.headlineMedium),
+        Text(_shownName(l, member), style: ZadType.headlineMedium),
         Text(switch (member.role) {
           FamilyRole.admin => l.memberRoleAdmin,
           FamilyRole.child => l.memberRoleChild,

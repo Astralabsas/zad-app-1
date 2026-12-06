@@ -11,9 +11,11 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/core/l10n/generated/zad_l10n_ar.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/application/member_scores_provider.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
@@ -45,6 +47,12 @@ const Family _family = Family(
       userId: 'sara',
       role: FamilyRole.member,
       alias: 'سارة',
+    ),
+    FamilyMember(
+      id: 'm4',
+      userId: 'nobody',
+      role: FamilyRole.member,
+      alias: 'فرد من العيلة',
     ),
   ],
 );
@@ -181,6 +189,23 @@ void main() {
     expect(find.text('لسه مفيش مهمة اتنجزت.'), findsOneWidget);
     expect(find.text('مفيش مهام جاية.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a name the server only defaulted shows the role, and a rename', (
+    tester,
+  ) async {
+    await open(tester, 'm4');
+    expect(find.text('فرد من العيلة'), findsNothing);
+    expect(find.text(ZadL10nAr().memberRoleMember), findsWidgets);
+    // The admin viewing can rename; the dialog opens empty for a default.
+    await tester.tap(find.byKey(const ValueKey<String>('profile-rename')));
+    await tester.pump(const Duration(milliseconds: 400));
+    final field = tester.widget<TextField>(
+      find.byKey(const ValueKey<String>('profile-rename-field')),
+    );
+    expect(field.controller!.text, isEmpty);
+    expect(isDefaultFamilyAlias('رب الأسرة'), isTrue);
+    expect(isDefaultFamilyAlias('سارة'), isFalse);
   });
 
   testWidgets('the trees tab has a real empty state; tabs are 48dp tall', (

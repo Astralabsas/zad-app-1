@@ -3559,5 +3559,7 @@
   "scanMismatch": "Kalemlerin toplamı {sum}, genel toplam {total} ile uyuşmuyor. Vergi, teslimat, indirim ya da yanlış okunan bir satır olabilir. Hangisi kaydedilsin?",
   "scanMismatchPrinted": "Genel toplam {total}",
   "scanMismatchSum": "Kalemler {sum}",
-  "scanMismatchRetake": "Tekrar çek"
+  "scanMismatchRetake": "Tekrar çek",
+  "profileEditName": "Adı değiştir",
+  "profileEditNameFailed": "Ad şu anda kaydedilemedi. Tekrar dene."
 }
