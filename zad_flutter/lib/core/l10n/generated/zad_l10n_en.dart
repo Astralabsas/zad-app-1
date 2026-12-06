@@ -11664,6 +11664,52 @@ class ZadL10nEn extends ZadL10n {
       'At suhoor go easy on salty and pickled food, caffeine and heavy sweets. Water, yoghurt, cucumber and fruit help. Spread your water between Maghrib and Fajr. With a chronic condition, medicine or pregnancy, ask your doctor about fasting and dose times.';
 
   @override
+  String get prayerNextTitle => 'Next prayer';
+
+  @override
+  String prayerNextIn(String prayer, String left) {
+    return '$prayer in $left';
+  }
+
+  @override
+  String prayerLeftHM(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String prayerLeftM(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get rmCountdownTitle => 'Until Ramadan';
+
+  @override
+  String rmCountdownBody(int days, int hours) {
+    return '$days days and $hours hours';
+  }
+
+  @override
+  String rmInProgress(int day) {
+    return 'Ramadan Kareem, today is day $day';
+  }
+
+  @override
+  String get prayerAlertsTitle => 'Alert me at each prayer';
+
+  @override
+  String get prayerAlertsHint =>
+      'Pick the prayers you want an alert for, all year round';
+
+  @override
+  String prayerSalahTitle(String prayer) {
+    return 'Time for $prayer';
+  }
+
+  @override
+  String get prayerSalahBody => 'Prayer on time';
+
+  @override
   String get prayerChannel => 'Zad — iftar and suhoor';
 
   @override

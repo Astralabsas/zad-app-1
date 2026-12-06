@@ -1,5 +1,7 @@
-/// «الصلاة ورمضان» (item 48): today's times, the customer's corrections, the
-/// iftar, suhoor and water reminders, and the cards of a fast.
+/// «الصلاة ورمضان» (item 48): every day of the year, the times, the next
+/// prayer, the countdown to Ramadan, a reminder per prayer and the customer's
+/// corrections. The iftar, suhoor and water choices and the cards of a fast
+/// show only in a fast.
 library;
 
 import 'dart:async';
@@ -16,6 +18,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/prayer/data/prayer_store.dart';
 import 'package:zad/shared/prayer/domain/prayer_day.dart';
+import 'package:zad/shared/prayer/domain/prayer_schedule.dart';
 
 /// Opens the screen.
 Future<void> showPrayerScreen(BuildContext context) => Navigator.of(context)
@@ -36,10 +39,22 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       .read(prayerStoreProvider)
       .savedPoint();
 
+  Timer? _tick;
+
   @override
   void initState() {
     super.initState();
     unawaited(_locate());
+    // The countdowns move by the minute.
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
   }
 
   Future<void> _locate() async {
@@ -98,6 +113,18 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             )[PrayerSlot.fajr]!,
     );
     final fasting = _settings.fastingOn(today);
+    final next = nextPrayer(
+      now: today,
+      times: times,
+      tomorrowFajr: timesOf(
+        DateTime(today.year, today.month, today.day + 1),
+      )[PrayerSlot.fajr]!,
+    );
+    final ramadan = ramadanCountdown(today);
+    final soon = ramadan != null && !ramadan.inProgress && ramadan.days < 7;
+    String left(Duration d) => d.inHours > 0
+        ? l.prayerLeftHM(d.inHours, d.inMinutes % 60)
+        : l.prayerLeftM(d.inMinutes < 1 ? 1 : d.inMinutes);
     final clock = DateFormat.jm(Localizations.localeOf(context).toString());
     final names = <PrayerSlot, String>{
       PrayerSlot.fajr: l.prayerFajr,
@@ -113,6 +140,30 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
       body: ListView(
         padding: const EdgeInsets.all(ZadSpacing.gutter),
         children: <Widget>[
+          Card(
+            child: ListTile(
+              title: Text(l.prayerNextTitle),
+              subtitle: Text(
+                l.prayerNextIn(
+                  names[next.slot]!,
+                  left(next.at.difference(today)),
+                ),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+          ),
+          if (ramadan != null)
+            Card(
+              child: ListTile(
+                title: Text(l.rmCountdownTitle),
+                subtitle: Text(
+                  ramadan.inProgress
+                      ? l.rmInProgress(ramadan.dayNumber)
+                      : l.rmCountdownBody(ramadan.days, ramadan.hours),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
           Card(
             child: Column(
               children: <Widget>[
@@ -151,31 +202,61 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           Text(_point.fromPhone ? l.prayerFromPhone : l.prayerFromCapital),
           Text(l.prayerCheck),
           const SizedBox(height: ZadSpacing.md),
-          SwitchListTile(
-            title: Text(l.prayerIftarAlert),
-            value: _settings.iftarAlert,
-            onChanged: (v) =>
-                unawaited(_change(_settings.copyWith(iftarAlert: v))),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: ZadSpacing.sm),
+            child: Text(
+              l.prayerAlertsTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
-          SwitchListTile(
-            title: Text(l.prayerSuhoorAlert),
-            value: _settings.suhoorAlert,
-            onChanged: (v) =>
-                unawaited(_change(_settings.copyWith(suhoorAlert: v))),
-          ),
+          Text(l.prayerAlertsHint),
+          for (final slot in kPrayerAlertSlots)
+            SwitchListTile(
+              title: Text(names[slot]!),
+              value: _settings.prayerAlerts.contains(slot),
+              onChanged: (v) => unawaited(
+                _change(
+                  _settings.copyWith(
+                    prayerAlerts: <PrayerSlot>{
+                      for (final s in _settings.prayerAlerts)
+                        if (s != slot) s,
+                      if (v) slot,
+                    },
+                  ),
+                ),
+              ),
+            ),
           SwitchListTile(
             title: Text(l.rmFasting),
             value: _settings.fasting,
             onChanged: (v) =>
                 unawaited(_change(_settings.copyWith(fasting: v))),
           ),
-          SwitchListTile(
-            title: Text(l.rmWaterAlert),
-            subtitle: Text(l.rmWaterHint),
-            value: _settings.waterAlert,
-            onChanged: (v) =>
-                unawaited(_change(_settings.copyWith(waterAlert: v))),
-          ),
+          if (fasting ||
+              soon ||
+              _settings.iftarAlert ||
+              _settings.suhoorAlert ||
+              _settings.waterAlert) ...<Widget>[
+            SwitchListTile(
+              title: Text(l.prayerIftarAlert),
+              value: _settings.iftarAlert,
+              onChanged: (v) =>
+                  unawaited(_change(_settings.copyWith(iftarAlert: v))),
+            ),
+            SwitchListTile(
+              title: Text(l.prayerSuhoorAlert),
+              value: _settings.suhoorAlert,
+              onChanged: (v) =>
+                  unawaited(_change(_settings.copyWith(suhoorAlert: v))),
+            ),
+            SwitchListTile(
+              title: Text(l.rmWaterAlert),
+              subtitle: Text(l.rmWaterHint),
+              value: _settings.waterAlert,
+              onChanged: (v) =>
+                  unawaited(_change(_settings.copyWith(waterAlert: v))),
+            ),
+          ],
           SwitchListTile(
             title: Text(l.prayerHanafi),
             value: _settings.hanafiAsr,
@@ -189,7 +270,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             ),
             SuhoorCards(key: ValueKey<DateTime>(nextFajr), fajr: nextFajr),
           ],
-          const ThirstCard(),
+          if (fasting) const ThirstCard(),
         ],
       ),
     );

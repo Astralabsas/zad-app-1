@@ -40,6 +40,7 @@ class PrayerSettings {
     this.suhoorAlert = false,
     this.waterAlert = false,
     this.fasting = false,
+    this.prayerAlerts = const <PrayerSlot>{},
   });
 
   /// Reads [toJson]'s shape; anything unreadable is a default.
@@ -54,6 +55,12 @@ class PrayerSettings {
     suhoorAlert: json['suhoor_alert'] == true,
     waterAlert: json['water_alert'] == true,
     fasting: json['fasting'] == true,
+    prayerAlerts: <PrayerSlot>{
+      for (final s in PrayerSlot.values)
+        if (s != PrayerSlot.sunrise &&
+            ((json['prayer_alerts'] as List?)?.contains(s.name) ?? false))
+          s,
+    },
   );
 
   /// The largest manual correction, in minutes.
@@ -77,6 +84,10 @@ class PrayerSettings {
   /// «I am fasting»: a fast outside Ramadan.
   final bool fasting;
 
+  /// The prayers the customer wants a reminder for, all year (none until
+  /// chosen).
+  final Set<PrayerSlot> prayerAlerts;
+
   /// Whether [day] is treated as a fasting day.
   bool fastingOn(DateTime day) => fasting || isRamadan(day);
 
@@ -93,6 +104,7 @@ class PrayerSettings {
     'suhoor_alert': suhoorAlert,
     'water_alert': waterAlert,
     'fasting': fasting,
+    'prayer_alerts': <String>[for (final s in prayerAlerts) s.name],
   };
 
   /// A copy with the given fields changed.
@@ -103,6 +115,7 @@ class PrayerSettings {
     bool? suhoorAlert,
     bool? waterAlert,
     bool? fasting,
+    Set<PrayerSlot>? prayerAlerts,
   }) => PrayerSettings(
     offsets: offsets ?? this.offsets,
     hanafiAsr: hanafiAsr ?? this.hanafiAsr,
@@ -110,6 +123,7 @@ class PrayerSettings {
     suhoorAlert: suhoorAlert ?? this.suhoorAlert,
     waterAlert: waterAlert ?? this.waterAlert,
     fasting: fasting ?? this.fasting,
+    prayerAlerts: prayerAlerts ?? this.prayerAlerts,
   );
 }
 
