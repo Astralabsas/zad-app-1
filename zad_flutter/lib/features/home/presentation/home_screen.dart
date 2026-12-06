@@ -28,6 +28,7 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/period/budget_period.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
+import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/features/home/presentation/bank_listening_pill.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
 import 'package:zad/features/home/presentation/campaign_banner.dart';
@@ -165,8 +166,13 @@ class HomeScreen extends ConsumerWidget {
               // 1. The money.
               _Budget(view: view),
               // The voluntary rewarded ad (owner, 3/12): under the money,
-              // nothing for a child, a subscriber or where ads are off.
-              _block(const WatchAdButton(kind: AdKind.chat)),
+              // nothing for a child, a subscriber or where ads are off, and
+              // none while the rescue plan shows (owner: no ad on the plan).
+              _block(
+                ref.watch(rescuePlanProvider).value == null
+                    ? const WatchAdButton(kind: AdKind.chat)
+                    : const SizedBox.shrink(),
+              ),
               // 2. What waits on the customer.
               _block(const AiAlertBannerSlot()),
               _block(ZadSlots.homeProposalsSection()),

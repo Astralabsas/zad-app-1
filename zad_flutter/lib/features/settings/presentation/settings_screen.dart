@@ -63,11 +63,11 @@ class SettingsScreen extends ConsumerWidget {
     final tier = ref.watch(
       attemptsBalanceProvider.select((v) => v.asData?.value?.tier),
     );
-    final paid = tier == 'basic' || tier == 'plus' || tier == 'ultra';
+    final paid = tier == 'starter' || tier == 'plus' || tier == 'pro';
     final plan = switch (tier) {
-      'basic' => l.profilePlanBasic,
+      'starter' => l.profilePlanBasic,
       'plus' => l.profilePlanPlus,
-      'ultra' => l.profilePlanUltra,
+      'pro' => l.profilePlanUltra,
       _ => null,
     };
     final limit = switch (settings?.monthlyLimit) {
