@@ -1,5 +1,5 @@
--- zad_shein_member_picks (20261231300000): منتجات العميل نفسه الأول، بلينك لوحة بلده وفئته، وتركيا والطفل فاضيين. Scratch only:
---   scratch_scaffold.sql ; 20261112090000 ; 20261129155000 ; 20261129160000 ; 20261129170000 ; 20261231300000 ; this
+-- zad_shein_member_picks (20261231600000): منتجات العميل نفسه الأول، بلينك لوحة بلده وفئته، وتركيا والطفل فاضيين. Scratch only:
+--   scratch_scaffold.sql ; 20261112090000 ; 20261129155000 ; 20261129160000 ; 20261129170000 ; 20261231600000 ; this
 \set ON_ERROR_STOP on
 do $$ begin
   if exists (select 1 from pg_namespace where nspname in ('storage', 'supabase_functions', 'realtime')) then
