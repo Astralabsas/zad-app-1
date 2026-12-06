@@ -2,8 +2,6 @@
 // when that is missing, one search per run, links of the two allowed shapes
 // only, and the one disclosure line under the bar.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -149,8 +147,7 @@ void main() {
               'items': <Object?>[_item(fresh ? '2' : '1')],
             };
           },
-        );
-        c.listen(sheinPicksProvider, (_, _) {});
+        )..listen(sheinPicksProvider, (_, _) {});
         expect((await c.read(sheinPicksProvider.future)).single.id, '1');
         await Future<void>.delayed(Duration.zero);
         await Future<void>.delayed(Duration.zero);
@@ -171,8 +168,7 @@ void main() {
               'items': <Object?>[_item('1')],
             };
           },
-        );
-        c.listen(sheinPicksProvider, (_, _) {});
+        )..listen(sheinPicksProvider, (_, _) {});
         await c.read(sheinPicksProvider.future);
         await Future<void>.delayed(Duration.zero);
         c.invalidate(sheinPicksProvider);

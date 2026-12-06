@@ -230,13 +230,14 @@ final RegExp _sheinDashboardLink = RegExp(
 
 /// A SHEIN product page carrying the owner's three parameters, exactly this
 /// shape: https, a shein.com host, no credentials or port, a product path, and
-/// `ad_type=KOC`, `campaign=goods` and a numeric `koc_id`, each once and nothing
+/// `ad_type=KOC`, `campaign=goods` and a numeric `koc_id`, each once, nothing
 /// else. The server builds it only while `ZAD_SHEIN_PRODUCT_PARAMS` is on (an
 /// experiment); the phone accepts nothing looser.
 bool isSheinProductCommissionLink(String url) {
   final uri = Uri.tryParse(url.trim());
-  if (uri == null || uri.scheme != 'https' || uri.fragment.isNotEmpty)
+  if (uri == null || uri.scheme != 'https' || uri.fragment.isNotEmpty) {
     return false;
+  }
   if (uri.userInfo.isNotEmpty || uri.hasPort) return false;
   final host = uri.host.toLowerCase();
   if (!(host == 'shein.com' || host.endsWith('.shein.com'))) return false;
@@ -252,14 +253,15 @@ bool isSheinProductCommissionLink(String url) {
 }
 
 /// The gate for a link `zad_shein_picks` returned: SHEIN's dashboard link, the
-/// product link above, or an https link the owner's template built on another host. Null for
-/// anything else — a plain shein.com page earns nothing. The server picks the
-/// same way (`sheinPickLink`, `supabase/functions/zad-brain/chatDeals.ts`).
+/// product link above, or an https link the owner's template built on another
+/// host. Null for anything else — a plain shein.com page earns nothing. The
+/// server picks the same way (`sheinPickLink`, `supabase/functions/zad-brain/chatDeals.ts`).
 String? sheinPickLink(String url) {
   final u = url.trim();
   if (u.length > 1000 || u.contains(RegExp(r'\s'))) return null;
-  if (_sheinDashboardLink.hasMatch(u) || isSheinProductCommissionLink(u))
+  if (_sheinDashboardLink.hasMatch(u) || isSheinProductCommissionLink(u)) {
     return u;
+  }
   final uri = Uri.tryParse(u);
   if (uri == null || uri.scheme != 'https') return null;
   if (uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
