@@ -1,5 +1,4 @@
 // deno-lint-ignore-file
-import { voiceCountry } from "../_shared/dialect.ts";
 import { brainLab } from "./brainLab.ts";
 import { stockSignals } from "./stockSignals.ts";
 import { chorePlan } from "./chorePlan.ts";
@@ -21,7 +20,8 @@ import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } fr
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, GEMINI_TTS_MODEL } from "./voice.ts";
 import { azureSpeechConfig, azureTtsHealth } from "./azureVoice.ts";
-import { voiceNameFor, zadVoiceGender } from "../_shared/zadVoice.ts";
+import { voiceNameFor } from "../_shared/zadVoice.ts";
+import { loadVoiceAccount } from "../_shared/voiceAccount.ts";
 import { METER_PROMPT, readGlucoseMeter } from "./glucoseMeter.ts";
 import { guardHealthText, healthCacheTag, loadHealthInstruction, withHealth } from "./healthContext.ts";
 import { guardGlucose, guardGlucoseDeep, mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
@@ -2270,25 +2270,11 @@ async function handle(req: Request): Promise<Response> {
       const voiceRequest = validateVoicePayload(payload);
       if (!voiceRequest) return jsonResponse({ error: "invalid voice request" }, 400);
       if (!GEMINI_API_KEY && !AZURE_SPEECH) return jsonResponse({ error: "voice provider unavailable" }, 503);
-      // لهجة الصوت من بلد الحساب — نفس مصدر المكالمة الحية وفويس تليجرام. الجهاز كان بيبعت
-      // مصري/سعودي بس، وأي بلد تاني كان بيتقري من غير لهجة. فشل القراءة = من غير لهجة، مش خطأ.
-      try {
-        const { data: voiceUser } = await supabase.from("zad_users").select("country").eq("id", caller.user.id).maybeSingle();
-        voiceRequest.country = (voiceUser as { country?: string | null } | null)?.country ?? null;
-      } catch (_e) {
-        voiceRequest.country = null;
-      }
-      // صوت زاد من اختيار العميل في «ملفي» (20261004090000) — من السيرفر، زي البلد. فشل القراءة
-      // (أو العمود لسه مااتعملش) = الصوت الافتراضي، بنت. ولهجة «ملفي» بتكسب على بلد الحساب في
-      // لكنة الصوت، زي ما بتكسب في كلام العقل (ZAD_PLAN ١٠.١٦، `voiceCountry`).
-      try {
-        const { data: voiceProfile } = await supabase.from("zad_customer_profile").select("zad_voice,dialect").eq("user_id", caller.user.id).maybeSingle();
-        const vp = voiceProfile as { zad_voice?: string | null; dialect?: string | null } | null;
-        voiceRequest.voice = zadVoiceGender(vp?.zad_voice);
-        voiceRequest.country = voiceCountry(voiceRequest.country, vp?.dialect);
-      } catch (_e) {
-        voiceRequest.voice = "female";
-      }
+      // لهجة الصوت من بلد الحساب، وصوت زاد من اختيار العميل في «ملفي» (20261004090000) — الاتنين من
+      // السيرفر، وبيتقروا مع بعض (`_shared/voiceAccount.ts`).
+      const voiceAccount = await loadVoiceAccount(supabase, caller.user.id);
+      voiceRequest.country = voiceAccount.country;
+      voiceRequest.voice = voiceAccount.voice;
       voiceRequest.voiceId = voiceNameFor(voiceRequest.voice);
 
       // رد شات (مش لحظة من لحظات اليوم): إحساس واحد للرد كله، من أول جملة فيه (chatReplyEmotion).
