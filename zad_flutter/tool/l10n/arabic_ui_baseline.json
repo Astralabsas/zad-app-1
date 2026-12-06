@@ -3,7 +3,7 @@
   "core/design/components/zad_balance_card.dart": 13,
   "core/money/money.dart": 22,
   "core/period/when_label.dart": 4,
-  "features/achievements/domain/achievements.dart": 15,
+  "features/achievements/domain/achievements.dart": 27,
   "features/achievements/presentation/achievements_screen.dart": 13,
   "features/affiliate/presentation/affiliate_product_card.dart": 3,
   "features/affiliate/presentation/affiliate_suggestion.dart": 12,

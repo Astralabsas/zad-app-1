@@ -73,10 +73,10 @@ void main() {
   ) async {
     await pump(tester, () async => sample());
     expect(find.text('إنجازاتي'), findsWidgets);
-    expect(find.text('2 من 6 إنجاز'), findsOneWidget);
+    expect(find.text('2 من 12 إنجاز'), findsOneWidget);
     expect(find.text('المستوى 1'), findsOneWidget);
     expect(find.textContaining('نوفمبر'), findsNWidgets(2));
-    expect(find.text('مقفول'), findsNWidgets(4));
+    expect(find.text('مقفول'), findsNWidgets(10));
     expect(find.text('الإنجاز التالي · 12/50 مساهمة'), findsNothing);
     expect(find.textContaining('الإنجاز التالي'), findsOneWidget);
   });
@@ -92,8 +92,8 @@ void main() {
         streak: 0,
       ),
     );
-    expect(find.text('0 من 6 إنجاز'), findsOneWidget);
-    expect(find.text('مقفول'), findsNWidgets(6));
+    expect(find.text('0 من 12 إنجاز'), findsOneWidget);
+    expect(find.text('مقفول'), findsNWidgets(12));
   });
 
   testWidgets('a failed read offers a retry', (tester) async {
@@ -107,7 +107,7 @@ void main() {
     await tester.tap(find.text('جرّب تاني'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('2 من 6 إنجاز'), findsOneWidget);
+    expect(find.text('2 من 12 إنجاز'), findsOneWidget);
   });
 
   testWidgets('screenshot: the achievements world', (tester) async {
