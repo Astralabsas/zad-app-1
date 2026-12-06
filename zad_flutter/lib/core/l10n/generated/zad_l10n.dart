@@ -14584,6 +14584,12 @@ abstract class ZadL10n {
   /// **'اختار اللي اشتريته يدخل المخزن'**
   String get groceryHeroLine;
 
+  /// No description provided for @proposalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجة تأكيدك'**
+  String get proposalsTitle;
+
   /// No description provided for @proposalsHeroLine.
   ///
   /// In ar, this message translates to:

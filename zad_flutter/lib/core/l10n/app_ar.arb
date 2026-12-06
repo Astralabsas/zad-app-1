@@ -8105,6 +8105,7 @@
   "txHeroIncome": "دخل جديد؟ سجّله والرصيد يزيد",
   "txHeroEdit": "صحّح اللي محتاج تصحيح",
   "groceryHeroLine": "اختار اللي اشتريته يدخل المخزن",
+  "proposalsTitle": "محتاجة تأكيدك",
   "proposalsHeroLine": "ولا قرش بيتحسب قبل ما تقرر",
   "proposalsLoading": "بشوف الطلبات",
   "proposalsLoadingHint": "لحظة واحدة.",

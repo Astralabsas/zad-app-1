@@ -8925,6 +8925,9 @@ class ZadL10nEn extends ZadL10n {
   String get groceryHeroLine => 'Pick what you bought to stock the pantry';
 
   @override
+  String get proposalsTitle => 'Needs your confirmation';
+
+  @override
   String get proposalsHeroLine => 'Nothing counts until you decide';
 
   @override

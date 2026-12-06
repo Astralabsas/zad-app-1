@@ -3731,6 +3731,7 @@
   "txHeroIncome": "New income? Log it and the balance grows",
   "txHeroEdit": "Fix whatever needs fixing",
   "groceryHeroLine": "Pick what you bought to stock the pantry",
+  "proposalsTitle": "Needs your confirmation",
   "proposalsHeroLine": "Nothing counts until you decide",
   "proposalsLoading": "Checking for requests",
   "proposalsLoadingHint": "One moment.",

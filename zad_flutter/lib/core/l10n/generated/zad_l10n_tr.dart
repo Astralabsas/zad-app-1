@@ -8888,6 +8888,9 @@ class ZadL10nTr extends ZadL10n {
   String get groceryHeroLine => 'Kileri doldurmak için aldıklarını seç';
 
   @override
+  String get proposalsTitle => 'Onayına ihtiyaç var';
+
+  @override
   String get proposalsHeroLine => 'Sen karar vermeden hiçbir şey sayılmaz';
 
   @override
