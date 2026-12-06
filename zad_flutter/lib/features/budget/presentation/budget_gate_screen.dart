@@ -191,6 +191,19 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                       child: Text(context.l10n.gateStart),
                     ),
                   ),
+                  const SizedBox(height: ZadSpacing.md),
+                  // The only way out: the ceiling stays mandatory.
+                  Consumer(
+                    builder: (context, ref, _) => TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                      ),
+                      onPressed: () => unawaited(
+                        ZadScreens.confirmAndSignOut(context, ref),
+                      ),
+                      child: Text(context.l10n.authSignOut),
+                    ),
+                  ),
                 ],
               ),
             ),
