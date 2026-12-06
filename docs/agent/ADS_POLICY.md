@@ -6,7 +6,7 @@ every feature. Not rewarded video alone, and not on long waits or app entry alon
 
 ## Hard rules (Play policy and the owner's own)
 
-1. No ad when `adsAllowedProvider` is false: signed out, child account, kids mode, paid plan. Every widget reads it.
+1. No ads for paid subscribers and none on the rescue plan. No ad when `adsAllowedProvider` is false: signed out, child account, kids mode, paid plan. Every widget reads it.
    Server side: `zad_ad_reward_grant` refuses a child (`kids_no_ads`) and a subscriber (`premium_no_ads`).
 2. Every ad is labelled: inline banner carries «إعلان», native and rewarded carry Google's own badge.
 3. Never over a button, never within 48dp of one: ads sit after the answer or between sections, and a
@@ -37,7 +37,8 @@ W = wait ad, I = inline with the answer, N = native in list, E = end-of-page inl
 
 | Surface (file) | Format | Status |
 |---|---|---|
-| Chat, voice, chef step ask, support assistant | W + I + R | existed |
+| Chat, voice, chef step ask | W + I + R | existed |
+| Support assistant (`help_support_screen`) | I after the reply + R (no wait ad) | existed |
 | Intelligence chat card (`intelligence_chat_card`) | W + I | existed |
 | Receipt scan | W + I + native + B (`scanSaved`) + R | existed |
 | Photo scan (`photo_scan_sheet`) | W (while reading) + I (inside the pick list, after the answer) + R | NEW (W, I) |
@@ -54,7 +55,9 @@ W = wait ad, I = inline with the answer, N = native in list, E = end-of-page inl
 | Nearby stores (`nearby_view`) | N between supermarkets and pharmacies + E + B (`nearbyFound`) | NEW (N, E) |
 | Deals page (`deals_view`) | N + E | existed |
 | Home deals carousel (`home_deals_carousel`) | none of its own: native lives in `home_screen` | owned by #1031 |
-| Family chore plan sheet (`chore_planning`) | I after the plan, clear of the apply button | NEW |
+| Family chore plan sheet (`chore_planning`) | I after the plan, clear of the apply button (no W: the sheet opens only when the plan is back) | NEW |
+| Family chat @Zad answer (`family_chat_tab`) | W as the last list row while it answers | NEW 2026-12-06 |
+| Family goal suggestion (`family_tabs`) | W under the disabled suggest button, 48dp clear | NEW 2026-12-06 |
 | Shopping smart fill (`shopping_list_view`) | I under the suggestions, never beside the button + B (`shoppingDone`) | existed |
 | Tasbiha family and challenges lists | N | NEW |
 | Notification centre | N | existed |

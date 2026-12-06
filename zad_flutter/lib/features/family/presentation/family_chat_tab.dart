@@ -25,6 +25,7 @@ import 'package:zad/features/family/presentation/family_chore_card.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_follow.dart';
 import 'package:zad/features/family/presentation/family_roster_widgets.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_chat_state.dart';
@@ -173,8 +174,18 @@ class _FamilyChatTabState extends ConsumerState<FamilyChatTab> {
                     horizontal: ZadSpacing.lg,
                     vertical: ZadSpacing.lg,
                   ),
-                  itemCount: messages.length,
-                  itemBuilder: (_, i) {
+                  itemCount: messages.length + (view.isZadThinking ? 1 : 0),
+                  itemBuilder: (_, row) {
+                    // The list is reversed: row 0 is the bottom. While @Zad
+                    // answers, the wait ad sits there, in the list, clear of
+                    // the composer's buttons.
+                    if (view.isZadThinking && row == 0) {
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: ZadSpacing.md),
+                        child: ZadAiWaitAd(),
+                      );
+                    }
+                    final i = view.isZadThinking ? row - 1 : row;
                     final msg = messages[i];
                     final day = _dayOf(msg.createdAt);
                     final olderDay = i + 1 < messages.length
