@@ -100,7 +100,7 @@ import { findChatDeals } from "./chatDeals.ts";
 import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
-import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
+import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
@@ -3250,7 +3250,11 @@ async function handleAgentTurnInLane(
   reply = dropServiceCloser(reply);
   // «تحب أدوّرلك؟» مرة في المحادثة (بند ٥٢).
   const earlierReplies = history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? "")).join("\n");
-  reply = dropRepeatSearchOffer(reply, earlierReplies, offeredIn(reply).length ? await loadDeclined(sb, userId) : new Set());
+  // بند ٢١: اللي اتعرض قبل كده (أي محادثة) أو اترفض بـ«لأ» ماينعرضش تاني. اللي فضل في الرد بيتسجل «اتعرض».
+  const offeredBefore = offeredIn(reply).length ? await loadOffered(sb, userId) : new Set<string>();
+  reply = dropRepeatSearchOffer(reply, earlierReplies, offeredBefore);
+  const shownNow = offeredIn(reply).filter((k) => !offeredBefore.has(k));
+  if (shownNow.length) await rememberShown(sb, userId, shownNow);
   // روابط نضيفة يفتحها الموبايل، وأمازون بالتاج ومفحوص بـ200 (dealLink.ts، بلاغ المالك ١٠/١١).
   reply = await linksForChat(reply, {
     fetcher: linkCheck.fetcher,
