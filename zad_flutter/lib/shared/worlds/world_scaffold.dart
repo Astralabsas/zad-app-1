@@ -132,6 +132,8 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
     this.onRefresh,
     this.bottomInset = ZadSpacing.xl,
     this.dockHeight = 0,
+    this.bottomBar,
+    this.showLinks = true,
     this.tone = ZadWorldTone.light,
     this.scrollKey,
     this.onZadoTap,
@@ -210,6 +212,14 @@ class ZadWorldScaffold extends ConsumerStatefulWidget {
   /// A strip at the bottom the scroll never enters: for an [overlay] that is
   /// a full-width bar (a pay or add bar).
   final double dockHeight;
+
+  /// A bar pinned under the scroll, inside the safe area. It rises with the
+  /// keyboard (a composer, a continue button). Null keeps today's layout.
+  final Widget? bottomBar;
+
+  /// Show the forced links strip at the end of the scroll. Default true; a
+  /// screen with a [bottomBar] may hide it.
+  final bool showLinks;
 
   @override
   ConsumerState<ZadWorldScaffold> createState() => _ZadWorldScaffoldState();
@@ -310,13 +320,19 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             ZadSpacing.gutter,
             widget.bottomInset,
           ),
-          sliver: SliverToBoxAdapter(child: ZadWorldLinks(world: w)),
+          sliver: SliverToBoxAdapter(
+            child: widget.showLinks
+                ? ZadWorldLinks(world: w)
+                : const SizedBox.shrink(),
+          ),
         ),
       ],
     );
     if (widget.onRefresh != null) {
       scroll = RefreshIndicator(onRefresh: widget.onRefresh!, child: scroll);
     }
+    final bar = widget.bottomBar;
+    final body = SafeArea(top: back, bottom: false, child: scroll);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -336,7 +352,19 @@ class _ZadWorldScaffoldState extends ConsumerState<ZadWorldScaffold>
             // 2026-12-03). A tab sits under the shell header already.
             Positioned.fill(
               bottom: widget.dockHeight,
-              child: SafeArea(top: back, bottom: false, child: scroll),
+              child: bar == null
+                  ? body
+                  : Column(
+                      children: <Widget>[
+                        Expanded(child: body),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: MediaQuery.viewInsetsOf(context).bottom,
+                          ),
+                          child: SafeArea(top: false, child: bar),
+                        ),
+                      ],
+                    ),
             ),
             ?widget.overlay,
           ],
