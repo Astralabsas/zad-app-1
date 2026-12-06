@@ -12847,4 +12847,171 @@ class ZadL10nTr extends ZadL10n {
   String twinEvidenceContext(int count) {
     return '$count harcama günü karşılaştırıldı';
   }
+
+  @override
+  String get msDisclaimer =>
+      'Bu yalnızca kutuda veya reçetede yazanları tanıtır. Tavsiye değildir, doktorunuzun veya eczacınızın yerine geçmez. Zad, tedavi veya satın alma kararlarından sorumlu değildir. Fiyatlar yaklaşıktır ve değişebilir.';
+
+  @override
+  String get msEntryBox => 'İlaç kutusunu tara';
+
+  @override
+  String get msEntryRx => 'Reçeteyi tara';
+
+  @override
+  String get msHomeTitle => 'İlacını tanı';
+
+  @override
+  String get msHomeIntro =>
+      'Bir kutunun veya reçetenin fotoğrafını çekin; üzerinde yazanları, fiyatlarını ve en yakın eczaneleri görün. Yalnızca bilgi, tavsiye değil.';
+
+  @override
+  String get msConsentTitle => 'İlaç fotoğraflarını okumaya onayınız';
+
+  @override
+  String get msConsentBody =>
+      'Fotoğraf yalnızca üzerindeki yazıyı okuyan bir yapay zekâ hizmetine gönderilir ve saklanmaz. Okunan metin yalnızca bir reçetede Kaydet\'e dokunursanız saklanır. Fiyatlar yalnızca ilaç adıyla aranır, adınız veya hastanın adı kullanılmaz. Onayınızı istediğiniz zaman geri çekebilirsiniz.';
+
+  @override
+  String get msConsentAgree => 'Kabul ediyorum, devam';
+
+  @override
+  String get msConsentWithdraw => 'Onayı geri çek';
+
+  @override
+  String get msChildBlocked => 'İlaç tarama çocuk hesabında kullanılamaz.';
+
+  @override
+  String get msReading => 'Fotoğraftaki yazı okunuyor...';
+
+  @override
+  String get msUnclear =>
+      'Fotoğraf okunamadı. Daha yakından ve daha iyi ışıkta deneyin.';
+
+  @override
+  String get msFailed => 'Bir sorun oluştu. Tekrar deneyin.';
+
+  @override
+  String get msBoxTitle => 'İlaç bilgisi';
+
+  @override
+  String get msRxTitle => 'Reçete bilgisi';
+
+  @override
+  String get msPrinted => 'Kutuda yazan';
+
+  @override
+  String msStrength(String value) {
+    return 'Doz gücü: $value';
+  }
+
+  @override
+  String msForm(String value) {
+    return 'Form: $value';
+  }
+
+  @override
+  String msActive(String value) {
+    return 'Etken madde: $value';
+  }
+
+  @override
+  String get msPriceTitle => 'Fiyat';
+
+  @override
+  String get msNoPrice => 'Fiyat bulunamadı';
+
+  @override
+  String msYourLast(String price, String date) {
+    return 'En son $price ödediniz ($date)';
+  }
+
+  @override
+  String get msCrowdLabel => 'Yakındaki Zad müşterilerinden benzer fiyat';
+
+  @override
+  String msCrowdLine(String price, int count, String date) {
+    return '$count bildirimden $price, son bildirim $date';
+  }
+
+  @override
+  String get msLabelOfficial => 'Resmî fiyat';
+
+  @override
+  String get msLabelStore => 'Mağaza fiyatı';
+
+  @override
+  String msSourceLine(String source, String date) {
+    return 'Kaynak: $source, $date';
+  }
+
+  @override
+  String get msNearest => 'En yakın eczaneler';
+
+  @override
+  String get msNoPharmacies => 'En yakın eczaneler bulunamadı (konum gerekli).';
+
+  @override
+  String get msAvailTitle => 'Bulunabilir';
+
+  @override
+  String msAvailLine(String pharmacy, String week) {
+    return '$pharmacy: müşteri bildirimine göre, $week haftası';
+  }
+
+  @override
+  String get msAvailUnknown =>
+      'Stok bilinmiyor. Gitmeden önce eczaneyi arayın.';
+
+  @override
+  String get msForTitle => 'Ne için kullanılır';
+
+  @override
+  String msForPrinted(String text) {
+    return 'Prospektüse/kutuya göre: $text';
+  }
+
+  @override
+  String get msForUnknown => 'Fotoğraftakinde yazmıyor. Eczacıya sorun.';
+
+  @override
+  String get msIllegible => 'Okunmuyor, eczacıya sorun';
+
+  @override
+  String msRxQty(String value) {
+    return 'Miktar: $value';
+  }
+
+  @override
+  String msRxLinePrice(String price) {
+    return 'Hesaplanan fiyat: $price';
+  }
+
+  @override
+  String msRxTotal(String total) {
+    return 'Yaklaşık toplam: $total';
+  }
+
+  @override
+  String get msRxNoTotal =>
+      'Bir satırın fiyatı yok veya okunmuyor, bu yüzden toplam yok.';
+
+  @override
+  String get msRxSave => 'Kaydet';
+
+  @override
+  String get msRxSaved => 'Okunan metin fotoğrafsız kaydedildi.';
+
+  @override
+  String get msShareTitle => 'İlaç fiyatlarını komşularla paylaş';
+
+  @override
+  String get msShareBody =>
+      'Eczaneden bir alışveriş kaydettiğinizde yalnızca ilaç, fiyat, şehir ve gün paylaşılır; adınız veya adresiniz asla. Siz açana kadar kapalıdır.';
+
+  @override
+  String get msOpenSource => 'Kaynağı aç';
+
+  @override
+  String get msSaveFailed => 'Kaydedilmedi. İnternet gerekiyor.';
 }

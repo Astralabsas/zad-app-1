@@ -1,0 +1,250 @@
+/// «اعرف الدوا»: the way in to the box and prescription photos.
+///
+/// Health data, so nothing is read before an explicit consent screen, a child
+/// account never gets past it, and the photo only lives in memory for the
+/// read. The scan keeps the pharmacy scan row's rules: the wait ad while the
+/// AI reads, and an ad (or premium) pays for a photo the server refused for
+/// want of attempts.
+library;
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/design/components/zad_card.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_disclaimer.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_result_page.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_share_switch.dart';
+import 'package:zad/features/pharmacy/presentation/prescription_result_page.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
+import 'package:zad/shared/quota/application/retry_after_ad.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
+import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/scan/data/receipt_scanner.dart';
+
+/// Opens the screen.
+Future<void> showMedicineScanHome(BuildContext context) => Navigator.of(
+  context,
+).push<void>(MaterialPageRoute<void>(builder: (_) => const MedicineScanHome()));
+
+/// The screen.
+class MedicineScanHome extends ConsumerStatefulWidget {
+  /// Creates it.
+  const new({super.key});
+
+  @override
+  ConsumerState<MedicineScanHome> createState() => _HomeState();
+}
+
+class _HomeState extends ConsumerState<MedicineScanHome> {
+  MedicineScanState? _state;
+  bool _failed = false;
+  bool _scanning = false;
+
+  /// The photo the server refused for want of attempts, kept so an ad can pay
+  /// for it without a second shot.
+  Uint8List? _refusedImage;
+  bool _refusedIsBox = true;
+  String? _refusedMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    try {
+      final s = await ref.read(medicineScanRemoteProvider).state();
+      if (mounted) setState(() => _state = s);
+    } on Object catch (e) {
+      debugPrint('[medicine] state not read: $e');
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _consent({required bool on}) async {
+    final failed = context.l10n.msFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final kept = await ref
+          .read(medicineScanRemoteProvider)
+          .setConsent(on: on);
+      if (mounted) {
+        setState(
+          () => _state = (allowed: true, consented: kept, crowdShare: false),
+        );
+      }
+    } on Object catch (e) {
+      debugPrint('[medicine] consent not stored: $e');
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
+  Future<void> _scan({required bool box}) async {
+    if (_scanning) return;
+    final image = await ref
+        .read(receiptCameraProvider)
+        .capture(ReceiptImageSource.camera);
+    if (image == null || !mounted) return;
+    await _read(image, box: box, afterAd: false);
+  }
+
+  Future<void> _retryRefused({List<Duration> delays = adRetryDelays}) async {
+    final image = _refusedImage;
+    if (image == null || _scanning) return;
+    await _read(image, box: _refusedIsBox, afterAd: true, delays: delays);
+  }
+
+  Future<void> _read(
+    Uint8List image, {
+    required bool box,
+    required bool afterAd,
+    List<Duration> delays = adRetryDelays,
+  }) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final navigator = Navigator.of(context);
+    final l = context.l10n;
+    final remote = ref.read(medicineScanRemoteProvider);
+    setState(() {
+      _scanning = true;
+      _refusedImage = null;
+      _refusedMessage = null;
+    });
+    Future<Object?> read() async =>
+        box ? await remote.identify(image) : await remote.prescription(image);
+    try {
+      final result = await (afterAd
+          ? retryAfterAd<Object?>(delays: delays, run: read)
+          : read());
+      if (!mounted) return;
+      if (result is IdentifiedMedicine) {
+        await navigator.push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => MedicineResultPage(medicine: result),
+          ),
+        );
+      } else if (result is List<PrescriptionLine> && result.isNotEmpty) {
+        await navigator.push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => PrescriptionResultPage(lines: result),
+          ),
+        );
+      } else {
+        messenger?.showSnackBar(SnackBar(content: Text(l.msUnclear)));
+      }
+    } on Object catch (error) {
+      final refusal = serverRefusal(error);
+      if (refusal != null && refusal.outOfAttempts && mounted) {
+        setState(() {
+          _refusedImage = image;
+          _refusedIsBox = box;
+          _refusedMessage = refusal.message;
+        });
+        if (!afterAd) {
+          unawaited(
+            offerAdThenRetry(
+              context,
+              AdKind.scan,
+              () => _retryRefused(delays: const <Duration>[Duration.zero]),
+            ),
+          );
+        }
+      } else {
+        messenger?.showSnackBar(SnackBar(content: Text(l.msFailed)));
+      }
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final s = _state;
+    const gap = SizedBox(height: ZadSpacing.md);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.msHomeTitle)),
+      body: ListView(
+        padding: const EdgeInsets.all(ZadSpacing.gutter),
+        children: <Widget>[
+          if (s == null && !_failed)
+            const Center(child: CircularProgressIndicator())
+          else if (s == null)
+            Text(l.msFailed, style: ZadType.bodyMedium)
+          else if (!s.allowed)
+            Text(l.msChildBlocked, style: ZadType.bodyMedium)
+          else if (!s.consented)
+            ZadCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(l.msConsentTitle, style: ZadType.titleSmall),
+                  gap,
+                  Text(l.msConsentBody, style: ZadType.bodyMedium),
+                  gap,
+                  FilledButton(
+                    key: const ValueKey<String>('medicineConsentAgree'),
+                    onPressed: () => unawaited(_consent(on: true)),
+                    child: Text(l.msConsentAgree),
+                  ),
+                ],
+              ),
+            )
+          else ...<Widget>[
+            Text(l.msHomeIntro, style: ZadType.bodySmall),
+            gap,
+            FilledButton.icon(
+              key: const ValueKey<String>('medicineScanBox'),
+              onPressed: _scanning ? null : () => unawaited(_scan(box: true)),
+              icon: const Icon(Icons.medication_outlined),
+              label: Text(l.msEntryBox),
+            ),
+            gap,
+            OutlinedButton.icon(
+              key: const ValueKey<String>('medicineScanRx'),
+              onPressed: _scanning ? null : () => unawaited(_scan(box: false)),
+              icon: const Icon(Icons.description_outlined),
+              label: Text(l.msEntryRx),
+            ),
+            if (_scanning) ...<Widget>[
+              gap,
+              Center(child: Text(l.msReading, style: ZadType.labelMedium)),
+              const SizedBox(height: ZadSpacing.lg),
+              const ZadAiWaitAd(),
+            ],
+            if (_refusedImage != null) ...<Widget>[
+              gap,
+              if (_refusedMessage != null)
+                Text(
+                  _refusedMessage!,
+                  textAlign: TextAlign.center,
+                  style: ZadType.bodySmall,
+                ),
+              const SizedBox(height: ZadSpacing.sm),
+              AdOrPremiumActions(
+                kind: AdKind.scan,
+                onEarned: () => unawaited(_retryRefused()),
+              ),
+            ],
+            gap,
+            const MedicineShareSwitch(),
+            TextButton(
+              onPressed: () => unawaited(_consent(on: false)),
+              child: Text(l.msConsentWithdraw),
+            ),
+          ],
+          gap,
+          const MedicineDisclaimer(),
+        ],
+      ),
+    );
+  }
+}

@@ -85,6 +85,20 @@ times); the voice service for spoken replies; search services receive a medicine
 country when you ask its price; Telegram if you link it. Zad does not put health records in its ad
 requests.
 
+### Medicine and prescription photos
+
+- **Reading a box or a prescription.** Only after you agree on a consent screen, never for a child
+  account. The photo goes to an AI service that reads the printed text; we do not keep the photo, and
+  the text it reads is kept only if you tap Save on a prescription (you can delete it, and it is
+  deleted with your account).
+- **Prices.** We look prices up by the medicine name, strength and form and your country only, never
+  your name, the patient's name or a whole prescription. Zad identifies what is written; it does not
+  recommend a medicine, a dose or an alternative, and is not responsible for a treatment or purchase
+  decision. Prices are approximate.
+- **Sharing prices with neighbours (separate switch, off until you turn it on).** A pharmacy purchase
+  you record shares the medicine, the price, the city and the day, with no name or address. It is
+  shown to others only when at least 5 different homes reported the same medicine.
+
 ### Pharmacy radar
 
 - **Finding pharmacies.** The point rounded to about 100 m and the local day and time are sent to our

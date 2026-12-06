@@ -52,6 +52,7 @@
 - `oneDoor_test.ts` بيفشل لو أي ملف في `zad-brain` (أو `_shared/doseDoor.ts`) كتب مباشرة في جدول من الـ١٦ اللي ورا الباب.
 
 - **رادار الصيدليات (بند ٥١، `20261223000000`، تست `pharmacy_radar_test.sql` و`pharmacyRadar_test.ts`):** أكشن `pharmacy_radar`/`pharmacy_signal` في core-intelligence. المواعيد: مواقع السلاسل (`PHARMACY_CHAINS` فاضية لحد ما `pharmacy_chain_probe` يثبت صفحة) ← OpenStreetMap ← Google بحصة (`zad_places_quota_take`: ٣٠ يوم للمواعيد، ١٥٠ لـ`nearby_pois`). **مابيتخزنش من Google غير place_id**: لا كاش ولا إشعار باسم منه. الإشارات `zad_pharmacy_signals` من غير شخص، **مش من الباب عن قصد** (zad_events خط زمني): بموافقة `zad_set_pharmacy_sharing`، من الفاتورة (جوه `zad_record_purchase`) والزرارين ووصول الصيدلية. دوا حساس = `zad_sensitive_medicine` (القايمة تتزود هناك). **مفيش «متوفر» ولا دوا بديل.**
+- **تصوير الدوا والروشتة (`20261231300000`، تست `medicine_scan_test.sql`):** أكشنز `identify_medicine_image`/`analyze_prescription_image` (رؤية Gemini بس، بالمكتوب بس، من غير logged) و`medicine_price_lookup` (بحث بنص المنتج وبلد العميل بس، كاش ٢٤ ساعة، سعر ليه مصدر وتاريخ، «رسمي» لدومين رسمي مؤكد بس: السعودية sfda، ومصر فاضية) في `zad-core-intelligence/medicineScan.ts` و`medicinePriceLookup.ts`. الموافقة (`zad_set_medicine_scan_consent`) شرط السيرفر قبل أي قراية، والطفل لأ. سعر الجيران (`zad_medicine_crowd_reports`، مقفول افتراضياً، بيتكتب من باب الشرا زي الرادار) بأرضية ٥ بيوت (`HEALTH_CROWD_MIN_HOMES`)، والـuser_id مابيرجعش. الشاشات في `features/pharmacy/presentation/medicine_*.dart`.
 
 ## قاعدة العمّال والتحقق (توجيه المالك ٢٠٢٦-١١-٢٩)
 

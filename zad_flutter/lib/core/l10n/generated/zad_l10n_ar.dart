@@ -12703,6 +12703,170 @@ class ZadL10nAr extends ZadL10n {
   String twinEvidenceContext(int count) {
     return 'اتقارنت $count يوم صرف';
   }
+
+  @override
+  String get msDisclaimer =>
+      'ده تعريف بالمعلومات المكتوبة على العلبة أو الروشتة، مش توصية ولا بديل عن الدكتور أو الصيدلي. زاد مش مسؤول عن قرار علاج أو شراء. الأسعار تقريبية وممكن تختلف.';
+
+  @override
+  String get msEntryBox => 'صوّر علبة الدوا';
+
+  @override
+  String get msEntryRx => 'صوّر الروشتة';
+
+  @override
+  String get msHomeTitle => 'اعرف الدوا';
+
+  @override
+  String get msHomeIntro =>
+      'صوّر علبة دوا أو روشتة وشوف المكتوب عليها وأسعارها وأقرب صيدلية. تعريف بس، من غير أي توصية.';
+
+  @override
+  String get msConsentTitle => 'موافقتك على قراية صور الدوا';
+
+  @override
+  String get msConsentBody =>
+      'الصورة بتتبعت لخدمة ذكاء اصطناعي تقرا المكتوب عليها بس، ومابتتحفظش عندنا. النص المقروء مابيتحفظش إلا لو داست «احفظ» على روشتة. الأسعار بتتدوّر من اسم الدوا بس، من غير اسمك ولا اسم المريض. تقدر تسحب موافقتك في أي وقت.';
+
+  @override
+  String get msConsentAgree => 'موافق، كمّل';
+
+  @override
+  String get msConsentWithdraw => 'سحب الموافقة';
+
+  @override
+  String get msChildBlocked => 'مسح الدوا مش متاح لحساب الطفل.';
+
+  @override
+  String get msReading => 'بقرا المكتوب على الصورة...';
+
+  @override
+  String get msUnclear => 'ماقدرتش أقرا الصورة. جرّب تصوّر أقرب وإضاءة أحسن.';
+
+  @override
+  String get msFailed => 'حصلت مشكلة. جرّب تاني.';
+
+  @override
+  String get msBoxTitle => 'معلومات الدوا';
+
+  @override
+  String get msRxTitle => 'معلومات الروشتة';
+
+  @override
+  String get msPrinted => 'المكتوب على العلبة';
+
+  @override
+  String msStrength(String value) {
+    return 'التركيز: $value';
+  }
+
+  @override
+  String msForm(String value) {
+    return 'الشكل: $value';
+  }
+
+  @override
+  String msActive(String value) {
+    return 'المادة الفعالة: $value';
+  }
+
+  @override
+  String get msPriceTitle => 'السعر';
+
+  @override
+  String get msNoPrice => 'مفيش سعر متاح';
+
+  @override
+  String msYourLast(String price, String date) {
+    return 'آخر مرة اشتريته: $price ($date)';
+  }
+
+  @override
+  String get msCrowdLabel => 'سعر مشابه من عملاء زاد القريبين';
+
+  @override
+  String msCrowdLine(String price, int count, String date) {
+    return '$price من $count بلاغ، آخر بلاغ $date';
+  }
+
+  @override
+  String get msLabelOfficial => 'سعر رسمي';
+
+  @override
+  String get msLabelStore => 'سعر المتجر';
+
+  @override
+  String msSourceLine(String source, String date) {
+    return 'المصدر: $source، $date';
+  }
+
+  @override
+  String get msNearest => 'أقرب صيدليات';
+
+  @override
+  String get msNoPharmacies => 'ماقدرتش أحدد أقرب صيدليات (محتاج الموقع).';
+
+  @override
+  String get msAvailTitle => 'متوفر في';
+
+  @override
+  String msAvailLine(String pharmacy, String week) {
+    return '$pharmacy: حسب بلاغ عميل، أسبوع $week';
+  }
+
+  @override
+  String get msAvailUnknown => 'التوافر مش معروف. اتصل بالصيدلية قبل ما تروح.';
+
+  @override
+  String get msForTitle => 'بيتستعمل في إيه';
+
+  @override
+  String msForPrinted(String text) {
+    return 'حسب النشرة/العبوة: $text';
+  }
+
+  @override
+  String get msForUnknown => 'مش مكتوب على اللي اتصوّر. اسأل الصيدلي.';
+
+  @override
+  String get msIllegible => 'مش واضح، اسأل الصيدلي';
+
+  @override
+  String msRxQty(String value) {
+    return 'الكمية: $value';
+  }
+
+  @override
+  String msRxLinePrice(String price) {
+    return 'السعر المحسوب: $price';
+  }
+
+  @override
+  String msRxTotal(String total) {
+    return 'المجموع التقريبي: $total';
+  }
+
+  @override
+  String get msRxNoTotal => 'مفيش مجموع لأن في سطر من غير سعر أو مش واضح.';
+
+  @override
+  String get msRxSave => 'احفظ';
+
+  @override
+  String get msRxSaved => 'اتحفظ النص المقروء، من غير صورة.';
+
+  @override
+  String get msShareTitle => 'شارك سعر الدوا مع الجيران';
+
+  @override
+  String get msShareBody =>
+      'لو اشتريت دوا من صيدلية وسجّلت سعره، بنشارك اسم الدوا والسعر والمدينة واليوم بس، من غير اسمك ولا عنوانك. مقفولة لحد ما تفتحها.';
+
+  @override
+  String get msOpenSource => 'افتح المصدر';
+
+  @override
+  String get msSaveFailed => 'ماتحفظش. محتاج نت.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19090,4 +19254,53 @@ class ZadL10nArSa extends ZadL10nAr {
   String twinEvidenceContext(int count) {
     return 'انقارنت $count يوم صرف';
   }
+
+  @override
+  String get msDisclaimer =>
+      'هذا تعريف بالمعلومات المكتوبة على العلبة أو الوصفة، وليس توصية ولا بديلاً عن الطبيب أو الصيدلي. زاد غير مسؤول عن قرار علاج أو شراء. الأسعار تقريبية وقد تختلف.';
+
+  @override
+  String get msEntryRx => 'صوّر الوصفة';
+
+  @override
+  String get msHomeIntro =>
+      'صوّر علبة دواء أو وصفة وشف المكتوب عليها وأسعارها وأقرب صيدلية. تعريف فقط، بدون أي توصية.';
+
+  @override
+  String get msConsentBody =>
+      'الصورة ترسل لخدمة ذكاء اصطناعي تقرأ المكتوب عليها فقط، ولا تُحفظ عندنا. النص المقروء لا يُحفظ إلا إذا ضغطت «احفظ» على وصفة. الأسعار تُبحث باسم الدواء فقط، بدون اسمك أو اسم المريض. تقدر تسحب موافقتك في أي وقت.';
+
+  @override
+  String get msChildBlocked => 'مسح الدواء غير متاح لحساب الطفل.';
+
+  @override
+  String get msNoPrice => 'لا يوجد سعر متاح';
+
+  @override
+  String msCrowdLine(String price, int count, String date) {
+    return '$price من $count بلاغ، آخر بلاغ $date';
+  }
+
+  @override
+  String get msNoPharmacies => 'ما قدرت أحدد أقرب صيدليات (يحتاج الموقع).';
+
+  @override
+  String get msAvailUnknown => 'التوافر غير معروف. اتصل بالصيدلية قبل ما تروح.';
+
+  @override
+  String get msForTitle => 'وش يُستخدم له';
+
+  @override
+  String get msForUnknown => 'غير مكتوب على المصوّر. اسأل الصيدلي.';
+
+  @override
+  String get msIllegible => 'غير واضح، اسأل الصيدلي';
+
+  @override
+  String get msRxNoTotal =>
+      'لا يوجد مجموع لأن هناك سطراً بدون سعر أو غير واضح.';
+
+  @override
+  String get msShareBody =>
+      'إذا سجّلت شراء من صيدلية، نشارك اسم الدواء والسعر والمدينة واليوم فقط، بدون اسمك أو عنوانك. مغلقة إلى أن تفتحها.';
 }

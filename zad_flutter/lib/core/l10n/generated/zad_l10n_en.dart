@@ -12900,4 +12900,174 @@ class ZadL10nEn extends ZadL10n {
   String twinEvidenceContext(int count) {
     return '$count days of spending were compared';
   }
+
+  @override
+  String get msDisclaimer =>
+      'This only identifies what is written on the box or the prescription. It is not a recommendation and not a substitute for your doctor or pharmacist. Zad is not responsible for any treatment or purchase decision. Prices are approximate and may differ.';
+
+  @override
+  String get msEntryBox => 'Scan a medicine box';
+
+  @override
+  String get msEntryRx => 'Scan a prescription';
+
+  @override
+  String get msHomeTitle => 'Know your medicine';
+
+  @override
+  String get msHomeIntro =>
+      'Photograph a box or a prescription to see what is written on it, its prices and the nearest pharmacies. Information only, never a recommendation.';
+
+  @override
+  String get msConsentTitle => 'Your consent to read medicine photos';
+
+  @override
+  String get msConsentBody =>
+      'The photo is sent to an AI service that reads only what is written on it, and we do not store it. The text it reads is kept only if you tap Save on a prescription. Prices are searched by the medicine name only, never your name or the patient\'s. You can withdraw your consent at any time.';
+
+  @override
+  String get msConsentAgree => 'I agree, continue';
+
+  @override
+  String get msConsentWithdraw => 'Withdraw consent';
+
+  @override
+  String get msChildBlocked =>
+      'Medicine scanning is not available on a child account.';
+
+  @override
+  String get msReading => 'Reading what is written on the photo...';
+
+  @override
+  String get msUnclear =>
+      'Could not read the photo. Try closer and with better light.';
+
+  @override
+  String get msFailed => 'Something went wrong. Try again.';
+
+  @override
+  String get msBoxTitle => 'Medicine information';
+
+  @override
+  String get msRxTitle => 'Prescription information';
+
+  @override
+  String get msPrinted => 'Printed on the box';
+
+  @override
+  String msStrength(String value) {
+    return 'Strength: $value';
+  }
+
+  @override
+  String msForm(String value) {
+    return 'Form: $value';
+  }
+
+  @override
+  String msActive(String value) {
+    return 'Active ingredient: $value';
+  }
+
+  @override
+  String get msPriceTitle => 'Price';
+
+  @override
+  String get msNoPrice => 'No price available';
+
+  @override
+  String msYourLast(String price, String date) {
+    return 'You last bought it for $price ($date)';
+  }
+
+  @override
+  String get msCrowdLabel => 'Similar price from nearby Zad customers';
+
+  @override
+  String msCrowdLine(String price, int count, String date) {
+    return '$price from $count reports, latest $date';
+  }
+
+  @override
+  String get msLabelOfficial => 'Official price';
+
+  @override
+  String get msLabelStore => 'Store price';
+
+  @override
+  String msSourceLine(String source, String date) {
+    return 'Source: $source, $date';
+  }
+
+  @override
+  String get msNearest => 'Nearest pharmacies';
+
+  @override
+  String get msNoPharmacies =>
+      'Could not find the nearest pharmacies (location needed).';
+
+  @override
+  String get msAvailTitle => 'Available at';
+
+  @override
+  String msAvailLine(String pharmacy, String week) {
+    return '$pharmacy: per a customer report, week of $week';
+  }
+
+  @override
+  String get msAvailUnknown =>
+      'Availability is unknown. Call the pharmacy before you go.';
+
+  @override
+  String get msForTitle => 'What it is for';
+
+  @override
+  String msForPrinted(String text) {
+    return 'Per the leaflet/box: $text';
+  }
+
+  @override
+  String get msForUnknown =>
+      'Not written on what was photographed. Ask the pharmacist.';
+
+  @override
+  String get msIllegible => 'Not legible, ask the pharmacist';
+
+  @override
+  String msRxQty(String value) {
+    return 'Quantity: $value';
+  }
+
+  @override
+  String msRxLinePrice(String price) {
+    return 'Price used: $price';
+  }
+
+  @override
+  String msRxTotal(String total) {
+    return 'Approximate total: $total';
+  }
+
+  @override
+  String get msRxNoTotal =>
+      'No total because a line has no price or is not legible.';
+
+  @override
+  String get msRxSave => 'Save';
+
+  @override
+  String get msRxSaved => 'The text was saved, without the photo.';
+
+  @override
+  String get msShareTitle => 'Share medicine prices with neighbours';
+
+  @override
+  String get msShareBody =>
+      'When you record a pharmacy purchase, we share only the medicine, price, city and day, never your name or address. Off until you turn it on.';
+
+  @override
+  String get msOpenSource => 'Open the source';
+
+  @override
+  String get msSaveFailed => 'Not saved. It needs the internet.';
 }
