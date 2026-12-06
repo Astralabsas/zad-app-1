@@ -1,6 +1,6 @@
 // بند ٥٠: قراية شاشة جهاز السكر من صورة.
-//   - بيانات صحية: مفتاح مدفوع بس. من غيره الصورة ماتتبعتش لأي موديل والمريض يكتب الرقم بإيده.
-//     (صور الصحة مابتعديش على Groq أبداً، visionLanes.ts، والمجاني بعد المدفوع مقفول في keyPool.ts.)
+//   - بيانات صحية (قرار المالك ٢٠٢٦-١٢-٠٦): Groq (ZDR) هو الأساسي، والمدفوع لو متحط له أولوية، ومابتروحش لمسبح
+//     جيميناي المجاني أبداً (visionLanes.ts). لو مفيش حارة قدرت تقرا: reading=null والمريض يكتب الرقم بإيده (HTTP 200).
 //   - الموديل بينقل اللي على الشاشة بس، والرد أرقام ووحدة ووقت — مفيش أي كلام موديل بيوصل للمريض.
 //   - مفيش حاجة بتتحفظ ولا بتنبّه من هنا: التطبيق بيعرض القراية والمريض هو اللي يأكد.
 //   - مابتتسجلش في agent_logs.
@@ -28,10 +28,8 @@ export function normalizeMeterReading(raw: unknown): MeterReading | null {
 }
 
 export async function readGlucoseMeter(opts: {
-  paid: boolean;
   vision: () => Promise<string | null>;
 }): Promise<{ reading: MeterReading | null; reason: "manual_only" | "unclear" | null }> {
-  if (!opts.paid) return { reading: null, reason: "manual_only" };
   const answer = await opts.vision();
   const json = answer?.match(/\{[\s\S]*\}/)?.[0];
   if (!json) return { reading: null, reason: "unclear" };

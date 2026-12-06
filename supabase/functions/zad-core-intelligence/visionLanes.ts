@@ -1,76 +1,80 @@
 /**
- * Which provider may see which photo (owner decision 2026-12-06, ZDR on all Groq accounts).
+ * Which provider sees which photo (owner decision 2026-12-06: ZDR is on all Groq accounts, and no paid Gemini key
+ * (ZAD_PAID_KEY_n) will exist until about 2,000 customers).
  *
- *   fridge        Groq first (rotating groqKeys), paid Gemini when Groq fails or answers badly.
- *   receipt       paid Gemini first; Groq is a BACKUP, and only a reply that passes the schema and
- *                 reconciles with its own total is accepted (a wrong amount must never be saved).
- *   glucose, medicine, prescription  paid Gemini only. Health data: Groq is never given these keys.
- *   timetable, statement             paid Gemini only (family / bank data), outside the owner's Groq list.
+ *   Groq pool (groqKeys, ZDR)  PRIMARY lane for every image kind. It is also the only lane that always exists.
+ *   paid Gemini (optional)     takes priority for the SENSITIVE kinds when a key is configured; otherwise it is the
+ *                              first fallback after Groq.
+ *   free Gemini pool           the very last resort, NON-health kinds only (fridge, receipt, timetable). Free-tier terms
+ *                              bar personal/health data and the privacy policy says no training, so glucose, medicine,
+ *                              prescription (and bank statements) never reach it: they end in a clean "try again /
+ *                              enter manually" result instead (index.ts), never a thrown error or a 5xx.
  *
- * Customer photos never use the free Gemini pool: its terms forbid personal data (keyPool.ts).
+ * A missing paid key is a normal state, never a failure.
  */
 import { groqKeys, paidGeminiKeys } from "../_shared/keyPool.ts";
 
 export type VisionKind = "fridge" | "receipt" | "glucose" | "medicine" | "prescription" | "timetable" | "statement";
-export type GroqRole = "primary" | "backup" | "never";
+export type VisionLane = "paid" | "groq" | "free";
 
-const GROQ_ROLE: Record<VisionKind, GroqRole> = {
-  fridge: "primary",
-  receipt: "backup",
-  glucose: "never",
-  medicine: "never",
-  prescription: "never",
-  timetable: "never",
-  statement: "never",
-};
+/** Paid Gemini goes first for these when a paid key exists. */
+const SENSITIVE: ReadonlySet<VisionKind> = new Set(["glucose", "medicine", "prescription", "statement", "timetable"]);
+/** Never handed to the free Gemini pool, whatever else fails. */
+const NO_FREE_POOL: ReadonlySet<VisionKind> = new Set(["glucose", "medicine", "prescription", "statement"]);
+const HEALTH: ReadonlySet<VisionKind> = new Set(["glucose", "medicine", "prescription"]);
 
-export const groqRole = (kind: VisionKind): GroqRole => GROQ_ROLE[kind] ?? "never";
+export const isSensitiveKind = (kind: VisionKind): boolean => SENSITIVE.has(kind);
+export const freePoolAllowed = (kind: VisionKind): boolean => !NO_FREE_POOL.has(kind);
+export const isHealthKind = (kind: VisionKind): boolean => HEALTH.has(kind);
 
-/** Default Groq vision model (checked against console.groq.com/docs/vision, 2026-12-06). ZAD_GROQ_VISION_MODEL wins. */
+/**
+ * Default Groq vision model (checked against console.groq.com/docs/vision, 2026-12-06: JSON mode works with images,
+ * max 3 images, 20MB). ZAD_GROQ_VISION_MODEL goes first; on a 400/404 the next id is tried before leaving Groq.
+ * meta-models/muse-spark-open is a limited preview, so it is only a spare.
+ */
 export const DEFAULT_GROQ_VISION_MODEL = "qwen/qwen3.8-27b";
+export const GROQ_VISION_FALLBACK_MODELS: readonly string[] = ["meta-models/muse-spark-open"];
 
-/** Keys a photo of this kind may touch. Groq is empty for every kind that is not allowed there. */
-export function visionKeys(kind: VisionKind, env: (name: string) => string | undefined): { gemini: string[]; groq: string[] } {
-  return { gemini: paidGeminiKeys(env), groq: groqRole(kind) === "never" ? [] : groqKeys(env) };
+export const groqVisionModels = (override: string | undefined): string[] => [
+  ...new Set([override?.trim() || DEFAULT_GROQ_VISION_MODEL, DEFAULT_GROQ_VISION_MODEL, ...GROQ_VISION_FALLBACK_MODELS]),
+];
+
+/** Keys a photo may touch: Groq always, paid Gemini when configured. The free pool is chosen in index.ts, last. */
+export function visionKeys(_kind: VisionKind, env: (name: string) => string | undefined): { paid: string[]; groq: string[] } {
+  return { paid: paidGeminiKeys(env), groq: groqKeys(env) };
 }
 
-export function assertGroqVisionAllowed(kind: VisionKind): void {
-  if (groqRole(kind) === "never") throw new Error(`vision kind "${kind}" must never be sent to Groq`);
+/** Lane order for one photo. Pure, so the policy is testable without a network. */
+export function visionOrder(kind: VisionKind, have: { paid: boolean; groq: boolean; free: boolean }): VisionLane[] {
+  const order: VisionLane[] = isSensitiveKind(kind) ? ["paid", "groq"] : ["groq", "paid"];
+  if (freePoolAllowed(kind)) order.push("free");
+  return order.filter((lane) => have[lane]);
 }
 
 export interface VisionIO {
-  gemini: () => Promise<string | null>;
-  /** Left out (or never called) when the kind may not use Groq. */
+  /** Left out when no paid key is configured. */
+  paid?: () => Promise<string | null>;
   groq?: () => Promise<string | null>;
-  /** Schema / reconciliation check on a Groq reply. */
+  /** Only ever called for kinds that may use the free pool. */
+  free?: () => Promise<string | null>;
+  /** Schema / reconciliation check on a Groq reply; a reply that fails it falls down the chain. */
   accept?: (raw: string) => boolean;
 }
 
 export async function routeVision(
   kind: VisionKind,
   io: VisionIO,
-): Promise<{ content: string | null; lane: "groq" | "gemini" | null }> {
-  const role = groqRole(kind);
-  const groq = role === "never" ? undefined : io.groq;
+): Promise<{ content: string | null; lane: VisionLane | null }> {
   const accept = io.accept ?? (() => true);
-  const tryGroq = async (): Promise<string | null> => {
-    if (!groq) return null;
+  const order = visionOrder(kind, { paid: !!io.paid, groq: !!io.groq, free: !!io.free });
+  for (const lane of order) {
     try {
-      const raw = await groq();
-      return raw && accept(raw) ? raw : null;
-    } catch {
-      return null;
+      const raw = await io[lane]!();
+      // Only Groq is vetted here; the Gemini lanes were already trusted with these kinds before.
+      if (raw && (lane !== "groq" || accept(raw))) return { content: raw, lane };
+    } catch (e) {
+      console.error(`[vision] ${kind} lane ${lane} threw:`, (e as Error).message);
     }
-  };
-  if (role === "primary") {
-    const viaGroq = await tryGroq();
-    if (viaGroq) return { content: viaGroq, lane: "groq" };
-  }
-  const viaGemini = await io.gemini();
-  if (viaGemini) return { content: viaGemini, lane: "gemini" };
-  if (role === "backup") {
-    const viaGroq = await tryGroq();
-    if (viaGroq) return { content: viaGroq, lane: "groq" };
   }
   return { content: null, lane: null };
 }
@@ -125,19 +129,22 @@ export function receiptReconciles(raw: string): boolean {
   return [lineSum, qtySum, lineSum + fee, qtySum + fee].some((s) => Math.abs(asMoney(s) - asMoney(total)) <= tol);
 }
 
-export const acceptorFor = (kind: VisionKind): ((raw: string) => boolean) | undefined =>
-  kind === "fridge" ? fridgeAccept : kind === "receipt" ? receiptReconciles : undefined;
+/** Any other kind: at least a JSON object, so unparseable Groq output falls down the chain. */
+export const jsonObjectAccept = (raw: string): boolean => parseObject(raw) !== null;
+
+export const acceptorFor = (kind: VisionKind): (raw: string) => boolean =>
+  kind === "fridge" ? fridgeAccept : kind === "receipt" ? receiptReconciles : jsonObjectAccept;
 
 let groqCursor = 0;
 
 /**
- * One image to Groq, rotating `keys` (a 401/403/429/any failure moves to the next key). fetch is injected for tests.
- * Throws for a kind that may not use Groq, before any key or request is touched.
+ * One image to Groq. Models are tried in order; a 400/404 means that model id is bad or gone (model-wide), so the next
+ * id is tried. Within a model the keys rotate (401/403/429/any other failure moves to the next key). fetch is
+ * injected for tests. Null when nothing answered.
  */
 export async function callGroqVision(opts: {
-  kind: VisionKind;
   keys: readonly string[];
-  model: string;
+  models: readonly string[];
   systemPrompt: string;
   userPrompt: string;
   imageBase64: string;
@@ -146,39 +153,43 @@ export async function callGroqVision(opts: {
   timeoutMs?: number;
   fetchFn?: typeof fetch;
 }): Promise<string | null> {
-  assertGroqVisionAllowed(opts.kind);
   if (opts.keys.length === 0) return null;
   const doFetch = opts.fetchFn ?? fetch;
   const start = groqCursor++ % opts.keys.length;
-  for (let i = 0; i < opts.keys.length; i++) {
-    const key = opts.keys[(start + i) % opts.keys.length];
-    try {
-      const resp = await doFetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: opts.model,
-          messages: [
-            { role: "system", content: opts.systemPrompt },
-            {
-              role: "user",
-              content: [
-                { type: "text", text: opts.userPrompt },
-                { type: "image_url", image_url: { url: `data:${opts.mimeType};base64,${opts.imageBase64}` } },
-              ],
-            },
-          ],
-          temperature: 0.2,
-          max_completion_tokens: Math.max(opts.maxTokens ?? 4000, 300),
-          response_format: { type: "json_object" },
-          reasoning_effort: "none",
-        }),
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
-      });
-      const data = await resp.json().catch(() => null);
-      const text = data?.choices?.[0]?.message?.content;
-      if (resp.ok && typeof text === "string" && text.trim()) return text;
-    } catch { /* next key */ }
+  for (const model of opts.models) {
+    let modelGone = false;
+    for (let i = 0; i < opts.keys.length && !modelGone; i++) {
+      const key = opts.keys[(start + i) % opts.keys.length];
+      try {
+        const resp = await doFetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: opts.systemPrompt },
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: opts.userPrompt },
+                  { type: "image_url", image_url: { url: `data:${opts.mimeType};base64,${opts.imageBase64}` } },
+                ],
+              },
+            ],
+            temperature: 0.2,
+            max_completion_tokens: Math.max(opts.maxTokens ?? 4000, 300),
+            response_format: { type: "json_object" },
+            // "none" is documented for Qwen 3.8 only; other models get their default.
+            ...(model.startsWith("qwen/") ? { reasoning_effort: "none" } : {}),
+          }),
+          signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
+        });
+        const data = await resp.json().catch(() => null);
+        const text = data?.choices?.[0]?.message?.content;
+        if (resp.ok && typeof text === "string" && text.trim()) return text;
+        if (resp.status === 400 || resp.status === 404) modelGone = true;
+      } catch { /* next key */ }
+    }
   }
   return null;
 }
