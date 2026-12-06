@@ -23,6 +23,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
@@ -346,6 +347,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                   child: ZadCard(child: child),
                 ),
               ),
+              const ZadPageEndAd(),
               const SizedBox(height: ZadSpacing.xxl),
             ],
           ),

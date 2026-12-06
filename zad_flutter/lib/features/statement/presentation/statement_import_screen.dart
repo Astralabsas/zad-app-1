@@ -28,6 +28,7 @@ import 'package:zad/features/statement/presentation/statement_breakdown.dart';
 import 'package:zad/features/statement/presentation/statement_preview.dart';
 import 'package:zad/features/statement/presentation/statement_steps.dart';
 import 'package:zad/features/statement/presentation/statement_world_scene.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -415,6 +416,8 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
                     reading: _reading,
                     onPick: _pick,
                   ),
+                  // One ad with every statement reading (owner 2026-12-06).
+                  if (_reading) const ZadAiWaitAd(),
                   // The balance ran out: an ad pays for the file already
                   // picked.
                   if (_refused != null) ...<Widget>[

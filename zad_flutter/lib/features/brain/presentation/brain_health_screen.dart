@@ -23,6 +23,7 @@ import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/data/held_messages_remote.dart';
 import 'package:zad/features/brain/domain/brain_health.dart';
 import 'package:zad/features/brain/domain/held_messages.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -278,6 +279,7 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: ZadSpacing.md),
         const _HeldThisWeek(),
+        const ZadPageEndAd(),
         const SizedBox(height: ZadSpacing.xxl),
       ],
     );
