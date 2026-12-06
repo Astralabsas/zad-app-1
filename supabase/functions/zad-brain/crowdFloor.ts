@@ -11,6 +11,9 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 export const CROWD_MIN_HOMES = 3;
 
+/** أرضية بيانات الصحة (سعر الدوا من الجيران، طلب المالك ٢٠٢٦-١٢-٠٦): أعلى من العادية. نفس الرقم في zad_medicine_price_info. */
+export const HEALTH_CROWD_MIN_HOMES = Math.max(CROWD_MIN_HOMES, 5);
+
 export function medianOf(values: number[]): number | null {
   const v = values.filter((x) => Number.isFinite(x)).sort((a, b) => a - b);
   if (v.length === 0) return null;

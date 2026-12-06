@@ -31,8 +31,23 @@ import { mealSuggestionsCacheKey, mealSuggestionsCachePattern } from "../_shared
 import { receiptPaymentMethod, receiptPurchaseDate } from "./receiptDate.ts";
 import { RECEIPT_SYSTEM_PROMPT } from "./receiptPrompt.ts";
 import { inventoryPrompt, medicinePrompt, medicineSchedule } from "./visionPrompts.ts";
+import { identifyPrompt, parseIdentified, parsePrescription, prescriptionEmpty, prescriptionPrompt } from "./medicineScan.ts";
+import { medicinePriceLookup } from "./medicinePriceLookup.ts";
 import { meterFor, openGate, scanCameBackEmpty, settleCharge, VISION_UNAVAILABLE_BODY } from "./meter.ts";
 import { scanRequestKey } from "../_shared/requestKey.ts";
+
+/**
+ * صاحب التوكن لو وافق على مسح الدوا والروشتة وهو مش طفل (zad_medicine_scan_ok)، وإلا null.
+ * بيانات صحة: من غير موافقة مفيش قراية صورة ولا بحث سعر، والسيرفر هو اللي بيقرر مش الموبايل.
+ */
+async function medicineScanUser(req: Request): Promise<string | null> {
+  const token = bearerToken(req);
+  if (!token) return null;
+  const uid = (await supabase.auth.getUser(token)).data.user?.id;
+  if (!uid) return null;
+  const { data, error } = await supabase.rpc("zad_medicine_scan_ok", { p_user: uid });
+  return !error && data === true ? uid : null;
+}
 
 /**
  * بلد العميل لبرومبتات الرؤية (visionPrompts.ts): بس لو user_id هو صاحب التوكن (نفس حراسة PERSONAL_ACTIONS)، أو النداء
@@ -2939,6 +2954,42 @@ async function handle(req: Request): Promise<Response> {
           }
         }
         return jsonResponse({ medicine: null });
+      }
+
+      // ──────────────────────────────────────────────────────────
+      // IDENTIFY_MEDICINE_IMAGE / ANALYZE_PRESCRIPTION_IMAGE — تعريف بالمكتوب بس (medicineScan.ts). موافقة صريحة، الصورة
+      // مابتتخزنش، والنص المستخرج مابيتكتبش في أي لوج (من غير logged()). مفيش توصية ولا بديل ولا جرعة.
+      // ──────────────────────────────────────────────────────────
+      case "identify_medicine_image":
+      case "analyze_prescription_image": {
+        const scanUser = await medicineScanUser(req);
+        if (!scanUser) return jsonResponse({ error: "medicine_consent_required" }, 403);
+        const { image_base64, mime_type } = payload || {};
+        if (!image_base64) return jsonResponse(action === "identify_medicine_image" ? { medicine: null } : { lines: null });
+        const country = await callerCountry(req, scanUser);
+        const isBox = action === "identify_medicine_image";
+        const system = isBox ? identifyPrompt(country) : prescriptionPrompt(country);
+        const seen = await callVisionModel(system, isBox ? "Read this medicine box." : "Read this prescription.", image_base64, mime_type || "image/jpeg");
+        if (!seen) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
+        if (isBox) return jsonResponse({ medicine: parseIdentified(seen) });
+        const lines = parsePrescription(seen);
+        return jsonResponse({ lines: prescriptionEmpty(lines) ? null : lines });
+      }
+
+      // سعر دوا من نتايج بحث بمصدرها وتاريخها (medicinePriceLookup.ts). نص المنتج بس يتبعت للبحث. كاش ٢٤ ساعة.
+      case "medicine_price_lookup": {
+        const lookupUser = await medicineScanUser(req);
+        if (!lookupUser) return jsonResponse({ ok: false, reason: "medicine_consent_required" }, 403);
+        const answer = await medicinePriceLookup({
+          search: (q) => webSearchSnippets(q, 8, undefined, undefined, "other"),
+          cacheGet: async (k, ttl) => (await getCachedAiResponse(k, ttl)) as { results: never[] } | null,
+          cacheSet: (k, v) => setCachedAiResponse(k, "medicine_price_lookup", v),
+          now: () => Date.now(),
+        }, {
+          name: payload?.name, strength: payload?.strength, form: payload?.form,
+          country: await callerCountry(req, lookupUser),
+        });
+        return jsonResponse(answer);
       }
 
       // بند ٥٠: شاشة جهاز السكر (glucoseMeter.ts). مدفوع بس، من غير سجل، والمريض هو اللي بيأكد.
