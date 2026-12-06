@@ -198,9 +198,8 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                       style: TextButton.styleFrom(
                         minimumSize: const Size(44, 44),
                       ),
-                      onPressed: () => unawaited(
-                        ZadScreens.confirmAndSignOut(context, ref),
-                      ),
+                      onPressed: () =>
+                          unawaited(ZadScreens.confirmAndSignOut(context, ref)),
                       child: Text(context.l10n.authSignOut),
                     ),
                   ),

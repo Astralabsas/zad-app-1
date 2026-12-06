@@ -200,8 +200,7 @@ class Campaign {
 
   /// An Eid: its date is approximate until the official moon sighting, and
   /// wherever the app shows it, it says so.
-  bool get isEid =>
-      seasonSlug == 'eid_al_fitr' || seasonSlug == 'eid_al_adha';
+  bool get isEid => seasonSlug == 'eid_al_fitr' || seasonSlug == 'eid_al_adha';
 
   /// Higher wins when two occasions overlap.
   final int priority;

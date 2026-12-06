@@ -236,8 +236,7 @@ final Provider<MemberTraitsRemote> memberTraitsRemoteProvider =
 
 /// One member's traits, read each time the card opens. No automatic retry.
 final FutureProviderFamily<MemberTraits, String?> memberTraitsProvider =
-    FutureProvider.autoDispose
-    .family<MemberTraits, String?>(
+    FutureProvider.autoDispose.family<MemberTraits, String?>(
       (ref, member) => ref
           .watch(memberTraitsRemoteProvider)
           .fetch(member)

@@ -87,6 +87,12 @@ class MedicinePrices {
   }
 }
 
+final RegExp _arabicDigit = RegExp('[٠-٩]'); // l10n: data
+const String _arabicDigits = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
+final RegExp _quantity = RegExp(
+  r'^\s*(\d{1,3})(?:\s|$|[^\d.,٫٬])', // l10n: data
+);
+
 /// The total of a prescription, or null unless every line is legible, has a
 /// whole-number quantity and has a price. Never a partial sum.
 double? prescriptionTotal(
@@ -98,10 +104,10 @@ double? prescriptionTotal(
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
     final price = prices[i]?.reference;
-    final qty = RegExp(r'^\s*(\d{1,3})(?:\s|$|[^\d.,٫٬])').firstMatch(
+    final qty = _quantity.firstMatch(
       (line.quantity ?? '1').replaceAllMapped(
-        RegExp('[٠-٩]'),
-        (m) => '${'٠١٢٣٤٥٦٧٨٩'.indexOf(m[0]!)}',
+        _arabicDigit,
+        (m) => '${_arabicDigits.indexOf(m[0]!)}',
       ),
     );
     if (!line.legible || price == null || qty == null) return null;

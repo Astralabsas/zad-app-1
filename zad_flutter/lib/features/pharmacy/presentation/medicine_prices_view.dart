@@ -7,12 +7,15 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
 
 /// A price as text: no decimals for a whole number.
@@ -21,7 +24,7 @@ String moneyText(double v, [String currency = '']) =>
         .trim();
 
 /// The block.
-class MedicinePricesView extends StatelessWidget {
+class MedicinePricesView extends ConsumerWidget {
   /// Creates it.
   const new({required this.prices, super.key});
 
@@ -29,7 +32,7 @@ class MedicinePricesView extends StatelessWidget {
   final MedicinePrices prices;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final muted = ZadType.labelSmall.copyWith(color: ZadColors.inkMuted);
     String day(DateTime d) => DateFormat.yMMMd(context.dateLocale).format(d);
@@ -70,16 +73,25 @@ class MedicinePricesView extends StatelessWidget {
           ),
           Text(l.msSourceLine(w.store, day(w.fetchedAt)), style: muted),
           TextButton(
-            onPressed: () => unawaited(
-              launchUrl(
-                Uri.parse(w.sourceUrl),
-                mode: LaunchMode.externalApplication,
-              ).catchError((Object _) => false),
-            ),
+            onPressed: () => unawaited(_open(ref, w.sourceUrl)),
             child: Text(l.msOpenSource),
           ),
         ],
       ],
     );
+  }
+}
+
+/// Amazon through the commission gate; anything else was already filtered by
+/// the server's `commissionUrl` (https only, no unapproved SHEIN).
+Future<void> _open(WidgetRef ref, String url) async {
+  if (isAmazonUrl(url)) {
+    await openAmazonLink(url, ref: ref, sourceScreen: 'medicine');
+    return;
+  }
+  try {
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  } on Object catch (e) {
+    debugPrint('[medicine] could not open: $e');
   }
 }
