@@ -498,9 +498,11 @@ final voiceOutputControllerProvider =
     );
 
 /// The server's text-to-speech.
-final voiceSynthesizerProvider = Provider<VoiceSynthesizer>(
-  (ref) => SupabaseVoiceSynthesizer(ref.watch(supabaseClientProvider)),
-);
+final voiceSynthesizerProvider = Provider<VoiceSynthesizer>((ref) {
+  final synth = SupabaseVoiceSynthesizer(ref.watch(supabaseClientProvider));
+  ref.onDispose(synth.close);
+  return synth;
+});
 
 /// The short lines said before an answer is ready, kept on the device.
 final voiceOpenersProvider = Provider<VoiceOpeners>(

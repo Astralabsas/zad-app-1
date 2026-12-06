@@ -63,11 +63,21 @@ int pcmRateFromHeader(String? header) {
 /// content type it does not know, and `audio/pcm` is one.
 class SupabaseVoiceSynthesizer implements LockingVoiceSynthesizer {
   /// Creates a synthesizer over a Supabase client.
-  const new(this._client, {http.Client Function()? clientFactory})
+  new(this._client, {http.Client Function()? clientFactory})
     : _clientFactory = clientFactory;
 
   final SupabaseClient _client;
   final http.Client Function()? _clientFactory;
+
+  // One client for every chunk. A client per request meant a new TCP and TLS
+  // handshake before each sentence, the first one included.
+  http.Client? _http;
+
+  /// Closes the shared connection. The next request opens a new one.
+  void close() {
+    _http?.close();
+    _http = null;
+  }
 
   /// A Gemini TTS call plus, at worst, the Azure fallback.
   static const Duration timeout = Duration(seconds: 30);
@@ -82,59 +92,55 @@ class SupabaseVoiceSynthesizer implements LockingVoiceSynthesizer {
     String? feelingFrom,
     VoiceLock? lock,
   }) async {
-    final client = _clientFactory?.call() ?? http.Client();
-    try {
-      final response = await client
-          .post(
-            Uri.parse(
-              '${ZadEnv.supabaseUrl}/functions/v1/zad-core-intelligence',
-            ),
-            headers: <String, String>{
-              // voice_synthesize checks the caller's own token; the anon key
-              // is refused with 401.
-              'Authorization':
-                  'Bearer ${_client.auth.currentSession?.accessToken ?? ''}',
-              'Content-Type': 'application/json',
-              'apikey': ZadEnv.supabaseAnonKey,
+    final client = _http ??= _clientFactory?.call() ?? http.Client();
+    final response = await client
+        .post(
+          Uri.parse(
+            '${ZadEnv.supabaseUrl}/functions/v1/zad-core-intelligence',
+          ),
+          headers: <String, String>{
+            // voice_synthesize checks the caller's own token; the anon key
+            // is refused with 401.
+            'Authorization':
+                'Bearer ${_client.auth.currentSession?.accessToken ?? ''}',
+            'Content-Type': 'application/json',
+            'apikey': ZadEnv.supabaseAnonKey,
+          },
+          body: jsonEncode(<String, dynamic>{
+            'action': 'voice_synthesize',
+            'user_id': _client.auth.currentUser?.id,
+            'payload': <String, dynamic>{
+              'text': text,
+              'persona': zadVoicePersona,
+              'feeling_from': ?feelingFrom,
+              if (lock != null)
+                'voice_lock': <String, dynamic>{
+                  'provider': lock.provider,
+                  'model': ?lock.model,
+                },
             },
-            body: jsonEncode(<String, dynamic>{
-              'action': 'voice_synthesize',
-              'user_id': _client.auth.currentUser?.id,
-              'payload': <String, dynamic>{
-                'text': text,
-                'persona': zadVoicePersona,
-                'feeling_from': ?feelingFrom,
-                if (lock != null)
-                  'voice_lock': <String, dynamic>{
-                    'provider': lock.provider,
-                    'model': ?lock.model,
-                  },
-              },
-            }),
-          )
-          .timeout(timeout);
-      if (response.statusCode != 200) {
-        throw http.ClientException(
-          'voice_synthesize answered ${response.statusCode}: '
-          '${utf8.decode(response.bodyBytes, allowMalformed: true)}',
-        );
-      }
-      if (response.bodyBytes.isEmpty) {
-        throw StateError('voice_synthesize returned no audio');
-      }
-      final provider = response.headers['x-zad-voice-provider'] ?? 'gemini';
-      return (
-        audio: (pcm: response.bodyBytes, provider: provider),
-        lock: (
-          provider: provider,
-          model: provider == 'azure'
-              ? null
-              : response.headers['x-zad-voice-model'],
-        ),
-        rate: pcmRateFromHeader(response.headers['x-zad-voice-rate']),
+          }),
+        )
+        .timeout(timeout);
+    if (response.statusCode != 200) {
+      throw http.ClientException(
+        'voice_synthesize answered ${response.statusCode}: '
+        '${utf8.decode(response.bodyBytes, allowMalformed: true)}',
       );
-    } finally {
-      client.close();
     }
+    if (response.bodyBytes.isEmpty) {
+      throw StateError('voice_synthesize returned no audio');
+    }
+    final provider = response.headers['x-zad-voice-provider'] ?? 'gemini';
+    return (
+      audio: (pcm: response.bodyBytes, provider: provider),
+      lock: (
+        provider: provider,
+        model: provider == 'azure'
+            ? null
+            : response.headers['x-zad-voice-model'],
+      ),
+      rate: pcmRateFromHeader(response.headers['x-zad-voice-rate']),
+    );
   }
 }
