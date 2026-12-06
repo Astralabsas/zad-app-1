@@ -14,6 +14,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/scan/application/document_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/scan/data/document_scanner.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
@@ -134,6 +135,7 @@ void main() {
     pharmacy = _Pharmacy();
     c = ProviderContainer(
       overrides: [
+        adsAllowedProvider.overrideWithValue(false),
         receiptCameraProvider.overrideWithValue(_Camera()),
         documentScannerProvider.overrideWithValue(scanner),
         signedInUserIdProvider.overrideWithValue(() => 'u1'),

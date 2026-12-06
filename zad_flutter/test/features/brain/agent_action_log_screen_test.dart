@@ -16,6 +16,7 @@ import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
@@ -86,6 +87,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           agentActionsControllerProvider.overrideWith(() => fake),
           ...quietOrbOverrides,
           bankAccessControllerProvider.overrideWith(QuietBank.new),

@@ -20,6 +20,7 @@ import 'package:zad/core/period/when_label.dart';
 import 'package:zad/features/brain/application/guard_events_controller.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/guard_event.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -134,9 +135,12 @@ class GuardEventsScreen extends ConsumerWidget {
                           const SizedBox(height: ZadSpacing.sm),
                       itemBuilder: (_, i) {
                         final event = value.recent[i];
-                        return _EventCard(
-                          event: event,
-                          when: whenLabel(event.createdAt, now, zone),
+                        return withAdAfter(
+                          i,
+                          _EventCard(
+                            event: event,
+                            when: whenLabel(event.createdAt, now, zone),
+                          ),
                         );
                       },
                     ),

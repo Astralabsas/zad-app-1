@@ -26,6 +26,7 @@ import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
 import 'package:zad/features/intelligence/data/period_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/period_report.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -370,7 +371,9 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
                 ),
               ),
           ],
-          const SizedBox(height: ZadSpacing.lg),
+          // The banner sits well clear of the share button below it.
+          const ZadPageEndAd(),
+          const SizedBox(height: ZadSpacing.xxl + ZadSpacing.lg),
           FilledButton.icon(
             onPressed: _sharing || !view.ready
                 ? null

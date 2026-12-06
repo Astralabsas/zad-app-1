@@ -7,7 +7,9 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/shared/quota/application/out_of_attempts_signal.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 
 /// Sits once, in the shell.
@@ -28,6 +30,12 @@ class _OutOfAttemptsHostState extends ConsumerState<OutOfAttemptsHost> {
   @override
   void initState() {
     super.initState();
+    // A text AI answer refused for want of requests, from any screen: the
+    // rewarded-video sheet opens over it. The screen's own retry button
+    // sends the request again once the reward is in.
+    onTextAttemptsRefused = () {
+      if (mounted) unawaited(offerAdForRefusal(context, AdKind.text));
+    };
     // On the container, not `ref.listen`: a screen pushed over the shell
     // pauses the shell's own listeners, and the chat is such a screen.
     _heard = ProviderScope.containerOf(context, listen: false).listen(
@@ -41,6 +49,7 @@ class _OutOfAttemptsHostState extends ConsumerState<OutOfAttemptsHost> {
 
   @override
   void dispose() {
+    onTextAttemptsRefused = null;
     _heard?.close();
     super.dispose();
   }

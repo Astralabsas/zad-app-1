@@ -10,6 +10,7 @@ import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/brain/data/track_record_remote.dart';
 import 'package:zad/features/brain/domain/track_record.dart';
 import 'package:zad/features/brain/presentation/track_record_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -44,6 +45,7 @@ Future<void> _pump(WidgetTester tester, _Remote remote) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        adsAllowedProvider.overrideWithValue(false),
         ...quietOrbOverrides,
         trackRecordRemoteProvider.overrideWithValue(remote),
       ],
