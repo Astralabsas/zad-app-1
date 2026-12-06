@@ -181,10 +181,10 @@ Deno.test("index.ts: no paid-key guard, no paidOnly, health misses answer 200 no
 
 Deno.test("every callVisionModel call in index.ts names its kind, and the health ones name health kinds", async () => {
   const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
-  const calls = [...src.matchAll(/callVisionModel\(\s*(\(kind === "prescription" \? "prescription" : "timetable"\)|"[a-z]+")/g)].map((m) => m[1]);
+  const calls = [...src.matchAll(/callVisionModel\(\s*(\(kind === "prescription" \? "prescription" : "timetable"\)|isBox \? "medicine" : "prescription"|"[a-z]+")/g)].map((m) => m[1]);
   // a call that names no kind (a bare variable) would be missed above; only the definition and the log line may differ
-  assertEquals((src.match(/=> callVisionModel\(|await callVisionModel\(/g) ?? []).length, 6);
-  assertEquals(calls.sort(), ['"fridge"', '"glucose"', '"medicine"', '"receipt"', '"statement"', '(kind === "prescription" ? "prescription" : "timetable")']);
+  assertEquals((src.match(/=> callVisionModel\(|await callVisionModel\(/g) ?? []).length, 7);
+  assertEquals(calls.sort(), ['"fridge"', '"glucose"', '"medicine"', '"receipt"', '"statement"', '(kind === "prescription" ? "prescription" : "timetable")', 'isBox ? "medicine" : "prescription"']);
   // the glucose case must not hand Groq anything: its call site names "glucose"
   assert(/analyze_glucose_meter[\s\S]{0,900}callVisionModel\("glucose"/.test(src));
   assert(/analyze_medicine_image[\s\S]{0,900}callVisionModel\("medicine"/.test(src));

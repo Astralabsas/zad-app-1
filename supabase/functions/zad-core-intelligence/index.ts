@@ -3008,7 +3008,7 @@ async function handle(req: Request): Promise<Response> {
         const country = await callerCountry(req, scanUser);
         const isBox = action === "identify_medicine_image";
         const system = isBox ? identifyPrompt(country) : prescriptionPrompt(country);
-        const seen = await callVisionModel(system, isBox ? "Read this medicine box." : "Read this prescription.", image_base64, mime_type || "image/jpeg");
+        const seen = await callVisionModel(isBox ? "medicine" : "prescription", system, isBox ? "Read this medicine box." : "Read this prescription.", image_base64, mime_type || "image/jpeg");
         if (!seen) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         if (isBox) return jsonResponse({ medicine: parseIdentified(seen) });
         const lines = parsePrescription(seen);
