@@ -63,7 +63,8 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -83,19 +84,20 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr')
+    Locale('tr'),
   ];
 
   /// The app's name, in the task switcher.
@@ -15642,7 +15644,12 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(String balance, String free, String currency, int days);
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  );
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -16038,7 +16045,12 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}٪ ({before} ← {recent})'**
-  String stockSignalsPriceLine(String item, int pct, String before, String recent);
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  );
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -21152,6 +21164,282 @@ abstract class ZadL10n {
   /// **'اتقارنت {count} يوم صرف'**
   String twinEvidenceContext(int count);
 
+  /// Medicine scan (2026-12-06): msDisclaimer
+  ///
+  /// In ar, this message translates to:
+  /// **'ده تعريف بالمعلومات المكتوبة على العلبة أو الروشتة، مش توصية ولا بديل عن الدكتور أو الصيدلي. زاد مش مسؤول عن قرار علاج أو شراء. الأسعار تقريبية وممكن تختلف.'**
+  String get msDisclaimer;
+
+  /// Medicine scan (2026-12-06): msEntryBox
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر علبة الدوا'**
+  String get msEntryBox;
+
+  /// Medicine scan (2026-12-06): msEntryRx
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الروشتة'**
+  String get msEntryRx;
+
+  /// Medicine scan (2026-12-06): msHomeTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرف الدوا'**
+  String get msHomeTitle;
+
+  /// Medicine scan (2026-12-06): msHomeIntro
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر علبة دوا أو روشتة وشوف المكتوب عليها وأسعارها وأقرب صيدلية. تعريف بس، من غير أي توصية.'**
+  String get msHomeIntro;
+
+  /// Medicine scan (2026-12-06): msConsentTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقتك على قراية صور الدوا'**
+  String get msConsentTitle;
+
+  /// Medicine scan (2026-12-06): msConsentBody
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة بتتبعت لخدمة ذكاء اصطناعي تقرا المكتوب عليها بس، ومابتتحفظش عندنا. النص المقروء مابيتحفظش إلا لو داست «احفظ» على روشتة. الأسعار بتتدوّر من اسم الدوا بس، من غير اسمك ولا اسم المريض. تقدر تسحب موافقتك في أي وقت.'**
+  String get msConsentBody;
+
+  /// Medicine scan (2026-12-06): msConsentAgree
+  ///
+  /// In ar, this message translates to:
+  /// **'موافق، كمّل'**
+  String get msConsentAgree;
+
+  /// Medicine scan (2026-12-06): msConsentWithdraw
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب الموافقة'**
+  String get msConsentWithdraw;
+
+  /// Medicine scan (2026-12-06): msChildBlocked
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الدوا مش متاح لحساب الطفل.'**
+  String get msChildBlocked;
+
+  /// Medicine scan (2026-12-06): msReading
+  ///
+  /// In ar, this message translates to:
+  /// **'بقرا المكتوب على الصورة...'**
+  String get msReading;
+
+  /// Medicine scan (2026-12-06): msUnclear
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أقرا الصورة. جرّب تصوّر أقرب وإضاءة أحسن.'**
+  String get msUnclear;
+
+  /// Medicine scan (2026-12-06): msFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'حصلت مشكلة. جرّب تاني.'**
+  String get msFailed;
+
+  /// Medicine scan (2026-12-06): msBoxTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات الدوا'**
+  String get msBoxTitle;
+
+  /// Medicine scan (2026-12-06): msRxTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات الروشتة'**
+  String get msRxTitle;
+
+  /// Medicine scan (2026-12-06): msPrinted
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتوب على العلبة'**
+  String get msPrinted;
+
+  /// Medicine scan (2026-12-06): msStrength
+  ///
+  /// In ar, this message translates to:
+  /// **'التركيز: {value}'**
+  String msStrength(String value);
+
+  /// Medicine scan (2026-12-06): msForm
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل: {value}'**
+  String msForm(String value);
+
+  /// Medicine scan (2026-12-06): msActive
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة الفعالة: {value}'**
+  String msActive(String value);
+
+  /// Medicine scan (2026-12-06): msPriceTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get msPriceTitle;
+
+  /// Medicine scan (2026-12-06): msNoPrice
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش سعر متاح'**
+  String get msNoPrice;
+
+  /// Medicine scan (2026-12-06): msYourLast
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مرة اشتريته: {price} ({date})'**
+  String msYourLast(String price, String date);
+
+  /// Medicine scan (2026-12-06): msCrowdLabel
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر مشابه من عملاء زاد القريبين'**
+  String get msCrowdLabel;
+
+  /// Medicine scan (2026-12-06): msCrowdLine
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} من {count} بلاغ، آخر بلاغ {date}'**
+  String msCrowdLine(String price, int count, String date);
+
+  /// Medicine scan (2026-12-06): msLabelOfficial
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر رسمي'**
+  String get msLabelOfficial;
+
+  /// Medicine scan (2026-12-06): msLabelStore
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر المتجر'**
+  String get msLabelStore;
+
+  /// Medicine scan (2026-12-06): msSourceLine
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: {source}، {date}'**
+  String msSourceLine(String source, String date);
+
+  /// Medicine scan (2026-12-06): msNearest
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب صيدليات'**
+  String get msNearest;
+
+  /// Medicine scan (2026-12-06): msNoPharmacies
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أحدد أقرب صيدليات (محتاج الموقع).'**
+  String get msNoPharmacies;
+
+  /// Medicine scan (2026-12-06): msAvailTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'متوفر في'**
+  String get msAvailTitle;
+
+  /// Medicine scan (2026-12-06): msAvailLine
+  ///
+  /// In ar, this message translates to:
+  /// **'{pharmacy}: حسب بلاغ عميل، أسبوع {week}'**
+  String msAvailLine(String pharmacy, String week);
+
+  /// Medicine scan (2026-12-06): msAvailUnknown
+  ///
+  /// In ar, this message translates to:
+  /// **'التوافر مش معروف. اتصل بالصيدلية قبل ما تروح.'**
+  String get msAvailUnknown;
+
+  /// Medicine scan (2026-12-06): msForTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتستعمل في إيه'**
+  String get msForTitle;
+
+  /// Medicine scan (2026-12-06): msForPrinted
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النشرة/العبوة: {text}'**
+  String msForPrinted(String text);
+
+  /// Medicine scan (2026-12-06): msForUnknown
+  ///
+  /// In ar, this message translates to:
+  /// **'مش مكتوب على اللي اتصوّر. اسأل الصيدلي.'**
+  String get msForUnknown;
+
+  /// Medicine scan (2026-12-06): msIllegible
+  ///
+  /// In ar, this message translates to:
+  /// **'مش واضح، اسأل الصيدلي'**
+  String get msIllegible;
+
+  /// Medicine scan (2026-12-06): msRxQty
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية: {value}'**
+  String msRxQty(String value);
+
+  /// Medicine scan (2026-12-06): msRxLinePrice
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر المحسوب: {price}'**
+  String msRxLinePrice(String price);
+
+  /// Medicine scan (2026-12-06): msRxTotal
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع التقريبي: {total}'**
+  String msRxTotal(String total);
+
+  /// Medicine scan (2026-12-06): msRxNoTotal
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مجموع لأن في سطر من غير سعر أو مش واضح.'**
+  String get msRxNoTotal;
+
+  /// Medicine scan (2026-12-06): msRxSave
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get msRxSave;
+
+  /// Medicine scan (2026-12-06): msRxSaved
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ النص المقروء، من غير صورة.'**
+  String get msRxSaved;
+
+  /// Medicine scan (2026-12-06): msShareTitle
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك سعر الدوا مع الجيران'**
+  String get msShareTitle;
+
+  /// Medicine scan (2026-12-06): msShareBody
+  ///
+  /// In ar, this message translates to:
+  /// **'لو اشتريت دوا من صيدلية وسجّلت سعره، بنشارك اسم الدوا والسعر والمدينة واليوم بس، من غير اسمك ولا عنوانك. مقفولة لحد ما تفتحها.'**
+  String get msShareBody;
+
+  /// Medicine scan (2026-12-06): msOpenSource
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المصدر'**
+  String get msOpenSource;
+
+  /// Medicine scan (2026-12-06): msSaveFailed
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. محتاج نت.'**
+  String get msSaveFailed;
+
   /// E50 scene: Zado holding the meter
   ///
   /// In ar, this message translates to:
@@ -21222,35 +21510,40 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
-
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar': {
-  switch (locale.countryCode) {
-    case 'SA': return ZadL10nArSa();
-   }
-  break;
-   }
+    case 'ar':
+      {
+        switch (locale.countryCode) {
+          case 'SA':
+            return ZadL10nArSa();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return ZadL10nAr();
-    case 'en': return ZadL10nEn();
-    case 'tr': return ZadL10nTr();
+    case 'ar':
+      return ZadL10nAr();
+    case 'en':
+      return ZadL10nEn();
+    case 'tr':
+      return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

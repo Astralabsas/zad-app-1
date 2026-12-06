@@ -117,3 +117,21 @@ Option names read from Google's help pages on 2026-12-03.
   children. Rule (owner, 2026-12-04): any account not in child mode is an adult. A child account is the rare case:
   a parent adds it and turns child mode on, and the child gets a limited page of their own. No legal review of
   that has been done.
+
+## Medicine and prescription photo scan (2026-12-06)
+
+- **Health info / Photos**: a photo of a medicine box or a prescription is sent to the Gemini vision
+  model (`identify_medicine_image`, `analyze_prescription_image` in
+  `supabase/functions/zad-core-intelligence/`) to read the printed text. It needs an explicit consent
+  screen first (`zad_medicine_scan_consent`), never for a child account. The photo is not stored; the
+  extracted text is not written to any log and is stored only if the user taps Save on a prescription
+  (`zad_saved_prescriptions`, owner-only RLS, deleted with the account and in the data export).
+- **Search history**: a price search sends only the product text (name, strength, form) and the
+  country name to the search services, never the user, the patient or a whole prescription.
+- **Neighbours' prices** (`supabase/migrations/20261231400000_medicine_scan_prices.sql`): off by default,
+  separate from the scan consent and from the pharmacy radar. If switched on, a pharmacy purchase shares
+  medicine, price, city and day. The row keeps the account id on the server for deletion and for counting
+  distinct homes; it is never returned. A price is shown to others only when at least 5 different homes
+  reported it, and sensitive medicines are never shared. Rows are deleted with the account. This is
+  declared with the optional health and purchase data above; whether it counts as "shared" under
+  Google's rules was not reviewed by the owner or a lawyer.

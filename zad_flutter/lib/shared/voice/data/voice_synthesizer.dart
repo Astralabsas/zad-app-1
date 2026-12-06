@@ -95,9 +95,7 @@ class SupabaseVoiceSynthesizer implements LockingVoiceSynthesizer {
     final client = _http ??= _clientFactory?.call() ?? http.Client();
     final response = await client
         .post(
-          Uri.parse(
-            '${ZadEnv.supabaseUrl}/functions/v1/zad-core-intelligence',
-          ),
+          Uri.parse('${ZadEnv.supabaseUrl}/functions/v1/zad-core-intelligence'),
           headers: <String, String>{
             // voice_synthesize checks the caller's own token; the anon key
             // is refused with 401.

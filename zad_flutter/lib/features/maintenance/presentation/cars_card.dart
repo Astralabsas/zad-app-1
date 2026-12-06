@@ -206,11 +206,7 @@ class CarsCard extends StatelessWidget {
     ];
   }
 
-  Widget _task(
-    BuildContext context,
-    Map<String, dynamic> task,
-    int? reading,
-  ) {
+  Widget _task(BuildContext context, Map<String, dynamic> task, int? reading) {
     final l = context.l10n;
     final kind = '${task['task']}';
     final (color, status) = carTaskStatus(l, task, reading);

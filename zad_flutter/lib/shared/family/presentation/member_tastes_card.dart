@@ -103,9 +103,8 @@ class MemberTastesCard extends ConsumerWidget {
                     minHeight: 48,
                   ),
                   icon: const Icon(ZadIcons.delete, size: 18),
-                  onPressed: () => unawaited(
-                    _write(context, ref, (r) => r.remove(t.id)),
-                  ),
+                  onPressed: () =>
+                      unawaited(_write(context, ref, (r) => r.remove(t.id))),
                 ),
             ],
           ),
@@ -115,8 +114,7 @@ class MemberTastesCard extends ConsumerWidget {
               for (final liked in const <bool>[true, false])
                 TextButton(
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: () =>
-                      unawaited(_add(context, ref, liked: liked)),
+                  onPressed: () => unawaited(_add(context, ref, liked: liked)),
                   child: Text(liked ? l.tasteAddLike : l.tasteAddDislike),
                 ),
             ],

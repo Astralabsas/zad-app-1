@@ -207,8 +207,7 @@ class _EditorState extends ConsumerState<SchoolTimetableEditor> {
             onPressed: _retry,
             child: Text(l10n.commonRetry),
           ),
-        ]
-        else if (slots == null)
+        ] else if (slots == null)
           const LinearProgressIndicator()
         else if (slots.isEmpty)
           Text(

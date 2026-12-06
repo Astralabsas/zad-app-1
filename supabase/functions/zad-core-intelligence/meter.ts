@@ -31,6 +31,8 @@ const SCAN_ACTIONS = new Set([
   "analyze_receipt",
   "analyze_inventory_image",
   "analyze_medicine_image",
+  "identify_medicine_image",
+  "analyze_prescription_image",
   "analyze_document_image",
   "analyze_statement",
   "analyze_glucose_meter",
@@ -75,7 +77,10 @@ export function scanCameBackEmpty(action: string, body: unknown): boolean {
     case "analyze_inventory_image":
       return !(Array.isArray(b.items) && b.items.length > 0);
     case "analyze_medicine_image":
+    case "identify_medicine_image":
       return b.medicine == null;
+    case "analyze_prescription_image":
+      return b.lines == null;
     case "analyze_document_image":
       return b.document == null;
     case "analyze_statement":

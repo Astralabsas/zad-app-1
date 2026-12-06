@@ -10,6 +10,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/pharmacy/presentation/medicine_scan_home.dart';
 import 'package:zad/shared/glucose/data/health_context_repository.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
@@ -62,6 +63,12 @@ class PharmacyQuickActions extends ConsumerWidget {
               icon: Icons.local_pharmacy_outlined,
               label: l.rxTitle,
               onTap: () => ZadScreens.showPharmacyRadar(context),
+            ),
+            const SizedBox(width: ZadSpacing.sm),
+            _Action(
+              icon: Icons.document_scanner_outlined,
+              label: l.msHomeTitle,
+              onTap: () => showMedicineScanHome(context),
             ),
           ],
         ),

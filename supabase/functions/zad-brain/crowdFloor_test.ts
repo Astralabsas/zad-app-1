@@ -17,3 +17,8 @@ Deno.test("a family is one home; a report with no owner is no home", () => {
   assertEquals(homesIn([{ user_id: "mom" }, { user_id: "dad" }, { user_id: "x" }], homeOf), 2);
   assertEquals(homesIn([{ user_id: null }, { user_id: "x" }, { user_id: "y" }, { user_id: "z" }], homeOf), 3);
 });
+
+Deno.test("health data (medicine prices) needs at least 5 homes, never fewer than the general floor", async () => {
+  const { HEALTH_CROWD_MIN_HOMES, CROWD_MIN_HOMES } = await import("./crowdFloor.ts");
+  if (HEALTH_CROWD_MIN_HOMES < 5 || HEALTH_CROWD_MIN_HOMES < CROWD_MIN_HOMES) throw new Error("health floor too low");
+});

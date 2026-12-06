@@ -36,6 +36,9 @@ const Map<String, String> _openers = <String, String>{
   'lib/features/glucose/presentation/glucose_call.dart': 'a phone call',
   'lib/features/pharmacy/presentation/pharmacy_radar_screen.dart':
       'a phone call, a map, or a web page the server filtered of shops',
+  'lib/features/pharmacy/presentation/medicine_prices_view.dart':
+      'Amazon goes to openAmazonLink; the rest passed the server commissionUrl '
+      '(https only, no unapproved SHEIN)',
 };
 
 final RegExp _launch = RegExp(r'\blaunchUrl(String)?\(');
