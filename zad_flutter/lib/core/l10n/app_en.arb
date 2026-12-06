@@ -286,8 +286,6 @@
   "sectionStatement": "Import a statement",
   "sectionPlans": "Zad's smart monthly plans",
   "sectionWithBadge": "{name}, {count}",
-  "sectionsFewer": "Fewer sections",
-  "sectionsAll": "All sections ({count})",
   "tasbihaGarden": "The tasbih garden",
   "tasbihaProgress": "{clicks} of {target} tasbih",
   "travelSwitch": "Looks like you're in {country} — switch to {currency}?",
@@ -3327,14 +3325,6 @@
   "sheinBarTrending": "Trending",
   "sheinBarNeeded": "You need it",
   "sheinBarOpen": "View item",
-  "homeSeeMore": "See more",
-  "@homeSeeMore": {
-    "description": "Home: expands the lower blocks."
-  },
-  "homeSeeLess": "Show less",
-  "@homeSeeLess": {
-    "description": "Home: collapses the lower blocks."
-  },
   "homeFamilyStripTitle": "Family right now",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
@@ -4871,7 +4861,7 @@
   "appChoiceTitle": "What does Zad read?",
   "appChoiceAskBody": "Zad now reads only your SMS app and the banks it knows. Any other app (delivery, shops, Absher, or a bank it does not know) is not read unless you choose it.",
   "appChoiceAlways": "Your SMS app and the banks Zad knows are read while access is on. If your bank's app is not being recorded, choose it below.",
-  "appChoiceOffByDefault": "Every other app is off until you switch it on. Only its name is kept on your phone, to list it here.",
+  "appChoiceOffByDefault": "Every other app is off until you turn it on. The app list is read from your phone only to show it here; it is not sent or stored. What your phone keeps is your choice and the names of apps that sent a notification.",
   "appChoiceNeverChat": "Chat apps such as WhatsApp and Telegram are never read, and one-time passcodes (OTP) are not sent.",
   "appChoiceWhatIsSent": "Sorting happens on the phone: what carries an amount, a declined or pending payment, an offer, an appointment, a result, a parcel or government paperwork, and any message from a bank app Zad knows even without an amount, is sent to Zad's server and its AI service (Google Gemini or Groq), and a copy with numbers masked is kept until you delete your account.",
   "appChoiceAbsher": "From the Absher app: only the type and the date, no ID numbers, plates or codes.",
@@ -4879,8 +4869,9 @@
   "appChoiceChild": "Nothing is read on a child's account.",
   "appChoiceNeedsAccess": "Notification access is needed for any choice to work.",
   "appChoiceSuggested": "Suggested, from your phone",
-  "appChoiceOthers": "Apps that sent notifications",
-  "appChoiceEmpty": "No apps to show yet. Any app that sends a notification will appear here.",
+  "appChoiceOthers": "Other apps on your phone",
+  "appChoiceEmpty": "No apps to show yet.",
+  "appChoiceSearch": "Search for an app",
   "bankDiscloseReads": "Read, even when the app is closed: notifications of your SMS app, the banks Zad knows, and only the apps you choose.",
   "bankDiscloseSends": "For what concerns you (an amount, a payment, an offer, an appointment, a parcel), the title and text are sent to Zad's server, its AI service (Google Gemini or Groq), and Telegram if you linked it.",
   "bankDiscloseWhy": "Why: to record your spending and remind you. We do not sell it or use it for ads.",

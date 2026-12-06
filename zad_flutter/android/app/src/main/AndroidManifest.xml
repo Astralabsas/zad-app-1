@@ -193,6 +193,12 @@
         <package android:name="com.jumia.android"/>
         <package android:name="com.namshi.android"/>
         <package android:name="trendyol.com"/>
+        <!-- «زاد يقرا من إيه؟»: every app with a launcher icon, so the customer can
+             pick any of them. Package visibility for the launcher list only, no blanket package access. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

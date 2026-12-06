@@ -131,6 +131,19 @@ void main() {
       });
     });
 
+    test('launchableApps asks by name and decodes package and label', () async {
+      answer = <Object>[
+        <String, Object?>{'package': 'com.x', 'label': 'X'},
+        <String, Object?>{'package': 'com.y', 'label': null},
+      ];
+      final apps = await listener.launchableApps();
+
+      expect(calls.single.method, 'launchableApps');
+      expect(apps.map((a) => a.packageName), <String>['com.x', 'com.y']);
+      expect(apps.first.label, 'X');
+      expect(apps.last.label, isNull);
+    });
+
     test('pendingCount asks by name', () async {
       answer = 4;
       expect(await listener.pendingCount(), 4);
@@ -193,6 +206,7 @@ void main() {
         'setChosenApps',
         'seenApps',
         'installedApps',
+        'launchableApps',
         'setChildAccount',
       ]) {
         expect(

@@ -397,21 +397,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 120));
   }
 
-  // «شوف أكتر» is closed on every visit: what lives under it needs a tap.
-  Future<void> openSeeMore(WidgetTester tester) async {
-    final more = find.byKey(const ValueKey<String>('home-see-more'));
-    // The fold is far down Home's lazy list: scroll until it is built.
-    await tester.scrollUntilVisible(
-      more,
-      600,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(more);
-    await tester.tap(more);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 800));
-  }
-
   testWidgets('the greeting and the scene come first, then the money; '
       'tapping Zado opens the voice', (tester) async {
     final container = containerWith();
@@ -465,7 +450,7 @@ void main() {
   });
 
   testWidgets('bank operations waiting for a yes show on the page, '
-      'not under «شوف أكتر»', (tester) async {
+      'on the page itself', (tester) async {
     final proposals = ZadSlots.homeProposalsSection;
     ZadSlots.homeProposalsSection = () =>
         const SizedBox(key: ValueKey<String>('proposals'), height: 20);
@@ -475,8 +460,6 @@ void main() {
 
     await pumpHome(tester, container);
 
-    // Nothing is opened: under «شوف أكتر» it is not built until the fold is
-    // tapped (openSeeMore is never called here).
     expect(find.byKey(const ValueKey<String>('proposals')), findsOneWidget);
   });
 
@@ -524,7 +507,6 @@ void main() {
         ),
       );
       await tester.pump(Duration.zero);
-      await openSeeMore(tester);
       // Past every entrance slide, so positions are the settled ones.
       // (The timers fire in the first pump, the slides run in the second.)
       await tester.pump(const Duration(milliseconds: 800));
@@ -572,7 +554,7 @@ void main() {
 
   testWidgets('the first screen follows the world order: scene, money, '
       'critical, worlds, the day, the strip and the brief; the rest waits '
-      'behind «شوف أكتر»', (tester) async {
+      'in the one list', (tester) async {
     const milk = InventoryItem(
       id: '1',
       userId: 'u',
@@ -612,10 +594,10 @@ void main() {
       find.byType(CompanionOrb).first,
       find.byType(ZadBalanceCard),
       find.byType(HomeCriticalCard),
-      find.byType(SectionsGrid),
       find.byType(HomeTodayCard),
       find.byKey(const ValueKey<String>('home-family-strip')),
       find.byType(DailyBriefCard),
+      find.byType(SectionsGrid),
     ];
     for (final f in order) {
       expect(f, findsOneWidget);
@@ -636,13 +618,9 @@ void main() {
     )) {
       if (t.data!.startsWith('آخر ظهور')) expect(t.maxLines, isNull);
     }
-    expect(find.byType(TasbihaHomeSlot), findsOneWidget);
-    // The permissions block is on the page; the rest is closed.
+    // The permissions block is on the page, and nothing is folded.
     expect(find.byType(ZadStatusCard), findsOneWidget);
 
-    await openSeeMore(tester);
-    expect(find.byType(HomeTodayCard), findsOneWidget);
-    expect(find.byType(TasbihaHomeSlot), findsOneWidget);
   });
 
   testWidgets('no family: the strip draws nothing', (tester) async {
@@ -687,7 +665,6 @@ void main() {
     // No name yet: the greeting drops «يا ...» altogether.
     expect(find.text('نهارك سعيد'), findsOneWidget);
     expect(find.textContaining('يا ...'), findsNothing);
-    await openSeeMore(tester);
 
     expect(find.textContaining('متاح'), findsWidgets);
     // Nothing short, no dose, no renewal: the card says so.

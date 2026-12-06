@@ -9,6 +9,8 @@ library;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/features/home/presentation/home_shein_strip.dart'
+    show sheinPicksCallProvider;
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/family/application/family_chat_read.dart';
@@ -165,6 +167,8 @@ List<Override> get quietHouseholdOverrides => <Override>[
   liveSyncProvider.overrideWith(
     (ref) => LiveSync(changes: QuietLiveChanges(), onChange: (_) async {}),
   ),
+  // No `shein_picks` call to a server that is not there: the RPC fake answers.
+  sheinPicksCallProvider.overrideWithValue(({required refresh}) async => null),
   // Last: shell_walkthrough_test skips the first two by position.
   ...quietOrbOverrides,
 ];

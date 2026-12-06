@@ -100,6 +100,7 @@ class ZadBankListenerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
                 "installedApps" -> result.success(
                     ReadingPrefs.installed(context, call.argument<List<String>>("packages").orEmpty()),
                 )
+                "launchableApps" -> result.success(ReadingPrefs.launchable(context))
                 "setChildAccount" -> {
                     val child = call.argument<Boolean>("child") ?: false
                     ReadingPrefs.setChildAccount(context, child)

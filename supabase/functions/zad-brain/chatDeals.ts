@@ -14,7 +14,7 @@ import { offerMatchesNeed } from "./productIdentity.ts";
 import { itemKey } from "./shared.ts";
 import { customerCity, dealCountry, dealsForCity, runningOutNames } from "./tasteDeals.ts";
 import type { CatalogRow } from "../_shared/amazonNeeds.ts";
-import type { Env } from "../_shared/commissionLinks.ts";
+import { type Env, isSheinProductCommissionUrl, sheinProductCommissionUrl } from "../_shared/commissionLinks.ts";
 import { pickAuthor, shopOptions, type ShopOption, type WebPriceRow, webPriceLine } from "./chatShop.ts";
 import { loadPaidRows, paidBefore, type PaidRow } from "./ownPurchasePrice.ts";
 import { WEB_PRICE_TTL_DAYS, webPriceKey } from "./webPrice.ts";
@@ -99,6 +99,8 @@ export function sheinPickLink(p: SheinPickRow): string | null {
   for (const u of [p.app_url, p.web_url]) {
     const url = (u ?? "").trim();
     if (ONELINK.test(url)) return url;
+    // تجربة لينك المنتج (ZAD_SHEIN_PRODUCT_PARAMS، مقفولة): بالشكل المضبوط بس، وبيتبني في commissionLinks.ts.
+    if (isSheinProductCommissionUrl(url)) return url;
     if (url.length > 1000 || /\s/.test(url)) continue;
     let h: URL;
     try {
@@ -121,13 +123,25 @@ export function matchSheinPicks(rows: readonly SheinPickRow[], store: string, it
   return [...ok.filter((r) => r.reason === "needed"), ...ok.filter((r) => r.reason !== "needed")].slice(0, max);
 }
 
+/**
+ * منتجات العميل (member picks) ليها صفحة منتج: لو تجربة لينك المنتج شغالة (ZAD_SHEIN_PRODUCT_PARAMS) لينكها هو الصفحة +
+ * باراميترات المالك، وغير كده لينك اللوحة زي ما جه من الداتابيز. صفحة المنتج نفسها (page_url) عمرها ما بتخرج للعميل.
+ */
+export function withProductLinks<T extends Record<string, unknown>>(items: readonly T[], env?: Env): Array<Omit<T, "page_url">> {
+  return items.map((item) => {
+    const { page_url, ...rest } = item;
+    const product = sheinProductCommissionUrl(page_url, env);
+    return (product ? { ...rest, web_url: product, app_url: product } : rest) as Omit<T, "page_url">;
+  });
+}
+
 /** البلاد اللي عروضها بتتقيّد على target_countries؛ باقي الدول (مصر وغيرها) بياخدوا لينك اللوحة العالمي. */
 export const SHEIN_COUNTRIES = new Set(["SA", "AE"]);
 
 const ONELINK = /^https:\/\/onelink\.shein\.com\/\d+\/[A-Za-z0-9]+\/?(\?\S*)?$/;
 
 /** طلب لبس أو أطفال أو بيت وديكور — اللي SHEIN بتبيعه، مش بقالة. */
-const SHEIN_TOPIC =
+export const SHEIN_TOPIC =
   /شي ?ان|shein|لبس|ملابس|هدوم|فستان|فساتين|بلوز|قميص|بنطلون|جيبه|عبايه|جزمه|شنط|شنطه|اكسسوار|اطفال|عيال|بيبي|مواليد|ديكور|مفارش|ستاير|سجاد|مخدات|مطبخ|تنظيم|fashion|dress|kids|decor/;
 
 /**
@@ -383,7 +397,7 @@ export async function findChatDeals(
   if (!/^[A-Z]{2}$/.test(country)) {
     // بلد مجهول: عروض المحلات مستحيلة، لكن «بار» SHEIN بيرجّع المنتجات العامة (لينك اللوحة العالمي).
     const { data: g } = await sb.rpc("zad_shein_picks_for", { p_user: userId, p_limit: 8 }).then((r) => r, () => ({ data: null }));
-    const generic = matchSheinPicks(((g as { items?: unknown } | null)?.items ?? []) as SheinPickRow[], store, item);
+    const generic = matchSheinPicks(withProductLinks((((g as { items?: unknown } | null)?.items ?? []) as Array<Record<string, unknown>>)) as unknown as SheinPickRow[], store, item);
     approve(generic);
     if (generic.length) return describeChatDeals({ deals: [], codes: [], sheinPicks: generic }, store, item);
     return "بلد العميل مش معروف، فمقدرش أجيب عروض. اسأله هو في أنهي بلد.";
@@ -415,7 +429,7 @@ export async function findChatDeals(
   // «بار» SHEIN: ديب لينك المنتج حسب بلد حسابه (RPC بيقرا بلده والنواقص، service_role بس).
   const { data: sheinPickData } = await sb.rpc("zad_shein_picks_for", { p_user: userId, p_limit: 8 })
     .then((r) => r, () => ({ data: null }));
-  const sheinPicks = noShein ? [] : ((sheinPickData as { items?: unknown } | null)?.items ?? []) as SheinPickRow[];
+  const sheinPicks = noShein ? [] : withProductLinks((((sheinPickData as { items?: unknown } | null)?.items ?? []) as Array<Record<string, unknown>>)) as unknown as SheinPickRow[];
   // ١٠.١٤: عروضه هو من إشعاراته، الشغالة بس. RLS بتاعة الجدول user_id = auth.uid()، والفلتر هنا صريح كمان.
   const { data: own } = await sb.from("zad_notification_offers")
     .select("store,item,discount_percent,discount_amount,currency,code,link,expires_at")

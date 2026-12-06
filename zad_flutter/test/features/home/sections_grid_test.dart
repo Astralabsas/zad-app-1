@@ -53,15 +53,12 @@ void main() {
     ),
   );
 
-  testWidgets('shows eight, and the rest on "كل الأقسام"', (tester) async {
+  testWidgets('shows every section at once, nothing folded', (tester) async {
     await pump(tester);
 
-    expect(find.byType(SectionTile), findsNWidgets(kSectionsCollapsed));
-    await tester.tap(find.text('كل الأقسام (${zadSections.length})'));
-    await tester.pumpAndSettle();
-
     expect(find.byType(SectionTile), findsNWidgets(zadSections.length));
-    expect(find.text('أقسام أقل'), findsOneWidget);
+    expect(find.textContaining('كل الأقسام'), findsNothing);
+    expect(find.text('أقسام أقل'), findsNothing);
   });
 
   testWidgets('the pantry tile counts what is running low', (tester) async {
@@ -95,10 +92,9 @@ void main() {
     expect(renewalsWithinAWeek(view), 1);
   });
 
-  testWidgets('the grid, opened', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 420));
+  testWidgets('the grid, whole', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 700));
     await pump(tester);
-    await tester.tap(find.text('كل الأقسام (${zadSections.length})'));
     await tester.pumpAndSettle();
 
     await expectLater(

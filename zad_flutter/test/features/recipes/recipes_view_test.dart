@@ -192,6 +192,26 @@ void main() {
     expect(find.byType(ZadNativeAd, skipOffstage: false), findsNothing);
   });
 
+  testWidgets('a recipe opens as one full page, not a sheet or a dialog', (
+    tester,
+  ) async {
+    await pump(tester, pantry: _kitchen, suggestions: _answer(), height: 12000);
+    await tester.pump();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('recipe-card-شكشوكة')).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(RecipeDetailPage), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
+    // Everything is there on entry: steps, and the way back.
+    expect(find.text('قطّع الطماطم'), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecipeDetailPage), findsNothing);
+  });
+
   testWidgets('a landed answer keeps its own end ad', (tester) async {
     await pump(tester, pantry: _kitchen, suggestions: _answer(), height: 12000);
     await tester.pump();
@@ -317,7 +337,7 @@ void main() {
   testWidgets('a recipe opens with its steps, and offers the missing', (
     tester,
   ) async {
-    await pump(tester, pantry: _kitchen, suggestions: _answer());
+    await pump(tester, pantry: _kitchen, suggestions: _answer(), height: 12000);
 
     // The picture-led cards are taller: scroll the second one into view.
     await tester.ensureVisible(find.text('مكرونة بالصلصة').last);
@@ -325,7 +345,7 @@ void main() {
     await tester.tap(find.text('مكرونة بالصلصة').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('الطريقة'), findsOneWidget);
+    expect(find.text('طريقة التحضير'), findsOneWidget);
     expect(find.text('اعمل الصلصة'), findsOneWidget);
     await tester.tap(find.text('ضيف الناقص لقايمة التسوق (2)'));
     await tester.pumpAndSettle();
@@ -439,7 +459,7 @@ void main() {
             child: child!,
           ),
           home: Scaffold(
-            body: RecipeDetailDialog(recipe: _answer().recipes.last),
+            body: RecipeDetailPage(recipe: _answer().recipes.last),
           ),
         ),
       ),
@@ -477,7 +497,7 @@ void main() {
             child: child!,
           ),
           home: Scaffold(
-            body: RecipeDetailDialog(recipe: _answer().recipes.first),
+            body: RecipeDetailPage(recipe: _answer().recipes.first),
           ),
         ),
       ),
@@ -536,7 +556,7 @@ void main() {
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: Scaffold(
-              body: RecipeDetailDialog(recipe: _answer().recipes.first),
+              body: RecipeDetailPage(recipe: _answer().recipes.first),
             ),
           ),
         ),

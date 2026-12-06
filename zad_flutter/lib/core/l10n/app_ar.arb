@@ -694,15 +694,6 @@
       }
     }
   },
-  "sectionsFewer": "أقسام أقل",
-  "sectionsAll": "كل الأقسام ({count})",
-  "@sectionsAll": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "tasbihaGarden": "بستان التسبيح",
   "tasbihaProgress": "{clicks} من {target} تسبيحة",
   "@tasbihaProgress": {
@@ -7382,14 +7373,6 @@
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
   "sheinBarOpen": "عرض المنتج",
-  "homeSeeMore": "شوف أكتر",
-  "@homeSeeMore": {
-    "description": "Home: expands the lower blocks."
-  },
-  "homeSeeLess": "اقفل",
-  "@homeSeeLess": {
-    "description": "Home: collapses the lower blocks."
-  },
   "homeFamilyStripTitle": "العيلة دلوقتي",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."
@@ -9976,7 +9959,7 @@
   "appChoiceTitle": "زاد يقرا من إيه؟",
   "appChoiceAskBody": "زاد دلوقتي بيقرا إشعارات تطبيق الرسايل والبنوك اللي يعرفها بس. أي تطبيق تاني (توصيل، متاجر، أبشر، أو بنك مش من اللي يعرفهم) مابيتقريش غير لو اخترته.",
   "appChoiceAlways": "تطبيق الرسايل SMS والبنوك اللي زاد يعرفها بتتقري طول ما الإذن مفتوح. لو بنكك تطبيقه مابيسجلش، اختاره من تحت.",
-  "appChoiceOffByDefault": "أي تطبيق تاني مقفول لحد ما تفتحه. اسمه بس بيتحفظ على موبايلك عشان يتعرض لك هنا.",
+  "appChoiceOffByDefault": "أي تطبيق تاني مقفول لحد ما تفتحه. قايمة التطبيقات بتتقري من موبايلك عشان تتعرض هنا بس، ومابتتبعتش ولا بتتحفظ. اللي بيتحفظ على موبايلك اختيارك وأسامي التطبيقات اللي بعتت إشعار.",
   "appChoiceNeverChat": "تطبيقات الشات زي واتساب وتليجرام مابتتقريش خالص، وأكواد التأكيد (OTP) مابتتبعتش.",
   "appChoiceWhatIsSent": "الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو نتيجة أو شحنة أو ورقة حكومية، وأي رسالة من تطبيق بنك معروف حتى من غير مبلغ، بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.",
   "appChoiceAbsher": "من تطبيق أبشر: النوع والتاريخ بس، من غير أرقام هوية أو لوحة أو كود.",
@@ -9984,8 +9967,9 @@
   "appChoiceChild": "حساب الطفل مابيتقريلوش أي إشعار.",
   "appChoiceNeedsAccess": "محتاج إذن قراءة الإشعارات عشان أي اختيار يشتغل.",
   "appChoiceSuggested": "مقترح من اللي عندك",
-  "appChoiceOthers": "تطبيقات بعتتلك إشعارات",
-  "appChoiceEmpty": "لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.",
+  "appChoiceOthers": "باقي التطبيقات اللي على موبايلك",
+  "appChoiceEmpty": "لسه مفيش تطبيقات تتعرض.",
+  "appChoiceSearch": "دوّر على تطبيق",
   "bankDiscloseReads": "بيتقري، حتى والتطبيق مقفول: إشعارات تطبيق الرسايل SMS، والبنوك اللي زاد يعرفها، والتطبيقات اللي تختارها بس.",
   "bankDiscloseSends": "اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) عنوانه ونصه بيتبعتوا لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.",
   "bankDiscloseWhy": "ليه: عشان يسجّل مصروفك ويفكّرك باللي يخصك. مابنبيعوش ولا بنستخدمه في الإعلانات.",

@@ -97,6 +97,7 @@ import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
@@ -5377,6 +5378,15 @@ async function handleRequest(req: Request): Promise<Response> {
         console.error("[rescue_plan] failed:", e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
       }
+    }
+
+    // بند ٣٤: منتجات SHEIN لكل عميل على حسب احتياجه (sheinPicks.ts). الهوية من JWT بس؛ من غير موديل ولا خصم.
+    // refresh:true بيدوّر ويجدّد (مرة كل ٢٠ ساعة بالكتير)؛ من غيره قراية بس.
+    if (body.action === "shein_picks") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      const out = await sheinPicksResponse(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, { refresh: body.refresh === true }, liveRefreshDeps(callCoreIntel, uid));
+      return new Response(JSON.stringify(out), { headers: CORS_HEADERS });
     }
 
     // gate: agent_turn وagent_turn_stream بيعدّوا على openChatCharge/withChargeSettlement جوه handleAgentTurn (الاستريم بينادي handleAgentTurn نفسه).
