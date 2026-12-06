@@ -1040,14 +1040,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get sectionsFewer => 'Fewer sections';
-
-  @override
-  String sectionsAll(int count) {
-    return 'All sections ($count)';
-  }
-
-  @override
   String get tasbihaGarden => 'The tasbih garden';
 
   @override
@@ -8283,12 +8275,6 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get sheinBarOpen => 'View item';
-
-  @override
-  String get homeSeeMore => 'See more';
-
-  @override
-  String get homeSeeLess => 'Show less';
 
   @override
   String get homeFamilyStripTitle => 'Family right now';

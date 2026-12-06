@@ -22,7 +22,7 @@ class _Access extends BankAccessController {
 }
 
 class _Listener extends ZadBankListener {
-  const _Listener();
+  const new();
 
   @override
   Future<List<String>> chosenApps() async => const <String>[];

@@ -694,15 +694,6 @@
       }
     }
   },
-  "sectionsFewer": "أقسام أقل",
-  "sectionsAll": "كل الأقسام ({count})",
-  "@sectionsAll": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "tasbihaGarden": "بستان التسبيح",
   "tasbihaProgress": "{clicks} من {target} تسبيحة",
   "@tasbihaProgress": {
@@ -7382,14 +7373,6 @@
   "sheinBarTrending": "رائج",
   "sheinBarNeeded": "تحتاجه",
   "sheinBarOpen": "عرض المنتج",
-  "homeSeeMore": "شوف أكتر",
-  "@homeSeeMore": {
-    "description": "Home: expands the lower blocks."
-  },
-  "homeSeeLess": "اقفل",
-  "@homeSeeLess": {
-    "description": "Home: collapses the lower blocks."
-  },
   "homeFamilyStripTitle": "العيلة دلوقتي",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."

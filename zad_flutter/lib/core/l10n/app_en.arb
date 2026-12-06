@@ -286,8 +286,6 @@
   "sectionStatement": "Import a statement",
   "sectionPlans": "Zad's smart monthly plans",
   "sectionWithBadge": "{name}, {count}",
-  "sectionsFewer": "Fewer sections",
-  "sectionsAll": "All sections ({count})",
   "tasbihaGarden": "The tasbih garden",
   "tasbihaProgress": "{clicks} of {target} tasbih",
   "travelSwitch": "Looks like you're in {country} — switch to {currency}?",
@@ -3327,14 +3325,6 @@
   "sheinBarTrending": "Trending",
   "sheinBarNeeded": "You need it",
   "sheinBarOpen": "View item",
-  "homeSeeMore": "See more",
-  "@homeSeeMore": {
-    "description": "Home: expands the lower blocks."
-  },
-  "homeSeeLess": "Show less",
-  "@homeSeeLess": {
-    "description": "Home: collapses the lower blocks."
-  },
   "homeFamilyStripTitle": "Family right now",
   "@homeFamilyStripTitle": {
     "description": "Home: the family strip title."

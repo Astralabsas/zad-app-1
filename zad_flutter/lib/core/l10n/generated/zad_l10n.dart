@@ -1816,18 +1816,6 @@ abstract class ZadL10n {
   /// **'{name}، {count}'**
   String sectionWithBadge(String name, int count);
 
-  /// No description provided for @sectionsFewer.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقسام أقل'**
-  String get sectionsFewer;
-
-  /// No description provided for @sectionsAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل الأقسام ({count})'**
-  String sectionsAll(int count);
-
   /// No description provided for @tasbihaGarden.
   ///
   /// In ar, this message translates to:
@@ -13617,18 +13605,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عرض المنتج'**
   String get sheinBarOpen;
-
-  /// Home: expands the lower blocks.
-  ///
-  /// In ar, this message translates to:
-  /// **'شوف أكتر'**
-  String get homeSeeMore;
-
-  /// Home: collapses the lower blocks.
-  ///
-  /// In ar, this message translates to:
-  /// **'اقفل'**
-  String get homeSeeLess;
 
   /// Home: the family strip title.
   ///

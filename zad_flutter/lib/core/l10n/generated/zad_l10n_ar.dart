@@ -1011,14 +1011,6 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String get sectionsFewer => 'أقسام أقل';
-
-  @override
-  String sectionsAll(int count) {
-    return 'كل الأقسام ($count)';
-  }
-
-  @override
   String get tasbihaGarden => 'بستان التسبيح';
 
   @override
@@ -8185,12 +8177,6 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get sheinBarOpen => 'عرض المنتج';
-
-  @override
-  String get homeSeeMore => 'شوف أكتر';
-
-  @override
-  String get homeSeeLess => 'اقفل';
 
   @override
   String get homeFamilyStripTitle => 'العيلة دلوقتي';
@@ -16195,9 +16181,6 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get sheinBarOpen => 'عرض المنتج';
-
-  @override
-  String get homeSeeMore => 'شوف أكثر';
 
   @override
   String get homeFamilyStripTitle => 'العائلة الحين';
