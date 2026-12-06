@@ -25,6 +25,8 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/debts/data/debts_door.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/data/zad_explain.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -485,15 +487,17 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.md),
-            if (_explaining)
+            if (_explaining) ...<Widget>[
               Row(
                 children: <Widget>[
                   const ZadAnimIcon(ZadAnimKind.sparkle, size: 32),
                   const SizedBox(width: ZadSpacing.sm),
                   Flexible(child: Text(context.l10n.debtAnalysing)),
                 ],
-              )
-            else if (_narrative != null)
+              ),
+              // One ad per AI request: the wait, then the answer.
+              const ZadAiWaitAd(),
+            ] else if (_narrative != null) ...<Widget>[
               DecoratedBox(
                 decoration: BoxDecoration(
                   color: ZadColors.mint50,
@@ -503,8 +507,9 @@ class _PlannerState extends ConsumerState<DebtPlannerCard> {
                   padding: const EdgeInsets.all(ZadSpacing.md),
                   child: Text(_narrative!, style: ZadType.bodySmall),
                 ),
-              )
-            else
+              ),
+              ZadInlineAd(key: ValueKey<String>(_narrative!)),
+            ] else
               TextButton.icon(
                 onPressed: () => unawaited(_explain(plan)),
                 icon: const Icon(ZadIcons.assistant, size: 14),
@@ -849,11 +854,17 @@ class _DealsState extends ConsumerState<LiveDealsCard> {
               context.l10n.dealTapRefresh,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
-            _Fetch.loading => Row(
+            _Fetch.loading => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                const ZadAnimIcon(ZadAnimKind.sparkle, size: 32),
-                const SizedBox(width: ZadSpacing.sm),
-                Flexible(child: Text(context.l10n.dealSearching)),
+                Row(
+                  children: <Widget>[
+                    const ZadAnimIcon(ZadAnimKind.sparkle, size: 32),
+                    const SizedBox(width: ZadSpacing.sm),
+                    Flexible(child: Text(context.l10n.dealSearching)),
+                  ],
+                ),
+                const ZadAiWaitAd(),
               ],
             ),
             // The search failed, and the last deals it found are still worth
@@ -879,7 +890,13 @@ class _DealsState extends ConsumerState<LiveDealsCard> {
               context.l10n.dealNone,
               style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
             ),
-            _Fetch.fetched => _dealList(),
+            _Fetch.fetched => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _dealList(),
+                ZadInlineAd(key: ValueKey<Object>(_deals)),
+              ],
+            ),
           },
           const SizedBox(height: ZadSpacing.md),
           SizedBox(
