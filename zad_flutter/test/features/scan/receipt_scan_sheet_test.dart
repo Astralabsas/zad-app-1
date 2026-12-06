@@ -120,8 +120,10 @@ void main() {
     tester,
   ) async {
     await pump(tester, ReceiptType.grocery, ads: true);
+    // This receipt's lines do not add up, so the mismatch card offers a retake
+    // too: the sheet's own, the last action, is the one measured.
     final last = tester.getBottomLeft(
-      find.widgetWithText(TextButton, 'صوّر تاني'),
+      find.widgetWithText(TextButton, 'صوّر تاني').last,
     );
     final ad = find.byType(ZadNativeAd);
     expect(ad, findsOneWidget);
