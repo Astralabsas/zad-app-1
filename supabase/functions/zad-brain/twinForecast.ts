@@ -165,3 +165,21 @@ export async function measureLive(sb: SupabaseClient, now = Date.now()): Promise
   // الأسبوع بيتحسب باللحظة، والمنطقة بتفرق في تاريخ اليوم بس: القاهرة للقياس.
   return measure([...byUser.values()].map((txns) => ({ txns, tz: "Africa/Cairo" })), now);
 }
+
+/** صف السجل للقياس: passed بس لو البوابة (n ≥ MIN_SAMPLES وأدق بهامش ٥٪) قالت انشر. نقي. */
+export function measurementRow(m: Measurement) {
+  return {
+    kind: "twin_forecast",
+    n: m.n,
+    households: m.households,
+    passed: m.decision?.deploy === true,
+    reason: m.decision ? m.decision.reason : `n ${m.n} < ${MIN_SAMPLES}: too little data`,
+    detail: { ...m },
+  };
+}
+
+/** يسجّل القياس في zad_forecast_measurements (service_role). أي فشل بيترمي للمنادي. */
+export async function recordMeasurement(sb: SupabaseClient, m: Measurement): Promise<void> {
+  const { error } = await sb.from("zad_forecast_measurements").insert(measurementRow(m));
+  if (error) throw new Error(error.message);
+}

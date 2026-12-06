@@ -99,7 +99,7 @@ import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDige
 import { findChatDeals } from "./chatDeals.ts";
 import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
-import { loadWeekAhead, measureLive } from "./twinForecast.ts";
+import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
@@ -4437,7 +4437,10 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
-      const measurement = await measureLive(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
+      const sbTwin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const measurement = await measureLive(sbTwin);
+      // {"persist":true} (الكرون الأسبوعي) بيسجّل الصف؛ مابيفتحش الفلاج.
+      if (body.persist === true) await recordMeasurement(sbTwin, measurement);
       return new Response(JSON.stringify({ ok: true, ...measurement }), { headers: CORS_HEADERS });
     }
 

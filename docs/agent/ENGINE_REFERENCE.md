@@ -25,6 +25,7 @@
 - `zad-core-intelligence` action `stock_signals` (`stockSignals.ts`): حالة المخزن بالدورة (`restockVerdict`)، الدوا بالجرعة (`medicineRunOut`)، ترند، توفر الجمهور، ارتفاع الأسعار، فواتير مقابل السنة اللي فاتت، واقتراحات «ضيفه للقايمة» بـ`planMessages` (ميزانية ٣/يوم، الدوا الخالص حرج). قراية بس، القاصر 403.
 - الكتابة الوحيدة: `zad_stock_suggestion_add` (بتسجّل `agent_actions` فـ`zad_agent_undo` يمسح السطر).
 - قياس الدقة والفلاجات: `docs/agent/E15_FORECAST_MEASUREMENT.md`. `ZAD_CALIBRATED_TSB` و`ZAD_SEASONAL_BILLS` مقفولين.
+- قياس توقّع التوأم (٧٫٦، `ZAD_TWIN_FORECAST` مقفول): كرون أسبوعي `twin-forecast-measure` (الإثنين ٠٦:٤٣ UTC) بينادي `twin_forecast_measure` بـ`persist` ويكتب صف في `zad_forecast_measurements` (`passed` + السبب). العتبة من الكود: عيّنة ≥ ٤٠ أسبوع-بيت وMAE أقل من الأساس بهامش ٥٪ (`shouldDeploy`). أول قياس (٢٠٢٦-١٢-٦): ٩ بيوت، ٦٦ مصروف، ٥ بيوت فيها ٤ أسابيع تاريخ، فالعيّنة أقل من ٤٠ والفلاج يفضل مقفول. الذاكرة الهجينة و`ZAD_LAYERED_SOLVE` (بند ١١): مفيش عتبة موثّقة ولا حقيقة أرضية، فمقفولين.
 
 ## الإعلان لما الحصة تخلص (قرار المالك ٣/١٢، ميجريشن `20261203120000_ad_reward_by_kind`)
 

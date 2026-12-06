@@ -45,3 +45,11 @@ Deno.test("the line is an estimate and names what is due", () => {
   assertStringIncludes(weekAheadLine({ baseline: 1, profile: 1100, due: [{ name: "إيجار", amount: 1000 }] }, "EGP"), "إيجار 1000");
   assertEquals(weekAheadLine(null, "EGP"), "");
 });
+
+Deno.test("measurementRow: thin data never passes", async () => {
+  const { measurementRow } = await import("./twinForecast.ts");
+  const r = measurementRow(measure([], NOW));
+  assertEquals(r.passed, false);
+  assertEquals(r.kind, "twin_forecast");
+  assertStringIncludes(r.reason, "too little data");
+});
