@@ -30,6 +30,16 @@ class ZadNetworkImage extends StatelessWidget {
   /// Where the picture is.
   final String url;
 
+  /// SHEIN's picture hosts refuse a request that does not come from a SHEIN
+  /// page, so those get the Referer they expect (owner, 2026-12-05).
+  static Map<String, String>? headersFor(String url) {
+    final host = Uri.tryParse(url)?.host ?? '';
+    bool under(String domain) => host == domain || host.endsWith('.$domain');
+    return under('shein.com') || under('ltwebstatic.com')
+        ? const <String, String>{'Referer': 'https://ar.shein.com/'}
+        : null;
+  }
+
   /// What shows while it is missing or broken.
   final Widget fallback;
 
@@ -50,6 +60,7 @@ class ZadNetworkImage extends StatelessWidget {
     final image = diskCache
         ? CachedNetworkImage(
             imageUrl: url,
+            httpHeaders: headersFor(url),
             fit: fit,
             width: width,
             height: height,
@@ -58,6 +69,7 @@ class ZadNetworkImage extends StatelessWidget {
           ) as Widget
         : Image.network(
             url,
+            headers: headersFor(url),
             fit: fit,
             width: width,
             height: height,

@@ -645,7 +645,7 @@ Color _moodGlow(CompanionState mood) => switch (mood) {
 class CompanionFloatingPet extends ConsumerStatefulWidget {
   /// Creates it.
   const new({
-    this.size = 60,
+    this.size = 74,
     this.onOpenVoice,
     this.host,
     this.visible = true,

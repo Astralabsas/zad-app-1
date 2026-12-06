@@ -31,8 +31,9 @@ class ZadPetDock extends ConsumerStatefulWidget {
   /// never goes above this.
   static const double headerClear = 112;
 
-  /// The bottom bar (74dp and its 22dp margin) and a gap over it.
-  static const double barClear = 104;
+  /// The bottom bar (74dp and its 22dp margin) and room over it, so Zado
+  /// does not stand on «عيلتي» (owner, 2026-12-05).
+  static const double barClear = 128;
 
   @override
   ConsumerState<ZadPetDock> createState() => _ZadPetDockState();
