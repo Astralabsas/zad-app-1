@@ -16,6 +16,7 @@ import { isServiceRoleToken, providerHealth, tokenSubject } from "./providerHeal
 import { addressingBlock } from "../_shared/customerProfile.ts";
 import { pipelineHealth, ttsHealth } from "./pipelineHealth.ts";
 import { modelQuotaProbe } from "./modelProbe.ts";
+import { lookupDishImage, type DishImageRow } from "./dishImage.ts";
 import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } from "./foodImageQuery.ts";
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, GEMINI_TTS_MODEL } from "./voice.ts";
@@ -2388,6 +2389,33 @@ async function handle(req: Request): Promise<Response> {
           image_thumb_url: image?.thumb ?? null,
           ok: image !== null,
         });
+      }
+
+      // ──────────────────────────────────────────────
+      // DISH_IMAGE (بند ٥٦) — صورة الأكلة من Pexels بكاش عالمي (zad_dish_images) والاستشهاد بالمصوّر.
+      // مفيش مفتاح أو مفيش نتيجة = image:null من غير خطأ، والتطبيق بيعرض أيقونة الأكلة. محتاجة توكن صالح عشان الكوتة.
+      // ──────────────────────────────────────────────
+      case "dish_image": {
+        const dishToken = bearerToken(req);
+        const { data: dishCaller, error: dishAuthError } = dishToken
+          ? await supabase.auth.getUser(dishToken)
+          : { data: { user: null }, error: new Error("missing token") };
+        if (dishAuthError || !dishCaller?.user?.id) return jsonResponse({ ok: false, error: "unauthorized" }, 401);
+        const image = await lookupDishImage((payload || {}).name, {
+          apiKey: PEXELS_API_KEY,
+          store: {
+            get: async (nameKey) => {
+              const { data, error } = await supabase.from("zad_dish_images").select("*").eq("name_key", nameKey).maybeSingle();
+              if (error) throw new Error(error.message);
+              return (data as DishImageRow | null) ?? null;
+            },
+            put: async (row) => {
+              const { error } = await supabase.from("zad_dish_images").upsert(row, { onConflict: "name_key" });
+              if (error) throw new Error(error.message);
+            },
+          },
+        });
+        return jsonResponse({ ok: true, image });
       }
 
       // ──────────────────────────────────────────────

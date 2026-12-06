@@ -2197,6 +2197,14 @@
       }
     }
   },
+  "chefPhotoCredit": "صورة: {photographer} على Pexels",
+  "@chefPhotoCredit": {
+    "placeholders": {
+      "photographer": {
+        "type": "String"
+      }
+    }
+  },
   "chefAddedOne": "ضفت صنف لقايمة التسوق.",
   "chefAddedMany": "ضفت {count} أصناف لقايمة التسوق.",
   "@chefAddedMany": {
