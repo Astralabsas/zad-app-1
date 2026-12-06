@@ -1,7 +1,8 @@
-/// رفيق زاد's wardrobe as the app draws it: the eight characters, the five
+/// رفيق زاد's wardrobe as the app draws it: the characters, the five
 /// stages, the outfits and the backgrounds. The ids are the server's
-/// (`zad_companion_items.id`, migration 20261012030000) — what is owned, worn
-/// and sold is decided there; this file only knows how each one looks.
+/// (`zad_companion_items.id`, migrations 20261012030000 and
+/// 20261231000000) — what is owned, worn and sold is decided there; this
+/// file only knows how each one looks.
 library;
 
 import 'dart:ui';
@@ -33,6 +34,15 @@ enum PersonaCrest {
 
   /// A cap of powdered sugar — معمول.
   sugar,
+
+  /// Palm fronds — تمرة.
+  palm,
+
+  /// A pomegranate's little crown — رمانة.
+  calyx,
+
+  /// Three small puffs — غيمة.
+  cloud,
 }
 
 /// One character.
@@ -140,6 +150,50 @@ enum CompanionPersona {
     season: 'eid',
     width: 1.12,
     height: 0.88,
+  ),
+
+  // The seeds-only shelf (item 58b). Their words are in the ARB files.
+
+  /// A date with palm fronds.
+  tamra(
+    'tamra',
+    'تمرة', // l10n: data
+    'Tamra',
+    Color(0xFFC4813F),
+    Color(0xFF6B3A17),
+    PersonaCrest.palm,
+    '',
+    '',
+    width: 0.94,
+    height: 1.08,
+  ),
+
+  /// A pomegranate with its crown.
+  rumman(
+    'rumman',
+    'رمانة', // l10n: data
+    'Rumman',
+    Color(0xFFF0607A),
+    Color(0xFF8E1738),
+    PersonaCrest.calyx,
+    '',
+    '',
+    width: 1.08,
+    height: 0.98,
+  ),
+
+  /// A little cloud.
+  ghayma(
+    'ghayma',
+    'غيمة', // l10n: data
+    'Ghayma',
+    Color(0xFFC6E4FF),
+    Color(0xFF4F86C6),
+    PersonaCrest.cloud,
+    '',
+    '',
+    width: 1.14,
+    height: 0.9,
   );
 
   new(
@@ -248,7 +302,19 @@ enum CompanionOutfit {
   shemagh('shemagh', 'شماغ'),
 
   /// A mortarboard with its tassel.
-  gradCap('grad_cap', 'طاقية التخرج');
+  gradCap('grad_cap', 'طاقية التخرج'),
+
+  /// Round clear spectacles.
+  roundGlasses('round_glasses', 'نضارة مدورة'), // l10n: data
+
+  /// A bow at the neck, under the mouth.
+  bowTie('bow_tie', 'ببيونة'), // l10n: data
+
+  /// A band over the head and a cup on each side.
+  headphones('headphones', 'سماعات'), // l10n: data
+
+  /// A gold crown.
+  crown('crown', 'تاج'); // l10n: data
 
   new(this.id, this.label);
 
@@ -259,7 +325,13 @@ enum CompanionOutfit {
   final String label;
 
   /// Covers the top of the head, so the character's crest is hidden.
-  bool get coversHead => this != none && this != sunglasses;
+  bool get coversHead => switch (this) {
+    none || sunglasses || roundGlasses || bowTie => false,
+    winterHat || chefHat || shemagh || gradCap || headphones || crown => true,
+  };
+
+  /// Sits on the face, which a seed carries higher and wider than its body.
+  bool get onFace => this == sunglasses || this == roundGlasses;
 
   /// The outfit with [id], or nothing.
   static CompanionOutfit byId(String? id) =>
@@ -284,7 +356,28 @@ enum CompanionBackground {
   stars('stars', 'سما النجوم', <Color>[Color(0xFF0B1033), Color(0xFF2B1F5C)]),
 
   /// Friends together.
-  shilla('shilla', 'الشلة', <Color>[Color(0xFFFFE1EC), Color(0xFFE3E0FF)]);
+  shilla('shilla', 'الشلة', <Color>[Color(0xFFFFE1EC), Color(0xFFE3E0FF)]),
+
+  /// Waves and sand.
+  sea(
+    'sea',
+    'البحر', // l10n: data
+    <Color>[Color(0xFFD6F1FF), Color(0xFF9ED8EE)],
+  ),
+
+  /// Dunes under a setting sun.
+  desert(
+    'desert',
+    'غروب الصحرا', // l10n: data
+    <Color>[Color(0xFFFFD9A0), Color(0xFFF29B6B)],
+  ),
+
+  /// Stars and a ringed planet.
+  space(
+    'space',
+    'الفضا', // l10n: data
+    <Color>[Color(0xFF05061A), Color(0xFF241A55)],
+  );
 
   new(this.id, this.label, this.colors);
 
@@ -297,8 +390,11 @@ enum CompanionBackground {
   /// Top to bottom.
   final List<Color> colors;
 
+  /// Has a picture of its own, with its own movement, not the garden's.
+  bool get painted => this == sea || this == desert || this == space;
+
   /// Dark, so text over it is light.
-  bool get dark => this == night || this == stars;
+  bool get dark => this == night || this == stars || this == space;
 
   /// The background with [id], or the morning.
   static CompanionBackground byId(String? id) =>

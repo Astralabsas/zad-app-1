@@ -2812,7 +2812,7 @@
   "@compHowXp": {
     "description": "World text."
   },
-  "compHowSeeds": "Seeds: each new level +50, the three daily tasks +30, 7 days in a row +100, and 30 days +300.",
+  "compHowSeeds": "Seeds: each new level +30, the three daily tasks +15, 7 days in a row +60, and 30 days +200.",
   "@compHowSeeds": {
     "description": "World text."
   },
@@ -4912,5 +4912,57 @@
   "placesOutingsFailed": "Could not read your outings",
   "placesRetry": "Try again",
   "placesOutingsFailedBody": "Your outings are there, the connection did not bring them.",
-  "homeDealsPaidHome": "Your household paid {price} for {name}"
+  "homeDealsPaidHome": "Your household paid {price} for {name}",
+  "compItemTamra": "Tamra",
+  "@compItemTamra": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemRumman": "Rumman",
+  "@compItemRumman": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemGhayma": "Ghayma",
+  "@compItemGhayma": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemRoundGlasses": "Round glasses",
+  "@compItemRoundGlasses": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemBowTie": "Bow tie",
+  "@compItemBowTie": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemHeadphones": "Headphones",
+  "@compItemHeadphones": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemCrown": "Crown",
+  "@compItemCrown": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemSea": "The sea",
+  "@compItemSea": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemDesert": "Desert sunset",
+  "@compItemDesert": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemSpace": "Space",
+  "@compItemSpace": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compLineTamra": "I am Tamra. Date by date, the home fills up.",
+  "@compLineTamra": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compLineRumman": "I am Rumman. Every seed noted has its place.",
+  "@compLineRumman": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compLineGhayma": "I am Ghayma. Light, and I remind you gently.",
+  "@compLineGhayma": {
+    "description": "A companion wardrobe item sold for seeds."
+  }
 }

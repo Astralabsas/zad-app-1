@@ -1656,7 +1656,7 @@ class _OrbPainter extends CustomPainter {
     _accessory(canvas, center, radius);
     // Glasses sit on the face, which بذرة carries higher and wider; hats sit
     // on the body.
-    final onFace = look!.outfit == CompanionOutfit.sunglasses;
+    final onFace = look!.outfit.onFace;
     _outfit(
       canvas,
       onFace ? face : center,
@@ -1955,6 +1955,64 @@ class _OrbPainter extends CustomPainter {
           );
         }
         canvas.restore();
+      case PersonaCrest.palm:
+        final frond = Paint()
+          ..color = _leaf
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.08
+          ..strokeCap = StrokeCap.round;
+        canvas
+          ..save()
+          ..translate(top.dx, top.dy + r * 0.03)
+          ..rotate(sway);
+        for (final end in <Offset>[
+          Offset(-r * 0.36, -r * 0.08),
+          Offset(-r * 0.2, -r * 0.3),
+          Offset(r * 0.2, -r * 0.3),
+          Offset(r * 0.36, -r * 0.08),
+        ]) {
+          canvas.drawPath(
+            Path()..quadraticBezierTo(end.dx * 0.4, -r * 0.34, end.dx, end.dy),
+            frond,
+          );
+        }
+        canvas.restore();
+      case PersonaCrest.calyx:
+        canvas.drawPath(
+          Path()
+            ..moveTo(top.dx - r * 0.17, top.dy + r * 0.05)
+            ..lineTo(top.dx - r * 0.24, top.dy - r * 0.22)
+            ..lineTo(top.dx - r * 0.08, top.dy - r * 0.08)
+            ..lineTo(top.dx, top.dy - r * 0.27)
+            ..lineTo(top.dx + r * 0.08, top.dy - r * 0.08)
+            ..lineTo(top.dx + r * 0.24, top.dy - r * 0.22)
+            ..lineTo(top.dx + r * 0.17, top.dy + r * 0.05)
+            ..close(),
+          Paint()..color = const Color(0xFF8E1738),
+        );
+      case PersonaCrest.cloud:
+        final bob = r * 0.025 * math.sin(phase);
+        const puffs = <(double, double, double)>[
+          (-0.24, -0.1, 0.16),
+          (0.02, -0.2, 0.22),
+          (0.27, -0.09, 0.15),
+        ];
+        // The edges first, then the fills over them: one outline round three.
+        for (final paint in <Paint>[
+          Paint()
+            ..color = const Color(0xFF4F86C6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.08,
+          Paint()..color = Colors.white,
+        ]) {
+          for (final (dx, dy, size) in puffs) {
+            canvas.drawCircle(
+              top + Offset(dx * r, dy * r + bob),
+              size * r,
+              paint,
+            );
+          }
+        }
     }
   }
 
@@ -1968,6 +2026,100 @@ class _OrbPainter extends CustomPainter {
     switch (outfit) {
       case CompanionOutfit.none:
         return;
+      case CompanionOutfit.roundGlasses:
+        final left = PlushPainting.eyeRect(c, r, -1).center;
+        final right = PlushPainting.eyeRect(c, r, 1).center;
+        final rim = Paint()
+          ..color = const Color(0xFF6B4A2B)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = r * 0.05;
+        for (final at in <Offset>[left, right]) {
+          canvas
+            ..drawCircle(
+              at,
+              r * 0.25,
+              Paint()..color = Colors.white.withValues(alpha: 0.14),
+            )
+            ..drawCircle(at, r * 0.25, rim);
+        }
+        canvas.drawLine(
+          left + Offset(r * 0.25, -r * 0.04),
+          right + Offset(-r * 0.25, -r * 0.04),
+          rim,
+        );
+      case CompanionOutfit.bowTie:
+        // Below the widest open mouth, on every build.
+        final knot = c + Offset(0, r * 0.68);
+        final cloth = Paint()..color = const Color(0xFFD6334C);
+        final flutter = r * 0.012 * math.sin(phase * 2);
+        for (final side in <double>[-1, 1]) {
+          canvas.drawPath(
+            Path()
+              ..moveTo(knot.dx, knot.dy)
+              ..lineTo(knot.dx + side * r * 0.34, knot.dy - r * 0.17 - flutter)
+              ..quadraticBezierTo(
+                knot.dx + side * r * 0.42,
+                knot.dy,
+                knot.dx + side * r * 0.34,
+                knot.dy + r * 0.17 + flutter,
+              )
+              ..close(),
+            cloth,
+          );
+        }
+        canvas.drawCircle(
+          knot,
+          r * 0.085,
+          Paint()..color = const Color(0xFFA82238),
+        );
+      case CompanionOutfit.headphones:
+        canvas.drawArc(
+          Rect.fromCircle(center: c - Offset(0, r * 0.06), radius: r * 1.06),
+          math.pi,
+          math.pi,
+          false,
+          Paint()
+            ..color = const Color(0xFF2B2F3A)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.1,
+        );
+        final beat = 1 + 0.04 * math.sin(phase * 4);
+        for (final side in <double>[-1, 1]) {
+          final cup = RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: c + Offset(side * r * 1.04, -r * 0.04),
+              width: r * 0.26 * beat,
+              height: r * 0.46 * beat,
+            ),
+            Radius.circular(r * 0.13),
+          );
+          canvas.drawRRect(cup, Paint()..color = const Color(0xFF3FA7D6));
+        }
+      case CompanionOutfit.crown:
+        final base = c.dy - r * 0.84;
+        final gold = Path()
+          ..moveTo(c.dx - r * 0.46, base)
+          ..lineTo(c.dx - r * 0.54, base - r * 0.44)
+          ..lineTo(c.dx - r * 0.24, base - r * 0.22)
+          ..lineTo(c.dx, base - r * 0.54)
+          ..lineTo(c.dx + r * 0.24, base - r * 0.22)
+          ..lineTo(c.dx + r * 0.54, base - r * 0.44)
+          ..lineTo(c.dx + r * 0.46, base)
+          ..quadraticBezierTo(c.dx, base + r * 0.12, c.dx - r * 0.46, base)
+          ..close();
+        canvas
+          ..drawPath(gold, Paint()..color = _crownGold)
+          ..drawCircle(
+            Offset(c.dx, base - r * 0.12),
+            r * 0.07,
+            Paint()..color = const Color(0xFFD6334C),
+          );
+        _sparkle(
+          canvas,
+          Offset(c.dx + r * 0.54, base - r * 0.44),
+          r * 0.1 * (0.5 + 0.5 * math.sin(phase * 3).abs()),
+          Colors.white,
+        );
       case CompanionOutfit.sunglasses:
         final left = PlushPainting.lensRect(c, r, -1);
         final right = PlushPainting.lensRect(c, r, 1);

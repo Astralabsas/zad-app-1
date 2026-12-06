@@ -7062,7 +7062,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get compHowSeeds =>
-      'Tohumlar: her yeni seviye +50, üç günlük görev +30, 7 gün üst üste +100, 30 gün +300.';
+      'Tohumlar: her yeni seviye +30, üç günlük görev +15, 7 gün üst üste +60, 30 gün +200.';
 
   @override
   String get compHowAi =>
@@ -12596,4 +12596,43 @@ class ZadL10nTr extends ZadL10n {
   String homeDealsPaidHome(String price, String name) {
     return 'Evde $name için $price ödendi';
   }
+
+  @override
+  String get compItemTamra => 'Hurma';
+
+  @override
+  String get compItemRumman => 'Nar';
+
+  @override
+  String get compItemGhayma => 'Bulut';
+
+  @override
+  String get compItemRoundGlasses => 'Yuvarlak gözlük';
+
+  @override
+  String get compItemBowTie => 'Papyon';
+
+  @override
+  String get compItemHeadphones => 'Kulaklık';
+
+  @override
+  String get compItemCrown => 'Taç';
+
+  @override
+  String get compItemSea => 'Deniz';
+
+  @override
+  String get compItemDesert => 'Çölde gün batımı';
+
+  @override
+  String get compItemSpace => 'Uzay';
+
+  @override
+  String get compLineTamra => 'Ben Hurma. Azar azar, ev bereketle dolar.';
+
+  @override
+  String get compLineRumman => 'Ben Nar. Yazılan her tanenin bir yeri var.';
+
+  @override
+  String get compLineGhayma => 'Ben Bulut. Hafifim, nazikçe hatırlatırım.';
 }

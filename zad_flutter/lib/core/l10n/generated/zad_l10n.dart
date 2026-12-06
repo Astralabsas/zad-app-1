@@ -11797,7 +11797,7 @@ abstract class ZadL10n {
   /// World text.
   ///
   /// In ar, this message translates to:
-  /// **'البذور: كل لفل جديد +٥٠، مهام اليوم التلاتة +٣٠، ٧ أيام ورا بعض +١٠٠، و٣٠ يوم +٣٠٠.'**
+  /// **'البذور: كل لفل جديد +٣٠، مهام اليوم التلاتة +١٥، ٧ أيام ورا بعض +٦٠، و٣٠ يوم +٢٠٠.'**
   String get compHowSeeds;
 
   /// World text.
@@ -20773,6 +20773,84 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'البيت دفع {price} في {name}'**
   String homeDealsPaidHome(String price, String name);
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمرة'**
+  String get compItemTamra;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمانة'**
+  String get compItemRumman;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيمة'**
+  String get compItemGhayma;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'نضارة مدورة'**
+  String get compItemRoundGlasses;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'ببيونة'**
+  String get compItemBowTie;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'سماعات'**
+  String get compItemHeadphones;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاج'**
+  String get compItemCrown;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحر'**
+  String get compItemSea;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'غروب الصحرا'**
+  String get compItemDesert;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفضا'**
+  String get compItemSpace;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا تمرة. حبة حبة، البيت بيتملي خير.'**
+  String get compLineTamra;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا رمانة. كل حبة متسجلة ليها مكان.'**
+  String get compLineRumman;
+
+  /// A companion wardrobe item sold for seeds.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا غيمة. خفيفة، وبفكّرك براحة.'**
+  String get compLineGhayma;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

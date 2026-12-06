@@ -1845,5 +1845,18 @@
   "placesSetHomeFailed": "ما قدرت أحدد مكانك الحين. جرّب مرة ثانية.",
   "placesNeedAlways": "ناقص «السماح طوال الوقت» من إعدادات الموقع، وبدونه ما تتسجل أي طلعة والتطبيق مقفل.",
   "placesOutingsOff": "إذا فعّلت تنبيهات الشارع، زاد يعرف متى طلعت ورجعت وكم صرفت، من غير ما يطلع مكان بيتك من جوالك.",
-  "homeDealsPaidHome": "البيت دفع {price} في {name}"
+  "homeDealsPaidHome": "البيت دفع {price} في {name}",
+  "compItemTamra": "تمرة",
+  "compItemRumman": "رمانة",
+  "compItemGhayma": "غيمة",
+  "compItemRoundGlasses": "نظارة مدورة",
+  "compItemBowTie": "ببيونة",
+  "compItemHeadphones": "سماعات",
+  "compItemCrown": "تاج",
+  "compItemSea": "البحر",
+  "compItemDesert": "غروب الصحراء",
+  "compItemSpace": "الفضاء",
+  "compLineTamra": "أنا تمرة. حبة حبة، ويمتلي البيت خير.",
+  "compLineRumman": "أنا رمانة. كل حبة مسجلة لها مكان.",
+  "compLineGhayma": "أنا غيمة. خفيفة، وأذكرك بهدوء."
 }

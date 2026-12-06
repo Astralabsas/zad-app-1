@@ -1,8 +1,8 @@
 /// How each wardrobe item opens — the app's copy of `zad_companion_items`
-/// (migration 20261012030000), so the studio can say «لفل ١٠» or «٣٠٠ 🌱»
-/// without a second round trip. The server still decides every unlock and
-/// every sale; `companion_offers_test.dart` reads the migration and fails if
-/// this list and it ever disagree.
+/// (migrations 20261012030000 and 20261231000000), so the studio can say
+/// «لفل ١٠» or «٣٠٠ 🌱» without a second round trip. The server still decides
+/// every unlock and every sale; `companion_offers_test.dart` reads the
+/// migrations and fails if this list and they ever disagree.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -157,6 +157,27 @@ const List<CompanionOffer> companionOffers = <CompanionOffer>[
     usdPrice: 2.99,
   ),
   CompanionOffer(
+    'tamra',
+    OfferKind.persona,
+    'تمرة', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 8000,
+  ),
+  CompanionOffer(
+    'rumman',
+    OfferKind.persona,
+    'رمانة', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 9000,
+  ),
+  CompanionOffer(
+    'ghayma',
+    OfferKind.persona,
+    'غيمة', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 10000,
+  ),
+  CompanionOffer(
     'sunglasses',
     OfferKind.outfit,
     'نضارة شمس',
@@ -197,6 +218,34 @@ const List<CompanionOffer> companionOffers = <CompanionOffer>[
     unlockValue: 3,
     seedPrice: 600,
     usdPrice: 0.99,
+  ),
+  CompanionOffer(
+    'round_glasses',
+    OfferKind.outfit,
+    'نضارة مدورة', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 700,
+  ),
+  CompanionOffer(
+    'bow_tie',
+    OfferKind.outfit,
+    'ببيونة', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 900,
+  ),
+  CompanionOffer(
+    'headphones',
+    OfferKind.outfit,
+    'سماعات', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 1500,
+  ),
+  CompanionOffer(
+    'crown',
+    OfferKind.outfit,
+    'تاج', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 4000,
   ),
   CompanionOffer('morning', OfferKind.background, 'الصبح', OfferUnlock.free),
   CompanionOffer(
@@ -241,5 +290,26 @@ const List<CompanionOffer> companionOffers = <CompanionOffer>[
     unlockValue: 3,
     seedPrice: 500,
     usdPrice: 0.99,
+  ),
+  CompanionOffer(
+    'sea',
+    OfferKind.background,
+    'البحر', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 1200,
+  ),
+  CompanionOffer(
+    'desert',
+    OfferKind.background,
+    'غروب الصحرا', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 1800,
+  ),
+  CompanionOffer(
+    'space',
+    OfferKind.background,
+    'الفضا', // l10n: data
+    OfferUnlock.seeds,
+    seedPrice: 3000,
   ),
 ];

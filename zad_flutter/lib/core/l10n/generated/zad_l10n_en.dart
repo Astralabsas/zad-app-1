@@ -7077,7 +7077,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get compHowSeeds =>
-      'Seeds: each new level +50, the three daily tasks +30, 7 days in a row +100, and 30 days +300.';
+      'Seeds: each new level +30, the three daily tasks +15, 7 days in a row +60, and 30 days +200.';
 
   @override
   String get compHowAi =>
@@ -12650,4 +12650,43 @@ class ZadL10nEn extends ZadL10n {
   String homeDealsPaidHome(String price, String name) {
     return 'Your household paid $price for $name';
   }
+
+  @override
+  String get compItemTamra => 'Tamra';
+
+  @override
+  String get compItemRumman => 'Rumman';
+
+  @override
+  String get compItemGhayma => 'Ghayma';
+
+  @override
+  String get compItemRoundGlasses => 'Round glasses';
+
+  @override
+  String get compItemBowTie => 'Bow tie';
+
+  @override
+  String get compItemHeadphones => 'Headphones';
+
+  @override
+  String get compItemCrown => 'Crown';
+
+  @override
+  String get compItemSea => 'The sea';
+
+  @override
+  String get compItemDesert => 'Desert sunset';
+
+  @override
+  String get compItemSpace => 'Space';
+
+  @override
+  String get compLineTamra => 'I am Tamra. Date by date, the home fills up.';
+
+  @override
+  String get compLineRumman => 'I am Rumman. Every seed noted has its place.';
+
+  @override
+  String get compLineGhayma => 'I am Ghayma. Light, and I remind you gently.';
 }
