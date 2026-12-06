@@ -53,14 +53,15 @@ void main() {
 
   test('the text kind: one ad pays ten requests', () {
     expect(AdKind.values, contains(AdKind.text));
-    final p = AdRewardPreview.fromJson(<String, dynamic>{
+    final p = AdRewardPreview.fromJson(const <String, dynamic>{
       'available': true,
       'reward': 0,
       'reward_text': 10,
     });
     expect(p.rewardText, 10);
     expect(
-      AdRewardPreview.fromJson(<String, dynamic>{'available': true}).rewardText,
+      AdRewardPreview.fromJson(const <String, dynamic>{'available': true})
+          .rewardText,
       0,
     );
   });
