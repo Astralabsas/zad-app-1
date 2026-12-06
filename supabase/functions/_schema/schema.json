@@ -710,6 +710,16 @@
     "valid_from",
     "valid_until"
   ],
+  "zad_forecast_measurements": [
+    "detail",
+    "households",
+    "id",
+    "kind",
+    "measured_at",
+    "n",
+    "passed",
+    "reason"
+  ],
   "zad_documents": [
     "created_at",
     "expires_on",
