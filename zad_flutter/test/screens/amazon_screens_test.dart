@@ -259,9 +259,11 @@ void main() {
         await tester.scrollUntilVisible(
           card,
           200,
-          scrollable: find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axis == Axis.vertical,
-          ).first,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axis == Axis.vertical,
+              )
+              .first,
         );
         await tester.pump();
         await tester.tap(card);

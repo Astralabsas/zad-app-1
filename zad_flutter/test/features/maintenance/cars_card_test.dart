@@ -78,9 +78,7 @@ void main() {
     expect(find.text('كورولا'), findsOneWidget);
     expect(find.text('النترا'), findsOneWidget);
     expect(
-      find.text(
-        'فاضل 300 كم على 55000 كم، حسب آخر قراءة سجلتها (54700 كم)',
-      ),
+      find.text('فاضل 300 كم على 55000 كم، حسب آخر قراءة سجلتها (54700 كم)'),
       findsOneWidget,
     );
     expect(find.text('ينتهي يوم 2026-12-01'), findsOneWidget);

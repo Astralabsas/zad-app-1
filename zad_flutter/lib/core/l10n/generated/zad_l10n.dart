@@ -63,8 +63,7 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -84,20 +83,19 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr'),
+    Locale('tr')
   ];
 
   /// The app's name, in the task switcher.
@@ -15662,12 +15660,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(
-    String balance,
-    String free,
-    String currency,
-    int days,
-  );
+  String balanceCardSemantics(String balance, String free, String currency, int days);
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -16063,12 +16056,7 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}٪ ({before} ← {recent})'**
-  String stockSignalsPriceLine(
-    String item,
-    int pct,
-    String before,
-    String recent,
-  );
+  String stockSignalsPriceLine(String item, int pct, String before, String recent);
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -21175,6 +21163,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اتقارنت {count} يوم صرف'**
   String twinEvidenceContext(int count);
+
+  /// E50 scene: Zado holding the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو ماسك جهاز السكر'**
+  String get glSceneZadoLabel;
+
+  /// E50 scene: the glucose meter
+  ///
+  /// In ar, this message translates to:
+  /// **'جهاز قياس السكر'**
+  String get glSceneMeterLabel;
+
+  /// E50 scene: latest reading
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر قياس {value}'**
+  String glSceneLabelReading(String value);
+
+  /// E50 scene: no reading yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قياس لسه'**
+  String get glSceneLabelNone;
+
+  /// E50 scene: long-press adds a reading
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلاً علشان تسجّل قياس جديد'**
+  String get glSceneHint;
+
+  /// E50 scene: Zado reads the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر قياس سجّلته {value}'**
+  String glSceneMeasured(String value);
+
+  /// E50 scene: nothing yet
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.'**
+  String get glSceneNone;
+
+  /// E50 scene: in range
+  ///
+  /// In ar, this message translates to:
+  /// **'قياسك جوه الحدود اللي حطّها دكتورك. عاش!'**
+  String get glSceneInRange;
+
+  /// E50 scene: no limits set
+  ///
+  /// In ar, this message translates to:
+  /// **'ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.'**
+  String get glSceneNoLimits;
+
+  /// E50 scene: open the alert page
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التنبيه'**
+  String get glSceneOpenAlert;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
@@ -21186,40 +21234,35 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
+
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar':
-      {
-        switch (locale.countryCode) {
-          case 'SA':
-            return ZadL10nArSa();
-        }
-        break;
-      }
+    case 'ar': {
+  switch (locale.countryCode) {
+    case 'SA': return ZadL10nArSa();
+   }
+  break;
+   }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return ZadL10nAr();
-    case 'en':
-      return ZadL10nEn();
-    case 'tr':
-      return ZadL10nTr();
+    case 'ar': return ZadL10nAr();
+    case 'en': return ZadL10nEn();
+    case 'tr': return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }
