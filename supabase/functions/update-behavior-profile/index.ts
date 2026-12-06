@@ -5,7 +5,15 @@ import { observedWeeks } from "./profileMath.ts";
 import { favoriteStores, householdRhythm, itemCycles, loadFactCycles, shoppingRhythm } from "./habits.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem } from "../_shared/restockCycle.ts";
 import { STAPLE_WINDOW_DAYS, stapleTraits } from "./staples.ts";
-import { behaviourTraits, CONSUMPTION_WINDOW_DAYS, type Reading, SEASON_WINDOW_DAYS, type TwinTxn } from "./traits.ts";
+import {
+  behaviourTraits,
+  CONSUMPTION_WINDOW_DAYS,
+  CONTEXT_WINDOW_DAYS,
+  type EventContext,
+  type Reading,
+  SEASON_WINDOW_DAYS,
+  type TwinTxn,
+} from "./traits.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -17,10 +25,28 @@ async function twinHistory(userId: string): Promise<TwinTxn[] | null> {
   const out: TwinTxn[] = [];
   for (let from = 0; from < 5000; from += 1000) {
     const { data, error } = await supabase.from("zad_transactions")
-      .select("created_at,amount,category,merchant_name,title,is_expense,txn_kind")
+      .select("id,created_at,amount,category,merchant_name,title,is_expense,txn_kind")
       .eq("user_id", userId).gte("created_at", since).order("created_at", { ascending: false }).range(from, from + 999);
     if (error) return null;
     out.push(...(data ?? []) as TwinTxn[]);
+    if ((data ?? []).length < 1000) break;
+  }
+  return out;
+}
+
+/** ختم السياق (zad_events.context) لأحداث الصرف بتاعة الحساب، بمفتاح id المعاملة (payload.row_id). null = القراية فشلت. */
+async function contextHistory(userId: string): Promise<Map<string, EventContext> | null> {
+  const since = new Date(Date.now() - CONTEXT_WINDOW_DAYS * 86_400_000).toISOString();
+  const out = new Map<string, EventContext>();
+  for (let from = 0; from < 5000; from += 1000) {
+    const { data, error } = await supabase.from("zad_events")
+      .select("row_id:payload->>row_id,context")
+      .eq("user_id", userId).not("context", "is", null).gte("occurred_at", since)
+      .order("occurred_at", { ascending: false }).range(from, from + 999);
+    if (error) return null;
+    for (const e of (data ?? []) as Array<{ row_id: string | null; context: EventContext | null }>) {
+      if (e.row_id && e.context) out.set(e.row_id, e.context);
+    }
     if ((data ?? []).length < 1000) break;
   }
   return out;
@@ -180,6 +206,7 @@ Deno.serve(async (req: Request) => {
         readings: readingsError ? null : (readings ?? []) as Reading[],
         pantry: pantryError ? null : pantry ?? [],
         staples,
+        contexts: await contextHistory(userId),
       }, tz);
       if (behaviour.kinds.length) {
         const { error: traitsError } = await supabase.rpc("zad_twin_write_traits", {
