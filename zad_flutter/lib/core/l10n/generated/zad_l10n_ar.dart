@@ -12635,6 +12635,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get scanMismatchRetake => 'صوّر تاني';
+
+  @override
+  String get profileEditName => 'غيّر الاسم';
+
+  @override
+  String get profileEditNameFailed => 'ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18953,4 +18959,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanMismatchRetake => 'صوّر مرة ثانية';
+
+  @override
+  String get profileEditName => 'غيّر الاسم';
+
+  @override
+  String get profileEditNameFailed =>
+      'ما قدرنا نحفظ الاسم الحين، جرّب مرة ثانية.';
 }

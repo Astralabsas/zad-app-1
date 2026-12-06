@@ -12829,4 +12829,11 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get scanMismatchRetake => 'Take it again';
+
+  @override
+  String get profileEditName => 'Change the name';
+
+  @override
+  String get profileEditNameFailed =>
+      'Could not save the name right now. Try again.';
 }

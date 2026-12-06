@@ -21067,6 +21067,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'صوّر تاني'**
   String get scanMismatchRetake;
+
+  /// No description provided for @profileEditName.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّر الاسم'**
+  String get profileEditName;
+
+  /// No description provided for @profileEditNameFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني.'**
+  String get profileEditNameFailed;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

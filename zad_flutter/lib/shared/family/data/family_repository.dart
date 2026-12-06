@@ -234,7 +234,9 @@ class FamilyRepository {
     final text = error.toString();
     // The guard triggers name their reason in the message.
     if (text.contains('last_admin')) return FamilyFailure.lastAdmin;
-    if (text.contains('only_admins')) return FamilyFailure.notAllowed;
+    if (text.contains('only_admins') || text.contains('not_allowed')) {
+      return FamilyFailure.notAllowed;
+    }
     if (error is SocketException ||
         error is TimeoutException ||
         error is HandshakeException ||

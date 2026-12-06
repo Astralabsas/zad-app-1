@@ -10207,5 +10207,7 @@
       }
     }
   },
-  "scanMismatchRetake": "صوّر تاني"
+  "scanMismatchRetake": "صوّر تاني",
+  "profileEditName": "غيّر الاسم",
+  "profileEditNameFailed": "ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني."
 }
