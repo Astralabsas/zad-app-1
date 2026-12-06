@@ -259,12 +259,16 @@ void main() {
         await tester.scrollUntilVisible(
           card,
           200,
-          scrollable: find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axis == Axis.vertical,
-          ).first,
+          scrollable: find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axis == Axis.vertical,
+              )
+              .first,
         );
         await tester.pump();
         await tester.tap(card);
+        await tester.pump(const Duration(seconds: 1));
+        // The page route finishes its slide, then the old page goes offstage.
         await tester.pump(const Duration(seconds: 1));
       },
     );
@@ -274,7 +278,7 @@ void main() {
     await shoot(
       tester,
       'recipe_detail',
-      const RecipeDetailDialog(recipe: _pasta),
+      const RecipeDetailPage(recipe: _pasta),
       chips: 2,
       overrides: recipesOverrides,
       after: () => tester.pump(const Duration(seconds: 1)),

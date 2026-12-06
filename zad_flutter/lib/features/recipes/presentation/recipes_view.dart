@@ -8,11 +8,9 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
-import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -25,18 +23,14 @@ import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
 import 'package:zad/features/recipes/presentation/chef_dish_plate.dart';
 import 'package:zad/features/recipes/presentation/chef_journey_strip.dart';
-import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
 import 'package:zad/features/recipes/presentation/chef_picks_row.dart';
-import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
 import 'package:zad/features/recipes/presentation/chef_world_scene.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
-import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
-import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -427,7 +421,7 @@ class _RecipeCard extends ConsumerWidget {
                   PositionedDirectional(
                     top: ZadSpacing.sm,
                     start: ZadSpacing.sm,
-                    child: _Completeness(recipe: recipe, onPhoto: true),
+                    child: RecipeCompleteness(recipe: recipe, onPhoto: true),
                   ),
                   if (recipe.day case final day?)
                     PositionedDirectional(
@@ -469,7 +463,7 @@ class _RecipeCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: ZadSpacing.xs),
                 Text(
-                  _meta(context, recipe, currency),
+                  recipeMeta(context, recipe, currency),
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
                 if (recipe.deals.isNotEmpty)
@@ -499,9 +493,11 @@ class _DishPhoto extends StatelessWidget {
 }
 
 /// "مكتملة" or "ناقصك ٢" — the one fact that decides whether it is dinner.
-class _Completeness extends StatelessWidget {
-  const new({required this.recipe, this.onPhoto = false});
+class RecipeCompleteness extends StatelessWidget {
+  /// Creates the badge.
+  const new({required this.recipe, this.onPhoto = false, super.key});
 
+  /// The recipe.
   final Recipe recipe;
 
   /// Sits on a picture: a white plate under the tint so it stays readable.
@@ -531,250 +527,16 @@ class _Completeness extends StatelessWidget {
   }
 }
 
-/// The dish's photograph when the server found one, its drawing otherwise.
-class _Dish extends StatelessWidget {
-  const new({required this.recipe, required this.size});
-
-  final Recipe recipe;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final glyph = Center(child: dishArt(recipe.name, size * 0.7));
-    final url = size > 64
-        ? (recipe.imageUrl ?? recipe.thumbUrl)
-        : (recipe.thumbUrl ?? recipe.imageUrl);
-    return SizedBox.square(
-      dimension: size,
-      child: ClipPath(
-        clipper: ShapeBorderClipper(shape: zadSquircle(ZadRadii.chip)),
-        child: ColoredBox(
-          color: ZadColors.surfaceVariant,
-          child: url == null
-              ? glyph
-              : ZadNetworkImage(url, fit: BoxFit.cover, fallback: glyph),
-        ),
-      ),
-    );
-  }
-}
-
-/// Opens one recipe.
+/// Opens one recipe as a full page (no sheet, no dialog on top of it).
 Future<void> showRecipeSheet(BuildContext context, Recipe recipe) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: ZadColors.surface,
-      shape: zadSquircle(ZadRadii.sheet),
-      builder: (_) => RecipeSheet(recipe: recipe),
-    );
-
-/// One recipe: what it takes, what is missing, how to make it.
-class RecipeSheet extends ConsumerWidget {
-  /// Creates the sheet.
-  const new({required this.recipe, super.key});
-
-  /// The recipe.
-  final Recipe recipe;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final controller = ref.read(recipesControllerProvider.notifier);
-    // Rebuilt when the list or the pantry changes, so the button counts what
-    // is still left to add — and disappears once it is all on the list.
-    ref
-      ..watch(shoppingControllerProvider.select((v) => v.items))
-      ..watch(pantryControllerProvider.select((v) => v.items));
-    final toBuy = controller.toBuy(recipe);
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(ZadSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                _Dish(recipe: recipe, size: 72),
-                const SizedBox(width: ZadSpacing.lg),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(recipe.name, style: ZadType.titleMedium),
-                      const SizedBox(height: ZadSpacing.xs),
-                      Text(
-                        _meta(context, recipe, currency),
-                        style: ZadType.labelSmall.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                _Completeness(recipe: recipe),
-              ],
-            ),
-            if (recipe.chefSecret case final secret?) ...<Widget>[
-              const SizedBox(height: ZadSpacing.lg),
-              ChefSecretChest(secret),
-            ],
-            if (recipe.used.isNotEmpty) ...<Widget>[
-              const SizedBox(height: ZadSpacing.xl),
-              ChefHaveChips(names: recipe.used),
-            ],
-            if (recipe.missing.isNotEmpty) ...<Widget>[
-              const SizedBox(height: ZadSpacing.lg),
-              ChefMissingChips(names: recipe.missing),
-            ],
-            if (recipe.deals.isNotEmpty) ...<Widget>[
-              const SizedBox(height: ZadSpacing.lg),
-              _Heading(context.l10n.recipesOnDeal),
-              for (final d in recipe.deals)
-                InkWell(
-                  onTap: d.url == null
-                      ? null
-                      : () => unawaited(
-                          openAmazonLink(
-                            d.url!,
-                            ref: ref,
-                            sourceScreen: 'recipe_deal',
-                            term: d.item,
-                          ),
-                        ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        '${d.item} · ${d.store} · '
-                        '${d.price % 1 == 0 ? d.price.toInt() : d.price} '
-                        '${d.currency}',
-                        style: ZadType.bodySmall,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-            if (recipe.sourceUrl case final url?) ...<Widget>[
-              const SizedBox(height: ZadSpacing.sm),
-              TextButton(
-                onPressed: () => unawaited(
-                  openAmazonLink(url, ref: ref, sourceScreen: 'recipe_source'),
-                ),
-                child: Text(
-                  context.l10n.recipesFromCreator(recipe.sourceHandle ?? ''),
-                ),
-              ),
-            ],
-            if (recipe.steps.isNotEmpty) ...<Widget>[
-              const SizedBox(height: ZadSpacing.xl),
-              _Heading(context.l10n.chefMethodHeading),
-              for (final (i, step) in recipe.steps.indexed)
-                _Step(number: i + 1, text: step),
-            ],
-            const SizedBox(height: ZadSpacing.xl),
-            // Kotlin's RecipeDetailDialog: the full recipe, step by step.
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () => unawaited(showRecipeDetail(context, recipe)),
-                icon: const Icon(ZadIcons.chef),
-                label: Text(context.l10n.chefStepByStep),
-              ),
-            ),
-            const SizedBox(height: ZadSpacing.sm),
-            if (toBuy.isNotEmpty)
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _addMissing(context, controller),
-                  icon: const Icon(ZadIcons.shopping),
-                  label: Text(context.l10n.chefAddMissing(toBuy.length)),
-                ),
-              )
-            else if (recipe.missing.isNotEmpty)
-              Text(
-                context.l10n.chefNothingToAdd,
-                style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-              ),
-            const SizedBox(height: ZadSpacing.lg),
-            RecipeRatingRow(recipe: recipe),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _addMissing(
-    BuildContext context,
-    RecipesController controller,
-  ) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final l = context.l10n;
-    final added = await controller.addMissingToList(recipe);
-    // Not awaited: the message must not wait on a vibration motor.
-    unawaited(HapticFeedback.lightImpact());
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(added == 1 ? l.chefAddedOne : l.chefAddedMany(added)),
-      ),
-    );
-  }
-}
-
-class _Heading extends StatelessWidget {
-  const new(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
-    child: Text(text, style: ZadType.titleSmall),
-  );
-}
-
-class _Step extends StatelessWidget {
-  const new({required this.number, required this.text});
-
-  final int number;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: ZadSpacing.xs),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SizedBox(
-          width: 24,
-          child: Text(
-            '$number.',
-            style: ZadType.labelMedium.copyWith(color: ZadColors.green700),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            text,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.slate),
-          ),
-        ),
-      ],
-    ),
-  );
-}
+    showRecipeDetail(context, recipe);
 
 /// "٢٠ دقيقة · ~٤٥ ج.م", leaving out whatever the chef did not say.
-String _meta(BuildContext context, Recipe recipe, String currency) => <String>[
+String recipeMeta(
+  BuildContext context,
+  Recipe recipe,
+  String currency,
+) => <String>[
   if (recipe.prepMinutes > 0) context.l10n.chefMinutes(recipe.prepMinutes),
   if (recipe.costEstimate > 0)
     '~${recipe.costEstimate.round()}${currency.isEmpty ? '' : ' $currency'}',

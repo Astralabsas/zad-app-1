@@ -1,5 +1,5 @@
-/// Kotlin's `RecipeDetailDialog`: the full recipe — a 200dp header with the
-/// dish photo (or its glyph on the brand gradient) and a close button, the
+/// Kotlin's `RecipeDetailDialog`, now a full page: the full recipe, with a
+/// 200dp header with the dish photo (or its glyph on the brand gradient), the
 /// ingredients as a checklist, the numbered steps, and the footer's close
 /// and «ضيف الناقص لقايمة التسوق» (the ingredients not ticked, or all of
 /// them when none are).
@@ -22,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
 import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
 import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
@@ -31,6 +32,7 @@ import 'package:zad/features/recipes/presentation/recipes_view.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -39,11 +41,11 @@ import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
-/// Opens the full recipe.
+/// Opens the full recipe as a page of its own (owner, 2026-12-06: no popup,
+/// no dialog over a sheet).
 Future<void> showRecipeDetail(BuildContext context, Recipe recipe) =>
-    showDialog<void>(
-      context: context,
-      builder: (_) => RecipeDetailDialog(recipe: recipe),
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => RecipeDetailPage(recipe: recipe)),
     );
 
 /// A recipe's three sections.
@@ -137,19 +139,19 @@ String? _knownText(Recipe r) {
 }
 // l10n: data-end
 
-/// The dialog.
-class RecipeDetailDialog extends ConsumerStatefulWidget {
-  /// Creates the dialog.
+/// The recipe page: everything about the dish, in order, on entry.
+class RecipeDetailPage extends ConsumerStatefulWidget {
+  /// Creates the page.
   const new({required this.recipe, super.key});
 
   /// The recipe.
   final Recipe recipe;
 
   @override
-  ConsumerState<RecipeDetailDialog> createState() => _RecipeDetailState();
+  ConsumerState<RecipeDetailPage> createState() => _RecipeDetailState();
 }
 
-class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
+class _RecipeDetailState extends ConsumerState<RecipeDetailPage> {
   bool _loading = true;
   String _text = '';
   String? _error;
@@ -247,11 +249,10 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
     ref
         .read(chatPrefillProvider.notifier)
         .offer(context.l10n.chefAskPrefill(widget.recipe.name));
-    navigator
-      ..pop()
-      ..push<void>(
-        MaterialPageRoute<void>(builder: (_) => ZadSlots.chatScreen()),
-      );
+    // Pushed over the recipe, so back returns to the dish.
+    navigator.push<void>(
+      MaterialPageRoute<void>(builder: (_) => ZadSlots.chatScreen()),
+    );
   }
 
   Future<void> _addToShopping(List<String> ingredients) async {
@@ -268,7 +269,6 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
     if (!mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l = context.l10n;
-    Navigator.of(context).pop();
     messenger?.showSnackBar(
       SnackBar(content: Text(l.chefAddedMany(toAdd.length))),
     );
@@ -295,386 +295,520 @@ class _RecipeDetailState extends ConsumerState<RecipeDetailDialog> {
         : parseRecipeContent(_text);
     final l = context.l10n;
     final source = widget.recipe.sourceUrl;
-    final size = MediaQuery.sizeOf(context);
+    final controller = ref.read(recipesControllerProvider.notifier);
+    // Rebuilt when the list or the pantry changes, so the button counts what
+    // is still left to add and disappears once it is all on the list.
+    ref
+      ..watch(shoppingControllerProvider.select((v) => v.items))
+      ..watch(pantryControllerProvider.select((v) => v.items));
+    final toBuy = controller.toBuy(widget.recipe);
+    final currency = ref.watch(
+      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
+    );
     final cooking = _cookAlong && !_loading && parsed.steps.isNotEmpty;
-    return Dialog(
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: size.width * 0.04,
-        vertical: size.height * 0.075,
-      ),
+    return Scaffold(
       backgroundColor: ZadWorldColors.tint(ZadWorldColors.chef),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: <Widget>[
-          _Header(
-            recipe: widget.recipe,
-            compact: cooking,
-            onClose: () => Navigator.of(context).pop(),
-          ),
-          Expanded(
-            child: _loading
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      const SizedBox.square(
-                        dimension: 48,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 4,
-                          color: ZadWorldColors.chef,
+      appBar: AppBar(
+        backgroundColor: ZadWorldColors.tint(ZadWorldColors.chef),
+        scrolledUnderElevation: 0,
+        title: Text(
+          widget.recipe.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: ZadType.titleMedium,
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: <Widget>[
+            _Header(recipe: widget.recipe, compact: cooking),
+            Expanded(
+              child: _loading
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        const SizedBox.square(
+                          dimension: 48,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 4,
+                            color: ZadWorldColors.chef,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      Text(
-                        l.chefDetailLoading,
-                        style: ZadType.bodyLarge.copyWith(
-                          color: ZadColors.inkMuted,
-                        ),
-                      ),
-                      const SizedBox(height: ZadSpacing.lg),
-                      // One ad while the chef works (owner 15/11).
-                      const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: ZadSpacing.gutter,
-                        ),
-                        child: ZadAiWaitAd(),
-                      ),
-                    ],
-                  )
-                : _error != null
-                ? Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        ZadIcons.failed,
-                        size: 40,
-                        color: ZadColors.terracottaRust,
-                      ),
-                      const SizedBox(height: ZadSpacing.md),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: ZadSpacing.xl,
-                        ),
-                        child: Text(
-                          _error!,
-                          textAlign: TextAlign.center,
+                        const SizedBox(height: 20),
+                        Text(
+                          l.chefDetailLoading,
                           style: ZadType.bodyLarge.copyWith(
-                            color: ZadColors.terracottaRust,
+                            color: ZadColors.inkMuted,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: ZadSpacing.lg),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          _retry++;
-                          unawaited(_load());
-                        },
-                        icon: const Icon(ZadIcons.retry, size: 16),
-                        label: Text(l.chefDetailRetry),
-                      ),
-                    ],
-                  )
-                : cooking
-                ? CookAlongView(
-                    recipeName: widget.recipe.name,
-                    sourceUrl: widget.recipe.sourceUrl,
-                    ingredients: parsed.ingredients,
-                    steps: parsed.steps,
-                    onExit: () => setState(() => _cookAlong = false),
-                    onFinish: () => unawaited(_cooked(parsed.ingredients)),
-                  )
-                : ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ZadSpacing.lg,
-                      vertical: ZadSpacing.md,
-                    ),
-                    children: <Widget>[
-                      if (parsed.steps.isNotEmpty) ...<Widget>[
-                        FilledButton.icon(
-                          onPressed: () => setState(() => _cookAlong = true),
-                          icon: const Icon(Icons.play_arrow_rounded, size: 22),
-                          label: Text(
-                            l.chefCookStart,
-                            style: ZadType.labelLarge.copyWith(
-                              color: Colors.white,
-                            ),
+                        const SizedBox(height: ZadSpacing.lg),
+                        // One ad while the chef works (owner 15/11).
+                        const Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: ZadSpacing.gutter,
                           ),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 52),
-                            backgroundColor: ZadWorldColors.chef,
-                          ),
+                          child: ZadAiWaitAd(),
+                        ),
+                      ],
+                    )
+                  : _error != null
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          ZadIcons.failed,
+                          size: 40,
+                          color: ZadColors.terracottaRust,
                         ),
                         const SizedBox(height: ZadSpacing.md),
-                      ],
-                      if (!_full && widget.recipe.steps.isNotEmpty) ...<Widget>[
-                        FilledButton.tonalIcon(
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ZadSpacing.xl,
+                          ),
+                          child: Text(
+                            _error!,
+                            textAlign: TextAlign.center,
+                            style: ZadType.bodyLarge.copyWith(
+                              color: ZadColors.terracottaRust,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: ZadSpacing.lg),
+                        OutlinedButton.icon(
                           onPressed: () {
-                            _full = true;
-                            // Ticks are positions in the old list.
-                            _checked.clear();
+                            _retry++;
                             unawaited(_load());
                           },
-                          icon: const Icon(Icons.auto_awesome, size: 18),
-                          label: Text(l.chefFullRecipe),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(0, 48),
-                            foregroundColor: ZadWorldColors.chef,
-                            backgroundColor: ZadWorldColors.chef.withValues(
-                              alpha: 0.12,
+                          icon: const Icon(ZadIcons.retry, size: 16),
+                          label: Text(l.chefDetailRetry),
+                        ),
+                      ],
+                    )
+                  : cooking
+                  ? CookAlongView(
+                      recipeName: widget.recipe.name,
+                      sourceUrl: widget.recipe.sourceUrl,
+                      ingredients: parsed.ingredients,
+                      steps: parsed.steps,
+                      onExit: () => setState(() => _cookAlong = false),
+                      onFinish: () => unawaited(_cooked(parsed.ingredients)),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ZadSpacing.lg,
+                        vertical: ZadSpacing.md,
+                      ),
+                      children: <Widget>[
+                        _Overview(
+                          recipe: widget.recipe,
+                          currency: currency,
+                          toBuyCount: toBuy.length,
+                          onAddMissing: () =>
+                              unawaited(_addMissing(controller)),
+                        ),
+                        const SizedBox(height: ZadSpacing.lg),
+                        if (parsed.steps.isNotEmpty) ...<Widget>[
+                          FilledButton.icon(
+                            onPressed: () => setState(() => _cookAlong = true),
+                            icon: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 22,
+                            ),
+                            label: Text(
+                              l.chefCookStart,
+                              style: ZadType.labelLarge.copyWith(
+                                color: Colors.white,
+                              ),
+                            ),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 52),
+                              backgroundColor: ZadWorldColors.chef,
                             ),
                           ),
-                        ),
-                        const SizedBox(height: ZadSpacing.md),
-                      ],
-                      if (widget.recipe.chefSecret
-                          case final secret?) ...<Widget>[
-                        ChefSecretChest(secret),
-                        const SizedBox(height: ZadSpacing.md),
-                      ],
-                      if (parsed.ingredients.isNotEmpty)
-                        _Section(
-                          title: l.chefDetailIngredients,
-                          art: ZadIconArt.jar,
-                          children: <Widget>[
-                            for (final (i, item) in parsed.ingredients.indexed)
-                              CheckboxListTile(
-                                dense: true,
-                                activeColor: ZadWorldColors.chef,
-                                contentPadding: EdgeInsets.zero,
-                                controlAffinity:
-                                    ListTileControlAffinity.leading,
-                                value: _checked.contains(i),
-                                onChanged: (v) => setState(
-                                  () => (v ?? false)
-                                      ? _checked.add(i)
-                                      : _checked.remove(i),
-                                ),
-                                title: Text(
-                                  item,
-                                  style: ZadType.bodyMedium.copyWith(
-                                    color: _checked.contains(i)
-                                        ? ZadColors.inkMuted
-                                        : ZadColors.ink,
-                                    decoration: _checked.contains(i)
-                                        ? TextDecoration.lineThrough
-                                        : null,
+                          const SizedBox(height: ZadSpacing.md),
+                        ],
+                        if (!_full &&
+                            widget.recipe.steps.isNotEmpty) ...<Widget>[
+                          FilledButton.tonalIcon(
+                            onPressed: () {
+                              _full = true;
+                              // Ticks are positions in the old list.
+                              _checked.clear();
+                              unawaited(_load());
+                            },
+                            icon: const Icon(Icons.auto_awesome, size: 18),
+                            label: Text(l.chefFullRecipe),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              foregroundColor: ZadWorldColors.chef,
+                              backgroundColor: ZadWorldColors.chef.withValues(
+                                alpha: 0.12,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: ZadSpacing.md),
+                        ],
+                        if (widget.recipe.chefSecret
+                            case final secret?) ...<Widget>[
+                          ChefSecretChest(secret),
+                          const SizedBox(height: ZadSpacing.md),
+                        ],
+                        if (parsed.ingredients.isNotEmpty)
+                          _Section(
+                            title: l.chefDetailIngredients,
+                            art: ZadIconArt.jar,
+                            children: <Widget>[
+                              for (final (i, item)
+                                  in parsed.ingredients.indexed)
+                                CheckboxListTile(
+                                  dense: true,
+                                  activeColor: ZadWorldColors.chef,
+                                  contentPadding: EdgeInsets.zero,
+                                  controlAffinity:
+                                      ListTileControlAffinity.leading,
+                                  value: _checked.contains(i),
+                                  onChanged: (v) => setState(
+                                    () => (v ?? false)
+                                        ? _checked.add(i)
+                                        : _checked.remove(i),
+                                  ),
+                                  title: Text(
+                                    item,
+                                    style: ZadType.bodyMedium.copyWith(
+                                      color: _checked.contains(i)
+                                          ? ZadColors.inkMuted
+                                          : ZadColors.ink,
+                                      decoration: _checked.contains(i)
+                                          ? TextDecoration.lineThrough
+                                          : null,
+                                    ),
                                   ),
                                 ),
-                              ),
-                          ],
-                        ),
-                      if (parsed.steps.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: ZadSpacing.lg),
-                        _Section(
-                          title: l.chefDetailSteps,
-                          art: ZadIconArt.pot,
-                          children: <Widget>[
-                            for (final (i, step) in parsed.steps.indexed)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: ZadSpacing.xs,
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Container(
-                                      width: 26,
-                                      height: 26,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: ZadWorldColors.chef.withValues(
-                                          alpha: 0.12,
+                            ],
+                          ),
+                        if (parsed.steps.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: ZadSpacing.lg),
+                          _Section(
+                            title: l.chefDetailSteps,
+                            art: ZadIconArt.pot,
+                            children: <Widget>[
+                              for (final (i, step) in parsed.steps.indexed)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: ZadSpacing.xs,
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Container(
+                                        width: 26,
+                                        height: 26,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: ZadWorldColors.chef.withValues(
+                                            alpha: 0.12,
+                                          ),
                                         ),
-                                      ),
-                                      child: Text(
-                                        '${i + 1}',
-                                        style: ZadType.labelSmall.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                          color: ZadWorldColors.chef,
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(top: 2),
                                         child: Text(
-                                          step,
-                                          style: ZadType.bodyMedium.copyWith(
-                                            height: 1.7,
+                                          '${i + 1}',
+                                          style: ZadType.labelSmall.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                            color: ZadWorldColors.chef,
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                      if (parsed.secrets.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: ZadSpacing.lg),
-                        _Section(
-                          title: l.chefSecrets,
-                          art: ZadIconArt.star,
-                          children: <Widget>[
-                            for (final secret in parsed.secrets)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: ZadSpacing.xs,
-                                ),
-                                child: Text(
-                                  secret,
-                                  style: ZadType.bodyMedium.copyWith(
-                                    height: 1.7,
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 2,
+                                          ),
+                                          child: Text(
+                                            step,
+                                            style: ZadType.bodyMedium.copyWith(
+                                              height: 1.7,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
+                            ],
+                          ),
+                        ],
+                        if (parsed.secrets.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: ZadSpacing.lg),
+                          _Section(
+                            title: l.chefSecrets,
+                            art: ZadIconArt.star,
+                            children: <Widget>[
+                              for (final secret in parsed.secrets)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: ZadSpacing.xs,
+                                  ),
+                                  child: Text(
+                                    secret,
+                                    style: ZadType.bodyMedium.copyWith(
+                                      height: 1.7,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                        if (_aiAnswers > 0)
+                          ZadInlineAd(key: ValueKey<int>(_aiAnswers)),
+                        const SizedBox(height: ZadSpacing.lg),
+                        if (source != null)
+                          OutlinedButton.icon(
+                            onPressed: () => unawaited(
+                              openAmazonLink(
+                                source,
+                                ref: ref,
+                                sourceScreen: 'recipe_source',
                               ),
-                          ],
-                        ),
-                      ],
-                      if (_aiAnswers > 0)
-                        ZadInlineAd(key: ValueKey<int>(_aiAnswers)),
-                      const SizedBox(height: ZadSpacing.lg),
-                      if (source != null)
-                        OutlinedButton.icon(
-                          onPressed: () => unawaited(
-                            openAmazonLink(
-                              source,
-                              ref: ref,
-                              sourceScreen: 'recipe_source',
+                            ),
+                            icon: const Icon(
+                              Icons.play_circle_outline,
+                              size: 18,
+                            ),
+                            label: Text(
+                              widget.recipe.sourceHandle == null
+                                  ? l.chefSourceLink
+                                  : l.chefSourceHandle(
+                                      widget.recipe.sourceHandle!,
+                                    ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 48),
+                              foregroundColor: ZadWorldColors.chef,
                             ),
                           ),
-                          icon: const Icon(Icons.play_circle_outline, size: 18),
-                          label: Text(
-                            widget.recipe.sourceHandle == null
-                                ? l.chefSourceLink
-                                : l.chefSourceHandle(
-                                    widget.recipe.sourceHandle!,
-                                  ),
-                          ),
+                        const SizedBox(height: ZadSpacing.sm),
+                        OutlinedButton.icon(
+                          onPressed: _askChef,
+                          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                          label: Text(l.chefAsk),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(0, 48),
                             foregroundColor: ZadWorldColors.chef,
                           ),
                         ),
-                      const SizedBox(height: ZadSpacing.sm),
-                      OutlinedButton.icon(
-                        onPressed: _askChef,
-                        icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                        label: Text(l.chefAsk),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 48),
-                          foregroundColor: ZadWorldColors.chef,
-                        ),
-                      ),
-                      const SizedBox(height: ZadSpacing.lg),
-                      RecipeRatingRow(recipe: widget.recipe),
-                    ],
-                  ),
-          ),
-          // The ✕ on the photo closes it; a second close button only squeezed
-          // this one until its word vanished (seen on a phone, 2026-11-09).
-          if (parsed.ingredients.isNotEmpty && !cooking)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: ZadColors.surface,
-                border: const Border(
-                  top: BorderSide(color: ZadColors.hairline),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ZadSpacing.lg,
-                  vertical: ZadSpacing.md,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    // «من أمازون» per missing ingredient (owner, 2026-11-15);
-                    // scrolls past ~two rows so the footer never eats it.
-                    if (widget.recipe.missing.isNotEmpty) ...<Widget>[
-                      ConstrainedBox(
-                        constraints: const BoxConstraints(maxHeight: 140),
-                        child: SingleChildScrollView(
-                          child: ChefMissingChips(names: widget.recipe.missing),
-                        ),
-                      ),
-                      const SizedBox(height: ZadSpacing.sm),
-                    ],
-                    Row(
-                      children: <Widget>[
-                        // The primary action, in the thumb zone. ZAD_PLAN 10.1
-                        // slice 4c: what the dish used comes off the pantry,
-                        // after the customer checks the amounts.
-                        Expanded(
-                          flex: 2,
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              backgroundColor: ZadWorldColors.chef,
-                              minimumSize: const Size(0, 48),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  ZadRadii.chip,
-                                ),
-                              ),
-                            ),
-                            onPressed: () =>
-                                unawaited(_cooked(parsed.ingredients)),
-                            icon: const Icon(
-                              Icons.soup_kitchen_outlined,
-                              size: 18,
-                            ),
-                            label: Text(l.cookDone, style: ZadType.labelLarge),
-                          ),
-                        ),
-                        const SizedBox(width: ZadSpacing.sm),
-                        Expanded(
-                          flex: 3,
-                          child: OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: ZadWorldColors.chef,
-                              minimumSize: const Size(0, 48),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  ZadRadii.chip,
-                                ),
-                              ),
-                            ),
-                            onPressed: () =>
-                                unawaited(_addToShopping(parsed.ingredients)),
-                            icon: const Icon(ZadIcons.shopping, size: 18),
-                            label: Text(
-                              l.chefDetailAddToShopping,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: ZadType.labelLarge,
-                            ),
-                          ),
-                        ),
+                        const SizedBox(height: ZadSpacing.lg),
+                        RecipeRatingRow(recipe: widget.recipe),
                       ],
                     ),
-                  ],
+            ),
+            // The ✕ on the photo closes it; a second close button only squeezed
+            // this one until its word vanished (seen on a phone, 2026-11-09).
+            if (parsed.ingredients.isNotEmpty && !cooking)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: ZadColors.surface,
+                  border: const Border(
+                    top: BorderSide(color: ZadColors.hairline),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ZadSpacing.lg,
+                    vertical: ZadSpacing.md,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      // «من أمازون» per missing ingredient (owner, 2026-11-15);
+                      // scrolls past ~two rows so the footer never eats it.
+                      if (widget.recipe.missing.isNotEmpty) ...<Widget>[
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 140),
+                          child: SingleChildScrollView(
+                            child: ChefMissingChips(
+                              names: widget.recipe.missing,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: ZadSpacing.sm),
+                      ],
+                      Row(
+                        children: <Widget>[
+                          // The primary action, in the thumb zone. ZAD_PLAN
+                          // 10.1                           // slice 4c: what the dish used comes off the pantry,
+                          // after the customer checks the amounts.
+                          Expanded(
+                            flex: 2,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                backgroundColor: ZadWorldColors.chef,
+                                minimumSize: const Size(0, 48),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    ZadRadii.chip,
+                                  ),
+                                ),
+                              ),
+                              onPressed: () =>
+                                  unawaited(_cooked(parsed.ingredients)),
+                              icon: const Icon(
+                                Icons.soup_kitchen_outlined,
+                                size: 18,
+                              ),
+                              label: Text(
+                                l.cookDone,
+                                style: ZadType.labelLarge,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: ZadSpacing.sm),
+                          Expanded(
+                            flex: 3,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: ZadWorldColors.chef,
+                                minimumSize: const Size(0, 48),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    ZadRadii.chip,
+                                  ),
+                                ),
+                              ),
+                              onPressed: () =>
+                                  unawaited(_addToShopping(parsed.ingredients)),
+                              icon: const Icon(ZadIcons.shopping, size: 18),
+                              label: Text(
+                                l.chefDetailAddToShopping,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ZadType.labelLarge,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addMissing(RecipesController controller) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l = context.l10n;
+    final added = await controller.addMissingToList(widget.recipe);
+    // Not awaited: the message must not wait on a vibration motor.
+    unawaited(HapticFeedback.lightImpact());
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(added == 1 ? l.chefAddedOne : l.chefAddedMany(added)),
       ),
     );
   }
 }
 
-class _Header extends StatelessWidget {
+/// What the dish is at a glance: time and cost, how complete it is against
+/// the pantry, what is already there, the deals, the creator's link and the
+/// one button that puts what is missing on the list.
+class _Overview extends ConsumerWidget {
   const new({
     required this.recipe,
-    required this.onClose,
-    this.compact = false,
+    required this.currency,
+    required this.toBuyCount,
+    required this.onAddMissing,
   });
 
   final Recipe recipe;
-  final VoidCallback onClose;
+  final String currency;
+  final int toBuyCount;
+  final VoidCallback onAddMissing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final meta = recipeMeta(context, recipe, currency);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                meta,
+                style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
+              ),
+            ),
+            RecipeCompleteness(recipe: recipe),
+          ],
+        ),
+        if (recipe.used.isNotEmpty) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          ChefHaveChips(names: recipe.used),
+        ],
+        if (recipe.deals.isNotEmpty) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          Text(l.recipesOnDeal, style: ZadType.titleSmall),
+          for (final d in recipe.deals)
+            InkWell(
+              onTap: d.url == null
+                  ? null
+                  : () => unawaited(
+                      openAmazonLink(
+                        d.url!,
+                        ref: ref,
+                        sourceScreen: 'recipe_deal',
+                        term: d.item,
+                      ),
+                    ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    '${d.item} · ${d.store} · '
+                    '${d.price % 1 == 0 ? d.price.toInt() : d.price} '
+                    '${d.currency}',
+                    style: ZadType.bodySmall,
+                  ),
+                ),
+              ),
+            ),
+        ],
+        if (toBuyCount > 0) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          FilledButton.icon(
+            onPressed: onAddMissing,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              backgroundColor: ZadWorldColors.chef,
+            ),
+            icon: const Icon(ZadIcons.shopping),
+            label: Text(l.chefAddMissing(toBuyCount)),
+          ),
+        ] else if (recipe.missing.isNotEmpty) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          Text(
+            l.chefNothingToAdd,
+            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const new({required this.recipe, this.compact = false});
+
+  final Recipe recipe;
 
   /// Shorter, while cooking along.
   final bool compact;
@@ -722,18 +856,6 @@ class _Header extends StatelessWidget {
                 ),
               ),
             ),
-          PositionedDirectional(
-            top: ZadSpacing.sm,
-            start: ZadSpacing.sm,
-            child: IconButton(
-              tooltip: context.l10n.chefDetailClose,
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.black.withValues(alpha: 0.3),
-              ),
-              onPressed: onClose,
-              icon: const Icon(ZadIcons.dismiss, color: Colors.white),
-            ),
-          ),
           PositionedDirectional(
             bottom: ZadSpacing.lg,
             start: ZadSpacing.lg,
