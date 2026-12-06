@@ -34,7 +34,7 @@ export function shopOptions(
 ): ShopOption[] {
   const term = item.trim();
   const wantStore = store.trim();
-  if (!term || (wantStore && !/amazon|امازون|أمازون|trendyol|ترنديول/i.test(wantStore))) return [];
+  if (!term || (wantStore && !/amazon|امازون|أمازون|trendyol|ترنديول|noon|نون|jumia|جوميا/i.test(wantStore))) return [];
   if (!ownerTag(country, env)) {
     return localStoreSearch(country, term).map((l) => ({ store: l.store, title: term, url: l.url, affiliate: false }));
   }
