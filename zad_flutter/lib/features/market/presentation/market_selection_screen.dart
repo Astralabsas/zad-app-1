@@ -12,13 +12,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zad/core/design/components/zad_appear.dart';
 import 'package:zad/core/design/components/zad_auth_surfaces.dart';
-import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/features/market/presentation/market_scene.dart';
 import 'package:zad/shared/market/application/market_gate_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/market/presentation/market_picker_grid.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The market picker.
 class MarketSelectionScreen extends ConsumerStatefulWidget {
@@ -60,63 +61,53 @@ class _MarketSelectionScreenState extends ConsumerState<MarketSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    // A Scaffold only so the failure snack bar has somewhere to show; the
+    // world scaffold below owns the backdrop, and it lifts its own bottom bar
+    // above the keyboard.
     return Scaffold(
-      body: ZadAuthBackground(
-        child: SafeArea(
-          child: ZadAppearOnEntry(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: ZadWorldScaffold(
+        world: ZadWorld.profile,
+        title: 'وين موطنك؟',
+        stateLine: 'زاد بيتكلم بلهجتك وبيحسب مصروفك بعملة بلدك',
+        showBack: false,
+        showLinks: false,
+        stage: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+          child: MarketScene(
+            phase: _selected == null ? MarketPhase.picking : MarketPhase.picked,
+          ),
+        ),
+        slivers: <Widget>[
+          SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  MarketScene(
-                    phase: _selected == null
-                        ? MarketPhase.picking
-                        : MarketPhase.picked,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'وين موطنك؟',
-                    textAlign: TextAlign.center,
-                    style: ZadType.headlineMedium.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'زاد بيتكلم بلهجتك وبيحسب مصروفك بعملة بلدك',
-                    textAlign: TextAlign.center,
-                    style: ZadType.bodyLarge.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  // Expanded, not a Spacer after it: the grid takes what is
-                  // left and scrolls, so «متابعة» stays on a short phone.
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: MarketPickerGrid(
-                        selected: _selected,
-                        onSelect: _saving
-                            ? null
-                            : (m) => setState(() => _selected = m),
-                      ),
-                    ),
-                  ),
-                  ZadPrimaryButton(
-                    text: 'متابعة',
-                    enabled: _selected != null,
-                    loading: _saving,
-                    onPressed: () => unawaited(_confirm()),
-                  ),
-                  const SizedBox(height: 12),
-                ],
+              padding: const EdgeInsets.fromLTRB(
+                ZadSpacing.gutter,
+                ZadSpacing.md,
+                ZadSpacing.gutter,
+                0,
+              ),
+              child: MarketPickerGrid(
+                selected: _selected,
+                onSelect: _saving ? null : (m) => setState(() => _selected = m),
               ),
             ),
+          ),
+        ],
+        // Pinned: «متابعة» stays on screen however the page scrolls.
+        bottomBar: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            ZadSpacing.gutter,
+            ZadSpacing.sm,
+            ZadSpacing.gutter,
+            ZadSpacing.md,
+          ),
+          child: ZadPrimaryButton(
+            text: 'متابعة',
+            enabled: _selected != null,
+            loading: _saving,
+            onPressed: () => unawaited(_confirm()),
           ),
         ),
       ),
