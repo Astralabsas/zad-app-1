@@ -43,7 +43,7 @@ function mb(bytes: number): string {
 }
 
 async function runHighs(): Promise<{ status: string; objective: number; picked: number }> {
-  const mod = await import("npm:highs@latest");
+  const mod = await import("npm:highs@1.16.0");
   const loader = (mod as { default?: unknown }).default ?? mod;
   const highs = await (loader as () => Promise<{ solve: (s: string) => unknown }>)();
   const res = highs.solve(knapsackLp()) as {
@@ -56,7 +56,7 @@ async function runHighs(): Promise<{ status: string; objective: number; picked: 
 }
 
 async function runJsls(): Promise<{ status: string; objective: number; picked: number }> {
-  const mod = await import("npm:javascript-lp-solver@latest");
+  const mod = await import("npm:javascript-lp-solver@1.2.0");
   const solver = ((mod as { default?: unknown }).default ?? mod) as {
     Solve: (model: unknown) => Record<string, unknown> & { feasible: boolean; result: number };
   };
