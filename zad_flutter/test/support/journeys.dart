@@ -452,22 +452,18 @@ Future<void> _chef(_Journey j, ProviderContainer container) async {
       'the shakshuka card',
     );
     j.check(
-      'the recipe sheet',
-      ok: find.byType(RecipeSheet).evaluate().isNotEmpty,
-    );
-  });
-  await j.step('open the steps', () async {
-    await j.tap(find.text(l.chefStepByStep), 'step by step');
-    j.check(
-      'the full recipe',
-      ok: find.byType(RecipeDetailDialog).evaluate().isNotEmpty,
+      'the full recipe page, not a sheet or a dialog',
+      ok:
+          find.byType(RecipeDetailPage).evaluate().isNotEmpty &&
+          find.byType(BottomSheet).evaluate().isEmpty &&
+          find.byType(Dialog).evaluate().isEmpty,
     );
   });
   await j.step('the recipe steps are there', () async {
     for (final line in <String>['قطّع الطماطم', 'ضيف البيض']) {
       await j.reveal(
         find.descendant(
-          of: find.byType(RecipeDetailDialog),
+          of: find.byType(RecipeDetailPage),
           matching: find.textContaining(line),
         ),
         'the step «$line»',

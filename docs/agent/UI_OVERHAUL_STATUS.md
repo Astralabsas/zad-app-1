@@ -83,6 +83,10 @@ owner's real account, where only read-only taps are allowed.
 - Checked: widget tests (noon and 23:00-night skies from the account zone, empty day, greeting, state line), screenshot `build/screens/world_home.png` (ZAD_SCREENS=1). **Not checked on a phone.**
 - Left: the `homeHello` string (with an emoji) is now unused anywhere; delete it in a later l10n cleanup.
 
+## Chef recipe as one full page (2026-12-06, `feat/chef-full-pages`, owner item 56)
+
+`showRecipeSheet` and `showRecipeDetail` both `Navigator.push` one `RecipeDetailPage` (Scaffold + AppBar back, RTL, SafeArea). The old `RecipeSheet` bottom sheet and the `RecipeDetailDialog` over it are gone. The page opens on the dish photo, then time/cost and completeness, what you have, deals, «ضيف الناقص», cook-along, ingredients, steps, secrets, creator link, ask the chef and rating, with the missing chips and the cooked / add-to-shopping footer. «اسأل الشيف» pushes the chat over the recipe (back returns to the dish); adding to the shopping list stays on the page and shows the snackbar. `showCookedSheet` stays a small confirm sheet (amounts to take off the pantry). Checked: targeted `flutter test` on recipes, amazon screens, architecture and journeys, and `flutter analyze`; not seen on a phone.
+
 ## Open bugs
 
 - **Signing:** two CI builds on 2026-11-09 carried different keys, so Android refused to update one over the other. The `ZAD_DEBUG_KEYSTORE_B64` secret is missing or invalid, and only a person can set it. Until then an APK update on the owner's phone means uninstalling first.

@@ -19,13 +19,23 @@ import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
+import 'package:zad/shared/inventory/application/shopping_controller.dart';
 
 import '../../support/quiet_household.dart';
 
 class _Recipes extends RecipesController {
   @override
   RecipesView build() => const RecipesView();
+
+  @override
+  List<String> toBuy(Recipe recipe) => recipe.missing;
+}
+
+class _Budget extends BudgetController {
+  @override
+  BudgetView build() => const BudgetView();
 }
 
 void main() {
@@ -59,6 +69,8 @@ void main() {
           supabaseClientProvider.overrideWithValue(client),
           recipesControllerProvider.overrideWith(_Recipes.new),
           pantryControllerProvider.overrideWith(QuietPantry.new),
+          shoppingControllerProvider.overrideWith(QuietShopping.new),
+          budgetControllerProvider.overrideWith(_Budget.new),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),
@@ -66,7 +78,7 @@ void main() {
             textDirection: TextDirection.rtl,
             // No saved steps: the text has to come from the model.
             child: Scaffold(
-              body: RecipeDetailDialog(recipe: Recipe(name: 'فطير')),
+              body: RecipeDetailPage(recipe: Recipe(name: 'فطير')),
             ),
           ),
         ),

@@ -142,7 +142,7 @@ void main() {
   testWidgets('the full recipe footer has one chip per missing ingredient', (
     tester,
   ) async {
-    await pump(tester, const RecipeDetailDialog(recipe: _pasta), country: 'SA');
+    await pump(tester, const RecipeDetailPage(recipe: _pasta), country: 'SA');
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(AmazonBuyChip), findsNWidgets(2));
@@ -157,7 +157,7 @@ void main() {
   testWidgets('a child sees no chip on the sheet or the full recipe', (
     tester,
   ) async {
-    await pump(tester, const RecipeDetailDialog(recipe: _pasta), kids: true);
+    await pump(tester, const RecipeDetailPage(recipe: _pasta), kids: true);
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('من أمازون'), findsNothing);
     expect(find.text('روابط أمازون · زاد ممكن ياخد عمولة'), findsNothing);
