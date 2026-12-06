@@ -53,9 +53,13 @@ import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/application/companion_mood.dart';
+import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
+import 'package:zad/shared/worlds/plain_world_scene.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen.
 Future<void> showIntelligenceScreen(BuildContext context) =>
@@ -125,88 +129,109 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
       ..sort((a, b) => b.value.compareTo(a.value));
     final enough = expenses.length >= 3;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: ZadColors.canvas),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: embedded ? null : AppBar(title: const Text('عقل زاد')),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            ZadSpacing.lg,
-            ZadSpacing.sm,
-            ZadSpacing.lg,
-            120,
+    final items =
+        <Widget>[
+              const _SosBanner(),
+              // The numbers are shown from the first expense; only the
+              // written report waits for three (owner, 2026-11-09).
+              if (expenses.isNotEmpty)
+                BrainPulseCard(
+                  rows: all,
+                  currency: budget?.currency ?? '',
+                  onAsk: _ask,
+                ),
+              _Hero(onOrb: _ask, onPrompt: _ask),
+              if (expenses.isNotEmpty)
+                SpendingCharts(rows: all, currency: budget?.currency ?? ''),
+              if (!enough)
+                _NotEnough(count: expenses.length, onTalk: _ask)
+              else ...<Widget>[
+                BehaviorCard(rows: all, currency: budget?.currency ?? ''),
+                _ReportCard(
+                  transactions: all,
+                  budget: budget?.openingBalance ?? 0,
+                  income: budget?.income ?? 0,
+                  expense: budget?.spent ?? 0,
+                  categories: categoryList.take(5).toList(),
+                  cycleStart: start,
+                  cycleEnd: end,
+                  currency: budget?.currency ?? '',
+                ),
+                _StressTestCard(
+                  expenses: expenses,
+                  available: budget?.spendable ?? 0,
+                ),
+                _DistributionCard(
+                  // The same rows as the bars under it: the cycle's
+                  // server figure read «EGP 0» over 1,104 of bars
+                  // on the first day of a new cycle.
+                  total: categoryList.fold<double>(
+                    0,
+                    (sum, e) => sum + e.value,
+                  ),
+                  categories: categoryList,
+                ),
+                const ExportReportButton(),
+                ListTile(
+                  leading: const Icon(Icons.bar_chart),
+                  title: Text(context.l10n.periodReportTitle),
+                  subtitle: Text(context.l10n.periodReportBody),
+                  onTap: () => unawaited(showPeriodReport(context)),
+                ),
+              ],
+              ZadSlots.chatSectionCard(
+                expanded: _chatExpanded,
+                onToggle: () => setState(() => _chatExpanded = !_chatExpanded),
+              ),
+            ]
+            .map(
+              (w) => Padding(
+                padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
+                child: w,
+              ),
+            )
+            .toList()
+            .animate(interval: 40.ms)
+            .fadeIn(duration: ZadDuration.enter)
+            .moveY(begin: 10, curve: ZadCurves.standard);
+
+    if (embedded) {
+      return DecoratedBox(
+        decoration: BoxDecoration(gradient: ZadColors.canvas),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              ZadSpacing.lg,
+              ZadSpacing.sm,
+              ZadSpacing.lg,
+              120,
+            ),
+            children: items,
           ),
-          children:
-              <Widget>[
-                    const _SosBanner(),
-                    // The numbers are shown from the first expense; only the
-                    // written report waits for three (owner, 2026-11-09).
-                    if (expenses.isNotEmpty)
-                      BrainPulseCard(
-                        rows: all,
-                        currency: budget?.currency ?? '',
-                        onAsk: _ask,
-                      ),
-                    _Hero(onOrb: _ask, onPrompt: _ask),
-                    if (expenses.isNotEmpty)
-                      SpendingCharts(
-                        rows: all,
-                        currency: budget?.currency ?? '',
-                      ),
-                    if (!enough)
-                      _NotEnough(count: expenses.length, onTalk: _ask)
-                    else ...<Widget>[
-                      BehaviorCard(rows: all, currency: budget?.currency ?? ''),
-                      _ReportCard(
-                        transactions: all,
-                        budget: budget?.openingBalance ?? 0,
-                        income: budget?.income ?? 0,
-                        expense: budget?.spent ?? 0,
-                        categories: categoryList.take(5).toList(),
-                        cycleStart: start,
-                        cycleEnd: end,
-                        currency: budget?.currency ?? '',
-                      ),
-                      _StressTestCard(
-                        expenses: expenses,
-                        available: budget?.spendable ?? 0,
-                      ),
-                      _DistributionCard(
-                        // The same rows as the bars under it: the cycle's
-                        // server figure read «EGP 0» over 1,104 of bars
-                        // on the first day of a new cycle.
-                        total: categoryList.fold<double>(
-                          0,
-                          (sum, e) => sum + e.value,
-                        ),
-                        categories: categoryList,
-                      ),
-                      const ExportReportButton(),
-                      ListTile(
-                        leading: const Icon(Icons.bar_chart),
-                        title: Text(context.l10n.periodReportTitle),
-                        subtitle: Text(context.l10n.periodReportBody),
-                        onTap: () => unawaited(showPeriodReport(context)),
-                      ),
-                    ],
-                    ZadSlots.chatSectionCard(
-                      expanded: _chatExpanded,
-                      onToggle: () =>
-                          setState(() => _chatExpanded = !_chatExpanded),
-                    ),
-                  ]
-                  .map(
-                    (w) => Padding(
-                      padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
-                      child: w,
-                    ),
-                  )
-                  .toList()
-                  .animate(interval: 40.ms)
-                  .fadeIn(duration: ZadDuration.enter)
-                  .moveY(begin: 10, curve: ZadCurves.standard),
         ),
+      );
+    }
+    final l = context.l10n;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: ZadWorldScaffold(
+        world: ZadWorld.brain,
+        title: l.worldLabelBrain,
+        scene: (loop) => PlainWorldScene(loop, ZadWorld.brain.color),
+        zado: const ZadWorldZado(state: CompanionState.focused),
+        bottomInset: 120,
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              ZadSpacing.lg,
+              ZadSpacing.sm,
+              ZadSpacing.lg,
+              0,
+            ),
+            sliver: SliverList.list(children: items),
+          ),
+        ],
       ),
     );
   }
