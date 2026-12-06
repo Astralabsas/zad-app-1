@@ -91,6 +91,25 @@ Future<void> _open(WidgetTester tester, Widget app, {double h = 6000}) async {
 }
 
 void main() {
+  // Backend tiers are starter / plus / pro (verify-purchase).
+  for (final e in <String, String>{
+    'starter': 'الأساسية',
+    'pro': 'العيلة',
+  }.entries) {
+    testWidgets('tier ${e.key} shows its plan label', (tester) async {
+      await _open(
+        tester,
+        _app(
+          view: const ProfileView(name: 'محمد', shortId: 'AB12CD34'),
+          country: 'SA',
+          tier: e.key,
+        ),
+      );
+      expect(find.text('محمد · السعودية · ${e.value}'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('the state line is name · market · plan, in four groups', (
     tester,
   ) async {

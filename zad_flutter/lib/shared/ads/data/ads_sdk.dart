@@ -119,6 +119,13 @@ abstract final class AdsSdk {
     return unknown;
   }
 
+  /// Longest the app waits on the consent form. A transparent form window
+  /// once swallowed every touch after onboarding (emulator): past this the
+  /// wait ends, [prepare] answers "no ads yet" and the next launch asks again.
+  /// google_mobile_ads 9.1.0 has no call to dismiss a shown form, so this
+  /// frees the Dart side only.
+  static const Duration _formTimeout = Duration(seconds: 5);
+
   static Future<void> _showFormIfRequired() {
     final done = Completer<void>();
     unawaited(
@@ -127,7 +134,12 @@ abstract final class AdsSdk {
         if (!done.isCompleted) done.complete();
       }),
     );
-    return done.future;
+    return done.future.timeout(
+      _formTimeout,
+      onTimeout: () {
+        debugPrint('[ads] consent form did not finish in 5s; moving on');
+      },
+    );
   }
 
   /// This phone's id for AdMob test ads (logcat prints it as "Use

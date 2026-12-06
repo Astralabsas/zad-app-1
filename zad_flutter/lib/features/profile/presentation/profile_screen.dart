@@ -71,13 +71,13 @@ class ProfileScreen extends ConsumerWidget {
       attemptsBalanceProvider.select((v) => v.asData?.value?.tier),
     );
     final plan = switch (tier) {
-      'basic' => l.profilePlanBasic,
+      'starter' => l.profilePlanBasic,
       'plus' => l.profilePlanPlus,
-      'ultra' => l.profilePlanUltra,
+      'pro' => l.profilePlanUltra,
       'free' => l.profilePlanFree,
       _ => null,
     };
-    final paid = tier == 'basic' || tier == 'plus' || tier == 'ultra';
+    final paid = tier == 'starter' || tier == 'plus' || tier == 'pro';
     final color = ZadWorld.profile.color;
     return Scaffold(
       backgroundColor: ZadColors.canvasMid,
