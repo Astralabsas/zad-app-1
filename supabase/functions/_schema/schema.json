@@ -1659,6 +1659,7 @@
   "zad_events": [
     "client_event_id",
     "confidence",
+    "context",
     "id",
     "kind",
     "member_id",
