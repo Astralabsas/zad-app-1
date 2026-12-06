@@ -12821,4 +12821,30 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get profileEditNameFailed => 'Ad şu anda kaydedilemedi. Tekrar dene.';
+
+  @override
+  String twinContextWeekend(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'weekend':
+          'Hafta sonu diğer günlerden yaklaşık %$percent fazla harcıyorsun',
+      'other': 'Hafta sonu diğer günlerden yaklaşık %$percent az harcıyorsun',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinContextRain(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'rainy':
+          'Yağmurlu günlerde kuru günlerden yaklaşık %$percent fazla harcıyorsun',
+      'other':
+          'Yağmurlu günlerde kuru günlerden yaklaşık %$percent az harcıyorsun',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinEvidenceContext(int count) {
+    return '$count harcama günü karşılaştırıldı';
+  }
 }

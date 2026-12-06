@@ -805,6 +805,16 @@ class _TraitsCard extends StatelessWidget {
           (v['share_pct'] as num).toInt(),
         ),
       },
+      'context_rhythm' => switch (v['pair']) {
+        'rain' => l.twinContextRain(
+          v['higher'] as String,
+          (v['gap_pct'] as num).toInt(),
+        ),
+        _ => l.twinContextWeekend(
+          v['higher'] as String,
+          (v['gap_pct'] as num).toInt(),
+        ),
+      },
       _ => l.twinTransport(
         v['mode'] as String,
         (v['per_month'] as num).toInt(),
@@ -832,6 +842,7 @@ class _TraitsCard extends StatelessWidget {
       'season_rhythm' => l.twinEvidenceSeason(t.evidence),
       'commitment' => l.twinEvidenceCommitment(t.evidence),
       'spend_pattern' => l.twinEvidenceSpend(t.evidence),
+      'context_rhythm' => l.twinEvidenceContext(t.evidence),
       _ => l.twinEvidenceTransport(t.evidence),
     };
     return l.twinWhy(

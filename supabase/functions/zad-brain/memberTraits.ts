@@ -18,7 +18,25 @@ interface Member {
 const clean = (v: unknown, max: number): string =>
   String(v ?? "").replace(/={2,}/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 
+/** سطر إيقاع الصرف بالسياق (E33 7.8): الويك إند أو المطر، بالفرق التقريبي بس. رقم مش مضمون = ولا سطر. */
+function contextRhythmText(data: Record<string, unknown>): string {
+  const gap = Math.round(Number(data.gap_pct));
+  if (!(gap >= 30 && gap <= 1000)) return "";
+  if (data.pair === "weekend") {
+    return data.higher === "weekend"
+      ? `بيصرف في الويك إند أكتر من باقي الأسبوع بحوالي ${gap}٪`
+      : `بيصرف في الويك إند أقل من باقي الأسبوع بحوالي ${gap}٪`;
+  }
+  if (data.pair === "rain") {
+    return data.higher === "rainy"
+      ? `بيصرف في الأيام الممطرة أكتر من الجافة بحوالي ${gap}٪`
+      : `بيصرف في الأيام الممطرة أقل من الجافة بحوالي ${gap}٪`;
+  }
+  return "";
+}
+
 function traitText(kind: string | undefined, data: Record<string, unknown>): string {
+  if (kind === "context_rhythm") return contextRhythmText(data);
   const title = clean(data.title ?? data.name ?? data.category, 80);
   if (!title) return "";
   if (kind === "spending") return `جزء كبير من مصاريفه على ${title}`;
@@ -32,7 +50,10 @@ export function memberTraitsBlock(members: Member[]): string {
   let body = "";
   for (const m of members) {
     const said = (m.facts ?? []).slice(0, 5).map((f) => clean(f.text, 200)).filter(Boolean);
-    const seen = (m.traits ?? []).slice(0, 5).map((t) => traitText(t.kind, t.data ?? {})).filter(Boolean);
+    // سطر واحد بس من إيقاع الصرف بالسياق، وللعميل نفسه بس (السيرفر مابيرجّعوش لغيره أصلاً)، وأقصى ٥ سطور للفرد.
+    let ctxSeen = false;
+    const seen = (m.traits ?? []).filter((t) => t.kind !== "context_rhythm" || (m.is_me === true && !ctxSeen && (ctxSeen = true)))
+      .slice(0, 5).map((t) => traitText(t.kind, t.data ?? {})).filter(Boolean);
     const parts = [
       said.length ? `مكتوب: ${said.join("؛ ")}` : "",
       seen.length ? `ملاحظ من بياناته: ${seen.join("؛ ")}` : "",

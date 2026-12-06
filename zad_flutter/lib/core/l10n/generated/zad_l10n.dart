@@ -21157,6 +21157,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني.'**
   String get profileEditNameFailed;
+
+  /// Spending rhythm: weekend against other days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{higher, select, weekend{بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي {percent}٪} other{بتصرف في الويك إند أقل من باقي الأسبوع بحوالي {percent}٪}}'**
+  String twinContextWeekend(String higher, int percent);
+
+  /// Spending rhythm: rainy against dry days.
+  ///
+  /// In ar, this message translates to:
+  /// **'{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}٪} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}٪}}'**
+  String twinContextRain(String higher, int percent);
+
+  /// Evidence behind a context rhythm.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتقارنت {count} يوم صرف'**
+  String twinEvidenceContext(int count);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

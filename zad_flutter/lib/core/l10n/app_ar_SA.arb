@@ -1909,5 +1909,8 @@
   "scanMismatchSum": "مجموع الأصناف {sum}",
   "scanMismatchRetake": "صوّر مرة ثانية",
   "profileEditName": "غيّر الاسم",
-  "profileEditNameFailed": "ما قدرنا نحفظ الاسم الحين، جرّب مرة ثانية."
+  "profileEditNameFailed": "ما قدرنا نحفظ الاسم الحين، جرّب مرة ثانية.",
+  "twinContextWeekend": "{higher, select, weekend{تصرف في الويك إند أكثر من باقي الأسبوع بحدود {percent}٪} other{تصرف في الويك إند أقل من باقي الأسبوع بحدود {percent}٪}}",
+  "twinContextRain": "{higher, select, rainy{تصرف في الأيام الممطرة أكثر من الجافة بحدود {percent}٪} other{تصرف في الأيام الممطرة أقل من الجافة بحدود {percent}٪}}",
+  "twinEvidenceContext": "انقارنت {count} يوم صرف"
 }

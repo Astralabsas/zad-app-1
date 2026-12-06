@@ -3561,5 +3561,8 @@
   "scanMismatchSum": "Kalemler {sum}",
   "scanMismatchRetake": "Tekrar çek",
   "profileEditName": "Adı değiştir",
-  "profileEditNameFailed": "Ad şu anda kaydedilemedi. Tekrar dene."
+  "profileEditNameFailed": "Ad şu anda kaydedilemedi. Tekrar dene.",
+  "twinContextWeekend": "{higher, select, weekend{Hafta sonu diğer günlerden yaklaşık %{percent} fazla harcıyorsun} other{Hafta sonu diğer günlerden yaklaşık %{percent} az harcıyorsun}}",
+  "twinContextRain": "{higher, select, rainy{Yağmurlu günlerde kuru günlerden yaklaşık %{percent} fazla harcıyorsun} other{Yağmurlu günlerde kuru günlerden yaklaşık %{percent} az harcıyorsun}}",
+  "twinEvidenceContext": "{count} harcama günü karşılaştırıldı"
 }

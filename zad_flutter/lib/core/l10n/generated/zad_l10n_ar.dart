@@ -12680,6 +12680,29 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get profileEditNameFailed => 'ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني.';
+
+  @override
+  String twinContextWeekend(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'weekend': 'بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي $percent٪',
+      'other': 'بتصرف في الويك إند أقل من باقي الأسبوع بحوالي $percent٪',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinContextRain(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'rainy': 'بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي $percent٪',
+      'other': 'بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي $percent٪',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinEvidenceContext(int count) {
+    return 'اتقارنت $count يوم صرف';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19044,4 +19067,27 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get profileEditNameFailed =>
       'ما قدرنا نحفظ الاسم الحين، جرّب مرة ثانية.';
+
+  @override
+  String twinContextWeekend(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'weekend': 'تصرف في الويك إند أكثر من باقي الأسبوع بحدود $percent٪',
+      'other': 'تصرف في الويك إند أقل من باقي الأسبوع بحدود $percent٪',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinContextRain(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'rainy': 'تصرف في الأيام الممطرة أكثر من الجافة بحدود $percent٪',
+      'other': 'تصرف في الأيام الممطرة أقل من الجافة بحدود $percent٪',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinEvidenceContext(int count) {
+    return 'انقارنت $count يوم صرف';
+  }
 }

@@ -65,3 +65,18 @@ Deno.test("member traits: telegram hears them in a private chat only", async () 
     assertEquals(closed.calls.length, 0);
   }
 });
+
+Deno.test("member traits: one capped context line, only for the asker, and never an unsure number", () => {
+  const rhythm = (pair: string, higher: string, gap_pct: number) => ({ kind: "context_rhythm", data: { pair, higher, gap_pct } });
+  const me = memberTraitsBlock([{
+    is_me: true,
+    traits: [rhythm("weekend", "weekend", 45), rhythm("rain", "rainy", 60), { kind: "interest", data: { name: "مطعم" } }],
+  }]);
+  assertStringIncludes(me, "بيصرف في الويك إند أكتر من باقي الأسبوع بحوالي 45٪");
+  assertEquals(me.includes("الأيام الممطرة"), false, "one line, not two");
+  assertStringIncludes(me, "بيتردد على مطعم");
+  // فرد تاني: ولا سطر، حتى لو السيرفر بعته.
+  assertEquals(memberTraitsBlock([{ is_me: false, name: "كريم", traits: [rhythm("weekend", "weekend", 45)] }]), "");
+  // رقم مش مفهوم = ولا سطر.
+  assertEquals(memberTraitsBlock([{ is_me: true, traits: [rhythm("rain", "dry", 5), rhythm("x", "y", Number.NaN)] }]), "");
+});

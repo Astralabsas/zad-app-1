@@ -120,7 +120,7 @@ class TwinTrait {
   final String id;
 
   /// `consumption`, `weekly_rhythm`, `season_rhythm`, `commitment`,
-  /// `transport` or `spend_pattern`.
+  /// `transport`, `spend_pattern` or `context_rhythm`.
   final String kind;
 
   /// What was found, as the server wrote it.
