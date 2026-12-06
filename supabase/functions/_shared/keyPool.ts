@@ -71,7 +71,10 @@ export function publicContentKeys(env: Env): string[] {
   return unique([...freeGeminiKeys(env), ...paidGeminiKeys(env)]);
 }
 
-/** مفاتيح جروك: `GROQ_API_KEY_1..30` ثم المفرد الأصلي `GROQ_API_KEY`، من غير تكرار. */
+/**
+ * مفاتيح جروك: `GROQ_API_KEY_1..30` ثم المفرد الأصلي `GROQ_API_KEY`، من غير تكرار. ZDR مفعّل على كلها (المالك ٢٠٢٦-١٢-٠٦):
+ * الرؤية عليها لصور الثلاجة والفاتورة (احتياطي) بس، وصور الصحة لأ (zad-core-intelligence/visionLanes.ts).
+ */
 export function groqKeys(env: Env): string[] {
   const single = env("GROQ_API_KEY")?.trim();
   return unique([...numbered(env, "GROQ_API_KEY_"), ...(single ? [single] : [])]);

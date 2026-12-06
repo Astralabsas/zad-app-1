@@ -6,7 +6,8 @@ import { buildTicker, countryForLocation } from "./liveTicker.ts";
 import { asksLatest, bingNewsUrl, cacheTtlMs, englishTwin, type GoldQuote, GOOGLE_CONSENT_COOKIE, goldQuotes, googleNewsUrl, isLiveQuery, keepAnswering, latestFirst, marketOf, topicOf, withTwin } from "./searchQuality.ts";
 import { spokenText, WHISPER_DEFAULT_MODEL, type WhisperOptions, whisperOptions, whisperWithFallback } from "./whisper.ts";
 import { DeadKeys } from "../_shared/deadKeys.ts";
-import { aiDataTier, freeAfterPaidKeys, geminiKeys, groqKeys, publicContentKeys } from "../_shared/keyPool.ts";
+import { aiDataTier, freeAfterPaidKeys, geminiKeys, groqKeys, paidGeminiKeys, publicContentKeys } from "../_shared/keyPool.ts";
+import { acceptorFor, callGroqVision, DEFAULT_GROQ_VISION_MODEL, routeVision, type VisionKind, visionKeys } from "./visionLanes.ts";
 import { recipeNeedsNoShopping } from "../_shared/brokeMode.ts";
 import { seasonFor } from "../_shared/season.ts";
 import { deliveryApp, deliveryFee } from "../_shared/deliveryApps.ts";
@@ -166,6 +167,12 @@ const FREE_AFTER_PAID_KEYS: string[] = freeAfterPaidKeys((n) => Deno.env.get(n))
 let freeAfterPaidCursor = 0;
 // المدفوع: الموديل الكبير للمهام التقيلة والفواتير (مفيش حد ٢٠/يوم عليه). المجاني: الخفيف الأول زي ما كان.
 const PAID_TIER = aiDataTier((n) => Deno.env.get(n)) === "paid";
+// Customer photos (vision): the paid pool only, never the free one (visionLanes.ts). Own cursor.
+const PAID_ONLY_KEYS: string[] = paidGeminiKeys((n) => Deno.env.get(n));
+let paidOnlyCursor = 0;
+// Groq vision (fridge primary, receipt backup; never health data): ZDR is on for every Groq account (owner 2026-12-06).
+// The secret overrides this default.
+const GROQ_VISION_MODEL = Deno.env.get("ZAD_GROQ_VISION_MODEL")?.trim() || DEFAULT_GROQ_VISION_MODEL;
 let geminiKeyCursor = 0;
 // Public content only (flyers, posts, videos) — see publicContentKeys. Its own cursor: GEMINI_KEYS may be one key.
 const PUBLIC_DEAL_KEYS: string[] = publicContentKeys((n) => Deno.env.get(n));
@@ -855,15 +862,19 @@ async function callGeminiPool(opts: {
   publicContent?: boolean;
   /** After the paid key is spent: walk FREE_AFTER_PAID_KEYS (ZAD_FREE_AFTER_PAID). */
   freeAfterPaid?: boolean;
+  /** Customer photos: paid keys only, never the free pool even when no paid key is set. */
+  paidOnly?: boolean;
 }): Promise<{ content: string | null; ok: boolean }> {
-  const pool = opts.publicContent ? PUBLIC_DEAL_KEYS : opts.freeAfterPaid ? FREE_AFTER_PAID_KEYS : GEMINI_KEYS;
+  const pool = opts.paidOnly ? PAID_ONLY_KEYS : opts.publicContent ? PUBLIC_DEAL_KEYS : opts.freeAfterPaid ? FREE_AFTER_PAID_KEYS : GEMINI_KEYS;
   if (pool.length === 0) {
     console.error("[CoreIntel] No Gemini keys configured (ZAD_API_KEY_1..30 / GEMINI_API_KEY all unset)");
     return { content: null, ok: false };
   }
   // «paid key 1/1» / «free key 4/10» / «public key 3/11»: اللوج بيقول أنهي مسبح، مش رقم من غير مقام.
-  const poolName = opts.publicContent ? "public" : opts.freeAfterPaid ? "free" : PAID_TIER ? "paid" : "free";
-  const start = opts.publicContent
+  const poolName = opts.paidOnly ? "paid" : opts.publicContent ? "public" : opts.freeAfterPaid ? "free" : PAID_TIER ? "paid" : "free";
+  const start = opts.paidOnly
+    ? paidOnlyCursor++ % pool.length
+    : opts.publicContent
     ? nextPublicKeyIndex()
     : opts.freeAfterPaid
     ? freeAfterPaidCursor++ % pool.length
@@ -1190,13 +1201,16 @@ async function callJsonModel(
   return guardGlucoseDeep(value, userPrompt) as any;
 }
 
-// Vision: Gemini ONLY, routine tier, rotating across the whole key pool. There is
-// deliberately no Groq fallback here — see this file's header. Groq rejects JSON mode on
+// Vision (owner decision 2026-12-06, supersedes the "no Groq for images" rule below): the lane per photo kind is
+// decided in visionLanes.ts. Gemini is always the PAID pool; Groq (ZDR on every account) takes fridge photos first and
+// receipts as a validated backup, never health photos. The notes below describe the Gemini path.
+// Gemini: routine tier, rotating across the whole key pool. Groq rejects JSON mode on
 // image requests, and the scan actions below all need structured JSON back, so a Groq
 // image fallback can only ever produce a 400 dressed up as an empty result. Failing
 // honestly (null → the action logs and returns an empty payload) beats a fallback that
 // pretends to be one.
 async function callVisionModel(
+  kind: VisionKind,
   systemPrompt: string,
   userPrompt: string,
   imageBase64: string,
@@ -1211,7 +1225,7 @@ async function callVisionModel(
     { type: "image_url", image_url: { url: "data:" + mimeType + ";base64," + imageBase64 } },
   ];
   const attempt = (model: string) => callGeminiPool({
-    model, systemPrompt, content, temperature: 0.2,
+    model, systemPrompt, content, temperature: 0.2, paidOnly: true,
     // 4000, not 2000: a long receipt's line items are the output here, and thinking is off
     // so the whole budget is available for the JSON itself.
     maxTokens: long?.maxTokens ?? 4000, jsonMode: true, thinkingBudget: 0,
@@ -1232,6 +1246,11 @@ async function callVisionModel(
   const liteFirst = [...new Set([...VISION_FALLBACK_MODELS, GEMINI_MODEL_ROUTINE])];
   // المدفوع مالوش حد الـ٢٠/يوم: الكبير الأول، أدق على الفاتورة المهزوزة (المالك ١٢/١١). المجاني: الخفيف الأول.
   const chain = PAID_TIER ? [...new Set([GEMINI_MODEL_ROUTINE, ...VISION_FALLBACK_MODELS])] : liteFirst;
+  const viaGemini = async (): Promise<string | null> => {
+  if (PAID_ONLY_KEYS.length === 0) {
+    console.error("[CoreIntel] callVisionModel: no paid Gemini key (ZAD_PAID_KEY_n); customer photos never use the free pool");
+    return null;
+  }
   let gemini = await attempt(chain[0]);
   for (let i = 1; i < chain.length && !gemini.ok && (deadline == null || Date.now() < deadline); i++) {
     console.warn(`[CoreIntel] vision model ${chain[i - 1]} failed on every key; trying ${chain[i]}`);
@@ -1252,11 +1271,24 @@ async function callVisionModel(
     });
   }
   if (!gemini.ok) {
-    console.error(
-      `[CoreIntel] callVisionModel: every model in [${chain.join(", ")}] failed on all keys; images are never routed to Groq`,
-    );
+    console.error(`[CoreIntel] callVisionModel(${kind}): every model in [${chain.join(", ")}] failed on all paid keys`);
   }
   return gemini.content;
+  };
+
+  // Owner 2026-12-06 (ZDR on every Groq account): fridge photos go to Groq first, receipts use it as a backup after
+  // paid Gemini. Health photos (glucose, medicine, prescription) and the rest never get Groq keys (visionLanes.ts).
+  const groqKeysForKind = visionKeys(kind, (n) => Deno.env.get(n)).groq;
+  const routed = await routeVision(kind, {
+    gemini: viaGemini,
+    groq: groqKeysForKind.length === 0 ? undefined : () => callGroqVision({
+      kind, keys: groqKeysForKind, model: GROQ_VISION_MODEL, systemPrompt, userPrompt, imageBase64, mimeType,
+      maxTokens: long?.maxTokens,
+    }),
+    accept: acceptorFor(kind),
+  });
+  if (routed.lane === "groq") console.warn(`[CoreIntel] vision ${kind} answered by Groq`);
+  return routed.content;
 }
 
 async function transcribeAudio(audioBase64: string, mimeType: string, options: WhisperOptions = {}) {
@@ -2914,8 +2946,8 @@ async function handle(req: Request): Promise<Response> {
         // photo wasn't groceries at all.
         const systemPrompt = inventoryPrompt(await callerCountry(req, user_id));
         const userPrompt = "List every product visible in this image with its estimated quantity, unit and category.";
-        // callVisionModel rotates the whole Gemini key pool internally; images never hit Groq.
-        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
+        // callVisionModel(kind, ...) picks the lane (visionLanes.ts): fridge Groq first, receipt Groq as backup, health never Groq.
+        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel("fridge", systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
         if (!visionResult) {
           console.error("[CoreIntel] analyze_inventory_image: Gemini key pool returned no content");
           return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
@@ -2957,7 +2989,7 @@ async function handle(req: Request): Promise<Response> {
         if (!image_base64) return jsonResponse({ medicine: null });
         const systemPrompt = medicinePrompt(await callerCountry(req, user_id));
         const userPrompt = "Extract the medicine information from this box or package.";
-        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
+        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel("medicine", systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
         if (!visionResult) {
           return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         }
@@ -3028,7 +3060,7 @@ async function handle(req: Request): Promise<Response> {
         const meterRead = await readGlucoseMeter({
           paid: PAID_TIER,
           vision: async () => {
-            const answer = await callVisionModel(METER_PROMPT, "Read the meter.", image_base64, mime_type || "image/jpeg");
+            const answer = await callVisionModel("glucose", METER_PROMPT, "Read the meter.", image_base64, mime_type || "image/jpeg");
             down = !answer;
             return answer;
           },
@@ -3048,8 +3080,8 @@ async function handle(req: Request): Promise<Response> {
         const userPrompt = kind === "prescription"
           ? "Transcribe this prescription."
           : "Transcribe this school timetable.";
-        // نفس مسار الفاتورة: مسبح مفاتيح جيميناي، والصور مابتروحش Groq أبداً.
-        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
+        // روشتة/جدول: مسبح جيميناي المدفوع بس، والصور دي مابتروحش Groq أبداً (visionLanes.ts).
+        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel((kind === "prescription" ? "prescription" : "timetable"), systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
         if (!visionResult) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         const objectMatch = visionResult.match(/\{[\s\S]*\}/);
         if (!objectMatch) return jsonResponse({ document: null, reason: "unreadable" });
@@ -3075,7 +3107,7 @@ async function handle(req: Request): Promise<Response> {
         const userPrompt = "Transcribe every transaction row of this account statement.";
         // ١٦ ألف توكن ≈ ٣٠٠ صف. ٩٠ ثانية للنداء، و١٢٠ للسلسلة كلها — تحت حد الفانكشن (١٥٠).
         const long = { maxTokens: 16000, timeoutMs: 90000, budgetMs: 120000 };
-        const visionResult = await logged(user_id, action, "callVisionModel", { args: [STATEMENT_PROMPT, userPrompt, "<file>", mime_type] }, () => callVisionModel(STATEMENT_PROMPT, userPrompt, file_base64, mime_type, long));
+        const visionResult = await logged(user_id, action, "callVisionModel", { args: [STATEMENT_PROMPT, userPrompt, "<file>", mime_type] }, () => callVisionModel("statement", STATEMENT_PROMPT, userPrompt, file_base64, mime_type, long));
         if (!visionResult) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         const objectMatch = visionResult.match(/\{[\s\S]*\}/);
         if (!objectMatch) return jsonResponse({ statement: null, reason: "unreadable" });
@@ -3097,8 +3129,8 @@ async function handle(req: Request): Promise<Response> {
         if (!image_base64) return jsonResponse({ total: 0, category: "", storeName: "", items: [] });
         const systemPrompt = RECEIPT_SYSTEM_PROMPT;
         const userPrompt = "Extract the store name, the total paid, the printed purchase date, how it was paid, a spending category, the receipt type, and every line item from this receipt.";
-        // callVisionModel rotates the whole Gemini key pool internally; images never hit Groq.
-        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
+        // callVisionModel(kind, ...) picks the lane (visionLanes.ts): fridge Groq first, receipt Groq as backup, health never Groq.
+        const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel("receipt", systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
         if (!visionResult) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         if (visionResult) {
           const jsonMatch = visionResult.match(/\{[\s\S]*\}/);
