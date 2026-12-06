@@ -629,6 +629,7 @@
   "chefGroupMore": "وجبات ثانية",
   "chefStepByStep": "الوصفة كاملة خطوة خطوة",
   "chefAddMissing": "أضف الناقص لقائمة التسوق ({count})",
+  "chefPhotoCredit": "صورة: {photographer} على Pexels",
   "chefAddedOne": "أضفت صنف لقائمة التسوق.",
   "chefAddedMany": "أضفت {count} أصناف لقائمة التسوق.",
   "chefNothingToAdd": "الناقص كله في قائمة التسوق أو المخزن.",
@@ -1909,5 +1910,15 @@
   "profileEditNameFailed": "ما قدرنا نحفظ الاسم الحين، جرّب مرة ثانية.",
   "twinContextWeekend": "{higher, select, weekend{تصرف في الويك إند أكثر من باقي الأسبوع بحدود {percent}٪} other{تصرف في الويك إند أقل من باقي الأسبوع بحدود {percent}٪}}",
   "twinContextRain": "{higher, select, rainy{تصرف في الأيام الممطرة أكثر من الجافة بحدود {percent}٪} other{تصرف في الأيام الممطرة أقل من الجافة بحدود {percent}٪}}",
-  "twinEvidenceContext": "انقارنت {count} يوم صرف"
+  "twinEvidenceContext": "انقارنت {count} يوم صرف",
+  "glSceneZadoLabel": "زادو ماسك جهاز السكر",
+  "glSceneMeterLabel": "جهاز قياس السكر",
+  "glSceneLabelReading": "آخر قياس {value}",
+  "glSceneLabelNone": "ما فيه قياس للحين",
+  "glSceneHint": "اضغط مطوّلاً عشان تسجّل قياس جديد",
+  "glSceneMeasured": "آخر قياس سجّلته {value}",
+  "glSceneNone": "للحين ما فيه قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.",
+  "glSceneInRange": "قياسك داخل الحدود اللي حطّها دكتورك. أحسنت!",
+  "glSceneNoLimits": "هذا آخر قياس سجّلته. أضف حدود دكتورك من الإعدادات.",
+  "glSceneOpenAlert": "افتح التنبيه"
 }

@@ -15,6 +15,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/tasbiha/presentation/leaderboard_share.dart';
 import 'package:zad/features/tasbiha/presentation/tasbiha_dialogs.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/tasbiha/application/tasbiha_controller.dart';
 import 'package:zad/shared/tasbiha/domain/tasbiha.dart';
@@ -67,7 +68,7 @@ class TasbihaFamilyTab extends ConsumerWidget {
           )
         else
           for (final (i, g) in gardens.indexed) ...<Widget>[
-            _MemberCard(garden: g, rank: i + 1),
+            withAdAfter(i, _MemberCard(garden: g, rank: i + 1)),
             const SizedBox(height: ZadSpacing.sm),
           ],
       ],
@@ -269,8 +270,11 @@ class TasbihaChallengesTab extends ConsumerWidget {
             ),
           )
         else
-          for (final c in view.challenges) ...<Widget>[
-            _ChallengeCard(challenge: c, clicks: view.progress[c.id] ?? 0),
+          for (final (i, c) in view.challenges.indexed) ...<Widget>[
+            withAdAfter(
+              i,
+              _ChallengeCard(challenge: c, clicks: view.progress[c.id] ?? 0),
+            ),
             const SizedBox(height: ZadSpacing.sm),
           ],
       ],

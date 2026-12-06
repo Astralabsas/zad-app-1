@@ -94,8 +94,8 @@ export function grantTarget(customData: string | null): string | null {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v) ? v : null;
 }
 
-export type RewardKind = "chat" | "voice" | "scan";
-const REWARD_KINDS: readonly string[] = ["chat", "voice", "scan"];
+export type RewardKind = "chat" | "voice" | "scan" | "text";
+const REWARD_KINDS: readonly string[] = ["chat", "voice", "scan", "text"];
 
 /**
  * النوع اللي خلص عند العميل، من `<uuid>:<kind>`. null = من غير نوع (تطبيق قديم) أو قيمة غير

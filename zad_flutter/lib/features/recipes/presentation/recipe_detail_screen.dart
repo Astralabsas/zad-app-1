@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
@@ -22,7 +23,9 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/recipes/application/dish_photo_provider.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
+import 'package:zad/features/recipes/domain/dish_photo.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
 import 'package:zad/features/recipes/presentation/chef_missing_chips.dart';
 import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
@@ -805,7 +808,7 @@ class _Overview extends ConsumerWidget {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const new({required this.recipe, this.compact = false});
 
   final Recipe recipe;
@@ -814,7 +817,10 @@ class _Header extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The shared Pexels photo with its credit; while it loads, or when there
+    // is none, the recipe's own picture, then the dish glyph.
+    final photo = ref.watch(dishPhotoProvider(recipe.name)).value;
     final glyph = DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -834,8 +840,8 @@ class _Header extends StatelessWidget {
         ),
       ),
     );
-    final url = recipe.imageUrl ?? recipe.thumbUrl;
-    return SizedBox(
+    final url = photo?.url ?? recipe.imageUrl ?? recipe.thumbUrl;
+    final image = SizedBox(
       height: compact ? 96 : 200,
       width: double.infinity,
       child: Stack(
@@ -871,6 +877,56 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+    if (photo == null) return image;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        image,
+        _PhotoCredit(photo: photo, compact: compact),
+      ],
+    );
+  }
+}
+
+/// «Photo by X on Pexels», linked to the photo's page (Pexels' attribution
+/// rule). While cooking the line is plain text to keep the header short.
+class _PhotoCredit extends StatelessWidget {
+  const new({required this.photo, required this.compact});
+
+  final DishPhoto photo;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      context.l10n.chefPhotoCredit(photo.photographer),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+    );
+    final padded = Padding(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: ZadSpacing.lg,
+        vertical: ZadSpacing.xs,
+      ),
+      child: Align(alignment: AlignmentDirectional.centerStart, child: text),
+    );
+    if (compact) return padded;
+    return InkWell(
+      onTap: () => unawaited(
+        launchUrl(
+          Uri.parse(photo.photoUrl),
+          mode: LaunchMode.externalApplication,
+        ),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: padded,
+        ),
       ),
     );
   }

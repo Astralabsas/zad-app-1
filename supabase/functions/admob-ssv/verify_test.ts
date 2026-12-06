@@ -156,7 +156,7 @@ Deno.test("index.ts بيفحص الوحدة قبل الإيصال، وبيشيل
 
 Deno.test("custom_data بالنوع: الحساب والنوع الاتنين", () => {
   const id = "0b0e6b0a-1111-2222-3333-444455556666";
-  for (const kind of ["chat", "voice", "scan"] as const) {
+  for (const kind of ["chat", "voice", "scan", "text"] as const) {
     assertEquals(grantTarget(`${id}:${kind}`), id);
     assertEquals(rewardKind(`${id}:${kind}`), kind);
   }

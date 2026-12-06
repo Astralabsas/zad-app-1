@@ -10,6 +10,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/intelligence/application/period_topics.dart';
 import 'package:zad/features/intelligence/presentation/period_report_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -40,6 +41,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 12, 5)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
           transactionsControllerProvider.overrideWith(_Txns.new),

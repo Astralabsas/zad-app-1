@@ -15,11 +15,14 @@ import 'package:zad/features/glucose/presentation/glucose_care_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_danger_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_dialogs.dart';
 import 'package:zad/features/glucose/presentation/glucose_month_section.dart';
+import 'package:zad/features/glucose/presentation/glucose_scene.dart';
 import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
 import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 
@@ -57,10 +60,25 @@ class GlucoseScreen extends ConsumerWidget {
           .read(receiptCameraProvider)
           .capture(ReceiptImageSource.camera);
       if (image == null) return;
-      read = await ref.read(meterScanProvider)(image);
+      // Out of attempts: the rewarded ad can bring one, and the same picture
+      // is read once more (never in a loop).
+      for (var tries = 0; tries < 2; tries++) {
+        try {
+          read = await ref.read(meterScanProvider)(image);
+          refusal = null;
+          break;
+        } on Object catch (e) {
+          debugPrint('meter read failed: $e');
+          refusal = serverRefusal(e);
+          if (tries > 0 || !(refusal?.outOfAttempts ?? false)) break;
+          if (!context.mounted ||
+              !await offerAdForRefusal(context, AdKind.scan)) {
+            break;
+          }
+        }
+      }
     } on Object catch (e) {
-      debugPrint('meter read failed: $e');
-      refusal = serverRefusal(e);
+      debugPrint('meter capture failed: $e');
     }
     if (!context.mounted) return;
     // Unread, or in the other unit: typed by hand, never converted.
@@ -118,6 +136,24 @@ class GlucoseScreen extends ConsumerWidget {
       MaterialPageRoute<bool>(
         builder: (_) => GlucoseDangerScreen(
           reading: saved.reading,
+          danger: danger,
+          settings: ref.read(glucoseControllerProvider).data.settings,
+        ),
+      ),
+    );
+    if ((again ?? false) && context.mounted) await _addReading(context, ref);
+  }
+
+  Future<void> _openAlert(
+    BuildContext context,
+    WidgetRef ref,
+    GlucoseReading reading,
+    GlucoseDanger danger,
+  ) async {
+    final again = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => GlucoseDangerScreen(
+          reading: reading,
           danger: danger,
           settings: ref.read(glucoseControllerProvider).data.settings,
         ),
@@ -205,6 +241,22 @@ class GlucoseScreen extends ConsumerWidget {
                   child: Text(l.glTurnOn),
                 ),
             ] else ...<Widget>[
+              GlucoseScene(
+                latest: data.readings.firstOrNull,
+                settings: settings,
+                onAdd: settings.unit == null
+                    ? null
+                    : () => unawaited(_addReading(context, ref)),
+                onOpenAlert: () {
+                  final r = data.readings.firstOrNull;
+                  final d = r == null
+                      ? null
+                      : dangerOf(r.value, r.unit, settings);
+                  if (r != null && d != null) {
+                    unawaited(_openAlert(context, ref, r, d));
+                  }
+                },
+              ),
               if (view.failed) Text(l.glOfflineCopy, style: muted),
               if (settings.unit == null)
                 _Notice(text: l.glChooseUnit)

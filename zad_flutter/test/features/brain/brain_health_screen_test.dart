@@ -10,6 +10,7 @@ import 'package:zad/features/brain/data/brain_health_repository.dart';
 import 'package:zad/features/brain/data/held_messages_remote.dart';
 import 'package:zad/features/brain/domain/brain_health.dart';
 import 'package:zad/features/brain/presentation/brain_health_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 
 class _Held implements HeldMessagesRemote {
   bool fail = false;
@@ -134,6 +135,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            adsAllowedProvider.overrideWithValue(false),
             brainHealthRepositoryProvider.overrideWithValue(repo()),
             heldMessagesRemoteProvider.overrideWithValue(held),
             nowProvider.overrideWithValue(() => now),
@@ -201,6 +203,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            adsAllowedProvider.overrideWithValue(false),
             brainHealthRepositoryProvider.overrideWithValue(repo()),
             heldMessagesRemoteProvider.overrideWithValue(held),
             nowProvider.overrideWithValue(() => now),

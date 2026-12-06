@@ -23,6 +23,8 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/photo_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
@@ -216,7 +218,10 @@ class _Working extends StatelessWidget {
         'بقرا الصورة…',
         style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
       ),
-      const SizedBox(height: ZadSpacing.xl),
+      const SizedBox(height: ZadSpacing.lg),
+      // One ad with every reading (owner 2026-12-06); nothing to tap here.
+      const ZadAiWaitAd(),
+      const SizedBox(height: ZadSpacing.lg),
     ],
   );
 }
@@ -321,6 +326,9 @@ class _PantryReading extends ConsumerWidget {
                       ),
                     ),
                   ),
+                // Inside the scrolling list, after the answer, never beside
+                // the save button.
+                const ZadInlineAd(),
               ],
             ),
           ),

@@ -306,6 +306,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/two_hour_quota_ad_ladder_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_reward_by_kind_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_grant_premium_refused_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/text_ai_allowance_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/past_appointments_scaffold.sql supabase/migrations/20261028030000_past_appointments.sql supabase/sql/tests/past_appointments_test.sql
           supabase/sql/tests/founder_channel_test.sql
           supabase/sql/tests/support_desk_test.sql
@@ -460,6 +461,7 @@ jobs:
           supabase/sql/tests/purchase_door_scaffold.sql supabase/sql/tests/purchase_lines_only_scaffold.sql supabase/migrations/20261019180000_purchase_door.sql supabase/migrations/20261019200000_purchase_door_bank_wallet.sql supabase/migrations/20261019220000_purchase_lines_only.sql supabase/sql/tests/quantity_triggers_scaffold.sql supabase/migrations/20261020110000_quantity_fractions.sql supabase/migrations/20261102060000_bank_twin_merge.sql supabase/sql/tests/inventory_keys_scaffold.sql supabase/migrations/20261104170000_purchase_stock_by_product.sql supabase/migrations/20261205300000_purchase_unit_key.sql supabase/migrations/20261208000200_tick_stock_once.sql supabase/sql/tests/pharmacy_radar_scaffold.sql supabase/migrations/20261223000000_pharmacy_radar.sql supabase/sql/tests/pharmacy_radar_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261115020000_export_my_data.sql supabase/migrations/20261224000000_private_space.sql supabase/sql/tests/private_space_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/alert_hold_scaffold.sql supabase/migrations/20261222000000_alert_hold.sql supabase/sql/tests/alert_hold_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231347219_dish_images.sql supabase/sql/tests/dish_images_test.sql
           LIST
 
   # P1.6a: ساندوتش الزرار (button_manifest.json): الباب ⇐ zad_events ⇐ البوت على Postgres + PostgREST حقيقيين (نفس السكريبت المحلي).

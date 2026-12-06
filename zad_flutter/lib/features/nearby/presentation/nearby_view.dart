@@ -19,6 +19,8 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/nearby/application/nearby_controller.dart';
 import 'package:zad/features/nearby/presentation/nearby_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/domain/buy_item.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -196,6 +198,11 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                       ),
                     ),
                   ),
+                // Between the two groups of shops, never inside one.
+                const SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+                  sliver: SliverToBoxAdapter(child: ZadNativeAd()),
+                ),
                 ..._group(
                   'صيدليات',
                   pharmacies,
@@ -223,6 +230,10 @@ class _NearbyListState extends ConsumerState<NearbyList> {
                 const _Note(
                   text: 'المسافات من خرائط مفتوحة — مش أسعار ولا عروض.',
                   muted: true,
+                ),
+                const SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+                  sliver: SliverToBoxAdapter(child: ZadPageEndAd()),
                 ),
               ],
               const SliverToBoxAdapter(child: SizedBox(height: ZadSpacing.lg)),

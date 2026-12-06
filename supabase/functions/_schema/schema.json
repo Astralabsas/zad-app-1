@@ -720,6 +720,16 @@
     "passed",
     "reason"
   ],
+  "zad_dish_images": [
+    "fetched_at",
+    "found",
+    "image_url",
+    "name_key",
+    "photo_url",
+    "photographer",
+    "photographer_url",
+    "thumb_url"
+  ],
   "zad_documents": [
     "created_at",
     "expires_on",

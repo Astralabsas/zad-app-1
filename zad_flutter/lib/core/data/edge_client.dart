@@ -15,6 +15,22 @@ const String traceHeader = 'x-zad-trace-id';
 
 final Random _random = Random.secure();
 
+/// The server's code when the free day's text AI requests are used up and
+/// no ad top-up is left (`zad-core-intelligence/meter.ts`, 402).
+const String kNoTextAttempts = 'no_text_attempts';
+
+/// Hears a 402 refusal of the text AI quota from any call, so one place (the
+/// shell's `OutOfAttemptsHost`) can offer the rewarded video, whichever
+/// screen asked. The call still throws as before.
+void Function()? onTextAttemptsRefused;
+
+bool _isTextRefusal(FunctionException e) {
+  if (e.status != 402) return false;
+  final d = e.details;
+  return (d is Map && d['error'] == kNoTextAttempts) ||
+      (d is String && d.contains(kNoTextAttempts));
+}
+
 /// A fresh 32-hex trace id (the server accepts `[A-Za-z0-9_-]{8,64}`).
 String newTraceId() => List<String>.generate(
   16,
@@ -42,6 +58,9 @@ Future<FunctionResponse> invokeEdge(
     );
   } on Object catch (e) {
     debugPrint('[edge] $name trace=$traceId failed: $e');
+    if (e is FunctionException && _isTextRefusal(e)) {
+      onTextAttemptsRefused?.call();
+    }
     rethrow;
   }
 }

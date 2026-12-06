@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/track_record_remote.dart';
 import 'package:zad/features/brain/domain/track_record.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -103,6 +104,7 @@ class TrackRecordScreen extends ConsumerWidget {
                   retry: () => ref.invalidate(_trends),
                   builder: _trendLines,
                 ),
+                const ZadPageEndAd(),
               ],
             ),
           ),

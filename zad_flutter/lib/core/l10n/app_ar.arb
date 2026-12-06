@@ -2197,6 +2197,14 @@
       }
     }
   },
+  "chefPhotoCredit": "صورة: {photographer} على Pexels",
+  "@chefPhotoCredit": {
+    "placeholders": {
+      "photographer": {
+        "type": "String"
+      }
+    }
+  },
   "chefAddedOne": "ضفت صنف لقايمة التسوق.",
   "chefAddedMany": "ضفت {count} أصناف لقايمة التسوق.",
   "@chefAddedMany": {
@@ -10251,5 +10259,25 @@
   "twinContextRain": "{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}٪} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}٪}}",
   "@twinContextRain": {"description": "Spending rhythm: rainy against dry days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
   "twinEvidenceContext": "اتقارنت {count} يوم صرف",
-  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}}
+  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}},
+  "glSceneZadoLabel": "زادو ماسك جهاز السكر",
+  "@glSceneZadoLabel": {"description": "E50 scene: Zado holding the meter"},
+  "glSceneMeterLabel": "جهاز قياس السكر",
+  "@glSceneMeterLabel": {"description": "E50 scene: the glucose meter"},
+  "glSceneLabelReading": "آخر قياس {value}",
+  "@glSceneLabelReading": {"description": "E50 scene: latest reading", "placeholders": {"value": {"type": "String"}}},
+  "glSceneLabelNone": "مفيش قياس لسه",
+  "@glSceneLabelNone": {"description": "E50 scene: no reading yet"},
+  "glSceneHint": "اضغط مطوّلاً علشان تسجّل قياس جديد",
+  "@glSceneHint": {"description": "E50 scene: long-press adds a reading"},
+  "glSceneMeasured": "آخر قياس سجّلته {value}",
+  "@glSceneMeasured": {"description": "E50 scene: Zado reads the meter", "placeholders": {"value": {"type": "String"}}},
+  "glSceneNone": "لسه مفيش قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.",
+  "@glSceneNone": {"description": "E50 scene: nothing yet"},
+  "glSceneInRange": "قياسك جوه الحدود اللي حطّها دكتورك. عاش!",
+  "@glSceneInRange": {"description": "E50 scene: in range"},
+  "glSceneNoLimits": "ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.",
+  "@glSceneNoLimits": {"description": "E50 scene: no limits set"},
+  "glSceneOpenAlert": "افتح التنبيه",
+  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"}
 }
