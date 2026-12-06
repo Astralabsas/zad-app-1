@@ -187,8 +187,9 @@ class ZadBottomNavBar extends StatelessWidget {
                     children: kidsMode
                         ? <Widget>[for (final i in items) _tab(context, i)]
                         : <Widget>[
-                            _tab(context, items[0]),
+                            // Menu first, then Home (the owner asked for the swap).
                             _menu(context),
+                            _tab(context, items[0]),
                             // The slot the action cluster floats over.
                             const SizedBox(width: _clusterWidth),
                             _tab(context, items[1]),
