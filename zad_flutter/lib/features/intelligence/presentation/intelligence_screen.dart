@@ -42,6 +42,7 @@ import 'package:zad/features/intelligence/presentation/export_report_button.dart
 import 'package:zad/features/intelligence/presentation/period_report_screen.dart';
 import 'package:zad/features/intelligence/presentation/spending_charts.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -467,17 +468,24 @@ class _NarrativeState extends ConsumerState<_Narrative> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return Row(
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const SizedBox.square(
-            dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+          Row(
+            children: <Widget>[
+              const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: ZadSpacing.sm),
+              Text(
+                'زاد يقوم بالتحليل...',
+                style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+              ),
+            ],
           ),
-          const SizedBox(width: ZadSpacing.sm),
-          Text(
-            'زاد يقوم بالتحليل...',
-            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-          ),
+          // One ad per AI request: this one covers the wait.
+          const ZadAiWaitAd(),
         ],
       );
     }
@@ -790,7 +798,7 @@ class _ReportState extends ConsumerState<_ReportCard> {
                   ),
           ),
           const SizedBox(height: 14),
-          if (_loading)
+          if (_loading) ...<Widget>[
             DecoratedBox(
               decoration: BoxDecoration(
                 color: ZadColors.surfaceVariant.withValues(alpha: 0.4),
@@ -800,8 +808,9 @@ class _ReportState extends ConsumerState<_ReportCard> {
                 padding: EdgeInsets.all(ZadSpacing.lg),
                 child: AiScene(phase: AiPhase.waiting),
               ),
-            )
-          else if (_failed) ...<Widget>[
+            ),
+            const ZadAiWaitAd(),
+          ] else if (_failed) ...<Widget>[
             Text(
               'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى',
               style: ZadType.bodySmall.copyWith(

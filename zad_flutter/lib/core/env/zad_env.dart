@@ -72,36 +72,40 @@ abstract final class ZadEnv {
         '.ingest.us.sentry.io/4512172230443008',
   );
 
-  /// The AdMob interstitial unit (the full-screen ad at natural breaks,
-  /// `InterstitialPacer`). Empty turns interstitials off; only a person can
-  /// create the unit in the AdMob console, so a release build without
-  /// `ADMOB_INTERSTITIAL_UNIT` in env.json shows none. Debug builds use
-  /// Google's test unit regardless.
-  static const String admobInterstitialUnit = String.fromEnvironment(
+  // The four AdMob units fall back to the production ids (public by nature:
+  // they ship in the APK). An unset CI secret arrives as an empty define, so
+  // the fallback is taken on empty, not only on absent; a non-empty define
+  // overrides. Debug builds use Google's test units regardless.
+  static const String _interstitialSet = String.fromEnvironment(
     'ADMOB_INTERSTITIAL_UNIT',
   );
+  static const String _inlineSet = String.fromEnvironment('ADMOB_INLINE_UNIT');
+  static const String _nativeSet = String.fromEnvironment('ADMOB_NATIVE_UNIT');
+  static const String _appOpenSet = String.fromEnvironment(
+    'ADMOB_APP_OPEN_UNIT',
+  );
+  static const String _admobPub = 'ca-app-pub-4433736715872551';
+
+  /// The AdMob interstitial unit (the full-screen ad at natural breaks,
+  /// `InterstitialPacer`).
+  static String get admobInterstitialUnit =>
+      _interstitialSet.isEmpty ? '$_admobPub/4975501130' : _interstitialSet;
 
   /// The AdMob banner unit drawn inline, in its own room under a reply of
   /// Zad and on the receipt-reading screen (`ZadInlineAd`, owner 11/11: one
-  /// ad per AI request). Empty turns it off in release, like the
-  /// interstitial; debug builds use Google's test unit.
-  static const String admobInlineUnit = String.fromEnvironment(
-    'ADMOB_INLINE_UNIT',
-  );
+  /// ad per AI request).
+  static String get admobInlineUnit =>
+      _inlineSet.isEmpty ? '$_admobPub/2344955019' : _inlineSet;
 
   /// The AdMob native-advanced unit: a card in the app's own look inside the
-  /// deals and recipes lists (`ZadNativeAd`). Empty turns it off in release.
-  static const String admobNativeUnit = String.fromEnvironment(
-    'ADMOB_NATIVE_UNIT',
-  );
+  /// deals and recipes lists (`ZadNativeAd`).
+  static String get admobNativeUnit =>
+      _nativeSet.isEmpty ? '$_admobPub/3901579260' : _nativeSet;
 
   /// The AdMob App Open unit: one full-screen ad when the customer comes
-  /// back after half an hour away, four a day at most (`AppOpen`). Empty
-  /// turns it
-  /// off in release; debug builds use Google's test unit.
-  static const String admobAppOpenUnit = String.fromEnvironment(
-    'ADMOB_APP_OPEN_UNIT',
-  );
+  /// back after half an hour away, four a day at most (`AppOpen`).
+  static String get admobAppOpenUnit =>
+      _appOpenSet.isEmpty ? '$_admobPub/8221804513' : _appOpenSet;
 
   /// Children's school zones (docs/agent/ZAD_LIVING_BRAIN.md slice 2). Off by
   /// default since 2026-11-20: Play rejected version code 11 for declaring the
