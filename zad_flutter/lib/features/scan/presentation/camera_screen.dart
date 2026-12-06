@@ -19,9 +19,11 @@ import 'package:lottie/lottie.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_extended_colors.dart';
+import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/camera_actions.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
+import 'package:zad/features/scan/presentation/camera_world_scene.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
 import 'package:zad/features/scan/presentation/receipt_mismatch.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
@@ -32,6 +34,7 @@ import 'package:zad/shared/companion/presentation/pet_stage.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
@@ -47,6 +50,8 @@ import 'package:zad/shared/scan/domain/receipt_check.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the screen on [mode] — Kotlin's `camera/{mode}` route.
 Future<void> showCameraScreen(BuildContext context, CameraMode mode) =>
@@ -535,25 +540,150 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       borderRadius: BorderRadius.circular(16),
     );
 
+    // The companion stays off this page (its bottom edge is the shutter); the
+    // world scaffold paints him in the scene instead. The capture buttons and
+    // the manual add are docked in `bottomBar`; the photo, the status, the
+    // attempts-ad actions and the wait / idle ads scroll above them.
     return PetFreePage(
       stage: ref.watch(petStageProvider),
-      child: Stack(
-        children: <Widget>[
-          Scaffold(
-            backgroundColor: bg,
-            appBar: AppBar(
-              backgroundColor: bg,
-              title: const Text(
-                '  الماسح الذكي',
-                style: TextStyle(fontWeight: FontWeight.bold),
+      child: Scaffold(
+        backgroundColor: bg,
+        body: ZadWorldScaffold(
+          world: ZadWorld.inv,
+          title: 'الماسح الذكي',
+          scene: CameraWorldScene.new,
+          zado: const ZadWorldZado(
+            left: 30,
+            top: 50,
+            state: CompanionState.idle,
+          ),
+          // A scan costs two attempts; the balance is where the cost is paid
+          // (ZAD_PLAN ٠.٤).
+          headerAction: const AttemptsChip(),
+          showLinks: false,
+          bottomInset: ZadSpacing.md,
+          // The capture flash: Lottie's shutter, the moment the photo lands.
+          // Filled: an empty overlay would otherwise size the scaffold's stack
+          // to nothing.
+          overlay: Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedOpacity(
+                opacity: _flash ? 1 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: _flash
+                    ? Lottie.asset(
+                        'assets/lottie/lottie_camera_capture.json',
+                        repeat: false,
+                        fit: BoxFit.contain,
+                      )
+                    : const SizedBox.shrink(),
               ),
-              // A scan costs two attempts; the balance is where the cost is
-              // paid (ZAD_PLAN ٠.٤).
-              actions: const <Widget>[AttemptsChip()],
             ),
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+          ),
+          bottomBar: ColoredBox(
+            color: bg,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      if (pharmacy)
+                        Expanded(
+                          child: SizedBox(
+                            height: 60,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(shape: buttonShape),
+                              onPressed: _analyzing
+                                  ? null
+                                  : () => _shoot(CameraMode.pharmacy),
+                              icon: const Icon(Icons.medication, size: 22),
+                              label: const Text(
+                                '   مسح علبة دواء',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      else ...<Widget>[
+                        Expanded(
+                          child: SizedBox(
+                            height: 60,
+                            child: FilledButton.icon(
+                              style: FilledButton.styleFrom(shape: buttonShape),
+                              onPressed: _analyzing
+                                  ? null
+                                  : () => _shoot(CameraMode.inventory),
+                              icon: const Icon(Icons.camera_alt, size: 22),
+                              label: const Text(
+                                '   مسح المخزون',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SizedBox(
+                            height: 60,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                shape: buttonShape,
+                              ),
+                              onPressed: _analyzing
+                                  ? null
+                                  : () => _shoot(CameraMode.receipt),
+                              icon: const Icon(Icons.receipt, size: 22),
+                              label: const Text(
+                                '   مسح الفاتورة',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 48,
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: scheme.onSurface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _manual,
+                      icon: const Icon(Icons.edit, size: 18),
+                      label: const Text(
+                        '   إضافة منتجات يدوياً',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          slivers: <Widget>[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, ZadSpacing.md, 20, 0),
+              sliver: SliverList.list(
                 children: <Widget>[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
@@ -635,96 +765,6 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: <Widget>[
-                      if (pharmacy)
-                        Expanded(
-                          child: SizedBox(
-                            height: 60,
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(shape: buttonShape),
-                              onPressed: _analyzing
-                                  ? null
-                                  : () => _shoot(CameraMode.pharmacy),
-                              icon: const Icon(Icons.medication, size: 22),
-                              label: const Text(
-                                '   مسح علبة دواء',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                      else ...<Widget>[
-                        Expanded(
-                          child: SizedBox(
-                            height: 60,
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(shape: buttonShape),
-                              onPressed: _analyzing
-                                  ? null
-                                  : () => _shoot(CameraMode.inventory),
-                              icon: const Icon(Icons.camera_alt, size: 22),
-                              label: const Text(
-                                '   مسح المخزون',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SizedBox(
-                            height: 60,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                shape: buttonShape,
-                              ),
-                              onPressed: _analyzing
-                                  ? null
-                                  : () => _shoot(CameraMode.receipt),
-                              icon: const Icon(Icons.receipt, size: 22),
-                              label: const Text(
-                                '   مسح الفاتورة',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 48,
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: scheme.onSurface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: _manual,
-                      icon: const Icon(Icons.edit, size: 18),
-                      label: const Text(
-                        '   إضافة منتجات يدوياً',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
                   const SizedBox(height: 16),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
@@ -803,26 +843,11 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                     const SizedBox(height: 32),
                     const ZadInlineAd(),
                   ],
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
-          ),
-          // The capture flash: Lottie's shutter, the moment the photo lands.
-          IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: _flash ? 1 : 0,
-              duration: const Duration(milliseconds: 200),
-              child: _flash
-                  ? Lottie.asset(
-                      'assets/lottie/lottie_camera_capture.json',
-                      repeat: false,
-                      fit: BoxFit.contain,
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

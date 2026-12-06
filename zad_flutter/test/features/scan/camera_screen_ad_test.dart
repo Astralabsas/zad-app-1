@@ -10,15 +10,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/scan/presentation/camera_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
+import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
+import 'package:zad/shared/quota/domain/attempts_balance.dart';
+import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+
+import '../../support/quiet_household.dart';
 
 /// A real 1x1 picture: the screen shows the photo it took.
 final Uint8List _png = base64Decode(
@@ -26,13 +37,31 @@ final Uint8List _png = base64Decode(
   '60e6kgAAAABJRU5ErkJggg==',
 );
 
+class _SignedIn extends SessionController {
+  @override
+  String? build() => 'user-1';
+}
+
+class _Preview implements AdRewardPreviewRemote {
+  @override
+  Future<AdRewardPreview?> preview({AdKind? kind}) async => null;
+}
+
 class _Camera implements ReceiptCamera {
   @override
   Future<Uint8List?> capture(ReceiptImageSource source) async => _png;
 }
 
+FunctionException _refusal() => const FunctionException(
+  status: 402,
+  details: <String, dynamic>{'message': 'رصيدك خلص', 'error': 'no_attempts'},
+);
+
 class _Slow implements VisionScanner {
   final gate = Completer<void>();
+
+  /// Throws the server's «out of attempts» once the gate opens.
+  bool refuse = false;
 
   @override
   Future<List<ScannedPantryItem>> pantry({
@@ -40,6 +69,7 @@ class _Slow implements VisionScanner {
     required Uint8List image,
   }) async {
     await gate.future;
+    if (refuse) throw _refusal();
     return const <ScannedPantryItem>[];
   }
 
@@ -82,9 +112,27 @@ void main() {
           receiptCameraProvider.overrideWithValue(_Camera()),
           visionScannerProvider.overrideWithValue(scanner),
           adsAllowedProvider.overrideWithValue(false),
+          ...quietOrbOverrides,
+          // What the ad-or-premium choice reads when the balance runs out.
+          sessionControllerProvider.overrideWith(_SignedIn.new),
+          kidsModeActiveProvider.overrideWithValue(false),
+          adRewardPreviewRemoteProvider.overrideWithValue(_Preview()),
+          attemptsBalanceProvider.overrideWith(
+            (ref) async => const AttemptsBalance(
+              tier: 'free',
+              left: 0,
+              perCycle: 20,
+              nextRefillAt: null,
+              adsEnabled: false,
+            ),
+          ),
         ],
         child: MaterialApp(
           theme: ZadTheme.light(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          ),
           home: Directionality(
             textDirection: TextDirection.rtl,
             child: Scaffold(body: CameraScreen(initialMode: mode)),
@@ -150,5 +198,43 @@ void main() {
   testWidgets('the medicine scanner has no idle ad', (tester) async {
     await open(tester, CameraMode.pharmacy);
     expect(find.byType(ZadInlineAd), findsNothing);
+  });
+
+  testWidgets('mounts under the world scaffold with the capture bar docked', (
+    tester,
+  ) async {
+    await open(tester, CameraMode.inventory);
+    expect(find.byType(ZadWorldScaffold), findsOneWidget);
+    expect(find.text('   مسح المخزون'), findsOneWidget);
+    expect(find.text('   مسح الفاتورة'), findsOneWidget);
+    expect(find.text('   إضافة منتجات يدوياً'), findsOneWidget);
+    // Docked: the bar sits under the scroll, at the bottom of the screen.
+    final bottom = tester.getBottomLeft(find.text('   إضافة منتجات يدوياً'));
+    expect(bottom.dy, greaterThan(1500));
+  });
+
+  testWidgets('the docked buttons rise above the keyboard', (tester) async {
+    await open(tester, CameraMode.inventory);
+    final dpr = tester.view.devicePixelRatio;
+    tester.view.viewInsets = FakeViewPadding(bottom: 600 * dpr);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+    final y = tester.getBottomLeft(find.text('   إضافة منتجات يدوياً')).dy;
+    // The surface is 1800 logical tall at dpr 1: 600 of it is the keyboard.
+    expect(y, lessThanOrEqualTo(1200));
+  });
+
+  testWidgets('out of attempts shows the ad-or-premium choice', (tester) async {
+    final scanner = await open(tester, CameraMode.inventory);
+    scanner.refuse = true;
+    expect(find.byType(AdOrPremiumActions), findsNothing);
+    await tester.tap(find.text('   مسح المخزون'));
+    await tester.pump();
+    await tester.pump();
+    scanner.gate.complete();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('رصيدك خلص'), findsOneWidget);
+    expect(find.byType(AdOrPremiumActions), findsOneWidget);
   });
 }
