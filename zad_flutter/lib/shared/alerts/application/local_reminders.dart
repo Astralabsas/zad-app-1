@@ -41,6 +41,7 @@ import 'package:zad/shared/prayer/data/prayer_store.dart';
 import 'package:zad/shared/prayer/data/suhoor_repository.dart';
 import 'package:zad/shared/prayer/domain/fasting.dart';
 import 'package:zad/shared/prayer/domain/prayer_day.dart';
+import 'package:zad/shared/prayer/domain/prayer_schedule.dart';
 
 const String _doseChannel = 'zad_pharmacy_reminders';
 const String _tasbihChannel = 'zad_tasbih_reminder';
@@ -499,15 +500,18 @@ class LocalReminders {
     );
   }
 
-  /// Iftar, suhoor and water reminders for the coming week, for whoever turned
-  /// them on (item 48). Computed from the point already on the device. Suhoor
-  /// rings at the household's time when there is one.
+  /// Prayer, iftar, suhoor and water reminders for the coming week, for whoever
+  /// turned them on (item 48). Computed from the point already on the device.
+  /// Suhoor rings at the household's time when there is one.
   Future<void> syncPrayer() async {
     final store = _ref.read(prayerStoreProvider);
     final settings = store.settings();
     for (var i = 0; i < 7; i++) {
       await _plugin.cancel(id: _stableId('prayer|iftar|$i'));
       await _plugin.cancel(id: _stableId('prayer|suhoor|$i'));
+      for (final slot in kPrayerAlertSlots) {
+        await _plugin.cancel(id: _stableId(PrayerRing.keyOf(slot, i)));
+      }
     }
     // From -1: tonight's water can belong to yesterday's fast.
     for (var i = -1; i < 7; i++) {
@@ -516,7 +520,10 @@ class LocalReminders {
       }
     }
     await _syncAlertHold(settings, store.savedPoint().at);
-    if (!settings.iftarAlert && !settings.suhoorAlert && !settings.waterAlert) {
+    if (!settings.iftarAlert &&
+        !settings.suhoorAlert &&
+        !settings.waterAlert &&
+        settings.prayerAlerts.isEmpty) {
       return;
     }
     final suhoors = _ref.read(suhoorRepositoryProvider);
@@ -541,10 +548,28 @@ class LocalReminders {
       country: country,
       settings: settings,
     );
+    final names = <PrayerSlot, String>{
+      PrayerSlot.fajr: l.prayerFajr,
+      PrayerSlot.dhuhr: l.prayerDhuhr,
+      PrayerSlot.asr: l.prayerAsr,
+      PrayerSlot.maghrib: l.prayerMaghrib,
+      PrayerSlot.isha: l.prayerIsha,
+    };
+    final salah = <String, PrayerRing>{
+      for (final r in prayerRings(
+        settings: settings,
+        now: now,
+        timesOf: dayTimes,
+      ))
+        r.key: r,
+    };
     for (var i = settings.waterAlert ? -1 : 0; i < 7; i++) {
       final times = dayTimes(i);
       final day = DateTime(now.year, now.month, now.day + i);
       final rings = <(String, String, String, DateTime)>[
+        for (final slot in kPrayerAlertSlots)
+          if (salah[PrayerRing.keyOf(slot, i)] case final r?)
+            (r.key, l.prayerSalahTitle(names[slot]!), l.prayerSalahBody, r.at),
         if (settings.waterAlert && settings.fastingOn(day))
           for (final (k, at) in waterTimes(
             times[PrayerSlot.maghrib]!,
