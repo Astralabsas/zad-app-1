@@ -4953,5 +4953,9 @@
   "periodFamilyEmpty": "No family member shares their spending with you yet.",
   "periodFamilyMe": "Me",
   "periodFamilyNote": "Last 30 days. Only members who share their spending with you.",
-  "periodFamilyTotal": "Total: {amount}"
+  "periodFamilyTotal": "Total: {amount}",
+  "scanQrFound": "This invoice has a QR: {seller}, total {total}.",
+  "scanQrTotalOnly": "Record the total only",
+  "scanQrReadItems": "Read the items",
+  "scanQrTotalRead": "Total read from the QR. Check it and confirm"
 }

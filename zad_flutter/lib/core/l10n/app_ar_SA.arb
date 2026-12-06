@@ -1886,5 +1886,9 @@
   "periodFamilyEmpty": "ما أحد من العايلة شارك مصروفه معك للحين.",
   "periodFamilyMe": "أنا",
   "periodFamilyNote": "آخر ٣٠ يوم. اللي شارك مصروفه معك بس.",
-  "periodFamilyTotal": "المجموع: {amount}"
+  "periodFamilyTotal": "المجموع: {amount}",
+  "scanQrFound": "الفاتورة فيها QR: {seller}، الإجمالي {total}.",
+  "scanQrTotalOnly": "سجّل الإجمالي فقط",
+  "scanQrReadItems": "اقرأ الأصناف",
+  "scanQrTotalRead": "انقرأ الإجمالي من الـQR، راجعه وأكّد"
 }

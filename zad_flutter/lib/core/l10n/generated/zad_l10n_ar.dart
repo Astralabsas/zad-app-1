@@ -12603,6 +12603,20 @@ class ZadL10nAr extends ZadL10n {
   String periodFamilyTotal(String amount) {
     return 'المجموع: $amount';
   }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي بس';
+
+  @override
+  String get scanQrReadItems => 'اقرا الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'الإجمالي اتقرا من الـQR، راجعه وأكّد';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18889,4 +18903,18 @@ class ZadL10nArSa extends ZadL10nAr {
   String periodFamilyTotal(String amount) {
     return 'المجموع: $amount';
   }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي فقط';
+
+  @override
+  String get scanQrReadItems => 'اقرأ الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'انقرأ الإجمالي من الـQR، راجعه وأكّد';
 }

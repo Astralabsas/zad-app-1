@@ -3538,5 +3538,9 @@
   "periodFamilyEmpty": "Henüz hiçbir aile üyesi harcamasını seninle paylaşmıyor.",
   "periodFamilyMe": "Ben",
   "periodFamilyNote": "Son 30 gün. Yalnızca harcamasını paylaşanlar.",
-  "periodFamilyTotal": "Toplam: {amount}"
+  "periodFamilyTotal": "Toplam: {amount}",
+  "scanQrFound": "Bu faturada QR var: {seller}, toplam {total}.",
+  "scanQrTotalOnly": "Yalnızca toplamı kaydet",
+  "scanQrReadItems": "Kalemleri oku",
+  "scanQrTotalRead": "Toplam QR'dan okundu. Kontrol edip onayla"
 }

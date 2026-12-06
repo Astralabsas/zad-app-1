@@ -12744,4 +12744,18 @@ class ZadL10nTr extends ZadL10n {
   String periodFamilyTotal(String amount) {
     return 'Toplam: $amount';
   }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'Bu faturada QR var: $seller, toplam $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'Yalnızca toplamı kaydet';
+
+  @override
+  String get scanQrReadItems => 'Kalemleri oku';
+
+  @override
+  String get scanQrTotalRead => 'Toplam QR\'dan okundu. Kontrol edip onayla';
 }

@@ -12797,4 +12797,18 @@ class ZadL10nEn extends ZadL10n {
   String periodFamilyTotal(String amount) {
     return 'Total: $amount';
   }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'This invoice has a QR: $seller, total $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'Record the total only';
+
+  @override
+  String get scanQrReadItems => 'Read the items';
+
+  @override
+  String get scanQrTotalRead => 'Total read from the QR. Check it and confirm';
 }

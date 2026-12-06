@@ -10165,5 +10165,19 @@
   "periodFamilyNote": "آخر ٣٠ يوم. اللي شارك مصروفه معاك بس.",
   "@periodFamilyNote": {"description": "Period report topic."},
   "periodFamilyTotal": "المجموع: {amount}",
-  "@periodFamilyTotal": {"description": "Period report topic.", "placeholders": {"amount": {"type": "String"}}}
+  "@periodFamilyTotal": {"description": "Period report topic.", "placeholders": {"amount": {"type": "String"}}},
+  "scanQrFound": "الفاتورة فيها QR: {seller}، الإجمالي {total}.",
+  "@scanQrFound": {
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "scanQrTotalOnly": "سجّل الإجمالي بس",
+  "scanQrReadItems": "اقرا الأصناف",
+  "scanQrTotalRead": "الإجمالي اتقرا من الـQR، راجعه وأكّد"
 }
