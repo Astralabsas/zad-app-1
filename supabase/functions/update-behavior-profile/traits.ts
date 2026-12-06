@@ -7,6 +7,8 @@
 //   commitment    : دفعة شهرية متكررة لنفس الجهة بنفس المبلغ تقريباً.
 //   transport     : بنزين / عربية أجرة / مواصلات عامة. بيوصف اللي اتدفع بس: مابيفترضش إن عنده عربية.
 //   spend_pattern : E33 7.11 بصمة الصرف: محل البقالة المعتاد، ومبالغ صغيرة بتتكرر، ويوم الصرف بيعلى فيه.
+//   context_rhythm: E33 7.8 الصرف في الويك إند قصاد باقي الأسبوع، وفي الأيام الممطرة قصاد الجافة، من ختم السياق على
+//                   zad_events.context. الطقس مابيتخمنش: يوم من غير طقس مسجّل مش من الجنبين.
 // الكلمات تحت بيانات مطابقة مع المعاملات: ممنوع تترجم. مفيش أي استنتاج صحي: الصحة برّه الالتزامات خالص.
 
 import { PURCHASE_SOURCES, restockKey } from "../_shared/restockCycle.ts";
@@ -15,7 +17,7 @@ import type { StapleTrait } from "./staples.ts";
 
 const DAY_MS = 86_400_000;
 
-export type BehaviourKind = "consumption" | "weekly_rhythm" | "season_rhythm" | "commitment" | "transport" | "spend_pattern";
+export type BehaviourKind = "consumption" | "weekly_rhythm" | "season_rhythm" | "commitment" | "transport" | "spend_pattern" | "context_rhythm";
 
 export const CONSUMPTION_WINDOW_DAYS = 120;
 export const WEEKLY_WINDOW_DAYS = 90;
@@ -33,6 +35,7 @@ export interface TraitRow {
 }
 
 export interface TwinTxn {
+  id?: string | null;
   created_at: string | null;
   amount: number | string | null;
   category: string | null;
@@ -403,6 +406,92 @@ export function spendPatternTraits(txns: readonly TwinTxn[], tz: string, now = D
   return out;
 }
 
+// ── إيقاع الصرف بالسياق (E33 7.8) ──────────────────────────────────────────────────────────────────
+
+export const CONTEXT_WINDOW_DAYS = 90;
+export const CONTEXT_MIN_DAYS = 8;
+export const CONTEXT_MIN_GAP = 0.3;
+/** مطر الطقس المسجّل: نفس حد «جو ينفع للخروج» (familyTime.outdoorDay). */
+export const RAINY_MM = 1;
+
+/** ختم zad_events.context لحدث: اللي محتاجينه بس. */
+export interface EventContext {
+  weekend?: boolean | null;
+  travelling?: boolean | null;
+  weather?: { rain_mm?: number | null } | null;
+}
+
+/**
+ * متوسط الصرف اليومي (على أيام فيها صرف) في جنبين من نفس السياق. اليوم بيتحسب بس لو كل مصروفه الفعلي ليه ختم سياق
+ * (من غير ما نخمّن)، ومش في سفر. الصحة والتحويلات والمبالغ الكبيرة برّه (نفس قواعد بصمة الصرف). حساب القاصر
+ * بيتفضّى في zad_twin_write_traits. فرق أقل من ٣٠٪ أو أيام أقل من ٨ في جنب = مفيش سمة.
+ */
+export function contextRhythmTraits(
+  txns: readonly TwinTxn[],
+  contexts: ReadonlyMap<string, EventContext>,
+  tz: string,
+  now = Date.now(),
+): TraitRow[] {
+  const all = spends(txns, tz, CONTEXT_WINDOW_DAYS, now)
+    .filter((s) => !HEALTH.test(`${s.t.category ?? ""} ${s.t.merchant_name ?? ""} ${s.t.title ?? ""}`));
+  if (all.length < CONTEXT_MIN_DAYS * 2) return [];
+  const usual = median(all.map((s) => s.amount));
+  const days = new Map<string, { sum: number; complete: boolean; ctx: EventContext | null }>();
+  for (const s of all) {
+    if (s.amount > usual * 20) continue;
+    const day = days.get(s.date) ?? { sum: 0, complete: true, ctx: null };
+    const ctx = s.t.id ? contexts.get(String(s.t.id)) : undefined;
+    if (!ctx) day.complete = false;
+    else day.ctx ??= ctx;
+    day.sum += s.amount;
+    days.set(s.date, day);
+  }
+  const usable = [...days].filter(([, d]) => d.complete && d.ctx && d.ctx.travelling !== true);
+  const out: TraitRow[] = [];
+  const pair = (key: string, a: string, b: string, sideOf: (c: EventContext) => string | null) => {
+    const sides: Record<string, { sum: number; dates: string[] }> = { [a]: { sum: 0, dates: [] }, [b]: { sum: 0, dates: [] } };
+    for (const [date, d] of usable) {
+      const side = sideOf(d.ctx!);
+      if (side === null) continue;
+      sides[side].sum += d.sum;
+      sides[side].dates.push(date);
+    }
+    const [na, nb] = [sides[a].dates.length, sides[b].dates.length];
+    if (na < CONTEXT_MIN_DAYS || nb < CONTEXT_MIN_DAYS) return;
+    const [avgA, avgB] = [sides[a].sum / na, sides[b].sum / nb];
+    const [hi, lo] = avgA >= avgB ? [a, b] : [b, a];
+    const [avgHi, avgLo] = hi === a ? [avgA, avgB] : [avgB, avgA];
+    const gap = (avgHi - avgLo) / avgLo;
+    if (!(avgLo > 0) || gap < CONTEXT_MIN_GAP) return;
+    const dates = [...sides[a].dates, ...sides[b].dates].sort();
+    out.push({
+      trait: "context_rhythm",
+      key,
+      value: {
+        pair: key,
+        higher: hi,
+        lower: lo,
+        gap_pct: Math.round(gap * 100),
+        avg_higher: round2(avgHi),
+        avg_lower: round2(avgLo),
+        days_higher: sides[hi].dates.length,
+        days_lower: sides[lo].dates.length,
+        last_seen: dates[dates.length - 1],
+        cycle_days: 30,
+      },
+      evidence_count: na + nb,
+      window_days: CONTEXT_WINDOW_DAYS,
+      confidence: round2(Math.min(1, Math.min(na, nb) / 16) * Math.min(1, gap / 0.6)),
+    });
+  };
+  pair("weekend", "weekend", "weekday", (c) => (typeof c.weekend === "boolean" ? (c.weekend ? "weekend" : "weekday") : null));
+  pair("rain", "rainy", "dry", (c) => {
+    const mm = c.weather?.rain_mm;
+    return typeof mm === "number" && Number.isFinite(mm) ? (mm >= RAINY_MM ? "rainy" : "dry") : null;
+  });
+  return out;
+}
+
 // ── التجميع ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export interface TraitSources {
@@ -412,6 +501,8 @@ export interface TraitSources {
   readings: readonly Reading[] | null;
   pantry: ReadonlyArray<{ item_name: string | null; unit?: string | null }> | null;
   staples: readonly StapleTrait[] | null;
+  /** معاملة → ختم سياق حدثها. undefined/null = القراية فشلت أو مش مطلوبة (النوع مابيتلمسش). */
+  contexts?: ReadonlyMap<string, EventContext> | null;
 }
 
 /**
@@ -431,6 +522,7 @@ export function behaviourTraits(s: TraitSources, tz: string, now = Date.now()): 
     add("commitment", commitmentTraits(s.txns, tz, now));
     add("transport", transportTraits(s.txns, tz, now));
     add("spend_pattern", spendPatternTraits(s.txns, tz, now));
+    if (s.contexts) add("context_rhythm", contextRhythmTraits(s.txns, s.contexts, tz, now));
   }
   return { kinds, rows };
 }

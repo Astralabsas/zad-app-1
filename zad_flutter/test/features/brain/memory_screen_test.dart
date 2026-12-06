@@ -624,6 +624,38 @@ void main() {
     expect(find.text('غلط'), findsNWidgets(6));
   });
 
+  testWidgets('a context rhythm says what and why, and takes "wrong"', (
+    tester,
+  ) async {
+    staples.traits = <TwinTrait>[
+      _trait('context_rhythm', <String, dynamic>{
+        'pair': 'weekend',
+        'higher': 'weekend',
+        'gap_pct': 45,
+      }),
+      _trait('context_rhythm', <String, dynamic>{
+        'pair': 'rain',
+        'higher': 'dry',
+        'gap_pct': 35,
+      }),
+    ];
+    tester.view
+      ..physicalSize = const Size(1080, 6000)
+      ..devicePixelRatio = 2;
+    await pumpTraits(tester);
+    expect(
+      find.text('بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي 45٪'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي 35٪'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('ليه: 4 اتقارنت'), findsNothing);
+    expect(find.textContaining('ليه: اتقارنت 4 يوم صرف'), findsNWidgets(2));
+    expect(find.text('غلط'), findsNWidgets(2));
+  });
+
   testWidgets('a trait takes "wrong" like a staple, and can be brought back', (
     tester,
   ) async {

@@ -12875,4 +12875,29 @@ class ZadL10nEn extends ZadL10n {
   @override
   String get profileEditNameFailed =>
       'Could not save the name right now. Try again.';
+
+  @override
+  String twinContextWeekend(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'weekend':
+          'You spend about $percent% more at the weekend than on other days',
+      'other':
+          'You spend about $percent% less at the weekend than on other days',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinContextRain(String higher, int percent) {
+    String _temp0 = intl.Intl.selectLogic(higher, {
+      'rainy': 'You spend about $percent% more on rainy days than on dry ones',
+      'other': 'You spend about $percent% less on rainy days than on dry ones',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String twinEvidenceContext(int count) {
+    return '$count days of spending were compared';
+  }
 }

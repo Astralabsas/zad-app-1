@@ -3,6 +3,8 @@ import {
   behaviourTraits,
   commitmentTraits,
   consumptionTraits,
+  contextRhythmTraits,
+  type EventContext,
   type Reading,
   seasonTraits,
   spendPatternTraits,
@@ -170,4 +172,77 @@ Deno.test("spend patterns: usual store, small repeats, heavy weekday; health and
   assertEquals(rows.find((r) => r.value.type === "small")?.value.name, "قهوة الناصية");
   assertEquals(rows.every((r) => r.evidence_count >= 4 && r.window_days === 90), true);
   assertEquals(spendPatternTraits(txns.slice(0, 5), TZ, NOW), []);
+});
+
+// ── E33 7.8: إيقاع الصرف بالسياق ──
+// يوم ظ = معاملة واحدة، id بتاعها `t<ظ>`. الزوجي ويك إند والفردي عادي.
+const ctxDays = (n: number, amount: (d: number) => number, ctx: (d: number) => EventContext, more: Partial<TwinTxn> = {}) => {
+  const txns: TwinTxn[] = [];
+  const contexts = new Map<string, EventContext>();
+  for (let d = 1; d <= n; d++) {
+    txns.push(tx(d, amount(d), "محل", "أخرى", { id: `t${d}`, ...more }));
+    contexts.set(`t${d}`, ctx(d));
+  }
+  return { txns, contexts };
+};
+const weekendCtx = (d: number): EventContext => ({ weekend: d % 2 === 0 });
+
+Deno.test("context rhythm: weekend against weekday, with evidence, a gap and the decay fields", () => {
+  const { txns, contexts } = ctxDays(60, (d) => (d % 2 === 0 ? 200 : 100), weekendCtx);
+  const [t, ...rest] = contextRhythmTraits(txns, contexts, TZ, NOW);
+  assertEquals(rest, [], "no weather, so no rain trait");
+  assertEquals([t.trait, t.key, t.evidence_count, t.window_days], ["context_rhythm", "weekend", 60, 90]);
+  assertEquals(t.value, {
+    pair: "weekend", higher: "weekend", lower: "weekday", gap_pct: 100, avg_higher: 200, avg_lower: 100,
+    days_higher: 30, days_lower: 30, last_seen: "2026-12-02", cycle_days: 30,
+  });
+  assertEquals(t.confidence, 1);
+});
+
+Deno.test("context rhythm: rain only where the weather was recorded, never guessed", () => {
+  const rainy = (d: number): EventContext => ({ weekend: false, weather: d % 3 === 0 ? { rain_mm: 4 } : d % 3 === 1 ? { rain_mm: 0 } : null });
+  const { txns, contexts } = ctxDays(60, (d) => (d % 3 === 0 ? 150 : 100), rainy);
+  const out = contextRhythmTraits(txns, contexts, TZ, NOW);
+  assertEquals(out.map((r) => r.key), ["rain"]);
+  assertEquals([out[0].value.higher, out[0].value.gap_pct, out[0].value.days_higher, out[0].value.days_lower], ["rainy", 50, 20, 20]);
+});
+
+Deno.test("context rhythm: too few days, too small a gap, or a missing stamp gives nothing", () => {
+  const spend = (d: number) => (d % 2 === 0 ? 200 : 100);
+  // ٧ أيام في جنب.
+  const few = ctxDays(60, spend, (d) => ({ weekend: d % 2 === 0 && d <= 14 }));
+  assertEquals(few.txns.length, 60);
+  assertEquals(contextRhythmTraits(few.txns, few.contexts, TZ, NOW), []);
+  // فرق ٢٠٪.
+  const small = ctxDays(60, (d) => (d % 2 === 0 ? 120 : 100), weekendCtx);
+  assertEquals(contextRhythmTraits(small.txns, small.contexts, TZ, NOW), []);
+  // من غير ختم سياق لمعاملة: اليوم بتاعها بيتشال (مش بيتخمّن)، فمفيش ٨ أيام.
+  const { txns, contexts } = ctxDays(60, spend, weekendCtx);
+  for (const id of [...contexts.keys()].filter((k) => Number(k.slice(1)) % 2 === 0)) contexts.delete(id);
+  assertEquals(contextRhythmTraits(txns, contexts, TZ, NOW), []);
+  assertEquals(contextRhythmTraits(txns, new Map(), TZ, NOW), []);
+});
+
+Deno.test("context rhythm: health, transfers, travel days and one-off big payments stay out", () => {
+  const base = ctxDays(60, (d) => (d % 2 === 0 ? 200 : 100), weekendCtx);
+  const noisy: TwinTxn[] = [
+    ...base.txns,
+    // صحة وتحويل ومبلغ ضخم في ويك إند: لو دخلوا الفرق يتشوّه.
+    tx(2, 5000, "صيدلية العزبي", "الصحة", { id: "h1" }),
+    tx(4, 5000, "أحمد", "تحويلات", { id: "x1", txn_kind: "transfer" }),
+    tx(6, 90000, "إيجار", "أخرى", { id: "r1" }),
+  ];
+  for (const id of ["h1", "x1", "r1"]) base.contexts.set(id, { weekend: true });
+  const [t] = contextRhythmTraits(noisy, base.contexts, TZ, NOW);
+  assertEquals([t.value.avg_higher, t.value.gap_pct], [200, 100]);
+  // السفر: يوم السفر مش بيتحسب.
+  const away = ctxDays(60, (d) => (d % 2 === 0 ? 200 : 100), (d) => ({ weekend: d % 2 === 0, travelling: d % 2 === 0 }));
+  assertEquals(contextRhythmTraits(away.txns, away.contexts, TZ, NOW), []);
+});
+
+Deno.test("context rhythm: the kind is touched only when its source was read", () => {
+  const all = { txns: [], purchases: [], readings: [], pantry: [], staples: [] };
+  assertEquals(behaviourTraits(all, TZ, NOW).kinds.includes("context_rhythm"), false);
+  assertEquals(behaviourTraits({ ...all, contexts: null }, TZ, NOW).kinds.includes("context_rhythm"), false);
+  assertEquals(behaviourTraits({ ...all, contexts: new Map() }, TZ, NOW).kinds.at(-1), "context_rhythm");
 });

@@ -10261,5 +10261,11 @@
   },
   "scanMismatchRetake": "صوّر تاني",
   "profileEditName": "غيّر الاسم",
-  "profileEditNameFailed": "ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني."
+  "profileEditNameFailed": "ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني.",
+  "twinContextWeekend": "{higher, select, weekend{بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي {percent}٪} other{بتصرف في الويك إند أقل من باقي الأسبوع بحوالي {percent}٪}}",
+  "@twinContextWeekend": {"description": "Spending rhythm: weekend against other days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
+  "twinContextRain": "{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}٪} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}٪}}",
+  "@twinContextRain": {"description": "Spending rhythm: rainy against dry days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
+  "twinEvidenceContext": "اتقارنت {count} يوم صرف",
+  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}}
 }

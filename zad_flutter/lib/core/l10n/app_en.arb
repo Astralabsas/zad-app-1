@@ -5015,5 +5015,11 @@
   "scanMismatchSum": "Items {sum}",
   "scanMismatchRetake": "Take it again",
   "profileEditName": "Change the name",
-  "profileEditNameFailed": "Could not save the name right now. Try again."
+  "profileEditNameFailed": "Could not save the name right now. Try again.",
+  "twinContextWeekend": "{higher, select, weekend{You spend about {percent}% more at the weekend than on other days} other{You spend about {percent}% less at the weekend than on other days}}",
+  "@twinContextWeekend": {"description": "Spending rhythm: weekend against other days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
+  "twinContextRain": "{higher, select, rainy{You spend about {percent}% more on rainy days than on dry ones} other{You spend about {percent}% less on rainy days than on dry ones}}",
+  "@twinContextRain": {"description": "Spending rhythm: rainy against dry days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
+  "twinEvidenceContext": "{count} days of spending were compared",
+  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}}
 }
