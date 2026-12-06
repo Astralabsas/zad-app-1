@@ -31,3 +31,22 @@ insert into public.zad_events (user_id, occurred_at) values ('00000000-0000-0000
 do $$ begin
   assert (select count(*) = 5 from public.zad_events), 'the event is recorded when the stamp fails';
 end $$;
+
+-- E33 7.8 owner rule: the stamp is the actor's own context only. Who is home is never stamped on anyone's event,
+-- whatever other people's presence says, and the stamp function never reads presence or family tables.
+create table public.zad_home_presence (user_id uuid primary key, share boolean, state text, updated_at timestamptz default now());
+insert into public.zad_home_presence (user_id, share, state) values
+  ('00000000-0000-0000-0000-000000000002', true, 'home');
+insert into public.zad_events (user_id, occurred_at) values ('00000000-0000-0000-0000-000000000001', '2027-01-08 12:00:00+00');
+do $$
+declare c jsonb;
+begin
+  select context into c from public.zad_events
+   where user_id = '00000000-0000-0000-0000-000000000001' order by id desc limit 1;
+  assert (select bool_and(k in ('dow', 'hour', 'weekend', 'travelling', 'weather')) from jsonb_object_keys(c) k),
+    'only the actor''s own context keys: ' || c::text;
+  assert not (c::text ilike '%home%' or c::text ilike '%presence%' or c::text ilike '%who%'),
+    'no presence in the stamp: ' || c::text;
+  assert pg_get_functiondef('public.zad_events_stamp_context()'::regprocedure) !~* 'presence|family_members',
+    'the stamp function must not read presence or other members';
+end $$;
