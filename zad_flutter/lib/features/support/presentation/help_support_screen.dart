@@ -31,6 +31,8 @@ import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the support screen.
 Future<void> showHelpSupportScreen(BuildContext context) =>
@@ -61,7 +63,9 @@ class HelpSupportScreen extends ConsumerStatefulWidget {
 class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   final List<_Message> _messages = <_Message>[_welcome];
   final TextEditingController _input = TextEditingController();
-  final ScrollController _scroll = ScrollController();
+  // The scaffold owns the scroll; its position is picked up from the metrics
+  // notification so a new message can be scrolled to.
+  ScrollPosition? _position;
   bool _typing = false;
   // Index of the message the model answered last; the ad sits under it
   // (owner, 11/11: one ad per AI request). -1 = none, so none on failure.
@@ -190,19 +194,31 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   void dispose() {
     unawaited(_lines?.cancel());
     _input.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
   void _toBottom() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (_scroll.hasClients) {
-      _scroll.animateTo(
-        _scroll.position.maxScrollExtent,
-        duration: ZadDuration.quick,
-        curve: ZadCurves.standard,
-      );
-    }
+    if (mounted) unawaited(_scrollToEnd());
   });
+
+  Future<void> _scrollToEnd() async {
+    final position = _position;
+    if (position == null || !position.hasContentDimensions) return;
+    await position.animateTo(
+      position.maxScrollExtent,
+      duration: ZadDuration.quick,
+      curve: ZadCurves.standard,
+    );
+    // The list builds lazily, so its end moves while it scrolls (and its
+    // estimate can overshoot): land exactly on the end, so the newest message
+    // is fully in view.
+    for (var i = 0; i < 4; i++) {
+      if (!mounted || !position.hasContentDimensions) return;
+      if (position.pixels == position.maxScrollExtent) return;
+      position.jumpTo(position.maxScrollExtent);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+  }
 
   Future<void> _send() async {
     final text = _input.text.trim();
@@ -427,115 +443,91 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     );
   }
 
+  SupportPhase get _phase => _ticketSent
+      ? SupportPhase.ticketSent
+      : _messages.length > 1
+      ? SupportPhase.chatting
+      : SupportPhase.waiting;
+
+  bool _onMetrics(ScrollMetricsNotification n) {
+    if (n.metrics.axis == Axis.vertical && n.depth == 0) {
+      _position = Scrollable.maybeOf(n.context)?.position;
+    }
+    return false;
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: ZadColors.canvasMid,
-    appBar: AppBar(
-      backgroundColor: ZadColors.surface,
-      titleSpacing: 0,
-      // AppBar gives its title softWrap:false and an ellipsis, and the
-      // ellipsis alone keeps a Text on one line: both texts name their own
-      // lines, and the toolbar is tall enough for two of each.
-      // AppBar scales its title up to 1.34 with the user's text size.
-      toolbarHeight: MediaQuery.textScalerOf(context)
-          .clamp(maxScaleFactor: 1.34)
-          .scale(88),
-      title: Row(
-        children: <Widget>[
-          const _AgentBadge(size: 40, filled: false),
-          const SizedBox(width: ZadSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'مساعدة استخدام التطبيق',
-                  softWrap: true,
-                  maxLines: 2,
-                  style: ZadType.titleMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: ZadColors.ink,
-                  ),
-                ),
-                Text(
-                  'أسئلة عامة — مش وصل لحسابك الشخصي',
-                  softWrap: true,
-                  maxLines: 2,
-                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-                ),
-              ],
-            ),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final phase = _phase;
+    final extra = _typing || _showAd || _refused != null ? 1 : 0;
+    return Scaffold(
+      backgroundColor: ZadColors.canvasMid,
+      body: NotificationListener<ScrollMetricsNotification>(
+        onNotification: _onMetrics,
+        child: ZadWorldScaffold(
+          world: ZadWorld.chat,
+          title: 'مساعدة استخدام التطبيق',
+          eyebrow: 'أسئلة عامة — مش وصل لحسابك الشخصي',
+          stateLine: phase.line(l),
+          scene: (loop) => SupportWorldScene(loop, phase: phase),
+          zado: ZadWorldZado(state: phase.pose),
+          showLinks: false,
+          headerAction: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              IconButton(
+                tooltip: 'كلّم فريق الدعم',
+                icon: Icon(Icons.mail_outline, color: ZadColors.inkMuted),
+                onPressed: () => unawaited(_contactSupport()),
+              ),
+              IconButton(
+                tooltip: 'سجل الأعطال',
+                icon: Icon(Icons.bug_report, color: ZadColors.inkMuted),
+                onPressed: () => unawaited(_crashLog()),
+              ),
+            ],
           ),
-        ],
-      ),
-      actions: <Widget>[
-        IconButton(
-          tooltip: 'كلّم فريق الدعم',
-          icon: Icon(Icons.mail_outline, color: ZadColors.inkMuted),
-          onPressed: () => unawaited(_contactSupport()),
-        ),
-        IconButton(
-          tooltip: 'سجل الأعطال',
-          icon: Icon(Icons.bug_report, color: ZadColors.inkMuted),
-          onPressed: () => unawaited(_crashLog()),
-        ),
-      ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(1),
-        child: Divider(height: 1, color: ZadColors.outlineVariant),
-      ),
-    ),
-    body: Column(
-      children: <Widget>[
-        SupportScene(
-          phase: _ticketSent
-              ? SupportPhase.ticketSent
-              : _messages.length > 1
-              ? SupportPhase.chatting
-              : SupportPhase.waiting,
-        ),
-        // A person, not only the helper: in plain sight, not behind a menu.
-        _PersonBar(
-          live: _liveTicket != null,
-          onForm: () => unawaited(_contactSupport()),
-          onStart: () => unawaited(_startLive()),
-          onEnd: () => unawaited(_endLive()),
-        ),
-        Expanded(
-          child: ListView.separated(
-            controller: _scroll,
-            padding: const EdgeInsets.symmetric(
-              horizontal: ZadSpacing.lg,
-              vertical: ZadSpacing.lg,
+          slivers: <Widget>[
+            // A person, not only the helper: in plain sight, not behind a
+            // menu.
+            SliverToBoxAdapter(
+              child: _PersonBar(
+                live: _liveTicket != null,
+                onForm: () => unawaited(_contactSupport()),
+                onStart: () => unawaited(_startLive()),
+                onEnd: () => unawaited(_endLive()),
+              ),
             ),
-            itemCount:
-                _messages.length +
-                (_typing || _showAd || _refused != null ? 1 : 0),
-            separatorBuilder: (_, _) => const SizedBox(height: ZadSpacing.md),
-            itemBuilder: (context, i) => i == _messages.length
-                ? (_typing
-                      ? const _Typing()
-                      : _refused != null
-                      ? AdOrPremiumActions(
-                          kind: AdKind.chat,
-                          onEarned: () => unawaited(
-                            Future<void>.delayed(
-                              adRetryDelays.first,
-                              _askAgain,
-                            ),
-                          ),
-                        )
-                      : ZadInlineAd(key: ValueKey<int>(_answers)))
-                : _Bubble(_messages[i])
-                      .animate()
-                      .fadeIn(duration: ZadDuration.quick)
-                      .moveY(begin: 8, curve: ZadCurves.standard),
-          ),
-        ),
-        ColoredBox(
-          color: ZadColors.surface,
-          child: SafeArea(
-            top: false,
+            SliverPadding(
+              padding: const EdgeInsets.all(ZadSpacing.lg),
+              sliver: SliverList.separated(
+                itemCount: _messages.length + extra,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: ZadSpacing.md),
+                itemBuilder: (context, i) => i == _messages.length
+                    ? (_typing
+                          ? const _Typing()
+                          : _refused != null
+                          ? AdOrPremiumActions(
+                              kind: AdKind.chat,
+                              onEarned: () => unawaited(
+                                Future<void>.delayed(
+                                  adRetryDelays.first,
+                                  _askAgain,
+                                ),
+                              ),
+                            )
+                          : ZadInlineAd(key: ValueKey<int>(_answers)))
+                    : _Bubble(_messages[i])
+                          .animate()
+                          .fadeIn(duration: ZadDuration.quick)
+                          .moveY(begin: 8, curve: ZadCurves.standard),
+              ),
+            ),
+          ],
+          bottomBar: ColoredBox(
+            color: ZadColors.surface,
             child: Padding(
               padding: const EdgeInsets.all(ZadSpacing.lg),
               child: Row(
@@ -586,9 +578,9 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
             ),
           ),
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// The way to a person: a written request, a live conversation, or — while

@@ -1,5 +1,5 @@
-/// The support scene (E7): Zado at the top of the help chat, saying in one
-/// line where the conversation is. Drawn inside [ZadScene].
+/// The support world's scene (E7): painted chat bubbles beside Zado, and the
+/// one line that says where the conversation is.
 ///
 /// Three states: [SupportPhase.waiting] before any message,
 /// [SupportPhase.chatting] once the chat has started, [SupportPhase.ticketSent]
@@ -9,13 +9,10 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:zad/core/design/components/zad_scene.dart';
-import 'package:zad/core/design/tokens/zad_colors.dart';
-import 'package:zad/core/design/tokens/zad_spacing.dart';
-import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
-import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/worlds/world_scene.dart';
 
 /// Where the support scene is.
 enum SupportPhase {
@@ -26,57 +23,98 @@ enum SupportPhase {
   chatting,
 
   /// A ticket was sent to the support team.
-  ticketSent,
+  ticketSent;
+
+  /// The state line under the title.
+  String line(ZadL10n l) => switch (this) {
+    SupportPhase.waiting => l.supportSceneWaiting,
+    SupportPhase.chatting => l.supportSceneChatting,
+    SupportPhase.ticketSent => l.supportSceneTicketSent,
+  };
+
+  /// Zado's pose.
+  CompanionState get pose => switch (this) {
+    SupportPhase.waiting => CompanionState.idle,
+    SupportPhase.chatting => CompanionState.focused,
+    SupportPhase.ticketSent => CompanionState.happy,
+  };
 }
 
-/// Zado and one line about the support chat.
-class SupportScene extends StatelessWidget {
-  /// Creates the scene.
-  const new({required this.phase, super.key});
+/// Paints chat bubbles that bob a little; a third once chatting, and a glow
+/// once a ticket was sent.
+class SupportWorldScene extends CustomPainter {
+  /// Creates the painter.
+  new(this.loop, {required this.phase}) : super(repaint: loop);
+
+  /// The scaffold's loop.
+  final Animation<double> loop;
 
   /// The state to draw.
   final SupportPhase phase;
 
   @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final line = switch (phase) {
-      SupportPhase.waiting => l.supportSceneWaiting,
-      SupportPhase.chatting => l.supportSceneChatting,
-      SupportPhase.ticketSent => l.supportSceneTicketSent,
-    };
-    final mood = switch (phase) {
-      SupportPhase.waiting => CompanionState.idle,
-      SupportPhase.chatting => CompanionState.focused,
-      SupportPhase.ticketSent => CompanionState.happy,
-    };
-    return ZadScene(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ZadSpacing.lg,
-          vertical: ZadSpacing.sm,
-        ),
-        child: Row(
-          key: ValueKey<String>('support-scene-${phase.name}'),
-          children: <Widget>[
-            CompanionOrb(
-              state: mood,
-              size: 64,
-              animated: !MediaQuery.disableAnimationsOf(context),
-            ),
-            const SizedBox(width: ZadSpacing.md),
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                child: Text(
-                  line,
-                  style: ZadType.bodyMedium.copyWith(color: ZadColors.slate),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final t = loop.value;
+    paintWorldGround(canvas, ZadWorldColors.chat);
+    _bubble(
+      canvas,
+      const Rect.fromLTWH(210, 40, 150, 54),
+      Colors.white,
+      worldBob(t, amplitude: 3),
     );
+    _bubble(
+      canvas,
+      const Rect.fromLTWH(250, 108, 150, 54),
+      ZadWorldColors.chat,
+      worldBob(t, amplitude: 3, phase: 0.5),
+    );
+    if (phase != SupportPhase.waiting) {
+      _bubble(
+        canvas,
+        const Rect.fromLTWH(210, 172, 110, 34),
+        Colors.white,
+        worldBob(t, amplitude: 2, phase: 0.25),
+      );
+    }
+    if (phase == SupportPhase.ticketSent) {
+      canvas.drawCircle(
+        const Offset(396, 46),
+        14 + worldTwinkle(t) * 3,
+        Paint()..color = ZadWorldColors.chat.withValues(alpha: 0.35),
+      );
+    }
   }
+
+  void _bubble(Canvas canvas, Rect r, Color color, double dy) {
+    final box = RRect.fromRectAndRadius(
+      r.shift(Offset(0, dy)),
+      const Radius.circular(16),
+    );
+    canvas
+      ..drawRRect(
+        box.shift(const Offset(0, 4)),
+        Paint()..color = ZadWorldColors.chat.withValues(alpha: 0.15),
+      )
+      ..drawRRect(box, Paint()..color = color);
+    final line = Paint()
+      ..color = (color == Colors.white ? ZadWorldColors.chat : Colors.white)
+          .withValues(alpha: 0.45)
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    final y = box.top + box.height / 2;
+    canvas
+      ..drawLine(
+        Offset(box.left + 16, y - 6),
+        Offset(box.right - 16, y - 6),
+        line,
+      )
+      ..drawLine(
+        Offset(box.left + 16, y + 6),
+        Offset(box.right - 44, y + 6),
+        line,
+      );
+  }
+
+  @override
+  bool shouldRepaint(SupportWorldScene old) => old.phase != phase;
 }
