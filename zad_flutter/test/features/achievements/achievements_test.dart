@@ -59,4 +59,28 @@ void main() {
       );
     }
   });
+
+  test('every id the server grants has a catalogue entry', () {
+    // zad_grant_achievement's CASE in 20261116010000_achievements_writer.sql.
+    const serverIds = <String>{
+      'first_receipt',
+      'first_transaction',
+      'streak_7',
+      'tasbih_tree',
+      'saved_1000',
+      'zado_run_300',
+    };
+    final ids = {for (final d in kAchievementCatalog) d.id};
+    expect(ids.containsAll(serverIds), isTrue);
+    final (_, views) = buildAchievements(
+      unlocked: const <UnlockedRow>[
+        (achievementId: 'first_receipt', points: 20),
+      ],
+      contributions: 0,
+      streak: 0,
+    );
+    expect(views.where((v) => v.unlocked).map((v) => v.def.id), [
+      'first_receipt',
+    ]);
+  });
 }

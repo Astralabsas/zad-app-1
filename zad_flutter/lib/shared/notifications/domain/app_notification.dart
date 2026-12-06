@@ -14,6 +14,7 @@ class AppNotification {
     required this.message,
     required this.createdAt,
     this.isRead = false,
+    this.source,
   });
 
   /// Reads a row.
@@ -29,6 +30,7 @@ class AppNotification {
       _ => DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
     },
     isRead: json['is_read'] as bool? ?? false,
+    source: json['source'] as String?,
   );
 
   /// The row id.
@@ -46,6 +48,10 @@ class AppNotification {
   /// Whether the customer has read it.
   final bool isRead;
 
+  /// The world that wrote it (`app_notifications.source`); null on rows
+  /// written before the column, which `notificationSource` guesses instead.
+  final String? source;
+
   /// The same notification, read.
   AppNotification markRead() => AppNotification(
     id: id,
@@ -53,6 +59,7 @@ class AppNotification {
     message: message,
     createdAt: createdAt,
     isRead: true,
+    source: source,
   );
 
   /// Round-trips through the cache.
@@ -62,5 +69,6 @@ class AppNotification {
     'message': message,
     'created_at': createdAt.toIso8601String(),
     'is_read': isRead,
+    'source': source,
   };
 }

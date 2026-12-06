@@ -19,6 +19,10 @@ enum AchievementCondition {
 
   /// Points earned.
   totalScore,
+
+  /// Granted only by the server (`zad_grant_achievement`); progress on the
+  /// phone never unlocks it, only its `user_achievements` row does.
+  serverGranted,
 }
 
 /// One catalogue entry. `lottieAsset` is the badge's animation, drawn by
@@ -96,6 +100,66 @@ const List<AchievementDef> kAchievementCatalog = <AchievementDef>[
     condition: AchievementCondition.totalScore,
     threshold: 500,
   ),
+  (
+    id: 'first_transaction',
+    name: 'أول معاملة',
+    description: 'سجّل أول معاملة ليك',
+    icon: '🌟',
+    lottieAsset: 'assets/lottie/badges/badge_first_transaction.json',
+    points: 10,
+    condition: AchievementCondition.serverGranted,
+    threshold: 0,
+  ),
+  (
+    id: 'first_receipt',
+    name: 'أول فاتورة',
+    description: 'صوّر أول فاتورة',
+    icon: '📊',
+    lottieAsset: 'assets/lottie/badges/badge_first_receipt.json',
+    points: 20,
+    condition: AchievementCondition.serverGranted,
+    threshold: 0,
+  ),
+  (
+    id: 'streak_7',
+    name: 'سلسلة ٧ أيام',
+    description: 'حافظ على سلسلتك ٧ أيام',
+    icon: '🔥',
+    lottieAsset: 'assets/lottie/badges/badge_streak_7.json',
+    points: 100,
+    condition: AchievementCondition.serverGranted,
+    threshold: 0,
+  ),
+  (
+    id: 'tasbih_tree',
+    name: 'شجرة التسبيح',
+    description: 'كمّل أول شجرة تسبيح ٩٩ ضغطة',
+    icon: '🏆',
+    lottieAsset: 'assets/lottie/badges/badge_tasbih_tree.json',
+    points: 30,
+    condition: AchievementCondition.serverGranted,
+    threshold: 0,
+  ),
+  (
+    id: 'saved_1000',
+    name: 'ألف متوفرة',
+    description: 'وفّر ١٠٠٠ في هدف',
+    icon: '💪',
+    lottieAsset: 'assets/lottie/badges/badge_saved_1000.json',
+    points: 100,
+    condition: AchievementCondition.serverGranted,
+    threshold: 0,
+  ),
+  (
+    id: 'zado_run_300',
+    name: 'زادو ران',
+    description: 'اجمع ٣٠٠ في زادو ران',
+    icon: '⭐',
+    lottieAsset: 'assets/lottie/badges/badge_zado_run_300.json',
+    points: 50,
+    condition: AchievementCondition.serverGranted,
+    threshold: 0,
+  ),
 ];
 
 /// One real `user_achievements` row.
@@ -142,6 +206,7 @@ int contributionStreak(DateTime? last, DateTime now) {
     AchievementCondition.contributionCount => contributions >= d.threshold,
     AchievementCondition.streak => streak >= d.threshold,
     AchievementCondition.totalScore => total >= d.threshold,
+    AchievementCondition.serverGranted => false,
   };
 
   // Earned points can unlock a points badge, whose points can unlock the
@@ -159,6 +224,7 @@ int contributionStreak(DateTime? last, DateTime now) {
   // Kotlin's minByOrNull: the first entry with the smallest threshold.
   AchievementDef? next;
   for (final d in kAchievementCatalog) {
+    if (d.condition == AchievementCondition.serverGranted) continue;
     if (ids.contains(d.id) || met(d)) continue;
     if (next == null || d.threshold < next.threshold) next = d;
   }
@@ -171,6 +237,7 @@ int contributionStreak(DateTime? last, DateTime now) {
           AchievementCondition.streak =>
             '$streak/${next.threshold} أيام متتالية',
           AchievementCondition.totalScore => '$total/${next.threshold} نقطة',
+          AchievementCondition.serverGranted => '',
         };
 
   return (

@@ -41,7 +41,7 @@ class SupabaseNotificationsRemote implements NotificationsRemote {
   }) async {
     final rows = await _client
         .from(_table)
-        .select('id, title, message, is_read, created_at')
+        .select('id, title, message, is_read, created_at, source')
         .eq('user_id', userId)
         .order('created_at', ascending: false)
         .limit(limit);

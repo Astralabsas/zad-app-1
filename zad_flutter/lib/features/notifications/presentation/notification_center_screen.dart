@@ -218,7 +218,7 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
         NotificationCard(
           title: n.title,
           message: n.message,
-          source: notificationSource(n.title, n.message),
+          source: notificationSource(n.title, n.message, source: n.source),
           isRead: n.isRead,
           onTap: () => unawaited(controller.markRead(n)),
         ),

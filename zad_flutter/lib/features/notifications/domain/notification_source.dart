@@ -1,12 +1,17 @@
 /// Which world a notification came from, so it can wear that world's colour
-/// and drawing. The table stores no source, so it is read from the words the
+/// and drawing. Old rows store no source, so it is read from the words the
 /// alert was written with (the smart alerts and the server's reminders).
 library;
 
 import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The world a notification belongs to; [ZadWorld.notif] when none fits.
-ZadWorld notificationSource(String title, String message) {
+///
+/// [source] is the row's `app_notifications.source` (a [ZadWorld] name); when
+/// it is null or unknown the wording below is read instead.
+ZadWorld notificationSource(String title, String message, {String? source}) {
+  final named = ZadWorld.values.asNameMap()[source];
+  if (named != null) return named;
   final text = '$title $message';
   // l10n: data-begin
   // Matched against the alert's own wording (smart_notifications.dart and the
