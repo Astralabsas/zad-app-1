@@ -12547,6 +12547,94 @@ class ZadL10nAr extends ZadL10n {
   String homeDealsPaidHome(String price, String name) {
     return 'البيت دفع $price في $name';
   }
+
+  @override
+  String get periodTopicSpending => 'المصاريف';
+
+  @override
+  String get periodTopicPantry => 'المخزن';
+
+  @override
+  String get periodTopicPharmacy => 'الصيدلية';
+
+  @override
+  String get periodTopicFamily => 'العيلة';
+
+  @override
+  String get periodPantryNow => 'المخزن زي ما هو دلوقتي.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total صنف، منهم $low خلصوا أو قربوا';
+  }
+
+  @override
+  String get periodPantryShare => 'اللي خلص أو قرب';
+
+  @override
+  String get periodPantryEmpty => 'المخزن فاضي.';
+
+  @override
+  String get periodPharmacyEmpty => 'مفيش أدوية متسجلة.';
+
+  @override
+  String get periodDosesNote => 'الجرعات المسجّلة بس، ومش حكم على الالتزام.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count جرعة مسجّلة';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name خلص.';
+  }
+
+  @override
+  String get periodFamilyEmpty => 'محدش من العيلة شارك مصروفه معاك لسه.';
+
+  @override
+  String get periodFamilyMe => 'أنا';
+
+  @override
+  String get periodFamilyNote => 'آخر ٣٠ يوم. اللي شارك مصروفه معاك بس.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي بس';
+
+  @override
+  String get scanQrReadItems => 'اقرا الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'الإجمالي اتقرا من الـQR، راجعه وأكّد';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'مجموع الأصناف $sum مش زي الإجمالي $total. ممكن ضريبة أو توصيل أو خصم، أو سطر اتقرا غلط. تسجّل أنهي؟';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'الإجمالي $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'مجموع الأصناف $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'صوّر تاني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18777,4 +18865,92 @@ class ZadL10nArSa extends ZadL10nAr {
   String homeDealsPaidHome(String price, String name) {
     return 'البيت دفع $price في $name';
   }
+
+  @override
+  String get periodTopicSpending => 'المصاريف';
+
+  @override
+  String get periodTopicPantry => 'المخزن';
+
+  @override
+  String get periodTopicPharmacy => 'الصيدلية';
+
+  @override
+  String get periodTopicFamily => 'العايلة';
+
+  @override
+  String get periodPantryNow => 'المخزن مثل ما هو الحين.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total صنف، منها $low خلصت أو قربت';
+  }
+
+  @override
+  String get periodPantryShare => 'اللي خلص أو قرب';
+
+  @override
+  String get periodPantryEmpty => 'المخزن فاضي.';
+
+  @override
+  String get periodPharmacyEmpty => 'ما فيه أدوية مسجّلة.';
+
+  @override
+  String get periodDosesNote => 'الجرعات المسجّلة بس، ومو حكم على الالتزام.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count جرعة مسجّلة';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name خلص.';
+  }
+
+  @override
+  String get periodFamilyEmpty => 'ما أحد من العايلة شارك مصروفه معك للحين.';
+
+  @override
+  String get periodFamilyMe => 'أنا';
+
+  @override
+  String get periodFamilyNote => 'آخر ٣٠ يوم. اللي شارك مصروفه معك بس.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي فقط';
+
+  @override
+  String get scanQrReadItems => 'اقرأ الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'انقرأ الإجمالي من الـQR، راجعه وأكّد';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'مجموع الأصناف $sum ما يطابق الإجمالي $total. يمكن ضريبة أو توصيل أو خصم، أو سطر انقرأ غلط. أي رقم تسجّل؟';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'الإجمالي $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'مجموع الأصناف $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'صوّر مرة ثانية';
 }

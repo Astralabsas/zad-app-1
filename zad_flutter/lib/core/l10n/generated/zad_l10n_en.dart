@@ -12738,4 +12738,95 @@ class ZadL10nEn extends ZadL10n {
   String homeDealsPaidHome(String price, String name) {
     return 'Your household paid $price for $name';
   }
+
+  @override
+  String get periodTopicSpending => 'Spending';
+
+  @override
+  String get periodTopicPantry => 'Pantry';
+
+  @override
+  String get periodTopicPharmacy => 'Pharmacy';
+
+  @override
+  String get periodTopicFamily => 'Family';
+
+  @override
+  String get periodPantryNow => 'The pantry as it stands now.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total items, $low out or running low';
+  }
+
+  @override
+  String get periodPantryShare => 'Out or running low';
+
+  @override
+  String get periodPantryEmpty => 'The pantry is empty.';
+
+  @override
+  String get periodPharmacyEmpty => 'No medicines recorded.';
+
+  @override
+  String get periodDosesNote =>
+      'Recorded doses only; this is not a judgement of adherence.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count doses recorded';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name is out.';
+  }
+
+  @override
+  String get periodFamilyEmpty =>
+      'No family member shares their spending with you yet.';
+
+  @override
+  String get periodFamilyMe => 'Me';
+
+  @override
+  String get periodFamilyNote =>
+      'Last 30 days. Only members who share their spending with you.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'This invoice has a QR: $seller, total $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'Record the total only';
+
+  @override
+  String get scanQrReadItems => 'Read the items';
+
+  @override
+  String get scanQrTotalRead => 'Total read from the QR. Check it and confirm';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'The items add up to $sum, not the total $total. It may be tax, delivery or a discount, or a misread line. Which one to record?';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'Total $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'Items $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'Take it again';
 }

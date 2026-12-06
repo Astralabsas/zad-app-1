@@ -275,6 +275,25 @@ void main() {
       },
     );
 
+    test('every chunk goes over one client, until it is closed', () async {
+      var clients = 0;
+      final synth = SupabaseVoiceSynthesizer(
+        supabase,
+        clientFactory: () {
+          clients++;
+          return MockClient(
+            (_) async => http.Response.bytes(<int>[1, 2], 200),
+          );
+        },
+      );
+      await synth.synthesize('واحد');
+      await synth.synthesize('اتنين');
+      expect(clients, 1);
+      synth.close();
+      await synth.synthesize('تلاتة');
+      expect(clients, 2);
+    });
+
     test('a non-200 is an error with the server reason', () async {
       final synth = SupabaseVoiceSynthesizer(
         supabase,

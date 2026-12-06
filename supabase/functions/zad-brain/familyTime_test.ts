@@ -4,6 +4,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { familyTime, isFamilyHome, isWeekendEve, outdoorDay, weekendOuting } from "./familyTime.ts";
 import type { DayWeather } from "./weather.ts";
 import { weatherSource } from "./weather.ts";
+import { loadDeclined } from "./chatShop.ts";
 import { dealSource } from "./tasteDeals.ts";
 import { momentFallback, morningFacts } from "./voiceMoments.ts";
 
@@ -133,4 +134,44 @@ Deno.test("morning (5.8): someone on their own gets the outing in the offer slot
   const family = await morningFacts(fakeSb(TABLES, { zad_budget_state: COMFY }), "u", LOCAL);
   assertEquals([!!family.family_time, family.weekend_outing], [true, undefined]);
   dealSource.search = () => Promise.resolve(null);
+});
+
+// بند ٢١: «لأ» على الخروجات بتسري على تحية ليلة الويك إند.
+const DECLINED = [{ note: "قال لأ على اقتراح الخروجات والمطاعم — ماتعرضهاش من نفسك" }];
+const rainy = () => Promise.resolve(new Response(JSON.stringify({ daily: {
+  time: [THU, FRI, "2026-10-17"], weather_code: [63, 63, 63], temperature_2m_max: [22, 22, 22],
+  temperature_2m_min: [15, 15, 15], precipitation_sum: [8, 8, 8], wind_speed_10m_max: [10, 10, 10],
+} })));
+
+Deno.test("morning: after a «لأ» to outings the weekend greeting offers none; staying home still may be said", async () => {
+  const said = { ...TABLES, zad_memory: DECLINED };
+  const comfy = () => ({ zad_budget_state: COMFY });
+  // حد لوحده: مفيش خروجة.
+  const alone = await morningFacts(fakeSb({ zad_users: TABLES.zad_users, zad_memory: DECLINED }, comfy()), "u", LOCAL);
+  assertEquals([alone.weekend_outing, alone.family_time], [undefined, undefined]);
+  // عيلة وجو حلو أو مش معروف: السطر فيه خروج ⇒ يتشال، ومايترجعش من خانة الفرد.
+  for (const weather of [forecast, () => Promise.reject(new Error("down"))]) {
+    weatherSource.fetch = weather;
+    const facts = await morningFacts(fakeSb(said, comfy()), "u", LOCAL);
+    assertEquals([facts.family_time, facts.weekend_outing], [undefined, undefined]);
+  }
+  // جو مش للخروج: قعدة البيت بتتقال.
+  weatherSource.fetch = rainy;
+  const home = await morningFacts(fakeSb(said, comfy()), "u", LOCAL);
+  assertStringIncludes((home.family_time as { line: string }).line, "قعدة عيلة في البيت؟");
+  weatherSource.fetch = () => Promise.reject(new Error("no network in unit tests"));
+});
+
+Deno.test("morning: a failed read of the declined list leaves the greeting as it was", async () => {
+  const sb = fakeSb({ zad_users: TABLES.zad_users }, { zad_budget_state: COMFY });
+  const broken = {
+    ...sb,
+    from: (t: string) => {
+      if (t === "zad_memory") throw new Error("read failed");
+      return sb.from(t);
+    },
+  } as unknown as SupabaseClient;
+  assertEquals((await loadDeclined(broken, "u")).size, 0);
+  const facts = await morningFacts(broken, "u", LOCAL);
+  assertEquals(!!facts.weekend_outing, true);
 });

@@ -12685,4 +12685,95 @@ class ZadL10nTr extends ZadL10n {
   String homeDealsPaidHome(String price, String name) {
     return 'Evde $name için $price ödendi';
   }
+
+  @override
+  String get periodTopicSpending => 'Harcama';
+
+  @override
+  String get periodTopicPantry => 'Kiler';
+
+  @override
+  String get periodTopicPharmacy => 'Eczane';
+
+  @override
+  String get periodTopicFamily => 'Aile';
+
+  @override
+  String get periodPantryNow => 'Kilerin şu anki hali.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total ürün, $low tanesi bitti ya da azalıyor';
+  }
+
+  @override
+  String get periodPantryShare => 'Biten ya da azalan';
+
+  @override
+  String get periodPantryEmpty => 'Kiler boş.';
+
+  @override
+  String get periodPharmacyEmpty => 'Kayıtlı ilaç yok.';
+
+  @override
+  String get periodDosesNote =>
+      'Yalnızca kaydedilen dozlar; uyum değerlendirmesi değildir.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count doz kaydedildi';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name bitti.';
+  }
+
+  @override
+  String get periodFamilyEmpty =>
+      'Henüz hiçbir aile üyesi harcamasını seninle paylaşmıyor.';
+
+  @override
+  String get periodFamilyMe => 'Ben';
+
+  @override
+  String get periodFamilyNote =>
+      'Son 30 gün. Yalnızca harcamasını paylaşanlar.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'Toplam: $amount';
+  }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'Bu faturada QR var: $seller, toplam $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'Yalnızca toplamı kaydet';
+
+  @override
+  String get scanQrReadItems => 'Kalemleri oku';
+
+  @override
+  String get scanQrTotalRead => 'Toplam QR\'dan okundu. Kontrol edip onayla';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'Kalemlerin toplamı $sum, genel toplam $total ile uyuşmuyor. Vergi, teslimat, indirim ya da yanlış okunan bir satır olabilir. Hangisi kaydedilsin?';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'Genel toplam $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'Kalemler $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'Tekrar çek';
 }

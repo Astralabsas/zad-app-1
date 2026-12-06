@@ -20923,6 +20923,150 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'البيت دفع {price} في {name}'**
   String homeDealsPaidHome(String price, String name);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف'**
+  String get periodTopicSpending;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن'**
+  String get periodTopicPantry;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية'**
+  String get periodTopicPharmacy;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة'**
+  String get periodTopicFamily;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن زي ما هو دلوقتي.'**
+  String get periodPantryNow;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} صنف، منهم {low} خلصوا أو قربوا'**
+  String periodPantryCounts(int total, int low);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي خلص أو قرب'**
+  String get periodPantryShare;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن فاضي.'**
+  String get periodPantryEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية متسجلة.'**
+  String get periodPharmacyEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعات المسجّلة بس، ومش حكم على الالتزام.'**
+  String get periodDosesNote;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {count} جرعة مسجّلة'**
+  String periodDosesLine(String name, int count);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} خلص.'**
+  String periodMedicineOut(String name);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش من العيلة شارك مصروفه معاك لسه.'**
+  String get periodFamilyEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get periodFamilyMe;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٣٠ يوم. اللي شارك مصروفه معاك بس.'**
+  String get periodFamilyNote;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع: {amount}'**
+  String periodFamilyTotal(String amount);
+
+  /// No description provided for @scanQrFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة فيها QR: {seller}، الإجمالي {total}.'**
+  String scanQrFound(String seller, String total);
+
+  /// No description provided for @scanQrTotalOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الإجمالي بس'**
+  String get scanQrTotalOnly;
+
+  /// No description provided for @scanQrReadItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرا الأصناف'**
+  String get scanQrReadItems;
+
+  /// No description provided for @scanQrTotalRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي اتقرا من الـQR، راجعه وأكّد'**
+  String get scanQrTotalRead;
+
+  /// No description provided for @scanMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الأصناف {sum} مش زي الإجمالي {total}. ممكن ضريبة أو توصيل أو خصم، أو سطر اتقرا غلط. تسجّل أنهي؟'**
+  String scanMismatch(String sum, String total);
+
+  /// No description provided for @scanMismatchPrinted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي {total}'**
+  String scanMismatchPrinted(String total);
+
+  /// No description provided for @scanMismatchSum.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الأصناف {sum}'**
+  String scanMismatchSum(String sum);
+
+  /// No description provided for @scanMismatchRetake.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر تاني'**
+  String get scanMismatchRetake;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
