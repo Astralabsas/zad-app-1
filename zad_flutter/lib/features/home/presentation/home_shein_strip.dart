@@ -12,6 +12,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:zad/core/data/edge_client.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
@@ -91,25 +93,83 @@ class SheinPick {
   }
 }
 
+/// Asks `zad-brain` for this customer's picks (`shein_picks`); with [refresh]
+/// it first looks for new ones. Null on any failure.
+typedef SheinPicksCall = Future<Object?> Function({required bool refresh});
+
+/// The real call. A test replaces it.
+final Provider<SheinPicksCall> sheinPicksCallProvider =
+    Provider<SheinPicksCall>((ref) {
+      return ({required bool refresh}) async {
+        try {
+          final response = await invokeEdge(
+            ref.read(supabaseClientProvider),
+            'zad-brain',
+            body: <String, dynamic>{
+              'action': 'shein_picks',
+              'refresh': refresh,
+            },
+          );
+          return response.data;
+        } on Object catch (e) {
+          debugPrint('shein_picks failed: $e');
+          return null;
+        }
+      };
+    });
+
+/// One search for new picks per app run.
+class _RefreshedThisRun {
+  bool done = false;
+}
+
+final Provider<_RefreshedThisRun> _refreshedThisRun =
+    Provider<_RefreshedThisRun>((ref) => _RefreshedThisRun());
+
+List<SheinPick> _picksFrom(Object? raw) {
+  if (raw is! Map || raw['ok'] != true) return const <SheinPick>[];
+  final items = raw['items'];
+  if (items is! List) return const <SheinPick>[];
+  final picks = <SheinPick>[for (final i in items) ?SheinPick.fromJson(i)];
+  // The ones with a photo lead, each group in the server's order; the rest
+  // are drawn from the art kit, never dropped (owner, 2026-12-01).
+  return <SheinPick>[
+    ...picks.where((p) => p.imageUrl.isNotEmpty),
+    ...picks.where((p) => p.imageUrl.isEmpty),
+  ];
+}
+
 /// The picks; empty on any failure, an empty list or `ok: false`.
+///
+/// The server reads them for this customer (`zad-brain`, `shein_picks`): what
+/// the home needs, what was searched, the season, then the trending ones, each
+/// opening the best-matching dashboard offer. When that answer is missing the
+/// RPC gives the same list without the personal part. A list older than a day
+/// asks the server to look again, once per app run, and shows what it found.
 final FutureProvider<List<SheinPick>> sheinPicksProvider =
     FutureProvider.autoDispose<List<SheinPick>>((ref) async {
+      final call = ref.watch(sheinPicksCallProvider);
+      final answer = await call(refresh: false);
+      if (answer is Map && answer['ok'] == true) {
+        final once = ref.read(_refreshedThisRun);
+        if (answer['due'] == true && !once.done) {
+          once.done = true;
+          unawaited(() async {
+            final fresh = await call(refresh: true);
+            if (fresh is Map && fresh['refreshed'] == true && ref.mounted) {
+              ref.invalidateSelf();
+            }
+          }());
+        }
+        return _picksFrom(answer);
+      }
       final raw = await ref
           .watch(worldViewsRepositoryProvider)
           .fetch(
             'zad_shein_picks',
             params: <String, dynamic>{'p_limit': kSheinPicksAsked},
           );
-      if (raw is! Map || raw['ok'] != true) return const <SheinPick>[];
-      final items = raw['items'];
-      if (items is! List) return const <SheinPick>[];
-      final picks = <SheinPick>[for (final i in items) ?SheinPick.fromJson(i)];
-      // The ones with a photo lead, each group in the server's order; the rest
-      // are drawn from the art kit, never dropped (owner, 2026-12-01).
-      return <SheinPick>[
-        ...picks.where((p) => p.imageUrl.isNotEmpty),
-        ...picks.where((p) => p.imageUrl.isEmpty),
-      ];
+      return _picksFrom(raw);
     });
 
 /// Opens a pick: the SHEIN app first, its web page when the app is not there.
@@ -225,6 +285,15 @@ class HomeSheinStrip extends ConsumerWidget {
                       ],
                     ],
                   ),
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              // The one disclosure line the owner approved (item 49).
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+                child: Text(
+                  context.l10n.amazonDisclosure,
+                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
             ],

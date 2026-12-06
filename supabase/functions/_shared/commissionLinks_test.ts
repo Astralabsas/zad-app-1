@@ -1,5 +1,8 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { commissionAmazonUrl, commissionTrackedUrl, commissionUrl, isOwnerAmazonUrl, sanitizeCommerceText } from "./commissionLinks.ts";
+import {
+  commissionAmazonUrl, commissionTrackedUrl, commissionUrl, isOwnerAmazonUrl, isSheinProductCommissionUrl, sanitizeCommerceText,
+  sheinProductCommissionUrl, sheinProductPage,
+} from "./commissionLinks.ts";
 
 const noEnv = () => undefined;
 const ONE = "https://onelink.shein.com/60/67x9gydalfpz?ismg_ol=1";
@@ -53,4 +56,46 @@ Deno.test("commissionTrackedUrl: a third-party redirect is untouched, a direct s
   }
   assertEquals(commissionTrackedUrl("https://www.amazon.ae/x?tag=other-21", { env }), "https://www.amazon.ae/x?tag=mine-ae");
   assertEquals(commissionTrackedUrl("https://ar.shein.com/p-1.html", { env }), null);
+});
+
+// ── لينك منتج SHEIN (تجربة مقفولة، ZAD_SHEIN_PRODUCT_PARAMS) ───────────────────────────────────────────
+const PAGE = "https://m.shein.com/us/Floral-Dress-p-12345-cat-1727.html";
+const on = (extra: Record<string, string> = {}) => (k: string) => ({ ZAD_SHEIN_PRODUCT_PARAMS: "1", SHEIN_AFFILIATE_ID: "1234567890", ...extra })[k];
+
+Deno.test("shein product links: off by default, whatever else is set", () => {
+  assertEquals(sheinProductCommissionUrl(PAGE, noEnv), null);
+  assertEquals(sheinProductCommissionUrl(PAGE, (k) => k === "SHEIN_AFFILIATE_ID" ? "1234567890" : undefined), null);
+  assertEquals(sheinProductCommissionUrl(PAGE, on({ ZAD_SHEIN_PRODUCT_PARAMS: "0" })), null);
+});
+
+Deno.test("shein product links: on, the page takes exactly the three parameters", () => {
+  const url = sheinProductCommissionUrl(`${PAGE}?utm=1#x`, on());
+  assertEquals(url, `${PAGE}?ad_type=KOC&campaign=goods&koc_id=1234567890`);
+  assertEquals(isSheinProductCommissionUrl(url), true);
+});
+
+Deno.test("shein product links: no id, a bad id or a bad page gives nothing", () => {
+  assertEquals(sheinProductCommissionUrl(PAGE, on({ SHEIN_AFFILIATE_ID: "" })), null);
+  assertEquals(sheinProductCommissionUrl(PAGE, on({ SHEIN_AFFILIATE_ID: "12 3" })), null);
+  for (const bad of [
+    "http://m.shein.com/us/x-p-1.html", "https://evil.example/x-p-1.html", "https://shein.com.evil.example/x-p-1.html",
+    "https://user:pw@m.shein.com/x-p-1.html", "https://m.shein.com:8443/x-p-1.html", "https://m.shein.com/us/search?q=dress", "",
+  ]) assertEquals(sheinProductCommissionUrl(bad, on()), null, bad);
+  assertEquals(sheinProductPage("https://onelink.shein.com/60/abc"), null);
+});
+
+Deno.test("shein product links: the validator takes only that exact shape", () => {
+  const ok = `${PAGE}?ad_type=KOC&campaign=goods&koc_id=1234567890`;
+  assertEquals(isSheinProductCommissionUrl(ok), true);
+  for (const bad of [
+    PAGE, `${PAGE}?ad_type=KOC&campaign=goods`, `${ok}&koc_id=1234567891`, `${ok}&x=1`, `${ok}#top`,
+    `${PAGE}?ad_type=KOC&campaign=goods&koc_id=abc`, `${PAGE}?ad_type=OTHER&campaign=goods&koc_id=1234567890`,
+    ok.replace("https://", "http://"), ok.replace("m.shein.com", "m.shein.com.evil.example"), ok.replace("https://", "https://u:p@"),
+  ]) assertEquals(isSheinProductCommissionUrl(bad), false, bad);
+});
+
+Deno.test("shein product links: the dashboard link is still the one chat text lets through", () => {
+  const own = `${PAGE}?ad_type=KOC&campaign=goods&koc_id=1234567890`;
+  assertEquals(commissionUrl(own, { env: on() }), null);
+  assertEquals(commissionUrl(ONE, { env: on(), allowedShein: [ONE] }), ONE);
 });
