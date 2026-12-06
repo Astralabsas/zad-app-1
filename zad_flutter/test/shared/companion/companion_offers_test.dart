@@ -10,8 +10,10 @@ import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/companion_offers.dart';
 
 void main() {
-  final sql = File('../supabase/migrations/20261012030000_companion.sql')
-      .readAsStringSync();
+  final sql = <String>[
+    '20261012030000_companion',
+    '20261231000000_companion_store',
+  ].map((n) => File('../supabase/migrations/$n.sql').readAsStringSync()).join();
   final row = RegExp(
     r"\('(\w+)',\s*'(\w+)',\s*'[^']*',\s*'(\w+)',\s*(\w+),\s*('?\w+'?),\s*(\w+),\s*('?\w+'?),\s*([\d.]+|null),\s*\d+\)",
   );
@@ -27,8 +29,22 @@ void main() {
       ],
   };
 
-  test('the migration seeds 19 items', () {
-    expect(server, hasLength(19));
+  test('the migrations seed 29 items', () {
+    expect(server, hasLength(29));
+  });
+
+  test('the second shelf is for seeds only: nothing to buy on Play', () {
+    final added = companionOffers.where(
+      (o) =>
+          File('../supabase/migrations/20261231000000_companion_store.sql')
+              .readAsStringSync()
+              .contains("('${o.id}',"),
+    );
+    expect(added, hasLength(10));
+    for (final o in added) {
+      expect(o.unlock, OfferUnlock.seeds, reason: o.id);
+      expect(o.usdPrice, isNull, reason: o.id);
+    }
   });
 
   test('every offer matches its row in zad_companion_items', () {

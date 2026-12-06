@@ -6986,7 +6986,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get compHowSeeds =>
-      'البذور: كل لفل جديد +٥٠، مهام اليوم التلاتة +٣٠، ٧ أيام ورا بعض +١٠٠، و٣٠ يوم +٣٠٠.';
+      'البذور: كل لفل جديد +٣٠، مهام اليوم التلاتة +١٥، ٧ أيام ورا بعض +٦٠، و٣٠ يوم +٢٠٠.';
 
   @override
   String get compHowAi =>
@@ -12547,6 +12547,45 @@ class ZadL10nAr extends ZadL10n {
   String homeDealsPaidHome(String price, String name) {
     return 'البيت دفع $price في $name';
   }
+
+  @override
+  String get compItemTamra => 'تمرة';
+
+  @override
+  String get compItemRumman => 'رمانة';
+
+  @override
+  String get compItemGhayma => 'غيمة';
+
+  @override
+  String get compItemRoundGlasses => 'نضارة مدورة';
+
+  @override
+  String get compItemBowTie => 'ببيونة';
+
+  @override
+  String get compItemHeadphones => 'سماعات';
+
+  @override
+  String get compItemCrown => 'تاج';
+
+  @override
+  String get compItemSea => 'البحر';
+
+  @override
+  String get compItemDesert => 'غروب الصحرا';
+
+  @override
+  String get compItemSpace => 'الفضا';
+
+  @override
+  String get compLineTamra => 'أنا تمرة. حبة حبة، البيت بيتملي خير.';
+
+  @override
+  String get compLineRumman => 'أنا رمانة. كل حبة متسجلة ليها مكان.';
+
+  @override
+  String get compLineGhayma => 'أنا غيمة. خفيفة، وبفكّرك براحة.';
 
   @override
   String get periodTopicSpending => 'المصاريف';
@@ -18865,6 +18904,45 @@ class ZadL10nArSa extends ZadL10nAr {
   String homeDealsPaidHome(String price, String name) {
     return 'البيت دفع $price في $name';
   }
+
+  @override
+  String get compItemTamra => 'تمرة';
+
+  @override
+  String get compItemRumman => 'رمانة';
+
+  @override
+  String get compItemGhayma => 'غيمة';
+
+  @override
+  String get compItemRoundGlasses => 'نظارة مدورة';
+
+  @override
+  String get compItemBowTie => 'ببيونة';
+
+  @override
+  String get compItemHeadphones => 'سماعات';
+
+  @override
+  String get compItemCrown => 'تاج';
+
+  @override
+  String get compItemSea => 'البحر';
+
+  @override
+  String get compItemDesert => 'غروب الصحراء';
+
+  @override
+  String get compItemSpace => 'الفضاء';
+
+  @override
+  String get compLineTamra => 'أنا تمرة. حبة حبة، ويمتلي البيت خير.';
+
+  @override
+  String get compLineRumman => 'أنا رمانة. كل حبة مسجلة لها مكان.';
+
+  @override
+  String get compLineGhayma => 'أنا غيمة. خفيفة، وأذكرك بهدوء.';
 
   @override
   String get periodTopicSpending => 'المصاريف';

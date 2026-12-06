@@ -80,6 +80,9 @@ abstract final class MascotContract {
     'toota',
     'fanoos',
     'maamoul',
+    'tamra',
+    'rumman',
+    'ghayma',
   ];
 
   /// The `outfit` enum's values.
@@ -90,6 +93,10 @@ abstract final class MascotContract {
     'chef_hat',
     'shemagh',
     'grad_cap',
+    'round_glasses',
+    'bow_tie',
+    'headphones',
+    'crown',
   ];
 
   /// The `mood` enum's values, in the order the spec lists them.

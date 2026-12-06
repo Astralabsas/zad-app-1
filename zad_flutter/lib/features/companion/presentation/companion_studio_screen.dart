@@ -45,6 +45,30 @@ Future<void> showCompanionStudio(BuildContext context) => Navigator.of(context)
       MaterialPageRoute<void>(builder: (_) => const CompanionStudioScreen()),
     );
 
+/// An item's name in the customer's language. The first shelf's names are the
+/// catalog's own; the seeds-only shelf's are in the ARB files.
+String companionItemName(ZadL10n l, String id, String fallback) => switch (id) {
+  'tamra' => l.compItemTamra,
+  'rumman' => l.compItemRumman,
+  'ghayma' => l.compItemGhayma,
+  'round_glasses' => l.compItemRoundGlasses,
+  'bow_tie' => l.compItemBowTie,
+  'headphones' => l.compItemHeadphones,
+  'crown' => l.compItemCrown,
+  'sea' => l.compItemSea,
+  'desert' => l.compItemDesert,
+  'space' => l.compItemSpace,
+  _ => fallback,
+};
+
+/// What a character says about itself, in the same way.
+String companionPersonaLine(ZadL10n l, CompanionPersona p) => switch (p) {
+  CompanionPersona.tamra => l.compLineTamra,
+  CompanionPersona.rumman => l.compLineRumman,
+  CompanionPersona.ghayma => l.compLineGhayma,
+  _ => p.line,
+};
+
 /// The invite message.
 String companionInviteText(String code) =>
     'جرّب زاد — بيرتب لك فلوس البيت ومعاك رفيق بيكبر معاك.\n\n'
@@ -147,7 +171,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l.compBuyTitle(o.name)),
+        title: Text(l.compBuyTitle(companionItemName(l, o.id, o.name))),
         content: Text(l.compBuyBody(o.seedPrice ?? 0)),
         actions: <Widget>[
           TextButton(
@@ -168,7 +192,7 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
     setState(() => _busy = null);
     if (r.ok) {
       playPetSound(PetSound.celebrationTrill);
-      _say(l.compBought(o.name));
+      _say(l.compBought(companionItemName(l, o.id, o.name)));
       await _wear(o);
     } else {
       _say(
@@ -415,7 +439,11 @@ class _Body extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onTakeOff,
               icon: const Icon(Icons.close_rounded),
-              label: Text(l.compTakeOff(s.outfit.label)),
+              label: Text(
+                l.compTakeOff(
+                  companionItemName(l, s.outfit.id, s.outfit.label),
+                ),
+              ),
             ),
           ),
         _Wardrobe(
@@ -462,7 +490,9 @@ class _LevelCard extends StatelessWidget {
               child: ZadArt.icon(ZadIconArt.sprout, size: 28),
             ),
             title: '${l.compLevel(s.level)} · ${s.stage.label}',
-            subtitle: look.asleep ? l.compAsleepLine : look.persona.line,
+            subtitle: look.asleep
+                ? l.compAsleepLine
+                : companionPersonaLine(l, look.persona),
             stateColor: green,
             progress: s.levelProgress,
             trailing: Padding(
@@ -598,7 +628,7 @@ class _Missions extends StatelessWidget {
           row(done: m.scanned, text: l.compMissionScan, xp: 20),
           const SizedBox(height: ZadSpacing.xs),
           Text(
-            m.done == 3 ? l.compMissionsAllDone(30) : l.compMissionsReward(30),
+            m.done == 3 ? l.compMissionsAllDone(15) : l.compMissionsReward(15),
             style: ZadType.bodySmall.copyWith(
               color: m.done == 3 ? ZadColors.green700 : ZadColors.inkMuted,
             ),
@@ -786,6 +816,24 @@ class _ItemCard extends StatelessWidget {
         size: 86,
         animated: false,
       ),
+      // The painted shelf shows its picture, not just its two colours.
+      OfferKind.background when CompanionBackground.byId(o.id).painted =>
+        ClipOval(
+          child: SizedBox.square(
+            dimension: 86,
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: CustomPaint(
+                size: const Size(430, 226),
+                painter: CompanionWorldScene(
+                  const AlwaysStoppedAnimation<double>(0.25),
+                  background: CompanionBackground.byId(o.id),
+                  awake: false,
+                ),
+              ),
+            ),
+          ),
+        ),
       OfferKind.background => Container(
         width: 86,
         height: 86,
@@ -830,16 +878,22 @@ class _ItemCard extends StatelessWidget {
           style: FilledButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.sm),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ZadArt.icon(ZadIconArt.seed, size: 18),
-              const SizedBox(width: ZadSpacing.xs),
-              Text(
-                '${o.seedPrice}',
-                style: TextStyle(color: affordable ? null : ZadColors.inkMuted),
-              ),
-            ],
+          // A five-figure price is wider than a narrow card.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ZadArt.icon(ZadIconArt.seed, size: 18),
+                const SizedBox(width: ZadSpacing.xs),
+                Text(
+                  '${o.seedPrice}',
+                  style: TextStyle(
+                    color: affordable ? null : ZadColors.inkMuted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -864,7 +918,7 @@ class _ItemCard extends StatelessWidget {
             ),
           ),
           Text(
-            o.name,
+            companionItemName(l, o.id, o.name),
             style: ZadType.titleSmall.copyWith(fontWeight: FontWeight.w800),
           ),
           SizedBox(

@@ -6718,7 +6718,7 @@
   "@compHowXp": {
     "description": "World text."
   },
-  "compHowSeeds": "البذور: كل لفل جديد +٥٠، مهام اليوم التلاتة +٣٠، ٧ أيام ورا بعض +١٠٠، و٣٠ يوم +٣٠٠.",
+  "compHowSeeds": "البذور: كل لفل جديد +٣٠، مهام اليوم التلاتة +١٥، ٧ أيام ورا بعض +٦٠، و٣٠ يوم +٢٠٠.",
   "@compHowSeeds": {
     "description": "World text."
   },
@@ -10133,6 +10133,58 @@
         "type": "String"
       }
     }
+  },
+  "compItemTamra": "تمرة",
+  "@compItemTamra": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemRumman": "رمانة",
+  "@compItemRumman": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemGhayma": "غيمة",
+  "@compItemGhayma": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemRoundGlasses": "نضارة مدورة",
+  "@compItemRoundGlasses": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemBowTie": "ببيونة",
+  "@compItemBowTie": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemHeadphones": "سماعات",
+  "@compItemHeadphones": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemCrown": "تاج",
+  "@compItemCrown": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemSea": "البحر",
+  "@compItemSea": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemDesert": "غروب الصحرا",
+  "@compItemDesert": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compItemSpace": "الفضا",
+  "@compItemSpace": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compLineTamra": "أنا تمرة. حبة حبة، البيت بيتملي خير.",
+  "@compLineTamra": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compLineRumman": "أنا رمانة. كل حبة متسجلة ليها مكان.",
+  "@compLineRumman": {
+    "description": "A companion wardrobe item sold for seeds."
+  },
+  "compLineGhayma": "أنا غيمة. خفيفة، وبفكّرك براحة.",
+  "@compLineGhayma": {
+    "description": "A companion wardrobe item sold for seeds."
   },
   "periodTopicSpending": "المصاريف",
   "@periodTopicSpending": {"description": "Period report topic."},

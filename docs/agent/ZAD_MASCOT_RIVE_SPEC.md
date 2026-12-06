@@ -37,9 +37,9 @@ secondary = secondary : color
 accessory = accessory : enum = none, bow, glasses, flower, crown
 tap = tap : trigger
 blink = blink : trigger
-persona = persona : enum = zado, basbous, fella, felfool, mishmish, toota, fanoos, maamoul
+persona = persona : enum = zado, basbous, fella, felfool, mishmish, toota, fanoos, maamoul, tamra, rumman, ghayma
 stage = stage : number
-outfit = outfit : enum = none, sunglasses, winter_hat, chef_hat, shemagh, grad_cap
+outfit = outfit : enum = none, sunglasses, winter_hat, chef_hat, shemagh, grad_cap, round_glasses, bow_tie, headphones, crown
 asleep = asleep : boolean
 ```
 
