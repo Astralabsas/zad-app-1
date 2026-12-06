@@ -212,7 +212,7 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
 }
 
 /// The voice questions and images of an ad, for the card's «+n».
-int _extras(AdRewardPreview p) => p.rewardVoice + p.rewardImages;
+int _extras(AdRewardPreview p) => p.rewardVoice + p.rewardImages + p.rewardText;
 
 /// Zado, the words, and the prize.
 class _AdCard extends ConsumerWidget {
@@ -389,6 +389,7 @@ String rewardLabel(ZadL10n l, AdRewardPreview p) {
     if (p.rewardVoice > 1) l.rewardVoiceMany(arabicDigits(p.rewardVoice)),
     if (p.rewardImages == 1) l.rewardImageOne,
     if (p.rewardImages > 1) l.rewardImageMany(arabicDigits(p.rewardImages)),
+    if (p.rewardText > 0) attemptsLabel(p.rewardText),
   ];
   return parts.isEmpty ? attemptsLabel(p.total) : parts.join(' + ');
 }

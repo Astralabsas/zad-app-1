@@ -2053,14 +2053,14 @@ Deno.serve(async (req: Request) => {
     // مفتاح anon (اللي جوه الـAPK) من غير حساب: مفيش رصيد يتخصم منه، فالمسح والصوت مقفولين.
     return meter.kind ? jsonResponse({ error: "unauthorized" }, 401) : handle(req);
   }
-  const key = meter.kind ? await scanRequestKey(action as string, payload) : undefined;
+  const key = meter.kind === "scan" || meter.kind === "voice" ? await scanRequestKey(action as string, payload) : undefined;
   const gate = await openGate(async (fn, args) => {
     const { data, error } = await supabase.rpc(fn, args);
     return { data, error };
   }, userId, meter, key);
   if (gate.refusal) return jsonResponse(gate.refusal.body, gate.refusal.status);
   const res = await handle(req);
-  if (gate.charged || gate.freePhoto) {
+  if (gate.charged || gate.freePhoto || gate.textSource) {
     let empty = res.status >= 400;
     if (!empty) {
       try {
