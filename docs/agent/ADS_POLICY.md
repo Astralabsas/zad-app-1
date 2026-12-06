@@ -67,7 +67,7 @@ the payment and permission dialogs, the glucose danger screen (health safety), t
 ## Text AI attempts (server)
 
 The audit found the text AI actions only rate-limited, so «attempts run out -> rewarded video» could not apply.
-Now (`20261231400000_text_ai_allowance.sql`, `zad-core-intelligence/meter.ts`):
+Now (`20261231500000_text_ai_allowance.sql`, `zad-core-intelligence/meter.ts`):
 
 - Metered actions (they call a model): `meal_suggestions`, `recipe_details`, `grocery_suggestions` (shopping fill),
   `spending_insights`, `behavior_analysis`, `family_analysis`, `monthly_expense_report`, `auto_suggest`,

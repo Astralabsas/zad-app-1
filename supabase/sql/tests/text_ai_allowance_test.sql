@@ -1,4 +1,4 @@
--- حصة الأكشنات النصية (20261231400000_text_ai_allowance): المجاني حد يومي + رصيد إعلان، المشترك مفتوح، والرجوع.
+-- حصة الأكشنات النصية (20261231500000_text_ai_allowance): المجاني حد يومي + رصيد إعلان، المشترك مفتوح، والرجوع.
 --
 --   psql < supabase/sql/tests/scratch_scaffold.sql
 --   psql < supabase/sql/tests/text_ai_allowance_test.sql
@@ -47,7 +47,7 @@ language sql stable as $$ select date_trunc('week', p_at at time zone p_tz) at t
 \i supabase/migrations/20261110210000_two_hour_quota_ad_ladder.sql
 \i supabase/migrations/20261203120000_ad_reward_by_kind.sql
 \i supabase/migrations/20261231300000_ad_grant_premium_refused.sql
-\i supabase/migrations/20261231400000_text_ai_allowance.sql
+\i supabase/migrations/20261231500000_text_ai_allowance.sql
 
 create or replace function pg_temp.as_service() returns void language sql as $$
   select set_config('request.jwt.claims', '{"role":"service_role"}', false) $$;

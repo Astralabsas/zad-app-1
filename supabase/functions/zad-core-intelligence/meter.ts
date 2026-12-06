@@ -37,7 +37,7 @@ const SCAN_ACTIONS = new Set([
 ]);
 const VOICE_ACTIONS = new Set(["voice_synthesize", "voice_agent"]);
 // الأكشنات النصية اللي بتصرف موديل (قرار المالك ٢٠٢٦-١٢-٠٦): حصة يومية سخية للمجاني + إعلان مكافأة،
-// والمشترك مفتوح (zad_text_ai_take، 20261231400000). اللي من غير موديل (chore_plan، store_deals، nearby_pois...)
+// والمشترك مفتوح (zad_text_ai_take، 20261231500000). اللي من غير موديل (chore_plan، store_deals، nearby_pois...)
 // مالوش حصة. explain و deals_paid في zad-brain، مش هنا.
 const TEXT_ACTIONS = new Set([
   "meal_suggestions",
