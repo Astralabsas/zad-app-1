@@ -1907,5 +1907,7 @@
   "scanMismatch": "مجموع الأصناف {sum} ما يطابق الإجمالي {total}. يمكن ضريبة أو توصيل أو خصم، أو سطر انقرأ غلط. أي رقم تسجّل؟",
   "scanMismatchPrinted": "الإجمالي {total}",
   "scanMismatchSum": "مجموع الأصناف {sum}",
-  "scanMismatchRetake": "صوّر مرة ثانية"
+  "scanMismatchRetake": "صوّر مرة ثانية",
+  "profileEditName": "غيّر الاسم",
+  "profileEditNameFailed": "ما قدرنا نحفظ الاسم الحين، جرّب مرة ثانية."
 }

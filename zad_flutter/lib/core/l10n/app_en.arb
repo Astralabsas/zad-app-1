@@ -5013,5 +5013,7 @@
   "scanMismatch": "The items add up to {sum}, not the total {total}. It may be tax, delivery or a discount, or a misread line. Which one to record?",
   "scanMismatchPrinted": "Total {total}",
   "scanMismatchSum": "Items {sum}",
-  "scanMismatchRetake": "Take it again"
+  "scanMismatchRetake": "Take it again",
+  "profileEditName": "Change the name",
+  "profileEditNameFailed": "Could not save the name right now. Try again."
 }

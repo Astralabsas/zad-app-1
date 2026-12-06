@@ -2,13 +2,16 @@
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
 
 /// Reads membership and asks the server to change it.
 ///
 /// Creating and joining are server functions because the client is not
 /// allowed to insert a membership at all. Leaving, removing and changing a
 /// role are plain writes that the policies and the guard triggers police:
-/// own row or an admin's, and roles by admins only.
+/// own row or an admin's, and roles by admins only. A name and a picture go
+/// through the one door (`family.member_profile_set`).
 abstract interface class FamilyRemote {
   /// The signed-in account's membership row, or null.
   Future<Map<String, dynamic>?> fetchMyMembership({required String userId});
@@ -38,8 +41,7 @@ abstract interface class FamilyRemote {
   Future<void> removeMember(String memberId);
 
   /// Writes a member's own name and picture. The server lets a member write
-  /// only their own row (or an admin anyone's); a refused write changes no
-  /// row and raises nothing, so the caller reads it back.
+  /// only their own row (or an admin anyone's); the caller reads it back.
   Future<void> updateIdentity({
     required String memberId,
     required String alias,
@@ -119,10 +121,20 @@ class SupabaseFamilyRemote implements FamilyRemote {
     required String memberId,
     required String alias,
     required String? avatarEmoji,
-  }) => _client
-      .from(_members)
-      .update(<String, dynamic>{'alias': alias, 'avatar_emoji': avatarEmoji})
-      .eq('id', memberId);
+  }) async {
+    // The one door: it checks the asker is this member or the family's admin,
+    // and a blank name or picture clears it.
+    await commitMyIntent(
+      _client,
+      kind: 'family.member_profile_set',
+      clientEventId: const Uuid().v4(),
+      payload: <String, dynamic>{
+        'member_id': memberId,
+        'alias': alias,
+        'avatar_emoji': avatarEmoji,
+      },
+    );
+  }
 
   Future<Map<String, dynamic>> _rpc(
     String name,
