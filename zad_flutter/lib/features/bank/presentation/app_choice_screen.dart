@@ -20,6 +20,9 @@ import 'package:zad/shared/bank/domain/app_choice.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/worlds/plain_world_scene.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 /// The device flag: the choice was offered once.
@@ -253,69 +256,78 @@ class _AppChoiceState extends ConsumerState<AppChoiceScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.appChoiceTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(ZadSpacing.lg),
-          children: <Widget>[
-            if (child)
-              Text(l.appChoiceChild, style: ZadType.bodyMedium)
-            else ...<Widget>[
-              ZadCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Text(l.discPrivacySubtitle, style: ZadType.titleSmall),
+      backgroundColor: Colors.transparent,
+      body: ZadWorldScaffold(
+        world: ZadWorld.profile,
+        title: l.appChoiceTitle,
+        scene: (loop) => PlainWorldScene(loop, ZadWorld.profile.color),
+        slivers: <Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.all(ZadSpacing.lg),
+            sliver: SliverList.list(
+              children: <Widget>[
+                if (child)
+                  Text(l.appChoiceChild, style: ZadType.bodyMedium)
+                else ...<Widget>[
+                  ZadCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Text(l.discPrivacySubtitle, style: ZadType.titleSmall),
+                        const SizedBox(height: ZadSpacing.sm),
+                        for (final line in <String>[
+                          l.discPrivacyIsolated,
+                          l.discPrivacyTransit,
+                          l.discPrivacySharing,
+                          l.discPrivacyNoSale,
+                          l.discPrivacyControl,
+                          l.appChoiceAlways,
+                          l.appChoiceOffByDefault,
+                          l.appChoiceNeverChat,
+                          l.appChoiceWhatIsSent,
+                          l.appChoiceAbsher,
+                          l.appChoiceChildNothing,
+                        ])
+                          point(line),
+                      ],
+                    ),
+                  ),
+                  if (!granted) ...<Widget>[
+                    const SizedBox(height: ZadSpacing.lg),
+                    Text(l.appChoiceNeedsAccess, style: muted),
                     const SizedBox(height: ZadSpacing.sm),
-                    for (final line in <String>[
-                      l.discPrivacyIsolated,
-                      l.discPrivacyTransit,
-                      l.discPrivacySharing,
-                      l.discPrivacyNoSale,
-                      l.discPrivacyControl,
-                      l.appChoiceAlways,
-                      l.appChoiceOffByDefault,
-                      l.appChoiceNeverChat,
-                      l.appChoiceWhatIsSent,
-                      l.appChoiceAbsher,
-                      l.appChoiceChildNothing,
-                    ])
-                      point(line),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(44, 44),
+                      ),
+                      onPressed: () => unawaited(openBankReading(context, ref)),
+                      child: Text(l.zadStatusTurnOn),
+                    ),
                   ],
-                ),
-              ),
-              if (!granted) ...<Widget>[
-                const SizedBox(height: ZadSpacing.lg),
-                Text(l.appChoiceNeedsAccess, style: muted),
-                const SizedBox(height: ZadSpacing.sm),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(44, 44),
-                  ),
-                  onPressed: () => unawaited(openBankReading(context, ref)),
-                  child: Text(l.zadStatusTurnOn),
-                ),
+                  if (_suggested.isNotEmpty || _others.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: ZadSpacing.lg),
+                    TextField(
+                      key: const ValueKey<String>('app-choice-search'),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: l.appChoiceSearch,
+                      ),
+                      onChanged: (v) => setState(() => _query = v),
+                    ),
+                  ],
+                  ...section(l.appChoiceSuggested, _suggested),
+                  ...section(l.appChoiceOthers, _others),
+                  if (_loaded &&
+                      _suggested.isEmpty &&
+                      _others.isEmpty) ...<Widget>[
+                    const SizedBox(height: ZadSpacing.lg),
+                    Text(l.appChoiceEmpty, style: muted),
+                  ],
+                ],
               ],
-              if (_suggested.isNotEmpty || _others.isNotEmpty) ...<Widget>[
-                const SizedBox(height: ZadSpacing.lg),
-                TextField(
-                  key: const ValueKey<String>('app-choice-search'),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
-                    hintText: l.appChoiceSearch,
-                  ),
-                  onChanged: (v) => setState(() => _query = v),
-                ),
-              ],
-              ...section(l.appChoiceSuggested, _suggested),
-              ...section(l.appChoiceOthers, _others),
-              if (_loaded && _suggested.isEmpty && _others.isEmpty) ...<Widget>[
-                const SizedBox(height: ZadSpacing.lg),
-                Text(l.appChoiceEmpty, style: muted),
-              ],
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

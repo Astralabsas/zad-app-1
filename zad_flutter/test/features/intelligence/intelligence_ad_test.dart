@@ -26,6 +26,7 @@ import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/sync/live_sync.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 import '../../support/shell_harness.dart';
@@ -196,6 +197,14 @@ void main() {
     await settle(tester);
     expect(find.text('شرح من زاد'), findsNothing);
     expect(find.byType(ZadInlineAd), findsNothing);
+  });
+  testWidgets('the screen is the brain world: header and content', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.byType(ZadWorldScaffold), findsOneWidget);
+    expect(find.text('عقل زاد'), findsWidgets);
+    expect(reportButton, findsOneWidget);
   });
 }
 

@@ -32,6 +32,9 @@ import 'package:zad/shared/proposals/domain/transaction_proposal.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
+import 'package:zad/shared/worlds/plain_world_scene.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// The list of things to answer.
 class ProposalsScreen extends ConsumerWidget {
@@ -52,57 +55,46 @@ class ProposalsScreen extends ConsumerWidget {
           .showSnackBar(SnackBar(content: Text(message)));
     });
 
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: ZadColors.canvas),
-      child: RefreshIndicator(
-        onRefresh: () => controller.refresh(force: true),
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: <Widget>[
-            const SliverAppBar(
-              title: Text('محتاجة تأكيدك'),
-              floating: true,
-              backgroundColor: Colors.transparent,
+    return ZadWorldScaffold(
+      world: ZadWorld.notif,
+      title: context.l10n.proposalsTitle,
+      scene: (loop) => PlainWorldScene(loop, ZadWorld.notif.color),
+      onRefresh: () => controller.refresh(force: true),
+      slivers: <Widget>[
+        if (view.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _Empty(
+              hasError: view.error != null,
+              loading: view.isRefreshing,
             ),
-            if (view.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: _Empty(
-                  hasError: view.error != null,
-                  loading: view.isRefreshing,
-                ),
-              )
-            else ...<Widget>[
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ZadSpacing.gutter,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: ZadSheetHero(
-                    art: ZadArt.icon(ZadIconArt.bell, size: 64),
-                    tint: ZadColors.mustardOchre,
-                    line: context.l10n.proposalsHeroLine,
-                  ),
-                ),
+          )
+        else ...<Widget>[
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
+            sliver: SliverToBoxAdapter(
+              child: ZadSheetHero(
+                art: ZadArt.icon(ZadIconArt.bell, size: 64),
+                tint: ZadColors.mustardOchre,
+                line: context.l10n.proposalsHeroLine,
               ),
-              SliverPadding(
-                padding: const EdgeInsets.all(ZadSpacing.gutter),
-                sliver: SliverList.separated(
-                  itemCount: view.rows.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: ZadSpacing.md),
-                  itemBuilder: (_, i) => ProposalCard(
-                    proposal: view.rows[i],
-                    busy: view.deciding.contains(view.rows[i].id),
-                    failed: view.failed.contains(view.rows[i].id),
-                    onDecide: (d) => controller.decide(view.rows[i].id, d),
-                  ),
-                ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(ZadSpacing.gutter),
+            sliver: SliverList.separated(
+              itemCount: view.rows.length,
+              separatorBuilder: (_, _) => const SizedBox(height: ZadSpacing.md),
+              itemBuilder: (_, i) => ProposalCard(
+                proposal: view.rows[i],
+                busy: view.deciding.contains(view.rows[i].id),
+                failed: view.failed.contains(view.rows[i].id),
+                onDecide: (d) => controller.decide(view.rows[i].id, d),
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 

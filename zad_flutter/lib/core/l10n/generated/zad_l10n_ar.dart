@@ -8795,6 +8795,9 @@ class ZadL10nAr extends ZadL10n {
   String get groceryHeroLine => 'اختار اللي اشتريته يدخل المخزن';
 
   @override
+  String get proposalsTitle => 'محتاجة تأكيدك';
+
+  @override
   String get proposalsHeroLine => 'ولا قرش بيتحسب قبل ما تقرر';
 
   @override
@@ -16862,6 +16865,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get groceryHeroLine => 'اختر اللي اشتريته ويدخل المخزن';
+
+  @override
+  String get proposalsTitle => 'تحتاج تأكيدك';
 
   @override
   String get proposalsHeroLine => 'ما ينحسب شي قبل قرارك';

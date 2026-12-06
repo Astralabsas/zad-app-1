@@ -9,6 +9,7 @@ import 'package:zad/features/bank/presentation/app_choice_screen.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 import '../../support/quiet_household.dart';
@@ -117,5 +118,49 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey<String>('read-com.z.app')), findsNothing);
+  });
+
+  testWidgets('is a world; the open keyboard does not hide the search field', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 1600)
+      ..devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          bankAccessControllerProvider.overrideWith(_Access.new),
+          bankListenerProvider.overrideWithValue(const _Listener()),
+          isChildRoleProvider.overrideWithValue(false),
+          kidsModeActiveProvider.overrideWithValue(false),
+        ],
+        child: const MaterialApp(
+          supportedLocales: ZadL10n.supportedLocales,
+          localizationsDelegates: ZadL10n.localizationsDelegates,
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: AppChoiceScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ZadWorldScaffold), findsOneWidget);
+    final search = find.byKey(const ValueKey<String>('app-choice-search'));
+    await tester.scrollUntilVisible(
+      search,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    // Keyboard: 300 logical px at the bottom of a 800 px tall window.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 600);
+    await tester.pump();
+    await tester.tap(search);
+    await tester.pump(const Duration(milliseconds: 600));
+    final box = tester.getRect(search);
+    expect(box.bottom, lessThanOrEqualTo(800 - 300));
+    expect(box.top, greaterThanOrEqualTo(0));
   });
 }

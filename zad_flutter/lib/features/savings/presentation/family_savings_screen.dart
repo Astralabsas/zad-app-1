@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/savings/data/family_savings_door.dart';
 import 'package:zad/features/savings/presentation/savings_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
@@ -26,6 +27,9 @@ import 'package:zad/shared/campaigns/application/market_season.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
+import 'package:zad/shared/worlds/plain_world_scene.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Opens the page.
 Future<void> showFamilySavingsScreen(BuildContext context) =>
@@ -57,19 +61,25 @@ class FamilySavingsScreen extends ConsumerWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => DecoratedBox(
-    decoration: BoxDecoration(gradient: ZadColors.canvas),
-    child: Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('صناديق التجميع')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, ZadSpacing.xs, 20, 120),
-        children: const <Widget>[
-          SinkingFundsCard(),
-          SizedBox(height: ZadSpacing.md),
-          FinancialChallengesCard(),
-        ],
-      ),
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    backgroundColor: Colors.transparent,
+    body: ZadWorldScaffold(
+      world: ZadWorld.family,
+      title: context.l10n.familyToolSavings,
+      scene: (loop) => PlainWorldScene(loop, ZadWorld.family.color),
+      bottomInset: 120,
+      slivers: const <Widget>[
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, ZadSpacing.xs, 20, 0),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate.fixed(<Widget>[
+              SinkingFundsCard(),
+              SizedBox(height: ZadSpacing.md),
+              FinancialChallengesCard(),
+            ]),
+          ),
+        ),
+      ],
     ),
   );
 }

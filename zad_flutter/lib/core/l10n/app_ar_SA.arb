@@ -1223,6 +1223,7 @@
   "txHeroIncome": "دخل جديد؟ سجّله ويزيد رصيدك",
   "txHeroEdit": "عدّل اللي يحتاج تعديل",
   "groceryHeroLine": "اختر اللي اشتريته ويدخل المخزن",
+  "proposalsTitle": "تحتاج تأكيدك",
   "proposalsHeroLine": "ما ينحسب شي قبل قرارك",
   "proposalsLoading": "أشيّك على الطلبات",
   "proposalsLoadingHint": "لحظة وحدة.",

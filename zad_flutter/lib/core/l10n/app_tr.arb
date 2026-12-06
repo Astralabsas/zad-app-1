@@ -2414,6 +2414,7 @@
   "txHeroIncome": "Yeni gelir mi? Kaydet, bakiye artsın",
   "txHeroEdit": "Düzeltilmesi gerekeni düzelt",
   "groceryHeroLine": "Kileri doldurmak için aldıklarını seç",
+  "proposalsTitle": "Onayına ihtiyaç var",
   "proposalsHeroLine": "Sen karar vermeden hiçbir şey sayılmaz",
   "proposalsLoading": "İstekler kontrol ediliyor",
   "proposalsLoadingHint": "Bir saniye.",
