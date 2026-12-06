@@ -20525,7 +20525,7 @@ abstract class ZadL10n {
   /// No description provided for @appChoiceOffByDefault.
   ///
   /// In ar, this message translates to:
-  /// **'أي تطبيق تاني مقفول لحد ما تفتحه. اسمه بس بيتحفظ على موبايلك عشان يتعرض لك هنا.'**
+  /// **'أي تطبيق تاني مقفول لحد ما تفتحه. قايمة التطبيقات بتتقري من موبايلك عشان تتعرض هنا بس، ومابتتبعتش ولا بتتحفظ. اللي بيتحفظ على موبايلك اختيارك وأسامي التطبيقات اللي بعتت إشعار.'**
   String get appChoiceOffByDefault;
 
   /// No description provided for @appChoiceNeverChat.
@@ -20573,14 +20573,20 @@ abstract class ZadL10n {
   /// No description provided for @appChoiceOthers.
   ///
   /// In ar, this message translates to:
-  /// **'تطبيقات بعتتلك إشعارات'**
+  /// **'باقي التطبيقات اللي على موبايلك'**
   String get appChoiceOthers;
 
   /// No description provided for @appChoiceEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.'**
+  /// **'لسه مفيش تطبيقات تتعرض.'**
   String get appChoiceEmpty;
+
+  /// No description provided for @appChoiceSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على تطبيق'**
+  String get appChoiceSearch;
 
   /// No description provided for @bankDiscloseReads.
   ///

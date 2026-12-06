@@ -44,6 +44,15 @@ void main() {
     expect(manifest, isNot(contains('QUERY_ALL_PACKAGES')));
   });
 
+  test('every launchable app is visible through the launcher intent only', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifest, contains('android.intent.action.MAIN'));
+    expect(manifest, contains('android.intent.category.LAUNCHER'));
+    expect(manifest, isNot(contains('QUERY_ALL_PACKAGES')));
+    expect(_kotlin('ReadingPrefs.kt'), contains('queryIntentActivities'));
+  });
+
   test('the choice is checked before the text is taken', () {
     final service = _kotlin('ZadNotificationListenerService.kt');
     final gate = service.indexOf('ReadingChoice.allowed(');

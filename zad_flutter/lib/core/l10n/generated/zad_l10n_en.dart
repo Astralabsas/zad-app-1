@@ -12506,7 +12506,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get appChoiceOffByDefault =>
-      'Every other app is off until you switch it on. Only its name is kept on your phone, to list it here.';
+      'Every other app is off until you turn it on. The app list is read from your phone only to show it here; it is not sent or stored. What your phone keeps is your choice and the names of apps that sent a notification.';
 
   @override
   String get appChoiceNeverChat =>
@@ -12534,11 +12534,13 @@ class ZadL10nEn extends ZadL10n {
   String get appChoiceSuggested => 'Suggested, from your phone';
 
   @override
-  String get appChoiceOthers => 'Apps that sent notifications';
+  String get appChoiceOthers => 'Other apps on your phone';
 
   @override
-  String get appChoiceEmpty =>
-      'No apps to show yet. Any app that sends a notification will appear here.';
+  String get appChoiceEmpty => 'No apps to show yet.';
+
+  @override
+  String get appChoiceSearch => 'Search for an app';
 
   @override
   String get bankDiscloseReads =>

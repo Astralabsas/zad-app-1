@@ -12317,7 +12317,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get appChoiceOffByDefault =>
-      'أي تطبيق تاني مقفول لحد ما تفتحه. اسمه بس بيتحفظ على موبايلك عشان يتعرض لك هنا.';
+      'أي تطبيق تاني مقفول لحد ما تفتحه. قايمة التطبيقات بتتقري من موبايلك عشان تتعرض هنا بس، ومابتتبعتش ولا بتتحفظ. اللي بيتحفظ على موبايلك اختيارك وأسامي التطبيقات اللي بعتت إشعار.';
 
   @override
   String get appChoiceNeverChat =>
@@ -12345,11 +12345,13 @@ class ZadL10nAr extends ZadL10n {
   String get appChoiceSuggested => 'مقترح من اللي عندك';
 
   @override
-  String get appChoiceOthers => 'تطبيقات بعتتلك إشعارات';
+  String get appChoiceOthers => 'باقي التطبيقات اللي على موبايلك';
 
   @override
-  String get appChoiceEmpty =>
-      'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.';
+  String get appChoiceEmpty => 'لسه مفيش تطبيقات تتعرض.';
+
+  @override
+  String get appChoiceSearch => 'دوّر على تطبيق';
 
   @override
   String get bankDiscloseReads =>
@@ -18717,7 +18719,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get appChoiceOffByDefault =>
-      'أي تطبيق ثاني مقفل لين تفتحه. اسمه فقط ينحفظ في جوالك عشان يظهر لك هنا.';
+      'أي تطبيق ثاني مقفول لين تفتحه. قايمة التطبيقات تنقرأ من جوالك عشان تنعرض هنا بس، وما تنرسل ولا تنحفظ. اللي ينحفظ في جوالك اختيارك وأسماء التطبيقات اللي أرسلت إشعار.';
 
   @override
   String get appChoiceNeverChat =>
@@ -18745,11 +18747,13 @@ class ZadL10nArSa extends ZadL10nAr {
   String get appChoiceSuggested => 'مقترح من اللي عندك';
 
   @override
-  String get appChoiceOthers => 'تطبيقات أرسلت لك إشعارات';
+  String get appChoiceOthers => 'باقي التطبيقات اللي في جوالك';
 
   @override
-  String get appChoiceEmpty =>
-      'للحين ما فيه تطبيقات. أي تطبيق يرسل إشعار بيظهر هنا.';
+  String get appChoiceEmpty => 'للحين ما فيه تطبيقات تنعرض.';
+
+  @override
+  String get appChoiceSearch => 'دوّر على تطبيق';
 
   @override
   String get bankDiscloseReads =>
