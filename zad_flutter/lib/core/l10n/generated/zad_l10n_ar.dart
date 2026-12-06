@@ -12617,6 +12617,24 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get scanQrTotalRead => 'الإجمالي اتقرا من الـQR، راجعه وأكّد';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'مجموع الأصناف $sum مش زي الإجمالي $total. ممكن ضريبة أو توصيل أو خصم، أو سطر اتقرا غلط. تسجّل أنهي؟';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'الإجمالي $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'مجموع الأصناف $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'صوّر تاني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18917,4 +18935,22 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanQrTotalRead => 'انقرأ الإجمالي من الـQR، راجعه وأكّد';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'مجموع الأصناف $sum ما يطابق الإجمالي $total. يمكن ضريبة أو توصيل أو خصم، أو سطر انقرأ غلط. أي رقم تسجّل؟';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'الإجمالي $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'مجموع الأصناف $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'صوّر مرة ثانية';
 }

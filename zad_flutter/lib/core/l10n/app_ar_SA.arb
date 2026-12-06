@@ -1890,5 +1890,9 @@
   "scanQrFound": "الفاتورة فيها QR: {seller}، الإجمالي {total}.",
   "scanQrTotalOnly": "سجّل الإجمالي فقط",
   "scanQrReadItems": "اقرأ الأصناف",
-  "scanQrTotalRead": "انقرأ الإجمالي من الـQR، راجعه وأكّد"
+  "scanQrTotalRead": "انقرأ الإجمالي من الـQR، راجعه وأكّد",
+  "scanMismatch": "مجموع الأصناف {sum} ما يطابق الإجمالي {total}. يمكن ضريبة أو توصيل أو خصم، أو سطر انقرأ غلط. أي رقم تسجّل؟",
+  "scanMismatchPrinted": "الإجمالي {total}",
+  "scanMismatchSum": "مجموع الأصناف {sum}",
+  "scanMismatchRetake": "صوّر مرة ثانية"
 }

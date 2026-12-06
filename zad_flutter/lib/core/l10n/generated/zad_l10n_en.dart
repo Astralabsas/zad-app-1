@@ -12811,4 +12811,22 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get scanQrTotalRead => 'Total read from the QR. Check it and confirm';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'The items add up to $sum, not the total $total. It may be tax, delivery or a discount, or a misread line. Which one to record?';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'Total $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'Items $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'Take it again';
 }

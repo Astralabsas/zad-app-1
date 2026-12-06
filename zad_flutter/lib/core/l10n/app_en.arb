@@ -4957,5 +4957,9 @@
   "scanQrFound": "This invoice has a QR: {seller}, total {total}.",
   "scanQrTotalOnly": "Record the total only",
   "scanQrReadItems": "Read the items",
-  "scanQrTotalRead": "Total read from the QR. Check it and confirm"
+  "scanQrTotalRead": "Total read from the QR. Check it and confirm",
+  "scanMismatch": "The items add up to {sum}, not the total {total}. It may be tax, delivery or a discount, or a misread line. Which one to record?",
+  "scanMismatchPrinted": "Total {total}",
+  "scanMismatchSum": "Items {sum}",
+  "scanMismatchRetake": "Take it again"
 }

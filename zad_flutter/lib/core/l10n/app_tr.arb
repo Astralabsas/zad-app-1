@@ -3542,5 +3542,9 @@
   "scanQrFound": "Bu faturada QR var: {seller}, toplam {total}.",
   "scanQrTotalOnly": "Yalnızca toplamı kaydet",
   "scanQrReadItems": "Kalemleri oku",
-  "scanQrTotalRead": "Toplam QR'dan okundu. Kontrol edip onayla"
+  "scanQrTotalRead": "Toplam QR'dan okundu. Kontrol edip onayla",
+  "scanMismatch": "Kalemlerin toplamı {sum}, genel toplam {total} ile uyuşmuyor. Vergi, teslimat, indirim ya da yanlış okunan bir satır olabilir. Hangisi kaydedilsin?",
+  "scanMismatchPrinted": "Genel toplam {total}",
+  "scanMismatchSum": "Kalemler {sum}",
+  "scanMismatchRetake": "Tekrar çek"
 }

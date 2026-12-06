@@ -10179,5 +10179,33 @@
   },
   "scanQrTotalOnly": "سجّل الإجمالي بس",
   "scanQrReadItems": "اقرا الأصناف",
-  "scanQrTotalRead": "الإجمالي اتقرا من الـQR، راجعه وأكّد"
+  "scanQrTotalRead": "الإجمالي اتقرا من الـQR، راجعه وأكّد",
+  "scanMismatch": "مجموع الأصناف {sum} مش زي الإجمالي {total}. ممكن ضريبة أو توصيل أو خصم، أو سطر اتقرا غلط. تسجّل أنهي؟",
+  "@scanMismatch": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "scanMismatchPrinted": "الإجمالي {total}",
+  "@scanMismatchPrinted": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "scanMismatchSum": "مجموع الأصناف {sum}",
+  "@scanMismatchSum": {
+    "placeholders": {
+      "sum": {
+        "type": "String"
+      }
+    }
+  },
+  "scanMismatchRetake": "صوّر تاني"
 }
