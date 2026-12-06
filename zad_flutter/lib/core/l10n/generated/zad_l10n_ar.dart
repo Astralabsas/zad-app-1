@@ -8518,8 +8518,7 @@ class ZadL10nAr extends ZadL10n {
       'اسمح لي أقرا إشعارات البنك وأنا أسجّل مصروفك.';
 
   @override
-  String get bankSceneSilent =>
-      'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.';
+  String get bankSceneSilent => 'مفعّل • في انتظار أول إشعار.';
 
   @override
   String get bankSceneStalled =>
@@ -10067,7 +10066,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get bankDiscloseBody =>
-      'إذن «قراءة الإشعارات» بيخلي زاد يشوف إشعارات موبايلك كلها، حتى والتطبيق مقفول. زاد بيفحصها على الموبايل عشان يسجّل مصروفك ويفكّرك باللي يخصك.\n\nاللي بيتبعت لسيرفر زاد (العنوان والنص): إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسايل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والمصالح الحكومية والنتايج (ومنها نتايج التحاليل) والشحنات. وبتتحفظ منه نسخة متغطي فيها أرقام الحسابات والكروت لحد ما تمسح حسابك.\n\nمين بيوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. مش بنبيعه ولا بنستخدمه في الإعلانات. أكواد التأكيد (OTP) بيتجاهلها.\n\nتقدر تقفل الإذن من إعدادات الموبايل في أي وقت.';
+      'إذن «قراءة الإشعارات» بيخلي زاد يشوف إشعارات موبايلك كلها، حتى والتطبيق مقفول. زاد بياخد على الموبايل نص إشعارات تطبيق الرسايل SMS والبنوك اللي يعرفها والتطبيقات اللي تختارها إنت بس، عشان يسجّل مصروفك ويفكّرك باللي يخصك. تطبيقات الشات والتطبيقات اللي ماخترتهاش مابياخدش نصها، وحساب الطفل مابيتقريلوش حاجة.\n\nاللي بيتبعت لسيرفر زاد (العنوان والنص): من اللي بيتقرا ده بس: إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسايل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والمصالح الحكومية والنتايج (ومنها نتايج التحاليل) والشحنات. وبتتحفظ منه نسخة متغطي فيها أرقام الحسابات والكروت لحد ما تمسح حسابك.\n\nمين بيوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. مش بنبيعه ولا بنستخدمه في الإعلانات. أكواد التأكيد (OTP) بيتجاهلها.\n\nتقدر تقفل الإذن من إعدادات الموبايل في أي وقت.';
 
   @override
   String get pharmacyNotMedical =>
@@ -12293,6 +12292,90 @@ class ZadL10nAr extends ZadL10n {
       'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.';
 
   @override
+  String get zadStatusApps => 'قراءة تطبيقاتك';
+
+  @override
+  String get zadStatusAppsOk => 'زاد بيقرا من التطبيقات اللي اخترتها.';
+
+  @override
+  String get zadStatusAppsIdle =>
+      'ولا تطبيق متختار. البنك ورسايل SMS ليهم صفهم فوق.';
+
+  @override
+  String get zadStatusChoose => 'اختار';
+
+  @override
+  String get appChoiceTitle => 'زاد يقرا من إيه؟';
+
+  @override
+  String get appChoiceAskBody =>
+      'زاد دلوقتي بيقرا إشعارات تطبيق الرسايل والبنوك اللي يعرفها بس. أي تطبيق تاني (توصيل، متاجر، أبشر، أو بنك مش من اللي يعرفهم) مابيتقريش غير لو اخترته.';
+
+  @override
+  String get appChoiceAlways =>
+      'تطبيق الرسايل SMS والبنوك اللي زاد يعرفها بتتقري طول ما الإذن مفتوح. لو بنكك تطبيقه مابيسجلش، اختاره من تحت.';
+
+  @override
+  String get appChoiceOffByDefault =>
+      'أي تطبيق تاني مقفول لحد ما تفتحه. اسمه بس بيتحفظ على موبايلك عشان يتعرض لك هنا.';
+
+  @override
+  String get appChoiceNeverChat =>
+      'تطبيقات الشات زي واتساب وتليجرام مابتتقريش خالص، وأكواد التأكيد (OTP) مابتتبعتش.';
+
+  @override
+  String get appChoiceWhatIsSent =>
+      'الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو نتيجة أو شحنة أو ورقة حكومية، وأي رسالة من تطبيق بنك معروف حتى من غير مبلغ، بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.';
+
+  @override
+  String get appChoiceAbsher =>
+      'من تطبيق أبشر: النوع والتاريخ بس، من غير أرقام هوية أو لوحة أو كود.';
+
+  @override
+  String get appChoiceChildNothing => 'حساب الطفل مابيتقريلوش أي إشعار.';
+
+  @override
+  String get appChoiceChild => 'حساب الطفل مابيتقريلوش أي إشعار.';
+
+  @override
+  String get appChoiceNeedsAccess =>
+      'محتاج إذن قراءة الإشعارات عشان أي اختيار يشتغل.';
+
+  @override
+  String get appChoiceSuggested => 'مقترح من اللي عندك';
+
+  @override
+  String get appChoiceOthers => 'تطبيقات بعتتلك إشعارات';
+
+  @override
+  String get appChoiceEmpty =>
+      'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.';
+
+  @override
+  String get bankDiscloseReads =>
+      'بيتقري، حتى والتطبيق مقفول: إشعارات تطبيق الرسايل SMS، والبنوك اللي زاد يعرفها، والتطبيقات اللي تختارها بس.';
+
+  @override
+  String get bankDiscloseSends =>
+      'اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) عنوانه ونصه بيتبعتوا لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.';
+
+  @override
+  String get bankDiscloseWhy =>
+      'ليه: عشان يسجّل مصروفك ويفكّرك باللي يخصك. مابنبيعوش ولا بنستخدمه في الإعلانات.';
+
+  @override
+  String get bankDiscloseOtp => 'أكواد التأكيد (OTP) بيتجاهلها.';
+
+  @override
+  String get bankDiscloseOff => 'تقدر تقفله في أي وقت من إعدادات الموبايل.';
+
+  @override
+  String get bankDiscloseMore => 'التفاصيل كاملة';
+
+  @override
+  String get bankWaitingFirst => 'مفعّل • في انتظار أول إشعار';
+
+  @override
   String get presenceTitle => 'مين في البيت';
 
   @override
@@ -12337,6 +12420,10 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get presenceFailed => 'معرفتش أعمل ده، جرّب تاني';
+
+  @override
+  String get bankDiscloseTls =>
+      'بياناتك مشفّرة وهي في الطريق بمعيار الأمان العالمي (TLS).';
 
   @override
   String get brainStatusTitle => 'حالة زاد';
@@ -12499,6 +12586,94 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get compLineGhayma => 'أنا غيمة. خفيفة، وبفكّرك براحة.';
+
+  @override
+  String get periodTopicSpending => 'المصاريف';
+
+  @override
+  String get periodTopicPantry => 'المخزن';
+
+  @override
+  String get periodTopicPharmacy => 'الصيدلية';
+
+  @override
+  String get periodTopicFamily => 'العيلة';
+
+  @override
+  String get periodPantryNow => 'المخزن زي ما هو دلوقتي.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total صنف، منهم $low خلصوا أو قربوا';
+  }
+
+  @override
+  String get periodPantryShare => 'اللي خلص أو قرب';
+
+  @override
+  String get periodPantryEmpty => 'المخزن فاضي.';
+
+  @override
+  String get periodPharmacyEmpty => 'مفيش أدوية متسجلة.';
+
+  @override
+  String get periodDosesNote => 'الجرعات المسجّلة بس، ومش حكم على الالتزام.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count جرعة مسجّلة';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name خلص.';
+  }
+
+  @override
+  String get periodFamilyEmpty => 'محدش من العيلة شارك مصروفه معاك لسه.';
+
+  @override
+  String get periodFamilyMe => 'أنا';
+
+  @override
+  String get periodFamilyNote => 'آخر ٣٠ يوم. اللي شارك مصروفه معاك بس.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي بس';
+
+  @override
+  String get scanQrReadItems => 'اقرا الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'الإجمالي اتقرا من الـQR، راجعه وأكّد';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'مجموع الأصناف $sum مش زي الإجمالي $total. ممكن ضريبة أو توصيل أو خصم، أو سطر اتقرا غلط. تسجّل أنهي؟';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'الإجمالي $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'مجموع الأصناف $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'صوّر تاني';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -16216,7 +16391,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'اسمح لي أقرأ إشعارات البنك وأنا أسجّل مصروفك.';
 
   @override
-  String get bankSceneSilent => 'الإذن شغال بس ما وصلني شي. جرّب تعيد التفعيل.';
+  String get bankSceneSilent => 'مفعّل • في انتظار أول إشعار.';
 
   @override
   String get bankSceneStalled =>
@@ -17113,7 +17288,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get bankDiscloseBody =>
-      'إذن «قراءة الإشعارات» يخلي زاد يشوف كل إشعارات جوالك، حتى والتطبيق مقفل. زاد يفحصها على الجوال عشان يسجّل مصروفك ويذكّرك باللي يخصك.\n\nاللي ينرسل لسيرفر زاد (العنوان والنص): إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسائل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والجهات الحكومية والنتائج (ومنها نتائج التحاليل) والشحنات. ونحفظ منها نسخة مغطّاة فيها أرقام الحسابات والبطاقات لين تحذف حسابك.\n\nمين يوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. ما نبيعه ولا نستخدمه في الإعلانات. رموز التحقق (OTP) يتجاهلها.\n\nتقدر توقف الإذن من إعدادات الجوال في أي وقت.';
+      'إذن «قراءة الإشعارات» يخلي زاد يشوف كل إشعارات جوالك، حتى والتطبيق مقفل. زاد ياخذ في الجوال نص إشعارات تطبيق رسائل SMS والبنوك اللي يعرفها والتطبيقات اللي تختارها أنت فقط، عشان يسجّل مصروفك ويذكّرك باللي يخصك. تطبيقات المحادثة والتطبيقات اللي ما اخترتها ما ياخذ نصها، وحساب الطفل ما ينقرأ له شي.\n\nاللي ينرسل لسيرفر زاد (العنوان والنص): من اللي ينقرأ هذا فقط: إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسائل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والجهات الحكومية والنتائج (ومنها نتائج التحاليل) والشحنات. ونحفظ منها نسخة مغطّاة فيها أرقام الحسابات والبطاقات لين تحذف حسابك.\n\nمين يوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. ما نبيعه ولا نستخدمه في الإعلانات. رموز التحقق (OTP) يتجاهلها.\n\nتقدر توقف الإذن من إعدادات الجوال في أي وقت.';
 
   @override
   String get pharmacyNotMedical =>
@@ -18488,6 +18663,90 @@ class ZadL10nArSa extends ZadL10nAr {
       'كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.';
 
   @override
+  String get zadStatusApps => 'قراءة تطبيقاتك';
+
+  @override
+  String get zadStatusAppsOk => 'زاد يقرأ من التطبيقات اللي اخترتها.';
+
+  @override
+  String get zadStatusAppsIdle =>
+      'ما اخترت أي تطبيق. البنك ورسائل SMS لها صفها الخاص.';
+
+  @override
+  String get zadStatusChoose => 'اختر';
+
+  @override
+  String get appChoiceTitle => 'زاد يقرأ من وين؟';
+
+  @override
+  String get appChoiceAskBody =>
+      'زاد الحين يقرأ إشعارات تطبيق الرسائل والبنوك اللي يعرفها فقط. أي تطبيق ثاني (توصيل، متاجر، أبشر، أو بنك ما يعرفه) ما ينقرأ إلا إذا اخترته.';
+
+  @override
+  String get appChoiceAlways =>
+      'تطبيق رسائل SMS والبنوك اللي يعرفها زاد تنقرأ طالما الإذن مفعّل. إذا تطبيق بنكك ما يسجّل، اختره من تحت.';
+
+  @override
+  String get appChoiceOffByDefault =>
+      'أي تطبيق ثاني مقفل لين تفتحه. اسمه فقط ينحفظ في جوالك عشان يظهر لك هنا.';
+
+  @override
+  String get appChoiceNeverChat =>
+      'تطبيقات المحادثة مثل واتساب وتيليجرام ما تنقرأ أبداً، ورموز التحقق (OTP) ما تنرسل.';
+
+  @override
+  String get appChoiceWhatIsSent =>
+      'الفرز يتم في الجوال: اللي فيه مبلغ أو عملية مرفوضة أو معلّقة أو عرض أو موعد أو نتيجة أو شحنة أو معاملة حكومية، وأي رسالة من تطبيق بنك معروف حتى بدون مبلغ، ينرسل لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وتنحفظ منه نسخة مغطّاة الأرقام لين تحذف حسابك.';
+
+  @override
+  String get appChoiceAbsher =>
+      'من تطبيق أبشر: النوع والتاريخ فقط، بدون أرقام هوية أو لوحة أو رمز.';
+
+  @override
+  String get appChoiceChildNothing => 'حساب الطفل ما ينقرأ له أي إشعار.';
+
+  @override
+  String get appChoiceChild => 'حساب الطفل ما ينقرأ له أي إشعار.';
+
+  @override
+  String get appChoiceNeedsAccess =>
+      'يحتاج إذن قراءة الإشعارات عشان يشتغل أي اختيار.';
+
+  @override
+  String get appChoiceSuggested => 'مقترح من اللي عندك';
+
+  @override
+  String get appChoiceOthers => 'تطبيقات أرسلت لك إشعارات';
+
+  @override
+  String get appChoiceEmpty =>
+      'للحين ما فيه تطبيقات. أي تطبيق يرسل إشعار بيظهر هنا.';
+
+  @override
+  String get bankDiscloseReads =>
+      'ينقرأ، حتى والتطبيق مقفل: إشعارات تطبيق رسائل SMS، والبنوك اللي يعرفها زاد، والتطبيقات اللي تختارها فقط.';
+
+  @override
+  String get bankDiscloseSends =>
+      'اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) ينرسل عنوانه ونصه لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.';
+
+  @override
+  String get bankDiscloseWhy =>
+      'ليش: عشان يسجّل مصروفك ويذكّرك باللي يخصك. ما نبيعه ولا نستخدمه في الإعلانات.';
+
+  @override
+  String get bankDiscloseOtp => 'رموز التحقق (OTP) يتجاهلها.';
+
+  @override
+  String get bankDiscloseOff => 'تقدر توقفه في أي وقت من إعدادات الجوال.';
+
+  @override
+  String get bankDiscloseMore => 'التفاصيل كاملة';
+
+  @override
+  String get bankWaitingFirst => 'مفعّل • في انتظار أول إشعار';
+
+  @override
   String get presenceTitle => 'مين في البيت';
 
   @override
@@ -18533,6 +18792,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get presenceFailed => 'ما قدرت أسويها، جرّب مرة ثانية';
+
+  @override
+  String get bankDiscloseTls =>
+      'بياناتك مشفّرة وهي في الطريق بمعيار الأمان العالمي (TLS).';
 
   @override
   String get brainStatusTitle => 'حالة زاد';
@@ -18680,4 +18943,92 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get compLineGhayma => 'أنا غيمة. خفيفة، وأذكرك بهدوء.';
+
+  @override
+  String get periodTopicSpending => 'المصاريف';
+
+  @override
+  String get periodTopicPantry => 'المخزن';
+
+  @override
+  String get periodTopicPharmacy => 'الصيدلية';
+
+  @override
+  String get periodTopicFamily => 'العايلة';
+
+  @override
+  String get periodPantryNow => 'المخزن مثل ما هو الحين.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total صنف، منها $low خلصت أو قربت';
+  }
+
+  @override
+  String get periodPantryShare => 'اللي خلص أو قرب';
+
+  @override
+  String get periodPantryEmpty => 'المخزن فاضي.';
+
+  @override
+  String get periodPharmacyEmpty => 'ما فيه أدوية مسجّلة.';
+
+  @override
+  String get periodDosesNote => 'الجرعات المسجّلة بس، ومو حكم على الالتزام.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count جرعة مسجّلة';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name خلص.';
+  }
+
+  @override
+  String get periodFamilyEmpty => 'ما أحد من العايلة شارك مصروفه معك للحين.';
+
+  @override
+  String get periodFamilyMe => 'أنا';
+
+  @override
+  String get periodFamilyNote => 'آخر ٣٠ يوم. اللي شارك مصروفه معك بس.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'المجموع: $amount';
+  }
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي فقط';
+
+  @override
+  String get scanQrReadItems => 'اقرأ الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'انقرأ الإجمالي من الـQR، راجعه وأكّد';
+
+  @override
+  String scanMismatch(String sum, String total) {
+    return 'مجموع الأصناف $sum ما يطابق الإجمالي $total. يمكن ضريبة أو توصيل أو خصم، أو سطر انقرأ غلط. أي رقم تسجّل؟';
+  }
+
+  @override
+  String scanMismatchPrinted(String total) {
+    return 'الإجمالي $total';
+  }
+
+  @override
+  String scanMismatchSum(String sum) {
+    return 'مجموع الأصناف $sum';
+  }
+
+  @override
+  String get scanMismatchRetake => 'صوّر مرة ثانية';
 }

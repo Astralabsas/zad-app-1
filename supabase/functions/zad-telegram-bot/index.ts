@@ -34,12 +34,13 @@ import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
 } from "./receiptBankMatch.ts";
 import { alertEmotion, alertSpeechText, geminiKeysFromEnv, pcmToMp3, synthesizeAlertPcm, wantsVoice, speechLimitForMoment } from "./voiceAlert.ts";
-import { detectDialectFromText, voiceCountry } from "../_shared/dialect.ts";
+import { detectDialectFromText } from "../_shared/dialect.ts";
 import { type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
 import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallback, shouldAskCountry } from "./countryAsk.ts";
 import { COMMUNITY_MARKETS, type CheapestRow, formatCommunityPricesPost } from "./communityPrices.ts";
-import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion, type ZadVoiceGender, zadVoiceGender } from "../_shared/zadVoice.ts";
+import { CHAT_VOICE_REPLIES_PER_DAY, CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, type VoiceEmotion } from "../_shared/zadVoice.ts";
 import { voiceReplyEmotion } from "./voiceReply.ts";
+import { loadVoiceAccount } from "../_shared/voiceAccount.ts";
 import { agentTurnPayload } from "./turnPayload.ts";
 import {
   parsePurchaseCallback, purchaseDoneLine, purchaseFromPending, purchaseKeyboard, purchaseLinesFromPhoto,
@@ -408,21 +409,8 @@ async function deliverVoiceAlert(
   speech?: string,
   moment?: unknown,
 ): Promise<void> {
-  // لهجة الحساب نفسه — نفس مصدر المكالمة الحية وقراءة الإشعارات.
-  let country: string | null = null;
-  try {
-    const { data } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();
-    country = (data as { country?: string | null } | null)?.country ?? null;
-  } catch (_e) { /* من غير لهجة */ }
-  // صوت زاد اللي العميل اختاره في «ملفي» — نفس الصوت اللي بيسمعه في التطبيق. فشل القراءة = بنت.
-  let voice: ZadVoiceGender = "female";
-  try {
-    const { data } = await sb.from("zad_customer_profile").select("zad_voice,dialect").eq("user_id", userId).maybeSingle();
-    const vp = data as { zad_voice?: string | null; dialect?: string | null } | null;
-    voice = zadVoiceGender(vp?.zad_voice);
-    // لهجة «ملفي» بتكسب على بلد الحساب في لكنة الفويس، زي التطبيق (ZAD_PLAN ١٠.١٦).
-    country = voiceCountry(country, vp?.dialect);
-  } catch (_e) { /* الافتراضي */ }
+  // لهجة الحساب وصوت «ملفي» — نفس مصدر المكالمة الحية والتطبيق، وبيتقروا مع بعض.
+  const { country, voice } = await loadVoiceAccount(sb, userId);
   const text = speech?.trim() ? alertSpeechText("", speech, speechLimitForMoment(moment)) : alertSpeechText(title, body);
   const pcm = await synthesizeAlertPcm(text, geminiKeysFromEnv(), fetch, { emotion, country, voice });
   if (!pcm) return; // السبب اتسجّل جوه synthesizeAlertPcm — النص وصل خلاص.

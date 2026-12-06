@@ -59,10 +59,14 @@ export function familyTime(o: {
   days?: readonly DayWeather[] | null;
   budget?: { threat?: string | null; velocity?: number | null; spent?: number | null; available?: number | null; currency?: string | null } | null;
   tight: boolean;
+  /** قال «لأ» على اقتراح الخروجات: قعدة البيت بس، وأي سطر فيه خروج مايتقالش. */
+  noOuting?: boolean;
 }): FamilyTime | null {
   if (!isWeekendEve(o.date, o.country) || !isFamilyHome(o.family)) return null;
   const weekendDay = o.days?.find((d) => d.date === addDays(o.date, 1)) ?? null;
   const outdoor = outdoorDay(weekendDay);
+  // الجو حلو أو مش معروف ⇒ السطرين بيقترحوا خروج.
+  if (o.noOuting && (outdoor || !weekendDay)) return null;
   const saved = o.tight || !o.budget ? null : savedSoFar(o.budget);
   const budget = saved === null ? null : activityBudget(saved, Number(o.budget?.available));
   const currency = o.budget?.currency ?? null;

@@ -30,6 +30,7 @@ import { askedClothesKeys, clothingNudge, loadHomePoint, loadWeather, rainSoon, 
 import { loadTasteDeal, saysTheDeal, withBuyingCycle } from "./tasteDeals.ts";
 import { loadDealCode } from "./dealCodes.ts";
 import { budgetComfortable } from "./householdLoad.ts";
+import { loadDeclined } from "./chatShop.ts";
 import { familyTime, type FamilyTime, isWeekendEve, weekendOuting, type WeekendOuting } from "./familyTime.ts";
 import { isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
@@ -1887,10 +1888,14 @@ export async function morningFacts(
     }),
   );
   // وقت العيلة قبل الويك إند (familyTime.ts): مش في ظرف؛ والميزانية في خطر أو «أنا مفلس» ⇒ أفكار ببلاش.
-  const together = quiet ? null : await familyTimeFor(sb, userId, local.date, weather, budget, profile ?? null, threat);
+  // «لأ» المتسجلة على الخروجات (بند ٢١) بتسري على اللي بنعرضه من نفسنا كمان. فشل القراءة = مفيش رفض.
+  const noOuting = !quiet && (await loadDeclined(sb, userId)).has("outing");
+  const together = quiet ? null : await familyTimeFor(sb, userId, local.date, weather, budget, profile ?? null, threat, noOuting);
   // ٥.٨ (٢): ليلة الويك إند والميزانية مرتاحة ⇒ خانة العرض لخروجة مش لصنف بيت. البيت اللي فيه أكتر من فرد خد
   // خروجته في family_time؛ الفرد لوحده بياخدها هنا.
-  const outing = quiet || together || !comfortable ? null : await weekendOutingFor(sb, userId, local.date, budget, profile ?? null);
+  const outing = quiet || noOuting || together || !comfortable
+    ? null
+    : await weekendOutingFor(sb, userId, local.date, budget, profile ?? null);
   const deal = comfortable && (outing || together) ? null : homeDeal;
   // ٤.٢٢: كود خصم من بوست أو فيديو تطبيق/محل بيشتري منه — بس لما مفيش عرض في الرسالة (سطر عرض واحد)، ومش في
   // ظرف ولا والفلوس في خطر.
@@ -2185,7 +2190,7 @@ async function weekendOutingFor(
 
 async function familyTimeFor(
   sb: SupabaseClient, userId: string, date: string, weather: WeatherFacts | null,
-  budget: Record<string, unknown> | null, profile: Record<string, unknown> | null, threat: string,
+  budget: Record<string, unknown> | null, profile: Record<string, unknown> | null, threat: string, noOuting: boolean,
 ): Promise<FamilyTime | null> {
   try {
     const { data: u } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();
@@ -2208,6 +2213,7 @@ async function familyTimeFor(
       days: weather?.days ?? null,
       budget: budget as { threat?: string; velocity?: number; spent?: number; available?: number; currency?: string } | null,
       tight: broke || threat === "OVER" || threat === "DANGER",
+      noOuting,
     });
   } catch {
     return null;
