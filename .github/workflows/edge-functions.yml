@@ -308,6 +308,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_reward_by_kind_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_grant_premium_refused_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/text_ai_allowance_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231800000_or_measurements.sql supabase/sql/tests/or_measurements_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/past_appointments_scaffold.sql supabase/migrations/20261028030000_past_appointments.sql supabase/sql/tests/past_appointments_test.sql
           supabase/sql/tests/founder_channel_test.sql
           supabase/sql/tests/support_desk_test.sql

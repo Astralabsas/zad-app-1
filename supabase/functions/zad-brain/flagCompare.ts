@@ -189,20 +189,17 @@ async function budgetCases(sb: SupabaseClient, userId: string, errors: string[])
   return out;
 }
 
-async function main(args: string[]): Promise<void> {
-  const value = (name: string) => args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
-  const only = value("--user");
-  const show = args.includes("--show");
-  if (show && !only) throw new Error("--show prints note text: use it with --user <your own id>");
-  const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !key) throw new Error("set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-  const sb = createClient(url, key, { auth: { persistSession: false }, global: { fetch: readOnlyFetch() } });
-  const embed = args.includes("--embed") ? (await import("./callModel.ts")).embedText : null;
-  const maxUsers = Number(value("--users") ?? 50);
-  const perUser = Number(value("--queries") ?? 5);
-  const errors: string[] = [];
+export interface CollectOptions {
+  maxUsers: number;
+  perUser: number;
+  only?: string;
+  show?: boolean;
+  embed?: ((text: string) => Promise<number[] | null>) | null;
+}
 
+/** يجمع الحالات القديمة/الجديدة من الداتا الحقيقية (قراية بس: الـclient لازم يكون بـreadOnlyFetch أو المنادي مابيكتبش بيه). */
+export async function collectComparisons(sb: SupabaseClient, o: CollectOptions, errors: string[]) {
+  const { maxUsers, perUser, only, show = false, embed = null } = o;
   type Row = { user_id: string; text?: string };
   const rows = (table: string, res: { data: unknown; error: { message: string } | null }): Row[] => {
     if (res.error) throw new Error(`${table}: ${res.error.message}`);
@@ -216,8 +213,11 @@ async function main(args: string[]): Promise<void> {
   const turns = rows("zad_chat_turns", await turnRead.order("created_at", { ascending: false }).limit(5000));
 
   const plans: PlanCompare[] = [];
+  const planUsers = new Set<string>();
   for (const userId of [...new Set(owners.map((r) => r.user_id))].slice(0, maxUsers)) {
-    plans.push(...await budgetCases(sb, userId, errors));
+    const got = await budgetCases(sb, userId, errors);
+    if (got.length) planUsers.add(userId);
+    plans.push(...got);
   }
 
   const messages = new Map<string, string[]>();
@@ -226,6 +226,7 @@ async function main(args: string[]): Promise<void> {
     if (r.text?.trim() && kept.length < perUser) messages.set(r.user_id, [...kept, r.text]);
   }
   const ranks: RankCompare[] = [];
+  const rankUsers = new Set<string>();
   let embedded = 0;
   for (const [userId, texts] of [...messages].slice(0, maxUsers)) {
     const { data, error } = await sb.rpc("zad_memory_live_notes", { p_user: userId, p_limit: 20 }, { get: true });
@@ -237,12 +238,34 @@ async function main(args: string[]): Promise<void> {
       if (vec) embedded++;
       const r = await compareMemory(sb, userId, text, vec, notes, errors);
       ranks.push(r.result);
+      rankUsers.add(userId);
       if (show) {
         console.log(`\n> ${text}\n  current: ${r.current.slice(0, 3).map((m) => m.note).join(" | ")}`);
         console.log(`  hybrid:  ${(r.hybrid ?? r.current).slice(0, 3).map((m) => m.note).join(" | ")}`);
       }
     }
   }
+  return { plans, ranks, embedded, planHouseholds: planUsers.size, rankHouseholds: rankUsers.size };
+}
+
+async function main(args: string[]): Promise<void> {
+  const value = (name: string) => args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
+  const only = value("--user");
+  const show = args.includes("--show");
+  if (show && !only) throw new Error("--show prints note text: use it with --user <your own id>");
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) throw new Error("set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
+  const sb = createClient(url, key, { auth: { persistSession: false }, global: { fetch: readOnlyFetch() } });
+  const embed = args.includes("--embed") ? (await import("./callModel.ts")).embedText : null;
+  const errors: string[] = [];
+  const { plans, ranks, embedded } = await collectComparisons(sb, {
+    maxUsers: Number(value("--users") ?? 50),
+    perUser: Number(value("--queries") ?? 5),
+    only,
+    show,
+    embed,
+  }, errors);
 
   console.log(JSON.stringify({
     layeredSolve: summarizePlans(plans),
