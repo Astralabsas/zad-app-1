@@ -1040,14 +1040,6 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String get sectionsFewer => 'Fewer sections';
-
-  @override
-  String sectionsAll(int count) {
-    return 'All sections ($count)';
-  }
-
-  @override
   String get tasbihaGarden => 'The tasbih garden';
 
   @override
@@ -2978,6 +2970,11 @@ class ZadL10nEn extends ZadL10n {
   @override
   String chefAddMissing(int count) {
     return 'Add the missing to the shopping list ($count)';
+  }
+
+  @override
+  String chefPhotoCredit(String photographer) {
+    return 'Photo by $photographer on Pexels';
   }
 
   @override
@@ -8285,12 +8282,6 @@ class ZadL10nEn extends ZadL10n {
   String get sheinBarOpen => 'View item';
 
   @override
-  String get homeSeeMore => 'See more';
-
-  @override
-  String get homeSeeLess => 'Show less';
-
-  @override
   String get homeFamilyStripTitle => 'Family right now';
 
   @override
@@ -12506,7 +12497,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get appChoiceOffByDefault =>
-      'Every other app is off until you switch it on. Only its name is kept on your phone, to list it here.';
+      'Every other app is off until you turn it on. The app list is read from your phone only to show it here; it is not sent or stored. What your phone keeps is your choice and the names of apps that sent a notification.';
 
   @override
   String get appChoiceNeverChat =>
@@ -12534,11 +12525,13 @@ class ZadL10nEn extends ZadL10n {
   String get appChoiceSuggested => 'Suggested, from your phone';
 
   @override
-  String get appChoiceOthers => 'Apps that sent notifications';
+  String get appChoiceOthers => 'Other apps on your phone';
 
   @override
-  String get appChoiceEmpty =>
-      'No apps to show yet. Any app that sends a notification will appear here.';
+  String get appChoiceEmpty => 'No apps to show yet.';
+
+  @override
+  String get appChoiceSearch => 'Search for an app';
 
   @override
   String get bankDiscloseReads =>
@@ -13070,4 +13063,41 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get msSaveFailed => 'Not saved. It needs the internet.';
+
+  @override
+  String get glSceneZadoLabel => 'Zado holding the glucose meter';
+
+  @override
+  String get glSceneMeterLabel => 'Glucose meter';
+
+  @override
+  String glSceneLabelReading(String value) {
+    return 'Latest reading $value';
+  }
+
+  @override
+  String get glSceneLabelNone => 'No reading yet';
+
+  @override
+  String get glSceneHint => 'Long-press to add a new reading';
+
+  @override
+  String glSceneMeasured(String value) {
+    return 'Your latest reading is $value';
+  }
+
+  @override
+  String get glSceneNone =>
+      'No reading yet. Long-press Zado to add your first one.';
+
+  @override
+  String get glSceneInRange =>
+      'Your reading is within the limits your doctor set. Nice!';
+
+  @override
+  String get glSceneNoLimits =>
+      'That is the latest reading you logged. Add your doctor\'s limits in settings.';
+
+  @override
+  String get glSceneOpenAlert => 'Open the alert';
 }

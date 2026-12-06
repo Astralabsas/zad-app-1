@@ -21,6 +21,7 @@ class AdRewardPreview {
     this.reward = 0,
     this.rewardVoice = 0,
     this.rewardImages = 0,
+    this.rewardText = 0,
     this.boxNext = false,
     this.boxBonus = 0,
     this.adsToday = 0,
@@ -35,6 +36,7 @@ class AdRewardPreview {
     reward: (j['reward'] as num?)?.toInt() ?? 0,
     rewardVoice: (j['reward_voice'] as num?)?.toInt() ?? 0,
     rewardImages: (j['reward_images'] as num?)?.toInt() ?? 0,
+    rewardText: (j['reward_text'] as num?)?.toInt() ?? 0,
     boxNext: j['box_next'] == true,
     boxBonus: (j['box_bonus'] as num?)?.toInt() ?? 0,
     adsToday: (j['ads_today'] as num?)?.toInt() ?? 0,
@@ -57,6 +59,9 @@ class AdRewardPreview {
 
   /// Images the next ad gives (1 on the third ad).
   final int rewardImages;
+
+  /// Text AI requests the next ad gives (10 for kind `text`).
+  final int rewardText;
 
   /// The next ad opens the box.
   final bool boxNext;

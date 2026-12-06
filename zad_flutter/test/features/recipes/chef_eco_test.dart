@@ -18,6 +18,7 @@ import 'package:zad/features/recipes/domain/chef_picks.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
 import 'package:zad/features/recipes/presentation/chef_secret_chest.dart';
 import 'package:zad/features/recipes/presentation/chef_step_ask.dart';
+import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart' as ui;
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -360,7 +361,7 @@ void main() {
     testWidgets('the missing chips add one item and show it is listed', (
       tester,
     ) async {
-      await pump(tester, home: const ui.RecipeSheet(recipe: _pasta));
+      await pump(tester, home: const RecipeDetailPage(recipe: _pasta));
 
       // The pantry item shows with its photo slot.
       expect(find.byType(ZadItemPhoto), findsOneWidget);

@@ -24,6 +24,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/document_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
@@ -328,6 +329,8 @@ class _PrescriptionReview extends ConsumerWidget {
             title: 'لقيت ${p.medicines.length} دوا',
           ),
         ),
+        // One ad with the answer (owner 2026-12-06), above the fields.
+        const ZadInlineAd(),
         const SizedBox(height: ZadSpacing.sm),
         Container(
           padding: const EdgeInsets.all(ZadSpacing.md),
@@ -429,6 +432,7 @@ class _TimetableReview extends ConsumerWidget {
             title: 'جدول ${t.days.length} أيام',
           ),
         ),
+        const ZadInlineAd(),
         const SizedBox(height: ZadSpacing.md),
         _PersonField(
           label: 'الجدول ده لمين؟',

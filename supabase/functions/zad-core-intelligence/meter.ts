@@ -22,7 +22,7 @@ export type Bucket = "vision" | "voice" | "other";
 export interface Meter {
   bucket: Bucket;
   /** نوع الخصم في zad_entitlement_consume، أو null لو الأكشن مابيخصمش. */
-  kind: "scan" | "voice" | null;
+  kind: "scan" | "voice" | "text" | null;
   perMinute: number;
   perDay: number;
 }
@@ -38,6 +38,21 @@ const SCAN_ACTIONS = new Set([
   "analyze_glucose_meter",
 ]);
 const VOICE_ACTIONS = new Set(["voice_synthesize", "voice_agent"]);
+// الأكشنات النصية اللي بتصرف موديل (قرار المالك ٢٠٢٦-١٢-٠٦): حصة يومية سخية للمجاني + إعلان مكافأة،
+// والمشترك مفتوح (zad_text_ai_take، 20261231500000). اللي من غير موديل (chore_plan، store_deals، nearby_pois...)
+// مالوش حصة. explain و deals_paid في zad-brain، مش هنا.
+const TEXT_ACTIONS = new Set([
+  "meal_suggestions",
+  "recipe_details",
+  "grocery_suggestions",
+  "spending_insights",
+  "behavior_analysis",
+  "family_analysis",
+  "monthly_expense_report",
+  "auto_suggest",
+  "family_goals_suggest",
+  "fetch_live_deals",
+]);
 // ليها حراسها الخاصة (مفتاح الخدمة أو أدمن) ومابتصرفش من مفاتيح العملاء.
 const OWN_GUARD = new Set(["provider_health", "voice_selftest", "admin_recent_activity"]);
 
@@ -45,6 +60,7 @@ const OWN_GUARD = new Set(["provider_health", "voice_selftest", "admin_recent_ac
 export function meterFor(action: unknown): Meter | null {
   if (typeof action !== "string" || !action || OWN_GUARD.has(action)) return null;
   if (SCAN_ACTIONS.has(action)) return { bucket: "vision", kind: "scan", perMinute: 6, perDay: 100 };
+  if (TEXT_ACTIONS.has(action)) return { bucket: "other", kind: "text", perMinute: 40, perDay: 800 };
   if (action === "voice_agent") return { bucket: "voice", kind: "voice", perMinute: 40, perDay: 1000 };
   if (VOICE_ACTIONS.has(action)) return { bucket: "voice", kind: null, perMinute: 40, perDay: 1000 };
   return { bucket: "other", kind: null, perMinute: 40, perDay: 800 };
@@ -80,6 +96,10 @@ export function scanCameBackEmpty(action: string, body: unknown): boolean {
 
 export const TOO_FAST_MESSAGE = "بالراحة عليّ شوية 😅 طلبات كتير ورا بعض — جرّب تاني بعد دقيقة.";
 export const DAY_CAP_MESSAGE = "وصلت لحد النهارده من الطلبات دي — نكمّل بكرة 🙏";
+// المجاني: ٤٠ طلب نصي في اليوم، وبعدها إعلان مكافأة (١٠ طلبات). مقصود إنه سخي: المالك عايز إعلانات مش حيط.
+export const FREE_TEXT_PER_DAY = 40;
+export const NO_TEXT_MESSAGE =
+  `خلصت طلبات النهارده المجانية (${FREE_TEXT_PER_DAY}) — شاهد إعلان وخد ١٠ طلبات زيادة، أو شوف الباقات. بترجع بكرة.`;
 export const NO_ATTEMPTS_SCAN_MESSAGE =
   "رصيد محاولاتك مايكفيش قراية الصورة (القراية بمحاولتين). الرصيد بيتجدد لوحده، أو تقدر تشوف الباقات.";
 export const NO_ATTEMPTS_VOICE_MESSAGE = "رصيد الصوت خلص لحد التجديد الجاي.";
@@ -116,6 +136,8 @@ export interface GateResult {
   chargeId?: string;
   /** إعادة لنفس الطلب (zad_charge_once): اتخصم قبل كده، ففشلها مابيرجّعش خصم الأولاني. */
   replay?: boolean;
+  /** الأكشن النصي اتحسب من الحصة المجانية أو من رصيد الإعلان — يرجع لو الأكشن فشل أو رجع فاضي. */
+  textSource?: "free" | "bonus";
   /** اتعدّت من سقف الصور المجاني — ترجع لو القراية فشلت أو رجعت فاضية. */
   freePhoto?: boolean;
 }
@@ -142,6 +164,7 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
     };
   }
   if (!meter.kind) return {};
+  if (meter.kind === "text") return await openTextGate(rpc, userId);
   const photoCapped = { refusal: { status: 429, body: { error: "daily_cap", message: PHOTO_DAY_MESSAGE } } };
   if (meter.kind === "scan") {
     // قبل الخصم: اللي وصل للسقف ورصيده صفر مايتقالوش «شاهد إعلان».
@@ -235,11 +258,29 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
     : { charged: meter.kind, ...free };
 }
 
+/** الحصة النصية. فشل الـRPC نفسه مفتوح (مفيش خصم فمفيش حاجة تتسوّى). */
+async function openTextGate(rpc: Rpc, userId: string): Promise<GateResult> {
+  const { data, error } = await rpc("zad_text_ai_take", { p_user: userId, p_free: FREE_TEXT_PER_DAY });
+  if (error) {
+    console.error("[meter] zad_text_ai_take failed, letting the call through:", error.message);
+    return {};
+  }
+  const c = data as { allowed?: boolean; reason?: string } | null;
+  if (c?.allowed === true) {
+    return c.reason === "free" || c.reason === "bonus" ? { textSource: c.reason } : {};
+  }
+  return { refusal: { status: 402, body: { error: "no_text_attempts", message: NO_TEXT_MESSAGE, entitlement: c } } };
+}
+
 /**
  * بعد الأكشن: فاضي يرجّع المحاولة، وغير كده يقفل الخصم. الرجوع الفاشل بيفضل مفتوح في الدفتر
  * والكرون يعيده. قفل 'done' الفاشل بيتعاد مرة، عشان الكرون مايرجّعش نتيجة اتسلّمت.
  */
 export async function settleCharge(rpc: Rpc, gate: GateResult, userId: string, empty: boolean): Promise<void> {
+  if (empty && gate.textSource) {
+    const { error } = await rpc("zad_text_ai_refund", { p_user: userId, p_source: gate.textSource });
+    if (error) console.error("[meter] text refund failed:", error.message);
+  }
   if (empty && gate.freePhoto) {
     const { error } = await rpc("zad_free_photo_refund", { p_user: userId });
     if (error) console.error("[meter] free photo refund failed:", error.message);

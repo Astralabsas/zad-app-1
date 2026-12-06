@@ -10,7 +10,7 @@
  */
 
 /** أعلى رقم بيتقرا من `ZAD_API_KEY_n` / `GROQ_API_KEY_n`. */
-export const MAX_KEYS = 20;
+export const MAX_KEYS = 30;
 
 type Env = (name: string) => string | undefined;
 
@@ -26,7 +26,7 @@ function numbered(env: Env, prefix: string): string[] {
 const unique = (keys: string[]) => [...new Set(keys)];
 
 /**
- * مفاتيح جيميناي المدفوعة (ZAD_PLAN ٨.٢): `ZAD_PAID_KEY_1..20`، من مشروع عليه فاتورة. شروط جوجل
+ * مفاتيح جيميناي المدفوعة (ZAD_PLAN ٨.٢): `ZAD_PAID_KEY_1..30`، من مشروع عليه فاتورة. شروط جوجل
  * للمجاني صريحة: «Do not submit sensitive, confidential, or personal information to the Unpaid
  * Services» — وبيستخدموا الطلبات في تحسين منتجاتهم ومراجعين بشر ممكن يقروها. المدفوع لأ.
  */
@@ -42,7 +42,7 @@ export function aiDataTier(env: Env): "paid" | "free" {
 /**
  * مفاتيح جيميناي اللي بتشيل داتا العملاء. لو فيه مفتاح مدفوع، **هو بس** — المجاني مابيتلمسش حتى
  * كاحتياطي، لأن احتياطي مجاني = نفس التسريب لما المدفوع يقع (الاحتياطي بعده جروك).
- * من غير مدفوع: `ZAD_API_KEY_1..20`، ولو ولا واحد متحط، المفرد القديم
+ * من غير مدفوع: `ZAD_API_KEY_1..30`، ولو ولا واحد متحط، المفرد القديم
  * (`ZAD_API_KEY` ثم `GEMINI_API_KEY`) عشان مشروع نصه متنقل مايخسرش جيميناي.
  */
 export function geminiKeys(env: Env): string[] {
@@ -51,7 +51,7 @@ export function geminiKeys(env: Env): string[] {
 }
 
 /**
- * مفاتيح المجاني (`ZAD_API_KEY_1..20`، أو المفرد القديم) من غير اعتبار للمدفوع. لما المدفوع متحط، دي
+ * مفاتيح المجاني (`ZAD_API_KEY_1..30`، أو المفرد القديم) من غير اعتبار للمدفوع. لما المدفوع متحط، دي
  * بتشيل حساب الاختبار بس (حارة `internal` في zad-brain) — داتا مصطنعة، مش داتا عميل (قرار المالك ٢/١١).
  */
 export function freeGeminiKeys(env: Env): string[] {
@@ -71,7 +71,7 @@ export function publicContentKeys(env: Env): string[] {
   return unique([...freeGeminiKeys(env), ...paidGeminiKeys(env)]);
 }
 
-/** مفاتيح جروك: `GROQ_API_KEY_1..20` ثم المفرد الأصلي `GROQ_API_KEY`، من غير تكرار. */
+/** مفاتيح جروك: `GROQ_API_KEY_1..30` ثم المفرد الأصلي `GROQ_API_KEY`، من غير تكرار. */
 export function groqKeys(env: Env): string[] {
   const single = env("GROQ_API_KEY")?.trim();
   return unique([...numbered(env, "GROQ_API_KEY_"), ...(single ? [single] : [])]);

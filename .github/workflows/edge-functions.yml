@@ -213,6 +213,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261112090000_shein_gulf_offers.sql supabase/migrations/20261129155000_shein_picks.sql supabase/migrations/20261129160000_shein_offers_any_country.sql supabase/migrations/20261129170000_shein_affiliate_config.sql supabase/sql/tests/shein_picks_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261112090000_shein_gulf_offers.sql supabase/migrations/20261129155000_shein_picks.sql supabase/migrations/20261129160000_shein_offers_any_country.sql supabase/migrations/20261129170000_shein_affiliate_config.sql supabase/sql/tests/shein_affiliate_config_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261112090000_shein_gulf_offers.sql supabase/migrations/20261129155000_shein_picks.sql supabase/migrations/20261129160000_shein_offers_any_country.sql supabase/migrations/20261129170000_shein_affiliate_config.sql supabase/migrations/20261201030000_shein_fallback_country.sql supabase/sql/tests/shein_fallback_country_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261112090000_shein_gulf_offers.sql supabase/migrations/20261129155000_shein_picks.sql supabase/migrations/20261129160000_shein_offers_any_country.sql supabase/migrations/20261129170000_shein_affiliate_config.sql supabase/migrations/20261231600000_shein_member_picks.sql supabase/sql/tests/shein_member_picks_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261127121500_energy_settlement.sql supabase/migrations/20261127121500_energy_settlement.sql supabase/sql/tests/energy_settlement_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/two_hour_quota_ad_ladder_test.sql supabase/migrations/20261127121500_energy_settlement.sql supabase/migrations/20261206200000_charge_once.sql supabase/migrations/20261206200000_charge_once.sql supabase/sql/tests/charge_once_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261024213500_night_one_message.sql supabase/sql/tests/night_one_message_test.sql
@@ -304,6 +305,7 @@ jobs:
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/two_hour_quota_ad_ladder_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_reward_by_kind_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/ad_grant_premium_refused_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/text_ai_allowance_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/past_appointments_scaffold.sql supabase/migrations/20261028030000_past_appointments.sql supabase/sql/tests/past_appointments_test.sql
           supabase/sql/tests/founder_channel_test.sql
           supabase/sql/tests/support_desk_test.sql
@@ -459,6 +461,7 @@ jobs:
           supabase/sql/tests/purchase_door_scaffold.sql supabase/sql/tests/purchase_lines_only_scaffold.sql supabase/migrations/20261019180000_purchase_door.sql supabase/migrations/20261019200000_purchase_door_bank_wallet.sql supabase/migrations/20261019220000_purchase_lines_only.sql supabase/sql/tests/quantity_triggers_scaffold.sql supabase/migrations/20261020110000_quantity_fractions.sql supabase/migrations/20261102060000_bank_twin_merge.sql supabase/sql/tests/inventory_keys_scaffold.sql supabase/migrations/20261104170000_purchase_stock_by_product.sql supabase/migrations/20261205300000_purchase_unit_key.sql supabase/migrations/20261208000200_tick_stock_once.sql supabase/sql/tests/pharmacy_radar_scaffold.sql supabase/migrations/20261223000000_pharmacy_radar.sql supabase/sql/tests/medicine_scan_scaffold.sql supabase/migrations/20261231400000_medicine_scan_prices.sql supabase/sql/tests/medicine_scan_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261115020000_export_my_data.sql supabase/migrations/20261224000000_private_space.sql supabase/sql/tests/private_space_test.sql
           supabase/sql/tests/scratch_scaffold.sql supabase/sql/tests/alert_hold_scaffold.sql supabase/migrations/20261222000000_alert_hold.sql supabase/sql/tests/alert_hold_test.sql
+          supabase/sql/tests/scratch_scaffold.sql supabase/migrations/20261231347219_dish_images.sql supabase/sql/tests/dish_images_test.sql
           LIST
 
   # P1.6a: ساندوتش الزرار (button_manifest.json): الباب ⇐ zad_events ⇐ البوت على Postgres + PostgREST حقيقيين (نفس السكريبت المحلي).

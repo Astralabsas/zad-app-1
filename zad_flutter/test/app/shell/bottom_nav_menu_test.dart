@@ -82,6 +82,11 @@ void main() {
         'mic': circle(ZadTourKeys.mic, 52),
         'camera': circle(ZadTourKeys.camera, 46),
       };
+      // The menu takes the first slot (the reading start), Home the second.
+      final menuFirst = language == 'ar'
+          ? rects[l.navMenu]!.center.dx > rects[l.navHome]!.center.dx
+          : rects[l.navMenu]!.center.dx < rects[l.navHome]!.center.dx;
+      expect(menuFirst, isTrue, reason: 'the menu must come before Home');
       const screen = Rect.fromLTWH(0, 0, 360, 640);
       final names = rects.keys.toList();
       for (var i = 0; i < names.length; i++) {

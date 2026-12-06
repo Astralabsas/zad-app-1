@@ -10,6 +10,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/nearby/application/nearby_controller.dart';
 import 'package:zad/features/nearby/data/nearby_repository.dart';
 import 'package:zad/features/nearby/presentation/nearby_view.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 
@@ -60,6 +61,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           ...quietOrbOverrides,
           nearbyControllerProvider.overrideWith(() => nearby),
         ],

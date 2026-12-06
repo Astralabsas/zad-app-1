@@ -243,6 +243,11 @@ class ZadBankListener {
   Future<List<ReadableApp>> installedApps(List<String> packages) =>
       _apps('installedApps', <String, Object>{'packages': packages});
 
+  /// Every app with a launcher icon except Zad, by name. Read to be shown
+  /// here only; nothing is stored or sent. Needs the manifest's `<queries>`
+  /// MAIN/LAUNCHER intent (no `QUERY_ALL_PACKAGES`).
+  Future<List<ReadableApp>> launchableApps() => _apps('launchableApps');
+
   Future<List<ReadableApp>> _apps(String method, [Object? arguments]) async {
     final rows = await channel.invokeListMethod<Object?>(method, arguments);
     return (rows ?? const <Object?>[])

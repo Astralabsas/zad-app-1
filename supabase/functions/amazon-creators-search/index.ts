@@ -1,9 +1,10 @@
 // deno-lint-ignore-file
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl } from "./recommendations.ts";
+import { groqKeys } from "../_shared/keyPool.ts";
 
 // GROQ_API_KEY المفرد بيرجع 401 (فحص ما بعد النشر ٢٠٢٦-٠٩-١٤) — التاني الأول.
-const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY_2") || Deno.env.get("GROQ_API_KEY");
+const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY_2") || groqKeys((n) => Deno.env.get(n))[0];
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
 interface MatchRequest {

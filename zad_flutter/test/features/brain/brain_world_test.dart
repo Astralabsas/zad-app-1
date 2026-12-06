@@ -14,6 +14,7 @@ import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
 import 'package:zad/features/brain/presentation/brain_hub_screen.dart';
 import 'package:zad/features/brain/presentation/brain_map_stage.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 
 import '../../support/fonts.dart';
@@ -47,6 +48,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           ...quietOrbOverrides,
           bankAccessControllerProvider.overrideWith(QuietBank.new),
           knowledgeMapControllerProvider.overrideWith(() => _Map(inputs)),

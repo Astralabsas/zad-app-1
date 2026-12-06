@@ -128,6 +128,53 @@ export function commissionTrackedUrl(raw: string, opts: CommerceOptions = {}): s
   return isAmazonUrl(raw) || labels.some((l) => l.includes("shein")) ? commissionUrl(raw, opts) : raw;
 }
 
+// ── SHEIN: لينك المنتج نفسه (تجربة، مقفول) ──────────────────────────────────────────────────────────────
+// الافتراضي والمضمون: لينك لوحة SHEIN الشغال (onelink فيه koc_id) من zad_affiliate_offers. ده تجربة بس: صفحة المنتج +
+// `ad_type=KOC&campaign=goods&koc_id=<SHEIN_AFFILIATE_ID>` (نفس الباراميترات اللي صفحة اللوحة بتوصّل ليها). **مش مثبت** إن SHEIN
+// بتنسب العمولة على صفحة منتج عادية: ده بيتثبت بشرا تجريبي بيظهر في لوحة SHEIN، وقبلها `ZAD_SHEIN_PRODUCT_PARAMS` مقفول.
+
+const SHEIN_PRODUCT_PATH = /-p-\d+(?:-cat-\d+)?\.html$/;
+const KOC_ID = /^\d{4,20}$/;
+
+/** صفحة منتج SHEIN نضيفة: https، هوست shein.com أو فرعه، من غير بيانات دخول ولا بورت ولا باراميترات. للصورة والعنوان بس. */
+export function sheinProductPage(raw: unknown): string | null {
+  if (typeof raw !== "string" || raw.length > 500) return null;
+  const url = parse(raw);
+  if (!url || url.protocol !== "https:" || url.username || url.password || url.port) return null;
+  const host = url.hostname.toLowerCase();
+  if (!(host === "shein.com" || host.endsWith(".shein.com")) || !SHEIN_PRODUCT_PATH.test(url.pathname)) return null;
+  return `https://${host}${url.pathname}`;
+}
+
+/** تجربة لينك المنتج شغالة؟ `ZAD_SHEIN_PRODUCT_PARAMS` = 1 أو true. الافتراضي مقفول. */
+export function sheinProductParamsOn(env: Env = denoEnv): boolean {
+  return ["1", "true"].includes((env("ZAD_SHEIN_PRODUCT_PARAMS") ?? "").trim().toLowerCase());
+}
+
+/** صفحة المنتج + باراميترات المالك، لو التجربة شغالة والـid متظبط؛ غير كده null (والمنتج بيروح للينك اللوحة). */
+export function sheinProductCommissionUrl(page: unknown, env: Env = denoEnv): string | null {
+  if (!sheinProductParamsOn(env)) return null;
+  const koc = (env("SHEIN_AFFILIATE_ID") ?? "").trim();
+  const clean = sheinProductPage(page);
+  if (!KOC_ID.test(koc) || !clean) return null;
+  return `${clean}?ad_type=KOC&campaign=goods&koc_id=${koc}`;
+}
+
+/** لينك منتج بباراميترات المالك بالشكل ده بالظبط: https، هوست SHEIN، صفحة منتج، التلات باراميترات مرة واحدة وولا حاجة غيرهم. */
+export function isSheinProductCommissionUrl(raw: unknown): boolean {
+  if (typeof raw !== "string" || raw.length > 600 || /\s/.test(raw)) return false;
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.username || url.password || url.port || url.hash || !sheinProductPage(`${url.origin}${url.pathname}`)) return false;
+  const keys = [...url.searchParams.keys()];
+  const only = (k: string) => url.searchParams.getAll(k).length === 1 ? url.searchParams.get(k) : null;
+  return keys.length === 3 && only("ad_type") === "KOC" && only("campaign") === "goods" && KOC_ID.test(only("koc_id") ?? "");
+}
+
 /** لينك أمازون https لمتجر عليه تاج المالك لنفس المتجر. */
 export function isOwnerAmazonUrl(raw: string, env: Env = denoEnv): boolean {
   if (!raw.startsWith("https://")) return false;

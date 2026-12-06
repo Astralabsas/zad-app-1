@@ -97,6 +97,7 @@ import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
@@ -294,6 +295,7 @@ import { execInsightsMemory } from "./execInsightsMemory.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
 import { handleNotificationIngest, learnedFormats } from "./notificationIngest.ts";
+import { groqKeys } from "../_shared/keyPool.ts";
 export { DIRECT_INGRESS_TOOLS, NO_SNAPSHOT_INGRESS_TOOLS };
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -3881,7 +3883,7 @@ async function handleRequest(req: Request): Promise<Response> {
         ]);
         // أسامي موديلات البحث المتاحة في Groq دلوقتي (compound-mini رجّع 404 يوم ٢٠٢٦-١٠-٠١).
         let groqSearchModels: unknown = null;
-        const groqKey = ["GROQ_API_KEY_1", "GROQ_API_KEY_2", "GROQ_API_KEY_3", "GROQ_API_KEY"].map((n) => Deno.env.get(n)).find(Boolean);
+        const groqKey = groqKeys((n) => Deno.env.get(n))[0];
         if (groqKey) {
           try {
             const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${groqKey}` }, signal: AbortSignal.timeout(8000) });
@@ -5377,6 +5379,15 @@ async function handleRequest(req: Request): Promise<Response> {
         console.error("[rescue_plan] failed:", e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
       }
+    }
+
+    // بند ٣٤: منتجات SHEIN لكل عميل على حسب احتياجه (sheinPicks.ts). الهوية من JWT بس؛ من غير موديل ولا خصم.
+    // refresh:true بيدوّر ويجدّد (مرة كل ٢٠ ساعة بالكتير)؛ من غيره قراية بس.
+    if (body.action === "shein_picks") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      const out = await sheinPicksResponse(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, { refresh: body.refresh === true }, liveRefreshDeps(callCoreIntel, uid));
+      return new Response(JSON.stringify(out), { headers: CORS_HEADERS });
     }
 
     // gate: agent_turn وagent_turn_stream بيعدّوا على openChatCharge/withChargeSettlement جوه handleAgentTurn (الاستريم بينادي handleAgentTurn نفسه).

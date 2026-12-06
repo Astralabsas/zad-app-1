@@ -28,6 +28,7 @@ import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/staff_screen.dart';
 import 'package:zad/features/brain/presentation/stock_signals_screen.dart';
 import 'package:zad/features/brain/presentation/track_record_screen.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -183,7 +184,8 @@ class BrainHubScreen extends ConsumerWidget {
             sliver: SliverList.separated(
               itemCount: entries.length,
               separatorBuilder: (_, _) => const SizedBox(height: ZadSpacing.md),
-              itemBuilder: (context, i) => _EntryCard(entry: entries[i]),
+              itemBuilder: (context, i) =>
+                  withAdAfter(i, _EntryCard(entry: entries[i])),
             ),
           ),
         ],

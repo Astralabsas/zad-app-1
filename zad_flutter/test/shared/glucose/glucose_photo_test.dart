@@ -11,6 +11,8 @@ import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 
+import '../../support/quiet_household.dart';
+
 class _Camera implements ReceiptCamera {
   @override
   Future<Uint8List?> capture(ReceiptImageSource source) async => Uint8List(1);
@@ -57,15 +59,20 @@ Future<_Controller> _pump(WidgetTester tester, MeterRead? read) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        ...quietOrbOverrides,
         glucoseControllerProvider.overrideWith(() => controller),
         receiptCameraProvider.overrideWithValue(_Camera()),
         meterScanProvider.overrideWithValue((_) async => read),
       ],
-      child: const MaterialApp(
-        locale: Locale('ar'),
+      child: MaterialApp(
+        locale: const Locale('ar'),
         localizationsDelegates: ZadL10n.localizationsDelegates,
         supportedLocales: ZadL10n.supportedLocales,
-        home: GlucoseScreen(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: const GlucoseScreen(),
       ),
     ),
   );

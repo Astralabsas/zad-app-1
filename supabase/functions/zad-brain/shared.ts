@@ -1,6 +1,7 @@
 // Small pure decision functions extracted out of the Deno.serve handler purely so
 // Task 16.4's tests #11/#12 don't need a live server or a live database to verify.
 
+import { seasonFor } from "../_shared/season.ts";
 import { planMessages } from "../_shared/or/attentionBudget.ts";
 import { confidenceOf, importanceOfPriority, interruptCostOf, speakDecision } from "../_shared/or/speakDecision.ts";
 import { learnedPriority, type Stance } from "./outcomeLearning.ts";
@@ -851,6 +852,16 @@ export interface AlertHold {
   alert_hold_until?: string | null;
 }
 
+export const SUHOOR_LEAD_MINUTES = 90;
+
+/** بداية نافذة السحور: ٩٠ دقيقة قبل أذان الفجر في رمضان بس (قرار المالك). برّه رمضان الفجر نفسه. "HH:MM" ⇐ "HH:MM". */
+export function suhoorStartOf(fajr: string, season: string | null | undefined): string {
+  const m = /^(\d{2}):(\d{2})/.exec(fajr);
+  if (!m || season !== "ramadan") return fajr.slice(0, 5);
+  const t = Math.max(0, Number(m[1]) * 60 + Number(m[2]) - SUHOOR_LEAD_MINUTES);
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+}
+
 /**
  * مبادرة استحقت وهو صايم ⇐ تستنى المغرب (بند ٤٨). `null` = نفّذ. الدوا وطلبات العميل
  * وإنذار إن قراءة البنك وقفت مابيستنوش. نافذة ناقصة أو خلصت = مفيش حبس.
@@ -865,7 +876,7 @@ export function fastingHoldUntil(
   if (!from || !to || !hold?.alert_hold_until) return null;
   const local = localNowContext(timeZone, new Date(nowMs));
   const time = local.time.slice(0, 5);
-  if (local.date > hold.alert_hold_until || time < from || time >= to) return null;
+  if (local.date > hold.alert_hold_until || time < suhoorStartOf(from, seasonFor(new Date(nowMs), timeZone)?.kind) || time >= to) return null;
   return resolveLocalIso(`${local.date}T${to}`, local.utc_offset);
 }
 

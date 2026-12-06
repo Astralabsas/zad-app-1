@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/family/presentation/chore_inputs.dart';
+import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
@@ -133,7 +134,9 @@ class _ChorePlanSheetState extends ConsumerState<_ChorePlanSheet> {
                     ),
                   ),
               ],
-              const SizedBox(height: ZadSpacing.lg),
+              // One ad with the answer, well clear of the apply button.
+              const ZadInlineAd(),
+              const SizedBox(height: ZadSpacing.xxl + ZadSpacing.lg),
               FilledButton(
                 onPressed: _applying || plan.lines.isEmpty
                     ? null

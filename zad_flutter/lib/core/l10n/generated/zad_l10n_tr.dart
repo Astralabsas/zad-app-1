@@ -1037,14 +1037,6 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String get sectionsFewer => 'Daha az bölüm';
-
-  @override
-  String sectionsAll(int count) {
-    return 'Tüm bölümler ($count)';
-  }
-
-  @override
   String get tasbihaGarden => 'Tesbih bahçesi';
 
   @override
@@ -2972,6 +2964,11 @@ class ZadL10nTr extends ZadL10n {
   @override
   String chefAddMissing(int count) {
     return 'Eksikleri alışveriş listesine ekle ($count)';
+  }
+
+  @override
+  String chefPhotoCredit(String photographer) {
+    return 'Fotoğraf: $photographer, Pexels';
   }
 
   @override
@@ -8255,12 +8252,6 @@ class ZadL10nTr extends ZadL10n {
   String get sheinBarOpen => 'Ürünü gör';
 
   @override
-  String get homeSeeMore => 'Daha fazla göster';
-
-  @override
-  String get homeSeeLess => 'Daha az göster';
-
-  @override
   String get homeFamilyStripTitle => 'Ailen şu anda';
 
   @override
@@ -12453,7 +12444,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get appChoiceOffByDefault =>
-      'Diğer her uygulama, sen açana kadar kapalıdır. Burada listelemek için telefonunda yalnızca adı tutulur.';
+      'Diğer her uygulama, sen açana kadar kapalıdır. Uygulama listesi yalnızca burada göstermek için telefonundan okunur; gönderilmez ve saklanmaz. Telefonunda yalnızca seçimin ve bildirim gönderen uygulamaların adları tutulur.';
 
   @override
   String get appChoiceNeverChat =>
@@ -12482,11 +12473,13 @@ class ZadL10nTr extends ZadL10n {
   String get appChoiceSuggested => 'Telefonundan öneriler';
 
   @override
-  String get appChoiceOthers => 'Bildirim gönderen uygulamalar';
+  String get appChoiceOthers => 'Telefonundaki diğer uygulamalar';
 
   @override
-  String get appChoiceEmpty =>
-      'Henüz gösterilecek uygulama yok. Bildirim gönderen her uygulama burada görünür.';
+  String get appChoiceEmpty => 'Henüz gösterilecek uygulama yok.';
+
+  @override
+  String get appChoiceSearch => 'Uygulama ara';
 
   @override
   String get bankDiscloseReads =>
@@ -13014,4 +13007,41 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get msSaveFailed => 'Kaydedilmedi. İnternet gerekiyor.';
+
+  @override
+  String get glSceneZadoLabel => 'Zado glikoz ölçüm cihazını tutuyor';
+
+  @override
+  String get glSceneMeterLabel => 'Glikoz ölçüm cihazı';
+
+  @override
+  String glSceneLabelReading(String value) {
+    return 'Son ölçüm $value';
+  }
+
+  @override
+  String get glSceneLabelNone => 'Henüz ölçüm yok';
+
+  @override
+  String get glSceneHint => 'Yeni ölçüm eklemek için uzun bas';
+
+  @override
+  String glSceneMeasured(String value) {
+    return 'Son ölçümün $value';
+  }
+
+  @override
+  String get glSceneNone =>
+      'Henüz ölçüm yok. İlk ölçümünü eklemek için Zado\'ya uzun bas.';
+
+  @override
+  String get glSceneInRange =>
+      'Ölçümün doktorunun belirlediği sınırlar içinde. Harika!';
+
+  @override
+  String get glSceneNoLimits =>
+      'Bu, kaydettiğin son ölçüm. Doktorunun sınırlarını ayarlardan ekle.';
+
+  @override
+  String get glSceneOpenAlert => 'Uyarıyı aç';
 }

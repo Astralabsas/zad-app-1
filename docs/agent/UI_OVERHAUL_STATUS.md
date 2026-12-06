@@ -26,6 +26,9 @@ owner's real account, where only read-only taps are allowed.
 | PR | What changed | Tests | Phone |
 |---|---|---|---|
 | item 60 | «زاد يقرا من إيه؟» screen (from home's activation card and the bank guide), asked once; notification disclosure reworded as short lines under an animated shield with the detail folded; «مفعّل • في انتظار أول إشعار» (green, no settings button) while nothing has arrived | `flutter analyze`, widget and unit tests; Kotlin not compiled | not seen |
+| owner fixes 2026-12-06 (A) | «زاد يقرا من إيه؟» lists every launchable app (suggested first, then by name, with search) through a `launchableApps` plugin call and a MAIN/LAUNCHER `<queries>` intent; no `QUERY_ALL_PACKAGES`; Play data-safety line updated | `flutter analyze`, widget, plugin and rules tests; Kotlin not compiled | not seen |
+| owner fixes 2026-12-06 (B) | bottom bar: «القائمة» takes Home's slot and Home takes the menu's | `flutter analyze`, bar tests (order asserted, ar and en) | not seen |
+| owner fixes 2026-12-06 (C) | Home is one ordered list: money, what waits on the customer, today, «عوالمك» (all sections, none folded), then the extras; «شوف أكتر» and «كل الأقسام» folds removed; each block is followed by one `ZadSpacing.lg` gap and takes no room when empty | `flutter analyze`, home tests, feature boundaries | not seen |
 | item 61 | «حالة زاد» on home is the activation card: adds street alerts and sleep learning rows, offers what is off, turns each off (own switch or system settings), a child sees only the phone's permissions, one local reminder per stop (location, «طول الوقت», street alerts) | `flutter analyze`, widget tests of home/profile/places/app/l10n/architecture | not seen |
 | — | «ملفي» (ZAD_PLAN ١٠.١٦ شريحة ٥): chips «منطقتك» — حجازي/نجدي/شرقي/جنوبي/عام — only when the dialect is Saudi (chosen, or a Saudi account with none); the Gulf markets (AE/QA/KW/BH/OM) and the «خليجي» dialect read the `ar_SA` screens | `flutter analyze` clean, 2,111 tests incl. the shell walkthrough | no |
 | — | بيتي tidied (ZAD_PLAN ١٠.١ slice 5): one add button, on the right (it sat on the left beside a second camera button — the bar's camera is the way to scan); the − / + steppers are 44dp (were 26); «خلص» on the card takes a row to zero as one use, with «تراجع»; a tap on the card edits it and delete moved into the edit dialog; an empty pantry shows «أضف أساسيات بيتك بلمسة» — the market's staples ticked (Egypt: لبن/عيش, Gulf: حليب/خبز/تمر), one button adds them, a receipt link under it | widget tests (`pantry_cleanup_test.dart`), the 44dp guard mutation-checked, analyze, full suite | no |
@@ -82,6 +85,10 @@ owner's real account, where only read-only taps are allowed.
 - Removed: `HomeGlanceWidgets` (four tiles), replaced by the today card and the grid badges. Emoji removed from the companion row.
 - Checked: widget tests (noon and 23:00-night skies from the account zone, empty day, greeting, state line), screenshot `build/screens/world_home.png` (ZAD_SCREENS=1). **Not checked on a phone.**
 - Left: the `homeHello` string (with an emoji) is now unused anywhere; delete it in a later l10n cleanup.
+
+## Chef recipe as one full page (2026-12-06, `feat/chef-full-pages`, owner item 56)
+
+`showRecipeSheet` and `showRecipeDetail` both `Navigator.push` one `RecipeDetailPage` (Scaffold + AppBar back, RTL, SafeArea). The old `RecipeSheet` bottom sheet and the `RecipeDetailDialog` over it are gone. The page opens on the dish photo, then time/cost and completeness, what you have, deals, «ضيف الناقص», cook-along, ingredients, steps, secrets, creator link, ask the chef and rating, with the missing chips and the cooked / add-to-shopping footer. «اسأل الشيف» pushes the chat over the recipe (back returns to the dish); adding to the shopping list stays on the page and shows the snackbar. `showCookedSheet` stays a small confirm sheet (amounts to take off the pantry). Checked: targeted `flutter test` on recipes, amazon screens, architecture and journeys, and `flutter analyze`; not seen on a phone.
 
 ## Open bugs
 
@@ -203,6 +210,12 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 |---|---|
 | «اعرف الدوا» (`medicine_scan_home.dart`، رابطها في صف أزرار الصيدلية) + نتيجة العلبة + نتيجة الروشتة | شاشات كاملة، widget tests بس (`medicine_scan_test.dart`). موافقة صريحة قبل أول مسح، والطفل لأ، والتنويه ثابت (`msDisclaimer`) على الصفحتين، و«مفيش سعر متاح» لما مفيش بيانات، والسطر الغامض «مش واضح، اسأل الصيدلي»، والمجموع بس لو كل سطر ليه سعر. الصيدليات والتوافر من رادار الصيدليات الموجود. **ماتفحصش على جهاز، ولا بحث حي ولا Places ولا رؤية حقيقية.** |
 
+## صفحة السكر: زادو ماسك الجهاز (`feat/glucose-scene`)
+
+- `features/glucose/presentation/glucose_scene.dart` (`GlucoseScene`) فوق صفحة السكر لما الخاصية شغّالة: زادو ماسك جهاز قياس مرسوم، شاشته بتعرض آخر قياس حقيقي (أو «—»)، والنقطة بتتهز والشاشة بتنوّر بالراحة.
+- لمسة على الجهاز = «بيقيس» (نقط ثم الرقم الحقيقي، ومفيش رقم مصطنع). لمسة على زادو = رد حسب `dangerOf` وحدود المريض بس: جوه الحدود تلويحة وإبهام، وعالي أو واطي سطر `glPastHigh`/`glPastLow` وزرار يفتح شاشة التنبيه، ومن غير حدود سطر محايد. ضغطة مطوّلة = إضافة قياس.
+- الحركة الهادية بتقف في «تقليل الحركة» واللمس لسه بيعرض السطر. `HealthArt` لسه في `health_context_screen`.
+- **متفحصش على جهاز** (widget tests بس): إحساس الحركة محتاج جهاز.
 ## 58أ: شراء حاجة واحدة بيفتح حاجات كتير (تدقيق 2026-12-06)
 
 - **المسار اتراجع كله من غير ما يتلاقى ثغرة جديدة.** Play → `PlayBilling._handle` (كل شراء بيتبعت لوحده بـ`productId` بتاعه) → `verify-purchase` (`companion.ts`: بيسأل Google عن المنتج نفسه ويرفض لو التوكن لمنتج تاني) → `zad_companion_grant_purchase` (مفتاحها `orderId` من Google، ومنتج واحد لكل أوردر من `20261220000000`). الـ`play_product` فريد لكل صنف، والأصناف بالبذور بس (`20261231000000`) مالهاش منتج. التطبيق مابيفتحش حاجة محلياً: `owned` من السيرفر بس.

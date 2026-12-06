@@ -23,8 +23,11 @@ Deno.test("the five scans cost a scan, a voice question costs a voice try, readi
   // Reading a reply aloud is free (owner, 2026-10-28): still paced, never charged.
   assertEquals(meterFor("voice_synthesize")?.kind, null);
   assertEquals(meterFor("voice_synthesize")?.bucket, "voice");
-  assertEquals(meterFor("meal_suggestions")?.kind, null);
+  assertEquals(meterFor("meal_suggestions")?.kind, "text");
   assertEquals(meterFor("meal_suggestions")?.bucket, "other");
+  // No model, no quota: a plain read stays free.
+  assertEquals(meterFor("chore_plan")?.kind, null);
+  assertEquals(meterFor("store_deals")?.kind, null);
 });
 
 Deno.test("health probes and the admin feed keep their own guards; no action is no meter", () => {
@@ -147,10 +150,53 @@ Deno.test("reading a reply aloud never calls consume", async () => {
   assertEquals(db.calls.map((c) => c.fn), ["zad_rate_take"]);
 });
 
-Deno.test("text actions only count: no consume call", async () => {
-  const db = fakeRpc({ zad_rate_take: { data: { ok: true } } });
-  assertEquals(await openGate(db.rpc, "u1", meterFor("spending_insights")!), {});
-  assertEquals(db.calls.map((c) => c.fn), ["zad_rate_take"]);
+Deno.test("a text action takes from the free allowance, never from the scan or chat balance", async () => {
+  const db = fakeRpc({
+    zad_rate_take: { data: { ok: true } },
+    zad_text_ai_take: { data: { allowed: true, reason: "free", used: 1 } },
+  });
+  const g = await openGate(db.rpc, "u1", meterFor("spending_insights")!);
+  assertEquals(g, { textSource: "free" });
+  assertEquals(db.calls.map((c) => c.fn), ["zad_rate_take", "zad_text_ai_take"]);
+  assertEquals(db.calls[1].args, { p_user: "u1", p_free: 40 });
+});
+
+Deno.test("a subscriber's text action is not tracked", async () => {
+  const db = fakeRpc({
+    zad_rate_take: { data: { ok: true } },
+    zad_text_ai_take: { data: { allowed: true, reason: "premium" } },
+  });
+  assertEquals(await openGate(db.rpc, "u1", meterFor("monthly_expense_report")!), {});
+});
+
+Deno.test("out of the free allowance and the ad balance: 402 no_text_attempts, which the app turns into the rewarded-video sheet", async () => {
+  const db = fakeRpc({
+    zad_rate_take: { data: { ok: true } },
+    zad_text_ai_take: { data: { allowed: false, reason: "text_daily_cap" } },
+  });
+  const g = await openGate(db.rpc, "u1", meterFor("meal_suggestions")!);
+  assertEquals(g.refusal?.status, 402);
+  assertEquals(g.refusal?.body.error, "no_text_attempts");
+  assert(String(g.refusal?.body.message).includes("إعلان"));
+});
+
+Deno.test("the text allowance failing lets the call through", async () => {
+  const db = fakeRpc({
+    zad_rate_take: { data: { ok: true } },
+    zad_text_ai_take: { data: null, error: { message: "boom" } },
+  });
+  assertEquals(await openGate(db.rpc, "u1", meterFor("meal_suggestions")!), {});
+});
+
+Deno.test("a text action that came back empty gives its request back, from where it was taken", async () => {
+  for (const source of ["free", "bonus"] as const) {
+    const db = fakeRpc({});
+    await settleCharge(db.rpc, { textSource: source }, "u1", true);
+    assertEquals(db.calls, [{ fn: "zad_text_ai_refund", args: { p_user: "u1", p_source: source } }]);
+  }
+  const kept = fakeRpc({});
+  await settleCharge(kept.rpc, { textSource: "free" }, "u1", false);
+  assertEquals(kept.calls, []);
 });
 
 Deno.test("the rate table failing lets the call through; the charge failing does not", async () => {

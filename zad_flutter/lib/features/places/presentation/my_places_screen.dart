@@ -41,6 +41,8 @@ import 'package:zad/features/places/presentation/keep_alive_guide.dart';
 import 'package:zad/features/places/presentation/places_orbit.dart';
 import 'package:zad/features/places/presentation/places_world_scene.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
+import 'package:zad/shared/ads/presentation/ad_slots.dart';
+import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -327,6 +329,8 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
                   ),
                 ),
                 const SizedBox(height: ZadSpacing.lg),
+                // Between two sections, never inside one (ADS_POLICY).
+                const ZadNativeAd(),
                 ZadAppearOnEntry(
                   delayMs: 160,
                   child: _Section(
@@ -358,6 +362,9 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
                           ),
                   ),
                 ),
+                const SizedBox(height: ZadSpacing.xl),
+                const ZadPageEndAd(),
+                const SizedBox(height: ZadSpacing.xl),
               ],
             ),
           ),

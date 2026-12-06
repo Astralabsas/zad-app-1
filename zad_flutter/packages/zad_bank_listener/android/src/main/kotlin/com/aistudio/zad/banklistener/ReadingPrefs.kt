@@ -1,6 +1,7 @@
 package com.aistudio.zad.banklistener
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.os.Parcelable
@@ -75,5 +76,19 @@ internal object ReadingPrefs {
                 null
             }
         }
+    }
+
+    /**
+     * كل تطبيق ليه أيقونة تشغيل (غير زاد)، بالاسم. بيشتغل بـ`<queries>` على
+     * MAIN/LAUNCHER من غير QUERY_ALL_PACKAGES. بيتقري عشان يتعرض بس ومابيتخزنش.
+     */
+    fun launchable(context: Context): List<Map<String, String?>> {
+        val manager = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return manager.queryIntentActivities(intent, 0)
+            .map { it.activityInfo.packageName to it.loadLabel(manager).toString() }
+            .filter { it.first != context.packageName }
+            .distinctBy { it.first }
+            .map { mapOf("package" to it.first, "label" to it.second.takeIf { l -> l.isNotBlank() }) }
     }
 }

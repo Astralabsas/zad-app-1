@@ -1816,18 +1816,6 @@ abstract class ZadL10n {
   /// **'{name}، {count}'**
   String sectionWithBadge(String name, int count);
 
-  /// No description provided for @sectionsFewer.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقسام أقل'**
-  String get sectionsFewer;
-
-  /// No description provided for @sectionsAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل الأقسام ({count})'**
-  String sectionsAll(int count);
-
   /// No description provided for @tasbihaGarden.
   ///
   /// In ar, this message translates to:
@@ -5181,6 +5169,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ضيف الناقص لقايمة التسوق ({count})'**
   String chefAddMissing(int count);
+
+  /// No description provided for @chefPhotoCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة: {photographer} على Pexels'**
+  String chefPhotoCredit(String photographer);
 
   /// No description provided for @chefAddedOne.
   ///
@@ -13618,18 +13612,6 @@ abstract class ZadL10n {
   /// **'عرض المنتج'**
   String get sheinBarOpen;
 
-  /// Home: expands the lower blocks.
-  ///
-  /// In ar, this message translates to:
-  /// **'شوف أكتر'**
-  String get homeSeeMore;
-
-  /// Home: collapses the lower blocks.
-  ///
-  /// In ar, this message translates to:
-  /// **'اقفل'**
-  String get homeSeeLess;
-
   /// Home: the family strip title.
   ///
   /// In ar, this message translates to:
@@ -20525,7 +20507,7 @@ abstract class ZadL10n {
   /// No description provided for @appChoiceOffByDefault.
   ///
   /// In ar, this message translates to:
-  /// **'أي تطبيق تاني مقفول لحد ما تفتحه. اسمه بس بيتحفظ على موبايلك عشان يتعرض لك هنا.'**
+  /// **'أي تطبيق تاني مقفول لحد ما تفتحه. قايمة التطبيقات بتتقري من موبايلك عشان تتعرض هنا بس، ومابتتبعتش ولا بتتحفظ. اللي بيتحفظ على موبايلك اختيارك وأسامي التطبيقات اللي بعتت إشعار.'**
   String get appChoiceOffByDefault;
 
   /// No description provided for @appChoiceNeverChat.
@@ -20573,14 +20555,20 @@ abstract class ZadL10n {
   /// No description provided for @appChoiceOthers.
   ///
   /// In ar, this message translates to:
-  /// **'تطبيقات بعتتلك إشعارات'**
+  /// **'باقي التطبيقات اللي على موبايلك'**
   String get appChoiceOthers;
 
   /// No description provided for @appChoiceEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.'**
+  /// **'لسه مفيش تطبيقات تتعرض.'**
   String get appChoiceEmpty;
+
+  /// No description provided for @appChoiceSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على تطبيق'**
+  String get appChoiceSearch;
 
   /// No description provided for @bankDiscloseReads.
   ///
@@ -21451,6 +21439,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'ماتحفظش. محتاج نت.'**
   String get msSaveFailed;
+
+  /// E50 scene: Zado holding the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو ماسك جهاز السكر'**
+  String get glSceneZadoLabel;
+
+  /// E50 scene: the glucose meter
+  ///
+  /// In ar, this message translates to:
+  /// **'جهاز قياس السكر'**
+  String get glSceneMeterLabel;
+
+  /// E50 scene: latest reading
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر قياس {value}'**
+  String glSceneLabelReading(String value);
+
+  /// E50 scene: no reading yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قياس لسه'**
+  String get glSceneLabelNone;
+
+  /// E50 scene: long-press adds a reading
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلاً علشان تسجّل قياس جديد'**
+  String get glSceneHint;
+
+  /// E50 scene: Zado reads the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر قياس سجّلته {value}'**
+  String glSceneMeasured(String value);
+
+  /// E50 scene: nothing yet
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.'**
+  String get glSceneNone;
+
+  /// E50 scene: in range
+  ///
+  /// In ar, this message translates to:
+  /// **'قياسك جوه الحدود اللي حطّها دكتورك. عاش!'**
+  String get glSceneInRange;
+
+  /// E50 scene: no limits set
+  ///
+  /// In ar, this message translates to:
+  /// **'ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.'**
+  String get glSceneNoLimits;
+
+  /// E50 scene: open the alert page
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التنبيه'**
+  String get glSceneOpenAlert;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

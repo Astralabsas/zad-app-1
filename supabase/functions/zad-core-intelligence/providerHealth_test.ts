@@ -100,8 +100,8 @@ Deno.test("a Groq/Gemini key under a name no pool reads is reported, the read on
   assertEquals(
     unreadAiKeyNames([
       "GROQ_API_KEY", "GROQ_API_KEY_7", "ZAD_API_KEY_5", "GEMINI_API_KEY", "ZAD_GROQ_TEXT_MODEL", "SUPABASE_URL",
-      "GROK_API_KEY_1", "GROQ_KEY_3", "GROQ_API_KEY_21", "GEMINI_API_KEY_2", "XAI_API_KEY",
+      "GROK_API_KEY_1", "GROQ_KEY_3", "GROQ_API_KEY_31", "GEMINI_API_KEY_2", "XAI_API_KEY",
     ]),
-    ["GEMINI_API_KEY_2", "GROK_API_KEY_1", "GROQ_API_KEY_21", "GROQ_KEY_3", "XAI_API_KEY"],
+    ["GEMINI_API_KEY_2", "GROK_API_KEY_1", "GROQ_API_KEY_31", "GROQ_KEY_3", "XAI_API_KEY"],
   );
 });

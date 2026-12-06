@@ -10,6 +10,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/brain/data/staples_remote.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/memory_repository.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
@@ -187,6 +188,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           memoryControllerProvider.overrideWith(() => fake),
           staplesRemoteProvider.overrideWithValue(staples),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
@@ -213,6 +215,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          adsAllowedProvider.overrideWithValue(false),
           memoryControllerProvider.overrideWith(_Unread.new),
           staplesRemoteProvider.overrideWithValue(staples),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),

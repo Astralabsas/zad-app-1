@@ -83,4 +83,57 @@ void main() {
     ).thenThrow(const FunctionException(status: 500, details: 'boom'));
     expect(invokeEdge(client, 'zad-brain'), throwsA(isA<FunctionException>()));
   });
+
+  group('text AI quota refusal', () {
+    void stubRefusal(Object details, {int status = 402}) {
+      when(
+        () => functions.invoke(
+          any(),
+          body: any(named: 'body'),
+          headers: any(named: 'headers'),
+          method: any(named: 'method'),
+        ),
+      ).thenThrow(FunctionException(status: status, details: details));
+    }
+
+    tearDown(() => onTextAttemptsRefused = null);
+
+    test('a 402 no_text_attempts is announced once and still thrown', () async {
+      var heard = 0;
+      onTextAttemptsRefused = () => heard++;
+      stubRefusal(<String, dynamic>{'error': kNoTextAttempts, 'message': 'x'});
+      await expectLater(
+        invokeEdge(client, 'zad-core-intelligence'),
+        throwsA(isA<FunctionException>()),
+      );
+      expect(heard, 1);
+    });
+
+    test('a string body counts too', () async {
+      var heard = 0;
+      onTextAttemptsRefused = () => heard++;
+      stubRefusal('{"error":"$kNoTextAttempts"}');
+      await expectLater(
+        invokeEdge(client, 'zad-core-intelligence'),
+        throwsA(isA<FunctionException>()),
+      );
+      expect(heard, 1);
+    });
+
+    test('other refusals and other statuses stay quiet', () async {
+      var heard = 0;
+      onTextAttemptsRefused = () => heard++;
+      stubRefusal(<String, dynamic>{'error': 'no_attempts'});
+      await expectLater(
+        invokeEdge(client, 'zad-core-intelligence'),
+        throwsA(isA<FunctionException>()),
+      );
+      stubRefusal(<String, dynamic>{'error': kNoTextAttempts}, status: 500);
+      await expectLater(
+        invokeEdge(client, 'zad-core-intelligence'),
+        throwsA(isA<FunctionException>()),
+      );
+      expect(heard, 0);
+    });
+  });
 }
