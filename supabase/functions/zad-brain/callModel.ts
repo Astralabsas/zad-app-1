@@ -57,7 +57,7 @@ export type Provider = "anthropic" | "gemini" | "openai_compatible";
 // never asked for on them).
 //
 // Falls back to the legacy singular ZAD_API_KEY when none of the numbered ones are set, so
-// a half-migrated project doesn't lose Gemini access outright. Reads ZAD_API_KEY_1..20
+// a half-migrated project doesn't lose Gemini access outright. Reads ZAD_API_KEY_1..30
 // (_shared/keyPool.ts) — a sixth key used to be ignored.
 const GEMINI_KEY_POOL: string[] = geminiKeys((n) => Deno.env.get(n));
 // The nightly eval's own key (keyLanes.ts evalKeyOrder), kept after the pool so pool indices stay.
@@ -715,7 +715,7 @@ async function sendGemini(o: {
   // ConfigError, and retrying a malformed request or a bad-auth response on four more keys
   // just burns them and buries the real error.
   if (GEMINI_KEY_POOL.length === 0) {
-    throw new ConfigError("gemini: no key configured (ZAD_API_KEY_1..20 / ZAD_API_KEY all unset)");
+    throw new ConfigError("gemini: no key configured (ZAD_API_KEY_1..30 / ZAD_API_KEY all unset)");
   }
 
   let res: Response | null = null;
@@ -859,7 +859,7 @@ async function sendGemini(o: {
  * since a chain that only gets exercised during a Gemini outage is exactly the code that
  * nobody notices has rotted.
  *
- * Note it reads GROQ_API_KEY_1/2 (falling back to the singular GROQ_API_KEY), NOT
+ * Note it reads GROQ_API_KEY_1..30 (falling back to the singular GROQ_API_KEY), NOT
  * ZAD_API_KEY: `cfg().key` is `Deno.env.get("ZAD_API_KEY")!` and that secret is not set on
  * this project at all, so routing Groq through cfg() would have failed with an undefined
  * bearer token the first time it was ever needed.
@@ -1342,7 +1342,7 @@ export async function embedSelfTest(): Promise<{
     return {
       configured: EMBED_MODEL, keyPoolSize: 0, breaker,
       listedForEmbedding: [],
-      probes: [{ model: EMBED_MODEL, ok: false, error: "GEMINI_KEY_POOL فاضي — مفيش ZAD_API_KEY_1..20 ولا GEMINI_API_KEY" }],
+      probes: [{ model: EMBED_MODEL, ok: false, error: "GEMINI_KEY_POOL فاضي — مفيش ZAD_API_KEY_1..30 ولا GEMINI_API_KEY" }],
     };
   }
   const key = GEMINI_KEY_POOL[0];

@@ -104,7 +104,7 @@ const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY");
 // Whisper وcompound كانوا بيقروا GROQ_API_KEY المفرد بس — وده بالظبط المفتاح اللي فحص ما بعد النشر
 // لقاه بيرجع 401 (٢٠٢٦-٠٩-١٤)، يعني تفريغ فويسات تليجرام والبحث الحي كانوا واقفين والمفتاح التاني
 // شغال. دلوقتي بيلفوا على كل المفاتيح وبيعدّوا اللي مرفوض (401/403).
-// GROQ_API_KEY_1..20 + المفرد، من غير تكرار (_shared/keyPool.ts) — مفتاح تالت كان بيتجاهل.
+// GROQ_API_KEY_1..30 + المفرد، من غير تكرار (_shared/keyPool.ts) — مفتاح تالت كان بيتجاهل.
 const GROQ_KEYS: string[] = groqKeys((n) => Deno.env.get(n));
 const GROQ_DIRECT_KEYS: string[] = GROQ_KEYS;
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
@@ -138,12 +138,12 @@ function nextGroqKeyIndex(): number {
 // zad-brain's callModel.ts already reads for its "gemini" provider, so both functions share
 // one pool of keys and one rotation policy instead of two separately-named sets. Falls back
 // to the legacy singular GEMINI_API_KEY (the key CLAUDE.md documents) when none of
-// ZAD_API_KEY_1..20 are set, so a half-migrated project doesn't silently lose Gemini.
+// ZAD_API_KEY_1..30 are set, so a half-migrated project doesn't silently lose Gemini.
 //
 // If this array ends up empty, vision has no provider at all — that is intentional and
 // loud (callVisionModel returns null and the action logs it) rather than silently routing
 // images back to Groq, which cannot serve them.
-// ZAD_API_KEY_1..20 now (_shared/keyPool.ts); a sixth key used to be silently ignored.
+// ZAD_API_KEY_1..30 now (_shared/keyPool.ts); a sixth key used to be silently ignored.
 const GEMINI_KEYS: string[] = geminiKeys((n) => Deno.env.get(n));
 // المالك ١٢/١١ (ZAD_FREE_AFTER_PAID): بعد المدفوع، المجاني قبل جروك — الفواتير والصوت والنص.
 const FREE_AFTER_PAID_KEYS: string[] = freeAfterPaidKeys((n) => Deno.env.get(n));
@@ -842,7 +842,7 @@ async function callGeminiPool(opts: {
 }): Promise<{ content: string | null; ok: boolean }> {
   const pool = opts.publicContent ? PUBLIC_DEAL_KEYS : opts.freeAfterPaid ? FREE_AFTER_PAID_KEYS : GEMINI_KEYS;
   if (pool.length === 0) {
-    console.error("[CoreIntel] No Gemini keys configured (ZAD_API_KEY_1..20 / GEMINI_API_KEY all unset)");
+    console.error("[CoreIntel] No Gemini keys configured (ZAD_API_KEY_1..30 / GEMINI_API_KEY all unset)");
     return { content: null, ok: false };
   }
   // «paid key 1/1» / «free key 4/10» / «public key 3/11»: اللوج بيقول أنهي مسبح، مش رقم من غير مقام.
