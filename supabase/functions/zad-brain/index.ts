@@ -295,6 +295,7 @@ import { execInsightsMemory } from "./execInsightsMemory.ts";
 import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels, momentInApp } from "./brainConsts.ts";
 import { handleStoreArrival } from "./storeArrival.ts";
 import { handleNotificationIngest, learnedFormats } from "./notificationIngest.ts";
+import { groqKeys } from "../_shared/keyPool.ts";
 export { DIRECT_INGRESS_TOOLS, NO_SNAPSHOT_INGRESS_TOOLS };
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -3882,7 +3883,7 @@ async function handleRequest(req: Request): Promise<Response> {
         ]);
         // أسامي موديلات البحث المتاحة في Groq دلوقتي (compound-mini رجّع 404 يوم ٢٠٢٦-١٠-٠١).
         let groqSearchModels: unknown = null;
-        const groqKey = ["GROQ_API_KEY_1", "GROQ_API_KEY_2", "GROQ_API_KEY_3", "GROQ_API_KEY"].map((n) => Deno.env.get(n)).find(Boolean);
+        const groqKey = groqKeys((n) => Deno.env.get(n))[0];
         if (groqKey) {
           try {
             const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${groqKey}` }, signal: AbortSignal.timeout(8000) });

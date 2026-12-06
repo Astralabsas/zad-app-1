@@ -71,3 +71,12 @@ Deno.test("customer data never goes to a free key after the paid one, whatever t
   assertEquals(freeAfterPaidKeys(envOf(both)), []);
   assertEquals(geminiKeys(envOf(both)), ["paid"]);
 });
+
+Deno.test("groqKeys: 21 numbered keys + singular are all in the pool (owner rotates 21 paid keys)", () => {
+  const vars: Record<string, string> = { GROQ_API_KEY: "single" };
+  for (let n = 1; n <= 21; n++) vars[`GROQ_API_KEY_${n}`] = `g${n}`;
+  const pool = groqKeys(envOf(vars));
+  assertEquals(pool.length, 22);
+  assertEquals(pool[20], "g21");
+  assertEquals(MAX_KEYS >= 21, true);
+});
