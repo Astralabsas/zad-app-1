@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n_ar.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
+import 'package:zad/features/scan/presentation/receipt_mismatch.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
@@ -120,10 +121,12 @@ void main() {
     tester,
   ) async {
     await pump(tester, ReceiptType.grocery, ads: true);
-    // This receipt's lines do not add up, so the mismatch card offers a retake
-    // too: the sheet's own, the last action, is the one measured.
+    // This receipt's lines do not add up: the mismatch card asks which figure
+    // is right, and the sheet's one retake button is the last action.
+    expect(find.text('صوّر تاني'), findsOneWidget);
+    expect(find.byType(ReceiptMismatchCard), findsOneWidget);
     final last = tester.getBottomLeft(
-      find.widgetWithText(TextButton, 'صوّر تاني').last,
+      find.widgetWithText(TextButton, 'صوّر تاني'),
     );
     final ad = find.byType(ZadNativeAd);
     expect(ad, findsOneWidget);

@@ -64,23 +64,6 @@ String bankQuestion(ZadL10n l, BankCandidate bank, DateTime now) {
       : l.scanBankDayQuestion(amount, bank.merchant, '${at.day}/${at.month}');
 }
 
-/// Whether a mismatched receipt was already photographed again in this sheet.
-class ReceiptRetaken extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  /// The one retake is used.
-  void use() => state = true;
-
-  /// A new sheet.
-  void clear() => state = false;
-}
-
-/// One per sheet.
-final receiptRetakenProvider = NotifierProvider<ReceiptRetaken, bool>(
-  ReceiptRetaken.new,
-);
-
 /// Opens the scanner.
 ///
 /// With [image] (a picture shared to Zad from another app) the sheet opens
@@ -91,7 +74,6 @@ Future<void> showReceiptScanSheet(
   Uint8List? image,
   String mimeType = 'image/jpeg',
 }) {
-  ref.read(receiptRetakenProvider.notifier).clear();
   // A sheet left open from a previous scan would show that receipt again.
   final controller = ref.read(scanControllerProvider.notifier)..reset();
   if (image != null) {
@@ -399,12 +381,6 @@ class _ReadingState extends ConsumerState<_Reading> {
               setState(() => _total.text = _plain(v));
               controller.correct(total: v);
             },
-            onRetake: ref.watch(receiptRetakenProvider)
-                ? null
-                : () {
-                    ref.read(receiptRetakenProvider.notifier).use();
-                    controller.reset();
-                  },
           ),
         ],
 
