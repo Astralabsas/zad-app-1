@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 
 import '../../support/quiet_household.dart';
@@ -182,7 +183,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...quietHouseholdOverrides,
+          modesControllerProvider.overrideWith(QuietModes.new),
           sheinPicksCallProvider.overrideWithValue(
             ({required refresh}) async => <String, Object?>{
               'ok': true,
