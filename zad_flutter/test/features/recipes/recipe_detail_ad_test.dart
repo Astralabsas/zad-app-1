@@ -15,6 +15,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/recipes/application/recipes_controller.dart';
 import 'package:zad/features/recipes/domain/recipe.dart';
+import 'package:zad/features/recipes/presentation/cook_along.dart';
 import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
@@ -22,6 +23,7 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/worlds/world_scaffold.dart';
 
 import '../../support/quiet_household.dart';
 
@@ -40,6 +42,7 @@ class _Budget extends BudgetController {
 
 void main() {
   var status = 200;
+  var answer = 'المقادير:\n• بيض\n\nطريقة التحضير:\n1. اطبخ';
   Completer<void>? gate;
   // Built outside the tests: its auth client starts a timer the fake clock
   // would otherwise count as pending.
@@ -49,10 +52,7 @@ void main() {
     httpClient: MockClient((request) async {
       await gate?.future;
       return http.Response(
-        jsonEncode(<String, dynamic>{
-          'ok': true,
-          'text': 'المقادير:\n• بيض\n\nطريقة التحضير:\n1. اطبخ',
-        }),
+        jsonEncode(<String, dynamic>{'ok': true, 'text': answer}),
         status,
         headers: <String, String>{'content-type': 'application/json'},
       );
@@ -65,6 +65,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          ...quietOrbOverrides,
           adsAllowedProvider.overrideWithValue(false),
           supabaseClientProvider.overrideWithValue(client),
           recipesControllerProvider.overrideWith(_Recipes.new),
@@ -98,6 +99,7 @@ void main() {
   setUp(() {
     status = 200;
     gate = null;
+    answer = 'المقادير:\n• بيض\n\nطريقة التحضير:\n1. اطبخ';
   });
 
   testWidgets('the chef recipe carries one inline ad, once it lands', (
@@ -121,5 +123,63 @@ void main() {
     await settle(tester);
     expect(find.textContaining('عذراً'), findsOneWidget);
     expect(find.byType(ZadInlineAd), findsNothing);
+  });
+
+  testWidgets('the normal page is the chef world, with its sections', (
+    tester,
+  ) async {
+    await open(tester);
+    await settle(tester);
+    expect(find.byType(ZadWorldScaffold), findsOneWidget);
+    expect(find.byType(CookAlongView), findsNothing);
+    // The title is the dish; the sections and the footer are on the page.
+    expect(find.text('فطير'), findsOneWidget);
+    expect(find.text('بيض'), findsOneWidget);
+    expect(find.text('اطبخ'), findsOneWidget);
+    expect(find.text('ابدأ الطبخ مع زاد'), findsOneWidget);
+    // The inline ad sits in the scroll, never inside a button.
+    expect(
+      find.descendant(
+        of: find.byType(FilledButton),
+        matching: find.byType(ZadInlineAd),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('cook-along leaves the world scaffold and comes back', (
+    tester,
+  ) async {
+    answer = 'المقادير:\n• بيض\n\nطريقة التحضير:\n1. اطبخ\n2. قدّم';
+    await open(tester);
+    await settle(tester);
+
+    await tester.tap(find.text('ابدأ الطبخ مع زاد'));
+    await tester.pump();
+    expect(find.byType(CookAlongView), findsOneWidget);
+    expect(find.byType(ZadWorldScaffold), findsNothing);
+
+    await tester.tap(find.text('التالي'));
+    await tester.pump();
+    // A rebuild of the page keeps the step.
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('قدّم'), findsWidgets);
+    expect(find.byType(CookAlongView), findsOneWidget);
+
+    await tester.tap(find.byTooltip('خروج من الطبخ'));
+    await tester.pump();
+    expect(find.byType(CookAlongView), findsNothing);
+    expect(find.byType(ZadWorldScaffold), findsOneWidget);
+    expect(find.text('فطير'), findsOneWidget);
+  });
+
+  testWidgets('a failed load keeps the world and offers a retry', (
+    tester,
+  ) async {
+    status = 500;
+    await open(tester);
+    await settle(tester);
+    expect(find.byType(ZadWorldScaffold), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsOneWidget);
   });
 }

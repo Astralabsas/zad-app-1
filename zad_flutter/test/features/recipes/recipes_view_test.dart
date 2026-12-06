@@ -206,8 +206,8 @@ void main() {
     expect(find.byType(Dialog), findsNothing);
     // Everything is there on entry: steps, and the way back.
     expect(find.text('قطّع الطماطم'), findsOneWidget);
-    expect(find.byType(BackButton), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    expect(find.byTooltip('رجوع'), findsOneWidget);
+    await tester.tap(find.byTooltip('رجوع'));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeDetailPage), findsNothing);
   });
