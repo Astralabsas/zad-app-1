@@ -12,7 +12,7 @@ alter table public.zad_entitlements
   add column if not exists text_bonus int not null default 0 check (text_bonus >= 0);
 
 create table if not exists public.zad_text_ai_usage (
-  user_id uuid not null,
+  user_id uuid not null references auth.users (id) on delete cascade,
   day date not null default (now() at time zone 'utc')::date,
   used int not null default 0 check (used >= 0),
   primary key (user_id, day)
