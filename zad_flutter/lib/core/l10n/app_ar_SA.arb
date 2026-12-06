@@ -629,6 +629,7 @@
   "chefGroupMore": "وجبات ثانية",
   "chefStepByStep": "الوصفة كاملة خطوة خطوة",
   "chefAddMissing": "أضف الناقص لقائمة التسوق ({count})",
+  "chefPhotoCredit": "صورة: {photographer} على Pexels",
   "chefAddedOne": "أضفت صنف لقائمة التسوق.",
   "chefAddedMany": "أضفت {count} أصناف لقائمة التسوق.",
   "chefNothingToAdd": "الناقص كله في قائمة التسوق أو المخزن.",

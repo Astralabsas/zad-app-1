@@ -19,6 +19,8 @@ const Map<String, String> _openers = <String, String>{
       "SHEIN's dashboard link only (sheinOffersFromJson)",
   'lib/features/home/presentation/home_shein_strip.dart':
       'links that passed sheinPickLink',
+  'lib/features/recipes/presentation/recipe_detail_screen.dart':
+      "the dish photo's Pexels credit page (DishPhoto keeps pexels.com only)",
   'lib/features/home/presentation/home_picks_strip.dart':
       'social posts only (HomePick keeps youtube, tiktok and instagram)',
   'lib/features/brain/presentation/track_record_screen.dart':

@@ -845,6 +845,7 @@
   "chefMethodHeading": "Yapılışı",
   "chefStepByStep": "Tam tarif, adım adım",
   "chefAddMissing": "Eksikleri alışveriş listesine ekle ({count})",
+  "chefPhotoCredit": "Fotoğraf: {photographer}, Pexels",
   "chefAddedOne": "Alışveriş listesine 1 ürün eklendi.",
   "chefAddedMany": "Alışveriş listesine {count} ürün eklendi.",
   "chefNothingToAdd": "Eksiklerin hepsi zaten listede ya da kilerde.",

@@ -908,6 +908,14 @@
       }
     }
   },
+  "chefPhotoCredit": "Photo by {photographer} on Pexels",
+  "@chefPhotoCredit": {
+    "placeholders": {
+      "photographer": {
+        "type": "String"
+      }
+    }
+  },
   "chefAddedOne": "Added 1 item to the shopping list.",
   "chefAddedMany": "Added {count} items to the shopping list.",
   "@chefAddedMany": {
