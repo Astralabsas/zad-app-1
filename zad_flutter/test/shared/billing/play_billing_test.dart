@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -356,5 +357,98 @@ void main() {
     await _settle();
 
     expect(b.sent, isEmpty);
+  });
+
+  test(
+    'each owned purchase is verified and finished as its own product only',
+    () async {
+      final store = _FakeStore()
+        ..owned = <PurchaseDetails>[
+          _purchase('zad_pet_sunglasses', token: 'g1'),
+          _purchase('zad_pet_bg_night', token: 'b1'),
+        ];
+      final b = _billing(
+        store,
+        answer: (body) => <String, dynamic>{
+          'valid': true,
+          'kind': 'companion',
+          'product': body['productId'],
+        },
+      );
+
+      await b.billing.start();
+      await _settle();
+
+      // Two purchases, two verifications, each carrying only its own product:
+      // a restore never widens one product into another.
+      expect(b.sent.map((m) => m['productId']).toList(), <String>[
+        'zad_pet_sunglasses',
+        'zad_pet_bg_night',
+      ]);
+      expect(b.sent.map((m) => m['purchaseToken']).toList(), <String>[
+        'g1',
+        'b1',
+      ]);
+      expect(store.completed, <String>[
+        'zad_pet_sunglasses',
+        'zad_pet_bg_night',
+      ]);
+    },
+  );
+
+  test('buying one item asks Play for exactly that product', () async {
+    final store = _FakeStore()..onPlay = <String>{'zad_pet_sunglasses'};
+    final b = _billing(store);
+
+    final outcome = await b.billing.buy(
+      ZadPlayProducts.companionItem('sunglasses'),
+    );
+
+    expect(outcome, BillingOutcome.started);
+    expect(store.boughtFor, hasLength(1));
+  });
+
+  group('one Play product is one catalog item (58a)', () {
+    // The catalog rows in the wardrobe migrations: id, then its Play product.
+    final rows = RegExp(
+      r"\('(\w+)',\s*'(?:persona|outfit|background)',[^\n]*?,\s*(null|'zad_pet_\w+'),\s*(?:null|[0-9.]+),\s*\d+\)",
+    );
+    final first = File('../supabase/migrations/20261012030000_companion.sql')
+        .readAsStringSync();
+    final second = File(
+      '../supabase/migrations/20261231000000_companion_store.sql',
+    ).readAsStringSync();
+    final catalog = <String, String?>{
+      for (final m in [...rows.allMatches(first), ...rows.allMatches(second)])
+        m.group(1)!: m.group(2) == 'null'
+            ? null
+            : m.group(2)!.replaceAll("'", ''),
+    };
+
+    test('the migrations were parsed', () {
+      expect(catalog.length, greaterThanOrEqualTo(29));
+    });
+
+    test('the app asks Play for the product the server maps to the item', () {
+      catalog.forEach((id, product) {
+        if (product == null) return;
+        expect(ZadPlayProducts.companionItem(id), product, reason: id);
+      });
+    });
+
+    test('no two items share a Play product, and none is zad_pet_all', () {
+      final products = catalog.values.whereType<String>().toList();
+      expect(products.toSet().length, products.length);
+      expect(products, isNot(contains(ZadPlayProducts.allCharacters)));
+    });
+
+    test('seeds-only items have no Play product to buy', () {
+      for (final id in <String>[
+        'tamra', 'rumman', 'ghayma', 'round_glasses', 'bow_tie', 'headphones',
+        'crown', 'sea', 'desert', 'space', //
+      ]) {
+        expect(catalog[id], isNull, reason: id);
+      }
+    });
   });
 }

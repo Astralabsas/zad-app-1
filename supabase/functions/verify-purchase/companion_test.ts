@@ -66,3 +66,26 @@ Deno.test("an order already used for another product is a 409", async () => {
   const r = run({ body: { purchaseState: 0, orderId: "GPA.9" } }, { ok: false, reason: "order_product_mismatch" });
   assertEquals((await r.res).status, 409);
 });
+
+Deno.test("each product is checked and granted as itself, once, never widened", async () => {
+  for (const product of ["zad_pet_sunglasses", "zad_pet_bg_night", "zad_pet_seeds_500", "zad_pet_all"]) {
+    const urls: string[] = [];
+    const grants: Grant[] = [];
+    const res = await verifyCompanionProduct({
+      packageName: "com.zad.app", token: "t", productId: product,
+      purchaseToken: "tok", userId: "u1", supabaseUrl: "http://x",
+      fetcher: (async (url: string) => {
+        urls.push(url);
+        return new Response(JSON.stringify({ purchaseState: 0, orderId: "GPA.1" }), { status: 200 });
+      }) as typeof fetch,
+      grant: async (g) => {
+        grants.push(g);
+        return { data: { ok: true }, error: null };
+      },
+    });
+    assertEquals(res.status, 200);
+    assertEquals(urls.length, 1);
+    assertEquals(urls[0].includes(`/purchases/products/${product}/tokens/tok`), true);
+    assertEquals(grants, [{ p_user: "u1", p_product: product, p_order: "GPA.1" }]);
+  }
+});
