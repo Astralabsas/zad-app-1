@@ -37,12 +37,13 @@ end $$;
 create table public.zad_home_presence (user_id uuid primary key, share boolean, state text, updated_at timestamptz default now());
 insert into public.zad_home_presence (user_id, share, state) values
   ('00000000-0000-0000-0000-000000000002', true, 'home');
-insert into public.zad_events (user_id, occurred_at) values ('00000000-0000-0000-0000-000000000001', '2027-01-08 12:00:00+00');
+-- user 3 has a stale location point: no weather lookup, so the stamp works although the cache table was dropped above.
+insert into public.zad_events (user_id, occurred_at) values ('00000000-0000-0000-0000-000000000003', '2027-01-08 12:00:00+00');
 do $$
 declare c jsonb;
 begin
   select context into c from public.zad_events
-   where user_id = '00000000-0000-0000-0000-000000000001' order by id desc limit 1;
+   where user_id = '00000000-0000-0000-0000-000000000003' order by id desc limit 1;
   assert (select bool_and(k in ('dow', 'hour', 'weekend', 'travelling', 'weather')) from jsonb_object_keys(c) k),
     'only the actor''s own context keys: ' || c::text;
   assert not (c::text ilike '%home%' or c::text ilike '%presence%' or c::text ilike '%who%'),
