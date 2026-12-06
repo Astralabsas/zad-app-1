@@ -1870,5 +1870,21 @@
   "placesSetHomeFailed": "ما قدرت أحدد مكانك الحين. جرّب مرة ثانية.",
   "placesNeedAlways": "ناقص «السماح طوال الوقت» من إعدادات الموقع، وبدونه ما تتسجل أي طلعة والتطبيق مقفل.",
   "placesOutingsOff": "إذا فعّلت تنبيهات الشارع، زاد يعرف متى طلعت ورجعت وكم صرفت، من غير ما يطلع مكان بيتك من جوالك.",
-  "homeDealsPaidHome": "البيت دفع {price} في {name}"
+  "homeDealsPaidHome": "البيت دفع {price} في {name}",
+  "periodTopicSpending": "المصاريف",
+  "periodTopicPantry": "المخزن",
+  "periodTopicPharmacy": "الصيدلية",
+  "periodTopicFamily": "العايلة",
+  "periodPantryNow": "المخزن مثل ما هو الحين.",
+  "periodPantryCounts": "{total} صنف، منها {low} خلصت أو قربت",
+  "periodPantryShare": "اللي خلص أو قرب",
+  "periodPantryEmpty": "المخزن فاضي.",
+  "periodPharmacyEmpty": "ما فيه أدوية مسجّلة.",
+  "periodDosesNote": "الجرعات المسجّلة بس، ومو حكم على الالتزام.",
+  "periodDosesLine": "{name}: {count} جرعة مسجّلة",
+  "periodMedicineOut": "{name} خلص.",
+  "periodFamilyEmpty": "ما أحد من العايلة شارك مصروفه معك للحين.",
+  "periodFamilyMe": "أنا",
+  "periodFamilyNote": "آخر ٣٠ يوم. اللي شارك مصروفه معك بس.",
+  "periodFamilyTotal": "المجموع: {amount}"
 }
