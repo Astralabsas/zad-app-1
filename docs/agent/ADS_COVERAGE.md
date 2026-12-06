@@ -17,6 +17,8 @@ Not verified on a device: everything below is from reading code and running test
 
 ## Table
 
+Ads rule: no ads for paid subscribers and none on the rescue plan; every widget reads `adsAllowedProvider` (also false in kids mode and for a child).
+
 Legend: W = wait ad, I = inline ad with the answer, R = out-of-attempts rewarded path, S = server enforces attempts, P = premium skips ads.
 P is true everywhere through the widgets above. "n/a" = the call is not attempt-metered, so there is nothing to run out of.
 
@@ -26,11 +28,11 @@ P is true everywhere through the widgets above. "n/a" = the call is not attempt-
 | Voice (`zad_voice_sheet`, `voice_input_controller`) | core voice_agent + brain | yes | yes | yes | yes | |
 | Receipt scan (`receipt_scan_sheet`, `camera_screen`) | analyze_receipt | yes | yes (+native) | yes | yes | |
 | Document scan (`document_scan_sheet`) | analyze_document_image | yes | no | yes | yes | no inline after the result (fields form; only the wait ad) |
-| Photo scan (`photo_scan_sheet`) | analyze_inventory_image | no | no | yes | yes | result is a pick list; gap noted |
+| Photo scan (`photo_scan_sheet`) | analyze_inventory_image | yes | yes | yes | yes | wait ad while reading, inline ad inside the pick list after the answer |
 | Pharmacy scan (`pharmacy_scan_row`) | analyze_medicine_image | yes | no | yes | yes | |
 | Statement import (`statement_import_screen`, `statement_preview`) | analyze_statement | no | yes | yes | yes | |
 | Glucose meter (`meter_scanner`) | analyze_glucose_meter | no | no | no | yes | no UI path hooks `offerAdThenRetry`; not reachable from a screen in this audit |
-| Support assistant (`help_support_screen`) | brain agent_turn | no | yes | yes | yes | |
+| Support assistant (`help_support_screen`) | brain agent_turn | no | yes | yes | yes | one inline ad after the reply, no wait ad |
 | Chef step ask (`chef_step_ask`) | brain agent_turn | yes | yes | yes | yes | |
 | Recipes list (`recipes_view`, `recipes_remote`) | meal_suggestions | yes | yes (+native) | n/a | no | rate limit only |
 | Recipe detail (`recipe_detail_screen`) | core | yes | yes | n/a | no | owned by PR #1032 |
@@ -42,7 +44,10 @@ P is true everywhere through the widgets above. "n/a" = the call is not attempt-
 | Home deals carousel (`home_deals_carousel`) | home_deals | no | no | n/a | no | no model per request; native in `home_screen` |
 | Budget suggestion (`budget_world`, `category_budgets_store`) | behavior_analysis | no | yes | n/a | no | |
 | Shopping smart fill (`shopping_list_view`) | core action | no | yes | n/a | no | wait ad skipped on purpose: only a button spinner, an ad next to the button risks accidental taps |
-| Family chore plan / family life (`family_life_remote`) | chore_plan etc. | no | no | n/a | no | |
+| Family chat @Zad question or task (`family_chat_tab`, `family_life_controller`) | family_assistant | yes | no | n/a | no | NEW 2026-12-06: wait ad as the last row of the chat list while `isZadThinking`; never over the composer buttons |
+| Family goal suggestion (`family_tabs` goals tab) | family_goals_suggest | yes | no | n/a | no | NEW 2026-12-06: wait ad under the (disabled) suggest button while `isSuggesting`, at least 48dp clear of it |
+| Family chore plan (`chore_planning`, `planChores`) | chore_plan | no | yes | n/a | no | no wait ad: the sheet opens only once the plan is back (no loading area), and it is a computation not a model call; the inline ad sits after the plan, clear of the apply button |
+| Family life other calls (`family_life_remote`) | various | no | no | n/a | no | data calls; SOS and urgent family screens stay ad-free |
 | Rescue plan (`rescue_card`, `rescue_plan_remote`) | brain rescue_plan | no | no | no | no | no model at all (reads `zad_budget_state`), not an AI request: no ad and no attempts, by design. Under `features/home`, not touched |
 | Travel banner (`travel_banner`) | brain travel report | no | no | no | no | reporting a country, no AI answer |
 | Nearby / POIs, prices, item images, alerts, places, booking guard, bank | various | no | no | n/a | no | background or data fetches, no AI answer shown; bank under `features/bank`, not touched |

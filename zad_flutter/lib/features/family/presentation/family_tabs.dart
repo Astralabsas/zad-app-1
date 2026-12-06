@@ -29,6 +29,7 @@ import 'package:zad/features/family/presentation/member_profile_page.dart';
 import 'package:zad/features/family/presentation/morning_digest_card.dart';
 import 'package:zad/features/family/presentation/notification_sharing.dart';
 import 'package:zad/features/family/presentation/parent_report_section.dart';
+import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -1296,6 +1297,12 @@ class FamilyGoalsTab extends ConsumerWidget {
                         : const Icon(ZadIcons.assistant, size: 16),
                     label: const Text('اقترح هدف بالذكاء الاصطناعي'),
                   ),
+                  // The button is off while زاد thinks; the wait ad sits well
+                  // clear of it and is never on the save or confirm buttons.
+                  if (view.isSuggesting) ...<Widget>[
+                    const SizedBox(height: ZadSpacing.xxl + ZadSpacing.lg),
+                    const ZadAiWaitAd(),
+                  ],
                 ],
               ],
             ),

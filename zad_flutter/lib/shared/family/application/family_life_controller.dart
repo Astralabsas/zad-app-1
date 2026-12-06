@@ -39,6 +39,7 @@ class FamilyLifeView {
     this.sosAcks = const <String, String>{},
     this.suggestion,
     this.isSuggesting = false,
+    this.isZadThinking = false,
     this.isLoading = true,
     this.notice,
     this.noticeSerial = 0,
@@ -77,6 +78,9 @@ class FamilyLifeView {
   /// Whether زاد is thinking of a goal.
   final bool isSuggesting;
 
+  /// Whether the @Zad assistant is answering a chat question (wait ad cue).
+  final bool isZadThinking;
+
   /// Whether the first read is still out.
   final bool isLoading;
 
@@ -104,6 +108,7 @@ class FamilyLifeView {
     GoalSuggestion? suggestion,
     bool clearSuggestion = false,
     bool? isSuggesting,
+    bool? isZadThinking,
     bool? isLoading,
     String? notice,
   }) => FamilyLifeView(
@@ -118,6 +123,7 @@ class FamilyLifeView {
     sosAcks: sosAcks ?? this.sosAcks,
     suggestion: clearSuggestion ? null : (suggestion ?? this.suggestion),
     isSuggesting: isSuggesting ?? this.isSuggesting,
+    isZadThinking: isZadThinking ?? this.isZadThinking,
     isLoading: isLoading ?? this.isLoading,
     notice: notice ?? this.notice,
     noticeSerial: notice == null ? noticeSerial : noticeSerial + 1,
@@ -561,6 +567,7 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
         return;
       }
     }
+    state = state.copyWith(isZadThinking: true);
     try {
       final answer = await _remote.ask(
         'family_assistant',
@@ -570,11 +577,13 @@ class FamilyLifeController extends Notifier<FamilyLifeView> {
           'role': me.role.wireName,
         },
       );
+      if (ref.mounted) state = state.copyWith(isZadThinking: false);
       await _zadSays(
         (answer['text'] as String?) ??
             'الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.',
       );
     } on Object {
+      if (ref.mounted) state = state.copyWith(isZadThinking: false);
       await _zadSays('الذكاء الاصطناعي مشغول شوي دلوقتي. جرب تاني بعد لحظات.');
     }
   }
