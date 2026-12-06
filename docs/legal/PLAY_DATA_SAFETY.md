@@ -128,7 +128,7 @@ Option names read from Google's help pages on 2026-12-03.
   (`zad_saved_prescriptions`, owner-only RLS, deleted with the account and in the data export).
 - **Search history**: a price search sends only the product text (name, strength, form) and the
   country name to the search services, never the user, the patient or a whole prescription.
-- **Neighbours' prices** (`supabase/migrations/20261231300000_medicine_scan_prices.sql`): off by default,
+- **Neighbours' prices** (`supabase/migrations/20261231400000_medicine_scan_prices.sql`): off by default,
   separate from the scan consent and from the pharmacy radar. If switched on, a pharmacy purchase shares
   medicine, price, city and day. The row keeps the account id on the server for deletion and for counting
   distinct homes; it is never returned. A price is shown to others only when at least 5 different homes

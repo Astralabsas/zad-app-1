@@ -1,4 +1,4 @@
--- 20261231300000: consent first, crowd price share off by default, the 5-home floor, no identity out, purge cascade.
+-- 20261231400000: consent first, crowd price share off by default, the 5-home floor, no identity out, purge cascade.
 \set ON_ERROR_STOP on
 
 insert into auth.users values
