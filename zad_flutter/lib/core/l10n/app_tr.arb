@@ -3561,5 +3561,15 @@
   "profileEditNameFailed": "Ad şu anda kaydedilemedi. Tekrar dene.",
   "twinContextWeekend": "{higher, select, weekend{Hafta sonu diğer günlerden yaklaşık %{percent} fazla harcıyorsun} other{Hafta sonu diğer günlerden yaklaşık %{percent} az harcıyorsun}}",
   "twinContextRain": "{higher, select, rainy{Yağmurlu günlerde kuru günlerden yaklaşık %{percent} fazla harcıyorsun} other{Yağmurlu günlerde kuru günlerden yaklaşık %{percent} az harcıyorsun}}",
-  "twinEvidenceContext": "{count} harcama günü karşılaştırıldı"
+  "twinEvidenceContext": "{count} harcama günü karşılaştırıldı",
+  "glSceneZadoLabel": "Zado glikoz ölçüm cihazını tutuyor",
+  "glSceneMeterLabel": "Glikoz ölçüm cihazı",
+  "glSceneLabelReading": "Son ölçüm {value}",
+  "glSceneLabelNone": "Henüz ölçüm yok",
+  "glSceneHint": "Yeni ölçüm eklemek için uzun bas",
+  "glSceneMeasured": "Son ölçümün {value}",
+  "glSceneNone": "Henüz ölçüm yok. İlk ölçümünü eklemek için Zado'ya uzun bas.",
+  "glSceneInRange": "Ölçümün doktorunun belirlediği sınırlar içinde. Harika!",
+  "glSceneNoLimits": "Bu, kaydettiğin son ölçüm. Doktorunun sınırlarını ayarlardan ekle.",
+  "glSceneOpenAlert": "Uyarıyı aç"
 }

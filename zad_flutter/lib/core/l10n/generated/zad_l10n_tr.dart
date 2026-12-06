@@ -12835,4 +12835,41 @@ class ZadL10nTr extends ZadL10n {
   String twinEvidenceContext(int count) {
     return '$count harcama günü karşılaştırıldı';
   }
+
+  @override
+  String get glSceneZadoLabel => 'Zado glikoz ölçüm cihazını tutuyor';
+
+  @override
+  String get glSceneMeterLabel => 'Glikoz ölçüm cihazı';
+
+  @override
+  String glSceneLabelReading(String value) {
+    return 'Son ölçüm $value';
+  }
+
+  @override
+  String get glSceneLabelNone => 'Henüz ölçüm yok';
+
+  @override
+  String get glSceneHint => 'Yeni ölçüm eklemek için uzun bas';
+
+  @override
+  String glSceneMeasured(String value) {
+    return 'Son ölçümün $value';
+  }
+
+  @override
+  String get glSceneNone =>
+      'Henüz ölçüm yok. İlk ölçümünü eklemek için Zado\'ya uzun bas.';
+
+  @override
+  String get glSceneInRange =>
+      'Ölçümün doktorunun belirlediği sınırlar içinde. Harika!';
+
+  @override
+  String get glSceneNoLimits =>
+      'Bu, kaydettiğin son ölçüm. Doktorunun sınırlarını ayarlardan ekle.';
+
+  @override
+  String get glSceneOpenAlert => 'Uyarıyı aç';
 }

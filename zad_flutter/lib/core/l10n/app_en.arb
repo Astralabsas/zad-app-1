@@ -5012,5 +5012,15 @@
   "twinContextRain": "{higher, select, rainy{You spend about {percent}% more on rainy days than on dry ones} other{You spend about {percent}% less on rainy days than on dry ones}}",
   "@twinContextRain": {"description": "Spending rhythm: rainy against dry days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
   "twinEvidenceContext": "{count} days of spending were compared",
-  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}}
+  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}},
+  "glSceneZadoLabel": "Zado holding the glucose meter",
+  "glSceneMeterLabel": "Glucose meter",
+  "glSceneLabelReading": "Latest reading {value}",
+  "glSceneLabelNone": "No reading yet",
+  "glSceneHint": "Long-press to add a new reading",
+  "glSceneMeasured": "Your latest reading is {value}",
+  "glSceneNone": "No reading yet. Long-press Zado to add your first one.",
+  "glSceneInRange": "Your reading is within the limits your doctor set. Nice!",
+  "glSceneNoLimits": "That is the latest reading you logged. Add your doctor's limits in settings.",
+  "glSceneOpenAlert": "Open the alert"
 }

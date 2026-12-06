@@ -12888,4 +12888,41 @@ class ZadL10nEn extends ZadL10n {
   String twinEvidenceContext(int count) {
     return '$count days of spending were compared';
   }
+
+  @override
+  String get glSceneZadoLabel => 'Zado holding the glucose meter';
+
+  @override
+  String get glSceneMeterLabel => 'Glucose meter';
+
+  @override
+  String glSceneLabelReading(String value) {
+    return 'Latest reading $value';
+  }
+
+  @override
+  String get glSceneLabelNone => 'No reading yet';
+
+  @override
+  String get glSceneHint => 'Long-press to add a new reading';
+
+  @override
+  String glSceneMeasured(String value) {
+    return 'Your latest reading is $value';
+  }
+
+  @override
+  String get glSceneNone =>
+      'No reading yet. Long-press Zado to add your first one.';
+
+  @override
+  String get glSceneInRange =>
+      'Your reading is within the limits your doctor set. Nice!';
+
+  @override
+  String get glSceneNoLimits =>
+      'That is the latest reading you logged. Add your doctor\'s limits in settings.';
+
+  @override
+  String get glSceneOpenAlert => 'Open the alert';
 }

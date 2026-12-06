@@ -15,6 +15,7 @@ import 'package:zad/features/glucose/presentation/glucose_care_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_danger_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_dialogs.dart';
 import 'package:zad/features/glucose/presentation/glucose_month_section.dart';
+import 'package:zad/features/glucose/presentation/glucose_scene.dart';
 import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
@@ -126,6 +127,24 @@ class GlucoseScreen extends ConsumerWidget {
     if ((again ?? false) && context.mounted) await _addReading(context, ref);
   }
 
+  Future<void> _openAlert(
+    BuildContext context,
+    WidgetRef ref,
+    GlucoseReading reading,
+    GlucoseDanger danger,
+  ) async {
+    final again = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => GlucoseDangerScreen(
+          reading: reading,
+          danger: danger,
+          settings: ref.read(glucoseControllerProvider).data.settings,
+        ),
+      ),
+    );
+    if ((again ?? false) && context.mounted) await _addReading(context, ref);
+  }
+
   Future<void> _addDose(BuildContext context, WidgetRef ref) async {
     final entry = await showDoseDialog(
       context,
@@ -205,6 +224,22 @@ class GlucoseScreen extends ConsumerWidget {
                   child: Text(l.glTurnOn),
                 ),
             ] else ...<Widget>[
+              GlucoseScene(
+                latest: data.readings.firstOrNull,
+                settings: settings,
+                onAdd: settings.unit == null
+                    ? null
+                    : () => unawaited(_addReading(context, ref)),
+                onOpenAlert: () {
+                  final r = data.readings.firstOrNull;
+                  final d = r == null
+                      ? null
+                      : dangerOf(r.value, r.unit, settings);
+                  if (r != null && d != null) {
+                    unawaited(_openAlert(context, ref, r, d));
+                  }
+                },
+              ),
               if (view.failed) Text(l.glOfflineCopy, style: muted),
               if (settings.unit == null)
                 _Notice(text: l.glChooseUnit)

@@ -21157,6 +21157,66 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اتقارنت {count} يوم صرف'**
   String twinEvidenceContext(int count);
+
+  /// E50 scene: Zado holding the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'زادو ماسك جهاز السكر'**
+  String get glSceneZadoLabel;
+
+  /// E50 scene: the glucose meter
+  ///
+  /// In ar, this message translates to:
+  /// **'جهاز قياس السكر'**
+  String get glSceneMeterLabel;
+
+  /// E50 scene: latest reading
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر قياس {value}'**
+  String glSceneLabelReading(String value);
+
+  /// E50 scene: no reading yet
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش قياس لسه'**
+  String get glSceneLabelNone;
+
+  /// E50 scene: long-press adds a reading
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلاً علشان تسجّل قياس جديد'**
+  String get glSceneHint;
+
+  /// E50 scene: Zado reads the meter
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر قياس سجّلته {value}'**
+  String glSceneMeasured(String value);
+
+  /// E50 scene: nothing yet
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.'**
+  String get glSceneNone;
+
+  /// E50 scene: in range
+  ///
+  /// In ar, this message translates to:
+  /// **'قياسك جوه الحدود اللي حطّها دكتورك. عاش!'**
+  String get glSceneInRange;
+
+  /// E50 scene: no limits set
+  ///
+  /// In ar, this message translates to:
+  /// **'ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.'**
+  String get glSceneNoLimits;
+
+  /// E50 scene: open the alert page
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح التنبيه'**
+  String get glSceneOpenAlert;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

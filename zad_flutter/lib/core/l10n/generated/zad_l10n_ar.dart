@@ -12691,6 +12691,42 @@ class ZadL10nAr extends ZadL10n {
   String twinEvidenceContext(int count) {
     return 'اتقارنت $count يوم صرف';
   }
+
+  @override
+  String get glSceneZadoLabel => 'زادو ماسك جهاز السكر';
+
+  @override
+  String get glSceneMeterLabel => 'جهاز قياس السكر';
+
+  @override
+  String glSceneLabelReading(String value) {
+    return 'آخر قياس $value';
+  }
+
+  @override
+  String get glSceneLabelNone => 'مفيش قياس لسه';
+
+  @override
+  String get glSceneHint => 'اضغط مطوّلاً علشان تسجّل قياس جديد';
+
+  @override
+  String glSceneMeasured(String value) {
+    return 'آخر قياس سجّلته $value';
+  }
+
+  @override
+  String get glSceneNone =>
+      'لسه مفيش قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.';
+
+  @override
+  String get glSceneInRange => 'قياسك جوه الحدود اللي حطّها دكتورك. عاش!';
+
+  @override
+  String get glSceneNoLimits =>
+      'ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.';
+
+  @override
+  String get glSceneOpenAlert => 'افتح التنبيه';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19077,4 +19113,40 @@ class ZadL10nArSa extends ZadL10nAr {
   String twinEvidenceContext(int count) {
     return 'انقارنت $count يوم صرف';
   }
+
+  @override
+  String get glSceneZadoLabel => 'زادو ماسك جهاز السكر';
+
+  @override
+  String get glSceneMeterLabel => 'جهاز قياس السكر';
+
+  @override
+  String glSceneLabelReading(String value) {
+    return 'آخر قياس $value';
+  }
+
+  @override
+  String get glSceneLabelNone => 'ما فيه قياس للحين';
+
+  @override
+  String get glSceneHint => 'اضغط مطوّلاً عشان تسجّل قياس جديد';
+
+  @override
+  String glSceneMeasured(String value) {
+    return 'آخر قياس سجّلته $value';
+  }
+
+  @override
+  String get glSceneNone =>
+      'للحين ما فيه قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.';
+
+  @override
+  String get glSceneInRange => 'قياسك داخل الحدود اللي حطّها دكتورك. أحسنت!';
+
+  @override
+  String get glSceneNoLimits =>
+      'هذا آخر قياس سجّلته. أضف حدود دكتورك من الإعدادات.';
+
+  @override
+  String get glSceneOpenAlert => 'افتح التنبيه';
 }
