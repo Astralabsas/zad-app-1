@@ -21,7 +21,7 @@ feature):
   and the other apps you choose on the "What does Zad read?" screen (all off until you switch them
   on). Chat apps such as WhatsApp and Telegram cannot be chosen and are never read, and nothing is
   read on a child's account. For an app that is not read, only its name is kept, on your phone, to
-  offer it to you. From the Absher app only the type of notice and its date are kept, never ID
+  offer it to you. Zad also checks which of a short built-in list of delivery, shopping and government apps are on your phone, to offer them on that screen; the result is not sent to us. From the Absher app only the type of notice and its date are kept, never ID
   numbers, plates or codes (an Absher SMS is read like any other SMS). The purpose is to record
   purchases and remind you. Bank messages usually reach your phone inside your messaging
   app's notification. A notification Zad cannot classify on the phone is sent to our
@@ -45,7 +45,10 @@ feature):
   You can turn it off in Zad or in Android settings at any time.
   When you return from an outing, Zad also keeps, for up to 90 days and only for you, when you left and came back, what you spent in between and the shop names; you can delete any of them.
 - **Camera and photos.** Used for scanning receipts, pantry items, medicines, documents and
-  bank statements that you choose to photograph.
+  bank statements that you choose to photograph. Barcodes and QR codes in those pictures are read on
+  your phone first, with Google's ML Kit: the picture is not sent to Google for this, but ML Kit sends
+  Google device, app and performance data for diagnostics and usage statistics. A picture the phone
+  cannot read this way is sent to our server and AI services as described below.
 - **Microphone.** Used only while you hold the voice button to speak to Zad.
 - **Notifications, exact alarms, battery optimisation exemption.** Used for reminders (doses,
   appointments, bills) and to keep bank-message reading working in the background.
