@@ -2,7 +2,7 @@
 // قواعد: موقع تقريبي بس، سقف ٣ تنبيهات في اليوم، مفيش في الكتم ووضع الطوارئ وساعات النوم.
 // خصوصية: النص بيقول الصنف والمحل والمسافة بس. مفيش مين اشترى ولا المصدر.
 import { normalizeItemName } from "../../zad-brain/lowStock.ts";
-import { isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
+import { type AlertHold, inFastingWindow, isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
 import { approxHome, type Rpc } from "./restockAvailabilityData.ts";
 import { restockAlerts } from "./restockAlert.ts";
 
@@ -20,10 +20,12 @@ export interface Candidate {
   broke: boolean;
   sent_today: number;
   needed: string[];
+  /** نافذة الصيام (رمضان) من zad_users؛ بتتحط في index.ts. */
+  hold?: AlertHold | null;
 }
 
 export type Plan =
-  | { send: false; reason: "muted" | "broke" | "quiet_hours" | "daily_cap" | "no_location" | "nothing" }
+  | { send: false; reason: "muted" | "broke" | "quiet_hours" | "fasting" | "daily_cap" | "no_location" | "nothing" }
   | { send: true; title: string; body: string; itemKeys: string[] };
 
 export async function planRestockAlert(sb: Rpc, c: Candidate, nowMs: number): Promise<Plan> {
@@ -34,6 +36,8 @@ export async function planRestockAlert(sb: Rpc, c: Candidate, nowMs: number): Pr
   if (isQuietHourIn(localHourIn(c.tz, nowMs), quietWindowOf(c.sleep_bed, c.sleep_wake))) {
     return { send: false, reason: "quiet_hours" };
   }
+  // بند ٤٨: الأكل مايتبعتش وهو صايم (السحور ⇐ المغرب)؛ الكرون الجاي يبعته بعد الفطار.
+  if (inFastingWindow(c.tz, nowMs, c.hold)) return { send: false, reason: "fasting" };
   const lat = Number(c.lat), lng = Number(c.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || !c.country) return { send: false, reason: "no_location" };
 

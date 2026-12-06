@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { fastingHoldUntil, suhoorStartOf } from "./shared.ts";
+import { fastingHoldUntil, inFastingWindow, suhoorStartOf } from "./shared.ts";
 
 const HOLD = { alert_hold_from: "04:30:00", alert_hold_to: "18:15:00", alert_hold_until: "2027-02-20" };
 const at = (iso: string) => Date.parse(iso);
@@ -31,4 +31,12 @@ Deno.test("in Ramadan the hold starts 90 minutes before Fajr (suhoor window), ou
   const voluntary = { ...HOLD, alert_hold_until: "2027-04-20" };
   assertEquals(fastingHoldUntil("predicted_shortage", "Africa/Cairo", at("2027-04-10T01:30:00Z"), voluntary), null);
   assertEquals(suhoorStartOf("00:30", "ramadan"), "00:00");
+});
+
+Deno.test("inFastingWindow: suhoor start to maghrib in Ramadan, false outside, after the last day or without a window", () => {
+  assertEquals(inFastingWindow("Africa/Cairo", at("2027-02-10T10:00:00Z"), HOLD), true);
+  assertEquals(inFastingWindow("Africa/Cairo", at("2027-02-10T01:30:00Z"), HOLD), true);
+  assertEquals(inFastingWindow("Africa/Cairo", at("2027-02-10T17:00:00Z"), HOLD), false);
+  assertEquals(inFastingWindow("Africa/Cairo", at("2027-02-21T10:00:00Z"), HOLD), false);
+  assertEquals(inFastingWindow("Africa/Cairo", at("2027-02-10T10:00:00Z"), null), false);
 });

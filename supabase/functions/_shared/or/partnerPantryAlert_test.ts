@@ -57,3 +57,11 @@ Deno.test("no items means nothing is read or sent", async () => {
   assertEquals(await alertPartnersOfShortage(f.port, "o", ["", " "], NOON), {});
   assertEquals(f.inserts.length, 0);
 });
+
+Deno.test("item 48: partner who is fasting is treated as quiet until maghrib", async () => {
+  const hold = { alert_hold_from: "04:30:00", alert_hold_to: "18:15:00", alert_hold_until: "2027-02-20" };
+  const fasting = Date.parse("2027-02-10T12:00:00Z");
+  const t = fake({ granted: { a: true, b: true }, prefs: () => Promise.resolve({ ...prefs, hold }) });
+  assertEquals(await alertPartnersOfShortage(t.port, "o", ["لبن"], fasting), { partner_quiet: 2 });
+  assertEquals(t.inserts.length, 0);
+});
