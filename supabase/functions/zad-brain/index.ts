@@ -190,6 +190,8 @@ import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } fro
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
 import { FORCED_REPLIES, forcedIntentTool } from "./forcedIntent.ts";
 import { householdUserIds, loadRestockJudge, loadRestockVerdicts } from "./restockJudge.ts";
+import { collectComparisons, readOnlyFetch } from "./flagCompare.ts";
+import { judgeHybrid, judgeLayered } from "./orMeasure.ts";
 import { rankMemoryForMessage } from "./memoryRank.ts";
 export { rankMemoryForMessage };
 import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, planOnBudget, type PricePaid } from "./restockBudget.ts";
@@ -4440,6 +4442,34 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const measurement = await measureLive(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
       return new Response(JSON.stringify({ ok: true, ...measurement }), { headers: CORS_HEADERS });
+    }
+
+    // البند ١١: قياس ZAD_LAYERED_SOLVE وZAD_HYBRID_MEMORY على الداتا الحقيقية، بيسجّل في zad_or_measurements.
+    // مابيفتحش أي فلاج أبداً. القراية بـclient read-only، والكتابة الوحيدة سطر النتيجة. العتبات مقترحة (ENGINE_REFERENCE).
+    if (body.action === "or_measure") {
+      if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      const sbRead = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: readOnlyFetch() } });
+      const errors: string[] = [];
+      const got = await collectComparisons(sbRead, {
+        maxUsers: 200, perUser: 5, embed: body.embed === true ? embedText : null,
+      }, errors);
+      const num = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : null;
+      const l = body.labels as Record<string, unknown> | undefined;
+      const labels = l && num(l.better) !== null && num(l.worse) !== null && num(l.same) !== null
+        ? { better: l.better as number, worse: l.worse as number, same: l.same as number }
+        : null;
+      const verdicts = [
+        judgeLayered(got.plans, got.planHouseholds),
+        judgeHybrid(got.ranks, got.rankHouseholds, got.embedded, labels, num(body.number_guard_regressions)),
+      ];
+      const sbOut = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const { error: saveErr } = await sbOut.from("zad_or_measurements").insert(
+        verdicts.map((v) => ({ kind: v.kind, n: v.n, households: v.households, passed: v.passed, reason: v.reason, detail: { ...v.detail, readErrors: errors.length } })),
+      );
+      if (saveErr) console.error("[or_measure] save failed:", saveErr.message);
+      return new Response(JSON.stringify({ ok: !saveErr, flags_changed: false, verdicts }), { headers: CORS_HEADERS });
     }
 
     if (body.action === "bank_eval_run") {

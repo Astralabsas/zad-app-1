@@ -45,3 +45,24 @@
 - الشخص هو `zad_pharmacy_items.for_person` (نص حر). الفورم والشات والبوت بيختاروا منه، ولو مش واضح **بيسألوا** (`medicineWhoOptions` / `whoQuestion` / أزرار `pw:` في البوت). مافيش تخمين.
 - `zad_relative_care`: مسؤول واحد بالغ من نفس العيلة لكل (صاحب الحساب، شخص). رب الأسرة بيختار (`zad_relative_set_responsible`)، والمختار لازم يوافق (`zad_relative_respond`)، ولحد ما يوافق التذكير عند رب الأسرة. القراءة `zad_view_relatives`. القاصر مابيشوفش حاجة.
 - المستلم `zad_dose_recipient`؛ تذكير الجرعة بيقول دوا مين ومابيجمعش شخصين، و`facts.owner_id` بيخلي تسجيل الجرعة على حساب صاحب الدوا (`_shared/doseDoor.ts`). الدوا `is_private` مابيطلعش من عند صاحبه.
+
+## Item 11 measurement (ZAD_LAYERED_SOLVE, ZAD_HYBRID_MEMORY)
+
+**PROPOSED, owner must approve.** الوثايق ماكانش فيها معيار نجاح. العتبات دي مقترحة ومحافظة، وموجودة في `THRESHOLDS` بـ`zad-brain/orMeasure.ts` (غيّرها هنا وهناك مع بعض). الفلاجين **مقفولين** لحد ما المالك يوافق على العتبات ويشوف سطر `passed=true`. الشغل ده مابيفتحش فلاج أبداً.
+
+**الشغل:** action `or_measure` في zad-brain (سر الكرون `ZAD-PROACTIVE-CRON-SECRET`، `{"embed":true}` لقياس الـembedding بمفتاح مدفوع، و`labels` و`number_guard_regressions` اختياريين). بيقرا بـclient read-only عن طريق `collectComparisons` في `flagCompare.ts`، وبيحكم بدوال `orMeasure.ts` الصافية، وبيكتب سطرين (واحد لكل فلاج) في `zad_or_measurements` (`kind/n/households/passed/reason/detail`، RLS وبدون صلاحيات للعميل). أي نقص في الداتا = `passed=false` مع `reason`.
+
+**`ZAD_LAYERED_SOLVE`** (`planLayered` قصاد `planOnBudget` على ربع ونص وتلات أرباع تمن الناقص لكل بيت). يعدّي بس لو:
+- ≥ ٢٠٠ حالة من ≥ ٢٠ بيت.
+- صفر حالات خسر فيها ضروري، ومجموع الضروريات المشتراة مش أقل من القديم (`essentials_regressed`).
+- رجوع الطبقات للقديم ≤ ٢٪.
+- عدد الأصناف المشتراة ≥ ٩٥٪ من القديم. الصرف أصلاً جوه الميزانية (`layeredPlan` بيرمي لو زاد).
+- زمن الحل: p95 ≤ ٥٠٠ms والأقصى ≤ ٢٠٠٠ms.
+
+**`ZAD_HYBRID_MEMORY`** (ترتيب الـ١٢ ملاحظة مرشحة). مفيش حقيقة أرضية، فـrecall@k مش بيتحسب لوحده؛ الحكم بيعتمد على تقييم المالك. يعدّي بس لو:
+- ≥ ٣٠٠ سؤال حقيقي من ≥ ٢٠ بيت، و≥ ٥٠٪ منهم اتقاسوا بـembedding.
+- رجوع الهجين للقديم ≤ ٣٠٪، ومتوسط الهيتس اللي بتقع برّه الـ١٢ ≤ ١.
+- عينة تقييم المالك (`labels`: better/worse/same بين الترتيبين على نفس الأسئلة) ≥ ١٠٠، و`worse` ≤ ٥٪ و`better` > `worse`.
+- حارس الأرقام: إعادة تشغيل نفس الأسئلة مع الهجين بصفر انحراف (`number_guard_regressions=0`). لو مااتبعتش = `number_guard_not_measured`.
+
+الكرون التلقائي لسه مش متجدول (محتاج المالك يجدول الاستدعاء)؛ من غير `labels` الهجين مش هيعدّي أبداً بالتصميم.

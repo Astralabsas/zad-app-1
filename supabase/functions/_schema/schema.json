@@ -1224,6 +1224,16 @@
     "total_installments",
     "user_id"
   ],
+  "zad_or_measurements": [
+    "detail",
+    "households",
+    "id",
+    "kind",
+    "measured_at",
+    "n",
+    "passed",
+    "reason"
+  ],
   "zad_page_previews": [
     "checked_at",
     "image",
