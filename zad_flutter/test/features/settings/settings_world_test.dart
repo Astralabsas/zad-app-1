@@ -199,8 +199,9 @@ void main() {
     expect(back.countryOccasions, isTrue);
     const off = SeasonPrefs(countryOccasions: false);
     expect(
-      SeasonPrefsController.decode(SeasonPrefsController.encode(off))
-          .countryOccasions,
+      SeasonPrefsController.decode(
+        SeasonPrefsController.encode(off),
+      ).countryOccasions,
       isFalse,
     );
   });

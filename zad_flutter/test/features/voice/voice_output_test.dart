@@ -281,7 +281,9 @@ void main() {
         supabase,
         clientFactory: () {
           clients++;
-          return MockClient((_) async => http.Response.bytes(<int>[1, 2], 200));
+          return MockClient(
+            (_) async => http.Response.bytes(<int>[1, 2], 200),
+          );
         },
       );
       await synth.synthesize('واحد');

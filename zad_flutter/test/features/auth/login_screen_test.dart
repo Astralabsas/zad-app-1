@@ -344,7 +344,11 @@ void main() {
     addTearDown(container.dispose);
     final controller = container.read(authControllerProvider.notifier)
       ..setMode(AuthMode.resetPassword);
-    await controller.submit(email: 'amir@example.com', password: '', name: '');
+    await controller.submit(
+      email: 'amir@example.com',
+      password: '',
+      name: '',
+    );
 
     await tester.pumpWidget(
       UncontrolledProviderScope(

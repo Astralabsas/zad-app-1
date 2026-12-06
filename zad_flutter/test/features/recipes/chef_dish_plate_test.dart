@@ -34,7 +34,8 @@ void main() {
           body: SingleChildScrollView(
             child: Wrap(
               children: <Widget>[
-                for (final k in DishKind.values) ChefDishPlate(kind: k),
+                for (final k in DishKind.values)
+                  ChefDishPlate(kind: k),
                 for (final n in <String>['كشري', 'شكشوكة'])
                   SizedBox(
                     width: 300,

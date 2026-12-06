@@ -131,8 +131,9 @@ void main() {
 
   test('the car answer is written only once it was given', () {
     expect(
-      CustomerProfile.fromJson(const <String, dynamic>{'has_car': false})
-          .toFormJson()['has_car'],
+      CustomerProfile.fromJson(const <String, dynamic>{
+        'has_car': false,
+      }).toFormJson()['has_car'],
       isFalse,
     );
     // Never guessed, and a form that did not ask must not wipe it.
