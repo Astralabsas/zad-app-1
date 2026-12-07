@@ -82,7 +82,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
       },
     );
     final currency = snapshot?.currency ?? '';
-    final spent = snapshot?.spent ?? 0;
+    final spent = budget.spent;
     final income = snapshot?.income ?? 0;
     final lines = categoryLines(
       standard: kStandardCategories,

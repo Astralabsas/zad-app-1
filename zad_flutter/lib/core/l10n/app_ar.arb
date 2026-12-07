@@ -10421,5 +10421,9 @@
   "glSceneNoLimits": "ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.",
   "@glSceneNoLimits": {"description": "E50 scene: no limits set"},
   "glSceneOpenAlert": "افتح التنبيه",
-  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"}
+  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"},
+  "quickExpenseSavedToast": "اتسجّل المصروف",
+  "@quickExpenseSavedToast": {"description": "Confirmation after an expense is saved."},
+  "quickExpenseUndo": "تراجع",
+  "@quickExpenseUndo": {"description": "Undo action on the expense saved snackbar."}
 }

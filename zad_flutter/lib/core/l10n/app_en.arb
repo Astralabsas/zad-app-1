@@ -5110,5 +5110,7 @@
   "glSceneNone": "No reading yet. Long-press Zado to add your first one.",
   "glSceneInRange": "Your reading is within the limits your doctor set. Nice!",
   "glSceneNoLimits": "That is the latest reading you logged. Add your doctor's limits in settings.",
-  "glSceneOpenAlert": "Open the alert"
+  "glSceneOpenAlert": "Open the alert",
+  "quickExpenseSavedToast": "Expense saved",
+  "quickExpenseUndo": "Undo"
 }

@@ -58,6 +58,10 @@ class BudgetView {
     return base == null ? null : base - pendingSpend;
   }
 
+  /// Spent this cycle: the server's figure plus what is still queued here, so
+  /// the card, the budget and the balance move together after a new expense.
+  double get spent => (snapshot?.spent ?? 0) + pendingSpend;
+
   /// A copy with the given fields replaced.
   BudgetView copyWith({
     BudgetSnapshot? snapshot,
