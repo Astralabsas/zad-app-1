@@ -3,9 +3,10 @@
 python3 scripts/voices3d.py hook|ep01 eg|sa
 Groq:       GROQ_API_KEY (للنسخة السعودية بس، الموديل العربي عندهم سعودي)
 ElevenLabs: ELEVENLABS_API_KEY و ELEVEN_VOICE_DAD و ELEVEN_VOICE_ZADO و ELEVEN_VOICE_SARA
-Gemini:     GEMINI_API_KEY
+Gemini:     GEMINI_API_KEY_2 (الأولوية الأولى) أو GEMINI_API_KEY
 كل جملة بتتولّد مرة واحدة: جنبها ملف .txt فيه كلامها، وماتتعادش غير لو اتغير.
-من غير أي مفتاح بيخرج بسلام والفيديو يترندر من غير كلام.
+لو المزوّد فشل (حصة خلصت أو 429) أو مفيش مفتاح، باقي الجمل بتطلع من edge-tts المجاني، والرندر مايقفش.
+جملة edge-tts متعلّمة في ملف .txt، فبتتعاد أول ما المزوّد الأساسي يشتغل.
 """
 import array, base64, json, math, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
@@ -13,19 +14,21 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FPS = 60
 GEMINI_VOICES = {"dad": "Charon", "zado": "Puck", "sara": "Kore"}
 GROQ_VOICES = {"dad": "abdullah", "zado": "fahad", "sara": "noura"}
+EDGE_VOICES = {"sa": {"dad": "ar-SA-HamedNeural", "zado": "ar-SA-HamedNeural", "sara": "ar-SA-ZariyahNeural"},
+               "eg": {"dad": "ar-EG-ShakirNeural", "zado": "ar-EG-ShakirNeural", "sara": "ar-EG-SalmaNeural"}}
 env = os.environ.get
 
 
 def post(url, body, headers, raw=False):
     req = urllib.request.Request(url, json.dumps(body).encode(),
                                  {"Content-Type": "application/json", "User-Agent": "voice-client/1.0", **headers})
-    for attempt in range(6):
+    for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=120) as res:
                 return res.read() if raw else json.load(res)
         except urllib.error.HTTPError as e:
             reason = e.read().decode(errors="replace")[:600]
-            if e.code not in (429, 500, 503) or attempt == 5:
+            if e.code not in (429, 500, 503) or attempt == 2:
                 raise SystemExit(f"voice API {e.code}: {reason}")
             print(f"retry {attempt + 1}: HTTP {e.code}", flush=True)
             time.sleep(20 * (attempt + 1))
@@ -45,7 +48,7 @@ def gemini(line):
         "contents": [{"role": "user", "parts": [{"text": line["text"], "speech_metadata": {"style": line["style"]}}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"voice": GEMINI_VOICES[line["who"]]}}},
-    }, {"x-goog-api-key": env("GEMINI_API_KEY")})
+    }, {"x-goog-api-key": env("GEMINI_API_KEY_2") or env("GEMINI_API_KEY")})
     return base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
 
@@ -56,7 +59,19 @@ def groq(line):
                 {"Authorization": "Bearer " + env("GROQ_API_KEY")}, raw=True)
 
 
+def edge(line, dialect):
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "edge.mp3")
+        pitch = "+40Hz" if line["who"] == "zado" else "+0Hz"
+        subprocess.run(["edge-tts", "--voice", EDGE_VOICES[dialect][line["who"]], "--pitch=" + pitch,
+                        "--text", line["text"].replace("\u00a0", " "), "--write-media", out], check=True, timeout=120)
+        with open(out, "rb") as f:
+            return f.read()
+
+
 def provider(dialect):
+    if env("GEMINI_API_KEY_2"):
+        return "Gemini", gemini
     if dialect == "sa" and env("GROQ_API_KEY"):
         return "Groq", groq
     if env("ELEVENLABS_API_KEY") and all(env("ELEVEN_VOICE_" + who.upper()) for who in GEMINI_VOICES):
@@ -105,6 +120,7 @@ def build(episode, dialect, synth, out_dir, voice_json, pitches=None):
         lines = json.load(f)[dialect]
     os.makedirs(out_dir, exist_ok=True)
     mouths = {}
+    failed = synth is None
     for line in lines:
         out = os.path.join(out_dir, line["id"] + ".mp3")
         note = os.path.join(out_dir, line["id"] + ".txt")
@@ -112,17 +128,28 @@ def build(episode, dialect, synth, out_dir, voice_json, pitches=None):
         if os.path.exists(out) and os.path.exists(note) and open(note, encoding="utf-8").read() == signature:
             print("cached", dialect, line["id"])
         else:
-            if synth is None:
-                print(f"::warning::مفيش مفتاح صوت لجملة {dialect}/{line['id']}")
-                continue
+            data, pitch = None, (pitches or {}).get(line["who"], 1.0)
+            if not failed:
+                try:
+                    data = synth(line)
+                except (Exception, SystemExit) as e:
+                    failed = True
+                    print(f"::warning::المزوّد الأساسي فشل، الباقي من edge-tts: {e}", flush=True)
+            used_edge = data is None
+            if used_edge:
+                try:
+                    data, pitch = edge(line, dialect), 1.0
+                except Exception as e:
+                    print(f"::warning::مفيش صوت لجملة {dialect}/{line['id']}: {e}", flush=True)
+                    continue
             with tempfile.TemporaryDirectory() as tmp:
                 raw = os.path.join(tmp, "raw")
                 with open(raw, "wb") as f:
-                    f.write(synth(line))
-                fit(raw, out, line["end"] - line["start"], (pitches or {}).get(line["who"], 1.0))
+                    f.write(data)
+                fit(raw, out, line["end"] - line["start"], pitch)
             with open(note, "w", encoding="utf-8") as f:
-                f.write(signature)
-            print("ok", dialect, line["id"], f"{duration(out):.2f}s", flush=True)
+                f.write(signature + ("|edge" if used_edge else ""))
+            print("ok", dialect, line["id"], "edge-tts" if used_edge else "primary", f"{duration(out):.2f}s", flush=True)
         mouths[line["id"]] = envelope(out)
     with open(voice_json, "w", encoding="utf-8") as f:
         json.dump({dialect: mouths}, f)
@@ -131,6 +158,6 @@ def build(episode, dialect, synth, out_dir, voice_json, pitches=None):
 if __name__ == "__main__":
     episode, dialect = sys.argv[1], sys.argv[2]
     name, synth = provider(dialect)
-    print("voice provider:", name or "none (cache only)")
+    print("voice provider:", name or "edge-tts")
     build(episode, dialect, synth, os.path.join(ROOT, "public", "voice", dialect, "hook3d" if episode == "hook" else episode + "-3d"),
           os.path.join(ROOT, "src", "3d", f"voice.{episode}.json"), {"zado": 1.14} if name == "Groq" else None)

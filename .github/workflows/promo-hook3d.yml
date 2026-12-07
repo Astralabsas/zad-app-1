@@ -1,6 +1,6 @@
 name: Promo 3D episode render
 
-# رندر حلقة الشخصيات 3D (Remotion) مصري وسعودي في السحابة. مابيلمسش التطبيق ولا الإنتاج. الصوت من secret ZAD_PROMO_GEMINI_KEY.
+# رندر حلقة الشخصيات 3D (Remotion) مصري وسعودي في السحابة. مابيلمسش التطبيق ولا الإنتاج. الصوت من ZAD_PROMO_GEMINI_KEY_2 (أو القديم)، والبديل edge-tts.
 on:
   workflow_dispatch:
   push:
@@ -8,6 +8,7 @@ on:
     paths:
       - 'promo-shorts/src/**'
       - 'promo-shorts/public/**'
+      - 'promo-shorts/scripts/voices3d.py'
       - 'promo-shorts/package-lock.json'
       - '.github/workflows/promo-hook3d.yml'
 
@@ -45,12 +46,15 @@ jobs:
         run: npm run check
       - name: Install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-      - name: Voice (ElevenLabs or Gemini TTS)
+      - name: Install edge-tts (fallback voice)
+        run: pipx install edge-tts || echo '::warning::edge-tts install failed'
+      - name: Voice (Gemini, edge-tts fallback)
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ZAD_PROMO_ELEVENLABS_KEY }}
           ELEVEN_VOICE_DAD: ${{ vars.ZAD_PROMO_VOICE_DAD }}
           ELEVEN_VOICE_ZADO: ${{ vars.ZAD_PROMO_VOICE_ZADO }}
           ELEVEN_VOICE_SARA: ${{ vars.ZAD_PROMO_VOICE_SARA }}
+          GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
           GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
           GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
         run: python3 scripts/voices3d.py ep01 ${{ matrix.dialect }}
