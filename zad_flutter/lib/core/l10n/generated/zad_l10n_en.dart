@@ -2731,6 +2731,9 @@ class ZadL10nEn extends ZadL10n {
   String get appointmentGuardKeep => 'Save anyway';
 
   @override
+  String get appointmentMemberLabel => 'Family member (optional)';
+
+  @override
   String get qtyLeftLittle => 'A little left';
 
   @override

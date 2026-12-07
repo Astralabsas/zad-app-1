@@ -2726,6 +2726,9 @@ class ZadL10nTr extends ZadL10n {
   String get appointmentGuardKeep => 'Yine de kaydet';
 
   @override
+  String get appointmentMemberLabel => 'Aile üyesi (isteğe bağlı)';
+
+  @override
   String get qtyLeftLittle => 'Az kaldı';
 
   @override

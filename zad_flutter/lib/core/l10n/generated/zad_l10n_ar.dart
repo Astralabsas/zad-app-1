@@ -2677,6 +2677,9 @@ class ZadL10nAr extends ZadL10n {
   String get appointmentGuardKeep => 'احفظه برضه';
 
   @override
+  String get appointmentMemberLabel => 'فرد من العيلة (اختياري)';
+
+  @override
   String get qtyLeftLittle => 'فاضل قليل';
 
   @override
@@ -13737,6 +13740,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get appointmentGuardAsk => 'تسجّله كذا ولا تغيّر الوقت؟';
+
+  @override
+  String get appointmentMemberLabel => 'فرد من العائلة (اختياري)';
 
   @override
   String get scanPantryWithMedicines =>

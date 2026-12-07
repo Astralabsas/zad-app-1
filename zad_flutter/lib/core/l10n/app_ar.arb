@@ -2010,6 +2010,7 @@
   "appointmentGuardTitle": "قبل ما أسجّله:",
   "appointmentGuardAsk": "تسجّله كده ولا تغيّر الوقت؟",
   "appointmentGuardKeep": "احفظه برضه",
+  "appointmentMemberLabel": "فرد من العيلة (اختياري)",
   "qtyLeftLittle": "فاضل قليل",
   "qtyLeftHalf": "فاضل نصه",
   "qtyLeftMost": "فاضل كتير",
