@@ -3202,13 +3202,25 @@
   "@pantryExpiryField": {
     "description": "Pantry add dialog: expiry field."
   },
-  "pantryOccasional": "بشتريها على فترات",
-  "@pantryOccasional": {
-    "description": "Pantry edit: occasional purchase switch."
+  "necessityEssential": "ضروري",
+  "@necessityEssential": {
+    "description": "Necessity level: must not run out."
   },
-  "pantryOccasionalBody": "مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها",
-  "@pantryOccasionalBody": {
-    "description": "Pantry edit: occasional switch explained."
+  "necessityImportant": "مهم",
+  "@necessityImportant": {
+    "description": "Necessity level: the ordinary one."
+  },
+  "necessityLuxury": "كمالي",
+  "@necessityLuxury": {
+    "description": "Necessity level: bought now and then."
+  },
+  "necessityAuto": "تلقائي",
+  "@necessityAuto": {
+    "description": "Pantry edit: Zad decides the level."
+  },
+  "pantryNecessityHelp": "تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.",
+  "@pantryNecessityHelp": {
+    "description": "Pantry edit: line under the necessity choice."
   },
   "pantryExpiryPick": "اختار التاريخ",
   "@pantryExpiryPick": {
