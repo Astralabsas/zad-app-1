@@ -10425,5 +10425,7 @@
   "quickExpenseSavedToast": "اتسجّل المصروف",
   "@quickExpenseSavedToast": {"description": "Confirmation after an expense is saved."},
   "quickExpenseUndo": "تراجع",
-  "@quickExpenseUndo": {"description": "Undo action on the expense saved snackbar."}
+  "@quickExpenseUndo": {"description": "Undo action on the expense saved snackbar."},
+  "compEmptyMsg": "لسه مفيش بيانات للرفيق. جرّب تاني بعد شوية.",
+  "@compEmptyMsg": {"description": "Companion screen when the read failed for a reason other than the network."}
 }

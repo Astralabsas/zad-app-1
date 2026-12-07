@@ -25,6 +25,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, PostgrestException;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/local/screen_cache.dart';
+import 'package:zad/core/data/network_error.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
@@ -172,7 +173,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
         visits = <PlaceVisit>[for (final r in rows) ?placeVisitFromJson(r)];
       } on Object catch (e) {
         debugPrint('place visits read failed: $e');
-        visitsFailed = true;
+        visitsFailed = isNetworkError(e);
       }
     }
     if (!mounted) return;

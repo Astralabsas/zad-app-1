@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:zad/core/data/network_error.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_field_dialog.dart';
@@ -274,7 +275,9 @@ class _CompanionStudioScreenState extends ConsumerState<CompanionStudioScreen> {
           : ZadEmptyState(
               icon: Icons.pets_rounded,
               title: l.compUnreachableTitle,
-              message: l.compUnreachableMsg,
+              message: isNetworkError(async.error)
+                  ? l.compUnreachableMsg
+                  : l.compEmptyMsg,
               action: TextButton(
                 onPressed: () => ref.invalidate(companionProvider),
                 child: Text(l.compRetry),

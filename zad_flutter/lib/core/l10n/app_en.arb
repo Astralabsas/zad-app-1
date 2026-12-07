@@ -5112,5 +5112,6 @@
   "glSceneNoLimits": "That is the latest reading you logged. Add your doctor's limits in settings.",
   "glSceneOpenAlert": "Open the alert",
   "quickExpenseSavedToast": "Expense saved",
-  "quickExpenseUndo": "Undo"
+  "quickExpenseUndo": "Undo",
+  "compEmptyMsg": "No companion data yet. Try again in a moment."
 }

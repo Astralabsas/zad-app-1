@@ -3654,5 +3654,6 @@
   "glSceneNoLimits": "Bu, kaydettiğin son ölçüm. Doktorunun sınırlarını ayarlardan ekle.",
   "glSceneOpenAlert": "Uyarıyı aç",
   "quickExpenseSavedToast": "Harcama kaydedildi",
-  "quickExpenseUndo": "Geri al"
+  "quickExpenseUndo": "Geri al",
+  "compEmptyMsg": "Henüz arkadaş verisi yok. Biraz sonra tekrar dene."
 }
