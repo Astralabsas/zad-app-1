@@ -29,6 +29,7 @@ import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 
 String _price(double v) => NumberFormat('#,##0.##', 'en').format(v);
 
@@ -285,6 +286,12 @@ class _ProductCard extends ConsumerWidget {
     final currency = ref.watch(
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
+    // The catalogue's price is Amazon.sa's, in riyals: a Saudi account only,
+    // never relabelled with another account's currency.
+    final showPrice = showsCatalogPrice(
+      product,
+      ref.watch(accountCountryProvider),
+    );
     const amazon = Color(0xFFFF9900);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -358,7 +365,7 @@ class _ProductCard extends ConsumerWidget {
                         color: scheme.onSurface,
                       ),
                     ),
-                    if (product.averagePriceSar > 0) ...<Widget>[
+                    if (showPrice) ...<Widget>[
                       const SizedBox(height: 4),
                       Row(
                         children: <Widget>[
