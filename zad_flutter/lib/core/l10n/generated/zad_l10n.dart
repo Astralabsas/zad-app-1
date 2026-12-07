@@ -21709,6 +21709,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد اتعلّمه عنك وسجله'**
   String get learnedSettingsBody;
+
+  /// Street alerts on, notification permission off
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.'**
+  String get placesNeedNotifications;
+
+  /// Button: ask for the notification permission
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الإشعارات'**
+  String get placesAllowNotifications;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
