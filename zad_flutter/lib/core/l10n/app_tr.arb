@@ -992,7 +992,7 @@
   "placesOffersTitle": "Mekanlarım ve fırsatlar",
   "placesTabMine": "Mekanlarım",
   "placesOutingsTurnOn": "Çıkışlarımı kaydetmeye başla",
-  "placesOutingsWaiting": "Açık. Bir sonraki gidiş dönüşün burada görünecek.",
+  "placesOutingsWaiting": "Açık. Bir sonraki gidiş dönüşün burada görünecek. Evden {minMinutes} dakika ile {maxHours} saat arasında uzak kalırsan çıkış kaydedilir.",
   "familyHeaderTitle": "Ailem",
   "shellLanguageShort": "TR",
   "chefHomeTapHint": "Dokun, kilerinden bir yemek önereyim.",
@@ -3673,6 +3673,7 @@
   "learnedSettingsBody": "Zad'in senin hakkında öğrendikleri ve kaydı",
   "placesNeedNotifications": "Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.",
   "placesAllowNotifications": "Bildirimleri aç",
+  "pantryUnitShown": "{unit, select, piece{adet} kilo{kg} gram{g} litre{litre} box{kutu} bag{poşet} bottle{şişe} crate{kasa} other{{stored}}}",
   "popularStoresHeader": "Ülkenizdeki popüler mağazalar",
   "popularStoresEmpty": "Ülkeniz için henüz mağaza listelenmedi.",
   "popularStoresOpen": "{store} mağazasını aç"

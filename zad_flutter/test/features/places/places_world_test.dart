@@ -16,6 +16,7 @@ import 'package:zad/features/places/domain/my_places.dart';
 import 'package:zad/features/places/presentation/my_places_screen.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
+import 'package:zad/shared/places/domain/places.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -30,6 +31,7 @@ class _Alerts extends StreetAlertsController {
 
 Widget _app({
   required StreetAlertsStatus status,
+  bool homeLearned = false,
   List<PlaceReminder> reminders = const <PlaceReminder>[],
   List<PlaceVisit> visits = const <PlaceVisit>[],
 }) => ProviderScope(
@@ -37,7 +39,7 @@ Widget _app({
     ...quietHouseholdOverrides,
     accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
     streetAlertsControllerProvider.overrideWith(
-      () => _Alerts(StreetAlertsView(status: status)),
+      () => _Alerts(StreetAlertsView(status: status, homeLearned: homeLearned)),
     ),
   ],
   child: MaterialApp(
@@ -103,6 +105,23 @@ void main() {
     expect(find.text('مكانين · تنبيهات الشارع شغالة'), findsOneWidget);
     expect(find.text('بنادول'), findsOneWidget);
     expect(find.byTooltip('إلغاء التذكير'), findsNWidgets(2));
+  });
+
+  testWidgets('on with home learned: the empty card says what counts', (
+    tester,
+  ) async {
+    _tall(tester);
+    await tester.pumpWidget(
+      _app(status: StreetAlertsStatus.on, homeLearned: true),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      find.textContaining(
+        'من ${kMinOuting.inMinutes} دقيقة لحد ${kMaxOuting.inHours} ساعة',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('screenshot', (tester) async {

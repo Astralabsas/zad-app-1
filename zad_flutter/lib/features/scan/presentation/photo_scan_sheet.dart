@@ -26,6 +26,7 @@ import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
+import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
@@ -318,7 +319,7 @@ class _PantryReading extends ConsumerWidget {
                     title: Text(item.name, style: ZadType.bodyMedium),
                     subtitle: Text(
                       <String>[
-                        '${item.quantity} ${item.unit}',
+                        '${item.quantity} ${unitText(context.l10n, item.unit)}',
                         if (item.category case final c? when c.isNotEmpty) c,
                       ].join('  •  '),
                       style: ZadType.labelSmall.copyWith(

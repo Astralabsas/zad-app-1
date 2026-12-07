@@ -3496,8 +3496,9 @@ class ZadL10nTr extends ZadL10n {
   String get placesOutingsTurnOn => 'Çıkışlarımı kaydetmeye başla';
 
   @override
-  String get placesOutingsWaiting =>
-      'Açık. Bir sonraki gidiş dönüşün burada görünecek.';
+  String placesOutingsWaiting(int minMinutes, int maxHours) {
+    return 'Açık. Bir sonraki gidiş dönüşün burada görünecek. Evden $minMinutes dakika ile $maxHours saat arasında uzak kalırsan çıkış kaydedilir.';
+  }
 
   @override
   String get familyHeaderTitle => 'Ailem';
@@ -13186,6 +13187,22 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get placesAllowNotifications => 'Bildirimleri aç';
+
+  @override
+  String pantryUnitShown(String unit, String stored) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'piece': 'adet',
+      'kilo': 'kg',
+      'gram': 'g',
+      'litre': 'litre',
+      'box': 'kutu',
+      'bag': 'poşet',
+      'bottle': 'şişe',
+      'crate': 'kasa',
+      'other': '$stored',
+    });
+    return '$_temp0';
+  }
 
   @override
   String get popularStoresHeader => 'Ülkenizdeki popüler mağazalar';
