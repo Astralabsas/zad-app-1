@@ -72,7 +72,7 @@ class AttemptsChip extends ConsumerWidget {
                       Directionality(
                         textDirection: TextDirection.ltr,
                         child: Text(
-                          arabicDigits(balance.left),
+                          plainDigits(balance.left),
                           style: ZadType.labelLarge.copyWith(
                             color: fg,
                             fontWeight: FontWeight.w800,
@@ -231,8 +231,8 @@ class _KindRow extends StatelessWidget {
           ),
           Text(
             context.l10n.quotaOfTotal(
-              arabicDigits(left < 0 ? 0 : left),
-              arabicDigits(perCycle),
+              plainDigits(left < 0 ? 0 : left),
+              plainDigits(perCycle),
             ),
             style: ZadType.labelLarge.copyWith(
               color: fg,
@@ -282,7 +282,7 @@ String refillLine(AttemptsBalance b, DateTime now, String zone) {
   if (!b.isFree) {
     if (next == null) return 'باقتك ${b.planName}';
     final at = _inZone(next, zone);
-    final day = '${arabicDigits(at.day)} ${_months[at.month - 1]}';
+    final day = '${plainDigits(at.day)} ${_months[at.month - 1]}';
     return 'باقتك ${b.planName} — بتتجدد يوم $day';
   }
   if (b.cycleLeft >= b.perCycle) return 'رصيدك كامل';
@@ -292,10 +292,10 @@ String refillLine(AttemptsBalance b, DateTime now, String zone) {
   final sameDay =
       at.year == today.year && at.month == today.month && at.day == today.day;
   final h12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
-  final mm = '${arabicDigits(at.minute ~/ 10)}${arabicDigits(at.minute % 10)}';
-  final clock = '${arabicDigits(h12)}:$mm ${at.hour < 12 ? 'ص' : 'م'}';
+  final mm = '${plainDigits(at.minute ~/ 10)}${plainDigits(at.minute % 10)}';
+  final clock = '${plainDigits(h12)}:$mm ${at.hour < 12 ? 'ص' : 'م'}';
   final when = sameDay ? 'الساعة $clock' : 'بكرة الساعة $clock';
-  return 'بيرجع ${arabicDigits(b.perCycle)} $when';
+  return 'بيرجع ${plainDigits(b.perCycle)} $when';
 }
 
 DateTime _inZone(DateTime t, String zone) {

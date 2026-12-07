@@ -26,6 +26,7 @@ owner's real account, where only read-only taps are allowed.
 | PR | What changed | Tests | Phone |
 |---|---|---|---|
 | item 60 | «زاد يقرا من إيه؟» screen (from home's activation card and the bank guide), asked once; notification disclosure reworded as short lines under an animated shield with the detail folded; «مفعّل • في انتظار أول إشعار» (green, no settings button) while nothing has arrived | `flutter analyze`, widget and unit tests; Kotlin not compiled | not seen |
+| QA walk 2026-12-07 (fix/journey-qa-2) | one `spent` for home chip and فلوسي (`BudgetView.spent`, queued rows included); one name resolver (`customerCallNameProvider`) for greeting, profile, drawer; quick expense sheet: no autofocus, send pinned above the keyboard, Back closes the keyboard only; home setup card collapsed to one line per broken row, activation button two lines; counters in Western digits (`plainDigits`) and `currencyLabel` (symbol in Arabic copy); notification center forces its read on open; inline banner capped at 250dp | `flutter analyze`, targeted tests, architecture, shell walkthrough | not seen: emulator software rendering misplaces ad platform views, the owner checks ads on a real phone |
 | owner fixes 2026-12-06 (A) | «زاد يقرا من إيه؟» lists every launchable app (suggested first, then by name, with search) through a `launchableApps` plugin call and a MAIN/LAUNCHER `<queries>` intent; no `QUERY_ALL_PACKAGES`; Play data-safety line updated | `flutter analyze`, widget, plugin and rules tests; Kotlin not compiled | not seen |
 | owner fixes 2026-12-06 (B) | bottom bar: «القائمة» takes Home's slot and Home takes the menu's | `flutter analyze`, bar tests (order asserted, ar and en) | not seen |
 | owner fixes 2026-12-06 (C) | Home is one ordered list: money, what waits on the customer, today, «عوالمك» (all sections, none folded), then the extras; «شوف أكتر» and «كل الأقسام» folds removed; each block is followed by one `ZadSpacing.lg` gap and takes no room when empty | `flutter analyze`, home tests, feature boundaries | not seen |
@@ -223,3 +224,11 @@ proxy rotation. Zero-cost infrastructure. Keep the `admob-ssv` verification.
 - **ثغرة صغيرة معروفة ومقصودة:** أوردر قديم قبل `20261220000000` (عمود `product` فاضي) بيقبل منتج تاني مرة واحدة؛ مثبّتة في `companion_purchase_test.sql` رقم ٥، ومايتعملش بتوكن حقيقي لأن Google بيربط الأوردر بالمنتج.
 - اتضافت اختبارات بتثبّت «منتج واحد = صنفه بس» في `play_billing_test.dart` و`companion_test.ts`.
 - **ماتفحصش:** على قاعدة الإنتاج (SELECT بس ماتعملش)، ولا مع Play حقيقي. سلة Play فيها أكتر من منتج بنفس `orderId` لو اتبعت، هترفض التاني (`order_product_mismatch`)؛ الـplugin بيشتري منتج واحد كل مرة فمش متوقع.
+
+## رحلة العميل ٤ (٢٠٢٦-١٢-٠٧، `fix/ui-journey-4`)
+
+- المشهد في كل العوالم بيترسم بـ٧٨٪ من العرض على موبايل صغير (عرض ≤ ٤٠٠ وطول < ٧٢٠)، متوسّط ومن غير قطع، عشان الرصيد وأول كارت يبانوا من غير سكرول (الرئيسية، «بيتي»، «فلوسي»). `kCompactSceneScale` في `world_scaffold.dart`.
+- «فلوسي»: القزايز الأربعة (مشهد الميزانية) عليها اسم الفئة تحتها، وعلامة «≈» في الرصيد بقت على شمال الرقم (`TextDirection.ltr` على النص نفسه).
+- كارت الدوا: «تناول جرعة» هو الزرار المليان الوحيد، «تجديد الطلب» outlined (بيبقى مليان بس لو مفيش زرار جرعة). «حدد مواعيد الجرعات» و«حدّث الكمية الباقية» بأيقونة وهدف لمس ٤٤.
+- «عيلتي»: كارت «الصالة» على الصفحة الرئيسية للعيلة (`compact`) مابقاش يكرر المخزون والمهام والأعضاء (موجودين في كارت المخزون وبلاطات الأقسام)؛ كارت أفراد العيلة فيه زرار «شوف الجرعة في الصيدلية» تحت الجرعة الفايتة؛ شريط «متصلة بـ» السفلي بيتلاشى عند الطرف عشان يبان إنه بيتسكرل.
+- **متفحصش على جهاز ولا لقطات** (widget tests بس). تحديد «القزايز الأربعة» و«الكتل المكررة» فسّرته من الكود، مش من لقطة.

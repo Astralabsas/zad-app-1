@@ -73,6 +73,7 @@ import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/presence/application/presence_controller.dart';
+import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
@@ -465,7 +466,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     final unread = ref.watch(
       notificationsControllerProvider.select((v) => v.unread > 0),
     );
-    final name = ref.watch(profileControllerProvider.select((v) => v.name));
+    final name = ref.watch(customerCallNameProvider);
     final avatar = ref.watch(
       profileControllerProvider.select((v) => v.avatarUrl),
     );

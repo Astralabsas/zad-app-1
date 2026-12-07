@@ -252,6 +252,16 @@ export function relayNote<T extends { text: string; speech?: string }>(composed:
   return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
 }
 
+/**
+ * اللي بيظهر برا التطبيق للبيت المربوط (قرار المالك ٢٠٢٦-١٢-٠٧): اسم اللي يخصه الأمر بس. من غير دوا ولا ميعاد ولا
+ * نوع الحالة، لأنه بيتقري على شاشة القفل. التفاصيل بتفضل جوه التطبيق.
+ */
+export function linkedLockScreen(facts: Record<string, unknown> | null | undefined): { title: string; text: string; speech: string } {
+  const who = str(facts?.child_name, 40) || str(facts?.sender_name, 40) || str(facts?.subject_name, 40) || "الطفل";
+  const text = `في حاجة عاجلة تخص ${who} — افتح التطبيق للتفاصيل`;
+  return { title: `حاجة عاجلة تخص ${who}`, text, speech: text };
+}
+
 /** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
 export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
 
@@ -316,7 +326,16 @@ export function momentLimits(moment: string): { text: number; speech: number } {
 }
 
 /** توجيه إضافي للموديل لكل لحظة محتاجة شكل خاص (مش مجرد جملتين). */
+/** الجرعة اللي مش متسجلة ممكن تكون اتاخدت: نسأل، ومانأمرش بجرعة، عشان محدش ياخدها مرتين. */
+const UNLOGGED_DOSE_GUIDANCE =
+  "ميعاد الجرعة (item_name) عدّى ومش متسجلة. إنتِ ماتعرفيش إذا اتاخدت ولا لأ، فاسأليه «خدته؟» وقوليله لو خده يدوس «خدته». " +
+  "ماتقوليش إنه نسي أو فوّتها، وماتقوليش «خده دلوقتي». لو لسه ماخدوش: ماياخدش جرعتين مع بعض، ولو مش متأكد يسأل الدكتور أو الصيدلي. " +
+  "من غير لوم ولا زعل.";
+
 const MOMENT_GUIDANCE: Record<string, string> = {
+  dose_nudge: UNLOGGED_DOSE_GUIDANCE,
+  dose_missed: UNLOGGED_DOSE_GUIDANCE,
+  dose_missed_again: UNLOGGED_DOSE_GUIDANCE,
   // «زاد يسأل عليك» (ZAD_PLAN ١٠.١٢، المالك ١١/١١).
   ignored_days:
     "العميل بقاله days_away يوم ما فتحش التطبيق ولا كلّمك. ابعتيله سؤال صاحب وحشه: إنت كويس؟ طمّني عليك — " +
@@ -366,11 +385,11 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "لو فيه weekend_outing: جملة واحدة في الآخر بدل العرض — خروجة أو عشا برّه بكرة في weekend_outing.city بالمبلغ اللي فيه بس " +
     "(budget = null ⇒ من غير رقم)، اقتراح خفيف مش واجب، ومن غير اسم مكان مش موجود في الحقايق.",
   family_dose_missed:
-    "تنبيه لولي أمر: فرد من عيلته (member_alias) وافق إنه يتابع أدويته، وفاتته جرعة (item_name) ميعادها scheduled_at. " +
+    "تنبيه لولي أمر: فرد من عيلته (member_alias) وافق إنه يتابع أدويته، وجرعة (item_name) ميعادها scheduled_at مش متسجلة إنه خدها (ممكن يكون خدها ونسي يسجل، فماتقوليش إنها فاتته). " +
     "text: سطر واحد هادي فيه مين، واسم الدوا زي ما هو، والميعاد — واقتراح يكلّمه أو يطمّن عليه. " +
-    "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد. لو again = true قولي إنها تاني جرعة تفوته النهارده.",
+    "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد. لو again = true قولي إنها تاني جرعة مش متسجلة النهارده.",
   guardian_dose_missed:
-    "تنبيه لمسؤول عن فرد (patient_name): الفرد فاتته جرعة (medicine_name) ميعادها scheduled_at. " +
+    "تنبيه لمسؤول عن فرد (patient_name): جرعة (medicine_name) ميعادها scheduled_at مش متسجلة إنه خدها (ممكن يكون خدها، فماتقوليش إنها فاتته). " +
     "text: سطر واحد هادي فيه اسم الفرد واسم الدوا زي ما هو — واقتراح يطمّن عليه. " +
     "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد، ومن غير أي معلومة تانية.",
   travel_arrived:
@@ -644,26 +663,26 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     case "dose_nudge":
       return {
-        title: `لسه ماخدتش ${item}؟`,
-        text: `ميعاد ${item}${at ? ` كان الساعة ${at}` : ""} — لما تاخده دوس "خدته" عشان أطمن عليك.`,
+        title: `خدت ${item}؟`,
+        text: `ميعاد ${item}${at ? ` كان الساعة ${at}` : ""} ومش متسجل. لو خدته دوس "خدته".`,
         speech: "",
       };
     case "family_dose_missed": {
       const who = str(facts.member_alias, 40) || "فرد من العيلة";
       const again = facts.again === true;
       return {
-        title: `${who} فاتته جرعة ${item}`,
-        text: `${again ? "تاني جرعة تفوت النهارده: " : ""}${who} ماسجلش إنه خد ${item}${at ? ` بتاعة ${at}` : ""}. اطمن عليه.`,
-        speech: `${who} لسه ماخدش ${item}${at ? ` بتاعة ${at}` : ""}. ممكن تكلمه تطمن عليه؟`,
+        title: `جرعة ${item} عند ${who} مش متسجلة`,
+        text: `${again ? "تاني جرعة من غير تسجيل النهارده: " : ""}${who} ماسجلش إنه خد ${item}${at ? ` بتاعة ${at}` : ""}. اسأله خدها ولا لأ.`,
+        speech: `${who} ماسجلش ${item}${at ? ` بتاعة ${at}` : ""}. ممكن تكلمه تسأله خدها ولا لأ؟`,
       };
     }
     case "guardian_dose_missed": {
       const who = str(facts.patient_name, 40) || "فرد من العيلة";
       const med = str(facts.medicine_name, 60) || "الدوا";
       return {
-        title: `${who} فوّت جرعة ${med}`,
-        text: `${who} فوّت جرعة ${med}. اطمن عليه.`,
-        speech: `${who} فوّت جرعة ${med}. ممكن تكلمه تطمن عليه؟`,
+        title: `جرعة ${med} عند ${who} مش متسجلة`,
+        text: `${who} ماسجلش جرعة ${med}. اسأله خدها ولا لأ.`,
+        speech: `${who} ماسجلش جرعة ${med}. ممكن تكلمه تسأله خدها ولا لأ؟`,
       };
     }
     case "urgent_dose_unconfirmed": {
@@ -745,15 +764,15 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     case "dose_missed":
       return {
-        title: `${item} لسه مستنيك`,
-        text: `عدّت ساعة على ميعاد ${item} ومسجلتش إنك خدته. خده دلوقتي ودوس "خدته".`,
-        speech: `إيه ده؟ عدّت ساعة ولسه ماخدتش ${item}؟ كده برضه؟ يلا خده دلوقتي عشان خاطري، وقولي لما تخلص.`,
+        title: `خدت ${item}؟`,
+        text: `عدّت ساعة على ميعاد ${item} ومش متسجل. لو خدته دوس "خدته"، ولو لسه ماتاخدش جرعتين مع بعض.`,
+        speech: `${item} مش متسجل من ساعة. خدته؟ لو أيوه دوس خدته، ولو لسه ماتاخدش جرعتين مع بعض.`,
       };
     case "dose_missed_again":
       return {
-        title: `تاني ${item} فات`,
-        text: `دي تاني جرعة تفوت النهارده. صحتك أهم حاجة — خد ${item} دلوقتي.`,
-        speech: `أنا زعلانة بجد… دي تاني مرة النهارده تنسى ${item}. صحتك تهمني أوي. خده دلوقتي، ماشي؟`,
+        title: `${item} مش متسجل تاني`,
+        text: `دي تاني جرعة من غير تسجيل النهارده. خدت ${item}؟ لو لسه، ماتاخدش جرعتين مع بعض واسأل الصيدلي.`,
+        speech: `دي تاني جرعة من غير تسجيل النهارده. خدت ${item}؟ لو لسه ماتاخدش جرعتين مع بعض، واسأل الصيدلي.`,
       };
     case "appointment_soon": {
       const title = str(facts.title, 120) || "ميعادك";
@@ -1649,6 +1668,9 @@ export async function processVoiceMoments(
       }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
+      // البيت المربوط: الإشعار والصوت وتليجرام عامين، و`details` للي جوه التطبيق بس.
+      const details = composed;
+      if (row.facts?.linked) composed = linkedLockScreen(row.facts);
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
@@ -1703,7 +1725,11 @@ export async function processVoiceMoments(
         error: delivered ? null : "no channel delivered",
       }).eq("id", row.id);
       if (!delivered && !deps.notifyInApp && payDayClaimed) await releaseColdStartAsk(sb, row.user_id, "pay_day");
-      if (!delivered && deps.notifyInApp) {
+      if (row.facts?.linked) {
+        // دايماً، حتى لو الإشعار وصل: هو بيقول «افتح التطبيق». اسم الدوا برضه مايتكتبش في صف الجدول.
+        const inside = deliveryMoment === "urgent_dose_unconfirmed" ? genericDoseInApp(deliveryMoment, row.facts) : details;
+        await inAppFallback(deps, row, inside.title, inside.text);
+      } else if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
           ? genericDoseInApp(deliveryMoment, row.facts)
@@ -1715,7 +1741,7 @@ export async function processVoiceMoments(
         // المحادثة الواحدة (_shared/conversationLog.ts): اللي زاد قاله من نفسه بيدخل المحادثة، فلو
         // العميل رد «يعني إيه؟» أو «أخدته» العقل عارف هو قال إيه. رد الشات الصوتي متسجّل أصلاً كرد.
         if (row.moment !== CHAT_VOICE_REPLY_MOMENT) {
-          await recordConversation(sb, row.user_id, [{ role: "assistant", text: proactiveTurn(composed.title, composed.text) }]);
+          await recordConversation(sb, row.user_id, [{ role: "assistant", text: proactiveTurn(details.title, details.text) }]);
         }
       }
       else result.failed++;

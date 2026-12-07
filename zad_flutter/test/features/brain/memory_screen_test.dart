@@ -468,12 +468,10 @@ void main() {
     await pumpStaples(tester);
     expect(find.text('بتشتري لبن كل 7 يوم تقريباً'), findsOneWidget);
     expect(
-      find.text(
-        'ليه: 5 أيام شرا مختلفة في آخر 240 يوم، وآخر مرة 28 سبتمبر. '
-        'ثقة زاد 80%',
-      ),
+      find.text('ليه: 5 أيام شرا مختلفة في آخر 240 يوم، وآخر مرة 28 سبتمبر'),
       findsOneWidget,
     );
+    expect(find.textContaining('ثقة زاد'), findsNothing);
 
     await tester.ensureVisible(find.text('صح'));
     await tester.tap(find.text('صح'));

@@ -12,6 +12,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart' show TemplateType;
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
@@ -71,6 +72,7 @@ import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
 import 'package:zad/shared/family/domain/home_style.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/call_name.dart';
@@ -86,9 +88,9 @@ import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Home, as a world: a sky that follows the account's hour with the
 /// companion in it, a greeting by name with one line of the money, then white
-/// cards — the live prices, the money, «عوالمك», «النهارده في بيتك», the
-/// tasbih and the offers — and under them everything else Home has always
-/// carried. Each block enters the way Kotlin's `AppearOnEntry` does, with
+/// cards — the money, what is urgent, «عوالمك», the day, what to switch on,
+/// then prices and offers. Each block enters the way Kotlin's
+/// `AppearOnEntry` does, with
 /// Kotlin's per-block delays.
 class HomeScreen extends ConsumerWidget {
   /// Creates the screen.
@@ -131,7 +133,7 @@ class HomeScreen extends ConsumerWidget {
         HomeDayPhase.night =>
           named ? l10n.homeGreetNight(name) : l10n.homeGreetNightAnon,
       },
-      stateLine: _stateLine(context),
+      stateLine: _stateLine(context, ref, view),
       scene: (loop) => HomeWorldScene(loop, phase: phase),
       zado: ZadWorldZado(left: 30, top: 58, state: phase.pose),
       // force: the cooldown exists to stop *automatic* refetching on every
@@ -148,10 +150,11 @@ class HomeScreen extends ConsumerWidget {
       onZadoTap: () => onOpenVoice?.call(),
       zadoLine: () => _zadoLine(context, ref),
       momentLine: () => _momentLine(context, ref),
-      // One ordered column, nothing folded (owner, 2026-12-06): the money
-      // first, then what needs the customer or happens today, then «عوالمك»,
-      // then the extras. Every block shows real content or takes no room, and
-      // each is followed by the same gap.
+      // One ordered column, nothing folded (owner, 2026-12-06): the money, then
+      // only what is urgent, then «عوالمك» (owner, 2026-12-07: they were buried
+      // under everything), then today, then what Zad asks to be switched on,
+      // then offers and ads. Every block shows real content or takes no room,
+      // and each is followed by the same gap.
       slivers: <Widget>[
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
@@ -164,30 +167,19 @@ class HomeScreen extends ConsumerWidget {
             delegate: SliverChildListDelegate(<Widget>[
               // 1. The money.
               _Budget(view: view),
-              // The voluntary rewarded ad (owner, 3/12): under the money,
-              // nothing for a child, a subscriber or where ads are off, and
-              // none while the rescue plan shows (owner: no ad on the plan).
-              _block(
-                ref.watch(rescuePlanProvider).value == null
-                    ? const WatchAdButton(kind: AdKind.chat)
-                    : const SizedBox.shrink(),
-              ),
-              // 2. What waits on the customer.
+              // 2. Urgent only.
               _block(const AiAlertBannerSlot()),
               _block(ZadSlots.homeProposalsSection()),
               _block(const HomeCriticalCard()),
               _block(const RescueCard()),
               _block(const QuietModeBanner()),
               _block(const HomeOfflineBanner()),
-              _block(const ZadStatusCard()),
-              _block(const HomeActivationSlot()),
               _block(RescuePlanCard(currency: view.snapshot?.currency)),
-              _block(ZadSlots.stuckNotificationsSlot()),
-              _block(const OutOfAttemptsCard()),
+              // 3. «عوالمك»: every section, none folded.
+              _block(const ZadAppearOnEntry(child: _WorldsCard())),
+              // 4. Today.
               _block(const GroceryPurchasePromptHost()),
               _block(const InventoryCheckInSlot()),
-              _block(const WhoAreYouCard()),
-              // 3. Today.
               _block(const OccasionCardSlot()),
               _block(const BirthdayCelebration()),
               _block(const TravelBannerSlot()),
@@ -202,9 +194,23 @@ class HomeScreen extends ConsumerWidget {
               _block(ZadSlots.brokeModeSlot()),
               _block(ZadSlots.savingsChallengeSlot()),
               _block(const UrgentRecipeSlot()),
-              // 4. «عوالمك»: every section, none folded.
-              _block(const ZadAppearOnEntry(child: _WorldsCard())),
-              // 5. The rest.
+              // 5. What Zad asks to be switched on or filled in. Below today's
+              // blocks: a list of things that are off must not be the first
+              // thing a customer meets.
+              _block(const ZadStatusCard()),
+              _block(const HomeActivationSlot()),
+              _block(ZadSlots.stuckNotificationsSlot()),
+              _block(const OutOfAttemptsCard()),
+              _block(const WhoAreYouCard()),
+              // 6. The rest: prices, offers, ads.
+              // The voluntary rewarded ad (owner, 3/12): nothing for a child, a
+              // subscriber or where ads are off, and none while the rescue plan
+              // shows (owner: no ad on the plan).
+              _block(
+                ref.watch(rescuePlanProvider).value == null
+                    ? const WatchAdButton(kind: AdKind.chat)
+                    : const SizedBox.shrink(),
+              ),
               _block(ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot())),
               _block(const ZadAppearOnEntry(child: CampaignBannerSlot())),
               _block(const ZadAppearOnEntry(child: CampaignStoriesStrip())),
@@ -268,9 +274,30 @@ class HomeScreen extends ConsumerWidget {
         );
   }
 
-  /// The header's one line. The available balance lives on the balance card
-  /// below; saying it here too only repeated it (screenshot audit).
-  String _stateLine(BuildContext context) => context.l10n.homeStateIdle;
+  /// One line of real money: what can be spent and how long it has to last.
+  String _stateLine(BuildContext context, WidgetRef ref, BudgetView view) {
+    final l10n = context.l10n;
+    final snapshot = view.snapshot;
+    final spendable = view.spendable;
+    if (snapshot == null ||
+        snapshot.cycleStart == null ||
+        snapshot.cycleEnd == null ||
+        spendable == null) {
+      return l10n.homeStateIdle;
+    }
+    final days = math.max(
+      1,
+      _periodOf(snapshot).daysToLiveOn(ref.read(nowProvider)()),
+    );
+    return l10n.homeStateMoney(
+      NumberFormat('#,##0.##', 'en').format(spendable < 0 ? 0 : spendable),
+      currencyLabel(
+        snapshot.currency,
+        arabic: Localizations.localeOf(context).languageCode == 'ar',
+      ),
+      l10n.metricsDays(days),
+    );
+  }
 }
 
 /// The part of the day it is in the **account's** market zone, never the
@@ -310,6 +337,12 @@ class _WorldsCard extends StatelessWidget {
     ),
   );
 }
+
+/// The account's currency as the screen's language writes it.
+String _currencyIn(BuildContext context, String currency) => currencyLabel(
+  currency,
+  arabic: Localizations.localeOf(context).languageCode == 'ar',
+);
 
 /// The card's period, taken from the snapshot the money came from.
 ///
@@ -373,7 +406,7 @@ class _Budget extends ConsumerWidget {
               spent: view.spent,
               openingBalance: snapshot.openingBalance,
               committed: snapshot.committed,
-              currency: snapshot.currency,
+              currency: _currencyIn(context, snapshot.currency),
               period: period,
               now: now,
               // Either the server has not confirmed this session's figures, or
@@ -399,7 +432,7 @@ class _Budget extends ConsumerWidget {
               spendable: spendable,
               daysLeft: math.max(1, period.daysToLiveOn(now)),
               event: _eventDay(ref, spendable, period.daysToLiveOn(now), now),
-              currency: snapshot.currency,
+              currency: _currencyIn(context, snapshot.currency),
               payday: period.isCalendarMonth ? null : period.periodEnd,
             ),
           ),

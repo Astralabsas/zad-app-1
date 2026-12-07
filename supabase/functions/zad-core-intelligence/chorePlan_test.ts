@@ -3,8 +3,9 @@ import { chorePlan } from "./chorePlan.ts";
 
 const FAM = "f0000000-0000-0000-0000-00000000000f";
 /** عميل وهمي: كل جدول بيرجع صفوفه بعد فلترة eq البسيطة. */
-function fake(tables: Record<string, Array<Record<string, unknown>>>) {
+function fake(tables: Record<string, Array<Record<string, unknown>>>, minors: string[] = []) {
   return {
+    rpc: (_: string, a: { p_who: string }) => Promise.resolve({ data: minors.includes(a.p_who), error: null }),
     from(t: string) {
       let rows = [...(tables[t] ?? [])];
       const q = {
@@ -43,4 +44,10 @@ Deno.test("chore_plan: open chores only, preferences applied, names attached", a
   assertEquals(a.find((x) => x.chore_id === "c1")?.member_name, "سارة");
   assertEquals(a.find((x) => x.chore_id === "c2")?.member_id, "m-dad");
   assertEquals((out.body.load as Array<{ member_id: string; week: number }>).find((l) => l.member_id === "m-dad")?.week, 60);
+});
+
+Deno.test("chore_plan: a child gets no plan, by family role or by household record", async () => {
+  const kid = { ...tables, family_members: [...tables.family_members, { id: "m-kid", user_id: "u-kid", alias: "عمر", role: "child", family_id: FAM }] };
+  assertEquals((await chorePlan(fake(kid), "u-kid", FAM)).status, 403);
+  assertEquals((await chorePlan(fake(tables, ["u-sara"]), "u-sara", FAM)).status, 403);
 });

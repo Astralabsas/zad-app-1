@@ -14,7 +14,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/foundation/elevation.dart';
 import 'package:zad/core/design/foundation/glass_surface.dart';
@@ -584,6 +584,8 @@ class _FigureState extends State<_Figure> {
                   child: Text(
                     '${widget.isConfirmed ? '' : '≈ '}${_money(value)}',
                     maxLines: 1,
+                    // «≈» before the figure, not after it, in RTL.
+                    textDirection: TextDirection.ltr,
                     style: ZadType.figure(44).copyWith(color: Colors.white),
                   ),
                 ),

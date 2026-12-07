@@ -86,6 +86,7 @@ void main() {
         recurrence: 'once',
         status: 'upcoming',
         forPerson: null,
+        familyMemberId: null,
       ),
     ]);
     expect(find.text('بعد ساعتين'), findsOneWidget);

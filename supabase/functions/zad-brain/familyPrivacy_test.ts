@@ -19,7 +19,10 @@ const tables: Record<string, Row[]> = {
     { family_id: "f", user_id: "me", tree_name: "شجرتي" },
     { family_id: "f", user_id: "other", tree_name: "شجرة_سارة" },
   ],
-  family_chores: [{ family_id: "f", title: "غسيل", reward_amount: 5, is_completed: false }],
+  family_chores: [
+    { family_id: "f", assigned_to: "m1", title: "غسيل", reward_amount: 5, is_completed: false },
+    { family_id: "f", assigned_to: "m2", title: "مهمة_سارة", reward_amount: 40, is_completed: false },
+  ],
   family_goals: [{ family_id: "f", target_amount: 1000, current_amount: 200, month_year: "2026-12" }],
 };
 
@@ -53,7 +56,7 @@ Deno.test("snapshot: no other member's figures or tasbiha, no env flag; own and 
   for (const m of family!.members) assertEquals(Object.keys(m).sort(), ["alias", "online_now", "role"]);
   assertEquals(family!.mine, { role: "admin", alias: "أحمد", balance: 111, savings_goal: 222 });
   assertEquals(family!.tasbiha.map((t) => t.name), ["شجرتي"]);
-  assertEquals(family!.chores.length, 1);
+  assertEquals(family!.chores.length, 2);
   assertEquals(family!.goals.length, 1);
 });
 
@@ -62,6 +65,14 @@ Deno.test("snapshot: a child account is still recognised and still hears its own
   assert(isChildSnapshot({ family }));
   assertEquals(family!.mine.savings_goal, 222);
   assert(childToneBlock({ family }) !== "");
+});
+
+Deno.test("snapshot: a child gets only its own chores and no family money goals", async () => {
+  const { family } = await buildFamilySnapshot(
+    fakeSb(), "other", { data: { family_id: "f", role: "child", alias: "سارة", balance: 9999, savings_goal: 7777 } }, [], {},
+  );
+  assertEquals(family!.chores.map((c) => c.title), ["مهمة_سارة"]);
+  assertEquals(family!.goals, []);
 });
 
 // الأعمدة المطلوبة بس، والفلتر على العضوية بيرجّع صف السائل.

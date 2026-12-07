@@ -4,7 +4,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { alertPartnersOfShortage, supabasePartnerAlertPort } from "../_shared/or/partnerPantryAlert.ts";
-import { type Candidate, planRestockAlert } from "../_shared/or/restockAlertDispatch.ts";
+import { type Candidate, essentialNames, planRestockAlert } from "../_shared/or/restockAlertDispatch.ts";
 import type { AlertHold } from "../zad-brain/shared.ts";
 
 function json(body: unknown, status = 200): Response {
@@ -25,11 +25,20 @@ Deno.serve(async (req) => {
   const { data: holds } = await sb.from("zad_users").select("id,alert_hold_from,alert_hold_to,alert_hold_until")
     .in("id", rows.map((c) => c.user_id)).not("alert_hold_until", "is", null);
   const holdOf = new Map(((holds ?? []) as Array<{ id: string } & AlertHold>).map((h) => [h.id, h]));
+  // الضروري بيتقدّم تحت السقف اليومي. القراية لو فشلت الترتيب بيفضل زي الأول.
+  const ids = rows.map((c) => c.user_id);
+  const [profiles, staples] = await Promise.all([
+    sb.from("user_behavior_profile").select("user_id,item_cycles").in("user_id", ids),
+    sb.from("zad_inventory").select("user_id,item_name").in("user_id", ids).eq("restock_mode", "staple"),
+  ]);
+  if (profiles.error || staples.error) console.error("[restock-alerts] essentials:", (profiles.error ?? staples.error)!.message);
+  const essentialOf = essentialNames(profiles.data ?? [], staples.data ?? []);
   const stats: Record<string, number> = { sent: 0 };
   const now = Date.now();
   const partnerPort = supabasePartnerAlertPort(sb);
   for (const c of rows) {
     c.hold = holdOf.get(c.user_id) ?? null;
+    c.essential = essentialOf.get(c.user_id) ?? [];
     try {
       const plan = await planRestockAlert(sb, c, now);
       if (!plan.send) {

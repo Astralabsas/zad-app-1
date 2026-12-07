@@ -88,6 +88,7 @@ class SupabaseAppointmentsRemote implements AppointmentsRemote {
     'recurrence',
     'source',
     'for_person',
+    'family_member_id',
   ];
 
   @override
@@ -292,6 +293,7 @@ class AppointmentsRepository {
     required String recurrence,
     String? placeLabel,
     String? forPerson,
+    String? familyMemberId,
   }) async {
     final id = _newId();
     final place = placeLabel?.trim() ?? '';
@@ -311,6 +313,8 @@ class AppointmentsRepository {
         'status': 'upcoming',
         'source': 'app',
         if (who.isNotEmpty) 'for_person': who,
+        // `family_members.id`; the door refuses one from another family.
+        'family_member_id': ?familyMemberId,
       },
     );
     return id;

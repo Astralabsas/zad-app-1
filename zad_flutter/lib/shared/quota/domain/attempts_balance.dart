@@ -149,30 +149,18 @@ class AttemptsBalance {
   );
 }
 
-/// «محاولة واحدة»، «محاولتين»، «٣ محاولات»، «١١ محاولة» — the noun agrees with
+/// «محاولة واحدة»، «محاولتين»، «3 محاولات»، «11 محاولة» — the noun agrees with
 /// the count, the same rule as the server's `attempts()`.
 String attemptsLabel(int n) {
   final k = n < 0 ? 0 : n;
   if (k == 0) return 'ولا محاولة';
   if (k == 1) return 'محاولة واحدة';
   if (k == 2) return 'محاولتين';
-  final digits = arabicDigits(k);
+  final digits = plainDigits(k);
   return k <= 10 ? '$digits محاولات' : '$digits محاولة';
 }
 
-/// Western digits to Arabic-Indic, as the rest of the copy writes them.
-String arabicDigits(int n) {
-  const map = <String, String>{
-    '0': '٠',
-    '1': '١',
-    '2': '٢',
-    '3': '٣',
-    '4': '٤',
-    '5': '٥',
-    '6': '٦',
-    '7': '٧',
-    '8': '٨',
-    '9': '٩',
-  };
-  return n.toString().split('').map((c) => map[c] ?? c).join();
-}
+/// A counter's digits. Western everywhere: money and counters across the app
+/// use one numeral system (QA 2026-12-07 saw «٢٠» on the energy chip beside
+/// «8,000» on the balance), so this stays plain `0-9`.
+String plainDigits(int n) => n.toString();

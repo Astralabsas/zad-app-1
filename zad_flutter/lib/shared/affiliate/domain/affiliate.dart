@@ -350,3 +350,9 @@ const List<AffiliateProduct> kDefaultAffiliateProducts = <AffiliateProduct>[
     priceCheckedAt: null,
   ),
 ];
+
+/// Whether the catalogue's price may be shown. It is Amazon.sa's, in riyals,
+/// so only a Saudi account sees it: it is never relabelled with another
+/// account's currency.
+bool showsCatalogPrice(AffiliateProduct product, String? country) =>
+    product.averagePriceSar > 0 && country == 'SA';

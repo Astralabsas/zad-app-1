@@ -277,14 +277,14 @@ void main() {
     // trend, audience, price rise, bills
     expect(find.text('لبن: 20 مرة النهارده'), findsOneWidget);
     expect(find.text('٨ بيوت، مقابل ~٢٫١ في العادة'), findsOneWidget);
-    expect(find.text('عيش: كارفور بنسبة 82٪'), findsOneWidget);
-    expect(find.text('زيت: +40٪ (50 EGP ← 70 EGP)'), findsOneWidget);
+    expect(find.text('عيش: كارفور بنسبة 82%'), findsOneWidget);
+    expect(find.text('زيت: +40% (50 EGP ← 70 EGP)'), findsOneWidget);
     expect(
       find.text('من 3 ملاحظات حديثة و4 قبلها (٣ على الأقل في كل جهة)'),
       findsOneWidget,
     );
     expect(find.text('الكهربا 2026-12: 300 EGP'), findsOneWidget);
-    expect(find.text('نفس الشهر السنة اللي فاتت 200 EGP: 50٪'), findsOneWidget);
+    expect(find.text('نفس الشهر السنة اللي فاتت 200 EGP: 50%'), findsOneWidget);
     // a bill with no last year says so instead of guessing
     expect(
       find.text('مفيش فاتورة من نفس الشهر السنة اللي فاتت نقارن بيها.'),

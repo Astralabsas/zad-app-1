@@ -20,6 +20,7 @@ import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/domain/world_view.dart';
 import 'package:zad/shared/worlds/presentation/world_status_card.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// What an action id opens, through the app's own screens. Null for an id
 /// this build has no screen for — such an action is dropped, not shown dead.
@@ -239,6 +240,15 @@ class FamilyStatusCard extends ConsumerWidget {
                 title: m.name,
                 trailing: l.wsMemberMissed(m.missedDoses!),
                 tone: WorldStatusTone.warn,
+              ),
+        ],
+        // A missed dose is not only read: one tap to the pharmacy.
+        actions: <WorldStatusAction>[
+          if (roster.members.any((m) => (m.missedDoses ?? 0) > 0))
+            if (ZadScreens.worldScreen(ZadWorld.ph) case final open?)
+              WorldStatusAction(
+                label: l.wsMissedAction,
+                onTap: () => unawaited(open(context)),
               ),
         ],
       ),

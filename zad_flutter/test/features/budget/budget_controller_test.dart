@@ -324,6 +324,10 @@ void main() {
       // queued would be describing the network, not their money.
       expect(view.pendingSpend, 120);
       expect(view.spendable, 3500.5);
+      // Home's «المصروف» chip and فلوسي's summary both read `view.spent`; it
+      // moves with the balance instead of staying at the server's old figure.
+      expect(view.spent, (view.snapshot?.spent ?? 0) + 120);
+      expect(view.snapshot!.remaining! - view.balance!, 120);
     });
 
     test(

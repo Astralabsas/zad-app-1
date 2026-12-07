@@ -74,11 +74,11 @@ void main() {
 
   testWidgets('stalled: egyptian, Saudi override, english', (tester) async {
     await _pump(tester, BankPhase.stalled);
-    expect(find.textContaining('وقفت أشوف'), findsOneWidget);
+    expect(find.textContaining('محتاجة تشغيل'), findsOneWidget);
     await _pump(tester, BankPhase.stalled, locale: const Locale('ar', 'SA'));
-    expect(find.textContaining('وقفت أشوف'), findsOneWidget);
+    expect(find.textContaining('تحتاج تشغيل'), findsOneWidget);
     await _pump(tester, BankPhase.stalled, locale: const Locale('en'));
-    expect(find.textContaining('stopped seeing'), findsOneWidget);
+    expect(find.textContaining('needs turning on'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -41,9 +41,10 @@ class AffiliateProductCard extends ConsumerWidget {
     final image = product.imageUrl;
     // The catalogue's price is Amazon.sa's, in riyals: shown to a Saudi
     // account only — an Egyptian one saw «45 ر.س» for a bottle of oil.
-    final showPrice =
-        product.averagePriceSar > 0 &&
-        ref.watch(accountCountryProvider) == 'SA';
+    final showPrice = showsCatalogPrice(
+      product,
+      ref.watch(accountCountryProvider),
+    );
     return SizedBox(
       width: width,
       child: Material(

@@ -37,7 +37,9 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
+import 'package:zad/shared/worlds/domain/family_roster.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -85,6 +87,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
   bool _loading = true;
   bool _failed = false;
   bool _showPast = false;
+
+  /// Names the member an appointment is for; read only when one has a member.
+  FamilyRoster? _roster;
 
   tz.Location get _zone => tz.getLocation(ref.read(accountTimeZoneProvider));
 
@@ -204,8 +209,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
     final local = _local(at);
     final date = DateFormat('EEEE d MMM', 'ar').format(local);
     final time = DateFormat.jm('ar').format(local);
+    final member = _roster?.byId(a.familyMemberId ?? '')?.name ?? '';
+    final who = member.isNotEmpty ? member : (a.forPerson ?? '').trim();
     final parts = <String>[
-      if ((a.forPerson ?? '').trim().isNotEmpty) 'لـ${a.forPerson!.trim()}',
+      if (who.isNotEmpty) 'لـ$who',
       '$date · $time',
       if ((a.placeLabel ?? '').trim().isNotEmpty) a.placeLabel!.trim(),
       if (a.recurrence != 'once') recurrenceLabel(a.recurrence),
@@ -280,6 +287,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final items = _items;
+    _roster = items?.any((a) => a.familyMemberId != null) ?? false
+        ? ref.watch(familyRosterProvider).value
+        : null;
     final nowLocal = _local(ref.read(nowProvider)());
     final groups = groupAppointments(items ?? const [], nowLocal, _local);
     final hasUpcoming = groups.any((g) => g.$1 != AppointmentGroup.past);
@@ -752,6 +762,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
   late TimeOfDay _time;
   int _remind = 30;
   String _recurrence = 'once';
+  String? _memberId;
   bool _saving = false;
   String? _error;
 
@@ -765,8 +776,17 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
     _kind,
     _startsAt.toUtc().toIso8601String(),
     _recurrence,
-    _forPerson.text.trim(),
+    _who,
+    _memberId ?? '',
   ].join('|');
+
+  /// Who it is for: what was typed, else the picked member's name, so both
+  /// clash checks (and older builds) see an appointment that is not mine.
+  String get _who {
+    final typed = _forPerson.text.trim();
+    if (typed.isNotEmpty || _memberId == null) return typed;
+    return ref.read(familyRosterProvider).value?.byId(_memberId!)?.name ?? '';
+  }
 
   bool get _guardStands => _guard.isNotEmpty && _askedFor == _asking;
 
@@ -814,7 +834,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
             kind: _kind,
             startsAt: _startsAt,
             recurrence: _recurrence,
-            forPerson: _forPerson.text,
+            forPerson: _who,
           );
       if (!mounted) return;
       if (reasons != null && reasons.isNotEmpty) {
@@ -836,7 +856,8 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
         placeLabel: _place.text,
         remindMinutesBefore: _remind,
         recurrence: _recurrence,
-        forPerson: _forPerson.text,
+        forPerson: _who,
+        familyMemberId: _memberId,
       );
       // Queued and on the page already. One try now, so a row the table
       // refuses is said here, where it can be fixed; offline it simply waits.
@@ -880,11 +901,21 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
         ? const <Appointment>[]
         : appointmentClashes(
             startsAt: _startsAt.toUtc(),
-            forPerson: _forPerson.text,
+            forPerson: _who,
             recurrence: _recurrence,
             existing: widget.existing,
             toLocal: (utc) => tz.TZDateTime.from(utc.toUtc(), widget.zone),
           );
+    // Adults only, and only with someone else to pick: the server's roster
+    // gives a child nobody but themselves.
+    final roster = ref.watch(familyRosterProvider).value?.members;
+    final others =
+        roster != null && roster.any((m) => m.isMe && m.kind != 'child')
+        ? <RosterMember>[
+            for (final m in roster)
+              if (!m.isMe && m.name.isNotEmpty) m,
+          ]
+        : const <RosterMember>[];
     return AlertDialog(
       title: Text(
         'ميعاد جديد',
@@ -984,6 +1015,27 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
                 counterText: '',
               ),
             ),
+            if (others.isNotEmpty) ...<Widget>[
+              const SizedBox(height: ZadSpacing.md),
+              Text(
+                context.l10n.appointmentMemberLabel,
+                style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
+              ),
+              const SizedBox(height: ZadSpacing.xs),
+              Wrap(
+                spacing: ZadSpacing.sm,
+                runSpacing: ZadSpacing.xs,
+                children: <Widget>[
+                  for (final m in others)
+                    FilterChip(
+                      selected: _memberId == m.id,
+                      onSelected: (on) =>
+                          setState(() => _memberId = on ? m.id : null),
+                      label: Text(m.name),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: ZadSpacing.md),
             Text(
               'فكّرني قبلها بـ',
@@ -1097,7 +1149,8 @@ String appointmentSaveError(Object error) {
         'فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.',
       // insufficient_privilege / RLS: the session is gone.
       '42501' => 'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.',
-      _ => 'السيرفر رفض الميعاد (${error.code ?? error.message}). جرّب تاني.',
+      // Never the code or the server's message: the caller logs them.
+      _ => 'ماتسجلش الميعاد، جرّب تاني.',
     };
   }
   if (error is SocketException || error is TimeoutException) {

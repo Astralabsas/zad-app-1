@@ -263,9 +263,12 @@ class HomeActivationLine extends StatelessWidget {
                       foregroundColor: ZadColors.green700,
                     ),
                     onPressed: onNext,
+                    // Two lines: «فعّل قراءة إشعارات البنك» was cut to «فعّل
+                    // قراءة إش…» on a 360dp phone (QA 2026-12-07).
                     child: Text(
                       next,
-                      maxLines: 1,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

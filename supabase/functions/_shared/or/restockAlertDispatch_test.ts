@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { type Candidate, DAILY_ALERT_CAP, planRestockAlert } from "./restockAlertDispatch.ts";
+import { type Candidate, DAILY_ALERT_CAP, essentialNames, planRestockAlert } from "./restockAlertDispatch.ts";
 
 // ١٢:٠٠ UTC = ١٤:٠٠ القاهرة (نهار). ٢١:٠٠ UTC = ٢٣:٠٠ القاهرة (هدوء).
 const DAY = Date.parse("2026-11-23T12:00:00Z");
@@ -82,4 +82,30 @@ Deno.test("item 48: food alert waits while fasting (suhoor to maghrib), goes aft
   assertEquals(await reason({ hold }, fasting), "fasting");
   assertEquals(await reason({ hold }, evening), "sent");
   assertEquals(await reason({}, fasting), "sent");
+});
+
+Deno.test("an essential item takes the last daily slot before a likelier one", async () => {
+  const seen = (in_stock: boolean) => ({ store_key: "كارفور", in_stock, age_days: 0, area_lat: 30.04, area_lng: 31.23 });
+  const two = {
+    rpc: (_fn: string, args: Record<string, unknown>) =>
+      Promise.resolve({
+        data: args.p_item_key === "لبن" ? [seen(true), seen(true), seen(true)] : [seen(true), seen(true), seen(true), seen(true), seen(true)],
+        error: null,
+      }),
+  };
+  const c = { ...base, needed: ["رز", "لبن"], sent_today: DAILY_ALERT_CAP - 1 };
+  const plain = await planRestockAlert(two, c, DAY);
+  assert(plain.send);
+  assertEquals(plain.itemKeys, ["رز"]);
+  const first = await planRestockAlert(two, { ...c, essential: ["لبن"] }, DAY);
+  assert(first.send);
+  assertEquals(first.itemKeys, ["لبن"]);
+});
+
+Deno.test("essential names: the nightly verdict plus the customer's own staples", () => {
+  const m = essentialNames(
+    [{ user_id: "u1", item_cycles: [{ item: "لبن", essential: true }, { item: "رز", essential: false }] }, { user_id: "u2", item_cycles: null }],
+    [{ user_id: "u1", item_name: "عيش" }, { user_id: "u2", item_name: " " }],
+  );
+  assertEquals([...m], [["u1", ["لبن", "عيش"]]]);
 });

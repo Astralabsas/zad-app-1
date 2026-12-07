@@ -35,6 +35,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/sleep/application/sleep_sync.dart';
 import 'package:zad/shared/sleep/presentation/sleep_disclosure.dart';
+import 'package:zad/shared/support/support_tools.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
@@ -254,7 +255,7 @@ class FamilyManagementScreen extends ConsumerWidget {
                                   itemBuilder: (_) => <PopupMenuEntry<String>>[
                                     const PopupMenuItem<String>(
                                       value: 'admin',
-                                      child: Text('ترقية لمدير (Admin)'),
+                                      child: Text('ترقية لمدير'),
                                     ),
                                     const PopupMenuItem<String>(
                                       value: 'member',
@@ -513,7 +514,9 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     final notifier = ref.read(bankAccessControllerProvider.notifier);
     final lastParsed = lastBankParsedAt(ref);
     final now = ref.read(nowProvider)();
-    final rejected = s.granted
+    // The parser test, the diagnosis and the rejected log are for support.
+    final support = ref.watch(supportToolsProvider);
+    final rejected = support && s.granted
         ? ref.read(bankRejectedLogProvider).read()
         : const <
             ({String reason, String source, String rawText, DateTime createdAt})
@@ -584,25 +587,29 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
               : 'لسه ما اتقرتش أي عملية',
           style: small(),
         ),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _testParser, child: const Text('اختبار')),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () async {
-            await ref
-                .read(bankListenerProvider)
-                .sendTestNotification(
-                  title: 'اختبار زاد — عملية تجريبية',
-                  body: testNotificationBody(ref.read(accountCountryProvider)),
-                );
-            await notifier.refresh();
-          },
-          child: const Text('اختبار — اختبار زاد — عملية تجريبية'),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(_diagnose(s, lastParsed), style: small()),
-        ),
+        if (support) ...<Widget>[
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _testParser, child: const Text('اختبار')),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () async {
+              await ref
+                  .read(bankListenerProvider)
+                  .sendTestNotification(
+                    title: 'اختبار زاد — عملية تجريبية',
+                    body: testNotificationBody(
+                      ref.read(accountCountryProvider),
+                    ),
+                  );
+              await notifier.refresh();
+            },
+            child: const Text('اختبار — اختبار زاد — عملية تجريبية'),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(_diagnose(s, lastParsed), style: small()),
+          ),
+        ],
         if (rejected.isNotEmpty) ...<Widget>[
           const SizedBox(height: 16),
           Text(

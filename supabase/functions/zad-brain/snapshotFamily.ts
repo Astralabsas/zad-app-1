@@ -4,6 +4,7 @@
 import { sharedFromCurrentMembers } from "./familyShare.ts";
 import { type PollMember, type PollRow, type PollSummary, pollSummaries } from "./familyPolls.ts";
 import { familyChat, kidsPlaces } from "./snapshotFields.ts";
+import { isMinorAccount } from "../_shared/minor.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 /** صف ذاكرة زي ما zad_memory_live_notes / zad_memory_recall_entities بيرجّعوه. */
@@ -44,11 +45,24 @@ export async function buildFamilySnapshot(
   let familyPollList: PollSummary[] = [];
   if (famMembership?.family_id) {
     const familyId = famMembership.family_id;
+    // القاصر: مهامه هو بس، ومن غير أهداف العيلة المالية (نفس minor_own_chores_only وminor_blind_budget).
+    const minor = await isMinorAccount(sb, userId, famMembership.role);
+    let myMemberId: string | null = null;
+    if (minor) {
+      const { data: me } = await sb.from("family_members").select("id")
+        .eq("family_id", familyId).eq("user_id", userId).maybeSingle();
+      myMemberId = (me as { id?: string } | null)?.id ?? null;
+    }
+    const choresQuery = () => {
+      const q = sb.from("family_chores").select("title,assigned_to,due_date,reward_amount,is_completed")
+        .eq("family_id", familyId);
+      return (minor ? q.eq("assigned_to", myMemberId!) : q).order("created_at", { ascending: false }).limit(40);
+    };
     const [membersRes, choresRes, goalsRes, tasRes, sharedMemRes, kidsPlacesRes, familyChatRes] = await Promise.all([
       sb.from("family_members").select("role,alias,last_seen_at").eq("family_id", familyId).limit(20),
-      sb.from("family_chores").select("title,assigned_to,due_date,reward_amount,is_completed")
-        .eq("family_id", familyId).order("created_at", { ascending: false }).limit(40),
-      sb.from("family_goals").select("target_amount,current_amount,month_year,reward_suggestion")
+      minor && !myMemberId ? Promise.resolve({ data: [], error: null }) : choresQuery(),
+      minor ? Promise.resolve({ data: [], error: null }) : sb.from("family_goals")
+        .select("target_amount,current_amount,month_year,reward_suggestion")
         .eq("family_id", familyId).order("created_at", { ascending: false }).limit(12),
       // أشجار التسبيحة فردية (family_tasbiha.user_id): بتاعة العميل بس.
       sb.from("family_tasbiha").select("tree_name,level,score,total_clicks,streak_days,is_mature,last_tasbih_at")

@@ -1,6 +1,6 @@
 /// The customer's view of whether Zad is working: connected, the two
 /// permissions it needs, and today's allowance as a share. No counts, no
-/// queues. Seven taps on the title open the developer's health screen.
+/// queues, and no way from here into the developer's health screen.
 library;
 
 import 'dart:async';
@@ -12,15 +12,11 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/application/brain_health_controller.dart';
-import 'package:zad/features/brain/presentation/brain_health_screen.dart';
 import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_tone.dart';
-
-/// Taps on the title that open the developer's screen.
-const int kDeveloperTaps = 7;
 
 /// The card.
 class BrainStatusCard extends ConsumerStatefulWidget {
@@ -32,8 +28,6 @@ class BrainStatusCard extends ConsumerStatefulWidget {
 }
 
 class _CardState extends ConsumerState<BrainStatusCard> {
-  int _taps = 0;
-
   @override
   void initState() {
     super.initState();
@@ -44,12 +38,6 @@ class _CardState extends ConsumerState<BrainStatusCard> {
             : null,
       ),
     );
-  }
-
-  void _tapTitle() {
-    if (++_taps < kDeveloperTaps) return;
-    _taps = 0;
-    unawaited(showBrainHealth(context));
   }
 
   @override
@@ -98,13 +86,9 @@ class _CardState extends ConsumerState<BrainStatusCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _tapTitle,
-            child: Text(
-              l.brainStatusTitle,
-              style: ZadType.titleMedium.copyWith(color: ink),
-            ),
+          Text(
+            l.brainStatusTitle,
+            style: ZadType.titleMedium.copyWith(color: ink),
           ),
           const SizedBox(height: ZadSpacing.xs),
           Text(

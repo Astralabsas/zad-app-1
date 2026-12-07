@@ -77,6 +77,7 @@ class InventoryItem {
     this.restockMode,
     this.restockCycleDays,
     this.clearsRestockCycle = false,
+    this.clearsRestockMode = false,
     this.occasionalByHistory = false,
     this.isPending = false,
   });
@@ -106,6 +107,7 @@ class InventoryItem {
       _ => null,
     },
     clearsRestockCycle: json['_clears_cycle'] == true,
+    clearsRestockMode: json['_clears_mode'] == true,
     occasionalByHistory: json['restock_occasional'] as bool? ?? false,
     isPending: json['_pending'] as bool? ?? false,
   );
@@ -165,6 +167,10 @@ class InventoryItem {
   /// null. Otherwise an absent value is left out of the row, so an edit from
   /// an older cached copy never wipes a cycle set on another device.
   final bool clearsRestockCycle;
+
+  /// Set only by [withoutRestockMode]: the next upsert sends an explicit
+  /// null, as [clearsRestockCycle] does for the cycle.
+  final bool clearsRestockMode;
 
   /// The server's verdict from the purchase history (`restock_occasional`, a
   /// computed column): bought every month or more, or once long ago. Read
@@ -250,6 +256,7 @@ class InventoryItem {
     restockMode: restockMode ?? this.restockMode,
     restockCycleDays: restockCycleDays ?? this.restockCycleDays,
     clearsRestockCycle: restockCycleDays == null && clearsRestockCycle,
+    clearsRestockMode: restockMode == null && clearsRestockMode,
     occasionalByHistory: occasionalByHistory,
     isPending: isPending ?? this.isPending,
   );
@@ -269,6 +276,27 @@ class InventoryItem {
     createdAt: createdAt,
     restockMode: restockMode,
     clearsRestockCycle: true,
+    clearsRestockMode: clearsRestockMode,
+    occasionalByHistory: occasionalByHistory,
+    isPending: isPending,
+  );
+
+  /// A copy with the customer's word removed — Zad decides again.
+  InventoryItem withoutRestockMode() => InventoryItem(
+    id: id,
+    userId: userId,
+    itemName: itemName,
+    quantity: quantity,
+    unit: unit,
+    category: category,
+    lowStockThreshold: lowStockThreshold,
+    expiryDate: expiryDate,
+    familyId: familyId,
+    memberId: memberId,
+    createdAt: createdAt,
+    restockCycleDays: restockCycleDays,
+    clearsRestockCycle: clearsRestockCycle,
+    clearsRestockMode: true,
     occasionalByHistory: occasionalByHistory,
     isPending: isPending,
   );
@@ -291,7 +319,10 @@ class InventoryItem {
     if (category != null) 'category': category,
     if (lowStockThreshold != null) 'low_stock_threshold': lowStockThreshold,
     'expiry_date': expiryDate == null ? null : _iso(expiryDate!),
-    if (restockMode != null) 'restock_mode': restockMode,
+    if (restockMode != null)
+      'restock_mode': restockMode
+    else if (clearsRestockMode)
+      'restock_mode': null,
     if (restockCycleDays != null)
       'restock_cycle_days': restockCycleDays
     else if (clearsRestockCycle)
@@ -305,6 +336,7 @@ class InventoryItem {
     if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
     if (occasionalByHistory) 'restock_occasional': true,
     if (clearsRestockCycle && isPending) '_clears_cycle': true,
+    if (clearsRestockMode && isPending) '_clears_mode': true,
     '_pending': isPending,
   };
 }

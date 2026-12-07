@@ -31,12 +31,13 @@ class _Notifications extends NotificationsController {
 
   final List<AppNotification> items;
   final List<String> calls = <String>[];
+  final List<bool> refreshes = <bool>[];
 
   @override
   NotificationsView build() => NotificationsView(items: items);
 
   @override
-  Future<void> refresh({bool force = false}) async {}
+  Future<void> refresh({bool force = false}) async => refreshes.add(force);
 
   @override
   Future<void> markRead(AppNotification n) async => calls.add('read:${n.id}');
@@ -181,6 +182,13 @@ void main() {
     await tester.tap(find.text('علّم الكل مقروء'));
     await tester.pump();
     expect(fake.calls, <String>['all']);
+  });
+
+  testWidgets('opening the center forces a read, so fresh alerts are written', (
+    tester,
+  ) async {
+    await pump(tester, <AppNotification>[_n('a')]);
+    expect(fake.refreshes, <bool>[true]);
   });
 
   testWidgets('opening one marks it read', (tester) async {

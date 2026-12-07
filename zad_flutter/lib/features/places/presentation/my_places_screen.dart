@@ -69,11 +69,10 @@ Color _placeAccent(String place) => switch (place) {
 
 /// Why a place reminder was not saved, in words the customer can act on.
 /// It used to end every failure with a bare code («(42501)», «(network)»).
-/// An unknown server code is still shown, for support, after the sentence.
+/// A server code is never shown; the caller logs the whole error.
 String placeSaveError(Object e) => switch (e) {
   PostgrestException(code: '42501') ||
   AuthException() => 'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل التذكير.',
-  PostgrestException(:final code?) => 'السيرفر رفض التذكير ($code). جرّب تاني.',
   TimeoutException() || SocketException() =>
     'مفيش نت دلوقتي — التذكير ماتسجلش. اتأكد من النت وجرّب تاني.',
   _ => 'ماتسجلش التذكير، جرّب تاني.',

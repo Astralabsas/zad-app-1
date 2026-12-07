@@ -9,6 +9,7 @@ library;
 
 import 'package:zad/shared/inventory/domain/consumption_rate.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
@@ -31,7 +32,7 @@ enum ShortageReason {
 /// One thing that needs buying, and the reason.
 class Shortage {
   /// Creates a shortage.
-  const new({required this.item, required this.reason});
+  const new({required this.item, required this.reason, this.essential = false});
 
   /// The pantry row.
   final InventoryItem item;
@@ -39,15 +40,19 @@ class Shortage {
   /// Why it is here.
   final ShortageReason reason;
 
+  /// Whether the house must not run out of it ([Necessity.essential]).
+  final bool essential;
+
   /// How the shopping list should rank it.
   ///
-  /// Nothing left, or nothing usable left, is the only case that earns
-  /// `high`. If everything a pantry scan turned up were urgent, the ranking
-  /// would say nothing at all.
+  /// Nothing left, or nothing usable left, earns `high`, and so does an
+  /// essential item running low. If everything a pantry scan turned up were
+  /// urgent, the ranking would say nothing at all.
   ShoppingPriority get priority => switch (reason) {
     ShortageReason.outOfStock ||
     ShortageReason.expired => ShoppingPriority.high,
-    ShortageReason.runningLow ||
+    ShortageReason.runningLow =>
+      essential ? ShoppingPriority.high : ShoppingPriority.medium,
     ShortageReason.expiringSoon => ShoppingPriority.medium,
   };
 }
@@ -64,8 +69,11 @@ List<Shortage> shortagesIn(
   int expiringWithinDays = 3,
   Map<String, ConsumptionRate> rates = const <String, ConsumptionRate>{},
   Set<String> notYetDue = const <String>{},
+  Set<String> essential = const <String>{},
 }) {
   final shortages = <Shortage>[];
+  bool isEssential(InventoryItem i) =>
+      necessityOf(i, essential) == Necessity.essential;
 
   for (final group in groupPantry(items)) {
     if (!group.isFamily) {
@@ -77,7 +85,11 @@ List<Shortage> shortagesIn(
         rate: rates[rateKey(item.itemName)],
         notYetDue: notYetDue.contains(rateKey(item.itemName)),
       );
-      if (reason != null) shortages.add(Shortage(item: item, reason: reason));
+      if (reason != null) {
+        shortages.add(
+          Shortage(item: item, reason: reason, essential: isEssential(item)),
+        );
+      }
       continue;
     }
     // A staple under several brands is one stock (product_family.dart): it
@@ -88,9 +100,14 @@ List<Shortage> shortagesIn(
       group.name,
       for (final m in group.members) m.itemName,
     ], rates);
+    final familyEssential = group.members.any(isEssential);
     if (group.isShortOut) {
       shortages.add(
-        Shortage(item: group.representative, reason: ShortageReason.outOfStock),
+        Shortage(
+          item: group.representative,
+          reason: ShortageReason.outOfStock,
+          essential: familyEssential,
+        ),
       );
     } else if (!group.isOccasional &&
         _isLow(
@@ -104,25 +121,35 @@ List<Shortage> shortagesIn(
               group.members.any((m) => notYetDue.contains(rateKey(m.itemName))),
         )) {
       shortages.add(
-        Shortage(item: group.representative, reason: ShortageReason.runningLow),
+        Shortage(
+          item: group.representative,
+          reason: ShortageReason.runningLow,
+          essential: familyEssential,
+        ),
       );
     }
     for (final item in group.members) {
       final days = item.daysUntilExpiry(today);
       if (item.quantity > 0 && days != null && days < 0) {
-        shortages.add(Shortage(item: item, reason: ShortageReason.expired));
+        shortages.add(
+          Shortage(
+            item: item,
+            reason: ShortageReason.expired,
+            essential: isEssential(item),
+          ),
+        );
       }
     }
   }
 
-  // Most urgent first, then by name so the order is stable between two runs
-  // over the same pantry — a list that reshuffles itself on every rebuild is
-  // a list nobody can scan.
+  // Most urgent first, essentials first within a reason, then by name so the
+  // order is stable between two runs over the same pantry — a list that
+  // reshuffles itself on every rebuild is a list nobody can scan.
   shortages.sort((a, b) {
     final byReason = a.reason.index.compareTo(b.reason.index);
-    return byReason != 0
-        ? byReason
-        : a.item.itemName.compareTo(b.item.itemName);
+    if (byReason != 0) return byReason;
+    if (a.essential != b.essential) return a.essential ? -1 : 1;
+    return a.item.itemName.compareTo(b.item.itemName);
   });
 
   return shortages;

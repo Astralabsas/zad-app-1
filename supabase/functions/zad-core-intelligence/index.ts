@@ -2522,10 +2522,12 @@ async function handle(req: Request): Promise<Response> {
 
         // الأكلات الرايجة: بحث ويب مجاني واحد في اليوم لكل بلد (ai_response_cache)، والنتايج قسم بيانات بس.
         let trends = "";
+        let homeCountry: string | null = null;
         try {
           const { data: who } = await supabase.from("zad_users").select("country,travel_country").eq("id", user_id).maybeSingle();
           const country = String((who as { travel_country?: string | null; country?: string | null } | null)?.travel_country ||
             (who as { country?: string | null } | null)?.country || "").toUpperCase() || null;
+          homeCountry = (who as { country?: string | null } | null)?.country ?? null;
           const tKey = trendCacheKey(country);
           const tCached = await getCachedAiResponse(tKey, 24 * 60 * 60 * 1000);
           let hits = Array.isArray(tCached?.hits) ? tCached.hits as Array<{ title: string; snippet: string }> : null;
@@ -2654,7 +2656,7 @@ async function handle(req: Request): Promise<Response> {
         // البرسونا جاية **بعد** dialectPrefix عن قصد: الأخير بيوصف لهجة السوق بتاع العميل
         // (MarketProfile.dialectInstruction، واحدة لكل بلد)، والبرسونا بتوصف الشخصية. الاتنين
         // منفصلين عشان تغيير البلد يغيّر اللهجة من غير ما يلمس الشخصية، والعكس.
-        const angles = chefAngles();
+        const angles = chefAngles(Math.random, 2, homeCountry);
         const systemPrompt = promptPrefix +
           "إنتِ \"شيف زاد\" — ست بتفهم في الطبخ جداً وبتتكلم مع صاحب/صاحبة البيت زي حد قريب — بصيغة نوعه (قسم العميل فوق)، مش " +
           "زي كتاب وصفات. دافية وعملية ومختصرة، بتقولي الحلو والوحش على طول. اتكلمي عن " +

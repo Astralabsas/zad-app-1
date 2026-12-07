@@ -7,7 +7,8 @@
 // **مفيش سعر مخترع.** السعر يا إما من سطر القايمة (estimated_price) يا إما آخر سعر دفعه البيت نفسه في price_index
 // بنفس العملة. الصنف اللي مالوش سعر معروف مابيدخلش الحساب، وبيطلع في «محتاج سعره» عشان العميل يقوله.
 
-import { planRestock, type RestockItem, type Tier } from "../_shared/or/pantryPriorities.ts";
+import { planRestock, type PurchaseRating, type RestockItem, type Tier } from "../_shared/or/pantryPriorities.ts";
+import { medicineRunOut, type RunOutRow } from "../_shared/or/medicineRunOut.ts";
 import { priorCycleDays, restockKey, type RestockVerdict } from "../_shared/restockCycle.ts";
 
 /** الفلوس بقرشين بالكتير. */
@@ -17,7 +18,16 @@ export type BudgetInventoryRow = { item_name: string | null; verdict: RestockVer
 export type BudgetListRow = { item_name: string | null; estimated_price: number | null };
 export type PricePaid = { item_name: string | null; price: number | null; timestamp: string | null };
 
-export type Candidate = { name: string; tier: Tier; daysLeft: number; price: number | null; priceSource: "list" | "paid" | null };
+export type RatingRow = { item_name: string | null; rating: PurchaseRating; updated_at: string | null };
+
+export type Candidate = {
+  name: string;
+  tier: Tier;
+  daysLeft: number;
+  price: number | null;
+  priceSource: "list" | "paid" | null;
+  rating?: PurchaseRating;
+};
 
 export type BudgetPlan = {
   budget: number;
@@ -27,7 +37,79 @@ export type BudgetPlan = {
   essentialsShort: Array<{ name: string; price: number }>;
   skipped: Array<{ name: string; price: number; tier: Tier }>;
   needPrice: Array<{ name: string; tier: Tier }>;
+  /** أدوية مستحقة، بالأيام الباقية. فاضي أو غايب = مفيش دوا في الخطة. */
+  medicines?: DueMedicine[];
 };
+
+/** دوا فاضله كده أو أقل بيدخل أي خطة صرف قبل أي حاجة تانية. */
+export const MEDICINE_DUE_DAYS = 7;
+
+export type DueMedicine = { name: string; daysLeft: number; price: number | null; priceSource: "list" | "paid" | null };
+
+/** الأدوية المستحقة من الصيدلية، الأقرب للخلاص الأول. السعر من القايمة أو آخر دفع، من غير تخمين. */
+export function medicinesDue(
+  rows: ReadonlyArray<RunOutRow>,
+  today: string,
+  list: ReadonlyArray<BudgetListRow>,
+  paid: ReadonlyMap<string, number>,
+): DueMedicine[] {
+  const listed = new Map<string, number>();
+  for (const r of list) {
+    const price = Number(r.estimated_price);
+    if (Number.isFinite(price) && price > 0) listed.set(restockKey(String(r.item_name ?? "")), price);
+  }
+  const out = new Map<string, DueMedicine>();
+  for (const row of rows) {
+    const name = String(row.name ?? "").trim();
+    const key = restockKey(name);
+    const run = medicineRunOut(row, today);
+    if (!key || out.has(key) || !run || run.daysLeft > MEDICINE_DUE_DAYS) continue;
+    const price = listed.get(key) ?? paid.get(key) ?? null;
+    out.set(key, { name, daysLeft: run.daysLeft, price, priceSource: listed.has(key) ? "list" : price !== null ? "paid" : null });
+  }
+  return [...out.values()].sort((a, b) => a.daysLeft - b.daysLeft);
+}
+
+/**
+ * الدوا أولاً: فلوسه بتتحجز قبل أي حاجة، والباقي يتخطط له باللي فضل. لو دوا ماتغطاش (سعره مش معروف أو
+ * الفلوس ماتكفيهوش) الباقي بيتقصر على الضروري، عشان كمالي مايتشريش على حساب الدوا.
+ */
+export async function planMedicineFirst(
+  candidates: ReadonlyArray<Candidate>,
+  budget: number,
+  medicines: ReadonlyArray<DueMedicine>,
+  solve: (candidates: ReadonlyArray<Candidate>, budget: number) => BudgetPlan | Promise<BudgetPlan>,
+): Promise<BudgetPlan> {
+  if (!medicines.length) return await solve(candidates, budget);
+  const medKeys = new Set(medicines.map((m) => restockKey(m.name)));
+  let left = budget;
+  const buy: BudgetPlan["buy"] = [];
+  const short: BudgetPlan["essentialsShort"] = [];
+  const needPrice: BudgetPlan["needPrice"] = [];
+  for (const m of medicines) {
+    if (m.price === null) needPrice.push({ name: m.name, tier: "essential" });
+    else if (m.price <= left) {
+      buy.push({ name: m.name, price: m.price, tier: "essential", source: m.priceSource! });
+      left = asMoney(left - m.price);
+    } else short.push({ name: m.name, price: m.price });
+  }
+  const covered = !short.length && !needPrice.length;
+  const rest = candidates.filter((c) => !medKeys.has(restockKey(c.name)));
+  const plan = await solve(covered ? rest : rest.filter((c) => c.tier === "essential"), left);
+  const waiting = covered ? [] : rest.filter((c) => c.tier !== "essential" && c.price !== null)
+    .map((c) => ({ name: c.name, price: c.price!, tier: c.tier }));
+  const spent = asMoney(budget - left + plan.spent);
+  return {
+    budget,
+    buy: [...buy, ...plan.buy],
+    spent,
+    left: asMoney(budget - spent),
+    essentialsShort: [...short, ...plan.essentialsShort],
+    skipped: [...plan.skipped, ...waiting],
+    needPrice: [...needPrice, ...plan.needPrice],
+    medicines: [...medicines],
+  };
+}
 
 export const TIER_ORDER: Record<Tier, number> = { essential: 0, important: 1, luxury: 2 };
 
@@ -59,11 +141,28 @@ export function latestPaid(rows: ReadonlyArray<PricePaid>): Map<string, number> 
   return new Map([...best].map(([k, v]) => [k, v.price]));
 }
 
-/** المرشحين: المستحق من المخزن + القايمة، من غير تكرار (القايمة بتكسب في السعر لو العميل كتبه). */
+/** آخر تصنيف لكل صنف (بالمفتاح المطبّع). كذا فرد صنّفوا نفس الصنف: الأحدث بيكسب. */
+export function latestRatings(rows: ReadonlyArray<RatingRow>): Map<string, PurchaseRating> {
+  const best = new Map<string, { rating: PurchaseRating; at: number }>();
+  for (const r of rows) {
+    const key = restockKey(String(r.item_name ?? ""));
+    if (!key) continue;
+    const at = Date.parse(r.updated_at ?? "") || 0;
+    const cur = best.get(key);
+    if (!cur || at > cur.at) best.set(key, { rating: r.rating, at });
+  }
+  return new Map([...best].map(([k, v]) => [k, v.rating]));
+}
+
+/**
+ * المرشحين: المستحق من المخزن + القايمة، من غير تكرار (القايمة بتكسب في السعر لو العميل كتبه).
+ * «ما عجبنيش» مابيتقترحش من المخزن، بس لو العميل كتبه في القايمة بنفسه بيفضل من غير تصنيف.
+ */
 export function budgetCandidates(
   inventory: ReadonlyArray<BudgetInventoryRow>,
   list: ReadonlyArray<BudgetListRow>,
   paid: ReadonlyMap<string, number>,
+  ratings: ReadonlyMap<string, PurchaseRating> = new Map(),
 ): Candidate[] {
   const verdicts = new Map<string, RestockVerdict>();
   for (const r of inventory) {
@@ -78,7 +177,9 @@ export function budgetCandidates(
     const v = verdicts.get(key) ?? null;
     const listPrice = Number(r.estimated_price);
     const price = Number.isFinite(listPrice) && listPrice > 0 ? listPrice : paid.get(key) ?? null;
+    const rating = ratings.get(key);
     out.set(key, {
+      ...(rating && rating !== "disliked" ? { rating } : {}),
       name, tier: tierOf(v, name), daysLeft: daysLeftOf(v), price,
       priceSource: Number.isFinite(listPrice) && listPrice > 0 ? "list" : price !== null ? "paid" : null,
     });
@@ -86,16 +187,20 @@ export function budgetCandidates(
   for (const r of inventory) {
     const name = String(r.item_name ?? "").trim();
     const key = restockKey(name);
-    if (!key || out.has(key) || !r.verdict.due) continue;
+    const rating = ratings.get(key);
+    if (!key || out.has(key) || !r.verdict.due || rating === "disliked") continue;
     const price = paid.get(key) ?? null;
-    out.set(key, { name, tier: tierOf(r.verdict, name), daysLeft: daysLeftOf(r.verdict), price, priceSource: price !== null ? "paid" : null });
+    out.set(key, {
+      name, tier: tierOf(r.verdict, name), daysLeft: daysLeftOf(r.verdict), price, priceSource: price !== null ? "paid" : null,
+      ...(rating ? { rating } : {}),
+    });
   }
   return [...out.values()];
 }
 
 export function planOnBudget(candidates: ReadonlyArray<Candidate>, budget: number): BudgetPlan {
   const priced = candidates.filter((c) => c.price !== null);
-  const items: RestockItem[] = priced.map((c, i) => ({ id: String(i), price: c.price!, tier: c.tier, daysLeft: c.daysLeft }));
+  const items: RestockItem[] = priced.map((c, i) => ({ id: String(i), price: c.price!, tier: c.tier, daysLeft: c.daysLeft, rating: c.rating }));
   const plan = planRestock(items, budget);
   const byId = (id: string) => priced[Number(id)];
   const short = new Set(plan.essentialsShort);
@@ -123,9 +228,15 @@ export function describeBudgetPlan(p: BudgetPlan, currency: string): string {
     return "مفيش حاجة مستحقة في المخزن ولا في القايمة دلوقتي — قول للعميل كده.";
   }
   const lines = [`الميزانية: ${m(p.budget)}.`];
+  const meds = new Map((p.medicines ?? []).map((x) => [x.name, x.daysLeft]));
+  if (meds.size) {
+    lines.push(`الدوا الأول (ابدأ ردك بيه): ${[...meds].map(([n, d]) => d <= 0 ? `${n} مايكفيش النهارده` : `${n} فاضله ${d} يوم`).join("، ")}.`);
+    const uncovered = [...p.essentialsShort, ...p.needPrice].filter((x) => meds.has(x.name)).map((x) => x.name);
+    if (uncovered.length) lines.push(`${uncovered.join("، ")} لسه ماتغطاش في الفلوس دي، فالكمالي والمهم مستنيين لحد ما يتدبر.`);
+  }
   if (p.buy.length) {
     lines.push(`اشتري (${m(p.spent)}، يفضل ${m(p.left)}):`);
-    for (const b of p.buy) lines.push(`- ${b.name} — ${m(b.price)} (${TIER_LABEL[b.tier]}${b.source === "paid" ? "، آخر سعر دفعتوه" : "، من القايمة"})`);
+    for (const b of p.buy) lines.push(`- ${b.name} — ${m(b.price)} (${meds.has(b.name) ? "دوا" : TIER_LABEL[b.tier]}${b.source === "paid" ? "، آخر سعر دفعتوه" : "، من القايمة"})`);
   } else {
     lines.push("مفيش صنف بسعر معروف يدخل في الميزانية دي.");
   }

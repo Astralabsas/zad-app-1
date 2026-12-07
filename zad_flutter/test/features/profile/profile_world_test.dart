@@ -19,6 +19,7 @@ import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/quota/domain/attempts_balance.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/settings/domain/account_settings.dart';
+import 'package:zad/shared/support/support_tools.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
@@ -48,35 +49,41 @@ class _Settings extends SettingsController {
   Future<void> refresh({bool force = false}) async {}
 }
 
-Widget _app({required ProfileView view, String? country, String? tier}) =>
-    ProviderScope(
-      overrides: <Override>[
-        ...quietOrbOverrides,
-        kidsModeProvider.overrideWith(_Kids.new),
-        familyControllerProvider.overrideWith(QuietFamily.new),
-        profileControllerProvider.overrideWith(() => _Profile(view)),
-        settingsControllerProvider.overrideWith(() => _Settings(country)),
-        attemptsBalanceProvider.overrideWith(
-          (ref) async => tier == null
-              ? null
-              : AttemptsBalance(
-                  tier: tier,
-                  left: 120,
-                  perCycle: 300,
-                  nextRefillAt: null,
-                  adsEnabled: false,
-                ),
-        ),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ZadTheme.light(),
-        locale: const Locale('ar'),
-        supportedLocales: ZadL10n.supportedLocales,
-        localizationsDelegates: ZadL10n.localizationsDelegates,
-        home: const ProfileScreen(),
-      ),
-    );
+Widget _app({
+  required ProfileView view,
+  String? country,
+  String? tier,
+  bool? supportTools,
+}) => ProviderScope(
+  overrides: <Override>[
+    if (supportTools != null)
+      supportToolsProvider.overrideWithValue(supportTools),
+    ...quietOrbOverrides,
+    kidsModeProvider.overrideWith(_Kids.new),
+    familyControllerProvider.overrideWith(QuietFamily.new),
+    profileControllerProvider.overrideWith(() => _Profile(view)),
+    settingsControllerProvider.overrideWith(() => _Settings(country)),
+    attemptsBalanceProvider.overrideWith(
+      (ref) async => tier == null
+          ? null
+          : AttemptsBalance(
+              tier: tier,
+              left: 120,
+              perCycle: 300,
+              nextRefillAt: null,
+              adsEnabled: false,
+            ),
+    ),
+  ],
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ZadTheme.light(),
+    locale: const Locale('ar'),
+    supportedLocales: ZadL10n.supportedLocales,
+    localizationsDelegates: ZadL10n.localizationsDelegates,
+    home: const ProfileScreen(),
+  ),
+);
 
 Future<void> _open(WidgetTester tester, Widget app, {double h = 6000}) async {
   tester.view
@@ -153,11 +160,30 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final support in <bool>[false, true]) {
+    testWidgets('automation diagnostics row, support tools $support', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        _app(
+          view: const ProfileView(name: 'محمد'),
+          supportTools: support,
+        ),
+      );
+      expect(
+        find.text('تشخيص الأتمتة'),
+        support ? findsOneWidget : findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('a new account with nothing known shows just the name', (
     tester,
   ) async {
     await _open(tester, _app(view: const ProfileView()));
-    expect(find.text('مستخدم جديد'), findsWidgets);
+    expect(find.text('مستخدم زاد'), findsWidgets);
     expect(find.textContaining('·'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });

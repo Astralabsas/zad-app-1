@@ -471,6 +471,11 @@ class ZadAmazonDealCard extends ConsumerWidget {
       budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
     );
     final age = priceAgeDays(product, ref.read(nowProvider)());
+    // Same rule as the shared product card: a riyal price, Saudi accounts only.
+    final showPrice = showsCatalogPrice(
+      product,
+      ref.watch(accountCountryProvider),
+    );
     // No Amazon photo: the product's own emoji, not a stock picture that is
     // not the thing sold behind the tap.
     final placeholder = Center(
@@ -538,7 +543,7 @@ class ZadAmazonDealCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        product.averagePriceSar > 0
+                        showPrice
                             ? '${_money(product.averagePriceSar)}'
                                   '${currency.isEmpty ? '' : ' $currency'}'
                             : '—',
@@ -547,17 +552,18 @@ class ZadAmazonDealCard extends ConsumerWidget {
                           color: ext.secondaryDark,
                         ),
                       ),
-                      Text(
-                        age == null
-                            ? context.l10n.amazonApproxPrice
-                            : age <= 1
-                            ? context.l10n.amazonUpdatedToday
-                            : context.l10n.amazonPriceAge(age),
-                        maxLines: 1,
-                        style: ZadType.labelSmall.copyWith(
-                          color: scheme.onSurfaceVariant,
+                      if (showPrice)
+                        Text(
+                          age == null
+                              ? context.l10n.amazonApproxPrice
+                              : age <= 1
+                              ? context.l10n.amazonUpdatedToday
+                              : context.l10n.amazonPriceAge(age),
+                          maxLines: 1,
+                          style: ZadType.labelSmall.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

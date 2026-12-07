@@ -63,7 +63,8 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -83,19 +84,20 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr')
+    Locale('tr'),
   ];
 
   /// The app's name, in the task switcher.
@@ -1061,7 +1063,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBankStopped.
   ///
   /// In ar, this message translates to:
-  /// **'الاستماع لرسايل البنك وقف — اضغط للإصلاح'**
+  /// **'قراءة رسايل البنك محتاجة تشغيل — اضغط للإصلاح'**
   String get homeBankStopped;
 
   /// No description provided for @homeBirthday.
@@ -4772,6 +4774,12 @@ abstract class ZadL10n {
   /// **'احفظه برضه'**
   String get appointmentGuardKeep;
 
+  /// No description provided for @appointmentMemberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرد من العيلة (اختياري)'**
+  String get appointmentMemberLabel;
+
   /// No description provided for @qtyLeftLittle.
   ///
   /// In ar, this message translates to:
@@ -5657,7 +5665,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBankOffBanner.
   ///
   /// In ar, this message translates to:
-  /// **'قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً'**
+  /// **'قراءة رسائل البنك محتاجة تشغيل.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً'**
   String get homeBankOffBanner;
 
   /// No description provided for @homeBankStalledHint.
@@ -7088,17 +7096,35 @@ abstract class ZadL10n {
   /// **'تاريخ الصلاحية (اختياري)'**
   String get pantryExpiryField;
 
-  /// Pantry edit: occasional purchase switch.
+  /// Necessity level: must not run out.
   ///
   /// In ar, this message translates to:
-  /// **'بشتريها على فترات'**
-  String get pantryOccasional;
+  /// **'ضروري'**
+  String get necessityEssential;
 
-  /// Pantry edit: occasional switch explained.
+  /// Necessity level: the ordinary one.
   ///
   /// In ar, this message translates to:
-  /// **'مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها'**
-  String get pantryOccasionalBody;
+  /// **'مهم'**
+  String get necessityImportant;
+
+  /// Necessity level: bought now and then.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمالي'**
+  String get necessityLuxury;
+
+  /// Pantry edit: Zad decides the level.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get necessityAuto;
+
+  /// Pantry edit: line under the necessity choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.'**
+  String get pantryNecessityHelp;
 
   /// Pantry add/edit: the expiry field when no date is set; tapping opens the calendar.
   ///
@@ -8477,7 +8503,7 @@ abstract class ZadL10n {
   /// No description provided for @zadStatusNeedsFix.
   ///
   /// In ar, this message translates to:
-  /// **'في حاجة واقفة ومحتاجة منك خطوة'**
+  /// **'في حاجة محتاجة منك خطوة'**
   String get zadStatusNeedsFix;
 
   /// No description provided for @zadStatusAllButOne.
@@ -8495,7 +8521,7 @@ abstract class ZadL10n {
   /// No description provided for @zadStatusStopped.
   ///
   /// In ar, this message translates to:
-  /// **'واقف'**
+  /// **'محتاجة تشغيل'**
   String get zadStatusStopped;
 
   /// No description provided for @zadStatusMaybe.
@@ -8519,7 +8545,7 @@ abstract class ZadL10n {
   /// No description provided for @zadStatusBankOff.
   ///
   /// In ar, this message translates to:
-  /// **'قراءة رسائل البنك متوقفة. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.'**
+  /// **'قراءة رسائل البنك محتاجة تشغيل. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.'**
   String get zadStatusBankOff;
 
   /// No description provided for @zadStatusBankStalled.
@@ -8681,7 +8707,7 @@ abstract class ZadL10n {
   /// No description provided for @rescueBankTitle.
   ///
   /// In ar, this message translates to:
-  /// **'قراءة رسائل البنك وقفت'**
+  /// **'قراءة رسائل البنك محتاجة تشغيل'**
   String get rescueBankTitle;
 
   /// No description provided for @rescueBankBody.
@@ -9359,7 +9385,7 @@ abstract class ZadL10n {
   /// Button.
   ///
   /// In ar, this message translates to:
-  /// **'حدد مواعيده'**
+  /// **'حدد مواعيد الجرعات'**
   String get phSetTimes;
 
   /// Badge.
@@ -9389,7 +9415,7 @@ abstract class ZadL10n {
   /// Button and dialog title.
   ///
   /// In ar, this message translates to:
-  /// **'فاضل قد إيه فعلاً؟'**
+  /// **'حدّث الكمية الباقية'**
   String get phHowMuchLeft;
 
   /// Snack bar.
@@ -11168,6 +11194,18 @@ abstract class ZadL10n {
   /// **'الحساب'**
   String get settingsGroupAccount;
 
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSupportOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك'**
+  String get settingsSupportOpen;
+
   /// No description provided for @settingsAdsTitle.
   ///
   /// In ar, this message translates to:
@@ -12005,7 +12043,7 @@ abstract class ZadL10n {
   /// No description provided for @familyCreateButton.
   ///
   /// In ar, this message translates to:
-  /// **'إنشاء عائلة جديدة كمدير (Admin)'**
+  /// **'إنشاء عيلة جديدة'**
   String get familyCreateButton;
 
   /// No description provided for @familyJoinButton.
@@ -13280,6 +13318,12 @@ abstract class ZadL10n {
   /// **'{count, plural, =1{اشتراك} =2{اشتراكين} few{{count} اشتراكات} other{{count} اشتراك}}'**
   String wsSubsRow(int count);
 
+  /// Button on the family card under a member with a missed dose: opens the pharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الجرعة في الصيدلية'**
+  String get wsMissedAction;
+
   /// No description provided for @wsFamilyMembers.
   ///
   /// In ar, this message translates to:
@@ -14129,7 +14173,7 @@ abstract class ZadL10n {
   /// Bank scene: the listener stopped receiving.
   ///
   /// In ar, this message translates to:
-  /// **'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.'**
+  /// **'قراءة رسايل البنك محتاجة تشغيل. اقفل الإذن وافتحه تاني.'**
   String get bankSceneStalled;
 
   /// Bank scene: the channel works.
@@ -15678,7 +15722,12 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(String balance, String free, String currency, int days);
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  );
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -15761,7 +15810,7 @@ abstract class ZadL10n {
   /// No description provided for @trackKind.
   ///
   /// In ar, this message translates to:
-  /// **'{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك واقفة} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}'**
+  /// **'{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك محتاجة تشغيل} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}'**
   String trackKind(String kind);
 
   /// No description provided for @trackTrendsTitle.
@@ -16074,7 +16123,12 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}% ({before} ← {recent})'**
-  String stockSignalsPriceLine(String item, int pct, String before, String recent);
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  );
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -16817,8 +16871,8 @@ abstract class ZadL10n {
   /// No description provided for @staplesWhy.
   ///
   /// In ar, this message translates to:
-  /// **'ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}%'**
-  String staplesWhy(int count, int window, String date, int confidence);
+  /// **'ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}'**
+  String staplesWhy(int count, int window, String date);
 
   /// No description provided for @staplesRight.
   ///
@@ -16955,8 +17009,8 @@ abstract class ZadL10n {
   /// No description provided for @twinWhy.
   ///
   /// In ar, this message translates to:
-  /// **'ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}%'**
-  String twinWhy(String evidence, int window, String date, int confidence);
+  /// **'ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}'**
+  String twinWhy(String evidence, int window, String date);
 
   /// No description provided for @twinEvidenceUse.
   ///
@@ -20549,7 +20603,7 @@ abstract class ZadL10n {
   /// No description provided for @activationReminderBody.
   ///
   /// In ar, this message translates to:
-  /// **'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.'**
+  /// **'كانت شغالة ودلوقتي محتاجة تشغيل. افتح زاد لو عاوزها ترجع.'**
   String get activationReminderBody;
 
   /// No description provided for @zadStatusApps.
@@ -21626,6 +21680,66 @@ abstract class ZadL10n {
   /// **'افتح التنبيه'**
   String get glSceneOpenAlert;
 
+  /// No description provided for @learnedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد اتعلّمه'**
+  String get learnedTitle;
+
+  /// No description provided for @learnedEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصوصيتك'**
+  String get learnedEyebrow;
+
+  /// No description provided for @learnedState.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل اللي زاد اتعلّمه عنك، وإنت تعرف'**
+  String get learnedState;
+
+  /// No description provided for @learnedPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي مستني تأكيدك'**
+  String get learnedPendingTitle;
+
+  /// No description provided for @learnedLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي اتعلّمه'**
+  String get learnedLogTitle;
+
+  /// No description provided for @learnedEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد لسه ماتعلّمش حاجة عنك.'**
+  String get learnedEmpty;
+
+  /// No description provided for @learnedUnnamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجة اتعلّمها'**
+  String get learnedUnnamed;
+
+  /// No description provided for @learnedSettingsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد اتعلّمه عنك وسجله'**
+  String get learnedSettingsBody;
+
+  /// Street alerts on, notification permission off
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.'**
+  String get placesNeedNotifications;
+
+  /// Button: ask for the notification permission
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الإشعارات'**
+  String get placesAllowNotifications;
+
   /// Confirmation after an expense is saved.
   ///
   /// In ar, this message translates to:
@@ -21654,35 +21768,40 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
-
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar': {
-  switch (locale.countryCode) {
-    case 'SA': return ZadL10nArSa();
-   }
-  break;
-   }
+    case 'ar':
+      {
+        switch (locale.countryCode) {
+          case 'SA':
+            return ZadL10nArSa();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return ZadL10nAr();
-    case 'en': return ZadL10nEn();
-    case 'tr': return ZadL10nTr();
+    case 'ar':
+      return ZadL10nAr();
+    case 'en':
+      return ZadL10nEn();
+    case 'tr':
+      return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }

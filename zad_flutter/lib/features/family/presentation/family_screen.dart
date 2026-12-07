@@ -484,6 +484,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
             SliverToBoxAdapter(child: TraitConsentPrompt(userId: view.userId)),
           SliverToBoxAdapter(
             child: FamilyLoungeCard(
+              compact: true,
               showFinancials: widget.showFinancials,
               onOpen: (s) => unawaited(
                 showFamilySection(

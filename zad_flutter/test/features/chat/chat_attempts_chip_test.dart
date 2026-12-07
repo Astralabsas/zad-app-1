@@ -76,7 +76,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('٥'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     final before = remote.calls;
 
     // A turn starts: nothing is re-read while it is in flight.
@@ -90,6 +90,6 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(remote.calls, before + 1);
-    expect(find.text('٢'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
   });
 }

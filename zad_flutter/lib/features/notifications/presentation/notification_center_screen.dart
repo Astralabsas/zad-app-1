@@ -73,7 +73,16 @@ class _CenterState extends ConsumerState<NotificationCenterScreen> {
     unawaited(
       Future<void>.microtask(() {
         if (!mounted) return;
-        unawaited(ref.read(notificationsControllerProvider.notifier).refresh());
+        // Forced, like the two below: the bell on Home reads the list too,
+        // and inside its 5-minute window an open of the center skipped the
+        // read, so the smart alerts (low stock, renewals) were not written
+        // until later — a tea at zero showed on the shopping list but not
+        // here (QA 2026-12-07). One select plus local checks, no model call.
+        unawaited(
+          ref
+              .read(notificationsControllerProvider.notifier)
+              .refresh(force: true),
+        );
         unawaited(
           ref.read(insightsControllerProvider.notifier).refresh(force: true),
         );
