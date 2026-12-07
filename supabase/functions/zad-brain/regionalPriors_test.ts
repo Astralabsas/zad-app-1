@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { loadRegionalPriorsBlock, PRIOR_N0, priorWeight, regionalPriorsBlock } from "./regionalPriors.ts";
+import { groqTail, loadRegionalPriorsBlock, PRIOR_N0, priorWeight, regionalPriorsBlock } from "./regionalPriors.ts";
 
 const EG = [
   { kind: "staple", key: "عيش", data: {} },
@@ -31,4 +31,10 @@ Deno.test("no rows, no country or a failed read is silence", async () => {
   };
   assertEquals(await loadRegionalPriorsBlock(broken, ["u"], "EG"), "");
   assertEquals(await loadRegionalPriorsBlock(broken, ["u"], "غير معروف"), "");
+});
+
+Deno.test("the Groq fallback prompt carries the regional seed too", () => {
+  const regional_priors = regionalPriorsBlock(EG, 0);
+  const tail = groqTail({ purchase: "P", regional_priors, soul: "S" });
+  assertEquals(tail, "P" + regional_priors);
 });

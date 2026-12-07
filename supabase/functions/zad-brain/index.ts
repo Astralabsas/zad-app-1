@@ -134,7 +134,7 @@ import { secretMatches } from "../_shared/cronSecret.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
 import { HOUSE_LEARNING_KIND, houseLearningForTask, houseLearningPush } from "./houseLearningPush.ts";
 import { loadMemberTraitsBlock } from "./memberTraits.ts";
-import { loadRegionalPriorsBlock } from "./regionalPriors.ts";
+import { groqTail, loadRegionalPriorsBlock } from "./regionalPriors.ts";
 import { relaySupportTurn } from "./supportHandoff.ts";
 import { INITIATIVE_RULE, childToneBlock, conversationProfile, dropServiceCloser, nameAskedIn, purchaseCheckBlock, voiceModeInstruction } from "./persona.ts";
 import { type DialectCode, dialectPromptBlock, dialectReminder } from "../_shared/dialect.ts";
@@ -2762,7 +2762,7 @@ async function handleAgentTurnInLane(
       .filter((h: { role?: string }) => h?.role === "user")
       .map((h: { text?: string }) => String(h?.text ?? "")),
     message,
-  ].join(" ").slice(-1500)) + promptParts.purchase;
+  ].join(" ").slice(-1500)) + groqTail(promptParts);
 
   const executed: Array<{ tool: string; ok: boolean; summary: string; undo_id?: string }> = [];
   // م٤.٢: نتايج أدوات المحرك في اللفة دي (engineGuard.ts).
