@@ -14,8 +14,8 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/features/intelligence/data/report_pdf.dart';
 import 'package:zad/features/intelligence/domain/brain_report.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -33,7 +33,7 @@ import 'package:zad/shared/transactions/application/transactions_controller.dart
   final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
   final now = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(now.year, now.month, now.day);
-  final currency = ref.read(budgetControllerProvider).snapshot?.currency ?? '';
+  final currency = ref.read(displayCurrencyProvider);
   String money(double v) =>
       '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);

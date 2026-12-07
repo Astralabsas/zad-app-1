@@ -10,6 +10,7 @@ import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/data/home_widget_sync.dart';
 import 'package:zad/shared/brain/presentation/daily_brief_lines.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -23,9 +24,7 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
   final available = ref.watch(
     budgetControllerProvider.select((v) => v.spendable),
   );
-  final currency = ref.watch(
-    budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(displayCurrencyProvider);
   // A list compares by identity, so the rows are watched through a text
   // signature of the three newest; the list itself is read.
   ref.watch(

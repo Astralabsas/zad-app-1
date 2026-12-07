@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/modes/domain/modes.dart';
@@ -74,6 +75,7 @@ class _BrokeBanner extends ConsumerWidget {
     const ink = Color(0xFF5C1D0C);
     final cap = mode.dailyCap;
     final days = daysLeft < 1 ? 1 : daysLeft;
+    final currency = context.currencyText(mode.currency);
     return Container(
       padding: const EdgeInsets.all(ZadSpacing.lg),
       decoration: BoxDecoration(
@@ -102,7 +104,7 @@ class _BrokeBanner extends ConsumerWidget {
                       cap == null
                           ? 'قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام'
                           : 'مصروفك النهارده '
-                                '${_money(cap, mode.currency ?? '')} '
+                                '${_money(cap, currency)} '
                                 'بالظبط — فاضل $days يوم',
                       style: ZadType.bodyMedium.copyWith(color: ink),
                     ),
@@ -272,7 +274,7 @@ class _ChallengeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cap = challenge.dailyCap;
     final over = todaySpent > cap;
-    final currency = challenge.currency ?? '';
+    final currency = context.currencyText(challenge.currency);
     return Container(
       padding: const EdgeInsets.all(ZadSpacing.lg),
       decoration: BoxDecoration(

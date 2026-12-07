@@ -20,10 +20,12 @@ import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/brain/domain/daily_brief.dart';
 import 'package:zad/shared/brain/domain/home_signals.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/insights/application/insights_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/consumption_rates.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -52,7 +54,7 @@ final Provider<List<BriefItem>> dailyBriefProvider = Provider<List<BriefItem>>((
     today: subs.today,
     now: ref.read(nowProvider)(),
     spendable: budget.snapshot == null ? null : budget.spendable,
-    currency: budget.snapshot?.currency ?? '',
+    currency: ref.watch(displayCurrencyProvider),
     familyNeeds: needs,
     rates: rates ?? const {},
     max: 1 << 20,
@@ -106,7 +108,10 @@ List<BriefItem> withHomeSignals(
       available >= 0 &&
       daily != null &&
       days != null) {
-    final cur = s.currency;
+    final cur = currencyLabel(
+      s.currency,
+      arabic: l10n.localeName.startsWith('ar'),
+    );
     extra.add(
       BriefItem(
         kind: BriefKind.budgetDanger,

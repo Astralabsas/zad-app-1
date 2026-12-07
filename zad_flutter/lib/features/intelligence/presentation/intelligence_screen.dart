@@ -45,6 +45,7 @@ import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ai_wait_ad.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
 import 'package:zad/shared/chat/data/zad_explain.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -137,16 +138,22 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
               if (expenses.isNotEmpty)
                 BrainPulseCard(
                   rows: all,
-                  currency: budget?.currency ?? '',
+                  currency: context.currencyText(budget?.currency),
                   onAsk: _ask,
                 ),
               _Hero(onOrb: _ask, onPrompt: _ask),
               if (expenses.isNotEmpty)
-                SpendingCharts(rows: all, currency: budget?.currency ?? ''),
+                SpendingCharts(
+                  rows: all,
+                  currency: context.currencyText(budget?.currency),
+                ),
               if (!enough)
                 _NotEnough(count: expenses.length, onTalk: _ask)
               else ...<Widget>[
-                BehaviorCard(rows: all, currency: budget?.currency ?? ''),
+                BehaviorCard(
+                  rows: all,
+                  currency: context.currencyText(budget?.currency),
+                ),
                 _ReportCard(
                   transactions: all,
                   budget: budget?.openingBalance ?? 0,
@@ -155,7 +162,7 @@ class _IntelligenceState extends ConsumerState<IntelligenceScreen> {
                   categories: categoryList.take(5).toList(),
                   cycleStart: start,
                   cycleEnd: end,
-                  currency: budget?.currency ?? '',
+                  currency: context.currencyText(budget?.currency),
                 ),
                 _StressTestCard(
                   expenses: expenses,
@@ -560,9 +567,7 @@ class _NarrativeState extends ConsumerState<_Narrative> {
 }
 
 String _money(WidgetRef ref, double v) {
-  final currency = ref.watch(
-    budgetControllerProvider.select((s) => s.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(displayCurrencyProvider);
   return '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
 }
 

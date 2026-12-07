@@ -171,7 +171,7 @@ void main() {
     expect(find.text('قرب يخلص'), findsOneWidget);
     // The SHEIN pick with its price, in its own bar, not at the end of the
     // needs row.
-    for (final t in <String>['فستان 1', '99 EGP']) {
+    for (final t in <String>['فستان 1', '99 ج.م']) {
       expect(
         find.descendant(
           of: find.byType(HomeSheinStrip),

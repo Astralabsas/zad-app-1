@@ -4,6 +4,8 @@
 /// nothing here schedules an alarm on the phone.
 library;
 
+import 'package:zad/core/l10n/l10n.dart';
+
 /// The kinds the table accepts.
 const List<String> kAppointmentKinds = <String>[
   'work',
@@ -54,25 +56,29 @@ Appointment appointmentFromJson(Map<String, dynamic> j) => (
 /// The list's sections, in order.
 enum AppointmentGroup {
   /// Today.
-  today('النهارده'),
+  today,
 
   /// Tomorrow.
-  tomorrow('بكرة'),
+  tomorrow,
 
   /// Within a week.
-  thisWeek('الأسبوع ده'),
+  thisWeek,
 
   /// Further out.
-  later('بعد كده'),
+  later,
 
   /// Done or gone.
-  past('اللي فات');
-
-  new(this.label);
-
-  /// Heading.
-  final String label;
+  past,
 }
+
+/// A section's heading.
+String groupLabel(ZadL10n l, AppointmentGroup g) => switch (g) {
+  AppointmentGroup.today => l.apptGroupToday,
+  AppointmentGroup.tomorrow => l.apptGroupTomorrow,
+  AppointmentGroup.thisWeek => l.apptGroupWeek,
+  AppointmentGroup.later => l.apptGroupLater,
+  AppointmentGroup.past => l.apptGroupPast,
+};
 
 /// Kotlin's `groupAppointments`, in [toLocal] civil time: done or already
 /// past → past (newest first); otherwise by days from today.
@@ -110,22 +116,22 @@ List<(AppointmentGroup, List<Appointment>)> groupAppointments(
 }
 
 /// Kind names.
-String kindLabel(String kind) => switch (kind) {
-  'work' => 'شغل',
-  'errand' => 'مشوار',
-  'medical' => 'دكتور وصحة',
-  'family' => 'عيلة',
-  'personal' => 'شخصي',
-  _ => 'تاني',
+String kindLabel(ZadL10n l, String kind) => switch (kind) {
+  'work' => l.apptKindWork,
+  'errand' => l.apptKindErrand,
+  'medical' => l.apptKindMedical,
+  'family' => l.apptKindFamily,
+  'personal' => l.apptKindPersonal,
+  _ => l.apptKindOther,
 };
 
 /// Repeat names.
-String recurrenceLabel(String r) => switch (r) {
-  'hourly' => 'كل ساعة',
-  'daily' => 'كل يوم',
-  'weekly' => 'كل أسبوع',
-  'monthly' => 'كل شهر',
-  _ => 'مرة واحدة',
+String recurrenceLabel(ZadL10n l, String r) => switch (r) {
+  'hourly' => l.apptRepeatHourly,
+  'daily' => l.apptRepeatDaily,
+  'weekly' => l.apptRepeatWeekly,
+  'monthly' => l.apptRepeatMonthly,
+  _ => l.apptRepeatOnce,
 };
 
 // ── حارس التوقيت (ZAD_LIVING_BRAIN.md الشريحة ٤١) ─────────────────────────
@@ -198,6 +204,7 @@ bool _clashes(
 
 /// The line under the time in the add dialog.
 String clashWarning(
+  ZadL10n l,
   List<Appointment> clashes,
   DateTime Function(DateTime utc) toLocal,
 ) {
@@ -206,11 +213,10 @@ String clashWarning(
     final t = toLocal(c.startsAt!);
     final repeat = c.recurrence == 'once'
         ? ''
-        : ' (${recurrenceLabel(c.recurrence)})';
+        : ' (${recurrenceLabel(l, c.recurrence)})';
     return '«${c.title}» ${two(t.hour)}:${two(t.minute)}$repeat';
   }
 
-  final names = clashes.take(2).map(one).join(' و');
-  return 'في نفس الوقت تقريباً عندك $names — '
-      'تقدر تحفظ عادي أو تغيّر الوقت.';
+  final names = clashes.take(2).map(one).join(l.apptClashJoin);
+  return l.apptClashWarning(names);
 }

@@ -1231,7 +1231,7 @@ abstract class ZadL10n {
   /// No description provided for @glanceDaysLeft.
   ///
   /// In ar, this message translates to:
-  /// **'{days, plural, zero{متبقي {days} أيام} one{متبقي {days} أيام} two{متبقي {days} أيام} few{متبقي {days} أيام} other{متبقي {days} يوم}}'**
+  /// **'{days, plural, =1{متبقي يوم} =2{متبقي يومين} few{متبقي {days} أيام} other{متبقي {days} يوم}}'**
   String glanceDaysLeft(int days);
 
   /// No description provided for @glanceQtyLeft.
@@ -1525,7 +1525,7 @@ abstract class ZadL10n {
   /// No description provided for @amazonPriceAge.
   ///
   /// In ar, this message translates to:
-  /// **'سعر منذ {days} يوم'**
+  /// **'{days, plural, =1{سعر منذ يوم} =2{سعر منذ يومين} few{سعر منذ {days} أيام} other{سعر منذ {days} يوم}}'**
   String amazonPriceAge(int days);
 
   /// No description provided for @amazonName.
@@ -1681,7 +1681,7 @@ abstract class ZadL10n {
   /// No description provided for @dayAgo.
   ///
   /// In ar, this message translates to:
-  /// **'قبل {days} أيام'**
+  /// **'{days, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {days} أيام} other{قبل {days} يوم}}'**
   String dayAgo(int days);
 
   /// No description provided for @homeServerDown.
@@ -2119,7 +2119,7 @@ abstract class ZadL10n {
   /// No description provided for @refillDays.
   ///
   /// In ar, this message translates to:
-  /// **'رصيدك بيتجدد بعد {days} أيام'**
+  /// **'{days, plural, =1{رصيدك بيتجدد بعد يوم} =2{رصيدك بيتجدد بعد يومين} few{رصيدك بيتجدد بعد {days} أيام} other{رصيدك بيتجدد بعد {days} يوم}}'**
   String refillDays(int days);
 
   /// No description provided for @refillHour.
@@ -3373,7 +3373,7 @@ abstract class ZadL10n {
   /// No description provided for @subsWorldNext.
   ///
   /// In ar, this message translates to:
-  /// **'{amount} في الشهر · {title} بعد {days} يوم'**
+  /// **'{days, plural, =1{{amount} في الشهر · {title} بعد يوم} =2{{amount} في الشهر · {title} بعد يومين} few{{amount} في الشهر · {title} بعد {days} أيام} other{{amount} في الشهر · {title} بعد {days} يوم}}'**
   String subsWorldNext(String amount, String title, int days);
 
   /// No description provided for @subsEmptyHint.
@@ -3397,13 +3397,13 @@ abstract class ZadL10n {
   /// No description provided for @subsExpiredAgo.
   ///
   /// In ar, this message translates to:
-  /// **'منتهي منذ {days} يوم'**
+  /// **'{days, plural, =1{منتهي منذ يوم} =2{منتهي منذ يومين} few{منتهي منذ {days} أيام} other{منتهي منذ {days} يوم}}'**
   String subsExpiredAgo(int days);
 
   /// No description provided for @subsRenewsIn.
   ///
   /// In ar, this message translates to:
-  /// **'يُجدد بعد {days} يوم'**
+  /// **'{days, plural, =1{يُجدد بعد يوم} =2{يُجدد بعد يومين} few{يُجدد بعد {days} أيام} other{يُجدد بعد {days} يوم}}'**
   String subsRenewsIn(int days);
 
   /// No description provided for @subsPerYear.
@@ -3625,7 +3625,7 @@ abstract class ZadL10n {
   /// No description provided for @oblInDays.
   ///
   /// In ar, this message translates to:
-  /// **'بعد {days} يوم'**
+  /// **'{days, plural, =1{بعد يوم} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}'**
   String oblInDays(int days);
 
   /// No description provided for @oblTotal.
@@ -6817,7 +6817,7 @@ abstract class ZadL10n {
   /// Shopping line: predicted days left.
   ///
   /// In ar, this message translates to:
-  /// **'ينفد بعد {days} أيام'**
+  /// **'{days, plural, =1{ينفد بعد يوم} =2{ينفد بعد يومين} few{ينفد بعد {days} أيام} other{ينفد بعد {days} يوم}}'**
   String shopRunsOutIn(int days);
 
   /// Shopping: snackbar after ticking a line.
@@ -6979,8 +6979,8 @@ abstract class ZadL10n {
   /// Pantry: days until expiry.
   ///
   /// In ar, this message translates to:
-  /// **'باقي {days} يوم'**
-  String pantryDaysLeft(String days);
+  /// **'{days, plural, =1{باقي يوم} =2{باقي يومين} few{باقي {days} أيام} other{باقي {days} يوم}}'**
+  String pantryDaysLeft(int days);
 
   /// Pantry: low-stock tag.
   ///
@@ -6997,7 +6997,7 @@ abstract class ZadL10n {
   /// Pantry: days tag.
   ///
   /// In ar, this message translates to:
-  /// **'{days} يوم'**
+  /// **'{days, plural, =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}'**
   String pantryDays(int days);
 
   /// Pantry: decrement.
@@ -7960,11 +7960,11 @@ abstract class ZadL10n {
   /// **'بيتجدد بكرة'**
   String get homeCareRenewsTomorrow;
 
-  /// No description provided for @homeCareRenewsInDays.
+  /// Home today card: renews in N days.
   ///
   /// In ar, this message translates to:
-  /// **'بيتجدد بعد {days} يوم'**
-  String homeCareRenewsInDays(Object days);
+  /// **'{days, plural, =1{بيتجدد بعد يوم} =2{بيتجدد بعد يومين} few{بيتجدد بعد {days} أيام} other{بيتجدد بعد {days} يوم}}'**
+  String homeCareRenewsInDays(int days);
 
   /// No description provided for @homeCareDoseAt.
   ///
@@ -12991,8 +12991,8 @@ abstract class ZadL10n {
   /// Pantry edit dialog: the estimate in days.
   ///
   /// In ar, this message translates to:
-  /// **'تقديرنا إنه يكفي حوالي {days} يوم'**
-  String pantryRateEstimate(String days);
+  /// **'{days, plural, =1{تقديرنا إنه يكفي حوالي يوم} =2{تقديرنا إنه يكفي حوالي يومين} few{تقديرنا إنه يكفي حوالي {days} أيام} other{تقديرنا إنه يكفي حوالي {days} يوم}}'**
+  String pantryRateEstimate(int days);
 
   /// Pantry edit dialog: correction tap, consumption is faster.
   ///
@@ -16355,7 +16355,7 @@ abstract class ZadL10n {
   /// No description provided for @medTaskDaysLeft.
   ///
   /// In ar, this message translates to:
-  /// **'الباقي يكفي {count} يوم'**
+  /// **'{count, plural, =1{الباقي يكفي يوم} =2{الباقي يكفي يومين} few{الباقي يكفي {count} أيام} other{الباقي يكفي {count} يوم}}'**
   String medTaskDaysLeft(int count);
 
   /// No description provided for @medTaskNotEnoughToday.
@@ -21745,6 +21745,462 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{stored}'**
   String pantryUnitShown(String unit, String stored);
+
+  /// Spent (or saved) out of a limit. Arabic says «من»: a slash between two numbers reads backwards right-to-left.
+  ///
+  /// In ar, this message translates to:
+  /// **'{spent} من {limit}'**
+  String moneyOfLimit(String spent, String limit);
+
+  /// Pantry state line: nothing is running low but something is already finished.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{حاجة واحدة خلصت ونزلت لقايمة المشتريات} =2{حاجتين خلصوا ونزلوا لقايمة المشتريات} few{{count} حاجات خلصت ونزلت لقايمة المشتريات} other{{count} حاجة خلصت ونزلت لقايمة المشتريات}}'**
+  String pantryWorldFinished(int count);
+
+  /// Appointments / places: Done on a recurring appointment
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلت المرة دي، والميعاد لسه متكرر.'**
+  String get apptOccurrenceDone;
+
+  /// Appointments / places: Who the appointment is for
+  ///
+  /// In ar, this message translates to:
+  /// **'لـ{name}'**
+  String apptForPerson(String name);
+
+  /// Appointments / places: Delete the appointment
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get apptDelete;
+
+  /// Appointments / places: Cancel the appointment
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الميعاد'**
+  String get apptCancelIt;
+
+  /// Appointments / places: Add button and dialog title
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد جديد'**
+  String get apptNew;
+
+  /// Appointments / places: Load failure title
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرناش نجيب مواعيدك دلوقتي'**
+  String get apptLoadFailed;
+
+  /// Appointments / places: Load failure body
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من النت وجرّب تاني.'**
+  String get apptCheckNet;
+
+  /// Appointments / places: Retry button
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get apptRetry;
+
+  /// Appointments / places: Empty title
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد جاية'**
+  String get apptNoneUpcoming;
+
+  /// Appointments / places: Empty body
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي هتفكّرك قبلها.'**
+  String get apptNoneUpcomingBody;
+
+  /// Appointments / places: Section header
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات زاد'**
+  String get apptAgentReminders;
+
+  /// Appointments / places: Voice hint card title
+  ///
+  /// In ar, this message translates to:
+  /// **'قولها لزاد وهي تسجّل وتفكّرك'**
+  String get apptVoiceTitle;
+
+  /// Appointments / places: Voice hint card example
+  ///
+  /// In ar, this message translates to:
+  /// **'«فكّريني بكرة الساعة 5 أروح البنك» — وهتفكّرك بصوتها قبلها'**
+  String get apptVoiceBody;
+
+  /// Appointments / places: Link to My places
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكني: تذكيرات لما توصل مكان، وخروجاتك'**
+  String get apptPlacesLink;
+
+  /// Appointments / places: Link to obligations
+  ///
+  /// In ar, this message translates to:
+  /// **'التزاماتك المالية (إيجار، أقساط، فواتير)'**
+  String get apptObligationsLink;
+
+  /// Appointments / places: Mark done
+  ///
+  /// In ar, this message translates to:
+  /// **'خلص'**
+  String get apptDone;
+
+  /// Appointments / places: Past appointments header
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي فات ({count})'**
+  String apptPast(int count);
+
+  /// Appointments / places: Title field
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد'**
+  String get apptFieldTitle;
+
+  /// Appointments / places: Place field
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان (اختياري)'**
+  String get apptFieldPlace;
+
+  /// Appointments / places: Who field
+  ///
+  /// In ar, this message translates to:
+  /// **'لمين؟ (سيبها فاضية لو ليك)'**
+  String get apptFieldWho;
+
+  /// Appointments / places: Who field hint
+  ///
+  /// In ar, this message translates to:
+  /// **'ماما، بابا، يوسف…'**
+  String get apptFieldWhoHint;
+
+  /// Appointments / places: Reminder lead label
+  ///
+  /// In ar, this message translates to:
+  /// **'فكّرني قبلها بـ'**
+  String get apptRemindBefore;
+
+  /// Appointments / places: No lead
+  ///
+  /// In ar, this message translates to:
+  /// **'في وقته'**
+  String get apptRemindOnTime;
+
+  /// Appointments / places: Lead in minutes
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دقيقة'**
+  String apptRemindMinutes(int count);
+
+  /// Appointments / places: Past time error
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت ده فات — اختار وقت جاي'**
+  String get apptInPast;
+
+  /// Appointments / places: Dialog cancel
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get apptDialogCancel;
+
+  /// Appointments / places: Dialog save
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get apptDialogSave;
+
+  /// Appointments / places: Save refused: check constraint
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.'**
+  String get apptSaveInvalid;
+
+  /// Appointments / places: Save refused: session
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.'**
+  String get apptSaveSession;
+
+  /// Appointments / places: Save failed
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش الميعاد، جرّب تاني.'**
+  String get apptSaveFailed;
+
+  /// Appointments / places: Save failed offline
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نت دلوقتي — الميعاد ماتسجلش. اتأكد من النت وجرّب تاني.'**
+  String get apptSaveOffline;
+
+  /// Appointments / places: Place reminder refused: session
+  ///
+  /// In ar, this message translates to:
+  /// **'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل التذكير.'**
+  String get placesSaveSession;
+
+  /// Appointments / places: Place reminder failed offline
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نت دلوقتي — التذكير ماتسجلش. اتأكد من النت وجرّب تاني.'**
+  String get placesSaveOffline;
+
+  /// Appointments / places: Place reminder failed
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش التذكير، جرّب تاني.'**
+  String get placesSaveFailed;
+
+  /// Appointments / places: No habits yet
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بتعلّم — بعد كام خروجة هعرف المحلات اللي بتروحها على طول وأفكّرك بالناقص قبلها.'**
+  String get placesStillLearning;
+
+  /// Appointments / places: Add button and dialog title
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بمكان'**
+  String get placesReminderTooltip;
+
+  /// Appointments / places: Habits section
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعلّمت من خروجاتك'**
+  String get placesLearnedTitle;
+
+  /// Appointments / places: Loading habits
+  ///
+  /// In ar, this message translates to:
+  /// **'بنشوف خروجاتك…'**
+  String get placesLoadingOutings;
+
+  /// Appointments / places: Outings section
+  ///
+  /// In ar, this message translates to:
+  /// **'خروجاتك'**
+  String get placesOutingsTitle;
+
+  /// Appointments / places: Outing length
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س {minutes} د'**
+  String placesDurationHours(int hours, int minutes);
+
+  /// Appointments / places: Outing length, short
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String placesDurationMinutes(int minutes);
+
+  /// Appointments / places: How long the outing was
+  ///
+  /// In ar, this message translates to:
+  /// **'برّه {duration}'**
+  String placesAway(String duration);
+
+  /// Appointments / places: Outing with no spend
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير صرف'**
+  String get placesNoSpend;
+
+  /// Appointments / places: Empty outings
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش خروجات متسجّلة'**
+  String get placesNoOutings;
+
+  /// Appointments / places: Delete outing
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الخروجة دي'**
+  String get placesDeleteOuting;
+
+  /// Appointments / places: Reminders section
+  ///
+  /// In ar, this message translates to:
+  /// **'لما توصل مكان'**
+  String get placesOnArrival;
+
+  /// Appointments / places: Empty reminders hint
+  ///
+  /// In ar, this message translates to:
+  /// **'قول لزاد «فكّريني لما أروح الصيدلية أجيب بنادول» — هتقولهالك بصوتها أول ما توصل.'**
+  String get placesReminderExample;
+
+  /// Appointments / places: Cancel a reminder
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التذكير'**
+  String get placesCancelReminder;
+
+  /// Appointments / places: Reminder note field
+  ///
+  /// In ar, this message translates to:
+  /// **'أفكّرك بإيه؟'**
+  String get placesNoteLabel;
+
+  /// No description provided for @apptGroupToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get apptGroupToday;
+
+  /// No description provided for @apptGroupTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'بكرة'**
+  String get apptGroupTomorrow;
+
+  /// No description provided for @apptGroupWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع ده'**
+  String get apptGroupWeek;
+
+  /// No description provided for @apptGroupLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد كده'**
+  String get apptGroupLater;
+
+  /// No description provided for @apptGroupPast.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي فات'**
+  String get apptGroupPast;
+
+  /// No description provided for @apptKindWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغل'**
+  String get apptKindWork;
+
+  /// No description provided for @apptKindErrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشوار'**
+  String get apptKindErrand;
+
+  /// No description provided for @apptKindMedical.
+  ///
+  /// In ar, this message translates to:
+  /// **'دكتور وصحة'**
+  String get apptKindMedical;
+
+  /// No description provided for @apptKindFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيلة'**
+  String get apptKindFamily;
+
+  /// No description provided for @apptKindPersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخصي'**
+  String get apptKindPersonal;
+
+  /// No description provided for @apptKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاني'**
+  String get apptKindOther;
+
+  /// No description provided for @apptRepeatHourly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ساعة'**
+  String get apptRepeatHourly;
+
+  /// No description provided for @apptRepeatDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل يوم'**
+  String get apptRepeatDaily;
+
+  /// No description provided for @apptRepeatWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أسبوع'**
+  String get apptRepeatWeekly;
+
+  /// No description provided for @apptRepeatMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شهر'**
+  String get apptRepeatMonthly;
+
+  /// No description provided for @apptRepeatOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة واحدة'**
+  String get apptRepeatOnce;
+
+  /// No description provided for @apptClashJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **' و'**
+  String get apptClashJoin;
+
+  /// No description provided for @apptClashWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'في نفس الوقت تقريباً عندك {names} — تقدر تحفظ عادي أو تغيّر الوقت.'**
+  String apptClashWarning(String names);
+
+  /// No description provided for @keepAliveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشان زاد يفضل صاحي في الخلفية'**
+  String get keepAliveTitle;
+
+  /// No description provided for @keepAliveOkTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطارية مش هتقفل زاد'**
+  String get keepAliveOkTitle;
+
+  /// No description provided for @keepAliveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايلات كتير بتقفل التطبيقات لتوفير البطارية، فتنبيهات الشارع والتذكيرات وقراءة البنك تقف. خطوة واحدة من الإعدادات بتحل ده.'**
+  String get keepAliveBody;
+
+  /// No description provided for @keepAliveOkBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو موبايلك شاومي أو أوبو أو ريلمي أو فيفو، اتأكد كمان إن «التشغيل التلقائي» شغّال.'**
+  String get keepAliveOkBody;
+
+  /// No description provided for @keepAliveShowSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوات لموبايلي'**
+  String get keepAliveShowSteps;
+
+  /// No description provided for @keepAliveHideSteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخفي الخطوات'**
+  String get keepAliveHideSteps;
+
+  /// No description provided for @keepAliveOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح إعدادات زاد'**
+  String get keepAliveOpenSettings;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

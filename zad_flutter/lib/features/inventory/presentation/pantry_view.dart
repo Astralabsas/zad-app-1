@@ -46,6 +46,7 @@ import 'package:zad/shared/inventory/domain/pantry_categories.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shelf_life.dart';
+import 'package:zad/shared/inventory/domain/shortage.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
@@ -304,6 +305,11 @@ class _PantryViewState extends ConsumerState<PantryView> {
     // is known, never on the day a row was added, a staple's brands as one
     // stock (shortage.dart).
     final low = view.runningLow;
+    // What already ran out has left this page for the shopping list, and Home
+    // counts it as a shortage: the headline may not say nothing is wrong.
+    final finished = view.shortages
+        .where((s) => s.reason == ShortageReason.outOfStock)
+        .length;
     final essential = ref.watch(essentialItemsProvider);
     final filtered = <InventoryItem>[
       for (final i in all)
@@ -380,7 +386,9 @@ class _PantryViewState extends ConsumerState<PantryView> {
       // One number for the headline and the legend: the same shortage list
       // the cards below show (owner, 2026-11-29: «11» in the badge and a
       // different count in the line under the title).
-      stateLine: context.l10n.pantryWorldState(low.length),
+      stateLine: low.isEmpty && finished > 0
+          ? context.l10n.pantryWorldFinished(finished)
+          : context.l10n.pantryWorldState(low.length),
       scene: (loop) => PantryWorldScene(loop, running: low.isNotEmpty),
       // Higher and a little smaller than the default, so he stands fully
       // inside the scene with room under him (he was cut at the bottom).
@@ -600,9 +608,7 @@ class _ExpiryPill extends StatelessWidget {
     final color = _expiryColor(context, days);
     final l = context.l10n;
     final d = days;
-    final when = d != null && d <= 0
-        ? l.pantryExpired
-        : l.pantryDaysLeft(d?.toString() ?? '?');
+    final when = d == null || d <= 0 ? l.pantryExpired : l.pantryDaysLeft(d);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
@@ -1409,9 +1415,7 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: Text(
-          _rateTapped
-              ? l.pantryRateSaved
-              : l.pantryRateEstimate(days.round().toString()),
+          _rateTapped ? l.pantryRateSaved : l.pantryRateEstimate(days.round()),
           style: ZadType.bodySmall,
         ),
       ),

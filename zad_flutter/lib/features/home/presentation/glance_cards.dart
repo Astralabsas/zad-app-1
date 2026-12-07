@@ -18,7 +18,7 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
@@ -816,9 +816,7 @@ class SubscriptionsGlanceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(subscriptionsControllerProvider);
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
     final active = view.active.toList();
     final total = view.monthlyTotal;
     // `items` is sorted soonest first, so the first running row is the next

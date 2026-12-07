@@ -17,6 +17,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/insights/domain/insight.dart';
 import 'package:zad/shared/insights/presentation/question_card.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -139,7 +140,7 @@ class StuckNotificationsSlot extends ConsumerWidget {
             final amountText = amount == null
                 ? null
                 : '${amount.toStringAsFixed(amount % 1 == 0 ? 0 : 2)} '
-                          '${currency ?? ''}'
+                          '${context.currencyText(currency)}'
                       .trim();
             final insight = ZadInsight(
               id: 'local_outbox_${e.id}',

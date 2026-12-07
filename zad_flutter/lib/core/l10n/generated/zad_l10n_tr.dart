@@ -4057,8 +4057,13 @@ class ZadL10nTr extends ZadL10n {
   String get pantryExpired => 'Tarihi geçmiş';
 
   @override
-  String pantryDaysLeft(String days) {
-    return '$days gün kaldı';
+  String pantryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days gün kaldı',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4611,7 +4616,7 @@ class ZadL10nTr extends ZadL10n {
   String get homeCareRenewsTomorrow => 'Yarın yenileniyor';
 
   @override
-  String homeCareRenewsInDays(Object days) {
+  String homeCareRenewsInDays(int days) {
     return '$days gün sonra yenileniyor';
   }
 
@@ -7808,7 +7813,7 @@ class ZadL10nTr extends ZadL10n {
   String get pantryWhoseMe => 'Ben';
 
   @override
-  String pantryRateEstimate(String days) {
+  String pantryRateEstimate(int days) {
     return 'Yaklaşık $days gün yeteceğini tahmin ediyoruz';
   }
 
@@ -13203,4 +13208,265 @@ class ZadL10nTr extends ZadL10n {
     });
     return '$_temp0';
   }
+
+  @override
+  String moneyOfLimit(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String pantryWorldFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count şey bitti, alışveriş listesinde',
+      one: '1 şey bitti, alışveriş listesinde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptOccurrenceDone =>
+      'Bu seferki kaydedildi, randevu tekrarlanmaya devam ediyor.';
+
+  @override
+  String apptForPerson(String name) {
+    return '$name için';
+  }
+
+  @override
+  String get apptDelete => 'Sil';
+
+  @override
+  String get apptCancelIt => 'Randevuyu iptal et';
+
+  @override
+  String get apptNew => 'Yeni randevu';
+
+  @override
+  String get apptLoadFailed => 'Randevularınız yüklenemedi';
+
+  @override
+  String get apptCheckNet => 'İnternetinizi kontrol edip tekrar deneyin.';
+
+  @override
+  String get apptRetry => 'Tekrar dene';
+
+  @override
+  String get apptNoneUpcoming => 'Yaklaşan randevu yok';
+
+  @override
+  String get apptNoneUpcomingBody =>
+      'Bir randevu ya da iş ekleyin, ya da Zad\'a sesle söyleyin; öncesinde hatırlatır.';
+
+  @override
+  String get apptAgentReminders => 'Zad hatırlatmaları';
+
+  @override
+  String get apptVoiceTitle => 'Zad\'a söyleyin: kaydeder ve hatırlatır';
+
+  @override
+  String get apptVoiceBody =>
+      '\"Yarın saat 5\'te bankaya gitmemi hatırlat\" deyin, öncesinde sesle hatırlatır';
+
+  @override
+  String get apptPlacesLink =>
+      'Yerlerim: vardığınızda hatırlatmalar ve dışarı çıkışlarınız';
+
+  @override
+  String get apptObligationsLink => 'Yükümlülükleriniz (kira, taksit, fatura)';
+
+  @override
+  String get apptDone => 'Bitti';
+
+  @override
+  String apptPast(int count) {
+    return 'Geçmiş ($count)';
+  }
+
+  @override
+  String get apptFieldTitle => 'Randevu';
+
+  @override
+  String get apptFieldPlace => 'Yer (isteğe bağlı)';
+
+  @override
+  String get apptFieldWho => 'Kimin için? (sizinse boş bırakın)';
+
+  @override
+  String get apptFieldWhoHint => 'Anne, baba, Yusuf…';
+
+  @override
+  String get apptRemindBefore => 'Şu kadar önce hatırlat';
+
+  @override
+  String get apptRemindOnTime => 'Tam zamanında';
+
+  @override
+  String apptRemindMinutes(int count) {
+    return '$count dk';
+  }
+
+  @override
+  String get apptInPast => 'Bu saat geçti, ileri bir saat seçin.';
+
+  @override
+  String get apptDialogCancel => 'Vazgeç';
+
+  @override
+  String get apptDialogSave => 'Kaydet';
+
+  @override
+  String get apptSaveInvalid =>
+      'Bir değer kabul edilmedi (başlık 2-160 karakter). Kontrol edip tekrar deneyin.';
+
+  @override
+  String get apptSaveSession => 'Oturum bitti. Tekrar giriş yapıp ekleyin.';
+
+  @override
+  String get apptSaveFailed => 'Randevu kaydedilemedi, tekrar deneyin.';
+
+  @override
+  String get apptSaveOffline => 'İnternet yok: randevu kaydedilemedi.';
+
+  @override
+  String get placesSaveSession => 'Oturum bitti. Tekrar giriş yapıp ekleyin.';
+
+  @override
+  String get placesSaveOffline => 'İnternet yok: hatırlatma kaydedilemedi.';
+
+  @override
+  String get placesSaveFailed => 'Hatırlatma kaydedilemedi, tekrar deneyin.';
+
+  @override
+  String get placesStillLearning =>
+      'Hâlâ öğreniyorum: birkaç çıkıştan sonra sık gittiğiniz dükkânları bilip eksikleri hatırlatacağım.';
+
+  @override
+  String get placesReminderTooltip => 'Yer hatırlatması';
+
+  @override
+  String get placesLearnedTitle => 'Çıkışlarınızdan öğrendiklerim';
+
+  @override
+  String get placesLoadingOutings => 'Çıkışlarınıza bakılıyor…';
+
+  @override
+  String get placesOutingsTitle => 'Çıkışlarınız';
+
+  @override
+  String placesDurationHours(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String placesDurationMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String placesAway(String duration) {
+    return '$duration dışarıda';
+  }
+
+  @override
+  String get placesNoSpend => 'Harcama yok';
+
+  @override
+  String get placesNoOutings => 'Kayıtlı çıkış yok';
+
+  @override
+  String get placesDeleteOuting => 'Bu çıkışı sil';
+
+  @override
+  String get placesOnArrival => 'Bir yere vardığınızda';
+
+  @override
+  String get placesReminderExample =>
+      'Zad\'a \"eczaneye varınca ağrı kesici almamı hatırlat\" deyin; varınca sesle söyler.';
+
+  @override
+  String get placesCancelReminder => 'Hatırlatmayı iptal et';
+
+  @override
+  String get placesNoteLabel => 'Neyi hatırlatayım?';
+
+  @override
+  String get apptGroupToday => 'Bugün';
+
+  @override
+  String get apptGroupTomorrow => 'Yarın';
+
+  @override
+  String get apptGroupWeek => 'Bu hafta';
+
+  @override
+  String get apptGroupLater => 'Daha sonra';
+
+  @override
+  String get apptGroupPast => 'Geçmiş';
+
+  @override
+  String get apptKindWork => 'İş';
+
+  @override
+  String get apptKindErrand => 'Getir götür';
+
+  @override
+  String get apptKindMedical => 'Doktor ve sağlık';
+
+  @override
+  String get apptKindFamily => 'Aile';
+
+  @override
+  String get apptKindPersonal => 'Kişisel';
+
+  @override
+  String get apptKindOther => 'Diğer';
+
+  @override
+  String get apptRepeatHourly => 'Her saat';
+
+  @override
+  String get apptRepeatDaily => 'Her gün';
+
+  @override
+  String get apptRepeatWeekly => 'Her hafta';
+
+  @override
+  String get apptRepeatMonthly => 'Her ay';
+
+  @override
+  String get apptRepeatOnce => 'Bir kez';
+
+  @override
+  String get apptClashJoin => ' ve ';
+
+  @override
+  String apptClashWarning(String names) {
+    return 'Aynı saatlerde $names var — yine de kaydedebilir ya da saati değiştirebilirsin.';
+  }
+
+  @override
+  String get keepAliveTitle => 'Zad arka planda açık kalsın';
+
+  @override
+  String get keepAliveOkTitle => 'Pil tasarrufu Zad’ı kapatmayacak';
+
+  @override
+  String get keepAliveBody =>
+      'Birçok telefon pil tasarrufu için uygulamaları kapatır; sokak uyarıları, hatırlatmalar ve banka okuma durur. Ayarlardan tek bir adım bunu çözer.';
+
+  @override
+  String get keepAliveOkBody =>
+      'Xiaomi, Oppo, Realme veya Vivo kullanıyorsan “Otomatik başlatma”nın açık olduğundan da emin ol.';
+
+  @override
+  String get keepAliveShowSteps => 'Telefonum için adımlar';
+
+  @override
+  String get keepAliveHideSteps => 'Adımları gizle';
+
+  @override
+  String get keepAliveOpenSettings => 'Zad ayarlarını aç';
 }

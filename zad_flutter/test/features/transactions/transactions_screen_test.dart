@@ -16,6 +16,7 @@ import 'package:zad/features/transactions/presentation/edit_transaction_sheet.da
 import 'package:zad/features/transactions/presentation/transactions_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -27,6 +28,15 @@ import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
 
 final DateTime _at = DateTime.utc(2026, 9, 20, 10);
+
+// Each row names the account's currency; no account here.
+class _NoBudget extends BudgetController {
+  @override
+  BudgetView build() => const BudgetView();
+
+  @override
+  Future<void> refresh({bool force = false}) async {}
+}
 
 class _Txns extends TransactionsController {
   new(this.rows, {this.error});
@@ -86,6 +96,7 @@ void main() {
           adsAllowedProvider.overrideWithValue(ads),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 20, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          budgetControllerProvider.overrideWith(_NoBudget.new),
           transactionsControllerProvider.overrideWith(
             () => _Txns(
               error: error,

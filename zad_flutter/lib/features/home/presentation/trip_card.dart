@@ -10,6 +10,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/home/presentation/travel_banner.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -77,7 +78,9 @@ class _TripCardSlotState extends ConsumerState<TripCardSlot> {
           controller: f[0],
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(hintText: l10n.tripBudgetHint(currency)),
+          decoration: InputDecoration(
+            hintText: l10n.tripBudgetHint(context.currencyText(currency)),
+          ),
         ),
         actions: <Widget>[
           TextButton(

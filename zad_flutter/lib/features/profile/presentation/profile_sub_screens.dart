@@ -25,6 +25,7 @@ import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/bank_rejected_log.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/bank/domain/bank_notification.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
@@ -471,7 +472,7 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     final lifeEventLabel = context.l10n.bankTestLifeEvent;
     final result = ok
         ? 'نجح التحليل ✓\n'
-              'المبلغ: $amount ${verdict.currency ?? ''}\n'
+              'المبلغ: $amount ${context.currencyText(verdict.currency)}\n'
               'التاجر: —\n'
               'النوع: ${switch (verdict.classification) {
                 BankNotificationClass.completedTransaction => 'عملية مكتملة',

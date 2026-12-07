@@ -16,7 +16,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/budget/presentation/budget_available_card.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -66,9 +66,7 @@ class _SectionState extends ConsumerState<BudgetTransactionsSection> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
     final rows = ref.watch(transactionsControllerProvider).rows;
     final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
     final filtered = rows.where(_filter.keeps).toList()

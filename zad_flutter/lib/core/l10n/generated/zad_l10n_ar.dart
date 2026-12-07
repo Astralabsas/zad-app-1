@@ -656,9 +656,8 @@ class ZadL10nAr extends ZadL10n {
       locale: localeName,
       other: 'متبقي $days يوم',
       few: 'متبقي $days أيام',
-      two: 'متبقي $days أيام',
-      one: 'متبقي $days أيام',
-      zero: 'متبقي $days أيام',
+      two: 'متبقي يومين',
+      one: 'متبقي يوم',
     );
     return '$_temp0';
   }
@@ -834,7 +833,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String amazonPriceAge(int days) {
-    return 'سعر منذ $days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'سعر منذ $days يوم',
+      few: 'سعر منذ $days أيام',
+      two: 'سعر منذ يومين',
+      one: 'سعر منذ يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -924,7 +931,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String dayAgo(int days) {
-    return 'قبل $days أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'قبل $days يوم',
+      few: 'قبل $days أيام',
+      two: 'قبل يومين',
+      one: 'قبل يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1205,7 +1220,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String refillDays(int days) {
-    return 'رصيدك بيتجدد بعد $days أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'رصيدك بيتجدد بعد $days يوم',
+      few: 'رصيدك بيتجدد بعد $days أيام',
+      two: 'رصيدك بيتجدد بعد يومين',
+      one: 'رصيدك بيتجدد بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1913,7 +1936,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String subsWorldNext(String amount, String title, int days) {
-    return '$amount في الشهر · $title بعد $days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$amount في الشهر · $title بعد $days يوم',
+      few: '$amount في الشهر · $title بعد $days أيام',
+      two: '$amount في الشهر · $title بعد يومين',
+      one: '$amount في الشهر · $title بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1929,12 +1960,28 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String subsExpiredAgo(int days) {
-    return 'منتهي منذ $days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'منتهي منذ $days يوم',
+      few: 'منتهي منذ $days أيام',
+      two: 'منتهي منذ يومين',
+      one: 'منتهي منذ يوم',
+    );
+    return '$_temp0';
   }
 
   @override
   String subsRenewsIn(int days) {
-    return 'يُجدد بعد $days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يُجدد بعد $days يوم',
+      few: 'يُجدد بعد $days أيام',
+      two: 'يُجدد بعد يومين',
+      one: 'يُجدد بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2053,7 +2100,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String oblInDays(int days) {
-    return 'بعد $days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بعد $days يوم',
+      few: 'بعد $days أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3888,7 +3943,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String shopRunsOutIn(int days) {
-    return 'ينفد بعد $days أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'ينفد بعد $days يوم',
+      few: 'ينفد بعد $days أيام',
+      two: 'ينفد بعد يومين',
+      one: 'ينفد بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3980,8 +4043,16 @@ class ZadL10nAr extends ZadL10n {
   String get pantryExpired => 'منتهي الصلاحية';
 
   @override
-  String pantryDaysLeft(String days) {
-    return 'باقي $days يوم';
+  String pantryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'باقي $days يوم',
+      few: 'باقي $days أيام',
+      two: 'باقي يومين',
+      one: 'باقي يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3992,7 +4063,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String pantryDays(int days) {
-    return '$days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      few: '$days أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4514,8 +4593,16 @@ class ZadL10nAr extends ZadL10n {
   String get homeCareRenewsTomorrow => 'بيتجدد بكرة';
 
   @override
-  String homeCareRenewsInDays(Object days) {
-    return 'بيتجدد بعد $days يوم';
+  String homeCareRenewsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'بيتجدد بعد $days يوم',
+      few: 'بيتجدد بعد $days أيام',
+      two: 'بيتجدد بعد يومين',
+      one: 'بيتجدد بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7718,8 +7805,16 @@ class ZadL10nAr extends ZadL10n {
   String get pantryWhoseMe => 'أنا';
 
   @override
-  String pantryRateEstimate(String days) {
-    return 'تقديرنا إنه يكفي حوالي $days يوم';
+  String pantryRateEstimate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تقديرنا إنه يكفي حوالي $days يوم',
+      few: 'تقديرنا إنه يكفي حوالي $days أيام',
+      two: 'تقديرنا إنه يكفي حوالي يومين',
+      one: 'تقديرنا إنه يكفي حوالي يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -9858,7 +9953,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String medTaskDaysLeft(int count) {
-    return 'الباقي يكفي $count يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الباقي يكفي $count يوم',
+      few: 'الباقي يكفي $count أيام',
+      two: 'الباقي يكفي يومين',
+      one: 'الباقي يكفي يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13043,6 +13146,271 @@ class ZadL10nAr extends ZadL10n {
   String pantryUnitShown(String unit, String stored) {
     return '$stored';
   }
+
+  @override
+  String moneyOfLimit(String spent, String limit) {
+    return '$spent من $limit';
+  }
+
+  @override
+  String pantryWorldFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count حاجة خلصت ونزلت لقايمة المشتريات',
+      few: '$count حاجات خلصت ونزلت لقايمة المشتريات',
+      two: 'حاجتين خلصوا ونزلوا لقايمة المشتريات',
+      one: 'حاجة واحدة خلصت ونزلت لقايمة المشتريات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptOccurrenceDone => 'سجلت المرة دي، والميعاد لسه متكرر.';
+
+  @override
+  String apptForPerson(String name) {
+    return 'لـ$name';
+  }
+
+  @override
+  String get apptDelete => 'حذف';
+
+  @override
+  String get apptCancelIt => 'إلغاء الميعاد';
+
+  @override
+  String get apptNew => 'ميعاد جديد';
+
+  @override
+  String get apptLoadFailed => 'مقدرناش نجيب مواعيدك دلوقتي';
+
+  @override
+  String get apptCheckNet => 'اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get apptRetry => 'جرّب تاني';
+
+  @override
+  String get apptNoneUpcoming => 'مفيش مواعيد جاية';
+
+  @override
+  String get apptNoneUpcomingBody =>
+      'سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي هتفكّرك قبلها.';
+
+  @override
+  String get apptAgentReminders => 'تذكيرات زاد';
+
+  @override
+  String get apptVoiceTitle => 'قولها لزاد وهي تسجّل وتفكّرك';
+
+  @override
+  String get apptVoiceBody =>
+      '«فكّريني بكرة الساعة 5 أروح البنك» — وهتفكّرك بصوتها قبلها';
+
+  @override
+  String get apptPlacesLink => 'أماكني: تذكيرات لما توصل مكان، وخروجاتك';
+
+  @override
+  String get apptObligationsLink => 'التزاماتك المالية (إيجار، أقساط، فواتير)';
+
+  @override
+  String get apptDone => 'خلص';
+
+  @override
+  String apptPast(int count) {
+    return 'اللي فات ($count)';
+  }
+
+  @override
+  String get apptFieldTitle => 'الميعاد';
+
+  @override
+  String get apptFieldPlace => 'المكان (اختياري)';
+
+  @override
+  String get apptFieldWho => 'لمين؟ (سيبها فاضية لو ليك)';
+
+  @override
+  String get apptFieldWhoHint => 'ماما، بابا، يوسف…';
+
+  @override
+  String get apptRemindBefore => 'فكّرني قبلها بـ';
+
+  @override
+  String get apptRemindOnTime => 'في وقته';
+
+  @override
+  String apptRemindMinutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String get apptInPast => 'الوقت ده فات — اختار وقت جاي';
+
+  @override
+  String get apptDialogCancel => 'إلغاء';
+
+  @override
+  String get apptDialogSave => 'حفظ';
+
+  @override
+  String get apptSaveInvalid =>
+      'فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.';
+
+  @override
+  String get apptSaveSession =>
+      'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.';
+
+  @override
+  String get apptSaveFailed => 'ماتسجلش الميعاد، جرّب تاني.';
+
+  @override
+  String get apptSaveOffline =>
+      'مفيش نت دلوقتي — الميعاد ماتسجلش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get placesSaveSession =>
+      'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل التذكير.';
+
+  @override
+  String get placesSaveOffline =>
+      'مفيش نت دلوقتي — التذكير ماتسجلش. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get placesSaveFailed => 'ماتسجلش التذكير، جرّب تاني.';
+
+  @override
+  String get placesStillLearning =>
+      'لسه بتعلّم — بعد كام خروجة هعرف المحلات اللي بتروحها على طول وأفكّرك بالناقص قبلها.';
+
+  @override
+  String get placesReminderTooltip => 'تذكير بمكان';
+
+  @override
+  String get placesLearnedTitle => 'اتعلّمت من خروجاتك';
+
+  @override
+  String get placesLoadingOutings => 'بنشوف خروجاتك…';
+
+  @override
+  String get placesOutingsTitle => 'خروجاتك';
+
+  @override
+  String placesDurationHours(int hours, int minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String placesDurationMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String placesAway(String duration) {
+    return 'برّه $duration';
+  }
+
+  @override
+  String get placesNoSpend => 'من غير صرف';
+
+  @override
+  String get placesNoOutings => 'مفيش خروجات متسجّلة';
+
+  @override
+  String get placesDeleteOuting => 'امسح الخروجة دي';
+
+  @override
+  String get placesOnArrival => 'لما توصل مكان';
+
+  @override
+  String get placesReminderExample =>
+      'قول لزاد «فكّريني لما أروح الصيدلية أجيب بنادول» — هتقولهالك بصوتها أول ما توصل.';
+
+  @override
+  String get placesCancelReminder => 'إلغاء التذكير';
+
+  @override
+  String get placesNoteLabel => 'أفكّرك بإيه؟';
+
+  @override
+  String get apptGroupToday => 'النهارده';
+
+  @override
+  String get apptGroupTomorrow => 'بكرة';
+
+  @override
+  String get apptGroupWeek => 'الأسبوع ده';
+
+  @override
+  String get apptGroupLater => 'بعد كده';
+
+  @override
+  String get apptGroupPast => 'اللي فات';
+
+  @override
+  String get apptKindWork => 'شغل';
+
+  @override
+  String get apptKindErrand => 'مشوار';
+
+  @override
+  String get apptKindMedical => 'دكتور وصحة';
+
+  @override
+  String get apptKindFamily => 'عيلة';
+
+  @override
+  String get apptKindPersonal => 'شخصي';
+
+  @override
+  String get apptKindOther => 'تاني';
+
+  @override
+  String get apptRepeatHourly => 'كل ساعة';
+
+  @override
+  String get apptRepeatDaily => 'كل يوم';
+
+  @override
+  String get apptRepeatWeekly => 'كل أسبوع';
+
+  @override
+  String get apptRepeatMonthly => 'كل شهر';
+
+  @override
+  String get apptRepeatOnce => 'مرة واحدة';
+
+  @override
+  String get apptClashJoin => ' و';
+
+  @override
+  String apptClashWarning(String names) {
+    return 'في نفس الوقت تقريباً عندك $names — تقدر تحفظ عادي أو تغيّر الوقت.';
+  }
+
+  @override
+  String get keepAliveTitle => 'عشان زاد يفضل صاحي في الخلفية';
+
+  @override
+  String get keepAliveOkTitle => 'البطارية مش هتقفل زاد';
+
+  @override
+  String get keepAliveBody =>
+      'موبايلات كتير بتقفل التطبيقات لتوفير البطارية، فتنبيهات الشارع والتذكيرات وقراءة البنك تقف. خطوة واحدة من الإعدادات بتحل ده.';
+
+  @override
+  String get keepAliveOkBody =>
+      'لو موبايلك شاومي أو أوبو أو ريلمي أو فيفو، اتأكد كمان إن «التشغيل التلقائي» شغّال.';
+
+  @override
+  String get keepAliveShowSteps => 'الخطوات لموبايلي';
+
+  @override
+  String get keepAliveHideSteps => 'اخفي الخطوات';
+
+  @override
+  String get keepAliveOpenSettings => 'افتح إعدادات زاد';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -13205,6 +13573,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get drawerGroupMore => 'أكثر';
 
   @override
+  String homeFxExcluded(int count) {
+    return 'استُبعدت $count معاملة من الإجمالي — ما لعملتها سعر صرف';
+  }
+
+  @override
   String get homeBankListening => 'أتابع رسائل البنك وأحدّث رصيدك تلقائياً';
 
   @override
@@ -13312,6 +13685,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String amazonManyNeeds(int count) {
     return 'ناقصك $count أغراض — اطلب كل واحد بضغطة';
   }
+
+  @override
+  String get amazonChipsNote => 'روابط أمازون · زاد ممكن ياخذ عمولة';
 
   @override
   String get homeOffline => 'ما فيه اتصال بالإنترنت';
@@ -13468,7 +13844,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String refillDays(int days) {
-    return 'رصيدك يتجدد بعد $days أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'رصيدك يتجدد بعد $days يوم',
+      few: 'رصيدك يتجدد بعد $days أيام',
+      two: 'رصيدك يتجدد بعد يومين',
+      one: 'رصيدك يتجدد بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13507,6 +13891,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get subscribePulseTitle => 'اشترك وزاد يكون معك على طول';
+
+  @override
+  String get subscribePulseBody =>
+      'بدون إعلانات، ومحاولات أكثر، وصوت بلا حدود.';
 
   @override
   String get subscribePulseClose => 'سكّر';
@@ -13568,6 +13956,11 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String eventToday(String title) {
     return 'زوّدناه عشان «$title» اليوم';
+  }
+
+  @override
+  String eventAhead(String title, String when) {
+    return 'حاطّين مبلغ لـ«$title» $when';
   }
 
   @override
@@ -13658,7 +14051,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String subsWorldNext(String amount, String title, int days) {
-    return '$amount في الشهر · $title بعد $days يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$amount في الشهر · $title بعد $days يوم',
+      few: '$amount في الشهر · $title بعد $days أيام',
+      two: '$amount في الشهر · $title بعد يومين',
+      one: '$amount في الشهر · $title بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -13773,7 +14174,19 @@ class ZadL10nArSa extends ZadL10nAr {
   String get appointmentGuardAsk => 'تسجّله كذا ولا تغيّر الوقت؟';
 
   @override
+  String get appointmentGuardKeep => 'احفظه على أي حال';
+
+  @override
   String get appointmentMemberLabel => 'فرد من العائلة (اختياري)';
+
+  @override
+  String get qtyLeftLittle => 'باقي قليل';
+
+  @override
+  String get qtyLeftHalf => 'باقي نصه';
+
+  @override
+  String get qtyLeftMost => 'باقي كثير';
 
   @override
   String get scanPantryWithMedicines =>
@@ -13949,6 +14362,14 @@ class ZadL10nArSa extends ZadL10nAr {
       'الإشعارات مقفلة وتليجرام مو مربوط، فمواعيد الدوا والفواتير وتنبيه الميزانية ما بتوصلك. وحدة منهم تكفي.';
 
   @override
+  String get briefWhy => 'ليش؟';
+
+  @override
+  String briefWhyDose(String name, String time) {
+    return 'من جدول $name: جرعة الساعة $time، وما انسجّل إنها انأخذت.';
+  }
+
+  @override
   String briefWhyMissed(String count) {
     return 'جرعات اليوم اللي فات وقتها وما انسجلت: $count.';
   }
@@ -13958,9 +14379,28 @@ class ZadL10nArSa extends ZadL10nAr {
       'المتاح لهالدورة تحت الصفر: رصيد أول الدورة ناقص اللي انصرف والالتزامات الثابتة.';
 
   @override
+  String briefWhyRenewal(String name) {
+    return '«$name» مسجّل في اشتراكاتك، وهذا موعد تجديده القادم.';
+  }
+
+  @override
+  String briefWhyShortage(String name, String left, String threshold) {
+    return '$name: باقي $left، وهذا الحد اللي يصير عنده ناقص ($threshold).';
+  }
+
+  @override
+  String briefWhyRunningOut(String name, String left, String perDay) {
+    return '$name: باقي $left، وتستهلك قرابة $perDay في اليوم.';
+  }
+
+  @override
   String briefWhyRunningOutApprox(String name, String left, String perDay) {
     return '$name: باقي $left، واستهلاكك للحين ينقاس — تقريباً $perDay في اليوم، فهذا تقدير.';
   }
+
+  @override
+  String get briefWhyFamily =>
+      'أحد في شات العائلة قال إنها ناقصة، وزاد التقطها وهو يراجع الشات.';
 
   @override
   String briefMedicineLow(String name, String days) {
@@ -13976,6 +14416,10 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get briefWhySeason =>
+      'من تقويم أم القرى بتوقيت بلدك — والأسعار ترتفع قبل الموسم.';
+
+  @override
   String accountRestoreBody(int days) {
     return 'طلبت حذف حسابك، وبينحذف هو وكل بياناته نهائياً بعد $days يوم. تبغى ترجّعه؟';
   }
@@ -13987,6 +14431,9 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get settingsFoodPatternBody =>
       'مرة في الشهر بالكثير، زاد يوصف أكل البيت من المشتريات المسجلة ويقترح إضافات. وصف مشتريات مو نصيحة طبية.';
+
+  @override
+  String get commuteBody => 'اختياري. مواعيد فقط، بدون أماكن ولا مشاوير.';
 
   @override
   String get commuteConsentBody =>
@@ -14036,7 +14483,15 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get familyHeaderTitle => 'عائلتي';
+
+  @override
   String get chefAsk => 'اسأل الشيف عن هالوصفة';
+
+  @override
+  String familyTitleOf(Object name) {
+    return 'عائلة $name';
+  }
 
   @override
   String get tourDone => 'يلّا نبدأ';
@@ -14061,6 +14516,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get tourMoreBody => 'عقل زاد وحسابك وكل المزايا.';
+
+  @override
+  String get tourFamilyTitle => 'عائلتي';
+
+  @override
+  String get tourFamilyBody =>
+      'أفراد العائلة والمصروف المشترك والمهام في مكان واحد.';
+
+  @override
+  String get homeQuickRecipes => 'وش نطبخ؟';
 
   @override
   String get shoppingBasketEmpty => 'السلة فاضية — أضف اللي ناقصك';
@@ -14114,13 +14579,26 @@ class ZadL10nArSa extends ZadL10nAr {
   String get shopBought => 'تم الشراء';
 
   @override
+  String shopStockLow(String qty) {
+    return 'في البيت $qty فقط';
+  }
+
+  @override
   String shopStockEnough(String qty) {
     return 'في البيت $qty — مو ناقص';
   }
 
   @override
   String shopRunsOutIn(int days) {
-    return 'يخلص بعد $days أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يخلص بعد $days يوم',
+      few: 'يخلص بعد $days أيام',
+      two: 'يخلص بعد يومين',
+      one: 'يخلص بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -14389,8 +14867,16 @@ class ZadL10nArSa extends ZadL10nAr {
   String get homeCareRenewsTomorrow => 'يتجدد بكرة';
 
   @override
-  String homeCareRenewsInDays(Object days) {
-    return 'يتجدد بعد $days يوم';
+  String homeCareRenewsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'يتجدد بعد $days يوم',
+      few: 'يتجدد بعد $days أيام',
+      two: 'يتجدد بعد يومين',
+      one: 'يتجدد بعد يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -14454,6 +14940,16 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String pantryLegendLow(int count) {
+    return '$count على وشك تخلص';
+  }
+
+  @override
+  String pantryLegendExpiring(int count) {
+    return '$count بتخرب قريب';
+  }
+
+  @override
   String brainWorldEyebrow(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -14473,7 +14969,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get brainCardStaffBody =>
-      'اللي لاحظه الموظفين في جولة الصباح على بيتك وفلوسك وعيلتك';
+      'اللي لاحظه الموظفين في جولة الصباح على بيتك وفلوسك وعائلتك';
 
   @override
   String get brainCardMemoryTitle => 'وش يعرف زاد عني';
@@ -15094,7 +15590,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get phMemberEmptyGuide =>
-      'أدوية كل فرد تظهر هنا بعد ما يوافق — اطلب المتابعة من صفحته في «عيلتي»';
+      'أدوية كل فرد تظهر هنا بعد ما يوافق — اطلب المتابعة من صفحته في «عائلتي»';
 
   @override
   String phMemberDoses(String name) {
@@ -15797,6 +16293,9 @@ class ZadL10nArSa extends ZadL10nAr {
       'ما قدرنا نحفظ الاختيار هذا الحين. جرّب مرة ثانية لما يكون فيه نت.';
 
   @override
+  String get homeStateIdle => 'بيتك كله قدّامك';
+
+  @override
   String get homeTodayTitle => 'اليوم في بيتك';
 
   @override
@@ -15992,6 +16491,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get offersOpenFailed => 'ما قدرنا نفتح العرض';
 
   @override
+  String get worldLabelFamily => 'العائلة';
+
+  @override
   String get familyWorldNone => 'ما عندك عيلة للحين';
 
   @override
@@ -16021,11 +16523,23 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get familyLoadingTitle => 'نشوف عائلتك';
+
+  @override
   String get familyLoadingMessage =>
       'أول مرة تحتاج إنترنت. اسحب لتحت إذا تأخر.';
 
   @override
   String get familyRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get familyCreateButton => 'إنشاء عائلة جديدة';
+
+  @override
+  String get familyAliasCardTitle => 'اسمك في العائلة';
+
+  @override
+  String get familyAliasLabel => 'اسمك في العائلة (اختياري)';
 
   @override
   String get familyCodeHint => 'مثال: ZAD-1234';
@@ -16034,7 +16548,18 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyJoinPasteLink => 'عندك رابط دعوة؟ افتح نافذة الانضمام';
 
   @override
+  String get familyChatCardTitle => 'شات العائلة';
+
+  @override
+  String get familyChatCardEmpty => 'ابدأ أول رسالة لعائلتك';
+
+  @override
   String get familyChatCardYou => 'أنت';
+
+  @override
+  String familyChatCardTyping(String name) {
+    return '$name يكتب…';
+  }
 
   @override
   String familyChatOnlineCount(int count) {
@@ -16048,13 +16573,36 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String get familyAddTitle => 'أضف أحد للعائلة';
+
+  @override
+  String get familySectionsTitle => 'أقسام العائلة';
+
+  @override
   String get familyFollowStarted => 'بدأت المتابعة.';
 
   @override
   String get chorePlanFailed => 'ما قدرت أوزّع المهام الحين.';
 
   @override
+  String get chorePlanSubtitle => 'على مدة كل مهمة ووقت كل فرد واللي يحبه.';
+
+  @override
   String get chorePlanEmptyTitle => 'ما فيه مهام مفتوحة تتوزع';
+
+  @override
+  String get chorePlanEmptyMessage => 'أضف مهام أولاً، أو زِد وقت الأفراد.';
+
+  @override
+  String choreNoTimeFor(String titles) {
+    return 'ما فيه أحد عنده وقت لها: $titles';
+  }
+
+  @override
+  String get chorePrefsLikes => 'مهام يحبها (افصل بفاصلة)';
+
+  @override
+  String get chorePrefsDislikes => 'مهام ما يحبها (افصل بفاصلة)';
 
   @override
   String get guardEventsTitle => 'صحة العقل';
@@ -16411,8 +16959,16 @@ class ZadL10nArSa extends ZadL10nAr {
   String get pantryWhoseMe => 'أنا';
 
   @override
-  String pantryRateEstimate(String days) {
-    return 'تقديرنا إنه يكفي قرابة $days يوم';
+  String pantryRateEstimate(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تقديرنا إنه يكفي قرابة $days يوم',
+      few: 'تقديرنا إنه يكفي قرابة $days أيام',
+      two: 'تقديرنا إنه يكفي قرابة يومين',
+      one: 'تقديرنا إنه يكفي قرابة يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -16433,7 +16989,27 @@ class ZadL10nArSa extends ZadL10nAr {
       'زاد يقرأ إشعارات البنك والدفع عشان يسجّل المشتريات عنك. قبل ما تفعّله بتشوف بالضبط وش ينقرأ ومين يوصله.';
 
   @override
+  String get permBatteryWhy =>
+      'عشان قراءة الإشعارات والتذكيرات ما تتوقف لين يوفّر الجوال البطارية.';
+
+  @override
+  String get permLocationAlwaysWhy =>
+      'عشان تنبيهات الشارع ومناطق العيال تشتغل والتطبيق مقفّل.';
+
+  @override
   String get permLater => 'مو الحين';
+
+  @override
+  String get permPrivacy =>
+      'بياناتك عندنا تُعامل حسب سياسة الخصوصية المنشورة، وزاد ما يوعد بأكثر منها.';
+
+  @override
+  String get permCardBody => 'فعّلها بضغطة عشان توصلك تنبيهات زاد.';
+
+  @override
+  String tripLeft(String amount, String currency) {
+    return 'باقي $amount $currency من ميزانية الرحلة';
+  }
 
   @override
   String get notifReadsSwitchesTitle => 'قراءة الإشعارات';
@@ -16497,6 +17073,19 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String wsRunsOut48h(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرض بيخلص خلال ٤٨ ساعة',
+      few: '$count أغراض بتخلص خلال ٤٨ ساعة',
+      two: 'غرضين بيخلصون خلال ٤٨ ساعة',
+      one: 'غرض بيخلص خلال ٤٨ ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String wsMemberTasks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -16523,10 +17112,33 @@ class ZadL10nArSa extends ZadL10nAr {
   String get kidsSchoolToday => 'جدول المدرسة اليوم';
 
   @override
+  String get familyChatAttachFailed =>
+      'ما انرسل المرفق — تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String familyChatTypingOne(String name) {
+    return '$name يكتب…';
+  }
+
+  @override
+  String familyChatTypingMany(int count) {
+    return '$count يكتبون…';
+  }
+
+  @override
+  String get familyChatTickSent => 'انرسلت';
+
+  @override
+  String get familyChatTickRead => 'انقرأت';
+
+  @override
   String get familyChatReceiptNobody => 'للحين ما استلمها أحد';
 
   @override
   String get schoolTimetableEmpty => 'للحين ما فيه حصص';
+
+  @override
+  String get schoolSlotFailed => 'ما انحفظت الحصة، جرّب مرة ثانية';
 
   @override
   String get picksBarTitle => 'ترشيحات زاد';
@@ -16995,6 +17607,11 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String parentReportDeltaDown(String pct) {
+    return 'أقل بـ$pct٪ من الأسبوع الماضي';
+  }
+
+  @override
   String get parentReportDeltaFlat => 'مثل الأسبوع اللي فات';
 
   @override
@@ -17033,7 +17650,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get oblHeroLine => 'سجّله مرة وزاد يذكّرك بموعده';
 
   @override
-  String get familyLoading => 'نجيب بيانات العيلة…';
+  String get familyLoading => 'نجيب بيانات العائلة…';
 
   @override
   String get morningDigestTitle => 'موجز الصباح';
@@ -17066,6 +17683,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyLoungeBudget => 'إجمالي ميزانية العائلة';
 
   @override
+  String get familyAddWho => 'مين بتضيف؟';
+
+  @override
   String get choreAssignInvalidTitle => 'اكتب اسم المهمة (حتى ١٢٠ حرف).';
 
   @override
@@ -17079,6 +17699,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get memberTraitsNotAllowed => 'تعديل هذي البيانات للمسؤول فقط.';
+
+  @override
+  String get choreStatusAccepted => 'انقبلت';
+
+  @override
+  String get choreStatusRejected => 'انرفضت';
 
   @override
   String get choreCardGone => 'هذي المهمة انلغت.';
@@ -17113,8 +17739,23 @@ class ZadL10nArSa extends ZadL10nAr {
       'ما فيه شي يتحسب للحين. أول مهمة تبدأ الإنجاز.';
 
   @override
+  String get profileRoleTitle => 'الدور في العائلة';
+
+  @override
+  String get profileRemove => 'شيله من العائلة';
+
+  @override
+  String profileRemoveAsk(String name) {
+    return 'تشيل $name من العائلة؟';
+  }
+
+  @override
   String get familyAddResponsible =>
       'لما يدخل بالكود، بتتسجّل أنت اللي دعيته وتصير مسؤول عنه، ونوعه وعمره بينحفظون معاه تلقائي.';
+
+  @override
+  String get familyAddChildNote =>
+      'الأطفال يدخلون بدون أي بند مالي، وأنت اللي تتابع.';
 
   @override
   String get familyAddBirthYearBad =>
@@ -17489,7 +18130,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String medTaskDaysLeft(int count) {
-    return 'اللي باقي يكفي $count يوم';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اللي باقي يكفي $count يوم',
+      few: 'اللي باقي يكفي $count أيام',
+      two: 'اللي باقي يكفي يومين',
+      one: 'اللي باقي يكفي يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -17574,6 +18223,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get purchaseRatingDismiss => 'مو الحين';
 
   @override
+  String get purchaseRatingFailed => 'ما انسجّل — تأكد من النت.';
+
+  @override
+  String get purchaseRatingSaved => 'انسجّل، شكراً.';
+
+  @override
   String get rescuePlanTitle => 'خطة إنقاذ لين الراتب';
 
   @override
@@ -17631,6 +18286,9 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get familyLinksWaiting =>
       'بانتظار البيت الثاني — الكود صالح ٧ أيام ولمرة وحدة';
+
+  @override
+  String get familyLinksCopied => 'انتسخ الرمز';
 
   @override
   String get familyLinksDropCode => 'ألغِ الكود';
@@ -17733,6 +18391,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get staplesRestored => 'رجعتها';
+
+  @override
+  String get staplesNotSaved => 'ما انسجّلت. جرّب مرة ثانية.';
 
   @override
   String get twinTitle => 'أشياء ثانية لاحظها زاد';
@@ -18085,11 +18746,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String get loadFailedBody => 'تأكد من النت وجرّب مرة ثانية.';
 
   @override
-  String get traitPromptTitle => 'تبي مسؤول العيلة يشوف سماتك؟';
+  String get traitPromptTitle => 'تبي مسؤول العائلة يشوف سماتك؟';
 
   @override
   String get traitPromptBody =>
-      'زاد يستنتج أشياء من بياناتك أنت، وما أحد غيرك يشوفها. تقدر توافق إن مسؤول العيلة يشوفها، أو تخليها خاصة. وتغيّر رأيك من صفحتك في العيلة.';
+      'زاد يستنتج أشياء من بياناتك أنت، وما أحد غيرك يشوفها. تقدر توافق إن مسؤول العائلة يشوفها، أو تخليها خاصة. وتغيّر رأيك من صفحتك في العائلة.';
 
   @override
   String get traitPromptKeep => 'خلها خاصة';
@@ -18099,11 +18760,19 @@ class ZadL10nArSa extends ZadL10nAr {
       'محسوبة من بياناتك أنت، وما أحد غيرك يشوف المستنتج منها إلا إذا وافقت.';
 
   @override
-  String get traitCardShared => 'أنت وافقت إن مسؤول العيلة يشوف اللي تحت.';
+  String get traitCardShared => 'أنت وافقت إن مسؤول العائلة يشوف اللي تحت.';
+
+  @override
+  String get traitCardSharedWithYou =>
+      'اللي تحت وافقوا إنك تشوف المستنتج من بياناتهم.';
 
   @override
   String get traitCardMinor =>
       'ما فيه أي استنتاج للأطفال. اللي هنا هو اللي انكتب باليد بس.';
+
+  @override
+  String get traitCardNoAccount =>
+      'ما له حساب، فما فيه استنتاج. اللي هنا هو اللي انكتب فقط.';
 
   @override
   String get traitCardStopped => 'وقفت الاستنتاج عنك.';
@@ -18116,11 +18785,20 @@ class ZadL10nArSa extends ZadL10nAr {
   String get traitCardEmpty => 'للحين ما فيه شي.';
 
   @override
+  String get traitCardAdd => 'أضف معلومة';
+
+  @override
+  String get traitCardApprove => 'خلّ مسؤول العائلة يشوفها';
+
+  @override
+  String get traitCardResume => 'شغّل الاستنتاج مرة ثانية';
+
+  @override
   String traitCardSource(String source) {
     String _temp0 = intl.Intl.selectLogic(source, {
       'you': 'أنت كتبتها',
       'member': 'كتبها بنفسه',
-      'holder': 'من مسؤول العيلة',
+      'holder': 'من مسؤول العائلة',
       'said': 'قلتها لزاد في الشات',
       'transactions': 'من المصاريف',
       'obligations': 'من الالتزامات',
@@ -18810,7 +19488,20 @@ class ZadL10nArSa extends ZadL10nAr {
       'النوم من ٨ الليل إلى ٣ الفجر، والصحيان من ٤ إلى ١٢ الظهر';
 
   @override
+  String get rxIntro => 'أقرب الصيدليات المفتوحة حولك، حتى وأنت مسافر.';
+
+  @override
+  String get rxTravel =>
+      'مسافر؟ خذ معك دواء يكفي السفرة وزيادة، ومعك الوصفة. إذا تاخذ إنسولين وفيه فرق توقيت، اسأل دكتورك عن المواعيد.';
+
+  @override
+  String get rxNoLocation => 'أحتاج موقعك عشان أعرف أقرب صيدلية.';
+
+  @override
   String get rxFailed => 'ما قدرت أبحث الحين. جرّب مرة ثانية.';
+
+  @override
+  String get rxNone => 'ما لقيت صيدليات حولك.';
 
   @override
   String get rxOpenNow => 'فاتحة الحين';
@@ -18824,14 +19515,29 @@ class ZadL10nArSa extends ZadL10nAr {
   }
 
   @override
+  String rxSold(String week) {
+    return 'إشارة: انباع هنا، أسبوع $week (من فاتورة عميل)';
+  }
+
+  @override
   String get rxSightings => 'هذا الدوا انشاف في مدينتك';
 
   @override
   String get rxWeb => 'من البحث، موب تأكيد';
 
   @override
+  String get rxNeverAvailable =>
+      'زاد ما يقدر يضمن إن الدواء موجود، وما يقترح دواء غيره. المادة الفعالة تنسأل للصيدلي فقط.';
+
+  @override
   String get rxShareBody =>
       'مقفلة لين تفتحها. اللي ينشارك: اسم الدوا من فاتورة الصيدلية، واسم الصيدلية، والمدينة، والأسبوع. ولما تقرب من صيدلية وتنبيهات الشارع شغالة: إن أحد كان عندها. بدون اسمك ولا سعر ولا صورة ولا ساعة، وتظهر بعد كم يوم. الأدوية النفسية وأدوية الإدمان والأمراض المنقولة والخصوبة والإجهاض ما تنشارك. تقدر تقفلها أي وقت، واللي انشارك قبلها مجهول وما يرجع لك.';
+
+  @override
+  String get rxShareFailed => 'ما انحفظ. تحتاج نت.';
+
+  @override
+  String get rxThanks => 'شكراً. بتظهر لغيرك بعد كم يوم.';
 
   @override
   String get rxSensitive => 'هذا الدوا من الأدوية اللي ما تنشارك.';
@@ -19292,6 +19998,15 @@ class ZadL10nArSa extends ZadL10nAr {
       'إذا فعّلت تنبيهات الشارع، زاد يعرف متى طلعت ورجعت وكم صرفت، من غير ما يطلع مكان بيتك من جوالك.';
 
   @override
+  String get placesOutingsFailed => 'ما قدرت أقرأ طلعاتك';
+
+  @override
+  String get placesRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get placesOutingsFailedBody => 'طلعاتك موجودة، لكن الاتصال ما جابها.';
+
+  @override
   String homeDealsPaidHome(String price, String name) {
     return 'البيت دفع $price في $name';
   }
@@ -19487,11 +20202,20 @@ class ZadL10nArSa extends ZadL10nAr {
       'صوّر علبة دواء أو وصفة وشف المكتوب عليها وأسعارها وأقرب صيدلية. تعريف فقط، بدون أي توصية.';
 
   @override
+  String get msConsentTitle => 'موافقتك على قراءة صور الدواء';
+
+  @override
   String get msConsentBody =>
       'الصورة ترسل لخدمة ذكاء اصطناعي تقرأ المكتوب عليها فقط، ولا تُحفظ عندنا. النص المقروء لا يُحفظ إلا إذا ضغطت «احفظ» على وصفة. الأسعار تُبحث باسم الدواء فقط، بدون اسمك أو اسم المريض. تقدر تسحب موافقتك في أي وقت.';
 
   @override
   String get msChildBlocked => 'مسح الدواء غير متاح لحساب الطفل.';
+
+  @override
+  String get msUnclear => 'ما قدرت أقرأ الصورة. قرّب الكاميرا وحسّن الإضاءة.';
+
+  @override
+  String get msFailed => 'صارت مشكلة. جرّب مرة ثانية.';
 
   @override
   String get msNoPrice => 'لا يوجد سعر متاح';
@@ -19521,8 +20245,14 @@ class ZadL10nArSa extends ZadL10nAr {
       'لا يوجد مجموع لأن هناك سطراً بدون سعر أو غير واضح.';
 
   @override
+  String get msRxSaved => 'انحفظ النص المقروء، بدون صورة.';
+
+  @override
   String get msShareBody =>
       'إذا سجّلت شراء من صيدلية، نشارك اسم الدواء والسعر والمدينة واليوم فقط، بدون اسمك أو عنوانك. مغلقة إلى أن تفتحها.';
+
+  @override
+  String get msSaveFailed => 'ما انحفظ. تحتاج نت.';
 
   @override
   String get glSceneZadoLabel => 'زادو ماسك جهاز السكر';
@@ -19590,4 +20320,170 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
+  String pantryWorldFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غرض خلص ونزل في قائمة المشتريات',
+      few: '$count أغراض خلصت ونزلت في قائمة المشتريات',
+      two: 'غرضين خلصوا ونزلوا في قائمة المشتريات',
+      one: 'غرض واحد خلص ونزل في قائمة المشتريات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptOccurrenceDone => 'سجّلت هذي المرة، والموعد باقي يتكرر.';
+
+  @override
+  String get apptCancelIt => 'إلغاء الموعد';
+
+  @override
+  String get apptNew => 'موعد جديد';
+
+  @override
+  String get apptLoadFailed => 'ما قدرنا نجيب مواعيدك الحين';
+
+  @override
+  String get apptCheckNet => 'تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get apptRetry => 'جرّب مرة ثانية';
+
+  @override
+  String get apptNoneUpcoming => 'ما فيه مواعيد قادمة';
+
+  @override
+  String get apptNoneUpcomingBody =>
+      'سجّل موعد أو مشوار، أو قلها لزاد بصوتك — وبتذكّرك قبلها.';
+
+  @override
+  String get apptVoiceTitle => 'قلها لزاد وهي تسجّل وتذكّرك';
+
+  @override
+  String get apptVoiceBody =>
+      '«ذكّريني بكرة الساعة 5 أروح البنك» — وبتذكّرك بصوتها قبلها';
+
+  @override
+  String get apptPlacesLink => 'أماكني: تذكيرات لين توصل مكان، وطلعاتك';
+
+  @override
+  String apptPast(int count) {
+    return 'السابقة ($count)';
+  }
+
+  @override
+  String get apptFieldTitle => 'الموعد';
+
+  @override
+  String get apptFieldWho => 'لمين؟ (خلّها فاضية إذا لك)';
+
+  @override
+  String get apptRemindBefore => 'ذكّرني قبلها بـ';
+
+  @override
+  String get apptInPast => 'هذا الوقت فات — اختر وقت قادم';
+
+  @override
+  String get apptSaveInvalid =>
+      'فيه قيمة غير مقبولة (العنوان من ٢ إلى ١٦٠ حرف). راجعها وجرّب مرة ثانية.';
+
+  @override
+  String get apptSaveSession =>
+      'انتهت الجلسة — اطلع وادخل مرة ثانية ثم سجّل الموعد.';
+
+  @override
+  String get apptSaveFailed => 'ما تسجّل الموعد، جرّب مرة ثانية.';
+
+  @override
+  String get apptSaveOffline =>
+      'ما فيه نت الحين — الموعد ما تسجّل. تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get placesSaveSession =>
+      'انتهت الجلسة — اطلع وادخل مرة ثانية ثم سجّل التذكير.';
+
+  @override
+  String get placesSaveOffline =>
+      'ما فيه نت الحين — التذكير ما تسجّل. تأكد من النت وجرّب مرة ثانية.';
+
+  @override
+  String get placesSaveFailed => 'ما تسجّل التذكير، جرّب مرة ثانية.';
+
+  @override
+  String get placesStillLearning =>
+      'لسا أتعلّم — بعد كم طلعة بعرف المحلات اللي تروحها دايم وأذكّرك بالناقص قبلها.';
+
+  @override
+  String get placesLearnedTitle => 'تعلّمت من طلعاتك';
+
+  @override
+  String get placesLoadingOutings => 'نشوف طلعاتك…';
+
+  @override
+  String get placesOutingsTitle => 'طلعاتك';
+
+  @override
+  String placesAway(String duration) {
+    return 'برا البيت $duration';
+  }
+
+  @override
+  String get placesNoSpend => 'بدون صرف';
+
+  @override
+  String get placesNoOutings => 'ما فيه طلعات مسجّلة';
+
+  @override
+  String get placesDeleteOuting => 'امسح هذي الطلعة';
+
+  @override
+  String get placesOnArrival => 'لين توصل مكان';
+
+  @override
+  String get placesReminderExample =>
+      'قل لزاد «ذكّريني لين أروح الصيدلية أجيب بنادول» — وبتقولها لك بصوتها أول ما توصل.';
+
+  @override
+  String get placesNoteLabel => 'وش أذكّرك فيه؟';
+
+  @override
+  String get apptGroupToday => 'اليوم';
+
+  @override
+  String get apptGroupWeek => 'هالأسبوع';
+
+  @override
+  String get apptGroupLater => 'بعدين';
+
+  @override
+  String get apptKindWork => 'دوام';
+
+  @override
+  String get apptKindFamily => 'عائلة';
+
+  @override
+  String get apptKindOther => 'أخرى';
+
+  @override
+  String get keepAliveTitle => 'عشان يظل زاد شغال في الخلفية';
+
+  @override
+  String get keepAliveOkTitle => 'البطارية ما راح تقفل زاد';
+
+  @override
+  String get keepAliveBody =>
+      'جوالات كثيرة تقفل التطبيقات عشان توفر البطارية، فتوقف تنبيهات الشارع والتذكيرات وقراءة رسائل البنك. خطوة وحدة من الإعدادات تحلها.';
+
+  @override
+  String get keepAliveOkBody =>
+      'إذا جوالك شاومي أو أوبو أو ريلمي أو فيفو، تأكد بعد إن «التشغيل التلقائي» شغّال.';
+
+  @override
+  String get keepAliveShowSteps => 'الخطوات لجوالي';
+
+  @override
+  String get keepAliveHideSteps => 'إخفاء الخطوات';
 }

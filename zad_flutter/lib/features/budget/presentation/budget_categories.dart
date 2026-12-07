@@ -187,8 +187,10 @@ class _Row extends StatelessWidget {
                       ),
                       Text(
                         budget > 0
-                            ? '${budgetMoney(spent)} / '
-                                  '${budgetMoney(budget)} $currency'
+                            ? l.moneyOfLimit(
+                                budgetMoney(spent),
+                                '${budgetMoney(budget)} $currency'.trim(),
+                              )
                             : l.financesNoLimit(
                                 '${budgetMoney(spent)} $currency',
                               ),

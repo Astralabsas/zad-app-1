@@ -22,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -58,6 +59,9 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
   Widget build(BuildContext context) {
     final view = ref.watch(settingsControllerProvider);
     final market = marketFor(view.settings?.country);
+    final symbol = context.currencyText(
+      market?.currency ?? view.settings?.currency,
+    );
     final amount = parseMoneyInput(_amount.text);
     final canContinue = amount != null && amount > 0 && !view.isSaving;
     return DecoratedBox(
@@ -124,9 +128,9 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                                   ),
                                 ),
                                 Text(
-                                  market == null
-                                      ? (view.settings?.currency ?? '—')
-                                      : '${market.nameAr} — ${market.currency}',
+                                  market != null
+                                      ? '${market.nameAr} — $symbol'
+                                      : (symbol.isEmpty ? '—' : symbol),
                                   style: ZadType.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -165,8 +169,7 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                     ),
                     decoration: InputDecoration(
                       labelText: context.l10n.gateCeiling,
-                      suffixText:
-                          market?.currencySymbol ?? view.settings?.currency,
+                      suffixText: symbol,
                       filled: true,
                       fillColor: ZadColors.surface,
                       border: OutlineInputBorder(

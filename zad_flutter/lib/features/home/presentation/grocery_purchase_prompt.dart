@@ -21,7 +21,7 @@ import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/purchase_rating_row.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/inventory/data/consumption_observations.dart';
@@ -168,9 +168,7 @@ class _DialogState extends ConsumerState<_GroceryPurchaseDialog> {
     final inventory = ref.watch(
       pantryControllerProvider.select((v) => v.items),
     );
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
     final amount =
         '${NumberFormat('#,##0.##', 'en').format(tx.amount)}'
         '${currency.isEmpty ? '' : ' $currency'}';

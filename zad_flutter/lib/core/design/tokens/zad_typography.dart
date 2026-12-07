@@ -173,6 +173,9 @@ abstract final class ZadType {
   /// figures set at default spacing look loose.
   static TextStyle figure(double size) => TextStyle(
     fontFamily: kZadFigureFont,
+    // A figure is sometimes written with an Arabic currency label, and Inter
+    // has no Arabic.
+    fontFamilyFallback: const <String>[kZadArabicFont],
     fontSize: size,
     height: 1.05,
     letterSpacing: -size * 0.03,

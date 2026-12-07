@@ -4065,8 +4065,14 @@ class ZadL10nEn extends ZadL10n {
   String get pantryExpired => 'Expired';
 
   @override
-  String pantryDaysLeft(String days) {
-    return '$days days left';
+  String pantryDaysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -4617,7 +4623,7 @@ class ZadL10nEn extends ZadL10n {
   String get homeCareRenewsTomorrow => 'Renews tomorrow';
 
   @override
-  String homeCareRenewsInDays(Object days) {
+  String homeCareRenewsInDays(int days) {
     return 'Renews in $days days';
   }
 
@@ -7836,7 +7842,7 @@ class ZadL10nEn extends ZadL10n {
   String get pantryWhoseMe => 'Me';
 
   @override
-  String pantryRateEstimate(String days) {
+  String pantryRateEstimate(int days) {
     return 'We estimate it lasts about $days days';
   }
 
@@ -13259,4 +13265,271 @@ class ZadL10nEn extends ZadL10n {
     });
     return '$_temp0';
   }
+
+  @override
+  String moneyOfLimit(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String pantryWorldFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things ran out and are on the shopping list',
+      one: '1 thing ran out and is on the shopping list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get apptOccurrenceDone =>
+      'Logged this time. The appointment still repeats.';
+
+  @override
+  String apptForPerson(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get apptDelete => 'Delete';
+
+  @override
+  String get apptCancelIt => 'Cancel appointment';
+
+  @override
+  String get apptNew => 'New appointment';
+
+  @override
+  String get apptLoadFailed => 'We could not load your appointments';
+
+  @override
+  String get apptCheckNet => 'Check your connection and try again.';
+
+  @override
+  String get apptRetry => 'Try again';
+
+  @override
+  String get apptNoneUpcoming => 'No upcoming appointments';
+
+  @override
+  String get apptNoneUpcomingBody =>
+      'Add an appointment or errand, or say it to Zad out loud and it will remind you first.';
+
+  @override
+  String get apptAgentReminders => 'Zad reminders';
+
+  @override
+  String get apptVoiceTitle =>
+      'Say it to Zad: it writes it down and reminds you';
+
+  @override
+  String get apptVoiceBody =>
+      '\"Remind me to go to the bank tomorrow at 5\" and it reminds you out loud first';
+
+  @override
+  String get apptPlacesLink =>
+      'My places: reminders when you arrive, and your outings';
+
+  @override
+  String get apptObligationsLink =>
+      'Your obligations (rent, instalments, bills)';
+
+  @override
+  String get apptDone => 'Done';
+
+  @override
+  String apptPast(int count) {
+    return 'Past ($count)';
+  }
+
+  @override
+  String get apptFieldTitle => 'Appointment';
+
+  @override
+  String get apptFieldPlace => 'Place (optional)';
+
+  @override
+  String get apptFieldWho => 'Who is it for? (leave empty for you)';
+
+  @override
+  String get apptFieldWhoHint => 'Mum, Dad, Yusuf…';
+
+  @override
+  String get apptRemindBefore => 'Remind me before by';
+
+  @override
+  String get apptRemindOnTime => 'On time';
+
+  @override
+  String apptRemindMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get apptInPast => 'That time has passed. Pick a later one.';
+
+  @override
+  String get apptDialogCancel => 'Cancel';
+
+  @override
+  String get apptDialogSave => 'Save';
+
+  @override
+  String get apptSaveInvalid =>
+      'A value was refused (the title is 2 to 160 characters). Check it and try again.';
+
+  @override
+  String get apptSaveSession =>
+      'Your session ended. Sign in again, then add it.';
+
+  @override
+  String get apptSaveFailed => 'The appointment was not saved. Try again.';
+
+  @override
+  String get apptSaveOffline =>
+      'You are offline: the appointment was not saved.';
+
+  @override
+  String get placesSaveSession =>
+      'Your session ended. Sign in again, then add the reminder.';
+
+  @override
+  String get placesSaveOffline =>
+      'You are offline: the reminder was not saved.';
+
+  @override
+  String get placesSaveFailed => 'The reminder was not saved. Try again.';
+
+  @override
+  String get placesStillLearning =>
+      'Still learning: after a few outings I will know your usual shops and remind you what is missing.';
+
+  @override
+  String get placesReminderTooltip => 'Place reminder';
+
+  @override
+  String get placesLearnedTitle => 'Learned from your outings';
+
+  @override
+  String get placesLoadingOutings => 'Looking at your outings…';
+
+  @override
+  String get placesOutingsTitle => 'Your outings';
+
+  @override
+  String placesDurationHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String placesDurationMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String placesAway(String duration) {
+    return 'Out for $duration';
+  }
+
+  @override
+  String get placesNoSpend => 'No spending';
+
+  @override
+  String get placesNoOutings => 'No outings recorded';
+
+  @override
+  String get placesDeleteOuting => 'Delete this outing';
+
+  @override
+  String get placesOnArrival => 'When you arrive somewhere';
+
+  @override
+  String get placesReminderExample =>
+      'Tell Zad \"remind me to buy paracetamol when I reach the pharmacy\" and it says it when you arrive.';
+
+  @override
+  String get placesCancelReminder => 'Cancel reminder';
+
+  @override
+  String get placesNoteLabel => 'What should I remind you of?';
+
+  @override
+  String get apptGroupToday => 'Today';
+
+  @override
+  String get apptGroupTomorrow => 'Tomorrow';
+
+  @override
+  String get apptGroupWeek => 'This week';
+
+  @override
+  String get apptGroupLater => 'Later';
+
+  @override
+  String get apptGroupPast => 'Past';
+
+  @override
+  String get apptKindWork => 'Work';
+
+  @override
+  String get apptKindErrand => 'Errand';
+
+  @override
+  String get apptKindMedical => 'Doctor & health';
+
+  @override
+  String get apptKindFamily => 'Family';
+
+  @override
+  String get apptKindPersonal => 'Personal';
+
+  @override
+  String get apptKindOther => 'Other';
+
+  @override
+  String get apptRepeatHourly => 'Every hour';
+
+  @override
+  String get apptRepeatDaily => 'Every day';
+
+  @override
+  String get apptRepeatWeekly => 'Every week';
+
+  @override
+  String get apptRepeatMonthly => 'Every month';
+
+  @override
+  String get apptRepeatOnce => 'Once';
+
+  @override
+  String get apptClashJoin => ' and ';
+
+  @override
+  String apptClashWarning(String names) {
+    return 'Around the same time you have $names — you can save anyway or change the time.';
+  }
+
+  @override
+  String get keepAliveTitle => 'Keep Zad awake in the background';
+
+  @override
+  String get keepAliveOkTitle => 'Battery saving will not close Zad';
+
+  @override
+  String get keepAliveBody =>
+      'Many phones close apps to save battery, which stops street alerts, reminders and bank reading. One step in the settings fixes it.';
+
+  @override
+  String get keepAliveOkBody =>
+      'On Xiaomi, Oppo, Realme or Vivo, also make sure “Auto-start” is on.';
+
+  @override
+  String get keepAliveShowSteps => 'Steps for my phone';
+
+  @override
+  String get keepAliveHideSteps => 'Hide the steps';
+
+  @override
+  String get keepAliveOpenSettings => 'Open Zad’s settings';
 }

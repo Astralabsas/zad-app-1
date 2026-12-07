@@ -22,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/proposals/application/proposal_snooze.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
@@ -405,9 +406,11 @@ class ProposalCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final country = ref.watch(settingsRepositoryProvider).cached()?.country;
-    final currency = (proposal.currency?.trim().isNotEmpty ?? false)
-        ? proposal.currency!
-        : marketFor(country)?.currencySymbol ?? '';
+    final currency = context.currencyText(
+      (proposal.currency?.trim().isNotEmpty ?? false)
+          ? proposal.currency
+          : marketFor(country)?.currency,
+    );
     final source = proposal.merchantName ?? proposal.bankName;
     final needsKind = proposal.status == ProposalStatus.needsClassification;
     final direction = needsKind
