@@ -4,11 +4,11 @@ import {clamp, pop} from './math';
 import type {Dialect} from './script';
 
 /** اللوجو والطلب في آخر الحلقة */
-export const EndCard = ({t, dialect, visible}: {t: number; dialect: Dialect; visible: number}) => {
+export const EndCard = ({t, dialect, visible, at = 40.4, bottom = 470}: {t: number; dialect: Dialect; visible: number; at?: number; bottom?: number}) => {
   if (visible <= 0) return null;
-  const s = pop(t, 40.4);
+  const s = pop(t, at);
   return (
-    <AbsoluteFill dir="rtl" style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 470, fontFamily: 'Cairo', opacity: visible}}>
+    <AbsoluteFill dir="rtl" style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: bottom, fontFamily: 'Cairo', opacity: visible}}>
       <div style={{transform: `scale(${s})`, opacity: clamp(s * 3), background: '#fdfaf3', borderRadius: 52, padding: '30px 60px', display: 'flex', flexDirection: 'column', alignItems: 'center', boxShadow: '0 30px 60px #0008'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 22}}>
           <Img src={staticFile('logo.svg')} style={{width: 120, height: 120}} />

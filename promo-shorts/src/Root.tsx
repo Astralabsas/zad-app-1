@@ -4,9 +4,23 @@ import {HookScene} from './3d/HookScene';
 import {HOOK_FPS, HOOK_FRAMES} from './3d/script';
 import {Episode} from './3d/Episode';
 import {EP_FPS, EP_SECONDS} from './3d/ep01';
+import {Short} from './3d/Short';
+import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
 
 export const Root = () => (
   <>
+    {(Object.keys(SHORTS) as ShortId[]).map((id) => (
+      <Composition
+        key={id}
+        id={`short-${id}`}
+        component={Short}
+        defaultProps={{id}}
+        durationInFrames={Math.round(SHORTS[id].seconds * SHORT_FPS)}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+    ))}
     {(['eg', 'sa'] as const).map((dialect) => (
       <Composition
         key={dialect}

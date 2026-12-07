@@ -25,9 +25,8 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
-        dialect: [sa]
+        short: [s1, s2, s3]
     defaults:
       run:
         working-directory: promo-shorts
@@ -57,25 +56,18 @@ jobs:
           GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
           GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
           GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
-        run: python3 scripts/voices3d.py ep01 ${{ matrix.dialect }}
-      - name: Upload voice early (listen before the render finishes)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: zad-ep01-3d-voice-${{ matrix.dialect }}
-          path: promo-shorts/public/voice/${{ matrix.dialect }}/ep01-3d/
-          if-no-files-found: warn
-      - name: Render video (1080x1920, 30fps, 45s)
-        run: npx remotion render src/index.ts ep01-3d-${{ matrix.dialect }} out/ep01-3d-${{ matrix.dialect }}.mp4 --gl=swangle
+        run: python3 scripts/voices3d.py ${{ matrix.short }} sa
+      - name: Render video (1080x1920, 30fps)
+        run: npx remotion render src/index.ts short-${{ matrix.short }} out/zad-${{ matrix.short }}.mp4 --gl=swangle
       - name: Contact sheet
         run: |
-          ffmpeg -v error -i out/ep01-3d-${{ matrix.dialect }}.mp4 -vf "fps=1/2,scale=270:-1,tile=6x4" -frames:v 1 out/ep01-3d-${{ matrix.dialect }}-sheet.jpg
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact out/ep01-3d-${{ matrix.dialect }}.mp4
+          ffmpeg -v error -i out/zad-${{ matrix.short }}.mp4 -vf "fps=1,scale=270:-1,tile=6x4" -frames:v 1 out/zad-${{ matrix.short }}-sheet.jpg
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of compact out/zad-${{ matrix.short }}.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: zad-ep01-3d-${{ matrix.dialect }}
+          name: zad-short-${{ matrix.short }}
           path: |
-            promo-shorts/out/ep01-3d-${{ matrix.dialect }}.mp4
-            promo-shorts/out/ep01-3d-${{ matrix.dialect }}-sheet.jpg
-            promo-shorts/public/voice/${{ matrix.dialect }}/ep01-3d/
+            promo-shorts/out/zad-${{ matrix.short }}.mp4
+            promo-shorts/out/zad-${{ matrix.short }}-sheet.jpg
+            promo-shorts/public/voice/sa/${{ matrix.short }}-3d/
           if-no-files-found: error
