@@ -385,6 +385,12 @@ async function runPantry(h: Household, id: Ids, truth: Truth, medListAddedOn: Ma
 
     const sbTables = () => ({
       family_members: familyRows,
+      // رصيد الدوا زي ما التطبيق شايفه: اللي على الرف ناقص الجرعات اللي اتسجلت لحد النهارده (نفس شرط runMoments).
+      zad_pharmacy_items: h.medicines.map((m) => ({
+        user_id: id.u(m.owner), name: m.name, daily_dose_count: m.perDay, units_per_dose: 1,
+        remaining_quantity: Math.max(0, m.onHand - Array.from({ length: d + 1 }, (_, k) => k)
+          .filter((k) => !m.missed.includes(k) && !m.takenNotLogged.includes(k) && pillsLeft(m, k - 1) > 0).length),
+      })),
       zad_inventory: app.inventory,
       zad_shopping_list: app.list,
       price_index: app.prices,
