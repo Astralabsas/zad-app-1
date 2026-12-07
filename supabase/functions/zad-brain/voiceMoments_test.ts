@@ -937,3 +937,34 @@ Deno.test("glucose caregiver alert (E50): fixed text with no health value, its o
     assert(!calls.includes("zad_urgent_relay"), calls.join(","));
   }
 });
+
+Deno.test("linked home: phone and Telegram get the generic line, the app keeps the detail", async () => {
+  for (const [moment, facts, hidden] of [
+    ["urgent_child_appointment_unconfirmed", { child_name: "يوسف", starts_at: "2026-12-07T10:00:00Z", relayed_from: "p", linked: "l" }, /ميعاد/],
+    ["urgent_sos_unacked", { sender_name: "يوسف", relayed_from: "p", linked: "l" }, /طوارئ/],
+    ["urgent_dose_unconfirmed", { subject_name: "يوسف", medicine_name: "Concor", relayed_from: "p", linked: "l" }, /Concor|جرعة/],
+  ] as const) {
+    const { sb } = fakeSb({
+      zad_voice_moments: [{ id: "r1", user_id: "u", moment, status: "pending", attempts: 0, created_at: new Date().toISOString(), facts }],
+      zad_users: [{ id: "u", country: "EG" }],
+    });
+    // deno-lint-ignore no-explicit-any
+    (sb as any).rpc = () => Promise.resolve({ data: true, error: null });
+    const outside: string[] = [];
+    const inside: string[] = [];
+    await processVoiceMoments(sb, {
+      compose: () => Promise.resolve("x"),
+      pushDevice: (_u, title, body, data) => { outside.push(title, body, data.speech ?? ""); return Promise.resolve("sent"); },
+      pushTelegram: (_u, title, text) => { outside.push(title, text); return Promise.resolve("delivered"); },
+      notifyInApp: (_u, title, text) => { inside.push(`${title} ${text}`); return Promise.resolve(); },
+      timeZoneOf: () => Promise.resolve("Africa/Cairo"),
+      now: () => Date.now(),
+    });
+    assert(outside.join(" ").includes("في حاجة عاجلة تخص يوسف — افتح التطبيق للتفاصيل"), `${moment}: ${outside.join("|")}`);
+    assert(!hidden.test(outside.join(" ")), `${moment}: ${outside.join("|")}`);
+    assertEquals(inside.length, 1, moment);
+    // اسم الدوا مايتكتبش في صف الجدول.
+    assert(!inside[0].includes("Concor"), inside[0]);
+    if (moment !== "urgent_dose_unconfirmed") assert(hidden.test(inside[0]), inside[0]);
+  }
+});
