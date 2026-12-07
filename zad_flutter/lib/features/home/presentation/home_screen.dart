@@ -72,6 +72,7 @@ import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
 import 'package:zad/shared/family/domain/home_style.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/call_name.dart';
@@ -286,7 +287,10 @@ class HomeScreen extends ConsumerWidget {
     );
     return l10n.homeStateMoney(
       NumberFormat('#,##0.##', 'en').format(spendable < 0 ? 0 : spendable),
-      snapshot.currency,
+      currencyLabel(
+        snapshot.currency,
+        arabic: Localizations.localeOf(context).languageCode == 'ar',
+      ),
       l10n.metricsDays(days),
     );
   }
@@ -329,6 +333,12 @@ class _WorldsCard extends StatelessWidget {
     ),
   );
 }
+
+/// The account's currency as the screen's language writes it.
+String _currencyIn(BuildContext context, String currency) => currencyLabel(
+  currency,
+  arabic: Localizations.localeOf(context).languageCode == 'ar',
+);
 
 /// The card's period, taken from the snapshot the money came from.
 ///
@@ -389,10 +399,10 @@ class _Budget extends ConsumerWidget {
             child: ZadBalanceCard(
               spendable: spendable,
               balance: view.balance,
-              spent: snapshot.spent,
+              spent: view.spent,
               openingBalance: snapshot.openingBalance,
               committed: snapshot.committed,
-              currency: snapshot.currency,
+              currency: _currencyIn(context, snapshot.currency),
               period: period,
               now: now,
               // Either the server has not confirmed this session's figures, or
@@ -418,7 +428,7 @@ class _Budget extends ConsumerWidget {
               spendable: spendable,
               daysLeft: math.max(1, period.daysToLiveOn(now)),
               event: _eventDay(ref, spendable, period.daysToLiveOn(now), now),
-              currency: snapshot.currency,
+              currency: _currencyIn(context, snapshot.currency),
               payday: period.isCalendarMonth ? null : period.periodEnd,
             ),
           ),

@@ -141,87 +141,116 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
   @override
   Widget build(BuildContext context) {
     final inset = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.only(bottom: inset),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          ZadSpacing.lg + 4,
-          0,
-          ZadSpacing.lg + 4,
-          ZadSpacing.xxl,
-        ),
+    // Back with the keyboard up closes the keyboard only; a second Back
+    // closes the sheet. Without this the input was lost with the sheet
+    // (QA 2026-12-07).
+    return PopScope(
+      canPop: inset == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) FocusManager.instance.primaryFocus?.unfocus();
+      },
+      child: Padding(
+        padding: EdgeInsets.only(bottom: inset),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            ZadSheetHero(
-              art: ZadArt.icon(
-                widget.wallet == Wallet.cash
-                    ? ZadIconArt.coin
-                    : ZadIconArt.receipt,
-                size: 64,
-              ),
-              tint: widget.wallet == Wallet.cash
-                  ? ZadColors.mustardOchre
-                  : ZadColors.green600,
-              title: widget.wallet == Wallet.cash
-                  ? context.l10n.quickCash
-                  : context.l10n.quickExpense,
-              line: context.l10n.quickSubtitle,
-            ),
-            const SizedBox(height: ZadSpacing.md),
-            const Divider(height: 1, color: Color(0xFFF3F4F6)),
-            const SizedBox(height: ZadSpacing.md),
-            _Field(
-              label: context.l10n.quickName,
-              hint: context.l10n.quickNameHint,
-              controller: _name,
-              autofocus: true,
-              onChanged: () => setState(() {
-                if (!_picked) _category = suggestExpenseCategory(_name.text);
-              }),
-            ),
-            const SizedBox(height: ZadSpacing.md),
-            Text(
-              context.l10n.quickCategory,
-              style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
-            ),
-            const SizedBox(height: ZadSpacing.xs),
-            ExpenseCategoryPicker(
-              value: _category,
-              onChanged: (c) => setState(() {
-                _category = c;
-                _picked = true;
-              }),
-            ),
-            const SizedBox(height: ZadSpacing.md),
-            _Field(
-              label: context.l10n.txAmount,
-              hint: '0.00',
-              controller: _amount,
-              number: true,
-              action: TextInputAction.send,
-              onSubmitted: _send,
-              onChanged: () => setState(() {}),
-            ),
-            const SizedBox(height: ZadSpacing.lg),
-            SizedBox(
-              height: 52,
-              child: FilledButton.icon(
-                onPressed: _isValid ? _send : null,
-                style: FilledButton.styleFrom(
-                  backgroundColor: ZadColors.green600,
-                  disabledBackgroundColor: ZadColors.green600.withValues(
-                    alpha: 0.3,
-                  ),
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(ZadRadii.card),
-                  ),
+            // The fields scroll; the send button below stays on screen above
+            // the keyboard however short the phone is.
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  ZadSpacing.lg + 4,
+                  0,
+                  ZadSpacing.lg + 4,
+                  ZadSpacing.md,
                 ),
-                icon: const Icon(ZadIcons.send, size: 18),
-                label: Text(context.l10n.commonSend),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    ZadSheetHero(
+                      art: ZadArt.icon(
+                        widget.wallet == Wallet.cash
+                            ? ZadIconArt.coin
+                            : ZadIconArt.receipt,
+                        size: 64,
+                      ),
+                      tint: widget.wallet == Wallet.cash
+                          ? ZadColors.mustardOchre
+                          : ZadColors.green600,
+                      title: widget.wallet == Wallet.cash
+                          ? context.l10n.quickCash
+                          : context.l10n.quickExpense,
+                      line: context.l10n.quickSubtitle,
+                    ),
+                    const SizedBox(height: ZadSpacing.md),
+                    const Divider(height: 1, color: Color(0xFFF3F4F6)),
+                    const SizedBox(height: ZadSpacing.md),
+                    _Field(
+                      label: context.l10n.quickName,
+                      hint: context.l10n.quickNameHint,
+                      controller: _name,
+                      onChanged: () => setState(() {
+                        if (!_picked) {
+                          _category = suggestExpenseCategory(_name.text);
+                        }
+                      }),
+                    ),
+                    const SizedBox(height: ZadSpacing.md),
+                    Text(
+                      context.l10n.quickCategory,
+                      style: ZadType.labelMedium.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: ZadSpacing.xs),
+                    ExpenseCategoryPicker(
+                      value: _category,
+                      onChanged: (c) => setState(() {
+                        _category = c;
+                        _picked = true;
+                      }),
+                    ),
+                    const SizedBox(height: ZadSpacing.md),
+                    _Field(
+                      label: context.l10n.txAmount,
+                      hint: '0.00',
+                      controller: _amount,
+                      number: true,
+                      action: TextInputAction.send,
+                      onSubmitted: _send,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ZadSpacing.lg + 4,
+                ZadSpacing.xs,
+                ZadSpacing.lg + 4,
+                ZadSpacing.lg,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: _isValid ? _send : null,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: ZadColors.green600,
+                    disabledBackgroundColor: ZadColors.green600.withValues(
+                      alpha: 0.3,
+                    ),
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(ZadRadii.card),
+                    ),
+                  ),
+                  icon: const Icon(ZadIcons.send, size: 18),
+                  label: Text(context.l10n.commonSend),
+                ),
               ),
             ),
           ],
@@ -237,7 +266,6 @@ class _Field extends StatelessWidget {
     required this.hint,
     required this.controller,
     required this.onChanged,
-    this.autofocus = false,
     this.number = false,
     this.action = TextInputAction.next,
     this.onSubmitted,
@@ -247,7 +275,6 @@ class _Field extends StatelessWidget {
   final String hint;
   final TextEditingController controller;
   final VoidCallback onChanged;
-  final bool autofocus;
   final bool number;
   final TextInputAction action;
   final VoidCallback? onSubmitted;
@@ -268,12 +295,15 @@ class _Field extends StatelessWidget {
         const SizedBox(height: ZadSpacing.xs),
         TextField(
           controller: controller,
-          autofocus: autofocus,
           textInputAction: action,
           keyboardType: number
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
           textDirection: number ? TextDirection.ltr : null,
+          // Digits stay left-to-right but sit on the form's reading edge.
+          textAlign: number && Directionality.of(context) == TextDirection.rtl
+              ? TextAlign.right
+              : TextAlign.start,
           onChanged: (_) => onChanged(),
           onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
           decoration: InputDecoration(
