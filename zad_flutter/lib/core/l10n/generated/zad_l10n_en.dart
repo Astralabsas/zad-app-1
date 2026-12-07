@@ -13243,4 +13243,20 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get placesAllowNotifications => 'Turn on notifications';
+
+  @override
+  String pantryUnitShown(String unit, String stored) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'piece': 'pcs',
+      'kilo': 'kg',
+      'gram': 'g',
+      'litre': 'L',
+      'box': 'box',
+      'bag': 'bag',
+      'bottle': 'bottle',
+      'crate': 'crate',
+      'other': '$stored',
+    });
+    return '$_temp0';
+  }
 }

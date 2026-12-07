@@ -35,7 +35,9 @@ int? guessShelfLifeDays({required String itemName, String? category}) {
   bool hits(String text, List<String> words) =>
       text.isNotEmpty &&
       words.any(
-        (w) => w.startsWith('=')
+        (w) => w == _greens
+            ? kGreensWord.hasMatch(text)
+            : w.startsWith('=')
             ? text.split(_notLetter).contains(w.substring(1))
             : text.contains(w),
       );
@@ -64,6 +66,12 @@ DateTime? guessExpiryDate({
 final RegExp _notLetter = RegExp(r'[^\p{L}]+', unicode: true);
 
 // l10n: data-begin
+const String _greens = 'خضر';
+
+/// «خضر» as vegetables («خضروات», «فاصوليا خضراء»), not inside the colour
+/// «أخضر» («شاي أخضر»).
+final RegExp kGreensWord = RegExp('(?<![أاإ])$_greens');
+
 const List<String> _frozen = <String>['مجمد', 'مجمّد', 'فريزر', 'frozen'];
 
 const List<String> _nonFood = <String>[
@@ -155,13 +163,15 @@ const List<(List<String>, int)> _rules = <(List<String>, int)>[
       'butter',
       '=süt',
       '=peynir',
+      '=yoğurt',
+      '=tereyağı',
     ],
     7,
   ),
   // Vegetables.
   (
     <String>[
-      'خضر',
+      _greens,
       'خضار',
       'طماطم',
       'بندورة',
@@ -231,6 +241,10 @@ const List<(List<String>, int)> _rules = <(List<String>, int)>[
       '=yağ',
       '=yağı',
       '=makarna',
+      '=un',
+      '=tuz',
+      '=salça',
+      '=zeytin',
     ],
     180,
   ),

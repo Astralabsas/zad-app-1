@@ -21739,6 +21739,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'فعّل الإشعارات'**
   String get placesAllowNotifications;
+
+  /// A stored pantry unit as read. Arabic shows the stored word.
+  ///
+  /// In ar, this message translates to:
+  /// **'{stored}'**
+  String pantryUnitShown(String unit, String stored);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -3672,5 +3672,6 @@
   "learnedUnnamed": "Öğrendiği bir şey",
   "learnedSettingsBody": "Zad'in senin hakkında öğrendikleri ve kaydı",
   "placesNeedNotifications": "Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.",
-  "placesAllowNotifications": "Bildirimleri aç"
+  "placesAllowNotifications": "Bildirimleri aç",
+  "pantryUnitShown": "{unit, select, piece{adet} kilo{kg} gram{g} litre{litre} box{kutu} bag{poşet} bottle{şişe} crate{kasa} other{{stored}}}"
 }

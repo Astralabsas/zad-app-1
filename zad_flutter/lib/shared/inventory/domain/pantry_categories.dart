@@ -7,6 +7,8 @@
 /// against what the customer or the scanner typed.
 library;
 
+import 'package:zad/shared/inventory/domain/shelf_life.dart' show kGreensWord;
+
 /// The tabs, in Kotlin's order. The first is "everything".
 const List<({String key, String emoji})> kPantryCategories =
     <({String key, String emoji})>[
@@ -40,8 +42,8 @@ String _categoryFromText(String? raw) {
   // Turkish words match whole: «süt» is not «sütlaç».
   final tokens = lower.split(_notLetter).toSet();
   bool anyTr(List<String> words) => words.any(tokens.contains);
-  if (any(<String>[
-        'خضر',
+  if (kGreensWord.hasMatch(v) ||
+      any(<String>[
         'خضار',
         'طماطم',
         'بطاطس',
@@ -79,7 +81,7 @@ String _categoryFromText(String? raw) {
         'بيض', //
       ]) ||
       anyEn(<String>['dairy', 'milk', 'cheese', 'yogurt']) ||
-      anyTr(<String>['süt', 'peynir', 'yumurta'])) {
+      anyTr(<String>['süt', 'peynir', 'yumurta', 'yoğurt', 'tereyağı'])) {
     return 'الألبان';
   }
   if (any(<String>[
@@ -104,8 +106,11 @@ String _categoryFromText(String? raw) {
       anyEn(<String>[
         'grocery', 'groceries', 'rice', 'pasta', 'oil', 'sugar', 'bread', //
       ]) ||
+      // «رز» whole: «كرز» is not rice.
       anyTr(<String>[
+        'رز', 'الرز', //
         'pirinç', 'bulgur', 'şeker', 'yağ', 'yağı', 'makarna', 'ekmek', //
+        'un', 'tuz', 'salça', 'zeytin',
       ])) {
     return 'البقالة';
   }

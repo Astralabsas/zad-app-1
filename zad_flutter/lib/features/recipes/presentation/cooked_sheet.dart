@@ -17,6 +17,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/recipes/domain/cooking_plan.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
+import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 
@@ -232,7 +233,7 @@ class _Row extends StatelessWidget {
       SizedBox(
         width: 64,
         child: Text(
-          '${formatQuantity(amount)} ${unit ?? ''}'.trim(),
+          '${formatQuantity(amount)} ${unitText(context.l10n, unit)}'.trim(),
           textAlign: TextAlign.center,
           style: ZadType.labelLarge,
         ),

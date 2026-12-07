@@ -13038,6 +13038,11 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
+  String pantryUnitShown(String unit, String stored) {
+    return '$stored';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

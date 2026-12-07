@@ -10463,5 +10463,7 @@
   "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
   "@placesNeedNotifications": {"description": "Street alerts on, notification permission off"},
   "placesAllowNotifications": "فعّل الإشعارات",
-  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"}
+  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"},
+  "pantryUnitShown": "{stored}",
+  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
 }

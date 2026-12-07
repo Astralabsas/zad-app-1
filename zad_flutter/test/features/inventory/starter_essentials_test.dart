@@ -57,8 +57,6 @@ void main() {
   test('new names file under their own category with no category stored', () {
     for (final c in <String>['TR', 'JO', 'MA']) {
       for (final i in starterEssentials(c)) {
-        // «رز» alone was never in the grocery words; it is not a new name.
-        if (i.name == 'رز') continue;
         expect(pantryCategoryOf(null, i.name), i.category, reason: i.name);
       }
     }
