@@ -88,9 +88,9 @@ import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Home, as a world: a sky that follows the account's hour with the
 /// companion in it, a greeting by name with one line of the money, then white
-/// cards — the live prices, the money, «عوالمك», «النهارده في بيتك», the
-/// tasbih and the offers — and under them everything else Home has always
-/// carried. Each block enters the way Kotlin's `AppearOnEntry` does, with
+/// cards — the money, what is urgent, «عوالمك», the day, what to switch on,
+/// then prices and offers. Each block enters the way Kotlin's
+/// `AppearOnEntry` does, with
 /// Kotlin's per-block delays.
 class HomeScreen extends ConsumerWidget {
   /// Creates the screen.
@@ -150,10 +150,11 @@ class HomeScreen extends ConsumerWidget {
       onZadoTap: () => onOpenVoice?.call(),
       zadoLine: () => _zadoLine(context, ref),
       momentLine: () => _momentLine(context, ref),
-      // One ordered column, nothing folded (owner, 2026-12-06): the money
-      // first, then what needs the customer or happens today, then «عوالمك»,
-      // then the extras. Every block shows real content or takes no room, and
-      // each is followed by the same gap.
+      // One ordered column, nothing folded (owner, 2026-12-06): the money, then
+      // only what is urgent, then «عوالمك» (owner, 2026-12-07: they were buried
+      // under everything), then today, then what Zad asks to be switched on,
+      // then offers and ads. Every block shows real content or takes no room,
+      // and each is followed by the same gap.
       slivers: <Widget>[
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(
@@ -166,30 +167,19 @@ class HomeScreen extends ConsumerWidget {
             delegate: SliverChildListDelegate(<Widget>[
               // 1. The money.
               _Budget(view: view),
-              // The voluntary rewarded ad (owner, 3/12): under the money,
-              // nothing for a child, a subscriber or where ads are off, and
-              // none while the rescue plan shows (owner: no ad on the plan).
-              _block(
-                ref.watch(rescuePlanProvider).value == null
-                    ? const WatchAdButton(kind: AdKind.chat)
-                    : const SizedBox.shrink(),
-              ),
-              // 2. What waits on the customer.
+              // 2. Urgent only.
               _block(const AiAlertBannerSlot()),
               _block(ZadSlots.homeProposalsSection()),
               _block(const HomeCriticalCard()),
               _block(const RescueCard()),
               _block(const QuietModeBanner()),
               _block(const HomeOfflineBanner()),
-              _block(const ZadStatusCard()),
-              _block(const HomeActivationSlot()),
               _block(RescuePlanCard(currency: view.snapshot?.currency)),
-              _block(ZadSlots.stuckNotificationsSlot()),
-              _block(const OutOfAttemptsCard()),
+              // 3. «عوالمك»: every section, none folded.
+              _block(const ZadAppearOnEntry(child: _WorldsCard())),
+              // 4. Today.
               _block(const GroceryPurchasePromptHost()),
               _block(const InventoryCheckInSlot()),
-              _block(const WhoAreYouCard()),
-              // 3. Today.
               _block(const OccasionCardSlot()),
               _block(const BirthdayCelebration()),
               _block(const TravelBannerSlot()),
@@ -204,9 +194,23 @@ class HomeScreen extends ConsumerWidget {
               _block(ZadSlots.brokeModeSlot()),
               _block(ZadSlots.savingsChallengeSlot()),
               _block(const UrgentRecipeSlot()),
-              // 4. «عوالمك»: every section, none folded.
-              _block(const ZadAppearOnEntry(child: _WorldsCard())),
-              // 5. The rest.
+              // 5. What Zad asks to be switched on or filled in. Below today's
+              // blocks: a list of things that are off must not be the first
+              // thing a customer meets.
+              _block(const ZadStatusCard()),
+              _block(const HomeActivationSlot()),
+              _block(ZadSlots.stuckNotificationsSlot()),
+              _block(const OutOfAttemptsCard()),
+              _block(const WhoAreYouCard()),
+              // 6. The rest: prices, offers, ads.
+              // The voluntary rewarded ad (owner, 3/12): nothing for a child, a
+              // subscriber or where ads are off, and none while the rescue plan
+              // shows (owner: no ad on the plan).
+              _block(
+                ref.watch(rescuePlanProvider).value == null
+                    ? const WatchAdButton(kind: AdKind.chat)
+                    : const SizedBox.shrink(),
+              ),
               _block(ZadAppearOnEntry(child: ZadSlots.liveMarketTickerSlot())),
               _block(const ZadAppearOnEntry(child: CampaignBannerSlot())),
               _block(const ZadAppearOnEntry(child: CampaignStoriesStrip())),

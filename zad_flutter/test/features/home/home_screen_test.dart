@@ -374,9 +374,10 @@ void main() {
   // row, the modes and the market ticker — below an 800×600 test window.
   Future<void> pumpHome(
     WidgetTester tester,
-    ProviderContainer container,
-  ) async {
-    await tester.binding.setSurfaceSize(const Size(412, 2400));
+    ProviderContainer container, {
+    double height = 2400,
+  }) async {
+    await tester.binding.setSurfaceSize(Size(412, height));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -402,7 +403,7 @@ void main() {
     final container = containerWith();
     addTearDown(container.dispose);
     var voice = 0;
-    await tester.binding.setSurfaceSize(const Size(412, 2400));
+    await tester.binding.setSurfaceSize(const Size(412, 6000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       UncontrolledProviderScope(
@@ -431,10 +432,10 @@ void main() {
     final balance = tester.getTopLeft(find.byType(ZadBalanceCard));
     expect(title.dy, lessThan(scene.dy));
     expect(scene.dy, lessThan(balance.dy));
-    // The rewarded-ad card is on the page, under the money.
+    // The rewarded-ad card is on the page, below «عوالمك».
     expect(
-      tester.getTopLeft(find.byType(WatchAdButton)).dy,
-      greaterThan(balance.dy),
+      tester.getTopLeft(find.byType(WatchAdButton).first).dy,
+      greaterThan(tester.getTopLeft(find.byType(SectionsGrid)).dy),
     );
     expect(
       find.byType(DailyBriefCard).evaluate().isEmpty ||
@@ -586,7 +587,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    await pumpHome(tester, container);
+    await pumpHome(tester, container, height: 6000);
     await tester.pump(const Duration(milliseconds: 50));
 
     // The blocks, in this order from the top.
@@ -594,10 +595,10 @@ void main() {
       find.byType(CompanionOrb).first,
       find.byType(ZadBalanceCard),
       find.byType(HomeCriticalCard),
+      find.byType(SectionsGrid),
       find.byType(HomeTodayCard),
       find.byKey(const ValueKey<String>('home-family-strip')),
       find.byType(DailyBriefCard),
-      find.byType(SectionsGrid),
     ];
     for (final f in order) {
       expect(f, findsOneWidget);
@@ -620,7 +621,6 @@ void main() {
     }
     // The permissions block is on the page, and nothing is folded.
     expect(find.byType(ZadStatusCard), findsOneWidget);
-
   });
 
   testWidgets('no family: the strip draws nothing', (tester) async {
