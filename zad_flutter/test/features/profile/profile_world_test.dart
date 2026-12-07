@@ -157,7 +157,7 @@ void main() {
     tester,
   ) async {
     await _open(tester, _app(view: const ProfileView()));
-    expect(find.text('مستخدم جديد'), findsWidgets);
+    expect(find.text('مستخدم زاد'), findsWidgets);
     expect(find.textContaining('·'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
