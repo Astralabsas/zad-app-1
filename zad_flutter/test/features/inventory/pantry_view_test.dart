@@ -336,8 +336,13 @@ void main() {
   });
 
   group('an occasional item (ZAD_PLAN ٣.١٠)', () {
-    Future<_EditingPantry> pump(WidgetTester tester, {double qty = 1}) async {
+    Future<_EditingPantry> pump(
+      WidgetTester tester, {
+      double qty = 1,
+      String? milkMode,
+    }) async {
       final milk = InventoryItem(
+        restockMode: milkMode,
         id: '1',
         userId: 'u',
         itemName: 'لبن',
@@ -404,40 +409,99 @@ void main() {
       );
     });
 
+    Set<String> selected(WidgetTester tester) => tester
+        .widget<SegmentedButton<String>>(find.byType(SegmentedButton<String>))
+        .selected;
+
+    Future<void> open(WidgetTester tester, Finder card) async {
+      await tester.tap(card);
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    Future<void> choose(WidgetTester tester, String word) async {
+      final segment = find.descendant(
+        of: find.byType(SegmentedButton<String>),
+        matching: find.text(word),
+      );
+      await tester.ensureVisible(segment);
+      await tester.pump();
+      await tester.tap(segment);
+      await tester.pump();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('a row says its necessity level', (tester) async {
+      await pump(tester);
+      expect(
+        find.textContaining('مهم · ', findRichText: true),
+        findsOneWidget,
+        reason: 'the milk',
+      );
+      expect(
+        find.textContaining('كمالي · ', findRichText: true),
+        findsOneWidget,
+        reason: 'the herring',
+      );
+    });
+
     testWidgets('the edit dialog says so, and only a change is written', (
       tester,
     ) async {
       final pantryCtl = await pump(tester);
 
-      // The milk: a staple until the customer flips it.
-      await tester.tap(_cards.first);
-      await tester.pump(const Duration(milliseconds: 500));
-      final toggle = find.widgetWithText(SwitchListTile, 'بشتريها على فترات');
-      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
-      // The dialog grew a delete button; the switch may need a scroll.
-      await tester.ensureVisible(toggle);
-      await tester.pump();
-      await tester.tap(toggle);
-      await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
-      await tester.pump(const Duration(milliseconds: 500));
+      // The milk: nobody said, so Zad decides; the customer says luxury.
+      await open(tester, _cards.first);
+      expect(selected(tester), <String>{''});
+      await choose(tester, 'كمالي');
+      await save(tester);
       expect(pantryCtl.modes, <String?>[restockOccasional]);
 
-      // The herring: already occasional by its history; saving untouched
-      // writes no word, so the history keeps deciding.
-      await tester.tap(_cards.last);
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(
-        tester
-            .widget<SwitchListTile>(
-              find.widgetWithText(SwitchListTile, 'بشتريها على فترات'),
-            )
-            .value,
-        isTrue,
-      );
-      await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(pantryCtl.modes, <String?>[restockOccasional, null]);
+      // The herring: occasional by its history only, which is not the
+      // customer's word. Saving untouched writes nothing.
+      await open(tester, _cards.last);
+      expect(selected(tester), <String>{''});
+      await save(tester);
+      await open(tester, _cards.last);
+      await choose(tester, 'ضروري');
+      await save(tester);
+      expect(pantryCtl.modes, <String?>[
+        restockOccasional,
+        null,
+        restockStaple,
+      ]);
+      expect(pantryCtl.clears, <bool>[false, false, false]);
+    });
+
+    testWidgets('«تلقائي» clears the word a row had; untouched keeps it', (
+      tester,
+    ) async {
+      final pantryCtl = await pump(tester, milkMode: restockStaple);
+
+      await open(tester, _cards.first);
+      expect(selected(tester), <String>{restockStaple});
+      await save(tester);
+      await open(tester, _cards.first);
+      await choose(tester, 'تلقائي');
+      await save(tester);
+      expect(pantryCtl.modes, <String?>[null, null]);
+      expect(pantryCtl.clears, <bool>[false, true]);
+    });
+
+    testWidgets('the dialog fits a narrow phone', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 700)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pump(tester);
+      await tester.ensureVisible(_cards.first);
+      await tester.pump();
+      await open(tester, _cards.first);
+      expect(find.byType(SegmentedButton<String>), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
@@ -703,6 +767,7 @@ class _EditingPantry extends QuietPantry {
     : expiries = expiries ?? <Object?>[];
 
   final List<String?> modes = <String?>[];
+  final List<bool> clears = <bool>[];
   final List<double> quantities = <double>[];
 
   /// The expiry each edit wrote: a date, null (untouched) or 'cleared'.
@@ -715,10 +780,12 @@ class _EditingPantry extends QuietPantry {
     required double quantity,
     String? unit,
     String? restockMode,
+    bool clearRestockMode = false,
     DateTime? expiryDate,
     bool clearExpiry = false,
   }) async {
     modes.add(restockMode);
+    clears.add(clearRestockMode);
     quantities.add(quantity);
     expiries.add(clearExpiry ? 'cleared' : expiryDate);
   }

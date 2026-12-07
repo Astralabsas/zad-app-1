@@ -273,9 +273,9 @@ export function itemCycles(
       essential: v.essential,
     });
   }
-  return out
-    .sort((a, b) => (a.due_in_days ?? 9_999) - (b.due_in_days ?? 9_999))
-    .slice(0, limit);
+  out.sort((a, b) => (a.due_in_days ?? 9_999) - (b.due_in_days ?? 9_999));
+  // الأساسي اللي بعد السقف بيفضل: التطبيق بيعرف منه مستوى «ضروري».
+  return [...out.slice(0, limit), ...out.slice(limit).filter((c) => c.essential)];
 }
 
 /** YYYY-MM-DD بتوقيت [tz]. */

@@ -4133,11 +4133,20 @@ class ZadL10nTr extends ZadL10n {
   String get pantryExpiryField => 'Son kullanma tarihi (isteğe bağlı)';
 
   @override
-  String get pantryOccasional => 'Ara sıra alıyorum';
+  String get necessityEssential => 'Zorunlu';
 
   @override
-  String get pantryOccasionalBody =>
-      'Bittiğinde eksik sayılmaz ve sana hatırlatmam';
+  String get necessityImportant => 'Önemli';
+
+  @override
+  String get necessityLuxury => 'Keyfi';
+
+  @override
+  String get necessityAuto => 'Otomatik';
+
+  @override
+  String get pantryNecessityHelp =>
+      'Otomatikte Zad karar verir. Keyfi ürün eksik sayılmaz.';
 
   @override
   String get pantryExpiryPick => 'Tarih seç';

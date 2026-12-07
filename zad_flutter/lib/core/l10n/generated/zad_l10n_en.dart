@@ -4141,11 +4141,20 @@ class ZadL10nEn extends ZadL10n {
   String get pantryExpiryField => 'Expiry date (optional)';
 
   @override
-  String get pantryOccasional => 'I buy it now and then';
+  String get necessityEssential => 'Essential';
 
   @override
-  String get pantryOccasionalBody =>
-      'It won\'t count as short when it runs out, and I won\'t remind you';
+  String get necessityImportant => 'Important';
+
+  @override
+  String get necessityLuxury => 'Luxury';
+
+  @override
+  String get necessityAuto => 'Auto';
+
+  @override
+  String get pantryNecessityHelp =>
+      'Auto lets Zad decide. A luxury never counts as short.';
 
   @override
   String get pantryExpiryPick => 'Pick a date';
