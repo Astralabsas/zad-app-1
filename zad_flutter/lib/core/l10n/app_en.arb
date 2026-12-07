@@ -2275,6 +2275,8 @@
   "settingsGroupSounds": "Sounds and language",
   "settingsGroupPrivacy": "Ads and privacy",
   "settingsGroupAccount": "Account",
+  "settingsVersion": "Version {version}",
+  "settingsSupportOpen": "Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading",
   "settingsAdsTitle": "Ads",
   "settingsAdsBody": "Personalised for you? Change your choice any time",
   "settingsAdsUnavailable": "No privacy choices are available right now",

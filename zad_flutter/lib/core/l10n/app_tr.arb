@@ -1845,6 +1845,8 @@
   "settingsGroupSounds": "Sesler ve dil",
   "settingsGroupPrivacy": "Reklamlar ve gizlilik",
   "settingsGroupAccount": "Hesap",
+  "settingsVersion": "Sürüm {version}",
+  "settingsSupportOpen": "Tanılama açıldı: otomasyon tanılaması hesabında, banka testi banka okumanın yanında",
   "settingsAdsTitle": "Reklamlar",
   "settingsAdsBody": "Sana göre kişiselleştirilsin mi? Seçimini istediğin zaman değiştir",
   "settingsAdsUnavailable": "Şu anda gizlilik seçeneği yok",

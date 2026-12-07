@@ -6668,6 +6668,15 @@ class ZadL10nTr extends ZadL10n {
   String get settingsGroupAccount => 'Hesap';
 
   @override
+  String settingsVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Tanılama açıldı: otomasyon tanılaması hesabında, banka testi banka okumanın yanında';
+
+  @override
   String get settingsAdsTitle => 'Reklamlar';
 
   @override
