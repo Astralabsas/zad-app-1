@@ -10238,6 +10238,16 @@
   "@periodFamilyNote": {"description": "Period report topic."},
   "periodFamilyTotal": "المجموع: {amount}",
   "@periodFamilyTotal": {"description": "Period report topic.", "placeholders": {"amount": {"type": "String"}}},
+  "periodTopicTasks": "المهام",
+  "@periodTopicTasks": {"description": "Period report topic."},
+  "periodTasksEmpty": "مفيش مهام في المدة دي.",
+  "@periodTasksEmpty": {"description": "Period report topic."},
+  "periodTasksNote": "المهام اللي اتحطت في المدة، خلص منها كام.",
+  "@periodTasksNote": {"description": "Period report topic."},
+  "periodTasksLine": "{name}: خلص {done} من {total}",
+  "@periodTasksLine": {"description": "Period report topic.", "placeholders": {"name": {"type": "String"}, "done": {"type": "int"}, "total": {"type": "int"}}},
+  "periodFamilyCategories": "أكتر بنود صرف العيلة",
+  "@periodFamilyCategories": {"description": "Period report topic."},
   "scanQrFound": "الفاتورة فيها QR: {seller}، الإجمالي {total}.",
   "@scanQrFound": {
     "placeholders": {

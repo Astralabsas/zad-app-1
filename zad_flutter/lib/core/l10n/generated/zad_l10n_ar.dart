@@ -12701,6 +12701,23 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get periodTopicTasks => 'المهام';
+
+  @override
+  String get periodTasksEmpty => 'مفيش مهام في المدة دي.';
+
+  @override
+  String get periodTasksNote => 'المهام اللي اتحطت في المدة، خلص منها كام.';
+
+  @override
+  String periodTasksLine(String name, int done, int total) {
+    return '$name: خلص $done من $total';
+  }
+
+  @override
+  String get periodFamilyCategories => 'أكتر بنود صرف العيلة';
+
+  @override
   String scanQrFound(String seller, String total) {
     return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
   }
@@ -19300,6 +19317,23 @@ class ZadL10nArSa extends ZadL10nAr {
   String periodFamilyTotal(String amount) {
     return 'المجموع: $amount';
   }
+
+  @override
+  String get periodTopicTasks => 'المهام';
+
+  @override
+  String get periodTasksEmpty => 'ما فيه مهام في هالمدة.';
+
+  @override
+  String get periodTasksNote => 'المهام اللي انحطت في المدة، وكم خلص منها.';
+
+  @override
+  String periodTasksLine(String name, int done, int total) {
+    return '$name: خلص $done من $total';
+  }
+
+  @override
+  String get periodFamilyCategories => 'أكثر بنود صرف العايلة';
 
   @override
   String scanQrFound(String seller, String total) {

@@ -21188,6 +21188,36 @@ abstract class ZadL10n {
   /// **'المجموع: {amount}'**
   String periodFamilyTotal(String amount);
 
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get periodTopicTasks;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مهام في المدة دي.'**
+  String get periodTasksEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام اللي اتحطت في المدة، خلص منها كام.'**
+  String get periodTasksNote;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: خلص {done} من {total}'**
+  String periodTasksLine(String name, int done, int total);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر بنود صرف العيلة'**
+  String get periodFamilyCategories;
+
   /// No description provided for @scanQrFound.
   ///
   /// In ar, this message translates to:

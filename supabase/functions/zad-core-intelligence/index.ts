@@ -9,6 +9,7 @@ import { DeadKeys } from "../_shared/deadKeys.ts";
 import { aiDataTier, freeAfterPaidKeys, freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys, publicContentKeys } from "../_shared/keyPool.ts";
 import { acceptorFor, callGroqVision, groqVisionModels, isHealthKind, routeVision, type VisionKind, visionKeys } from "./visionLanes.ts";
 import { recipeNeedsNoShopping } from "../_shared/brokeMode.ts";
+import { isSuhoorSuitable } from "../zad-brain/suhoorSuitable.ts";
 import { seasonFor } from "../_shared/season.ts";
 import { deliveryApp, deliveryFee } from "../_shared/deliveryApps.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
@@ -2616,11 +2617,14 @@ async function handle(req: Request): Promise<Response> {
 
         let availableBudgetLine = "";
         let seasonLine = "";
+        let ramadanMeals = false;
         try {
           const { data: budgetState } = await supabase.rpc("zad_budget_state", { p_user: user_id });
           const season = seasonFor(new Date(), (budgetState as { timezone?: string } | null)?.timezone ?? "UTC");
           if (season?.kind === "ramadan") {
-            seasonLine = "النهارده رمضان: اقترحي أكلات للفطار (شوربة/طبق رئيسي) وللسحور (خفيفة وبتشبّع وقليلة الملح)، مش فطار صباحي ولا غدا.\n";
+            ramadanMeals = true;
+            seasonLine = "النهارده رمضان: اقترحي أكلات للفطار (شوربة/طبق رئيسي) وللسحور (خفيفة وبتشبّع وقليلة الملح)، مش فطار صباحي ولا غدا. " +
+              "علّمي كل وصفة بـ`\"meal\":\"iftar\"` أو `\"meal\":\"suhoor\"`.\n";
           } else if (season?.kind === "eid_adha") {
             seasonLine = "عيد الأضحى: غالباً فيه لحمة كتير — اقترحي أكلات لحمة وطرق تخزين.\n";
           }
@@ -2746,7 +2750,15 @@ async function handle(req: Request): Promise<Response> {
         // كان هيكسّر شيف زاد بالكامل لحد ما الأندرويد يلحق. العقد بيتوسّع مش بيتبدّل.
         const rawRecipes = Array.isArray(result?.recipes) ? result.recipes : [];
         // حارس فوق البرومبت: في وضع الطوارئ أي وصفة محتاجة شراء بتتشال، مش بتتعرض.
-        const allowedRecipes = brokeMode ? rawRecipes.filter((r: { missing_ingredients_to_buy?: unknown }) => recipeNeedsNoShopping(r?.missing_ingredients_to_buy)) : rawRecipes;
+        const brokeRecipes = brokeMode ? rawRecipes.filter((r: { missing_ingredients_to_buy?: unknown }) => recipeNeedsNoShopping(r?.missing_ingredients_to_buy)) : rawRecipes;
+        // بند ٤٨: في رمضان وصفة معلّمة «سحور» وفيها تقيل/حراق/مملّح/مخلل بتتشال (تصنيف بالاسم والمكونات، مش ساعات نوم).
+        const allowedRecipes = ramadanMeals
+          ? brokeRecipes.filter((r: { meal?: unknown; recipe_name?: unknown; available_ingredients_used?: unknown; missing_ingredients_to_buy?: unknown }) =>
+            r?.meal !== "suhoor" || isSuhoorSuitable({
+              name: r?.recipe_name,
+              ingredients: [...(Array.isArray(r?.available_ingredients_used) ? r.available_ingredients_used : []), ...(Array.isArray(r?.missing_ingredients_to_buy) ? r.missing_ingredients_to_buy : [])],
+            }))
+          : brokeRecipes;
         // «من مخزونك» الأول، وكل وصفة معلّمة: التطبيق بيعرض «مكتملة من مخزونك» أو «ناقصك …».
         const flagged = withoutRecent(allowedRecipes as Array<{ recipe_name?: unknown; missing_ingredients_to_buy?: unknown; trending?: unknown }>, served).map((r) => ({
           ...r, from_inventory: recipeNeedsNoShopping(r?.missing_ingredients_to_buy), trending: !!trends && r?.trending === true,

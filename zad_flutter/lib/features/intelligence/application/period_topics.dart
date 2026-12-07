@@ -7,8 +7,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/data/family_shares_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_repository.dart';
 
@@ -61,3 +63,71 @@ final FutureProvider<List<SharedSpending>> familySpendingProvider =
       }
       return out;
     }, retry: (_, _) => null);
+
+/// One member's tasks set over the period.
+typedef MemberTasks = ({String name, int done, int total});
+
+/// Tasks created in the last `days` days, counted per assignee. Pure: the
+/// server already decides who sees which chore.
+List<MemberTasks> tasksByMember(
+  List<Chore> chores,
+  List<FamilyMember> members, {
+  required DateTime now,
+  required int days,
+}) {
+  final since = now.toUtc().subtract(Duration(days: days));
+  final counts = <String, ({int done, int total})>{};
+  for (final c in chores) {
+    final at = c.createdAt;
+    if (at == null || at.toUtc().isBefore(since)) continue;
+    final old = counts[c.assignedTo] ?? (done: 0, total: 0);
+    counts[c.assignedTo] = (
+      done: old.done + (c.isCompleted ? 1 : 0),
+      total: old.total + 1,
+    );
+  }
+  String nameOf(String id) {
+    for (final m in members) {
+      if (m.id == id && m.alias.isNotEmpty) return m.alias;
+    }
+    return '';
+  }
+
+  return <MemberTasks>[
+    for (final e in counts.entries)
+      (name: nameOf(e.key), done: e.value.done, total: e.value.total),
+  ]..sort((a, b) => b.total.compareTo(a.total));
+}
+
+/// Tasks over the last `days` days for the family on screen.
+final FutureProviderFamily<List<MemberTasks>, int> periodTasksProvider =
+    FutureProvider.autoDispose.family<List<MemberTasks>, int>((
+      ref,
+      days,
+    ) async {
+      final life = ref.watch(familyLifeControllerProvider);
+      final members =
+          ref.watch(familyControllerProvider).family?.members ??
+          const <FamilyMember>[];
+      return tasksByMember(
+        life.chores,
+        members,
+        now: ref.watch(nowProvider)(),
+        days: days,
+      );
+    }, retry: (_, _) => null);
+
+/// What the consenting members spent on, summed by category (thirty days).
+List<({String category, double amount})> familyCategories(
+  List<SharedSpending> shared,
+) {
+  final sums = <String, double>{};
+  for (final m in shared) {
+    for (final t in m.top) {
+      sums[t.category] = (sums[t.category] ?? 0) + t.amount;
+    }
+  }
+  return <({String category, double amount})>[
+    for (final e in sums.entries) (category: e.key, amount: e.value),
+  ]..sort((a, b) => b.amount.compareTo(a.amount));
+}

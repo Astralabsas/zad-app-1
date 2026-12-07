@@ -12896,6 +12896,24 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get periodTopicTasks => 'Tasks';
+
+  @override
+  String get periodTasksEmpty => 'No tasks in this period.';
+
+  @override
+  String get periodTasksNote =>
+      'Tasks set over the period, and how many are done.';
+
+  @override
+  String periodTasksLine(String name, int done, int total) {
+    return '$name: $done of $total done';
+  }
+
+  @override
+  String get periodFamilyCategories => 'Where the family spends most';
+
+  @override
   String scanQrFound(String seller, String total) {
     return 'This invoice has a QR: $seller, total $total.';
   }

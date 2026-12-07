@@ -12842,6 +12842,23 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
+  String get periodTopicTasks => 'Görevler';
+
+  @override
+  String get periodTasksEmpty => 'Bu dönemde görev yok.';
+
+  @override
+  String get periodTasksNote => 'Dönemde verilen görevler ve kaçının bittiği.';
+
+  @override
+  String periodTasksLine(String name, int done, int total) {
+    return '$name: $total görevden $done tamamlandı';
+  }
+
+  @override
+  String get periodFamilyCategories => 'Ailenin en çok harcadığı yerler';
+
+  @override
   String scanQrFound(String seller, String total) {
     return 'Bu faturada QR var: $seller, toplam $total.';
   }
