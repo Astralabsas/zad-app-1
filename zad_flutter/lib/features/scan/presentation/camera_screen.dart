@@ -504,6 +504,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (!mounted) return;
       separate = same == false;
     }
+    final doneText = context.l10n.scanDeductOnlyDone;
     if (receipt.type == ReceiptType.pharmacy) {
       await actions.savePharmacyReceipt(receipt, separate: separate);
       _say('تم تسجيل فاتورة ${receipt.storeName} ($total) في الصيدلية!');
@@ -514,7 +515,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         separate: separate,
         mode: mode,
       );
-      _say('فاتورة ${receipt.storeName}: $summary');
+      _say('فاتورة ${receipt.storeName}: ${_summaryText(summary, doneText)}');
     } else {
       _say(
         'تم تسجيل فاتورة ${receipt.storeName} بقيمة $total والمنتجات في '
@@ -525,9 +526,15 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         separate: separate,
         mode: mode,
       );
-      _say('فاتورة ${receipt.storeName} ($total): $summary');
+      _say(
+        'فاتورة ${receipt.storeName} ($total): '
+        '${_summaryText(summary, doneText)}',
+      );
     }
   }
+
+  String _summaryText(String summary, String empty) =>
+      summary.isEmpty ? empty : summary;
 
   Future<void> _manual() async {
     final items = await showDialog<List<IntakeLine>>(
@@ -1067,11 +1074,12 @@ class _MedicineConfirmDialog extends StatelessWidget {
 /// The receipt dialog's «صوّر تاني».
 const String _retake = 'retake';
 
-const List<(ReceiptSaveMode, String)> _saveModes = <(ReceiptSaveMode, String)>[
-  (ReceiptSaveMode.deductAndStock, 'اخصم + مخزن'),
-  (ReceiptSaveMode.stockOnly, 'مخزن بس (مخصومة قبل كده)'),
-  (ReceiptSaveMode.deductOnly, 'اخصم بس'),
-];
+List<(ReceiptSaveMode, String)> _saveModes(BuildContext context) =>
+    <(ReceiptSaveMode, String)>[
+      (ReceiptSaveMode.deductAndStock, context.l10n.scanModeDeductStock),
+      (ReceiptSaveMode.stockOnly, context.l10n.scanModeStockOnly),
+      (ReceiptSaveMode.deductOnly, context.l10n.scanModeDeductOnly),
+    ];
 
 class _ReceiptConfirmDialog extends StatefulWidget {
   const new({
@@ -1167,7 +1175,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
             if (_type != ReceiptType.pharmacy) ...<Widget>[
               const SizedBox(height: 12),
               Text(
-                'دفعتها كاش وخصمتها قبل كده؟ اختار:',
+                context.l10n.scanModePrompt,
                 style: text.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1176,7 +1184,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
               Wrap(
                 spacing: 6,
                 children: <Widget>[
-                  for (final (value, label) in _saveModes)
+                  for (final (value, label) in _saveModes(context))
                     ChoiceChip(
                       selected: _mode == value,
                       onSelected: (_) => setState(() => _mode = value),

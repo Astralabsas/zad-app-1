@@ -211,7 +211,8 @@ class CameraActions extends Notifier<void> {
       separate: separate,
     );
     await afterReceiptPurchase(ref, lines: lines, pharmacy: pharmacy?.plan);
-    if (!stock) return 'اتسجل المصروف من غير ما يتغير المخزن';
+    // Deduct only: the screen words «recorded, pantry unchanged».
+    if (!stock) return '';
     if (outcome == null) return 'الأصناف هتدخل المخزن أول ما النت يرجع';
     return intakeSummary(pantryResultOf(outcome));
   }

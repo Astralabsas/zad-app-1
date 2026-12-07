@@ -2753,6 +2753,21 @@ class ZadL10nTr extends ZadL10n {
   String get scanBankCash => 'Nakit ödedim';
 
   @override
+  String get scanModeDeductStock => 'Düş + kilere ekle';
+
+  @override
+  String get scanModeStockOnly => 'Yalnızca kiler (önceden düşüldü)';
+
+  @override
+  String get scanModeDeductOnly => 'Yalnızca düş';
+
+  @override
+  String get scanModePrompt => 'Nakit ödeyip daha önce düştün mü? Seç:';
+
+  @override
+  String get scanDeductOnlyDone => 'Gider kaydedildi, kiler değişmedi';
+
+  @override
   String get scanBankOther => 'Başka bir şey (ikisini de kaydet)';
 
   @override
