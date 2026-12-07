@@ -256,7 +256,12 @@ class ShellHarness {
     );
     await documents.put(
       'account_settings',
-      jsonEncode(AccountSettings(country: country, currency: _saudi ? 'SAR' : 'EGP').toJson()),
+      jsonEncode(
+        AccountSettings(
+          country: country,
+          currency: _saudi ? 'SAR' : 'EGP',
+        ).toJson(),
+      ),
     );
   }
 
