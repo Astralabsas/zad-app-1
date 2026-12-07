@@ -7,6 +7,8 @@
 /// against what the customer or the scanner typed.
 library;
 
+import 'package:zad/shared/inventory/domain/shelf_life.dart' show kGreensWord;
+
 /// The tabs, in Kotlin's order. The first is "everything".
 const List<({String key, String emoji})> kPantryCategories =
     <({String key, String emoji})>[
@@ -37,8 +39,11 @@ String _categoryFromText(String? raw) {
   final lower = v.toLowerCase();
   bool any(List<String> words) => words.any(v.contains);
   bool anyEn(List<String> words) => words.any(lower.contains);
-  if (any(<String>[
-        'خضر',
+  // Turkish words match whole: «süt» is not «sütlaç».
+  final tokens = lower.split(_notLetter).toSet();
+  bool anyTr(List<String> words) => words.any(tokens.contains);
+  if (kGreensWord.hasMatch(v) ||
+      any(<String>[
         'خضار',
         'طماطم',
         'بطاطس',
@@ -75,14 +80,16 @@ String _categoryFromText(String? raw) {
         'زبدة',
         'بيض', //
       ]) ||
-      anyEn(<String>['dairy', 'milk', 'cheese', 'yogurt'])) {
+      anyEn(<String>['dairy', 'milk', 'cheese', 'yogurt']) ||
+      anyTr(<String>['süt', 'peynir', 'yumurta', 'yoğurt', 'tereyağı'])) {
     return 'الألبان';
   }
   if (any(<String>[
         'مشروب', 'عصير', 'مياه', 'ميه', 'ماء', 'شاي', 'قهوة', 'نسكافيه', //
         'كولا', 'بيبسي',
       ]) ||
-      anyEn(<String>['beverage', 'drink', 'water', 'juice', 'coffee', 'tea'])) {
+      anyEn(<String>['beverage', 'drink', 'water', 'juice', 'coffee', 'tea']) ||
+      anyTr(<String>['çay'])) {
     return 'المشروبات';
   }
   if (any(<String>[
@@ -94,15 +101,23 @@ String _categoryFromText(String? raw) {
   }
   if (any(<String>[
         'بقال', 'غذائي', 'أرز', 'ارز', 'مكرونة', 'زيت', 'سكر', 'ملح', 'دقيق', //
-        'عدس', 'فول', 'خبز', 'عيش', 'معلب', 'صلصة',
+        'عدس', 'فول', 'خبز', 'عيش', 'معلب', 'صلصة', 'برغل', 'سميد',
       ]) ||
       anyEn(<String>[
         'grocery', 'groceries', 'rice', 'pasta', 'oil', 'sugar', 'bread', //
+      ]) ||
+      // «رز» whole: «كرز» is not rice.
+      anyTr(<String>[
+        'رز', 'الرز', //
+        'pirinç', 'bulgur', 'şeker', 'yağ', 'yağı', 'makarna', 'ekmek', //
+        'un', 'tuz', 'salça', 'zeytin',
       ])) {
     return 'البقالة';
   }
   return 'أخرى';
 }
+
+final RegExp _notLetter = RegExp(r'[^\p{L}]+', unicode: true);
 
 /// A row's picture — Kotlin's `getEmojiForItem`: a known name, else its
 /// category's.
