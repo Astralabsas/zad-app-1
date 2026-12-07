@@ -563,7 +563,10 @@ async function runPrivacy(h: Household, id: Ids) {
       family_chores: people.map((p) => ({ family_id: id.family, title: "chore_" + p.key, assigned_to: id.m(p.key), due_date: null, reward_amount: 0, is_completed: false, created_at: at(0, "09:00") })),
       family_goals: [{ family_id: id.family, target_amount: 9999, current_amount: 100, month_year: "2026-11", reward_suggestion: null, created_at: at(0, "09:00") }],
       family_tasbiha: [], zad_memory: [], chat_messages: [], zad_family_chat_consent: [],
-    }, { zad_family_zone_status: () => [], zad_family_chat_for_brain: () => [] });
+    }, {
+      zad_family_zone_status: () => [], zad_family_chat_for_brain: () => [],
+      zad_is_minor_user: ({ p_who }: { p_who: string }) => people.some((x) => id.u(x.key) === p_who && x.role === "child"),
+    });
     const snap = await buildFamilySnapshot(sb, id.u(v.key), { data: { family_id: id.family, role: v.role, alias: v.name, balance: 0, savings_goal: 0 } }, [], {});
     const text = JSON.stringify(snap.family);
     for (const o of people.filter((x) => x.key !== v.key)) record(v, o.key, "chores", "buildFamilySnapshot", text.includes("chore_" + o.key));
