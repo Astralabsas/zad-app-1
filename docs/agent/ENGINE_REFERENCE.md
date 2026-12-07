@@ -53,6 +53,8 @@
 
 **الشغل:** action `or_measure` في zad-brain (سر الكرون `ZAD-PROACTIVE-CRON-SECRET`، `{"embed":true}` لقياس الـembedding بمفتاح مدفوع، و`labels` و`number_guard_regressions` اختياريين). بيقرا بـclient read-only عن طريق `collectComparisons` في `flagCompare.ts`، وبيحكم بدوال `orMeasure.ts` الصافية، وبيكتب سطرين (واحد لكل فلاج) في `zad_or_measurements` (`kind/n/households/passed/reason/detail`، RLS وبدون صلاحيات للعميل). أي نقص في الداتا = `passed=false` مع `reason`.
 
+**الكرون:** migration `20261231850000_or_measure_weekly_cron.sql` بيجدول `zad-or-measure-weekly` (الاثنين ٠٦:٥٠ UTC) ينادي `{"action":"or_measure"}` بنفس سر W9. نقص الحالات (`not_enough_cases`) بيتسجّل `passed=false` عادي، ومابيفتحش فلاج.
+
 **`ZAD_LAYERED_SOLVE`** (`planLayered` قصاد `planOnBudget` على ربع ونص وتلات أرباع تمن الناقص لكل بيت). يعدّي بس لو:
 - ≥ ٢٠٠ حالة من ≥ ٢٠ بيت.
 - صفر حالات خسر فيها ضروري، ومجموع الضروريات المشتراة مش أقل من القديم (`essentials_regressed`).
