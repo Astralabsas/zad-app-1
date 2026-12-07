@@ -1,0 +1,30 @@
+name: Promo Zado sprites
+
+on:
+  push:
+    branches: [feat/promo-zado-sprites]
+
+permissions:
+  contents: read
+
+jobs:
+  sprites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: '3.47.9'
+          cache: true
+      - run: flutter pub get
+        working-directory: zad_flutter
+      - run: flutter test test/visual/zado_sprites_test.dart --run-skipped
+        working-directory: zad_flutter
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zado-sprites
+          path: zad_flutter/test/visual/out/zado/
+          if-no-files-found: error
