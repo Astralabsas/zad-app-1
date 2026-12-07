@@ -1145,7 +1145,7 @@
   "placesOffersTitle": "My places and offers",
   "placesTabMine": "My places",
   "placesOutingsTurnOn": "Start recording my outings",
-  "placesOutingsWaiting": "It's on. Your next trip out and back will appear here.",
+  "placesOutingsWaiting": "It's on. Your next trip out and back will appear here. An outing is recorded when you are away from home between {minMinutes} minutes and {maxHours} hours.",
   "familyHeaderTitle": "My family",
   "shellLanguageShort": "EN",
   "chefHomeTapHint": "Tap and I'll suggest a dish from your pantry.",
@@ -5130,5 +5130,7 @@
   "learnedUnnamed": "Something it learned",
   "learnedSettingsBody": "What Zad learned about you and its log",
   "placesNeedNotifications": "Notifications are off for Zad, so the alert will not appear when you reach a shop.",
-  "placesAllowNotifications": "Turn on notifications"
+  "placesAllowNotifications": "Turn on notifications",
+  "pantryUnitShown": "{unit, select, piece{pcs} kilo{kg} gram{g} litre{L} box{box} bag{bag} bottle{bottle} crate{crate} other{{stored}}}",
+  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
 }

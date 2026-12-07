@@ -6055,8 +6055,8 @@ abstract class ZadL10n {
   /// No description provided for @placesOutingsWaiting.
   ///
   /// In ar, this message translates to:
-  /// **'شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.'**
-  String get placesOutingsWaiting;
+  /// **'شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.'**
+  String placesOutingsWaiting(int minMinutes, int maxHours);
 
   /// No description provided for @familyHeaderTitle.
   ///
@@ -21739,6 +21739,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'فعّل الإشعارات'**
   String get placesAllowNotifications;
+
+  /// A stored pantry unit as read. Arabic shows the stored word.
+  ///
+  /// In ar, this message translates to:
+  /// **'{stored}'**
+  String pantryUnitShown(String unit, String stored);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

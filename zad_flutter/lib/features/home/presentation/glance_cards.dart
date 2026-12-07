@@ -385,7 +385,7 @@ class _FoodTile extends StatelessWidget {
         item.unit,
       ),
       null => context.l10n.glanceQtyLeft(
-        '${formatQuantity(item.quantity)} ${item.unit ?? ''}'.trim(),
+        quantityText(context, item.quantity, item.unit),
       ),
     };
 

@@ -3501,8 +3501,9 @@ class ZadL10nEn extends ZadL10n {
   String get placesOutingsTurnOn => 'Start recording my outings';
 
   @override
-  String get placesOutingsWaiting =>
-      'It\'s on. Your next trip out and back will appear here.';
+  String placesOutingsWaiting(int minMinutes, int maxHours) {
+    return 'It\'s on. Your next trip out and back will appear here. An outing is recorded when you are away from home between $minMinutes minutes and $maxHours hours.';
+  }
 
   @override
   String get familyHeaderTitle => 'My family';
@@ -13242,4 +13243,20 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get placesAllowNotifications => 'Turn on notifications';
+
+  @override
+  String pantryUnitShown(String unit, String stored) {
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'piece': 'pcs',
+      'kilo': 'kg',
+      'gram': 'g',
+      'litre': 'L',
+      'box': 'box',
+      'bag': 'bag',
+      'bottle': 'bottle',
+      'crate': 'crate',
+      'other': '$stored',
+    });
+    return '$_temp0';
+  }
 }

@@ -3440,8 +3440,9 @@ class ZadL10nAr extends ZadL10n {
   String get placesOutingsTurnOn => 'فعّل تسجيل خروجاتي';
 
   @override
-  String get placesOutingsWaiting =>
-      'شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.';
+  String placesOutingsWaiting(int minMinutes, int maxHours) {
+    return 'شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من $minMinutes دقيقة لحد $maxHours ساعة.';
+  }
 
   @override
   String get familyHeaderTitle => 'عيلتي';
@@ -13037,6 +13038,11 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
+  String pantryUnitShown(String unit, String stored) {
+    return '$stored';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -14025,8 +14031,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get placesOffersTitle => 'أماكني وعروضي';
 
   @override
-  String get placesOutingsWaiting =>
-      'شغّال. أول ما تطلع وترجع البيت، طلعتك بتظهر هنا.';
+  String placesOutingsWaiting(int minMinutes, int maxHours) {
+    return 'شغّال. أول ما تطلع وترجع البيت، طلعتك بتظهر هنا. الطلعة تتسجل إذا غبت عن البيت من $minMinutes دقيقة إلى $maxHours ساعة.';
+  }
 
   @override
   String get chefAsk => 'اسأل الشيف عن هالوصفة';

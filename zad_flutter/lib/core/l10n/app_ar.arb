@@ -2571,7 +2571,7 @@
   },
   "placesTabMine": "أماكني",
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
-  "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.",
+  "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.",
   "familyHeaderTitle": "عيلتي",
   "shellLanguageShort": "ع",
   "chefHomeTapHint": "اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.",
@@ -10453,5 +10453,8 @@
   "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
   "@placesNeedNotifications": {"description": "Street alerts on, notification permission off"},
   "placesAllowNotifications": "فعّل الإشعارات",
-  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"}
+  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"},
+  "@placesOutingsWaiting": {"placeholders": {"minMinutes": {"type": "int"}, "maxHours": {"type": "int"}}},
+  "pantryUnitShown": "{stored}",
+  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
 }
