@@ -277,9 +277,25 @@ export const CHEF_ANGLES: readonly string[] = [
   "بواقي امبارح تتحول لأكلة جديدة",
 ];
 
-export function chefAngles(rng: () => number = Math.random, count = 2): string[] {
+/** مطابخ أهل البلد من القايمة فوق. بلد مش هنا = الاختيار عشوائي زي الأول. */
+const HOME_ANGLES: Record<string, readonly string[]> = Object.fromEntries(
+  ([
+    [["EG"], ["مصري بيتي قديم", "أكل شارع"]],
+    [["SA", "AE", "KW", "QA", "BH", "OM"], ["مطبخ خليجي"]],
+    [["JO", "LB", "SY", "PS"], ["مطبخ شامي"]],
+    [["MA", "TN", "DZ", "LY"], ["مطبخ مغربي"]],
+    [["TR"], ["تركي ("]],
+  ] as const).flatMap(([codes, names]) =>
+    codes.map((c) => [c, CHEF_ANGLES.filter((a) => names.some((n) => a.includes(n)))])
+  ),
+);
+
+/** أول زاوية من مطبخ بلد العميل، والباقي عشوائي من كل القايمة عشان الأفكار تفضل متغيرة. */
+export function chefAngles(rng: () => number = Math.random, count = 2, country?: string | null): string[] {
   const pool = [...CHEF_ANGLES];
   const out: string[] = [];
+  const home = HOME_ANGLES[String(country ?? "").toUpperCase()];
+  if (home && count > 0) out.push(...pool.splice(pool.indexOf(home[Math.floor(rng() * home.length)]), 1));
   while (out.length < count && pool.length) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
   return out;
 }
