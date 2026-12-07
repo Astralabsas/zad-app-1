@@ -13136,4 +13136,8 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get quickExpenseUndo => 'Geri al';
+
+  @override
+  String get compEmptyMsg =>
+      'Henüz arkadaş verisi yok. Biraz sonra tekrar dene.';
 }

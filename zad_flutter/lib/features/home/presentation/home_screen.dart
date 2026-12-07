@@ -12,7 +12,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart' show TemplateType;
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_appear.dart';
@@ -132,7 +131,7 @@ class HomeScreen extends ConsumerWidget {
         HomeDayPhase.night =>
           named ? l10n.homeGreetNight(name) : l10n.homeGreetNightAnon,
       },
-      stateLine: _stateLine(context, ref, view),
+      stateLine: _stateLine(context),
       scene: (loop) => HomeWorldScene(loop, phase: phase),
       zado: ZadWorldZado(left: 30, top: 58, state: phase.pose),
       // force: the cooldown exists to stop *automatic* refetching on every
@@ -269,27 +268,9 @@ class HomeScreen extends ConsumerWidget {
         );
   }
 
-  /// One line of real money: what can be spent and how long it has to last.
-  String _stateLine(BuildContext context, WidgetRef ref, BudgetView view) {
-    final l10n = context.l10n;
-    final snapshot = view.snapshot;
-    final spendable = view.spendable;
-    if (snapshot == null ||
-        snapshot.cycleStart == null ||
-        snapshot.cycleEnd == null ||
-        spendable == null) {
-      return l10n.homeStateIdle;
-    }
-    final days = math.max(
-      1,
-      _periodOf(snapshot).daysToLiveOn(ref.read(nowProvider)()),
-    );
-    return l10n.homeStateMoney(
-      NumberFormat('#,##0.##', 'en').format(spendable < 0 ? 0 : spendable),
-      snapshot.currency,
-      l10n.metricsDays(days),
-    );
-  }
+  /// The header's one line. The available balance lives on the balance card
+  /// below; saying it here too only repeated it (screenshot audit).
+  String _stateLine(BuildContext context) => context.l10n.homeStateIdle;
 }
 
 /// The part of the day it is in the **account's** market zone, never the
