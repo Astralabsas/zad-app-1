@@ -1,8 +1,10 @@
 """صوت حلقات 3D: ElevenLabs أو Gemini TTS، وبعدين حركة البُق من الصوت نفسه.
 
 python3 scripts/voices3d.py hook|ep01 eg|sa
+Groq:       GROQ_API_KEY (للنسخة السعودية بس، الموديل العربي عندهم سعودي)
 ElevenLabs: ELEVENLABS_API_KEY و ELEVEN_VOICE_DAD و ELEVEN_VOICE_ZADO و ELEVEN_VOICE_SARA
 Gemini:     GEMINI_API_KEY
+كل جملة بتتولّد مرة واحدة: جنبها ملف .txt فيه كلامها، وماتتعادش غير لو اتغير.
 من غير أي مفتاح بيخرج بسلام والفيديو يترندر من غير كلام.
 """
 import array, base64, json, math, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
@@ -10,15 +12,17 @@ import array, base64, json, math, os, subprocess, sys, tempfile, time, urllib.er
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FPS = 60
 GEMINI_VOICES = {"dad": "Charon", "zado": "Puck", "sara": "Kore"}
+GROQ_VOICES = {"dad": "abdullah", "zado": "fahad", "sara": "noura"}
 env = os.environ.get
 
 
-def post(url, body, headers):
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers})
+def post(url, body, headers, raw=False):
+    req = urllib.request.Request(url, json.dumps(body).encode(),
+                                 {"Content-Type": "application/json", "User-Agent": "voice-client/1.0", **headers})
     for attempt in range(6):
         try:
             with urllib.request.urlopen(req, timeout=120) as res:
-                return json.load(res)
+                return res.read() if raw else json.load(res)
         except urllib.error.HTTPError as e:
             reason = e.read().decode(errors="replace")[:600]
             if e.code not in (429, 500, 503) or attempt == 5:
@@ -45,7 +49,16 @@ def gemini(line):
     return base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
 
 
-def provider():
+def groq(line):
+    return post("https://api.groq.com/openai/v1/audio/speech",
+                {"model": "canopylabs/orpheus-arabic-saudi", "input": line["text"].replace("\u00a0", " "),
+                 "voice": GROQ_VOICES[line["who"]], "response_format": "wav"},
+                {"Authorization": "Bearer " + env("GROQ_API_KEY")}, raw=True)
+
+
+def provider(dialect):
+    if dialect == "sa" and env("GROQ_API_KEY"):
+        return "Groq", groq
     if env("ELEVENLABS_API_KEY") and all(env("ELEVEN_VOICE_" + who.upper()) for who in GEMINI_VOICES):
         return "ElevenLabs", eleven
     if env("GEMINI_API_KEY"):
@@ -63,10 +76,12 @@ def duration(path):
     return float(out)
 
 
-def fit(raw, out, slot):
+def fit(raw, out, slot, pitch=1.0):
     """يقص السكوت، ولو الجملة أطول من مكانها يسرّعها"""
     cut = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
     trimmed = raw + ".wav"
+    if pitch != 1.0:  # زادو صوته أرفع
+        cut += f",aresample=48000,asetrate={int(48000 * pitch)},aresample=48000,atempo={1 / pitch:.4f}"
     ffmpeg("-i", raw, "-af", cut, trimmed)
     speed = max(1.0, duration(trimmed) / slot)
     if speed > 1.35:
@@ -85,30 +100,37 @@ def envelope(path):
     return [round(min(1.0, v / peak * 1.25), 2) if v / peak > 0.08 else 0 for v in smooth]
 
 
-def build(episode, dialect, synth, out_dir, voice_json):
+def build(episode, dialect, synth, out_dir, voice_json, pitches=None):
     with open(os.path.join(ROOT, "src", "3d", f"{episode}.lines.json"), encoding="utf-8") as f:
         lines = json.load(f)[dialect]
     os.makedirs(out_dir, exist_ok=True)
     mouths = {}
     for line in lines:
         out = os.path.join(out_dir, line["id"] + ".mp3")
-        with tempfile.TemporaryDirectory() as tmp:
-            raw = os.path.join(tmp, "raw")
-            with open(raw, "wb") as f:
-                f.write(synth(line))
-            fit(raw, out, line["end"] - line["start"])
+        note = os.path.join(out_dir, line["id"] + ".txt")
+        signature = f"{line['who']}|{line['text']}|{line['style']}|{line['end'] - line['start']:.2f}"
+        if os.path.exists(out) and os.path.exists(note) and open(note, encoding="utf-8").read() == signature:
+            print("cached", dialect, line["id"])
+        else:
+            if synth is None:
+                print(f"::warning::مفيش مفتاح صوت لجملة {dialect}/{line['id']}")
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                raw = os.path.join(tmp, "raw")
+                with open(raw, "wb") as f:
+                    f.write(synth(line))
+                fit(raw, out, line["end"] - line["start"], (pitches or {}).get(line["who"], 1.0))
+            with open(note, "w", encoding="utf-8") as f:
+                f.write(signature)
+            print("ok", dialect, line["id"], f"{duration(out):.2f}s", flush=True)
         mouths[line["id"]] = envelope(out)
-        print("ok", dialect, line["id"], f"{duration(out):.2f}s")
     with open(voice_json, "w", encoding="utf-8") as f:
         json.dump({dialect: mouths}, f)
 
 
 if __name__ == "__main__":
     episode, dialect = sys.argv[1], sys.argv[2]
-    name, synth = provider()
-    if not name:
-        print("::warning::مفيش مفتاح صوت: الفيديو هيطلع من غير كلام")
-        sys.exit(0)
-    print("voice provider:", name)
+    name, synth = provider(dialect)
+    print("voice provider:", name or "none (cache only)")
     build(episode, dialect, synth, os.path.join(ROOT, "public", "voice", dialect, "hook3d" if episode == "hook" else episode + "-3d"),
-          os.path.join(ROOT, "src", "3d", f"voice.{episode}.json"))
+          os.path.join(ROOT, "src", "3d", f"voice.{episode}.json"), {"zado": 1.14} if name == "Groq" else None)
