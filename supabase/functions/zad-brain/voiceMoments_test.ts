@@ -365,7 +365,7 @@ Deno.test("the guardian's alert names the member and the real medicine, and is c
 Deno.test("guardian_dose_missed (P2.6): Arabic text names patient and medicine; sent only with consent and while the slot is unanswered", async () => {
   const f = momentFallback("guardian_dose_missed", { patient_name: "ماما", medicine_name: "كونكور" });
   assertStringIncludes(f.title, "ماما");
-  assertStringIncludes(f.text, "فوّت جرعة كونكور");
+  assertStringIncludes(f.text, "ماسجلش جرعة كونكور");
   assertEquals(MEDICINE_NAMED_MOMENTS.has("guardian_dose_missed"), true);
   const row = {
     id: "g2", user_id: "son", moment: "guardian_dose_missed", status: "pending", attempts: 0,
