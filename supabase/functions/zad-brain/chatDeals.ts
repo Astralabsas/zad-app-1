@@ -15,6 +15,10 @@ import { itemKey } from "./shared.ts";
 import { customerCity, dealCountry, dealsForCity, runningOutNames } from "./tasteDeals.ts";
 import type { CatalogRow } from "../_shared/amazonNeeds.ts";
 import { type Env, isSheinProductCommissionUrl, sheinProductCommissionUrl } from "../_shared/commissionLinks.ts";
+import {
+  MIN_EVIDENCE, type PopularLink, type PopularStoreRow, popularStoreLinks, rankStores, rankTrending, tasteWeights,
+  type TrendingPageRow, type TwinTraitRow,
+} from "../_shared/popularStores.ts";
 import { pickAuthor, shopOptions, type ShopOption, type WebPriceRow, webPriceLine } from "./chatShop.ts";
 import { loadPaidRows, paidBefore, type PaidRow } from "./ownPurchasePrice.ts";
 import { WEB_PRICE_TTL_DAYS, webPriceKey } from "./webPrice.ts";
@@ -279,6 +283,8 @@ export function describeChatDeals(
     sheinPicks?: SheinPickRow[];
     own?: OwnOfferRow[];
     shop?: ShopOption[];
+    /** متاجر وصفحات رائجة مرتبة على ذوق العميل (بند ٥٢)، بتتعرض لما مفيش عرض ولا لينك شرا. */
+    popular?: { stores: PopularLink[]; pages: Array<{ name: string; url: string }> };
     web?: WebPriceRow | null;
     paid?: PaidRow[];
   },
@@ -292,8 +298,20 @@ export function describeChatDeals(
   const own = found.own ?? [];
   const shop = found.shop ?? [];
   const webLine = webPriceLine(found.web ?? null);
-  if (!shop.length && !webLine && !found.deals.length && !found.codes.length && !picks.length && !shein.length && !sheinPicks.length && !own.length) {
+  const popular = found.popular ?? { stores: [], pages: [] };
+  const popularLines = [
+    ...(popular.stores.length
+      ? ["متاجر مشهورة في بلده مرتبة على ذوقه (من غير عروض أو أسعار — الصفحة الرئيسية بس):", ...popular.stores.map((o) => `- ${o.store} — ${o.url}`)]
+      : []),
+    ...(popular.pages.length
+      ? ["صفحات رائجة عامة دلوقتي (هاشتاجات؛ من غير أسعار):", ...popular.pages.map((p) => `- ${p.name} — ${p.url}`)]
+      : []),
+  ];
+  if (!popularLines.length && !shop.length && !webLine && !found.deals.length && !found.codes.length && !picks.length && !shein.length && !sheinPicks.length && !own.length) {
     return `مفيش عروض متخزنة شغالة ${what} دلوقتي. قول كده للعميل بوضوح، واعرض تدوّر على النت (web_search) لو عايز.`;
+  }
+  if (popularLines.length && !shop.length && !webLine && !found.deals.length && !found.codes.length && !picks.length && !shein.length && !sheinPicks.length && !own.length) {
+    return [`مفيش عروض متخزنة شغالة ${what} دلوقتي. قول كده بوضوح، وبعدين اعرض الآتي:`, ...popularLines].join("\n");
   }
   const lines = found.deals.map((d) => {
     const s = saving(d);
@@ -366,12 +384,42 @@ export function describeChatDeals(
       ? ["ترشيحات حديثة من تيك توك وإنستجرام (من غير أسعار مكتوبة؛ اعرضها بلينكاتها زي ما هي وقول إن التفاصيل في الفيديو):", ...pickLines]
       : []),
     ...(first ? [] : affiliate),
+    ...(popularLines.length && !shop.length && !found.deals.length && !found.codes.length ? popularLines : []),
     ...(webLine ? ["أسعار معروفة من بحث النت:", webLine] : []),
     ...(affiliate.length
       ? ["لينكات أمازون وSHEIN مترشحة الأول عشان مناسبة، مش عشان الأرخص: ماتقولش عليها «الأرخص» أو «أفضل سعر»، ولو فيه سعر أقل في القايمة قوله."]
       : []),
     "اعرضهم للعميل الأول، بأسعارهم ولينكاتهم زي ما هم. الميزانية مش سبب تحجب أو تأجّل بيه العروض؛ لو عندك ملاحظة فلوس فسطر واحد في الآخر.",
   ].join("\n");
+}
+
+/**
+ * متاجر وصفحات رائجة لبلده، مرتبة على ذوقه هو بس: سماته الشخصية من التوأم (دليل ≥ ٣، مش أعضاء البيت) ونواقص بيته.
+ * من غير سمات ⇒ ترتيب البلد العام. أي فشل قراية ⇒ undefined (الرد بيكمّل زي ما كان).
+ */
+export async function loadPopular(
+  sb: SupabaseClient, userId: string, country: string, needed: readonly string[], offers: readonly SheinOfferRow[],
+  env: Env, approved: Set<string>,
+): Promise<{ stores: PopularLink[]; pages: Array<{ name: string; url: string }> } | undefined> {
+  try {
+    const [stores, pages, traits] = await Promise.all([
+      sb.from("zad_popular_stores").select("country,store_key,name,url,category,affiliate_network,rank")
+        .eq("country", country).eq("is_active", true).order("rank").limit(12),
+      sb.from("zad_trending_pages").select("country,source,kind,handle,name,url,category,rank,score")
+        .eq("country", country).eq("is_active", true).order("rank").limit(30),
+      sb.from("zad_my_all_traits").select("trait,key,value,evidence_count").eq("user_id", userId).gte("evidence_count", MIN_EVIDENCE).limit(60)
+        .then((r) => r, () => ({ data: null })),
+    ]);
+    const w = tasteWeights((traits.data ?? []) as TwinTraitRow[], needed);
+    const links = popularStoreLinks(
+      rankStores((stores.data ?? []) as PopularStoreRow[], w), offers, country, env,
+    );
+    for (const l of links) if (l.url.includes("onelink.shein.com")) approved.add(l.url);
+    const top = rankTrending((pages.data ?? []) as TrendingPageRow[], w, 3).map((p) => ({ name: `#${p.name}`, url: p.url }));
+    return links.length || top.length ? { stores: links, pages: top } : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** يقرا عروض وأكواد بلد العميل ويرجّع النص للموديل. */
@@ -453,6 +501,10 @@ export async function findChatDeals(
       .gt("found_at", new Date(now - WEB_PRICE_TTL_DAYS * 86_400_000).toISOString()).maybeSingle()
       .then((r) => r, () => ({ data: null }))
     : { data: null };
+  const shop = shopOptions(country, store, wanted, (catalog ?? []) as CatalogRow[], env);
+  const popular = !shop.length && !found.deals.length && !found.codes.length && (country === "EG" || country === "SA")
+    ? await loadPopular(sb, userId, country, needed, (shein ?? []) as SheinOfferRow[], env, approved)
+    : undefined;
   const paid = found.deals.length ? await loadPaidRows(sb, userId, now) : [];
   return describeChatDeals({
     ...found,
@@ -460,7 +512,8 @@ export async function findChatDeals(
     picks: matchChatPicks((picks ?? []) as ChatPickRow[], store, item),
     shein: sheinOffers,
     sheinPicks: picked,
-    shop: shopOptions(country, store, wanted, (catalog ?? []) as CatalogRow[], env),
+    shop,
+    popular,
     web: (web ?? null) as WebPriceRow | null,
     paid,
   }, store, item);
