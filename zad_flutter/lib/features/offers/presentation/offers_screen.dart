@@ -146,7 +146,8 @@ class OffersWorld extends StatelessWidget {
       world: ZadWorld.offers,
       eyebrow: liveMine.isEmpty ? null : l.offersEyebrowMine(liveMine.length),
       title: l.worldLabelOffers,
-      stateLine: total == 0 ? l.offersStateEmpty : l.offersStateCount(total),
+      // Empty says so once, in the state below, not again up here.
+      stateLine: total == 0 ? null : l.offersStateCount(total),
       scene: (loop) => OffersWorldScene(loop, live: total > 0),
       zado: const ZadWorldZado(left: 30, top: 50),
       showBack: showBack,
@@ -161,7 +162,6 @@ class OffersWorld extends StatelessWidget {
               else if (failed)
                 ZadEmptyState(
                   icon: Icons.wifi_off,
-                  art: ZadArt.icon(ZadIconArt.gift, size: 64),
                   title: l.dealsFailedTitle,
                   message: l.dealsFailedBody,
                   tone: ZadEmptyTone.problem,
@@ -169,7 +169,6 @@ class OffersWorld extends StatelessWidget {
               else if (total == 0)
                 ZadEmptyState(
                   icon: ZadIcons.prices,
-                  art: ZadArt.icon(ZadIconArt.gift, size: 64),
                   title: l.offersEmptyTitle,
                   message: l.offersEmptyMessage,
                 ),
