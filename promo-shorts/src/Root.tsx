@@ -7,11 +7,13 @@ import {EP_FPS, EP_SECONDS} from './3d/ep01';
 import {Short} from './3d/Short';
 import {StyleFrame} from './v2/StyleFrame';
 import {Long} from './3d/Long';
+import {FamilyFrame} from './diorama/FamilyFrame';
 import {LONG_WARP} from './3d/long';
 import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
 
 export const Root = () => (
   <>
+    <Composition id="diorama-family" component={FamilyFrame} durationInFrames={1} fps={30} width={1080} height={1920} />
     {(['cast', 'room'] as const).map((view) => (
       <Composition key={view} id={`style-${view}`} component={StyleFrame} defaultProps={{view}} durationInFrames={1} fps={30} width={view === 'cast' ? 1920 : 1080} height={view === 'cast' ? 1200 : 1920} />
     ))}

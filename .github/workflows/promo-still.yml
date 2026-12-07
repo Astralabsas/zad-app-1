@@ -1,0 +1,34 @@
+name: Promo still
+
+# صورة اعتماد ستايل: بتشتغل لما promo-shorts/still.trigger يتغير. السطر الأول اسم الـcomposition.
+on:
+  push:
+    branches: [feat/promo-shorts]
+    paths:
+      - 'promo-shorts/still.trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: promo-shorts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: promo-shorts/package-lock.json
+      - run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - run: npx remotion still src/index.ts "$(head -n1 still.trigger)" out/still.png --gl=swangle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: promo-still
+          path: promo-shorts/out/still.png
