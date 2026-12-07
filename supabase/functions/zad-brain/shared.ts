@@ -863,6 +863,20 @@ export function suhoorStartOf(fajr: string, season: string | null | undefined): 
 }
 
 /**
+ * هل دلوقتي جوه نافذة الصيام (السحور ⇐ المغرب)؟ للتنبيهات اللي مش مهام (أكل/ريستوك). بتستعمل نفس نافذة `zad_set_alert_hold`
+ * ونفس بداية السحور. الدوا مابيستعملهاش (قرار المالك: «اسأل دكتورك»). نافذة ناقصة أو خلصت = false.
+ */
+export function inFastingWindow(timeZone: string, nowMs: number, hold: AlertHold | null | undefined): boolean {
+  const from = String(hold?.alert_hold_from ?? "").slice(0, 5);
+  const to = String(hold?.alert_hold_to ?? "").slice(0, 5);
+  if (!from || !to || !hold?.alert_hold_until) return false;
+  const local = localNowContext(timeZone, new Date(nowMs));
+  const time = local.time.slice(0, 5);
+  if (local.date > hold.alert_hold_until) return false;
+  return time >= suhoorStartOf(from, seasonFor(new Date(nowMs), timeZone)?.kind) && time < to;
+}
+
+/**
  * مبادرة استحقت وهو صايم ⇐ تستنى المغرب (بند ٤٨). `null` = نفّذ. الدوا وطلبات العميل
  * وإنذار إن قراءة البنك وقفت مابيستنوش. نافذة ناقصة أو خلصت = مفيش حبس.
  */
