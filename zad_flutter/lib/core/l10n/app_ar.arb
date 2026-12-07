@@ -4804,7 +4804,7 @@
   "@phNoSchedule": {
     "description": "Prompt."
   },
-  "phSetTimes": "حدد مواعيده",
+  "phSetTimes": "حدد مواعيد الجرعات",
   "@phSetTimes": {
     "description": "Button."
   },
@@ -4824,7 +4824,7 @@
   "@phToShopping": {
     "description": "Button."
   },
-  "phHowMuchLeft": "فاضل قد إيه فعلاً؟",
+  "phHowMuchLeft": "حدّث الكمية الباقية",
   "@phHowMuchLeft": {
     "description": "Button and dialog title."
   },
@@ -7253,6 +7253,10 @@
         "type": "int"
       }
     }
+  },
+  "wsMissedAction": "شوف الجرعة في الصيدلية",
+  "@wsMissedAction": {
+    "description": "Button on the family card under a member with a missed dose: opens the pharmacy."
   },
   "wsFamilyMembers": "أفراد العائلة",
   "wsMemberMissed": "{count, plural, =1{جرعة فاتت} =2{جرعتين فاتوا} few{{count} جرعات فاتت} other{{count} جرعة فاتت}}",

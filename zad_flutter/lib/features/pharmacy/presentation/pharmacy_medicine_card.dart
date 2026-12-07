@@ -91,6 +91,7 @@ class MedicineCard extends ConsumerWidget {
     final invalid =
         medicine.hasUnreadableDoseTime || medicine.serverSaysInvalidDoseTime;
     final dosage = medicine.dosage;
+    final takeVisible = remaining > 0 && medicine.doseTimes.isEmpty;
 
     return ZadWorldCard(
       child: Column(
@@ -178,10 +179,12 @@ class MedicineCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                TextButton(
+                TextButton.icon(
                   onPressed: () =>
                       unawaited(showDoseTimesSheet(context, medicine)),
-                  child: Text(l.phSetTimes),
+                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                  icon: const Icon(Icons.schedule_rounded, size: 18),
+                  label: Text(l.phSetTimes),
                 ),
               ],
             ),
@@ -219,29 +222,44 @@ class MedicineCard extends ConsumerWidget {
             runSpacing: ZadSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              if (remaining > 0 && medicine.doseTimes.isEmpty)
-                OutlinedButton(
+              // The dose is what the card is for: the one filled button.
+              if (takeVisible)
+                FilledButton.icon(
                   onPressed: () {
                     unawaited(HapticFeedback.mediumImpact());
                     unawaited(controller.takeNow(medicine));
                   },
-                  child: Text(l.phTakeDose),
+                  icon: const Icon(Icons.medication_rounded, size: 18),
+                  label: Text(l.phTakeDose),
                 ),
-              FilledButton.icon(
-                onPressed: () => unawaited(showRefill(context, ref, medicine)),
-                icon: ZadArt.icon(ZadIconArt.repeat, size: 18),
-                label: Text(l.phRefill),
-              ),
+              // Reordering is secondary — unless there is no dose button, when
+              // it is the card's only main action.
+              if (takeVisible)
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      unawaited(showRefill(context, ref, medicine)),
+                  icon: ZadArt.icon(ZadIconArt.repeat, size: 18),
+                  label: Text(l.phRefill),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: () =>
+                      unawaited(showRefill(context, ref, medicine)),
+                  icon: ZadArt.icon(ZadIconArt.repeat, size: 18),
+                  label: Text(l.phRefill),
+                ),
               if (lowStock && !finished)
                 OutlinedButton.icon(
                   onPressed: () => unawaited(_toShopping(context, ref)),
                   icon: const Icon(ZadIcons.add, size: 14),
                   label: Text(l.phToShopping),
                 ),
-              TextButton(
+              TextButton.icon(
                 onPressed: () =>
                     unawaited(showConfirmQuantity(context, ref, medicine)),
-                child: Text(l.phHowMuchLeft),
+                style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                icon: const Icon(Icons.edit_rounded, size: 18),
+                label: Text(l.phHowMuchLeft),
               ),
             ],
           ),

@@ -1896,12 +1896,12 @@
   "phDelete": "Delete",
   "phBadDoseTime": "A dose time is not understood — fix it",
   "phNoSchedule": "No times — I won't remind you",
-  "phSetTimes": "Set times",
+  "phSetTimes": "Set dose times",
   "phConfirmQtyBadge": "Quantity needs confirming",
   "phTakeDose": "Take a dose",
   "phRefill": "Reorder",
   "phToShopping": "Add to shopping",
-  "phHowMuchLeft": "How much is really left?",
+  "phHowMuchLeft": "Update the amount left",
   "phAddedToShopping": "Added {name} to the shopping list",
   "phDosesToday": "Today's doses",
   "phNoDosesLeft": "No doses left today.",
@@ -3206,6 +3206,10 @@
         "type": "int"
       }
     }
+  },
+  "wsMissedAction": "See the dose in the pharmacy",
+  "@wsMissedAction": {
+    "description": "Button on the family card under a member with a missed dose: opens the pharmacy."
   },
   "wsFamilyMembers": "Family members",
   "wsMemberMissed": "{count, plural, =1{1 missed dose} other{{count} missed doses}}",

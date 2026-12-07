@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:zad/core/design/tokens/zad_typography.dart' show kZadArabicFont;
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/shared/worlds/world_scene.dart';
 
@@ -14,7 +15,7 @@ const Color _lid = Color(0xFF1B4332);
 const Color _coinGold = Color(0xFFF5B93A);
 
 /// One jar: how full (0..1) and its colour.
-typedef BudgetJar = ({double fill, Color color});
+typedef BudgetJar = ({double fill, Color color, String label});
 
 /// How many jars the scene has room for.
 const int kBudgetJars = 4;
@@ -45,8 +46,30 @@ class BudgetWorldScene extends CustomPainter {
       final jar = i < jars.length ? jars[i] : null;
       final x = left0 + i * (w + gap);
       _jar(canvas, x, jar?.fill ?? 0, jar?.color ?? _glass, i);
+      // Which category the jar is: the name under it (real data).
+      if (jar != null && jar.label.isNotEmpty) {
+        _label(canvas, jar.label, x + w / 2);
+      }
     }
     _coin(canvas, left0 + w / 2);
+  }
+
+  void _label(Canvas canvas, String text, double cx) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(
+          fontFamily: kZadArabicFont,
+          fontSize: 14,
+          fontWeight: FontWeight.w800,
+          color: _lid,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+      maxLines: 1,
+      ellipsis: '…',
+    )..layout(maxWidth: 60);
+    tp.paint(canvas, Offset(cx - tp.width / 2, 194));
   }
 
   void _jar(Canvas canvas, double x, double fill, Color color, int i) {

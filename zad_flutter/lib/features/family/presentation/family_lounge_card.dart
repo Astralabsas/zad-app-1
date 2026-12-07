@@ -28,13 +28,23 @@ import 'package:zad/shared/worlds/zad_world.dart';
 /// The card.
 class FamilyLoungeCard extends ConsumerWidget {
   /// Creates it.
-  const new({required this.onOpen, this.showFinancials = true, super.key});
+  const new({
+    required this.onOpen,
+    this.showFinancials = true,
+    this.compact = false,
+    super.key,
+  });
 
   /// Opens one of the family's section pages (the tasks, the members).
   final ValueChanged<FamilySection> onOpen;
 
   /// False in kids mode: the budget is not drawn.
   final bool showFinancials;
+
+  /// Leaves out the rows another block of the same page already shows: the
+  /// stock card has the pantry count, and the section tiles carry the open
+  /// chores and the members (the page said each thing twice).
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -84,16 +94,20 @@ class FamilyLoungeCard extends ConsumerWidget {
                 world(ZadWorld.budget),
               ),
           ])
-        if (home.numbers[key] case final value?)
-          _NumberRow(
-            key: ValueKey<String>('lounge-$key'),
-            art: art,
-            label: label,
-            value: key == 'budget_total'
-                ? familyMoney(value, familyCurrency(ref))
-                : count(value),
-            onTap: onTap,
-          ),
+        if (!(compact &&
+            (key == 'inventory_items' ||
+                key == 'chores_open' ||
+                key == 'adults')))
+          if (home.numbers[key] case final value?)
+            _NumberRow(
+              key: ValueKey<String>('lounge-$key'),
+              art: art,
+              label: label,
+              value: key == 'budget_total'
+                  ? familyMoney(value, familyCurrency(ref))
+                  : count(value),
+              onTap: onTap,
+            ),
     ];
 
     return Padding(
