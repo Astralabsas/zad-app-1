@@ -778,6 +778,7 @@
   "introLogoLabel": "Zad logo",
   "appointmentGuardTitle": "Before I save it:",
   "appointmentGuardAsk": "Save it like this, or change the time?",
+  "appointmentMemberLabel": "Family member (optional)",
   "appointmentGuardKeep": "Save anyway",
   "qtyLeftLittle": "A little left",
   "qtyLeftHalf": "About half left",
@@ -2278,6 +2279,8 @@
   "settingsGroupSounds": "Sounds and language",
   "settingsGroupPrivacy": "Ads and privacy",
   "settingsGroupAccount": "Account",
+  "settingsVersion": "Version {version}",
+  "settingsSupportOpen": "Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading",
   "settingsAdsTitle": "Ads",
   "settingsAdsBody": "Personalised for you? Change your choice any time",
   "settingsAdsUnavailable": "No privacy choices are available right now",
@@ -5125,5 +5128,7 @@
   "learnedLogTitle": "What it learned",
   "learnedEmpty": "Zad has not learned anything about you yet.",
   "learnedUnnamed": "Something it learned",
-  "learnedSettingsBody": "What Zad learned about you and its log"
+  "learnedSettingsBody": "What Zad learned about you and its log",
+  "placesNeedNotifications": "Notifications are off for Zad, so the alert will not appear when you reach a shop.",
+  "placesAllowNotifications": "Turn on notifications"
 }

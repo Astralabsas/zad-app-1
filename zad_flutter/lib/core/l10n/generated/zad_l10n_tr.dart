@@ -2726,6 +2726,9 @@ class ZadL10nTr extends ZadL10n {
   String get appointmentGuardKeep => 'Yine de kaydet';
 
   @override
+  String get appointmentMemberLabel => 'Aile üyesi (isteğe bağlı)';
+
+  @override
   String get qtyLeftLittle => 'Az kaldı';
 
   @override
@@ -6675,6 +6678,15 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get settingsGroupAccount => 'Hesap';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Tanılama açıldı: otomasyon tanılaması hesabında, banka testi banka okumanın yanında';
 
   @override
   String get settingsAdsTitle => 'Reklamlar';
@@ -13167,4 +13179,11 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get learnedSettingsBody =>
       'Zad\'in senin hakkında öğrendikleri ve kaydı';
+
+  @override
+  String get placesNeedNotifications =>
+      'Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.';
+
+  @override
+  String get placesAllowNotifications => 'Bildirimleri aç';
 }

@@ -112,6 +112,21 @@ Deno.test("transport: what the words mean", () => {
   assertEquals(mode("موقف", "المواصلات"), null);
 });
 
+Deno.test("transport and health: Turkish words, with dotted and dotless capitals", () => {
+  const mode = (merchant: string, category: string | null = null) => transportMode({ merchant_name: merchant, title: null, category });
+  assertEquals(mode("Shell AKARYAKIT"), "fuel");
+  assertEquals(mode("BİTAKSİ"), "ride");
+  assertEquals(mode("İstanbulkart dolum"), "transit");
+  assertEquals(mode("Metro", "Ulaşım"), "transit");
+  assertEquals(mode("Trendyol"), null);
+  assertEquals(mode("Eczane taksit", "Sağlık"), null);
+  const monthly = (merchant: string) => commitmentTraits([5, 35, 66, 96].map((d) => tx(d, 200, merchant, null)), TZ, NOW);
+  assertEquals(monthly("GÜNEŞ ECZANESİ"), []);
+  assertEquals(monthly("Özel Hastane"), []);
+  assertEquals(monthly("İLAÇ deposu"), []);
+  assertEquals(monthly("Turkcell").length, 1);
+});
+
 Deno.test("transport: a pattern needs four days; it weakens when rides thin out and goes when they stop", () => {
   const rides = (days: number[]) => transportTraits(days.map((d) => tx(d, 60, "Uber", "المواصلات")), TZ, NOW);
   const weekly = [3, 10, 17, 24, 31, 38, 45, 52, 59];

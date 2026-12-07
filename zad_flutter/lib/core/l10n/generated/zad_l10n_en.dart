@@ -2731,6 +2731,9 @@ class ZadL10nEn extends ZadL10n {
   String get appointmentGuardKeep => 'Save anyway';
 
   @override
+  String get appointmentMemberLabel => 'Family member (optional)';
+
+  @override
   String get qtyLeftLittle => 'A little left';
 
   @override
@@ -6689,6 +6692,15 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get settingsGroupAccount => 'Account';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading';
 
   @override
   String get settingsAdsTitle => 'Ads';
@@ -13223,4 +13235,11 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get learnedSettingsBody => 'What Zad learned about you and its log';
+
+  @override
+  String get placesNeedNotifications =>
+      'Notifications are off for Zad, so the alert will not appear when you reach a shop.';
+
+  @override
+  String get placesAllowNotifications => 'Turn on notifications';
 }

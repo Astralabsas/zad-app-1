@@ -307,6 +307,7 @@
   "diagMomentNoChannel": "ما فيه طريق يوصلك: لا تليجرام ولا إشعارات التطبيق",
   "diagMomentSkipped": "تأجلت أو انشالت (هدوء أو حد اليوم)",
   "appointmentGuardAsk": "تسجّله كذا ولا تغيّر الوقت؟",
+  "appointmentMemberLabel": "فرد من العائلة (اختياري)",
   "scanPantryWithMedicines": "الموجود بتزيد كميته، واللي في قائمة المشتريات بينشال منها، والأدوية بتروح للصيدلية.",
   "scanBankQuestion": "البنك سجّل {amount} من {merchant} قبل. هل هذه الفاتورة هي نفس الدفعة؟",
   "scanBankSame": "نفس الدفعة (بدون خصم ثاني)",
@@ -1952,5 +1953,7 @@
   "learnedLogTitle": "اللي تعلّمه",
   "learnedEmpty": "زاد للحين ما تعلّم شي عنك.",
   "learnedUnnamed": "شي تعلّمه",
-  "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله"
+  "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله",
+  "placesNeedNotifications": "الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.",
+  "placesAllowNotifications": "فعّل الإشعارات"
 }

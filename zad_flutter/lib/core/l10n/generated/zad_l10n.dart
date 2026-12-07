@@ -4774,6 +4774,12 @@ abstract class ZadL10n {
   /// **'احفظه برضه'**
   String get appointmentGuardKeep;
 
+  /// No description provided for @appointmentMemberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرد من العيلة (اختياري)'**
+  String get appointmentMemberLabel;
+
   /// No description provided for @qtyLeftLittle.
   ///
   /// In ar, this message translates to:
@@ -11187,6 +11193,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الحساب'**
   String get settingsGroupAccount;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSupportOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك'**
+  String get settingsSupportOpen;
 
   /// No description provided for @settingsAdsTitle.
   ///
@@ -21709,6 +21727,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد اتعلّمه عنك وسجله'**
   String get learnedSettingsBody;
+
+  /// Street alerts on, notification permission off
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.'**
+  String get placesNeedNotifications;
+
+  /// Button: ask for the notification permission
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الإشعارات'**
+  String get placesAllowNotifications;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

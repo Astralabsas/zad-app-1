@@ -253,15 +253,21 @@ const TRANSIT = word("قطار|أتوبيس|اتوبيس|ميكروباص");
 /** «كريم» اسم ودهان، و«مترو» سوبرماركت، و«bolt» مسمار: مابيتحسبوش غير تحت فئة المواصلات. */
 const RIDE_IN_TRANSPORT = new RegExp(`${word("كريم").source}|\\bbolt\\b`, "iu");
 const TRANSIT_IN_TRANSPORT = new RegExp(`${word("مترو|باص").source}|\\bmetro\\b`, "iu");
+// التركي بيتقارن بعد toLocaleLowerCase("tr") عشان İ وI، وحدود الكلمة بـ\p{L} عشان ç وş وü.
+const FUEL_TR = word("akaryakıt|benzin|motorin|mazot");
+const RIDE_TR = word("taksi|bitaksi");
+const TRANSIT_TR = word("otobüs|metrobüs|dolmuş|tren|vapur|istanbulkart");
+const lowerTr = (s: string) => s.toLocaleLowerCase("tr");
 
 export function transportMode(t: Pick<TwinTxn, "category" | "merchant_name" | "title">): TransportMode | null {
   const category = String(t.category ?? "");
   const text = `${t.merchant_name ?? ""} ${t.title ?? ""}`;
-  if (/بقال|مطاعم|مطعم|صح|grocery|restaurant/i.test(category)) return null;
-  const transport = /مواصلات|نقل|transport/i.test(category);
-  if (/وقود/.test(category) || FUEL.test(text) || FUEL_EN.test(text)) return "fuel";
-  if (!NOT_RIDE.test(text) && (RIDE.test(text) || RIDE_EN.test(text) || (transport && RIDE_IN_TRANSPORT.test(text)))) return "ride";
-  if (TRANSIT.test(text) || (transport && TRANSIT_IN_TRANSPORT.test(text))) return "transit";
+  const tr = lowerTr(text);
+  if (/بقال|مطاعم|مطعم|صح|grocery|restaurant|market|restoran|sağlık/i.test(category)) return null;
+  const transport = /مواصلات|نقل|transport|ulaşım/i.test(lowerTr(category));
+  if (/وقود/.test(category) || FUEL.test(text) || FUEL_EN.test(text) || FUEL_TR.test(tr)) return "fuel";
+  if (!NOT_RIDE.test(text) && (RIDE.test(text) || RIDE_EN.test(text) || RIDE_TR.test(tr) || (transport && RIDE_IN_TRANSPORT.test(text)))) return "ride";
+  if (TRANSIT.test(text) || TRANSIT_TR.test(tr) || (transport && TRANSIT_IN_TRANSPORT.test(text))) return "transit";
   return null;
 }
 
@@ -304,6 +310,13 @@ export function transportTraits(txns: readonly TwinTxn[], tz: string, now = Date
 // ── الالتزامات المتكررة ─────────────────────────────────────────────────────────────────────────────────
 
 const HEALTH = /صيدل|دوا|دواء|أدوية|ادوية|علاج|صحة|صحه|صحي|طبي|طبيب|دكتور|عياد|مستشفى|مستشفي|معمل|تحاليل|أشعة|اشعة|pharmac|clinic|hospital|medical|health|doctor|dr\.|\blab\b|nahdi|النهدي/i;
+const HEALTH_TR = /eczane|ilaç|hastane|klinik|doktor|sağlık|laboratuvar|tahlil|diş hek/;
+/** صرف صحي بأي لغة: مابيتستنتجش منه أي سمة. */
+function isHealth(t: Pick<TwinTxn, "category" | "merchant_name" | "title">): boolean {
+  const what = `${t.category ?? ""} ${t.merchant_name ?? ""} ${t.title ?? ""}`;
+  return HEALTH.test(what) || HEALTH_TR.test(lowerTr(what));
+}
+
 const NOT_A_PAYEE = /^(com|org|net)\.|^\*+\d*$|^\d+$/i;
 
 export function commitmentTraits(txns: readonly TwinTxn[], tz: string, now = Date.now()): TraitRow[] {
@@ -312,7 +325,7 @@ export function commitmentTraits(txns: readonly TwinTxn[], tz: string, now = Dat
     const name = String(s.t.merchant_name || s.t.title || "").replace(/\s+/g, " ").trim().slice(0, 60);
     const key = restockKey(name);
     if (!key || name.length < 2 || NOT_A_PAYEE.test(name)) continue;
-    if (HEALTH.test(`${s.t.category ?? ""} ${s.t.merchant_name ?? ""} ${s.t.title ?? ""}`)) continue;
+    if (isHealth(s.t)) continue;
     // شرا البيت والمطاعم والمواصلات عادة صرف مش التزام.
     if (isGrocery(s.t) || /مطاعم|مطعم/.test(s.t.category ?? "") || transportMode(s.t)) continue;
     const e = by.get(key) ?? { name, days: new Map<string, number>() };
@@ -352,7 +365,7 @@ export const WEEKDAY_MIN_DAYS = 4;
 /** من معاملات البيت بس. الصحة والتحويلات برّه، والمبالغ الكبيرة (إيجار وقسط) مش من أيام الصرف. */
 export function spendPatternTraits(txns: readonly TwinTxn[], tz: string, now = Date.now()): TraitRow[] {
   const all = spends(txns, tz, SPEND_WINDOW_DAYS, now)
-    .filter((s) => !HEALTH.test(`${s.t.category ?? ""} ${s.t.merchant_name ?? ""} ${s.t.title ?? ""}`));
+    .filter((s) => !isHealth(s.t));
   if (all.length < SMALL_MIN_DAYS) return [];
   const usual = median(all.map((s) => s.amount));
   const out: TraitRow[] = [];
@@ -435,7 +448,7 @@ export function contextRhythmTraits(
   now = Date.now(),
 ): TraitRow[] {
   const all = spends(txns, tz, CONTEXT_WINDOW_DAYS, now)
-    .filter((s) => !HEALTH.test(`${s.t.category ?? ""} ${s.t.merchant_name ?? ""} ${s.t.title ?? ""}`));
+    .filter((s) => !isHealth(s.t));
   if (all.length < CONTEXT_MIN_DAYS * 2) return [];
   const usual = median(all.map((s) => s.amount));
   const days = new Map<string, { sum: number; complete: boolean; ctx: EventContext | null }>();

@@ -2010,6 +2010,7 @@
   "appointmentGuardTitle": "قبل ما أسجّله:",
   "appointmentGuardAsk": "تسجّله كده ولا تغيّر الوقت؟",
   "appointmentGuardKeep": "احفظه برضه",
+  "appointmentMemberLabel": "فرد من العيلة (اختياري)",
   "qtyLeftLittle": "فاضل قليل",
   "qtyLeftHalf": "فاضل نصه",
   "qtyLeftMost": "فاضل كتير",
@@ -6177,6 +6178,9 @@
   "settingsGroupSounds": "الأصوات واللغة",
   "settingsGroupPrivacy": "الإعلانات والخصوصية",
   "settingsGroupAccount": "الحساب",
+  "settingsVersion": "الإصدار {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsSupportOpen": "وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك",
   "settingsAdsTitle": "الإعلانات",
   "settingsAdsBody": "مخصّصة ليك؟ تقدر تغيّر اختيارك في أي وقت",
   "settingsAdsUnavailable": "مفيش اختيارات خصوصية متاحة دلوقتي",
@@ -10445,5 +10449,9 @@
   "learnedLogTitle": "اللي اتعلّمه",
   "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
   "learnedUnnamed": "حاجة اتعلّمها",
-  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله"
+  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
+  "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
+  "@placesNeedNotifications": {"description": "Street alerts on, notification permission off"},
+  "placesAllowNotifications": "فعّل الإشعارات",
+  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"}
 }

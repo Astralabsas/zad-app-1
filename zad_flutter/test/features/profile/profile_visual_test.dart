@@ -22,7 +22,6 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/sign_out_action.dart';
 import 'package:zad/features/notification_reads/data/notification_reads_repository.dart';
 import 'package:zad/features/notification_reads/presentation/notification_reads_screens.dart';
-import 'package:zad/features/profile/application/support_tools.dart';
 import 'package:zad/features/profile/data/automation_diagnostics_remote.dart';
 import 'package:zad/features/profile/data/consumption_pattern_remote.dart';
 import 'package:zad/features/profile/domain/automation_diagnosis.dart';
@@ -41,6 +40,7 @@ import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
+import 'package:zad/shared/support/support_tools.dart';
 
 import '../../support/fonts.dart';
 import '../../support/quiet_household.dart';
