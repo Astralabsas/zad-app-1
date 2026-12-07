@@ -5110,5 +5110,13 @@
   "glSceneNone": "No reading yet. Long-press Zado to add your first one.",
   "glSceneInRange": "Your reading is within the limits your doctor set. Nice!",
   "glSceneNoLimits": "That is the latest reading you logged. Add your doctor's limits in settings.",
-  "glSceneOpenAlert": "Open the alert"
+  "glSceneOpenAlert": "Open the alert",
+  "learnedTitle": "What Zad learned",
+  "learnedEyebrow": "Your privacy",
+  "learnedState": "Everything Zad learned about you, in the open",
+  "learnedPendingTitle": "Waiting for your confirmation",
+  "learnedLogTitle": "What it learned",
+  "learnedEmpty": "Zad has not learned anything about you yet.",
+  "learnedUnnamed": "Something it learned",
+  "learnedSettingsBody": "What Zad learned about you and its log"
 }

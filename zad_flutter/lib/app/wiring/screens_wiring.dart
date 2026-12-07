@@ -22,6 +22,7 @@ import 'package:zad/features/brain/presentation/guard_events_screen.dart';
 import 'package:zad/features/brain/presentation/knowledge_map_screen.dart';
 import 'package:zad/features/brain/presentation/memory_screen.dart';
 import 'package:zad/features/brain/presentation/profile_sheet.dart';
+import 'package:zad/features/brain/presentation/what_i_learned_screen.dart';
 import 'package:zad/features/brain/presentation/why_changed_sheet.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
@@ -142,6 +143,7 @@ void wireScreens() {
   ZadScreens.showNotificationCenter = showNotificationCenter;
   ZadScreens.showNotificationReadsSwitches = showNotificationReadsSwitches;
   ZadScreens.showNotificationReadsToday = showNotificationReadsToday;
+  ZadScreens.showWhatILearned = showWhatILearned;
   ZadScreens.showCompanionStudio = showCompanionStudio;
   ZadScreens.showGamesHub = showGamesHub;
   ZadScreens.showPaywallScreen = showPaywallScreen;

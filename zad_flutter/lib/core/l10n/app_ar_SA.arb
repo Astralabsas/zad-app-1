@@ -1945,5 +1945,13 @@
   "glSceneNone": "للحين ما فيه قياس. اضغط مطوّلاً على زادو وسجّل أول قياس.",
   "glSceneInRange": "قياسك داخل الحدود اللي حطّها دكتورك. أحسنت!",
   "glSceneNoLimits": "هذا آخر قياس سجّلته. أضف حدود دكتورك من الإعدادات.",
-  "glSceneOpenAlert": "افتح التنبيه"
+  "glSceneOpenAlert": "افتح التنبيه",
+  "learnedTitle": "اللي تعلّمه زاد",
+  "learnedEyebrow": "خصوصيتك",
+  "learnedState": "كل اللي تعلّمه زاد عنك، وانت تشوفه",
+  "learnedPendingTitle": "اللي ينتظر تأكيدك",
+  "learnedLogTitle": "اللي تعلّمه",
+  "learnedEmpty": "زاد للحين ما تعلّم شي عنك.",
+  "learnedUnnamed": "شي تعلّمه",
+  "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله"
 }

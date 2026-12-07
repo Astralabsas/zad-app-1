@@ -292,6 +292,9 @@ abstract final class ZadScreens {
   /// «زاد قرا إيه النهارده».
   static late OpenScreen showNotificationReadsToday;
 
+  /// «اللي زاد اتعلّمه».
+  static late OpenScreen showWhatILearned;
+
   // ── tasbiha
   /// التسبيحة.
   static late OpenScreen showTasbihaScreen;
