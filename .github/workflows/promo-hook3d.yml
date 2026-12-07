@@ -57,6 +57,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
           GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
         run: python3 scripts/voices3d.py ${{ matrix.short }} sa
+      - name: Upload voice early (listen before the render finishes)
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-voice-${{ matrix.short }}
+          path: promo-shorts/public/voice/sa/${{ matrix.short }}-3d/
+          if-no-files-found: warn
       - name: Render video (1080x1920, 30fps)
         run: npx remotion render src/index.ts short-${{ matrix.short }} out/zad-${{ matrix.short }}.mp4 --gl=swangle
       - name: Contact sheet
