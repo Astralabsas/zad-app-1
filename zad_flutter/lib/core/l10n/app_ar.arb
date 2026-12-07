@@ -371,7 +371,7 @@
     }
   },
   "homeBankListening": "بسمع رسايل البنك وحدّث رصيدك تلقائياً",
-  "homeBankStopped": "الاستماع لرسايل البنك وقف — اضغط للإصلاح",
+  "homeBankStopped": "قراءة رسايل البنك محتاجة تشغيل — اضغط للإصلاح",
   "homeBirthday": "كل سنة وإنت طيب!",
   "homeBirthdayName": "كل سنة وإنت طيب يا {who}!",
   "@homeBirthdayName": {
@@ -2010,6 +2010,7 @@
   "appointmentGuardTitle": "قبل ما أسجّله:",
   "appointmentGuardAsk": "تسجّله كده ولا تغيّر الوقت؟",
   "appointmentGuardKeep": "احفظه برضه",
+  "appointmentMemberLabel": "فرد من العيلة (اختياري)",
   "qtyLeftLittle": "فاضل قليل",
   "qtyLeftHalf": "فاضل نصه",
   "qtyLeftMost": "فاضل كتير",
@@ -2368,7 +2369,7 @@
       }
     }
   },
-  "homeBankOffBanner": "قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً",
+  "homeBankOffBanner": "قراءة رسائل البنك محتاجة تشغيل.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً",
   "homeBankStalledHint": "لو هي مفعّلة: اطفيها وشغّلها تاني من الصفحة اللي هتفتح.",
   "homeLocationOffBanner": "موقعك غير مفعّل.. فعّل اللوكيشن عشان زاد يربط عروض السوبرماركت والمحلات القريبة منك ويقوم بمهامه صح",
   "homeLocationLater": "مش دلوقتي",
@@ -3201,13 +3202,25 @@
   "@pantryExpiryField": {
     "description": "Pantry add dialog: expiry field."
   },
-  "pantryOccasional": "بشتريها على فترات",
-  "@pantryOccasional": {
-    "description": "Pantry edit: occasional purchase switch."
+  "necessityEssential": "ضروري",
+  "@necessityEssential": {
+    "description": "Necessity level: must not run out."
   },
-  "pantryOccasionalBody": "مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها",
-  "@pantryOccasionalBody": {
-    "description": "Pantry edit: occasional switch explained."
+  "necessityImportant": "مهم",
+  "@necessityImportant": {
+    "description": "Necessity level: the ordinary one."
+  },
+  "necessityLuxury": "كمالي",
+  "@necessityLuxury": {
+    "description": "Necessity level: bought now and then."
+  },
+  "necessityAuto": "تلقائي",
+  "@necessityAuto": {
+    "description": "Pantry edit: Zad decides the level."
+  },
+  "pantryNecessityHelp": "تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.",
+  "@pantryNecessityHelp": {
+    "description": "Pantry edit: line under the necessity choice."
   },
   "pantryExpiryPick": "اختار التاريخ",
   "@pantryExpiryPick": {
@@ -4111,7 +4124,7 @@
   "brainTelemetryAlert": "تنبيه",
   "zadStatusTitle": "حالة زاد",
   "zadStatusAllGood": "زاد شغال وبيتابع",
-  "zadStatusNeedsFix": "في حاجة واقفة ومحتاجة منك خطوة",
+  "zadStatusNeedsFix": "في حاجة محتاجة منك خطوة",
   "zadStatusAllButOne": "كله شغال ما عدا: {what}",
   "@zadStatusAllButOne": {
     "placeholders": {
@@ -4121,11 +4134,11 @@
     }
   },
   "zadStatusWorking": "شغال",
-  "zadStatusStopped": "واقف",
+  "zadStatusStopped": "محتاجة تشغيل",
   "zadStatusMaybe": "ممكن يقف",
   "zadStatusBank": "قراءة رسائل البنك",
   "zadStatusBankOk": "زاد بيقرا رسائل البنك ويسجّلها.",
-  "zadStatusBankOff": "قراءة رسائل البنك متوقفة. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.",
+  "zadStatusBankOff": "قراءة رسائل البنك محتاجة تشغيل. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.",
   "zadStatusBankStalled": "الخدمة مابقتش بتشوف إشعارات من فترة. لو هي مفعّلة: اطفيها وشغّلها تاني من الصفحة اللي هتفتح.",
   "zadStatusBankSilent": "مفعّلة، بس لسه ماجاتش ولا رسالة. لو مستني رسالة من البنك ومجتش: اطفيها وشغّلها تاني.",
   "zadStatusNotifications": "الإشعارات",
@@ -4152,7 +4165,7 @@
   "pasteMessageSend": "ابعت لزاد",
   "pasteMessageSent": "وصلت لزاد — هيسألك قبل ما يسجل أي حاجة",
   "pasteMessageFailed": "ما اتبعتتش — جرّب تاني",
-  "rescueBankTitle": "قراءة رسائل البنك وقفت",
+  "rescueBankTitle": "قراءة رسائل البنك محتاجة تشغيل",
   "rescueBankBody": "الموبايل قفل زاد في الخلفية، فالدفعات الجديدة مابتتسجلش. فعّل الوصول للإشعارات وفكّ قيود البطارية.",
   "rescueLocationTitle": "الموقع اتقفل عن زاد",
   "rescueLocationBody": "من غير الموقع تنبيهات المحلات والمناطق مابتشتغلش. اسمح بيه تاني.",
@@ -4804,7 +4817,7 @@
   "@phNoSchedule": {
     "description": "Prompt."
   },
-  "phSetTimes": "حدد مواعيده",
+  "phSetTimes": "حدد مواعيد الجرعات",
   "@phSetTimes": {
     "description": "Button."
   },
@@ -4824,7 +4837,7 @@
   "@phToShopping": {
     "description": "Button."
   },
-  "phHowMuchLeft": "فاضل قد إيه فعلاً؟",
+  "phHowMuchLeft": "حدّث الكمية الباقية",
   "@phHowMuchLeft": {
     "description": "Button and dialog title."
   },
@@ -6165,6 +6178,9 @@
   "settingsGroupSounds": "الأصوات واللغة",
   "settingsGroupPrivacy": "الإعلانات والخصوصية",
   "settingsGroupAccount": "الحساب",
+  "settingsVersion": "الإصدار {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsSupportOpen": "وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك",
   "settingsAdsTitle": "الإعلانات",
   "settingsAdsBody": "مخصّصة ليك؟ تقدر تغيّر اختيارك في أي وقت",
   "settingsAdsUnavailable": "مفيش اختيارات خصوصية متاحة دلوقتي",
@@ -6852,7 +6868,7 @@
   "familyRetry": "جرّب تاني",
   "familyWelcomeTitle": "أهلاً بك في عائلة زاد",
   "familyWelcomeBody": "يمكنك إنشاء عائلة جديدة لتكون أنت المدير، أو الانضمام لعائلة موجودة عبر كود الدعوة.",
-  "familyCreateButton": "إنشاء عائلة جديدة كمدير (Admin)",
+  "familyCreateButton": "إنشاء عيلة جديدة",
   "familyJoinButton": "الانضمام للعائلة",
   "familyAliasCardTitle": "اسمك في العيلة",
   "familyAliasLabel": "اسمك في العيلة (اختياري)",
@@ -7253,6 +7269,10 @@
         "type": "int"
       }
     }
+  },
+  "wsMissedAction": "شوف الجرعة في الصيدلية",
+  "@wsMissedAction": {
+    "description": "Button on the family card under a member with a missed dose: opens the pharmacy."
   },
   "wsFamilyMembers": "أفراد العائلة",
   "wsMemberMissed": "{count, plural, =1{جرعة فاتت} =2{جرعتين فاتوا} few{{count} جرعات فاتت} other{{count} جرعة فاتت}}",
@@ -7843,7 +7863,7 @@
   "@bankSceneSilent": {
     "description": "Bank scene: granted, but nothing was ever captured."
   },
-  "bankSceneStalled": "وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.",
+  "bankSceneStalled": "قراءة رسايل البنك محتاجة تشغيل. اقفل الإذن وافتحه تاني.",
   "@bankSceneStalled": {
     "description": "Bank scene: the listener stopped receiving."
   },
@@ -8375,7 +8395,7 @@
   "trackOutcomesNone": "مفيش تنبيهات اتحسبت نتيجتها لسه.",
   "trackOutcomeCounts": "اتبعت {sent} · رديت خلال يوم {replied} · اتعمل بيه {acted} · رفضت {dismissed}",
   "@trackOutcomeCounts": {"placeholders": {"sent": {"type": "int"}, "replied": {"type": "int"}, "acted": {"type": "int"}, "dismissed": {"type": "int"}}},
-  "trackKind": "{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك واقفة} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}",
+  "trackKind": "{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك محتاجة تشغيل} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}",
   "@trackKind": {"placeholders": {"kind": {"type": "String"}}},
   "trackTrendsTitle": "المنتشر في بلدك",
   "trackTrendsNone": "مفيش فيديوهات منتشرة متأكدين منها دلوقتي.",
@@ -8610,8 +8630,8 @@
   "staplesFailed": "ماقدرتش أقرا العادات دلوقتي.",
   "staplesLine": "بتشتري {item} كل {days} يوم تقريباً",
   "@staplesLine": {"placeholders": {"item": {"type": "String"}, "days": {"type": "int"}}},
-  "staplesWhy": "ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪",
-  "@staplesWhy": {"placeholders": {"count": {"type": "int"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
+  "staplesWhy": "ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}",
+  "@staplesWhy": {"placeholders": {"count": {"type": "int"}, "window": {"type": "int"}, "date": {"type": "String"}}},
   "staplesRight": "صح",
   "staplesWrong": "غلط",
   "staplesConfirmed": "قلت إنها صح",
@@ -8641,8 +8661,8 @@
   "@twinCommitment": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
   "twinTransport": "{mode, select, fuel{بتدفع بنزين} ride{بتدفع لتاكسي أو تطبيق عربيات} other{بتدفع مواصلات عامة}} (حوالي {count} في الشهر)",
   "@twinTransport": {"placeholders": {"mode": {"type": "String"}, "count": {"type": "int"}}},
-  "twinWhy": "ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪",
-  "@twinWhy": {"placeholders": {"evidence": {"type": "String"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
+  "twinWhy": "ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}",
+  "@twinWhy": {"placeholders": {"evidence": {"type": "String"}, "window": {"type": "int"}, "date": {"type": "String"}}},
   "twinEvidenceUse": "{count} مرات الكمية قلّت في المخزن",
   "@twinEvidenceUse": {"placeholders": {"count": {"type": "int"}}},
   "twinEvidenceRepurchase": "تقدير من {count} مرات شرا ورا بعض",
@@ -9987,7 +10007,7 @@
       }
     }
   },
-  "activationReminderBody": "كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.",
+  "activationReminderBody": "كانت شغالة ودلوقتي محتاجة تشغيل. افتح زاد لو عاوزها ترجع.",
   "zadStatusApps": "قراءة تطبيقاتك",
   "zadStatusAppsOk": "زاد بيقرا من التطبيقات اللي اخترتها.",
   "zadStatusAppsIdle": "ولا تطبيق متختار. البنك ورسايل SMS ليهم صفهم فوق.",
@@ -10422,6 +10442,18 @@
   "@glSceneNoLimits": {"description": "E50 scene: no limits set"},
   "glSceneOpenAlert": "افتح التنبيه",
   "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"},
+  "learnedTitle": "اللي زاد اتعلّمه",
+  "learnedEyebrow": "خصوصيتك",
+  "learnedState": "كل اللي زاد اتعلّمه عنك، وإنت تعرف",
+  "learnedPendingTitle": "اللي مستني تأكيدك",
+  "learnedLogTitle": "اللي اتعلّمه",
+  "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
+  "learnedUnnamed": "حاجة اتعلّمها",
+  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
+  "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
+  "@placesNeedNotifications": {"description": "Street alerts on, notification permission off"},
+  "placesAllowNotifications": "فعّل الإشعارات",
+  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"},
   "popularStoresHeader": "متاجر مشهورة في بلدك",
   "popularStoresEmpty": "لا توجد متاجر مسجّلة لبلدك حتى الآن.",
   "popularStoresOpen": "افتح {store}",

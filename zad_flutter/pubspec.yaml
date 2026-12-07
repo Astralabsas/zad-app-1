@@ -1,7 +1,7 @@
 name: zad
 description: "زاد — مساعد مالي ذكي للعائلة العربية."
 publish_to: none
-version: 1.1.4+18
+version: 1.1.4+19
 
 environment:
   # The floor is set by riverpod_lint, freezed and very_good_analysis, all of
@@ -92,6 +92,8 @@ dependencies:
   # ── Misc
   flutter_secure_storage: ^11.2.0
   intl: ^0.20.3
+  # The version line in settings. Already in the build (transitive).
+  package_info_plus: ^10.2.1
   collection: ^1.19.1
   # Client-generated row ids. They are what makes an outbox retry idempotent:
   # the id travels with the queued write, so a replay collides on the primary

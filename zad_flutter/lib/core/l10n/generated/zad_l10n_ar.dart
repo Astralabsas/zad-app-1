@@ -554,7 +554,7 @@ class ZadL10nAr extends ZadL10n {
   String get homeBankListening => 'بسمع رسايل البنك وحدّث رصيدك تلقائياً';
 
   @override
-  String get homeBankStopped => 'الاستماع لرسايل البنك وقف — اضغط للإصلاح';
+  String get homeBankStopped => 'قراءة رسايل البنك محتاجة تشغيل — اضغط للإصلاح';
 
   @override
   String get homeBirthday => 'كل سنة وإنت طيب!';
@@ -2677,6 +2677,9 @@ class ZadL10nAr extends ZadL10n {
   String get appointmentGuardKeep => 'احفظه برضه';
 
   @override
+  String get appointmentMemberLabel => 'فرد من العيلة (اختياري)';
+
+  @override
   String get qtyLeftLittle => 'فاضل قليل';
 
   @override
@@ -3195,7 +3198,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeBankOffBanner =>
-      'قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً';
+      'قراءة رسائل البنك محتاجة تشغيل.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً';
 
   @override
   String get homeBankStalledHint =>
@@ -4044,11 +4047,20 @@ class ZadL10nAr extends ZadL10n {
   String get pantryExpiryField => 'تاريخ الصلاحية (اختياري)';
 
   @override
-  String get pantryOccasional => 'بشتريها على فترات';
+  String get necessityEssential => 'ضروري';
 
   @override
-  String get pantryOccasionalBody =>
-      'مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها';
+  String get necessityImportant => 'مهم';
+
+  @override
+  String get necessityLuxury => 'كمالي';
+
+  @override
+  String get necessityAuto => 'تلقائي';
+
+  @override
+  String get pantryNecessityHelp =>
+      'تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.';
 
   @override
   String get pantryExpiryPick => 'اختار التاريخ';
@@ -4831,7 +4843,7 @@ class ZadL10nAr extends ZadL10n {
   String get zadStatusAllGood => 'زاد شغال وبيتابع';
 
   @override
-  String get zadStatusNeedsFix => 'في حاجة واقفة ومحتاجة منك خطوة';
+  String get zadStatusNeedsFix => 'في حاجة محتاجة منك خطوة';
 
   @override
   String zadStatusAllButOne(String what) {
@@ -4842,7 +4854,7 @@ class ZadL10nAr extends ZadL10n {
   String get zadStatusWorking => 'شغال';
 
   @override
-  String get zadStatusStopped => 'واقف';
+  String get zadStatusStopped => 'محتاجة تشغيل';
 
   @override
   String get zadStatusMaybe => 'ممكن يقف';
@@ -4855,7 +4867,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get zadStatusBankOff =>
-      'قراءة رسائل البنك متوقفة. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.';
+      'قراءة رسائل البنك محتاجة تشغيل. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.';
 
   @override
   String get zadStatusBankStalled =>
@@ -4947,7 +4959,7 @@ class ZadL10nAr extends ZadL10n {
   String get pasteMessageFailed => 'ما اتبعتتش — جرّب تاني';
 
   @override
-  String get rescueBankTitle => 'قراءة رسائل البنك وقفت';
+  String get rescueBankTitle => 'قراءة رسائل البنك محتاجة تشغيل';
 
   @override
   String get rescueBankBody =>
@@ -5467,7 +5479,7 @@ class ZadL10nAr extends ZadL10n {
   String get phNoSchedule => 'مالوش مواعيد — مش هفكّرك بيه';
 
   @override
-  String get phSetTimes => 'حدد مواعيده';
+  String get phSetTimes => 'حدد مواعيد الجرعات';
 
   @override
   String get phConfirmQtyBadge => 'الكمية محتاجة تأكيد';
@@ -5482,7 +5494,7 @@ class ZadL10nAr extends ZadL10n {
   String get phToShopping => 'ضيفه للتسوق';
 
   @override
-  String get phHowMuchLeft => 'فاضل قد إيه فعلاً؟';
+  String get phHowMuchLeft => 'حدّث الكمية الباقية';
 
   @override
   String phAddedToShopping(String name) {
@@ -6595,6 +6607,15 @@ class ZadL10nAr extends ZadL10n {
   String get settingsGroupAccount => 'الحساب';
 
   @override
+  String settingsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك';
+
+  @override
   String get settingsAdsTitle => 'الإعلانات';
 
   @override
@@ -7152,7 +7173,7 @@ class ZadL10nAr extends ZadL10n {
       'يمكنك إنشاء عائلة جديدة لتكون أنت المدير، أو الانضمام لعائلة موجودة عبر كود الدعوة.';
 
   @override
-  String get familyCreateButton => 'إنشاء عائلة جديدة كمدير (Admin)';
+  String get familyCreateButton => 'إنشاء عيلة جديدة';
 
   @override
   String get familyJoinButton => 'الانضمام للعائلة';
@@ -7957,6 +7978,9 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get wsMissedAction => 'شوف الجرعة في الصيدلية';
+
+  @override
   String get wsFamilyMembers => 'أفراد العائلة';
 
   @override
@@ -8528,7 +8552,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get bankSceneStalled =>
-      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.';
+      'قراءة رسايل البنك محتاجة تشغيل. اقفل الإذن وافتحه تاني.';
 
   @override
   String get bankSceneFlowing => 'رسايل البنك واصلة وأنا بسجّل معاك.';
@@ -9476,7 +9500,7 @@ class ZadL10nAr extends ZadL10n {
       'habit_trial': 'تجربة عادة',
       'habit_trial_result': 'نتيجة تجربة عادة',
       'home_weekly_digest': 'ملخص الأسبوع',
-      'listener_gap_alert': 'قراية إشعارات البنك واقفة',
+      'listener_gap_alert': 'قراية إشعارات البنك محتاجة تشغيل',
       'med_followup': 'متابعة دوا',
       'memory_check': 'مراجعة اللي زاد فاكره',
       'pet_call': 'نداء رفيق زاد',
@@ -10121,8 +10145,8 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String staplesWhy(int count, int window, String date, int confidence) {
-    return 'ليه: $count أيام شرا مختلفة في آخر $window يوم، وآخر مرة $date. ثقة زاد $confidence٪';
+  String staplesWhy(int count, int window, String date) {
+    return 'ليه: $count أيام شرا مختلفة في آخر $window يوم، وآخر مرة $date';
   }
 
   @override
@@ -10218,8 +10242,8 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
-  String twinWhy(String evidence, int window, String date, int confidence) {
-    return 'ليه: $evidence في آخر $window يوم، وآخر مرة $date. ثقة زاد $confidence٪';
+  String twinWhy(String evidence, int window, String date) {
+    return 'ليه: $evidence في آخر $window يوم، وآخر مرة $date';
   }
 
   @override
@@ -12344,7 +12368,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get activationReminderBody =>
-      'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.';
+      'كانت شغالة ودلوقتي محتاجة تشغيل. افتح زاد لو عاوزها ترجع.';
 
   @override
   String get zadStatusApps => 'قراءة تطبيقاتك';
@@ -12984,6 +13008,37 @@ class ZadL10nAr extends ZadL10n {
   String get glSceneOpenAlert => 'افتح التنبيه';
 
   @override
+  String get learnedTitle => 'اللي زاد اتعلّمه';
+
+  @override
+  String get learnedEyebrow => 'خصوصيتك';
+
+  @override
+  String get learnedState => 'كل اللي زاد اتعلّمه عنك، وإنت تعرف';
+
+  @override
+  String get learnedPendingTitle => 'اللي مستني تأكيدك';
+
+  @override
+  String get learnedLogTitle => 'اللي اتعلّمه';
+
+  @override
+  String get learnedEmpty => 'زاد لسه ماتعلّمش حاجة عنك.';
+
+  @override
+  String get learnedUnnamed => 'حاجة اتعلّمها';
+
+  @override
+  String get learnedSettingsBody => 'اللي زاد اتعلّمه عنك وسجله';
+
+  @override
+  String get placesNeedNotifications =>
+      'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.';
+
+  @override
+  String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
   String get popularStoresHeader => 'متاجر مشهورة في بلدك';
 
   @override
@@ -13158,7 +13213,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get homeBankListening => 'أتابع رسائل البنك وأحدّث رصيدك تلقائياً';
 
   @override
-  String get homeBankStopped => 'قراءة رسائل البنك وقفت — اضغط للإصلاح';
+  String get homeBankStopped => 'قراءة رسائل البنك تحتاج تشغيل — اضغط للإصلاح';
 
   @override
   String get homeBirthday => 'كل عام وأنت بخير!';
@@ -13723,6 +13778,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get appointmentGuardAsk => 'تسجّله كذا ولا تغيّر الوقت؟';
 
   @override
+  String get appointmentMemberLabel => 'فرد من العائلة (اختياري)';
+
+  @override
   String get scanPantryWithMedicines =>
       'الموجود بتزيد كميته، واللي في قائمة المشتريات بينشال منها، والأدوية بتروح للصيدلية.';
 
@@ -14098,11 +14156,8 @@ class ZadL10nArSa extends ZadL10nAr {
   String get pantryIncreaseOne => 'زِد واحدة';
 
   @override
-  String get pantryOccasional => 'أشتريها على فترات';
-
-  @override
-  String get pantryOccasionalBody =>
-      'ما راح تنحسب ناقصة إذا خلصت، وما راح أذكّرك فيها';
+  String get pantryNecessityHelp =>
+      'تلقائي يعني زاد يقرر. الكمالي ما ينحسب ناقص.';
 
   @override
   String get pantryExpiryPick => 'اختر التاريخ';
@@ -14457,7 +14512,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get zadStatusAllGood => 'زاد شغّال ويتابع';
 
   @override
-  String get zadStatusNeedsFix => 'فيه شي واقف ويحتاج منك خطوة';
+  String get zadStatusNeedsFix => 'فيه شي يحتاج منك خطوة';
 
   @override
   String zadStatusAllButOne(String what) {
@@ -14468,7 +14523,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get zadStatusWorking => 'شغال';
 
   @override
-  String get zadStatusStopped => 'واقف';
+  String get zadStatusStopped => 'تحتاج تشغيل';
 
   @override
   String get zadStatusMaybe => 'ممكن يقف';
@@ -14481,7 +14536,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get zadStatusBankOff =>
-      'قراءة رسائل البنك متوقفة. شغّلها عشان رصيدك ومصاريفك تتحدّث لحالها.';
+      'قراءة رسائل البنك تحتاج تشغيل. شغّلها عشان رصيدك ومصاريفك تتحدّث لحالها.';
 
   @override
   String get zadStatusBankStalled =>
@@ -14913,7 +14968,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get phNoSchedule => 'ما له مواعيد — ما راح أذكّرك فيه';
 
   @override
-  String get phSetTimes => 'حدد مواعيده';
+  String get phSetTimes => 'حدد مواعيد الجرعات';
 
   @override
   String get phConfirmQtyBadge => 'الكمية تحتاج تأكيد';
@@ -14928,7 +14983,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get phToShopping => 'أضفه للتسوق';
 
   @override
-  String get phHowMuchLeft => 'كم باقي فعلاً؟';
+  String get phHowMuchLeft => 'حدّث الكمية الباقية';
 
   @override
   String phAddedToShopping(String name) {
@@ -16722,7 +16777,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get bankSceneStalled =>
-      'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه مرة ثانية.';
+      'قراءة رسائل البنك تحتاج تشغيل. اقفل الإذن وافتحه مرة ثانية.';
 
   @override
   String get bankSceneFlowing => 'رسايل البنك واصلة وأنا أسجّل معك.';
@@ -17197,7 +17252,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'habit_trial': 'تجربة عادة',
       'habit_trial_result': 'نتيجة تجربة عادة',
       'home_weekly_digest': 'ملخص الأسبوع',
-      'listener_gap_alert': 'قراءة إشعارات البنك متوقفة',
+      'listener_gap_alert': 'قراءة إشعارات البنك تحتاج تشغيل',
       'med_followup': 'متابعة دوا',
       'memory_check': 'مراجعة اللي زاد فاكره',
       'pet_call': 'نداء رفيق زاد',
@@ -18998,7 +19053,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get activationReminderBody =>
-      'كانت شغّالة وتوقفت. افتح زاد إذا تبغاها ترجع.';
+      'كانت شغّالة والحين تحتاج تشغيل. افتح زاد إذا تبغاها ترجع.';
 
   @override
   String get zadStatusApps => 'قراءة تطبيقاتك';
@@ -19508,6 +19563,37 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get glSceneOpenAlert => 'افتح التنبيه';
+
+  @override
+  String get learnedTitle => 'اللي تعلّمه زاد';
+
+  @override
+  String get learnedEyebrow => 'خصوصيتك';
+
+  @override
+  String get learnedState => 'كل اللي تعلّمه زاد عنك، وانت تشوفه';
+
+  @override
+  String get learnedPendingTitle => 'اللي ينتظر تأكيدك';
+
+  @override
+  String get learnedLogTitle => 'اللي تعلّمه';
+
+  @override
+  String get learnedEmpty => 'زاد للحين ما تعلّم شي عنك.';
+
+  @override
+  String get learnedUnnamed => 'شي تعلّمه';
+
+  @override
+  String get learnedSettingsBody => 'اللي تعلّمه زاد عنك وسجله';
+
+  @override
+  String get placesNeedNotifications =>
+      'الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.';
+
+  @override
+  String get placesAllowNotifications => 'فعّل الإشعارات';
 
   @override
   String get popularStoresHeader => 'متاجر مشهورة في بلدك';

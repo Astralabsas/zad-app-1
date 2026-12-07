@@ -367,7 +367,7 @@ class _AdCard extends ConsumerWidget {
             if (amount > 0) ...<Widget>[
               const SizedBox(width: ZadSpacing.xs),
               Text(
-                '+${arabicDigits(amount)}',
+                '+${plainDigits(amount)}',
                 style: ZadType.labelLarge.copyWith(
                   color: ZadColors.emeraldDeep,
                   fontWeight: FontWeight.w800,
@@ -386,9 +386,9 @@ String rewardLabel(ZadL10n l, AdRewardPreview p) {
   final parts = <String>[
     if (p.reward > 0) messagesLabel(l, p.reward),
     if (p.rewardVoice == 1) l.rewardVoiceOne,
-    if (p.rewardVoice > 1) l.rewardVoiceMany(arabicDigits(p.rewardVoice)),
+    if (p.rewardVoice > 1) l.rewardVoiceMany(plainDigits(p.rewardVoice)),
     if (p.rewardImages == 1) l.rewardImageOne,
-    if (p.rewardImages > 1) l.rewardImageMany(arabicDigits(p.rewardImages)),
+    if (p.rewardImages > 1) l.rewardImageMany(plainDigits(p.rewardImages)),
     if (p.rewardText > 0) attemptsLabel(p.rewardText),
   ];
   return parts.isEmpty ? attemptsLabel(p.total) : parts.join(' + ');
@@ -399,6 +399,6 @@ String messagesLabel(ZadL10n l, int n) {
   if (n == 1) return l.messagesOne;
   if (n == 2) return l.messagesTwo;
   return n <= 10
-      ? l.messagesFew(arabicDigits(n))
-      : l.messagesMany(arabicDigits(n));
+      ? l.messagesFew(plainDigits(n))
+      : l.messagesMany(plainDigits(n));
 }

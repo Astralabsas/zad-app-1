@@ -78,6 +78,9 @@ class BudgetAvailableCard extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       '${unsure ? '≈ ' : ''}${budgetMoney(available)}',
+                      // «≈» stays on the left of the figure: in the Arabic
+                      // paragraph it jumped to the far side of the number.
+                      textDirection: TextDirection.ltr,
                       style: ZadType.figure(34).copyWith(
                         color: available < 0
                             ? ZadColors.terracottaRust

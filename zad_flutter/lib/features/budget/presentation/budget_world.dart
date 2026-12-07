@@ -82,7 +82,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
       },
     );
     final currency = snapshot?.currency ?? '';
-    final spent = snapshot?.spent ?? 0;
+    final spent = budget.spent;
     final income = snapshot?.income ?? 0;
     final lines = categoryLines(
       standard: kStandardCategories,
@@ -92,6 +92,7 @@ class _BudgetWorldState extends ConsumerState<BudgetWorld>
     final jars = <BudgetJar>[
       for (final line in lines.take(kBudgetJars))
         (
+          label: line.category,
           fill: line.budget > 0
               ? line.spent / line.budget
               : (spent > 0 ? line.spent / spent : 0),

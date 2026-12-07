@@ -37,14 +37,17 @@ import 'package:zad/shared/inventory/application/pantry_controller.dart'
     hide PantryView;
 import 'package:zad/shared/inventory/data/household_members.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
+import 'package:zad/shared/inventory/data/restock_cycles.dart';
 import 'package:zad/shared/inventory/domain/inventory_item.dart';
 import 'package:zad/shared/inventory/domain/inventory_rules.dart'
     show InventoryRuleViolation;
+import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/inventory/domain/pantry_categories.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shelf_life.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
+import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -301,6 +304,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
     // is known, never on the day a row was added, a staple's brands as one
     // stock (shortage.dart).
     final low = view.runningLow;
+    final essential = ref.watch(essentialItemsProvider);
     final filtered = <InventoryItem>[
       for (final i in all)
         if ((_category == 'الكل' || // l10n: data
@@ -332,6 +336,9 @@ class _PantryViewState extends ConsumerState<PantryView> {
         if (rows[i].$2 case final group?)
           _FamilyRow(
             group: group,
+            necessity: highestNecessity(
+              group.members.map((m) => necessityOf(m, essential)),
+            ),
             open: _openFamilies.contains(group.family),
             onToggle: () => setState(
               () => _openFamilies.contains(group.family)
@@ -356,6 +363,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
             item: rows[i].$1!,
             today: today,
             grouped: rows[i].$3,
+            necessity: necessityOf(rows[i].$1!, essential),
             onConsume: () => unawaited(controller.adjust(rows[i].$1!.id, -1)),
             onRestock: () => unawaited(controller.adjust(rows[i].$1!.id, 1)),
             onEdit: () => unawaited(showEditPantrySheet(context, rows[i].$1!)),
@@ -699,6 +707,7 @@ class _StockRow extends StatelessWidget {
   const new({
     required this.item,
     required this.today,
+    required this.necessity,
     required this.onConsume,
     required this.onRestock,
     required this.onEdit,
@@ -708,6 +717,9 @@ class _StockRow extends StatelessWidget {
 
   final InventoryItem item;
   final DateTime today;
+
+  /// Shown on a row that stands alone; a brand's is on its family header.
+  final Necessity necessity;
 
   /// One brand of a staple under its family header, which says whether the
   /// house is low — a single bottle of one brand is not «منخفض» when there
@@ -795,6 +807,12 @@ class _StockRow extends StatelessWidget {
                                     color: _expiryColor(context, days),
                                   ),
                                 ),
+                              // Before the category, so a narrow row cuts
+                              // the category first.
+                              if (!grouped)
+                                TextSpan(
+                                  text: '${necessityText(l, necessity)} · ',
+                                ),
                               TextSpan(text: _categoryLabel(l, def.key)),
                             ],
                           ),
@@ -879,6 +897,7 @@ class _StockRow extends StatelessWidget {
 class _FamilyRow extends StatelessWidget {
   const new({
     required this.group,
+    required this.necessity,
     required this.open,
     required this.onToggle,
     required this.onRestock,
@@ -886,6 +905,9 @@ class _FamilyRow extends StatelessWidget {
   });
 
   final PantryGroup group;
+
+  /// The highest of the brands' levels.
+  final Necessity necessity;
   final bool open;
   final VoidCallback onToggle;
   final VoidCallback? onConsume;
@@ -936,6 +958,7 @@ class _FamilyRow extends StatelessWidget {
                           l.pantryOut
                         else if (group.isShortLow)
                           l.pantryLow,
+                        necessityText(l, necessity),
                         l.pantryKinds(group.members.length),
                         if (open) l.shopHideKinds else l.pantryShowKinds,
                       ].join(' · '),
@@ -1339,10 +1362,13 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
     text: widget.item.unit ?? '',
   );
 
-  /// «بشتريها على فترات» — starts at what Zad already thinks, and is only
-  /// written when the customer changes it, so the history keeps deciding for
-  /// anyone who never touched it.
-  late bool _occasional = widget.item.isOccasional;
+  /// The customer's own word on the row, [_auto] when they never said.
+  /// Written only when changed, so the history keeps deciding for anyone who
+  /// never touched it.
+  late String _mode = widget.item.restockMode ?? _auto;
+
+  /// The «Zad decides» segment: no `restock_mode`.
+  static const String _auto = '';
 
   /// The row's expiry as it stands in the dialog; written only if changed.
   late DateTime? _expiry = widget.item.expiryDate;
@@ -1416,7 +1442,7 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
   @override
   Widget build(BuildContext context) {
     // Zero is a count here — an item that ran out is still renamed or marked
-    // «على فترات» — while parseQuantity, built for purchases, refuses it.
+    // a luxury — while parseQuantity, built for purchases, refuses it.
     final quantity =
         RegExp(r'^[0٠]+([.,٫][0٠]*)?$').hasMatch(_qty.text.trim()) // l10n: data
         ? 0.0
@@ -1516,19 +1542,36 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
                   label: Text(context.l10n.pantryMergeAction),
                 ),
               ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _occasional,
-              onChanged: (v) => setState(() => _occasional = v),
-              title: Text(
-                context.l10n.pantryOccasional,
-                style: ZadType.bodyMedium,
+            const SizedBox(height: ZadSpacing.sm),
+            SegmentedButton<String>(
+              key: const ValueKey<String>('pantry-edit-necessity'),
+              expandedInsets: EdgeInsets.zero,
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                padding: WidgetStatePropertyAll<EdgeInsets>(
+                  EdgeInsets.symmetric(horizontal: ZadSpacing.xs),
+                ),
               ),
-              subtitle: Text(
-                context.l10n.pantryOccasionalBody,
-                style: ZadType.bodySmall,
-              ),
+              segments: <ButtonSegment<String>>[
+                for (final (value, label) in <(String, String)>[
+                  (restockStaple, context.l10n.necessityEssential),
+                  (_auto, context.l10n.necessityAuto),
+                  (restockOccasional, context.l10n.necessityLuxury),
+                ])
+                  ButtonSegment<String>(
+                    value: value,
+                    // Shrinks rather than wraps on a narrow dialog.
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1),
+                    ),
+                  ),
+              ],
+              selected: <String>{_mode},
+              onSelectionChanged: (v) => setState(() => _mode = v.single),
             ),
+            const SizedBox(height: ZadSpacing.xs),
+            Text(context.l10n.pantryNecessityHelp, style: ZadType.bodySmall),
           ],
         ),
       ),
@@ -1557,9 +1600,8 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
               ? () async {
                   final navigator = Navigator.of(context);
                   final unit = _unit.text.trim();
-                  final said = _occasional == widget.item.isOccasional
-                      ? null
-                      : (_occasional ? restockOccasional : restockStaple);
+                  final changed = _mode != (widget.item.restockMode ?? _auto);
+                  final said = changed && _mode != _auto ? _mode : null;
                   final expiry = _expiry;
                   final expiryChanged = expiry != widget.item.expiryDate;
                   final messenger = ScaffoldMessenger.maybeOf(context);
@@ -1575,6 +1617,7 @@ class _EditState extends ConsumerState<_EditInventoryDialog> {
                           quantity: quantity,
                           unit: unit.isEmpty ? null : unit,
                           restockMode: said,
+                          clearRestockMode: changed && _mode == _auto,
                           expiryDate: expiryChanged ? expiry : null,
                           clearExpiry: expiryChanged && expiry == null,
                         ),

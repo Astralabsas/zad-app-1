@@ -22,6 +22,9 @@ import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
+import 'package:zad/shared/inventory/data/restock_cycles.dart';
+import 'package:zad/shared/inventory/domain/inventory_item.dart';
+import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/notifications/domain/app_notification.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -52,6 +55,24 @@ String _money(double v, String currency) =>
     'لقد صرفت ${_money(spent, currency)} من ميزانيتك '
         '${_money(limit, currency)}. راجع مصاريفك!',
   );
+}
+
+/// The up to three items the low-stock alert names: essential ones first,
+/// occasional ones never.
+List<InventoryItem> lowStockAlertItems(
+  List<InventoryItem> items,
+  Set<String> essential,
+) {
+  final low = <InventoryItem>[
+    for (final i in items)
+      if (i.isLowStock && !i.isOccasional) i,
+  ];
+  bool first(InventoryItem i) =>
+      necessityOf(i, essential) == Necessity.essential;
+  return <InventoryItem>[
+    ...low.where(first),
+    ...low.where((i) => !first(i)),
+  ].take(3).toList();
 }
 
 /// Writes the alerts that are due. Returns how many were written.
@@ -113,13 +134,13 @@ Future<int> generateSmartNotifications(
     ));
   }
 
-  // 3. Low stock (the pantry already puts shortages on the list).
-  final low = ref
-      .read(pantryControllerProvider)
-      .items
-      .where((i) => i.isLowStock)
-      .take(3)
-      .toList();
+  // 3. Low stock (the pantry already puts shortages on the list). The
+  // server's essential set is waited for; the read never throws.
+  await ref.read(itemCyclesProvider.future);
+  final low = lowStockAlertItems(
+    ref.read(pantryControllerProvider).items,
+    ref.read(essentialItemsProvider),
+  );
   if (low.isNotEmpty &&
       ref
           .read(alertPrefsProvider)

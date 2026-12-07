@@ -47,15 +47,6 @@ class ProfileView {
   /// PDPL: whether the customer agreed to behaviour analysis.
   final bool behaviorConsent;
 
-  /// The name to show, falling back to the email's local part.
-  String get displayName {
-    final n = name?.trim() ?? '';
-    if (n.isNotEmpty) return n;
-    final local = email.split('@').first;
-    if (local.isEmpty) return 'مستخدم جديد';
-    return local[0].toUpperCase() + local.substring(1);
-  }
-
   /// A copy with the given fields replaced.
   ProfileView copyWith({
     String? name,

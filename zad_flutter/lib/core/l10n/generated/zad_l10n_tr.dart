@@ -566,7 +566,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeBankStopped =>
-      'Banka mesajlarını dinleme durdu — düzeltmek için dokun';
+      'Banka mesajlarını okumanın açılması gerekiyor — düzeltmek için dokun';
 
   @override
   String get homeBirthday => 'Doğum günün kutlu olsun!';
@@ -2726,6 +2726,9 @@ class ZadL10nTr extends ZadL10n {
   String get appointmentGuardKeep => 'Yine de kaydet';
 
   @override
+  String get appointmentMemberLabel => 'Aile üyesi (isteğe bağlı)';
+
+  @override
   String get qtyLeftLittle => 'Az kaldı';
 
   @override
@@ -3249,7 +3252,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeBankOffBanner =>
-      'Banka mesajlarını okuma durdu. Bakiyen ve harcamaların kendiliğinden güncellensin diye tekrar açmak için buraya dokun.';
+      'Banka mesajlarını okumanın açılması gerekiyor. Bakiyen ve harcamaların kendiliğinden güncellensin diye tekrar açmak için buraya dokun.';
 
   @override
   String get homeBankStalledHint =>
@@ -4133,11 +4136,20 @@ class ZadL10nTr extends ZadL10n {
   String get pantryExpiryField => 'Son kullanma tarihi (isteğe bağlı)';
 
   @override
-  String get pantryOccasional => 'Ara sıra alıyorum';
+  String get necessityEssential => 'Zorunlu';
 
   @override
-  String get pantryOccasionalBody =>
-      'Bittiğinde eksik sayılmaz ve sana hatırlatmam';
+  String get necessityImportant => 'Önemli';
+
+  @override
+  String get necessityLuxury => 'Keyfi';
+
+  @override
+  String get necessityAuto => 'Otomatik';
+
+  @override
+  String get pantryNecessityHelp =>
+      'Otomatikte Zad karar verir. Keyfi ürün eksik sayılmaz.';
 
   @override
   String get pantryExpiryPick => 'Tarih seç';
@@ -4927,7 +4939,7 @@ class ZadL10nTr extends ZadL10n {
   String get zadStatusAllGood => 'Zad çalışıyor ve gözlüyor';
 
   @override
-  String get zadStatusNeedsFix => 'Bir şey durdu ve senden bir adım gerekiyor';
+  String get zadStatusNeedsFix => 'Bir şey senden bir adım bekliyor';
 
   @override
   String zadStatusAllButOne(String what) {
@@ -4938,7 +4950,7 @@ class ZadL10nTr extends ZadL10n {
   String get zadStatusWorking => 'Çalışıyor';
 
   @override
-  String get zadStatusStopped => 'Durdu';
+  String get zadStatusStopped => 'Açılmalı';
 
   @override
   String get zadStatusMaybe => 'Durabilir';
@@ -5044,7 +5056,7 @@ class ZadL10nTr extends ZadL10n {
   String get pasteMessageFailed => 'Gönderilmedi — tekrar dene';
 
   @override
-  String get rescueBankTitle => 'Banka mesajlarını okuma durdu';
+  String get rescueBankTitle => 'Banka mesajlarını okumanın açılması gerekiyor';
 
   @override
   String get rescueBankBody =>
@@ -5546,7 +5558,7 @@ class ZadL10nTr extends ZadL10n {
   String get phNoSchedule => 'Saat yok — hatırlatmayacağım';
 
   @override
-  String get phSetTimes => 'Saatleri ayarla';
+  String get phSetTimes => 'Doz saatlerini ayarla';
 
   @override
   String get phConfirmQtyBadge => 'Miktar onay bekliyor';
@@ -5561,7 +5573,7 @@ class ZadL10nTr extends ZadL10n {
   String get phToShopping => 'Alışverişe ekle';
 
   @override
-  String get phHowMuchLeft => 'Gerçekte ne kadar kaldı?';
+  String get phHowMuchLeft => 'Kalan miktarı güncelle';
 
   @override
   String phAddedToShopping(String name) {
@@ -6668,6 +6680,15 @@ class ZadL10nTr extends ZadL10n {
   String get settingsGroupAccount => 'Hesap';
 
   @override
+  String settingsVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Tanılama açıldı: otomasyon tanılaması hesabında, banka testi banka okumanın yanında';
+
+  @override
   String get settingsAdsTitle => 'Reklamlar';
 
   @override
@@ -7219,7 +7240,7 @@ class ZadL10nTr extends ZadL10n {
       'Yeni bir aile kurup yöneticisi ol ya da davet koduyla var olan birine katıl.';
 
   @override
-  String get familyCreateButton => 'Yönetici olarak yeni aile kur';
+  String get familyCreateButton => 'Yeni aile kur';
 
   @override
   String get familyJoinButton => 'Aileye katıl';
@@ -8036,6 +8057,9 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
+  String get wsMissedAction => 'Dozu eczanede gör';
+
+  @override
   String get wsFamilyMembers => 'Aile üyeleri';
 
   @override
@@ -8602,7 +8626,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get bankSceneStalled =>
-      'Banka mesajlarını görmeyi bıraktım. Erişimi kapatıp tekrar aç.';
+      'Banka mesajlarını okumanın yeniden açılması gerekiyor. Erişimi kapatıp tekrar aç.';
 
   @override
   String get bankSceneFlowing =>
@@ -9581,7 +9605,7 @@ class ZadL10nTr extends ZadL10n {
       'habit_trial': 'Alışkanlık denemesi',
       'habit_trial_result': 'Alışkanlık denemesi sonucu',
       'home_weekly_digest': 'Haftalık özet',
-      'listener_gap_alert': 'Banka bildirimleri durdu',
+      'listener_gap_alert': 'Banka bildirimlerinin açılması gerekiyor',
       'med_followup': 'İlaç takibi',
       'memory_check': 'Hafıza kontrolü',
       'pet_call': 'Yol arkadaşı çağrısı',
@@ -10228,8 +10252,8 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String staplesWhy(int count, int window, String date, int confidence) {
-    return 'Neden: son $window günde $count farklı alışveriş günü, sonuncusu $date. Zad %$confidence emin';
+  String staplesWhy(int count, int window, String date) {
+    return 'Neden: son $window günde $count farklı alışveriş günü, sonuncusu $date';
   }
 
   @override
@@ -10325,8 +10349,8 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String twinWhy(String evidence, int window, String date, int confidence) {
-    return 'Neden: son $window günde $evidence, sonuncusu $date. Zad %$confidence emin';
+  String twinWhy(String evidence, int window, String date) {
+    return 'Neden: son $window günde $evidence, sonuncusu $date';
   }
 
   @override
@@ -12480,7 +12504,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get activationReminderBody =>
-      'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+      'Açıktı, şimdi yeniden açılması gerekiyor. Geri istersen Zad\'ı aç.';
 
   @override
   String get zadStatusApps => 'Uygulamaların';
@@ -13130,6 +13154,38 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get glSceneOpenAlert => 'Uyarıyı aç';
+
+  @override
+  String get learnedTitle => 'Zad\'in öğrendikleri';
+
+  @override
+  String get learnedEyebrow => 'Gizliliğin';
+
+  @override
+  String get learnedState => 'Zad\'in senin hakkında öğrendiği her şey, açıkça';
+
+  @override
+  String get learnedPendingTitle => 'Onayını bekleyenler';
+
+  @override
+  String get learnedLogTitle => 'Öğrendikleri';
+
+  @override
+  String get learnedEmpty => 'Zad henüz senin hakkında bir şey öğrenmedi.';
+
+  @override
+  String get learnedUnnamed => 'Öğrendiği bir şey';
+
+  @override
+  String get learnedSettingsBody =>
+      'Zad\'in senin hakkında öğrendikleri ve kaydı';
+
+  @override
+  String get placesNeedNotifications =>
+      'Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.';
+
+  @override
+  String get placesAllowNotifications => 'Bildirimleri aç';
 
   @override
   String get popularStoresHeader => 'Ülkenizdeki popüler mağazalar';

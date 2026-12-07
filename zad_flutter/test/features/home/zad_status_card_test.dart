@@ -176,7 +176,7 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
-  testWidgets('three broken: open, broken first, a button each', (
+  testWidgets('three broken: one line each, broken first, a button each', (
     tester,
   ) async {
     notificationsOn = false;
@@ -185,10 +185,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('زاد شغال وبيتابع'), findsNothing);
-    expect(find.byType(FilledButton), findsNWidgets(3));
-    final bank = tester.getTopLeft(find.text('قراءة رسائل البنك')).dy;
-    final battery = tester.getTopLeft(find.text('توفير البطارية')).dy;
-    expect(bank, lessThan(battery), reason: 'broken rows come first');
+    // Collapsed: one compact line per broken row, no detail text, no long
+    // list (QA 2026-12-07: the card was ~3 screens tall).
+    expect(find.byType(TextButton), findsNWidgets(3));
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.text('قراءة رسائل البنك'), findsOneWidget);
+    expect(
+      find.text('توفير البطارية'),
+      findsNothing,
+      reason: 'only what is broken, until the customer opens the card',
+    );
 
     await tester.tap(find.text('شغّل الموقع'));
     await tester.pumpAndSettle();
@@ -199,6 +205,8 @@ void main() {
     await tester.pumpWidget(
       _app(bank: _flowing, phone: _Phone(LocationAccess.denied), battery: true),
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('في حاجة محتاجة منك خطوة'));
     await tester.pumpAndSettle();
     expect(find.text('مش دلوقتي'), findsOneWidget);
     // Without a store the snooze cannot be saved (a test host): it stays.

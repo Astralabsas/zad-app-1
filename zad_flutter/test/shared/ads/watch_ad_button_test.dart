@@ -169,7 +169,7 @@ void main() {
       tester,
       preview: const AdRewardPreview(available: true, reward: 5, dailyCap: 9),
     );
-    expect(find.text('الإعلان ده بيدّيك ٥ رسايل'), findsOneWidget);
+    expect(find.text('الإعلان ده بيدّيك 5 رسايل'), findsOneWidget);
     expect(find.textContaining('التالت'), findsNothing);
     expect(find.textContaining('كل إعلان بعد كده'), findsNothing);
   });
@@ -189,10 +189,10 @@ void main() {
       ),
     );
     expect(
-      find.text('الإعلان ده بيدّيك ٥ رسايل + سؤال صوتي + صورة'),
+      find.text('الإعلان ده بيدّيك 5 رسايل + سؤال صوتي + صورة'),
       findsOneWidget,
     );
-    expect(find.text('+٧'), findsOneWidget);
+    expect(find.text('+7'), findsOneWidget);
   });
 
   testWidgets('nothing where ads may not show', (tester) async {

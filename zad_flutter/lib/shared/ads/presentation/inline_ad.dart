@@ -33,6 +33,20 @@ String get inlineAdUnit => kReleaseMode
     ? ZadEnv.admobInlineUnit
     : 'ca-app-pub-3940256099942544/9214589741';
 
+/// The tallest an inline banner may be, in dp. Without a cap
+/// `getCurrentOrientationInlineAdaptiveBannerAdSize` lets the server pick any
+/// height up to the screen's, so on a 360x640 phone the «banner» took ~40% of
+/// the screen (QA emulator walk, 2026-12-07). 250 is the medium-rectangle
+/// height: a real ad still fits, a room never swallows the page.
+const int kInlineAdMaxHeight = 250;
+
+/// The size to ask for in a column [width] dp wide.
+AdSize inlineAdSizeFor(int width) =>
+    AdSize.getInlineAdaptiveBannerAdSize(width, kInlineAdMaxHeight);
+
+/// The height to reserve for an ad the platform says is [real] dp tall.
+double inlineAdHeight(int real) => real.clamp(1, kInlineAdMaxHeight).toDouble();
+
 /// The ad.
 class ZadInlineAd extends ConsumerStatefulWidget {
   /// Creates it.
@@ -60,9 +74,7 @@ class _ZadInlineAdState extends ConsumerState<ZadInlineAd>
     _asked = true;
     if (inlineAdUnit.isEmpty || !ref.read(adsAllowedProvider)) return;
     if (!await AdsSdk.prepare(askConsent: false)) return;
-    final size = AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(
-      width.truncate(),
-    );
+    final size = inlineAdSizeFor(width.truncate());
     final ad = BannerAd(
       adUnitId: inlineAdUnit,
       size: size,
@@ -127,7 +139,7 @@ class _ZadInlineAdState extends ConsumerState<ZadInlineAd>
               ),
               const SizedBox(height: ZadSpacing.xs),
               SizedBox(
-                height: size.height.toDouble(),
+                height: inlineAdHeight(size.height),
                 child: AdWidget(ad: ad),
               ),
             ],

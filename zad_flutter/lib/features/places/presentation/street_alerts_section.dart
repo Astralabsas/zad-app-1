@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/places/application/street_alerts_controller.dart';
+import 'package:zad/shared/alerts/application/notification_access.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -76,11 +77,13 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
     super.dispose();
   }
 
-  // Back from the system page where "all the time" is chosen.
+  // Back from the system page where "all the time" or notifications are
+  // chosen.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       unawaited(ref.read(streetAlertsControllerProvider.notifier).reload());
+      unawaited(ref.read(refreshNotificationStandProvider)());
     }
   }
 
@@ -111,7 +114,18 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
     final on =
         view.status == StreetAlertsStatus.on ||
         view.status == StreetAlertsStatus.needsAlways;
+    // A shop alert is only ever a notification: without the permission the
+    // fences fire and nothing is seen. Outings are still recorded.
+    final stand = ref.watch(notificationStandProvider);
+    final muted =
+        view.status == StreetAlertsStatus.on &&
+        (stand == NotificationStand.denied ||
+            stand == NotificationStand.blocked);
     final (status, fix) = switch (view.status) {
+      StreetAlertsStatus.on when muted => (
+        context.l10n.placesNeedNotifications,
+        context.l10n.placesAllowNotifications,
+      ),
       StreetAlertsStatus.on => (
         view.homeLearned
             ? 'شغّالة — زاد عارف بيتك وهيفكّرك عند المحلات'
@@ -207,9 +221,11 @@ class _StreetAlertsSectionState extends ConsumerState<StreetAlertsSection>
                     ),
                     child: FilledButton(
                       onPressed: () => unawaited(
-                        ref
-                            .read(streetAlertsControllerProvider.notifier)
-                            .openSettings(consent: _consent),
+                        muted
+                            ? ref.read(enableNotificationsProvider)()
+                            : ref
+                                  .read(streetAlertsControllerProvider.notifier)
+                                  .openSettings(consent: _consent),
                       ),
                       child: Text(fix),
                     ),

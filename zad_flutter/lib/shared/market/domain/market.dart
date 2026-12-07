@@ -190,6 +190,19 @@ const List<Market> kMarkets = <Market>[
   ),
 ];
 
+/// How [currency] (ISO 4217) reads beside an amount: the market's symbol
+/// («ج.م») in Arabic copy, where a raw code like «EGP» flips the line's
+/// order and reads as foreign; the code itself for any other language or an
+/// unknown currency.
+String currencyLabel(String currency, {required bool arabic}) {
+  if (!arabic) return currency;
+  final code = currency.trim().toUpperCase();
+  for (final market in kMarkets) {
+    if (market.currency == code) return market.currencySymbol;
+  }
+  return currency;
+}
+
 /// The market for a stored country code, or null for an unknown or empty one.
 Market? marketFor(String? country) {
   final code = (country ?? '').trim().toUpperCase();

@@ -62,15 +62,35 @@ class ZadWorldLinks extends StatelessWidget {
             const SizedBox(height: ZadSpacing.sm),
             SizedBox(
               height: 44,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: open.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: ZadSpacing.sm),
-                itemBuilder: (context, i) {
-                  final (w, screen) = open[i];
-                  return _Chip(world: w, onTap: () => screen(context));
-                },
+              // The end edge fades: the next chip peeks in, so the strip
+              // reads as scrollable (it looked like it stopped).
+              child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) =>
+                    const LinearGradient(
+                      begin: AlignmentDirectional.centerStart,
+                      end: AlignmentDirectional.centerEnd,
+                      colors: <Color>[
+                        Colors.white,
+                        Colors.white,
+                        Color(0x00FFFFFF),
+                      ],
+                      stops: <double>[0, 0.86, 1],
+                    ).createShader(
+                      bounds,
+                      textDirection: Directionality.of(context),
+                    ),
+                child: ListView.separated(
+                  padding: const EdgeInsetsDirectional.only(end: ZadSpacing.lg),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: open.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: ZadSpacing.sm),
+                  itemBuilder: (context, i) {
+                    final (w, screen) = open[i];
+                    return _Chip(world: w, onTap: () => screen(context));
+                  },
+                ),
               ),
             ),
           ],

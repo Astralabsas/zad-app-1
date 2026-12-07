@@ -114,20 +114,20 @@ void main() {
     expect(attemptsLabel(0), 'ولا محاولة');
     expect(attemptsLabel(1), 'محاولة واحدة');
     expect(attemptsLabel(2), 'محاولتين');
-    expect(attemptsLabel(3), '٣ محاولات');
-    expect(attemptsLabel(11), '١١ محاولة');
-    expect(attemptsLabel(2500), '٢٥٠٠ محاولة');
+    expect(attemptsLabel(3), '3 محاولات');
+    expect(attemptsLabel(11), '11 محاولة');
+    expect(attemptsLabel(2500), '2500 محاولة');
   });
 
   group('refillLine, on the account clock', () {
     final now = DateTime.utc(2026, 10, 12, 10); // 13:00 in Cairo
     test('later today', () {
       // 15:30 UTC = 18:30 Cairo.
-      expect(refillLine(_free(), now, 'Africa/Cairo'), 'بيرجع ٥ الساعة ٦:٣٠ م');
+      expect(refillLine(_free(), now, 'Africa/Cairo'), 'بيرجع 5 الساعة 6:30 م');
     });
     test('after midnight says tomorrow', () {
       final b = _free(next: DateTime.utc(2026, 10, 12, 22, 5)); // 01:05 Cairo
-      expect(refillLine(b, now, 'Africa/Cairo'), 'بيرجع ٥ بكرة الساعة ١:٠٥ ص');
+      expect(refillLine(b, now, 'Africa/Cairo'), 'بيرجع 5 بكرة الساعة 1:05 ص');
     });
     test('a full balance waits for nothing', () {
       expect(refillLine(_free(left: 5), now, 'Africa/Cairo'), 'رصيدك كامل');
@@ -140,7 +140,7 @@ void main() {
       // 11 left, 8 of them from ads: 3 of the free 5, so the refill adds 2.
       expect(
         refillLine(_free(left: 11, adLeft: 8), now, 'Africa/Cairo'),
-        'بيرجع ٥ الساعة ٦:٣٠ م',
+        'بيرجع 5 الساعة 6:30 م',
       );
     });
     test('a plan renews on a date', () {
@@ -161,7 +161,7 @@ void main() {
       );
       expect(
         refillLine(dated, now, 'Africa/Cairo'),
-        'باقتك الأساسية — بتتجدد يوم ١٢ نوفمبر',
+        'باقتك الأساسية — بتتجدد يوم 12 نوفمبر',
       );
     });
   });
@@ -184,7 +184,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(remote.zone, 'Africa/Cairo');
-      expect(find.text('٢'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
       expect(find.bySemanticsLabel('رصيدك محاولتين'), findsOneWidget);
       final size = tester.getSize(
         find.byKey(const ValueKey<String>('attempts-chip')),
@@ -196,7 +196,7 @@ void main() {
       expect(find.text('معاك محاولتين'), findsOneWidget);
       expect(find.text('مجاني'), findsOneWidget);
       expect(find.text('محاولة واحدة'), findsOneWidget);
-      expect(find.text('٣ محاولات'), findsOneWidget);
+      expect(find.text('3 محاولات'), findsOneWidget);
       expect(find.text('اشترك بريميوم'), findsOneWidget);
 
       await tester.tap(

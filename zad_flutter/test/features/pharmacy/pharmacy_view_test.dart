@@ -528,7 +528,7 @@ void main() {
     expect(find.textContaining('ولا دوا ليه مواعيد لسه'), findsOneWidget);
     expect(find.text('مالوش مواعيد — مش هفكّرك بيه'), findsOneWidget);
 
-    await tester.tap(find.text('حدد مواعيده'));
+    await tester.tap(find.text('حدد مواعيد الجرعات'));
     await tester.pumpAndSettle();
     expect(find.text('مواعيد دواء 1'), findsOneWidget);
     final save = find.widgetWithText(FilledButton, 'احفظ المواعيد');

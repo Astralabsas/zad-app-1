@@ -40,7 +40,16 @@ void main() {
     );
     expect(
       appointmentSaveError(appointmentRefusal(null)),
-      startsWith('السيرفر رفض الميعاد'),
+      'ماتسجلش الميعاد، جرّب تاني.',
     );
+  });
+
+  test('an unknown code or server message never reaches the screen', () {
+    for (final error in const <PostgrestException>[
+      PostgrestException(message: 'relation missing', code: '42P01'),
+      PostgrestException(message: 'relation missing'),
+    ]) {
+      expect(appointmentSaveError(error), 'ماتسجلش الميعاد، جرّب تاني.');
+    }
   });
 }

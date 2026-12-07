@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert@1";
-import { budgetCandidates, describeBudgetPlan, latestPaid, planOnBudget } from "./restockBudget.ts";
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, medicinesDue, planMedicineFirst, planOnBudget } from "./restockBudget.ts";
 import type { RestockVerdict } from "../_shared/restockCycle.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 
@@ -78,4 +78,79 @@ Deno.test("«معايا ٣٠٠ جنيه أجيب إيه؟» reaches restock_on_b
   assertEquals(intentToolHints("صباح الخير").includes("restock_on_budget"), false);
   const tools = scopeToolsForSpecialist([{ name: "restock_on_budget" } as never, { name: "log_transaction" } as never], "pantry", null, []);
   assertEquals(tools.some((t: { name: string }) => t.name === "restock_on_budget"), true);
+});
+
+// الدوا أولاً (خط الأساس v2: كان غايب عن ٦ من ٦ خطط).
+const MEDS = [{ name: "كونكور", remaining_quantity: 3, daily_dose_count: 1, units_per_dose: 1 }];
+const SNACK = { name: "بسكويت", tier: "luxury" as const, daysLeft: 0, price: 40, priceSource: "list" as const };
+const BREAD = { name: "عيش", tier: "essential" as const, daysLeft: 0, price: 20, priceSource: "list" as const };
+const medsAt = (price: number | null) =>
+  medicinesDue(MEDS, "2026-12-07", price === null ? [] : [{ item_name: "كونكور", estimated_price: price }], new Map());
+
+Deno.test("medicine first: its money is reserved before anything else", async () => {
+  const p = await planMedicineFirst([SNACK, BREAD], 120, medsAt(90), planOnBudget);
+  assertEquals(p.buy.map((b) => b.name), ["كونكور", "عيش"]);
+  assertEquals([p.spent, p.left], [110, 10]);
+});
+
+Deno.test("medicine first: unaffordable or unpriced medicine leaves only essentials", async () => {
+  for (const meds of [medsAt(900), medsAt(null)]) {
+    const p = await planMedicineFirst([SNACK, BREAD], 150, meds, planOnBudget);
+    assertEquals(p.buy.map((b) => b.name), ["عيش"]);
+    assert(p.skipped.some((s) => s.name === "بسكويت"));
+    assert(describeBudgetPlan(p, "EGP").includes("لسه ماتغطاش"));
+  }
+});
+
+Deno.test("medicine first: a well stocked medicine changes nothing", async () => {
+  assertEquals(medicinesDue([{ ...MEDS[0], remaining_quantity: 60 }], "2026-12-07", [], new Map()), []);
+});
+
+// تصنيف الشرا (zad_purchase_ratings): صنفين متساويين في كل حاجة، والفلوس تكفي واحد بس.
+const twins = [
+  { item_name: "جبنة", verdict: v({ cycleDays: 10, daysSinceBought: 9 }) },
+  { item_name: "زيتون", verdict: v({ cycleDays: 10, daysSinceBought: 9 }) },
+];
+const twinPaid = new Map([["جبنه", 50], ["زيتون", 50]]);
+const rated = (item_name: string, rating: "necessary" | "impulse" | "disliked", updated_at = "2026-12-01T10:00:00Z") =>
+  ({ item_name, rating, updated_at });
+const boughtWith = (rows: ReturnType<typeof rated>[]) =>
+  planOnBudget(budgetCandidates(twins, [], twinPaid, latestRatings(rows)), 50).buy.map((b) => b.name);
+
+Deno.test("a necessary item outranks an equal one under a tight budget, whichever it is", () => {
+  assertEquals(boughtWith([rated("جبنة", "necessary")]), ["جبنة"]);
+  assertEquals(boughtWith([rated("زيتون", "necessary")]), ["زيتون"]);
+});
+
+Deno.test("an impulse item ranks below an equal one", () => {
+  assertEquals(boughtWith([rated("جبنة", "impulse")]), ["زيتون"]);
+  assertEquals(boughtWith([rated("زيتون", "impulse")]), ["جبنة"]);
+});
+
+Deno.test("a disliked due inventory item disappears from every part of the plan", () => {
+  const ratings = latestRatings([rated("لبن", "disliked"), rated("صابون", "disliked"), rated("جبنه رومي", "disliked")]);
+  for (const budget of [0, 150, 1000]) {
+    const p = planOnBudget(budgetCandidates(inventory, [], paid, ratings), budget);
+    const names = [...p.buy, ...p.skipped, ...p.essentialsShort, ...p.needPrice].map((x) => x.name);
+    assertEquals(names.sort(), ["شيكولاتة", "عيش"]);
+  }
+});
+
+Deno.test("a disliked item the customer wrote on the list stays, with no rating applied", () => {
+  const ratings = latestRatings([rated("لبن", "disliked"), rated("زيت", "disliked")]);
+  const c = budgetCandidates(inventory, list, paid, ratings);
+  assertEquals(c, budgetCandidates(inventory, list, paid));
+  const names = planOnBudget(c, 1000).buy.map((b) => b.name);
+  assert(names.includes("لبن") && names.includes("زيت"));
+});
+
+Deno.test("several members rated the same item: the newest rating wins, in any row order", () => {
+  const rows = [
+    rated("جبنة", "disliked", "2026-11-01T10:00:00Z"),
+    rated("جبنه", "necessary", "2026-12-01T10:00:00Z"),
+  ];
+  for (const order of [rows, [...rows].reverse()]) {
+    assertEquals(latestRatings(order).get("جبنه"), "necessary");
+    assertEquals(boughtWith(order), ["جبنة"]);
+  }
 });
