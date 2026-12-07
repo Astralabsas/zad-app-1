@@ -13722,6 +13722,12 @@ class ZadL10nArSa extends ZadL10nAr {
   String get scanBankCash => 'دفعتها كاش';
 
   @override
+  String get scanModeStockOnly => 'مخزن بس (انخصمت من قبل)';
+
+  @override
+  String get scanModePrompt => 'دفعتها كاش وخصمتها من قبل؟ اختر:';
+
+  @override
   String get scanBankOther => 'شي ثاني (سجّل الاثنين)';
 
   @override
