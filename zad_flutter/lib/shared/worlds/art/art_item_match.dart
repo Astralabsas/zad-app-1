@@ -9,17 +9,19 @@ import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
 // l10n: data-begin
 const Map<ZadProductArt, List<String>> _words = <ZadProductArt, List<String>>{
-  ZadProductArt.milk: <String>['لبن', 'حليب', 'milk'],
-  ZadProductArt.rice: <String>['=رز', 'ارز', 'أرز', 'rice', 'بسمتي'],
-  ZadProductArt.eggs: <String>['بيض', 'egg'],
+  ZadProductArt.milk: <String>['لبن', 'حليب', 'milk', '=süt'],
+  ZadProductArt.rice: <String>[
+    '=رز', 'ارز', 'أرز', 'rice', 'بسمتي', '=pirinç', //
+  ],
+  ZadProductArt.eggs: <String>['بيض', 'egg', 'yumurta'],
   ZadProductArt.tomato: <String>['طماطم', 'بندورة', 'قوطة', 'tomato'],
   ZadProductArt.bread: <String>[
-    'عيش', 'خبز', 'صامولي', 'توست', 'رغيف', 'bread', //
+    'عيش', 'خبز', 'صامولي', 'توست', 'رغيف', 'bread', 'ekmek', //
   ],
   ZadProductArt.coffee: <String>[
-    'قهوة', 'قهوه', 'نسكافيه', 'كوفي', 'شاي', 'coffee', 'tea', //
+    'قهوة', 'قهوه', 'نسكافيه', 'كوفي', 'شاي', 'coffee', 'tea', '=çay', //
   ],
-  ZadProductArt.oil: <String>['زيت', 'سمنة', 'سمن', 'oil'],
+  ZadProductArt.oil: <String>['زيت', 'سمنة', 'سمن', 'oil', '=yağ', '=yağı'],
   ZadProductArt.detergent: <String>[
     'مسحوق', 'منظف', 'صابون سائل', 'سائل غسيل', 'كلور', 'detergent', //
   ],
@@ -35,7 +37,7 @@ const Map<ZadProductArt, List<String>> _words = <ZadProductArt, List<String>>{
     'دواء', '=دوا', 'علاج', 'بنادول', 'فيتامين', 'medicine', 'pill', //
   ],
   ZadProductArt.pasta: <String>[
-    'مكرونة', 'مكرونه', 'معكرونة', 'باستا', 'سباغيتي', 'pasta', //
+    'مكرونة', 'مكرونه', 'معكرونة', 'باستا', 'سباغيتي', 'pasta', 'makarna', //
   ],
   ZadProductArt.chicken: <String>[
     'فراخ', 'دجاج', 'دجاجة', 'chicken', //

@@ -2571,7 +2571,17 @@
   },
   "placesTabMine": "أماكني",
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
-  "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.",
+  "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.",
+  "@placesOutingsWaiting": {
+    "placeholders": {
+      "minMinutes": {
+        "type": "int"
+      },
+      "maxHours": {
+        "type": "int"
+      }
+    }
+  },
   "familyHeaderTitle": "عيلتي",
   "shellLanguageShort": "ع",
   "chefHomeTapHint": "اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.",

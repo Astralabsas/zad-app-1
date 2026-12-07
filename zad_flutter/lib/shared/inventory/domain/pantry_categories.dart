@@ -37,6 +37,9 @@ String _categoryFromText(String? raw) {
   final lower = v.toLowerCase();
   bool any(List<String> words) => words.any(v.contains);
   bool anyEn(List<String> words) => words.any(lower.contains);
+  // Turkish words match whole: «süt» is not «sütlaç».
+  final tokens = lower.split(_notLetter).toSet();
+  bool anyTr(List<String> words) => words.any(tokens.contains);
   if (any(<String>[
         'خضر',
         'خضار',
@@ -75,14 +78,16 @@ String _categoryFromText(String? raw) {
         'زبدة',
         'بيض', //
       ]) ||
-      anyEn(<String>['dairy', 'milk', 'cheese', 'yogurt'])) {
+      anyEn(<String>['dairy', 'milk', 'cheese', 'yogurt']) ||
+      anyTr(<String>['süt', 'peynir', 'yumurta'])) {
     return 'الألبان';
   }
   if (any(<String>[
         'مشروب', 'عصير', 'مياه', 'ميه', 'ماء', 'شاي', 'قهوة', 'نسكافيه', //
         'كولا', 'بيبسي',
       ]) ||
-      anyEn(<String>['beverage', 'drink', 'water', 'juice', 'coffee', 'tea'])) {
+      anyEn(<String>['beverage', 'drink', 'water', 'juice', 'coffee', 'tea']) ||
+      anyTr(<String>['çay'])) {
     return 'المشروبات';
   }
   if (any(<String>[
@@ -94,15 +99,20 @@ String _categoryFromText(String? raw) {
   }
   if (any(<String>[
         'بقال', 'غذائي', 'أرز', 'ارز', 'مكرونة', 'زيت', 'سكر', 'ملح', 'دقيق', //
-        'عدس', 'فول', 'خبز', 'عيش', 'معلب', 'صلصة',
+        'عدس', 'فول', 'خبز', 'عيش', 'معلب', 'صلصة', 'برغل', 'سميد',
       ]) ||
       anyEn(<String>[
         'grocery', 'groceries', 'rice', 'pasta', 'oil', 'sugar', 'bread', //
+      ]) ||
+      anyTr(<String>[
+        'pirinç', 'bulgur', 'şeker', 'yağ', 'yağı', 'makarna', 'ekmek', //
       ])) {
     return 'البقالة';
   }
   return 'أخرى';
 }
+
+final RegExp _notLetter = RegExp(r'[^\p{L}]+', unicode: true);
 
 /// A row's picture — Kotlin's `getEmojiForItem`: a known name, else its
 /// category's.
