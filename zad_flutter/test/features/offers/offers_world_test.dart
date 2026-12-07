@@ -141,7 +141,8 @@ void main() {
 
   testWidgets('nothing live shows a real empty state', (tester) async {
     await _open(tester, _app());
-    expect(find.text('مفيش عروض شغالة دلوقتي'), findsOneWidget);
+    // Said once: the header line stays quiet and the state below carries it.
+    expect(find.text('مفيش عروض شغالة دلوقتي'), findsNothing);
     expect(find.text('مفيش عروض شغالة'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

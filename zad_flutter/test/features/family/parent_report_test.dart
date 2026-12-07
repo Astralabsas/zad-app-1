@@ -256,7 +256,7 @@ void main() {
       expect(find.textContaining('120'), findsOneWidget);
       expect(find.textContaining('4 عملية'), findsOneWidget);
       expect(find.text('أعلى فئة: مواصلات'), findsOneWidget);
-      expect(find.text('أكتر بـ30٪ من الأسبوع اللي فات'), findsOneWidget);
+      expect(find.text('أكتر بـ30% من الأسبوع اللي فات'), findsOneWidget);
       expect(find.text('تعدّى الحد اليومي 2 يوم'), findsOneWidget);
       expect(find.text('أسبوع 2026-11-23'), findsOneWidget);
     });
@@ -279,7 +279,7 @@ void main() {
         ],
         kids: const <FamilyMember>[_sara, _omar],
       );
-      expect(find.text('أقل بـ15٪ من الأسبوع اللي فات'), findsOneWidget);
+      expect(find.text('أقل بـ15% من الأسبوع اللي فات'), findsOneWidget);
       expect(find.text('مفيش أسبوع قبله للمقارنة'), findsOneWidget);
       expect(find.textContaining('أعلى فئة'), findsOneWidget);
       expect(
