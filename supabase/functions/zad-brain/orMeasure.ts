@@ -16,14 +16,14 @@ export interface Verdict {
   detail: Record<string, unknown>;
 }
 
-// PROPOSED, owner must approve.
+// معيار المالك (٢٠٢٦-١٢-٠٧): دقة >= الأساس، زمن < 800ms، صفر أخطاء (fallback). باقي العتبات مقترحة.
 export const THRESHOLDS = {
-  layered: { minCases: 200, minHouseholds: 20, maxFallbackRate: 0.02, minItemsRatio: 0.95, maxP95Ms: 500, maxMs: 2000 },
+  layered: { minCases: 200, minHouseholds: 20, maxFallbackRate: 0, minItemsRatio: 0.95, maxP95Ms: 800, maxMs: 800 },
   hybrid: {
     minQueries: 300,
     minHouseholds: 20,
     minEmbeddingShare: 0.5,
-    maxFallbackRate: 0.3,
+    maxFallbackRate: 0,
     maxAvgHitsDropped: 1,
     minLabels: 100,
     maxWorseRate: 0.05,

@@ -49,7 +49,7 @@
 
 ## Item 11 measurement (ZAD_LAYERED_SOLVE, ZAD_HYBRID_MEMORY)
 
-**PROPOSED, owner must approve.** الوثايق ماكانش فيها معيار نجاح. العتبات دي مقترحة ومحافظة، وموجودة في `THRESHOLDS` بـ`zad-brain/orMeasure.ts` (غيّرها هنا وهناك مع بعض). الفلاجين **مقفولين** لحد ما المالك يوافق على العتبات ويشوف سطر `passed=true`. الشغل ده مابيفتحش فلاج أبداً.
+**معيار المالك (٢٠٢٦-١٢-٠٧):** الدقة أعلى من الأساس أو مساوية له (الضروريات ما تنقصش، والهجين better > worse)، وزمن الاستجابة أقل من 800ms (الحل الطبقي: p95 والأقصى)، وصفر أخطاء (`maxFallbackRate = 0` للاتنين). الهجين مفيش قياس زمن فيه لسه. باقي العتبات مقترحة ومحافظة، وموجودة في `THRESHOLDS` بـ`zad-brain/orMeasure.ts` (غيّرها هنا وهناك مع بعض). الفلاجين **مقفولين** لحد ما المالك يوافق على العتبات ويشوف سطر `passed=true`. الشغل ده مابيفتحش فلاج أبداً.
 
 **الشغل:** action `or_measure` في zad-brain (سر الكرون `ZAD-PROACTIVE-CRON-SECRET`، `{"embed":true}` لقياس الـembedding بمفتاح مدفوع، و`labels` و`number_guard_regressions` اختياريين). بيقرا بـclient read-only عن طريق `collectComparisons` في `flagCompare.ts`، وبيحكم بدوال `orMeasure.ts` الصافية، وبيكتب سطرين (واحد لكل فلاج) في `zad_or_measurements` (`kind/n/households/passed/reason/detail`، RLS وبدون صلاحيات للعميل). أي نقص في الداتا = `passed=false` مع `reason`.
 
