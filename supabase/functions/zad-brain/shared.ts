@@ -51,7 +51,7 @@ export function agentTaskNotice(kind: string | null | undefined): { title: strin
     bill_reminder: "زاد بيفكّرك بفاتورة قربت",
     warranty_reminder: "زاد بيفكّرك بضمان قرب ينتهي",
     car_reminder: "زاد بيفكّرك بالعربية",
-    listener_gap_alert: "زاد لاحظ إن إشعارات البنك وقفت",
+    listener_gap_alert: "زاد محتاج تشغّل قراءة إشعارات البنك",
     goal_review: "زاد بيتابع هدفك",
     store_arrival: "زاد لاحظ إنك جنب محل",
     habit_budget: "زاد لاحظ عادة بتتكرر",
