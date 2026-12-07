@@ -6,7 +6,7 @@ import {Camera} from './Camera';
 import {Captions} from './Captions';
 import {Card} from './Card';
 import {Dad} from './Dad';
-import {Kitchen, Stool} from './Kitchen';
+import {Kitchen, Table} from './Kitchen';
 import {MoneyBurst, Mark, Sparks} from './effects';
 import {ease, pop} from './math';
 import {dadPose, zadoState, LAND, SHOCK} from './poses';
@@ -35,21 +35,22 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
   const zado = zadoState(dialect, t);
 
   return (
-    <AbsoluteFill style={{background: '#2a1710'}}>
+    <AbsoluteFill style={{background: '#141a2c'}}>
       <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
-        <color attach="background" args={['#2a1710']} />
+        <color attach="background" args={['#141a2c']} />
         <Camera t={t} />
-        <hemisphereLight args={['#ffe6c7', '#43291c', 1.3]} />
-        <directionalLight position={[3.5, 6, 5]} color="#ffe0b0" intensity={2.4} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={6} shadow-camera-bottom={-3} />
-        <directionalLight position={[-4, 3, -1]} color="#ff9a5c" intensity={1.1} />
-        <pointLight position={[1.4, 3.4, -1.4]} color="#ffb464" intensity={7} distance={5} />
+        <hemisphereLight args={['#a9bcff', '#2a1a14', 0.75]} />
+        {/* نور دافي على الوش، وحرف أزرق من ورا */}
+        <directionalLight position={[2.5, 5, 4.5]} color="#ffd9a8" intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={5} shadow-camera-bottom={-2} />
+        <directionalLight position={[-3.5, 3.5, -1.2]} color="#4f9dff" intensity={2.4} />
+        <directionalLight position={[-3, 2, 4]} color="#ffc9a0" intensity={0.45} />
         <Kitchen door={0.55 + ease(t, 0, 0.5) * 0.45} />
-        <Stool />
-        <group position={[-0.3, 0, -0.15]} rotation={[0, 0.12, 0]}>
+        <Table walletOpen={ease(t, SHOCK - 0.1, SHOCK + 0.05)} />
+        <group position={[-0.25, 0, -0.45]} rotation={[0, 0.08, 0]}>
           <Dad pose={dadPose(dialect, t)} />
         </group>
         {zado.visible && (
-          <group position={[0.78, 1.08 + zado.y, 0.65]} rotation={[0, -0.28, 0]} scale={0.72}>
+          <group position={[0.76, 1.19 + zado.y, 0.55]} rotation={[0, -0.3, 0]} scale={0.6}>
             {/* الشقلبة حوالين نص الجسم */}
             <group position={[0, 0.65, 0]} rotation={[zado.spin, 0, 0]}>
               <group position={[0, -0.65, 0]}>
@@ -58,12 +59,12 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
             </group>
           </group>
         )}
-        <MoneyBurst t={t} start={SHOCK} from={[-0.05, 1.2, 0.2]} />
-        <Mark kind="?" t={t} start={0.25} end={SHOCK} position={[0.55, 3.3, 0.3]} />
-        <Mark kind="?" t={t} start={0.6} end={SHOCK} position={[-0.95, 3.4, 0.3]} />
-        <Mark kind="!" t={t} start={SHOCK + 0.05} end={2.5} position={[0.55, 3.25, 0.4]} />
-        <Sparks t={t} start={LAND} at={[0.78, 1.1, 0.8]} />
-        {fontReady && <Card {...CARD[dialect]} position={[-0.05, 0.85, 1.55]} scale={pop(t, 3.85)} rotationY={-0.16 + Math.sin(t * 2) * 0.05} />}
+        <MoneyBurst t={t} start={SHOCK} from={[-0.42, 1.35, 0.72]} />
+        <Mark kind="?" t={t} start={0.25} end={SHOCK} position={[0.7, 3.2, 0.2]} />
+        <Mark kind="?" t={t} start={0.6} end={SHOCK} position={[-0.95, 3.3, 0.2]} />
+        <Mark kind="!" t={t} start={SHOCK + 0.05} end={2.5} position={[0.72, 3.15, 0.3]} />
+        <Sparks t={t} start={LAND} at={[0.76, 1.25, 0.7]} />
+        {fontReady && <Card {...CARD[dialect]} position={[0.05, 1.08, 1.4]} scale={pop(t, 3.85) * 0.78} rotationY={-0.16 + Math.sin(t * 2) * 0.05} />}
       </ThreeCanvas>
       {fontReady && <Captions dialect={dialect} t={t} />}
       {SFX.map(([name, at]) => (
