@@ -1955,5 +1955,8 @@
   "learnedUnnamed": "شي تعلّمه",
   "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله",
   "placesNeedNotifications": "الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.",
-  "placesAllowNotifications": "فعّل الإشعارات"
+  "placesAllowNotifications": "فعّل الإشعارات",
+  "popularStoresHeader": "متاجر مشهورة في بلدك",
+  "popularStoresEmpty": "ما فيه متاجر مسجّلة لبلدك للحين.",
+  "popularStoresOpen": "افتح {store}"
 }

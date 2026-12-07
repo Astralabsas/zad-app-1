@@ -3673,5 +3673,8 @@
   "learnedSettingsBody": "Zad'in senin hakkında öğrendikleri ve kaydı",
   "placesNeedNotifications": "Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.",
   "placesAllowNotifications": "Bildirimleri aç",
-  "pantryUnitShown": "{unit, select, piece{adet} kilo{kg} gram{g} litre{litre} box{kutu} bag{poşet} bottle{şişe} crate{kasa} other{{stored}}}"
+  "pantryUnitShown": "{unit, select, piece{adet} kilo{kg} gram{g} litre{litre} box{kutu} bag{poşet} bottle{şişe} crate{kasa} other{{stored}}}",
+  "popularStoresHeader": "Ülkenizdeki popüler mağazalar",
+  "popularStoresEmpty": "Ülkeniz için henüz mağaza listelenmedi.",
+  "popularStoresOpen": "{store} mağazasını aç"
 }

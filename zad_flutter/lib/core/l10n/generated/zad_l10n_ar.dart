@@ -13043,6 +13043,17 @@ class ZadL10nAr extends ZadL10n {
   String pantryUnitShown(String unit, String stored) {
     return '$stored';
   }
+
+  @override
+  String get popularStoresHeader => 'متاجر مشهورة في بلدك';
+
+  @override
+  String get popularStoresEmpty => 'لا توجد متاجر مسجّلة لبلدك حتى الآن.';
+
+  @override
+  String popularStoresOpen(String store) {
+    return 'افتح $store';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19590,4 +19601,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
+  String get popularStoresHeader => 'متاجر مشهورة في بلدك';
+
+  @override
+  String get popularStoresEmpty => 'ما فيه متاجر مسجّلة لبلدك للحين.';
+
+  @override
+  String popularStoresOpen(String store) {
+    return 'افتح $store';
+  }
 }
