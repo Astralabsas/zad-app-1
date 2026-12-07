@@ -164,7 +164,8 @@ void main() {
     await open(tester, 'm2');
     expect(find.byKey(const ValueKey<String>('profile-score')), findsOneWidget);
     expect(find.text('67%'), findsOneWidget);
-    expect(find.text('3/4'), findsOneWidget);
+    // The figure reads the same chores the lists draw (1 of 2), not the score.
+    expect(find.text('1/2'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
     expect(find.text('مسؤوله: بابا'), findsOneWidget);
     expect(find.byType(FamilyCharacter), findsOneWidget);
