@@ -100,7 +100,7 @@ import { findChatDeals } from "./chatDeals.ts";
 import { liveRefreshDeps, sheinPicksResponse } from "./sheinPicks.ts";
 import { paidForDeals } from "./ownPurchasePrice.ts";
 import { loadWeekAhead, measureLive, recordMeasurement } from "./twinForecast.ts";
-import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown } from "./chatShop.ts";
+import { declinedNow, dropRepeatSearchOffer, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
 import { challengeDayIndex, suggestChallengeCap } from "../_shared/savingsChallenge.ts";
@@ -3253,8 +3253,6 @@ async function handleAgentTurnInLane(
   // بند ٢١: اللي اتعرض قبل كده (أي محادثة) أو اترفض بـ«لأ» ماينعرضش تاني. اللي فضل في الرد بيتسجل «اتعرض».
   const offeredBefore = offeredIn(reply).length ? await loadOffered(sb, userId) : new Set<string>();
   reply = dropRepeatSearchOffer(reply, earlierReplies, offeredBefore);
-  const shownNow = offeredIn(reply).filter((k) => !offeredBefore.has(k));
-  if (shownNow.length) await rememberShown(sb, userId, shownNow);
   // روابط نضيفة يفتحها الموبايل، وأمازون بالتاج ومفحوص بـ200 (dealLink.ts، بلاغ المالك ١٠/١١).
   reply = await linksForChat(reply, {
     fetcher: linkCheck.fetcher,
@@ -3361,6 +3359,9 @@ async function handleAgentTurnInLane(
       tools: [...consulted, ...executed.map((x) => x.tool)],
     },
   );
+  // بند ٢١: «اتعرض» بيتسجل بس للعرض اللي وصل للعميل فعلاً في الرد النهائي (linksForChat فوق ممكن يغيّر النص).
+  const shownNow = shownInFinalReply(sentReply, offeredBefore);
+  if (shownNow.length) await rememberShown(sb, userId, shownNow);
 
   return new Response(JSON.stringify({
     ok: true,

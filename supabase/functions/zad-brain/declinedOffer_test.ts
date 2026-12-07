@@ -1,6 +1,6 @@
 // بند ٢١: «لأ» على اقتراح بتتفتكر بين المحادثات.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { declinedNow, dropRepeatSearchOffer, loadDeclined, loadOffered, offeredIn, rememberDeclined, rememberShown } from "./chatShop.ts";
+import { declinedNow, dropRepeatSearchOffer, loadDeclined, loadOffered, offeredIn, rememberDeclined, rememberShown, shownInFinalReply } from "./chatShop.ts";
 
 const offer = "تحب أرشحلك خروجة؟";
 
@@ -62,4 +62,11 @@ Deno.test("an offer shown once is dropped in a new conversation, and survives a 
   // «لأ» متسجلة بتفضل تتقرا جنب «اتعرض».
   await rememberDeclined(sb, "u", ["search"]);
   assertEquals([...await loadOffered(sb, "u")].sort(), ["outing", "search"]);
+});
+
+// بند ٢١ (إصلاح): «اتعرض» بيتسجل بس للعرض اللي في الرد النهائي. عرض اتشال بعد كده (مثلاً linksForChat) ماينحسبش.
+Deno.test("an offer dropped from the final reply is not marked shown", () => {
+  assertEquals(shownInFinalReply(`تمام. ${offer}`, new Set()), ["outing"]);
+  assertEquals(shownInFinalReply("تمام.", new Set()), []);
+  assertEquals(shownInFinalReply(`تمام. ${offer}`, new Set(["outing"])), []);
 });

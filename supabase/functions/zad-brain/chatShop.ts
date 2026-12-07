@@ -76,6 +76,11 @@ export function offeredIn(text: string): OfferKind[] {
   return OFFERS.filter(([, re]) => re.test(text)).map(([kind]) => kind);
 }
 
+/** اللي اتعرض في الرد النهائي اللي العميل هيقراه، ولسه ماكانش متسجل. نقي. */
+export function shownInFinalReply(finalReply: string, offeredBefore: ReadonlySet<string>): OfferKind[] {
+  return offeredIn(finalReply).filter((k) => !offeredBefore.has(k));
+}
+
 /** يشيل العرض من الرد لو اتعرض قبل كده في المحادثة، أو العميل قال لأ عليه قبل كده. نقي. */
 export function dropRepeatSearchOffer(reply: string, earlierReplies: string, declined: ReadonlySet<string> = new Set()): string {
   let out = reply;
