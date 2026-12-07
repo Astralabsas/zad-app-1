@@ -1872,6 +1872,7 @@
   "placesNeedAlways": "ناقص «السماح طوال الوقت» من إعدادات الموقع، وبدونه ما تتسجل أي طلعة والتطبيق مقفل.",
   "placesOutingsOff": "إذا فعّلت تنبيهات الشارع، زاد يعرف متى طلعت ورجعت وكم صرفت، من غير ما يطلع مكان بيتك من جوالك.",
   "homeDealsPaidHome": "البيت دفع {price} في {name}",
+  "dealsHouseholdSpent": "إجمالي إنفاق البيت على {name}: {total} (منفصل عن ما دفعته أنت)",
   "compItemTamra": "تمرة",
   "compItemRumman": "رمانة",
   "compItemGhayma": "غيمة",

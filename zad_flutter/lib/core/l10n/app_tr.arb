@@ -3544,6 +3544,7 @@
   "placesRetry": "Tekrar dene",
   "placesOutingsFailedBody": "Çıkışların duruyor, bağlantı getiremedi.",
   "homeDealsPaidHome": "Evde {name} için {price} ödendi",
+  "dealsHouseholdSpent": "{name} için hanenin toplam harcaması: {total} (senin ödediğinden ayrı)",
   "compItemTamra": "Hurma",
   "compItemRumman": "Nar",
   "compItemGhayma": "Bulut",

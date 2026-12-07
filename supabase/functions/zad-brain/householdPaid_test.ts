@@ -1,6 +1,6 @@
 // بند ٤٩: «دفعتوا كذا» للبيت في حدود موافقة مشاركة المصروف.
 import { assertEquals } from "jsr:@std/assert@1";
-import { loadPaidRows, paidBefore, spendingVisibleUsers } from "./ownPurchasePrice.ts";
+import { householdSpentOn, loadPaidRows, paidBefore, paidForDeals, spendingVisibleUsers } from "./ownPurchasePrice.ts";
 
 function sb(granted: string[]) {
   const family = { select: () => family, eq: () => family, limit: () => family, maybeSingle: () => Promise.resolve({ data: { family_id: "f" } }), then: (r: (v: unknown) => unknown) => r({ data: [{ user_id: "me" }, { user_id: "mum" }, { user_id: "dad" }], error: null }) };
@@ -63,4 +63,57 @@ Deno.test("own purchases from every household are counted, not filtered by house
   assertEquals(rows.map((r) => [r.currency, r.by_house]), [["EGP", false], ["SAR", false]]);
   assertEquals(log.includes("zad_purchases.in.user_id"), true);
   assertEquals(log.some((l) => l.startsWith("zad_purchases.eq.")), false);
+});
+
+Deno.test("own scope never reads other members, even if they shared", async () => {
+  const purchases = [
+    { user_id: "me", lines: [{ name: "رز 5 كيلو", price: 170 }], created_at: "2026-11-01T00:00:00Z", transaction_id: "t1" },
+    { user_id: "mum", lines: [{ name: "رز 5 كيلو", price: 160 }], created_at: "2026-11-03T00:00:00Z", transaction_id: "t3" },
+  ];
+  const tx = [{ id: "t1", currency: "EGP", user_id: "me" }, { id: "t3", currency: "EGP", user_id: "mum" }];
+  const { sb: db } = fakeDb(purchases, tx);
+  const own = await loadPaidRows(db, "me", Date.parse("2026-12-01T00:00:00Z"), "own");
+  assertEquals(own.map((r) => r.by_house), [false]);
+});
+
+Deno.test("household total sums the allowed rows in the deal's currency only", () => {
+  const rows = [
+    { currency: "EGP", lines: [{ name: "رز 5 كيلو", price: 170 }] },
+    { currency: "EGP", lines: [{ name: "رز 5 كيلو", price: 160 }, { name: "زيت 1 لتر", price: 90 }], by_house: true },
+    { currency: "SAR", lines: [{ name: "رز 5 كيلو", price: 50 }] },
+  ];
+  assertEquals(householdSpentOn(rows, "رز 5 كيلو", "EGP"), { total: 330, currency: "EGP" });
+  assertEquals(householdSpentOn(rows, "عدس", "EGP"), null);
+});
+
+Deno.test("paidForDeals: primary is own-only; household line only for admin", async () => {
+  const mk = (role: string) => {
+    const purchases = [
+      { user_id: "me", lines: [{ name: "رز 5 كيلو", price: 170 }], created_at: "2026-11-01T00:00:00Z", transaction_id: "t1" },
+      { user_id: "mum", lines: [{ name: "رز 5 كيلو", price: 160 }], created_at: "2026-11-03T00:00:00Z", transaction_id: "t3" },
+    ];
+    const tx = [{ id: "t1", currency: "EGP", user_id: "me" }, { id: "t3", currency: "EGP", user_id: "mum" }];
+    const { sb: db } = fakeDb(purchases, tx);
+    const base = db.from;
+    // deno-lint-ignore no-explicit-any
+    db.from = (t: string): any => {
+      if (t !== "family_members") return base(t);
+      let r = "";
+      // deno-lint-ignore no-explicit-any
+      const b: any = { select: () => b, eq: (c: string, v: string) => { if (c === "role") r = v; return b; }, limit: () => b,
+        maybeSingle: () => Promise.resolve({ data: { family_id: "f" }, error: null }),
+        then: (f: (v: unknown) => unknown) => f({ data: r === role ? [{ role }] : r ? [] : [{ user_id: "me" }, { user_id: "mum" }], error: null }) };
+      return b;
+    };
+    db.rpc = (_: string, a: { p_owner: string }) => Promise.resolve({ data: a.p_owner === "mum" });
+    return db;
+  };
+  const items = [{ item: "رز 5 كيلو", price: 150, currency: "EGP" }];
+  const admin = await paidForDeals(mk("admin"), "me", items);
+  assertEquals(admin.paid[0]?.price, 170);
+  assertEquals(admin.paid[0]?.by_house, undefined);
+  assertEquals(admin.house[0], { total: 330, currency: "EGP" });
+  const member = await paidForDeals(mk("member"), "me", items);
+  assertEquals(member.paid[0]?.price, 170);
+  assertEquals(member.house[0], null);
 });
