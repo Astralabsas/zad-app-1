@@ -126,20 +126,24 @@ class _OfflineProposals implements ProposalsRemote {
   }) => Future<Map<String, dynamic>>.error(const SocketException('offline'));
 }
 
+/// `--dart-define=ZAD_SA=true`: the same stand-ins for a Saudi account, for
+/// screenshots in riyals (made-up numbers).
+const bool _saudi = bool.fromEnvironment('ZAD_SA');
+
 Map<String, dynamic> _state() => <String, dynamic>{
   'user_id': 'user-1',
-  'currency': 'ج.م',
-  'timezone': 'Africa/Cairo',
-  'spent': 0,
+  'currency': _saudi ? 'ر.س' : 'ج.م',
+  'timezone': _saudi ? 'Asia/Riyadh' : 'Africa/Cairo',
+  'spent': _saudi ? 3200 : 0,
   'income': 0,
-  'committed': 0,
+  'committed': _saudi ? 3800 : 0,
   'days_left': 5,
   'cycle_length_days': 31,
   'threat': 'SAFE',
   'unverified_count': 0,
   'computed_at': '2026-09-20T12:00:00Z',
   'available': 1000,
-  'remaining': 1000,
+  'remaining': _saudi ? 4800 : 1000,
   'opening_balance': 8000,
   'limit_confirmed': true,
   'cycle_start': '2026-08-25',
@@ -231,7 +235,7 @@ class ShellHarness {
   final DateTime now = DateTime.parse('2026-09-20T12:00:00Z');
 
   /// The account's market.
-  final String country = 'EG';
+  final String country = _saudi ? 'SA' : 'EG';
 
   /// Opens in-memory boxes, the introduction seen, a budget and a market.
   Future<void> open() async {
@@ -252,7 +256,7 @@ class ShellHarness {
     );
     await documents.put(
       'account_settings',
-      jsonEncode(AccountSettings(country: country, currency: 'EGP').toJson()),
+      jsonEncode(AccountSettings(country: country, currency: _saudi ? 'SAR' : 'EGP').toJson()),
     );
   }
 
