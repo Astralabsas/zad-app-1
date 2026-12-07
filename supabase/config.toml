@@ -81,6 +81,10 @@ verify_jwt = false
 [functions.zad-trend-surge]
 verify_jwt = false
 
+# بند ٥٢: كرون أسبوعي لصفحات الترند. نفس سر zad-trend-surge (X-Trend-Cron-Secret).
+[functions.zad-trending-pages]
+verify_jwt = false
+
 [functions.sync-admitad-offers]
 verify_jwt = false
 
