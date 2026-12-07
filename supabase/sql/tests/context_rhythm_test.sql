@@ -73,4 +73,8 @@ select pg_temp.as_user('aaaaaaaa-0000-0000-0000-00000000000a');
 select pg_temp.check((select count(*) from public.zad_member_trait_inferred('aaaaaaaa-0000-0000-0000-00000000000a', null)
   where kind = 'context_rhythm') = 1, 'and for A it is');
 select set_config('request.jwt.claims', '', false);
+-- Owner rule 7.8: fewer than 3 observations is refused by the writer; exactly 3 passes.
+select pg_temp.check(pg_temp.fails($q$select pg_temp.write('a', jsonb_build_array(jsonb_set(pg_temp.row_of('weekend', 45, current_date - 2, 0.8), '{evidence_count}', '2')))$q$), 'evidence 2 refused');
+select pg_temp.check(pg_temp.fails($q$select pg_temp.write('a', jsonb_build_array(pg_temp.row_of('weekend', 45, current_date - 2, 0.8) - 'evidence_count'))$q$), 'missing evidence refused');
+select pg_temp.write('a', jsonb_build_array(jsonb_set(pg_temp.row_of('weekend', 45, current_date - 2, 0.8), '{evidence_count}', '3')));
 \echo context_rhythm_test: all checks passed
