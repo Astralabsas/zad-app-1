@@ -16,7 +16,7 @@ import {Sara} from './Sara';
 import {Screen, useScreens} from './Screen';
 import type {Dialect} from './script';
 import {Soundtrack, type Cue} from './Soundtrack';
-import {Zado} from './Zado';
+import {useZadoSprites, Zado} from './Zado';
 
 const sfx = (name: string) => `sfx/${name}.wav`;
 const own = (name: string) => `audio/${name}.mp3`;
@@ -31,6 +31,7 @@ export const Episode = ({dialect}: {dialect: Dialect}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const fontReady = useCairo();
+  const zadoReady = useZadoSprites();
   const screens = useScreens(SCREENS.map((s) => s.file));
   const t = frame / fps;
   const lines = EP_LINES[dialect];
@@ -43,7 +44,7 @@ export const Episode = ({dialect}: {dialect: Dialect}) => {
 
   return (
     <AbsoluteFill style={{background: '#141a2c'}}>
-      {screens && <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
+      {screens && zadoReady && <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
         <color attach="background" args={['#141a2c']} />
         <Camera t={t} keys={CAMERA} hits={[[AT.shock, 0.07], [AT.land, 0.12], [AT.snatch + 0.3, 0.08], [AT.sara + 0.1, 0.07]]} />
         <hemisphereLight args={['#a9bcff', '#2a1a14', 0.75]} />

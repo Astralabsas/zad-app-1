@@ -17,7 +17,7 @@ import {mouthOf, type Who} from './script';
 import {LAND, SHORTS, type ShortId, type ShortSpec} from './shorts';
 import {Soundtrack, type Cue} from './Soundtrack';
 import {poseAt, type Track} from './track';
-import {Zado} from './Zado';
+import {useZadoSprites, Zado} from './Zado';
 
 const cues = (s: ShortSpec): Cue[] => [
   ['audio/hum.mp3', 0, 0.18],
@@ -35,6 +35,7 @@ export const Short = ({id}: {id: ShortId}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const fontReady = useCairo();
+  const zadoReady = useZadoSprites();
   const t = frame / fps;
   const screens = useScreens(spec.screen ? [spec.screen.file] : [], 'assets/app-sa', false);
   const showing = spec.screen && t >= spec.screen.from && t < spec.screen.to ? spec.screen : undefined;
@@ -55,7 +56,7 @@ export const Short = ({id}: {id: ShortId}) => {
 
   return (
     <AbsoluteFill style={{background: '#141a2c'}}>
-      {screens && <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
+      {screens && zadoReady && <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
         <color attach="background" args={['#141a2c']} />
         <Camera t={t} keys={spec.camera} hits={[[LAND, 0.12], ...(spec.money ? ([[spec.money, 0.07]] as [number, number][]) : [])]} />
         <hemisphereLight args={['#a9bcff', '#2a1a14', 0.75]} />

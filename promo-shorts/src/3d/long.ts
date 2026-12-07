@@ -7,10 +7,13 @@ import {AFTERNOON, MAGHRIB, MALL, MORNING, NOON, type Light} from './Sets';
 import type {Track} from './track';
 import voiceData from './voice.long.json';
 import type {Vec} from './math';
+import {warp} from './warp';
 
 export const LONG_SECONDS = 96;
 export const LONG_LINES = toLines(raw.sa);
 export const LONG_VOICE = voiceData.sa as Record<string, number[]>;
+
+export const LONG_WARP = warp(LONG_LINES, LONG_VOICE, LONG_SECONDS, 5);
 
 export type Person = Exclude<Who, 'zado'>;
 export type Actor = {who: Person; position: Vec; scale?: number; yaw?: number; track: Track<PersonPose>};
