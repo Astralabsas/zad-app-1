@@ -22,6 +22,7 @@ import 'package:zad/features/brain/data/agent_actions_repository.dart';
 import 'package:zad/features/brain/data/stock_signals_remote.dart';
 import 'package:zad/features/brain/domain/agent_action.dart';
 import 'package:zad/features/brain/domain/stock_signals.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
@@ -559,8 +560,8 @@ class _BodyState extends ConsumerState<_Body> {
                 title: l.stockSignalsPriceLine(
                   p.item,
                   p.pct,
-                  _money(p.before, s.currency),
-                  _money(p.recent, s.currency),
+                  _money(p.before, context.currencyText(s.currency)),
+                  _money(p.recent, context.currencyText(s.currency)),
                 ),
                 source: l.stockSignalsPriceSource(p.recentN, p.beforeN),
               ),
@@ -577,12 +578,12 @@ class _BodyState extends ConsumerState<_Body> {
                 title: l.stockSignalsBillLine(
                   b.label,
                   b.month,
-                  _money(b.amount, s.currency),
+                  _money(b.amount, context.currencyText(s.currency)),
                 ),
                 source: b.lastYear == null || b.pctVsLastYear == null
                     ? l.stockSignalsBillNoLastYear
                     : l.stockSignalsBillVs(
-                        _money(b.lastYear!, s.currency),
+                        _money(b.lastYear!, context.currencyText(s.currency)),
                         b.pctVsLastYear!,
                       ),
               ),

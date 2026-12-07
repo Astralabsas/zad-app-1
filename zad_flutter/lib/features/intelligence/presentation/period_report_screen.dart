@@ -27,7 +27,7 @@ import 'package:zad/features/intelligence/data/period_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/period_report.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -94,9 +94,9 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
       days: _days,
       person: _person,
     );
-    final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
+    final currency = ref.watch(displayCurrencyProvider);
     String money(double v) =>
-        '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+        '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
     String day(DateTime d) => '${d.day}/${d.month}';
     final change = report.changePct;
     final lines = <String>[
@@ -338,9 +338,9 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
     final l = context.l10n;
     final people = reportPeople(ref.watch(transactionsControllerProvider).rows);
     final spending = _read(context);
-    final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
+    final currency = ref.watch(displayCurrencyProvider);
     String money(double v) =>
-        '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+        '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
     final view = switch (_topic) {
       ReportTopic.spending => (
         ready: spending.report.count > 0,

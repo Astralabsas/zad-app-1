@@ -33,6 +33,11 @@ export function regionalPriorsBlock(rows: readonly PriorRow[], observations: num
     lines.join("\n") + "\n=== نهاية القسم ===\n";
 }
 
+/** اللي بيتلزق على برومبت Groq الاحتياطي: فحص الشرا وبذرة البلد، زي البرومبت الأساسي. */
+export function groqTail(parts: Readonly<Record<string, string>>): string {
+  return (parts.purchase ?? "") + (parts.regional_priors ?? "");
+}
+
 // deno-lint-ignore no-explicit-any
 type Sb = { from(table: string): any };
 

@@ -16,7 +16,7 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_dose_rows.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_medicine_card.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_overview.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
@@ -57,9 +57,7 @@ class PharmacyOwnSection extends ConsumerWidget {
     ];
     final expired = medicines.where((m) => (daysTo(m) ?? 0) < 0).length;
     final low = medicines.where((m) => m.needsRestock).length;
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
     final periodRows = ref.watch(transactionsControllerProvider).rows;
     final cost = pharmacyMonthlyCost(medicines, periodRows);
     // No price anywhere (boxes at zero, no health spending): the card is

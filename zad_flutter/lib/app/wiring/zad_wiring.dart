@@ -11,6 +11,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:zad/app/wiring/account_scope_wiring.dart';
 import 'package:zad/app/wiring/outbox_senders.dart';
 import 'package:zad/app/wiring/screens_wiring.dart';
@@ -22,6 +23,11 @@ import 'package:zad/shared/session/product_events.dart';
 
 /// Connects every contract. Safe to call more than once.
 void wireZad() {
+  // Amounts and counts are written 0-9 everywhere; dates must match them
+  // («الاثنين، ٧ ديسمبر» beside «6 معاملات» read as two different apps).
+  for (final locale in const <String>['ar', 'ar_EG', 'ar_SA']) {
+    DateFormat.useNativeDigitsByDefaultFor(locale, false);
+  }
   wireAccountScope();
   wireScreens();
   wireSlots();

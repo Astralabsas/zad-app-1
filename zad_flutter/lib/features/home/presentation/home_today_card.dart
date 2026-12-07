@@ -18,7 +18,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/glance_cards.dart'
     show canTakeAt, nextDoseOf;
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -77,9 +77,7 @@ class HomeTodayCard extends ConsumerWidget {
           }
           return a.$2!.compareTo(b.$2!);
         });
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
 
     final rows = <Widget>[
       if (toBuy.isNotEmpty)

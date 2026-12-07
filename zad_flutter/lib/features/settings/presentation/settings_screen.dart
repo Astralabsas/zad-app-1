@@ -26,6 +26,7 @@ import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/settings/presentation/version_line.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/crowd/application/crowd_sharing_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -73,7 +74,7 @@ class SettingsScreen extends ConsumerWidget {
     };
     final limit = switch (settings?.monthlyLimit) {
       final double v when v > 0 =>
-        '${_money(v)} ${settings?.currency ?? ''}'.trim(),
+        '${_money(v)} ${context.currencyText(settings?.currency)}'.trim(),
       // Not "0". A zero would be a figure, and nobody gave us one — the same
       // distinction the balance card makes when `remaining` comes back null.
       _ => 'لسه متحددش',

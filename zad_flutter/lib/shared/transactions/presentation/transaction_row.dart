@@ -14,6 +14,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/transactions/presentation/tx_source.dart';
@@ -69,6 +70,12 @@ class _TransactionRowState extends ConsumerState<TransactionRow> {
     final txn = widget.txn;
     final source = TxSource.of(txn);
     final tint = zadCategoryTint(txn.category);
+    // The row's own currency when the server kept one (a foreign amount it
+    // had no rate for); no currency means the account's.
+    final own = txn.currency?.trim() ?? '';
+    final currency = own.isEmpty
+        ? ref.watch(displayCurrencyProvider)
+        : context.currencyText(own);
     final sign = txn.kind == TxnKind.income
         ? '+'
         : txn.kind == TxnKind.expense
@@ -142,17 +149,35 @@ class _TransactionRowState extends ConsumerState<TransactionRow> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text(
-                      '$sign${transactionMoney(txn.amount)}',
-                      textDirection: TextDirection.ltr,
-                      style: ZadType.figure(17).copyWith(
-                        // Income is the exception worth colouring: colouring
-                        // every expense red would make an ordinary month look
-                        // like an emergency.
-                        color: txn.kind == TxnKind.income
-                            ? ZadColors.green600
-                            : ZadColors.ink,
-                      ),
+                    // The currency is its own text: the figures face has no
+                    // Arabic glyphs, and one string would reorder the sign.
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: <Widget>[
+                        Text(
+                          '$sign${transactionMoney(txn.amount)}',
+                          textDirection: TextDirection.ltr,
+                          style: ZadType.figure(17).copyWith(
+                            // Income is the exception worth colouring: red on
+                            // every expense would make an ordinary month look
+                            // like an emergency.
+                            color: txn.kind == TxnKind.income
+                                ? ZadColors.green600
+                                : ZadColors.ink,
+                          ),
+                        ),
+                        if (currency.isNotEmpty) ...<Widget>[
+                          const SizedBox(width: ZadSpacing.xs),
+                          Text(
+                            currency,
+                            style: ZadType.labelSmall.copyWith(
+                              color: ZadColors.inkMuted,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     if (txn.isPending) ...<Widget>[
                       const SizedBox(height: 2),

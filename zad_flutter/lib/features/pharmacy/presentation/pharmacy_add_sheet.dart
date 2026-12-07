@@ -20,7 +20,7 @@ import 'package:zad/features/pharmacy/presentation/pharmacy_for_whom.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_form_parts.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_scan_row.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -170,9 +170,7 @@ class _MedicineFormSheetState extends ConsumerState<MedicineFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
     final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

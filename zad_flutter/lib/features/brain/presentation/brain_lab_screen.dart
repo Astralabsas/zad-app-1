@@ -20,6 +20,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/brain/data/brain_lab_remote.dart';
 import 'package:zad/features/brain/data/brain_week_remote.dart';
 import 'package:zad/features/brain/domain/brain_lab.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
@@ -302,7 +303,7 @@ class _ResilienceCardState extends ConsumerState<_ResilienceCard> {
     if (r.empty != null || r.verdict.isEmpty) {
       return <Widget>[_Note(l.brainLabFailedTitle, l.brainLabFailedBody)];
     }
-    String amt(num v) => _money(v.toDouble(), r.currency);
+    String amt(num v) => _money(v.toDouble(), context.currencyText(r.currency));
     return <Widget>[
       _Note(switch (r.verdict) {
         'affordable' => l.brainLabVerdictAffordable,
@@ -419,12 +420,16 @@ class _BasketCardState extends ConsumerState<_BasketCard> {
             l.brainLabBasketLine(
               line.item,
               line.qty,
-              _money(line.cost, r.currency),
+              _money(line.cost, context.currencyText(r.currency)),
             ),
           ),
       ],
       const SizedBox(height: ZadSpacing.sm),
-      _Note(l.brainLabBasketTotal(_money(r.total, r.currency))),
+      _Note(
+        l.brainLabBasketTotal(
+          _money(r.total, context.currencyText(r.currency)),
+        ),
+      ),
       if (r.unavailable.isNotEmpty)
         _Line(
           l.brainLabBasketUnavailable(r.unavailable.join('، ')), // l10n: data

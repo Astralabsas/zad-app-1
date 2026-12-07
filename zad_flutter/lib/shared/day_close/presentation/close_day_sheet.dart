@@ -14,7 +14,7 @@ import 'package:zad/core/design/foundation/squircle.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/day_close/application/day_close_controller.dart';
 import 'package:zad/shared/day_close/data/day_close_remote.dart';
 import 'package:zad/shared/day_close/domain/close_day_line.dart';
@@ -133,7 +133,7 @@ class _CloseDaySheetState extends ConsumerState<CloseDaySheet> {
   Widget build(BuildContext context) {
     final controller = ref.read(dayCloseProvider.notifier);
     final rows = ref.watch(transactionsControllerProvider).rows;
-    final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
+    final currency = ref.watch(displayCurrencyProvider);
     final line = closeDayLine(
       seenToday(
         rows,

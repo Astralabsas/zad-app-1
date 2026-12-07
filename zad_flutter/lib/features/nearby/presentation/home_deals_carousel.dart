@@ -44,6 +44,7 @@ import 'package:zad/features/nearby/presentation/nearby_invite_card.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/data/shein_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -430,7 +431,8 @@ class HomeDealCard extends ConsumerWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: <Widget>[
                               Text(
-                                '${dealMoney(deal.price)} ${deal.currency}'
+                                '${dealMoney(deal.price)} '
+                                        '${context.currencyText(deal.currency)}'
                                     .trim(),
                                 style: ZadType.titleMedium.copyWith(
                                   fontWeight: FontWeight.w700,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 
 Appointment _a(
@@ -123,7 +124,7 @@ void main() {
 
   test('the warning names the other one, its time and its repeat', () {
     expect(
-      clashWarning(<Appointment>[
+      clashWarning(zadL10nArabic, <Appointment>[
         _a('الجيم', '2026-10-01T20:00:00+03:00', recurrence: 'daily'),
       ], _riyadh),
       'في نفس الوقت تقريباً عندك «الجيم» 20:00 (كل يوم) — '

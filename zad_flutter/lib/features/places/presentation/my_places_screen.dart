@@ -43,6 +43,7 @@ import 'package:zad/features/places/presentation/places_world_scene.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/domain/places.dart';
@@ -70,13 +71,14 @@ Color _placeAccent(String place) => switch (place) {
 /// Why a place reminder was not saved, in words the customer can act on.
 /// It used to end every failure with a bare code («(42501)», «(network)»).
 /// A server code is never shown; the caller logs the whole error.
-String placeSaveError(Object e) => switch (e) {
-  PostgrestException(code: '42501') ||
-  AuthException() => 'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل التذكير.',
-  TimeoutException() || SocketException() =>
-    'مفيش نت دلوقتي — التذكير ماتسجلش. اتأكد من النت وجرّب تاني.',
-  _ => 'ماتسجلش التذكير، جرّب تاني.',
-};
+String placeSaveError(Object e, [ZadL10n? l10n]) {
+  final l = l10n ?? zadL10nArabic;
+  return switch (e) {
+    PostgrestException(code: '42501') || AuthException() => l.placesSaveSession,
+    TimeoutException() || SocketException() => l.placesSaveOffline,
+    _ => l.placesSaveFailed,
+  };
+}
 
 /// The section.
 class MyPlacesSection extends ConsumerStatefulWidget {
@@ -97,10 +99,6 @@ class MyPlacesSection extends ConsumerStatefulWidget {
   @override
   ConsumerState<MyPlacesSection> createState() => _MyPlacesState();
 }
-
-const String _stillLearning =
-    'لسه بتعلّم — بعد كام خروجة هعرف المحلات اللي بتروحها على طول '
-    'وأفكّرك بالناقص قبلها.';
 
 class _MyPlacesState extends ConsumerState<MyPlacesSection> {
   late List<PlaceReminder> _reminders = widget.seedReminders;
@@ -281,7 +279,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
         showBack: false,
         onRefresh: _load,
         headerAction: ZadHeaderAction(
-          tooltip: 'تذكير بمكان',
+          tooltip: l.placesReminderTooltip,
           onPressed: () => unawaited(_add()),
         ),
         slivers: <Widget>[
@@ -307,10 +305,12 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
                   delayMs: 80,
                   child: _Section(
                     art: ZadIconArt.pin,
-                    title: 'اتعلّمت من خروجاتك',
+                    title: l.placesLearnedTitle,
                     child: habits.isEmpty
                         ? Text(
-                            _loading ? 'بنشوف خروجاتك…' : _stillLearning,
+                            _loading
+                                ? l.placesLoadingOutings
+                                : l.placesStillLearning,
                             style: ZadType.bodySmall.copyWith(
                               color: ZadColors.inkMuted,
                             ),
@@ -335,7 +335,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
                   delayMs: 160,
                   child: _Section(
                     art: ZadIconArt.store,
-                    title: 'خروجاتك',
+                    title: l.placesOutingsTitle,
                     // A read that failed is not «no outings».
                     child: _visits.isEmpty && _visitsFailed
                         ? ZadEmptyState(
@@ -378,18 +378,22 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
 
   String _awayLabel(PlaceVisit v) {
     final minutes = v.returnedAt.difference(v.leftAt).inMinutes;
+    final l = context.l10n;
     final away = minutes >= 60
-        ? '${minutes ~/ 60} س ${minutes % 60} د'
-        : '$minutes د';
+        ? l.placesDurationHours(minutes ~/ 60, minutes % 60)
+        : l.placesDurationMinutes(minutes);
     final places = <String>{...v.stores, ...v.merchants}.take(3).join('، ');
-    return <String>['برّه $away', if (places.isNotEmpty) places].join(' · ');
+    return <String>[
+      l.placesAway(away),
+      if (places.isNotEmpty) places,
+    ].join(' · ');
   }
 
   String _spentLabel(PlaceVisit v) => v.spent > 0
       ? '${NumberFormat('#,##0.##', 'en').format(v.spent)} '
-                '${v.currency ?? ''}'
+                '${context.currencyText(v.currency)}'
             .trim()
-      : 'من غير صرف';
+      : context.l10n.placesNoSpend;
 }
 
 /// No outing recorded yet: why, and the one switch that starts them.
@@ -449,7 +453,7 @@ class _NoOutings extends ConsumerWidget {
     };
     return ZadEmptyState(
       icon: Icons.directions_walk,
-      title: 'مفيش خروجات متسجّلة',
+      title: l.placesNoOutings,
       message: message,
       action: action,
     );
@@ -510,7 +514,7 @@ class _VisitCard extends StatelessWidget {
       trailing: onDelete == null
           ? null
           : IconButton(
-              tooltip: 'امسح الخروجة دي',
+              tooltip: context.l10n.placesDeleteOuting,
               onPressed: onDelete,
               style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
               icon: Icon(ZadIcons.dismiss, color: ZadColors.inkMuted),
@@ -534,16 +538,18 @@ class _PlaceReminders extends StatelessWidget {
           children: <Widget>[
             ZadArt.icon(ZadIconArt.pin, size: 28),
             const SizedBox(width: ZadSpacing.sm),
-            const Expanded(
-              child: Text('لما توصل مكان', style: ZadType.titleSmall),
+            Expanded(
+              child: Text(
+                context.l10n.placesOnArrival,
+                style: ZadType.titleSmall,
+              ),
             ),
           ],
         ),
         const SizedBox(height: ZadSpacing.md),
         if (reminders.isEmpty)
           Text(
-            'قول لزاد «فكّريني لما أروح الصيدلية أجيب بنادول» — هتقولهالك '
-            'بصوتها أول ما توصل.',
+            context.l10n.placesReminderExample,
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           )
         else
@@ -562,7 +568,7 @@ class _PlaceReminders extends StatelessWidget {
                 title: r.note,
                 subtitle: placeLabel(r.place),
                 trailing: IconButton(
-                  tooltip: 'إلغاء التذكير',
+                  tooltip: context.l10n.placesCancelReminder,
                   onPressed: () => onCancel(r),
                   style: IconButton.styleFrom(minimumSize: const Size(44, 44)),
                   icon: Icon(ZadIcons.dismiss, color: ZadColors.inkMuted),
@@ -613,7 +619,7 @@ class _AddPlaceState extends ConsumerState<_AddPlaceDialog> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = placeSaveError(e);
+          _error = placeSaveError(e, context.l10n);
         });
       }
     }
@@ -622,7 +628,7 @@ class _AddPlaceState extends ConsumerState<_AddPlaceDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(
-      'تذكير بمكان',
+      context.l10n.placesReminderTooltip,
       style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
     ),
     content: Column(
@@ -633,9 +639,9 @@ class _AddPlaceState extends ConsumerState<_AddPlaceDialog> {
           controller: _note,
           maxLength: 200,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(
-            labelText: 'أفكّرك بإيه؟',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.placesNoteLabel,
+            border: const OutlineInputBorder(),
             counterText: '',
           ),
         ),
@@ -665,13 +671,13 @@ class _AddPlaceState extends ConsumerState<_AddPlaceDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(false),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.apptDialogCancel),
       ),
       FilledButton(
         onPressed: _note.text.trim().length >= 2 && !_saving
             ? () => unawaited(_save())
             : null,
-        child: const Text('حفظ'),
+        child: Text(context.l10n.apptDialogSave),
       ),
     ],
   );

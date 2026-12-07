@@ -20,6 +20,9 @@ typedef BudgetJar = ({double fill, Color color, String label});
 /// How many jars the scene has room for.
 const int kBudgetJars = 4;
 
+/// How many lines a jar's category name may take.
+const int kBudgetJarLabelLines = 2;
+
 /// Paints the jars. [coin] runs 0..1 while a coin falls; 0 is at rest.
 class BudgetWorldScene extends CustomPainter {
   /// Creates the painter. Fewer than [kBudgetJars] jars leave empty ones, so
@@ -63,12 +66,15 @@ class BudgetWorldScene extends CustomPainter {
           fontSize: 14,
           fontWeight: FontWeight.w800,
           color: _lid,
+          height: 1.2,
         ),
       ),
+      textAlign: TextAlign.center,
       textDirection: TextDirection.rtl,
-      maxLines: 1,
+      // Two lines: «الرعاية الصحية» does not fit the jar's width on one.
+      maxLines: kBudgetJarLabelLines,
       ellipsis: '…',
-    )..layout(maxWidth: 60);
+    )..layout(minWidth: 60, maxWidth: 60);
     tp.paint(canvas, Offset(cx - tp.width / 2, 194));
   }
 

@@ -738,7 +738,10 @@ class SpendLimitBar extends StatelessWidget {
         ),
         const SizedBox(width: ZadSpacing.sm),
         Text(
-          '${familyMoney(spent, '')} / ${familyMoney(cap, currency)}',
+          context.l10n.moneyOfLimit(
+            familyMoney(spent, ''),
+            familyMoney(cap, currency),
+          ),
           style: ZadType.labelSmall.copyWith(
             color: color,
             fontWeight: FontWeight.w700,
@@ -1226,8 +1229,10 @@ class FamilyGoalsTab extends ConsumerWidget {
                 const SizedBox(height: ZadSpacing.md),
                 if (goal != null) ...<Widget>[
                   Text(
-                    '${familyMoney(goal.currentAmount, currency)} / '
-                    '${familyMoney(goal.targetAmount, currency)}',
+                    context.l10n.moneyOfLimit(
+                      familyMoney(goal.currentAmount, currency),
+                      familyMoney(goal.targetAmount, currency),
+                    ),
                     style: ZadType.titleSmall.copyWith(
                       color: ZadWorldColors.family,
                     ),

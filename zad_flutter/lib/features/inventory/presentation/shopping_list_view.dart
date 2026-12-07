@@ -31,6 +31,7 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/restock_cycles.dart';
@@ -238,7 +239,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     final view = ref.watch(shoppingControllerProvider);
     final controller = ref.read(shoppingControllerProvider.notifier);
     final budget = ref.watch(budgetControllerProvider);
-    final currency = budget.snapshot?.currency ?? '';
+    final currency = ref.watch(displayCurrencyProvider);
     final outstanding = view.outstanding
         .where((i) => _priority == null || i.priority == _priority)
         .toList();

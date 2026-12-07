@@ -171,8 +171,8 @@ void main() {
     ]);
     await tester.pumpAndSettle();
     expect(find.text('الاشتراكات'), findsWidgets);
-    expect(find.text('200 · Netflix بعد 3 يوم'), findsNothing);
-    expect(find.text('200 في الشهر · Netflix بعد 3 يوم'), findsOneWidget);
+    expect(find.text('200 · Netflix بعد 3 أيام'), findsNothing);
+    expect(find.text('200 في الشهر · Netflix بعد 3 أيام'), findsOneWidget);
   });
 
   testWidgets('the world with nothing in it: its state line and empty state', (
@@ -249,7 +249,7 @@ void main() {
       _sub('b', 'Shahid', renewalDate: '2026-09-25', active: false),
     ]);
     await tester.pumpAndSettle();
-    expect(find.text('يُجدد بعد 1 يوم'), findsOneWidget);
+    expect(find.text('يُجدد بعد يوم'), findsOneWidget);
     expect(find.text('Shahid'), findsNothing, reason: 'النشطة only');
 
     await tester.tap(find.widgetWithText(FilterChip, 'الكل'));

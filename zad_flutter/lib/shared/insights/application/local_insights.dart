@@ -19,8 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
@@ -70,9 +70,7 @@ final localInsightsProvider = Provider<List<LocalInsight>>((ref) {
   final pantry = ref.watch(pantryControllerProvider.select((v) => v.items));
   final subs = ref.watch(subscriptionsControllerProvider).items;
   final ceilings = ref.watch(categoryBudgetsProvider);
-  final currency = ref.watch(
-    budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-  );
+  final currency = ref.watch(displayCurrencyProvider);
   final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
   final now = ref.read(nowProvider)();
   final local = tz.TZDateTime.from(now.toUtc(), zone);

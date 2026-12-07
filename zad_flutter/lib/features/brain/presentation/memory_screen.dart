@@ -28,6 +28,7 @@ import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/presentation/member_tastes_card.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
@@ -260,7 +261,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               const SizedBox(height: ZadSpacing.md),
               _HabitsCard(
                 habits: snapshot.habits,
-                currency: view.currency,
+                currency: context.currencyText(view.currency),
                 clearing: view.clearingOutings,
                 onClearOutings: _clearOutings,
               ),
@@ -280,7 +281,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               _TraitsCard(
                 traits: ref.watch(twinTraitsProvider),
                 muted: ref.watch(mutedTwinTraitsProvider),
-                currency: view.currency,
+                currency: context.currencyText(view.currency),
                 zone: zone,
                 onJudge: (t, {required right}) => _judge(
                   t.id,

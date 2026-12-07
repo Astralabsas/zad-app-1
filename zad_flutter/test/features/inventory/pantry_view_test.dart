@@ -139,6 +139,43 @@ void main() {
     expect(find.text('ماء صافي'), findsOneWidget);
   });
 
+  testWidgets('something already finished: the headline says so, not that '
+      'nothing is running out', (tester) async {
+    final gone = _i('0', 'حليب', qty: 0, category: 'الألبان');
+    final rice = _i('2', 'أرز', category: 'البقالة');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...quietOrbOverrides,
+          adsAllowedProvider.overrideWithValue(false),
+          nowProvider.overrideWithValue(() => _now),
+          accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
+          pantry.pantryControllerProvider.overrideWith(
+            () => QuietPantry(
+              pantry.PantryView(
+                items: <InventoryItem>[gone, rice],
+                shortages: <Shortage>[
+                  Shortage(item: gone, reason: ShortageReason.outOfStock),
+                ],
+              ),
+            ),
+          ),
+          shoppingControllerProvider.overrideWith(QuietShopping.new),
+        ],
+        child: MaterialApp(
+          theme: ZadTheme.light(),
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(body: PantryView()),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('حاجة واحدة خلصت ونزلت لقايمة المشتريات'), findsOneWidget);
+    expect(find.text('مفيش حاجة قربت تخلص'), findsNothing);
+  });
+
   group('the screen', () {
     final milk = _i('1', 'لبن', qty: 1, category: 'الألبان');
     final rice = _i('2', 'أرز', category: 'البقالة');
@@ -251,7 +288,7 @@ void main() {
       );
       expect(find.text('نزّلها في التسوق'), findsNothing);
       expect(find.text('ينتهي قريباً'), findsOneWidget);
-      expect(find.textContaining('باقي 2 يوم'), findsOneWidget);
+      expect(find.textContaining('باقي يومين'), findsOneWidget);
       expect(find.text('اقتراح وصفة'), findsOneWidget);
     });
 

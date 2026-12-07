@@ -4,17 +4,15 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/env/zad_env.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/family/domain/family.dart';
 
 /// An amount with the account's currency.
 String familyMoney(double v, String currency) =>
     '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
 
-/// The account's currency symbol, or empty.
-String familyCurrency(WidgetRef ref) => ref.watch(
-  budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-);
+/// The account's currency as the screen writes it, or empty.
+String familyCurrency(WidgetRef ref) => ref.watch(displayCurrencyProvider);
 
 // What `zad_create_family` and `zad_join_family` store when no alias is typed.
 // l10n: data-begin

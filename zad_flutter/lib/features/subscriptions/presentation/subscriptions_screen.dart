@@ -28,7 +28,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/subscriptions/presentation/subscriptions_world_scene.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -146,9 +146,7 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
     final l = context.l10n;
     final view = ref.watch(subscriptionsControllerProvider);
     final controller = ref.read(subscriptionsControllerProvider.notifier);
-    final symbol = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final symbol = ref.watch(displayCurrencyProvider);
     final today = view.today;
     final active = view.items.where((s) => s.isActive).toList();
     final totalMonthly = active.fold<double>(0, (sum, s) => sum + s.amount);
@@ -1144,9 +1142,7 @@ class _DialogState extends ConsumerState<AddEditSubscriptionDialog> {
     final today = ref.watch(
       subscriptionsControllerProvider.select((v) => v.today),
     );
-    final symbol = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final symbol = ref.watch(displayCurrencyProvider);
     final amount = double.tryParse(_amount.text);
     final parsed = parseFlexibleRenewalDate(_date.text, today: today);
     final canSave =

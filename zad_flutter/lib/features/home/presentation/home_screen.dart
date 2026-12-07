@@ -64,6 +64,7 @@ import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/budget/data/upcoming_outings.dart';
 import 'package:zad/shared/budget/domain/budget_snapshot.dart';
 import 'package:zad/shared/budget/domain/event_day_budget.dart';
@@ -72,7 +73,6 @@ import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/day_close/presentation/close_day_sheet.dart';
 import 'package:zad/shared/family/domain/home_style.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
-import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/call_name.dart';
@@ -174,7 +174,11 @@ class HomeScreen extends ConsumerWidget {
               _block(const RescueCard()),
               _block(const QuietModeBanner()),
               _block(const HomeOfflineBanner()),
-              _block(RescuePlanCard(currency: view.snapshot?.currency)),
+              _block(
+                RescuePlanCard(
+                  currency: context.currencyText(view.snapshot?.currency),
+                ),
+              ),
               // 3. «عوالمك»: every section, none folded.
               _block(const ZadAppearOnEntry(child: _WorldsCard())),
               // 4. Today.
@@ -291,10 +295,7 @@ class HomeScreen extends ConsumerWidget {
     );
     return l10n.homeStateMoney(
       NumberFormat('#,##0.##', 'en').format(spendable < 0 ? 0 : spendable),
-      currencyLabel(
-        snapshot.currency,
-        arabic: Localizations.localeOf(context).languageCode == 'ar',
-      ),
+      context.currencyText(snapshot.currency),
       l10n.metricsDays(days),
     );
   }
@@ -337,12 +338,6 @@ class _WorldsCard extends StatelessWidget {
     ),
   );
 }
-
-/// The account's currency as the screen's language writes it.
-String _currencyIn(BuildContext context, String currency) => currencyLabel(
-  currency,
-  arabic: Localizations.localeOf(context).languageCode == 'ar',
-);
 
 /// The card's period, taken from the snapshot the money came from.
 ///
@@ -406,7 +401,7 @@ class _Budget extends ConsumerWidget {
               spent: view.spent,
               openingBalance: snapshot.openingBalance,
               committed: snapshot.committed,
-              currency: _currencyIn(context, snapshot.currency),
+              currency: context.currencyText(snapshot.currency),
               period: period,
               now: now,
               // Either the server has not confirmed this session's figures, or
@@ -432,7 +427,7 @@ class _Budget extends ConsumerWidget {
               spendable: spendable,
               daysLeft: math.max(1, period.daysToLiveOn(now)),
               event: _eventDay(ref, spendable, period.daysToLiveOn(now), now),
-              currency: _currencyIn(context, snapshot.currency),
+              currency: context.currencyText(snapshot.currency),
               payday: period.isCalendarMonth ? null : period.periodEnd,
             ),
           ),
