@@ -1,6 +1,6 @@
 // بند ٢١: «لأ» على اقتراح بتتفتكر بين المحادثات.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
+import { declinedNow, dropRepeatSearchOffer, loadDeclined, loadOffered, offeredIn, rememberDeclined, rememberShown } from "./chatShop.ts";
 
 const offer = "تحب أرشحلك خروجة؟";
 
@@ -34,4 +34,32 @@ Deno.test("what is written is what is read back", async () => {
   } as any;
   await rememberDeclined(sb, "u", ["outing"]);
   assertEquals([...await loadDeclined(sb, "u")], ["outing"]);
+});
+
+// بند ٢١ (مرة وبعدين اسكت): العرض اللي اتعرض مرة يتفتكر بين المحادثات، ومايتعرضش تاني.
+Deno.test("an offer shown once is dropped in a new conversation, and survives a round trip", async () => {
+  // deno-lint-ignore no-explicit-any
+  const rows: Array<{ scope: string; note: string }> = [];
+  const sb = {
+    rpc: (_: string, a: { p_note: string; p_scope: string }) => {
+      rows.push({ scope: a.p_scope, note: a.p_note });
+      return Promise.resolve({ error: null });
+    },
+    from: () => {
+      const q = { select: () => q, eq: () => q, is: () => q, limit: () => Promise.resolve({ data: rows.map((r) => ({ note: r.note })) }) };
+      return q;
+    },
+    // deno-lint-ignore no-explicit-any
+  } as any;
+  assertEquals([...await loadOffered(sb, "u")], []);
+  await rememberShown(sb, "u", ["outing"]);
+  const offered = await loadOffered(sb, "u");
+  assertEquals([...offered], ["outing"]);
+  // محادثة جديدة: مفيش ردود قبلها، بس العرض لسه ماينعرضش.
+  assertEquals(dropRepeatSearchOffer(`تمام. ${offer}`, "", offered), "تمام.");
+  // والعرض التاني (بحث) ماتأثرش.
+  assertEquals(dropRepeatSearchOffer("تمام. تحب أدوّرلك على سعره؟", "", offered), "تمام. تحب أدوّرلك على سعره؟");
+  // «لأ» متسجلة بتفضل تتقرا جنب «اتعرض».
+  await rememberDeclined(sb, "u", ["search"]);
+  assertEquals([...await loadOffered(sb, "u")].sort(), ["outing", "search"]);
 });

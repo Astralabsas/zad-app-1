@@ -11613,6 +11613,52 @@ class ZadL10nTr extends ZadL10n {
       'Sahurda tuzlu, turşu, kafein ve ağır tatlıyı azalt. Su, yoğurt, salatalık ve meyve yardımcı olur. Suyu iftarla imsak arasına yay. Kronik hastalık, ilaç ya da gebelik varsa orucu ve ilaç saatlerini doktoruna sor.';
 
   @override
+  String get prayerNextTitle => 'Sonraki namaz';
+
+  @override
+  String prayerNextIn(String prayer, String left) {
+    return '$prayer için $left kaldı';
+  }
+
+  @override
+  String prayerLeftHM(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String prayerLeftM(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get rmCountdownTitle => 'Ramazan\'a kalan';
+
+  @override
+  String rmCountdownBody(int days, int hours) {
+    return '$days gün $hours saat';
+  }
+
+  @override
+  String rmInProgress(int day) {
+    return 'Ramazan\'ınız mübarek olsun, bugün $day. gün';
+  }
+
+  @override
+  String get prayerAlertsTitle => 'Her namazda haber ver';
+
+  @override
+  String get prayerAlertsHint =>
+      'Tüm yıl boyunca bildirim istediğiniz namazları seçin';
+
+  @override
+  String prayerSalahTitle(String prayer) {
+    return '$prayer vakti';
+  }
+
+  @override
+  String get prayerSalahBody => 'Namaz vaktinde';
+
+  @override
   String get prayerChannel => 'Zad — iftar ve sahur';
 
   @override

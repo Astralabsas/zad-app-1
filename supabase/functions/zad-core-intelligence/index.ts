@@ -20,6 +20,7 @@ import { modelQuotaProbe } from "./modelProbe.ts";
 import { lookupDishImage, type DishImageRow } from "./dishImage.ts";
 import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } from "./foodImageQuery.ts";
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
+import { stageTimer, timingLogLine } from "../_shared/stageTiming.ts";
 import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, GEMINI_TTS_MODEL } from "./voice.ts";
 import { azureSpeechConfig, azureTtsHealth } from "./azureVoice.ts";
 import { voiceNameFor } from "../_shared/zadVoice.ts";
@@ -2082,13 +2083,19 @@ Deno.serve(async (req: Request) => {
     // مفتاح anon (اللي جوه الـAPK) من غير حساب: مفيش رصيد يتخصم منه، فالمسح والصوت مقفولين.
     return meter.kind ? jsonResponse({ error: "unauthorized" }, 401) : handle(req);
   }
+  const gateClock = meter.kind === "voice" ? stageTimer() : null;
   const key = meter.kind === "scan" || meter.kind === "voice" ? await scanRequestKey(action as string, payload) : undefined;
   const gate = await openGate(async (fn, args) => {
     const { data, error } = await supabase.rpc(fn, args);
     return { data, error };
   }, userId, meter, key);
+  gateClock?.stage("gate");
   if (gate.refusal) return jsonResponse(gate.refusal.body, gate.refusal.status);
   const res = await handle(req);
+  if (gateClock) {
+    gateClock.stage("handle");
+    console.log(timingLogLine("zad-core-intelligence", String(action), gateClock.done(), { phase: "outer", status: res.status }));
+  }
   if (gate.charged || gate.freePhoto || gate.textSource) {
     let empty = res.status >= 400;
     if (!empty) {
@@ -2296,6 +2303,8 @@ async function handle(req: Request): Promise<Response> {
       if (user_id && user_id !== caller.user.id) {
         return jsonResponse({ error: "forbidden" }, 403);
       }
+      const ttsClock = stageTimer();
+      ttsClock.stage("auth");
       const voiceRequest = validateVoicePayload(payload);
       if (!voiceRequest) return jsonResponse({ error: "invalid voice request" }, 400);
       if (!GEMINI_API_KEY && !AZURE_SPEECH) return jsonResponse({ error: "voice provider unavailable" }, 503);
@@ -2305,6 +2314,7 @@ async function handle(req: Request): Promise<Response> {
       voiceRequest.country = voiceAccount.country;
       voiceRequest.voice = voiceAccount.voice;
       voiceRequest.voiceId = voiceNameFor(voiceRequest.voice);
+      ttsClock.stage("account");
 
       // رد شات (مش لحظة من لحظات اليوم): إحساس واحد للرد كله، من أول جملة فيه (chatReplyEmotion).
       // كان كل جملة بتاخد إحساس من كلامها، فجمل نفس الرد بتطلع بأداء مختلف («صوتين»، ٢٠٢٦-١٠-٠١).
@@ -2319,6 +2329,10 @@ async function handle(req: Request): Promise<Response> {
       const upstream = await requestVoiceWithFallback(
         voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS,
       );
+      ttsClock.stage("tts_first_byte");
+      console.log(timingLogLine("zad-core-intelligence", "voice_synthesize", ttsClock.done(), {
+        phase: "inner", ok: upstream.ok, provider: upstream.headers.get("X-Zad-Voice-Provider") ?? "none",
+      }));
       if (!upstream.ok || !upstream.body) {
         // جرّبنا المسبح كله + Azure — نرجّع تفاصيل المحاولات (بدون أي مادة مفتاح) عشان اللوج يقول الحقيقة
         let attempts: unknown = null;
@@ -4126,6 +4140,7 @@ async function handle(req: Request): Promise<Response> {
       case "voice_agent": {
         const { audio_base64, mime_type } = payload || {};
         if (!audio_base64) return jsonResponse({ action: "chat", message: "", data: null });
+        const voiceClock = stageTimer();
 
         // لغة/لهجة Whisper من بلد الحساب. فشل القراءة = من غير language، Whisper يكتشف لوحده.
         let country: string | null = null;
@@ -4139,9 +4154,14 @@ async function handle(req: Request): Promise<Response> {
           }
         }
         const whisper = whisperOptions(country);
+        voiceClock.stage("account");
 
         const sttResult = await logged(user_id, action, "transcribeAudio", { args: [audio_base64, mime_type || "audio/m4a", whisper] }, () => transcribeAudio(audio_base64, mime_type || "audio/m4a", whisper));
         const transcript = sttResult.text;
+        voiceClock.stage("transcribe");
+        console.log(timingLogLine("zad-core-intelligence", "voice_agent", voiceClock.done(), {
+          phase: "inner", ok: Boolean(transcript), stt_status: sttResult.status, audio_kb: typeof audio_base64 === "string" ? (audio_base64.length * 3) / 4 / 1024 : 0,
+        }));
         if (!transcript) {
           console.error("[CoreIntel] voice_agent: transcription failed or empty");
           return jsonResponse({ action: "chat", message: "لم أتمكن من فهم الصوت، حاول مرة أخرى.", data: null });

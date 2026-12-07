@@ -4,6 +4,10 @@ name: Emulator visual check
 # this is where that happens. Manual: Actions → Emulator visual check → Run workflow.
 # First the customer journeys (zad_flutter/test/support/journeys.dart: tap, type,
 # check; ZADJOURNEY lines in diagnostics), then the screen tour.
+# Optional last stage (docs/agent/EMULATOR_BACKEND_CHECK.md): with the four
+# secrets ZAD_QA_URL/KEY/EMAIL/PW it signs in with the QA account against the real
+# backend and walks the main screens, read only. Without them it is skipped with
+# a notice. It never fails the job (continue-on-error).
 # Output: a screenshot of every journey step and every screen the tour visits
 # (screenshots), the logcat and the findings (diagnostics) + the debug APK.
 on:
@@ -71,6 +75,57 @@ jobs:
           heap-size: 512M
           working-directory: zad_flutter
           script: bash ../.github/scripts/visual_check.sh
+
+      # The QA stage runs only when all four secrets exist. A secret is never
+      # printed: only whether it is empty.
+      - name: Check for the QA secrets
+        id: qa
+        if: ${{ !cancelled() }}
+        env:
+          ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
+          ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
+          ZAD_QA_EMAIL: ${{ secrets.ZAD_QA_EMAIL }}
+          ZAD_QA_PW: ${{ secrets.ZAD_QA_PW }}
+        run: |
+          if [ -n "$ZAD_QA_URL" ] && [ -n "$ZAD_QA_KEY" ] && [ -n "$ZAD_QA_EMAIL" ] && [ -n "$ZAD_QA_PW" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Backend check::skipped: no ZAD_QA secrets"
+            echo "Backend check skipped: no ZAD_QA secrets (see docs/agent/EMULATOR_BACKEND_CHECK.md)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Read-only walk of the main screens against the real backend. Never
+      # fails the job: the result is in the summary and the backend-check artifact.
+      - name: Backend check on the emulator (QA account, read only)
+        if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ZAD_QA_URL: ${{ secrets.ZAD_QA_URL }}
+          ZAD_QA_KEY: ${{ secrets.ZAD_QA_KEY }}
+          ZAD_QA_EMAIL: ${{ secrets.ZAD_QA_EMAIL }}
+          ZAD_QA_PW: ${{ secrets.ZAD_QA_PW }}
+        with:
+          api-level: 30
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          disable-animations: true
+          ram-size: 3072M
+          heap-size: 512M
+          working-directory: zad_flutter
+          script: bash ../.github/scripts/backend_check.sh
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        with:
+          name: backend-check
+          path: |
+            zad_flutter/screenshots-backend/
+            zad_flutter/diag-backend/summary.md
+            zad_flutter/diag-backend/results.txt
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
         if: always()

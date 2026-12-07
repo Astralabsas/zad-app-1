@@ -79,4 +79,25 @@ flutter {
 dependencies {
     // The same desugaring library and version the Kotlin app ships.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+
+    // Floors for indirect libraries (pulled in by the Flutter plugins, Firebase,
+    // Play services and ML Kit) with known advisories (ZAD_REMAINING item 31).
+    // constraints{} never adds a dependency: they only lift a transitive version
+    // that resolves below the patched one, and are inert when it is already above.
+    // Checked against the GitHub advisory database 2026-12-06; the resolved graph
+    // itself was NOT inspected (no Gradle build in the container).
+    constraints {
+        implementation("com.google.protobuf:protobuf-javalite:3.25.5") {
+            because("CVE-2024-7254 (GHSA-735f-pc8j-v9w8): unbounded recursion parsing nested groups")
+        }
+        implementation("com.squareup.okhttp3:okhttp:4.9.2") {
+            because("CVE-2021-0341 (GHSA-3cqm-mf7h-prrj): hostname verification")
+        }
+        implementation("com.google.code.gson:gson:2.8.9") {
+            because("CVE-2022-25647 (GHSA-4jrv-ppp4-jm57): deserialization of untrusted data")
+        }
+        implementation("com.google.guava:guava:33.7.2-android") {
+            because("GHSA-xxph-c9ww-hj94: CompactHashMap/Set deserialization memory allocation")
+        }
+    }
 }

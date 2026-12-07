@@ -5,6 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { alertPartnersOfShortage, supabasePartnerAlertPort } from "../_shared/or/partnerPantryAlert.ts";
 import { type Candidate, planRestockAlert } from "../_shared/or/restockAlertDispatch.ts";
+import type { AlertHold } from "../zad-brain/shared.ts";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -20,10 +21,15 @@ Deno.serve(async (req) => {
     console.error("[restock-alerts] candidates:", error.message);
     return json({ error: "candidates_failed" }, 500);
   }
+  const rows = (data ?? []) as Candidate[];
+  const { data: holds } = await sb.from("zad_users").select("id,alert_hold_from,alert_hold_to,alert_hold_until")
+    .in("id", rows.map((c) => c.user_id)).not("alert_hold_until", "is", null);
+  const holdOf = new Map(((holds ?? []) as Array<{ id: string } & AlertHold>).map((h) => [h.id, h]));
   const stats: Record<string, number> = { sent: 0 };
   const now = Date.now();
   const partnerPort = supabasePartnerAlertPort(sb);
-  for (const c of (data ?? []) as Candidate[]) {
+  for (const c of rows) {
+    c.hold = holdOf.get(c.user_id) ?? null;
     try {
       const plan = await planRestockAlert(sb, c, now);
       if (!plan.send) {

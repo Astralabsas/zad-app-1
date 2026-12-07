@@ -69,3 +69,17 @@ Deno.test("remaining daily room caps the number of lines", async () => {
   assert(left.send);
   assertEquals(left.itemKeys.length, 1);
 });
+
+Deno.test("item 48: food alert waits while fasting (suhoor to maghrib), goes after iftar and without a window", async () => {
+  // 2027-02-10 is Ramadan in Cairo: 12:00 UTC = 14:00 local (fasting), 17:30 UTC = 19:30 local (after maghrib 18:15).
+  const hold = { alert_hold_from: "04:30:00", alert_hold_to: "18:15:00", alert_hold_until: "2027-02-20" };
+  const fasting = Date.parse("2027-02-10T12:00:00Z");
+  const evening = Date.parse("2027-02-10T17:30:00Z");
+  const reason = async (c: Partial<Candidate>, now: number) => {
+    const p = await planRestockAlert(sb(), { ...base, ...c }, now);
+    return p.send ? "sent" : p.reason;
+  };
+  assertEquals(await reason({ hold }, fasting), "fasting");
+  assertEquals(await reason({ hold }, evening), "sent");
+  assertEquals(await reason({}, fasting), "sent");
+});

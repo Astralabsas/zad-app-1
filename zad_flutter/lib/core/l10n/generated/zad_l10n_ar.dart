@@ -11485,6 +11485,52 @@ class ZadL10nAr extends ZadL10n {
       'في السحور خفّف المالح والمخلل والكافيين والحلو التقيل. المية والزبادي والخيار والفاكهة بيساعدوا. ووزّع المية على فترات من المغرب للفجر. لو عندك مرض مزمن أو دوا أو حمل، اسأل دكتورك عن الصيام ومواعيد الدوا.';
 
   @override
+  String get prayerNextTitle => 'الصلاة الجاية';
+
+  @override
+  String prayerNextIn(String prayer, String left) {
+    return '$prayer بعد $left';
+  }
+
+  @override
+  String prayerLeftHM(int hours, int minutes) {
+    return '$hours ساعة و$minutes دقيقة';
+  }
+
+  @override
+  String prayerLeftM(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get rmCountdownTitle => 'باقي على رمضان';
+
+  @override
+  String rmCountdownBody(int days, int hours) {
+    return '$days يوم و$hours ساعة';
+  }
+
+  @override
+  String rmInProgress(int day) {
+    return 'رمضان كريم، النهارده اليوم $day';
+  }
+
+  @override
+  String get prayerAlertsTitle => 'نبّهني على كل صلاة';
+
+  @override
+  String get prayerAlertsHint =>
+      'اختار الصلوات اللي عايز تنبيه ليها، طول السنة';
+
+  @override
+  String prayerSalahTitle(String prayer) {
+    return 'حان وقت $prayer';
+  }
+
+  @override
+  String get prayerSalahBody => 'الصلاة في وقتها';
+
+  @override
   String get prayerChannel => 'زاد — الفطار والسحور';
 
   @override
@@ -18441,6 +18487,14 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get prayerThirstBody =>
       'في السحور خفف المالح والمخلل والكافيين والحلا الثقيل. الموية والزبادي والخيار والفواكه تساعد. ووزع الموية على فترات من المغرب للفجر. إذا عندك مرض مزمن أو دواء أو حمل، اسأل دكتورك عن الصيام ومواعيد الدواء.';
+
+  @override
+  String rmInProgress(int day) {
+    return 'رمضان كريم، اليوم هو اليوم $day';
+  }
+
+  @override
+  String get prayerAlertsHint => 'اختر الصلوات اللي تبي تنبيه لها، طول السنة';
 
   @override
   String get prayerChannel => 'زاد — الفطور والسحور';

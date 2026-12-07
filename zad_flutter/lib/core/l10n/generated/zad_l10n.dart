@@ -19076,6 +19076,72 @@ abstract class ZadL10n {
   /// **'في السحور خفّف المالح والمخلل والكافيين والحلو التقيل. المية والزبادي والخيار والفاكهة بيساعدوا. ووزّع المية على فترات من المغرب للفجر. لو عندك مرض مزمن أو دوا أو حمل، اسأل دكتورك عن الصيام ومواعيد الدوا.'**
   String get prayerThirstBody;
 
+  /// Item 48: Next prayer
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة الجاية'**
+  String get prayerNextTitle;
+
+  /// Item 48: Next prayer in a while
+  ///
+  /// In ar, this message translates to:
+  /// **'{prayer} بعد {left}'**
+  String prayerNextIn(String prayer, String left);
+
+  /// Item 48: hours and minutes
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} ساعة و{minutes} دقيقة'**
+  String prayerLeftHM(int hours, int minutes);
+
+  /// Item 48: minutes
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String prayerLeftM(int minutes);
+
+  /// Item 48: Time to Ramadan
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي على رمضان'**
+  String get rmCountdownTitle;
+
+  /// Item 48: days and hours to Ramadan
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم و{hours} ساعة'**
+  String rmCountdownBody(int days, int hours);
+
+  /// Item 48: Ramadan day
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان كريم، النهارده اليوم {day}'**
+  String rmInProgress(int day);
+
+  /// Item 48: Alert me at each prayer, all year
+  ///
+  /// In ar, this message translates to:
+  /// **'نبّهني على كل صلاة'**
+  String get prayerAlertsTitle;
+
+  /// Item 48: Pick the prayers to be alerted for
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الصلوات اللي عايز تنبيه ليها، طول السنة'**
+  String get prayerAlertsHint;
+
+  /// Item 48: It is time for a prayer
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت {prayer}'**
+  String prayerSalahTitle(String prayer);
+
+  /// Item 48: Prayer on time
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة في وقتها'**
+  String get prayerSalahBody;
+
   /// Item 48: Zad — iftar and suhoor
   ///
   /// In ar, this message translates to:
