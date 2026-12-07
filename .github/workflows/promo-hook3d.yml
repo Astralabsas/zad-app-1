@@ -6,11 +6,9 @@ on:
   push:
     branches: [feat/promo-shorts]
     paths:
-      - 'promo-shorts/src/**'
-      - 'promo-shorts/public/**'
-      - 'promo-shorts/scripts/voices3d.py'
-      - 'promo-shorts/package-lock.json'
-      - '.github/workflows/promo-hook3d.yml'
+      - 'promo-shorts/src/3d/shorts.ts'
+      - 'promo-shorts/src/3d/Short.tsx'
+      - 'promo-shorts/src/3d/s*.lines.json'
 
 permissions:
   contents: read

@@ -12,10 +12,12 @@ import array, base64, json, math, os, subprocess, sys, tempfile, time, urllib.er
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FPS = 60
-GEMINI_VOICES = {"dad": "Charon", "zado": "Puck", "sara": "Kore"}
-GROQ_VOICES = {"dad": "abdullah", "zado": "fahad", "sara": "noura"}
-EDGE_VOICES = {"sa": {"dad": "ar-SA-HamedNeural", "zado": "ar-SA-HamedNeural", "sara": "ar-SA-ZariyahNeural"},
-               "eg": {"dad": "ar-EG-ShakirNeural", "zado": "ar-EG-ShakirNeural", "sara": "ar-EG-SalmaNeural"}}
+GEMINI_VOICES = {"dad": "Charon", "zado": "Puck", "sara": "Kore", "kid": "Puck", "lulu": "Kore", "teta": "Kore"}
+GROQ_VOICES = {"dad": "abdullah", "zado": "fahad", "sara": "noura", "kid": "sultan", "lulu": "lulwa", "teta": "aisha"}
+# Groq ماعندوش أصوات أطفال: بنرفع الطبقة للعيال وننزلها شوية للجدة
+GROQ_PITCH = {"zado": 1.14, "kid": 1.22, "lulu": 1.25, "teta": 0.94}
+EDGE_VOICES = {d: {"dad": m, "zado": m, "kid": m, "sara": f, "lulu": f, "teta": f}
+               for d, m, f in (("sa", "ar-SA-HamedNeural", "ar-SA-ZariyahNeural"), ("eg", "ar-EG-ShakirNeural", "ar-EG-SalmaNeural"))}
 env = os.environ.get
 
 
@@ -138,7 +140,7 @@ def build(episode, dialect, chain, out_dir, voice_json):
                 name, synth = chain[0]
                 try:
                     data = synth(line)
-                    pitch = 1.14 if name == "Groq" and line["who"] == "zado" else 1.0
+                    pitch = GROQ_PITCH.get(line["who"], 1.0) if name == "Groq" else 1.0
                 except (Exception, SystemExit) as e:
                     chain.pop(0)
                     print(f"::warning::{name} فشل، بنجرّب اللي بعده: {e}", flush=True)

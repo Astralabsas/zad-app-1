@@ -4,7 +4,7 @@ import {clamp, pop} from './math';
 import type {Line, Who} from './script';
 
 const outline = [-6, 0, 6].flatMap((x) => [-6, 0, 6].map((y) => `${x}px ${y}px 0 #14100e`)).join(',');
-const HOT: Record<Who, string> = {dad: '#ffa366', zado: '#5cf0a8', sara: '#ff8fc4'};
+const HOT: Record<Who, string> = {dad: '#ffa366', zado: '#5cf0a8', sara: '#ff8fc4', kid: '#ffd84d', lulu: '#c9a0ff', teta: '#7fd8ff'};
 const GROUP = 3;
 
 /** تلات كلمات بالكتير على الشاشة، والكلمة المهمة ملوّنة */

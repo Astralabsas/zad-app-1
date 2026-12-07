@@ -5,10 +5,13 @@ import {HOOK_FPS, HOOK_FRAMES} from './3d/script';
 import {Episode} from './3d/Episode';
 import {EP_FPS, EP_SECONDS} from './3d/ep01';
 import {Short} from './3d/Short';
+import {Long} from './3d/Long';
+import {LONG_SECONDS} from './3d/long';
 import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
 
 export const Root = () => (
   <>
+    <Composition id="long-day" component={Long} durationInFrames={LONG_SECONDS * SHORT_FPS} fps={SHORT_FPS} width={1080} height={1920} />
     {(Object.keys(SHORTS) as ShortId[]).map((id) => (
       <Composition
         key={id}

@@ -3,7 +3,7 @@ import raw from './hook.lines.json';
 import voiceData from './voice.hook.json';
 
 export type Dialect = 'eg' | 'sa';
-export type Who = 'dad' | 'zado' | 'sara';
+export type Who = 'dad' | 'zado' | 'sara' | 'kid' | 'lulu' | 'teta';
 export type Line = {id: string; who: Who; start: number; end: number; words: string[]; hot: number};
 export type Row = {id: string; who: string; start: number; end: number; text: string; hot: number};
 /** بيتملي من scripts/voices.py: فتحة البُق لكل 1/60 ثانية من الصوت الحقيقي */
