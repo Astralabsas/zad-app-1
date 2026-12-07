@@ -10149,6 +10149,18 @@
       }
     }
   },
+  "dealsHouseholdSpent": "إجمالي إنفاق البيت على {name}: {total} (منفصل عن اللي دفعته إنت)",
+  "@dealsHouseholdSpent": {
+    "description": "Admin only, a separate line: the household total spending on this item, not what the user paid.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "compItemTamra": "تمرة",
   "@compItemTamra": {
     "description": "A companion wardrobe item sold for seeds."

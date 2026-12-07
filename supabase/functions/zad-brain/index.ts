@@ -5209,8 +5209,8 @@ async function handleRequest(req: Request): Promise<Response> {
       if (!paidUserId) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       }
-      const paid = await paidForDeals(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), paidUserId, body.items);
-      return new Response(JSON.stringify({ ok: true, paid }), { headers: CORS_HEADERS });
+      const { paid, house } = await paidForDeals(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), paidUserId, body.items);
+      return new Response(JSON.stringify({ ok: true, paid, house }), { headers: CORS_HEADERS });
     }
 
     // ٢.٨: العميل ردّ على كارت حدث حياة (الموبايل). الهوية من JWT بس.

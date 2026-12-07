@@ -73,6 +73,8 @@ class _DealsViewState extends ConsumerState<DealsView> {
 
   /// «you paid» per deal, in [_data]'s order; empty until it answers.
   List<HomeDealPaid?> _paid = const <HomeDealPaid?>[];
+  // Admin only: the household's total per deal, shown apart from what was paid.
+  List<double?> _house = const <double?>[];
   bool _loading = true;
   bool _failed = false;
 
@@ -111,6 +113,7 @@ class _DealsViewState extends ConsumerState<DealsView> {
       setState(() {
         _data = myDealsFromJson(raw);
         _paid = const <HomeDealPaid?>[];
+        _house = const <double?>[];
         _loading = false;
         _failed = false;
       });
@@ -147,11 +150,18 @@ class _DealsViewState extends ConsumerState<DealsView> {
       )).data;
       final list = answer is Map ? answer['paid'] : null;
       if (list is! List || !mounted || !identical(data, _data)) return;
-      setState(
-        () => _paid = <HomeDealPaid?>[
-          for (final p in list) homeDealPaidFromJson(p),
-        ],
-      );
+      final house = (answer as Map)['house'];
+      setState(() {
+        _paid = <HomeDealPaid?>[for (final p in list) homeDealPaidFromJson(p)];
+        _house = <double?>[
+          if (house is List)
+            for (final h in house)
+              if (h is Map && h['total'] is num)
+                (h['total'] as num).toDouble()
+              else
+                null,
+        ];
+      });
     } on Object catch (e) {
       debugPrint('deals paid read failed: $e');
     }
@@ -193,6 +203,7 @@ class _DealsViewState extends ConsumerState<DealsView> {
               image: dealImage(d, catalogue),
               country: country,
               paid: i < _paid.length ? _paid[i] : null,
+              houseTotal: i < _house.length ? _house[i] : null,
             ),
             const SizedBox(height: ZadSpacing.sm),
             // Between cards, never inside one (owner 11/11).
@@ -222,9 +233,11 @@ class _DealCard extends ConsumerWidget {
     required this.image,
     required this.country,
     required this.paid,
+    required this.houseTotal,
   });
 
   final HomeDealPaid? paid;
+  final double? houseTotal;
 
   final StoreDeal deal;
   final String? image;
@@ -294,6 +307,13 @@ class _DealCard extends ConsumerWidget {
                     paidText(l, p),
                     style: ZadType.labelSmall.copyWith(
                       color: ZadColors.green700,
+                    ),
+                  ),
+                if (houseTotal case final t?)
+                  Text(
+                    l.dealsHouseholdSpent(dealMoney(t), deal.item),
+                    style: ZadType.labelSmall.copyWith(
+                      color: ZadColors.inkMuted,
                     ),
                   ),
                 const SizedBox(height: ZadSpacing.xs),

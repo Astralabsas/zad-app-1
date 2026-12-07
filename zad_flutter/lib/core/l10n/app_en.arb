@@ -4960,6 +4960,7 @@
   "placesRetry": "Try again",
   "placesOutingsFailedBody": "Your outings are there, the connection did not bring them.",
   "homeDealsPaidHome": "Your household paid {price} for {name}",
+  "dealsHouseholdSpent": "Household total spent on {name}: {total} (separate from what you paid)",
   "compItemTamra": "Tamra",
   "@compItemTamra": {
     "description": "A companion wardrobe item sold for seeds."

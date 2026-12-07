@@ -150,9 +150,12 @@ export async function spendingVisibleUsers(sb: SupabaseClient, userId: string): 
 }
 
 /** بنود الفواتير المسموح بيها (آخر ١٨٠ يوم) وعملة كل فاتورة. أي فشل = من غيرها. */
-export async function loadPaidRows(sb: SupabaseClient, userId: string, now = Date.now()): Promise<PaidRow[]> {
+export async function loadPaidRows(
+  sb: SupabaseClient, userId: string, now = Date.now(), scope: "shared" | "own" = "shared",
+): Promise<PaidRow[]> {
   try {
-    const users = await spendingVisibleUsers(sb, userId);
+    // own = فواتير العميل نفسه بس، في كل بيوته (من غير فلتر بيت). shared = ومعاها مصروف اللي شاركوه.
+    const users = scope === "own" ? [userId] : await spendingVisibleUsers(sb, userId);
     const { data } = await sb.from("zad_purchases").select("user_id,lines,created_at,transaction_id")
       .in("user_id", users).gte("created_at", new Date(now - 180 * 86_400_000).toISOString())
       .order("created_at", { ascending: false }).limit(300);
@@ -172,15 +175,55 @@ export async function loadPaidRows(sb: SupabaseClient, userId: string, now = Dat
 /** أقصى عروض في نداء `deals_paid`. */
 export const DEALS_PAID_MAX = 150;
 
+export interface HouseSpent {
+  /** إجمالي بنود الصنف في فواتير البيت المسموحة (العميل + اللي شاركوا مصروفهم). */
+  total: number;
+  currency: string;
+}
+
+/** إجمالي إنفاق البيت على [item] بنفس عملة العرض، أو null. نقي. بيتعرض منفصل عن اللي العميل دفعه. */
+export function householdSpentOn(rows: readonly PaidRow[], item: string, currency: string | null | undefined): HouseSpent | null {
+  const cur = String(currency ?? "").trim().toUpperCase();
+  if (!cur || !item.trim()) return null;
+  let total = 0;
+  for (const r of rows) {
+    if (String(r.currency ?? "").trim().toUpperCase() !== cur || !Array.isArray(r.lines)) continue;
+    for (const raw of r.lines as Array<Record<string, unknown>>) {
+      const name = [raw?.name, raw?.product].find((n): n is string => typeof n === "string" && n.trim().length > 0);
+      const t = Number(raw?.price);
+      if (name && t > 0 && (samePantryItem(name, item) || offerMatchesNeed(name, item))) total += t;
+    }
+  }
+  total = Math.round(total * 100) / 100;
+  return total > 0 ? { total, currency: cur } : null;
+}
+
+/** أدمن البيت (الأب/الأم) بس. أي فشل = لأ. */
+export async function isHouseholdAdmin(sb: SupabaseClient, userId: string): Promise<boolean> {
+  try {
+    const r = await sb.from("family_members").select("role").eq("user_id", userId).eq("role", "admin").limit(1);
+    return !r.error && (r.data?.length ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * تبويب العروض: لكل عرض اتبعت (بترتيبه) اللي البيت دفعه فيه، أو null. وضع الأطفال = مفيش. القراية بالفواتير المسموحة بس.
  */
-export async function paidForDeals(sb: SupabaseClient, userId: string, items: unknown): Promise<Array<PaidBefore | null>> {
-  if (!Array.isArray(items) || !items.length) return [];
+export async function paidForDeals(
+  sb: SupabaseClient, userId: string, items: unknown,
+): Promise<{ paid: Array<PaidBefore | null>; house: Array<HouseSpent | null> }> {
+  if (!Array.isArray(items) || !items.length) return { paid: [], house: [] };
   const asked = items.slice(0, DEALS_PAID_MAX) as Array<{ item?: unknown; price?: unknown; currency?: unknown }>;
   const child = await sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1)
     .then((r) => r.error ? true : (r.data?.length ?? 0) > 0, () => true);
-  if (child) return asked.map(() => null);
-  const rows = await loadPaidRows(sb, userId);
-  return asked.map((d) => paidBefore(rows, String(d.item ?? "").slice(0, 80), Number(d.price), String(d.currency ?? "")));
+  if (child) return { paid: asked.map(() => null), house: asked.map(() => null) };
+  // الإجابة الأساسية: اللي العميل دفعه هو بس. مصروف باقي الأفراد مابيدخلهاش أبداً.
+  const rows = await loadPaidRows(sb, userId, Date.now(), "own");
+  const paid = asked.map((d) => paidBefore(rows, String(d.item ?? "").slice(0, 80), Number(d.price), String(d.currency ?? "")));
+  // سطر تاني منفصل للأدمن بس، وبحدود موافقة مشاركة المصروف.
+  if (!(await isHouseholdAdmin(sb, userId))) return { paid, house: asked.map(() => null) };
+  const shared = await loadPaidRows(sb, userId, Date.now(), "shared");
+  return { paid, house: asked.map((d) => householdSpentOn(shared, String(d.item ?? "").slice(0, 80), String(d.currency ?? ""))) };
 }
