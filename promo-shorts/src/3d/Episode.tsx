@@ -15,9 +15,17 @@ import {ease, pop} from './math';
 import {Sara} from './Sara';
 import {Screen, useScreens} from './Screen';
 import type {Dialect} from './script';
+import {Soundtrack, type Cue} from './Soundtrack';
 import {Zado} from './Zado';
 
-const SFX: [string, number][] = [['thud', AT.shock], ['whoosh', AT.land - 0.5], ['pop', AT.land], ['whoosh', AT.snatch], ['ding', AT.screens + 0.6], ['pop', 19], ['pop', 22], ['ding', 25.2], ['thud', AT.sara + 0.1], ['ding', 40.4]];
+const sfx = (name: string) => `sfx/${name}.wav`;
+const own = (name: string) => `audio/${name}.mp3`;
+const CUES: Cue[] = [
+  [own('hum'), 0, 0.18], [sfx('thud'), AT.shock, 0.5], [own('rustle'), AT.shock, 0.8], [sfx('whoosh'), AT.land - 0.5, 0.45],
+  [sfx('pop'), AT.land, 0.5], [own('signature'), AT.land + 0.05, 0.55], [own('buzz'), AT.phone, 0.35], [sfx('whoosh'), AT.snatch, 0.5],
+  [own('signature'), AT.screens + 0.1, 0.55], [own('tap'), AT.screens + 0.6, 0.9], [own('tap'), 19, 0.9], [own('tap'), 22, 0.9], [own('tap'), 25.2, 0.9],
+  [own('sizzle'), AT.pan, 0.5], [own('clink'), 31.9, 0.4], [own('clink'), 33.15, 0.35], [sfx('thud'), AT.sara + 0.1, 0.5], [own('signature'), AT.end + 0.4, 0.7],
+];
 
 export const Episode = ({dialect}: {dialect: Dialect}) => {
   const frame = useCurrentFrame();
@@ -92,11 +100,7 @@ export const Episode = ({dialect}: {dialect: Dialect}) => {
           <Audio src={staticFile(`voice/${dialect}/ep01-3d/${l.id}.mp3`)} />
         </Sequence>
       ))}
-      {SFX.map(([name, at]) => (
-        <Sequence key={`${name}-${at}`} from={Math.round(at * fps)}>
-          <Audio src={staticFile(`sfx/${name}.wav`)} volume={0.55} />
-        </Sequence>
-      ))}
+      <Soundtrack cues={CUES} lines={lines} />
     </AbsoluteFill>
   );
 };
