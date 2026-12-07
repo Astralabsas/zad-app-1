@@ -3,8 +3,6 @@
 // platform side is mocked, so this says nothing about where Android draws the
 // native view itself.
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,14 +74,12 @@ void main() {
         ),
       ),
     );
-    unawaited(
-      navigator.currentState!.push(
-        MaterialPageRoute<void>(
-          builder: (_) => const Scaffold(
-            body: SingleChildScrollView(
-              child: Column(
-                children: <Widget>[ZadInlineAd(), Text('after the ad')],
-              ),
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: <Widget>[ZadInlineAd(), Text('after the ad')],
             ),
           ),
         ),
