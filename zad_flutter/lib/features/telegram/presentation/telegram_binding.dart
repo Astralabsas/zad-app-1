@@ -63,6 +63,9 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
   bool? _linked;
   String? _code;
   bool _busy = false;
+  // Set only after a code request came back empty, so a code still being
+  // minted never reads as a failure.
+  bool _codeFailed = false;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -96,7 +99,12 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
     // visit would insert a throwaway row.
     if (!linked && _code == null) {
       final code = await remote.generateBindingCode();
-      if (mounted) setState(() => _code = code);
+      if (mounted) {
+        setState(() {
+          _code = code;
+          _codeFailed = code == null;
+        });
+      }
     }
   }
 
@@ -197,16 +205,21 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
     final code = _code;
     if (code == null) {
       return <Widget>[
-        Text(
-          'معرفناش نولّد كود — جرب تاني',
-          style: ZadType.bodyMedium.copyWith(color: scheme.error),
-        ),
-        const SizedBox(height: 12),
+        if (_codeFailed) ...<Widget>[
+          Text(
+            'معرفناش نولّد كود — جرب تاني',
+            style: ZadType.bodyMedium.copyWith(color: scheme.error),
+          ),
+          const SizedBox(height: 12),
+        ] else
+          const Center(child: CircularProgressIndicator()),
         Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
+          child: FilledButton.tonal(
             onPressed: () {
-              if (!_busy) unawaited(_load());
+              if (_busy) return;
+              setState(() => _codeFailed = false);
+              unawaited(_load());
             },
             child: const Text('كود جديد'),
           ),
@@ -308,7 +321,7 @@ class _BindingState extends ConsumerState<TelegramBindingSection> {
       const SizedBox(height: 12),
       Align(
         alignment: AlignmentDirectional.centerEnd,
-        child: TextButton(
+        child: FilledButton.tonal(
           onPressed: () async {
             if (_busy) return;
             setState(() => _busy = true);
