@@ -257,20 +257,22 @@ class PantryController extends Notifier<PantryView> {
   /// Kotlin's `EditInventoryDialog`: name, count, unit and expiry. The
   /// learner hears the new count, as it does after −/+.
   ///
-  /// A null [expiryDate] keeps the row's date; [clearExpiry] removes it.
+  /// A null [expiryDate] keeps the row's date; [clearExpiry] removes it. A
+  /// null [restockMode] keeps the row's word; [clearRestockMode] removes it.
   Future<void> edit(
     InventoryItem item, {
     required String itemName,
     required double quantity,
     String? unit,
     String? restockMode,
+    bool clearRestockMode = false,
     DateTime? expiryDate,
     bool clearExpiry = false,
   }) async {
     final updated = await ref
         .read(inventoryRepositoryProvider)
         .update(
-          item.copyWith(
+          (clearRestockMode ? item.withoutRestockMode() : item).copyWith(
             itemName: itemName.trim(),
             quantity: quantity,
             unit: unit,
@@ -349,6 +351,7 @@ class PantryController extends Notifier<PantryView> {
       // The server's purchase-cycle verdict (phase 3). Not read yet = the
       // threshold alone, as before.
       notYetDue: ref.read(notYetDueProvider).value ?? const <String>{},
+      essential: ref.read(essentialItemsProvider),
     );
   }
 }

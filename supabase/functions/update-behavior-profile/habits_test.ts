@@ -77,6 +77,17 @@ Deno.test("P3.5 fact cycle: closed flag = no read and identical cycles; open = c
   assertEquals(itemCycles(pantry, days, NOW)[0].cycle_days, 30);
 });
 
+Deno.test("item cycles: an essential past the limit is kept, the rest is cut", () => {
+  const pantry = [
+    { item_name: "زيت", quantity: 1, created_at: ago(29) },
+    { item_name: "سكر", quantity: 1, created_at: ago(20) },
+    { item_name: "رز", quantity: 1, created_at: ago(1) },
+    { item_name: "شاي", quantity: 1, created_at: ago(1), restock_mode: "staple" },
+  ];
+  const c = itemCycles(pantry, new Map(), NOW, 1);
+  assertEquals(c.map((x) => [x.item, x.essential]), [["زيت", false], ["شاي", true]]);
+});
+
 // ── إيقاع البيت (ZAD_PLAN ١٠.١ الشريحة ٤هـ) ──
 import { householdRhythm } from "./habits.ts";
 

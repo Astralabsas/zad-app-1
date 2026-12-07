@@ -115,6 +115,19 @@ Deno.test("chef angles: two different ones, varying with the dice", () => {
   assertEquals(chefAngles(Math.random, 99).length, CHEF_ANGLES.length);
 });
 
+Deno.test("chef angles: the first one is from the customer's own kitchen", () => {
+  const dice = [0, 0.3, 0.6, 0.99];
+  for (const [country, want] of [["EG", /مصري|أكل شارع/], ["sa", /خليجي/], ["KW", /خليجي/], ["JO", /شامي/], ["MA", /مغربي/], ["TR", /^تركي/]] as const) {
+    for (const d of dice) {
+      const got = chefAngles(() => d, 2, country);
+      assert(want.test(got[0]), `${country}: ${got[0]}`);
+      assertEquals(new Set(got).size, 2);
+    }
+  }
+  assertEquals(chefAngles(() => 0, 2, "FR"), chefAngles(() => 0, 2));
+  assertEquals(chefAngles(Math.random, 99, "EG").length, CHEF_ANGLES.length);
+});
+
 Deno.test("chef secret: one clean line, no section markers, capped", () => {
   assertEquals(chefSecret("  حمّري البصل\n على نار هادية  "), "حمّري البصل على نار هادية");
   assert(!chefSecret("=== المخزون === x")!.includes("==="));

@@ -4774,6 +4774,12 @@ abstract class ZadL10n {
   /// **'احفظه برضه'**
   String get appointmentGuardKeep;
 
+  /// No description provided for @appointmentMemberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرد من العيلة (اختياري)'**
+  String get appointmentMemberLabel;
+
   /// No description provided for @qtyLeftLittle.
   ///
   /// In ar, this message translates to:
@@ -7090,17 +7096,35 @@ abstract class ZadL10n {
   /// **'تاريخ الصلاحية (اختياري)'**
   String get pantryExpiryField;
 
-  /// Pantry edit: occasional purchase switch.
+  /// Necessity level: must not run out.
   ///
   /// In ar, this message translates to:
-  /// **'بشتريها على فترات'**
-  String get pantryOccasional;
+  /// **'ضروري'**
+  String get necessityEssential;
 
-  /// Pantry edit: occasional switch explained.
+  /// Necessity level: the ordinary one.
   ///
   /// In ar, this message translates to:
-  /// **'مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها'**
-  String get pantryOccasionalBody;
+  /// **'مهم'**
+  String get necessityImportant;
+
+  /// Necessity level: bought now and then.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمالي'**
+  String get necessityLuxury;
+
+  /// Pantry edit: Zad decides the level.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get necessityAuto;
+
+  /// Pantry edit: line under the necessity choice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.'**
+  String get pantryNecessityHelp;
 
   /// Pantry add/edit: the expiry field when no date is set; tapping opens the calendar.
   ///
@@ -11169,6 +11193,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'الحساب'**
   String get settingsGroupAccount;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSupportOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك'**
+  String get settingsSupportOpen;
 
   /// No description provided for @settingsAdsTitle.
   ///
@@ -21691,6 +21727,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد اتعلّمه عنك وسجله'**
   String get learnedSettingsBody;
+
+  /// Street alerts on, notification permission off
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.'**
+  String get placesNeedNotifications;
+
+  /// Button: ask for the notification permission
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الإشعارات'**
+  String get placesAllowNotifications;
 
   /// A stored pantry unit as read. Arabic shows the stored word.
   ///

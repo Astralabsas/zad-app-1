@@ -2010,6 +2010,7 @@
   "appointmentGuardTitle": "قبل ما أسجّله:",
   "appointmentGuardAsk": "تسجّله كده ولا تغيّر الوقت؟",
   "appointmentGuardKeep": "احفظه برضه",
+  "appointmentMemberLabel": "فرد من العيلة (اختياري)",
   "qtyLeftLittle": "فاضل قليل",
   "qtyLeftHalf": "فاضل نصه",
   "qtyLeftMost": "فاضل كتير",
@@ -2571,16 +2572,6 @@
   "placesTabMine": "أماكني",
   "placesOutingsTurnOn": "فعّل تسجيل خروجاتي",
   "placesOutingsWaiting": "شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.",
-  "@placesOutingsWaiting": {
-    "placeholders": {
-      "minMinutes": {
-        "type": "int"
-      },
-      "maxHours": {
-        "type": "int"
-      }
-    }
-  },
   "familyHeaderTitle": "عيلتي",
   "shellLanguageShort": "ع",
   "chefHomeTapHint": "اضغط وأنا أقترحلك طبق من اللي عندك في المخزون.",
@@ -3211,13 +3202,25 @@
   "@pantryExpiryField": {
     "description": "Pantry add dialog: expiry field."
   },
-  "pantryOccasional": "بشتريها على فترات",
-  "@pantryOccasional": {
-    "description": "Pantry edit: occasional purchase switch."
+  "necessityEssential": "ضروري",
+  "@necessityEssential": {
+    "description": "Necessity level: must not run out."
   },
-  "pantryOccasionalBody": "مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها",
-  "@pantryOccasionalBody": {
-    "description": "Pantry edit: occasional switch explained."
+  "necessityImportant": "مهم",
+  "@necessityImportant": {
+    "description": "Necessity level: the ordinary one."
+  },
+  "necessityLuxury": "كمالي",
+  "@necessityLuxury": {
+    "description": "Necessity level: bought now and then."
+  },
+  "necessityAuto": "تلقائي",
+  "@necessityAuto": {
+    "description": "Pantry edit: Zad decides the level."
+  },
+  "pantryNecessityHelp": "تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.",
+  "@pantryNecessityHelp": {
+    "description": "Pantry edit: line under the necessity choice."
   },
   "pantryExpiryPick": "اختار التاريخ",
   "@pantryExpiryPick": {
@@ -6175,6 +6178,9 @@
   "settingsGroupSounds": "الأصوات واللغة",
   "settingsGroupPrivacy": "الإعلانات والخصوصية",
   "settingsGroupAccount": "الحساب",
+  "settingsVersion": "الإصدار {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
+  "settingsSupportOpen": "وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك",
   "settingsAdsTitle": "الإعلانات",
   "settingsAdsBody": "مخصّصة ليك؟ تقدر تغيّر اختيارك في أي وقت",
   "settingsAdsUnavailable": "مفيش اختيارات خصوصية متاحة دلوقتي",
@@ -10444,6 +10450,11 @@
   "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
   "learnedUnnamed": "حاجة اتعلّمها",
   "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
+  "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
+  "@placesNeedNotifications": {"description": "Street alerts on, notification permission off"},
+  "placesAllowNotifications": "فعّل الإشعارات",
+  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"},
+  "@placesOutingsWaiting": {"placeholders": {"minMinutes": {"type": "int"}, "maxHours": {"type": "int"}}},
   "pantryUnitShown": "{stored}",
   "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
 }

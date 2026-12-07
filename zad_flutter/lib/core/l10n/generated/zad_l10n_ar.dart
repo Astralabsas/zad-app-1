@@ -2677,6 +2677,9 @@ class ZadL10nAr extends ZadL10n {
   String get appointmentGuardKeep => 'احفظه برضه';
 
   @override
+  String get appointmentMemberLabel => 'فرد من العيلة (اختياري)';
+
+  @override
   String get qtyLeftLittle => 'فاضل قليل';
 
   @override
@@ -4045,11 +4048,20 @@ class ZadL10nAr extends ZadL10n {
   String get pantryExpiryField => 'تاريخ الصلاحية (اختياري)';
 
   @override
-  String get pantryOccasional => 'بشتريها على فترات';
+  String get necessityEssential => 'ضروري';
 
   @override
-  String get pantryOccasionalBody =>
-      'مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها';
+  String get necessityImportant => 'مهم';
+
+  @override
+  String get necessityLuxury => 'كمالي';
+
+  @override
+  String get necessityAuto => 'تلقائي';
+
+  @override
+  String get pantryNecessityHelp =>
+      'تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.';
 
   @override
   String get pantryExpiryPick => 'اختار التاريخ';
@@ -6594,6 +6606,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get settingsGroupAccount => 'الحساب';
+
+  @override
+  String settingsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك';
 
   @override
   String get settingsAdsTitle => 'الإعلانات';
@@ -13012,6 +13033,13 @@ class ZadL10nAr extends ZadL10n {
   String get learnedSettingsBody => 'اللي زاد اتعلّمه عنك وسجله';
 
   @override
+  String get placesNeedNotifications =>
+      'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.';
+
+  @override
+  String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
   String pantryUnitShown(String unit, String stored) {
     return '$stored';
   }
@@ -13745,6 +13773,9 @@ class ZadL10nArSa extends ZadL10nAr {
   String get appointmentGuardAsk => 'تسجّله كذا ولا تغيّر الوقت؟';
 
   @override
+  String get appointmentMemberLabel => 'فرد من العائلة (اختياري)';
+
+  @override
   String get scanPantryWithMedicines =>
       'الموجود بتزيد كميته، واللي في قائمة المشتريات بينشال منها، والأدوية بتروح للصيدلية.';
 
@@ -14121,11 +14152,8 @@ class ZadL10nArSa extends ZadL10nAr {
   String get pantryIncreaseOne => 'زِد واحدة';
 
   @override
-  String get pantryOccasional => 'أشتريها على فترات';
-
-  @override
-  String get pantryOccasionalBody =>
-      'ما راح تنحسب ناقصة إذا خلصت، وما راح أذكّرك فيها';
+  String get pantryNecessityHelp =>
+      'تلقائي يعني زاد يقرر. الكمالي ما ينحسب ناقص.';
 
   @override
   String get pantryExpiryPick => 'اختر التاريخ';
@@ -19555,4 +19583,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get learnedSettingsBody => 'اللي تعلّمه زاد عنك وسجله';
+
+  @override
+  String get placesNeedNotifications =>
+      'الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.';
+
+  @override
+  String get placesAllowNotifications => 'فعّل الإشعارات';
 }

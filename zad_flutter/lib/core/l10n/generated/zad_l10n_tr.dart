@@ -2726,6 +2726,9 @@ class ZadL10nTr extends ZadL10n {
   String get appointmentGuardKeep => 'Yine de kaydet';
 
   @override
+  String get appointmentMemberLabel => 'Aile üyesi (isteğe bağlı)';
+
+  @override
   String get qtyLeftLittle => 'Az kaldı';
 
   @override
@@ -4134,11 +4137,20 @@ class ZadL10nTr extends ZadL10n {
   String get pantryExpiryField => 'Son kullanma tarihi (isteğe bağlı)';
 
   @override
-  String get pantryOccasional => 'Ara sıra alıyorum';
+  String get necessityEssential => 'Zorunlu';
 
   @override
-  String get pantryOccasionalBody =>
-      'Bittiğinde eksik sayılmaz ve sana hatırlatmam';
+  String get necessityImportant => 'Önemli';
+
+  @override
+  String get necessityLuxury => 'Keyfi';
+
+  @override
+  String get necessityAuto => 'Otomatik';
+
+  @override
+  String get pantryNecessityHelp =>
+      'Otomatikte Zad karar verir. Keyfi ürün eksik sayılmaz.';
 
   @override
   String get pantryExpiryPick => 'Tarih seç';
@@ -6667,6 +6679,15 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get settingsGroupAccount => 'Hesap';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Tanılama açıldı: otomasyon tanılaması hesabında, banka testi banka okumanın yanında';
 
   @override
   String get settingsAdsTitle => 'Reklamlar';
@@ -13159,6 +13180,13 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get learnedSettingsBody =>
       'Zad\'in senin hakkında öğrendikleri ve kaydı';
+
+  @override
+  String get placesNeedNotifications =>
+      'Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.';
+
+  @override
+  String get placesAllowNotifications => 'Bildirimleri aç';
 
   @override
   String pantryUnitShown(String unit, String stored) {

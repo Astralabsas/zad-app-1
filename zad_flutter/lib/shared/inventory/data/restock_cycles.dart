@@ -14,31 +14,53 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/inventory/domain/consumption_rate.dart';
 
+/// The nightly profile's `item_cycles`, read once for both sets below. Null
+/// when the read fails.
+final FutureProvider<Object?> itemCyclesProvider = FutureProvider<Object?>((
+  ref,
+) async {
+  final client = ref.watch(supabaseClientProvider);
+  final uid = client.auth.currentUser?.id;
+  if (uid == null) return null;
+  try {
+    final row = await client
+        .from('user_behavior_profile')
+        .select('item_cycles')
+        .eq('user_id', uid)
+        .maybeSingle();
+    return row?['item_cycles'];
+  } on Object catch (e) {
+    debugPrint('[restock] cycles not read: $e');
+    return null;
+  }
+});
+
 /// Keys ([rateKey]) of items the server says are not due yet. Empty when the
 /// read fails or nothing was learned: the pantry then falls back to the
 /// threshold, as before.
 final FutureProvider<Set<String>> notYetDueProvider =
-    FutureProvider<Set<String>>((ref) async {
-      final client = ref.watch(supabaseClientProvider);
-      final uid = client.auth.currentUser?.id;
-      if (uid == null) return const <String>{};
-      try {
-        final row = await client
-            .from('user_behavior_profile')
-            .select('item_cycles')
-            .eq('user_id', uid)
-            .maybeSingle();
-        return notYetDueFrom(row?['item_cycles']);
-      } on Object catch (e) {
-        debugPrint('[restock] cycles not read: $e');
-        return const <String>{};
-      }
-    });
+    FutureProvider<Set<String>>(
+      (ref) async => notYetDueFrom(await ref.watch(itemCyclesProvider.future)),
+    );
+
+/// Keys ([rateKey]) of items the server says are essential in this home.
+/// Empty until [itemCyclesProvider] has been read.
+final Provider<Set<String>> essentialItemsProvider = Provider<Set<String>>(
+  (ref) => essentialFrom(ref.watch(itemCyclesProvider).value),
+);
 
 /// Reads `item_cycles`: the items whose `due` is false.
 Set<String> notYetDueFrom(Object? raw) => <String>{
   if (raw is List)
     for (final c in raw)
       if (c is Map && c['due'] == false && c['item'] is String)
+        rateKey(c['item'] as String),
+};
+
+/// Reads `item_cycles`: the items whose `essential` is true.
+Set<String> essentialFrom(Object? raw) => <String>{
+  if (raw is List)
+    for (final c in raw)
+      if (c is Map && c['essential'] == true && c['item'] is String)
         rateKey(c['item'] as String),
 };

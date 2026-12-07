@@ -252,6 +252,16 @@ export function relayNote<T extends { text: string; speech?: string }>(composed:
   return { ...composed, text: note + composed.text, ...(composed.speech ? { speech: note + composed.speech } : {}) };
 }
 
+/**
+ * اللي بيظهر برا التطبيق للبيت المربوط (قرار المالك ٢٠٢٦-١٢-٠٧): اسم اللي يخصه الأمر بس. من غير دوا ولا ميعاد ولا
+ * نوع الحالة، لأنه بيتقري على شاشة القفل. التفاصيل بتفضل جوه التطبيق.
+ */
+export function linkedLockScreen(facts: Record<string, unknown> | null | undefined): { title: string; text: string; speech: string } {
+  const who = str(facts?.child_name, 40) || str(facts?.sender_name, 40) || str(facts?.subject_name, 40) || "الطفل";
+  const text = `في حاجة عاجلة تخص ${who} — افتح التطبيق للتفاصيل`;
+  return { title: `حاجة عاجلة تخص ${who}`, text, speech: text };
+}
+
 /** نداء SOS محدش أكده في ١٥ دقيقة ⇒ بالغ تاني، بزرار تأكيد (تليجرام) ومن شات العيلة (التطبيق). */
 export const SOS_UNACKED_MOMENT = "urgent_sos_unacked";
 
@@ -1658,6 +1668,9 @@ export async function processVoiceMoments(
       }
 
       const emotion = composed.emotion ?? situationalEmotion(deliveryMoment, row.facts ?? {}, now());
+      // البيت المربوط: الإشعار والصوت وتليجرام عامين، و`details` للي جوه التطبيق بس.
+      const details = composed;
+      if (row.facts?.linked) composed = linkedLockScreen(row.facts);
       const data: Record<string, string> = { moment: deliveryMoment, moment_id: row.id };
       // رابط مصدر العرض (فيديو/بوست المحل): لمسة على الإشعار بتفتحه (ZAD_PLAN ٤.٢٢).
       const sourceUrl = momentSourceUrl(row.facts);
@@ -1712,7 +1725,11 @@ export async function processVoiceMoments(
         error: delivered ? null : "no channel delivered",
       }).eq("id", row.id);
       if (!delivered && !deps.notifyInApp && payDayClaimed) await releaseColdStartAsk(sb, row.user_id, "pay_day");
-      if (!delivered && deps.notifyInApp) {
+      if (row.facts?.linked) {
+        // دايماً، حتى لو الإشعار وصل: هو بيقول «افتح التطبيق». اسم الدوا برضه مايتكتبش في صف الجدول.
+        const inside = deliveryMoment === "urgent_dose_unconfirmed" ? genericDoseInApp(deliveryMoment, row.facts) : details;
+        await inAppFallback(deps, row, inside.title, inside.text);
+      } else if (!delivered && deps.notifyInApp) {
         // لحظة دوا: النص العام الثابت، مش المصاغ (اسم الدوا مايتكتبش في صف الجدول).
         const inApp = MEDICINE_NAMED_MOMENTS.has(deliveryMoment) || URGENT_MOMENTS.has(deliveryMoment)
           ? genericDoseInApp(deliveryMoment, row.facts)
@@ -1724,7 +1741,7 @@ export async function processVoiceMoments(
         // المحادثة الواحدة (_shared/conversationLog.ts): اللي زاد قاله من نفسه بيدخل المحادثة، فلو
         // العميل رد «يعني إيه؟» أو «أخدته» العقل عارف هو قال إيه. رد الشات الصوتي متسجّل أصلاً كرد.
         if (row.moment !== CHAT_VOICE_REPLY_MOMENT) {
-          await recordConversation(sb, row.user_id, [{ role: "assistant", text: proactiveTurn(composed.title, composed.text) }]);
+          await recordConversation(sb, row.user_id, [{ role: "assistant", text: proactiveTurn(details.title, details.text) }]);
         }
       }
       else result.failed++;

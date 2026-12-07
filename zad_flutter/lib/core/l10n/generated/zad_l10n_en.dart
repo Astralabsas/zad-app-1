@@ -2731,6 +2731,9 @@ class ZadL10nEn extends ZadL10n {
   String get appointmentGuardKeep => 'Save anyway';
 
   @override
+  String get appointmentMemberLabel => 'Family member (optional)';
+
+  @override
   String get qtyLeftLittle => 'A little left';
 
   @override
@@ -4142,11 +4145,20 @@ class ZadL10nEn extends ZadL10n {
   String get pantryExpiryField => 'Expiry date (optional)';
 
   @override
-  String get pantryOccasional => 'I buy it now and then';
+  String get necessityEssential => 'Essential';
 
   @override
-  String get pantryOccasionalBody =>
-      'It won\'t count as short when it runs out, and I won\'t remind you';
+  String get necessityImportant => 'Important';
+
+  @override
+  String get necessityLuxury => 'Luxury';
+
+  @override
+  String get necessityAuto => 'Auto';
+
+  @override
+  String get pantryNecessityHelp =>
+      'Auto lets Zad decide. A luxury never counts as short.';
 
   @override
   String get pantryExpiryPick => 'Pick a date';
@@ -6681,6 +6693,15 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get settingsGroupAccount => 'Account';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading';
 
   @override
   String get settingsAdsTitle => 'Ads';
@@ -13215,6 +13236,13 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get learnedSettingsBody => 'What Zad learned about you and its log';
+
+  @override
+  String get placesNeedNotifications =>
+      'Notifications are off for Zad, so the alert will not appear when you reach a shop.';
+
+  @override
+  String get placesAllowNotifications => 'Turn on notifications';
 
   @override
   String pantryUnitShown(String unit, String stored) {
