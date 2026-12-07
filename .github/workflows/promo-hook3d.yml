@@ -21,9 +21,10 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 120
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         dialect: [eg, sa]
     defaults:
@@ -52,6 +53,12 @@ jobs:
           ELEVEN_VOICE_SARA: ${{ vars.ZAD_PROMO_VOICE_SARA }}
           GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
         run: python3 scripts/voices3d.py ep01 ${{ matrix.dialect }}
+      - name: Upload voice early (listen before the render finishes)
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-ep01-3d-voice-${{ matrix.dialect }}
+          path: promo-shorts/public/voice/${{ matrix.dialect }}/ep01-3d/
+          if-no-files-found: warn
       - name: Render video (1080x1920, 30fps, 45s)
         run: npx remotion render src/index.ts ep01-3d-${{ matrix.dialect }} out/ep01-3d-${{ matrix.dialect }}.mp4 --gl=swangle
       - name: Contact sheet

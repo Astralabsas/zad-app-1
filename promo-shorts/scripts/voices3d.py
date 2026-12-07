@@ -5,7 +5,7 @@ ElevenLabs: ELEVENLABS_API_KEY و ELEVEN_VOICE_DAD و ELEVEN_VOICE_ZADO و ELEVE
 Gemini:     GEMINI_API_KEY
 من غير أي مفتاح بيخرج بسلام والفيديو يترندر من غير كلام.
 """
-import array, base64, json, math, os, subprocess, sys, tempfile, urllib.request
+import array, base64, json, math, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FPS = 60
@@ -15,8 +15,16 @@ env = os.environ.get
 
 def post(url, body, headers):
     req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers})
-    with urllib.request.urlopen(req, timeout=120) as res:
-        return json.load(res)
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as res:
+                return json.load(res)
+        except urllib.error.HTTPError as e:
+            reason = e.read().decode(errors="replace")[:600]
+            if e.code not in (429, 500, 503) or attempt == 5:
+                raise SystemExit(f"voice API {e.code}: {reason}")
+            print(f"retry {attempt + 1}: HTTP {e.code}", flush=True)
+            time.sleep(20 * (attempt + 1))
 
 
 def eleven(line):
