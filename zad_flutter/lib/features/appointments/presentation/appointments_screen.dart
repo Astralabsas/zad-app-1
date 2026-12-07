@@ -1095,7 +1095,8 @@ String appointmentSaveError(Object error) {
         'فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.',
       // insufficient_privilege / RLS: the session is gone.
       '42501' => 'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.',
-      _ => 'السيرفر رفض الميعاد (${error.code ?? error.message}). جرّب تاني.',
+      // Never the code or the server's message: the caller logs them.
+      _ => 'ماتسجلش الميعاد، جرّب تاني.',
     };
   }
   if (error is SocketException || error is TimeoutException) {

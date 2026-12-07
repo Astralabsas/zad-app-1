@@ -569,7 +569,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeBankStopped =>
-      'Listening to bank messages stopped — tap to fix';
+      'Bank message reading needs turning on — tap to fix';
 
   @override
   String get homeBirthday => 'Happy birthday!';
@@ -3255,7 +3255,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeBankOffBanner =>
-      'Bank message reading has stopped. Tap here to turn it back on so your balance and spending update by themselves.';
+      'Bank message reading needs turning on. Tap here to turn it back on so your balance and spending update by themselves.';
 
   @override
   String get homeBankStalledHint =>
@@ -4934,8 +4934,7 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusAllGood => 'Zad is working and watching';
 
   @override
-  String get zadStatusNeedsFix =>
-      'Something has stopped and needs one step from you';
+  String get zadStatusNeedsFix => 'Something needs one step from you';
 
   @override
   String zadStatusAllButOne(String what) {
@@ -4946,7 +4945,7 @@ class ZadL10nEn extends ZadL10n {
   String get zadStatusWorking => 'Working';
 
   @override
-  String get zadStatusStopped => 'Stopped';
+  String get zadStatusStopped => 'Needs turning on';
 
   @override
   String get zadStatusMaybe => 'May stop';
@@ -5054,7 +5053,7 @@ class ZadL10nEn extends ZadL10n {
   String get pasteMessageFailed => 'It was not sent — try again';
 
   @override
-  String get rescueBankTitle => 'Bank message reading stopped';
+  String get rescueBankTitle => 'Bank message reading needs turning on';
 
   @override
   String get rescueBankBody =>
@@ -7236,7 +7235,7 @@ class ZadL10nEn extends ZadL10n {
       'Create a new family and be its admin, or join an existing one with an invite code.';
 
   @override
-  String get familyCreateButton => 'Create a new family as admin';
+  String get familyCreateButton => 'Create a new family';
 
   @override
   String get familyJoinButton => 'Join the family';
@@ -8646,7 +8645,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get bankSceneStalled =>
-      'I stopped seeing bank messages. Switch the access off and on again.';
+      'Bank message reading needs turning on again. Switch the access off and on.';
 
   @override
   String get bankSceneFlowing =>
@@ -9624,7 +9623,7 @@ class ZadL10nEn extends ZadL10n {
       'habit_trial': 'Habit trial',
       'habit_trial_result': 'Habit trial result',
       'home_weekly_digest': 'Weekly summary',
-      'listener_gap_alert': 'Bank notifications stopped',
+      'listener_gap_alert': 'Bank notifications need turning on',
       'med_followup': 'Medicine follow-up',
       'memory_check': 'Memory check',
       'pet_call': 'Companion call',
@@ -10276,8 +10275,8 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String staplesWhy(int count, int window, String date, int confidence) {
-    return 'Why: $count different purchase days in the last $window days, last on $date. Zad is $confidence% sure';
+  String staplesWhy(int count, int window, String date) {
+    return 'Why: $count different purchase days in the last $window days, last on $date';
   }
 
   @override
@@ -10373,8 +10372,8 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
-  String twinWhy(String evidence, int window, String date, int confidence) {
-    return 'Why: $evidence in the last $window days, last on $date. Zad is $confidence% sure';
+  String twinWhy(String evidence, int window, String date) {
+    return 'Why: $evidence in the last $window days, last on $date';
   }
 
   @override
@@ -12537,7 +12536,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get activationReminderBody =>
-      'It was on and has stopped. Open Zad if you want it back.';
+      'It was on and now needs turning on again. Open Zad if you want it back.';
 
   @override
   String get zadStatusApps => 'Your apps';

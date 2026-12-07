@@ -642,7 +642,6 @@ class _StaplesCard extends StatelessWidget {
                       'd MMMM',
                       context.dateLocale,
                     ).format(s.lastBought),
-                    s.confidencePct,
                   ),
                   style: quiet,
                 ),
@@ -854,7 +853,6 @@ class _TraitsCard extends StatelessWidget {
         t.kind == 'season_rhythm' ? 'MMMM y' : 'd MMMM',
         context.dateLocale,
       ).format(t.lastSeen),
-      t.confidencePct,
     );
   }
 

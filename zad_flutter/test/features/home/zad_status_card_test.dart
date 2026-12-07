@@ -206,7 +206,7 @@ void main() {
       _app(bank: _flowing, phone: _Phone(LocationAccess.denied), battery: true),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('في حاجة واقفة ومحتاجة منك خطوة'));
+    await tester.tap(find.text('في حاجة محتاجة منك خطوة'));
     await tester.pumpAndSettle();
     expect(find.text('مش دلوقتي'), findsOneWidget);
     // Without a store the snooze cannot be saved (a test host): it stays.

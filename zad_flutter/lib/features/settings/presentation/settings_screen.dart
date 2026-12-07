@@ -498,7 +498,7 @@ class _BankChannelRows extends ConsumerWidget {
       BankAccessHealth.stalled => (
         ZadIcons.failed,
         ZadColors.terracottaRust,
-        'واقف — مفيش ولا إشعار وصل من يومين',
+        'محتاجة تشغيل — مفيش ولا إشعار وصل من يومين',
       ),
       BankAccessHealth.flowing => (
         ZadIcons.synced,

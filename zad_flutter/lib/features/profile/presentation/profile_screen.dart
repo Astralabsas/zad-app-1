@@ -24,6 +24,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/core/money/fx.dart';
 import 'package:zad/core/money/money.dart';
+import 'package:zad/features/profile/application/support_tools.dart';
 import 'package:zad/features/profile/presentation/automation_diagnostics_screen.dart';
 import 'package:zad/features/profile/presentation/consumption_pattern_screen.dart';
 import 'package:zad/features/profile/presentation/profile_sub_screens.dart';
@@ -181,14 +182,16 @@ class ProfileScreen extends ConsumerWidget {
                         onTap: () =>
                             unawaited(showConsumptionPatternScreen(context)),
                       ),
-                      ZadWorldMenuRow(
-                        art: ZadIconArt.bolt,
-                        color: color,
-                        title: l.diagTitle,
-                        subtitle: l.diagMenuSubtitle,
-                        onTap: () =>
-                            unawaited(showAutomationDiagnosticsScreen(context)),
-                      ),
+                      if (ref.watch(supportToolsProvider))
+                        ZadWorldMenuRow(
+                          art: ZadIconArt.bolt,
+                          color: color,
+                          title: l.diagTitle,
+                          subtitle: l.diagMenuSubtitle,
+                          onTap: () => unawaited(
+                            showAutomationDiagnosticsScreen(context),
+                          ),
+                        ),
                     ],
                   ),
                   // 2. Who I am, my family, the app's language and country,

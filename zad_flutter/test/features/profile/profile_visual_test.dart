@@ -22,6 +22,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/auth/presentation/sign_out_action.dart';
 import 'package:zad/features/notification_reads/data/notification_reads_repository.dart';
 import 'package:zad/features/notification_reads/presentation/notification_reads_screens.dart';
+import 'package:zad/features/profile/application/support_tools.dart';
 import 'package:zad/features/profile/data/automation_diagnostics_remote.dart';
 import 'package:zad/features/profile/data/consumption_pattern_remote.dart';
 import 'package:zad/features/profile/domain/automation_diagnosis.dart';
@@ -273,6 +274,35 @@ void main() {
     await tester.tap(find.text('تمام'));
     await tester.pumpAndSettle();
     await scrollThrough(tester);
+  });
+
+  testWidgets('a customer sees the bank state, not the parser test', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => BankRejectedLog(store.documents)
+          .add('com.example.bank', BankRejectReason.unparsed, 'رسالة من البنك'),
+    );
+    await pump(
+      tester,
+      const PaymentAndBudgetScreen(),
+      extra: <Override>[supportToolsProvider.overrideWithValue(false)],
+    );
+    await tester.scrollUntilVisible(
+      find.text('لسه ما اتقرتش أي عملية'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('اختبار', skipOffstage: false), findsNothing);
+    expect(
+      find.text('آخر الرسائل اللي اترفضت', skipOffstage: false),
+      findsNothing,
+    );
+    expect(
+      find.textContaining('قراءة إشعارات البنك:', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('assistant alerts', (tester) async {

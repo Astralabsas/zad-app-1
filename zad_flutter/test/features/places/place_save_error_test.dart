@@ -24,9 +24,9 @@ void main() {
     expect(placeSaveError(const SocketException('down')), contains('مفيش نت'));
   });
 
-  test('an unknown server code is kept, after a sentence, for support', () {
+  test('an unknown server code is never shown to the customer', () {
     const other = PostgrestException(message: 'check', code: '23514');
-    expect(placeSaveError(other), 'السيرفر رفض التذكير (23514). جرّب تاني.');
+    expect(placeSaveError(other), 'ماتسجلش التذكير، جرّب تاني.');
   });
 
   test('anything else is a plain retry, with no code', () {

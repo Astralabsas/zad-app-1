@@ -131,7 +131,7 @@ void main() {
     (tester) async {
       await pump(tester, const NoFamily(), home: const FamilyScreen());
 
-      expect(find.text('إنشاء عائلة جديدة كمدير (Admin)'), findsOneWidget);
+      expect(find.text('إنشاء عيلة جديدة'), findsOneWidget);
       final join = find.ancestor(
         of: find.text('الانضمام للعائلة'),
         matching: find.byType(OutlinedButton),

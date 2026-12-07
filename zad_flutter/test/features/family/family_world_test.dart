@@ -167,7 +167,7 @@ void main() {
 
     expect(find.text('العيلة'), findsOneWidget, reason: 'the heavy title');
     expect(find.text('لسه معندكش عيلة'), findsOneWidget, reason: 'state line');
-    expect(find.text('إنشاء عائلة جديدة كمدير (Admin)'), findsOneWidget);
+    expect(find.text('إنشاء عيلة جديدة'), findsOneWidget);
     expect(find.text('الانضمام للعائلة'), findsOneWidget);
   });
 
