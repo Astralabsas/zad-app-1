@@ -778,6 +778,7 @@
   "introLogoLabel": "Zad logosu",
   "appointmentGuardTitle": "Kaydetmeden önce:",
   "appointmentGuardAsk": "Böyle mi kaydedelim, yoksa saati değiştirelim mi?",
+  "appointmentMemberLabel": "Aile üyesi (isteğe bağlı)",
   "appointmentGuardKeep": "Yine de kaydet",
   "qtyLeftLittle": "Az kaldı",
   "qtyLeftHalf": "Yaklaşık yarısı kaldı",

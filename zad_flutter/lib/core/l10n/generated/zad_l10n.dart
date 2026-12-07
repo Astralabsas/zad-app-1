@@ -4774,6 +4774,12 @@ abstract class ZadL10n {
   /// **'احفظه برضه'**
   String get appointmentGuardKeep;
 
+  /// No description provided for @appointmentMemberLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرد من العيلة (اختياري)'**
+  String get appointmentMemberLabel;
+
   /// No description provided for @qtyLeftLittle.
   ///
   /// In ar, this message translates to:
