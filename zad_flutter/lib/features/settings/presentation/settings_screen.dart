@@ -23,6 +23,7 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
+import 'package:zad/features/settings/presentation/version_line.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
@@ -332,6 +333,7 @@ class SettingsScreen extends ConsumerWidget {
                     title: l.settingsGroupAccount,
                     children: <Widget>[ZadSlots.signOutTile()],
                   ),
+                  const VersionLine(),
                 ],
               ),
             ),

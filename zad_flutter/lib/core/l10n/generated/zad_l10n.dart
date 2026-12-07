@@ -11170,6 +11170,18 @@ abstract class ZadL10n {
   /// **'الحساب'**
   String get settingsGroupAccount;
 
+  /// No description provided for @settingsVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsSupportOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك'**
+  String get settingsSupportOpen;
+
   /// No description provided for @settingsAdsTitle.
   ///
   /// In ar, this message translates to:

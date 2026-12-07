@@ -6595,6 +6595,15 @@ class ZadL10nAr extends ZadL10n {
   String get settingsGroupAccount => 'الحساب';
 
   @override
+  String settingsVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'وضع التشخيص اتفتح: «تشخيص الأتمتة» في «حسابي»، واختبار البنك مع قراءة إشعارات البنك';
+
+  @override
   String get settingsAdsTitle => 'الإعلانات';
 
   @override

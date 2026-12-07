@@ -6682,6 +6682,15 @@ class ZadL10nEn extends ZadL10n {
   String get settingsGroupAccount => 'Account';
 
   @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsSupportOpen =>
+      'Diagnostics are open: automation diagnostics in your account, and the bank test beside bank reading';
+
+  @override
   String get settingsAdsTitle => 'Ads';
 
   @override
