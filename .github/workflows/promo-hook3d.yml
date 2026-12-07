@@ -1,6 +1,6 @@
 name: Promo 3D episode render
 
-# رندر حلقة الشخصيات 3D (Remotion) مصري وسعودي في السحابة. مابيلمسش التطبيق ولا الإنتاج. الصوت من ZAD_PROMO_GEMINI_KEY_2 (أو القديم)، والبديل edge-tts.
+# رندر حلقة الشخصيات 3D (Remotion) سعودي بس في السحابة (قرار المالك ٢٠٢٦-١٢-٠٧). مابيلمسش التطبيق ولا الإنتاج. الصوت من ZAD_PROMO_GEMINI_KEY_2 (أو القديم)، والبديل edge-tts.
 on:
   workflow_dispatch:
   push:
@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        dialect: [eg, sa]
+        dialect: [sa]
     defaults:
       run:
         working-directory: promo-shorts
