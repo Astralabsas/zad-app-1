@@ -52,6 +52,13 @@ class BudgetView {
     return base == null ? null : base - pendingSpend;
   }
 
+  /// What was spent this cycle, queued spending included.
+  ///
+  /// Home's chip and فلوسي both read this: `balance` already has the queued
+  /// rows off, so a spent figure without them showed 0 beside a balance that
+  /// had moved (QA 2026-12-07) until the server answered.
+  double get spent => (snapshot?.spent ?? 0) + pendingSpend;
+
   /// The actual balance (the server's `remaining`), queued spending off.
   double? get balance {
     final base = snapshot?.remaining;
