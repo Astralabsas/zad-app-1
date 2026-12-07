@@ -154,3 +154,15 @@ Deno.test("several members rated the same item: the newest rating wins, in any r
     assertEquals(boughtWith(order), ["جبنة"]);
   }
 });
+
+Deno.test("budget plan warns about a recorded allergy without removing the item", () => {
+  const plan = planOnBudget([
+    { name: "بسكويت بالسمسم", tier: "luxury", daysLeft: 0, price: 20, priceSource: "paid" },
+    { name: "رز", tier: "essential", daysLeft: 1, price: 40, priceSource: "paid" },
+  ], 100);
+  const text = describeBudgetPlan(plan, "EGP", ["سمسم"]);
+  const warning = text.split("\n").find((l) => l.startsWith("تنبيه حساسية")) ?? "";
+  if (!warning.includes("بسكويت بالسمسم (فيه سمسم)") || warning.includes("رز")) throw new Error(text);
+  if (!plan.buy.some((b) => b.name === "بسكويت بالسمسم")) throw new Error("the item was removed");
+  if (describeBudgetPlan(plan, "EGP").includes("تنبيه حساسية")) throw new Error("warned with no allergy");
+});

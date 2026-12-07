@@ -162,6 +162,30 @@ export function describeDecision(
   ].join("\n");
 }
 
+/** من صفوف الملاحظات والحقايق السارية للمكوّنات اللي يتنبّه عليها. نقي. */
+function avoidFrom(notes: unknown, facts: unknown, now: number): string[] {
+  const live = (until: unknown) => !until || Date.parse(String(until)) > now;
+  return allergensIn([
+    ...((notes ?? []) as Array<{ note: string | null; valid_until?: string | null }>)
+      .filter((n) => live(n.valid_until)).map((n) => String(n.note ?? "")),
+    ...((facts ?? []) as Array<{ key: string; value: string; expires_at?: string | null }>)
+      .filter((f) => live(f.expires_at)).map((f) => `${f.key} ${f.value}`),
+  ]);
+}
+
+const allergyNotesQuery = (sb: SupabaseClient, userId: string) =>
+  sb.from("zad_memory").select("note,valid_until").eq("user_id", userId).is("superseded_by", null)
+    .or("note.ilike.*حساسي*,note.ilike.*allerg*").limit(40);
+const memberFactsQuery = (sb: SupabaseClient, userId: string) =>
+  sb.from("zad_member_facts").select("key,value,expires_at").eq("user_id", userId).limit(200);
+
+/** مكوّنات الحساسية المتسجلة عند العميل. فشل القراية = من غير تنبيه، مش عطل. */
+export async function loadAvoid(sb: SupabaseClient, userId: string, now: number): Promise<string[]> {
+  const soft = (q: PromiseLike<{ data: unknown }>) => Promise.resolve(q).then((r) => r.data, () => null);
+  const [notes, facts] = await Promise.all([soft(allergyNotesQuery(sb, userId)), soft(memberFactsQuery(sb, userId))]);
+  return avoidFrom(notes, facts, now);
+}
+
 /** [today] وnow من المنادي. فشل قراية المخزن = مفيش قرار؛ فشل الباقي = من غيره. */
 export async function decideRestock(sb: SupabaseClient, userId: string, today: string, now = Date.now()): Promise<string> {
   const { data: rows, error } = await sb.rpc("zad_pantry_forecast_inputs", { p_user: userId });
@@ -178,18 +202,11 @@ export async function decideRestock(sb: SupabaseClient, userId: string, today: s
         .eq("country", country).gt("expires_at", new Date(now).toISOString()).order("found_at", { ascending: false }).limit(400))
       : Promise.resolve(null),
     soft(sb.rpc("zad_deal_paused_sources", { p_days: 14 })),
-    soft(sb.from("zad_memory").select("note,valid_until").eq("user_id", userId).is("superseded_by", null)
-      .or("note.ilike.*حساسي*,note.ilike.*allerg*").limit(40)),
-    soft(sb.from("zad_member_facts").select("key,value,expires_at").eq("user_id", userId).limit(200)),
+    soft(allergyNotesQuery(sb, userId)),
+    soft(memberFactsQuery(sb, userId)),
     loadPaidRows(sb, userId, now),
   ]);
-  const live = (until: unknown) => !until || Date.parse(String(until)) > now;
-  const avoid = allergensIn([
-    ...((notes ?? []) as Array<{ note: string | null; valid_until?: string | null }>)
-      .filter((n) => live(n.valid_until)).map((n) => String(n.note ?? "")),
-    ...((facts ?? []) as Array<{ key: string; value: string; expires_at?: string | null }>)
-      .filter((f) => live(f.expires_at)).map((f) => `${f.key} ${f.value}`),
-  ]);
+  const avoid = avoidFrom(notes, facts, now);
   const off = new Set(((paused ?? []) as Array<{ source_kind: string }>).map((r) => r.source_kind));
   const fresh = ((deals ?? []) as DecisionDeal[]).filter((d) => !off.has(d.source_kind) && acceptStoredDeal(d, new Date(now)));
   const picks = new Map<string, Pick>();

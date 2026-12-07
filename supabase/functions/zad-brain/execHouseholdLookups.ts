@@ -13,7 +13,7 @@ import { dismissalNote, type DismissReason, type ShownInsight, matchInsight } fr
 import { localNowContext, itemKey } from "./shared.ts";
 import { storeLocationFrom } from "./storeFit.ts";
 import { findChatDeals } from "./chatDeals.ts";
-import { decideRestock } from "./decideRestock.ts";
+import { decideRestock, loadAvoid } from "./decideRestock.ts";
 import { findOutings, outingKind } from "./outings.ts";
 import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
@@ -607,7 +607,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const plan = await planMedicineFirst(
         budgetCandidates(inventory, list, paid, ratings), budget, medicines, (c, b) => choosePlan(c, b, (k) => Deno.env.get(k)),
       );
-      const text = describeBudgetPlan(plan, currency);
+      const text = describeBudgetPlan(plan, currency, await loadAvoid(sb, userId, Date.now()));
       return meds.failed ? `${text}
 مقدرتش أقرا الصيدلية: اسأله لو فيه دوا قرب يخلص قبل ما يشتري.` : text;
     }
