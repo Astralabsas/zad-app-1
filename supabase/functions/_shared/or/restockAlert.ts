@@ -13,10 +13,11 @@ export interface RestockAlert {
   text: string;
 }
 
-/** أحسن محل لكل صنف ناقص: احتمال ≥ ٠٫٧ وفي حدود ٥ كم (محل من غير موقع معروف مابيتنبّهش بيه). أقصى `max` تنبيهات. */
+/** `first`: أصناف البيت الضرورية، بتتقدّم على الباقي قبل ما السقف يقص.
+ * أحسن محل لكل صنف ناقص: احتمال ≥ ٠٫٧ وفي حدود ٥ كم (محل من غير موقع معروف مابيتنبّهش بيه). أقصى `max` تنبيهات. */
 export async function restockAlerts(
   sb: Rpc,
-  args: { country: string; home: Home; needed: string[]; max?: number },
+  args: { country: string; home: Home; needed: string[]; max?: number; first?: ReadonlySet<string> },
 ): Promise<RestockAlert[]> {
   const out: RestockAlert[] = [];
   for (const item of [...new Set(args.needed)]) {
@@ -31,5 +32,6 @@ export async function restockAlerts(
       text: `«${item}» غالباً متوفر في ${best.storeId}، على بعد ${km} كم تقريباً.`,
     });
   }
-  return out.sort((a, b) => b.prob - a.prob || a.km - b.km).slice(0, args.max ?? 3);
+  const rank = (a: RestockAlert) => (args.first?.has(a.item) ? 0 : 1);
+  return out.sort((a, b) => rank(a) - rank(b) || b.prob - a.prob || a.km - b.km).slice(0, args.max ?? 3);
 }

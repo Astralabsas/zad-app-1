@@ -22,6 +22,24 @@ export interface Candidate {
   needed: string[];
   /** نافذة الصيام (رمضان) من zad_users؛ بتتحط في index.ts. */
   hold?: AlertHold | null;
+  /** أسماء أصناف البيت الضرورية (essentialNames)؛ بتتحط في index.ts. */
+  essential?: string[];
+}
+
+/** الضروري لكل مستخدم: `item_cycles.essential` من الحساب الليلي، واللي العميل علّمه «ضروري» (restock_mode = staple). */
+export function essentialNames(
+  profiles: ReadonlyArray<{ user_id: string; item_cycles: unknown }>,
+  staples: ReadonlyArray<{ user_id: string; item_name: string | null }>,
+): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const add = (user: string, name: unknown) => {
+    if (typeof name === "string" && name.trim()) out.set(user, [...(out.get(user) ?? []), name.trim()]);
+  };
+  for (const p of profiles) {
+    for (const c of Array.isArray(p.item_cycles) ? p.item_cycles : []) if (c?.essential === true) add(p.user_id, c.item);
+  }
+  for (const s of staples) add(s.user_id, s.item_name);
+  return out;
 }
 
 export type Plan =
@@ -51,6 +69,7 @@ export async function planRestockAlert(sb: Rpc, c: Candidate, nowMs: number): Pr
     home: approxHome({ lat, lng }),
     needed: [...display.keys()],
     max: room,
+    first: new Set((c.essential ?? []).map(normalizeItemName)),
   });
   if (!alerts.length) return { send: false, reason: "nothing" };
   const lines = alerts.map((a) => a.text.replace(`«${a.item}»`, `«${display.get(a.item) ?? a.item}»`));
