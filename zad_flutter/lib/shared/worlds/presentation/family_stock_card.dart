@@ -17,6 +17,7 @@ import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/domain/buy_item.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_named_buys.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/family/data/family_shares_remote.dart';
 import 'package:zad/shared/family/domain/family_share.dart';
 import 'package:zad/shared/worlds/application/family_stock_views.dart';
@@ -168,7 +169,9 @@ class RemoteMemberCard extends ConsumerWidget {
     // Only a member the server flagged as away gets this card.
     if (v == null || !v.isRemote) return const SizedBox.shrink();
     final l = context.l10n;
-    final cur = v.currency == null ? '' : ' ${v.currency}';
+    final cur = v.currency == null
+        ? ''
+        : ' ${context.currencyText(v.currency)}';
 
     Widget section(ZadIconArt art, String title, List<Widget> body) => Padding(
       padding: const EdgeInsets.only(top: ZadSpacing.sm),

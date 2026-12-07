@@ -434,7 +434,7 @@
     }
   },
   "glanceExpired": "انتهت صلاحيته",
-  "glanceDaysLeft": "{days, plural, zero{متبقي {days} أيام} one{متبقي {days} أيام} two{متبقي {days} أيام} few{متبقي {days} أيام} other{متبقي {days} يوم}}",
+  "glanceDaysLeft": "{days, plural, =1{متبقي يوم} =2{متبقي يومين} few{متبقي {days} أيام} other{متبقي {days} يوم}}",
   "@glanceDaysLeft": {
     "placeholders": {
       "days": {
@@ -569,7 +569,7 @@
   "amazonShop": "تسوق من أمازون",
   "amazonApproxPrice": "سعر تقريبي",
   "amazonUpdatedToday": "اتحدث النهاردة",
-  "amazonPriceAge": "سعر منذ {days} يوم",
+  "amazonPriceAge": "{days, plural, =1{سعر منذ يوم} =2{سعر منذ يومين} few{سعر منذ {days} أيام} other{سعر منذ {days} يوم}}",
   "@amazonPriceAge": {
     "placeholders": {
       "days": {
@@ -630,7 +630,7 @@
   "homeAllTransactions": "السجل الكامل للمعاملات",
   "dayToday": "اليوم",
   "dayYesterday": "أمس",
-  "dayAgo": "قبل {days} أيام",
+  "dayAgo": "{days, plural, =1{قبل يوم} =2{قبل يومين} few{قبل {days} أيام} other{قبل {days} يوم}}",
   "@dayAgo": {
     "placeholders": {
       "days": {
@@ -820,7 +820,7 @@
   "chatThinking": "بفكر…",
   "chatChecking": "جاري التحقق…",
   "refillBack": "رصيدك رجع — ابعت رسالتك تاني",
-  "refillDays": "رصيدك بيتجدد بعد {days} أيام",
+  "refillDays": "{days, plural, =1{رصيدك بيتجدد بعد يوم} =2{رصيدك بيتجدد بعد يومين} few{رصيدك بيتجدد بعد {days} أيام} other{رصيدك بيتجدد بعد {days} يوم}}",
   "@refillDays": {
     "placeholders": {
       "days": {
@@ -1247,7 +1247,7 @@
       }
     }
   },
-  "subsWorldNext": "{amount} في الشهر · {title} بعد {days} يوم",
+  "subsWorldNext": "{days, plural, =1{{amount} في الشهر · {title} بعد يوم} =2{{amount} في الشهر · {title} بعد يومين} few{{amount} في الشهر · {title} بعد {days} أيام} other{{amount} في الشهر · {title} بعد {days} يوم}}",
   "@subsWorldNext": {
     "placeholders": {
       "amount": {
@@ -1271,7 +1271,7 @@
     }
   },
   "subsRenewsToday": "يُجدد اليوم",
-  "subsExpiredAgo": "منتهي منذ {days} يوم",
+  "subsExpiredAgo": "{days, plural, =1{منتهي منذ يوم} =2{منتهي منذ يومين} few{منتهي منذ {days} أيام} other{منتهي منذ {days} يوم}}",
   "@subsExpiredAgo": {
     "placeholders": {
       "days": {
@@ -1279,7 +1279,7 @@
       }
     }
   },
-  "subsRenewsIn": "يُجدد بعد {days} يوم",
+  "subsRenewsIn": "{days, plural, =1{يُجدد بعد يوم} =2{يُجدد بعد يومين} few{يُجدد بعد {days} أيام} other{يُجدد بعد {days} يوم}}",
   "@subsRenewsIn": {
     "placeholders": {
       "days": {
@@ -1344,7 +1344,7 @@
   "oblStatusPaid": "مدفوع",
   "oblStatusPending": "مستحق",
   "oblStatusScheduled": "مجدول",
-  "oblInDays": "بعد {days} يوم",
+  "oblInDays": "{days, plural, =1{بعد يوم} =2{بعد يومين} few{بعد {days} أيام} other{بعد {days} يوم}}",
   "@oblInDays": {
     "placeholders": {
       "days": {
@@ -2971,7 +2971,7 @@
       }
     }
   },
-  "shopRunsOutIn": "ينفد بعد {days} أيام",
+  "shopRunsOutIn": "{days, plural, =1{ينفد بعد يوم} =2{ينفد بعد يومين} few{ينفد بعد {days} أيام} other{ينفد بعد {days} يوم}}",
   "@shopRunsOutIn": {
     "description": "Shopping line: predicted days left.",
     "placeholders": {
@@ -3112,12 +3112,12 @@
   "@pantryExpired": {
     "description": "Pantry: item past its date."
   },
-  "pantryDaysLeft": "باقي {days} يوم",
+  "pantryDaysLeft": "{days, plural, =1{باقي يوم} =2{باقي يومين} few{باقي {days} أيام} other{باقي {days} يوم}}",
   "@pantryDaysLeft": {
     "description": "Pantry: days until expiry.",
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -3129,7 +3129,7 @@
   "@pantryExpiredShort": {
     "description": "Pantry: short expired tag."
   },
-  "pantryDays": "{days} يوم",
+  "pantryDays": "{days, plural, =1{يوم} =2{يومين} few{{days} أيام} other{{days} يوم}}",
   "@pantryDays": {
     "description": "Pantry: days tag.",
     "placeholders": {
@@ -3806,7 +3806,7 @@
   "profileExportSubject": "بياناتي من زاد",
   "homeCareRenewsToday": "بيتجدد النهارده",
   "homeCareRenewsTomorrow": "بيتجدد بكرة",
-  "homeCareRenewsInDays": "بيتجدد بعد {days} يوم",
+  "homeCareRenewsInDays": "{days, plural, =1{بيتجدد بعد يوم} =2{بيتجدد بعد يومين} few{بيتجدد بعد {days} أيام} other{بيتجدد بعد {days} يوم}}",
   "homeCareDoseAt": "الجرعة {time}",
   "homeCareDoseNow": "جرعتها دلوقتي",
   "introSayPantry": "التلاجة دي بتاعتي!",
@@ -7085,7 +7085,7 @@
   "@pantryWhoseMe": {
     "description": "Pantry add dialog: the account owner's own entry."
   },
-  "pantryRateEstimate": "تقديرنا إنه يكفي حوالي {days} يوم",
+  "pantryRateEstimate": "{days, plural, =1{تقديرنا إنه يكفي حوالي يوم} =2{تقديرنا إنه يكفي حوالي يومين} few{تقديرنا إنه يكفي حوالي {days} أيام} other{تقديرنا إنه يكفي حوالي {days} يوم}}",
   "pantryRateFaster": "بيخلص أسرع",
   "pantryRateSlower": "بيخلص أبطأ",
   "pantryRateSaved": "سجّلنا تصحيحك",
@@ -7093,7 +7093,7 @@
     "description": "Pantry edit dialog: the estimate in days.",
     "placeholders": {
       "days": {
-        "type": "String"
+        "type": "int"
       }
     }
   },
@@ -8535,7 +8535,7 @@
   "@remoteStockLine": {"description": "Remote member card: stock numbers.", "placeholders": {"items": {"type": "int"}, "low": {"type": "int"}}},
   "medTaskForPerson": "لـ{person}",
   "@medTaskForPerson": {"placeholders": {"person": {"type": "String"}}},
-  "medTaskDaysLeft": "الباقي يكفي {count} يوم",
+  "medTaskDaysLeft": "{count, plural, =1{الباقي يكفي يوم} =2{الباقي يكفي يومين} few{الباقي يكفي {count} أيام} other{الباقي يكفي {count} يوم}}",
   "@medTaskDaysLeft": {"placeholders": {"count": {"type": "int"}}},
   "medTaskNotEnoughToday": "الباقي مايكفيش جرعات النهارده",
   "medTaskPharmacyStep": "الخطوة اللي بعدها: الصيدلية",
@@ -10465,5 +10465,140 @@
   "placesAllowNotifications": "فعّل الإشعارات",
   "@placesAllowNotifications": {"description": "Button: ask for the notification permission"},
   "pantryUnitShown": "{stored}",
-  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
+  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}},
+  "@homeCareRenewsInDays": {"description": "Home today card: renews in N days.", "placeholders": {"days": {"type": "int"}}},
+  "moneyOfLimit": "{spent} من {limit}",
+  "@moneyOfLimit": {"description": "Spent (or saved) out of a limit. Arabic says «من»: a slash between two numbers reads backwards right-to-left.", "placeholders": {"spent": {"type": "String"}, "limit": {"type": "String"}}},
+  "pantryWorldFinished": "{count, plural, =1{حاجة واحدة خلصت ونزلت لقايمة المشتريات} =2{حاجتين خلصوا ونزلوا لقايمة المشتريات} few{{count} حاجات خلصت ونزلت لقايمة المشتريات} other{{count} حاجة خلصت ونزلت لقايمة المشتريات}}",
+  "@pantryWorldFinished": {"description": "Pantry state line: nothing is running low but something is already finished.", "placeholders": {"count": {"type": "int"}}},
+  "apptOccurrenceDone": "سجلت المرة دي، والميعاد لسه متكرر.",
+  "@apptOccurrenceDone": {"description": "Appointments / places: Done on a recurring appointment"},
+  "apptForPerson": "لـ{name}",
+  "@apptForPerson": {"description": "Appointments / places: Who the appointment is for", "placeholders": {"name": {"type": "String"}}},
+  "apptDelete": "حذف",
+  "@apptDelete": {"description": "Appointments / places: Delete the appointment"},
+  "apptCancelIt": "إلغاء الميعاد",
+  "@apptCancelIt": {"description": "Appointments / places: Cancel the appointment"},
+  "apptNew": "ميعاد جديد",
+  "@apptNew": {"description": "Appointments / places: Add button and dialog title"},
+  "apptLoadFailed": "مقدرناش نجيب مواعيدك دلوقتي",
+  "@apptLoadFailed": {"description": "Appointments / places: Load failure title"},
+  "apptCheckNet": "اتأكد من النت وجرّب تاني.",
+  "@apptCheckNet": {"description": "Appointments / places: Load failure body"},
+  "apptRetry": "جرّب تاني",
+  "@apptRetry": {"description": "Appointments / places: Retry button"},
+  "apptNoneUpcoming": "مفيش مواعيد جاية",
+  "@apptNoneUpcoming": {"description": "Appointments / places: Empty title"},
+  "apptNoneUpcomingBody": "سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي هتفكّرك قبلها.",
+  "@apptNoneUpcomingBody": {"description": "Appointments / places: Empty body"},
+  "apptAgentReminders": "تذكيرات زاد",
+  "@apptAgentReminders": {"description": "Appointments / places: Section header"},
+  "apptVoiceTitle": "قولها لزاد وهي تسجّل وتفكّرك",
+  "@apptVoiceTitle": {"description": "Appointments / places: Voice hint card title"},
+  "apptVoiceBody": "«فكّريني بكرة الساعة 5 أروح البنك» — وهتفكّرك بصوتها قبلها",
+  "@apptVoiceBody": {"description": "Appointments / places: Voice hint card example"},
+  "apptPlacesLink": "أماكني: تذكيرات لما توصل مكان، وخروجاتك",
+  "@apptPlacesLink": {"description": "Appointments / places: Link to My places"},
+  "apptObligationsLink": "التزاماتك المالية (إيجار، أقساط، فواتير)",
+  "@apptObligationsLink": {"description": "Appointments / places: Link to obligations"},
+  "apptDone": "خلص",
+  "@apptDone": {"description": "Appointments / places: Mark done"},
+  "apptPast": "اللي فات ({count})",
+  "@apptPast": {"description": "Appointments / places: Past appointments header", "placeholders": {"count": {"type": "int"}}},
+  "apptFieldTitle": "الميعاد",
+  "@apptFieldTitle": {"description": "Appointments / places: Title field"},
+  "apptFieldPlace": "المكان (اختياري)",
+  "@apptFieldPlace": {"description": "Appointments / places: Place field"},
+  "apptFieldWho": "لمين؟ (سيبها فاضية لو ليك)",
+  "@apptFieldWho": {"description": "Appointments / places: Who field"},
+  "apptFieldWhoHint": "ماما، بابا، يوسف…",
+  "@apptFieldWhoHint": {"description": "Appointments / places: Who field hint"},
+  "apptRemindBefore": "فكّرني قبلها بـ",
+  "@apptRemindBefore": {"description": "Appointments / places: Reminder lead label"},
+  "apptRemindOnTime": "في وقته",
+  "@apptRemindOnTime": {"description": "Appointments / places: No lead"},
+  "apptRemindMinutes": "{count} دقيقة",
+  "@apptRemindMinutes": {"description": "Appointments / places: Lead in minutes", "placeholders": {"count": {"type": "int"}}},
+  "apptInPast": "الوقت ده فات — اختار وقت جاي",
+  "@apptInPast": {"description": "Appointments / places: Past time error"},
+  "apptDialogCancel": "إلغاء",
+  "@apptDialogCancel": {"description": "Appointments / places: Dialog cancel"},
+  "apptDialogSave": "حفظ",
+  "@apptDialogSave": {"description": "Appointments / places: Dialog save"},
+  "apptSaveInvalid": "فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.",
+  "@apptSaveInvalid": {"description": "Appointments / places: Save refused: check constraint"},
+  "apptSaveSession": "الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.",
+  "@apptSaveSession": {"description": "Appointments / places: Save refused: session"},
+  "apptSaveFailed": "ماتسجلش الميعاد، جرّب تاني.",
+  "@apptSaveFailed": {"description": "Appointments / places: Save failed"},
+  "apptSaveOffline": "مفيش نت دلوقتي — الميعاد ماتسجلش. اتأكد من النت وجرّب تاني.",
+  "@apptSaveOffline": {"description": "Appointments / places: Save failed offline"},
+  "placesSaveSession": "الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل التذكير.",
+  "@placesSaveSession": {"description": "Appointments / places: Place reminder refused: session"},
+  "placesSaveOffline": "مفيش نت دلوقتي — التذكير ماتسجلش. اتأكد من النت وجرّب تاني.",
+  "@placesSaveOffline": {"description": "Appointments / places: Place reminder failed offline"},
+  "placesSaveFailed": "ماتسجلش التذكير، جرّب تاني.",
+  "@placesSaveFailed": {"description": "Appointments / places: Place reminder failed"},
+  "placesStillLearning": "لسه بتعلّم — بعد كام خروجة هعرف المحلات اللي بتروحها على طول وأفكّرك بالناقص قبلها.",
+  "@placesStillLearning": {"description": "Appointments / places: No habits yet"},
+  "placesReminderTooltip": "تذكير بمكان",
+  "@placesReminderTooltip": {"description": "Appointments / places: Add button and dialog title"},
+  "placesLearnedTitle": "اتعلّمت من خروجاتك",
+  "@placesLearnedTitle": {"description": "Appointments / places: Habits section"},
+  "placesLoadingOutings": "بنشوف خروجاتك…",
+  "@placesLoadingOutings": {"description": "Appointments / places: Loading habits"},
+  "placesOutingsTitle": "خروجاتك",
+  "@placesOutingsTitle": {"description": "Appointments / places: Outings section"},
+  "placesDurationHours": "{hours} س {minutes} د",
+  "@placesDurationHours": {"description": "Appointments / places: Outing length", "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "placesDurationMinutes": "{minutes} د",
+  "@placesDurationMinutes": {"description": "Appointments / places: Outing length, short", "placeholders": {"minutes": {"type": "int"}}},
+  "placesAway": "برّه {duration}",
+  "@placesAway": {"description": "Appointments / places: How long the outing was", "placeholders": {"duration": {"type": "String"}}},
+  "placesNoSpend": "من غير صرف",
+  "@placesNoSpend": {"description": "Appointments / places: Outing with no spend"},
+  "placesNoOutings": "مفيش خروجات متسجّلة",
+  "@placesNoOutings": {"description": "Appointments / places: Empty outings"},
+  "placesDeleteOuting": "امسح الخروجة دي",
+  "@placesDeleteOuting": {"description": "Appointments / places: Delete outing"},
+  "placesOnArrival": "لما توصل مكان",
+  "@placesOnArrival": {"description": "Appointments / places: Reminders section"},
+  "placesReminderExample": "قول لزاد «فكّريني لما أروح الصيدلية أجيب بنادول» — هتقولهالك بصوتها أول ما توصل.",
+  "@placesReminderExample": {"description": "Appointments / places: Empty reminders hint"},
+  "placesCancelReminder": "إلغاء التذكير",
+  "@placesCancelReminder": {"description": "Appointments / places: Cancel a reminder"},
+  "placesNoteLabel": "أفكّرك بإيه؟",
+  "@placesNoteLabel": {"description": "Appointments / places: Reminder note field"},
+  "apptGroupToday": "النهارده",
+  "apptGroupTomorrow": "بكرة",
+  "apptGroupWeek": "الأسبوع ده",
+  "apptGroupLater": "بعد كده",
+  "apptGroupPast": "اللي فات",
+  "apptKindWork": "شغل",
+  "apptKindErrand": "مشوار",
+  "apptKindMedical": "دكتور وصحة",
+  "apptKindFamily": "عيلة",
+  "apptKindPersonal": "شخصي",
+  "apptKindOther": "تاني",
+  "apptRepeatHourly": "كل ساعة",
+  "apptRepeatDaily": "كل يوم",
+  "apptRepeatWeekly": "كل أسبوع",
+  "apptRepeatMonthly": "كل شهر",
+  "apptRepeatOnce": "مرة واحدة",
+  "apptClashJoin": " و",
+  "apptClashWarning": "في نفس الوقت تقريباً عندك {names} — تقدر تحفظ عادي أو تغيّر الوقت.",
+  "@apptClashWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "keepAliveTitle": "عشان زاد يفضل صاحي في الخلفية",
+  "keepAliveOkTitle": "البطارية مش هتقفل زاد",
+  "keepAliveBody": "موبايلات كتير بتقفل التطبيقات لتوفير البطارية، فتنبيهات الشارع والتذكيرات وقراءة البنك تقف. خطوة واحدة من الإعدادات بتحل ده.",
+  "keepAliveOkBody": "لو موبايلك شاومي أو أوبو أو ريلمي أو فيفو، اتأكد كمان إن «التشغيل التلقائي» شغّال.",
+  "keepAliveShowSteps": "الخطوات لموبايلي",
+  "keepAliveHideSteps": "اخفي الخطوات",
+  "keepAliveOpenSettings": "افتح إعدادات زاد"
 }

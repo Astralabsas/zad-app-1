@@ -22,6 +22,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/data/shein_app.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -318,7 +319,7 @@ class _PickCard extends StatelessWidget {
       'trending' => context.l10n.sheinBarTrending,
       _ => '',
     };
-    final price = '${pick.price} ${pick.currency}'.trim();
+    final price = '${pick.price} ${context.currencyText(pick.currency)}'.trim();
     // No photo (or none that loads): the art-kit drawing on its own ground.
     final fallback = ColoredBox(
       key: const ValueKey<String>('shein-pick-art'),

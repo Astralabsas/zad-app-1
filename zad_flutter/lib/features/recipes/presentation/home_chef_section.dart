@@ -27,7 +27,7 @@ import 'package:zad/features/recipes/presentation/recipe_detail_screen.dart';
 import 'package:zad/features/recipes/presentation/recipes_view.dart'
     show dishArt;
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/navigation/destinations.dart';
@@ -203,9 +203,7 @@ class _ChefRecipeCard extends ConsumerWidget {
     final liked = ref.watch(
       recipesControllerProvider.select((v) => v.ratings[recipe.name]),
     );
-    final currency = ref.watch(
-      budgetControllerProvider.select((v) => v.snapshot?.currency ?? ''),
-    );
+    final currency = ref.watch(displayCurrencyProvider);
     final controller = ref.read(recipesControllerProvider.notifier);
     final complete = recipe.missing.isEmpty;
     final badgeColor = complete ? scheme.primary : ext.secondaryDark;

@@ -27,6 +27,7 @@ import 'package:zad/features/offers/domain/offers.dart';
 import 'package:zad/features/offers/presentation/offers_scene.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
@@ -222,14 +223,14 @@ class _OfferRow extends StatelessWidget {
   final DateTime now;
   final void Function(String url) onOpenLink;
 
-  String _title(ZadL10n l) {
+  String _title(ZadL10n l, String Function(String?) currencyText) {
     if (offer.title.isNotEmpty) return offer.title;
     final fmt = NumberFormat('#,##0.##');
     if (offer.percent case final p? when p > 0) {
       return l.offersPercentOff(fmt.format(p));
     }
     if (offer.amount case final a? when a > 0) {
-      return l.offersAmountOff(fmt.format(a), offer.currency ?? '');
+      return l.offersAmountOff(fmt.format(a), currencyText(offer.currency));
     }
     return l.offersFallbackTitle;
   }
@@ -251,7 +252,9 @@ class _OfferRow extends StatelessWidget {
         child: ZadArt.icon(ZadIconArt.store, size: 30),
       ),
       title: offer.store,
-      subtitle: expiry == null ? _title(l) : '${_title(l)} — $expiry',
+      subtitle: expiry == null
+          ? _title(l, context.currencyText)
+          : '${_title(l, context.currencyText)} — $expiry',
       stateColor: days != null && days <= 1
           ? ZadColors.terracottaRust
           : ZadColors.inkMuted,

@@ -187,7 +187,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
       await repository.confirmOccurrence(a.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('سجلت المرة دي، والميعاد لسه متكرر.')),
+          SnackBar(content: Text(context.l10n.apptOccurrenceDone)),
         );
       }
     } else {
@@ -210,10 +210,10 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
     final member = _roster?.byId(a.familyMemberId ?? '')?.name ?? '';
     final who = member.isNotEmpty ? member : (a.forPerson ?? '').trim();
     final parts = <String>[
-      if (who.isNotEmpty) 'لـ$who',
+      if (who.isNotEmpty) context.l10n.apptForPerson(who),
       '$date · $time',
       if ((a.placeLabel ?? '').trim().isNotEmpty) a.placeLabel!.trim(),
-      if (a.recurrence != 'once') recurrenceLabel(a.recurrence),
+      if (a.recurrence != 'once') recurrenceLabel(context.l10n, a.recurrence),
     ];
     return parts.join(' · ');
   }
@@ -236,7 +236,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
               Navigator.of(dialogContext).pop();
               unawaited(_delete(a));
             },
-            child: const Text('حذف'),
+            child: Text(context.l10n.apptDelete),
           ),
           if (a.status == 'upcoming')
             TextButton(
@@ -245,7 +245,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                 unawaited(_setStatus(a, 'cancelled'));
               },
               child: Text(
-                'إلغاء الميعاد',
+                context.l10n.apptCancelIt,
                 style: TextStyle(color: ZadColors.terracottaRust),
               ),
             ),
@@ -324,7 +324,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
           ),
           onRefresh: _load,
           headerAction: ZadHeaderAction(
-            tooltip: 'ميعاد جديد',
+            tooltip: l.apptNew,
             onPressed: () => unawaited(_add()),
           ),
           slivers: <Widget>[
@@ -345,20 +345,18 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                   else if (_failed && items == null)
                     ZadEmptyState(
                       icon: ZadIcons.pending,
-                      title: 'مقدرناش نجيب مواعيدك دلوقتي',
-                      message: 'اتأكد من النت وجرّب تاني.',
+                      title: l.apptLoadFailed,
+                      message: l.apptCheckNet,
                       action: OutlinedButton(
                         onPressed: () => unawaited(_load()),
-                        child: const Text('جرّب تاني'),
+                        child: Text(l.apptRetry),
                       ),
                     )
                   else if (!hasUpcoming)
-                    const ZadEmptyState(
+                    ZadEmptyState(
                       icon: ZadIcons.paid,
-                      title: 'مفيش مواعيد جاية',
-                      message:
-                          'سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي '
-                          'هتفكّرك قبلها.',
+                      title: l.apptNoneUpcoming,
+                      message: l.apptNoneUpcomingBody,
                     ),
                   if (next != null && nextAt != null) ...<Widget>[
                     _NextCard(
@@ -409,7 +407,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
                           child: Text(
-                            group.label,
+                            groupLabel(context.l10n, group),
                             style: ZadType.labelMedium.copyWith(
                               color: ZadWorld.appt.color,
                               fontWeight: FontWeight.w800,
@@ -445,7 +443,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: ZadSpacing.sm),
                       child: Text(
-                        'تذكيرات زاد',
+                        l.apptAgentReminders,
                         style: ZadType.labelMedium.copyWith(
                           color: ZadWorld.appt.color,
                           fontWeight: FontWeight.w800,
@@ -484,10 +482,8 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         color: ZadWorld.appt.color,
                         child: ZadArt.icon(ZadIconArt.mic, size: 28),
                       ),
-                      title: 'قولها لزاد وهي تسجّل وتفكّرك',
-                      subtitle:
-                          '«فكّريني بكرة الساعة ٥ أروح البنك» — وهتفكّرك '
-                          'بصوتها قبلها',
+                      title: l.apptVoiceTitle,
+                      subtitle: l.apptVoiceBody,
                     ),
                   ),
                   const SizedBox(height: ZadSpacing.md),
@@ -500,7 +496,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         color: ZadWorld.places.color,
                         child: ZadArt.icon(ZadIconArt.pin, size: 28),
                       ),
-                      title: 'أماكني: تذكيرات لما توصل مكان، وخروجاتك',
+                      title: l.apptPlacesLink,
                       trailing: Icon(ZadIcons.back, color: ZadColors.inkMuted),
                     ),
                   ),
@@ -514,7 +510,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                         color: ZadWorld.budget.color,
                         child: ZadArt.icon(ZadIconArt.coin, size: 28),
                       ),
-                      title: 'التزاماتك المالية (إيجار، أقساط، فواتير)',
+                      title: l.apptObligationsLink,
                       trailing: Icon(ZadIcons.back, color: ZadColors.inkMuted),
                     ),
                   ),
@@ -613,7 +609,7 @@ class _NextCard extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'خلص',
+            tooltip: context.l10n.apptDone,
             onPressed: onDone,
             icon: const Icon(Icons.check_circle, color: ZadColors.green700),
           ),
@@ -644,7 +640,7 @@ class _PastHeader extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Text(
-              'اللي فات ($count)',
+              context.l10n.apptPast(count),
               style: ZadType.labelMedium.copyWith(
                 fontWeight: FontWeight.w800,
                 color: ZadColors.inkMuted,
@@ -714,7 +710,7 @@ class _Row extends StatelessWidget {
       subtitle: when,
       trailing: onDone != null
           ? IconButton(
-              tooltip: 'خلص',
+              tooltip: context.l10n.apptDone,
               onPressed: onDone,
               icon: const Icon(Icons.check_circle, color: ZadColors.green700),
             )
@@ -882,7 +878,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = appointmentSaveError(e);
+          _error = appointmentSaveError(e, context.l10n);
         });
       }
     }
@@ -916,7 +912,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
         : const <RosterMember>[];
     return AlertDialog(
       title: Text(
-        'ميعاد جديد',
+        context.l10n.apptNew,
         style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
       ),
       content: SingleChildScrollView(
@@ -928,9 +924,9 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
               controller: _title,
               maxLength: 160,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                labelText: 'الميعاد',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.apptFieldTitle,
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
             ),
@@ -944,7 +940,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
                     selected: _kind == k,
                     onSelected: (_) => setState(() => _kind = k),
                     avatar: Icon(_kindIcon(k), size: 16),
-                    label: Text(kindLabel(k)),
+                    label: Text(kindLabel(context.l10n, k)),
                   ),
               ],
             ),
@@ -995,9 +991,9 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
             TextField(
               controller: _place,
               maxLength: 120,
-              decoration: const InputDecoration(
-                labelText: 'المكان (اختياري)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.apptFieldPlace,
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
             ),
@@ -1006,10 +1002,10 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
               controller: _forPerson,
               maxLength: 40,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                labelText: 'لمين؟ (سيبها فاضية لو ليك)',
-                hintText: 'ماما، بابا، يوسف…',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.apptFieldWho,
+                hintText: context.l10n.apptFieldWhoHint,
+                border: const OutlineInputBorder(),
                 counterText: '',
               ),
             ),
@@ -1036,7 +1032,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
             ],
             const SizedBox(height: ZadSpacing.md),
             Text(
-              'فكّرني قبلها بـ',
+              context.l10n.apptRemindBefore,
               style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.xs),
@@ -1048,7 +1044,11 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
                   FilterChip(
                     selected: _remind == m,
                     onSelected: (_) => setState(() => _remind = m),
-                    label: Text(m == 0 ? 'في وقته' : '$m دقيقة'),
+                    label: Text(
+                      m == 0
+                          ? context.l10n.apptRemindOnTime
+                          : context.l10n.apptRemindMinutes(m),
+                    ),
                   ),
               ],
             ),
@@ -1061,7 +1061,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
                   FilterChip(
                     selected: _recurrence == r,
                     onSelected: (_) => setState(() => _recurrence = r),
-                    label: Text(recurrenceLabel(r)),
+                    label: Text(recurrenceLabel(context.l10n, r)),
                   ),
               ],
             ),
@@ -1069,6 +1069,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
               const SizedBox(height: ZadSpacing.sm),
               Text(
                 clashWarning(
+                  context.l10n,
                   clashes,
                   (utc) => tz.TZDateTime.from(utc.toUtc(), widget.zone),
                 ),
@@ -1104,7 +1105,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
             if (_error != null || blocked) ...<Widget>[
               const SizedBox(height: ZadSpacing.sm),
               Text(
-                _error ?? 'الوقت ده فات — اختار وقت جاي',
+                _error ?? context.l10n.apptInPast,
                 style: ZadType.bodySmall.copyWith(
                   color: ZadColors.terracottaRust,
                 ),
@@ -1116,13 +1117,17 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.apptDialogCancel),
         ),
         FilledButton(
           onPressed: _title.text.trim().length >= 2 && !_saving && !blocked
               ? () => unawaited(_save())
               : null,
-          child: Text(guarded ? context.l10n.appointmentGuardKeep : 'حفظ'),
+          child: Text(
+            guarded
+                ? context.l10n.appointmentGuardKeep
+                : context.l10n.apptDialogSave,
+          ),
         ),
       ],
     );
@@ -1139,20 +1144,20 @@ PostgrestException appointmentRefusal(String? lastError) => PostgrestException(
 /// Why an appointment was not saved, in words the customer can act on.
 /// Every failure used to read «ماتسجلش الميعاد، جرّب تاني», which says
 /// nothing about whether trying again will help.
-String appointmentSaveError(Object error) {
+String appointmentSaveError(Object error, [ZadL10n? l10n]) {
+  final l = l10n ?? zadL10nArabic;
   if (error is PostgrestException) {
     return switch (error.code) {
       // check_violation: a value the table refuses.
-      '23514' =>
-        'فيه قيمة مش مقبولة (العنوان من ٢ لـ١٦٠ حرف). راجعها وجرّب تاني.',
+      '23514' => l.apptSaveInvalid,
       // insufficient_privilege / RLS: the session is gone.
-      '42501' => 'الجلسة انتهت — اخرج وادخل تاني وبعدين سجّل الميعاد.',
+      '42501' => l.apptSaveSession,
       // Never the code or the server's message: the caller logs them.
-      _ => 'ماتسجلش الميعاد، جرّب تاني.',
+      _ => l.apptSaveFailed,
     };
   }
   if (error is SocketException || error is TimeoutException) {
-    return 'مفيش نت دلوقتي — الميعاد ماتسجلش. اتأكد من النت وجرّب تاني.';
+    return l.apptSaveOffline;
   }
-  return 'ماتسجلش الميعاد، جرّب تاني.';
+  return l.apptSaveFailed;
 }

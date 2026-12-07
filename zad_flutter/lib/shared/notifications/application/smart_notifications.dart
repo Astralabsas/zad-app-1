@@ -19,7 +19,7 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
-import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/data/pantry_learning.dart';
 import 'package:zad/shared/inventory/data/restock_cycles.dart';
@@ -87,7 +87,7 @@ Future<int> generateSmartNotifications(
   final unread = existing.where((n) => !n.isRead).toList();
   bool unreadWith(bool Function(String title) test) =>
       unread.any((n) => test(n.title));
-  final currency = ref.read(budgetControllerProvider).snapshot?.currency ?? '';
+  final currency = ref.read(displayCurrencyProvider);
   final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
   final local = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(local.year, local.month, local.day);

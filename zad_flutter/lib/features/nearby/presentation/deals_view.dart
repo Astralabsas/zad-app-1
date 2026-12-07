@@ -32,6 +32,7 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/budget/application/display_currency.dart';
 
 /// What the host draws.
 typedef DealsContent = ({
@@ -301,7 +302,10 @@ class _DealCard extends ConsumerWidget {
               children: <Widget>[
                 Text(deal.item, style: ZadType.titleSmall),
                 const SizedBox(height: ZadSpacing.xs),
-                Text(_priceLine(l, deal), style: ZadType.bodyMedium),
+                Text(
+                  _priceLine(l, deal, context.currencyText(deal.currency)),
+                  style: ZadType.bodyMedium,
+                ),
                 if (paid case final p?)
                   Text(
                     paidText(l, p),
@@ -353,7 +357,9 @@ class _CodeCard extends ConsumerWidget {
     final percent = code.percent;
     final off = percent != null && percent > 0
         ? l.dealsPercent(dealMoney(percent))
-        : '${dealMoney(code.amount ?? 0)} ${code.currency ?? ''}'.trim();
+        : '${dealMoney(code.amount ?? 0)} '
+                  '${context.currencyText(code.currency)}'
+              .trim();
     return ZadCard(
       onTap: () => openAmazonLink(code.url, ref: ref, sourceScreen: 'deals'),
       child: Row(
@@ -407,11 +413,11 @@ String _sourceLabel(ZadL10n l, String kind) => switch (dealSourceOf(kind)) {
   DealSource.other => l.dealsSourceOther,
 };
 
-String _priceLine(ZadL10n l, StoreDeal d) {
+String _priceLine(ZadL10n l, StoreDeal d, String currency) {
   final before = d.priceBefore;
   final saving = d.saving;
   return <String>[
-    l.dealsPrice(d.store, dealMoney(d.price), d.currency).trim(),
+    l.dealsPrice(d.store, dealMoney(d.price), currency).trim(),
     if (before != null) l.dealsWasPrice(dealMoney(before)),
     if (saving != null && saving > 0) '(−${l.dealsPercent('$saving')})',
   ].join(' ');

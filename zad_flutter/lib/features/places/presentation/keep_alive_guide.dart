@@ -125,8 +125,8 @@ class _KeepAliveGuideState extends State<KeepAliveGuide>
               Expanded(
                 child: Text(
                   ok
-                      ? 'البطارية مش هتقفل زاد'
-                      : 'عشان زاد يفضل صاحي في الخلفية',
+                      ? context.l10n.keepAliveOkTitle
+                      : context.l10n.keepAliveTitle,
                   style: ZadType.titleSmall.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -136,12 +136,7 @@ class _KeepAliveGuideState extends State<KeepAliveGuide>
           ),
           const SizedBox(height: ZadSpacing.xs),
           Text(
-            ok
-                ? 'لو موبايلك شاومي أو أوبو أو ريلمي أو فيفو، اتأكد كمان إن '
-                      '«التشغيل التلقائي» شغّال.'
-                : 'موبايلات كتير بتقفل التطبيقات لتوفير البطارية، فتنبيهات '
-                      'الشارع والتذكيرات وقراءة البنك تقف. خطوة واحدة من '
-                      'الإعدادات بتحل ده.',
+            ok ? context.l10n.keepAliveOkBody : context.l10n.keepAliveBody,
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
           if (_open) ...<Widget>[
@@ -175,14 +170,20 @@ class _KeepAliveGuideState extends State<KeepAliveGuide>
             children: <Widget>[
               TextButton(
                 onPressed: () => setState(() => _open = !_open),
-                child: Text(_open ? 'اخفي الخطوات' : 'الخطوات لموبايلي'),
+                child: Text(
+                  _open
+                      ? context.l10n.keepAliveHideSteps
+                      : context.l10n.keepAliveShowSteps,
+                ),
               ),
               FilledButton(
                 onPressed: () =>
                     unawaited(ok ? _openSettings() : _askExemption()),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                 child: Text(
-                  ok ? 'افتح إعدادات زاد' : context.l10n.keepAliveAllow,
+                  ok
+                      ? context.l10n.keepAliveOpenSettings
+                      : context.l10n.keepAliveAllow,
                 ),
               ),
             ],
