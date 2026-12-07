@@ -388,6 +388,7 @@ async function runPantry(h: Household, id: Ids, truth: Truth, medListAddedOn: Ma
       // رصيد الدوا زي ما التطبيق شايفه: اللي على الرف ناقص الجرعات اللي اتسجلت لحد النهارده (نفس شرط runMoments).
       zad_pharmacy_items: h.medicines.map((m) => ({
         user_id: id.u(m.owner), name: m.name, daily_dose_count: m.perDay, units_per_dose: 1,
+        is_private: false,
         remaining_quantity: Math.max(0, m.onHand - Array.from({ length: d + 1 }, (_, k) => k)
           .filter((k) => !m.missed.includes(k) && !m.takenNotLogged.includes(k) && pillsLeft(m, k - 1) > 0).length),
       })),
@@ -399,6 +400,7 @@ async function runPantry(h: Household, id: Ids, truth: Truth, medListAddedOn: Ma
       zad_memory: [{ user_id: me, note: h.allergyNote.note, valid_until: null, superseded_by: null }],
       zad_users: [{ id: me, country: h.country, travel_country: null, travel_since: null }],
       zad_deals: [],
+      zad_household_members: [],
       zad_purchases: [],
       zad_transactions: [],
       zad_family_shares: [],
