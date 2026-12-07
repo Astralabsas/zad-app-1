@@ -502,7 +502,7 @@ export async function findChatDeals(
       .then((r) => r, () => ({ data: null }))
     : { data: null };
   const shop = shopOptions(country, store, wanted, (catalog ?? []) as CatalogRow[], env);
-  const popular = !shop.length && !found.deals.length && !found.codes.length && (country === "EG" || country === "SA")
+  const popular = !shop.length && !found.deals.length && !found.codes.length && /^[A-Z]{2}$/.test(country)
     ? await loadPopular(sb, userId, country, needed, (shein ?? []) as SheinOfferRow[], env, approved)
     : undefined;
   const paid = found.deals.length ? await loadPaidRows(sb, userId, now) : [];

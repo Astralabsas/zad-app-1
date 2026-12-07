@@ -21746,6 +21746,24 @@ abstract class ZadL10n {
   /// **'{stored}'**
   String pantryUnitShown(String unit, String stored);
 
+  /// No description provided for @popularStoresHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاجر مشهورة في بلدك'**
+  String get popularStoresHeader;
+
+  /// No description provided for @popularStoresEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد متاجر مسجّلة لبلدك حتى الآن.'**
+  String get popularStoresEmpty;
+
+  /// No description provided for @popularStoresOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح {store}'**
+  String popularStoresOpen(String store);
+
   /// Confirmation after an expense is saved.
   ///
   /// In ar, this message translates to:

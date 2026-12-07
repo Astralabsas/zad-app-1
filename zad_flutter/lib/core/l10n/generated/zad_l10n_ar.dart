@@ -13045,6 +13045,17 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get popularStoresHeader => 'متاجر مشهورة في بلدك';
+
+  @override
+  String get popularStoresEmpty => 'لا توجد متاجر مسجّلة لبلدك حتى الآن.';
+
+  @override
+  String popularStoresOpen(String store) {
+    return 'افتح $store';
+  }
+
+  @override
   String get quickExpenseSavedToast => 'اتسجّل المصروف';
 
   @override
@@ -19599,6 +19610,17 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get placesAllowNotifications => 'فعّل الإشعارات';
+
+  @override
+  String get popularStoresHeader => 'متاجر مشهورة في بلدك';
+
+  @override
+  String get popularStoresEmpty => 'ما فيه متاجر مسجّلة لبلدك للحين.';
+
+  @override
+  String popularStoresOpen(String store) {
+    return 'افتح $store';
+  }
 
   @override
   String get quickExpenseSavedToast => 'تم تسجيل المصروف';

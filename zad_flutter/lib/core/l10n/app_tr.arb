@@ -3674,6 +3674,9 @@
   "placesNeedNotifications": "Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.",
   "placesAllowNotifications": "Bildirimleri aç",
   "pantryUnitShown": "{unit, select, piece{adet} kilo{kg} gram{g} litre{litre} box{kutu} bag{poşet} bottle{şişe} crate{kasa} other{{stored}}}",
+  "popularStoresHeader": "Ülkenizdeki popüler mağazalar",
+  "popularStoresEmpty": "Ülkeniz için henüz mağaza listelenmedi.",
+  "popularStoresOpen": "{store} mağazasını aç",
   "quickExpenseSavedToast": "Harcama kaydedildi",
   "quickExpenseUndo": "Geri al",
   "compEmptyMsg": "Henüz arkadaş verisi yok. Biraz sonra tekrar dene."

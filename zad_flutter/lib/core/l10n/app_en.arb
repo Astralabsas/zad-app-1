@@ -5133,6 +5133,9 @@
   "placesAllowNotifications": "Turn on notifications",
   "pantryUnitShown": "{unit, select, piece{pcs} kilo{kg} gram{g} litre{L} box{box} bag{bag} bottle{bottle} crate{crate} other{{stored}}}",
   "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}},
+  "popularStoresHeader": "Popular stores in your country",
+  "popularStoresEmpty": "No stores listed for your country yet.",
+  "popularStoresOpen": "Open {store}",
   "quickExpenseSavedToast": "Expense saved",
   "quickExpenseUndo": "Undo",
   "compEmptyMsg": "No companion data yet. Try again in a moment."

@@ -13205,6 +13205,17 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
+  String get popularStoresHeader => 'Ülkenizdeki popüler mağazalar';
+
+  @override
+  String get popularStoresEmpty => 'Ülkeniz için henüz mağaza listelenmedi.';
+
+  @override
+  String popularStoresOpen(String store) {
+    return '$store mağazasını aç';
+  }
+
+  @override
   String get quickExpenseSavedToast => 'Harcama kaydedildi';
 
   @override

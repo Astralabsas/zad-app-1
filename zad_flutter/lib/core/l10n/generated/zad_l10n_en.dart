@@ -13261,6 +13261,17 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get popularStoresHeader => 'Popular stores in your country';
+
+  @override
+  String get popularStoresEmpty => 'No stores listed for your country yet.';
+
+  @override
+  String popularStoresOpen(String store) {
+    return 'Open $store';
+  }
+
+  @override
   String get quickExpenseSavedToast => 'Expense saved';
 
   @override
