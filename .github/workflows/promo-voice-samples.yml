@@ -1,0 +1,27 @@
+name: Promo voice samples
+
+on:
+  push:
+    branches: [feat/promo-voice-samples]
+
+permissions:
+  contents: read
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Make samples
+        env:
+          GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 promo-shorts/scripts/zado_samples.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zado-voice-samples
+          path: promo-shorts/out/zado-samples/
+          if-no-files-found: error
