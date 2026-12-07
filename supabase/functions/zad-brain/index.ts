@@ -54,6 +54,7 @@
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
+import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
 import { qtyFromFraction } from "./readingFraction.ts";
 import { purchaseToolReply, toolPurchaseLines } from "./purchaseDoor.ts";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -4922,30 +4923,31 @@ async function handleRequest(req: Request): Promise<Response> {
             if (put.refusal) console.error(`[dream] low-stock line refused for ${u.id}:`, put.refusal);
           }
 
-          const { data: recentTxns } = await sbDream.from("zad_transactions").select("amount, category, created_at").eq("user_id", u.id).order("created_at", { ascending: false }).limit(20);
-          if (recentTxns && recentTxns.length >= 5) {
-            const totalSpent = recentTxns.reduce((sum: number, t: any) => sum + (Number(t.amount) || 0), 0);
-            const avgDaily = totalSpent / 14;
-            if (avgDaily > 0) {
-              const note = `معدل الصرف التقديري اليومي للأسرة حوالي ${Math.round(avgDaily)} ${u.currency ?? ""}`;
-              // استبدال، مش إضافة مشروطة.
-              //
-              // الحارس القديم كان `.eq("note", note)` — مطابقة على **نص الملاحظة
-              // كامل**، والنص جواه الرقم نفسه ("...حوالي 3389 ج.م"). كل دورة بتحسب
-              // متوسط جديد، فالنص بيتغيّر، فمفيش تطابق أبداً، فصف جديد كل مرة.
-              // الدليل الحي 2026-09-06: تلات صفوف spending_pattern بـ3389 و3335 و3175
-              // مكدّسين فوق بعض، والعميل شافهم في "زاد عارف عني إيه" كتلات حقائق
-              // متناقضة عن نفس الشيء.
-              //
-              // السكوب ده المفروض نسخة واحدة — نفس اللي التعليق عند financial_persona
-              // بيقوله. والاستبدال اليدوي هو النمط المعمول بيه هناك، لأن
-              // onConflict: "user_id,scope" بيرمي 42P10: مفيش unique(user_id,scope)
-              // على الجدول عن قصد (سكوبات تانية زي general بتحمل أكتر من ملاحظة).
-              const { error: patternErr } = await writeSingleCopyMemory(
-                sbDream, u.id, "spending_pattern", note, 0.85,
-              );
-              if (patternErr) console.error("spending_pattern memory write failed:", patternErr);
-            }
+          const since = new Date(Date.now() - SPEND_WINDOW_DAYS * 86_400_000).toISOString();
+          const { data: recentTxns, error: spendErr } = await sbDream.from("zad_transactions")
+            .select("amount, is_expense, txn_kind, created_at").eq("user_id", u.id)
+            .gte("created_at", since).order("created_at", { ascending: false }).limit(1000);
+          if (spendErr) console.error("spending_pattern read failed:", spendErr.message);
+          const avgDaily = averageDailySpend(recentTxns ?? [], new Date());
+          if (avgDaily !== null) {
+            const note = `معدل الصرف التقديري اليومي للأسرة حوالي ${Math.round(avgDaily)} ${u.currency ?? ""}`;
+            // استبدال، مش إضافة مشروطة.
+            //
+            // الحارس القديم كان `.eq("note", note)` — مطابقة على **نص الملاحظة
+            // كامل**، والنص جواه الرقم نفسه ("...حوالي 3389 ج.م"). كل دورة بتحسب
+            // متوسط جديد، فالنص بيتغيّر، فمفيش تطابق أبداً، فصف جديد كل مرة.
+            // الدليل الحي 2026-09-06: تلات صفوف spending_pattern بـ3389 و3335 و3175
+            // مكدّسين فوق بعض، والعميل شافهم في "زاد عارف عني إيه" كتلات حقائق
+            // متناقضة عن نفس الشيء.
+            //
+            // السكوب ده المفروض نسخة واحدة — نفس اللي التعليق عند financial_persona
+            // بيقوله. والاستبدال اليدوي هو النمط المعمول بيه هناك، لأن
+            // onConflict: "user_id,scope" بيرمي 42P10: مفيش unique(user_id,scope)
+            // على الجدول عن قصد (سكوبات تانية زي general بتحمل أكتر من ملاحظة).
+            const { error: patternErr } = await writeSingleCopyMemory(
+              sbDream, u.id, "spending_pattern", note, 0.85,
+            );
+            if (patternErr) console.error("spending_pattern memory write failed:", patternErr);
           }
 
           // بند 31.3 (تعزيز الروابط) — رابط بين ملاحظتين اتأكدت الاتنين لوحدهم بالاستخدام
