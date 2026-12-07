@@ -22,13 +22,13 @@ env = os.environ.get
 def post(url, body, headers, raw=False):
     req = urllib.request.Request(url, json.dumps(body).encode(),
                                  {"Content-Type": "application/json", "User-Agent": "voice-client/1.0", **headers})
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=120) as res:
                 return res.read() if raw else json.load(res)
         except urllib.error.HTTPError as e:
             reason = e.read().decode(errors="replace")[:600]
-            if e.code not in (429, 500, 503) or attempt == 2:
+            if e.code not in (429, 500, 503) or attempt == 3:
                 raise SystemExit(f"voice API {e.code}: {reason}")
             print(f"retry {attempt + 1}: HTTP {e.code}", flush=True)
             time.sleep(20 * (attempt + 1))
@@ -70,12 +70,16 @@ def edge(line, dialect):
 
 
 def providers(dialect):
-    """بالترتيب: مفتاح Gemini التاني، Groq (سعودي)، ElevenLabs، مفتاح Gemini القديم. وبعدهم edge-tts."""
+    """بالترتيب: Groq (سعودي)، مفتاح Gemini التاني، ElevenLabs، مفتاح Gemini القديم. وبعدهم edge-tts."""
     found = []
-    if env("GEMINI_API_KEY_2"):
-        found.append(("Gemini-2", lambda line: gemini(line, env("GEMINI_API_KEY_2"))))
+    # مفتاح Groq بيبدأ بـgsk_: لو اتحط في خانة Gemini التانية نستعمله في مكانه الصح
+    if (env("GEMINI_API_KEY_2") or "").startswith("gsk_"):
+        print("المفتاح التاني مفتاح Groq، هيتستعمل مع Groq")
+        os.environ["GROQ_API_KEY"] = os.environ.pop("GEMINI_API_KEY_2")
     if dialect == "sa" and env("GROQ_API_KEY"):
         found.append(("Groq", groq))
+    if env("GEMINI_API_KEY_2"):
+        found.append(("Gemini-2", lambda line: gemini(line, env("GEMINI_API_KEY_2"))))
     if env("ELEVENLABS_API_KEY") and all(env("ELEVEN_VOICE_" + who.upper()) for who in GEMINI_VOICES):
         found.append(("ElevenLabs", eleven))
     if env("GEMINI_API_KEY"):
