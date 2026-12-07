@@ -1,0 +1,46 @@
+name: Promo shorts render
+
+# رندر فيديوهات promo-shorts في السحابة. مابيلمسش التطبيق ولا الإنتاج.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/promo-shorts]
+    paths:
+      - 'promo-shorts/episode/**'
+      - 'promo-shorts/public/**'
+      - '.github/workflows/promo-render.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promo-render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        dialect: [eg, sa]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg, renderer and browser
+        working-directory: promo-shorts/episode
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          npm install --no-audit --no-fund
+          npx playwright-core install --with-deps chromium-headless-shell
+      - name: Render
+        working-directory: promo-shorts
+        run: python3 episode/build.py ${{ matrix.dialect }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zad-ep01-${{ matrix.dialect }}
+          path: promo-shorts/out/ep01-${{ matrix.dialect }}.mp4
+          if-no-files-found: error
