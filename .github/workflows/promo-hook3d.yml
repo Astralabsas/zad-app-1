@@ -42,11 +42,19 @@ jobs:
           npx remotion browser ensure
       - name: Typecheck
         run: npm run check
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Voice (ElevenLabs or Gemini TTS)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ZAD_PROMO_ELEVENLABS_KEY }}
+          ELEVEN_VOICE_DAD: ${{ vars.ZAD_PROMO_VOICE_DAD }}
+          ELEVEN_VOICE_ZADO: ${{ vars.ZAD_PROMO_VOICE_ZADO }}
+          GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+        run: python3 scripts/voices_hook.py ${{ matrix.dialect }}
       - name: Render video (1080x1920, 60fps)
         run: npx remotion render src/index.ts hook3d-${{ matrix.dialect }} out/hook3d-${{ matrix.dialect }}.mp4 --gl=swangle
       - name: Contact sheet
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           ffmpeg -v error -i out/hook3d-${{ matrix.dialect }}.mp4 -vf "fps=2,scale=270:-1,tile=5x2" -frames:v 1 out/hook3d-${{ matrix.dialect }}-sheet.jpg
           ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact out/hook3d-${{ matrix.dialect }}.mp4
       - uses: actions/upload-artifact@v4
@@ -55,4 +63,5 @@ jobs:
           path: |
             promo-shorts/out/hook3d-${{ matrix.dialect }}.mp4
             promo-shorts/out/hook3d-${{ matrix.dialect }}-sheet.jpg
+            promo-shorts/public/voice/${{ matrix.dialect }}/hook3d/
           if-no-files-found: error

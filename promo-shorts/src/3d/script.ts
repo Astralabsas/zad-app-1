@@ -1,23 +1,15 @@
 // كلام الهوك وتوقيت كل كلمة (ثواني). نفس الحركة للنسختين، الكلام بس بيتغيّر.
+import raw from './hook.lines.json';
+import voiceData from './voice.json';
+
 export type Dialect = 'eg' | 'sa';
-export type Line = {who: 'dad' | 'zado'; start: number; end: number; words: string[]; hot: number};
+export type Line = {id: string; who: 'dad' | 'zado'; start: number; end: number; words: string[]; hot: number};
+/** بيتملي من scripts/voices_hook.py: فتحة البُق لكل فريم من الصوت الحقيقي */
+export const VOICE = voiceData as Partial<Record<Dialect, Record<string, number[]>>>;
 
-const line = (who: Line['who'], start: number, end: number, text: string, hot: number): Line => ({who, start, end, words: text.split(' '), hot});
+const toLines = (rows: typeof raw.eg): Line[] => rows.map((r) => ({id: r.id, who: r.who as Line['who'], start: r.start, end: r.end, words: r.text.split(' '), hot: r.hot}));
 
-export const LINES: Record<Dialect, Line[]> = {
-  eg: [
-    line('dad', 0.1, 1.25, 'الفلوس راحت فين؟!', 0),
-    line('dad', 1.35, 2.45, 'والتلاجة فاضية!', 1),
-    line('zado', 3.05, 3.75, 'فاضية إيه؟!', 0),
-    line('zado', 3.8, 4.95, 'عندك بيض وطماطم!', 3),
-  ],
-  sa: [
-    line('dad', 0.1, 1.25, 'الفلوس فين راحت؟!', 0),
-    line('dad', 1.35, 2.45, 'والتلاجة فاضية!', 1),
-    line('zado', 3.05, 3.75, 'إيش فاضية؟!', 1),
-    line('zado', 3.8, 4.95, 'عندك بيض وطماطم!', 3),
-  ],
-};
+export const LINES: Record<Dialect, Line[]> = {eg: toLines(raw.eg), sa: toLines(raw.sa)};
 
 export const CARD = {
   eg: {title: 'من اللي في مخزنك', body: 'بيض + طماطم = شكشوكة'},
@@ -27,6 +19,17 @@ export const CARD = {
 export const HOOK_FPS = 60;
 export const HOOK_FRAMES = 5 * HOOK_FPS;
 
-/** فتحة البُق: بتتحرك طول ما المتكلم بيقول */
-export const talk = (dialect: Dialect, who: Line['who'], t: number) =>
-  LINES[dialect].some((l) => l.who === who && t >= l.start && t < l.end - 0.12) ? 0.15 + Math.abs(Math.sin(t * 19)) * 0.75 : 0;
+/** فتحة البُق: من الصوت لو موجود، وإلا بتوقيت تقريبي */
+export const talk = (dialect: Dialect, who: Line['who'], t: number) => {
+  for (const l of LINES[dialect]) {
+    if (l.who !== who || t < l.start) continue;
+    const envelope = VOICE[dialect]?.[l.id];
+    if (envelope) {
+      const i = Math.floor((t - l.start) * HOOK_FPS);
+      if (i < envelope.length) return envelope[i];
+    } else if (t < l.end - 0.12) {
+      return 0.15 + Math.abs(Math.sin(t * 19)) * 0.75;
+    }
+  }
+  return 0;
+};

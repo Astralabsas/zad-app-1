@@ -10,7 +10,7 @@ import {Kitchen, Table} from './Kitchen';
 import {MoneyBurst, Mark, Sparks} from './effects';
 import {ease, pop} from './math';
 import {dadPose, zadoState, LAND, SHOCK} from './poses';
-import {CARD, type Dialect} from './script';
+import {CARD, LINES, VOICE, type Dialect} from './script';
 import {Zado} from './Zado';
 
 const SFX: [string, number][] = [['thud', SHOCK], ['whoosh', LAND - 0.5], ['pop', LAND], ['ding', 3.8]];
@@ -67,9 +67,14 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
         {fontReady && <Card {...CARD[dialect]} position={[0.05, 1.08, 1.4]} scale={pop(t, 3.85) * 0.78} rotationY={-0.16 + Math.sin(t * 2) * 0.05} />}
       </ThreeCanvas>
       {fontReady && <Captions dialect={dialect} t={t} />}
+      {LINES[dialect].filter((l) => VOICE[dialect]?.[l.id]).map((l) => (
+        <Sequence key={l.id} from={Math.round(l.start * fps)}>
+          <Audio src={staticFile(`voice/${dialect}/hook3d/${l.id}.mp3`)} />
+        </Sequence>
+      ))}
       {SFX.map(([name, at]) => (
         <Sequence key={name} from={Math.round(at * fps)}>
-          <Audio src={staticFile(`sfx/${name}.wav`)} />
+          <Audio src={staticFile(`sfx/${name}.wav`)} volume={0.55} />
         </Sequence>
       ))}
     </AbsoluteFill>
