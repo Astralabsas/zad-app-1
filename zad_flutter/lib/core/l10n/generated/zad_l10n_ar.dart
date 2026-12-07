@@ -13021,6 +13021,13 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get learnedSettingsBody => 'اللي زاد اتعلّمه عنك وسجله';
+
+  @override
+  String get placesNeedNotifications =>
+      'الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.';
+
+  @override
+  String get placesAllowNotifications => 'فعّل الإشعارات';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19563,4 +19570,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get learnedSettingsBody => 'اللي تعلّمه زاد عنك وسجله';
+
+  @override
+  String get placesNeedNotifications =>
+      'الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.';
+
+  @override
+  String get placesAllowNotifications => 'فعّل الإشعارات';
 }

@@ -13170,4 +13170,11 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get learnedSettingsBody =>
       'Zad\'in senin hakkında öğrendikleri ve kaydı';
+
+  @override
+  String get placesNeedNotifications =>
+      'Zad için bildirimler kapalı; bir dükkâna vardığında uyarı görünmez.';
+
+  @override
+  String get placesAllowNotifications => 'Bildirimleri aç';
 }
