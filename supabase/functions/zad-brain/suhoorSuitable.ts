@@ -4,12 +4,13 @@
 import { normalizeAr } from "../_shared/amazonNeeds.ts";
 
 /** كلمات كاملة (بعد normalizeAr وشيل «ال»/«وال»/«بال»). كل بند مكتوب مُطبَّع (ة⇐ه، ى⇐ي، أ/إ/آ⇐ا). */
-export const SUHOOR_EXCLUDE_FRIED = ["مقلي", "مقليه", "مقليات", "محمر", "محمره", "بانيه", "كرسبي", "fried", "crispy", "breaded", "tempura"];
+// «مقلي» لوحدها مابتستبعدش (بيض مقلي وأومليت مناسبين). المستبعد التقيل/المقلي العميق بس.
+export const SUHOOR_EXCLUDE_FRIED = ["بانيه", "كرسبي", "طعميه", "فلافل", "زلابيه", "سمبوسك", "سمبوسه", "crispy", "breaded", "tempura", "falafel", "fries", "samosa", "samosas"];
 export const SUHOOR_EXCLUDE_SALTED = ["فسيخ", "رنجه", "رنجا", "مملح", "مملحه", "fesikh", "feseekh", "fesiekh", "ringa", "herring", "salted"];
 export const SUHOOR_EXCLUDE_PICKLED = ["مخلل", "مخللات", "طرشي", "pickle", "pickles", "pickled"];
 export const SUHOOR_EXCLUDE_SPICY = ["شطه", "حار", "حاره", "حارقه", "حراق", "سبايسي", "فلفلحار", "chili", "chilli", "shatta", "spicy", "harissa", "هريسه"];
 /** عبارات من أكتر من كلمة (بتتدوّر عليها في النص المُطبَّع كله). */
-export const SUHOOR_EXCLUDE_PHRASES = ["فلفل حار", "فلفل اسود حار", "صوص حار", "hot sauce", "deep fried", "deep-fried", "chili sauce", "cayenne"];
+export const SUHOOR_EXCLUDE_PHRASES = ["بطاطس محمره", "بطاطس مقليه", "بطاطس مقلي", "مقلي عميق", "مقليه عميق", "تحمير عميق", "deep fried", "deep-fried", "french fries", "fried potato", "fried potatoes", "فلفل حار", "فلفل اسود حار", "صوص حار", "hot sauce", "deep fried", "deep-fried", "chili sauce", "cayenne"];
 
 const EXCLUDE_WORDS: ReadonlySet<string> = new Set(
   [...SUHOOR_EXCLUDE_FRIED, ...SUHOOR_EXCLUDE_SALTED, ...SUHOOR_EXCLUDE_PICKLED, ...SUHOOR_EXCLUDE_SPICY].map((w) => normalizeAr(w)),
