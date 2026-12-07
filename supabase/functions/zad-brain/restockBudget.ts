@@ -8,6 +8,7 @@
 // بنفس العملة. الصنف اللي مالوش سعر معروف مابيدخلش الحساب، وبيطلع في «محتاج سعره» عشان العميل يقوله.
 
 import { planRestock, type PurchaseRating, type RestockItem, type Tier } from "../_shared/or/pantryPriorities.ts";
+import { healthFlag } from "./decideRestock.ts";
 import { medicineRunOut, type RunOutRow } from "../_shared/or/medicineRunOut.ts";
 import { priorCycleDays, restockKey, type RestockVerdict } from "../_shared/restockCycle.ts";
 
@@ -222,7 +223,7 @@ export function planOnBudget(candidates: ReadonlyArray<Candidate>, budget: numbe
 const TIER_LABEL: Record<Tier, string> = { essential: "ضروري", important: "مهم", luxury: "كمالي" };
 
 /** نتيجة الأداة للموديل: كل رقم هنا من الحساب، والموديل بيحكيه بس. */
-export function describeBudgetPlan(p: BudgetPlan, currency: string): string {
+export function describeBudgetPlan(p: BudgetPlan, currency: string, avoid: readonly string[] = []): string {
   const m = (n: number) => `${asMoney(n)} ${currency}`.trim();
   if (!p.buy.length && !p.essentialsShort.length && !p.skipped.length && !p.needPrice.length) {
     return "مفيش حاجة مستحقة في المخزن ولا في القايمة دلوقتي — قول للعميل كده.";
@@ -248,6 +249,15 @@ export function describeBudgetPlan(p: BudgetPlan, currency: string): string {
   if (p.needPrice.length) {
     lines.push(`محتاج سعره (مادخلش الحساب): ${p.needPrice.map((n) => `${n.name} (${TIER_LABEL[n.tier]})`).join("، ")}. ` +
       "اسأل العميل عن سعرهم لو عايز يدخلوا، ماتخمنش سعر.");
+  }
+  const flagged = [...new Set([...p.buy, ...p.essentialsShort, ...p.skipped, ...p.needPrice].map((x) => x.name))]
+    .filter((n) => !meds.has(n))
+    .flatMap((n) => {
+      const flag = healthFlag(n, avoid);
+      return flag ? [`${n} (فيه ${flag})`] : [];
+    });
+  if (flagged.length) {
+    lines.push(`تنبيه حساسية (قوله قبل ما يشتري): ${flagged.join("، ")}. فيه ملاحظة حساسية متسجلة، فاسأله مين هياكله. ماتشيلوش من نفسك.`);
   }
   lines.push("الأرقام دي بس اللي تتقال. الأسعار آخر سعر معروف عند البيت، مش سعر المحل النهارده.");
   return lines.join("\n");
