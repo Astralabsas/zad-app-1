@@ -85,13 +85,14 @@ const years = (summer: (year: number) => number): TwinTxn[] =>
     return tx((NOW - d.getTime()) / DAY, month >= 6 && month <= 8 ? summer(d.getUTCFullYear()) : 1000, "سوبر ماركت", "البقالة");
   });
 
-Deno.test("season: needs the same season high in two years, and the latest one", () => {
+Deno.test("season: needs the same season high in three years, and the latest one", () => {
   const [t, ...rest] = seasonTraits(years(() => 1500), TZ, NOW);
   assertEquals(rest, []);
   assertEquals([t.key, t.value.extra_pct, t.value.last_seen, t.evidence_count, t.confidence], ["summer", 50, "2026-08-31", 3, 1]);
   assertEquals(seasonTraits(years((y) => y === 2026 ? 1500 : 1000), TZ, NOW), [], "one summer is not a season");
   assertEquals(seasonTraits(years((y) => y === 2026 ? 1000 : 1500), TZ, NOW), [], "this summer was normal");
-  assert(seasonTraits(years((y) => y === 2024 ? 1000 : 1500), TZ, NOW)[0].confidence < 1);
+  // owner rule 7.8: two high seasons are two observations, not a pattern.
+  assertEquals(seasonTraits(years((y) => y === 2024 ? 1000 : 1500), TZ, NOW), [], "two summers are below the 3-observation floor");
 });
 
 Deno.test("transport: what the words mean", () => {

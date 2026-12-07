@@ -181,11 +181,13 @@ export function weeklyRhythmTraits(
 // ── الإيقاع الموسمي ─────────────────────────────────────────────────────────────────────────────────────
 
 export const SEASON_EXTRA = 1.25;
+/** قرار المالك (7.8): مفيش نمط قبل ٣ مشاهدات (٣ مواسم عالية). */
+export const SEASON_MIN_OBSERVATIONS = 3;
 const SEASONS = ["winter", "spring", "summer", "autumn"] as const;
 
 /**
  * الشهر «كامل» لو فيه صرف بقالة ومش أول شهر اتشاف ولا الشهر الحالي. موسم السنة بيتحسب لما شهوره التلاتة كاملة،
- * وعالي لما متوسطه ≥ SEASON_EXTRA من وسيط كل الشهور. السمة محتاجة موسمين من نفس النوع على الأقل عاليين،
+ * وعالي لما متوسطه ≥ SEASON_EXTRA من وسيط كل الشهور. السمة محتاجة ٣ مواسم من نفس النوع على الأقل عاليين،
  * وآخر واحد منهم عالي (غير كده السلوك اتغيّر).
  */
 export function seasonTraits(txns: readonly TwinTxn[], tz: string, now = Date.now()): TraitRow[] {
@@ -214,7 +216,7 @@ export function seasonTraits(txns: readonly TwinTxn[], tz: string, now = Date.no
       instances.push({ ratio: (parts as number[]).reduce((a, b) => a + b, 0) / 3 / base, end: start + 2 });
     }
     const high = instances.filter((i) => i.ratio >= SEASON_EXTRA);
-    if (high.length < 2 || high.length / instances.length < 2 / 3 || instances[instances.length - 1].ratio < SEASON_EXTRA) {
+    if (high.length < SEASON_MIN_OBSERVATIONS || high.length / instances.length < 2 / 3 || instances[instances.length - 1].ratio < SEASON_EXTRA) {
       continue;
     }
     const end = instances[instances.length - 1].end;
