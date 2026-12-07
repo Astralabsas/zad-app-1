@@ -9361,7 +9361,7 @@ abstract class ZadL10n {
   /// Button.
   ///
   /// In ar, this message translates to:
-  /// **'حدد مواعيده'**
+  /// **'حدد مواعيد الجرعات'**
   String get phSetTimes;
 
   /// Badge.
@@ -9391,7 +9391,7 @@ abstract class ZadL10n {
   /// Button and dialog title.
   ///
   /// In ar, this message translates to:
-  /// **'فاضل قد إيه فعلاً؟'**
+  /// **'حدّث الكمية الباقية'**
   String get phHowMuchLeft;
 
   /// Snack bar.
@@ -13281,6 +13281,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{اشتراك} =2{اشتراكين} few{{count} اشتراكات} other{{count} اشتراك}}'**
   String wsSubsRow(int count);
+
+  /// Button on the family card under a member with a missed dose: opens the pharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف الجرعة في الصيدلية'**
+  String get wsMissedAction;
 
   /// No description provided for @wsFamilyMembers.
   ///

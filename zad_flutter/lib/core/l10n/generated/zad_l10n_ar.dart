@@ -5467,7 +5467,7 @@ class ZadL10nAr extends ZadL10n {
   String get phNoSchedule => 'مالوش مواعيد — مش هفكّرك بيه';
 
   @override
-  String get phSetTimes => 'حدد مواعيده';
+  String get phSetTimes => 'حدد مواعيد الجرعات';
 
   @override
   String get phConfirmQtyBadge => 'الكمية محتاجة تأكيد';
@@ -5482,7 +5482,7 @@ class ZadL10nAr extends ZadL10n {
   String get phToShopping => 'ضيفه للتسوق';
 
   @override
-  String get phHowMuchLeft => 'فاضل قد إيه فعلاً؟';
+  String get phHowMuchLeft => 'حدّث الكمية الباقية';
 
   @override
   String phAddedToShopping(String name) {
@@ -7955,6 +7955,9 @@ class ZadL10nAr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wsMissedAction => 'شوف الجرعة في الصيدلية';
 
   @override
   String get wsFamilyMembers => 'أفراد العائلة';
@@ -14926,7 +14929,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get phNoSchedule => 'ما له مواعيد — ما راح أذكّرك فيه';
 
   @override
-  String get phSetTimes => 'حدد مواعيده';
+  String get phSetTimes => 'حدد مواعيد الجرعات';
 
   @override
   String get phConfirmQtyBadge => 'الكمية تحتاج تأكيد';
@@ -14941,7 +14944,7 @@ class ZadL10nArSa extends ZadL10nAr {
   String get phToShopping => 'أضفه للتسوق';
 
   @override
-  String get phHowMuchLeft => 'كم باقي فعلاً؟';
+  String get phHowMuchLeft => 'حدّث الكمية الباقية';
 
   @override
   String phAddedToShopping(String name) {

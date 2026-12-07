@@ -5556,7 +5556,7 @@ class ZadL10nEn extends ZadL10n {
   String get phNoSchedule => 'No times — I won\'t remind you';
 
   @override
-  String get phSetTimes => 'Set times';
+  String get phSetTimes => 'Set dose times';
 
   @override
   String get phConfirmQtyBadge => 'Quantity needs confirming';
@@ -5571,7 +5571,7 @@ class ZadL10nEn extends ZadL10n {
   String get phToShopping => 'Add to shopping';
 
   @override
-  String get phHowMuchLeft => 'How much is really left?';
+  String get phHowMuchLeft => 'Update the amount left';
 
   @override
   String phAddedToShopping(String name) {
@@ -8063,6 +8063,9 @@ class ZadL10nEn extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wsMissedAction => 'See the dose in the pharmacy';
 
   @override
   String get wsFamilyMembers => 'Family members';

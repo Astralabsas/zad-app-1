@@ -5546,7 +5546,7 @@ class ZadL10nTr extends ZadL10n {
   String get phNoSchedule => 'Saat yok — hatırlatmayacağım';
 
   @override
-  String get phSetTimes => 'Saatleri ayarla';
+  String get phSetTimes => 'Doz saatlerini ayarla';
 
   @override
   String get phConfirmQtyBadge => 'Miktar onay bekliyor';
@@ -5561,7 +5561,7 @@ class ZadL10nTr extends ZadL10n {
   String get phToShopping => 'Alışverişe ekle';
 
   @override
-  String get phHowMuchLeft => 'Gerçekte ne kadar kaldı?';
+  String get phHowMuchLeft => 'Kalan miktarı güncelle';
 
   @override
   String phAddedToShopping(String name) {
@@ -8034,6 +8034,9 @@ class ZadL10nTr extends ZadL10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wsMissedAction => 'Dozu eczanede gör';
 
   @override
   String get wsFamilyMembers => 'Aile üyeleri';
