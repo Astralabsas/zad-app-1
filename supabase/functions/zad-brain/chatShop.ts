@@ -102,23 +102,49 @@ const NOTE: Record<OfferKind, string> = {
   outing: "قال لأ على اقتراح الخروجات والمطاعم — ماتعرضهاش من نفسك",
 };
 
-export async function rememberDeclined(sb: SupabaseClient, userId: string, kinds: readonly OfferKind[]): Promise<void> {
+// بند ٢١: العرض «مرة وبعدين اسكت» — اتعرض مرة قبل كده (في أي محادثة) ⇒ ماينعرضش تاني أبداً.
+export const OFFER_SHOWN_SCOPE = "offer_shown";
+const SHOWN_NOTE: Record<OfferKind, string> = {
+  search: "عرض «تحب أدوّرلك؟» قبل كده — ماتعرضهوش تاني أبداً، حتى في محادثة جديدة",
+  outing: "عرض اقتراح الخروجات والمطاعم قبل كده — ماتعرضهوش تاني أبداً، حتى في محادثة جديدة",
+};
+
+async function rememberKinds(sb: SupabaseClient, userId: string, scope: string, notes: Record<OfferKind, string>, kinds: readonly OfferKind[]): Promise<void> {
   for (const kind of kinds) {
     const { error } = await sb.rpc("zad_memory_upsert", {
-      p_user: userId, p_scope: OFFER_DECLINED_SCOPE, p_note: NOTE[kind], p_conf: 1, p_family_id: null, p_valid_until: null,
+      p_user: userId, p_scope: scope, p_note: notes[kind], p_conf: 1, p_family_id: null, p_valid_until: null,
     });
-    if (error) console.warn("[offer_declined] write failed:", error.message);
+    if (error) console.warn(`[${scope}] write failed:`, error.message);
   }
 }
 
-/** فشل القراية = مفيش رفض متسجل (فلتر المحادثة لسه شغال). */
-export async function loadDeclined(sb: SupabaseClient, userId: string): Promise<Set<string>> {
+/** فشل القراية = مفيش رفض/عرض متسجل (فلتر المحادثة لسه شغال). */
+async function loadKinds(sb: SupabaseClient, userId: string, scope: string, notes: Record<OfferKind, string>): Promise<Set<string>> {
   try {
     const { data } = await sb.from("zad_memory").select("note").eq("user_id", userId)
-      .eq("scope", OFFER_DECLINED_SCOPE).is("superseded_by", null).limit(10);
-    const notes = new Set(((data ?? []) as Array<{ note: string }>).map((r) => r.note));
-    return new Set((Object.keys(NOTE) as OfferKind[]).filter((k) => notes.has(NOTE[k])));
+      .eq("scope", scope).is("superseded_by", null).limit(10);
+    const found = new Set(((data ?? []) as Array<{ note: string }>).map((r) => r.note));
+    return new Set((Object.keys(notes) as OfferKind[]).filter((k) => found.has(notes[k])));
   } catch {
     return new Set();
   }
+}
+
+export async function rememberDeclined(sb: SupabaseClient, userId: string, kinds: readonly OfferKind[]): Promise<void> {
+  await rememberKinds(sb, userId, OFFER_DECLINED_SCOPE, NOTE, kinds);
+}
+
+export async function loadDeclined(sb: SupabaseClient, userId: string): Promise<Set<string>> {
+  return loadKinds(sb, userId, OFFER_DECLINED_SCOPE, NOTE);
+}
+
+/** العروض اللي اتعرضت قبل كده (أي محادثة) بعد ما اتكتبت دلوقتي. */
+export async function rememberShown(sb: SupabaseClient, userId: string, kinds: readonly OfferKind[]): Promise<void> {
+  await rememberKinds(sb, userId, OFFER_SHOWN_SCOPE, SHOWN_NOTE, kinds);
+}
+
+/** اللي ماينعرضش تاني: رفض «لأ» متسجل، أو عرض قبل كده. فشل القراية = مفيش حاجة متسجلة. */
+export async function loadOffered(sb: SupabaseClient, userId: string): Promise<Set<string>> {
+  const [declined, shown] = await Promise.all([loadDeclined(sb, userId), loadKinds(sb, userId, OFFER_SHOWN_SCOPE, SHOWN_NOTE)]);
+  return new Set([...declined, ...shown]);
 }
