@@ -357,9 +357,6 @@ class _Welcome extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(ZadSpacing.gutter),
     children: <Widget>[
-      const Center(
-        child: ZadLottie('assets/lottie/lottie_empty_chat.json', size: 120),
-      ),
       _Bubble(message: zadWelcomeMessage(context.l10n)),
       const SizedBox(height: ZadSpacing.sm),
       Text(
