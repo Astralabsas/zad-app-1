@@ -10433,5 +10433,9 @@
   "learnedLogTitle": "اللي اتعلّمه",
   "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
   "learnedUnnamed": "حاجة اتعلّمها",
-  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله"
+  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
+  "placesNeedNotifications": "الإشعارات مقفولة لزاد، فالتنبيه وإنت عند المحل مش هيظهرلك.",
+  "@placesNeedNotifications": {"description": "Street alerts on, notification permission off"},
+  "placesAllowNotifications": "فعّل الإشعارات",
+  "@placesAllowNotifications": {"description": "Button: ask for the notification permission"}
 }

@@ -1953,5 +1953,7 @@
   "learnedLogTitle": "اللي تعلّمه",
   "learnedEmpty": "زاد للحين ما تعلّم شي عنك.",
   "learnedUnnamed": "شي تعلّمه",
-  "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله"
+  "learnedSettingsBody": "اللي تعلّمه زاد عنك وسجله",
+  "placesNeedNotifications": "الإشعارات مقفلة لزاد، فالتنبيه وأنت عند المحل ما راح يطلع لك.",
+  "placesAllowNotifications": "فعّل الإشعارات"
 }

@@ -13214,4 +13214,11 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get learnedSettingsBody => 'What Zad learned about you and its log';
+
+  @override
+  String get placesNeedNotifications =>
+      'Notifications are off for Zad, so the alert will not appear when you reach a shop.';
+
+  @override
+  String get placesAllowNotifications => 'Turn on notifications';
 }

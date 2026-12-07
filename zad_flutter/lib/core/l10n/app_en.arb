@@ -5122,5 +5122,7 @@
   "learnedLogTitle": "What it learned",
   "learnedEmpty": "Zad has not learned anything about you yet.",
   "learnedUnnamed": "Something it learned",
-  "learnedSettingsBody": "What Zad learned about you and its log"
+  "learnedSettingsBody": "What Zad learned about you and its log",
+  "placesNeedNotifications": "Notifications are off for Zad, so the alert will not appear when you reach a shop.",
+  "placesAllowNotifications": "Turn on notifications"
 }
