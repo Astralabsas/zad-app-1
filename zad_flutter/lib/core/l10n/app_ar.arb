@@ -10443,5 +10443,7 @@
   "learnedLogTitle": "اللي اتعلّمه",
   "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
   "learnedUnnamed": "حاجة اتعلّمها",
-  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله"
+  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله",
+  "pantryUnitShown": "{stored}",
+  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
 }

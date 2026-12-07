@@ -146,7 +146,8 @@ bool itemNamesMatch(String a, String b) {
   if (differentVariants(a, b)) return false;
   final na = normalizeItemName(a);
   final nb = normalizeItemName(b);
-  if (na == nb) return true;
+  // «رز» and «أرز» are one word, too short for the word rule below.
+  if (_oneRice(na) == _oneRice(nb)) return true;
 
   Set<String> words(String n) =>
       n.split(' ').where((w) => w.length > 2).toSet();
@@ -157,6 +158,12 @@ bool itemNamesMatch(String a, String b) {
   final needed = (wa.length < wb.length ? wa.length : wb.length).clamp(0, 2);
   return wa.intersection(wb).length >= needed;
 }
+
+/// A normalised name with «ارز» written «رز».
+String _oneRice(String normalized) => normalized
+    .split(' ')
+    .map((w) => w == 'ارز' ? 'رز' : w) // l10n: data
+    .join(' ');
 
 /// Plans what [lines] do to [pantry] and [shopping].
 IntakePlan planIntake({

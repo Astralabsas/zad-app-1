@@ -3664,5 +3664,6 @@
   "learnedLogTitle": "Öğrendikleri",
   "learnedEmpty": "Zad henüz senin hakkında bir şey öğrenmedi.",
   "learnedUnnamed": "Öğrendiği bir şey",
-  "learnedSettingsBody": "Zad'in senin hakkında öğrendikleri ve kaydı"
+  "learnedSettingsBody": "Zad'in senin hakkında öğrendikleri ve kaydı",
+  "pantryUnitShown": "{unit, select, piece{adet} kilo{kg} gram{g} litre{litre} box{kutu} bag{poşet} bottle{şişe} crate{kasa} other{{stored}}}"
 }

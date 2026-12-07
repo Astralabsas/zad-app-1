@@ -5122,5 +5122,7 @@
   "learnedLogTitle": "What it learned",
   "learnedEmpty": "Zad has not learned anything about you yet.",
   "learnedUnnamed": "Something it learned",
-  "learnedSettingsBody": "What Zad learned about you and its log"
+  "learnedSettingsBody": "What Zad learned about you and its log",
+  "pantryUnitShown": "{unit, select, piece{pcs} kilo{kg} gram{g} litre{L} box{box} bag{bag} bottle{bottle} crate{crate} other{{stored}}}",
+  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}}
 }
