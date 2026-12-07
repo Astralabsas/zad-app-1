@@ -9,7 +9,9 @@
 
 ## تلات شورتس تعريف بزادو (`short-s1..s3`)
 في `src/3d/shorts.ts` و`Short.tsx` و`s*.lines.json`. من غير شاشات تطبيق. الرندر: `promo-hook3d.yml` (Artifacts `zad-short-s1..s3`).
-`ZAD_PROMO_GEMINI_KEY_2` رجّع «API key not valid» يوم ٧/١٢.
+`ZAD_PROMO_GEMINI_KEY_2` فيه مفتاح **Groq** (`gsk_`)، والسكريبت بيتعرف عليه. شروط الموديل اتوافق عليها.
+آخر رندر ناجح بأصوات Groq: 47929062007 (الأصوات محفوظة في `public/voice/sa/s*-3d`). مستني رأي المالك.
+شاشات الريال: `public/assets/app-sa` من `screens-png.yml` (`--dart-define=ZAD_SA=true`).
 
 ## اللي موجود
 - شخصيات 3D وقالب وضعيات في `src/3d/`. الحلقة المصرية ٤٥ ثانية: `ep01-3d-eg` (30fps).
