@@ -1454,6 +1454,8 @@
     "title",
     "user_id"
   ],
+  "zad_popular_stores": ["affiliate_network", "category", "country", "id", "is_active", "name", "rank", "store_key", "updated_at", "url"],
+  "zad_trending_pages": ["affiliate_offer_id", "category", "country", "handle", "id", "is_active", "kind", "name", "rank", "score", "source", "updated_at", "url"],
   "zad_shein_products": [
     "affiliate_url",
     "category",
