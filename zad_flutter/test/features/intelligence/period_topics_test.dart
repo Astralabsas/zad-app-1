@@ -12,6 +12,8 @@ import 'package:zad/features/intelligence/application/period_topics.dart';
 import 'package:zad/features/intelligence/presentation/period_report_screen.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
@@ -82,5 +84,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('ماما · 300'), findsOneWidget);
     expect(find.text('آخر ٣٠ يوم. اللي شارك مصروفه معاك بس.'), findsOneWidget);
+  });
+
+  test('tasks count per member inside the period only', () {
+    final now = DateTime.utc(2026, 12, 6);
+    final out = tasksByMember(
+      <Chore>[
+        Chore(
+          id: '1',
+          assignedTo: 'm1',
+          title: 'a',
+          isCompleted: true,
+          createdAt: DateTime.utc(2026, 12, 4),
+        ),
+        Chore(
+          id: '2',
+          assignedTo: 'm1',
+          title: 'b',
+          createdAt: DateTime.utc(2026, 12, 5),
+        ),
+        Chore(
+          id: '3',
+          assignedTo: 'm1',
+          title: 'old',
+          createdAt: DateTime.utc(2026, 10, 2),
+        ),
+        const Chore(id: '4', assignedTo: 'm1', title: 'undated'),
+      ],
+      const <FamilyMember>[
+        FamilyMember(
+          id: 'm1',
+          role: FamilyRole.member,
+          userId: 'u1',
+          alias: 'سارة',
+        ),
+      ],
+      now: now,
+      days: 7,
+    );
+    expect(out, <MemberTasks>[(name: 'سارة', done: 1, total: 2)]);
+  });
+
+  test('family categories sum only what members shared, biggest first', () {
+    final out = familyCategories(<SharedSpending>[
+      (
+        name: 'a',
+        spent: 3,
+        top: [
+          (category: 'أكل', amount: 100.0),
+          (category: 'نقل', amount: 20.0),
+        ],
+      ),
+      (name: 'b', spent: 3, top: [(category: 'نقل', amount: 90.0)]),
+    ]);
+    expect(out.map((c) => c.category), <String>['نقل', 'أكل']);
+    expect(out.first.amount, 110);
   });
 }

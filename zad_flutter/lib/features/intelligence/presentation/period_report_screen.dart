@@ -58,6 +58,9 @@ enum ReportTopic {
   /// Doses recorded.
   pharmacy,
 
+  /// Tasks set over the period.
+  tasks,
+
   /// The family members who share their spending.
   family,
 }
@@ -167,6 +170,39 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
     );
   }
 
+  /// Tasks set over the period and how many are done, per member.
+  _View _tasks(BuildContext context) {
+    final l = context.l10n;
+    final tasks = ref.watch(periodTasksProvider(_days)).value;
+    if (tasks == null || tasks.isEmpty) {
+      return (
+        ready: false,
+        lines: <String>[l.periodTasksEmpty],
+        sections: const <(String, List<ReportBar>)>[],
+      );
+    }
+    return (
+      ready: true,
+      lines: <String>[l.periodTasksNote],
+      sections: <(String, List<ReportBar>)>[
+        (
+          l.periodTopicTasks,
+          <ReportBar>[
+            for (final t in tasks)
+              (
+                l.periodTasksLine(
+                  t.name.isEmpty ? l.periodFamilyMe : t.name,
+                  t.done,
+                  t.total,
+                ),
+                t.total == 0 ? 0 : t.done / t.total,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   /// Doses recorded over the period; a count, not a judgement.
   _View _pharmacy(BuildContext context) {
     final l = context.l10n;
@@ -218,6 +254,8 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
       for (final m in shared) (m.name, m.spent),
     ];
     final total = people.fold<double>(0, (sum, p) => sum + p.$2);
+    final cats = familyCategories(shared);
+    final topCat = cats.isEmpty ? 0.0 : cats.first.amount;
     return (
       ready: true,
       lines: <String>[l.periodFamilyNote, l.periodFamilyTotal(money(total))],
@@ -229,6 +267,17 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
               ('$name · ${money(spent)}', total > 0 ? spent / total : 0),
           ],
         ),
+        if (cats.isNotEmpty)
+          (
+            l.periodFamilyCategories,
+            <ReportBar>[
+              for (final c in cats.take(5))
+                (
+                  '${c.category} · ${money(c.amount)}',
+                  topCat > 0 ? c.amount / topCat : 0,
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -300,6 +349,7 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
       ),
       ReportTopic.pantry => _pantry(context),
       ReportTopic.pharmacy => _pharmacy(context),
+      ReportTopic.tasks => _tasks(context),
       ReportTopic.family => _family(context, money),
     };
     return Scaffold(
@@ -314,6 +364,7 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
                 (ReportTopic.spending, l.periodTopicSpending),
                 (ReportTopic.pantry, l.periodTopicPantry),
                 (ReportTopic.pharmacy, l.periodTopicPharmacy),
+                (ReportTopic.tasks, l.periodTopicTasks),
                 (ReportTopic.family, l.periodTopicFamily),
               ])
                 ChoiceChip(
@@ -325,7 +376,9 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
           ),
           // The pantry is as it stands and the family figure is 30 days:
           // only spending and doses follow a period.
-          if (_topic == ReportTopic.spending || _topic == ReportTopic.pharmacy)
+          if (_topic == ReportTopic.spending ||
+              _topic == ReportTopic.pharmacy ||
+              _topic == ReportTopic.tasks)
             Wrap(
               spacing: ZadSpacing.sm,
               children: <Widget>[
