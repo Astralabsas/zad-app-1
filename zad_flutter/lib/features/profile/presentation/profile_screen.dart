@@ -37,6 +37,7 @@ import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/onboarding/presentation/discovery.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/profile/application/call_name.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -64,6 +65,10 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final view = ref.watch(profileControllerProvider);
+    // One resolver everywhere (call_name.dart): the name given in «أناديك
+    // بإيه؟», else the account's, else a neutral word. Never the email's
+    // local part title-cased (QA 2026-12-07: «Qa-test-ui1»).
+    final shownName = ref.watch(customerCallNameProvider) ?? l.shellZadUser;
     final market = marketFor(
       ref.watch(settingsControllerProvider.select((v) => v.settings?.country)),
     );
@@ -87,11 +92,7 @@ class ProfileScreen extends ConsumerWidget {
           world: ZadWorld.profile,
           title: l.worldLabelProfile,
           // name · market · plan — whichever of them is known.
-          stateLine: <String>[
-            view.displayName,
-            ?market?.nameAr,
-            ?plan,
-          ].join(' · '),
+          stateLine: <String>[shownName, ?market?.nameAr, ?plan].join(' · '),
           scene: (loop) => ProfileWorldScene(loop, plan: paid ? plan : null),
           zado: ZadWorldZado(
             left: 140,
@@ -105,7 +106,7 @@ class ProfileScreen extends ConsumerWidget {
               ),
               sliver: SliverList.list(
                 children: <Widget>[
-                  _Header(view: view),
+                  _Header(view: view, name: shownName),
                   const SizedBox(height: ZadSpacing.lg),
                   const _KidsModeCard(),
                   // 1. Zad's brain first: the smart-analysis switch and what
@@ -504,9 +505,12 @@ class ProfileScreen extends ConsumerWidget {
 /// The identity card at the top of the body: the picture (tap to change
 /// it), the name (tap to edit it) and the `#ZAD-` member id.
 class _Header extends ConsumerWidget {
-  const new({required this.view});
+  const new({required this.view, required this.name});
 
   final ProfileView view;
+
+  /// The shown name, from `customerCallNameProvider`.
+  final String name;
 
   Future<void> _pickAvatar(BuildContext context, WidgetRef ref) async {
     final file = await ImagePicker().pickImage(
@@ -532,7 +536,8 @@ class _Header extends ConsumerWidget {
   Future<void> _editName(BuildContext context, WidgetRef ref) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => _EditNameDialog(current: view.displayName),
+      builder: (_) =>
+          _EditNameDialog(current: ref.read(customerCallNameProvider) ?? ''),
     );
     if (name == null || !context.mounted) return;
     final ok = await ref.read(profileControllerProvider.notifier).setName(name);
@@ -549,8 +554,7 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final avatar = view.avatarUrl;
-    final initial = (view.displayName.characters.firstOrNull ?? '?')
-        .toUpperCase();
+    final initial = (name.characters.firstOrNull ?? '?').toUpperCase();
     final color = ZadWorld.profile.color;
     final letter = Text(
       initial,
@@ -632,7 +636,7 @@ class _Header extends ConsumerWidget {
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        view.displayName,
+                        name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: ZadType.titleLarge,
