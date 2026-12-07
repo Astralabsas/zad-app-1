@@ -13,6 +13,6 @@ npm run render:sa  # out/ep01-sa.mp4
 
 - الكلام: `src/script.ts` (مصري `eg`، جداوي `sa`). الأرقام فيه للتوضيح.
 - الأصوات: حط `public/voice/<eg|sa>/<اسم اللقطة>.mp3` وضيف الاسم في `src/voices.json`.
-  أسماء اللقطات: hook huda tarek malak call zadoCalm scan breakdown left thread three cta.
+  أسماء اللقطات: hook sara tarek malak call zadoCalm scan breakdown left thread three cta.
 - زادو منقول من `website/components/Zado.tsx`.
 - رخصة Remotion: مجانية للأفراد والشركات لحد ٣ أشخاص، غير كده رخصة مدفوعة (remotion.dev/license).

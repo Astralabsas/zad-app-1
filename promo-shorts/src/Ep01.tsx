@@ -10,7 +10,7 @@ export const FPS = 60;
 loadFont({family: 'Cairo', url: staticFile('cairo.ttf'), weight: '200 1000'});
 
 // بداية كل لقطة بالثواني. مفيش لقطة أطول من ٣ ثواني.
-const BEATS = ['hook', 'huda', 'tarek', 'malak', 'call', 'zadoCalm', 'scan', 'breakdown', 'left', 'thread', 'three', 'cta'] as const;
+const BEATS = ['hook', 'sara', 'tarek', 'malak', 'call', 'zadoCalm', 'scan', 'breakdown', 'left', 'thread', 'three', 'cta'] as const;
 type Beat = (typeof BEATS)[number];
 const STARTS = [0, 3, 5.6, 8.2, 10.8, 13, 15.4, 17.8, 20.4, 22.8, 25.6, 27.4];
 const END = 31;
@@ -161,8 +161,8 @@ const Scene = ({beat, t}: {beat: Beat; t: Script}) => {
           <div style={at(1050)}><Person who="tarek" face="shock" frame={frame} size={460} /></div>
         </AbsoluteFill>
       );
-    case 'huda':
-      return (<Stage bg="#F6D9C8"><Actor who="huda" face="angry" name={t.names.huda} /><Caption text={t.huda} /></Stage>);
+    case 'sara':
+      return (<Stage bg="#F6D9C8"><Actor who="sara" face="angry" name={t.names.sara} /><Caption text={t.sara} /></Stage>);
     case 'tarek':
       return (<Stage bg="#CFDCF5"><Actor who="tarek" face="innocent" name={t.names.tarek} /><Caption text={t.tarek} /></Stage>);
     case 'malak':
@@ -178,7 +178,7 @@ const Scene = ({beat, t}: {beat: Beat; t: Script}) => {
     case 'call':
       return (
         <Stage bg="#F6D9C8">
-          <div style={{position: 'absolute', top: 900, left: 40}}><Person who="huda" face="shock" frame={frame} size={460} /></div>
+          <div style={{position: 'absolute', top: 900, left: 40}}><Person who="sara" face="shock" frame={frame} size={460} /></div>
           <div style={{position: 'absolute', top: 900, left: 580}}><Person who="tarek" face="shock" frame={frame + 30} size={460} /></div>
           <Caption text={t.call} size={104} bg={C.rust} />
         </Stage>
@@ -223,7 +223,7 @@ const Scene = ({beat, t}: {beat: Beat; t: Script}) => {
         </Stage>
       );
     case 'three':
-      return (<Stage bg="#F6D9C8"><Actor who="huda" face="shock" name={t.names.huda} /><Caption text={t.three} size={150} bg={C.rust} /></Stage>);
+      return (<Stage bg="#F6D9C8"><Actor who="sara" face="shock" name={t.names.sara} /><Caption text={t.three} size={150} bg={C.rust} /></Stage>);
     case 'cta': {
       const calm = interpolate(frame, [0, 45], [0, 1], {extrapolateRight: 'clamp'});
       return (
@@ -244,7 +244,7 @@ const Scene = ({beat, t}: {beat: Beat; t: Script}) => {
   }
 };
 
-const SFX: Record<Beat, string> = {hook: 'thud', huda: 'whoosh', tarek: 'whoosh', malak: 'whoosh', call: 'thud', zadoCalm: 'ding', scan: 'shutter', breakdown: 'pop', left: 'ding', thread: 'pop', three: 'thud', cta: 'ding'};
+const SFX: Record<Beat, string> = {hook: 'thud', sara: 'whoosh', tarek: 'whoosh', malak: 'whoosh', call: 'thud', zadoCalm: 'ding', scan: 'shutter', breakdown: 'pop', left: 'ding', thread: 'pop', three: 'thud', cta: 'ding'};
 
 export const Ep01 = ({dialect}: {dialect: Dialect}) => {
   const t = scripts[dialect];
