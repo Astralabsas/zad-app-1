@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 
@@ -46,6 +47,7 @@ void main() {
                       key: ValueKey<String>(name),
                       state: state,
                       size: 360,
+                      look: const CompanionLook(),
                       animated: false,
                       audioLevel: level,
                       waving: wave,
