@@ -362,7 +362,10 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
     );
     if (rows.isEmpty) return const SizedBox.shrink();
     final broken = rows.where((r) => r.needsAttention).length;
-    final expanded = broken > 0 || _open;
+    // The card used to open every row, working ones included, the moment one
+    // broke: ~3 screens of home (QA 2026-12-07). Now it opens by the
+    // customer's tap only; until then a broken row is one line with its fix.
+    final expanded = _open;
     final l10n = context.l10n;
     // Put away is not fixed: a snoozed row only stops the card opening by
     // itself. The line stays amber and names what is not working.
@@ -399,10 +402,16 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
                       : l10n.zadStatusAllGood,
                   ok: calm,
                   expanded: expanded,
-                  onTap: broken > 0
-                      ? null
-                      : () => setState(() => _open = !_open),
+                  onTap: () => setState(() => _open = !_open),
                 ),
+                if (!expanded)
+                  for (final row in rows.where((r) => r.needsAttention))
+                    _CompactRow(
+                      row: row,
+                      onFix: row.fix == null
+                          ? null
+                          : () => unawaited(_fix(row.fix!)),
+                    ),
                 if (expanded) ...<Widget>[
                   for (final row in rows)
                     _RowTile(
@@ -557,6 +566,41 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A row that needs attention, on one line: its name and its button.
+class _CompactRow extends StatelessWidget {
+  const new({required this.row, required this.onFix});
+
+  final ZadStatusRow row;
+  final VoidCallback? onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colour = _levelColour(row.level);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Row(
+        children: <Widget>[
+          Icon(_RowTile._icon(row.kind), size: 20, color: colour),
+          const SizedBox(width: ZadSpacing.sm),
+          Expanded(
+            child: Text(
+              _RowTile.titleOf(l10n, row.kind),
+              style: ZadType.bodyMedium.copyWith(color: ZadColors.ink),
+            ),
+          ),
+          if (onFix != null)
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+              onPressed: onFix,
+              child: Text(_RowTile._fixLabel(l10n, row.fix!)),
+            ),
+        ],
       ),
     );
   }
