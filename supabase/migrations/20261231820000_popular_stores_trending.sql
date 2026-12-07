@@ -72,22 +72,25 @@ on conflict (country, store_key) do nothing;
 -- مارنّش لو pg_cron أو zad_cron_secret مش موجودين (سكراتش الاختبار).
 do $$
 begin
-  if to_regnamespace('cron') is not null and to_regproc('public.zad_cron_secret(text)') is not null
-     and not exists (select 1 from cron.job where jobname = 'zad-trending-pages-weekly') then
-    perform cron.schedule(
-      'zad-trending-pages-weekly',
-      '40 5 * * 1',
-      $cron$
-      select net.http_post(
-        url := 'https://auuftqncrjsnyylolhbu.supabase.co/functions/v1/zad-trending-pages',
-        headers := jsonb_build_object(
-          'X-Trend-Cron-Secret', public.zad_cron_secret('zad_trend_cron_secret'),
-          'Content-Type', 'application/json'
-        ),
-        body := '{}'::jsonb,
-        timeout_milliseconds := 55000
-      );
-      $cron$
-    );
+  if exists (select 1 from pg_extension where extname = 'pg_cron') and to_regproc('public.zad_cron_secret(text)') is not null then
+    -- dynamic: cron.* is never parsed when pg_cron is absent (scratch databases)
+    execute $job$
+      select cron.schedule(
+        'zad-trending-pages-weekly',
+        '40 5 * * 1',
+        $cron$
+        select net.http_post(
+          url := 'https://auuftqncrjsnyylolhbu.supabase.co/functions/v1/zad-trending-pages',
+          headers := jsonb_build_object(
+            'X-Trend-Cron-Secret', public.zad_cron_secret('zad_trend_cron_secret'),
+            'Content-Type', 'application/json'
+          ),
+          body := '{}'::jsonb,
+          timeout_milliseconds := 55000
+        );
+        $cron$
+      )
+      where not exists (select 1 from cron.job where jobname = 'zad-trending-pages-weekly')
+    $job$;
   end if;
 end $$;
