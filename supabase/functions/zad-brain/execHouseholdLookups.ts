@@ -23,7 +23,7 @@ import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { daysLeft } from "./documents.ts";
 import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
-import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, type PricePaid, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
+import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, latestRatings, type PricePaid, type RatingRow, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
 import { householdMedicines } from "./householdMedicines.ts";
 import { choosePlan } from "./layeredWiring.ts";
 import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
@@ -581,7 +581,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const currency = snap?.currency ?? "";
       const familyId = await householdFamilyId(sb, userId);
       const users = await householdUserIds(sb, userId, familyId);
-      const [verdictOf, invRes, listRes, paidRes] = await Promise.all([
+      const [verdictOf, invRes, listRes, paidRes, ratingRes] = await Promise.all([
         loadRestockVerdicts(sb, userId, familyId),
         sb.from("zad_inventory").select("item_name,category,quantity,low_stock_threshold,restock_mode,restock_cycle_days,created_at")
           .or(inventoryOwnerFilter(userId, familyId)).limit(300),
@@ -589,19 +589,23 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
           .or(householdFilter(userId, familyId)).eq("is_purchased", false).limit(100),
         sb.from("price_index").select("item_name,price,timestamp").in("user_id", users).eq("currency", currency)
           .order("timestamp", { ascending: false }).limit(500),
+        sb.from("zad_purchase_ratings").select("item_name,rating,updated_at").eq("user_id", userId)
+          .order("updated_at", { ascending: false }).limit(500),
       ]);
       if (invRes.error || listRes.error) return "مقدرتش أقرا المخزن أو القايمة دلوقتي — قول للعميل كده.";
       const inventory = ((invRes.data ?? []) as Array<Parameters<typeof verdictOf>[0] & { item_name: string | null }>)
         .map((row) => ({ item_name: row.item_name, verdict: verdictOf(row) }));
       // فشل قراية الأسعار = كل حاجة «محتاج سعره»، مش رقم مخترع.
       const paid = latestPaid(paidRes.error ? [] : (paidRes.data ?? []) as PricePaid[]);
+      // فشل قراية التصنيفات = الخطة من غير تصنيف.
+      const ratings = latestRatings(ratingRes.error ? [] : (ratingRes.data ?? []) as RatingRow[]);
       // ZAD_LAYERED_SOLVE مقفول افتراضياً = planOnBudget القديمة بالظبط.
       const list = (listRes.data ?? []) as BudgetListRow[];
       // الدوا أولاً: أدوية البيت اللي السائل من حقه يشوفها (اللي بيشتري غير اللي بياخد الدوا).
       const meds = await householdMedicines(sb, userId, familyId);
       const medicines = medicinesDue(meds.rows, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10), list, paid);
       const plan = await planMedicineFirst(
-        budgetCandidates(inventory, list, paid), budget, medicines, (c, b) => choosePlan(c, b, (k) => Deno.env.get(k)),
+        budgetCandidates(inventory, list, paid, ratings), budget, medicines, (c, b) => choosePlan(c, b, (k) => Deno.env.get(k)),
       );
       const text = describeBudgetPlan(plan, currency);
       return meds.failed ? `${text}
