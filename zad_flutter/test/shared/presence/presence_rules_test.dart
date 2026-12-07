@@ -38,8 +38,9 @@ void main() {
   });
 
   test('the presence module never starts a location stream or service', () {
-    for (final f
-        in Directory('lib/shared/presence').listSync(recursive: true)) {
+    for (final f in Directory(
+      'lib/shared/presence',
+    ).listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       final src = f.readAsStringSync();
       expect(src, isNot(contains('getPositionStream')), reason: f.path);

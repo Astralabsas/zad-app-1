@@ -620,7 +620,6 @@ void main() {
     }
     // The permissions block is on the page, and nothing is folded.
     expect(find.byType(ZadStatusCard), findsOneWidget);
-
   });
 
   testWidgets('no family: the strip draws nothing', (tester) async {

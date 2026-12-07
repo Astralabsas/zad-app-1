@@ -115,9 +115,8 @@ void main() {
   ];
 
   Widget chat() => FamilyChatTab(family: family, me: me);
-  Widget goals() => CustomScrollView(
-    slivers: <Widget>[FamilyGoalsTab(family: family)],
-  );
+  Widget goals() =>
+      CustomScrollView(slivers: <Widget>[FamilyGoalsTab(family: family)]);
 
   testWidgets('@Zad answering: the wait ad is in the chat when allowed', (
     tester,
