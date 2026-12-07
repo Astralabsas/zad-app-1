@@ -10421,5 +10421,9 @@
   "glSceneNoLimits": "ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.",
   "@glSceneNoLimits": {"description": "E50 scene: no limits set"},
   "glSceneOpenAlert": "افتح التنبيه",
-  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"}
+  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"},
+  "popularStoresHeader": "متاجر مشهورة في بلدك",
+  "popularStoresEmpty": "لا توجد متاجر مسجّلة لبلدك حتى الآن.",
+  "popularStoresOpen": "افتح {store}",
+  "@popularStoresOpen": {"placeholders": {"store": {"type": "String"}}}
 }

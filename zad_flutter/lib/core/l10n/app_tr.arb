@@ -3652,5 +3652,8 @@
   "glSceneNone": "Henüz ölçüm yok. İlk ölçümünü eklemek için Zado'ya uzun bas.",
   "glSceneInRange": "Ölçümün doktorunun belirlediği sınırlar içinde. Harika!",
   "glSceneNoLimits": "Bu, kaydettiğin son ölçüm. Doktorunun sınırlarını ayarlardan ekle.",
-  "glSceneOpenAlert": "Uyarıyı aç"
+  "glSceneOpenAlert": "Uyarıyı aç",
+  "popularStoresHeader": "Ülkenizdeki popüler mağazalar",
+  "popularStoresEmpty": "Ülkeniz için henüz mağaza listelenmedi.",
+  "popularStoresOpen": "{store} mağazasını aç"
 }

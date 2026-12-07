@@ -28,6 +28,7 @@ import 'package:zad/features/nearby/data/deal_signal.dart';
 import 'package:zad/features/nearby/domain/home_deals.dart';
 import 'package:zad/features/nearby/domain/store_deals.dart';
 import 'package:zad/features/nearby/presentation/home_deals_carousel.dart';
+import 'package:zad/features/nearby/presentation/popular_stores_section.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
@@ -215,6 +216,8 @@ class _DealsViewState extends ConsumerState<DealsView> {
           // A reading page: one banner after the last card (10.3 e).
           const ZadInlineAd(),
         ],
+        if (!_loading && country != null && country.length == 2)
+          PopularStoresSection(country: country),
         if (!_loading) ...<Widget>[
           const SizedBox(height: ZadSpacing.md),
           Text(
