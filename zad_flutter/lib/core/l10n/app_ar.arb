@@ -10421,5 +10421,13 @@
   "glSceneNoLimits": "ده آخر قياس سجّلته. ضيف حدود دكتورك من الإعدادات.",
   "@glSceneNoLimits": {"description": "E50 scene: no limits set"},
   "glSceneOpenAlert": "افتح التنبيه",
-  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"}
+  "@glSceneOpenAlert": {"description": "E50 scene: open the alert page"},
+  "learnedTitle": "اللي زاد اتعلّمه",
+  "learnedEyebrow": "خصوصيتك",
+  "learnedState": "كل اللي زاد اتعلّمه عنك، وإنت تعرف",
+  "learnedPendingTitle": "اللي مستني تأكيدك",
+  "learnedLogTitle": "اللي اتعلّمه",
+  "learnedEmpty": "زاد لسه ماتعلّمش حاجة عنك.",
+  "learnedUnnamed": "حاجة اتعلّمها",
+  "learnedSettingsBody": "اللي زاد اتعلّمه عنك وسجله"
 }

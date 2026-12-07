@@ -3652,5 +3652,13 @@
   "glSceneNone": "Henüz ölçüm yok. İlk ölçümünü eklemek için Zado'ya uzun bas.",
   "glSceneInRange": "Ölçümün doktorunun belirlediği sınırlar içinde. Harika!",
   "glSceneNoLimits": "Bu, kaydettiğin son ölçüm. Doktorunun sınırlarını ayarlardan ekle.",
-  "glSceneOpenAlert": "Uyarıyı aç"
+  "glSceneOpenAlert": "Uyarıyı aç",
+  "learnedTitle": "Zad'in öğrendikleri",
+  "learnedEyebrow": "Gizliliğin",
+  "learnedState": "Zad'in senin hakkında öğrendiği her şey, açıkça",
+  "learnedPendingTitle": "Onayını bekleyenler",
+  "learnedLogTitle": "Öğrendikleri",
+  "learnedEmpty": "Zad henüz senin hakkında bir şey öğrenmedi.",
+  "learnedUnnamed": "Öğrendiği bir şey",
+  "learnedSettingsBody": "Zad'in senin hakkında öğrendikleri ve kaydı"
 }

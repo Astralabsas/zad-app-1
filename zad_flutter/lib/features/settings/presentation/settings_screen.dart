@@ -310,6 +310,14 @@ class SettingsScreen extends ConsumerWidget {
                         onTap: () => unawaited(_adsChoices(context)),
                       ),
                       ZadWorldMenuRow(
+                        art: ZadIconArt.brain,
+                        color: color,
+                        title: l.learnedTitle,
+                        subtitle: l.learnedSettingsBody,
+                        onTap: () =>
+                            unawaited(ZadScreens.showWhatILearned(context)),
+                      ),
+                      ZadWorldMenuRow(
                         art: ZadIconArt.shield,
                         color: color,
                         title: l.settingsTermsTitle,
