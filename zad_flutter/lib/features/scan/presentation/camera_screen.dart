@@ -22,6 +22,7 @@ import 'package:zad/core/design/tokens/zad_extended_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/camera_actions.dart';
+import 'package:zad/features/scan/application/receipt_purchase.dart';
 import 'package:zad/features/scan/presentation/camera_choice_sheet.dart';
 import 'package:zad/features/scan/presentation/camera_world_scene.dart';
 import 'package:zad/features/scan/presentation/document_scan_sheet.dart';
@@ -464,18 +465,22 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       return;
     }
     _receiptRetaken = false;
-    final receipt = answer as ScannedReceipt?;
-    if (receipt == null) {
+    final picked = answer as (ScannedReceipt, ReceiptSaveMode)?;
+    if (picked == null) {
       _say('تم إلغاء الفاتورة');
       return;
     }
+    final (receipt, mode) = picked;
     setState(() => _image = null);
     final actions = ref.read(cameraActionsProvider.notifier);
     final total = _money(receipt.total);
     // A bank charge from an earlier day: asked once. Dismissed means «the
     // same payment» — when in doubt, nothing is charged.
     var separate = false;
-    final older = await actions.olderBankCharge(receipt.total);
+    // Stock only: nothing is deducted, so there is no bank charge to ask about.
+    final older = mode == ReceiptSaveMode.stockOnly
+        ? null
+        : await actions.olderBankCharge(receipt.total);
     if (!mounted) return;
     if (older != null) {
       final same = await showDialog<bool>(
@@ -499,6 +504,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (!mounted) return;
       separate = same == false;
     }
+    final doneText = context.l10n.scanDeductOnlyDone;
     if (receipt.type == ReceiptType.pharmacy) {
       await actions.savePharmacyReceipt(receipt, separate: separate);
       _say('تم تسجيل فاتورة ${receipt.storeName} ($total) في الصيدلية!');
@@ -507,17 +513,28 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       final summary = await actions.saveHouseholdReceipt(
         receipt,
         separate: separate,
+        mode: mode,
       );
-      _say('فاتورة ${receipt.storeName}: $summary');
+      _say('فاتورة ${receipt.storeName}: ${_summaryText(summary, doneText)}');
     } else {
       _say(
         'تم تسجيل فاتورة ${receipt.storeName} بقيمة $total والمنتجات في '
         'المخزون!',
       );
-      final summary = await actions.saveReceipt(receipt, separate: separate);
-      _say('فاتورة ${receipt.storeName} ($total): $summary');
+      final summary = await actions.saveReceipt(
+        receipt,
+        separate: separate,
+        mode: mode,
+      );
+      _say(
+        'فاتورة ${receipt.storeName} ($total): '
+        '${_summaryText(summary, doneText)}',
+      );
     }
   }
+
+  String _summaryText(String summary, String empty) =>
+      summary.isEmpty ? empty : summary;
 
   Future<void> _manual() async {
     final items = await showDialog<List<IntakeLine>>(
@@ -1057,6 +1074,13 @@ class _MedicineConfirmDialog extends StatelessWidget {
 /// The receipt dialog's «صوّر تاني».
 const String _retake = 'retake';
 
+List<(ReceiptSaveMode, String)> _saveModes(BuildContext context) =>
+    <(ReceiptSaveMode, String)>[
+      (ReceiptSaveMode.deductAndStock, context.l10n.scanModeDeductStock),
+      (ReceiptSaveMode.stockOnly, context.l10n.scanModeStockOnly),
+      (ReceiptSaveMode.deductOnly, context.l10n.scanModeDeductOnly),
+    ];
+
 class _ReceiptConfirmDialog extends StatefulWidget {
   const new({
     required this.receipt,
@@ -1075,6 +1099,7 @@ class _ReceiptConfirmDialog extends StatefulWidget {
 
 class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
   late ReceiptType _type = widget.receipt.type;
+  ReceiptSaveMode _mode = ReceiptSaveMode.deductAndStock;
   late double _total = widget.receipt.total;
   // Of the reading as it came: lines removed here are for the pantry only.
   late final double? _linesSum = receiptLinesMismatch(widget.receipt);
@@ -1147,6 +1172,27 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
                   ),
               ],
             ),
+            if (_type != ReceiptType.pharmacy) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(
+                context.l10n.scanModePrompt,
+                style: text.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                children: <Widget>[
+                  for (final (value, label) in _saveModes(context))
+                    ChoiceChip(
+                      selected: _mode == value,
+                      onSelected: (_) => setState(() => _mode = value),
+                      label: Text(label, style: text.labelSmall),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             Flexible(
               child: SingleChildScrollView(
@@ -1215,9 +1261,12 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
           child: const Text('إلغاء'),
         ),
         FilledButton.icon(
-          onPressed: () =>
-              Navigator.of(context)
-                  .pop(r.copyWith(type: _type, items: _items, total: _total)),
+          onPressed: () => Navigator.of(context).pop((
+            r.copyWith(type: _type, items: _items, total: _total),
+            _type == ReceiptType.pharmacy
+                ? ReceiptSaveMode.deductAndStock
+                : _mode,
+          )),
           icon: const Icon(Icons.check, size: 18),
           label: const Text('   تسجيل الفاتورة'),
         ),

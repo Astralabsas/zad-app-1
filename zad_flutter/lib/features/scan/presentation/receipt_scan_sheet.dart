@@ -507,6 +507,21 @@ class _ReadingState extends ConsumerState<_Reading> {
             const SizedBox(height: ZadSpacing.md),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
+              value: view.recordExpense,
+              onChanged: busy
+                  ? null
+                  : (v) => controller.setRecordExpense(value: v),
+              title: const Text(
+                'اخصم المبلغ من رصيدي',
+                style: ZadType.titleSmall,
+              ),
+              subtitle: Text(
+                'اقفلها لو دفعت كاش وخصمته قبل كده، والأصناف تدخل المخزن بس.',
+                style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
               value: view.addToPantry,
               onChanged: busy
                   ? null
@@ -608,12 +623,17 @@ class _ReadingState extends ConsumerState<_Reading> {
         const SizedBox(height: ZadSpacing.xl),
         if (receipt.type.isPurchase)
           FilledButton(
-            onPressed: busy || _parsedTotal == null
+            onPressed:
+                busy ||
+                    _parsedTotal == null ||
+                    (!view.recordExpense &&
+                        !(view.offersPantry && view.addToPantry))
                 ? null
                 : () => _save(controller.saveAsTransaction),
             child: busy
                 ? const _ButtonSpinner()
                 : Text(switch (view) {
+                    _ when !view.recordExpense => 'ضيف للمخزن بس',
                     _ when view.excludedItems.length >= receipt.items.length =>
                       'احفظ كمصروف',
                     _ when view.offersPantry && view.addToPantry =>

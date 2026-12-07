@@ -312,6 +312,8 @@
   "scanBankQuestion": "البنك سجّل {amount} من {merchant} قبل. هل هذه الفاتورة هي نفس الدفعة؟",
   "scanBankSame": "نفس الدفعة (بدون خصم ثاني)",
   "scanBankCash": "دفعتها كاش",
+  "scanModeStockOnly": "مخزن بس (انخصمت من قبل)",
+  "scanModePrompt": "دفعتها كاش وخصمتها من قبل؟ اختر:",
   "scanBankOther": "شي ثاني (سجّل الاثنين)",
   "scanBankCashHint": "حركة البنك هذي بتنحسب سحب كاش، والفاتورة بتنخصم من الكاش.",
   "placesOffersTitle": "أماكني وعروضي",

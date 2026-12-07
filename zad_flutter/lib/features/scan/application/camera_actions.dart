@@ -182,10 +182,18 @@ class CameraActions extends Notifier<void> {
     ScannedReceipt r, {
     String? category,
     bool separate = false,
+    ReceiptSaveMode mode = ReceiptSaveMode.deductAndStock,
   }) async {
-    final pantry = pantryLinesOf(r);
+    if (mode == ReceiptSaveMode.stockOnly) {
+      // The money was already deducted: the pantry alone, no expense.
+      return await injectPantry(_lines(r));
+    }
+    final stock = mode == ReceiptSaveMode.deductAndStock;
+    final pantry = stock ? pantryLinesOf(r) : const <PurchaseLine>[];
     // A supermarket's Panadol goes to the pharmacy, not the pantry.
-    final medicines = groceryMedicineProposals(ref, r);
+    final medicines = stock
+        ? groceryMedicineProposals(ref, r)
+        : const <RestockProposal>[];
     final pharmacy = medicines.isEmpty ? null : pharmacyLinesOf(ref, medicines);
     if (r.total <= 0) {
       // No figure to record: the lines alone, as before.
@@ -203,6 +211,8 @@ class CameraActions extends Notifier<void> {
       separate: separate,
     );
     await afterReceiptPurchase(ref, lines: lines, pharmacy: pharmacy?.plan);
+    // Deduct only: the screen words «recorded, pantry unchanged».
+    if (!stock) return '';
     if (outcome == null) return 'الأصناف هتدخل المخزن أول ما النت يرجع';
     return intakeSummary(pantryResultOf(outcome));
   }
@@ -274,16 +284,26 @@ class CameraActions extends Notifier<void> {
   Future<String> saveHouseholdReceipt(
     ScannedReceipt r, {
     bool separate = false,
-  }) => _pantryReceipt(r, category: 'أدوات منزلية', separate: separate);
+    ReceiptSaveMode mode = ReceiptSaveMode.deductAndStock,
+  }) => _pantryReceipt(
+    r,
+    category: 'أدوات منزلية',
+    separate: separate,
+    mode: mode,
+  );
 
   /// Any other receipt: the expense in its category, and the lines into the
   /// pantry. Returns the pantry summary.
-  Future<String> saveReceipt(ScannedReceipt r, {bool separate = false}) =>
-      _pantryReceipt(
-        r,
-        category: r.category.isEmpty ? null : r.category,
-        separate: separate,
-      );
+  Future<String> saveReceipt(
+    ScannedReceipt r, {
+    bool separate = false,
+    ReceiptSaveMode mode = ReceiptSaveMode.deductAndStock,
+  }) => _pantryReceipt(
+    r,
+    category: r.category.isEmpty ? null : r.category,
+    separate: separate,
+    mode: mode,
+  );
 }
 
 /// The camera screen's writes.

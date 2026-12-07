@@ -2638,6 +2638,21 @@ class ZadL10nAr extends ZadL10n {
   String get scanBankCash => 'دفعتها كاش';
 
   @override
+  String get scanModeDeductStock => 'اخصم + مخزن';
+
+  @override
+  String get scanModeStockOnly => 'مخزن بس (مخصومة قبل كده)';
+
+  @override
+  String get scanModeDeductOnly => 'اخصم بس';
+
+  @override
+  String get scanModePrompt => 'دفعتها كاش وخصمتها قبل كده؟ اختار:';
+
+  @override
+  String get scanDeductOnlyDone => 'اتسجل المصروف من غير ما يتغير المخزن';
+
+  @override
   String get scanBankOther => 'حاجة تانية (سجّل الاتنين)';
 
   @override
@@ -13271,6 +13286,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get scanBankCash => 'دفعتها كاش';
+
+  @override
+  String get scanModeStockOnly => 'مخزن بس (انخصمت من قبل)';
+
+  @override
+  String get scanModePrompt => 'دفعتها كاش وخصمتها من قبل؟ اختر:';
 
   @override
   String get scanBankOther => 'شي ثاني (سجّل الاثنين)';

@@ -4820,6 +4820,36 @@ abstract class ZadL10n {
   /// **'دفعتها كاش'**
   String get scanBankCash;
 
+  /// No description provided for @scanModeDeductStock.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخصم + مخزن'**
+  String get scanModeDeductStock;
+
+  /// No description provided for @scanModeStockOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخزن بس (مخصومة قبل كده)'**
+  String get scanModeStockOnly;
+
+  /// No description provided for @scanModeDeductOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخصم بس'**
+  String get scanModeDeductOnly;
+
+  /// No description provided for @scanModePrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعتها كاش وخصمتها قبل كده؟ اختار:'**
+  String get scanModePrompt;
+
+  /// No description provided for @scanDeductOnlyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل المصروف من غير ما يتغير المخزن'**
+  String get scanDeductOnlyDone;
+
   /// No description provided for @scanBankOther.
   ///
   /// In ar, this message translates to:

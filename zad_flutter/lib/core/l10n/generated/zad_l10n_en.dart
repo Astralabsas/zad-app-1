@@ -2649,6 +2649,22 @@ class ZadL10nEn extends ZadL10n {
   String get scanBankCash => 'I paid in cash';
 
   @override
+  String get scanModeDeductStock => 'Deduct + stock';
+
+  @override
+  String get scanModeStockOnly => 'Stock only (already deducted)';
+
+  @override
+  String get scanModeDeductOnly => 'Deduct only';
+
+  @override
+  String get scanModePrompt => 'Paid cash and already deducted it? Choose:';
+
+  @override
+  String get scanDeductOnlyDone =>
+      'The expense was recorded and the pantry was left unchanged';
+
+  @override
   String get scanBankOther => 'Something else (record both)';
 
   @override

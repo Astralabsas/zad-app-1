@@ -90,6 +90,7 @@ class ScanView {
     this.error,
     this.excludedItems = const <int>{},
     this.addToPantry = true,
+    this.recordExpense = true,
     this.lastIntake,
     this.pharmacy = const <RestockProposal>[],
     this.pharmacyCounts = const <int, int>{},
@@ -119,6 +120,10 @@ class ScanView {
 
   /// Whether a grocery receipt's ticked lines go into the pantry on save.
   final bool addToPantry;
+
+  /// Whether the receipt's total is deducted. Off when the customer paid
+  /// cash that was already taken off the balance (stock-only save).
+  final bool recordExpense;
 
   /// What the last save did to the pantry, for the screen to say so.
   final PantryIntakeResult? lastIntake;
@@ -208,6 +213,7 @@ class ScanView {
     bool clearReceipt = false,
     Set<int>? excludedItems,
     bool? addToPantry,
+    bool? recordExpense,
     List<RestockProposal>? pharmacy,
     Map<int, int>? pharmacyCounts,
     bool? addToPharmacy,
@@ -223,6 +229,7 @@ class ScanView {
     error: clearError ? null : (error ?? this.error),
     excludedItems: excludedItems ?? this.excludedItems,
     addToPantry: addToPantry ?? this.addToPantry,
+    recordExpense: recordExpense ?? this.recordExpense,
     pharmacy: pharmacy ?? this.pharmacy,
     pharmacyCounts: pharmacyCounts ?? this.pharmacyCounts,
     addToPharmacy: addToPharmacy ?? this.addToPharmacy,
@@ -407,6 +414,11 @@ class ScanController extends Notifier<ScanView> {
     if (ref.mounted) state = state.copyWith(addToPantry: value);
   }
 
+  /// Whether the receipt's total is deducted on save.
+  void setRecordExpense({required bool value}) {
+    if (ref.mounted) state = state.copyWith(recordExpense: value);
+  }
+
   /// Whether a pharmacy receipt's ticked lines go into the pharmacy on save.
   void setAddToPharmacy({required bool value}) {
     if (ref.mounted) state = state.copyWith(addToPharmacy: value);
@@ -440,6 +452,37 @@ class ScanController extends Notifier<ScanView> {
     return receiptSpentAt(printed, now, zone);
   }
 
+  /// The lines into the pantry with no expense: the customer paid cash that
+  /// was already deducted when it was withdrawn.
+  Future<bool> _saveStockOnly(ScannedReceipt receipt) async {
+    if (!state.offersPantry || !state.addToPantry) return false;
+    final medicines = medicineLinesOf(receipt);
+    final lines = <IntakeLine>[
+      for (final (i, item) in receipt.items.indexed)
+        if (!state.excludedItems.contains(i) &&
+            !medicines.contains(i) &&
+            item.name.trim().isNotEmpty)
+          IntakeLine(
+            name: item.name,
+            quantity: wholeCount(item.quantity),
+            unit: item.unit,
+            category: item.category,
+          ),
+    ];
+    if (lines.isEmpty) return false;
+    state = state.copyWith(isSaving: true);
+    try {
+      final result = await intakeIntoPantry(ref, lines);
+      await afterReceiptPurchase(ref, lines: const <PurchaseLine>[]);
+      if (ref.mounted) state = ScanView(lastIntake: result);
+      return true;
+    } on Object catch (error) {
+      if (!ref.mounted) return false;
+      state = state.copyWith(isSaving: false, error: error);
+      return false;
+    }
+  }
+
   /// Refuses a [ReceiptType.budgetCard]: its `total` is a balance the customer
   /// *has*, so recording it as money spent would be wrong in both the amount
   /// and the direction. [useAsMonthlyLimit] is what that reading is for.
@@ -451,6 +494,8 @@ class ScanController extends Notifier<ScanView> {
 
     final userId = ref.read(signedInUserIdProvider)();
     if (userId == null || userId.isEmpty) return false;
+
+    if (!state.recordExpense) return await _saveStockOnly(receipt);
 
     state = state.copyWith(isSaving: true);
 

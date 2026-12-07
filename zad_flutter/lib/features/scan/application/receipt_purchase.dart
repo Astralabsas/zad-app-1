@@ -18,6 +18,20 @@ import 'package:zad/shared/purchases/domain/purchase.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 
+/// What saving a receipt does. The customer may have paid cash that was
+/// already taken off the balance when it was withdrawn, so the receipt's
+/// total must not always be deducted again.
+enum ReceiptSaveMode {
+  /// The expense is recorded and the lines go to the pantry (the default).
+  deductAndStock,
+
+  /// The lines go to the pantry only: the money was already deducted.
+  stockOnly,
+
+  /// The expense is recorded and the pantry is left alone.
+  deductOnly,
+}
+
 /// The most lines the function takes in one purchase.
 const int kMaxPurchaseLines = 100;
 

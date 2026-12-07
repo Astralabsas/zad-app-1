@@ -156,10 +156,22 @@ void main() {
   ) async {
     await pump(tester, ReceiptType.grocery);
 
-    await tester.ensureVisible(find.byType(Switch));
-    await tester.tap(find.byType(Switch));
+    // Two switches: «اخصم المبلغ» first, the pantry's second.
+    await tester.ensureVisible(find.byType(Switch).last);
+    await tester.tap(find.byType(Switch).last);
     await tester.pump();
     expect(find.text('احفظ كمصروف'), findsOneWidget);
+  });
+
+  testWidgets('switching the deduction off says the save is stock only', (
+    tester,
+  ) async {
+    await pump(tester, ReceiptType.grocery);
+
+    await tester.ensureVisible(find.byType(Switch).first);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump();
+    expect(find.text('ضيف للمخزن بس'), findsOneWidget);
   });
 
   testWidgets('the sheet asks how it was paid when the receipt does not say', (
