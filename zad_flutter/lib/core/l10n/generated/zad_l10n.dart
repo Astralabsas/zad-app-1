@@ -1063,7 +1063,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBankStopped.
   ///
   /// In ar, this message translates to:
-  /// **'الاستماع لرسايل البنك وقف — اضغط للإصلاح'**
+  /// **'قراءة رسايل البنك محتاجة تشغيل — اضغط للإصلاح'**
   String get homeBankStopped;
 
   /// No description provided for @homeBirthday.
@@ -5659,7 +5659,7 @@ abstract class ZadL10n {
   /// No description provided for @homeBankOffBanner.
   ///
   /// In ar, this message translates to:
-  /// **'قراءة رسائل البنك متوقفة.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً'**
+  /// **'قراءة رسائل البنك محتاجة تشغيل.. اضغط هنا لإعادة تفعيلها لتحديث رصيدك ومصاريفك تلقائياً'**
   String get homeBankOffBanner;
 
   /// No description provided for @homeBankStalledHint.
@@ -8479,7 +8479,7 @@ abstract class ZadL10n {
   /// No description provided for @zadStatusNeedsFix.
   ///
   /// In ar, this message translates to:
-  /// **'في حاجة واقفة ومحتاجة منك خطوة'**
+  /// **'في حاجة محتاجة منك خطوة'**
   String get zadStatusNeedsFix;
 
   /// No description provided for @zadStatusAllButOne.
@@ -8497,7 +8497,7 @@ abstract class ZadL10n {
   /// No description provided for @zadStatusStopped.
   ///
   /// In ar, this message translates to:
-  /// **'واقف'**
+  /// **'محتاجة تشغيل'**
   String get zadStatusStopped;
 
   /// No description provided for @zadStatusMaybe.
@@ -8521,7 +8521,7 @@ abstract class ZadL10n {
   /// No description provided for @zadStatusBankOff.
   ///
   /// In ar, this message translates to:
-  /// **'قراءة رسائل البنك متوقفة. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.'**
+  /// **'قراءة رسائل البنك محتاجة تشغيل. شغّلها عشان رصيدك ومصاريفك تتحدّث لوحدها.'**
   String get zadStatusBankOff;
 
   /// No description provided for @zadStatusBankStalled.
@@ -8683,7 +8683,7 @@ abstract class ZadL10n {
   /// No description provided for @rescueBankTitle.
   ///
   /// In ar, this message translates to:
-  /// **'قراءة رسائل البنك وقفت'**
+  /// **'قراءة رسائل البنك محتاجة تشغيل'**
   String get rescueBankTitle;
 
   /// No description provided for @rescueBankBody.
@@ -12007,7 +12007,7 @@ abstract class ZadL10n {
   /// No description provided for @familyCreateButton.
   ///
   /// In ar, this message translates to:
-  /// **'إنشاء عائلة جديدة كمدير (Admin)'**
+  /// **'إنشاء عيلة جديدة'**
   String get familyCreateButton;
 
   /// No description provided for @familyJoinButton.
@@ -14137,7 +14137,7 @@ abstract class ZadL10n {
   /// Bank scene: the listener stopped receiving.
   ///
   /// In ar, this message translates to:
-  /// **'وقفت أشوف رسايل البنك. اقفل الإذن وافتحه تاني.'**
+  /// **'قراءة رسايل البنك محتاجة تشغيل. اقفل الإذن وافتحه تاني.'**
   String get bankSceneStalled;
 
   /// Bank scene: the channel works.
@@ -15774,7 +15774,7 @@ abstract class ZadL10n {
   /// No description provided for @trackKind.
   ///
   /// In ar, this message translates to:
-  /// **'{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك واقفة} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}'**
+  /// **'{kind, select, bill_reminder{تذكير فاتورة} car_reminder{تذكير العربية} goal_review{مراجعة هدف} habit_budget{ميزانية عادة} habit_trial{تجربة عادة} habit_trial_result{نتيجة تجربة عادة} home_weekly_digest{ملخص الأسبوع} listener_gap_alert{قراية إشعارات البنك محتاجة تشغيل} med_followup{متابعة دوا} memory_check{مراجعة اللي زاد فاكره} pet_call{نداء رفيق زاد} predicted_shortage{حاجة قربت تخلص} restock_link{لينك شرا ناقص} spend_forecast{توقع المصروف} spending_ahead{الصرف سابق الشهر} warranty_reminder{تذكير ضمان} other{رسايل تانية}}'**
   String trackKind(String kind);
 
   /// No description provided for @trackTrendsTitle.
@@ -16835,8 +16835,8 @@ abstract class ZadL10n {
   /// No description provided for @staplesWhy.
   ///
   /// In ar, this message translates to:
-  /// **'ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪'**
-  String staplesWhy(int count, int window, String date, int confidence);
+  /// **'ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}'**
+  String staplesWhy(int count, int window, String date);
 
   /// No description provided for @staplesRight.
   ///
@@ -16973,8 +16973,8 @@ abstract class ZadL10n {
   /// No description provided for @twinWhy.
   ///
   /// In ar, this message translates to:
-  /// **'ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪'**
-  String twinWhy(String evidence, int window, String date, int confidence);
+  /// **'ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}'**
+  String twinWhy(String evidence, int window, String date);
 
   /// No description provided for @twinEvidenceUse.
   ///
@@ -20567,7 +20567,7 @@ abstract class ZadL10n {
   /// No description provided for @activationReminderBody.
   ///
   /// In ar, this message translates to:
-  /// **'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.'**
+  /// **'كانت شغالة ودلوقتي محتاجة تشغيل. افتح زاد لو عاوزها ترجع.'**
   String get activationReminderBody;
 
   /// No description provided for @zadStatusApps.

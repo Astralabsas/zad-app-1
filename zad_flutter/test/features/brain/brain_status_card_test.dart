@@ -1,5 +1,5 @@
 // The customer's status card: connected, the permissions, the allowance as a
-// share only, and seven taps for the developer's screen.
+// share only, and no way into the developer's screen.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +22,7 @@ class _Health extends BrainHealthController {
 }
 
 void main() {
-  testWidgets('no counts, and seven taps open the developer screen', (
+  testWidgets('no counts, and the title opens nothing however often tapped', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -44,14 +44,11 @@ void main() {
     expect(find.text('قراية رسايل البنك'), findsOneWidget);
     expect(find.text('اسمح'), findsOneWidget);
     expect(find.textContaining('توكن'), findsNothing);
-    for (var i = 0; i < kDeveloperTaps - 1; i++) {
+    for (var i = 0; i < 10; i++) {
       await tester.tap(find.text('حالة زاد'));
     }
     await tester.pump();
-    expect(find.byType(BrainHealthScreen), findsNothing);
-    await tester.tap(find.text('حالة زاد'));
-    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(BrainHealthScreen), findsOneWidget);
+    expect(find.byType(BrainHealthScreen), findsNothing);
   });
 }

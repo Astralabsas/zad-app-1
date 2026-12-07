@@ -566,7 +566,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeBankStopped =>
-      'Banka mesajlarını dinleme durdu — düzeltmek için dokun';
+      'Banka mesajlarını okumanın açılması gerekiyor — düzeltmek için dokun';
 
   @override
   String get homeBirthday => 'Doğum günün kutlu olsun!';
@@ -3249,7 +3249,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeBankOffBanner =>
-      'Banka mesajlarını okuma durdu. Bakiyen ve harcamaların kendiliğinden güncellensin diye tekrar açmak için buraya dokun.';
+      'Banka mesajlarını okumanın açılması gerekiyor. Bakiyen ve harcamaların kendiliğinden güncellensin diye tekrar açmak için buraya dokun.';
 
   @override
   String get homeBankStalledHint =>
@@ -4927,7 +4927,7 @@ class ZadL10nTr extends ZadL10n {
   String get zadStatusAllGood => 'Zad çalışıyor ve gözlüyor';
 
   @override
-  String get zadStatusNeedsFix => 'Bir şey durdu ve senden bir adım gerekiyor';
+  String get zadStatusNeedsFix => 'Bir şey senden bir adım bekliyor';
 
   @override
   String zadStatusAllButOne(String what) {
@@ -4938,7 +4938,7 @@ class ZadL10nTr extends ZadL10n {
   String get zadStatusWorking => 'Çalışıyor';
 
   @override
-  String get zadStatusStopped => 'Durdu';
+  String get zadStatusStopped => 'Açılmalı';
 
   @override
   String get zadStatusMaybe => 'Durabilir';
@@ -5044,7 +5044,7 @@ class ZadL10nTr extends ZadL10n {
   String get pasteMessageFailed => 'Gönderilmedi — tekrar dene';
 
   @override
-  String get rescueBankTitle => 'Banka mesajlarını okuma durdu';
+  String get rescueBankTitle => 'Banka mesajlarını okumanın açılması gerekiyor';
 
   @override
   String get rescueBankBody =>
@@ -7219,7 +7219,7 @@ class ZadL10nTr extends ZadL10n {
       'Yeni bir aile kurup yöneticisi ol ya da davet koduyla var olan birine katıl.';
 
   @override
-  String get familyCreateButton => 'Yönetici olarak yeni aile kur';
+  String get familyCreateButton => 'Yeni aile kur';
 
   @override
   String get familyJoinButton => 'Aileye katıl';
@@ -8605,7 +8605,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get bankSceneStalled =>
-      'Banka mesajlarını görmeyi bıraktım. Erişimi kapatıp tekrar aç.';
+      'Banka mesajlarını okumanın yeniden açılması gerekiyor. Erişimi kapatıp tekrar aç.';
 
   @override
   String get bankSceneFlowing =>
@@ -9584,7 +9584,7 @@ class ZadL10nTr extends ZadL10n {
       'habit_trial': 'Alışkanlık denemesi',
       'habit_trial_result': 'Alışkanlık denemesi sonucu',
       'home_weekly_digest': 'Haftalık özet',
-      'listener_gap_alert': 'Banka bildirimleri durdu',
+      'listener_gap_alert': 'Banka bildirimlerinin açılması gerekiyor',
       'med_followup': 'İlaç takibi',
       'memory_check': 'Hafıza kontrolü',
       'pet_call': 'Yol arkadaşı çağrısı',
@@ -10231,8 +10231,8 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String staplesWhy(int count, int window, String date, int confidence) {
-    return 'Neden: son $window günde $count farklı alışveriş günü, sonuncusu $date. Zad %$confidence emin';
+  String staplesWhy(int count, int window, String date) {
+    return 'Neden: son $window günde $count farklı alışveriş günü, sonuncusu $date';
   }
 
   @override
@@ -10328,8 +10328,8 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
-  String twinWhy(String evidence, int window, String date, int confidence) {
-    return 'Neden: son $window günde $evidence, sonuncusu $date. Zad %$confidence emin';
+  String twinWhy(String evidence, int window, String date) {
+    return 'Neden: son $window günde $evidence, sonuncusu $date';
   }
 
   @override
@@ -12483,7 +12483,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get activationReminderBody =>
-      'Açıktı ve durdu. Geri açmak istersen Zad\'ı aç.';
+      'Açıktı, şimdi yeniden açılması gerekiyor. Geri istersen Zad\'ı aç.';
 
   @override
   String get zadStatusApps => 'Uygulamaların';
