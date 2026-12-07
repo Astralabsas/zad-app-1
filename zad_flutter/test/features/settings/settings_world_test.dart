@@ -91,7 +91,7 @@ Widget _app(AccountSettings? settings) {
   );
 }
 
-Future<void> _open(WidgetTester tester, Widget app, {double h = 6600}) async {
+Future<void> _open(WidgetTester tester, Widget app, {double h = 7200}) async {
   tester.view
     ..physicalSize = Size(860, h)
     ..devicePixelRatio = 2;
@@ -135,6 +135,7 @@ void main() {
       'أصوات الواجهة',
       'الإعلانات',
       'الشروط والأحكام',
+      'اللي زاد اتعلّمه',
       'slot-alerts',
       'slot-street',
       'slot-keepalive',
