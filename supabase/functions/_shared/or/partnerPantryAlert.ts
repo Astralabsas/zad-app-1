@@ -11,13 +11,14 @@ import {
   partnerAlertKey,
   partnerAlertText,
 } from "../familyRelay.ts";
-import { isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
+import { type AlertHold, inFastingWindow, isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
 
 export interface PartnerPrefs {
   tz: string;
   sleepBed: string | null;
   sleepWake: string | null;
   muted: boolean;
+  hold?: AlertHold | null;
 }
 
 export interface PartnerAlertPort {
@@ -56,7 +57,8 @@ export async function alertPartnersOfShortage(
       const verdict = decidePartnerAlert({
         granted,
         muted: prefs.muted,
-        quiet: isQuietHourIn(localHourIn(prefs.tz, nowMs), quietWindowOf(prefs.sleepBed, prefs.sleepWake)),
+        quiet: isQuietHourIn(localHourIn(prefs.tz, nowMs), quietWindowOf(prefs.sleepBed, prefs.sleepWake)) ||
+          inFastingWindow(prefs.tz, nowMs, prefs.hold),
         sentLast24h: await port.sentSince(partner.userId, sinceIso),
         cap: PARTNER_ALERT_DAILY_CAP,
       });
@@ -107,12 +109,12 @@ export function supabasePartnerAlertPort(sb: SupabaseClient): PartnerAlertPort {
       return data === true;
     },
     async prefs(partnerId) {
-      const { data } = await sb.from("zad_users").select("country,sleep_bed,sleep_wake").eq("id", partnerId).maybeSingle();
-      const u = data as { country?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
+      const { data } = await sb.from("zad_users").select("country,sleep_bed,sleep_wake,alert_hold_from,alert_hold_to,alert_hold_until").eq("id", partnerId).maybeSingle();
+      const u = data as { country?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } & AlertHold | null;
       const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: u?.country ?? null });
       const { count } = await sb.from("zad_memory").select("id", { count: "exact", head: true })
         .eq("user_id", partnerId).eq("subject_kind", "restock_alert").gt("suppress_until", new Date().toISOString());
-      return { tz: typeof tz === "string" && tz ? tz : "Africa/Cairo", sleepBed: u?.sleep_bed ?? null, sleepWake: u?.sleep_wake ?? null, muted: (count ?? 0) > 0 };
+      return { tz: typeof tz === "string" && tz ? tz : "Africa/Cairo", sleepBed: u?.sleep_bed ?? null, sleepWake: u?.sleep_wake ?? null, muted: (count ?? 0) > 0, hold: u ?? null };
     },
     async sentSince(partnerId, sinceIso) {
       const { count } = await sb.from("app_notifications").select("id", { count: "exact", head: true })
