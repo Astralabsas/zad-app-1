@@ -2071,7 +2071,7 @@
       }
     }
   },
-  "dealsPercent": "{n}٪",
+  "dealsPercent": "{n}%",
   "@dealsPercent": {
     "placeholders": {
       "n": {
@@ -2289,7 +2289,7 @@
   "patternReadFailed": "مقدرتش أقرا نمطك دلوقتي. اسحب لتحت وجرّب تاني.",
   "patternWeekly": "متوسط صرفك في الأسبوع",
   "patternStores": "محلاتك",
-  "patternStoreLine": "{visits} زيارة · {share}٪ من صرفك فيهم",
+  "patternStoreLine": "{visits} زيارة · {share}% من صرفك فيهم",
   "@patternStoreLine": {
     "placeholders": {
       "visits": {
@@ -2594,8 +2594,8 @@
   "familyChatSos": "نداء طوارئ",
   "pulseTitle": "نبض فلوسك",
   "pulseLastDays": "{days, plural, few{آخر {days} أيام} other{آخر {days} يوم}}",
-  "pulseLess": "أقل {pct}٪ من الفترة اللي قبلها",
-  "pulseMore": "أكتر {pct}٪ من الفترة اللي قبلها",
+  "pulseLess": "أقل {pct}% من الفترة اللي قبلها",
+  "pulseMore": "أكتر {pct}% من الفترة اللي قبلها",
   "pulseDaily": "متوسط اليوم",
   "pulsePeak": "أعلى يوم",
   "pulseTop": "أكبر بند",
@@ -5514,7 +5514,7 @@
       }
     }
   },
-  "statementWorldStateLess": "صرفت {pct}٪ أقل من نفس الفترة الشهر اللي فات",
+  "statementWorldStateLess": "صرفت {pct}% أقل من نفس الفترة الشهر اللي فات",
   "@statementWorldStateLess": {
     "description": "Statement world: the state line when this month is running under last month at the same day.",
     "placeholders": {
@@ -5523,7 +5523,7 @@
       }
     }
   },
-  "statementWorldStateMore": "صرفت {pct}٪ أكتر من نفس الفترة الشهر اللي فات",
+  "statementWorldStateMore": "صرفت {pct}% أكتر من نفس الفترة الشهر اللي فات",
   "@statementWorldStateMore": {
     "description": "Statement world: the state line when this month is running over last month at the same day.",
     "placeholders": {
@@ -6806,7 +6806,7 @@
       }
     }
   },
-  "offersPercentOff": "خصم {percent}٪",
+  "offersPercentOff": "خصم {percent}%",
   "@offersPercentOff": {
     "description": "Discount in percent.",
     "placeholders": {
@@ -8058,7 +8058,7 @@
       }
     }
   },
-  "parentReportDeltaUp": "أكتر بـ{pct}٪ من الأسبوع اللي فات",
+  "parentReportDeltaUp": "أكتر بـ{pct}% من الأسبوع اللي فات",
   "@parentReportDeltaUp": {
     "description": "Parent report: spending went up against last week, percent.",
     "placeholders": {
@@ -8067,7 +8067,7 @@
       }
     }
   },
-  "parentReportDeltaDown": "أقل بـ{pct}٪ من الأسبوع اللي فات",
+  "parentReportDeltaDown": "أقل بـ{pct}% من الأسبوع اللي فات",
   "@parentReportDeltaDown": {
     "description": "Parent report: spending went down against last week, percent.",
     "placeholders": {
@@ -8269,7 +8269,7 @@
   "familyAddBirthYear": "سنة الميلاد (اختياري)",
   "familyAddResponsible": "لما يدخل بالكود، بتتسجّل إنت اللي دعيته وتبقى مسؤول عنه، ونوعه وسنه بيتسجلوا معاه تلقائي.",
   "familyAddChildNote": "الأطفال بيدخلوا من غير أي بند مالي، وإنت اللي بتتابع.",
-  "profilePercent": "{value}٪",
+  "profilePercent": "{value}%",
   "@profilePercent": {"placeholders": {"value": {"type": "String"}}},
   "familyAddBirthYearBad": "السنة دي مش مظبوطة. اكتب أربع أرقام زي 2012.",
   "undoChoreAnswered": "المهمة دي اتردّ عليها أو خلصت، فمينفعش ترجع فيها",
@@ -8369,7 +8369,7 @@
   "trackAccuracyNone": "زاد لسه ماسألكش عن حاجة من اللي فاكرها.",
   "trackAccuracyFew": "جاوبت على {answered} من {asked} سؤال. لسه قليل على نسبة.",
   "@trackAccuracyFew": {"placeholders": {"answered": {"type": "int"}, "asked": {"type": "int"}}},
-  "trackAccuracyScore": "{pct}٪ صح ({yes} من {answered} إجابة)",
+  "trackAccuracyScore": "{pct}% صح ({yes} من {answered} إجابة)",
   "@trackAccuracyScore": {"placeholders": {"pct": {"type": "int"}, "yes": {"type": "int"}, "answered": {"type": "int"}}},
   "trackOutcomesTitle": "إيه اللي حصل بعد تنبيهات زاد (آخر ٦٠ يوم)",
   "trackOutcomesNone": "مفيش تنبيهات اتحسبت نتيجتها لسه.",
@@ -8432,12 +8432,12 @@
   "stockSignalsAudTitle": "الناقص ده موجود فين؟",
   "stockSignalsAudBody": "احتمال إن الصنف موجود في المحل، من ملاحظات الناس آخر ٩٠ يوم.",
   "stockSignalsAudEmpty": "لسه مفيش ملاحظات كفاية عن الأصناف الناقصة عندك.",
-  "stockSignalsAudLine": "{item}: {store} بنسبة {pct}٪",
+  "stockSignalsAudLine": "{item}: {store} بنسبة {pct}%",
   "@stockSignalsAudLine": {"placeholders": {"item": {"type": "String"}, "store": {"type": "String"}, "pct": {"type": "int"}}},
   "stockSignalsPriceTitle": "أسعار طلعت",
   "stockSignalsPriceBody": "وسيط آخر ١٤ يوم مقابل وسيط ١٥ لـ٦٠ يوم قبلها.",
   "stockSignalsPriceEmpty": "مفيش صنف سعره طلع بوضوح.",
-  "stockSignalsPriceLine": "{item}: +{pct}٪ ({before} ← {recent})",
+  "stockSignalsPriceLine": "{item}: +{pct}% ({before} ← {recent})",
   "@stockSignalsPriceLine": {"placeholders": {"item": {"type": "String"}, "pct": {"type": "int"}, "before": {"type": "String"}, "recent": {"type": "String"}}},
   "stockSignalsPriceSource": "{recent, plural, few{من {recent} ملاحظات حديثة} other{من {recent} ملاحظة حديثة}} و{before} قبلها (٣ على الأقل في كل جهة)",
   "@stockSignalsPriceSource": {"placeholders": {"recent": {"type": "int"}, "before": {"type": "int"}}},
@@ -8446,7 +8446,7 @@
   "stockSignalsBillEmpty": "مفيش فاتورة مرفق الشهر ده أو اللي فات.",
   "stockSignalsBillLine": "{label} {month}: {amount}",
   "@stockSignalsBillLine": {"placeholders": {"label": {"type": "String"}, "month": {"type": "String"}, "amount": {"type": "String"}}},
-  "stockSignalsBillVs": "نفس الشهر السنة اللي فاتت {last}: {pct}٪",
+  "stockSignalsBillVs": "نفس الشهر السنة اللي فاتت {last}: {pct}%",
   "@stockSignalsBillVs": {"placeholders": {"last": {"type": "String"}, "pct": {"type": "int"}}},
   "stockSignalsBillNoLastYear": "مفيش فاتورة من نفس الشهر السنة اللي فاتت نقارن بيها.",
   "agentToolStockSuggestionAdd": "إضافة اقتراح للقايمة",
@@ -8610,7 +8610,7 @@
   "staplesFailed": "ماقدرتش أقرا العادات دلوقتي.",
   "staplesLine": "بتشتري {item} كل {days} يوم تقريباً",
   "@staplesLine": {"placeholders": {"item": {"type": "String"}, "days": {"type": "int"}}},
-  "staplesWhy": "ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪",
+  "staplesWhy": "ليه: {count} أيام شرا مختلفة في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}%",
   "@staplesWhy": {"placeholders": {"count": {"type": "int"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
   "staplesRight": "صح",
   "staplesWrong": "غلط",
@@ -8635,13 +8635,13 @@
   "@twinConsumption": {"placeholders": {"item": {"type": "String"}, "amount": {"type": "String"}}},
   "twinWeekly": "شرا البيت بيتكرر يوم {day}",
   "@twinWeekly": {"placeholders": {"day": {"type": "String"}}},
-  "twinSeason": "صرف البقالة بيزيد حوالي {percent}٪ في {season, select, winter{الشتا} spring{الربيع} summer{الصيف} other{الخريف}}",
+  "twinSeason": "صرف البقالة بيزيد حوالي {percent}% في {season, select, winter{الشتا} spring{الربيع} summer{الصيف} other{الخريف}}",
   "@twinSeason": {"placeholders": {"season": {"type": "String"}, "percent": {"type": "int"}}},
   "twinCommitment": "دفعة شهرية متكررة: {name}، حوالي {amount}",
   "@twinCommitment": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
   "twinTransport": "{mode, select, fuel{بتدفع بنزين} ride{بتدفع لتاكسي أو تطبيق عربيات} other{بتدفع مواصلات عامة}} (حوالي {count} في الشهر)",
   "@twinTransport": {"placeholders": {"mode": {"type": "String"}, "count": {"type": "int"}}},
-  "twinWhy": "ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}٪",
+  "twinWhy": "ليه: {evidence} في آخر {window} يوم، وآخر مرة {date}. ثقة زاد {confidence}%",
   "@twinWhy": {"placeholders": {"evidence": {"type": "String"}, "window": {"type": "int"}, "date": {"type": "String"}, "confidence": {"type": "int"}}},
   "twinEvidenceUse": "{count} مرات الكمية قلّت في المخزن",
   "@twinEvidenceUse": {"placeholders": {"count": {"type": "int"}}},
@@ -9032,7 +9032,7 @@
   "traitCardUnshare": "بطّل المشاركة",
   "traitCardStop": "وقّف الاستنتاج",
   "traitCardResume": "شغّل الاستنتاج تاني",
-  "traitCardSpending": "صرف متكرر على «{category}» ({share}٪ من المرات)",
+  "traitCardSpending": "صرف متكرر على «{category}» ({share}% من المرات)",
   "@traitCardSpending": {"placeholders": {"category": {"type": "String"}, "share": {"type": "int"}}},
   "traitCardInterest": "بيتكرر على «{name}»",
   "@traitCardInterest": {"placeholders": {"name": {"type": "String"}}},
@@ -9192,11 +9192,11 @@
   "@heldReasonLowValue": {"description": "Guard: not worth an interruption."},
   "heldReasonFasting": "استنيت لحد المغرب وإنت صايم",
   "@heldReasonFasting": {"description": "Guard: waiting for Maghrib."},
-  "twinSpendStore": "أغلب مشتريات البقالة من {name} ({percent}٪ من أيام الشرا)",
+  "twinSpendStore": "أغلب مشتريات البقالة من {name} ({percent}% من أيام الشرا)",
   "@twinSpendStore": {"description": "Spending fingerprint: usual grocery store.", "placeholders": {"name": {"type": "String"}, "percent": {"type": "int"}}},
   "twinSpendSmall": "مبالغ صغيرة بتتكرر عند {name}: حوالي {amount} في الشهر",
   "@twinSpendSmall": {"description": "Weak spot: repeated small payments.", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
-  "twinSpendDay": "الصرف بيعلى يوم {day}: {percent}٪ من المصاريف اليومية",
+  "twinSpendDay": "الصرف بيعلى يوم {day}: {percent}% من المصاريف اليومية",
   "@twinSpendDay": {"description": "Weak spot: a heavy spending weekday.", "placeholders": {"day": {"type": "String"}, "percent": {"type": "int"}}},
   "twinEvidenceSpend": "اتسجل صرف في {count} أيام",
   "@twinEvidenceSpend": {"description": "Evidence behind a spending fingerprint.", "placeholders": {"count": {"type": "int"}}},
@@ -9908,7 +9908,7 @@
       }
     }
   },
-  "periodReportChange": "{pct}٪ عن المدة اللي قبلها",
+  "periodReportChange": "{pct}% عن المدة اللي قبلها",
   "@periodReportChange": {
     "placeholders": {
       "pct": {
@@ -10090,7 +10090,7 @@
   "@brainStatusAllowed": {"description": "Brain status card and map tabs."},
   "brainStatusAllow": "اسمح",
   "@brainStatusAllow": {"description": "Brain status card and map tabs."},
-  "brainStatusQuota": "استخدمت {percent}٪ من رصيد النهارده",
+  "brainStatusQuota": "استخدمت {percent}% من رصيد النهارده",
   "@brainStatusQuota": {"description": "Brain status card and map tabs.", "placeholders": {"percent": {"type": "int"}}},
   "brainMapTabSections": "الأقسام",
   "@brainMapTabSections": {"description": "Brain status card and map tabs."},
@@ -10304,9 +10304,9 @@
   "scanMismatchRetake": "صوّر تاني",
   "profileEditName": "غيّر الاسم",
   "profileEditNameFailed": "ماقدرناش نحفظ الاسم دلوقتي، جرّب تاني.",
-  "twinContextWeekend": "{higher, select, weekend{بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي {percent}٪} other{بتصرف في الويك إند أقل من باقي الأسبوع بحوالي {percent}٪}}",
+  "twinContextWeekend": "{higher, select, weekend{بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي {percent}%} other{بتصرف في الويك إند أقل من باقي الأسبوع بحوالي {percent}%}}",
   "@twinContextWeekend": {"description": "Spending rhythm: weekend against other days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
-  "twinContextRain": "{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}٪} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}٪}}",
+  "twinContextRain": "{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}%} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}%}}",
   "@twinContextRain": {"description": "Spending rhythm: rainy against dry days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
   "twinEvidenceContext": "اتقارنت {count} يوم صرف",
   "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}},

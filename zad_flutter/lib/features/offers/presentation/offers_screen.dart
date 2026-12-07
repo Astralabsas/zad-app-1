@@ -224,7 +224,7 @@ class _OfferRow extends StatelessWidget {
 
   String _title(ZadL10n l) {
     if (offer.title.isNotEmpty) return offer.title;
-    final fmt = NumberFormat('#,##0.##');
+    final fmt = NumberFormat('#,##0.##', 'en');
     if (offer.percent case final p? when p > 0) {
       return l.offersPercentOff(fmt.format(p));
     }

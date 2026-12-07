@@ -14,7 +14,7 @@ library;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 
-final NumberFormat _money = NumberFormat('#,##0.##');
+final NumberFormat _money = NumberFormat('#,##0.##', 'en');
 
 /// One store deal.
 typedef StoreDeal = ({
