@@ -4945,7 +4945,7 @@ abstract class ZadL10n {
   /// No description provided for @dealsPercent.
   ///
   /// In ar, this message translates to:
-  /// **'{n}٪'**
+  /// **'{n}%'**
   String dealsPercent(String n);
 
   /// No description provided for @dealsPrice.
@@ -5521,7 +5521,7 @@ abstract class ZadL10n {
   /// No description provided for @patternStoreLine.
   ///
   /// In ar, this message translates to:
-  /// **'{visits} زيارة · {share}٪ من صرفك فيهم'**
+  /// **'{visits} زيارة · {share}% من صرفك فيهم'**
   String patternStoreLine(String visits, String share);
 
   /// No description provided for @patternWhen.
@@ -6199,13 +6199,13 @@ abstract class ZadL10n {
   /// No description provided for @pulseLess.
   ///
   /// In ar, this message translates to:
-  /// **'أقل {pct}٪ من الفترة اللي قبلها'**
+  /// **'أقل {pct}% من الفترة اللي قبلها'**
   String pulseLess(Object pct);
 
   /// No description provided for @pulseMore.
   ///
   /// In ar, this message translates to:
-  /// **'أكتر {pct}٪ من الفترة اللي قبلها'**
+  /// **'أكتر {pct}% من الفترة اللي قبلها'**
   String pulseMore(Object pct);
 
   /// No description provided for @pulseDaily.
@@ -10405,13 +10405,13 @@ abstract class ZadL10n {
   /// Statement world: the state line when this month is running under last month at the same day.
   ///
   /// In ar, this message translates to:
-  /// **'صرفت {pct}٪ أقل من نفس الفترة الشهر اللي فات'**
+  /// **'صرفت {pct}% أقل من نفس الفترة الشهر اللي فات'**
   String statementWorldStateLess(int pct);
 
   /// Statement world: the state line when this month is running over last month at the same day.
   ///
   /// In ar, this message translates to:
-  /// **'صرفت {pct}٪ أكتر من نفس الفترة الشهر اللي فات'**
+  /// **'صرفت {pct}% أكتر من نفس الفترة الشهر اللي فات'**
   String statementWorldStateMore(int pct);
 
   /// Statement world: the state line when the two months are level.
@@ -11953,7 +11953,7 @@ abstract class ZadL10n {
   /// Discount in percent.
   ///
   /// In ar, this message translates to:
-  /// **'خصم {percent}٪'**
+  /// **'خصم {percent}%'**
   String offersPercentOff(String percent);
 
   /// Discount as an amount.
@@ -14593,13 +14593,13 @@ abstract class ZadL10n {
   /// Parent report: spending went up against last week, percent.
   ///
   /// In ar, this message translates to:
-  /// **'أكتر بـ{pct}٪ من الأسبوع اللي فات'**
+  /// **'أكتر بـ{pct}% من الأسبوع اللي فات'**
   String parentReportDeltaUp(String pct);
 
   /// Parent report: spending went down against last week, percent.
   ///
   /// In ar, this message translates to:
-  /// **'أقل بـ{pct}٪ من الأسبوع اللي فات'**
+  /// **'أقل بـ{pct}% من الأسبوع اللي فات'**
   String parentReportDeltaDown(String pct);
 
   /// Parent report: spending equal to last week.
@@ -15271,7 +15271,7 @@ abstract class ZadL10n {
   /// No description provided for @profilePercent.
   ///
   /// In ar, this message translates to:
-  /// **'{value}٪'**
+  /// **'{value}%'**
   String profilePercent(String value);
 
   /// No description provided for @familyAddBirthYearBad.
@@ -15786,7 +15786,7 @@ abstract class ZadL10n {
   /// No description provided for @trackAccuracyScore.
   ///
   /// In ar, this message translates to:
-  /// **'{pct}٪ صح ({yes} من {answered} إجابة)'**
+  /// **'{pct}% صح ({yes} من {answered} إجابة)'**
   String trackAccuracyScore(int pct, int yes, int answered);
 
   /// No description provided for @trackOutcomesTitle.
@@ -16098,7 +16098,7 @@ abstract class ZadL10n {
   /// No description provided for @stockSignalsAudLine.
   ///
   /// In ar, this message translates to:
-  /// **'{item}: {store} بنسبة {pct}٪'**
+  /// **'{item}: {store} بنسبة {pct}%'**
   String stockSignalsAudLine(String item, String store, int pct);
 
   /// No description provided for @stockSignalsPriceTitle.
@@ -16122,7 +16122,7 @@ abstract class ZadL10n {
   /// No description provided for @stockSignalsPriceLine.
   ///
   /// In ar, this message translates to:
-  /// **'{item}: +{pct}٪ ({before} ← {recent})'**
+  /// **'{item}: +{pct}% ({before} ← {recent})'**
   String stockSignalsPriceLine(
     String item,
     int pct,
@@ -16163,7 +16163,7 @@ abstract class ZadL10n {
   /// No description provided for @stockSignalsBillVs.
   ///
   /// In ar, this message translates to:
-  /// **'نفس الشهر السنة اللي فاتت {last}: {pct}٪'**
+  /// **'نفس الشهر السنة اللي فاتت {last}: {pct}%'**
   String stockSignalsBillVs(String last, int pct);
 
   /// No description provided for @stockSignalsBillNoLastYear.
@@ -16991,7 +16991,7 @@ abstract class ZadL10n {
   /// No description provided for @twinSeason.
   ///
   /// In ar, this message translates to:
-  /// **'صرف البقالة بيزيد حوالي {percent}٪ في {season, select, winter{الشتا} spring{الربيع} summer{الصيف} other{الخريف}}'**
+  /// **'صرف البقالة بيزيد حوالي {percent}% في {season, select, winter{الشتا} spring{الربيع} summer{الصيف} other{الخريف}}'**
   String twinSeason(String season, int percent);
 
   /// No description provided for @twinCommitment.
@@ -17735,7 +17735,7 @@ abstract class ZadL10n {
   /// No description provided for @traitCardSpending.
   ///
   /// In ar, this message translates to:
-  /// **'صرف متكرر على «{category}» ({share}٪ من المرات)'**
+  /// **'صرف متكرر على «{category}» ({share}% من المرات)'**
   String traitCardSpending(String category, int share);
 
   /// No description provided for @traitCardInterest.
@@ -18329,7 +18329,7 @@ abstract class ZadL10n {
   /// Spending fingerprint: usual grocery store.
   ///
   /// In ar, this message translates to:
-  /// **'أغلب مشتريات البقالة من {name} ({percent}٪ من أيام الشرا)'**
+  /// **'أغلب مشتريات البقالة من {name} ({percent}% من أيام الشرا)'**
   String twinSpendStore(String name, int percent);
 
   /// Weak spot: repeated small payments.
@@ -18341,7 +18341,7 @@ abstract class ZadL10n {
   /// Weak spot: a heavy spending weekday.
   ///
   /// In ar, this message translates to:
-  /// **'الصرف بيعلى يوم {day}: {percent}٪ من المصاريف اليومية'**
+  /// **'الصرف بيعلى يوم {day}: {percent}% من المصاريف اليومية'**
   String twinSpendDay(String day, int percent);
 
   /// Evidence behind a spending fingerprint.
@@ -20411,7 +20411,7 @@ abstract class ZadL10n {
   /// No description provided for @periodReportChange.
   ///
   /// In ar, this message translates to:
-  /// **'{pct}٪ عن المدة اللي قبلها'**
+  /// **'{pct}% عن المدة اللي قبلها'**
   String periodReportChange(String pct);
 
   /// No description provided for @periodReportTooFew.
@@ -20903,7 +20903,7 @@ abstract class ZadL10n {
   /// Brain status card and map tabs.
   ///
   /// In ar, this message translates to:
-  /// **'استخدمت {percent}٪ من رصيد النهارده'**
+  /// **'استخدمت {percent}% من رصيد النهارده'**
   String brainStatusQuota(int percent);
 
   /// Brain status card and map tabs.
@@ -21329,13 +21329,13 @@ abstract class ZadL10n {
   /// Spending rhythm: weekend against other days.
   ///
   /// In ar, this message translates to:
-  /// **'{higher, select, weekend{بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي {percent}٪} other{بتصرف في الويك إند أقل من باقي الأسبوع بحوالي {percent}٪}}'**
+  /// **'{higher, select, weekend{بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي {percent}%} other{بتصرف في الويك إند أقل من باقي الأسبوع بحوالي {percent}%}}'**
   String twinContextWeekend(String higher, int percent);
 
   /// Spending rhythm: rainy against dry days.
   ///
   /// In ar, this message translates to:
-  /// **'{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}٪} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}٪}}'**
+  /// **'{higher, select, rainy{بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي {percent}%} other{بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي {percent}%}}'**
   String twinContextRain(String higher, int percent);
 
   /// Evidence behind a context rhythm.
@@ -21763,6 +21763,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'افتح {store}'**
   String popularStoresOpen(String store);
+
+  /// Confirmation after an expense is saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل المصروف'**
+  String get quickExpenseSavedToast;
+
+  /// Undo action on the expense saved snackbar.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get quickExpenseUndo;
+
+  /// Companion screen when the read failed for a reason other than the network.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش بيانات للرفيق. جرّب تاني بعد شوية.'**
+  String get compEmptyMsg;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -232,7 +232,10 @@ class _PermissionsSheetState extends ConsumerState<PermissionsSheet>
                           Text(_why(l, p)),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: TextButton(
+                            child: FilledButton.tonal(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(64, 48),
+                              ),
                               onPressed: () =>
                                   unawaited(requestEssential(context, ref, p)),
                               child: Text(l.permEnable),
@@ -275,6 +278,7 @@ class EssentialPermissionsCard extends ConsumerWidget {
           title: Text(l.permCardTitle(missing.length)),
           subtitle: Text(l.permCardBody),
           trailing: FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
             onPressed: () => unawaited(
               showModalBottomSheet<void>(
                 context: context,

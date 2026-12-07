@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `hide TextDirection`: the price field needs dart:ui's, digits left to right.
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:zad/core/data/network_error.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_scroll_away.dart';
@@ -716,7 +717,7 @@ class _CheapestNearYou extends StatelessWidget {
     final Widget body;
     if (view.isRefreshing && !hasRows) {
       body = ZadArtLoading(art: ZadArt.icon(ZadIconArt.tag, size: 64));
-    } else if (view.error != null && !hasRows) {
+    } else if (isNetworkError(view.error) && !hasRows) {
       body = ZadEmptyState(
         icon: ZadIcons.pending,
         title: l.pricesFetchFailed,

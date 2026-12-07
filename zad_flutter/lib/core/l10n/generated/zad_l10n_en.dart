@@ -13270,4 +13270,13 @@ class ZadL10nEn extends ZadL10n {
   String popularStoresOpen(String store) {
     return 'Open $store';
   }
+
+  @override
+  String get quickExpenseSavedToast => 'Expense saved';
+
+  @override
+  String get quickExpenseUndo => 'Undo';
+
+  @override
+  String get compEmptyMsg => 'No companion data yet. Try again in a moment.';
 }

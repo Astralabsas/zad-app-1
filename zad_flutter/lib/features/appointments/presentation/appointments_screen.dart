@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:zad/core/data/network_error.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/design/components/zad_art_loading.dart';
@@ -159,8 +160,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
       debugPrint('appointments read failed: $e');
       if (!mounted) return;
       setState(() {
-        // Offline with a list on the device is not a failure.
-        _failed = _items == null;
+        // Offline with a list on the device is not a failure, and only a real
+        // connection problem is worded as one.
+        _failed = _items == null && isNetworkError(e);
         _loading = false;
       });
     }

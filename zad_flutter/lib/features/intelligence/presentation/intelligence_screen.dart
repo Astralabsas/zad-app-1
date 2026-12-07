@@ -1268,7 +1268,7 @@ class _DistributionCard extends ConsumerWidget {
                     const SizedBox(width: ZadSpacing.sm),
                     Expanded(
                       child: Text(
-                        'أعلى استهلاك في فئة [${categories.first.key}] بنسبة '
+                        'أعلى استهلاك في فئة ${categories.first.key} بنسبة '
                         '${categories.first.value * 100 ~/ safeTotal}% '
                         'من إجمالي مصروفاتك',
                         style: ZadType.bodySmall.copyWith(

@@ -163,8 +163,9 @@ void main() {
   ) async {
     await open(tester, 'm2');
     expect(find.byKey(const ValueKey<String>('profile-score')), findsOneWidget);
-    expect(find.text('67٪'), findsOneWidget);
-    expect(find.text('3/4'), findsOneWidget);
+    expect(find.text('67%'), findsOneWidget);
+    // The figure reads the same chores the lists draw (1 of 2), not the score.
+    expect(find.text('1/2'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
     expect(find.text('مسؤوله: بابا'), findsOneWidget);
     expect(find.byType(FamilyCharacter), findsOneWidget);
@@ -182,7 +183,7 @@ void main() {
   ) async {
     await open(tester, 'm3');
     expect(find.text('—'), findsOneWidget);
-    expect(find.text('0٪'), findsNothing);
+    expect(find.text('0%'), findsNothing);
     expect(find.textContaining('لسه مفيش حاجة تتحسب'), findsOneWidget);
     expect(find.textContaining('مسؤوله:'), findsNothing);
     // Empty states, not blank lists.

@@ -2773,7 +2773,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String dealsPercent(String n) {
-    return '$n٪';
+    return '$n%';
   }
 
   @override
@@ -3111,7 +3111,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String patternStoreLine(String visits, String share) {
-    return '$visits زيارة · $share٪ من صرفك فيهم';
+    return '$visits زيارة · $share% من صرفك فيهم';
   }
 
   @override
@@ -3540,12 +3540,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String pulseLess(Object pct) {
-    return 'أقل $pct٪ من الفترة اللي قبلها';
+    return 'أقل $pct% من الفترة اللي قبلها';
   }
 
   @override
   String pulseMore(Object pct) {
-    return 'أكتر $pct٪ من الفترة اللي قبلها';
+    return 'أكتر $pct% من الفترة اللي قبلها';
   }
 
   @override
@@ -6100,12 +6100,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String statementWorldStateLess(int pct) {
-    return 'صرفت $pct٪ أقل من نفس الفترة الشهر اللي فات';
+    return 'صرفت $pct% أقل من نفس الفترة الشهر اللي فات';
   }
 
   @override
   String statementWorldStateMore(int pct) {
-    return 'صرفت $pct٪ أكتر من نفس الفترة الشهر اللي فات';
+    return 'صرفت $pct% أكتر من نفس الفترة الشهر اللي فات';
   }
 
   @override
@@ -7104,7 +7104,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String offersPercentOff(String percent) {
-    return 'خصم $percent٪';
+    return 'خصم $percent%';
   }
 
   @override
@@ -8795,12 +8795,12 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String parentReportDeltaUp(String pct) {
-    return 'أكتر بـ$pct٪ من الأسبوع اللي فات';
+    return 'أكتر بـ$pct% من الأسبوع اللي فات';
   }
 
   @override
   String parentReportDeltaDown(String pct) {
-    return 'أقل بـ$pct٪ من الأسبوع اللي فات';
+    return 'أقل بـ$pct% من الأسبوع اللي فات';
   }
 
   @override
@@ -9170,7 +9170,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String profilePercent(String value) {
-    return '$value٪';
+    return '$value%';
   }
 
   @override
@@ -9477,7 +9477,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String trackAccuracyScore(int pct, int yes, int answered) {
-    return '$pct٪ صح ($yes من $answered إجابة)';
+    return '$pct% صح ($yes من $answered إجابة)';
   }
 
   @override
@@ -9685,7 +9685,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String stockSignalsAudLine(String item, String store, int pct) {
-    return '$item: $store بنسبة $pct٪';
+    return '$item: $store بنسبة $pct%';
   }
 
   @override
@@ -9705,7 +9705,7 @@ class ZadL10nAr extends ZadL10n {
     String before,
     String recent,
   ) {
-    return '$item: +$pct٪ ($before ← $recent)';
+    return '$item: +$pct% ($before ← $recent)';
   }
 
   @override
@@ -9736,7 +9736,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String stockSignalsBillVs(String last, int pct) {
-    return 'نفس الشهر السنة اللي فاتت $last: $pct٪';
+    return 'نفس الشهر السنة اللي فاتت $last: $pct%';
   }
 
   @override
@@ -10224,7 +10224,7 @@ class ZadL10nAr extends ZadL10n {
       'summer': 'الصيف',
       'other': 'الخريف',
     });
-    return 'صرف البقالة بيزيد حوالي $percent٪ في $_temp0';
+    return 'صرف البقالة بيزيد حوالي $percent% في $_temp0';
   }
 
   @override
@@ -10688,7 +10688,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String traitCardSpending(String category, int share) {
-    return 'صرف متكرر على «$category» ($share٪ من المرات)';
+    return 'صرف متكرر على «$category» ($share% من المرات)';
   }
 
   @override
@@ -11065,7 +11065,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String twinSpendStore(String name, int percent) {
-    return 'أغلب مشتريات البقالة من $name ($percent٪ من أيام الشرا)';
+    return 'أغلب مشتريات البقالة من $name ($percent% من أيام الشرا)';
   }
 
   @override
@@ -11075,7 +11075,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String twinSpendDay(String day, int percent) {
-    return 'الصرف بيعلى يوم $day: $percent٪ من المصاريف اليومية';
+    return 'الصرف بيعلى يوم $day: $percent% من المصاريف اليومية';
   }
 
   @override
@@ -12261,7 +12261,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String periodReportChange(String pct) {
-    return '$pct٪ عن المدة اللي قبلها';
+    return '$pct% عن المدة اللي قبلها';
   }
 
   @override
@@ -12533,7 +12533,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String brainStatusQuota(int percent) {
-    return 'استخدمت $percent٪ من رصيد النهارده';
+    return 'استخدمت $percent% من رصيد النهارده';
   }
 
   @override
@@ -12788,8 +12788,8 @@ class ZadL10nAr extends ZadL10n {
   @override
   String twinContextWeekend(String higher, int percent) {
     String _temp0 = intl.Intl.selectLogic(higher, {
-      'weekend': 'بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي $percent٪',
-      'other': 'بتصرف في الويك إند أقل من باقي الأسبوع بحوالي $percent٪',
+      'weekend': 'بتصرف في الويك إند أكتر من باقي الأسبوع بحوالي $percent%',
+      'other': 'بتصرف في الويك إند أقل من باقي الأسبوع بحوالي $percent%',
     });
     return '$_temp0';
   }
@@ -12797,8 +12797,8 @@ class ZadL10nAr extends ZadL10n {
   @override
   String twinContextRain(String higher, int percent) {
     String _temp0 = intl.Intl.selectLogic(higher, {
-      'rainy': 'بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي $percent٪',
-      'other': 'بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي $percent٪',
+      'rainy': 'بتصرف في الأيام الممطرة أكتر من الأيام الجافة بحوالي $percent%',
+      'other': 'بتصرف في الأيام الممطرة أقل من الأيام الجافة بحوالي $percent%',
     });
     return '$_temp0';
   }
@@ -13054,6 +13054,15 @@ class ZadL10nAr extends ZadL10n {
   String popularStoresOpen(String store) {
     return 'افتح $store';
   }
+
+  @override
+  String get quickExpenseSavedToast => 'اتسجّل المصروف';
+
+  @override
+  String get quickExpenseUndo => 'تراجع';
+
+  @override
+  String get compEmptyMsg => 'لسه مفيش بيانات للرفيق. جرّب تاني بعد شوية.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -15448,12 +15457,12 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String statementWorldStateLess(int pct) {
-    return 'صرفت $pct٪ أقل من نفس الفترة الشهر اللي فات';
+    return 'صرفت $pct% أقل من نفس الفترة الشهر اللي فات';
   }
 
   @override
   String statementWorldStateMore(int pct) {
-    return 'صرفت $pct٪ أكثر من نفس الفترة الشهر اللي فات';
+    return 'صرفت $pct% أكثر من نفس الفترة الشهر اللي فات';
   }
 
   @override
@@ -15981,7 +15990,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String offersPercentOff(String percent) {
-    return 'خصم $percent٪';
+    return 'خصم $percent%';
   }
 
   @override
@@ -17002,7 +17011,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String parentReportDeltaUp(String pct) {
-    return 'أكثر بـ$pct٪ من الأسبوع اللي فات';
+    return 'أكثر بـ$pct% من الأسبوع اللي فات';
   }
 
   @override
@@ -17235,7 +17244,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String trackAccuracyScore(int pct, int yes, int answered) {
-    return '$pct٪ صح ($yes من $answered إجابة)';
+    return '$pct% صح ($yes من $answered إجابة)';
   }
 
   @override
@@ -17408,7 +17417,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String stockSignalsBillVs(String last, int pct) {
-    return 'نفس الشهر السنة الماضية $last: $pct٪';
+    return 'نفس الشهر السنة الماضية $last: $pct%';
   }
 
   @override
@@ -17772,7 +17781,7 @@ class ZadL10nArSa extends ZadL10nAr {
       'summer': 'الصيف',
       'other': 'الخريف',
     });
-    return 'مصروف البقالة يزيد تقريباً $percent٪ في $_temp0';
+    return 'مصروف البقالة يزيد تقريباً $percent% في $_temp0';
   }
 
   @override
@@ -18458,7 +18467,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String twinSpendStore(String name, int percent) {
-    return 'أغلب مشتريات البقالة من $name ($percent٪ من أيام الشرا)';
+    return 'أغلب مشتريات البقالة من $name ($percent% من أيام الشرا)';
   }
 
   @override
@@ -18468,7 +18477,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String twinSpendDay(String day, int percent) {
-    return 'الصرف يزيد يوم $day: $percent٪ من المصاريف اليومية';
+    return 'الصرف يزيد يوم $day: $percent% من المصاريف اليومية';
   }
 
   @override
@@ -19225,7 +19234,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String brainStatusQuota(int percent) {
-    return 'استخدمت $percent٪ من رصيد اليوم';
+    return 'استخدمت $percent% من رصيد اليوم';
   }
 
   @override
@@ -19466,8 +19475,8 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String twinContextWeekend(String higher, int percent) {
     String _temp0 = intl.Intl.selectLogic(higher, {
-      'weekend': 'تصرف في الويك إند أكثر من باقي الأسبوع بحدود $percent٪',
-      'other': 'تصرف في الويك إند أقل من باقي الأسبوع بحدود $percent٪',
+      'weekend': 'تصرف في الويك إند أكثر من باقي الأسبوع بحدود $percent%',
+      'other': 'تصرف في الويك إند أقل من باقي الأسبوع بحدود $percent%',
     });
     return '$_temp0';
   }
@@ -19475,8 +19484,8 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String twinContextRain(String higher, int percent) {
     String _temp0 = intl.Intl.selectLogic(higher, {
-      'rainy': 'تصرف في الأيام الممطرة أكثر من الجافة بحدود $percent٪',
-      'other': 'تصرف في الأيام الممطرة أقل من الجافة بحدود $percent٪',
+      'rainy': 'تصرف في الأيام الممطرة أكثر من الجافة بحدود $percent%',
+      'other': 'تصرف في الأيام الممطرة أقل من الجافة بحدود $percent%',
     });
     return '$_temp0';
   }
@@ -19612,4 +19621,11 @@ class ZadL10nArSa extends ZadL10nAr {
   String popularStoresOpen(String store) {
     return 'افتح $store';
   }
+
+  @override
+  String get quickExpenseSavedToast => 'تم تسجيل المصروف';
+
+  @override
+  String get compEmptyMsg =>
+      'للحين ما فيه بيانات للرفيق. جرّب مرة ثانية بعد شوي.';
 }

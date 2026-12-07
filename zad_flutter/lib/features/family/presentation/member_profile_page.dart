@@ -165,7 +165,7 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
     final now = ref.read(nowProvider)();
     final isMe = member.userId == widget.viewerUserId;
     final currency = familyCurrency(ref);
-    final chores = life.chores.where((c) => c.assignedTo == member.id);
+    final chores = life.chores.where((c) => c.assignedTo == member.id).toList();
     final done = chores.where((c) => c.isCompleted).toList();
     final upcoming = chores.where((c) => !c.isCompleted).toList();
     final trees = life.treesOf(member.userId);
@@ -207,6 +207,9 @@ class _MemberProfilePageState extends ConsumerState<MemberProfilePage> {
               roster: roster,
               now: now,
               score: score,
+              // The same chores the lists below draw, so the two agree.
+              choresDone: done.length,
+              choresTotal: chores.length,
             ),
           ),
           if (!isMe && member.userId.isNotEmpty) ...<Widget>[
@@ -314,8 +317,12 @@ class _Header extends StatelessWidget {
     required this.roster,
     required this.now,
     required this.score,
+    required this.choresDone,
+    required this.choresTotal,
   });
 
+  final int choresDone;
+  final int choresTotal;
   final FamilyMember member;
   final RosterMember? roster;
   final DateTime now;
@@ -405,7 +412,7 @@ class _Header extends StatelessWidget {
                   ),
                   figure(
                     'profile-tasks',
-                    '${score.done}/${score.total}',
+                    '$choresDone/$choresTotal',
                     l.memberTasksLabel,
                   ),
                   figure('profile-trees', '${score.trees}', l.memberTreesLabel),

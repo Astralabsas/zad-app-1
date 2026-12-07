@@ -111,26 +111,40 @@ class _QuickExpenseSheetState extends ConsumerState<QuickExpenseSheet> {
           ? null
           : context.l10n.cashLeftRecorded(cashFigure(cashLeft));
       final messenger = ScaffoldMessenger.maybeOf(context);
-      await ref
-          .read(transactionsRepositoryProvider)
-          .record(
-            (id) => ZadTransaction.expense(
-              id: id,
-              userId: userId,
-              amount: amount,
-              title: _name.text.trim(),
-              createdAt: ref.read(nowProvider)(),
-              wallet: widget.wallet,
-              category: category,
-            ),
-          );
+      final repo = ref.read(transactionsRepositoryProvider);
+      final l10n = context.l10n;
+      final saved = await repo.record(
+        (id) => ZadTransaction.expense(
+          id: id,
+          userId: userId,
+          amount: amount,
+          title: _name.text.trim(),
+          createdAt: ref.read(nowProvider)(),
+          wallet: widget.wallet,
+          category: category,
+        ),
+      );
       ref.read(transactionsControllerProvider.notifier).reloadFromCache();
       ref.read(budgetControllerProvider.notifier).recomputePending();
       ref.read(uiSoundsProvider.notifier).play(UiSound.saved);
       unawaited(HapticFeedback.mediumImpact());
       // The save is a natural break: the pacer decides if an ad may follow.
       final interstitials = ref.read(interstitialsProvider);
-      if (said != null) messenger?.showSnackBar(SnackBar(content: Text(said)));
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(said ?? l10n.quickExpenseSavedToast),
+          action: SnackBarAction(
+            label: l10n.quickExpenseUndo,
+            onPressed: () async {
+              await repo.delete(saved.id);
+              ref
+                  .read(transactionsControllerProvider.notifier)
+                  .reloadFromCache();
+              ref.read(budgetControllerProvider.notifier).recomputePending();
+            },
+          ),
+        ),
+      );
       if (mounted) Navigator.of(context).pop();
       unawaited(interstitials.atBreak(InterstitialBreak.saved));
     } on Object {
