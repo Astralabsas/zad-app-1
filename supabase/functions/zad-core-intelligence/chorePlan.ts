@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
 import { DEFAULT_WEEK_MINUTES, distributeChores, type MemberRow } from "../_shared/choreDistribution.ts";
+import { isMinorAccount } from "../_shared/minor.ts";
 
 type Row = Record<string, unknown>;
 
@@ -16,7 +17,10 @@ export async function chorePlan(sb: SupabaseClient, callerId: string, familyId: 
   if (memErr) return { status: 500, body: { ok: false, reason: "read_failed" } };
   const rows = (members ?? []) as Array<{ id: string; user_id: string | null; alias: string | null; role: string | null }>;
   // الفحص بالتوكن، مش بـfamily_id اللي جاي من العميل: لازم يكون فرد في العيلة دي.
-  if (!rows.some((m) => m.user_id === callerId)) return { status: 403, body: { ok: false, reason: "not_in_family" } };
+  const me = rows.find((m) => m.user_id === callerId);
+  if (!me) return { status: 403, body: { ok: false, reason: "not_in_family" } };
+  // الخطة فيها مهام البيت كله، والقاصر مالوش يشوف غير مهامه.
+  if (await isMinorAccount(sb, callerId, me.role)) return { status: 403, body: { ok: false, reason: "not_allowed" } };
 
   const [{ data: chores, error: choreErr }, { data: prefs, error: prefErr }] = await Promise.all([
     sb.from("family_chores").select("id,title,minutes").eq("family_id", fam).eq("is_completed", false).limit(100),

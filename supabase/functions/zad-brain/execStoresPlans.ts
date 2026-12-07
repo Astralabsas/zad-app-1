@@ -1,4 +1,5 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { isMinorAccount } from "../_shared/minor.ts";
 import { openLiveSupport } from "./supportHandoff.ts";
 import { ownPriceAnswer } from "./ownPurchasePrice.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -183,6 +184,8 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       if (error) return `مقدرتش أقرا ملخّص العيلة: ${error.message}`;
       const d = data as { in_family?: boolean; members?: unknown[] } | null;
       if (!d?.in_family) return "العميل مش منضم لعيلة في التطبيق.";
+      // الدالة بترجّع هدف العيلة المالي لأي فرد، فالقاصر بيتشال منه هنا.
+      if (await isMinorAccount(sb, userId, snap?.family?.mine?.role)) delete (d as Record<string, unknown>).goal;
       return JSON.stringify(d);
     }
     case "weekly_savings_plan": {
