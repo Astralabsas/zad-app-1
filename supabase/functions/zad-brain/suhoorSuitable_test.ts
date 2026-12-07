@@ -25,3 +25,27 @@ Deno.test("isSuhoorSuitable: an explicit classification beats the word lists", (
   assertEquals(isSuhoorSuitable({ name: "زبادي", suhoor_suitable: false }), false);
   assertEquals(isSuhoorSuitable({ name: "فلافل", suhoor_suitable: null }), false);
 });
+
+Deno.test("isSuhoorSuitable: a light-cooking cue lifts the deep-fried exclusion words", () => {
+  assertEquals(isSuhoorSuitable("فلافل في الفرن"), true);
+  assertEquals(isSuhoorSuitable("فلافل بالفرن"), true);
+  assertEquals(isSuhoorSuitable("سمبوسك قلاية هوائية"), true);
+  assertEquals(isSuhoorSuitable("Air fryer samosa"), true);
+  assertEquals(isSuhoorSuitable("baked falafel"), true);
+  assertEquals(isSuhoorSuitable({ name: "طعمية", ingredients: ["فول", "بصل", "مشوية"] }), true);
+  assertEquals(isSuhoorSuitable({ name: "فراخ بانيه", description: "متبّلة مشوية" }), true);
+});
+
+Deno.test("isSuhoorSuitable: without a cue the fried words still exclude", () => {
+  assertEquals(isSuhoorSuitable("falafel"), false);
+  assertEquals(isSuhoorSuitable("طعمية"), false);
+  assertEquals(isSuhoorSuitable("سمبوسك"), false);
+});
+
+Deno.test("isSuhoorSuitable: the cue never lifts fesikh, ringa, pickles or spicy", () => {
+  assertEquals(isSuhoorSuitable("مخلل مشوي"), false);
+  assertEquals(isSuhoorSuitable("فسيخ مشوي"), false);
+  assertEquals(isSuhoorSuitable("رنجة في الفرن"), false);
+  assertEquals(isSuhoorSuitable("شطة بالفرن"), false);
+  assertEquals(isSuhoorSuitable("falafel with chili, baked"), false);
+});
