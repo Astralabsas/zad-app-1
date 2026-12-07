@@ -1,6 +1,6 @@
 name: Promo still
 
-# صورة اعتماد ستايل: بتشتغل لما promo-shorts/still.trigger يتغير. السطر الأول اسم الـcomposition.
+# عينة ستايل: بتشتغل لما promo-shorts/still.trigger يتغير. السطر الأول اسم الـcomposition، والتاني png أو mp4.
 on:
   push:
     branches: [feat/promo-shorts]
@@ -13,7 +13,7 @@ permissions:
 jobs:
   still:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: promo-shorts
@@ -27,8 +27,17 @@ jobs:
       - run: |
           npm ci --no-audit --no-fund
           npx remotion browser ensure
-      - run: npx remotion still src/index.ts "$(head -n1 still.trigger)" out/still.png --gl=swangle
+      - name: Render
+        run: |
+          id=$(sed -n 1p still.trigger); kind=$(sed -n 2p still.trigger)
+          if [ "$kind" = mp4 ]; then
+            npx remotion render src/index.ts "$id" out/sample.mp4 --gl=swangle
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+            ffmpeg -v error -i out/sample.mp4 -vf "fps=1,scale=360:-1,tile=5x3" -frames:v 1 out/sheet.jpg
+          else
+            npx remotion still src/index.ts "$id" out/still.png --gl=swangle
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: promo-still
-          path: promo-shorts/out/still.png
+          path: promo-shorts/out/

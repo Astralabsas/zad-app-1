@@ -1717,6 +1717,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   if (o.hat === "hijab" || o.hat === "shemagh") { // the hijab's drape over the shoulders, under the hands and what they hold
     const col = o.cap ?? "#1f2f5a", k = blobPts(300, hc + 0.42 * H.b, { ...H, a: H.a * 1.24, b: H.b * 1.42, asym: 0, egg: -0.1, seed: H.seed + 5 });
     p.shadedFill(k, col, mul(col, SH_CLOTH), light, H.a * 1.24);
+    if (o.hat === "shemagh") p.clip(k, () => {
+      for (let i = -14; i <= 14; i++) for (const d of [-1, 1]) p.stroke([[300 + i * 11 * u - d * 130 * u, hc - 1.6 * H.b], [300 + i * 11 * u + d * 130 * u, hc + 2.2 * H.b]], 2.2 * u, "#c0392f");
+    });
     p.inkRing(k, ow * 0.9, thick);
   }
   // in front of the body: hands holding props
