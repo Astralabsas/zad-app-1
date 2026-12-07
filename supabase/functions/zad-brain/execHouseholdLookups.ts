@@ -23,7 +23,8 @@ import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { daysLeft } from "./documents.ts";
 import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
-import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, type PricePaid } from "./restockBudget.ts";
+import { type BudgetListRow, budgetCandidates, describeBudgetPlan, latestPaid, type PricePaid, medicinesDue, planMedicineFirst } from "./restockBudget.ts";
+import { householdMedicines } from "./householdMedicines.ts";
 import { choosePlan } from "./layeredWiring.ts";
 import { describeWhereToBuy, type WhereDeal, type WhereReport, WHERE_WINDOW_DAYS, whereToBuy } from "./whereToBuy.ts";
 import { describeSafeSpend } from "./safeSpendTool.ts";
@@ -595,8 +596,16 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       // فشل قراية الأسعار = كل حاجة «محتاج سعره»، مش رقم مخترع.
       const paid = latestPaid(paidRes.error ? [] : (paidRes.data ?? []) as PricePaid[]);
       // ZAD_LAYERED_SOLVE مقفول افتراضياً = planOnBudget القديمة بالظبط.
-      const plan = await choosePlan(budgetCandidates(inventory, (listRes.data ?? []) as BudgetListRow[], paid), budget, (k) => Deno.env.get(k));
-      return describeBudgetPlan(plan, currency);
+      const list = (listRes.data ?? []) as BudgetListRow[];
+      // الدوا أولاً: أدوية البيت اللي السائل من حقه يشوفها (اللي بيشتري غير اللي بياخد الدوا).
+      const meds = await householdMedicines(sb, userId, familyId);
+      const medicines = medicinesDue(meds.rows, snap?.now_local?.date ?? new Date().toISOString().slice(0, 10), list, paid);
+      const plan = await planMedicineFirst(
+        budgetCandidates(inventory, list, paid), budget, medicines, (c, b) => choosePlan(c, b, (k) => Deno.env.get(k)),
+      );
+      const text = describeBudgetPlan(plan, currency);
+      return meds.failed ? `${text}
+مقدرتش أقرا الصيدلية: اسأله لو فيه دوا قرب يخلص قبل ما يشتري.` : text;
     }
 
     case "plan_menu": {

@@ -1,5 +1,5 @@
-import { assertEquals } from "jsr:@std/assert@1";
-import { budgetCandidates, describeBudgetPlan, latestPaid, planOnBudget } from "./restockBudget.ts";
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { budgetCandidates, describeBudgetPlan, latestPaid, medicinesDue, planMedicineFirst, planOnBudget } from "./restockBudget.ts";
 import type { RestockVerdict } from "../_shared/restockCycle.ts";
 import { intentToolHints, scopeToolsForSpecialist } from "./specialists.ts";
 
@@ -78,4 +78,30 @@ Deno.test("«معايا ٣٠٠ جنيه أجيب إيه؟» reaches restock_on_b
   assertEquals(intentToolHints("صباح الخير").includes("restock_on_budget"), false);
   const tools = scopeToolsForSpecialist([{ name: "restock_on_budget" } as never, { name: "log_transaction" } as never], "pantry", null, []);
   assertEquals(tools.some((t: { name: string }) => t.name === "restock_on_budget"), true);
+});
+
+// الدوا أولاً (خط الأساس v2: كان غايب عن ٦ من ٦ خطط).
+const MEDS = [{ name: "كونكور", remaining_quantity: 3, daily_dose_count: 1, units_per_dose: 1 }];
+const SNACK = { name: "بسكويت", tier: "luxury" as const, daysLeft: 0, price: 40, priceSource: "list" as const };
+const BREAD = { name: "عيش", tier: "essential" as const, daysLeft: 0, price: 20, priceSource: "list" as const };
+const medsAt = (price: number | null) =>
+  medicinesDue(MEDS, "2026-12-07", price === null ? [] : [{ item_name: "كونكور", estimated_price: price }], new Map());
+
+Deno.test("medicine first: its money is reserved before anything else", async () => {
+  const p = await planMedicineFirst([SNACK, BREAD], 120, medsAt(90), planOnBudget);
+  assertEquals(p.buy.map((b) => b.name), ["كونكور", "عيش"]);
+  assertEquals([p.spent, p.left], [110, 10]);
+});
+
+Deno.test("medicine first: unaffordable or unpriced medicine leaves only essentials", async () => {
+  for (const meds of [medsAt(900), medsAt(null)]) {
+    const p = await planMedicineFirst([SNACK, BREAD], 150, meds, planOnBudget);
+    assertEquals(p.buy.map((b) => b.name), ["عيش"]);
+    assert(p.skipped.some((s) => s.name === "بسكويت"));
+    assert(describeBudgetPlan(p, "EGP").includes("لسه ماتغطاش"));
+  }
+});
+
+Deno.test("medicine first: a well stocked medicine changes nothing", async () => {
+  assertEquals(medicinesDue([{ ...MEDS[0], remaining_quantity: 60 }], "2026-12-07", [], new Map()), []);
 });

@@ -316,7 +316,16 @@ export function momentLimits(moment: string): { text: number; speech: number } {
 }
 
 /** توجيه إضافي للموديل لكل لحظة محتاجة شكل خاص (مش مجرد جملتين). */
+/** الجرعة اللي مش متسجلة ممكن تكون اتاخدت: نسأل، ومانأمرش بجرعة، عشان محدش ياخدها مرتين. */
+const UNLOGGED_DOSE_GUIDANCE =
+  "ميعاد الجرعة (item_name) عدّى ومش متسجلة. إنتِ ماتعرفيش إذا اتاخدت ولا لأ، فاسأليه «خدته؟» وقوليله لو خده يدوس «خدته». " +
+  "ماتقوليش إنه نسي أو فوّتها، وماتقوليش «خده دلوقتي». لو لسه ماخدوش: ماياخدش جرعتين مع بعض، ولو مش متأكد يسأل الدكتور أو الصيدلي. " +
+  "من غير لوم ولا زعل.";
+
 const MOMENT_GUIDANCE: Record<string, string> = {
+  dose_nudge: UNLOGGED_DOSE_GUIDANCE,
+  dose_missed: UNLOGGED_DOSE_GUIDANCE,
+  dose_missed_again: UNLOGGED_DOSE_GUIDANCE,
   // «زاد يسأل عليك» (ZAD_PLAN ١٠.١٢، المالك ١١/١١).
   ignored_days:
     "العميل بقاله days_away يوم ما فتحش التطبيق ولا كلّمك. ابعتيله سؤال صاحب وحشه: إنت كويس؟ طمّني عليك — " +
@@ -366,11 +375,11 @@ const MOMENT_GUIDANCE: Record<string, string> = {
     "لو فيه weekend_outing: جملة واحدة في الآخر بدل العرض — خروجة أو عشا برّه بكرة في weekend_outing.city بالمبلغ اللي فيه بس " +
     "(budget = null ⇒ من غير رقم)، اقتراح خفيف مش واجب، ومن غير اسم مكان مش موجود في الحقايق.",
   family_dose_missed:
-    "تنبيه لولي أمر: فرد من عيلته (member_alias) وافق إنه يتابع أدويته، وفاتته جرعة (item_name) ميعادها scheduled_at. " +
+    "تنبيه لولي أمر: فرد من عيلته (member_alias) وافق إنه يتابع أدويته، وجرعة (item_name) ميعادها scheduled_at مش متسجلة إنه خدها (ممكن يكون خدها ونسي يسجل، فماتقوليش إنها فاتته). " +
     "text: سطر واحد هادي فيه مين، واسم الدوا زي ما هو، والميعاد — واقتراح يكلّمه أو يطمّن عليه. " +
-    "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد. لو again = true قولي إنها تاني جرعة تفوته النهارده.",
+    "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد. لو again = true قولي إنها تاني جرعة مش متسجلة النهارده.",
   guardian_dose_missed:
-    "تنبيه لمسؤول عن فرد (patient_name): الفرد فاتته جرعة (medicine_name) ميعادها scheduled_at. " +
+    "تنبيه لمسؤول عن فرد (patient_name): جرعة (medicine_name) ميعادها scheduled_at مش متسجلة إنه خدها (ممكن يكون خدها، فماتقوليش إنها فاتته). " +
     "text: سطر واحد هادي فيه اسم الفرد واسم الدوا زي ما هو — واقتراح يطمّن عليه. " +
     "speech: جملتين بلهجته، من غير تخويف ولا لوم للفرد، ومن غير أي معلومة تانية.",
   travel_arrived:
@@ -644,26 +653,26 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     case "dose_nudge":
       return {
-        title: `لسه ماخدتش ${item}؟`,
-        text: `ميعاد ${item}${at ? ` كان الساعة ${at}` : ""} — لما تاخده دوس "خدته" عشان أطمن عليك.`,
+        title: `خدت ${item}؟`,
+        text: `ميعاد ${item}${at ? ` كان الساعة ${at}` : ""} ومش متسجل. لو خدته دوس "خدته".`,
         speech: "",
       };
     case "family_dose_missed": {
       const who = str(facts.member_alias, 40) || "فرد من العيلة";
       const again = facts.again === true;
       return {
-        title: `${who} فاتته جرعة ${item}`,
-        text: `${again ? "تاني جرعة تفوت النهارده: " : ""}${who} ماسجلش إنه خد ${item}${at ? ` بتاعة ${at}` : ""}. اطمن عليه.`,
-        speech: `${who} لسه ماخدش ${item}${at ? ` بتاعة ${at}` : ""}. ممكن تكلمه تطمن عليه؟`,
+        title: `جرعة ${item} عند ${who} مش متسجلة`,
+        text: `${again ? "تاني جرعة من غير تسجيل النهارده: " : ""}${who} ماسجلش إنه خد ${item}${at ? ` بتاعة ${at}` : ""}. اسأله خدها ولا لأ.`,
+        speech: `${who} ماسجلش ${item}${at ? ` بتاعة ${at}` : ""}. ممكن تكلمه تسأله خدها ولا لأ؟`,
       };
     }
     case "guardian_dose_missed": {
       const who = str(facts.patient_name, 40) || "فرد من العيلة";
       const med = str(facts.medicine_name, 60) || "الدوا";
       return {
-        title: `${who} فوّت جرعة ${med}`,
-        text: `${who} فوّت جرعة ${med}. اطمن عليه.`,
-        speech: `${who} فوّت جرعة ${med}. ممكن تكلمه تطمن عليه؟`,
+        title: `جرعة ${med} عند ${who} مش متسجلة`,
+        text: `${who} ماسجلش جرعة ${med}. اسأله خدها ولا لأ.`,
+        speech: `${who} ماسجلش جرعة ${med}. ممكن تكلمه تسأله خدها ولا لأ؟`,
       };
     }
     case "urgent_dose_unconfirmed": {
@@ -745,15 +754,15 @@ export function momentFallback(moment: string, facts: Record<string, unknown>): 
     }
     case "dose_missed":
       return {
-        title: `${item} لسه مستنيك`,
-        text: `عدّت ساعة على ميعاد ${item} ومسجلتش إنك خدته. خده دلوقتي ودوس "خدته".`,
-        speech: `إيه ده؟ عدّت ساعة ولسه ماخدتش ${item}؟ كده برضه؟ يلا خده دلوقتي عشان خاطري، وقولي لما تخلص.`,
+        title: `خدت ${item}؟`,
+        text: `عدّت ساعة على ميعاد ${item} ومش متسجل. لو خدته دوس "خدته"، ولو لسه ماتاخدش جرعتين مع بعض.`,
+        speech: `${item} مش متسجل من ساعة. خدته؟ لو أيوه دوس خدته، ولو لسه ماتاخدش جرعتين مع بعض.`,
       };
     case "dose_missed_again":
       return {
-        title: `تاني ${item} فات`,
-        text: `دي تاني جرعة تفوت النهارده. صحتك أهم حاجة — خد ${item} دلوقتي.`,
-        speech: `أنا زعلانة بجد… دي تاني مرة النهارده تنسى ${item}. صحتك تهمني أوي. خده دلوقتي، ماشي؟`,
+        title: `${item} مش متسجل تاني`,
+        text: `دي تاني جرعة من غير تسجيل النهارده. خدت ${item}؟ لو لسه، ماتاخدش جرعتين مع بعض واسأل الصيدلي.`,
+        speech: `دي تاني جرعة من غير تسجيل النهارده. خدت ${item}؟ لو لسه ماتاخدش جرعتين مع بعض، واسأل الصيدلي.`,
       };
     case "appointment_soon": {
       const title = str(facts.title, 120) || "ميعادك";
