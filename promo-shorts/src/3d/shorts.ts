@@ -23,6 +23,7 @@ export type ShortSpec = {
   sara?: {at: number; track: Track<PersonPose>};
   money?: number;
   pan?: number;
+  screen?: {file: string; from: number; to: number};
   end: number;
   camera: CameraKey[];
 };
@@ -43,6 +44,7 @@ export const SHORTS = {
     voice: v1.sa as Record<string, number[]>,
     dad: [[0, 'scratch'], [2.9, 'toZado'], [5.3, 'startled'], [7.0, 'listen'], [10.4, 'watch'], [14.4, 'waveHi']],
     zado: [[3.0, 'cheer'], [5.2, 'surprised'], [7.0, 'proud'], [10.4, 'explain'], [14.4, 'cheer']],
+    screen: {file: '10_home.png', from: 10.4, to: 14.3},
     end: 14.4,
     camera: [at(0, DAD_CLOSE), at(2.6, ZOOM), at(3.2, TALK), at(10.2, [0.3, 2.7, 6.2, 0.15, 2.22]), at(14.0, TALK), at(14.8, CARD), at(18.4, CARD)],
   },
@@ -66,6 +68,7 @@ export const SHORTS = {
     zado: [[3.0, 'explain'], [5.6, 'surprised'], [7.6, 'idle'], [9.4, 'explain'], [13.6, 'surprised'], [17.9, 'cheer']],
     sara: {at: 13.1, track: [[13.1, 'enter'], [13.6, 'accuse'], [15.8, 'enter'], [17.9, 'waveHi']]},
     money: 1.3,
+    screen: {file: '11_money.png', from: 9.4, to: 13.4},
     end: 17.9,
     camera: [at(0, DAD_CLOSE), at(1.2, DAD_CLOSE), at(1.5, ZOOM), at(2.8, ZOOM), at(3.2, TALK), at(12.9, TALK), at(13.6, WIDE), at(17.7, WIDE), at(18.3, CARD), at(21.8, CARD)],
   },

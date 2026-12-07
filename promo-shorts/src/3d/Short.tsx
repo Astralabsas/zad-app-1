@@ -12,6 +12,7 @@ import {Kitchen, Table} from './Kitchen';
 import {blink, clamp, ease, pop, wobble} from './math';
 import {PEOPLE, ZADOS} from './poselib';
 import {Sara} from './Sara';
+import {Screen, useScreens} from './Screen';
 import {mouthOf, type Who} from './script';
 import {LAND, SHORTS, type ShortId, type ShortSpec} from './shorts';
 import {Soundtrack, type Cue} from './Soundtrack';
@@ -35,6 +36,8 @@ export const Short = ({id}: {id: ShortId}) => {
   const {fps, width, height} = useVideoConfig();
   const fontReady = useCairo();
   const t = frame / fps;
+  const screens = useScreens(spec.screen ? [spec.screen.file] : [], 'assets/app-sa', false);
+  const showing = spec.screen && t >= spec.screen.from && t < spec.screen.to ? spec.screen : undefined;
 
   const talking = (who: Who) => mouthOf(spec.lines, spec.voice, who, t);
   const person = (who: Who, track: Track<keyof typeof PEOPLE>) => {
@@ -52,7 +55,7 @@ export const Short = ({id}: {id: ShortId}) => {
 
   return (
     <AbsoluteFill style={{background: '#141a2c'}}>
-      <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
+      {screens && <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
         <color attach="background" args={['#141a2c']} />
         <Camera t={t} keys={spec.camera} hits={[[LAND, 0.12], ...(spec.money ? ([[spec.money, 0.07]] as [number, number][]) : [])]} />
         <hemisphereLight args={['#a9bcff', '#2a1a14', 0.75]} />
@@ -96,7 +99,11 @@ export const Short = ({id}: {id: ShortId}) => {
         <Mark kind="?" t={t} start={0.25} end={spec.money ?? 2.8} position={[0.7, 3.2, 0.2]} />
         {sara && <Mark kind="!" t={t} start={sara.at + 0.3} end={sara.at + 2.4} position={[-1.0, 3.25, 0.3]} />}
         <Sparks t={t} start={LAND} at={[0.76, 1.25, 0.7]} />
-      </ThreeCanvas>
+        {showing && <Screen texture={screens[showing.file]} position={[-0.12, 1.87 + Math.sin(t * 1.6) * 0.025, 1.25]} rotationY={0.1} scale={0.78 * pop(t, showing.from)} />}
+      </ThreeCanvas>}
+      {showing && (
+        <div dir="rtl" style={{position: 'absolute', top: 150, right: 60, fontFamily: 'Cairo', fontWeight: 800, fontSize: 30, color: '#fff', background: '#0009', borderRadius: 20, padding: '2px 22px'}}>أرقام للتوضيح</div>
+      )}
       {fontReady && t < spec.end && <Captions lines={spec.lines} t={t} />}
       {fontReady && <EndCard t={t} dialect="sa" at={spec.end + 0.2} bottom={1300} visible={ease(t, spec.end, spec.end + 0.3)} />}
       {spec.lines.filter((l) => spec.voice[l.id]).map((l) => (
