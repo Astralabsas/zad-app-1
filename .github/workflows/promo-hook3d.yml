@@ -1,0 +1,77 @@
+name: Promo 3D episode render
+
+# رندر حلقة الشخصيات 3D (Remotion) سعودي بس في السحابة (قرار المالك ٢٠٢٦-١٢-٠٧). مابيلمسش التطبيق ولا الإنتاج. الصوت من ZAD_PROMO_GEMINI_KEY_2 (أو القديم)، والبديل edge-tts.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/promo-shorts]
+    paths:
+      - 'promo-shorts/src/3d/shorts.ts'
+      - 'promo-shorts/src/3d/Short.tsx'
+      - 'promo-shorts/src/3d/s*.lines.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promo-hook3d-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        short: [s1, s2, s3]
+    defaults:
+      run:
+        working-directory: promo-shorts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: promo-shorts/package-lock.json
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Typecheck
+        run: npm run check
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Install edge-tts (fallback voice)
+        run: pipx install edge-tts || echo '::warning::edge-tts install failed'
+      - name: Voice (Gemini, edge-tts fallback)
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ZAD_PROMO_ELEVENLABS_KEY }}
+          ELEVEN_VOICE_DAD: ${{ vars.ZAD_PROMO_VOICE_DAD }}
+          ELEVEN_VOICE_ZADO: ${{ vars.ZAD_PROMO_VOICE_ZADO }}
+          ELEVEN_VOICE_SARA: ${{ vars.ZAD_PROMO_VOICE_SARA }}
+          GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 scripts/voices3d.py ${{ matrix.short }} sa
+      - name: Upload voice early (listen before the render finishes)
+        uses: actions/upload-artifact@v4
+        with:
+          name: zad-voice-${{ matrix.short }}
+          path: promo-shorts/public/voice/sa/${{ matrix.short }}-3d/
+          if-no-files-found: warn
+      - name: Render video (1080x1920, 30fps)
+        run: npx remotion render src/index.ts short-${{ matrix.short }} out/zad-${{ matrix.short }}.mp4 --gl=swangle
+      - name: Contact sheet
+        run: |
+          ffmpeg -v error -i out/zad-${{ matrix.short }}.mp4 -vf "fps=1,scale=270:-1,tile=6x4" -frames:v 1 out/zad-${{ matrix.short }}-sheet.jpg
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of compact out/zad-${{ matrix.short }}.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zad-short-${{ matrix.short }}
+          path: |
+            promo-shorts/out/zad-${{ matrix.short }}.mp4
+            promo-shorts/out/zad-${{ matrix.short }}-sheet.jpg
+            promo-shorts/public/voice/sa/${{ matrix.short }}-3d/
+          if-no-files-found: error

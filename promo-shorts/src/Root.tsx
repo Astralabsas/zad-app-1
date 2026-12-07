@@ -1,0 +1,64 @@
+import {Composition} from 'remotion';
+import {Ep01, DURATION, FPS} from './Ep01';
+import {HookScene} from './3d/HookScene';
+import {HOOK_FPS, HOOK_FRAMES} from './3d/script';
+import {Episode} from './3d/Episode';
+import {EP_FPS, EP_SECONDS} from './3d/ep01';
+import {Short} from './3d/Short';
+import {Long} from './3d/Long';
+import {LONG_SECONDS} from './3d/long';
+import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
+
+export const Root = () => (
+  <>
+    <Composition id="long-day" component={Long} durationInFrames={LONG_SECONDS * SHORT_FPS} fps={SHORT_FPS} width={1080} height={1920} />
+    {(Object.keys(SHORTS) as ShortId[]).map((id) => (
+      <Composition
+        key={id}
+        id={`short-${id}`}
+        component={Short}
+        defaultProps={{id}}
+        durationInFrames={Math.round(SHORTS[id].seconds * SHORT_FPS)}
+        fps={SHORT_FPS}
+        width={1080}
+        height={1920}
+      />
+    ))}
+    {(['eg', 'sa'] as const).map((dialect) => (
+      <Composition
+        key={dialect}
+        id={`ep01-${dialect}`}
+        component={Ep01}
+        defaultProps={{dialect}}
+        durationInFrames={DURATION}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
+    ))}
+    {(['eg', 'sa'] as const).map((dialect) => (
+      <Composition
+        key={`ep3d-${dialect}`}
+        id={`ep01-3d-${dialect}`}
+        component={Episode}
+        defaultProps={{dialect}}
+        durationInFrames={EP_SECONDS * EP_FPS}
+        fps={EP_FPS}
+        width={1080}
+        height={1920}
+      />
+    ))}
+    {(['eg', 'sa'] as const).map((dialect) => (
+      <Composition
+        key={`hook-${dialect}`}
+        id={`hook3d-${dialect}`}
+        component={HookScene}
+        defaultProps={{dialect}}
+        durationInFrames={HOOK_FRAMES}
+        fps={HOOK_FPS}
+        width={1080}
+        height={1920}
+      />
+    ))}
+  </>
+);

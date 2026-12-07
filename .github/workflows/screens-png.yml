@@ -4,6 +4,12 @@ name: Screens PNG
 # with the real fonts and uploads PNGs. ~3 minutes. Manual: Actions → Screens PNG.
 on:
   workflow_dispatch:
+  # Saudi screenshots (riyals) for the promo videos.
+  push:
+    branches: [feat/promo-shorts]
+    paths:
+      - '.github/workflows/screens-png.yml'
+      - 'zad_flutter/test/support/shell_harness.dart'
 
 permissions:
   contents: read
@@ -22,7 +28,7 @@ jobs:
       - run: flutter pub get
         working-directory: zad_flutter
       - name: Render screens
-        run: flutter test test/visual/screens_png_test.dart --run-skipped --update-goldens
+        run: flutter test test/visual/screens_png_test.dart --run-skipped --update-goldens ${{ github.ref_name == 'feat/promo-shorts' && '--dart-define=ZAD_SA=true' || '' }}
         working-directory: zad_flutter
       - uses: actions/upload-artifact@v4
         if: always()

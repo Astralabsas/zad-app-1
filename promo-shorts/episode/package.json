@@ -1,0 +1,6 @@
+{
+  "name": "zad-promo-episode",
+  "private": true,
+  "type": "module",
+  "dependencies": {"playwright-core": "1.63.0", "three": "0.170.0"}
+}
