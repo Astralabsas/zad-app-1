@@ -3498,8 +3498,9 @@ class ZadL10nEn extends ZadL10n {
   String get placesOutingsTurnOn => 'Start recording my outings';
 
   @override
-  String get placesOutingsWaiting =>
-      'It\'s on. Your next trip out and back will appear here.';
+  String placesOutingsWaiting(int minMinutes, int maxHours) {
+    return 'It\'s on. Your next trip out and back will appear here. An outing is recorded when you are away from home between $minMinutes minutes and $maxHours hours.';
+  }
 
   @override
   String get familyHeaderTitle => 'My family';

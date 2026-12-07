@@ -6049,8 +6049,8 @@ abstract class ZadL10n {
   /// No description provided for @placesOutingsWaiting.
   ///
   /// In ar, this message translates to:
-  /// **'شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا.'**
-  String get placesOutingsWaiting;
+  /// **'شغال. أول ما تخرج وترجع البيت، خروجتك هتظهر هنا. الخروجة بتتسجل لما تغيب عن البيت من {minMinutes} دقيقة لحد {maxHours} ساعة.'**
+  String placesOutingsWaiting(int minMinutes, int maxHours);
 
   /// No description provided for @familyHeaderTitle.
   ///

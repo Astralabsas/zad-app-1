@@ -31,8 +31,14 @@ const List<int> kExpiryQuickDays = <int>[3, 7, 30];
 int? guessShelfLifeDays({required String itemName, String? category}) {
   final name = itemName.trim().toLowerCase();
   final cat = (category ?? '').trim().toLowerCase();
+  // «=word» matches a whole word only: «=süt» is not «sütlaç».
   bool hits(String text, List<String> words) =>
-      text.isNotEmpty && words.any(text.contains);
+      text.isNotEmpty &&
+      words.any(
+        (w) => w.startsWith('=')
+            ? text.split(_notLetter).contains(w.substring(1))
+            : text.contains(w),
+      );
 
   if (hits(name, _frozen) || hits(cat, _frozen)) return 90;
   if (hits(name, _nonFood) || hits(cat, _nonFood)) return null;
@@ -54,6 +60,8 @@ DateTime? guessExpiryDate({
   final days = guessShelfLifeDays(itemName: itemName, category: category);
   return days == null ? null : civilDatePlusDays(today, days);
 }
+
+final RegExp _notLetter = RegExp(r'[^\p{L}]+', unicode: true);
 
 // l10n: data-begin
 const List<String> _frozen = <String>['مجمد', 'مجمّد', 'فريزر', 'frozen'];
@@ -123,11 +131,12 @@ const List<(List<String>, int)> _rules = <(List<String>, int)>[
       'bread',
       'bakery',
       'toast',
+      '=ekmek',
     ],
     4,
   ),
   // Eggs keep longer than milk.
-  (<String>['بيض', 'egg'], 21),
+  (<String>['بيض', 'egg', '=yumurta'], 21),
   // Dairy.
   (
     <String>[
@@ -144,6 +153,8 @@ const List<(List<String>, int)> _rules = <(List<String>, int)>[
       'cheese',
       'yogurt',
       'butter',
+      '=süt',
+      '=peynir',
     ],
     7,
   ),
@@ -212,6 +223,14 @@ const List<(List<String>, int)> _rules = <(List<String>, int)>[
       'sugar',
       'flour',
       'canned',
+      'برغل',
+      'سميد',
+      '=pirinç',
+      '=bulgur',
+      '=şeker',
+      '=yağ',
+      '=yağı',
+      '=makarna',
     ],
     180,
   ),

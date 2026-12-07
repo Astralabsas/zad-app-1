@@ -3493,8 +3493,9 @@ class ZadL10nTr extends ZadL10n {
   String get placesOutingsTurnOn => 'Çıkışlarımı kaydetmeye başla';
 
   @override
-  String get placesOutingsWaiting =>
-      'Açık. Bir sonraki gidiş dönüşün burada görünecek.';
+  String placesOutingsWaiting(int minMinutes, int maxHours) {
+    return 'Açık. Bir sonraki gidiş dönüşün burada görünecek. Evden $minMinutes dakika ile $maxHours saat arasında uzak kalırsan çıkış kaydedilir.';
+  }
 
   @override
   String get familyHeaderTitle => 'Ailem';

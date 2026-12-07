@@ -45,6 +45,7 @@ import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
+import 'package:zad/shared/places/domain/places.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -410,7 +411,7 @@ class _NoOutings extends ConsumerWidget {
     // Why nothing is recorded yet, and the one tap that fixes it.
     final (String message, Widget? action) = switch (view.status) {
       StreetAlertsStatus.on when view.homeLearned => (
-        l.placesOutingsWaiting,
+        l.placesOutingsWaiting(kMinOuting.inMinutes, kMaxOuting.inHours),
         null,
       ),
       StreetAlertsStatus.on => (
