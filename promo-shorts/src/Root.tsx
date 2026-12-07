@@ -2,6 +2,8 @@ import {Composition} from 'remotion';
 import {Ep01, DURATION, FPS} from './Ep01';
 import {HookScene} from './3d/HookScene';
 import {HOOK_FPS, HOOK_FRAMES} from './3d/script';
+import {Episode} from './3d/Episode';
+import {EP_FPS, EP_SECONDS} from './3d/ep01';
 
 export const Root = () => (
   <>
@@ -13,6 +15,18 @@ export const Root = () => (
         defaultProps={{dialect}}
         durationInFrames={DURATION}
         fps={FPS}
+        width={1080}
+        height={1920}
+      />
+    ))}
+    {(['eg', 'sa'] as const).map((dialect) => (
+      <Composition
+        key={`ep3d-${dialect}`}
+        id={`ep01-3d-${dialect}`}
+        component={Episode}
+        defaultProps={{dialect}}
+        durationInFrames={EP_SECONDS * EP_FPS}
+        fps={EP_FPS}
         width={1080}
         height={1920}
       />

@@ -23,17 +23,18 @@ const HOODIE = '#2f62c9';
 const HAIR = '#3a2318';
 const DARK = '#1c1410';
 
-const Arm = ({side, a}: {side: number; a: ArmPose}) => (
+export const Arm = ({side, a, color = HOODIE, item}: {side: number; a: ArmPose; color?: string; item?: React.ReactNode}) => (
   <group position={[side * 0.68, 1.98, 0]} rotation={[-a[1], 0, side * a[0]]}>
-    <Soft size={[0.34, 0.62, 0.36]} radius={0.12} color={HOODIE} position={[0, -0.22, 0]} />
+    <Soft size={[0.34, 0.62, 0.36]} radius={0.12} color={color} position={[0, -0.22, 0]} />
     <group position={[0, -0.48, 0]} rotation={[-a[2], 0, side * a[3]]}>
-      <Soft size={[0.31, 0.52, 0.33]} radius={0.11} color={HOODIE} position={[0, -0.22, 0]} />
+      <Soft size={[0.31, 0.52, 0.33]} radius={0.11} color={color} position={[0, -0.22, 0]} />
       <Soft size={[0.27, 0.25, 0.27]} radius={0.09} color={SKIN} position={[0, -0.58, 0]} />
+      <group position={[0, -0.62, 0]}>{item}</group>
     </group>
   </group>
 );
 
-const Face = ({pose}: {pose: DadPose}) => (
+export const Face = ({pose}: {pose: DadPose}) => (
   <group position={[0, 0, 0.53]}>
     {[-1, 1].map((side) => (
       <group key={side}>
@@ -57,14 +58,14 @@ const Face = ({pose}: {pose: DadPose}) => (
   </group>
 );
 
-export const Dad = ({pose}: {pose: DadPose}) => (
+export const Dad = ({pose, item}: {pose: DadPose; item?: React.ReactNode}) => (
   <group position={[0, 1.0, 0]} rotation={[pose.lean, 0, 0]}>
     <group position={[0, -1.0, 0]}>
       <Soft size={[1.12, 1.3, 0.66]} radius={0.22} color={HOODIE} position={[0, 1.55, 0]} />
       <Soft size={[0.46, 0.14, 0.5]} radius={0.06} color="#1f4596" position={[0, 2.19, 0.02]} />
       {[-0.1, 0.1].map((x) => <Soft key={x} size={[0.035, 0.34, 0.03]} radius={0.015} color="#f1ead8" position={[x, 1.9, 0.35]} />)}
       <Arm side={-1} a={pose.armL} />
-      <Arm side={1} a={pose.armR} />
+      <Arm side={1} a={pose.armR} item={item} />
       <group position={[0, 2.22, 0]} rotation={[pose.headNod, pose.headYaw, pose.headTilt]}>
         <group position={[0, 0.55, 0]}>
           <Soft size={[1.14, 1.06, 1.02]} radius={0.24} color={SKIN} />

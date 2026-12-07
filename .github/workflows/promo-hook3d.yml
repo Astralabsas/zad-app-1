@@ -1,6 +1,6 @@
-name: Promo hook 3D render
+name: Promo 3D episode render
 
-# رندر هوك الشخصيات 3D (Remotion) مصري وسعودي في السحابة. مابيلمسش التطبيق ولا الإنتاج.
+# رندر حلقة الشخصيات 3D (Remotion) مصري وسعودي في السحابة. مابيلمسش التطبيق ولا الإنتاج.
 on:
   workflow_dispatch:
   push:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 110
     strategy:
       fail-fast: false
       matrix:
@@ -49,19 +49,20 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ZAD_PROMO_ELEVENLABS_KEY }}
           ELEVEN_VOICE_DAD: ${{ vars.ZAD_PROMO_VOICE_DAD }}
           ELEVEN_VOICE_ZADO: ${{ vars.ZAD_PROMO_VOICE_ZADO }}
+          ELEVEN_VOICE_SARA: ${{ vars.ZAD_PROMO_VOICE_SARA }}
           GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
-        run: python3 scripts/voices_hook.py ${{ matrix.dialect }}
-      - name: Render video (1080x1920, 60fps)
-        run: npx remotion render src/index.ts hook3d-${{ matrix.dialect }} out/hook3d-${{ matrix.dialect }}.mp4 --gl=swangle
+        run: python3 scripts/voices3d.py ep01 ${{ matrix.dialect }}
+      - name: Render video (1080x1920, 30fps, 45s)
+        run: npx remotion render src/index.ts ep01-3d-${{ matrix.dialect }} out/ep01-3d-${{ matrix.dialect }}.mp4 --gl=swangle
       - name: Contact sheet
         run: |
-          ffmpeg -v error -i out/hook3d-${{ matrix.dialect }}.mp4 -vf "fps=2,scale=270:-1,tile=5x2" -frames:v 1 out/hook3d-${{ matrix.dialect }}-sheet.jpg
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact out/hook3d-${{ matrix.dialect }}.mp4
+          ffmpeg -v error -i out/ep01-3d-${{ matrix.dialect }}.mp4 -vf "fps=1/2,scale=270:-1,tile=6x4" -frames:v 1 out/ep01-3d-${{ matrix.dialect }}-sheet.jpg
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of compact out/ep01-3d-${{ matrix.dialect }}.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: zad-hook3d-${{ matrix.dialect }}
+          name: zad-ep01-3d-${{ matrix.dialect }}
           path: |
-            promo-shorts/out/hook3d-${{ matrix.dialect }}.mp4
-            promo-shorts/out/hook3d-${{ matrix.dialect }}-sheet.jpg
-            promo-shorts/public/voice/${{ matrix.dialect }}/hook3d/
+            promo-shorts/out/ep01-3d-${{ matrix.dialect }}.mp4
+            promo-shorts/out/ep01-3d-${{ matrix.dialect }}-sheet.jpg
+            promo-shorts/public/voice/${{ matrix.dialect }}/ep01-3d/
           if-no-files-found: error

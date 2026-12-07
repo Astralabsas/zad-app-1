@@ -65,8 +65,8 @@ export const Kitchen = ({door}: {door: number}) => (
 /** الترابيزة اللي الأب قاعد عليها، ومحفظته */
 export const Table = ({walletOpen}: {walletOpen: number}) => (
   <group>
-    <Soft size={[3.6, 0.16, 1.35]} radius={0.06} color="#9c6238" position={[0, 1.12, 0.5]} />
-    <Soft size={[3.3, 1.04, 0.12]} color={WOOD} position={[0, 0.52, 1.02]} />
+    <Soft size={[5.4, 0.16, 1.35]} radius={0.06} color="#9c6238" position={[0, 1.12, 0.5]} />
+    <Soft size={[5.1, 1.04, 0.12]} color={WOOD} position={[0, 0.52, 1.02]} />
     <group position={[-0.42, 1.24, 0.72]} rotation={[0, 0.25, 0]}>
       <Soft size={[0.46, 0.07, 0.3]} radius={0.03} color="#4a2a1c" />
       <group position={[0, 0.035, -0.15]} rotation={[-walletOpen * 2.1, 0, 0]}>

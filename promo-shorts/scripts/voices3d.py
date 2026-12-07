@@ -1,7 +1,7 @@
-"""صوت الهوك: ElevenLabs أو Gemini TTS، وبعدين حركة البُق من الصوت نفسه.
+"""صوت حلقات 3D: ElevenLabs أو Gemini TTS، وبعدين حركة البُق من الصوت نفسه.
 
-python3 scripts/voices_hook.py eg|sa
-ElevenLabs: ELEVENLABS_API_KEY و ELEVEN_VOICE_DAD و ELEVEN_VOICE_ZADO
+python3 scripts/voices3d.py hook|ep01 eg|sa
+ElevenLabs: ELEVENLABS_API_KEY و ELEVEN_VOICE_DAD و ELEVEN_VOICE_ZADO و ELEVEN_VOICE_SARA
 Gemini:     GEMINI_API_KEY
 من غير أي مفتاح بيخرج بسلام والفيديو يترندر من غير كلام.
 """
@@ -9,7 +9,7 @@ import array, base64, json, math, os, subprocess, sys, tempfile, urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FPS = 60
-GEMINI_VOICES = {"dad": "Charon", "zado": "Puck"}
+GEMINI_VOICES = {"dad": "Charon", "zado": "Puck", "sara": "Kore"}
 env = os.environ.get
 
 
@@ -38,7 +38,7 @@ def gemini(line):
 
 
 def provider():
-    if env("ELEVENLABS_API_KEY") and env("ELEVEN_VOICE_DAD") and env("ELEVEN_VOICE_ZADO"):
+    if env("ELEVENLABS_API_KEY") and all(env("ELEVEN_VOICE_" + who.upper()) for who in GEMINI_VOICES):
         return "ElevenLabs", eleven
     if env("GEMINI_API_KEY"):
         return "Gemini", gemini
@@ -77,8 +77,8 @@ def envelope(path):
     return [round(min(1.0, v / peak * 1.25), 2) if v / peak > 0.08 else 0 for v in smooth]
 
 
-def build(dialect, synth, out_dir, voice_json):
-    with open(os.path.join(ROOT, "src", "3d", "hook.lines.json"), encoding="utf-8") as f:
+def build(episode, dialect, synth, out_dir, voice_json):
+    with open(os.path.join(ROOT, "src", "3d", f"{episode}.lines.json"), encoding="utf-8") as f:
         lines = json.load(f)[dialect]
     os.makedirs(out_dir, exist_ok=True)
     mouths = {}
@@ -96,10 +96,11 @@ def build(dialect, synth, out_dir, voice_json):
 
 
 if __name__ == "__main__":
-    dialect = sys.argv[1]
+    episode, dialect = sys.argv[1], sys.argv[2]
     name, synth = provider()
     if not name:
         print("::warning::مفيش مفتاح صوت: الفيديو هيطلع من غير كلام")
         sys.exit(0)
     print("voice provider:", name)
-    build(dialect, synth, os.path.join(ROOT, "public", "voice", dialect, "hook3d"), os.path.join(ROOT, "src", "3d", "voice.json"))
+    build(episode, dialect, synth, os.path.join(ROOT, "public", "voice", dialect, "hook3d" if episode == "hook" else episode + "-3d"),
+          os.path.join(ROOT, "src", "3d", f"voice.{episode}.json"))

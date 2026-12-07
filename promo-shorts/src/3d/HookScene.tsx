@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {ThreeCanvas} from '@remotion/three';
 import {loadFont} from '@remotion/fonts';
 import {AbsoluteFill, Audio, Sequence, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Camera} from './Camera';
+import {Camera, HOOK_CAMERA} from './Camera';
 import {Captions} from './Captions';
 import {Card} from './Card';
 import {Dad} from './Dad';
@@ -15,7 +15,7 @@ import {Zado} from './Zado';
 
 const SFX: [string, number][] = [['thud', SHOCK], ['whoosh', LAND - 0.5], ['pop', LAND], ['ding', 3.8]];
 
-const useCairo = () => {
+export const useCairo = () => {
   const [ready, setReady] = useState(false);
   const [handle] = useState(() => delayRender('cairo'));
   useEffect(() => {
@@ -38,7 +38,7 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
     <AbsoluteFill style={{background: '#141a2c'}}>
       <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
         <color attach="background" args={['#141a2c']} />
-        <Camera t={t} />
+        <Camera t={t} keys={HOOK_CAMERA} hits={[[SHOCK, 0.07], [LAND, 0.12]]} />
         <hemisphereLight args={['#a9bcff', '#2a1a14', 0.75]} />
         {/* نور دافي على الوش، وحرف أزرق من ورا */}
         <directionalLight position={[2.5, 5, 4.5]} color="#ffd9a8" intensity={2.1} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={5} shadow-camera-bottom={-2} />
@@ -66,7 +66,7 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
         <Sparks t={t} start={LAND} at={[0.76, 1.25, 0.7]} />
         {fontReady && <Card {...CARD[dialect]} position={[0.05, 1.08, 1.4]} scale={pop(t, 3.85) * 0.78} rotationY={-0.16 + Math.sin(t * 2) * 0.05} />}
       </ThreeCanvas>
-      {fontReady && <Captions dialect={dialect} t={t} />}
+      {fontReady && <Captions lines={LINES[dialect]} t={t} />}
       {LINES[dialect].filter((l) => VOICE[dialect]?.[l.id]).map((l) => (
         <Sequence key={l.id} from={Math.round(l.start * fps)}>
           <Audio src={staticFile(`voice/${dialect}/hook3d/${l.id}.mp3`)} />
