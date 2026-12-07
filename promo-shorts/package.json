@@ -1,0 +1,22 @@
+{
+  "name": "zad-promo-shorts",
+  "private": true,
+  "scripts": {
+    "sfx": "bash scripts/make-sfx.sh",
+    "studio": "remotion studio src/index.ts",
+    "render:eg": "remotion render src/index.ts ep01-eg out/ep01-eg.mp4",
+    "render:sa": "remotion render src/index.ts ep01-sa out/ep01-sa.mp4",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}
