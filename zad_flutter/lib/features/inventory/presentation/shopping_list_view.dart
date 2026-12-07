@@ -33,10 +33,13 @@ import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
+import 'package:zad/shared/inventory/data/restock_cycles.dart';
+import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/inventory/domain/pantry_categories.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
 import 'package:zad/shared/inventory/domain/quantity.dart';
 import 'package:zad/shared/inventory/domain/shopping_item.dart';
+import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -841,6 +844,15 @@ class _Line extends ConsumerWidget {
     final color = bought ? ZadColors.inkMuted : _priorityColor(item.priority);
     final details = <String>[
       if (!bought) _priorityLabel(l, item.priority),
+      if (!bought)
+        necessityText(
+          l,
+          necessityOfLine(
+            item.itemName,
+            ref.watch(pantryControllerProvider.select((v) => v.items)),
+            ref.watch(essentialItemsProvider),
+          ),
+        ),
       if (item.estimatedPrice > 0)
         '${_money(item.estimatedPrice * item.quantity)} $currency'.trim(),
       if (item.store case final s? when s.isNotEmpty) s,
@@ -1016,6 +1028,13 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
     final shown = brands.take(3).join(' · ');
     final more = brands.length > 3 ? ' +${brands.length - 3}' : '';
     final note = _stockNote(l, widget.stock);
+    final pantry = ref.watch(pantryControllerProvider.select((v) => v.items));
+    final essential = ref.watch(essentialItemsProvider);
+    final levels = <Necessity>[
+      for (final line in group.lines)
+        if (!line.isPurchased)
+          necessityOfLine(line.itemName, pantry, essential),
+    ];
     final urgent = group.lines.any((l) => l.priority == ShoppingPriority.high);
     final color = group.allPurchased
         ? ZadColors.inkMuted
@@ -1032,6 +1051,7 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
           title: l.shopGroupKinds(group.name, group.lines.length),
           subtitle: <String>[
             if (urgent) l.shopPriorityHigh,
+            if (levels.isNotEmpty) necessityText(l, highestNecessity(levels)),
             '$shown$more',
             ?note,
           ].join(' · '),

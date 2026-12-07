@@ -4047,11 +4047,20 @@ class ZadL10nAr extends ZadL10n {
   String get pantryExpiryField => 'تاريخ الصلاحية (اختياري)';
 
   @override
-  String get pantryOccasional => 'بشتريها على فترات';
+  String get necessityEssential => 'ضروري';
 
   @override
-  String get pantryOccasionalBody =>
-      'مش هتتحسب ناقصة لما تخلص، ومش هفكّرك بيها';
+  String get necessityImportant => 'مهم';
+
+  @override
+  String get necessityLuxury => 'كمالي';
+
+  @override
+  String get necessityAuto => 'تلقائي';
+
+  @override
+  String get pantryNecessityHelp =>
+      'تلقائي يعني زاد يقرر. الكمالي مش بيتحسب ناقص.';
 
   @override
   String get pantryExpiryPick => 'اختار التاريخ';
@@ -14136,11 +14145,8 @@ class ZadL10nArSa extends ZadL10nAr {
   String get pantryIncreaseOne => 'زِد واحدة';
 
   @override
-  String get pantryOccasional => 'أشتريها على فترات';
-
-  @override
-  String get pantryOccasionalBody =>
-      'ما راح تنحسب ناقصة إذا خلصت، وما راح أذكّرك فيها';
+  String get pantryNecessityHelp =>
+      'تلقائي يعني زاد يقرر. الكمالي ما ينحسب ناقص.';
 
   @override
   String get pantryExpiryPick => 'اختر التاريخ';

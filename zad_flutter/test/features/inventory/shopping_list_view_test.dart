@@ -245,6 +245,29 @@ void main() {
     expect(list.refreshes, 1);
   });
 
+  testWidgets('an unbought line says its necessity level', (tester) async {
+    // «لبن» has no pantry row; «رنجة» takes its row's. A narrow phone: no
+    // overflow.
+    await pump(
+      tester,
+      items: <ShoppingItem>[_s('1', 'لبن'), _s('2', 'رنجة')],
+      pantry: <InventoryItem>[
+        const InventoryItem(
+          id: 'p',
+          userId: 'u',
+          itemName: 'رنجة',
+          quantity: 0,
+          restockMode: restockOccasional,
+        ),
+      ],
+    );
+    tester.view.physicalSize = const Size(320, 1600);
+    await tester.pump();
+    expect(find.textContaining('متوسط · مهم'), findsOneWidget);
+    expect(find.textContaining('متوسط · كمالي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('priority chips keep only their lines', (tester) async {
     await pump(tester);
     expect(find.text('لبن'), findsOneWidget);
