@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
+import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { offerValue } from "../_shared/or/offerValue.ts";
 import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
 import { loadPaidRows, type PaidRow, paidBefore } from "./ownPurchasePrice.ts";
@@ -179,11 +180,44 @@ const allergyNotesQuery = (sb: SupabaseClient, userId: string) =>
 const memberFactsQuery = (sb: SupabaseClient, userId: string) =>
   sb.from("zad_member_facts").select("key,value,expires_at").eq("user_id", userId).limit(200);
 
-/** مكوّنات الحساسية المتسجلة عند العميل. فشل القراية = من غير تنبيه، مش عطل. */
-export async function loadAvoid(sb: SupabaseClient, userId: string, now: number): Promise<string[]> {
-  const soft = (q: PromiseLike<{ data: unknown }>) => Promise.resolve(q).then((r) => r.data, () => null);
+/**
+ * مكوّنات الحساسية المتسجلة عند العميل. فشل القراية = من غير تنبيه، مش عطل. [strict] بيرمي بدل كده:
+ * للمنادي اللي «مفيش تنبيه» عنده بتمسح تنبيه قديم.
+ */
+export async function loadAvoid(sb: SupabaseClient, userId: string, now: number, strict = false): Promise<string[]> {
+  const soft = (q: PromiseLike<{ data: unknown; error?: { message?: string } | null }>) =>
+    Promise.resolve(q).then((r) => {
+      if (strict && r.error) throw new Error(r.error.message ?? "allergy read failed");
+      return r.data;
+    }, (e) => {
+      if (strict) throw e;
+      return null;
+    });
   const [notes, facts] = await Promise.all([soft(allergyNotesQuery(sb, userId)), soft(memberFactsQuery(sb, userId))]);
   return avoidFrom(notes, facts, now);
+}
+
+export interface ShoppingAllergyFlag {
+  item_name: string;
+  allergen: string;
+}
+
+/**
+ * سطور القايمة المفتوحة (بتاعة العميل وعيلته) اللي فيها مكوّن عليه ملاحظة حساسية. قراية بس: مابتمنعش ولا
+ * بتشيل ولا بترتّب. فشل أي قراية بيرمي، عشان التطبيق يفضل على آخر نتيجة عنده بدل ما يمسح التنبيه.
+ */
+export async function shoppingAllergyFlags(sb: SupabaseClient, userId: string, now = Date.now()): Promise<ShoppingAllergyFlag[]> {
+  const avoid = await loadAvoid(sb, userId, now, true);
+  if (!avoid.length) return [];
+  const familyId = await householdFamilyId(sb, userId);
+  const { data, error } = await sb.from("zad_shopping_list").select("item_name")
+    .or(householdFilter(userId, familyId)).eq("is_purchased", false).limit(500);
+  if (error) throw new Error(error.message);
+  const names = new Set(((data ?? []) as Array<{ item_name: string | null }>).map((r) => String(r.item_name ?? "").trim()));
+  return [...names].flatMap((item_name) => {
+    const allergen = item_name ? healthFlag(item_name, avoid) : null;
+    return allergen ? [{ item_name, allergen }] : [];
+  });
 }
 
 /** [today] وnow من المنادي. فشل قراية المخزن = مفيش قرار؛ فشل الباقي = من غيره. */

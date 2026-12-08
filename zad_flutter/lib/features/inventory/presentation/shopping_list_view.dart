@@ -24,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/features/inventory/data/shopping_ai_remote.dart';
+import 'package:zad/features/inventory/data/shopping_allergy.dart';
 import 'package:zad/features/inventory/presentation/art_flight.dart';
 import 'package:zad/features/inventory/presentation/shopping_world_scene.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
@@ -129,6 +130,8 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     unawaited(
       Future<void>.microtask(() async {
         if (mounted) {
+          // An allergy may have been recorded since the last look.
+          ref.invalidate(shoppingAllergyFlagsProvider);
           await ref.read(shoppingControllerProvider.notifier).refresh();
         }
       }),
@@ -784,6 +787,58 @@ String _priorityLabel(ZadL10n l, ShoppingPriority p) => switch (p) {
   ShoppingPriority.low => l.shopPriorityLow,
 };
 
+/// «تنبيه حساسية» under a line: a warning, never a block.
+class _AllergyBadge extends StatelessWidget {
+  const new({required this.itemName, required this.allergen});
+
+  final String itemName;
+  final String allergen;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Semantics(
+        container: true,
+        label: context.l10n.shopAllergySemantics(allergen, itemName),
+        excludeSemantics: true,
+        child: Container(
+          margin: const EdgeInsets.only(top: ZadSpacing.xs),
+          padding: const EdgeInsets.symmetric(
+            horizontal: ZadSpacing.sm,
+            vertical: ZadSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: colors.errorContainer,
+            borderRadius: BorderRadius.circular(ZadRadii.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                Icons.warning_amber_rounded,
+                size: 16,
+                color: colors.onErrorContainer,
+              ),
+              const SizedBox(width: ZadSpacing.xs),
+              Flexible(
+                child: Text(
+                  context.l10n.shopAllergyBadge(allergen),
+                  style: ZadType.labelSmall.copyWith(
+                    color: colors.onErrorContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The round tick of a line: a real checkbox, so a screen reader hears it.
 class _Tick extends StatelessWidget {
   const new({
@@ -841,6 +896,11 @@ class _Line extends ConsumerWidget {
     final l = context.l10n;
     final controller = ref.read(shoppingControllerProvider.notifier);
     final bought = item.isPurchased;
+    final allergen = bought
+        ? null
+        : ref.watch(
+            shoppingAllergyFlagsProvider.select((f) => f[item.itemName]),
+          );
     final color = bought ? ZadColors.inkMuted : _priorityColor(item.priority);
     final details = <String>[
       if (!bought) _priorityLabel(l, item.priority),
@@ -922,6 +982,8 @@ class _Line extends ConsumerWidget {
               ],
             ),
           ),
+          if (allergen != null)
+            _AllergyBadge(itemName: item.itemName, allergen: allergen),
           if (!bought && showBuy)
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -1030,6 +1092,13 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
     final note = _stockNote(l, widget.stock);
     final pantry = ref.watch(pantryControllerProvider.select((v) => v.items));
     final essential = ref.watch(essentialItemsProvider);
+    // Folded away, a flagged brand must still be seen: one badge per
+    // allergen on the group.
+    final flags = ref.watch(shoppingAllergyFlagsProvider);
+    final allergens = <String>{
+      for (final line in group.lines)
+        if (!line.isPurchased) ?flags[line.itemName],
+    };
     final levels = <Necessity>[
       for (final line in group.lines)
         if (!line.isPurchased)
@@ -1084,6 +1153,8 @@ class _FamilyLineState extends ConsumerState<_FamilyLine> {
             ],
           ),
         ),
+        for (final allergen in allergens)
+          _AllergyBadge(itemName: group.name, allergen: allergen),
         if (!group.allPurchased)
           Align(
             alignment: AlignmentDirectional.centerStart,

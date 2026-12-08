@@ -3956,6 +3956,16 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
+  String shopAllergyBadge(String allergen) {
+    return 'Alerji uyarısı: $allergen';
+  }
+
+  @override
+  String shopAllergySemantics(String allergen, String item) {
+    return 'Alerji uyarısı: $item içinde $allergen';
+  }
+
+  @override
   String shopBoughtItem(String name) {
     return '$name alındı';
   }

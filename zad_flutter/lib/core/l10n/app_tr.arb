@@ -1120,6 +1120,8 @@
   "shopStockLow": "Evde yalnızca {qty} var",
   "shopStockEnough": "Evde {qty} var — eksik değil",
   "shopRunsOutIn": "{days, plural, =1{1 gün içinde bitiyor} other{{days} gün içinde bitiyor}}",
+  "shopAllergyBadge": "Alerji uyarısı: {allergen}",
+  "shopAllergySemantics": "Alerji uyarısı: {item} içinde {allergen}",
   "shopBoughtItem": "{name} alındı",
   "shopRemoveGroupTitle": "{name} listeden kaldırılsın mı?",
   "shopRemoveGroupBody": "{count, plural, =1{1 satır kaldırılacak.} other{{count} satır birlikte kaldırılacak.}}",

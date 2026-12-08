@@ -11,6 +11,7 @@ import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/inventory/data/shopping_ai_remote.dart';
+import 'package:zad/features/inventory/data/shopping_allergy.dart';
 import 'package:zad/features/inventory/presentation/shopping_list_view.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
@@ -88,6 +89,17 @@ class _Breaks implements Interstitials {
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Allergy implements ShoppingAllergyRemote {
+  new(this.flags);
+
+  /// Null: the server cannot be reached.
+  final Map<String, String>? flags;
+
+  @override
+  Future<Map<String, String>> fetch() async =>
+      flags ?? (throw StateError('offline'));
 }
 
 class _Budget extends BudgetController {
@@ -187,6 +199,7 @@ void main() {
     bool still = true,
     bool ticking = false,
     bool refuse = false,
+    Map<String, String>? allergies = const <String, String>{},
   }) async {
     tester.view
       ..physicalSize = const Size(430, 1600)
@@ -213,6 +226,7 @@ void main() {
           ),
           budgetControllerProvider.overrideWith(_Budget.new),
           shoppingAiRemoteProvider.overrideWithValue(ai),
+          shoppingAllergyRemoteProvider.overrideWithValue(_Allergy(allergies)),
           signedInUserIdProvider.overrideWithValue(() => 'u'),
         ],
         child: MaterialApp(
@@ -265,6 +279,46 @@ void main() {
     await tester.pump();
     expect(find.textContaining('متوسط · مهم'), findsOneWidget);
     expect(find.textContaining('متوسط · كمالي'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a flagged line carries the allergy badge, others do not', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      items: <ShoppingItem>[_s('1', 'طحينة'), _s('2', 'مناديل')],
+      allergies: <String, String>{'طحينة': 'سمسم'},
+    );
+    tester.view.physicalSize = const Size(320, 1600);
+    await tester.pumpAndSettle();
+    expect(find.text('تنبيه حساسية: سمسم'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('تنبيه حساسية: سمسم في طحينة'),
+      findsOneWidget,
+    );
+    expect(find.text('طحينة'), findsOneWidget, reason: 'still on the list');
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('a folded group still shows a flagged brand', (tester) async {
+    await pump(
+      tester,
+      items: <ShoppingItem>[_s('1', 'ماء إيلان'), _s('2', 'مياه داساني')],
+      allergies: <String, String>{'مياه داساني': 'سمسم'},
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('تنبيه حساسية: سمسم'), findsOneWidget);
+  });
+
+  testWidgets('a failed allergy read leaves the list as it is', (tester) async {
+    await pump(tester, allergies: null);
+    await tester.pumpAndSettle();
+    expect(find.text('لبن'), findsOneWidget);
+    expect(find.text('مناديل'), findsOneWidget);
+    expect(find.textContaining('تنبيه حساسية'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

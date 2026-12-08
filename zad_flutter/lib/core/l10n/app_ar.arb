@@ -2970,6 +2970,27 @@
       }
     }
   },
+  "shopAllergyBadge": "تنبيه حساسية: {allergen}",
+  "@shopAllergyBadge": {
+    "description": "Shopping line: matches a recorded allergy.",
+    "placeholders": {
+      "allergen": {
+        "type": "String"
+      }
+    }
+  },
+  "shopAllergySemantics": "تنبيه حساسية: {allergen} في {item}",
+  "@shopAllergySemantics": {
+    "description": "Screen reader label of the allergy badge.",
+    "placeholders": {
+      "allergen": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "shopBoughtItem": "تم شراء {name}",
   "@shopBoughtItem": {
     "description": "Shopping: snackbar after ticking a line.",

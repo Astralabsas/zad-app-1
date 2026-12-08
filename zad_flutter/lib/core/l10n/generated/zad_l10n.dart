@@ -6820,6 +6820,18 @@ abstract class ZadL10n {
   /// **'ينفد بعد {days} أيام'**
   String shopRunsOutIn(int days);
 
+  /// Shopping line: matches a recorded allergy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه حساسية: {allergen}'**
+  String shopAllergyBadge(String allergen);
+
+  /// Screen reader label of the allergy badge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه حساسية: {allergen} في {item}'**
+  String shopAllergySemantics(String allergen, String item);
+
   /// Shopping: snackbar after ticking a line.
   ///
   /// In ar, this message translates to:
