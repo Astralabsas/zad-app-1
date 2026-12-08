@@ -25,6 +25,7 @@ export type IntentKind =
   | "settings.sleep_cleared" | "settings.app_flag_set"
   | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped"
   | "trait.set" | "trait.end" | "trait.taste_set"
+  | "household.person_added"
   | "profile.fact_set" | "profile.fact_forget" | "profile.fact_asked" | "profile.fact_deny"
   | "purchase.rated";
 export type IntentSource = "manual" | "receipt" | "bank" | "model" | "cron";
@@ -95,6 +96,13 @@ const REASONS: Record<string, string> = {
   member_not_in_family: "الفرد ده مش من عيلتك",
   occurrence_unknown: "مش لاقي المرة دي من الميعاد",
   member_not_found: "الفرد ده مش من البيت عندك",
+  child_account: "إضافة أفراد البيت من حساب ولي الأمر",
+  person_name_invalid: "الاسم لازم يكون من ١ لـ٤٠ حرف",
+  relation_invalid: "الصلة مش من القايمة",
+  age_invalid: "العمر أو سنة الميلاد مش مظبوطين",
+  person_exists: "الاسم ده متسجل في أفراد البيت قبل كده",
+  too_many_persons: "أفراد البيت وصلوا للحد الأقصى",
+  person_from_family: "الفرد ده من العيلة المربوطة — بيتعدل من شاشة العيلة",
   name_invalid: "اسم الصنف لازم يكون من ٢ لـ١٢٠ حرف",
   qty_not_positive: "الكمية لازم تكون أكبر من صفر",
   qty_too_large: "الكمية كبيرة بشكل مش منطقي — اتأكد من العميل",

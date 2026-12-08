@@ -1960,5 +1960,14 @@
   "popularStoresEmpty": "ما فيه متاجر مسجّلة لبلدك للحين.",
   "popularStoresOpen": "افتح {store}",
   "quickExpenseSavedToast": "تم تسجيل المصروف",
-  "compEmptyMsg": "للحين ما فيه بيانات للرفيق. جرّب مرة ثانية بعد شوي."
+  "compEmptyMsg": "للحين ما فيه بيانات للرفيق. جرّب مرة ثانية بعد شوي.",
+  "peopleTitle": "مين معك في البيت؟",
+  "peopleHint": "اختياري. تنحفظ في حسابك أنت.",
+  "peopleEmpty": "للحين ما أضفت أحد.",
+  "peopleAdd": "أضف فرد",
+  "peopleConfirm": "أضفه",
+  "peopleRemove": "احذفه",
+  "peopleRemoveTitle": "تحذف {name} من أفراد البيت؟",
+  "peopleExists": "الاسم هذا مسجّل من قبل.",
+  "peopleNotSaved": "ما انحفظ. جرّب مرة ثانية."
 }

@@ -1358,6 +1358,25 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // v2 ١.٢ (20261231890000).
+    name: "add_household_person",
+    description:
+      "ضيف فرد عايش مع العميل (أو في رعايته) لأفراد البيت لما العميل نفسه يقول عنه: «ابني يوسف عنده ٧ سنين». " +
+      "محتاج التلاتة من كلامه هو: الاسم، الصلة، والعمر أو سنة الميلاد. الناقص اسأله عنه بسؤال واحد — ممنوع تخمّن أو تستنتج " +
+      "من مشتريات أو أدوية أو مناسبات. بيطلع للعميل كارت تأكيد، ومابيتسجلش غير بموافقته. فرد واحد في كل نداء. " +
+      "مش للعميل نفسه، ولا لحد مجرد اتذكر في الكلام (صاحبه، مديره، جاره).",
+    input_schema: {
+      type: "object",
+      properties: {
+        name: { type: "string", description: "اسمه زي ما العميل قاله" },
+        relation: { type: "string", enum: ["spouse", "son", "daughter", "father", "mother", "brother", "sister", "grandfather", "grandmother", "other"] },
+        age: { type: "number", description: "العمر بالسنين لو قاله" },
+        birth_year: { type: "number", description: "سنة الميلاد لو قالها بدل العمر" },
+      },
+      required: ["name", "relation"],
+    },
+  },
+  {
     name: "remember_occasion",
     description:
       "سجّل عيد ميلاد أو ذكرى جواز — للعميل نفسه أو لحد من عيلته وصحابه — عشان زاد يفكّره الصبح قبلها بـ٣ أيام " +

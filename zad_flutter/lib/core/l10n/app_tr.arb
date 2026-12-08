@@ -3681,5 +3681,37 @@
   "popularStoresOpen": "{store} mağazasını aç",
   "quickExpenseSavedToast": "Harcama kaydedildi",
   "quickExpenseUndo": "Geri al",
-  "compEmptyMsg": "Henüz arkadaş verisi yok. Biraz sonra tekrar dene."
+  "compEmptyMsg": "Henüz arkadaş verisi yok. Biraz sonra tekrar dene.",
+  "peopleTitle": "Evde seninle kim yaşıyor?",
+  "peopleHint": "İsteğe bağlı. Senin hesabına kaydedilir.",
+  "peopleEmpty": "Henüz kimse eklenmedi.",
+  "peopleAdd": "Kişi ekle",
+  "peopleName": "Ad",
+  "peopleAge": "Yaş",
+  "peopleConfirm": "Ekle",
+  "peopleCancel": "Geri",
+  "peopleRemove": "Kaldır",
+  "peopleRemoveTitle": "{name} evden kaldırılsın mı?",
+  "@peopleRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleBorn": "{year} doğumlu",
+  "@peopleBorn": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleExists": "Bu ad zaten kayıtlı.",
+  "peopleNotSaved": "Kaydedilmedi. Tekrar dene.",
+  "peopleRelationSpouse": "Eş",
+  "peopleRelationBrother": "Erkek kardeş",
+  "peopleRelationSister": "Kız kardeş",
+  "peopleRelationGrandfather": "Büyükbaba",
+  "peopleRelationGrandmother": "Büyükanne"
 }

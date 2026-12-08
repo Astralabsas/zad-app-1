@@ -350,7 +350,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
           .select("id,display_name,kind").eq("user_id", userId).is("archived_at", null).limit(30);
         memberId = memberIdFor(input.member, (members ?? []) as HouseholdMember[]);
         if (!memberId) {
-          return `مرفوض: «${input.member}» مش في أفراد البيت. سيب member فاضي واكتب الاسم في about، أو خلّي العميل يضيفه من «البيت».`;
+          return `مرفوض: «${input.member}» مش في أفراد البيت. سيب member فاضي واكتب الاسم في about. لو العميل عايزه في أفراد البيت: add_household_person (محتاجة اسمه وصلته وعمره منه).`;
         }
       }
       const tagMember = async (noteId: string | null | undefined) => {

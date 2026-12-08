@@ -112,6 +112,7 @@ const GROQ_KEYWORD_TOOLS: ReadonlyArray<[RegExp, string]> = [
   [/عيان|عيانه|تعبان|تعبانه|في المستشفي|طوارئ|امتحانات|فتره الامتحانات|هدي التنبيهات/, "set_life_circumstance"],
   [/رجع التنبيهات|خلاص الحمد لله|التنبيهات ترجع/, "end_life_circumstance"],
   [/عيد ميلاد|ذكري (ال)?جواز|عيد جوازنا/, "remember_occasion"],
+  [/(لافراد|افراد) (ال)?(بيت|عيله)/, "add_household_person"],
   [/مدرسه جديده|عربيه|سفريه|رحله|شقه|قسط جديد|شغل جديد|قرار/, "decision_impact"],
   [/بكام|سعر|اسعار|غلي|رخص/, "check_price_trend"],
   [/جنبي|قريب مني|اقرب|حواليا/, "find_nearby_stores"],

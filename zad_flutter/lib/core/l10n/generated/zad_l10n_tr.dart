@@ -13234,4 +13234,62 @@ class ZadL10nTr extends ZadL10n {
   @override
   String get compEmptyMsg =>
       'Henüz arkadaş verisi yok. Biraz sonra tekrar dene.';
+
+  @override
+  String get peopleTitle => 'Evde seninle kim yaşıyor?';
+
+  @override
+  String get peopleHint => 'İsteğe bağlı. Senin hesabına kaydedilir.';
+
+  @override
+  String get peopleEmpty => 'Henüz kimse eklenmedi.';
+
+  @override
+  String get peopleAdd => 'Kişi ekle';
+
+  @override
+  String get peopleName => 'Ad';
+
+  @override
+  String get peopleAge => 'Yaş';
+
+  @override
+  String get peopleConfirm => 'Ekle';
+
+  @override
+  String get peopleCancel => 'Geri';
+
+  @override
+  String get peopleRemove => 'Kaldır';
+
+  @override
+  String peopleRemoveTitle(String name) {
+    return '$name evden kaldırılsın mı?';
+  }
+
+  @override
+  String peopleBorn(String year) {
+    return '$year doğumlu';
+  }
+
+  @override
+  String get peopleExists => 'Bu ad zaten kayıtlı.';
+
+  @override
+  String get peopleNotSaved => 'Kaydedilmedi. Tekrar dene.';
+
+  @override
+  String get peopleRelationSpouse => 'Eş';
+
+  @override
+  String get peopleRelationBrother => 'Erkek kardeş';
+
+  @override
+  String get peopleRelationSister => 'Kız kardeş';
+
+  @override
+  String get peopleRelationGrandfather => 'Büyükbaba';
+
+  @override
+  String get peopleRelationGrandmother => 'Büyükanne';
 }

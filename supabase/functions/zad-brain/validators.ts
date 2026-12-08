@@ -8,6 +8,7 @@ import { cardBudgetRejection } from "./attention.ts";
 import { resolveValidUntil } from "./shared.ts";
 import { DOCUMENT_KINDS } from "./documents.ts";
 import { daysBetween, isLocalDate, MAX_AGENDA_DAYS } from "./appointmentsQuery.ts";
+import { householdPersonProblem } from "./householdPerson.ts";
 
 export type Validation = { ok: true } | { ok: false; reason: string };
 
@@ -1299,7 +1300,15 @@ export const validateUpdateCustomerProfile: Validator = async (input, _snap, ctx
   return { ok: true };
 };
 
+// v2 ١.٢: فرد من البيت. السقف ٥ في اللفة، وكل واحد بكارت تأكيد لوحده.
+export const validateAddHouseholdPerson: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["add_household_person"] ?? 0) >= 5) return { ok: false, reason: "وصلت لحد ٥ أفراد في المرة" };
+  const reason = householdPersonProblem(input as Record<string, unknown>);
+  return reason ? { ok: false, reason } : { ok: true };
+};
+
 export const VALIDATORS: Record<string, Validator> = {
+  add_household_person: validateAddHouseholdPerson,
   log_transaction: validateLogTransaction,
   update_transaction: validateUpdateTransaction,
   delete_transaction: validateDeleteTransaction,
@@ -1471,6 +1480,8 @@ export const MUTATING_TOOLS = [
   "app_command",
   // العقل بيتعلم — كتابة في zad_skills بس (مش بيانات عميل).
   "learn_skill",
+  // v2 ١.٢: فرد من البيت — في CONFIRM_REQUIRED تحت.
+  "add_household_person",
 ];
 
 /**
@@ -1483,6 +1494,8 @@ export const CONFIRM_REQUIRED_TOOLS = [
   // log_cash_withdrawal و log_cash_spend مش هنا (قرار المالك ٢٠٢٦-١١-٢٨): كارت تأكيد قبل سؤال «دفعتها كاش ولا كارت؟» تقيل، والباب نفسه بيرفض المشكوك فيه ويسأل مرة واحدة.
   // «دفعت النت» = مصروف بيتسجل (ZAD_PLAN ١٠.٢أ) — نفس حارس الفلوس.
   "mark_subscription_paid",
+  // مش فلوس: بيانات شخص تاني (اسم وعمر وصلة) — مابتتكتبش غير بـ«أيوه» العميل (v2 ١.٢).
+  "add_household_person",
 ];
 
 /**

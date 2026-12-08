@@ -5140,5 +5140,37 @@
   "popularStoresOpen": "Open {store}",
   "quickExpenseSavedToast": "Expense saved",
   "quickExpenseUndo": "Undo",
-  "compEmptyMsg": "No companion data yet. Try again in a moment."
+  "compEmptyMsg": "No companion data yet. Try again in a moment.",
+  "peopleTitle": "Who lives with you?",
+  "peopleHint": "Optional. Saved to your account.",
+  "peopleEmpty": "No one added yet.",
+  "peopleAdd": "Add a person",
+  "peopleName": "Name",
+  "peopleAge": "Age",
+  "peopleConfirm": "Add",
+  "peopleCancel": "Back",
+  "peopleRemove": "Remove",
+  "peopleRemoveTitle": "Remove {name} from your home?",
+  "@peopleRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleBorn": "born {year}",
+  "@peopleBorn": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleExists": "That name is already there.",
+  "peopleNotSaved": "Not saved. Try again.",
+  "peopleRelationSpouse": "Spouse",
+  "peopleRelationBrother": "Brother",
+  "peopleRelationSister": "Sister",
+  "peopleRelationGrandfather": "Grandfather",
+  "peopleRelationGrandmother": "Grandmother"
 }

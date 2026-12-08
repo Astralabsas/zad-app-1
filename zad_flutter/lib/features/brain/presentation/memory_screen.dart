@@ -28,6 +28,7 @@ import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
 import 'package:zad/shared/brain/domain/habits.dart';
 import 'package:zad/shared/brain/domain/memory_note.dart';
+import 'package:zad/shared/brain/presentation/household_people_card.dart';
 import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/presentation/member_tastes_card.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
@@ -258,6 +259,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 onEdit: () => _editProfile(snapshot.profile),
               ),
               const SizedBox(height: ZadSpacing.md),
+              const HouseholdPeopleCard(),
               _HabitsCard(
                 habits: snapshot.habits,
                 currency: view.currency,
