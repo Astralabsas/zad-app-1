@@ -5,13 +5,20 @@ import {HOOK_FPS, HOOK_FRAMES} from './3d/script';
 import {Episode} from './3d/Episode';
 import {EP_FPS, EP_SECONDS} from './3d/ep01';
 import {Short} from './3d/Short';
+import {StyleFrame} from './v2/StyleFrame';
 import {Long} from './3d/Long';
-import {LONG_SECONDS} from './3d/long';
+import {DioramaScene} from './diorama/Scene';
+import {FPS as D_FPS, SECONDS as D_SECONDS} from './diorama/scene';
+import {LONG_WARP} from './3d/long';
 import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
 
 export const Root = () => (
   <>
-    <Composition id="long-day" component={Long} durationInFrames={LONG_SECONDS * SHORT_FPS} fps={SHORT_FPS} width={1080} height={1920} />
+    <Composition id="diorama-day" component={DioramaScene} durationInFrames={Math.ceil(D_SECONDS * D_FPS)} fps={D_FPS} width={1080} height={1920} />
+    {(['cast', 'room'] as const).map((view) => (
+      <Composition key={view} id={`style-${view}`} component={StyleFrame} defaultProps={{view}} durationInFrames={1} fps={30} width={view === 'cast' ? 1920 : 1080} height={view === 'cast' ? 1200 : 1920} />
+    ))}
+    <Composition id="long-day" component={Long} durationInFrames={Math.ceil(LONG_WARP.seconds * SHORT_FPS)} fps={SHORT_FPS} width={1080} height={1920} />
     {(Object.keys(SHORTS) as ShortId[]).map((id) => (
       <Composition
         key={id}

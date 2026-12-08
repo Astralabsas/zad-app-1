@@ -11,7 +11,7 @@ import {MoneyBurst, Mark, Sparks} from './effects';
 import {ease, pop} from './math';
 import {dadPose, zadoState, LAND, SHOCK} from './poses';
 import {CARD, LINES, VOICE, type Dialect} from './script';
-import {Zado} from './Zado';
+import {useZadoSprites, Zado} from './Zado';
 
 const SFX: [string, number][] = [['thud', SHOCK], ['whoosh', LAND - 0.5], ['pop', LAND], ['ding', 3.8]];
 
@@ -31,12 +31,13 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const fontReady = useCairo();
+  const zadoReady = useZadoSprites();
   const t = frame / fps;
   const zado = zadoState(dialect, t);
 
   return (
     <AbsoluteFill style={{background: '#141a2c'}}>
-      <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
+      {zadoReady && <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
         <color attach="background" args={['#141a2c']} />
         <Camera t={t} keys={HOOK_CAMERA} hits={[[SHOCK, 0.07], [LAND, 0.12]]} />
         <hemisphereLight args={['#a9bcff', '#2a1a14', 0.75]} />
@@ -65,7 +66,7 @@ export const HookScene = ({dialect}: {dialect: Dialect}) => {
         <Mark kind="!" t={t} start={SHOCK + 0.05} end={2.5} position={[0.72, 3.15, 0.3]} />
         <Sparks t={t} start={LAND} at={[0.76, 1.25, 0.7]} />
         {fontReady && <Card {...CARD[dialect]} position={[0.05, 1.08, 1.4]} scale={pop(t, 3.85) * 0.78} rotationY={-0.16 + Math.sin(t * 2) * 0.05} />}
-      </ThreeCanvas>
+      </ThreeCanvas>}
       {fontReady && <Captions lines={LINES[dialect]} t={t} />}
       {LINES[dialect].filter((l) => VOICE[dialect]?.[l.id]).map((l) => (
         <Sequence key={l.id} from={Math.round(l.start * fps)}>
