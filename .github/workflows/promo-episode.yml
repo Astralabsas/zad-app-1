@@ -33,21 +33,23 @@ jobs:
       - id: pick
         run: |
           id=$(sed -n 1p episode.trigger); mode=$(sed -n 2p episode.trigger)
+          echo "lang=${id%%-*}" >> "$GITHUB_OUTPUT"
           [ "$mode" = final ] || { mode=preview; id="$id-preview"; }
           echo "id=$id" >> "$GITHUB_OUTPUT"; echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - name: Voice
         env:
+          LANG_ID: ${{ steps.pick.outputs.lang }}
           GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          python3 scripts/voices_eg.py
+          python3 "scripts/voices_${LANG_ID}.py"
       - uses: actions/upload-artifact@v4
         with:
           name: episode-voice
           path: |
-            promo-shorts/public/voice/eg/hama/
-            promo-shorts/src/eg/voice.json
+            promo-shorts/public/voice/
+            promo-shorts/src/*/voice.json
 
   render:
     needs: voice
