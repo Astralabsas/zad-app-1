@@ -1,0 +1,43 @@
+name: Promo Habibi sample
+
+# عينة سعودي من Habibi-TTS (رخصة غير تجارية: للتجربة بس، ماتدخلش في أي إعلان). من غير أي secrets.
+on:
+  push:
+    branches: ['promo/**']
+    paths:
+      - 'promo-shorts/habibi.trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q habibi-tts
+          git clone -q --depth 1 https://github.com/SWivid/Habibi-TTS.git repo
+      - name: Synthesize
+        run: |
+          mkdir -p out
+          assets=repo/src/habibi_tts/assets
+          say() {
+            habibi-tts_infer-cli --dialect SAU --ref_audio "$assets/$1.wav" --ref_text "$2" --gen_text "$3" -o out -w "$4.wav"
+          }
+          hij="ابغاك تحقق معاه بس بشكل ودي لانه سلطان يمر بظروف صعبة شوية."
+          naj="تكفى طمني انا اليوم ماني بنايم ولا هو بداخل عيني النوم الين اتطمن عليه."
+          say Hijazi "$hij" "ليش البيت فرن؟! المكيّف وقف من ساعة." 1-hijazi
+          say Najdi "$naj" "ليش البيت فرن؟! المكيّف وقف من ساعة." 2-najdi
+          say Hijazi "$hij" "لا لا، خلّه. وإلا ما بيبقى أحد نتمسخر عليه!" 3-hijazi
+          ls -la out
+          ffmpeg -v error -i out/1-hijazi.wav -i out/2-najdi.wav -i out/3-hijazi.wav -filter_complex '[0:a]aresample=48000,apad=pad_dur=0.7[a];[1:a]aresample=48000,apad=pad_dur=0.7[b];[2:a]aresample=48000[c];[a][b][c]concat=n=3:v=0:a=1' out/habibi.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: habibi-sample
+          path: out/
