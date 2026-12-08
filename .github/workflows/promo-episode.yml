@@ -1,0 +1,121 @@
+name: Promo episode
+
+# رندر حلقة على ١٤ جزء متوازي. بيشتغل لما promo-shorts/episode.trigger يتغير:
+# السطر الأول اسم الـcomposition، والتاني preview (نص المقاس و١٥ فريم) أو final.
+on:
+  push:
+    branches: ['promo/**']
+    paths:
+      - 'promo-shorts/episode.trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promo-episode-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PARTS: 14
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      id: ${{ steps.pick.outputs.id }}
+      mode: ${{ steps.pick.outputs.mode }}
+    defaults:
+      run:
+        working-directory: promo-shorts
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        run: |
+          id=$(sed -n 1p episode.trigger); mode=$(sed -n 2p episode.trigger)
+          [ "$mode" = final ] || { mode=preview; id="$id-preview"; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"; echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      - name: Voice
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pipx install edge-tts
+          python3 scripts/voices_eg.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-voice
+          path: |
+            promo-shorts/public/voice/eg/hama/
+            promo-shorts/src/eg/voice.json
+
+  render:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, audio]
+    defaults:
+      run:
+        working-directory: promo-shorts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: promo-shorts/package-lock.json
+      - run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - uses: actions/download-artifact@v4
+        with:
+          name: episode-voice
+          path: promo-shorts
+      - name: Render
+        env:
+          PART: ${{ matrix.part }}
+          ID: ${{ needs.voice.outputs.id }}
+          MODE: ${{ needs.voice.outputs.mode }}
+        run: |
+          mkdir -p out
+          flags="--gl=swangle"
+          [ "$MODE" = preview ] && flags="$flags --scale=0.5"
+          if [ "$PART" = audio ]; then
+            npx remotion render src/index.ts "$ID" out/audio.wav $flags
+          else
+            total=$(npx remotion compositions src/index.ts | awk -v id="$ID" '$1==id {print $4}')
+            from=$(( total * PART / PARTS )); to=$(( total * (PART + 1) / PARTS - 1 ))
+            echo "frames=$total part=$from-$to"
+            npx remotion render src/index.ts "$ID" "out/part$(printf %02d "$PART").mp4" --frames=$from-$to --muted $flags
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-part-${{ matrix.part }}
+          path: promo-shorts/out/
+          retention-days: 1
+
+  join:
+    needs: [voice, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: episode-part-*
+          merge-multiple: true
+          path: parts
+      - name: Join
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          for f in parts/part*.mp4; do echo "file '$f'"; done > list.txt
+          [ "$(wc -l < list.txt)" = "$PARTS" ]
+          ffmpeg -v error -f concat -safe 0 -i list.txt -i parts/audio.wav -c:v copy -c:a aac -b:a 160k -movflags +faststart episode.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of compact episode.mp4
+          ffmpeg -v error -i episode.mp4 -vf "fps=1/2.5,scale=270:-1,tile=6x7" -frames:v 1 sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.voice.outputs.id }}
+          path: |
+            episode.mp4
+            sheet.jpg
