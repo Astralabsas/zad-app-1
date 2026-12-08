@@ -613,7 +613,7 @@ async function embedAndLinkNote(
  * كتابة سكوب "نسخة واحدة" (استبدال) + تضمين — للسكوبات اللي المفروض تحمل ملاحظة
  * واحدة بس لكل مستخدم.
  *
- * `zad_memory_replace_single` (20261120200000) بتعمل ده في transaction واحدة: أحدث صف بيتعدّل
+ * `zad_memory_replace_single` (20261120200000، وبتتنده من غلافها *_sourced) بتعمل ده في transaction واحدة: أحدث صف بيتعدّل
  * مكانه والباقي بيتمسح. قبلها كان مسح ثم إدراج: لو الإدراج وقع الذاكرة بتضيع، وكل كتابة بتعدّ
  * حذف (١٥٠ حذف على zad_memory لحد ٢٠/١١). `zad_memory_upsert` مش بديل: بتقارن بالتشابه فبتقوّي
  * ملاحظة قديمة بدل ما تستبدلها، ومفيش unique(user_id,scope) عن قصد.
@@ -622,15 +622,16 @@ async function embedAndLinkNote(
  */
 export async function writeSingleCopyMemory(
   sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
+  source: IntentSource | null = null,
 ): Promise<{ error: unknown }> {
-  const { data: noteId, error: rpcError } = await sb.rpc("zad_memory_replace_single", {
-    p_user: userId, p_scope: scope, p_note: note, p_confidence: confidence,
+  const { data: noteId, error: rpcError } = await sb.rpc("zad_memory_replace_single_sourced", {
+    p_user: userId, p_scope: scope, p_note: note, p_confidence: confidence, p_source: source,
   });
   if (rpcError) {
     if (!isMissingFunction(rpcError)) return { error: rpcError };
     await sb.from("zad_memory").delete().eq("user_id", userId).eq("scope", scope);
     const { error } = await sb.from("zad_memory")
-      .insert({ user_id: userId, scope, note, confidence, evidence_count: 1 });
+      .insert({ user_id: userId, scope, note, confidence, evidence_count: 1, ...(source ? { source } : {}) });
     if (error) return { error };
     await embedAndLinkNote(sb, userId, scope, note);
     return { error: null };
@@ -4950,7 +4951,7 @@ async function handleRequest(req: Request): Promise<Response> {
             // onConflict: "user_id,scope" بيرمي 42P10: مفيش unique(user_id,scope)
             // على الجدول عن قصد (سكوبات تانية زي general بتحمل أكتر من ملاحظة).
             const { error: patternErr } = await writeSingleCopyMemory(
-              sbDream, u.id, "spending_pattern", note, 0.85,
+              sbDream, u.id, "spending_pattern", note, 0.85, "cron",
             );
             if (patternErr) console.error("spending_pattern memory write failed:", patternErr);
           }
@@ -5035,7 +5036,7 @@ async function handleRequest(req: Request): Promise<Response> {
               const weeklyNote = `تلخيص الأسبوع: ${weekTxns.length} معاملة بإجمالي ${Math.round(weekTotal)} ${u.currency ?? ""}.`
                 + (topCategory ? ` أعلى فئة صرف: ${topCategory[0]} (${Math.round(topCategory[1])} ${u.currency ?? ""}).` : "");
               const { error: weeklyErr } = await writeSingleCopyMemory(
-                sbDream, u.id, "weekly_synthesis", weeklyNote, 0.8,
+                sbDream, u.id, "weekly_synthesis", weeklyNote, 0.8, "cron",
               );
               if (weeklyErr) console.error("weekly_synthesis memory write failed:", weeklyErr);
             }

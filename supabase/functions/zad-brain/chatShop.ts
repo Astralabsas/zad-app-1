@@ -116,8 +116,9 @@ const SHOWN_NOTE: Record<OfferKind, string> = {
 
 async function rememberKinds(sb: SupabaseClient, userId: string, scope: string, notes: Record<OfferKind, string>, kinds: readonly OfferKind[]): Promise<void> {
   for (const kind of kinds) {
-    const { error } = await sb.rpc("zad_memory_upsert", {
-      p_user: userId, p_scope: scope, p_note: notes[kind], p_conf: 1, p_family_id: null, p_valid_until: null,
+    // الرفض والعرض الاتنين من لفة شات.
+    const { error } = await sb.rpc("zad_memory_upsert_sourced", {
+      p_user: userId, p_scope: scope, p_note: notes[kind], p_source: "model", p_conf: 1, p_family_id: null, p_valid_until: null,
     });
     if (error) console.warn(`[${scope}] write failed:`, error.message);
   }
