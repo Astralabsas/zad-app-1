@@ -41,3 +41,9 @@ Deno.test("an item read yesterday is worth less than the same item never read", 
   ];
   assertEquals(weeklyPick(cands, inputs, null, NOW, 1).map((c) => c.item_name), ["ب"]);
 });
+
+Deno.test("how soon it runs out is the app's number, not the forecast's", () => {
+  const cands = [{ ...cand("أ", 1, true), daysLeft: 60 }, { ...cand("ب", 1, true), daysLeft: 1 }];
+  const inputs = ["أ", "ب"].map((item_name) => ({ item_name, quantity: 1, prior_daily: 0.5, readings: [] }));
+  assertEquals(weeklyPick(cands, inputs, null, NOW, 1).map((c) => c.item_name), ["ب"]);
+});

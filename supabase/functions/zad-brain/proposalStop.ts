@@ -59,5 +59,6 @@ export function proposalsReply(summaries: readonly string[], tools: readonly str
 export function proposalVerb(tool: string | undefined): string {
   if (tool === "delete_transaction") return "أمسحها";
   if (tool === "update_transaction") return "أعدّلها";
+  if (tool === "add_household_person") return "أضيفه";
   return "أسجّله";
 }

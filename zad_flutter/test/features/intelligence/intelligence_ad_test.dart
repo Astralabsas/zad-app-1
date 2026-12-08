@@ -183,6 +183,7 @@ void main() {
     await open(tester);
     expect(find.byType(ZadInlineAd), findsNothing);
     await tester.ensureVisible(explainButton.first);
+    await tester.pump();
     await tester.tap(explainButton.first);
     await settle(tester);
     expect(find.text('شرح من زاد'), findsOneWidget);
@@ -193,6 +194,7 @@ void main() {
     status = 500;
     await open(tester);
     await tester.ensureVisible(explainButton.first);
+    await tester.pump();
     await tester.tap(explainButton.first);
     await settle(tester);
     expect(find.text('شرح من زاد'), findsNothing);

@@ -26,6 +26,7 @@ import 'package:zad/features/onboarding/application/first_steps_controller.dart'
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/brain/data/household_traits.dart';
 import 'package:zad/shared/brain/domain/customer_profile.dart';
+import 'package:zad/shared/brain/presentation/household_people_card.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/profile/application/profile_controller.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
@@ -355,6 +356,7 @@ class _IntroState extends ConsumerState<IntroduceYourselfScreen> {
                     onTap: (n) => setState(() => _householdSize = int.parse(n)),
                   ),
                 ),
+                const HouseholdPeopleCard(),
                 _Question(
                   title: l.introCarQuestion,
                   child: _Chips(

@@ -16,6 +16,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
@@ -480,8 +481,13 @@ class ChatController extends Notifier<ChatView> {
         executed: <AgentExecuted>[...message.executed, receipt],
         // Gone whether it was accepted or refused. A proposal that is still on
         // screen after it has been answered invites a second answer.
+        // Only the answered one: two people in one reply are two cards.
         proposals: message.proposals
-            .where((p) => p.tool != proposal.tool)
+            .where(
+              (p) =>
+                  p.tool != proposal.tool ||
+                  jsonEncode(p.input) != jsonEncode(proposal.input),
+            )
             .toList(),
       );
       await ref.read(chatRepositoryProvider).save(updated);

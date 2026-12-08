@@ -10487,5 +10487,87 @@
   "quickExpenseUndo": "تراجع",
   "@quickExpenseUndo": {"description": "Undo action on the expense saved snackbar."},
   "compEmptyMsg": "لسه مفيش بيانات للرفيق. جرّب تاني بعد شوية.",
-  "@compEmptyMsg": {"description": "Companion screen when the read failed for a reason other than the network."}
+  "@compEmptyMsg": {"description": "Companion screen when the read failed for a reason other than the network."},
+  "peopleTitle": "مين معاك في البيت؟",
+  "@peopleTitle": {
+    "description": "Household people card title."
+  },
+  "peopleHint": "اختياري. بتتحفظ في حسابك إنت.",
+  "@peopleHint": {
+    "description": "Household people hint."
+  },
+  "peopleEmpty": "لسه ماضفتش حد.",
+  "@peopleEmpty": {
+    "description": "Household people empty state."
+  },
+  "peopleAdd": "ضيف فرد",
+  "@peopleAdd": {
+    "description": "Add a household person."
+  },
+  "peopleName": "الاسم",
+  "@peopleName": {
+    "description": "Person name field."
+  },
+  "peopleAge": "العمر",
+  "@peopleAge": {
+    "description": "Person age field."
+  },
+  "peopleConfirm": "ضيفه",
+  "@peopleConfirm": {
+    "description": "Confirm adding a person."
+  },
+  "peopleCancel": "رجوع",
+  "@peopleCancel": {
+    "description": "Close the person dialog."
+  },
+  "peopleRemove": "شيله",
+  "@peopleRemove": {
+    "description": "Remove a person."
+  },
+  "peopleRemoveTitle": "تشيل {name} من أفراد البيت؟",
+  "@peopleRemoveTitle": {
+    "description": "Remove confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleBorn": "مواليد {year}",
+  "@peopleBorn": {
+    "description": "Birth year line.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleExists": "الاسم ده متسجل قبل كده.",
+  "@peopleExists": {
+    "description": "Duplicate person."
+  },
+  "peopleNotSaved": "ماتحفظش. جرّب تاني.",
+  "@peopleNotSaved": {
+    "description": "Person not saved."
+  },
+  "peopleRelationSpouse": "زوج أو زوجة",
+  "@peopleRelationSpouse": {
+    "description": "Relation: spouse."
+  },
+  "peopleRelationBrother": "أخ",
+  "@peopleRelationBrother": {
+    "description": "Relation: brother."
+  },
+  "peopleRelationSister": "أخت",
+  "@peopleRelationSister": {
+    "description": "Relation: sister."
+  },
+  "peopleRelationGrandfather": "جد",
+  "@peopleRelationGrandfather": {
+    "description": "Relation: grandfather."
+  },
+  "peopleRelationGrandmother": "جدة",
+  "@peopleRelationGrandmother": {
+    "description": "Relation: grandmother."
+  }
 }

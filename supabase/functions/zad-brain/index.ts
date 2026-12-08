@@ -81,6 +81,7 @@ import { explainData, explainSystem, isExplainTopic } from "./explain.ts";
 import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../zad-support/email.ts";
 import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receiptSummary, runsImmediately } from "./immediateWrite.ts";
 import { CONFIRM_REQUIRED_TOOLS, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
+import { householdPersonSummary } from "./householdPerson.ts";
 import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -143,7 +144,7 @@ import { banditEnabled, chooseTone, supabaseBanditStore } from "./banditWiring.t
 import { hybridMemoryEnabled, hybridRank } from "./hybridMemoryWiring.ts";
 import { rewardEligible, type ShownChoice, unambiguousMember } from "./banditReward.ts";
 import { customerCard, IDENTITY_MEMORY_SCOPES, identityOverwrites, sanitizeProfilePatch } from "../_shared/customerProfile.ts";
-import { rateConfidence } from "../_shared/consumptionRate.ts";
+import { rangeAgrees, runoutById } from "../_shared/pantryRunout.ts";
 import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
 import { purchasePromise } from "../_shared/or/purchaseIntervals.ts";
 import { buildGroqSystemPrompt, groqToolOrder } from "./groqPrompt.ts";
@@ -612,7 +613,7 @@ async function embedAndLinkNote(
  * كتابة سكوب "نسخة واحدة" (استبدال) + تضمين — للسكوبات اللي المفروض تحمل ملاحظة
  * واحدة بس لكل مستخدم.
  *
- * `zad_memory_replace_single` (20261120200000) بتعمل ده في transaction واحدة: أحدث صف بيتعدّل
+ * `zad_memory_replace_single` (20261120200000، وبتتنده من غلافها *_sourced) بتعمل ده في transaction واحدة: أحدث صف بيتعدّل
  * مكانه والباقي بيتمسح. قبلها كان مسح ثم إدراج: لو الإدراج وقع الذاكرة بتضيع، وكل كتابة بتعدّ
  * حذف (١٥٠ حذف على zad_memory لحد ٢٠/١١). `zad_memory_upsert` مش بديل: بتقارن بالتشابه فبتقوّي
  * ملاحظة قديمة بدل ما تستبدلها، ومفيش unique(user_id,scope) عن قصد.
@@ -621,15 +622,16 @@ async function embedAndLinkNote(
  */
 export async function writeSingleCopyMemory(
   sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
+  source: IntentSource | null = null,
 ): Promise<{ error: unknown }> {
-  const { data: noteId, error: rpcError } = await sb.rpc("zad_memory_replace_single", {
-    p_user: userId, p_scope: scope, p_note: note, p_confidence: confidence,
+  const { data: noteId, error: rpcError } = await sb.rpc("zad_memory_replace_single_sourced", {
+    p_user: userId, p_scope: scope, p_note: note, p_confidence: confidence, p_source: source,
   });
   if (rpcError) {
     if (!isMissingFunction(rpcError)) return { error: rpcError };
     await sb.from("zad_memory").delete().eq("user_id", userId).eq("scope", scope);
     const { error } = await sb.from("zad_memory")
-      .insert({ user_id: userId, scope, note, confidence, evidence_count: 1 });
+      .insert({ user_id: userId, scope, note, confidence, evidence_count: 1, ...(source ? { source } : {}) });
     if (error) return { error };
     await embedAndLinkNote(sb, userId, scope, note);
     return { error: null };
@@ -704,7 +706,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     pharmacyDoses: prefetch(sb.from("zad_pharmacy_doses").select("status,scheduled_at")
       .eq("user_id", userId).gte("scheduled_at", new Date(Date.now() - 14 * 86400000).toISOString())),
     restock: prefetch(loadRestockVerdicts(sb, userId, householdFamily).catch(() => null)),
-    prior: prefetch(sb.rpc("zad_pantry_prior_days_for", { p_user: userId })),
+    runout: prefetch(sb.rpc("zad_pantry_runout_for", { p_user: userId })),
     // م٩.٣: ملاحظات الحساسية كلها (مش أعلى ٢٠ بالثقة بس)، عشان تتثبت في pinned_facts.
     allergyNotes: prefetch(sb.from("zad_memory").select("note,valid_until")
       .eq("user_id", userId).is("superseded_by", null)
@@ -800,7 +802,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       sb.from("zad_transactions").select("id,amount,title,category,is_expense,txn_kind,created_at,merchant_name,bank_name,for_person,linked_obligation_id")
         .eq("user_id", userId).gte("created_at", new Date(Date.now() - 120 * 86400000).toISOString())
         .order("created_at", { ascending: false }).limit(600),
-      sb.from("zad_inventory").select("item_name,category,quantity,unit,expiry_date,low_stock_threshold,created_at,restock_mode,restock_cycle_days,opened_at,opened_life_days")
+      sb.from("zad_inventory").select("id,item_name,category,quantity,unit,expiry_date,low_stock_threshold,created_at,restock_mode,restock_cycle_days,opened_at,opened_life_days")
         .or(householdFilter(userId, householdFamily)),
       sb.from("zad_subscriptions").select("title,amount,renewal_date,is_active,due_day,billing_cycle")
         .eq("user_id", userId).eq("is_active", true),
@@ -1133,21 +1135,15 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     consumptionByItem[c.item_name] = { avgDailyQty: c.avg_daily_qty, rateKnown: c.rate_known };
     if (c.rate_known) rateKnownItems.push(c.item_name);
   }
-  // الفجوة ٧ (20260930000000): معدل من أول دورة «اشتريت ← خلص» بيدي daysLeft كمان، بس
-  // بـconfidence = approximate — يتقال «تقريباً». rateKnown ماتغيرش (٣ نزلات على يومين)،
-  // فـstock_unknown تحت لسه بيشمل التقريبي عشان العقل يقدر يسأل ويأكده.
-  // من غير معدل من زرار «−» (أغلب الأصناف): دورة شرا البيت (restockCycle.ts) — «الزيت بيتشرى كل ~٣٠ يوم، واتشرى من
-  // ٢٥» ⇒ فاضل حوالي ٥ أيام. confidence = "cycle" فبيتقال «تقريباً» زي التقريبي (الملف السلوكي، المرحلة ٣).
+  // «فاضل كام يوم» = نفس رقم التطبيق (zad_pantry_runout_for، 20261231910000): تصحيح العميل، وإلا المعدل المقاس
+  // (known / approximate «تقريباً»)، وإلا المبدئي (prior)، ومحدود بعمره بعد الفتح (opened). من غير رقم من هناك: دورة شرا
+  // البيت (restockCycle.ts) — «الزيت بيتشرى كل ~٣٠ يوم، واتشرى من ٢٥» ⇒ حوالي ٥ أيام، confidence = "cycle".
+  // rateKnown لسه من zad_consumption، فـstock_unknown تحت بيشمل التقريبي عشان العقل يقدر يسأل ويأكده.
   const restockOf = await early.restock;
-  // المعدل المبدئي (خطة المخزن ١، 20261114200000): أفراد البيت × استهلاك الفرد ÷ العبوة، للصنف اللي مالوش معدل ولا عادة
-  // شرا — قبل دورة نوعه، زي zad_pantry_learning. من هنا بيوصل «هيخلص خلال أسبوع» في zad_home_state وعروض الصبح (خطوة ٦).
-  const { data: priorRows, error: priorErr } = await early.prior;
-  if (priorErr) console.error("[snapshot] zad_pantry_prior_days_for failed:", priorErr.message);
-  const priorDays = new Map(
-    (Array.isArray(priorRows) ? priorRows as Array<{ item_name: string; days_left: number | string | null }> : [])
-      .filter((r) => r.days_left !== null && Number.isFinite(Number(r.days_left)))
-      .map((r) => [r.item_name, Number(r.days_left)]),
-  );
+  // فشل القراية = من غير أيام خالص (ولا دورة)، عشان مايتقالش «خلص» على صنف التطبيق شايفه موجود.
+  const { data: runoutRows, error: runoutErr } = await early.runout;
+  if (runoutErr) console.error("[snapshot] zad_pantry_runout_for failed:", runoutErr.message);
+  const runout = runoutById(runoutRows);
   // م٣.١: فشل القراية = الصفوف من غير forecast، زي ما كانت.
   const { data: forecastRows, error: forecastErr } = await early.forecastInputs;
   if (forecastErr) console.error("[snapshot] zad_pantry_forecast_inputs failed:", forecastErr.message);
@@ -1171,30 +1167,24 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
   const stock = (invRes.data ?? []).map((item) => {
     const cons = consumptionByItem[item.item_name];
     const tsb = forecastByItem.get(item.item_name);
-    let confidence: string = rateConfidence(cons?.avgDailyQty, cons?.rateKnown);
-    let daysLeft: number | null = confidence === "unknown" ? null : item.quantity / cons!.avgDailyQty;
-    if (daysLeft === null && priorDays.has(item.item_name)) {
-      daysLeft = priorDays.get(item.item_name)!;
-      confidence = "prior";
-    }
-    if (daysLeft === null && restockOf) {
+    const known = runout.get(item.id);
+    let daysLeft: number | null = known?.daysLeft ?? null;
+    let confidence: string = known?.confidence ?? "unknown";
+    if (daysLeft === null && runoutErr) {
+      if (Number(item.quantity) <= 0) daysLeft = 0;
+    } else if (daysLeft === null && restockOf) {
       const v = restockOf(item);
       if (v.cycleDays !== null && v.daysSinceBought !== null && v.reason !== "occasional") {
         daysLeft = v.reason === "empty" ? 0 : Math.max(0, v.cycleDays - v.daysSinceBought);
         confidence = "cycle";
       }
     }
-    // مفتوح (20261114220000): عمره بعد الفتح بيحدّ الأيام الباقية — «اللبن مفتوح من ٤ أيام».
     const open = openedState(item.opened_at, item.opened_life_days);
-    if (open && open.left !== null && (daysLeft === null || open.left < daysLeft)) {
-      daysLeft = open.left;
-      confidence = "opened";
-    }
     return {
       name: item.item_name, qty: item.quantity, unit: item.unit, daysLeft, confidence, rateKnown: cons?.rateKnown ?? false,
       // م٣.١: معدل TSB في اليوم ونطاقه (٩٠٪)، والأيام الباقية من الأقل للأكتر. basis: prior = تقدير مبدئي من حجم
       // البيت بس، blended = أقل من ١٤ يوم قرايات، observed = من البيت نفسه. مش موجود لما مفيش ولا قراية ولا معدل مبدئي.
-      ...(tsb && tsb.rate > 0
+      ...(tsb && tsb.rate > 0 && rangeAgrees(daysLeft, tsb.daysLeftLow, tsb.daysLeftHigh)
         ? { forecast: { rate: tsb.rate, low: tsb.low, high: tsb.high, basis: tsb.basis, days_left_low: tsb.daysLeftLow, days_left_high: tsb.daysLeftHigh } }
         : {}),
       ...(open ? { openedDaysAgo: open.daysAgo } : {}),
@@ -2005,6 +1995,8 @@ function describeProposal(
       return `مصروف كاش: ${money(input.amount)} — ${input.title}`;
     case "set_monthly_limit":
       return `سقف الصرف الشهري يبقى ${money(input.monthly_limit)}`;
+    case "add_household_person":
+      return householdPersonSummary(input);
     case "mark_subscription_paid":
       return `دفعت «${input.title}»${input.amount ? ` بـ${money(input.amount)}` : ""} — هسجلها مصروف وأقدّم التجديد`;
     default:
@@ -4947,7 +4939,7 @@ async function handleRequest(req: Request): Promise<Response> {
             // onConflict: "user_id,scope" بيرمي 42P10: مفيش unique(user_id,scope)
             // على الجدول عن قصد (سكوبات تانية زي general بتحمل أكتر من ملاحظة).
             const { error: patternErr } = await writeSingleCopyMemory(
-              sbDream, u.id, "spending_pattern", note, 0.85,
+              sbDream, u.id, "spending_pattern", note, 0.85, "cron",
             );
             if (patternErr) console.error("spending_pattern memory write failed:", patternErr);
           }
@@ -5032,7 +5024,7 @@ async function handleRequest(req: Request): Promise<Response> {
               const weeklyNote = `تلخيص الأسبوع: ${weekTxns.length} معاملة بإجمالي ${Math.round(weekTotal)} ${u.currency ?? ""}.`
                 + (topCategory ? ` أعلى فئة صرف: ${topCategory[0]} (${Math.round(topCategory[1])} ${u.currency ?? ""}).` : "");
               const { error: weeklyErr } = await writeSingleCopyMemory(
-                sbDream, u.id, "weekly_synthesis", weeklyNote, 0.8,
+                sbDream, u.id, "weekly_synthesis", weeklyNote, 0.8, "cron",
               );
               if (weeklyErr) console.error("weekly_synthesis memory write failed:", weeklyErr);
             }

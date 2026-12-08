@@ -13073,6 +13073,64 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get compEmptyMsg => 'لسه مفيش بيانات للرفيق. جرّب تاني بعد شوية.';
+
+  @override
+  String get peopleTitle => 'مين معاك في البيت؟';
+
+  @override
+  String get peopleHint => 'اختياري. بتتحفظ في حسابك إنت.';
+
+  @override
+  String get peopleEmpty => 'لسه ماضفتش حد.';
+
+  @override
+  String get peopleAdd => 'ضيف فرد';
+
+  @override
+  String get peopleName => 'الاسم';
+
+  @override
+  String get peopleAge => 'العمر';
+
+  @override
+  String get peopleConfirm => 'ضيفه';
+
+  @override
+  String get peopleCancel => 'رجوع';
+
+  @override
+  String get peopleRemove => 'شيله';
+
+  @override
+  String peopleRemoveTitle(String name) {
+    return 'تشيل $name من أفراد البيت؟';
+  }
+
+  @override
+  String peopleBorn(String year) {
+    return 'مواليد $year';
+  }
+
+  @override
+  String get peopleExists => 'الاسم ده متسجل قبل كده.';
+
+  @override
+  String get peopleNotSaved => 'ماتحفظش. جرّب تاني.';
+
+  @override
+  String get peopleRelationSpouse => 'زوج أو زوجة';
+
+  @override
+  String get peopleRelationBrother => 'أخ';
+
+  @override
+  String get peopleRelationSister => 'أخت';
+
+  @override
+  String get peopleRelationGrandfather => 'جد';
+
+  @override
+  String get peopleRelationGrandmother => 'جدة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19638,4 +19696,33 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get compEmptyMsg =>
       'للحين ما فيه بيانات للرفيق. جرّب مرة ثانية بعد شوي.';
+
+  @override
+  String get peopleTitle => 'مين معك في البيت؟';
+
+  @override
+  String get peopleHint => 'اختياري. تنحفظ في حسابك أنت.';
+
+  @override
+  String get peopleEmpty => 'للحين ما أضفت أحد.';
+
+  @override
+  String get peopleAdd => 'أضف فرد';
+
+  @override
+  String get peopleConfirm => 'أضفه';
+
+  @override
+  String get peopleRemove => 'احذفه';
+
+  @override
+  String peopleRemoveTitle(String name) {
+    return 'تحذف $name من أفراد البيت؟';
+  }
+
+  @override
+  String get peopleExists => 'الاسم هذا مسجّل من قبل.';
+
+  @override
+  String get peopleNotSaved => 'ما انحفظ. جرّب مرة ثانية.';
 }

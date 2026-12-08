@@ -934,6 +934,40 @@ void main() {
       );
     });
 
+    test('answering one of two same-tool cards keeps the other', () async {
+      final container = containerWith();
+      addTearDown(container.dispose);
+      final controller = container.read(chatControllerProvider.notifier);
+
+      final pending = controller.send('ابني يوسف ٧ وبنتي ليلى ٤');
+      await until(() => agent.live?.isClosed == false);
+      agent.live!.add(
+        done(
+          reply: 'أضيفهم؟',
+          proposals: const <AgentProposal>[
+            AgentProposal(
+              tool: 'add_household_person',
+              summary: 'يوسف',
+              input: <String, dynamic>{'name': 'يوسف'},
+            ),
+            AgentProposal(
+              tool: 'add_household_person',
+              summary: 'ليلى',
+              input: <String, dynamic>{'name': 'ليلى'},
+            ),
+          ],
+        ),
+      );
+      await agent.live!.close();
+      await pending;
+
+      final message = container.read(chatControllerProvider).messages.last;
+      await controller.confirm(message.id, message.proposals.first);
+
+      final after = container.read(chatControllerProvider).messages.last;
+      expect(after.proposals.single.summary, 'ليلى');
+    });
+
     test('a refusal leaves the proposal answered, not pending', () async {
       agent.confirmation = const AgentExecuted(
         tool: 'log_transaction',

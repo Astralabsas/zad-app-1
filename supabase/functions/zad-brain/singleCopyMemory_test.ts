@@ -24,7 +24,7 @@ function fakeClient(rpcError: { code: string; message: string } | null) {
   const sb = {
     rpc: (name: string, args: unknown) => {
       calls.push({ op: `rpc:${name}`, args });
-      if (name === "zad_memory_replace_single") {
+      if (name === "zad_memory_replace_single_sourced") {
         return Promise.resolve(rpcError ? { data: null, error: rpcError } : { data: "note-1", error: null });
       }
       return Promise.resolve({ data: null, error: null });
@@ -39,8 +39,8 @@ Deno.test("single-copy memory: one atomic call, nothing deleted from the client"
   const res = await writeSingleCopyMemory(sb, "u1", "persona", "بيحب القهوة", 0.8);
   assertEquals(res.error, null);
   assertEquals(calls[0], {
-    op: "rpc:zad_memory_replace_single",
-    args: { p_user: "u1", p_scope: "persona", p_note: "بيحب القهوة", p_confidence: 0.8 },
+    op: "rpc:zad_memory_replace_single_sourced",
+    args: { p_user: "u1", p_scope: "persona", p_note: "بيحب القهوة", p_confidence: 0.8, p_source: null },
   });
   assertEquals(calls.filter((c) => c.op.endsWith(".delete")).length, 0);
 });

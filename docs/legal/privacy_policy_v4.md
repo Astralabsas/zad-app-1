@@ -1,6 +1,6 @@
 # Zad Privacy Policy
 
-**Version 4.0. Last updated: December 5, 2026.**
+**Version 4.0. Last updated: December 8, 2026.**
 Developer: AstraLabs. Contact: astralabs.supp@gmail.com
 
 Zad is a household money and home assistant. This policy explains what Zad collects, why, who
@@ -216,6 +216,14 @@ a **child member**, who signs in to their own account inside the family, and may
 
 For child members and in kids mode: no ads and no advertising ID. The child sees a reduced app
 (tasks, savings challenges, family chat). A parent can view and delete a child's data.
+
+**People in your home without an account** (optional): an adult can add them, by typing or by
+telling the assistant, and only after confirming. Zad stores the name, how they are related to you,
+and the birth year (from the age you give), which may belong to a child. This list is visible only
+to the account that added them and is used to tailor that account's plans and suggestions; what you
+tell the assistant about them goes to the AI services like the rest of your chat. Removing a person
+erases the name, relation and birth year from the list, not what you wrote in chats or notes;
+deleting your account removes the list. Only add what you are comfortable and entitled to share.
 
 **School zones** (optional): a parent can ask to be told when a child leaves a place the parent set,
 such as school, during the hours the parent set. It works only after the **child agrees on their

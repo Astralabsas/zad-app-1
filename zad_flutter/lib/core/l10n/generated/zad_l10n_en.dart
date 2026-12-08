@@ -13289,4 +13289,62 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get compEmptyMsg => 'No companion data yet. Try again in a moment.';
+
+  @override
+  String get peopleTitle => 'Who lives with you?';
+
+  @override
+  String get peopleHint => 'Optional. Saved to your account.';
+
+  @override
+  String get peopleEmpty => 'No one added yet.';
+
+  @override
+  String get peopleAdd => 'Add a person';
+
+  @override
+  String get peopleName => 'Name';
+
+  @override
+  String get peopleAge => 'Age';
+
+  @override
+  String get peopleConfirm => 'Add';
+
+  @override
+  String get peopleCancel => 'Back';
+
+  @override
+  String get peopleRemove => 'Remove';
+
+  @override
+  String peopleRemoveTitle(String name) {
+    return 'Remove $name from your home?';
+  }
+
+  @override
+  String peopleBorn(String year) {
+    return 'born $year';
+  }
+
+  @override
+  String get peopleExists => 'That name is already there.';
+
+  @override
+  String get peopleNotSaved => 'Not saved. Try again.';
+
+  @override
+  String get peopleRelationSpouse => 'Spouse';
+
+  @override
+  String get peopleRelationBrother => 'Brother';
+
+  @override
+  String get peopleRelationSister => 'Sister';
+
+  @override
+  String get peopleRelationGrandfather => 'Grandfather';
+
+  @override
+  String get peopleRelationGrandmother => 'Grandmother';
 }

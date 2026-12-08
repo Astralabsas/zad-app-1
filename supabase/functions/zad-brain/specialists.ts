@@ -177,6 +177,9 @@ const FX_INTENT = /(دولار|يورو|استرليني|ريال|درهم|دي�
 
 // «عيد ميلاد مراتي ١٢ مارس» — تاريخ لازم يروح remember_occasion (يومه في الذاكرة)، مش remember (جملة بس).
 const OCCASION_INTENT = /عيد ميلاد|عيد ميلادي|ذكري (ال)?جواز|ذكري جوازنا|عيد جوازنا/;
+// v2 ١.٢: كلام عن حد من البيت باسمه أو عمره، أو طلب إضافته. النص متطبّع.
+const HOUSEHOLD_PERSON_INTENT =
+  /(ابني|بنتي|طفلي|مراتي|زوجتي|جوزي|زوجي|ابويا|والدي|امي|والدتي|اخويا|اخي|اختي|جدي|جدتي).{0,30}(اسمه|اسمها|عمره|عمرها|عنده|عندها|مواليد|اتولد|[0-9٠-٩]+\s*(سنه|سنين|سنوات|شهور|شهر))|(لافراد|افراد) (ال)?(بيت|عيله)/;
 const MEMORY_INTENT = /افتكر|افتكري|خليك فاكر|خليكي فاكره|متنساش|متنسيش|احفظ|اعرف ان|خد بالك ان|خدي بالك ان/;
 // نوايا الأدوات اللي خرجت من الأساسي (٢٠٢٦-١٠-٠٢). النص متطبّع (normalize): ة→ه، أ/إ/آ→ا، ى→ي.
 // م٥.٥: «معايا ٣٠٠ جنيه أجيب إيه؟»، «الفلوس قليلة إيه الأهم في الطلبات؟» ⇒ restock_on_budget.
@@ -320,6 +323,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   // جواب «أفتكر إن …؟ صح؟» على ملاحظة حساسة (sensitiveMemory.ts): «آه» لوحدها مافيهاش نية، السؤال اللي قبلها فيه.
   if (/افتكر ان .*صح\s*؟/.test(normalize(priorReply)) && !tools.includes("remember")) tools.push("remember");
   if (OCCASION_INTENT.test(norm)) tools.push("remember_occasion");
+  if (HOUSEHOLD_PERSON_INTENT.test(norm)) tools.push("add_household_person");
   if (GOLD_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("gold_price");
   else if (FX_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("fetch_current_exchange_rate");
   else if (WHERE_TO_BUY_INTENT.test(norm)) tools.push("where_to_buy", "find_nearby_stores");

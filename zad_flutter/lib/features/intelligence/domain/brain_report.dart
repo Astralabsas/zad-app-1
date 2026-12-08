@@ -10,7 +10,9 @@
 library;
 
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
+import 'package:zad/shared/transactions/domain/daily_spend.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 
 /// A category's month.
@@ -53,7 +55,7 @@ class SpendingPower {
   final double? dailySafeSpend;
 
   /// Actual daily average.
-  final double currentDailyAvg;
+  final double? currentDailyAvg;
 
   /// Days left, today included.
   final int daysLeftInMonth;
@@ -225,14 +227,23 @@ const Map<int, String> _arabicDays = <int, String>{
 
 /// Builds the report. [local] converts an instant to the account's wall
 /// clock; [today] is the account's civil date; [predictDaysLeft] is the
-/// consumption learner's forecast for a pantry item.
+/// consumption learner's forecast for a pantry item. [recentTransactions]
+/// and [now] feed [averageDailySpend], whose window outlives the period
+/// [transactions] holds.
 BrainReport buildBrainReport({
   required List<ZadTransaction> transactions,
+  required List<ZadTransaction> recentTransactions,
+  required DateTime now,
   required List<Subscription> subscriptions,
   required List<String> pantryNames,
   required Map<String, double> categoryBudgets,
   required List<String> standardCategories,
   required double budget,
+  // The server's figures, queued spending off — the ones Home shows. Null when
+  // it has none: the report then says it does not know.
+  required double? balance,
+  required double? spendable,
+  required int daysLeft,
   required DateTime today,
   required DateTime Function(DateTime) local,
   required int? Function(String) predictDaysLeft,
@@ -251,7 +262,7 @@ BrainReport buildBrainReport({
   final totalIncome = monthTx
       .where((t) => t.kind == TxnKind.income)
       .fold<double>(0, (s, t) => s + t.amount);
-  final remaining = budget <= 0 ? null : budget - totalSpent + totalIncome;
+  final remaining = balance;
 
   final spentByCategory = <String, double>{};
   for (final t in monthTx.where((t) => t.kind == TxnKind.expense)) {
@@ -268,17 +279,6 @@ BrainReport buildBrainReport({
             ),
         ].where((c) => c.spent > 0 || c.budget > 0).toList()
         ..sort((a, b) => b.spent.compareTo(a.spent));
-
-  final daily = <double>[
-    for (var o = 13; o >= 0; o--)
-      transactions
-          .where(
-            (t) =>
-                t.kind == TxnKind.expense &&
-                day(t) == today.subtract(Duration(days: o)),
-          )
-          .fold<double>(0, (s, t) => s + t.amount),
-  ];
 
   final merchants = <String, double>{};
   for (final t in monthTx.where((t) => t.kind == TxnKind.expense)) {
@@ -370,29 +370,26 @@ BrainReport buildBrainReport({
       break;
     }
   }
-  final spentDays = daily.where((d) => d > 0).toList();
-  final avgDaily = spentDays.isEmpty
-      ? 0.0
-      : spentDays.reduce((a, b) => a + b) / spentDays.length;
-  if (avgDaily > 0 && remaining != null && remaining > 0) {
+  final avgDaily = averageDailySpend(recentTransactions, now: now);
+  if (avgDaily != null && remaining != null && remaining > 0) {
     insights.add(
       'بمعدل إنفاقك الحالي (${money(avgDaily)}/يوم)، الرصيد يكفي '
       '${(remaining / avgDaily).toInt()} يوم',
     );
   }
 
-  final monthLength = DateTime.utc(today.year, today.month + 1, 0).day;
-  final daysLeft = (monthLength - today.day + 1).clamp(1, 31);
-  final dailySafe = remaining == null
+  final dailySafe = spendable == null
       ? null
-      : (remaining / daysLeft).clamp(0, double.infinity).toDouble();
-  final currentDailyAvg = totalSpent / today.day;
+      : safeDailySpend(
+          spendable: spendable,
+          daysLeft: daysLeft,
+        ).clamp(0, double.infinity).toDouble();
   final powerPct = budget > 0 && remaining != null
       ? (remaining / budget * 100).toInt().clamp(0, 100)
       : null;
   final power = SpendingPower(
     dailySafeSpend: dailySafe,
-    currentDailyAvg: currentDailyAvg,
+    currentDailyAvg: avgDaily,
     daysLeftInMonth: daysLeft,
     powerPct: powerPct,
     status: switch (powerPct) {
@@ -454,10 +451,13 @@ BrainReport buildBrainReport({
     );
   }
 
-  if (dailySafe != null && dailySafe > 0 && currentDailyAvg > dailySafe) {
+  if (dailySafe != null &&
+      dailySafe > 0 &&
+      avgDaily != null &&
+      avgDaily > dailySafe) {
     insights.insert(
       0,
-      'معدل صرفك اليومي (${money(currentDailyAvg)}) أعلى من الآمن '
+      'معدل صرفك اليومي (${money(avgDaily)}) أعلى من الآمن '
       '(${money(dailySafe)}) — خفف شوية',
     );
   }

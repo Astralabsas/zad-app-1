@@ -21793,6 +21793,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لسه مفيش بيانات للرفيق. جرّب تاني بعد شوية.'**
   String get compEmptyMsg;
+
+  /// Household people card title.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين معاك في البيت؟'**
+  String get peopleTitle;
+
+  /// Household people hint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري. بتتحفظ في حسابك إنت.'**
+  String get peopleHint;
+
+  /// Household people empty state.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماضفتش حد.'**
+  String get peopleEmpty;
+
+  /// Add a household person.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف فرد'**
+  String get peopleAdd;
+
+  /// Person name field.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get peopleName;
+
+  /// Person age field.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمر'**
+  String get peopleAge;
+
+  /// Confirm adding a person.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيفه'**
+  String get peopleConfirm;
+
+  /// Close the person dialog.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get peopleCancel;
+
+  /// Remove a person.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيله'**
+  String get peopleRemove;
+
+  /// Remove confirmation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشيل {name} من أفراد البيت؟'**
+  String peopleRemoveTitle(String name);
+
+  /// Birth year line.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواليد {year}'**
+  String peopleBorn(String year);
+
+  /// Duplicate person.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ده متسجل قبل كده.'**
+  String get peopleExists;
+
+  /// Person not saved.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتحفظش. جرّب تاني.'**
+  String get peopleNotSaved;
+
+  /// Relation: spouse.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوج أو زوجة'**
+  String get peopleRelationSpouse;
+
+  /// Relation: brother.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخ'**
+  String get peopleRelationBrother;
+
+  /// Relation: sister.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخت'**
+  String get peopleRelationSister;
+
+  /// Relation: grandfather.
+  ///
+  /// In ar, this message translates to:
+  /// **'جد'**
+  String get peopleRelationGrandfather;
+
+  /// Relation: grandmother.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدة'**
+  String get peopleRelationGrandmother;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

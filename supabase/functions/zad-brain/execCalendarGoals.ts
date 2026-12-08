@@ -12,6 +12,7 @@ import { recordAction, writeRows } from "./audit.ts";
 import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
 import { identityOverwrites, sanitizeProfilePatch } from "../_shared/customerProfile.ts";
 import { daysLeft } from "./documents.ts";
+import { householdPersonPayload } from "./householdPerson.ts";
 import { stepPerWeek } from "./goalPace.ts";
 import {
   APPLY_GOAL_ADJUSTMENT, GOAL_ADJUST_CHILD, GOAL_ADJUST_DEADLINE_MISMATCH, GOAL_ADJUST_FLAG_OFF, GOAL_ADJUST_NEEDS_APPROVAL,
@@ -283,6 +284,15 @@ export async function execCalendarGoals(name: string, sb: SupabaseClient, userId
       ctx.mutations.push({ tool: name, old: { status: "active" }, new: { status: "abandoned" } });
       await recordAction(sb, userId, scope, { tool: name, input, table: "zad_savings_challenges", targetId: row.id, previous: null, next: row });
       return `تم إيقاف التحدي — كسب ${row.days_won} يوم وأطول سلسلة ${row.best_streak}.`;
+    }
+    case "add_household_person": {
+      // من الباب (v2 ١.٢). بيوصل هنا بعد «أيوه» العميل على الكارت (agent_confirm).
+      const w = await commitIntent(sb, userId, scope, name, input, "household.person_added", householdPersonPayload(input));
+      if (!w.ok) return refusalText(w.reason);
+      if (w.duplicate) return DUPLICATE_REPLY;
+      ctx.mutationCount++;
+      ctx.mutations.push({ tool: name, old: null, new: input.name });
+      return `ضفت ${String(input.name).trim()} لأفراد البيت`;
     }
     case "update_customer_profile": {
       const { patch } = sanitizeProfilePatch(input as Record<string, unknown>);

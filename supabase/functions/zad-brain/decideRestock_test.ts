@@ -26,13 +26,13 @@ Deno.test("the weekend starts Friday in Egypt and Saturday in Turkey", () => {
   assertEquals(daysToWeekend("2026-12-04", "EG"), 7);
 });
 
-Deno.test("only what is forecast to run out is named; no rate is not a forecast", () => {
+Deno.test("only what the app's number puts before the horizon is named; no number is not a forecast", () => {
   const out = runningOut([
-    { item_name: "رز", quantity: 1, prior_daily: 0.5, readings: [] },
-    { item_name: "سكر", quantity: 20, prior_daily: 0.5, readings: [] },
-    { item_name: "خضار", quantity: 0, prior_daily: null, readings: [] },
-    { item_name: "شاي", quantity: 3, prior_daily: null, readings: [] },
-  ], 3, NOW);
+    { item_name: "رز", quantity: 1 },
+    { item_name: "سكر", quantity: 20 },
+    { item_name: "خضار", quantity: 0 },
+    { item_name: "شاي", quantity: 3 },
+  ], new Map([["رز", 2], ["سكر", 40]]), 3);
   assertEquals(out.map((r) => r.name), ["خضار", "رز"]);
 });
 
