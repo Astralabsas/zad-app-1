@@ -21,7 +21,7 @@ env:
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     outputs:
       id: ${{ steps.pick.outputs.id }}
       mode: ${{ steps.pick.outputs.mode }}
@@ -41,6 +41,8 @@ jobs:
           LANG_ID: ${{ steps.pick.outputs.lang }}
           GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          GEMINI_API_KEY_3: ${{ secrets.ZAD_PROMO_GEMINI_KEY_3 }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           python3 "scripts/voices_${LANG_ID}.py"
