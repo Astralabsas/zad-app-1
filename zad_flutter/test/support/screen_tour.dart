@@ -36,6 +36,7 @@ import 'package:zad/shared/family/data/custody_remote.dart';
 import 'package:zad/shared/family/data/family_repository.dart';
 import 'package:zad/shared/family/data/member_traits_remote.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/domain/member_score.dart';
 import 'package:zad/shared/family/presentation/member_traits_card.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -66,7 +67,16 @@ class _Family extends FamilyController {
 
 class _Life extends FamilyLifeController {
   @override
-  FamilyLifeView build() => const FamilyLifeView(isLoading: false);
+  FamilyLifeView build() => FamilyLifeView(
+    isLoading: false,
+    // The profile counts these, so they match the done/total in [_fakeScores].
+    chores: <Chore>[
+      for (var i = 0; i < 4; i++)
+        Chore(id: 'm1-$i', assignedTo: 'm1', title: 'مهمة', isCompleted: i < 3),
+      for (var i = 0; i < 2; i++)
+        Chore(id: 'm2-$i', assignedTo: 'm2', title: 'مهمة', isCompleted: i < 1),
+    ],
+  );
   @override
   Future<void> refresh() async {}
 }
