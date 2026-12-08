@@ -21,6 +21,23 @@ export function signedContent(rawQuery: string): string | null {
   return rawQuery.slice(0, i);
 }
 
+/**
+ * الصيغ اللي ممكن جوجل تكون وقّعتها. جوجل بتوقّع المحتوى **بعد فك ترميز الـURL**: لما
+ * custom_data بقى فيه «:» (بتوصل `%3A`) كل توقيع اترفض 403 والعميل ماخدش ولا محاولة
+ * (ديسمبر ٢٠٢٦، اتقاس على callback حقيقي). بنجرّب الخام الأول، وبعده المفكوك.
+ */
+export function signedContentCandidates(rawQuery: string): string[] {
+  const raw = signedContent(rawQuery);
+  if (raw === null) return [];
+  let decoded: string | null = null;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    decoded = null;
+  }
+  return decoded && decoded !== raw ? [raw, decoded] : [raw];
+}
+
 /** base64url → bytes. توقيع AdMob بيوصل base64url مش base64 عادي. */
 export function b64urlToBytes(s: string): Uint8Array<ArrayBuffer> {
   const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
