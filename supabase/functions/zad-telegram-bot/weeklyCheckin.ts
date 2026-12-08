@@ -2,6 +2,7 @@
 // الأصناف اللي «تستاهل سؤال» (findCheckInCandidates) بتترتب بـinfoValue (checkInQuestion.ts): عدم اليقين في
 // تنبؤ TSB (pantryForecast.ts) × قرب الخلاص × من امتى ماحدش قال فاضل قد إيه × ضروري ولا لأ.
 // صنف من غير تنبؤ (لا قراية ولا معدل مبدئي) قيمته صفر فمابيتسألش هنا.
+// قرب الخلاص من رقم التطبيق (daysLeft، zad_pantry_runout_for) لو موجود؛ TSB للشك بس.
 
 import { type CheckInCandidate, MIN_DAYS_BETWEEN_QUESTIONS, pickWeeklyQuestion } from "../_shared/or/checkInQuestion.ts";
 import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
@@ -30,7 +31,7 @@ export interface ForecastInput {
  * الأصناف اللي هتتسأل الأسبوع ده، بالترتيب، من [cands] (اللي تستاهل سؤال). [inputs] = zad_pantry_forecast_inputs.
  * من غير قراية للصنف ⇒ «ماحدش أكد من أسبوعين» (أقصى قدم).
  */
-export function weeklyPick<T extends { item_name: string; quantity: number; essential: boolean }>(
+export function weeklyPick<T extends { item_name: string; quantity: number; essential: boolean; daysLeft?: number | null }>(
   cands: readonly T[],
   inputs: readonly ForecastInput[],
   lastAsked: number | null,
@@ -51,7 +52,8 @@ export function weeklyPick<T extends { item_name: string; quantity: number; esse
       rate: f.rate,
       low: f.low,
       high: f.high,
-      onHand: Math.max(0, Number(c.quantity) || 0),
+      // infoValue بيحسب الأيام = onHand ÷ rate، فبنديله الكمية اللي تطلّع رقم التطبيق.
+      onHand: c.daysLeft != null ? Math.max(0, c.daysLeft) * f.rate : Math.max(0, Number(c.quantity) || 0),
       essential: c.essential,
       lastConfirmedDaysAgo: last > 0 ? Math.max(0, (nowMs - last) / DAY_MS) : 14,
     });

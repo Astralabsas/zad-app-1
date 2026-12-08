@@ -9,8 +9,9 @@ Deno.test("needs rank run-outs by consumption above low stock and the shopping l
       { item_name: "رز", quantity: 1, low_stock_threshold: 2 },
       { item_name: "سكر", quantity: 50, low_stock_threshold: 2 },
     ],
-    [{ item_name: "لبن", avg_daily_qty: 1, rate_known: true }, { item_name: "سكر", avg_daily_qty: 0.1, rate_known: true }],
     [{ item_name: "فراخ", is_purchased: false }, { item_name: "بيض", is_purchased: false }],
+    10,
+    new Map([["لبن", { daysLeft: 2, confidence: "known" as const }], ["سكر", { daysLeft: 500, confidence: "known" as const }]]),
   );
   assertEquals(needs.map((n) => n.name), ["بيض", "لبن", "رز", "فراخ"]);
   assertEquals(needs[1].reason.includes("استهلاكك"), true);
