@@ -50,6 +50,21 @@ void main() {
     );
   });
 
+  test('«above safe» uses the one average, and says nothing without it', () {
+    final week = <ZadTransaction>[
+      for (var i = 0; i < 7; i++)
+        _spend('w$i', 100, DateTime.utc(2026, 9, 14 + i)),
+    ];
+    // 700 left over 11 days is about 64 a day; the week averages 100.
+    final r = build(week, budget: 1400);
+    expect(r.spendingPower.currentDailyAvg, 100);
+    expect(r.insights.first, contains('(100 ج.م) أعلى من الآمن'));
+
+    final few = build(week.sublist(3), budget: 500);
+    expect(few.spendingPower.currentDailyAvg, isNull);
+    expect(few.insights.join(), isNot(contains('أعلى من الآمن')));
+  });
+
   test('month totals, over-budget category and the export text', () {
     final r = build(<ZadTransaction>[
       _spend('a', 400, DateTime.utc(2026, 9, 3), cat: 'البقالة'),

@@ -56,6 +56,7 @@ import 'package:zad/shared/orb/application/companion_mood.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/transactions/domain/daily_spend.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/worlds/plain_world_scene.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -1044,41 +1045,28 @@ class _StressState extends ConsumerState<_StressTestCard> {
 
   @override
   Widget build(BuildContext context) {
-    // Kotlin's calculateStressTest: 30-day window, measured over the days
-    // actually observed, 90-day target, the gap closed over six months.
+    // 90-day target, the gap closed over six months. The daily figure is the
+    // app's one average; without it there is no coverage to claim.
     const targetDays = 90;
-    final now = DateTime.now().toUtc();
-    final cutoff = now.subtract(const Duration(days: 30));
-    final recent = widget.expenses
-        .where((t) => !t.createdAt.isBefore(cutoff))
-        .toList();
-    final total = recent.fold<double>(0, (s, t) => s + t.amount);
-    DateTime? oldest;
-    for (final t in recent) {
-      if (oldest == null || t.createdAt.isBefore(oldest)) oldest = t.createdAt;
-    }
-    final observed = oldest == null
-        ? 30
-        : (now.difference(oldest).inDays + 1).clamp(1, 30);
-    final daily = total > 0 ? total / observed : 0.0;
+    final daily = averageDailySpend(widget.expenses, now: DateTime.now());
 
     final usingAvailable = _fund <= 0 && widget.available > 0;
     final savings = _fund > 0 ? _fund : widget.available;
-    final allTotal = widget.expenses.fold<double>(0, (s, t) => s + t.amount);
-    final safeDaily = daily > 0
-        ? daily
-        : allTotal > 0
-        ? (allTotal / 30).clamp(1, double.infinity).toDouble()
-        : 1.0;
     // 1000 / (250 / 30) is 119.999…: the margin keeps it 120.
-    final coverage = (savings / safeDaily + 1e-9).floor().clamp(0, 1 << 30);
-    final gap = (targetDays - coverage).clamp(0, targetDays);
-    final suggested = daily > 0 && gap > 0 ? gap * daily / 6 : 0.0;
-    final (color, label, status) = coverage < 30
-        ? (ZadColors.terracottaRust, 'حرج', 'CRITICAL')
+    final coverage = daily == null
+        ? null
+        : (savings / daily + 1e-9).floor().clamp(0, 1 << 30);
+    final gap = coverage == null
+        ? 0
+        : (targetDays - coverage).clamp(0, targetDays);
+    final suggested = daily != null && gap > 0 ? gap * daily / 6 : 0.0;
+    final (color, label) = coverage == null
+        ? (ZadColors.inkMuted, null)
+        : coverage < 30
+        ? (ZadColors.terracottaRust, 'حرج')
         : coverage < targetDays
-        ? (const Color(0xFFD97706), 'منخفض', 'LOW')
-        : (ZadColors.green600, 'صحي', 'HEALTHY');
+        ? (const Color(0xFFD97706), 'منخفض')
+        : (ZadColors.green600, 'صحي');
 
     return _Card(
       child: Column(
@@ -1111,33 +1099,40 @@ class _StressState extends ConsumerState<_StressTestCard> {
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.lg),
-          Text(
-            '$coverage يوم تغطية',
-            style: ZadType.headlineMedium.copyWith(
-              fontWeight: FontWeight.w700,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: ZadSpacing.xs),
-          Text(
-            'الهدف: $targetDays يوم',
-            style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(end: (coverage / targetDays).clamp(0, 1)),
-              duration: ZadDuration.settle,
-              curve: ZadCurves.standard,
-              builder: (context, v, _) => LinearProgressIndicator(
-                value: v,
-                minHeight: 8,
+          if (coverage == null)
+            const Text(
+              'لسه مفيش مصروفات كفاية للحساب: محتاج ٥ على الأقل على مدى أسبوع.',
+              style: ZadType.bodyMedium,
+            )
+          else ...<Widget>[
+            Text(
+              '$coverage يوم تغطية',
+              style: ZadType.headlineMedium.copyWith(
+                fontWeight: FontWeight.w700,
                 color: color,
-                backgroundColor: color.withValues(alpha: 0.15),
               ),
             ),
-          ),
+            const SizedBox(height: ZadSpacing.xs),
+            Text(
+              'الهدف: $targetDays يوم',
+              style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(end: (coverage / targetDays).clamp(0, 1)),
+                duration: ZadDuration.settle,
+                curve: ZadCurves.standard,
+                builder: (context, v, _) => LinearProgressIndicator(
+                  value: v,
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: ZadSpacing.md),
           Row(
             children: <Widget>[
@@ -1162,40 +1157,47 @@ class _StressState extends ConsumerState<_StressTestCard> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  label,
-                  style: ZadType.labelMedium.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: color,
+              if (label != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    label,
+                    style: ZadType.labelMedium.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
-          const SizedBox(height: ZadSpacing.sm),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'متوسط الصرف اليومي',
-                  style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+          if (daily != null) ...<Widget>[
+            const SizedBox(height: ZadSpacing.sm),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'متوسط الصرف اليومي',
+                    style: ZadType.labelSmall.copyWith(
+                      color: ZadColors.inkMuted,
+                    ),
+                  ),
                 ),
-              ),
-              Text(
-                _money(ref, safeDaily),
-                style: ZadType.labelSmall.copyWith(fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
+                Text(
+                  _money(ref, daily),
+                  style: ZadType.labelSmall.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (suggested > 0) ...<Widget>[
             const SizedBox(height: 10),
             Text(
@@ -1204,18 +1206,19 @@ class _StressState extends ConsumerState<_StressTestCard> {
             ),
           ],
           const SizedBox(height: ZadSpacing.md),
-          _Narrative(
-            topic: ZadExplainTopic.resilience,
-            user: () =>
-                '=== بيانات اختبار الصمود المالي ===\n'
-                'أيام التغطية عند الطوارئ: $coverage\n'
-                'متوسط الصرف اليومي: $safeDaily\n'
-                'رصيد الطوارئ الحالي: $savings\n'
-                'الهدف: $targetDays يوم تغطية\n'
-                'التوفير الشهري المقترح للوصول للهدف: $suggested\n'
-                'الحالة: $status\n'
-                '=== نهاية البيانات ===',
-          ),
+          if (coverage != null)
+            _Narrative(
+              topic: ZadExplainTopic.resilience,
+              user: () =>
+                  '=== بيانات اختبار الصمود المالي ===\n'
+                  'أيام التغطية عند الطوارئ: $coverage\n'
+                  'متوسط الصرف اليومي: $daily\n'
+                  'رصيد الطوارئ الحالي: $savings\n'
+                  'الهدف: $targetDays يوم تغطية\n'
+                  'التوفير الشهري المقترح للوصول للهدف: $suggested\n'
+                  'الحالة: $label\n'
+                  '=== نهاية البيانات ===',
+            ),
         ],
       ),
     );

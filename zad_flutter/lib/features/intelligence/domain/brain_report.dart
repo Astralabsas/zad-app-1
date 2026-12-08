@@ -54,7 +54,7 @@ class SpendingPower {
   final double? dailySafeSpend;
 
   /// Actual daily average.
-  final double currentDailyAvg;
+  final double? currentDailyAvg;
 
   /// Days left, today included.
   final int daysLeftInMonth;
@@ -377,13 +377,12 @@ BrainReport buildBrainReport({
   final dailySafe = remaining == null
       ? null
       : (remaining / daysLeft).clamp(0, double.infinity).toDouble();
-  final currentDailyAvg = totalSpent / today.day;
   final powerPct = budget > 0 && remaining != null
       ? (remaining / budget * 100).toInt().clamp(0, 100)
       : null;
   final power = SpendingPower(
     dailySafeSpend: dailySafe,
-    currentDailyAvg: currentDailyAvg,
+    currentDailyAvg: avgDaily,
     daysLeftInMonth: daysLeft,
     powerPct: powerPct,
     status: switch (powerPct) {
@@ -445,10 +444,13 @@ BrainReport buildBrainReport({
     );
   }
 
-  if (dailySafe != null && dailySafe > 0 && currentDailyAvg > dailySafe) {
+  if (dailySafe != null &&
+      dailySafe > 0 &&
+      avgDaily != null &&
+      avgDaily > dailySafe) {
     insights.insert(
       0,
-      'معدل صرفك اليومي (${money(currentDailyAvg)}) أعلى من الآمن '
+      'معدل صرفك اليومي (${money(avgDaily)}) أعلى من الآمن '
       '(${money(dailySafe)}) — خفف شوية',
     );
   }
