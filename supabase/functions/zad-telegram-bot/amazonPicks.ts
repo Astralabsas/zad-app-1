@@ -6,17 +6,18 @@
 // أساسي يوصل صفر)، والكتالوج ٥ منتجات من غير ASIN متحقق. فالترشيح هنا بيطلع من الاحتياج نفسه، ولينك المنتج
 // المباشر بس لما الـASIN متحقق؛ غير كده بحث بالتاج (مستحيل يرجّع 404).
 
-import { type CatalogRow, computeNeeds, type ConsumptionRow, type InventoryRow, matchCatalog, type ShoppingRow } from "../_shared/amazonNeeds.ts";
+import { type CatalogRow, computeNeeds, type InventoryRow, matchCatalog, type ShoppingRow } from "../_shared/amazonNeeds.ts";
+import type { Runout } from "../_shared/pantryRunout.ts";
 import { type AmazonMarket, productUrl, searchUrl } from "../_shared/amazonMarket.ts";
 
 export interface AmazonPick { name: string; reason: string; url: string }
 
 /** أهم ٣ حاجات محتاجها، كل واحدة بلينك أمازون بتاج متجر بلده. */
 export function amazonPicks(
-  inv: InventoryRow[], cons: ConsumptionRow[], shopping: ShoppingRow[], catalog: CatalogRow[], market: AmazonMarket, limit = 3,
-  priorDays?: ReadonlyMap<string, number>,
+  inv: InventoryRow[], shopping: ShoppingRow[], catalog: CatalogRow[], market: AmazonMarket, limit = 3,
+  days?: ReadonlyMap<string, Runout>,
 ): AmazonPick[] {
-  return computeNeeds(inv, cons, shopping, limit, priorDays).map((need) => {
+  return computeNeeds(inv, shopping, limit, days).map((need) => {
     const product = matchCatalog(need, catalog);
     const verified = !!(product?.asin && product.asin_verified);
     return {

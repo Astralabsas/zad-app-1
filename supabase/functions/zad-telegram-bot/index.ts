@@ -53,7 +53,7 @@ import {
 import { ambiguousPerson, familyMedicineCandidates, medicineWhoOptions } from "../_shared/familyMembers.ts";
 import { medicinesOfPerson, normalizeForPerson } from "../zad-brain/shared.ts";
 import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
-import { priorDaysMap } from "../_shared/amazonNeeds.ts";
+import { amazonDays } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { marketFor } from "../_shared/amazonMarket.ts";
 import { checkInPriority, checkInScore } from "../_shared/consumptionRate.ts";
@@ -1455,17 +1455,20 @@ async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Conte
     return;
   }
   const family = await householdFamilyId(sb, userId);
-  const [inv, cons, shop, catalog, user] = await Promise.all([
+  const [inv, shop, catalog, user] = await Promise.all([
     sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,unit").or(householdFilter(userId, family)).limit(300),
-    sb.from("zad_consumption").select("item_name,avg_daily_qty,rate_known").eq("user_id", userId).limit(300),
     sb.from("zad_shopping_list").select("item_name,is_purchased").or(householdFilter(userId, family)).eq("is_purchased", false).limit(100),
     sb.from("affiliate_products").select("id,product_name_ar,product_name_search_keywords,asin,asin_verified,image_url,average_price_sar,is_active").eq("is_active", true).limit(200),
     sb.from("zad_users").select("country").eq("id", userId).maybeSingle(),
   ]);
-  // خطة المخزن ٦: «هيخلص خلال يومين على قد أفراد البيت» للي مالوش معدل. فشل = الاحتياج من غيره زي الأول.
-  const { data: priorRows, error: priorErr } = await sb.rpc("zad_pantry_prior_days_for", { p_user: userId });
-  if (priorErr) console.error("[amazon_picks] household prior failed:", priorErr.message);
-  const failed = [inv, cons, shop, catalog, user].find((r) => r.error);
+  // «هيخلص» = رقم التطبيق؛ prior_days_for لـ«لسه» بس. فشل = الاحتياج من الكمية والقايمة.
+  const [runout, prior] = await Promise.all([
+    sb.rpc("zad_pantry_runout_for", { p_user: userId }),
+    sb.rpc("zad_pantry_prior_days_for", { p_user: userId }),
+  ]);
+  if (runout.error) console.error("[amazon_picks] days left failed:", runout.error.message);
+  if (prior.error) console.error("[amazon_picks] household prior failed:", prior.error.message);
+  const failed = [inv, shop, catalog, user].find((r) => r.error);
   if (inv.error || shop.error) {
     console.error("[amazon_picks] read failed:", failed?.error?.message);
     await reply("مقدرتش أشوف المخزن دلوقتي — جرب تاني كمان شوية.");
@@ -1473,7 +1476,7 @@ async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Conte
   }
   if (failed) console.error("[amazon_picks] partial read:", failed.error?.message);
   const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
-  const picks = amazonPicks(inv.data ?? [], cons.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, priorDaysMap(priorRows));
+  const picks = amazonPicks(inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data));
   const rows = amazonButtonRows(picks, (u) => amazonOpenUrl(SUPABASE_URL, u));
   await reply(amazonPicksReply(picks, market.domain), rows.length ? { reply_markup: toGrammyKeyboard(rows) } : undefined);
 }

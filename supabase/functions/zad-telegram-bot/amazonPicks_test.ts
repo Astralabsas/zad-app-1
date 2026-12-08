@@ -12,17 +12,17 @@ const inv = [
 const shopping = [{ item_name: "حفاضات", is_purchased: false }];
 
 Deno.test("Egypt gets amazon.eg with zad04-21, Saudi gets amazon.sa with zad0b-21", () => {
-  const eg = amazonPicks(inv, [], shopping, [], marketFor("EG", noEnv));
+  const eg = amazonPicks(inv, shopping, [], marketFor("EG", noEnv));
   assert(eg.length > 0 && eg.every((p) => p.url.startsWith("https://www.amazon.eg/") && p.url.includes("tag=zad04-21")));
-  const sa = amazonPicks(inv, [], shopping, [], marketFor("SA", noEnv));
+  const sa = amazonPicks(inv, shopping, [], marketFor("SA", noEnv));
   assert(sa.every((p) => p.url.startsWith("https://www.amazon.sa/") && p.url.includes("tag=zad0b-21")));
   // سر المشروع بيغلب الافتراضي.
-  const secret = amazonPicks(inv, [], [], [], marketFor("EG", (n) => n === "AMAZON_ASSOCIATE_TAG_EG" ? "eg-live-21" : undefined));
+  const secret = amazonPicks(inv, [], [], marketFor("EG", (n) => n === "AMAZON_ASSOCIATE_TAG_EG" ? "eg-live-21" : undefined));
   assert(secret.every((p) => p.url.includes("tag=eg-live-21")));
 });
 
 Deno.test("picks follow the need: finished first, then low, then the shopping list; plenty is not pushed", () => {
-  const picks = amazonPicks(inv, [], shopping, [], marketFor("EG", noEnv));
+  const picks = amazonPicks(inv, shopping, [], marketFor("EG", noEnv));
   assertEquals(picks.map((p) => p.name), ["زيت", "رز", "حفاضات"]);
   assert(!picks.some((p) => p.name === "سكر"));
 });
@@ -32,21 +32,21 @@ Deno.test("a verified ASIN links the product page; an unverified one stays a tag
     id: "p1", product_name_ar: "زيت زيتون عافية", product_name_search_keywords: ["زيت"], asin: "B000TEST",
     asin_verified: true, image_url: null, average_price_sar: 30, is_active: true,
   }];
-  const [oil] = amazonPicks(inv, [], [], catalog, marketFor("SA", noEnv));
+  const [oil] = amazonPicks(inv, [], catalog, marketFor("SA", noEnv));
   assertEquals(oil.url, "https://www.amazon.sa/dp/B000TEST?tag=zad0b-21");
-  const [unverified] = amazonPicks(inv, [], [], [{ ...catalog[0], asin_verified: false }], marketFor("SA", noEnv));
+  const [unverified] = amazonPicks(inv, [], [{ ...catalog[0], asin_verified: false }], marketFor("SA", noEnv));
   assert(unverified.url.startsWith("https://www.amazon.sa/s?k="));
 });
 
 Deno.test("at most three picks, and each becomes a button the bot accepts", () => {
   const many = Array.from({ length: 8 }, (_, i) => ({ item_name: `صنف${i}`, quantity: 0, low_stock_threshold: 1 }));
-  const picks = amazonPicks(many, [], [], [], marketFor("EG", noEnv));
+  const picks = amazonPicks(many, [], [], marketFor("EG", noEnv));
   assertEquals(picks.length, 3);
   assertEquals(amazonButtonRows(picks).length, 3);
 });
 
 Deno.test("the reply names the store and carries the disclosure; nothing missing says so plainly", () => {
-  const picks = amazonPicks(inv, [], [], [], marketFor("EG", noEnv));
+  const picks = amazonPicks(inv, [], [], marketFor("EG", noEnv));
   const text = amazonPicksReply(picks, "www.amazon.eg");
   assert(text.includes("أمازون مصر") && !text.includes("amazon.eg") && text.includes(AMAZON_DISCLOSURE));
   assert(!text.includes("https://"), "links live in the buttons, not the text");

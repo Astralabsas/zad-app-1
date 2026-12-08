@@ -1,6 +1,6 @@
 // deno-lint-ignore-file
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl } from "./recommendations.ts";
+import { amazonDays, amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl } from "./recommendations.ts";
 import { groqKeys } from "../_shared/keyPool.ts";
 
 // GROQ_API_KEY المفرد بيرجع 401 (فحص ما بعد النشر ٢٠٢٦-٠٩-١٤) — التاني الأول.
@@ -34,7 +34,7 @@ Deno.serve(async (req: Request) => {
     console.log(`[AmazonCreators] action=${action}`);
 
     switch (action) {
-      // ترشيحات حية للعميل نفسه (recommendations.ts): النقص + معدل الاستهلاك + قايمة التسوق، بلينكات
+      // ترشيحات حية للعميل نفسه (recommendations.ts): النقص + «فاضل كام يوم» + قايمة التسوق، بلينكات
       // بالتاج والدومين من أسرار المشروع. verify_jwt مقفول للفانكشن دي، فالتوكن بيتحقق هنا.
       case "recommendations": {
         const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -44,17 +44,19 @@ Deno.serve(async (req: Request) => {
         const userId = caller?.user?.id;
         if (authError || !userId) return jsonResponse({ error: "unauthorized" }, 401);
 
-        const [inv, cons, shop, catalog, user] = await Promise.all([
+        const [inv, runout, prior, shop, catalog, user] = await Promise.all([
           sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,unit").eq("user_id", userId).limit(300),
-          sb.from("zad_consumption").select("item_name,avg_daily_qty,rate_known").eq("user_id", userId).limit(300),
+          // «هيخلص» = رقم التطبيق؛ prior_days_for لـ«لسه» بس. فشل = من غير «هيخلص».
+          sb.rpc("zad_pantry_runout_for", { p_user: userId }),
+          sb.rpc("zad_pantry_prior_days_for", { p_user: userId }),
           sb.from("zad_shopping_list").select("item_name,is_purchased").eq("user_id", userId).eq("is_purchased", false).limit(100),
           sb.from("affiliate_products").select("id,product_name_ar,product_name_search_keywords,asin,asin_verified,image_url,average_price_sar,is_active").eq("is_active", true).limit(200),
           sb.from("zad_users").select("country").eq("id", userId).maybeSingle(),
         ]);
-        for (const r of [inv, cons, shop, catalog]) if (r.error) console.error("[AmazonCreators] recommendations read failed:", r.error.message);
+        for (const r of [inv, runout, prior, shop, catalog]) if (r.error) console.error("[AmazonCreators] recommendations read failed:", r.error.message);
 
         const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
-        const needs = computeNeeds(inv.data ?? [], cons.data ?? [], shop.data ?? [], 10);
+        const needs = computeNeeds(inv.data ?? [], shop.data ?? [], 10, amazonDays(runout.data, prior.data));
         // No stock photos. A Pexels search on the Arabic name ("مياه") returned
         // pictures that were not the product at all — children in a desert on
         // the owner's phone, 2026-09-30. Only Amazon's own product image is
