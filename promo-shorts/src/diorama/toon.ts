@@ -1632,7 +1632,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const E: P2 = [S[0] + dx / 2 + n[0] * h, S[1] + dy / 2 + n[1] * h];
     return { pts: [S, E, tq], front: Math.abs(tq[0] - tcx) < 0.9 * T.a && tq[1] > chin };
   };
-  if (opts.handR && mode !== "fall") { const a = solve(1, opts.handR); if (arms.length > 1) arms[1] = a; else arms.push(a); }
+  if (opts.handR && mode !== "fall") { const a = solve(1, opts.handR); if (held) a.front = true; if (arms.length > 1) arms[1] = a; else arms.push(a); }
   if (opts.handL && mode !== "fall") arms[0] = solve(-1, opts.handL);
   const drawArm = (a: Arm) => {
     p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol);
