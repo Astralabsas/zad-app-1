@@ -122,7 +122,7 @@ import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
 import { statedFoodTaste } from "../_shared/householdTastes.ts";
-import { commitIntent, DUPLICATE_REPLY, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
+import { commitIntent, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
@@ -509,7 +509,7 @@ export function parseFactSkillExtraction(
 async function writeMemoryNoteWithLinking(
   sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
   familyId: string | null = null,
-  time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean } = {},
+  time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource } = {},
 ): Promise<
   | { status: "inserted" | "strengthened" | "conflict" | "expired" }
   | { status: "sensitive"; topic: SensitiveTopic }
@@ -517,8 +517,8 @@ async function writeMemoryNoteWithLinking(
 > {
   const topic = time.confirmed ? null : sensitiveTopic(note);
   if (topic) return { status: "sensitive", topic };
-  const { data, error } = await sb.rpc("zad_memory_upsert", {
-    p_user: userId, p_scope: scope, p_note: note, p_conf: confidence, p_family_id: familyId,
+  const { data, error } = await sb.rpc("zad_memory_upsert_sourced", {
+    p_user: userId, p_scope: scope, p_note: note, p_source: time.source ?? "model", p_conf: confidence, p_family_id: familyId,
     p_valid_until: time.validUntil ?? null,
   });
   if (error) return { status: "error", message: error.message };
@@ -536,9 +536,9 @@ async function writeMemoryNoteWithLinking(
  * إشارة تفضيل (dealRelevance.ts): نفس zad_memory_upsert بتاعة الذاكرة، فالتكرار بيقوّي الوزن. من غير embedding: ضغطة على عرض
  * مش لازم تكلّف نداء موديل. الفشل مايوقفش حاجة.
  */
-async function bumpAffinity(sb: SupabaseClient, userId: string, polarity: Polarity, term: string, confidence: number): Promise<void> {
-  const { error } = await sb.rpc("zad_memory_upsert", {
-    p_user: userId, p_scope: AFFINITY_SCOPE, p_note: affinityNote(polarity, term), p_conf: confidence, p_family_id: null, p_valid_until: null,
+async function bumpAffinity(sb: SupabaseClient, userId: string, polarity: Polarity, term: string, confidence: number, source: IntentSource): Promise<void> {
+  const { error } = await sb.rpc("zad_memory_upsert_sourced", {
+    p_user: userId, p_scope: AFFINITY_SCOPE, p_note: affinityNote(polarity, term), p_source: source, p_conf: confidence, p_family_id: null, p_valid_until: null,
   });
   if (error) console.warn("[affinity] write failed:", error.message);
 }
@@ -3288,7 +3288,7 @@ async function handleAgentTurnInLane(
   // «أنا بحب…» و«مش باكل…» بتتحفظ بالكود، مش معتمدة إن الموديل يفتكر (طلب المالك ٨/١١). الحساس له مساره (sensitiveMemory.ts).
   const stated = statedPreference(message);
   if (stated && !sensitiveTopic(stated.term)) {
-    afterResponse("stated preference", bumpAffinity(sb, userId, stated.polarity, stated.term, 0.95));
+    afterResponse("stated preference", bumpAffinity(sb, userId, stated.polarity, stated.term, 0.95, "model"));
   }
 
   // E33 7.9: كلامه عن أكله هو بيتسجل ذوق له من الباب (يظهر في ملفه ويتمسح منه). الهزار لأ.
@@ -5065,7 +5065,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 900, thinking: false })).text ?? "",
               write: async (fact) => {
                 const r = await writeMemoryNoteWithLinking(sbDream, u.id, "general", fact.note, fact.confidence, null, {
-                  validUntil: fact.validUntil, about: fact.about,
+                  validUntil: fact.validUntil, about: fact.about, source: "cron",
                 });
                 return r.status;
               },
@@ -5106,7 +5106,7 @@ async function handleRequest(req: Request): Promise<Response> {
               // الشريحة ٢٥ — صفة مجرّدة بأدلتها: الصفة بتفسّر (explains) كل دليل. ربط فاشل مايشيلش الصفة؛
               // zad_memory_link_upsert نفسها بتتأكد إن الاتنين بتوع نفس العميل.
               writeTrait: async (trait) => {
-                const r = await writeMemoryNoteWithLinking(sbDream, u.id, TRAIT_SCOPE, trait.note, TRAIT_CONFIDENCE);
+                const r = await writeMemoryNoteWithLinking(sbDream, u.id, TRAIT_SCOPE, trait.note, TRAIT_CONFIDENCE, null, { source: "cron" });
                 if (r.status !== "inserted" && r.status !== "strengthened") return false;
                 const traitId = await liveNoteId(sbDream, u.id, TRAIT_SCOPE, trait.note);
                 if (!traitId) return false;
@@ -5160,7 +5160,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbSignal = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const signalStore = String(body.store ?? "").slice(0, 60);
       for (const t of signalTerms(String(body.item ?? "").slice(0, 80), signalStore).slice(0, 2)) {
-        await bumpAffinity(sbSignal, signalUser, polarity, t, 0.5);
+        await bumpAffinity(sbSignal, signalUser, polarity, t, 0.5, "manual");
       }
       // ١٠.١٤: ضغطة على كارت محل عنده كود منه في إشعاره = فتح عرضه (opened_at). بتاعه هو بس — الفلتر على user_id.
       if (polarity === "like" && signalStore.trim()) {

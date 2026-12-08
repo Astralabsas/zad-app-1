@@ -19,7 +19,7 @@ import { signalTerms } from "../_shared/dealRelevance.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
 import { appointmentsBusy, describeGatherings, findGatherings, mergeBusy, parseGatheringInput } from "./gatheringTool.ts";
 import { recordAction, writeRows } from "./audit.ts";
-import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
+import { commitIntent, DUPLICATE_REPLY, intentSource, refusalText } from "./commitIntent.ts";
 import { handoverCard, HANDOVER_DEFAULT_DAYS } from "./handover.ts";
 import { daysLeft } from "./documents.ts";
 import { householdUserIds, loadRestockVerdicts } from "./restockJudge.ts";
@@ -65,7 +65,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       );
       if (!w.ok) return `مرفوض: ${w.reason}`;
       const note = dismissalNote(reason, row.about_item ?? row.title ?? "");
-      const { error: noteErr } = await sb.rpc("zad_memory_upsert", { p_user: userId, p_scope: note.scope, p_note: note.note, p_conf: note.confidence });
+      const { error: noteErr } = await sb.rpc("zad_memory_upsert_sourced", { p_user: userId, p_scope: note.scope, p_note: note.note, p_source: intentSource(scope), p_conf: note.confidence });
       if (noteErr) console.error("[dismiss_insight] note failed:", noteErr.message);
       ctx.mutationCount++;
       ctx.mutations.push({ tool: name, old: { status: "pending" }, new: { status: "dismissed", reason } });
@@ -571,7 +571,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       const outing = outingKind(store, item);
       if (outing) return await findOutings(sb, userId, outing, (p) => callCoreIntel("web_search", p, userId));
       // العميل طلبها بنفسه: بتعلّي العروض دي بعد كده.
-      for (const t of signalTerms(item, store)) await bumpAffinity(sb, userId, "like", t, 0.6);
+      for (const t of signalTerms(item, store)) await bumpAffinity(sb, userId, "like", t, 0.6, intentSource(scope));
       return await findChatDeals(sb, userId, store, item, Date.now(), ctx.sheinLinks ??= new Set());
     }
 

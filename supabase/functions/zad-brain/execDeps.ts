@@ -1,6 +1,7 @@
 // m4.5 pass 3: what the moved executeTool case bodies still need from index.ts (injected by params, no new globals).
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
+import type { IntentSource } from "./commitIntent.ts";
 import type { Polarity } from "../_shared/dealRelevance.ts";
 import type { RunContext } from "./validators.ts";
 import type { ScheduledLike } from "./scheduleGuard.ts";
@@ -8,7 +9,7 @@ import type { MemoryEntity } from "./shared.ts";
 import type { SensitiveTopic } from "./sensitiveMemory.ts";
 
 export interface ToolDeps {
-  bumpAffinity: (sb: SupabaseClient, userId: string, polarity: Polarity, term: string, confidence: number) => Promise<void>;
+  bumpAffinity: (sb: SupabaseClient, userId: string, polarity: Polarity, term: string, confidence: number, source: IntentSource) => Promise<void>;
   callCoreIntel: (action: string, payload: unknown, userId: string, timeoutMs?: number) => Promise<any | null>;
   addLinesThroughDoor: (
     sb: SupabaseClient, userId: string, scope: AuditScope, tool: string, input: unknown,
@@ -30,7 +31,7 @@ export interface ToolDeps {
   writeMemoryNoteWithLinking: (
     sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
     familyId?: string | null,
-    time?: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean },
+    time?: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource },
   ) => Promise<
     | { status: "inserted" | "strengthened" | "conflict" | "expired" }
     | { status: "sensitive"; topic: SensitiveTopic }
