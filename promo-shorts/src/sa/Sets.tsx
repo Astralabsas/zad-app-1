@@ -143,7 +143,7 @@ export const Ladder = () => (
 );
 
 export const Toolbox = () => (
-  <group position={[0.5, 0, -0.35]}>
+  <group position={[0.36, 0, -0.35]}>
     <Box at={[0, 0.14, 0]} size={[0.42, 0.26, 0.22]} color="#c0453a" />
     <Box at={[0, 0.29, 0]} size={[0.44, 0.05, 0.24]} color="#8a2a24" />
     <Box at={[0, 0.37, 0]} size={[0.2, 0.04, 0.05]} color="#2a2a33" />

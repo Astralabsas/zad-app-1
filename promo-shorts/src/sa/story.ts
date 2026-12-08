@@ -62,11 +62,11 @@ export type CardName = 'warranty' | 'next' | 'end';
 const cut = (id: string, after = false) => (after ? line(id).end + 0.15 : line(id).start - 0.14);
 
 const PARENTS: Shot['cast'] = {mom: [-0.6, -0.75, 1], dad: [0.6, -0.7, -1]};
-const FAMILY: Shot['cast'] = {teta: [-0.86, -0.65, 1], mom: [-0.3, -1.05, 1], dad: [0.32, -0.95, -1], lulu: [0.86, -0.55, -1]};
+const FAMILY: Shot['cast'] = {teta: [-0.72, -0.65, 1], mom: [-0.26, -1.05, 1], dad: [0.28, -0.95, -1], lulu: [0.74, -0.55, -1]};
 const NEIGHBOUR: Shot['cast'] = {mishal: [-0.38, -0.8, 1], lulu: [0.52, -0.55, -1]};
 
 export const SHOTS: Shot[] = [
-  {from: 0, set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0, -0.7, 5.6, 1.42], enter: 'dad'},
+  {from: 0, set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0, -0.7, 5.9, 1.62], enter: 'dad'},
   {from: cut('a02'), set: 'majlis', cast: {mom: [0, -0.8, 0]}, cam: [0, -0.8, 4.4, 1.3]},
   {from: cut('a03'), set: 'majlis', cast: {teta: [0, -0.75, 0]}, cam: [0, -0.75, 4.4, 1.15], fan: true},
   {from: cut('a04'), set: 'majlis', cast: {lulu: [0, -0.6, 0]}, cam: [0, -0.6, 4.4, 0.98]},
@@ -75,12 +75,12 @@ export const SHOTS: Shot[] = [
   {from: cut('a06'), set: 'door', cast: {mishal: [0, -0.9, 0]}, cam: [0, -0.9, 4.9, 1.18], notebook: 'blank'},
   {from: cut('a07'), set: 'majlis', cast: {mom: [0, -0.8, 0]}, cam: [0, -0.8, 3.7, 1.36]},
   {from: cut('a08'), set: 'majlis', cast: PARENTS, zado: [0, 0.55, 0.62], cam: [0, -0.2, 6.6, 1.32], hop: true},
-  {from: cut('a09'), set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0, -0.7, 3.5, 1.38]},
+  {from: cut('a09'), set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0, -0.7, 3.9, 1.34]},
   {from: cut('a10'), set: 'majlis', cast: PARENTS, zado: [0, 0.55, 0.6], cam: [0, -0.4, 6.9, 0.72], card: 'warranty'},
   {from: cut('a11'), set: 'majlis', cast: {mom: [0, -0.8, 0]}, cam: [0, -0.8, 4.2, 1.3]},
   {from: cut('a12'), set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0, -0.7, 4.2, 1.28]},
   {from: cut('a13'), set: 'majlis', cast: {teta: [0, -0.75, 0]}, cam: [0, -0.75, 3.9, 1.24], fan: true},
-  {from: LOOK, set: 'majlis', cast: FAMILY, cam: [0, -0.8, 7.5, 1.15]},
+  {from: LOOK, set: 'majlis', cast: FAMILY, cam: [0, -0.8, 8, 1.15]},
   {from: ARRIVE, set: 'door', cast: {fanni: [0, -0.85, 0]}, cam: [0, -0.85, 5.2, 1.1], enter: 'fanni', toolbox: true},
   {from: FIX, set: 'majlis', cast: {fanni: [-0.25, -1.45, 1]}, cam: [0, -1.4, 5.4, 1.6], ladder: true},
   {from: AC_ON, set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0.05, -0.7, 5.4, 1.4], wind: true},
@@ -90,9 +90,9 @@ export const SHOTS: Shot[] = [
   {from: cut('a17'), set: 'door', cast: {mishal: [0, -0.9, 0]}, cam: [0, -0.9, 3.9, 1.24], notebook: 'flipped'},
   {from: cut('a18'), set: 'door', cast: {mishal: [-0.4, -1.0, 1]}, zado: [0.34, 0.4, 0.68], cam: [0.02, -0.2, 5.8, 0.98], notebook: 'flipped'},
   {from: cut('a19'), set: 'majlis', cast: {dad: [0, -0.7, 0]}, cam: [0, -0.7, 4.3, 1.28]},
-  {from: cut('a19', true), set: 'majlis', cast: FAMILY, cam: [0, -0.8, 7.5, 1.15]},
-  {from: cut('a20'), set: 'majlis', cast: FAMILY, zado: [0, 0.6, 0.62], cam: [0, -0.4, 7.8, 0.95]},
-  {from: cut('a20', true), set: 'majlis', cast: FAMILY, zado: [0, 0.6, 0.62], cam: [0, -0.4, 8.2, 0.78], card: 'end'},
+  {from: cut('a19', true), set: 'majlis', cast: FAMILY, cam: [0, -0.8, 8, 1.15]},
+  {from: cut('a20'), set: 'majlis', cast: FAMILY, zado: [0, 0.6, 0.62], cam: [0, -0.4, 8, 0.95]},
+  {from: cut('a20', true), set: 'majlis', cast: FAMILY, zado: [0, 0.6, 0.62], cam: [0, -0.4, 8.4, 0.78], card: 'end'},
 ];
 
 export const shotAt = (t: number) => {

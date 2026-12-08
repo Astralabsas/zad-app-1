@@ -52,17 +52,30 @@ def take(line, who):
     return raw
 
 
+def silence(line, out):
+    """سكوت بنفس الطول التقديري اللي في story.ts، ومن غير بديل بصوت تاني"""
+    words = [w for w in line["text"].split(" ") if w != ".."]
+    ffmpeg("-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", f"{0.35 + len(words) * 0.36:.2f}", out)
+
+
 mouths = {}
+blocked = False  # أول رفض من Groq بيوقف الطلبات؛ الكاش بس بعده
 for line in lines:
     who, pitch = CAST[line["who"]]
-    try:
-        raw = take(line, who)
-    except (Exception, SystemExit) as e:
-        # بنخرج من غير فشل عشان اللقطات اللي اتولّدت تترفع في episode-voice؛ الرندر نفسه هيقف على الملف الناقص
-        print(f"::error::Groq وقف عند {line['id']}: {e}", flush=True)
-        break
-    speed, lift, gain = EMOTION[line["id"]]
     out = os.path.join(out_dir, line["id"] + ".mp3")
+    raw = None
+    cached = os.path.exists(os.path.join(raw_dir, line["id"] + ".wav"))
+    if cached or not blocked:
+        try:
+            raw = take(line, who)
+        except (Exception, SystemExit) as e:
+            blocked = True
+            print(f"::warning::Groq وقف عند {line['id']}: {e}", flush=True)
+    if raw is None:
+        silence(line, out)
+        print(f"::warning::{line['id']} ناقص: سكوت مكانه", flush=True)
+        continue
+    speed, lift, gain = EMOTION[line["id"]]
     with tempfile.TemporaryDirectory() as tmp:
         source = os.path.join(tmp, "raw")
         with open(source, "wb") as f, open(raw, "rb") as r:
