@@ -242,6 +242,7 @@ import { familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { shoppingAllergyFlags } from "./decideRestock.ts";
+import { loadOwnShoppingAllergens } from "./shoppingHealthAllergy.ts";
 import { CLIENT_MOMENTS, MAX_OUTING_MS, MIN_OUTING_MS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOccasionAnswer } from "./occasions.ts";
 import { leanTools, promptSizes } from "./promptBudget.ts";
@@ -5414,7 +5415,10 @@ async function handleRequest(req: Request): Promise<Response> {
       const uid = await resolveRequestUserId(req, body);
       if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
       try {
-        const flags = await shoppingAllergyFlags(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid);
+        const sbFlags = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        // «حالتي الصحية»: بتوكن العميل نفسه بس، للعلامة دي بس (shoppingHealthAllergy.ts).
+        const own = await loadOwnShoppingAllergens(sbFlags, { userId: uid, ownRequest: !hasServiceRoleAuthorization(req, SERVICE_ROLE_KEY) });
+        const flags = await shoppingAllergyFlags(sbFlags, uid, Date.now(), own);
         return new Response(JSON.stringify({ ok: true, flags }), { headers: CORS_HEADERS });
       } catch (e) {
         console.error("[shopping_allergy_flags] failed:", e instanceof Error ? e.message : e);

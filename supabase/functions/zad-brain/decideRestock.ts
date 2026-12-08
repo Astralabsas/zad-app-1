@@ -206,8 +206,14 @@ export interface ShoppingAllergyFlag {
  * سطور القايمة المفتوحة (بتاعة العميل وعيلته) اللي فيها مكوّن عليه ملاحظة حساسية. قراية بس: مابتمنعش ولا
  * بتشيل ولا بترتّب. فشل أي قراية بيرمي، عشان التطبيق يفضل على آخر نتيجة عنده بدل ما يمسح التنبيه.
  */
-export async function shoppingAllergyFlags(sb: SupabaseClient, userId: string, now = Date.now()): Promise<ShoppingAllergyFlag[]> {
-  const avoid = await loadAvoid(sb, userId, now, true);
+export async function shoppingAllergyFlags(
+  sb: SupabaseClient,
+  userId: string,
+  now = Date.now(),
+  /** مكوّنات زيادة من المنادي (حساسية العميل نفسه). */
+  extra: readonly string[] = [],
+): Promise<ShoppingAllergyFlag[]> {
+  const avoid = [...new Set([...await loadAvoid(sb, userId, now, true), ...extra])];
   if (!avoid.length) return [];
   const familyId = await householdFamilyId(sb, userId);
   const { data, error } = await sb.from("zad_shopping_list").select("item_name")

@@ -4647,7 +4647,7 @@
   "glReportPeriod": "From {from} to {to}",
   "glReportFailed": "The report could not be made. Try again.",
   "hcTitle": "My health",
-  "hcIntro": "It only reorders food ideas and never blocks one. The AI gets a short preference without your name, diagnosis or history.",
+  "hcIntro": "Changes the order of food suggestions, and a food allergy puts a warning on your shopping list, for you only. Nothing is blocked. The AI gets a short preference without your name, diagnosis or history.",
   "hcDiabetes": "I have diabetes",
   "hcHypertension": "I have high blood pressure",
   "hcAllergy": "I have a food allergy",

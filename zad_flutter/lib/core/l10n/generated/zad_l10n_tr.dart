@@ -11829,7 +11829,7 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'Yalnızca yemek önerilerinin sırasını değiştirir, hiçbirini engellemez. Yapay zekâya adın, tanın ya da geçmişin olmadan kısa bir tercih gider.';
+      'Yemek önerilerinin sırasını etkiler; gıda alerjisi alışveriş listende yalnızca sana görünen bir uyarı gösterir. Hiçbir şey engellenmez. Yapay zekâya adın, tanın veya geçmişin olmadan kısa bir tercih gider.';
 
   @override
   String get hcDiabetes => 'Diyabetim var';

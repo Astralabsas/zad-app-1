@@ -11880,7 +11880,7 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'It only reorders food ideas and never blocks one. The AI gets a short preference without your name, diagnosis or history.';
+      'Changes the order of food suggestions, and a food allergy puts a warning on your shopping list, for you only. Nothing is blocked. The AI gets a short preference without your name, diagnosis or history.';
 
   @override
   String get hcDiabetes => 'I have diabetes';

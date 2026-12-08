@@ -7,8 +7,11 @@ const TABLES = [
   "zad_insulin_doses", "zad_glucose_meals", "zad_health_context",
 ];
 const HEALTH = /zad_(glucose|insulin)_[a-z_]+|zad_health_context/;
-/** الوحيدين اللي مسموح لهم يلمسوا الداتا دي من السيرفر. ٧٫٤: الشيف بيقرا الحالة المعلنة للمدفوع بس. */
-const ALLOWED_TS = ["zad-core-intelligence/healthContext.ts"];
+/**
+ * الوحيدين اللي مسموح لهم يلمسوا الداتا دي من السيرفر. ٧٫٤: الشيف بيقرا الحالة المعلنة للمدفوع بس.
+ * ٨/١٢ (قرار المالك): علامة قايمة الشرا لصاحب الحساسية بس، من غير موديل (التست تحت بيقيّد مين يناديها).
+ */
+const ALLOWED_TS = ["zad-core-intelligence/healthContext.ts", "zad-brain/shoppingHealthAllergy.ts"];
 
 async function* files(dir: URL, ext: string): AsyncGenerator<URL> {
   for await (const e of Deno.readDir(dir)) {
@@ -28,6 +31,22 @@ Deno.test("no edge function reads the health tables, except the paid-only contex
     if (HEALTH.test(code)) offenders.push(path);
   }
   assertEquals(offenders, []);
+});
+
+Deno.test("the shopping badge reader is reachable only from its own action, on the caller's own token", async () => {
+  const importers: string[] = [];
+  for await (const f of files(new URL("functions/", ROOT), ".ts")) {
+    const path = f.pathname.split("/functions/")[1];
+    if (path.endsWith("_test.ts") || path === "zad-brain/shoppingHealthAllergy.ts") continue;
+    if ((await Deno.readTextFile(f)).includes("shoppingHealthAllergy.ts\"")) importers.push(path);
+  }
+  assertEquals(importers, ["zad-brain/index.ts"]);
+  const index = await Deno.readTextFile(new URL("functions/zad-brain/index.ts", ROOT));
+  const calls = [...index.matchAll(/loadOwnShoppingAllergens\(/g)];
+  assertEquals(calls.length, 1);
+  const action = index.indexOf('body.action === "shopping_allergy_flags"');
+  assert(action > 0 && calls[0].index! > action && calls[0].index! - action < 900, "called outside the badge action");
+  assert(/ownRequest: !hasServiceRoleAuthorization\(req, SERVICE_ROLE_KEY\)/.test(index), "not limited to the user's own token");
 });
 
 Deno.test("no other migration reads the health tables (twin, crowd, family brain)", async () => {
