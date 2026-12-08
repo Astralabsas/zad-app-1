@@ -1,6 +1,6 @@
 // decideRestock.ts — ٧٫١٢ (E33-12): «الرز والخضار هيخلصوا قبل الويك إند، وعرض كذا يوفر كذا». قراءة بس.
 //
-//   - مين هيخلص: توقع المخزن (pantryForecast) قبل أول يوم ويك إند في بلد العميل.
+//   - مين هيخلص: نفس «فاضل كام يوم» بتاع التطبيق (zad_pantry_runout_for) قبل أول يوم ويك إند في بلد العميل.
 //   - التوفير: رقم بس لو ليه سعر مرجعي بمصدر وتاريخ — سعر قبل الخصم من مصدر العرض، أو فاتورته هو لنفس العبوة
 //     (paidBefore). غير كده السعر لوحده.
 //   - الصحة وزن بسبب ظاهر، مش منع: ملاحظة حساسية في البيت بتأخّر العرض ومابتشيلوش. المطابقة هنا في السيرفر،
@@ -10,7 +10,7 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { offerValue } from "../_shared/or/offerValue.ts";
-import { type LevelReading, pantryForecast } from "../_shared/or/pantryForecast.ts";
+import { runoutDaysByName } from "../_shared/pantryRunout.ts";
 import { loadPaidRows, type PaidRow, paidBefore } from "./ownPurchasePrice.ts";
 import { offerMatchesNeed } from "./productIdentity.ts";
 import { isAllergyNote } from "./pinnedFacts.ts";
@@ -33,8 +33,6 @@ export function daysToWeekend(today: string, country: string): number {
 export interface ForecastRow {
   item_name: string;
   quantity: number | string;
-  prior_daily: number | string | null;
-  readings: LevelReading[] | null;
 }
 
 export interface RunningOut {
@@ -42,14 +40,14 @@ export interface RunningOut {
   daysLeft: number;
 }
 
-/** اللي هيخلص قبل [horizon] يوم، الأقرب الأول. من غير معدل استهلاك = مش معروف، مش «هيخلص» (إلا لو خلص). نقي. */
-export function runningOut(rows: readonly ForecastRow[], horizon: number, nowMs: number): RunningOut[] {
+/** اللي هيخلص قبل [horizon] يوم، الأقرب الأول. من غير رقم في [days] = مش معروف، مش «هيخلص» (إلا لو خلص). نقي. */
+export function runningOut(rows: readonly ForecastRow[], days: ReadonlyMap<string, number>, horizon: number): RunningOut[] {
   return rows
     .map((r) => {
       const qty = Number(r.quantity);
       if (Number.isFinite(qty) && qty <= 0) return { name: r.item_name, daysLeft: 0 };
-      const f = pantryForecast(qty, r.readings ?? [], Number(r.prior_daily ?? 0), nowMs);
-      return f.daysLeft === null ? null : { name: r.item_name, daysLeft: f.daysLeft };
+      const daysLeft = days.get(r.item_name);
+      return daysLeft === undefined ? null : { name: r.item_name, daysLeft };
     })
     .filter((r): r is RunningOut => !!r && !!r.name && r.daysLeft <= horizon)
     .sort((a, b) => a.daysLeft - b.daysLeft || a.name.localeCompare(b.name))
@@ -144,7 +142,7 @@ export function describeDecision(
 ): string {
   if (!out.length) return `مفيش صنف متوقع يخلص قبل الويك إند (بعد ${horizon} يوم) حسب قرايات المخزن. قول للعميل كده، ومتخترعش أصناف.`;
   const lines = out.map((r) => {
-    const left = r.daysLeft <= 0 ? "خلص" : `باقي حوالي ${r.daysLeft} يوم`;
+    const left = r.daysLeft <= 0 ? "خلص أو على وشك يخلص" : `باقي حوالي ${r.daysLeft} يوم`;
     const own = healthFlag(r.name, avoid);
     const head = `- ${r.name}: ${left}${own ? ` (تنبيه: فيه ${own}، وفيه ملاحظة حساسية في البيت)` : ""}`;
     const p = picks.get(r.name);
@@ -228,12 +226,16 @@ export async function shoppingAllergyFlags(
 
 /** [today] وnow من المنادي. فشل قراية المخزن = مفيش قرار؛ فشل الباقي = من غيره. */
 export async function decideRestock(sb: SupabaseClient, userId: string, today: string, now = Date.now()): Promise<string> {
-  const { data: rows, error } = await sb.rpc("zad_pantry_forecast_inputs", { p_user: userId });
-  if (error) return "مقدرتش أقرا المخزن دلوقتي — قول للعميل كده.";
+  // forecast_inputs = الأصناف اللي ينفع تتقال (موجودة ومش «على فترات»)؛ الأيام من التعريف الواحد.
+  const [{ data: rows, error }, { data: runoutRows, error: runoutErr }] = await Promise.all([
+    sb.rpc("zad_pantry_forecast_inputs", { p_user: userId }),
+    sb.rpc("zad_pantry_runout_for", { p_user: userId }),
+  ]);
+  if (error || runoutErr) return "مقدرتش أقرا المخزن دلوقتي — قول للعميل كده.";
   const { data: me } = await sb.from("zad_users").select("country,travel_country,travel_since").eq("id", userId).maybeSingle();
   const country = dealCountry(me as { country?: string | null; travel_country?: string | null; travel_since?: string | null } | null, now);
   const horizon = daysToWeekend(today, country);
-  const out = runningOut((rows ?? []) as ForecastRow[], horizon, now);
+  const out = runningOut((rows ?? []) as ForecastRow[], runoutDaysByName(runoutRows), horizon);
   if (!out.length) return describeDecision(out, horizon, new Map(), []);
   const soft = <T>(q: PromiseLike<{ data: T | null }>) => Promise.resolve(q).then((r) => r.data, () => null);
   const [deals, paused, notes, facts, paid] = await Promise.all([

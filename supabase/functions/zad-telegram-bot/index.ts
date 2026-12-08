@@ -56,7 +56,8 @@ import { amazonPicks, amazonPicksReply } from "./amazonPicks.ts";
 import { priorDaysMap } from "../_shared/amazonNeeds.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { marketFor } from "../_shared/amazonMarket.ts";
-import { checkInBasis, checkInPriority, checkInScore, openedLeftDays } from "../_shared/consumptionRate.ts";
+import { checkInPriority, checkInScore } from "../_shared/consumptionRate.ts";
+import { runoutById } from "../_shared/pantryRunout.ts";
 import { PURCHASE_SOURCES, purchaseDaysByItem, restockKey, restockVerdict } from "../_shared/restockCycle.ts";
 import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
 import { cashLeftNote } from "../zad-brain/cashLeft.ts";
@@ -421,8 +422,8 @@ async function deliverVoiceAlert(
 /** Server-side low-stock detection against zad_inventory + zad_consumption (Task 18's
  * learning loop) — deliberately NOT a port of ConsumptionLearner's on-device
  * SharedPreferences model, which never leaves the Android client. "Needs a check-in" here
- * means (checkInPriority, 2026-11-11): with a consumption rate, known or approximate from
- * one cycle (20260930000000), predicted to run out within 2 days; without one, its purchase
+ * means (checkInPriority, 2026-11-11): the app's days-left (zad_pantry_runout_for,
+ * 20261231910000) is 2 or less; without a number there, its purchase
  * cycle in this home (_shared/restockCycle.ts, the same the behaviour profile and the nightly
  * shopping list use) has mostly passed since it was last bought. The old no-rate rule, quantity <= threshold, asked about a single jar of halva
  * every night and never about milk. The most pressing come first under the daily cap. The
@@ -430,10 +431,11 @@ async function deliverVoiceAlert(
  * already-pending prompt are excluded (the unique index on telegram_checkin_prompts is the
  * hard guarantee; this filter just avoids the wasted query/round-trip).
  */
-async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promise<Array<{ item_name: string; quantity: number; unit: string | null; why: CheckinWhy; essential: boolean }>> {
-  const [{ data: inv }, { data: cons }, { data: pending }, { data: occasional, error: occErr }, { data: seen }, { data: priors, error: priorErr }] = await Promise.all([
-    sb.from("zad_inventory").select("item_name,quantity,category,unit,created_at,restock_mode,restock_cycle_days,opened_at,opened_life_days").eq("user_id", userId),
-    sb.from("zad_consumption").select("item_name,avg_daily_qty,rate_known").eq("user_id", userId),
+async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promise<Array<{ item_name: string; quantity: number; unit: string | null; why: CheckinWhy; essential: boolean; daysLeft: number | null }>> {
+  const [{ data: inv }, { data: runoutRows, error: runoutErr }, { data: pending }, { data: occasional, error: occErr }, { data: seen }, { data: priors, error: priorErr }] = await Promise.all([
+    sb.from("zad_inventory").select("id,item_name,quantity,category,unit,created_at,restock_mode,restock_cycle_days,opened_at").eq("user_id", userId),
+    // «فاضل كام يوم» = نفس رقم التطبيق.
+    sb.rpc("zad_pantry_runout_for", { p_user: userId }),
     sb.from("telegram_checkin_prompts").select("item_name").eq("user_id", userId).eq("status", "pending"),
     // حاجات على فترات مابتتسألش «لسه عندك؟» (ZAD_PLAN ٣.١٠).
     sb.rpc("zad_occasional_items", { p_user: userId }),
@@ -442,21 +444,23 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
       .in("source", [...PURCHASE_SOURCES])
       .gte("observed_at", new Date(Date.now() - 180 * 86_400_000).toISOString())
       .order("observed_at", { ascending: false }).limit(2000),
-    // المعدل المبدئي لكل صنف من غير معدل ولا عادة شرا (أفراد البيت × استهلاك الفرد) — نفس كارت الموبايل.
+    // [held] بس: «لسه» من أقل من ٣ أيام على صنف بالمعدل المبدئي (الأيام نفسها من runout).
     sb.rpc("zad_pantry_prior_days_for", { p_user: userId }),
   ]);
   if (occErr) console.error("checkin: occasional items failed:", occErr.message);
   if (priorErr) console.error("checkin: household priors failed:", priorErr.message);
-  const priorByItem = new Map(
-    (Array.isArray(priors) ? priors as Array<{ item_name: string; days_left: number | string | null; held: boolean }> : [])
-      .map((p) => [p.item_name, { daysLeft: p.days_left, held: p.held === true }]),
+  // من غير أيام مفيش سؤال الليلة دي، بدل ما نسأل على تخمين تاني غير رقم التطبيق.
+  if (runoutErr) {
+    console.error("checkin: zad_pantry_runout_for failed:", runoutErr.message);
+    return [];
+  }
+  const runout = runoutById(runoutRows);
+  const heldItems = new Set(
+    (Array.isArray(priors) ? priors as Array<{ item_name: string; held: boolean }> : [])
+      .filter((p) => p.held === true).map((p) => p.item_name),
   );
   const occasionalItems = new Set((Array.isArray(occasional) ? occasional as string[] : []).map((n) => n.trim()));
 
-  const consByItem = new Map(
-    ((cons ?? []) as Array<{ item_name: string; avg_daily_qty: number; rate_known: boolean }>)
-      .map((c) => [c.item_name, c]),
-  );
   const pendingItems = new Set(((pending ?? []) as Array<{ item_name: string }>).map((p) => p.item_name));
 
   const boughtOn = purchaseDaysByItem((seen ?? []) as Array<{ item_name: string; observed_at: string }>);
@@ -477,15 +481,14 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
   // الأقرب يخلص الأول (checkInPriority): قبل كده الترتيب كان ترتيب الداتابيز، فسقف الاتنين في اليوم كان
   // بيروح لنفس الحلاوة ومسحوق الغسيل كل ليلة واللبن مابيجيش دوره.
   return ((inv ?? []) as Array<{
-    item_name: string; quantity: number; category: string | null; unit: string | null; created_at: string | null;
+    id: string; item_name: string; quantity: number; category: string | null; unit: string | null; created_at: string | null;
     restock_mode: string | null; restock_cycle_days: number | null;
-    opened_at: string | null; opened_life_days: number | null;
+    opened_at: string | null;
   }>)
     .filter((item) => !pendingItems.has(item.item_name) && !occasionalItems.has(item.item_name.trim()))
     .map((item) => {
-      const cons = consByItem.get(item.item_name);
-      const prior = priorByItem.get(item.item_name);
-      const opened = openedLeftDays(item.opened_at, item.opened_life_days);
+      const known = runout.get(item.id);
+      const held = heldItems.has(item.item_name);
       const bought = boughtOn.get(restockKey(item.item_name)) ?? (item.created_at ? [item.created_at] : []);
       // الحقيقة بتحل محل الدورة المبدئية بس (زي restockVerdict.factCycleDays): الدورة النهائية بتتحسب هنا
       // وتتبعت كـ cycleOverride (checkInPriority مش بتاخد حقائق)؛ من غير حقيقة = نفس القيمة القديمة.
@@ -496,30 +499,33 @@ async function findCheckInCandidates(sb: SupabaseClient, userId: string): Promis
           purchaseDays: bought, factCycleDays: factCycle,
         }).cycleDays
         : item.restock_cycle_days;
-      const priority = checkInPriority(
-        {
-          name: item.item_name, quantity: item.quantity, category: item.category,
-          restockMode: item.restock_mode, cycleOverride,
-        },
-        cons?.avg_daily_qty,
-        // صنف اتضاف بإيده من غير شرا متسجل: يوم إضافته هو أول شرا.
-        bought,
-        Date.now(),
-        prior,
-        opened,
-      );
-      const basis = checkInBasis(cons?.avg_daily_qty, cons?.rate_known, prior, item.quantity, opened);
+      // برقم: يومين أو أقل = ١ فأكتر. من غير رقم: دورة الشرا (checkInPriority). «لسه» بتسكّت الاتنين.
+      const priority = !(item.quantity > 0) || held
+        ? null
+        : known
+        ? 2 / Math.max(known.daysLeft, 0.1)
+        : checkInPriority(
+          {
+            name: item.item_name, quantity: item.quantity, category: item.category,
+            restockMode: item.restock_mode, cycleOverride,
+          },
+          null,
+          // صنف اتضاف بإيده من غير شرا متسجل: يوم إضافته هو أول شرا.
+          bought,
+          Date.now(),
+        );
+      const basis = known?.confidence ?? "cycle";
       // الأساسي: العميل قال، أو اتشرى ٣ أيام مختلفة أو أكتر (نفس isEssential من غير الدورة).
       const essential = item.restock_mode === "staple" || new Set(bought.map((d) => d.slice(0, 10))).size >= 3;
       const why: CheckinWhy = basis === "opened"
         ? { kind: "opened", days: item.opened_at ? (Date.now() - Date.parse(item.opened_at)) / 86_400_000 : 0 }
         : { kind: basis === "known" || basis === "approximate" ? "rate" : basis };
-      return { item, priority, score: priority == null ? 0 : checkInScore(priority, basis, essential), why, essential };
+      return { item, priority, score: priority == null ? 0 : checkInScore(priority, basis, essential), why, essential, daysLeft: known?.daysLeft ?? null };
     })
-    .filter((x): x is { item: typeof x.item; priority: number; score: number; why: CheckinWhy; essential: boolean } => x.priority != null && x.priority >= 1)
+    .filter((x): x is typeof x & { priority: number } => x.priority != null && x.priority >= 1)
     // سؤال واحد بس في الليلة (خطة المخزن ٤): للي إجابته بتفرق أكتر، مش للأقرب يخلص وبس.
     .sort((a, b) => b.score - a.score)
-    .map(({ item, why, essential }) => ({ item_name: item.item_name, quantity: item.quantity, unit: item.unit, why, essential }));
+    .map(({ item, why, essential, daysLeft }) => ({ item_name: item.item_name, quantity: item.quantity, unit: item.unit, why, essential, daysLeft }));
 }
 
 /** The daily cron entry point. Capped at 2 prompts/user/day — this is a check-in nudge,
