@@ -12,11 +12,11 @@ import array, base64, json, math, os, subprocess, sys, tempfile, time, urllib.er
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FPS = 60
-GEMINI_VOICES = {"dad": "Charon", "zado": "Puck", "sara": "Kore", "kid": "Puck", "lulu": "Kore", "teta": "Kore"}
-GROQ_VOICES = {"dad": "abdullah", "zado": "fahad", "sara": "noura", "kid": "sultan", "lulu": "lulwa", "teta": "aisha"}
+GEMINI_VOICES = {"dad": "Charon", "zado": "Leda", "sara": "Kore", "kid": "Puck", "lulu": "Kore", "teta": "Kore"}
+GROQ_VOICES = {"dad": "abdullah", "zado": "lulwa", "sara": "noura", "kid": "sultan", "lulu": "noura", "teta": "aisha"}
 # Groq ماعندوش أصوات أطفال: بنرفع الطبقة للعيال وننزلها شوية للجدة
-GROQ_PITCH = {"zado": 1.14, "kid": 1.22, "lulu": 1.25, "teta": 0.94}
-EDGE_VOICES = {d: {"dad": m, "zado": m, "kid": m, "sara": f, "lulu": f, "teta": f}
+GROQ_PITCH = {"zado": 1.12, "kid": 1.22, "lulu": 1.25, "teta": 0.94}
+EDGE_VOICES = {d: {"dad": m, "zado": f, "kid": m, "sara": f, "lulu": f, "teta": f}
                for d, m, f in (("sa", "ar-SA-HamedNeural", "ar-SA-ZariyahNeural"), ("eg", "ar-EG-ShakirNeural", "ar-EG-SalmaNeural"))}
 env = os.environ.get
 
@@ -99,6 +99,9 @@ def duration(path):
     return float(out)
 
 
+PACE = 1.08  # الكلام أسرع شوية عشان يبقى زي ردود الناس
+
+
 def fit(raw, out, slot, pitch=1.0):
     """يقص السكوت، ولو الجملة أطول من مكانها يسرّعها"""
     cut = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse"
@@ -106,7 +109,7 @@ def fit(raw, out, slot, pitch=1.0):
     if pitch != 1.0:  # زادو صوته أرفع
         cut += f",aresample=48000,asetrate={int(48000 * pitch)},aresample=48000,atempo={1 / pitch:.4f}"
     ffmpeg("-i", raw, "-af", cut, trimmed)
-    speed = max(1.0, duration(trimmed) / slot)
+    speed = max(PACE, duration(trimmed) / slot)
     if speed > 1.35:
         print(f"::warning::{os.path.basename(out)} أطول من مكانه ({speed:.2f}x)، قصّر الجملة")
     ffmpeg("-i", trimmed, "-af", f"atempo={min(speed, 2.0):.3f},loudnorm=I=-15:TP=-1.5", "-ar", "48000", out)
@@ -131,7 +134,7 @@ def build(episode, dialect, chain, out_dir, voice_json):
     for line in lines:
         out = os.path.join(out_dir, line["id"] + ".mp3")
         note = os.path.join(out_dir, line["id"] + ".txt")
-        signature = f"{line['who']}|{line['text']}|{line['style']}|{line['end'] - line['start']:.2f}"
+        signature = f"{line['who']}|{line['text']}|{line['style']}|{line['end'] - line['start']:.2f}|{GROQ_VOICES[line['who']]}"
         if os.path.exists(out) and os.path.exists(note) and open(note, encoding="utf-8").read() == signature:
             print("cached", dialect, line["id"])
         else:

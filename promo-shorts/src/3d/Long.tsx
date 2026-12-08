@@ -7,7 +7,7 @@ import {Dad} from './Dad';
 import {EndCard} from './EndCard';
 import {Sparks} from './effects';
 import {useCairo} from './HookScene';
-import {LONG_LINES, LONG_VOICE, SCENES, type Actor, type Person, type Scene} from './long';
+import {LONG_LINES, LONG_VOICE, LONG_WARP, SCENES, type Actor, type Person, type Scene} from './long';
 import {Ball} from './lowpoly';
 import {blink, clamp, ease, pop, wobble} from './math';
 import {PEOPLE, ZADOS} from './poselib';
@@ -17,7 +17,7 @@ import {mouthOf, type Who} from './script';
 import {Car, Evening, KidRoom, Living, Market} from './Sets';
 import {Soundtrack, type Cue} from './Soundtrack';
 import {poseAt} from './track';
-import {Zado} from './Zado';
+import {useZadoSprites, Zado} from './Zado';
 
 const END = 87.4;
 const OFFSET: Record<Person, number> = {dad: 0.7, sara: 1.1, kid: 1.6, lulu: 0.2, teta: 1.9};
@@ -57,8 +57,10 @@ export const Long = () => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const fontReady = useCairo();
+  const zadoReady = useZadoSprites();
   const screens = useScreens(['11_money.png'], 'assets/app-sa', false);
-  const t = frame / fps;
+  // t = زمن المشهد الأصلي، والفيديو نفسه أقصر منه
+  const t = LONG_WARP.source(frame / fps);
   const scene = SCENES.find((s) => t < s.to) ?? SCENES[SCENES.length - 1];
   const {light, zado} = scene;
   const z = poseAt(zado.track, ZADOS, t);
@@ -71,7 +73,7 @@ export const Long = () => {
 
   return (
     <AbsoluteFill style={{background: light.background}}>
-      {screens && (
+      {screens && zadoReady && (
         <ThreeCanvas width={width} height={height} shadows camera={{fov: 38, position: [0, 3, 8]}}>
           <color attach="background" args={[light.background]} />
           <Camera t={t} keys={scene.camera} />
@@ -104,7 +106,7 @@ export const Long = () => {
           {showing && <Screen texture={screens[showing.file]} position={[-0.15, 1.87, 1.25]} rotationY={0.1} scale={0.78 * pop(t, showing.from)} />}
         </ThreeCanvas>
       )}
-      {fontReady && t < END && <Captions lines={LONG_LINES} t={t} />}
+      {fontReady && t < END && <Captions lines={LONG_LINES.map((l) => (LONG_VOICE[l.id] ? {...l, end: l.start + LONG_VOICE[l.id].length / 60} : l))} t={t} />}
       {fontReady && titleIn > 0 && (
         <div dir="rtl" style={{position: 'absolute', top: 100, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: titleIn}}>
           <span style={{fontFamily: 'Cairo', fontWeight: 900, fontSize: 46, color: '#14573f', background: '#fdfaf3', borderRadius: 30, padding: '4px 38px'}}>{scene.title}</span>
@@ -115,11 +117,11 @@ export const Long = () => {
       )}
       {fontReady && <EndCard t={t} dialect="sa" at={END + 1.2} bottom={1330} visible={ease(t, END + 1, END + 1.3)} />}
       {LONG_LINES.filter((l) => LONG_VOICE[l.id]).map((l) => (
-        <Sequence key={l.id} from={Math.round(l.start * fps)}>
+        <Sequence key={l.id} from={Math.round(LONG_WARP.output(l.start) * fps)}>
           <Audio src={staticFile(`voice/sa/long-3d/${l.id}.mp3`)} />
         </Sequence>
       ))}
-      <Soundtrack cues={CUES} lines={LONG_LINES} />
+      <Soundtrack cues={CUES.map(([f, at, v]): Cue => [f, LONG_WARP.output(at), v])} lines={LONG_LINES.map((l) => ({...l, start: LONG_WARP.output(l.start), end: LONG_WARP.output(l.end)}))} />
     </AbsoluteFill>
   );
 };

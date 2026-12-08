@@ -1,0 +1,108 @@
+name: Promo long render
+
+# فيديو طويل على أجزاء متوازية: الصوت مرة واحدة، ثم أجزاء صامتة، ثم الدمج.
+on:
+  push:
+    branches: [feat/promo-shorts]
+    paths:
+      - 'promo-shorts/long.trigger'
+
+permissions:
+  contents: read
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      video: ${{ steps.pick.outputs.video }}
+    defaults:
+      run:
+        working-directory: promo-shorts
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        run: echo "video=$(head -n1 long.trigger)" >> "$GITHUB_OUTPUT"
+      - name: Install ffmpeg and edge-tts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pipx install edge-tts || echo '::warning::edge-tts install failed'
+      - env:
+          GEMINI_API_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
+          GEMINI_API_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+          GROQ_API_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+        run: python3 scripts/voices3d.py ${{ steps.pick.outputs.video }} sa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: long-voice
+          path: |
+            promo-shorts/public/voice/sa/${{ steps.pick.outputs.video }}-3d/
+            promo-shorts/src/3d/voice.${{ steps.pick.outputs.video }}.json
+
+  render:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: true
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, audio]
+    defaults:
+      run:
+        working-directory: promo-shorts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: promo-shorts/package-lock.json
+      - run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+      - uses: actions/download-artifact@v4
+        with:
+          name: long-voice
+          path: promo-shorts
+      - name: Render
+        env:
+          PART: ${{ matrix.part }}
+          ID: ${{ needs.voice.outputs.video }}-day
+        run: |
+          mkdir -p out
+          if [ "$PART" = audio ]; then
+            npx remotion render src/index.ts "$ID" out/audio.wav --gl=swangle
+          else
+            total=$(npx remotion compositions src/index.ts | awk -v id="$ID" '$1==id {print $4}')
+            echo "frames=$total"
+            from=$(( total * PART / 6 )); to=$(( total * (PART + 1) / 6 - 1 ))
+            npx remotion render src/index.ts "$ID" "out/part$PART.mp4" --frames=$from-$to --muted --gl=swangle
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: long-part-${{ matrix.part }}
+          path: promo-shorts/out/
+
+  join:
+    needs: [voice, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: long-part-*
+          merge-multiple: true
+          path: parts
+      - name: Join
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          for i in 0 1 2 3 4 5; do echo "file 'parts/part$i.mp4'"; done > list.txt
+          ffmpeg -v error -f concat -safe 0 -i list.txt -i parts/audio.wav -c:v copy -c:a aac -b:a 192k -movflags +faststart zad-long.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of compact zad-long.mp4
+          ffmpeg -v error -i zad-long.mp4 -vf "fps=1/4,scale=270:-1,tile=6x4" -frames:v 1 zad-long-sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zad-long-${{ needs.voice.outputs.video }}
+          path: |
+            zad-long.mp4
+            zad-long-sheet.jpg
