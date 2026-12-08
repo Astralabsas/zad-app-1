@@ -3892,6 +3892,16 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String shopAllergyBadge(String allergen) {
+    return 'تنبيه حساسية: $allergen';
+  }
+
+  @override
+  String shopAllergySemantics(String allergen, String item) {
+    return 'تنبيه حساسية: $allergen في $item';
+  }
+
+  @override
   String shopBoughtItem(String name) {
     return 'تم شراء $name';
   }
@@ -11690,7 +11700,7 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get hcIntro =>
-      'بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
+      'بيأثر على ترتيب اقتراحات الأكل، وحساسية الأكل بتحط علامة تحذير على قايمة الشرا عندك إنت بس. مابيمنعش حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.';
 
   @override
   String get hcDiabetes => 'عندي سكر';
@@ -18710,7 +18720,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcIntro =>
-      'يأثر على ترتيب اقتراحات الأكل بس، بدون ما يمنع شي. اللي يروح للذكاء الاصطناعي تفضيل مختصر بدون اسمك ولا تشخيص ولا تاريخ.';
+      'يأثر على ترتيب اقتراحات الأكل، وحساسية الأكل تحط علامة تحذير على قائمة المشتريات عندك أنت بس. ما يمنع شي. اللي يروح للذكاء الاصطناعي تفضيل مختصر بدون اسمك ولا تشخيص ولا تاريخ.';
 
   @override
   String get hcDiabetes => 'عندي سكري';

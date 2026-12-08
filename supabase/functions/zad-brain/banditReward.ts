@@ -11,6 +11,8 @@ export interface HouseholdMemberRow {
   kind: string;
   birth_year?: number | null;
   archived_at?: string | null;
+  /** صف عملته مزامنة العيلة (20261231870000). */
+  synced_from_family?: boolean | null;
 }
 
 export interface ShownChoice {
@@ -21,7 +23,8 @@ export interface ShownChoice {
 
 /** الفرد المعروف الوحيد في الحساب (صف self ومعاه مفيش حد تاني شغّال)، وإلا null = غامض. */
 export function unambiguousMember(members: HouseholdMemberRow[]): HouseholdMemberRow | null {
-  const active = members.filter((m) => !m.archived_at);
+  // صفوف مزامنة العيلة مش «فرد تاني على الحساب»: الرسالة لصاحبه.
+  const active = members.filter((m) => !m.archived_at && !m.synced_from_family);
   if (active.length !== 1 || active[0].kind !== "self") return null;
   return active[0];
 }
@@ -81,7 +84,7 @@ export async function settleOpenedNotifications(
     const users = [...new Set(rows.map((r) => r.user_id))];
     const [{ data: notifs }, { data: mem }, { data: kids }] = await Promise.all([
       sb.from("app_notifications").select("id,is_read").in("id", rows.map((r) => r.notification_id)),
-      sb.from("zad_household_members").select("id,user_id,kind,birth_year,archived_at").in("user_id", users),
+      sb.from("zad_household_members").select("id,user_id,kind,birth_year,archived_at,synced_from_family").in("user_id", users),
       sb.from("family_members").select("user_id").eq("role", "child").in("user_id", users),
     ]);
     const read = new Set(
@@ -136,7 +139,7 @@ export async function settleIgnoredNotifications(
     const users = [...new Set(rows.map((r) => r.user_id))];
     const [{ data: notifs }, { data: mem }, { data: kids }] = await Promise.all([
       sb.from("app_notifications").select("id,is_read").in("id", rows.map((r) => r.notification_id)),
-      sb.from("zad_household_members").select("id,user_id,kind,birth_year,archived_at").in("user_id", users),
+      sb.from("zad_household_members").select("id,user_id,kind,birth_year,archived_at,synced_from_family").in("user_id", users),
       sb.from("family_members").select("user_id").eq("role", "child").in("user_id", users),
     ]);
     const unread = new Set(

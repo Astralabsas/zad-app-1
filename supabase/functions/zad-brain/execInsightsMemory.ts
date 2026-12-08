@@ -16,9 +16,12 @@ import { conflictAction, type HouseholdMember, memberIdFor, memoryTimeRefusal } 
 import { pendingAnswerable, SENSITIVE_TOPIC_LABEL, type SensitiveTopic, sensitiveTopic } from "./sensitiveMemory.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind } from "./occasions.ts";
 import { TOOLS } from "./toolDefs.ts";
+import { intentSource } from "./commitIntent.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
 export async function execInsightsMemory(name: string, sb: SupabaseClient, userId: string, input: any, snap: any, ctx: RunContext, scope: AuditScope, deps: ToolDeps): Promise<string | undefined> {
+  // قبل أي case بيعمل `const scope` بتاع الذاكرة ويغطّي على AuditScope.
+  const writer = intentSource(scope);
   const { attachEntities, embedAndLinkNote, liveNoteId, writeMemoryNoteWithLinking, writeSingleCopyMemory } = deps;
   switch (name) {
     case "emit_insight": {
@@ -123,7 +126,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
     }
 
     case "mute_checkin": {
-      return (await muteCheckin(sb, userId)) ? "تمام، مش هسألك عن المخزون بالليل" : "مرفوض: مقدرتش أحفظ الكتم";
+      return (await muteCheckin(sb, userId, undefined, writer)) ? "تمام، مش هسألك عن المخزون بالليل" : "مرفوض: مقدرتش أحفظ الكتم";
     }
 
     case "what_i_held_back": {
@@ -311,7 +314,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         }
         const saved = await writeMemoryNoteWithLinking(
           sb, userId, row.scope, row.note, row.confidence, row.family_id,
-          { validUntil: row.valid_until, about: normalizeMemoryEntities(row.about), confirmed: true },
+          { validUntil: row.valid_until, about: normalizeMemoryEntities(row.about), confirmed: true, source: writer },
         );
         if (saved.status === "error") return `فشل الحفظ: ${saved.message}`;
         if (saved.status === "conflict") {
@@ -398,7 +401,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       }
 
       const written = await writeMemoryNoteWithLinking(
-        sb, userId, scope, input.note, input.confidence ?? 0.5, shareFamilyId, { validUntil, about },
+        sb, userId, scope, input.note, input.confidence ?? 0.5, shareFamilyId, { validUntil, about, source: writer },
       );
       if (written.status === "error") return `فشل الحفظ: ${written.message}`;
       if (written.status === "sensitive") return "ماحفظتهاش: حساسة."; // الكشف فوق مسكها قبل كده

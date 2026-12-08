@@ -2970,6 +2970,27 @@
       }
     }
   },
+  "shopAllergyBadge": "تنبيه حساسية: {allergen}",
+  "@shopAllergyBadge": {
+    "description": "Shopping line: matches a recorded allergy.",
+    "placeholders": {
+      "allergen": {
+        "type": "String"
+      }
+    }
+  },
+  "shopAllergySemantics": "تنبيه حساسية: {allergen} في {item}",
+  "@shopAllergySemantics": {
+    "description": "Screen reader label of the allergy badge.",
+    "placeholders": {
+      "allergen": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "shopBoughtItem": "تم شراء {name}",
   "@shopBoughtItem": {
     "description": "Shopping: snackbar after ticking a line.",
@@ -9570,7 +9591,7 @@
   "@glReportFailed": {"description": "E50: The report could not be made. Try again."},
   "hcTitle": "حالتي الصحية",
   "@hcTitle": {"description": "E50: My health"},
-  "hcIntro": "بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.",
+  "hcIntro": "بيأثر على ترتيب اقتراحات الأكل، وحساسية الأكل بتحط علامة تحذير على قايمة الشرا عندك إنت بس. مابيمنعش حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.",
   "@hcIntro": {"description": "E50: Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history."},
   "hcDiabetes": "عندي سكر",
   "@hcDiabetes": {"description": "E50: I have diabetes"},

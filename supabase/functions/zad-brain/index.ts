@@ -122,7 +122,7 @@ import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
 import { statedFoodTaste } from "../_shared/householdTastes.ts";
-import { commitIntent, DUPLICATE_REPLY, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
+import { commitIntent, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
@@ -241,6 +241,8 @@ import {
 import { familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { shoppingAllergyFlags } from "./decideRestock.ts";
+import { loadOwnShoppingAllergens } from "./shoppingHealthAllergy.ts";
 import { CLIENT_MOMENTS, MAX_OUTING_MS, MIN_OUTING_MS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOccasionAnswer } from "./occasions.ts";
 import { leanTools, promptSizes } from "./promptBudget.ts";
@@ -507,7 +509,7 @@ export function parseFactSkillExtraction(
 async function writeMemoryNoteWithLinking(
   sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
   familyId: string | null = null,
-  time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean } = {},
+  time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource } = {},
 ): Promise<
   | { status: "inserted" | "strengthened" | "conflict" | "expired" }
   | { status: "sensitive"; topic: SensitiveTopic }
@@ -515,8 +517,8 @@ async function writeMemoryNoteWithLinking(
 > {
   const topic = time.confirmed ? null : sensitiveTopic(note);
   if (topic) return { status: "sensitive", topic };
-  const { data, error } = await sb.rpc("zad_memory_upsert", {
-    p_user: userId, p_scope: scope, p_note: note, p_conf: confidence, p_family_id: familyId,
+  const { data, error } = await sb.rpc("zad_memory_upsert_sourced", {
+    p_user: userId, p_scope: scope, p_note: note, p_source: time.source ?? "model", p_conf: confidence, p_family_id: familyId,
     p_valid_until: time.validUntil ?? null,
   });
   if (error) return { status: "error", message: error.message };
@@ -534,9 +536,9 @@ async function writeMemoryNoteWithLinking(
  * إشارة تفضيل (dealRelevance.ts): نفس zad_memory_upsert بتاعة الذاكرة، فالتكرار بيقوّي الوزن. من غير embedding: ضغطة على عرض
  * مش لازم تكلّف نداء موديل. الفشل مايوقفش حاجة.
  */
-async function bumpAffinity(sb: SupabaseClient, userId: string, polarity: Polarity, term: string, confidence: number): Promise<void> {
-  const { error } = await sb.rpc("zad_memory_upsert", {
-    p_user: userId, p_scope: AFFINITY_SCOPE, p_note: affinityNote(polarity, term), p_conf: confidence, p_family_id: null, p_valid_until: null,
+async function bumpAffinity(sb: SupabaseClient, userId: string, polarity: Polarity, term: string, confidence: number, source: IntentSource): Promise<void> {
+  const { error } = await sb.rpc("zad_memory_upsert_sourced", {
+    p_user: userId, p_scope: AFFINITY_SCOPE, p_note: affinityNote(polarity, term), p_source: source, p_conf: confidence, p_family_id: null, p_valid_until: null,
   });
   if (error) console.warn("[affinity] write failed:", error.message);
 }
@@ -3286,7 +3288,7 @@ async function handleAgentTurnInLane(
   // «أنا بحب…» و«مش باكل…» بتتحفظ بالكود، مش معتمدة إن الموديل يفتكر (طلب المالك ٨/١١). الحساس له مساره (sensitiveMemory.ts).
   const stated = statedPreference(message);
   if (stated && !sensitiveTopic(stated.term)) {
-    afterResponse("stated preference", bumpAffinity(sb, userId, stated.polarity, stated.term, 0.95));
+    afterResponse("stated preference", bumpAffinity(sb, userId, stated.polarity, stated.term, 0.95, "model"));
   }
 
   // E33 7.9: كلامه عن أكله هو بيتسجل ذوق له من الباب (يظهر في ملفه ويتمسح منه). الهزار لأ.
@@ -3482,7 +3484,7 @@ async function proactiveTitleFor(
   // م٨.٢: نبرة bandit للفرد (صاحب الحساب)، خلف ZAD_BANDIT_TONE (مقفول افتراضياً). أي فشل = القالب الأساسي.
   const tone = banditEnabled((k) => Deno.env.get(k)) ? async (base: string): Promise<string | null> => {
     const [{ data: mems }, { data: fm }] = await Promise.all([
-      sb.from("zad_household_members").select("id,kind,birth_year,archived_at").eq("user_id", userId).is("archived_at", null),
+      sb.from("zad_household_members").select("id,kind,birth_year,archived_at,synced_from_family").eq("user_id", userId).is("archived_at", null),
       sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1),
     ]);
     const me = ((mems ?? []) as Array<{ id: string; kind: string; birth_year: number | null; archived_at: string | null }>).find((m) => m.kind === "self");
@@ -5063,7 +5065,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 900, thinking: false })).text ?? "",
               write: async (fact) => {
                 const r = await writeMemoryNoteWithLinking(sbDream, u.id, "general", fact.note, fact.confidence, null, {
-                  validUntil: fact.validUntil, about: fact.about,
+                  validUntil: fact.validUntil, about: fact.about, source: "cron",
                 });
                 return r.status;
               },
@@ -5104,7 +5106,7 @@ async function handleRequest(req: Request): Promise<Response> {
               // الشريحة ٢٥ — صفة مجرّدة بأدلتها: الصفة بتفسّر (explains) كل دليل. ربط فاشل مايشيلش الصفة؛
               // zad_memory_link_upsert نفسها بتتأكد إن الاتنين بتوع نفس العميل.
               writeTrait: async (trait) => {
-                const r = await writeMemoryNoteWithLinking(sbDream, u.id, TRAIT_SCOPE, trait.note, TRAIT_CONFIDENCE);
+                const r = await writeMemoryNoteWithLinking(sbDream, u.id, TRAIT_SCOPE, trait.note, TRAIT_CONFIDENCE, null, { source: "cron" });
                 if (r.status !== "inserted" && r.status !== "strengthened") return false;
                 const traitId = await liveNoteId(sbDream, u.id, TRAIT_SCOPE, trait.note);
                 if (!traitId) return false;
@@ -5158,7 +5160,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbSignal = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const signalStore = String(body.store ?? "").slice(0, 60);
       for (const t of signalTerms(String(body.item ?? "").slice(0, 80), signalStore).slice(0, 2)) {
-        await bumpAffinity(sbSignal, signalUser, polarity, t, 0.5);
+        await bumpAffinity(sbSignal, signalUser, polarity, t, 0.5, "manual");
       }
       // ١٠.١٤: ضغطة على كارت محل عنده كود منه في إشعاره = فتح عرضه (opened_at). بتاعه هو بس — الفلتر على user_id.
       if (polarity === "like" && signalStore.trim()) {
@@ -5406,6 +5408,22 @@ async function handleRequest(req: Request): Promise<Response> {
       const conflicts = await bookingCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, body);
       if (!conflicts) return new Response(JSON.stringify({ ok: false, error: "bad_request" }), { status: 400, headers: CORS_HEADERS });
       return new Response(JSON.stringify({ ok: true, conflicts: conflicts.map(({ kind, say }) => ({ kind, say })) }), { headers: CORS_HEADERS });
+    }
+
+    // شارة الحساسية على قايمة التسوق (decideRestock.ts). قراية بس، من غير موديل ولا خصم. الهوية من JWT بس.
+    if (body.action === "shopping_allergy_flags") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      try {
+        const sbFlags = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        // «حالتي الصحية»: بتوكن العميل نفسه بس، للعلامة دي بس (shoppingHealthAllergy.ts).
+        const own = await loadOwnShoppingAllergens(sbFlags, { userId: uid, ownRequest: !hasServiceRoleAuthorization(req, SERVICE_ROLE_KEY) });
+        const flags = await shoppingAllergyFlags(sbFlags, uid, Date.now(), own);
+        return new Response(JSON.stringify({ ok: true, flags }), { headers: CORS_HEADERS });
+      } catch (e) {
+        console.error("[shopping_allergy_flags] failed:", e instanceof Error ? e.message : e);
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
     }
 
     // E28-3: كارت خطة الإنقاذ. قراية بس (اقتراح، مفيش تنفيذ)، من غير موديل ولا خصم. الهوية من JWT بس.

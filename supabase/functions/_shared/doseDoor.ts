@@ -181,7 +181,9 @@ export async function settleDoseReminder(
 
 
 /** كتم سؤال المخزن بالليل [days] يوم («🔕 بطّل تسألني»). صف ذاكرة واحد بيتجدد، مش صف كل ضغطة. */
-export async function muteCheckin(sb: SupabaseClient, userId: string, days = 30): Promise<boolean> {
+export async function muteCheckin(
+  sb: SupabaseClient, userId: string, days = 30, source: "manual" | "receipt" | "bank" | "model" | "cron" = "manual",
+): Promise<boolean> {
   const until = new Date(Date.now() + days * 86_400_000).toISOString();
   const note = "العميل طلب يبطّل سؤال المخزون بالليل على تليجرام — مايتسألش لحد ما هو يطلب";
   const { data: existing } = await sb.from("zad_memory").select("id")
@@ -190,7 +192,7 @@ export async function muteCheckin(sb: SupabaseClient, userId: string, days = 30)
     ? await sb.from("zad_memory").update({ suppress_until: until, note, last_seen: new Date().toISOString() })
       .eq("id", (existing as { id: string }).id)
     : await sb.from("zad_memory").insert({
-      user_id: userId, scope: "dismissal", subject_kind: "checkin", suppress_until: until, confidence: 0.9, note,
+      user_id: userId, scope: "dismissal", subject_kind: "checkin", suppress_until: until, confidence: 0.9, note, source,
     });
   if (error) console.error("[checkin_off] write failed:", error.message);
   return !error;
