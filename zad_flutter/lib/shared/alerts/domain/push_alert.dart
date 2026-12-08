@@ -30,6 +30,12 @@ enum AlertDestination {
   glucose,
 }
 
+/// The family chat's channel — the server names it in the push.
+const String kFamilyChatChannelId = 'zad_family_chat';
+
+/// «نداء الطوارئ» — its own channel, so muting the chat does not mute it.
+const String kSosChannelId = 'zad_sos';
+
 /// An alert.
 @immutable
 class PushAlert {
@@ -44,6 +50,7 @@ class PushAlert {
     this.houseLearningId,
     this.sourceUrl,
     this.appointmentId,
+    this.channelId,
   });
 
   /// Reads a message: the notification block when there is one, the data
@@ -78,6 +85,7 @@ class PushAlert {
           ? learning
           : null,
       sourceUrl: sourceUrlFromData(data),
+      channelId: _nonEmpty(data['channel'] as String?),
       appointmentId:
           data['kind'] == kAppointmentCheckKind && appointment.isNotEmpty
           ? appointment
@@ -123,6 +131,9 @@ class PushAlert {
   /// A medical appointment Zad asks «رحت الموعد؟» about — the notification
   /// then carries one confirm button.
   final String? appointmentId;
+
+  /// The Android channel the server named (`data.channel`), or null.
+  final String? channelId;
 
   /// Worth showing at all.
   bool get isShowable => title.isNotEmpty || body.isNotEmpty;

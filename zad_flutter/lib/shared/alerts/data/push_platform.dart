@@ -114,19 +114,41 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
     ),
     onDidReceiveNotificationResponse: onTap,
   );
-  await _local
+  final android = _local
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
-      >()
-      ?.createNotificationChannel(
-        const AndroidNotificationChannel(
-          kAlertChannelId,
-          _channelName,
-          description: _channelDescription,
-          importance: Importance.high,
-        ),
-      );
+      >();
+  // Made at start, so a push that arrives with the app closed finds its
+  // channel and rings.
+  for (final channel in <AndroidNotificationChannel>[
+    const AndroidNotificationChannel(
+      kAlertChannelId,
+      _channelName,
+      description: _channelDescription,
+      importance: Importance.high,
+    ),
+    _familyChatChannel,
+    _sosChannel,
+  ]) {
+    await android?.createNotificationChannel(channel);
+  }
 }
+
+// Sound and vibration are the plugin's defaults (both on).
+const AndroidNotificationChannel _familyChatChannel =
+    AndroidNotificationChannel(
+      kFamilyChatChannelId,
+      'شات العيلة',
+      description: 'رسايل العيلة',
+      importance: Importance.max,
+    );
+
+const AndroidNotificationChannel _sosChannel = AndroidNotificationChannel(
+  kSosChannelId,
+  'نداء الطوارئ',
+  description: 'استغاثة من حد في العيلة',
+  importance: Importance.max,
+);
 
 /// A trial's two buttons for its stage. Arabic only until the launch has a
 /// second language (owner's decision 2026-09-29), as the rest of this file.
@@ -163,6 +185,11 @@ List<AndroidNotificationAction> _learningActions() {
 
 Future<void> _showLocal(PushAlert alert) async {
   if (!alert.isShowable) return;
+  final channel = switch (alert.channelId) {
+    kFamilyChatChannelId => _familyChatChannel,
+    kSosChannelId => _sosChannel,
+    _ => null,
+  };
   await _local.show(
     // Unique per alert, so a second one does not replace the first.
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
@@ -170,10 +197,10 @@ Future<void> _showLocal(PushAlert alert) async {
     body: alert.body,
     notificationDetails: NotificationDetails(
       android: AndroidNotificationDetails(
-        kAlertChannelId,
-        _channelName,
-        channelDescription: _channelDescription,
-        importance: Importance.high,
+        channel?.id ?? kAlertChannelId,
+        channel?.name ?? _channelName,
+        channelDescription: channel?.description ?? _channelDescription,
+        importance: channel?.importance ?? Importance.high,
         priority: Priority.high,
         icon: 'ic_stat_zad',
         // The whole text, not one truncated line: an alert is usually a

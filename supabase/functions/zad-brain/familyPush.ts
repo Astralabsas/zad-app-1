@@ -9,6 +9,11 @@
  * النص هنا بس — صافي عشان يتختبر.
  */
 
+/** نفس المعرّفين في push_alert.dart. */
+export function familyChannel(messageType?: string | null): string {
+  return messageType === "SOS" ? "zad_sos" : "zad_family_chat";
+}
+
 /** رسايل زاد نفسه في الشات (رد على «@زاد»، تكليف مهمة) — اللي سأل شايفها أصلاً. */
 export const ZAD_SENDER_ID = "zad_ai";
 

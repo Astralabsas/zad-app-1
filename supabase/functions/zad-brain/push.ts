@@ -94,6 +94,18 @@ function pemToDer(pem: string): Uint8Array {
   return der;
 }
 
+/** `android` و`apns` للرسالة. من غير قناة: أولوية عالية بس، زي ما كان. */
+export function deliveryOptions(channel?: string) {
+  if (!channel) return { android: { priority: "HIGH" } };
+  return {
+    android: {
+      priority: "HIGH",
+      notification: { channel_id: channel, sound: "default", default_vibrate_timings: true },
+    },
+    apns: { headers: { "apns-priority": "10" }, payload: { aps: { sound: "default" } } },
+  };
+}
+
 export type PushDelivery = "sent" | "no_tokens" | "no_credentials" | "failed";
 
 /**
@@ -139,6 +151,9 @@ export async function pushToDevice(
   // في الخلفية، فكود التطبيق عمره ما بيشتغل — ولحظات الصوت محتاجة التطبيق هو اللي يستلم
   // عشان يتكلم بصوت زاد (ZadFirebaseMessagingService).
   dataOnly = false,
+  // قناة أندرويد (شات العيلة / الطوارئ): بصوت واهتزاز والتطبيق مقفول. تطبيق قديم من غير
+  // القناة بيعرضه على القناة الافتراضية اللي في المانيفست.
+  channel?: string,
 ): Promise<PushDelivery> {
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
@@ -174,8 +189,8 @@ export async function pushToDevice(
             message: {
               token,
               ...(dataOnly ? {} : { notification: { title, body } }),
-              data: { title, body, ...extraData },
-              android: { priority: "HIGH" },
+              data: { title, body, ...extraData, ...(channel ? { channel } : {}) },
+              ...deliveryOptions(dataOnly ? undefined : channel),
             },
           }),
         });
