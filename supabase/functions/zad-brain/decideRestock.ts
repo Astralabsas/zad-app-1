@@ -59,13 +59,13 @@ export function runningOut(rows: readonly ForecastRow[], horizon: number, nowMs:
 // المكوّن: اسمه اللي بيتقال، وكلمته في ملاحظة الحساسية، وكلماته في اسم المنتج.
 const ALLERGENS: Array<[string, RegExp, RegExp]> = [
   ["ألبان", /لبن|البان|ألبان|حليب|لاكتوز|dairy|milk|lactose/i, /لبن|حليب|جبن|زبادي|قشط|سمنه|زبده|milk|cheese|yogh?urt|butter/i],
-  ["بيض", /بيض|egg/i, /بيض|egg|مايونيز/i],
+  ["بيض", /بيض|egg/i, /(^|\s)(و|ال)?(بيض|بيضات)(\s|$)|^(ال)?بيضه(\s|$)|مايونيز|\beggs?\b/i],
   ["فول سوداني", /سوداني|peanut/i, /سوداني|peanut/i],
   ["مكسرات", /مكسرات|لوز|بندق|كاجو|فستق|nut/i, /مكسرات|لوز|بندق|كاجو|فستق|عين الجمل|almond|cashew|hazelnut|\bnuts?\b/i],
-  ["قمح وجلوتين", /قمح|جلوتين|gluten|wheat/i, /قمح|دقيق|مكرون|عيش|خبز|بسكويت|wheat|flour|pasta|bread/i],
+  ["قمح وجلوتين", /قمح|جلوتين|gluten|wheat/i, /قمح|دقيق|طحين(\s|$)|مكرون|عيش|خبز|بسكويت|wheat|flour|pasta|bread/i],
   ["سمك", /سمك|اسماك|أسماك|fish/i, /سمك|تونه|تونة|سردين|رنجه|fish|tuna/i],
   ["قشريات", /جمبري|قشريات|shellfish|shrimp/i, /جمبري|استاكوزا|كابوريا|shrimp|prawn/i],
-  ["سمسم", /سمسم|sesame/i, /سمسم|طحين|حلاوه طحينيه|sesame|tahin/i],
+  ["سمسم", /سمسم|sesame/i, /سمسم|طحينه|طحينيه|sesame|tahin/i],
   ["صويا", /صويا|soy/i, /صويا|soy/i],
 ];
 

@@ -114,3 +114,16 @@ Deno.test("the tool is wired: hinted, guarded for numbers, closed to a child", (
   assert(ENGINE_TOOLS.has("decide_restock"));
   assert(CHILD_BLOCKED_TOOLS.includes("decide_restock"));
 });
+
+Deno.test("allergen matcher: colour words and Gulf flour are not eggs or sesame", () => {
+  const all = ["بيض", "سمسم", "قمح وجلوتين"];
+  const got = (name: string) => healthFlag(name, all);
+  for (const name of ["سكر أبيض", "جبنة بيضا", "جبنة بيضة", "فلفل أبيض", "eggplant"]) {
+    if (got(name) !== null) throw new Error(`${name} flagged ${got(name)}`);
+  }
+  const want: Array<[string, string]> = [["بيض", "بيض"], ["طبق البيض", "بيض"], ["بيضة", "بيض"], ["eggs", "بيض"],
+    ["طحينة", "سمسم"], ["حلاوة طحينية", "سمسم"], ["طحين", "قمح وجلوتين"], ["طحين أبيض", "قمح وجلوتين"]];
+  for (const [name, flag] of want) {
+    if (got(name) !== flag) throw new Error(`${name} => ${got(name)}, want ${flag}`);
+  }
+});
