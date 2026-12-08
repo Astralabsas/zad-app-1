@@ -83,7 +83,7 @@ jobs:
           MODE: ${{ needs.voice.outputs.mode }}
         run: |
           mkdir -p out
-          flags="--gl=swangle"
+          flags="--gl=swangle --timeout=120000 --concurrency=2"
           [ "$MODE" = preview ] && flags="$flags --scale=0.5"
           if [ "$PART" = audio ]; then
             npx remotion render src/index.ts "$ID" out/audio.wav $flags
