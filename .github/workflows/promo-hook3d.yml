@@ -7,7 +7,6 @@ on:
     branches: [feat/promo-shorts]
     paths:
       - 'promo-shorts/src/3d/shorts.ts'
-      - 'promo-shorts/src/3d/Short.tsx'
       - 'promo-shorts/src/3d/s*.lines.json'
 
 permissions:

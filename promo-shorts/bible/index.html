@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بيت أبو فهد</title>
+<meta name="claude:search" content="Series bible for a daily Arabic cartoon shorts series about a Saudi family and the helper character Zado. It covers the brand identity, the cast drawn as paper cutouts, the house and other locations, the episode formula, a list of episode ideas, three full scripts and the production plan. Looks like a dollhouse cutaway in sand, green and maroon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a studio's series bible, warm and confident
+   IDEA a dollhouse cut open: every room of the family home is a world in Zad
+   PICTURE the cutaway house with the family in its rooms and Zado in the middle
+   COLOUR deep palm green ground, majlis sand, sadu maroon, Zado mint accent
+   TYPE Cairo for titles and labels, Noto Naskh for script lines
+   LAYOUT house full width under the title; below, bands of cast, places, formula, episodes, scripts, plan */
+:root{color-scheme:light dark;--bg:light-dark(#f6ecd9,#14110d);--ink:light-dark(#1f1712,#f3e9d8);--soft:light-dark(#6b5a4a,#b9a88f);--card:light-dark(#fffaf0,#211b15);--line:light-dark(#e2d2b4,#3a3026);--green:#0f4f3c;--mint:#3ece91;--maroon:#8f2733;--sand:#ead6b2;--gold:#d8a53a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.15;letter-spacing:0;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,64px)}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:10px}
+h3{font-size:21px}
+p{margin:.4em 0;max-width:68ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--green);color:#f6ecd9;padding-bottom:0}
+.hero p{color:#cfe8dc;font-size:19px}
+.hero .lead{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+.ask{background:#0b3a2c;border-radius:16px;padding:14px 18px;font-size:16px;color:#e9f6ef}
+.ask b{color:var(--mint)}
+.house{margin-top:22px;width:100%;display:block}
+nav{position:sticky;top:0;z-index:5;background:var(--maroon);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:8px 14px;border-radius:30px}
+nav a:hover,nav a:focus-visible{background:#ffffff26;outline:none}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.card h3{margin-bottom:4px}
+.muted{color:var(--soft);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:20px;background:color-mix(in srgb,var(--mint) 22%,transparent);color:light-dark(#0f4f3c,#9ff0c9);margin:2px 0 2px 4px}
+.who{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.who svg{width:120px;height:170px}
+.quote{font-family:"Noto Naskh Arabic",serif;font-size:17px;border-right:3px solid var(--gold);padding-right:10px;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.is{background:var(--green);color:#e9f6ef;border-radius:18px;padding:18px 20px}
+.isnt{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:18px 20px}
+ul{margin:.3em 0;padding-right:1.2em}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sw{width:120px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);font-size:13px}
+.sw i{display:block;height:54px}
+.sw span{display:block;padding:6px 8px}
+.beats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.beats div{padding:14px;background:var(--card);border-left:1px solid var(--line)}
+.beats b{display:block;font-size:22px;color:var(--maroon)}
+:root[data-theme=dark] .beats b{color:#ff9aa5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .beats b{color:#ff9aa5}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800;color:var(--soft)}
+td.n{white-space:nowrap;font-weight:800}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.filters button{font:700 15px Cairo,sans-serif;min-height:44px;padding:6px 16px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.script{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px}
+.script summary{cursor:pointer;font-weight:900;font-size:21px;list-style:none}
+.script summary::-webkit-details-marker{display:none}
+.line{display:grid;grid-template-columns:64px 110px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.line .t{color:var(--soft);font-size:14px;white-space:nowrap;direction:ltr;text-align:right}
+.line .s{font-weight:800}
+.line .d{font-family:"Noto Naskh Arabic",serif}
+.line .d em{font-style:normal;color:var(--soft);font-family:Cairo,sans-serif;font-size:15px}
+.still{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px;align-items:center}
+.still img{width:100%;border-radius:16px;border:6px solid #fffaf0;box-shadow:0 6px 0 #0002}
+.steps{counter-reset:s;display:grid;gap:10px}
+.steps li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.steps{padding:0}
+.warn{background:color-mix(in srgb,var(--gold) 22%,var(--card));border:1px solid var(--gold);border-radius:16px;padding:14px 18px}
+footer{background:var(--green);color:#cfe8dc;font-size:15px}
+@media(max-width:820px){.hero .lead,.two,.still{grid-template-columns:minmax(0,1fr)}.beats{grid-template-columns:minmax(0,1fr)}.beats div{border-left:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.line{grid-template-columns:52px minmax(0,1fr)}.line .s{grid-column:2}.line .d{grid-column:1/-1}.who{grid-template-columns:90px minmax(0,1fr)}.who svg{width:90px;height:128px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div class="lead">
+      <div>
+        <h1>بيت أبو فهد: مسلسل زاد اليومي</h1>
+        <p>عيلة سعودية عادية، كل يوم فيها ورطة. وزادو، روح «زاد»، بيحلّها من جوه البيت.</p>
+        <p>زاد هو أول بيت رقمي للعيلة: كل أوضة في البيت عالَم جوه التطبيق، وزادو عقل البيت اللي فاكر ومنبّه وبيتصرف.</p>
+      </div>
+      <div class="ask"><b>المطلوب منك:</b> توافق على الشخصيات والأماكن والقالب، وتختار أول ٣ حلقات. بعدها أرسم ورقة الشخصيات بمحرّك الفيديو، وأعمل الحلقة الأولى.</div>
+    </div>
+    <svg class="house" id="house" viewBox="0 0 1240 560" role="img" aria-label="بيت مقطوع زي بيت العرايس، في كل أوضة واحد من العيلة، وزادو في النص"></svg>
+  </div>
+</header>
+<nav aria-label="أقسام">
+  <a href="#brand">البراند</a><a href="#cast">الشخصيات</a><a href="#places">الأماكن</a><a href="#formula">قالب الحلقة</a><a href="#episodes">الحلقات</a><a href="#scripts">سيناريوهات كاملة</a><a href="#plan">خطة الإنتاج</a><a href="#license">الرخصة</a>
+</nav>
+
+<section class="band" id="brand"><div class="wrap">
+  <h2>البراند: زاد مش تطبيق ميزانية</h2>
+  <p>كل حلقة لازم تسيب إحساس واحد: البيت بقى ليه عقل، والعيلة كلها جواه. الفلوس حاجة واحدة من حاجات كتير.</p>
+  <div class="two" style="margin-top:16px">
+    <div class="is"><h3>زاد هو</h3><ul>
+      <li>أول بيت رقمي للعيلة: مواعيد، ومستندات، ومخزن، وصيانة، وصحة، وعيال، وسفر، وفلوس، في مكان واحد.</li>
+      <li>عقل بيفتكر العيلة وعاداتها، وبيعرف إمتى يتكلم وإمتى يسكت.</li>
+      <li>بيوت متوصّلة ببعض: بيت الأب، وابنه في الغربة، والجدة.</li>
+      <li>خصوصية: «حاجتي أنا» مشفّرة، ومحدش يشوفها غير صاحبها.</li>
+    </ul></div>
+    <div class="isnt"><h3>مانقولهوش في أي حلقة</h3><ul>
+      <li>«تطبيق مصاريف» أو «ميزانية» كوصف لزاد.</li>
+      <li>أي ميزة مش موجودة في الكود: لا ترجمة، ولا حجز طيران، ولا تشخيص طبي.</li>
+      <li>أسعار صرف أو أرقام من غير كلمة «تقريبي».</li>
+      <li>نصيحة طبية: زادو بيفكّر ويبلّغ، والدكتور هو اللي بيقرر.</li>
+    </ul></div>
+  </div>
+  <div class="two" style="margin-top:22px">
+    <div>
+      <h3>الشعار والجملة الثابتة</h3>
+      <p class="quote">«زاد».. بيتك الرقمي.</p>
+      <p class="muted">بيقولها زادو في آخر كل حلقة، وبعدها كارت: حمّله من Google Play، واكتب مشكلتك لزادو في تعليق. مشاكل التعليقات بتبقى حلقات جاية.</p>
+      <h3 style="margin-top:14px">النبرة</h3>
+      <p>كوميديا بيت خفيفة لكل الأعمار، باللهجة السعودية. العيلة مش غبية، هي محتاسة. زادو مش بيتريق عليهم، هو صاحبهم.</p>
+    </div>
+    <div>
+      <h3>الألوان والخط</h3>
+      <div class="swatches" id="sw"></div>
+      <p class="muted" style="margin-top:10px">الخط: Cairo تقيل للكلام على الشاشة، تلات كلمات بالكتير في السطر. الصوت: نغمة زاد (signature) مع دخول زادو بس.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="cast" style="background:color-mix(in srgb,var(--sand) 45%,var(--bg))"><div class="wrap">
+  <h2>الشخصيات</h2>
+  <p>كلهم قصاصات ورق واقفة في بيت مجسّم (ستايل الديوراما). الرسم هنا اسكتش للفكرة، والشكل النهائي هيطلع من محرّك الفيديو.</p>
+  <div class="grid" id="castGrid" style="margin-top:14px"></div>
+  <div class="still" style="margin-top:26px">
+    <img src="still-small.jpg" alt="أول صورة من محرك الفيديو للعيلة في المجلس" width="280" height="498">
+    <div>
+      <h3>أول تجربة من محرّك الفيديو</h3>
+      <p>ده الشكل الحقيقي في الفيديو، لسه بعيوبه: هالة بيضا حوالين زادو، والدلة مغطياه، وإيدين أبو فهد مقصوصة. اتصلحوا في الكود، ولسه ماشفناش الرندر الجديد.</p>
+      <p class="muted">التشكيلة القديمة كان فيها فهد طفل. في المسلسل فهد بقى مبتعث برّه، ولولو هي الصغيرة.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="places"><div class="wrap">
+  <h2>الأماكن: كل أوضة عالَم في زاد</h2>
+  <p>كل مكان بيتبني مرة واحدة كمجسّم، وبيتعاد استعماله في كل الحلقات. ده اللي بيخلّي النشر اليومي ممكن.</p>
+  <div class="grid" id="placeGrid" style="margin-top:14px"></div>
+</div></section>
+
+<section class="band" id="formula" style="background:color-mix(in srgb,var(--sand) 45%,var(--bg))"><div class="wrap">
+  <h2>قالب الحلقة: ورطة، تصعيد، زادو، ضحكة</h2>
+  <p>نفس الهيكل في كل الأطوال، عشان المشاهد يتعوّد عليه ويستناه.</p>
+  <div class="beats" style="margin-top:14px">
+    <div><b>الخطّاف</b>أول ٣ ثواني: جملة كارثة بصوت عالي. «التذاكر بكرة.. وجوازي منتهي؟!»</div>
+    <div><b>التصعيد</b>الورطة بتكبر، وحد من العيلة بيزوّد الطين بلّة.</div>
+    <div><b>زادو</b>نغمة زاد، وزادو بينطّ في الكادر بالحل، وكارت من شاشة التطبيق الحقيقية.</div>
+    <div><b>القفلة</b>نكتة على شخصية، غالباً الجدة أو الجار.</div>
+    <div><b>التوقيع</b>«زاد.. بيتك الرقمي» وسؤال للتعليقات.</div>
+  </div>
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>٤٠ ثانية: يومي</h3><p>مشكلة واحدة وميزة واحدة. ٥ أيام في الأسبوع.</p></div>
+    <div class="card"><h3>دقيقة: مرتين في الأسبوع</h3><p>مشكلة، وحل، وتويست صغير بعد الحل.</p></div>
+    <div class="card"><h3>دقيقتين: الجمعة</h3><p>قصة كاملة بخط درامي، أو جزء من سلسلة (رحلة إسطنبول، رمضان).</p></div>
+    <div class="card"><h3>إفيهات بتتكرر</h3><p>الجدة: «من أول أقول». أبو فهد: «أنا أطبع فلوس؟». لولو بتقرا كل حاجة. أبو مشعل ودفتره الورق.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="episodes"><div class="wrap">
+  <h2>بنك الحلقات: ٢٦ فكرة، كل واحدة على ميزة حقيقية</h2>
+  <p>كل ميزة في الجدول موجودة في الكود دلوقتي. اختار فلتر عشان تشوف حلقات شخصية معينة.</p>
+  <div class="filters" id="filters" role="group" aria-label="فلتر بالشخصية"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>الحلقة</th><th>الورطة</th><th>زاد بيحلها بـ</th><th>المدة</th></tr></thead><tbody id="eps"></tbody></table></div>
+</div></section>
+
+<section class="band" id="scripts" style="background:color-mix(in srgb,var(--sand) 45%,var(--bg))"><div class="wrap">
+  <h2>تلات سيناريوهات كاملة للبداية</h2>
+  <p>واحد من كل طول. التوقيت تقريبي لحد ما الصوت يتسجل.</p>
+  <div id="scriptList" style="margin-top:14px"></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+  <h2>خطة الإنتاج: أسبوعين بناء، وبعدها حلقة كل يوم</h2>
+  <div class="two">
+    <ol class="steps">
+      <li><b>الأسبوع ١:</b> ورقة الشخصيات الست بمحرّك الفيديو (كل واحد بـ٦ تعبيرات)، و٣ أماكن: المجلس والمطبخ والسيارة. الحلقة ١ كاملة.</li>
+      <li><b>الأسبوع ٢:</b> باقي الأماكن، و٦ حلقات جاهزة في المخزن قبل أول نشر.</li>
+      <li><b>كل حلقة:</b> سيناريو تعتمده، ثم صوت Groq السعودي، ثم الحركة بنظام السكيل (العين الأول، وبعدها الجسم، وتنفّس ورمش)، ثم كابشن، ثم رندر على GitHub بأجزاء متوازية، ثم أراجع اللقطات، ثم تتبعتلك.</li>
+      <li><b>الجودة:</b> قبل ما أبعت أي حلقة: مافيش شخصية مقصوصة، ولا كلام راكب على حاجة، والصوت مظبوط مع البُق، وكل ميزة اتقالت موجودة.</li>
+    </ol>
+    <div>
+      <h3>اللي بيتكلف</h3>
+      <ul>
+        <li>الرندر على GitHub Actions: من الدقايق المجانية، حوالي ١٥ دقيقة للحلقة.</li>
+        <li>الصوت: Groq، بالمفتاح الموجود.</li>
+        <li>مافيش توليد فيديو مدفوع (Higgsfield أو غيره).</li>
+        <li>رخصة Remotion: شوف القسم اللي تحت.</li>
+      </ul>
+      <h3 style="margin-top:14px">محتاج منك</h3>
+      <ul>
+        <li>موافقة على الأسماء والشخصيات.</li>
+        <li>اللهجة: حجازي (زي الأصوات الحالية) ولا نجدي؟</li>
+        <li>رقم صوت زادو من العينات ١ لـ٦.</li>
+        <li>أول ٣ حلقات تتنشر.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="license" style="padding-top:0"><div class="wrap">
+  <div class="warn">
+    <h3>رخصة Remotion (المحرّك اللي بنرندر بيه)</h3>
+    <p>مجانية للأفراد وللشركات اللي فيها ٣ أشخاص أو أقل، وده بيشمل الاستعمال التجاري. لو الفريق أكبر من ٣، لازم رخصة شركة: إما ٢٥ دولار في الشهر لكل شخص بيعمل فيديوهات (Creators)، أو سنت لكل رندر بحد أدنى ١٠٠ دولار في الشهر (Automators). الصفحة ماقالتش حاجة صريحة عن الرندر على GitHub Actions.</p>
+    <p class="muted">المصدر: remotion.dev/docs/license/pricing، اتقرت ٨ ديسمبر ٢٠٢٦.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">مسلسل «بيت أبو فهد» لتطبيق زاد. الأسماء والحلقات مقترحة ومستنية موافقة المالك.</div></footer>
+
+<script>
+{
+const C={green:'#0f4f3c',mint:'#3ece91',maroon:'#8f2733',sand:'#ead6b2',gold:'#d8a53a',skin:'#e9b98f',ink:'#241726'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* paper cutout figure, drawn in a 120x170 box */
+function fig(o){
+  const kid=o.kid, s=kid?0.82:1, cx=60, hy=kid?62:50, hr=kid?22:24, by=hy+hr-2, bh=kid?56:78;
+  let p='';
+  const body=`<path d="M${cx-26*s} ${by+8} Q${cx} ${by-6} ${cx+26*s} ${by+8} L${cx+30*s} ${by+bh} L${cx-30*s} ${by+bh} Z" fill="${o.body}"/>`;
+  const legs=`<path d="M${cx-10} ${by+bh} v${kid?14:18} M${cx+10} ${by+bh} v${kid?14:18}" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`;
+  const arms=o.arms==='up'?`<path d="M${cx-24*s} ${by+18} l-18 -26 M${cx+24*s} ${by+18} l18 -26" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`:o.arms==='shrug'?`<path d="M${cx-24*s} ${by+18} l-20 6 l-6 -12 M${cx+24*s} ${by+18} l20 6 l6 -12" stroke="${C.ink}" stroke-width="5" fill="none" stroke-linecap="round"/>`:`<path d="M${cx-26*s} ${by+16} l-10 30 M${cx+26*s} ${by+16} l10 30" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`;
+  let back='',front='';
+  if(o.hat==='shemagh'){back=`<path d="M${cx-hr-6} ${hy-4} Q${cx} ${hy-hr-16} ${cx+hr+6} ${hy-4} L${cx+hr+12} ${by+30} L${cx-hr-12} ${by+30} Z" fill="url(#chk)"/>`;front=`<path d="M${cx-hr-4} ${hy-hr*0.55} Q${cx} ${hy-hr-10} ${cx+hr+4} ${hy-hr*0.55}" stroke="${C.ink}" stroke-width="6" fill="none"/><path d="M${cx-hr-4} ${hy-hr*0.3} Q${cx} ${hy-hr-4} ${cx+hr+4} ${hy-hr*0.3}" stroke="${C.ink}" stroke-width="5" fill="none"/>`;}
+  if(o.hat==='white'){back=`<path d="M${cx-hr-6} ${hy-4} Q${cx} ${hy-hr-16} ${cx+hr+6} ${hy-4} L${cx+hr+12} ${by+30} L${cx-hr-12} ${by+30} Z" fill="#f7f3ea"/>`;front=`<path d="M${cx-hr-4} ${hy-hr*0.5} Q${cx} ${hy-hr-8} ${cx+hr+4} ${hy-hr*0.5}" stroke="${C.ink}" stroke-width="6" fill="none"/>`;}
+  if(o.hat==='hijab'){back=`<ellipse cx="${cx}" cy="${hy+6}" rx="${hr+10}" ry="${hr+16}" fill="${o.cap}"/>`;}
+  if(o.hat==='buns'){front=`<circle cx="${cx-hr}" cy="${hy-hr+4}" r="9" fill="#2b1d16"/><circle cx="${cx+hr}" cy="${hy-hr+4}" r="9" fill="#2b1d16"/><path d="M${cx-hr} ${hy-4} Q${cx} ${hy-hr-10} ${cx+hr} ${hy-4}" fill="#2b1d16"/>`;}
+  if(o.hat==='hair'){front=`<path d="M${cx-hr} ${hy-2} Q${cx-4} ${hy-hr-14} ${cx+hr} ${hy-4} Q${cx+4} ${hy-hr+2} ${cx-hr} ${hy-2}" fill="#2b1d16"/>`;}
+  const face=`<circle cx="${cx}" cy="${hy}" r="${hr}" fill="${C.skin}"/>`+(o.hat==='hijab'?`<path d="M${cx-hr} ${hy-6} Q${cx} ${hy-hr-6} ${cx+hr} ${hy-6}" stroke="${o.cap}" stroke-width="9" fill="none"/>`:'');
+  const eyes=`<circle cx="${cx-8}" cy="${hy-2}" r="3" fill="${C.ink}"/><circle cx="${cx+8}" cy="${hy-2}" r="3" fill="${C.ink}"/>`;
+  const mouth={smile:`<path d="M${cx-8} ${hy+8} Q${cx} ${hy+15} ${cx+8} ${hy+8}" stroke="${C.ink}" stroke-width="2.5" fill="none"/>`,o:`<ellipse cx="${cx}" cy="${hy+10}" rx="4" ry="5" fill="#5a1e28"/>`,smirk:`<path d="M${cx-6} ${hy+10} Q${cx+2} ${hy+12} ${cx+9} ${hy+6}" stroke="${C.ink}" stroke-width="2.5" fill="none"/>`}[o.mouth||'smile'];
+  const extra=(o.glasses?`<circle cx="${cx-8}" cy="${hy-2}" r="7" fill="none" stroke="${C.gold}" stroke-width="2"/><circle cx="${cx+8}" cy="${hy-2}" r="7" fill="none" stroke="${C.gold}" stroke-width="2"/>`:'')+(o.moustache?`<path d="M${cx-9} ${hy+6} Q${cx} ${hy+1} ${cx+9} ${hy+6}" stroke="#2b1d16" stroke-width="4" fill="none"/>`:'')+(o.prop||'');
+  p=back+legs+body+arms+face+front+eyes+mouth+extra;
+  return `<svg viewBox="0 0 120 170" aria-hidden="true"><defs><pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f7f1e8"/><path d="M0 0h7M0 0v7" stroke="#c0392f" stroke-width="2"/></pattern><filter id="paper" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/><feFlood flood-color="#fffaf0"/><feComposite in2="d" operator="in" result="w"/><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="e"/><feFlood flood-color="#8e8272"/><feComposite in2="e" operator="in" result="g"/><feOffset in="g" dx="3" dy="4" result="sh"/><feMerge><feMergeNode in="sh"/><feMergeNode in="g"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#paper)">${p}</g></svg>`;
+}
+const zado=(w=120)=>`<svg viewBox="0 0 120 170" width="${w}" aria-hidden="true"><ellipse cx="60" cy="150" rx="34" ry="6" fill="#0003"/><path d="M60 46 q-4 -14 -14 -16 M60 46 q4 -14 16 -14" stroke="#2f9a63" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 46 C 22 46 18 92 20 116 C 22 140 98 140 100 116 C 102 92 98 46 60 46Z" fill="${C.mint}" stroke="#fffaf0" stroke-width="6"/><ellipse cx="46" cy="72" rx="10" ry="6" fill="#ffffff66"/><path d="M42 94 q6 -7 12 0 M66 94 q6 -7 12 0" stroke="${C.ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M52 106 q8 9 16 0 z" fill="#5a1e28"/><circle cx="38" cy="104" r="5" fill="#ff9aa5" opacity=".6"/><circle cx="82" cy="104" r="5" fill="#ff9aa5" opacity=".6"/></svg>`;
+
+const CAST=[
+ {n:'أبو فهد (سعد)',r:'الأب، ٤٦ سنة',o:{body:'#f3efe6',hat:'shemagh',moustache:1,arms:'shrug',mouth:'o'},t:'طيب ومحتاس. بيوعد بكل حاجة، وبينسى نصها. بيكره الورق والمواعيد.',q:'«أنا أطبع فلوس؟»',w:['المواعيد','السيارة','الصيانة']},
+ {n:'أم فهد (منيرة)',r:'الأم، ٤٢ سنة',o:{body:'#8a3d5c',hat:'hijab',cap:'#5b2742',mouth:'smirk'},t:'مديرة البيت الحقيقية. لسانها سريع، وعارفة المخزن قطعة قطعة.',q:'«لا تجيب بيض! عندنا كرتونين.»',w:['المخزن','الشوبنج','المستندات']},
+ {n:'الجدة حصة',r:'أم سعد، ٧٤ سنة',o:{body:'#3f6b57',hat:'hijab',cap:'#e8e0d0',glasses:1,mouth:'smirk'},t:'حكيمة وساخرة. عندها سكر، وعنيدة في الأكل. بتحب زادو أكتر من عيالها.',q:'«من أول أقول: اكتبوها.»',w:['الصحة والسكر','الصلاة ورمضان']},
+ {n:'فهد',r:'الابن، ٢١ سنة، مبتعث برّه',o:{body:'#2f5f8a',hat:'hair',arms:'up',prop:'<rect x="74" y="104" width="16" height="22" rx="3" fill="#7c2430"/>'},t:'بيدرس في الغربة. بيته متوصّل ببيت أهله في زاد. بيحاول يبان كبير.',q:'«يمّه، أنا مو صغير!»',w:['السفر','البيوت المتوصّلة','المستندات']},
+ {n:'لولو',r:'البنت، ١٠ سنين',o:{body:'#f0b429',hat:'buns',kid:1,arms:'up'},t:'بتقرا كل حاجة وبتلقط كل غلطة. بتفاصل على المصروف زي رجل أعمال.',q:'«بابا، الاستمارة خلصت!»',w:['وضع الأطفال','المهام والمكافآت']},
+ {n:'أبو مشعل',r:'الجار، ضيف بيتكرر',o:{body:'#d9d3c6',hat:'white',moustache:1,prop:'<rect x="78" y="112" width="18" height="24" rx="2" fill="#f2e6c9" stroke="#241726" stroke-width="2"/>'},t:'بيتباهى بدفتره الورق، ودايماً بيستلف. العدو اللطيف للبيت الرقمي.',q:'«أنا ذاكرتي حديد.»',w:['الديون']},
+];
+document.getElementById('castGrid').innerHTML=CAST.map(c=>`<div class="card who">${fig(c.o)}<div><h3>${esc(c.n)}</h3><div class="muted">${esc(c.r)}</div><p>${esc(c.t)}</p><div class="quote">${esc(c.q)}</div><div>${c.w.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></div></div>`).join('')+
+`<div class="card who">${zado()}<div><h3>زادو</h3><div class="muted">عقل البيت، نفس شخصية التطبيق</div><p>صغير ومرح. فاكر كل حاجة عن البيت، وبيعرف إمتى يتكلم وإمتى يسكت. عمره ما بيتريق على حد.</p><div class="quote">«لحظة! عندي فكرة.»</div><div><span class="tag">كل العوالم</span></div></div></div>`;
+
+const PLACES=[
+ ['المجلس','#8f2733','قعدة العيلة وبداية أغلب الحلقات: كنب سدو، ودلة، وشباك بقوس.','الرئيسية، والعيلة'],
+ ['المطبخ والمخزن','#d8a53a','التلاجة والرفوف. مكان خناقات البيض والطماطم.','المخزن، والطبخ، والتصوير'],
+ ['السيارة والكراج','#3f5d7a','أبو فهد ورا الدريكسيون، ولولو ورا بتقرا الاستمارة.','صيانة السيارة، والمستندات'],
+ ['أوضة لولو','#f0b429','ألوان وجدول مهام على الحيطة.','وضع الأطفال، والمصروف، والأهداف'],
+ ['أوضة الجدة','#3f6b57','سجادة صلاة، وجهاز سكر، ومسبحة.','الصحة، والصلاة، والسبحة'],
+ ['السوبرماركت','#2f8a5b','رفوف طويلة وعربية. أبو فهد تايه.','قائمة المشتريات، والعروض'],
+ ['الصيدلية','#2f6a8f','بالليل، والدوا ناقص.','رادار الصيدليات'],
+ ['شقة فهد في الغربة','#5b6b8a','أوضة صغيرة، وشنطة، وشباك مطر.','البيوت المتوصّلة، والسفر'],
+ ['إسطنبول','#c0602f','المطار، والسوق، والفندق، والبوسفور.','وضع السفر، وميزانية الرحلة'],
+];
+document.getElementById('placeGrid').innerHTML=PLACES.map(([n,c,d,w])=>`<div class="card"><svg viewBox="0 0 240 90" width="100%" height="90" aria-hidden="true"><rect x="10" y="12" width="220" height="66" rx="6" fill="${c}"/><rect x="10" y="62" width="220" height="16" rx="4" fill="#0003"/><rect x="24" y="22" width="44" height="30" rx="22 22 0 0" fill="#f7b977"/><rect x="150" y="38" width="64" height="26" rx="4" fill="#ffffff44"/><circle cx="110" cy="54" r="11" fill="${C.mint}" stroke="#fffaf0" stroke-width="3"/></svg><h3>${esc(n)}</h3><p>${esc(d)}</p><span class="tag">${esc(w)}</span></div>`).join('');
+
+document.getElementById('sw').innerHTML=[['#0f4f3c','أخضر النخلة'],['#3ece91','نعناعي زادو'],['#ead6b2','رملي المجلس'],['#8f2733','عنّابي السدو'],['#d8a53a','ذهبي الدلة']].map(([c,n])=>`<div class="sw"><i style="background:${c}"></i><span>${n}<br>${c}</span></div>`).join('');
+
+const EPS=[
+ ['موعدين في ساعة','أم فهد ورا أبو فهد: المدرسة الساعة ١٠، وهو حاجز الورشة ١٠.','المواعيد لكل فرد، وتنبيه التعارض','٤٠ث',['أبو فهد','أم فهد']],
+ ['الاستمارة','لولو بتقرا من ورا: استمارة السيارة خلصت، والزيت فات ميعاده.','صيانة السيارة بالتاريخ والكيلومتر','٤٠ث',['أبو فهد','لولو']],
+ ['كرتونين بيض','أبو فهد في السوبرماركت بيكلم البيت: عندنا بيض؟','قائمة مشتريات مشتركة، والمخزن','٤٠ث',['أبو فهد','أم فهد']],
+ ['التلاجة الفاضية','مافيش عشا، والكل جعان.','صورة للتلاجة، والطبّاخ بيقترح أكلة من الموجود','دقيقة',['أم فهد','لولو']],
+ ['الجواز','التذاكر بكرة، وجواز أم فهد خلص من شهر.','حارس المستندات بيعرض الأقرب للانتهاء','٤٠ث',['أم فهد','أبو فهد']],
+ ['المكيّف في أغسطس','المكيّف وقف الساعة ٣ العصر، والضمان آخر يوم بكرة.','صيانة البيت، والضمان، والفنيين اللي بتثق فيهم','دقيقتين',['أبو فهد','الجدة']],
+ ['أكلتي يا جدة؟','الجدة أخدت الإنسولين وقالت هتاكل بعدين.','سؤال «أكلت؟» بعد الجرعة، وتنبيه للمرافق','دقيقة',['الجدة','فهد']],
+ ['الدوا الناقص','الساعة ١٢ بالليل، ودوا لولو مش موجود في أقرب صيدلية.','رادار الصيدليات ومواعيد فتحها','٤٠ث',['أم فهد','لولو']],
+ ['أنا أطبع فلوس؟','لولو عايزة زيادة في المصروف.','وضع الأطفال: مهام بمكافأة، وطلب بيوافق عليه الأب','٤٠ث',['لولو','أبو فهد']],
+ ['الراتب راح فين؟','٢٥ في الشهر، والحساب فاضي.','المحجوز من الالتزامات، والمتاح للعيلة','دقيقة',['أم فهد','أبو فهد']],
+ ['الاشتراك اللي محدش فاكره','اشتراك بيتخصم من ٨ شهور ومحدش بيتفرج.','تقويم الاشتراكات والفواتير','٤٠ث',['أبو فهد']],
+ ['الفاتورة الطويلة','أم فهد راجعة بفاتورة متر.','تصوير الفاتورة: بتتخصم وبتدخل المخزن','٤٠ث',['أم فهد']],
+ ['رسالة البنك','أبو فهد ناسي هو صرف إيه.','قراءة رسايل البنك اللي يختارها هو، والصرف بيتسجل','٤٠ث',['أبو فهد']],
+ ['أبو مشعل مستلف','الجار استلف من ٣ شهور، وبيقول «ذاكرتي حديد».','الديون: مين ليه ومين عليه','٤٠ث',['أبو مشعل','أبو فهد']],
+ ['مين في البيت؟','الكل برّه، والجدة لوحدها؟','«مين في البيت» من واي فاي البيت، والتنبيه العاجل','دقيقة',['الجدة','أم فهد']],
+ ['فهد في الغربة','فهد سخن في الغربة ومش عايز يقلق أمه.','البيوت المتوصّلة، والتنبيه العاجل بيوصل لبيت الأهل','دقيقتين',['فهد','أم فهد']],
+ ['حاجتي أنا','لولو بتحاول تفتح المساحة الخاصة بتاعة أمها.','«حاجتي أنا» مشفّرة، ومحدش يشوفها غير صاحبها','٤٠ث',['لولو','أم فهد']],
+ ['الصيدلية في الطريق','أبو فهد عدّى جنب المغسلة للمرة الخامسة ونسي الهدوم.','تنبيه المكان لما تعدّي من جنبه','٤٠ث',['أبو فهد']],
+ ['قلّه بصوتك','أبو فهد سايق وعايز يسجّل مصروف.','زادو بالصوت، وكمان من تيليجرام','٤٠ث',['أبو فهد']],
+ ['زادو ساكت','رمضان، والكل صايم، وتنبيه المخزن بيستنى.','زادو بيأجّل التنبيهات لحد المغرب، وتنبيه السحور','دقيقة',['الجدة','العيلة']],
+ ['حصّالة الرحلة','العيلة عايزة تسافر في الإجازة.','هدف ادخار عائلي','٤٠ث',['لولو','العيلة']],
+ ['وصلنا تركيا!','الموبايل في إسطنبول، والفلوس لسه بالريال.','زادو بيلاحظ البلد ويسأل قبل ما يحوّل العملة','٤٠ث',['أبو فهد','العيلة']],
+ ['ألف ليرة كام ريال؟','البياع في البازار بيقول ألف.','ميزانية الرحلة بعملة البلد، والتحويل تقريبي','دقيقة',['أم فهد']],
+ ['آخر يوم على البوسفور','أبو فهد: صرفنا كام؟','كارت الرحلة بالمصروف من الميزانية','٤٠ث',['أبو فهد','العيلة']],
+ ['تقرير الشهر','اجتماع عيلة: مين صرف إيه؟','تقرير مصروف للفترة لكل فرد، وPDF','دقيقة',['العيلة']],
+ ['زادو فاكر إيه؟','الجدة: «إنت بتعرف عني إيه يا ولد؟»','شاشة «اللي زاد اتعلّمه»، وتقدر تمسح منها','٤٠ث',['الجدة']],
+];
+const PEOPLE=['الكل','أبو فهد','أم فهد','الجدة','فهد','لولو','أبو مشعل','العيلة'];
+let pick='الكل';
+const drawEps=()=>{document.getElementById('eps').innerHTML=EPS.map((e,i)=>[e,i]).filter(([e])=>pick==='الكل'||e[4].includes(pick)).map(([e,i])=>`<tr><td class="n">${i+1}</td><td><b>${esc(e[0])}</b><div class="muted">${e[4].map(esc).join('، ')}</div></td><td>${esc(e[1])}</td><td>${esc(e[2])}</td><td class="n">${esc(e[3])}</td></tr>`).join('');
+ document.getElementById('filters').innerHTML=PEOPLE.map(p=>`<button type="button" aria-pressed="${p===pick}" data-p="${esc(p)}">${esc(p)}</button>`).join('');};
+document.getElementById('filters').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;pick=b.dataset.p;drawEps();});
+drawEps();
+
+const SCRIPTS=[
+ {t:'الحلقة ١: «الجواز» (٤٠ ثانية)',open:true,where:'المجلس بالليل، الشنط مفتوحة',lines:[
+  ['0:00','أم فهد','التذاكر بكرة الصبح.. وجوازي منتهي؟!','ماسكة الجواز، صوتها عالي'],
+  ['0:03','أبو فهد','لا لا لا. أكيد غلط في الطباعة.','بيقلّب الجواز بالمقلوب'],
+  ['0:07','الجدة','من أول أقول: اكتبوها.','من غير ما ترفع عينها من المسبحة'],
+  ['0:10','لولو','بابا، مكتوب «انتهى» بالإنجليزي كمان.',''],
+  ['0:13','زادو','لحظة! أنا نبهتكم عليه من تلات شهور.','نغمة زاد، وزادو بينط على الترابيزة'],
+  ['0:17','أبو فهد','وأنا قلت لك: ذكّرني بعدين.','بكسوف'],
+  ['0:20','زادو','وهذا «بعدين». شوفوا: كل جوازات العيلة، الأقرب للانتهاء أول.','كارت من شاشة «مستنداتي»'],
+  ['0:26','زادو','وجواز فهد يخلص بعد شهرين. جدّدوه الحين.',''],
+  ['0:30','أم فهد','الرحلة الجاية.. إنت المسؤول عن زادو.','بتشاور على أبو فهد'],
+  ['0:33','الجدة','لا، خلّوا زادو هو المسؤول عن أبوكم.','الكل بيضحك'],
+  ['0:36','زادو','«زاد».. بيتك الرقمي. إيش نسيتوا إنتو؟ قولوا لي في تعليق.','كارت النهاية'],
+ ]},
+ {t:'الحلقة ٧: «أكلتي يا جدة؟» (دقيقة)',where:'أوضة الجدة الضهر، وشقة فهد في الغربة',lines:[
+  ['0:00','الجدة','خذيت إبرتي، والأكل.. بعدين.','بتحط القلم في الدرج وبترجع للمسلسل'],
+  ['0:05','لولو','جدة، الأكل جاهز!',''],
+  ['0:07','الجدة','مو جوعانة. المسلسل أهم.',''],
+  ['0:12','زادو','جدة حصة، أخذتي جرعة الغدا قبل نص ساعة. أكلتي؟','نغمة زاد، زادو جنب الجهاز'],
+  ['0:17','الجدة','إيه أكلت.','بتبص بعيد'],
+  ['0:19','لولو','جدة! الصحن لسه مليان!',''],
+  ['0:22','زادو','بسألك مرة ثانية بعد شوي. ولو ما رديتي، أبلّغ فهد مثل ما اتفقنا.','تحذير هادي من غير تخويف'],
+  ['0:28','','','قطع على شقة فهد في الغربة، بيذاكر'],
+  ['0:30','فهد','(الموبايل بيرن) جدتي؟','تنبيه المرافق على شاشته'],
+  ['0:33','فهد','يا جدة! كلي وإلا أرجع أأكّلك بنفسي!','مكالمة فيديو'],
+  ['0:38','الجدة','خلاص خلاص.. هذا الولد ما يخلّي أحد يرتاح.','بتاكل، ومبسوطة إنه كلّمها'],
+  ['0:44','زادو','زاد يتابع مع اللي تختاروه، والقرار لدكتوركم.','كارت: صفحة السكر'],
+  ['0:50','الجدة','زادو، إنت أحسن من عيالي.',''],
+  ['0:53','أبو فهد','يمّه! أنا واقف هنا!','من الباب'],
+  ['0:56','زادو','«زاد».. بيتك الرقمي.','كارت النهاية'],
+ ]},
+ {t:'الحلقة ٦: «المكيّف في أغسطس» (دقيقتين)',where:'المجلس ٣ العصر، ٤٨ درجة برّه',lines:[
+  ['0:00','أبو فهد','ليش البيت فرن؟!','بيدخل عرقان، والمكيّف ساكت'],
+  ['0:04','أم فهد','المكيّف وقف من ساعة. وإنت قلت بتصلّحه من شهر.',''],
+  ['0:09','الجدة','أيام زمان كنا نرش الحوش موية.','بمروحة يد'],
+  ['0:13','لولو','جدة، أيام زمان ما كان فيه ٤٨ درجة؟','الجدة بتبص لها بصة'],
+  ['0:18','أبو فهد','ولا يهمّكم. أبو مشعل عنده رقم واحد فنّي جبّار.',''],
+  ['0:23','أبو مشعل','(على الباب) الرقم في دفتري.. الدفتر في السيارة.. السيارة عند ولدي.','فاتح الدفتر على صفحة فاضية'],
+  ['0:32','أم فهد','يعني ما فيه رقم.',''],
+  ['0:35','زادو','لحظة! المكيّف هذا ضمانه يخلص بكرة.','نغمة زاد، زادو بينط من على المكيّف'],
+  ['0:40','أبو فهد','بكرة؟! يعني الحين مجاني؟',''],
+  ['0:43','زادو','إيه. وهذولا الفنيين اللي وثقتوا فيهم قبل، أولهم فني التكييف.','كارت: صيانة المنزل والضمان'],
+  ['0:50','أم فهد','سجّلته أنا السنة اللي فاتت لما ركّبناه.','بفخر'],
+  ['0:54','أبو فهد','وأنا اللي كنت أقول «ليش تكتبين كل شي».',''],
+  ['0:58','الجدة','من أول أقول: اكتبوها.','الكل بيبصّلها'],
+  ['1:02','','','مونتاج سريع: الفني جاي، والمكيّف بيشتغل، والهوا بيطيّر شماغ أبو فهد'],
+  ['1:15','زادو','وسجّلت لكم الصيانة الجاية بعد ٦ شهور، قبل الصيف الجاي.',''],
+  ['1:21','أبو مشعل','ممكن تعطوني رقم الفني؟','بيكتب في الدفتر بالقلم'],
+  ['1:25','لولو','عمو، الدفتر مقلوب.',''],
+  ['1:28','أبو مشعل','.. أنا ذاكرتي حديد.',''],
+  ['1:32','زادو','أبو مشعل، تبي بيتك الرقمي إنت كمان؟','زادو بيبصّ للكاميرا'],
+  ['1:37','أبو فهد','لا لا، خلّه. وإلا ما بيبقى أحد نتمسخر عليه!','الكل بيضحك'],
+  ['1:44','زادو','«زاد».. بيتك الرقمي. إيش اللي خربان عندكم؟ قولوا لي في تعليق.','كارت النهاية'],
+ ]},
+];
+document.getElementById('scriptList').innerHTML=SCRIPTS.map(s=>`<details class="script"${s.open?' open':''}><summary>${esc(s.t)}</summary><div class="muted" style="margin:6px 0 8px">المكان: ${esc(s.where)}</div>${s.lines.map(([t,w,d,a])=>`<div class="line"><span class="t">${esc(t)}</span><span class="s">${esc(w||'مشهد')}</span><span class="d">${d?esc(d):''}${a?` <em>(${esc(a)})</em>`:''}</span></div>`).join('')}</details>`).join('');
+
+/* hero: dollhouse cutaway */
+const H=document.getElementById('house');
+const room=(x,y,w,h,fill,label)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/><rect x="${x}" y="${y+h-14}" width="${w}" height="14" fill="#0002"/><text x="${x+w-14}" y="${y+28}" text-anchor="start" font-family="Cairo" font-weight="800" font-size="18" fill="#2a1a12" style="direction:rtl">${label}</text>`;
+const mini=(svg,x,y,sc)=>`<g transform="translate(${x} ${y}) scale(${sc})">${svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</g>`;
+const defs=fig({body:'#fff'}).match(/<defs>[\s\S]*<\/defs>/)[0];
+let g=`${defs}<path d="M80 150 L620 30 L1160 150 Z" fill="#c9a15a"/><path d="M80 150 L620 30 L1160 150" stroke="#8a5a36" stroke-width="10" fill="none"/>`;
+g+=`<rect x="90" y="150" width="1060" height="400" fill="#8a5a36"/>`;
+g+=room(104,164,340,180,'#ead6b2','المجلس')+room(456,164,328,180,'#f3dfb0','المطبخ والمخزن')+room(796,164,340,180,'#cfe3d6','أوضة الجدة');
+g+=room(104,356,340,180,'#ffe6a8','أوضة لولو')+room(456,356,328,180,'#e9d3ad','الصالة')+room(796,356,340,180,'#c9d3de','الكراج');
+g+=`<rect x="150" y="300" width="240" height="30" rx="6" fill="#8f2733"/><rect x="520" y="200" width="60" height="120" rx="6" fill="#fff" stroke="#bbb"/><rect x="600" y="230" width="150" height="10" fill="#8a5a36"/><rect x="600" y="275" width="150" height="10" fill="#8a5a36"/>`;
+g+=`<rect x="830" y="310" width="120" height="16" rx="4" fill="#3f6b57"/><rect x="860" y="470" width="220" height="50" rx="20" fill="#3f5d7a"/><circle cx="895" cy="522" r="14" fill="#222"/><circle cx="1045" cy="522" r="14" fill="#222"/>`;
+g+=`<rect x="140" y="390" width="90" height="60" rx="4" fill="#fff" stroke="#f0b429" stroke-width="4"/>`;
+g+=mini(fig(CAST[0].o),170,190,0.85)+mini(fig(CAST[1].o),280,190,0.85)+mini(fig(CAST[2].o),970,190,0.85)+mini(fig(CAST[4].o),260,390,0.85)+mini(fig(CAST[3].o),640,190,0.8)+mini(fig(CAST[5].o),1030,380,0.8);
+g+=`<g stroke="${C.mint}" stroke-width="3" stroke-dasharray="6 8" fill="none" opacity=".9"><path d="M620 470 Q400 420 270 260"/><path d="M620 470 Q840 420 1000 260"/><path d="M620 470 Q620 360 690 260"/><path d="M620 470 Q450 480 320 460"/><path d="M620 470 Q840 500 960 480"/></g>`;
+g+=mini(zado(),565,380,0.95);
+g+=`<rect x="40" y="548" width="1160" height="12" fill="#0b3a2c"/>`;
+H.innerHTML=g;
+}
+</script>
+</body>
+</html>
