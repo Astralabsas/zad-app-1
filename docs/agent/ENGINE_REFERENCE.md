@@ -69,3 +69,5 @@
 - حارس الأرقام: إعادة تشغيل نفس الأسئلة مع الهجين بصفر انحراف (`number_guard_regressions=0`). لو مااتبعتش = `number_guard_not_measured`.
 
 الكرون التلقائي لسه مش متجدول (محتاج المالك يجدول الاستدعاء)؛ من غير `labels` الهجين مش هيعدّي أبداً بالتصميم.
+
+- شارة الحساسية على قايمة التسوق: أكشن `shopping_allergy_flags` في zad-brain (`shoppingAllergyFlags` في `decideRestock.ts`، قراية بس من غير موديل، JWT) بيرجّع `{item_name, allergen}` للسطور المفتوحة (العميل وعيلته) حسب ملاحظات حساسية العميل نفسه. فشل القراية = 500 مش قايمة فاضية. التطبيق `features/inventory/data/shopping_allergy.dart` (كاش في صندوق documents) وشارة بس: مابتمنعش ولا بتشيل ولا بترتّب.

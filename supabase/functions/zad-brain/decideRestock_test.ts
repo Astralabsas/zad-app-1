@@ -1,5 +1,5 @@
 // ٧٫١٢ (E33-12): قرار بالرقم من المخزون والأسعار والصحة.
-import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "jsr:@std/assert@1";
 import { CHAT_TOOLS } from "./index.ts";
 import {
   allergensIn,
@@ -9,6 +9,7 @@ import {
   describeDecision,
   healthFlag,
   runningOut,
+  shoppingAllergyFlags,
 } from "./decideRestock.ts";
 import { ENGINE_TOOLS } from "./engineGuard.ts";
 import { intentToolHints } from "./specialists.ts";
@@ -62,10 +63,67 @@ Deno.test("health is a weight with a visible reason, never a block, and names no
   assert(!text.includes("سارة"));
 });
 
+// قاعدة وهمية: صفوف لكل جدول، وبتسجّل فلتر البيت.
+function fakeSb(tables: Record<string, unknown[]>, failing: string[] = []) {
+  const filters: string[] = [];
+  const from = (table: string) => {
+    const result = failing.includes(table) ? { data: null, error: { message: "down" } } : { data: tables[table] ?? [], error: null };
+    const q = {
+      select: () => q,
+      eq: () => q,
+      is: () => q,
+      limit: () => q,
+      or: (f: string) => {
+        if (table === "zad_shopping_list") filters.push(f);
+        return q;
+      },
+      maybeSingle: () => Promise.resolve({ data: result.data?.[0] ?? null, error: result.error }),
+      then: (ok: (r: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(result).then(ok, bad),
+    };
+    return q;
+  };
+  // deno-lint-ignore no-explicit-any
+  return { sb: { from } as any, filters };
+}
+
+const openLines = [{ item_name: "طحينة " }, { item_name: "رز" }, { item_name: "طحينة" }];
+
+Deno.test("open household lines that match a recorded allergy are flagged, once each", async () => {
+  const { sb, filters } = fakeSb({
+    zad_memory: [{ note: "عنده حساسية من السمسم", valid_until: null }],
+    family_members: [{ family_id: "f1" }],
+    zad_shopping_list: openLines,
+  });
+  assertEquals(await shoppingAllergyFlags(sb, "u1", NOW), [{ item_name: "طحينة", allergen: "سمسم" }]);
+  assertEquals(filters, ["user_id.eq.u1,family_id.eq.f1"]);
+});
+
+Deno.test("no allergy note flags nothing; a failed read is an error, not an all-clear", async () => {
+  assertEquals(await shoppingAllergyFlags(fakeSb({ zad_shopping_list: openLines }).sb, "u1", NOW), []);
+  const note = [{ note: "حساسية سمسم", valid_until: null }];
+  for (const table of ["zad_memory", "zad_member_facts", "zad_shopping_list"]) {
+    const { sb } = fakeSb({ zad_memory: note, zad_shopping_list: openLines }, [table]);
+    await assertRejects(() => shoppingAllergyFlags(sb, "u1", NOW), Error, "down");
+  }
+});
+
 Deno.test("the tool is wired: hinted, guarded for numbers, closed to a child", () => {
   assert(CHAT_TOOLS.some((t) => t.name === "decide_restock"));
   assert(intentToolHints("ايه هيخلص قبل الويك اند؟").includes("decide_restock"));
   assert(!intentToolHints("صباح الخير").includes("decide_restock"));
   assert(ENGINE_TOOLS.has("decide_restock"));
   assert(CHILD_BLOCKED_TOOLS.includes("decide_restock"));
+});
+
+Deno.test("allergen matcher: colour words and Gulf flour are not eggs or sesame", () => {
+  const all = ["بيض", "سمسم", "قمح وجلوتين"];
+  const got = (name: string) => healthFlag(name, all);
+  for (const name of ["سكر أبيض", "جبنة بيضا", "جبنة بيضة", "فلفل أبيض", "eggplant"]) {
+    if (got(name) !== null) throw new Error(`${name} flagged ${got(name)}`);
+  }
+  const want: Array<[string, string]> = [["بيض", "بيض"], ["طبق البيض", "بيض"], ["بيضة", "بيض"], ["eggs", "بيض"],
+    ["طحينة", "سمسم"], ["حلاوة طحينية", "سمسم"], ["طحين", "قمح وجلوتين"], ["طحين أبيض", "قمح وجلوتين"]];
+  for (const [name, flag] of want) {
+    if (got(name) !== flag) throw new Error(`${name} => ${got(name)}, want ${flag}`);
+  }
 });

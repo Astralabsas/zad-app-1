@@ -6820,6 +6820,18 @@ abstract class ZadL10n {
   /// **'ينفد بعد {days} أيام'**
   String shopRunsOutIn(int days);
 
+  /// Shopping line: matches a recorded allergy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه حساسية: {allergen}'**
+  String shopAllergyBadge(String allergen);
+
+  /// Screen reader label of the allergy badge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه حساسية: {allergen} في {item}'**
+  String shopAllergySemantics(String allergen, String item);
+
   /// Shopping: snackbar after ticking a line.
   ///
   /// In ar, this message translates to:
@@ -19403,7 +19415,7 @@ abstract class ZadL10n {
   /// E50: Tell Zad what to take into account. It only changes which food ideas come first and never blocks anything. Zad infers nothing on its own. The paid model gets a short preference only: no name, diagnosis or history.
   ///
   /// In ar, this message translates to:
-  /// **'بيأثر على ترتيب اقتراحات الأكل بس، من غير ما يمنع حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
+  /// **'بيأثر على ترتيب اقتراحات الأكل، وحساسية الأكل بتحط علامة تحذير على قايمة الشرا عندك إنت بس. مابيمنعش حاجة. اللي بيروح للذكاء الاصطناعي تفضيل مختصر من غير اسمك ولا تشخيص ولا تاريخ.'**
   String get hcIntro;
 
   /// E50: I have diabetes

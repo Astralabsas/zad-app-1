@@ -241,6 +241,8 @@ import {
 import { familyPushText } from "./familyPush.ts";
 import { inventoryOwnerFilter, pickInventoryRow } from "./inventoryRow.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
+import { shoppingAllergyFlags } from "./decideRestock.ts";
+import { loadOwnShoppingAllergens } from "./shoppingHealthAllergy.ts";
 import { CLIENT_MOMENTS, MAX_OUTING_MS, MIN_OUTING_MS, morningFacts, NEWCOMER_MOMENT, processVoiceMoments, summarizeOuting, tasbihaFacts, UNCOUNTED_MOMENTS } from "./voiceMoments.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind, parseOccasionAnswer } from "./occasions.ts";
 import { leanTools, promptSizes } from "./promptBudget.ts";
@@ -5406,6 +5408,22 @@ async function handleRequest(req: Request): Promise<Response> {
       const conflicts = await bookingCheck(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), uid, body);
       if (!conflicts) return new Response(JSON.stringify({ ok: false, error: "bad_request" }), { status: 400, headers: CORS_HEADERS });
       return new Response(JSON.stringify({ ok: true, conflicts: conflicts.map(({ kind, say }) => ({ kind, say })) }), { headers: CORS_HEADERS });
+    }
+
+    // شارة الحساسية على قايمة التسوق (decideRestock.ts). قراية بس، من غير موديل ولا خصم. الهوية من JWT بس.
+    if (body.action === "shopping_allergy_flags") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      try {
+        const sbFlags = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        // «حالتي الصحية»: بتوكن العميل نفسه بس، للعلامة دي بس (shoppingHealthAllergy.ts).
+        const own = await loadOwnShoppingAllergens(sbFlags, { userId: uid, ownRequest: !hasServiceRoleAuthorization(req, SERVICE_ROLE_KEY) });
+        const flags = await shoppingAllergyFlags(sbFlags, uid, Date.now(), own);
+        return new Response(JSON.stringify({ ok: true, flags }), { headers: CORS_HEADERS });
+      } catch (e) {
+        console.error("[shopping_allergy_flags] failed:", e instanceof Error ? e.message : e);
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
     }
 
     // E28-3: كارت خطة الإنقاذ. قراية بس (اقتراح، مفيش تنفيذ)، من غير موديل ولا خصم. الهوية من JWT بس.
