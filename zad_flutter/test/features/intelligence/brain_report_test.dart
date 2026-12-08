@@ -25,6 +25,8 @@ void main() {
   BrainReport build(List<ZadTransaction> rows, {double budget = 1000}) =>
       buildBrainReport(
         transactions: rows,
+        recentTransactions: rows,
+        now: today,
         subscriptions: <Subscription>[],
         pantryNames: const <String>[],
         categoryBudgets: const <String, double>{'البقالة': 300},
@@ -62,6 +64,20 @@ void main() {
     expect(text, contains('• البقالة: 400 ج.م من 300 (133%)'));
     expect(text, contains('تجاوزت ميزانية البقالة بـ100 ج.م'));
     expect(text.trimRight(), endsWith('— تقرير من تطبيق زاد'));
+  });
+
+  test('days-left insight uses the shared daily average, or is absent', () {
+    bool lasts(String i) => i.startsWith('بمعدل إنفاقك الحالي');
+    final week = <ZadTransaction>[
+      for (final d in <int>[20, 18, 16, 14, 11])
+        _spend('$d', 100, DateTime.utc(2026, 9, d)),
+    ];
+    // 500 over 11..20 September is 50 a day; 500 left lasts 10 days.
+    expect(
+      build(week).insights.singleWhere(lasts),
+      'بمعدل إنفاقك الحالي (50 ج.م/يوم)، الرصيد يكفي 10 يوم',
+    );
+    expect(build(week.sublist(0, 4)).insights.where(lasts), isEmpty);
   });
 
   test('no ceiling: remaining unknown, not zero', () {

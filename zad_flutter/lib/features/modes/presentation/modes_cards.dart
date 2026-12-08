@@ -24,6 +24,7 @@ import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/modes/domain/modes.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
+import 'package:zad/shared/transactions/domain/daily_spend.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -467,8 +468,12 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
   final budget = ref.read(budgetControllerProvider);
   final spendable = budget.spendable;
   final daysLeft = budget.snapshot?.daysLeft ?? 0;
+  final average = averageDailySpend(
+    ref.read(transactionsRepositoryProvider).allCached(),
+    now: ref.read(nowProvider)(),
+  );
   final suggested = suggestChallengeCap(
-    avgDailySpend: _averageDailySpend(ref, controller),
+    avgDailySpend: average,
     dailyAllowanceLeft: spendable == null
         ? null
         : safeDailySpend(spendable: spendable, daysLeft: daysLeft),
@@ -493,7 +498,7 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                suggested != null
+                average != null
                     ? 'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.'
                     : 'حدد أقصى مبلغ هتصرفه في اليوم.',
               ),
@@ -539,20 +544,6 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
   );
   if (result == null) return;
   await controller.startChallenge(result.$1, result.$2);
-}
-
-/// The last 30 days' average daily spend, from what is cached — the
-/// suggestion's basis, as in Kotlin.
-double? _averageDailySpend(WidgetRef ref, ModesController controller) {
-  final today = controller.today();
-  final from = today.subtract(const Duration(days: 30));
-  var total = 0.0;
-  for (final t in ref.read(transactionsRepositoryProvider).allCached()) {
-    if (!t.countsTowardBudget || !t.isExpense) continue;
-    if (t.createdAt.isBefore(from)) continue;
-    total += t.amount.abs();
-  }
-  return total > 0 ? total / 30 : null;
 }
 
 Future<void> _confirmStop(BuildContext context, WidgetRef ref) async {

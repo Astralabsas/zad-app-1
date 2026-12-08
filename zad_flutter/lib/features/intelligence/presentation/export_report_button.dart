@@ -24,6 +24,7 @@ import 'package:zad/shared/scan/domain/scanned_receipt.dart'
 import 'package:zad/shared/settings/application/settings_controller.dart';
 import 'package:zad/shared/subscriptions/application/subscriptions_controller.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
+import 'package:zad/shared/transactions/data/transactions_repository.dart';
 
 /// The month's report, built on the phone from what is cached: the figures
 /// and the text the PDF carries.
@@ -39,6 +40,8 @@ import 'package:zad/shared/transactions/application/transactions_controller.dart
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(
     transactions: ref.read(transactionsControllerProvider).rows,
+    recentTransactions: ref.read(transactionsRepositoryProvider).allCached(),
+    now: ref.read(nowProvider)(),
     subscriptions: ref.read(subscriptionsControllerProvider).items,
     pantryNames: <String>[
       for (final i in ref.read(pantryControllerProvider).items) i.itemName,
