@@ -3488,7 +3488,7 @@ bot.on("callback_query:data", async (ctx) => {
     const subject = (insight as any)?.about_item ?? (insight as any)?.title ?? "";
     const note = memoryNoteForDismissal(reason, subject);
     if (note) {
-      await sb.rpc("zad_memory_upsert", { p_user: userId, p_scope: note.scope, p_note: note.note, p_conf: note.confidence });
+      await sb.rpc("zad_memory_upsert_sourced", { p_user: userId, p_scope: note.scope, p_note: note.note, p_source: "manual", p_conf: note.confidence });
     }
     await ctx.reply("تم");
   }

@@ -149,6 +149,7 @@ Deno.test("muting the night question renews one memory row instead of adding one
   assert(await muteCheckin(fresh.sb as any, "u1"));
   assertEquals(fresh.calls.map((c) => `${c.table}:${c.op}`), ["zad_memory:insert"]);
   assertEquals((fresh.calls[0].payload as { subject_kind: string; scope: string }).subject_kind, "checkin");
+  assertEquals((fresh.calls[0].payload as { source: string }).source, "manual");
 
   const again = fakeSb({ memory: { id: "m1" } });
   // deno-lint-ignore no-explicit-any

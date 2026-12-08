@@ -15,7 +15,7 @@ import { localNowContext, matchMedicineByName, normalizeForPerson, entityRecallT
 import { DOSE_SNOOZE_MINUTES, snoozeDose } from "../_shared/doseDoor.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { recordAction, writeRows } from "./audit.ts";
-import { commitIntent, DUPLICATE_REPLY, refusalText } from "./commitIntent.ts";
+import { commitIntent, DUPLICATE_REPLY, intentSource, refusalText } from "./commitIntent.ts";
 import { type GatheringMeal, gatheringListRows, gatheringPlan } from "./gathering.ts";
 import { type ForwardLedger, simulatePurchase } from "./whatIf.ts";
 import { loadRestockJudge } from "./restockJudge.ts";
@@ -256,8 +256,8 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
 
       // تخزين الخطة عشان المتابعة الأسبوعية تقيس ضدها
       const planNote = `خطة توفير: ${proposals.join("، ")}`;
-      await sb.rpc("zad_memory_upsert", {
-        p_user: userId, p_scope: "savings_plan", p_note: planNote, p_conf: 0.8,
+      await sb.rpc("zad_memory_upsert_sourced", {
+        p_user: userId, p_scope: "savings_plan", p_note: planNote, p_source: intentSource(scope), p_conf: 0.8,
       });
 
       return JSON.stringify({
