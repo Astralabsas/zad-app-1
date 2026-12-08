@@ -3482,7 +3482,7 @@ async function proactiveTitleFor(
   // م٨.٢: نبرة bandit للفرد (صاحب الحساب)، خلف ZAD_BANDIT_TONE (مقفول افتراضياً). أي فشل = القالب الأساسي.
   const tone = banditEnabled((k) => Deno.env.get(k)) ? async (base: string): Promise<string | null> => {
     const [{ data: mems }, { data: fm }] = await Promise.all([
-      sb.from("zad_household_members").select("id,kind,birth_year,archived_at").eq("user_id", userId).is("archived_at", null),
+      sb.from("zad_household_members").select("id,kind,birth_year,archived_at,synced_from_family").eq("user_id", userId).is("archived_at", null),
       sb.from("family_members").select("role").eq("user_id", userId).eq("role", "child").limit(1),
     ]);
     const me = ((mems ?? []) as Array<{ id: string; kind: string; birth_year: number | null; archived_at: string | null }>).find((m) => m.kind === "self");

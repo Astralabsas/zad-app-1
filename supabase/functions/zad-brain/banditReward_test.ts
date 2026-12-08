@@ -218,3 +218,10 @@ Deno.test("failure: rpc error is skipped, and a sweep failure never throws", asy
   const boom = { from: () => { throw new Error("db down"); }, rpc: () => Promise.resolve({ data: null, error: null }) };
   assertEquals(await settleIgnoredNotifications(boom, true, NOW), { failed: 0, skipped: 0 });
 });
+
+Deno.test("family-synced person rows do not make the account's own member ambiguous", () => {
+  const me = { id: "s", kind: "self" };
+  const got = unambiguousMember([me, { id: "f", kind: "adult", synced_from_family: true }]);
+  if (got?.id !== "s") throw new Error("expected the self row");
+  if (unambiguousMember([me, { id: "m", kind: "adult" }]) !== null) throw new Error("a hand-added person is still ambiguous");
+});
