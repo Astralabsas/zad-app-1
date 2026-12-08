@@ -34,7 +34,8 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
   final now = tz.TZDateTime.from(ref.read(nowProvider)().toUtc(), zone);
   final today = DateTime.utc(now.year, now.month, now.day);
-  final currency = ref.read(budgetControllerProvider).snapshot?.currency ?? '';
+  final view = ref.read(budgetControllerProvider);
+  final currency = view.snapshot?.currency ?? '';
   String money(double v) =>
       '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
@@ -49,6 +50,9 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
     categoryBudgets: ref.read(categoryBudgetsProvider),
     standardCategories: kStandardCategories,
     budget: ref.read(settingsControllerProvider).settings?.monthlyLimit ?? 0,
+    balance: view.balance,
+    spendable: view.spendable,
+    daysLeft: view.snapshot?.daysLeft ?? 0,
     today: today,
     local: (t) => tz.TZDateTime.from(t.toUtc(), zone),
     predictDaysLeft: learning.predictDaysLeft,
