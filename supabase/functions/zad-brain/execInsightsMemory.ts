@@ -186,7 +186,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       // يدوي بدل onConflict: "user_id,scope" اللي كانت بترمي 42P10 (مفيش constraint تطابقه)
       // ويتبلع بصمت — فالشخصية المالية ما كانتش بتتسجل ولا مرة.
       const { error: personaMemErr } = await writeSingleCopyMemory(
-        sb, userId, "financial_persona", personalityNote, 0.9,
+        sb, userId, "financial_persona", personalityNote, 0.9, writer,
       );
       if (personaMemErr) console.error("financial_persona memory write failed:", personaMemErr);
 
@@ -241,7 +241,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
 
       const plan = points.join("\n");
       const { error: salaryMemErr } = await writeSingleCopyMemory(
-        sb, userId, "salary_plan", plan, 0.95,
+        sb, userId, "salary_plan", plan, 0.95, writer,
       );
       if (salaryMemErr) console.error("salary_plan memory write failed:", salaryMemErr);
 
@@ -278,7 +278,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         });
       }
       const { error: challengeMemErr } = await writeSingleCopyMemory(
-        sb, userId, "active_challenge", challengeText, 0.9,
+        sb, userId, "active_challenge", challengeText, 0.9, writer,
       );
       if (challengeMemErr) console.error("active_challenge memory write failed:", challengeMemErr);
       ctx.counts["suggest_challenge"] = (ctx.counts["suggest_challenge"] ?? 0) + 1;
@@ -335,8 +335,8 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       // م٩.٢: «أحمد وقف الجيم أسبوع» — العادة بتتوقف لحد valid_until (مش بتتقفل)، وnote = السبب.
       if (input.pause_note_id && validUntil) {
         if (sensitiveTopic(input.note)) return "مرفوض: السبب فيه تفصيلة حساسة — اكتبه من غيرها («وقف الجيم أسبوع»).";
-        const { data: res, error: pauseErr } = await sb.rpc("zad_memory_pause", {
-          p_user: userId, p_note: input.pause_note_id, p_until: validUntil, p_reason: input.note,
+        const { data: res, error: pauseErr } = await sb.rpc("zad_memory_pause_sourced", {
+          p_user: userId, p_note: input.pause_note_id, p_until: validUntil, p_reason: input.note, p_source: writer,
         });
         if (pauseErr) return `فشل الحفظ: ${pauseErr.message}`;
         if (!(res as { ok?: boolean })?.ok) return memoryTimeRefusal((res as { reason?: string })?.reason);
@@ -363,9 +363,9 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       // is closed (superseded, not deleted — having been wrong once is evidence too) and the
       // new one inherits its entities; a 'contradicts' link keeps the history visible.
       if (input.replaces_note_id) {
-        const { data: resolved, error: resolveErr } = await sb.rpc("zad_memory_resolve_conflict", {
+        const { data: resolved, error: resolveErr } = await sb.rpc("zad_memory_resolve_conflict_sourced", {
           p_user: userId, p_old_id: input.replaces_note_id, p_scope: scope,
-          p_note: input.note, p_conf: input.confidence ?? 0.6,
+          p_note: input.note, p_conf: input.confidence ?? 0.6, p_source: writer,
         });
         if (resolveErr) return `فشل الحفظ: ${resolveErr.message}`;
         if (!(resolved as any)?.ok) return "مرفوض: الملاحظة القديمة اللي بتشاور عليها مش موجودة.";
@@ -420,8 +420,8 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         if (!existing) return "اتحفظت";
         // م٩.١: العميل قالها في الشات دلوقتي ⇒ كلامه الأحدث هو الحسم، والقديمة بتتقفل (مش بتتمسح).
         if (conflictAction(ctx.heard) === "supersede") {
-          const { data: resolved, error: resolveErr } = await sb.rpc("zad_memory_resolve_conflict", {
-            p_user: userId, p_old_id: existing.id, p_scope: scope, p_note: input.note, p_conf: input.confidence ?? 0.6,
+          const { data: resolved, error: resolveErr } = await sb.rpc("zad_memory_resolve_conflict_sourced", {
+            p_user: userId, p_old_id: existing.id, p_scope: scope, p_note: input.note, p_conf: input.confidence ?? 0.6, p_source: writer,
           });
           if (resolveErr) return `فشل الحفظ: ${resolveErr.message}`;
           const newId = (resolved as { ok?: boolean; new_id?: string })?.ok ? (resolved as { new_id?: string }).new_id : null;
@@ -498,8 +498,8 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       if (!md) return "مرفوض: اليوم ده مش موجود في الشهر ده.";
       const kind: OccasionKind = input.occasion === "anniversary" ? "anniversary" : "birthday";
       const person = normalizeForPerson(input.person);
-      const { data: noteId, error } = await sb.rpc("zad_memory_set_occasion", {
-        p_user: userId, p_occasion: kind, p_for: person, p_md: md, p_note: occasionNote(kind, person, md),
+      const { data: noteId, error } = await sb.rpc("zad_memory_set_occasion_sourced", {
+        p_user: userId, p_occasion: kind, p_for: person, p_md: md, p_note: occasionNote(kind, person, md), p_source: writer,
       });
       if (error) return `فشل الحفظ: ${error.message}`;
       if (person && typeof noteId === "string") {

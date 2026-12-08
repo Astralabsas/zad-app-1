@@ -38,7 +38,7 @@ export interface ToolDeps {
     | { status: "error"; message: string }
   >;
   writeSingleCopyMemory: (
-    sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
+    sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number, source?: IntentSource | null,
   ) => Promise<{ error: unknown }>;
   LOCATION_MAX_AGE_MS: number;
   MAX_SEARCHES_PER_TURN: number;
