@@ -27,14 +27,14 @@ export const Card = ({name, age}: {name: CardName; age: number}) => {
   }
   const card = CARDS[name];
   return (
-    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 130}}>
-      <div dir="rtl" style={{...box, width: 760, padding: '16px 40px 22px', transform: `scale(${pop})`}}>
+    <AbsoluteFill style={{alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 55}}>
+      <div dir="rtl" style={{...box, width: 720, padding: '8px 36px 14px', transform: `scale(${pop})`}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
           <Img src={staticFile('assets/zado/happy_0.png')} style={{width: 84, height: 84}} />
-          <div style={{fontSize: 50, fontWeight: 900, color: '#0f4f3c'}}>{card.title}</div>
+          <div style={{fontSize: 46, fontWeight: 900, color: '#0f4f3c'}}>{card.title}</div>
         </div>
         {card.rows.map((row, i) => (
-          <div key={row} style={{fontSize: 44, fontWeight: 700, borderTop: '3px dashed #e2d2b4', padding: '4px 0', opacity: age > 0.25 + i * 0.28 ? 1 : 0}}>
+          <div key={row} style={{fontSize: 40, lineHeight: 1.35, fontWeight: 700, borderTop: '3px dashed #e2d2b4', opacity: age > 0.25 + i * 0.28 ? 1 : 0}}>
             {row}
           </div>
         ))}

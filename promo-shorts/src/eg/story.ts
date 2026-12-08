@@ -32,12 +32,15 @@ export type Spot = [number, number, -1 | 0 | 1];
 export type Shot = {
   from: number;
   set: SetName;
+  noTable?: boolean;
   cast: Partial<Record<Id, Spot>>;
   /** [س، ع، الحجم] */
   zado?: [number, number, number];
   /** [س، ع، بُعد الكاميرا، ارتفاع نقطة النظر] */
   cam: [number, number, number, number];
   phone?: Id[];
+  /** ماسك الموبايل قدامه بيقرا */
+  reading?: Id;
   card?: CardName;
 };
 export type CardName = 'photo' | 'recipe' | 'list' | 'pharmacy' | 'dose' | 'end';
@@ -54,32 +57,32 @@ export const SHOTS: Shot[] = [
   {from: cut('h02'), set: 'market', cast: {hossam: [0, -0.7, 0]}, cam: solo(), phone: ['hossam']},
   {from: cut('h03'), set: 'salon', cast: {mona: [0, -0.7, 0]}, cam: [0, -0.7, 3.7, 1.34], phone: ['mona']},
   {from: cut('h04'), set: 'kitchen', cast: KITCHEN, cam: [0.1, -0.6, 6.0, 1.15]},
-  {from: cut('h05'), set: 'kitchen', cast: KITCHEN, zado: [0.12, 0.7, 0.9], cam: [0.05, 0, 6.2, 1.0]},
+  {from: cut('h05'), set: 'kitchen', cast: KITCHEN, zado: [0.06, 0.7, 0.62], cam: [0.05, 0, 6.2, 0.78]},
   {from: cut('h05', true), set: 'kitchen', cast: {mona: [-0.2, -0.7, 1]}, cam: [-0.1, -0.7, 4.6, 1.2], phone: ['mona'], card: 'photo'},
-  {from: cut('h06'), set: 'kitchen', cast: KITCHEN, zado: [0, 0.8, 1], cam: [0, 0.1, 6.4, 0.95], card: 'recipe'},
+  {from: cut('h06'), set: 'kitchen', cast: KITCHEN, zado: [0.05, 0.7, 0.62], cam: [0.05, 0, 6.4, 0.7], card: 'recipe'},
   {from: cut('h07'), set: 'kitchen', cast: {mona: [0, -0.7, 0]}, cam: solo()},
-  {from: cut('h08'), set: 'kitchen', cast: KITCHEN, zado: [0, 0.8, 1], cam: [0, 0.1, 6.4, 0.95], card: 'list'},
-  {from: cut('h09'), set: 'market', cast: {hossam: [0, -0.7, 0]}, cam: [0, -0.7, 4.8, 1.12], phone: ['hossam'], card: 'list'},
+  {from: cut('h08'), set: 'kitchen', cast: KITCHEN, zado: [0.05, 0.7, 0.62], cam: [0.05, 0, 6.4, 0.7], card: 'list'},
+  {from: cut('h09'), set: 'market', cast: {hossam: [0, -0.7, 0]}, cam: [0, -0.7, 5.2, 0.9], reading: 'hossam', card: 'list'},
   {from: cut('h10'), set: 'kitchen', cast: {mona: [0, -0.7, 0]}, cam: [0, -0.7, 3.4, 1.42]},
   {from: cut('h10', true), set: 'dining', cast: TABLE, cam: [0.05, -0.5, 8.4, 0.98]},
   {from: cut('h11'), set: 'dining', cast: {hagga: [0, -0.75, 0]}, cam: [0, -0.75, 4.3, 1.1]},
-  {from: cut('h12'), set: 'dining', cast: {mona: [-0.3, -0.85, 1]}, zado: [0.4, 0.45, 0.62], cam: [0.02, -0.2, 5.4, 0.98]},
+  {from: cut('h12'), set: 'dining', cast: {mona: [-0.3, -0.85, 1]}, zado: [0.42, 0.55, 0.55], cam: [0.04, -0.2, 5.6, 0.92]},
   {from: cut('h13'), set: 'dining', cast: {mona: [0, -0.85, 0]}, cam: [0, -0.85, 3.8, 1.16]},
   {from: cut('h14'), set: 'dining', cast: {hagga: [0, -0.75, 0]}, cam: [0, -0.75, 3.8, 1.16]},
   {from: cut('h14', true), set: 'dining', cast: TABLE, cam: [0.05, -0.5, 7.8, 1.0]},
   {from: cut('h15'), set: 'dining', cast: {mona: [0, -0.85, 0]}, cam: [0, -0.85, 3.0, 1.26]},
   {from: cut('h16'), set: 'night', cast: {hagga: [0, -0.75, 0]}, cam: [0, -0.75, 4.2, 1.12]},
-  {from: cut('h17'), set: 'night', cast: {hossam: [0, -0.7, 0]}, cam: solo()},
-  {from: cut('h18'), set: 'night', cast: NIGHT, zado: [0, 0.8, 0.9], cam: [0, 0.1, 7.6, 0.95]},
-  {from: cut('h18', true), set: 'night', cast: {hossam: [0, -0.65, 0]}, cam: [0, -0.65, 5.2, 1.0], phone: ['hossam'], card: 'pharmacy'},
-  {from: cut('h19'), set: 'night', cast: {youssef: [0, -0.6, 0]}, cam: solo(-0.6)},
-  {from: cut('h20'), set: 'night', cast: {hagga: [-0.35, -0.75, 1]}, zado: [0.42, 0.45, 0.65], cam: [0.02, -0.2, 5.6, 0.95], card: 'dose'},
+  {from: cut('h17'), set: 'night', noTable: true, cast: {hossam: [0, -0.7, 0]}, cam: solo()},
+  {from: cut('h18'), set: 'night', cast: NIGHT, zado: [0.02, 0.8, 0.65], cam: [0, 0.1, 7.6, 0.85]},
+  {from: cut('h18', true), set: 'night', noTable: true, cast: {hossam: [0, -0.65, 0]}, cam: [0, -0.65, 5.4, 0.85], reading: 'hossam', card: 'pharmacy'},
+  {from: cut('h19'), set: 'night', cast: {youssef: [0, -0.6, 0]}, cam: [0, -0.6, 4.3, 1.02]},
+  {from: cut('h20'), set: 'night', cast: {hagga: [-0.35, -0.75, 1]}, zado: [0.42, 0.5, 0.55], cam: [0.03, -0.2, 6.0, 0.68], card: 'dose'},
   {from: cut('h21'), set: 'night', cast: {hagga: [0, -0.75, 0]}, cam: [0, -0.75, 3.9, 1.16]},
-  {from: cut('h22'), set: 'night', cast: {hossam: [0, -0.7, 0]}, cam: [0, -0.7, 3.3, 1.36]},
+  {from: cut('h22'), set: 'night', noTable: true, cast: {hossam: [0, -0.7, 0]}, cam: [0, -0.7, 3.3, 1.36]},
   {from: cut('h23'), set: 'night', cast: {hagga: [0, -0.75, 0]}, cam: [0, -0.75, 4.2, 1.12]},
   {from: cut('h24'), set: 'night', cast: {mona: [0, -0.85, 0]}, cam: [0, -0.85, 3.8, 1.16]},
-  {from: cut('h25'), set: 'night', cast: NIGHT, zado: [0, 0.8, 1], cam: [0, 0.1, 8.2, 0.98]},
-  {from: cut('h25', true), set: 'night', cast: NIGHT, zado: [0, 0.8, 1], cam: [0, 0.1, 8.8, 1.0], card: 'end'},
+  {from: cut('h25'), set: 'night', cast: NIGHT, zado: [0.02, 0.8, 0.7], cam: [0, 0.1, 8.2, 0.9]},
+  {from: cut('h25', true), set: 'night', cast: NIGHT, zado: [0.02, 0.8, 0.7], cam: [0, 0.1, 8.8, 0.82], card: 'end'},
 ];
 
 export const shotAt = (t: number) => {
@@ -92,15 +95,15 @@ const f = (s: number) => Math.round(s * FPS);
 
 /** [وش المتكلم، إيده، وشوش اللي بيسمعوا] */
 const ACT: Record<string, [string, HandPose, Partial<Record<Id, string>>?]> = {
-  h01: ['shock', 'chin'],
-  h02: ['sheepish', 'chin'],
-  h03: ['overwhelmed', 'chin'],
+  h01: ['shock', 'ear'],
+  h02: ['sheepish', 'ear'],
+  h03: ['overwhelmed', 'ear'],
   h04: ['deadpan', 'palm', {mona: 'worried'}],
   h05: ['idea', 'rest', {mona: 'awe', youssef: 'awe'}],
   h06: ['grin', 'rest', {mona: 'awe', youssef: 'delighted'}],
   h07: ['worried', 'shrug'],
   h08: ['grin', 'rest', {mona: 'relief', youssef: 'smirk'}],
-  h09: ['confused', 'chin'],
+  h09: ['confused', 'rest'],
   h10: ['smug', 'hip'],
   h11: ['smug', 'up', {mona: 'fake_smile', youssef: 'cringe'}],
   h12: ['grin', 'rest', {mona: 'unamused'}],

@@ -71,14 +71,14 @@ const Kitchen = () => (
     {Array.from({length: 6}, (_, row) => <Box key={row} at={[0, 1.2 + row * 0.35, -2.18]} size={[14, 0.015, 0.02]} color="#b4c6bc" />)}
     {Array.from({length: 21}, (_, i) => <Box key={i} at={[-3.5 + i * 0.35, 2.1, -2.18]} size={[0.015, 1.9, 0.02]} color="#b4c6bc" />)}
     {/* رخامة ودواليب */}
-    <Box at={[-0.9, 0.45, -1.85]} size={[2.4, 0.9, 0.6]} color="#2f6a62" />
-    <Box at={[-0.9, 0.93, -1.82]} size={[2.5, 0.08, 0.68]} color="#efe6d6" />
-    <Box at={[-0.9, 3.1, -2.05]} size={[2.4, 0.75, 0.35]} color="#2f6a62" />
-    {[-1.5, -0.9, -0.3].map((x) => <Box key={x} at={[x, 3.1, -1.86]} size={[0.03, 0.6, 0.02]} color="#e8c45a" />)}
+    <Box at={[-1.65, 0.45, -1.85]} size={[2.4, 0.9, 0.6]} color="#2f6a62" />
+    <Box at={[-1.65, 0.93, -1.82]} size={[2.5, 0.08, 0.68]} color="#efe6d6" />
+    <Box at={[-1.65, 3.1, -2.05]} size={[2.4, 0.75, 0.35]} color="#2f6a62" />
+    {[-2.25, -1.65, -1.05].map((x) => <Box key={x} at={[x, 3.1, -1.86]} size={[0.03, 0.6, 0.02]} color="#e8c45a" />)}
     <Box at={[-1.2, 1.1, -1.8]} size={[0.5, 0.26, 0.4]} color="#c0453a" />
     <Box at={[-1.2, 1.26, -1.8]} size={[0.56, 0.05, 0.44]} color="#8a2a24" />
     {/* التلاجة مفتوحة وشبه فاضية */}
-    <group position={[0.95, 0, -1.9]}>
+    <group position={[0.08, 0, -1.9]}>
       <Box at={[0, 1.15, 0]} size={[0.95, 2.3, 0.5]} color="#f3f1ec" />
       <Box at={[0, 1.2, 0.26]} size={[0.8, 1.9, 0.02]} color="#cfe6f0" />
       {[0.65, 1.15, 1.65].map((y) => <Box key={y} at={[0, y, 0.32]} size={[0.8, 0.03, 0.14]} color="#9db8c4" />)}
@@ -91,6 +91,20 @@ const Kitchen = () => (
 );
 
 const GOODS = ['#d9534f', '#f0ad4e', '#5cb85c', '#4a90d9', '#9b6bc4', '#e8c45a'];
+const Product = ({x, y, can, color}: {x: number; y: number; can: boolean; color: string}) => {
+  const h = can ? 0.24 : 0.38;
+  return (
+    <group position={[x, y + h / 2, -1.95]}>
+      {can ? (
+        <mesh><cylinderGeometry args={[0.1, 0.1, h, 20]} /><meshStandardMaterial color={color} roughness={0.5} /></mesh>
+      ) : (
+        <Box at={[0, 0, 0]} size={[0.2, h, 0.2]} color={color} />
+      )}
+      <Box at={[0, 0, 0.11]} size={[0.13, h * 0.36, 0.01]} color="#fbf6ea" />
+    </group>
+  );
+};
+
 const Market = () => (
   <group>
     <Floor color="#d9d6cf" />
@@ -100,7 +114,7 @@ const Market = () => (
       <group key={y}>
         <Box at={[0, y - 0.04, -1.95]} size={[4.6, 0.06, 0.45]} color="#8f969c" />
         {Array.from({length: 17}, (_, i) => (
-          <Box key={i} at={[-2.1 + i * 0.26, y + 0.2 + ((i + row) % 3) * 0.02, -1.95]} size={[0.2, 0.4 + ((i + row) % 3) * 0.05, 0.2]} color={GOODS[(i * 5 + row * 2) % GOODS.length]} />
+          <Product key={i} x={-2.1 + i * 0.26} y={y} can={(Math.floor(i / 3) + row) % 2 === 0} color={GOODS[(Math.floor(i / 3) * 5 + row * 2) % GOODS.length]} />
         ))}
       </group>
     ))}
@@ -114,17 +128,21 @@ export const SetView = ({name}: {name: SetName}) => {
 };
 
 /** السفرة قدام العيلة (في طبقة الشخصيات عشان تغطي رجليهم) */
-export const DiningTable = () => (
+export const DiningTable = ({food}: {food: boolean}) => (
   <group position={[0, 0, 0.05]}>
     <Box at={[0, 0.6, 0]} size={[2.7, 0.07, 0.7]} color="#7a4a2a" />
-    <Box at={[0, 0.5, 0.34]} size={[2.72, 0.2, 0.03]} color="#f3ead8" />
-    {[-1.2, 1.2].map((x) => <Box key={x} at={[x, 0.3, 0.2]} size={[0.09, 0.6, 0.09]} color="#5c3620" />)}
-    {/* صينية الفراخ والرز والسلطة */}
-    <Box at={[-0.05, 0.68, 0]} size={[0.65, 0.09, 0.4]} color="#4a4a52" />
-    {[-0.22, -0.02, 0.17].map((x) => <Ball key={x} at={[x, 0.75, 0.02]} r={0.1} color="#b9722e" />)}
-    <Box at={[0.65, 0.68, 0.05]} size={[0.34, 0.09, 0.3]} color="#f4f1ea" />
-    <Ball at={[0.65, 0.72, 0.05]} r={0.12} color="#fbf6e6" />
-    <Box at={[-0.7, 0.68, 0.05]} size={[0.32, 0.09, 0.28]} color="#e8e3d8" />
-    {([[-0.77, '#d9534f'], [-0.68, '#5cb85c'], [-0.61, '#d9534f']] as const).map(([x, c]) => <Ball key={x} at={[x, 0.74, 0.07]} r={0.055} color={c} />)}
+    {/* مفرش لحد الأرض */}
+    <Box at={[0, 0.29, 0.34]} size={[2.72, 0.58, 0.03]} color="#f3ead8" />
+    <Box at={[0, 0.4, 0.36]} size={[2.72, 0.05, 0.01]} color="#2f6a62" />
+    {food ? (
+      <group position={[0, 0.65, 0]}>
+        <Box at={[0, 0, 0]} size={[0.5, 0.04, 0.3]} color="#4a4a52" />
+        {[-0.14, 0, 0.14].map((x) => <Ball key={x} at={[x, 0.05, 0]} r={0.055} color="#b9722e" />)}
+        <Box at={[0.62, 0, 0.05]} size={[0.3, 0.04, 0.24]} color="#f4f1ea" />
+        <Ball at={[0.62, 0.03, 0.05]} r={0.07} color="#fbf6e6" />
+        <Box at={[-0.62, 0, 0.05]} size={[0.26, 0.04, 0.22]} color="#e8e3d8" />
+        {([[-0.68, '#d9534f'], [-0.62, '#5cb85c'], [-0.56, '#d9534f']] as const).map(([x, c]) => <Ball key={x} at={[x, 0.045, 0.07]} r={0.035} color={c} />)}
+      </group>
+    ) : null}
   </group>
 );

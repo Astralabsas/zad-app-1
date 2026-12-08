@@ -29,7 +29,7 @@ const CAST: Record<Id, {o: Outfit; scale: number; seed: number}> = {
 
 const asBase = (who: Who) => who as unknown as BaseWho;
 
-const Actor = ({id, spot, frame, k, phone, shadows}: {id: Id; spot: Spot; frame: number; k: number; phone: boolean; shadows: boolean}) => {
+const Actor = ({id, spot, frame, k, phone, reading, shadows}: {id: Id; spot: Spot; frame: number; k: number; phone: boolean; reading: boolean; shadows: boolean}) => {
   const c = CAST[id];
   const {cv, tex} = useMemo(() => {
     const canvas = document.createElement('canvas');
@@ -44,9 +44,10 @@ const Actor = ({id, spot, frame, k, phone, shadows}: {id: Id; spot: Spot; frame:
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, cv.width, cv.height);
     g.setTransform(k, 0, 0, k, ((WIDTH - 600) / 2) * k, TOP * k);
-    const beats = phone ? act.beats.map((b) => ({...b, R: 'chin' as const})) : act.beats;
+    const hold = phone ? ('ear' as const) : reading ? ('palm' as const) : null;
+    const beats = hold ? act.beats.map((b) => ({...b, R: hold})) : act.beats;
     const {fo} = rigPose(frame, c.o, beats, words, act.faces, c.seed);
-    bodyFront(new Pen(g), c.o, {...fo, prop: phone ? 'phone' : null, facing: spot[2], seed: c.seed, talk: mouthOf(LINES, VOICE, asBase(id), frame / FPS)});
+    bodyFront(new Pen(g), c.o, {...fo, prop: phone ? 'phone' : reading ? 'card' : null, facing: spot[2], seed: c.seed, talk: mouthOf(LINES, VOICE, asBase(id), frame / FPS)});
     g.setTransform(1, 0, 0, 1, 0, 0);
     addPaperEdge(cv, 7 * k);
     tex.needsUpdate = true;
@@ -167,7 +168,7 @@ export const HamaScene = ({preview}: {preview: boolean}) => {
   const camera = {fov: 31, near: 0.2, far: 60};
   const night = shot.set === 'night';
   const shadows = !preview;
-  const table = shot.set === 'dining' || night;
+  const table = (shot.set === 'dining' || night) && !shot.noTable;
   return (
     <AbsoluteFill style={{background: '#ead6b2'}}>
       <div style={{position: 'absolute', left: 0, top: 0, width: width / BG_DIV, height: height / BG_DIV, transform: `scale(${BG_DIV})`, transformOrigin: '0 0'}}>
@@ -187,9 +188,9 @@ export const HamaScene = ({preview}: {preview: boolean}) => {
               <shadowMaterial opacity={0.28} />
             </mesh>
             {(Object.entries(shot.cast) as [Id, Spot][]).map(([id, spot]) => (
-              <Actor key={id} id={id} spot={spot} frame={frame} k={preview ? 0.7 : 1.35} phone={shot.phone?.includes(id) ?? false} shadows={shadows} />
+              <Actor key={id} id={id} spot={spot} frame={frame} k={preview ? 0.7 : 1.35} phone={shot.phone?.includes(id) ?? false} reading={shot.reading === id} shadows={shadows} />
             ))}
-            {table ? <DiningTable /> : null}
+            {table ? <DiningTable food={Object.keys(shot.cast).length > 2} /> : null}
             {shot.zado ? <Zado t={t} at={shot.zado} textures={textures} /> : null}
           </ThreeCanvas>
         </AbsoluteFill>
