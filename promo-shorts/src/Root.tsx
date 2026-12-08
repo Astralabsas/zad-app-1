@@ -13,11 +13,17 @@ import {LONG_WARP} from './3d/long';
 import {SHORT_FPS, SHORTS, type ShortId} from './3d/shorts';
 import {FPS as H_FPS, HamaScene, SECONDS as H_SECONDS} from './eg/Scene';
 import {AcScene, FPS as A_FPS, SECONDS as A_SECONDS} from './sa/Scene';
+import {JawazScene, SECONDS as J_SECONDS} from './jawaz/Scene';
+import {GaddahScene, SECONDS as G_SECONDS} from './gaddah/Scene';
 
 export const Root = () => (
   <>
     <Composition id="sa-ac" component={AcScene} defaultProps={{preview: false}} durationInFrames={Math.ceil(A_SECONDS * A_FPS)} fps={A_FPS} width={1080} height={1920} />
     <Composition id="sa-ac-preview" component={AcScene} defaultProps={{preview: true}} durationInFrames={Math.ceil(A_SECONDS * 15)} fps={15} width={1080} height={1920} />
+    <Composition id="sa-jawaz" component={JawazScene} defaultProps={{preview: false}} durationInFrames={Math.ceil(J_SECONDS * 30)} fps={30} width={1080} height={1920} />
+    <Composition id="sa-jawaz-preview" component={JawazScene} defaultProps={{preview: true}} durationInFrames={Math.ceil(J_SECONDS * 15)} fps={15} width={1080} height={1920} />
+    <Composition id="sa-gaddah" component={GaddahScene} defaultProps={{preview: false}} durationInFrames={Math.ceil(G_SECONDS * 30)} fps={30} width={1080} height={1920} />
+    <Composition id="sa-gaddah-preview" component={GaddahScene} defaultProps={{preview: true}} durationInFrames={Math.ceil(G_SECONDS * 15)} fps={15} width={1080} height={1920} />
     <Composition id="eg-hama" component={HamaScene} defaultProps={{preview: false}} durationInFrames={Math.ceil(H_SECONDS * H_FPS)} fps={H_FPS} width={1080} height={1920} />
     <Composition id="eg-hama-preview" component={HamaScene} defaultProps={{preview: true}} durationInFrames={Math.ceil(H_SECONDS * 15)} fps={15} width={1080} height={1920} />
     <Composition id="diorama-day" component={DioramaScene} durationInFrames={Math.ceil(D_SECONDS * D_FPS)} fps={D_FPS} width={1080} height={1920} />

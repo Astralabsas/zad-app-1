@@ -5,14 +5,14 @@ import type {SetName} from './story';
 
 type V = [number, number, number];
 
-const Tube = ({at, r, h, color, tilt = 0}: {at: V; r: [number, number]; h: number; color: string; tilt?: number}) => (
+export const Tube = ({at, r, h, color, tilt = 0}: {at: V; r: [number, number]; h: number; color: string; tilt?: number}) => (
   <mesh position={at} rotation={[0, 0, tilt]} castShadow receiveShadow>
     <cylinderGeometry args={[r[0], r[1], h, 28]} />
     <meshStandardMaterial color={color} roughness={0.75} />
   </mesh>
 );
 
-const Flat = ({at, w, h, color}: {at: V; w: number; h: number; color: string}) => (
+export const Flat = ({at, w, h, color}: {at: V; w: number; h: number; color: string}) => (
   <mesh position={at}>
     <planeGeometry args={[w, h]} />
     <meshBasicMaterial color={color} />
@@ -59,7 +59,7 @@ const HotWindow = ({at}: {at: V}) => (
   </group>
 );
 
-const Palm = ({x, z}: {x: number; z: number}) => (
+export const Palm = ({x, z}: {x: number; z: number}) => (
   <group position={[x, 0, z]}>
     <Tube at={[0, 0.22, 0]} r={[0.22, 0.16]} h={0.44} color="#c66f48" />
     {Array.from({length: 9}, (_, i) => (
@@ -71,7 +71,7 @@ const Palm = ({x, z}: {x: number; z: number}) => (
   </group>
 );
 
-const Floor = () => (
+export const Floor = () => (
   <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
       <planeGeometry args={[16, 16]} />
