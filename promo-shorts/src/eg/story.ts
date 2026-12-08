@@ -10,7 +10,7 @@ export type Id = 'mona' | 'hossam' | 'youssef' | 'hagga';
 export type Who = Id | 'zado';
 
 /** سكوت فيه حركة، بعد الجملة دي */
-const PAUSE: Record<string, number> = {h05: 2.2, h10: 1.4, h14: 0.9, h18: 2.8, h25: 2.6};
+const PAUSE: Record<string, number> = {h05: 2.2, h09: 0.35, h10: 1.4, h11: 0.4, h12: 0.45, h14: 0.9, h16: 0.35, h18: 2.8, h22: 0.3, h23: 0.4, h25: 2.6};
 const GAP = 0.22;
 
 let at = 0.5;
