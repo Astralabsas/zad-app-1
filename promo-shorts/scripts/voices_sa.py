@@ -64,7 +64,7 @@ def ask(line):
             print("ok with", name)
             return data
         except (Exception, SystemExit) as e:
-            print(f"::warning::{name} فشل: {str(e)[:300]}", flush=True)
+            print(f"::warning::{name} فشل: {' '.join(str(e).split())}", flush=True)
             KEYS.pop(0)
     return None
 

@@ -142,15 +142,21 @@ const Lights = ({cool, shadows}: {cool: boolean; shadows: boolean}) => (
   </>
 );
 
+/** المكيّف فوق: اللقطة القريبة في المجلس كلامها تحت، ولقطة الكارت كلامها فوق المكيّف خالص */
+const wordsTop = (s: Shot) => {
+  if (s.card) return 20;
+  return s.set === 'majlis' && !s.zado && Object.keys(s.cast).length === 1 ? 1500 : 230;
+};
+
 /** تلات كلمات في سطر واحد */
-const Words = ({t}: {t: number}) => {
+const Words = ({t, top}: {t: number; top: number}) => {
   const current = LINES.find((l) => t >= l.start && t < l.end + 0.18);
   if (!current) return null;
   const step = (current.end - current.start) / current.words.length;
   const spoken = Math.min(current.words.length - 1, Math.floor((t - current.start) / step));
   const first = Math.floor(spoken / 3) * 3;
   return (
-    <AbsoluteFill style={{alignItems: 'center', paddingTop: 230}}>
+    <AbsoluteFill style={{alignItems: 'center', paddingTop: top}}>
       <div dir="rtl" style={{display: 'flex', gap: 22, whiteSpace: 'nowrap', fontFamily: 'Cairo', fontWeight: 900, fontSize: 68, color: '#fff', background: '#2a1a12cc', borderRadius: 40, padding: '6px 36px'}}>
         {current.words.slice(first, first + 3).map((w, i) => (
           <span key={first + i} style={{color: first + i === spoken ? '#ffd166' : whoOf(current) === 'zado' ? '#9ff0c9' : '#fff'}}>{w}</span>
@@ -234,7 +240,7 @@ export const AcScene = ({preview}: {preview: boolean}) => {
       <AbsoluteFill style={{background: on ? 'rgba(120,185,255,0.07)' : 'rgba(255,130,30,0.09)'}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 52%, transparent 55%, rgba(60,25,10,0.38) 100%)'}} />
       {shot.card ? <Card name={shot.card} age={t - shot.from} /> : null}
-      <Words t={t} />
+      <Words t={t} top={wordsTop(shot)} />
       <Soundtrack cues={cues} lines={LINES} />
     </AbsoluteFill>
   );
