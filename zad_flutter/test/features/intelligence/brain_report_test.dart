@@ -19,6 +19,10 @@ ZadTransaction _spend(String id, double amount, DateTime at, {String? cat}) =>
 
 String _money(double v) => '${v.toStringAsFixed(0)} ج.م';
 
+double _monthSpent(List<ZadTransaction> rows, DateTime today) => rows
+    .where((t) => t.createdAt.month == today.month)
+    .fold<double>(0, (s, t) => s + t.amount);
+
 void main() {
   final today = DateTime.utc(2026, 9, 20);
 
@@ -32,6 +36,10 @@ void main() {
         categoryBudgets: const <String, double>{'البقالة': 300},
         standardCategories: const <String>['البقالة', 'أخرى'],
         budget: budget,
+        // What the server would answer for these rows.
+        balance: budget <= 0 ? null : budget - _monthSpent(rows, today),
+        spendable: budget <= 0 ? null : budget - _monthSpent(rows, today),
+        daysLeft: 11,
         today: today,
         local: (t) => t,
         predictDaysLeft: (_) => null,

@@ -10,6 +10,7 @@
 library;
 
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/subscriptions/domain/subscription.dart';
 import 'package:zad/shared/transactions/domain/daily_spend.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -238,6 +239,11 @@ BrainReport buildBrainReport({
   required Map<String, double> categoryBudgets,
   required List<String> standardCategories,
   required double budget,
+  // The server's figures, queued spending off — the ones Home shows. Null when
+  // it has none: the report then says it does not know.
+  required double? balance,
+  required double? spendable,
+  required int daysLeft,
   required DateTime today,
   required DateTime Function(DateTime) local,
   required int? Function(String) predictDaysLeft,
@@ -256,7 +262,7 @@ BrainReport buildBrainReport({
   final totalIncome = monthTx
       .where((t) => t.kind == TxnKind.income)
       .fold<double>(0, (s, t) => s + t.amount);
-  final remaining = budget <= 0 ? null : budget - totalSpent + totalIncome;
+  final remaining = balance;
 
   final spentByCategory = <String, double>{};
   for (final t in monthTx.where((t) => t.kind == TxnKind.expense)) {
@@ -372,11 +378,12 @@ BrainReport buildBrainReport({
     );
   }
 
-  final monthLength = DateTime.utc(today.year, today.month + 1, 0).day;
-  final daysLeft = (monthLength - today.day + 1).clamp(1, 31);
-  final dailySafe = remaining == null
+  final dailySafe = spendable == null
       ? null
-      : (remaining / daysLeft).clamp(0, double.infinity).toDouble();
+      : safeDailySpend(
+          spendable: spendable,
+          daysLeft: daysLeft,
+        ).clamp(0, double.infinity).toDouble();
   final powerPct = budget > 0 && remaining != null
       ? (remaining / budget * 100).toInt().clamp(0, 100)
       : null;
