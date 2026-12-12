@@ -1,5 +1,6 @@
 // specialists_test.ts — اختبارات توجيه الوكلاء المتخصصين.
 import { assert, assertEquals } from "jsr:@std/assert@1";
+import { customerText } from "./immediateWrite.ts";
 import {
   intentToolHints,
   routeSpecialist,
@@ -253,4 +254,13 @@ Deno.test("item preferences (10.1 slice 4d): brand and accident talk brings set_
   for (const m of ["صباح الخير", "سجل ٥٠ جنيه قهوة"]) {
     assert(!intentToolHints(m).includes("set_item_preference"), m);
   }
+});
+
+Deno.test("routeSpecialists: the customer's own text decides, not the pending-question wrapper", () => {
+  const wrapper = "=== سؤال معلّق من زاد، اتبعت للعميل خلال آخر ٢٤ ساعة ===\n" +
+    "تسوية الكاش الأسبوعية — فاضل معاك كام كاش تقريباً؟ (بخصوص: خيار)\n=== نهاية السؤال ===\n\n";
+  const said = "ضيف ملح سفرة للمخزون";
+  assertEquals(routeSpecialists(customerText(wrapper + said, said)).primary, "pantry");
+  // A short answer to the question still routes as an answer to it.
+  assertEquals(routeSpecialists(customerText(wrapper + "حوالي ٣٠٠", "حوالي ٣٠٠")).primary, "finance");
 });
