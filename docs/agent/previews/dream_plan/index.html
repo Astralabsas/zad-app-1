@@ -4,215 +4,537 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>خطة حلم زاد</title>
-<meta name="claude:search" content="خطة عمل بالعربي لتحويل تطبيق عائلي من ميزات متفرقة إلى بيت رقمي مترابط. فيها ما ظهر من لقطات المحاكي، والتشخيص، وشكل التطبيق الجديد، ومراحل التنفيذ والقرارات المطلوبة. صفحة وثيقة بخلفية خضراء غامقة ولقطات شاشة.">
+<meta name="claude:search" content="خطة تحويل تطبيق عائلي إلى بيت رقمي واحد بعقل واحد، بالعربي. فيها الرؤية المعتمدة، ولحظة العرض الأساسية، والأدلة من المحاكي وعيلات الاختبار، والمعمارية المستهدفة، وخرائط الكيانات والصلاحيات والأحداث والوكلاء، ودورة القرار، والذاكرة، ورحلة العميل، والاقتصاد، ومراحل التنفيذ، ولوحة قياس. وثيقة بهيدر أخضر غامق ورسم لطبقات النظام.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0f1a15);--ink:light-dark(#14211b,#e8efe9);--mute:light-dark(#4f5f57,#a9b8af);--deep:#173f30;--mint:light-dark(#d9f2e4,#1c3a2c);--acc:#e8711a;--line:light-dark(#e2e6e0,#26382f);--card:light-dark(#fff,#15241d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.25;margin:0 0 .5em}
-h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(23px,3vw,30px);margin-top:.2em}h3{font-size:19px}
-.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-header{background:var(--deep);color:#eef6f0;padding:48px 0 40px}
-header p{color:#cfe3d6;max-width:68ch;font-size:18px}
-.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:26px}
-.now div{background:#21503e;border-radius:14px;padding:16px 18px}
-.now b{display:block;color:#ffb27a;font-family:"Readex Pro";margin-bottom:4px}
-nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:6px;white-space:nowrap;padding:8px 20px;max-width:1160px;margin:0 auto}
-nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:99px;font-size:15px}
-nav a:hover{background:var(--mint)}
-section{padding:44px 0;border-bottom:1px solid var(--line)}
-.lead{font-size:18px;max-width:70ch}
-.shot{overflow-x:auto;margin:20px 0 6px}.shot img{display:block;height:auto;max-width:none;width:1850px;border-radius:12px}
-.cap{font-size:13.5px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.card h3{margin-bottom:.3em}
-ul{padding-inline-start:1.2em;margin:.4em 0}li{margin:.25em 0}
-.big{font-family:"Readex Pro";font-size:40px;color:var(--acc);line-height:1}
-.stats{display:flex;flex-wrap:wrap;gap:28px;margin:18px 0}
-.stats div{min-width:120px}.stats span{display:block;color:var(--mute);font-size:14px}
-.ia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:18px}
-.ia div{border-radius:14px;padding:16px;background:var(--mint)}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.12}h2{font-size:clamp(23px,3vw,30px)}h3{font-size:18px;margin-top:1.2em}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header{background:var(--deep);color:#eef6f0;padding:44px 0 40px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+header p{color:#cfe3d6;font-size:18px;max-width:62ch}
+.todo{display:grid;gap:10px;margin-top:18px}
+.todo div{background:#21503e;border-radius:12px;padding:12px 16px;line-height:1.6}
+.todo b{color:#ffb27a;font-family:"Readex Pro";display:block}
+.arch{display:grid;gap:8px}
+.arch .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.arch .b{background:#21503e;border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5;color:#dcebe1}
+.arch .b b{display:block;font-family:"Readex Pro";color:#fff;font-size:16px}
+.arch .z{background:var(--acc);color:#1f1206}.arch .z b{color:#1f1206;font-size:19px}
+.arch .lbl{font-size:13px;color:#a9c9b5;margin:6px 2px 0}
+.chip{display:inline-block;font-size:13px;line-height:1.6;border-radius:99px;padding:0 9px;margin-top:4px;font-weight:400}
+.ok{background:#cdebd8;color:#173f30}.gap{background:#ffd9bf;color:#6b2c00}
+nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+@media(min-width:900px){nav{position:sticky;top:0}}
+nav .scroll{display:flex;gap:4px;white-space:nowrap;padding:8px 20px;max-width:1200px;margin:0 auto;overflow-x:auto}
+nav a{color:var(--ink);text-decoration:none;padding:8px 11px;border-radius:99px;font-size:15px;flex:none}
+nav a:hover,nav a:focus-visible{background:var(--mint)}
+section{padding:42px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:18px;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin-top:0}
+ul,ol{padding-inline-start:1.2em;margin:.4em 0}li{margin:.3em 0}
+.big{font-family:"Readex Pro";font-size:36px;color:var(--acc);line-height:1.05}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:18px;margin:18px 0}
+.stats span{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px;line-height:1.6}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-family:"Readex Pro";font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600}
+.shot{overflow-x:auto;margin:18px 0 6px}.shot img{display:block;height:auto;max-width:none;width:1850px;border-radius:12px}
+.cap{font-size:14px;color:var(--mute)}
+.ia{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:16px}
+.ia div{border-radius:14px;padding:14px 16px;background:var(--mint);line-height:1.6}
 .ia div.z{background:var(--deep);color:#eef6f0}
-.ia b{font-family:"Readex Pro";font-size:20px;display:block}
-.phase{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
-.phase:first-of-type{border-top:0}
-.num{font-family:"Readex Pro";font-size:30px;color:var(--acc);text-align:center}
-.done{background:var(--mint);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.ia b{font-family:"Readex Pro";font-size:20px;display:block;margin-bottom:4px}
+.wow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px;align-items:start;margin-top:18px}
+.phone{background:var(--deep);color:#eef6f0;border-radius:24px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.2);max-width:440px}
+.phone .t{font-family:"Readex Pro";color:#ffb27a;font-size:14px}
+.phone p{margin:.5em 0}
+.opt{background:#21503e;border-radius:10px;padding:9px 12px;font-size:15px;margin:6px 0;line-height:1.6}
+.opt.on{outline:2px solid #ffb27a}
+.opt small{display:block;color:#a9c9b5}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns span{background:var(--acc);color:#1f1206;border-radius:99px;padding:8px 18px;font-weight:600}
+.btns span+span{background:#2c5e4a;color:#eef6f0}
+.steps{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:30px 1fr;gap:10px;margin:0}
+.steps li::before{content:counter(s);font-family:"Readex Pro";color:var(--acc);font-size:20px;line-height:1.5;text-align:center}
+.rule{background:var(--mint);border-radius:12px;padding:12px 16px;margin-top:14px}
 .dec{color:var(--acc);font-weight:600}
-.ask li{margin:.6em 0}
-code{font-size:.9em;background:var(--mint);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.phase{margin-top:30px}
+.phase h3{font-size:20px;margin-bottom:2px}
+.phase>p{margin:.2em 0;color:var(--mute)}
+code{font-size:.88em;background:var(--mint);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.ask li{margin:.7em 0}
 footer{padding:30px 0 50px;color:var(--mute);font-size:14px}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mute);font-weight:400;font-size:13px}.stack td:empty{display:none}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="wrap">
-<h1>زاد مبني، بس مترتّب حوالين الميزات مش حوالين الناس</h1>
-<p>الباك إند فيه أغلب اللي الحلم محتاجه، والرحلات الست الأساسية نجحت على المحاكي. المشكلة إن التطبيق في الواجهة والداتا الاتنين معمول كحسابات فردية فوقها ٧٧ شاشة. مفيش مكان اسمه «سارة» أو «البيت». فيه «صيدلية» و«مخزون» و«فلوس». الحل إننا نوصّل الموجود حوالين الشخص والعيلة، مش إننا نضيف ميزات أو وكلاء.</p>
-<div class="now">
-<div><b>الأسبوع ده</b>نأمّن الشغل اللي مااترفعش، ونزرع «عيلة اختبار» سعودية من ٦ أفراد، ونمشّيها على المحاكي السحابي بداتا حقيقية.</div>
-<div><b>بعدها</b>نقفل ثغرات الثقة والفلوس، ونوحّد «الشخص» و«البيت» في الداتا.</div>
-<div><b>بالتوازي</b>بروتوتايب HTML للتطبيق الجديد (٤ أسطح + زاد) بداتا العيلة دي، تشوفه وتوافق قبل أي سطر Flutter.</div>
+<header><div class="wrap hero">
+<div>
+<h1>زاد يبقى بيت واحد بعقل واحد، مش ٧٧ شاشة</h1>
+<p>كل اللي الحلم محتاجه موجود في الكود: باب واحد للكتابة، وسجل أحداث، وعقل بـ١١٣ أداة، وحسابات OR، وذاكرة. الناقص إنهم يتوصلوا ببعض حوالين الشخص والبيت. يعني أي حاجة تحصل تعدّي من الباب، والذاكرة والقرار يعرفوا بيها، وتوصل للعيلة كاقتراح واحد بسببه وبدايله، والإنسان يوافق. الخطة دي بتعمل التحويل ده على ٨ مراحل، وكل مرحلة بتتقاس على ٨ عيلات اختبار في ٨ بلاد.</p>
+<div class="todo">
+<div><b>المطلوب منك دلوقتي</b>توافق على الخطة، وتشغّل جولة الزراير على <code>main</code>، وتشوف فيه تحذير في AdMob ولا لأ.</div>
+<div><b>أول حاجة هتتبني</b>المرحلة ١: الثقة والأرقام. كل PR هيوصلك بخطته وتستاته وطريقة الرجوع فيه، ومش هيتدمج غير بموافقتك.</div>
+<div><b>بالتوازي</b>بروتوتايب تفاعلي للتبويبات الأربعة بداتا العيلة السعودية، تشوفه وتوافق قبل أي سطر Flutter.</div>
+</div>
+</div>
+<div class="arch" aria-label="طبقات زاد المستهدفة وحالة كل طبقة النهارده">
+<div class="row">
+<div class="b"><b>التطبيق</b><span class="chip ok">شغال</span></div>
+<div class="b"><b>الصوت</b><span class="chip ok">شغال</span></div>
+<div class="b"><b>تليجرام</b><span class="chip ok">شغال</span></div>
+<div class="b"><b>الإشعارات</b><span class="chip ok">شغالة</span></div>
+</div>
+<div class="b z"><b>زاد: مساعد لكل فرد، وعقل للبيت</b>العقل موجود وبيشتغل. الناقص إن كل فرد ياخد سياقه على قد صلاحياته.</div>
+<div class="row">
+<div class="b"><b>محرك القرار (OR)</b>الحسابات موجودة<br><span class="chip gap">ومش متقاسة</span></div>
+<div class="b"><b>الذاكرة</b>pgvector وكيانات<br><span class="chip gap">عند ١٢ من ٣٢ بس</span></div>
+<div class="b"><b>الباب الواحد</b>وتأكيد وتراجع<br><span class="chip gap">فيه كتابات من برّه</span></div>
+</div>
+<div class="row">
+<div class="b"><b>الشخص والبيت والصلاحيات</b><span class="chip gap">الشخص متعرّف ٤ مرات</span></div>
+<div class="b"><b>سجل الأحداث</b><span class="chip gap">بيسجّل ومابيحرّكش</span></div>
+</div>
+<div class="b"><b>السوق: أمازون، وشي إن، والعروض، والأماكن، والإعلانات</b><span class="chip gap">أفلييت أمازون في بلدين بس، والإعلانات مابتدّيش محاولات</span></div>
 </div>
 </div></header>
 
 <nav><div class="scroll">
-<a href="#seen">اللي شفته</a><a href="#why">التشخيص</a><a href="#shape">شكل التطبيق</a><a href="#family">عيلة الاختبار</a><a href="#phases">المراحل</a><a href="#honest">حدود صريحة</a><a href="#team">الفريق</a><a href="#ask">قراراتك</a>
+<a href="#vision">الرؤية</a><a href="#wow">لحظة العرض</a><a href="#evidence">الأدلة</a><a href="#review">رأيي في المراجعة</a><a href="#arch">المعمارية</a><a href="#entities">الكيانات والصلاحيات</a><a href="#flow">الأحداث</a><a href="#agents">الوكلاء</a><a href="#decision">القرار</a><a href="#memory">الذاكرة</a><a href="#journey">رحلة العميل</a><a href="#ui">الواجهة</a><a href="#economy">الاقتصاد</a><a href="#phases">المراحل</a><a href="#measure">القياس</a><a href="#ask">المطلوب منك</a>
 </div></nav>
 
 <main>
-<section id="seen"><div class="wrap">
-<h2>المحاكي: الأساس شغال، والتطبيق متاهة</h2>
-<p class="lead">آخر تشغيل سحابي (٨/١٢، فرع <code>main</code>) طلّع ١٧٣ لقطة. التشغيل كان من غير سيرفر حقيقي، لأن مرحلة حساب الـQA ماشتغلتش (مفيش أسرار <code>ZAD_QA_*</code>). فالشاشات الفاضية متوقعة. التكرار والمكسور واللخبطة مش متوقعين.</p>
+<section id="vision"><div class="wrap">
+<h2>الرؤية المعتمدة: مساعد لكل فرد، وبيت يجمعهم، وزاد يقترح والإنسان يقرر</h2>
+<div class="grid">
+<div class="card"><h3>المنتج: الاتنين</h3>كل إنسان ليه زاد بتاعه، بذاكرته وخصوصيته. والبيت بيجمع اللي كل واحد اختار يشاركه بس.</div>
+<div class="card"><h3>القرار: يقترح ويشرح</h3>والإنسان يوافق. التنفيذ من غير سؤال هيبقى بس للروتين اللي صاحبه فوّضه بنفسه، وده بعد البيتا.</div>
+<div class="card"><h3>السوق الأول: السعودية</h3>بس الداتا دولية من أول يوم: لكل فرد لغته وتوقيته وعملته.</div>
+<div class="card"><h3>الانضمام بموافقة</h3>البالغ يوافق بنفسه على اللي هيتشارك، والقاصر يدخل بموافقة ولي أمره. ومحدش يتحسب بالغ عشان دخل بكود.</div>
+<div class="card"><h3>المكافأة بإثبات</h3>مفيش محاولات من إعلان غير بإثبات من سيرفر Google (SSV).</div>
+<div class="card"><h3>من غير وكلاء جداد</h3>عقل واحد بينسّق الأدوات الموجودة.</div>
+<div class="card"><h3>مفيش ميزة بتتمسح</h3>كل ميزة بتتنقل لمكانها الجديد. اللي بيتشال بس هو الأبواب المكررة لنفس الشاشة.</div>
+<div class="card"><h3>الإنتاج بموافقتك</h3>مفيش تغيير في الداتابيز أو السيرفر أو التطبيق من غير خطة مراجعة وتستات وطريقة رجوع، وموافقتك.</div>
+</div>
+<h3>الأسرة علاقة واختيار، مش قالب أب وأم وعيال</h3>
+<div class="grid">
+<div class="card">عيلة سعودية من ٦: أب أدمن، وأم، وبنت كبيرة، وابن بيدرس في أمريكا، وطفل ٨ سنين، وجدة من غير حساب.</div>
+<div class="card">مصري في إسطنبول متجوز تركية: هو بيستعمل التطبيق بالعربي وهي بالتركي، وبيصرف بالليرة وبيبعت جنيه لأهله في مصر.</div>
+<div class="card">مغترب لوحده في قطر أو البحرين أو عُمان: بيته فيه فرد واحد، وعيلته في بلد تاني.</div>
+</div>
+</div></section>
+
+<section id="wow"><div class="wrap">
+<h2>اللحظة اللي هتبهر: كارت واحد يوم الخميس بالليل</h2>
+<div class="wow">
+<div class="phone">
+<div class="t">زاد للأب · الخميس ٩ مساءً</div>
+<p>بكرة الجمعة فيه تعارض: الجدة عندها دكتور السكر الساعة ٤، والصغير عنده دكتور أسنان في نفس الوقت، والسواق فاضي لمشوار واحد بس.</p>
+<div class="opt on">اقتراحي: السواق يودّي الجدة، لأنها مابتسوقش ومحتاجة حد معاها. والصغير يروح مع أمه أوبر بحوالي ٣٥ ريال.<small>الثقة: عالية. مبنية على المواعيد، وجدول السواق، وسعر المشوار التقريبي.</small></div>
+<div class="opt">بديل: نأجّل الأسنان للأحد الساعة ٥، فيه ميعاد فاضي.</div>
+<div class="opt">بديل: تستأذن من الدوام ساعة وتودّي محمد بنفسك.</div>
+<p>وعلى الهامش: الرز والزيت هيخلصوا يوم الأحد، والتسوق الأسبوعي حوالي ٦٨٠ ريال، وده جوه اللي فاضل في ميزانية البيت.</p>
+<div class="btns"><span>موافق</span><span>غيّر</span><span>بعدين</span></div>
+</div>
+<div>
+<p class="lead">ده مش ميزة جديدة. كل حتة فيه موجودة النهارده: المواعيد، وحارس الحجز <code>booking_check</code>، وحسابات OR، والمخزون، والميزانية، والمهام، والإشعارات. الجديد إنهم يتكلموا مع بعض، وإن زاد يقول ليه اختار ده، وإيه البدايل، وثقته قد إيه.</p>
+<p>لما الأب يضغط «موافق»: السواق يتكلّف بالمشوار، والأم يوصلها الطلب، والتذكير يتظبط، والقرار يتسجل. ويوم السبت زاد يتأكد إن ده حصل فعلاً.</p>
+<p><b>النهارده</b> التعارض ده متسجل في عيلة الاختبار السعودية: الموعدين يوم الجمعة الساعة ٤، والاتنين اتقبلوا من غير ما حد يتنبّه. عشان كده الكارت ده هو اختبار القبول الرئيسي للخطة كلها.</p>
+<h3>واتنين كمان بنقيس عليهم</h3>
+<ul>
+<li><b>الحوالة:</b> المصري اللي في إسطنبول يقول «بعت ٥٠٠٠ جنيه لأمي»، فتتسجل بالليرة ومعاها المبلغ الأصلي (اتصلح في #1119). ومراته يوصلها ملخص البيت بالتركي، وده لسه مش موجود.</li>
+<li><b>دوا الجد في الكويت:</b> الجد مالوش حساب، وجرعة القلب بتاعته فاتت، فالأب اللي بيتابع دواه يتنبّه، والجرعة الفايتة تتسجل في تاريخه. والإيجار ٣٥٠٫١٢٥ دينار يتسجل بالفلس من غير تقريب.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+<h2>اللي اتأكدنا منه قبل ما نخطط</h2>
+<p class="lead">٣ جولات على المحاكي السحابي، وجولة بحسابك الحقيقي، و٨ عيلات اختبار، وأرقام من داتابيز الإنتاج يوم ١٢/١٢ من غير حسابات الاختبار.</p>
 <div class="stats">
-<div><div class="big">77</div><span>شاشة في الكود</span></div>
-<div><div class="big">22</div><span>قسم في شبكة الرئيسية</span></div>
-<div><div class="big">4</div><span>أبواب لنفس الميزة: الشبكة، القايمة الجانبية، حسابي، عقل زاد</span></div>
-<div><div class="big">6/6</div><span>رحلات نجحت: مصروف، دوا، مخزون وقايمة، شيف، عيلة، عقل</span></div>
+<div><div class="big">77</div><span>شاشة، و٢٢ قسم في الرئيسية، ولحد ٦ أبواب لنفس الشاشة</span></div>
+<div><div class="big">6/6</div><span>رحلات أساسية نجحت على المحاكي</span></div>
+<div><div class="big">16/16</div><span>شاشة فتحت بحسابك، من غير ما نضغط زراير</span></div>
+<div><div class="big">8</div><span>عيلات اختبار في ٨ بلاد، بـ١٩ حساب</span></div>
+<div><div class="big">32</div><span>مستخدم حقيقي. ١٥ منهم كلّموا زاد الأسبوع ده، وعندنا ٧ عيلات</span></div>
+<div><div class="big">2/297</div><span>اقتراح بس اتنفّذوا، و٢٨٣ محدش شافهم</span></div>
 </div>
-<div class="shot"><img src="evidence.jpg" alt="ست لقطات من التطبيق: شبكة الأقسام، القايمة الجانبية، شاشة فلوسي بتكرار، شاشة الحضانة البيضا، عقل زاد الداكن، شات العيلة الفاضي" width="1850" height="650"></div>
-<p class="cap">من اليمين: شبكة الأقسام في الرئيسية، القايمة الجانبية، فلوسي («لسه ما حددتش ميزانية» مرتين)، الحضانة (بيضا)، عقل زاد (عالم داكن لوحده)، شات العيلة.</p>
+<div class="shot"><img src="evidence.jpg" alt="ست لقطات من التطبيق على المحاكي: شبكة الأقسام، والقايمة الجانبية، وشاشة فلوسي بتكرار، وشاشة الحضانة البيضا، وعقل زاد، وشات العيلة" width="1850" height="650"></div>
+<p class="cap">من المحاكي يوم ٨/١٢: شبكة الأقسام، والقايمة الجانبية، وفلوسي (رسالة «لسه ماحددتش ميزانية» مرتين)، والحضانة (بيضا)، وعقل زاد، وشات العيلة.</p>
+<h3>اتصلح واتدمج</h3>
+<ul>
+<li>#1114: تليجرام كان بيفهم «ضيف ملح للمخزون» غلط لما يكون فيه سؤال معلّق.</li>
+<li>#1115: تنبيه البرد كان بيقول للكل «دفّي العيال».</li>
+<li>#1119: أي حركة بعملة غير عملة الحساب كانت بتفشل على السيرفر.</li>
+<li>#1116: صور شي إن. ولو مفيش صورة للمنتج، بتظهر صورة من Unsplash ومكتوب إنها توضيحية.</li>
+<li>#1117 و#1118: جولة الزراير، وسكربت العيلات الـ٨.</li>
+</ul>
+<p class="cap">صحّحت أرقام النسخة اللي فاتت، لأنها كانت بتعدّ حسابات الاختبار مع الناس الحقيقيين (كانت ٦٢ مستخدم و٢ من ٣٢٤ اقتراح).</p>
+</div></section>
+
+<section id="review"><div class="wrap">
+<h2>رأيي في خطة المراجع: الاتجاه صح، وفيه ٤ تصحيحات و٨ حاجات ناقصة</h2>
 <div class="grid">
-<div class="card"><h3>كل شاشة جزيرة</h3>كل شاشة ليها شخصية كبيرة وعنوان وحالة فاضية، وتحت شريط «متصلة بـ». الربط بين الميزات روابط تنقّل، مش داتا بتعدّي من ميزة للتانية.</div>
-<div class="card"><h3>العميل بيتوه</h3>الهيدر فيه ٥ زراير، والشريط تحت فيه ٦. ونفس الشاشة ليها لحد ٤ أبواب. وفيه ٥ ألوان عوالم (أخضر، داكن، وردي، بنفسجي، برتقالي)، فمفيش إحساس إنه بيت واحد.</div>
-<div class="card"><h3>مكسور ومكرر</h3><ul><li>الحضانة: شاشة بيضا.</li><li>صحة عقل زاد: فاضية ومش متوصلة.</li><li>فلوسي: الرصيد والرسالة الفاضية متكررين.</li><li>حسابي: «جولة» مرتين.</li></ul></div>
-<div class="card"><h3>بيسأل بدل ما يعرف</h3>معظم الشاشات بتقول «ضيف أول…». الحلم إن زاد هو اللي يعرف ويقترح، والعميل يوافق بس.</div>
+<div class="card"><h3>متفق معاه في</h3><ul>
+<li>توحيد الشخص والبيت.</li>
+<li>الباب الواحد للكتابة، والأحداث اللي تحرّك باقي البيت.</li>
+<li>قايمة قرارات واحدة بدل الكروت المتفرقة.</li>
+<li>من غير هدم، ومن غير وكلاء زيادة.</li>
+<li>الأسرة اللي في أكتر من بلد، والصحة كملاحظة مش تشخيص.</li>
+</ul></div>
+<div class="card"><h3>٤ تصحيحات</h3><ol>
+<li>جولة الزراير بقت في <code>main</code> (#1117). الـ403 كان على التوكن بتاعي بس، وإنت تقدر تشغّلها.</li>
+<li>الجولة بداتا حقيقية حصلت يوم ١٢/١٢ وفتحت ١٦ من ١٦ شاشة. اللي كانت من غير سيرفر هي جولة ٨/١٢.</li>
+<li>الأرقام مقاسة من الإنتاج، واتعاد قياسها النهارده من غير حسابات الاختبار.</li>
+<li>قال إن الاقتصاد لازم يبدأ بدري وحطه في المرحلة السادسة. أنا قدّمت قياس التكلفة للمرحلة ١، وسبت الأسعار والإعلانات للمرحلة ٦.</li>
+</ol></div>
+<div class="card"><h3>٨ حاجات ناقصة في الخطتين</h3><ol>
+<li>التطبيق نازل على Play والناس عندها نسخ قديمة. أي تغيير في الداتا لازم يشتغل جنب الشكل القديم لحد ما الكل يحدّث، فمانعملش جداول جديدة ونقفل القديمة مرة واحدة.</li>
+<li>حارس للكلام عن الناس: زاد مايقولش حاجة عن شخص غير من السجل أو من الذاكرة بمصدرها. تنبيه الجو قال «دفّي العيال» لراجل عايش لوحده.</li>
+<li>حد للانتباه: العقل طلّع ٢٩٧ اقتراح ومحدش شاف ٢٨٣. المشكلة في التوصيل مش في التوليد.</li>
+<li>أعطال الموبايل لازم تتسجل: الإعلانات بقالها أسبوع مابتدّيش محاولات ومحدش عارف السبب.</li>
+<li>لغة وتوقيت لكل فرد على السيرفر. النهارده اللغة على الموبايل بس، وأي حد في أمريكا بياخد توقيت القاهرة.</li>
+<li>دقة العملة: الدينار الكويتي والبحريني والريال العُماني بالفلس (٣ أرقام)، والسيرفر بيقرّبهم لرقمين.</li>
+<li>القانون: نظام حماية البيانات الشخصية في السعودية (PDPL)، ومراجعة مختص قبل الإطلاق التجاري.</li>
+<li>أبشر مالوش API عام. نقدر نقرا إشعاراته بموافقة العميل، بس ده مش تكامل رسمي.</li>
+</ol></div>
 </div>
 </div></section>
 
-<section id="why"><div class="wrap">
-<h2>نفس المرض في الطبقتين: مفيش «شخص» ولا «بيت» في النص</h2>
-<div class="grid">
-<div class="card"><h3>الداتا</h3><ul>
-<li>الشخص متعرّف ٤ مرات: حساب، وعضو عيلة، وفرد في قايمة خاصة بكل واحد، واسم نص حر. الجدة اللي ضافها الأب غير الجدة اللي ضافتها الأم.</li>
-<li>الفلوس والمواعيد والمستندات ملك الشخص، مش البيت.</li>
-<li>سجل الأحداث بيسجّل بس، مابيحرّكش حاجة. والتطبيق بيكتب المخزون والقايمة والدوا من برّه الباب.</li>
-</ul></div>
-<div class="card"><h3>الثقة</h3><ul>
-<li>الطفل يقدر يخرج من العيلة، فيترفع عنه الحجب.</li>
-<li>الدخول بالكود بيدخّل أي حد كبالغ، من غير موافقة.</li>
-<li>أي عضو يقدر يبعت إشعار باسم البوت.</li>
-<li>تأكيد متكرر ممكن يكتب الفلوس مرتين، والمحلل الليلي يقدر يمسح حركة لوحده.</li>
-</ul></div>
-<div class="card"><h3>الواجهة</h3><ul>
-<li>متقسّمة بالميزة (صيدلية، مخزون)، والحلم متقسّم بالناس (سارة، الجدة، الابن في أمريكا).</li>
-<li>قرارات العقل (OR والتنبؤ) موجودة في السيرفر، بس مش ظاهرة كقرار واحد واضح بيقول «ليه».</li>
-</ul></div>
-</div>
-<p class="cap">الأرقام والأسباب من فحص الكود يوم ١٢/١٢ (<code>docs/audit</code>). الفحص قرا الكود بس وماشغّلش حاجة.</p>
+<section id="arch"><div class="wrap">
+<h2>المعمارية المستهدفة: نوصّل الموجود، مش نبني من الصفر</h2>
+<table class="stack">
+<thead><tr><th>الطبقة</th><th>موجود النهارده</th><th>اللي هيتغيّر</th></tr></thead>
+<tbody>
+<tr><td>القنوات</td><td>التطبيق والصوت وتليجرام والإشعارات، وكلهم بيكلموا <code>zad-brain</code></td><td>تليجرام يبطّل منطقه الخاص (الصوت والتأكيدات) ويستعمل نفس الباب</td></tr>
+<tr><td>زاد المنسّق</td><td><code>agent_turn</code> في <code>zad-brain</code>، وتوجيه بالكلمات للأخصائيين</td><td>سياق لكل فرد على قد صلاحياته، وكل الردود النصية (<code>family_assistant</code> و<code>explain</code>) تعدّي من نفس العقل والحراس</td></tr>
+<tr><td>محرك القرار</td><td>حسابات OR في <code>_shared/or</code>، و<code>engineGuard</code> بيراجع الأرقام</td><td>كل قرار يتسجل بسببه وثقته وبدايله ونتيجته</td></tr>
+<tr><td>الذاكرة</td><td><code>zad_memory</code> وpgvector وكيانات وروابط</td><td>٧ أنواع، ولكل معلومة صاحب ومصدر وثقة ومين يشوفها</td></tr>
+<tr><td>العمليات</td><td>الباب <code>zad_commit_intent</code>، والتراجع، وكروت التأكيد</td><td>كل الكتابات منه، ومفتاح ثابت لكل تأكيد</td></tr>
+<tr><td>الأحداث</td><td><code>zad_events</code>: ٧٦٨ حدث في ٣٠ يوم من ٤٠ نوع، بس بيسجّل</td><td>كل حدث يحرّك: الذاكرة، والاقتراح، والإشعار، وتحديث العيلة</td></tr>
+<tr><td>الهوية والعلاقات</td><td><code>family_groups</code> و<code>family_members</code>، و<code>zad_household_members</code> لكل حساب لوحده</td><td>سجل أفراد واحد للبيت، وصلاحيات بالموافقة</td></tr>
+<tr><td>الاقتصاد</td><td><code>zad_entitlements</code> و<code>zad_charge_once</code> وSSV</td><td>دفتر استهلاك فيه تكلفة كل عملية</td></tr>
+</tbody></table>
 </div></section>
 
-<section id="shape"><div class="wrap">
-<h2>شكل التطبيق الجديد: ٤ أسطح وزاد في النص</h2>
-<p class="lead">بدل ٢٢ قسم وقايمة جانبية وقايمة حساب، العميل يشوف ٥ حاجات بس. كل ميزة موجودة النهارده بتفضل موجودة، بس بتظهر جوه صفحة الشخص، أو ككارت في «النهارده» لما يكون ليها لازمة.</p>
+<section id="entities"><div class="wrap">
+<h2>كل كيان في الحلم قصاده جدوله النهارده</h2>
+<p class="lead">أسماء الجداول بتفضل زي ما هي عشان النسخ القديمة من التطبيق ماتقعش. بنوسّع الموجود، وبنكتب في الشكل القديم والجديد مع بعض لحد ما الناس تحدّث.</p>
+<table class="stack">
+<thead><tr><th>الكيان</th><th>النهارده</th><th>الفجوة</th><th>القرار</th></tr></thead>
+<tbody>
+<tr><td>الحساب</td><td><code>auth.users</code> و<code>zad_users</code></td><td>مفيش لغة ولا توقيت للفرد</td><td>نضيف اللغة والتوقيت جنب العملة والبلد</td></tr>
+<tr><td>الشخص</td><td>٤ أشكال: حساب، وعضو في العيلة، وفرد في قايمة كل حساب لوحده (<code>zad_household_members</code>، فيها ٤٣ فرد)، واسم مكتوب (<code>for_person</code>)</td><td>الجدة اللي ضافها الأب غير الجدة اللي ضافتها الأم</td><td><code>zad_household_members</code> يبقى سجل للبيت مش لكل حساب، وكل حاجة تخص شخص تشاور على رقمه</td></tr>
+<tr><td>البيت</td><td><code>family_groups</code>: ٧ عيلات حقيقية</td><td>الشخص في عيلة واحدة بس</td><td>الداتا تسمح بأكتر من بيت، والواجهة بعدين</td></tr>
+<tr><td>البيوت المرتبطة</td><td><code>zad_home_links</code> و<code>zad_custody_view</code></td><td>«مين مسؤول دلوقتي» مش واصل للتنبيهات</td><td>نوصّله بالأحداث</td></tr>
+<tr><td>العضوية</td><td><code>family_members</code>: الدور والنوع وسنة الميلاد</td><td>الانضمام فوري، وأي حد بيدخل بالغ</td><td>طلب انضمام ليه حالة، والأدمن يختار النوع، والبالغ يوافق على اللي هيتشارك</td></tr>
+<tr><td>الصلاحيات والموافقات</td><td>RLS و<code>zad_family_shares</code> (الموقع والصرف والدوا)</td><td>كل مجال لوحده، والدوا مفتوح للبالغين افتراضياً</td><td>مصفوفة واحدة: خاص، أو ناس مختارين، أو البيت كله</td></tr>
+<tr><td>الطاقم والأصول</td><td>السواق اتسجل كفرد في العيلة، والعربية كبند صيانة</td><td>مفيش نوع «طاقم» ولا «أصل»</td><td>فرد نوعه طاقم بصلاحيات محدودة، والعربية أصل للبيت</td></tr>
+<tr><td>الفلوس</td><td><code>zad_transactions</code> (المبلغ بكسور <code>double</code>)، و<code>zad_obligations</code> (بتتقرّب لرقمين)</td><td>الفلس بيضيع، والالتزامات برّه المتاح</td><td><code>numeric</code> بدقة كل عملة، والالتزامات تظهر محجوزة</td></tr>
+<tr><td>المخزون والقايمة</td><td><code>zad_inventory</code> و<code>zad_shopping_list</code>، وليهم عيلة</td><td>التطبيق بيكتب فيهم من برّه الباب (R13)، وفيه جدول قايمة تاني فاضي محدش بيستعمله</td><td>كل الكتابة من الباب، والجدول الفاضي يتشال بقرار منك</td></tr>
+<tr><td>الدوا</td><td><code>zad_pharmacy_items</code> و<code>zad_pharmacy_doses</code>، والشخص اسم مكتوب</td><td>الجرعة اللي فاتت مابتتسجلش، والكتابة من برّه الباب</td><td>رقم الشخص، والجرعة الفايتة تتسجل، ومن الباب</td></tr>
+<tr><td>المواعيد</td><td><code>zad_appointments</code> لكل مستخدم</td><td>التعارض بيتقال بس</td><td>الموعد ليه شخص وموارد (سواق وعربية)، والتعارض يطلع اقتراح</td></tr>
+<tr><td>المهام والطلبات</td><td><code>agent_tasks</code> و<code>family_chores</code></td><td>مفيش صندوق طلبات للعيلة</td><td>شكل واحد: مين طلب، ولمين، ولحد إمتى، وحالتها</td></tr>
+<tr><td>الاقتراحات والقرارات</td><td><code>zad_insights</code>: ٢٩٧، اتنفّذ منهم ٢</td><td>مفيش سبب ولا ثقة ولا بدايل ولا نتيجة</td><td>نوسّعها لسجل قرار كامل</td></tr>
+<tr><td>الأحداث</td><td><code>zad_events</code></td><td>بيسجّل ومابيحرّكش، ومش كل الكتابات بتعدّي عليه</td><td>كل كتابة فيه، وكل نوع ليه رد فعل</td></tr>
+<tr><td>الاستهلاك</td><td><code>zad_charge_once</code> و<code>zad_entitlements</code> و<code>zad_model_prices</code></td><td>مفيش تكلفة لكل عملية</td><td>دفتر استهلاك واحد</td></tr>
+<tr><td>الإعلانات</td><td><code>zad_ad_ssv_receipts</code> و<code>zad_ad_grants</code></td><td>آخر إثبات وصل يوم ٥/١٢</td><td>SSV بس، ونسجّل فشل الموبايل</td></tr>
+</tbody></table>
+
+<h3>مين يشوف إيه: الافتراضي إن كل حاجة خاصة</h3>
+<table class="stack">
+<thead><tr><th>الداتا</th><th>صاحبها</th><th>ولي الأمر</th><th>بالغ في البيت</th><th>طفل في البيت</th><th>الطاقم</th></tr></thead>
+<tbody>
+<tr><td>مصروفه الشخصي</td><td>كله</td><td>للطفل بس، والطفل عارف</td><td>بموافقته</td><td>لأ</td><td>لأ</td></tr>
+<tr><td>ميزانية البيت</td><td>الأدمن: كلها</td><td></td><td>اللي الأدمن يحدده</td><td>مصروفه بس</td><td>لأ</td></tr>
+<tr><td>الدوا والصحة</td><td>كله</td><td>للطفل</td><td>بموافقته، مش افتراضي</td><td>لأ</td><td>تذكير بس لو اتكلّف</td></tr>
+<tr><td>الموقع</td><td>كله</td><td>أماكن الطفل بموافقة</td><td>بموافقته ولمدة</td><td>لأ</td><td>لأ</td></tr>
+<tr><td>المواعيد</td><td>كلها</td><td>للطفل</td><td>المشتركة، واللي اتشاركت</td><td>مواعيده</td><td>المشاوير اللي اتكلّف بيها</td></tr>
+<tr><td>المخزون والقايمة</td><td>البيت كله</td><td></td><td>يشوف ويضيف</td><td>يشوف ويطلب</td><td>لو اتكلّف بالتسوق</td></tr>
+<tr><td>الذاكرة الشخصية</td><td>صاحبها بس</td><td>ملخص عن الطفل</td><td>اللي اتشارك</td><td>لأ</td><td>لأ</td></tr>
+<tr><td>شات زاد الخاص</td><td>صاحبها بس</td><td>ملخص بس، والطفل عارف إن ولي أمره بيشوفه</td><td>لأ</td><td>لأ</td><td>لأ</td></tr>
+</tbody></table>
+<p class="cap">«بموافقته» يعني صاحب الداتا اختار يشاركها، ويقدر يرجع في كلامه، ولو حب يحط للمشاركة مدة.</p>
+</div></section>
+
+<section id="flow"><div class="wrap">
+<h2>كل حاجة تحصل تعدّي من باب واحد وتحرّك البيت</h2>
+<ol class="steps">
+<li><span>أي مدخل: زرار في التطبيق، أو شات، أو صوت، أو تليجرام، أو إشعار بنك، أو صورة فاتورة.</span></li>
+<li><span>زاد يعرف مين صاحب الطلب، والطلب عن مين، وإيه المسموح يشوفه.</span></li>
+<li><span>الباب الواحد <code>zad_commit_intent</code> يتأكد من الصلاحية والأرقام، وبمفتاح يمنع التكرار.</span></li>
+<li><span>الجدول بيتكتب، وحدث بيتسجل في <code>zad_events</code>: مين، ولمين، وإيه، ومنين.</span></li>
+<li><span>الحدث يحرّك: الذاكرة تتحدّث، والتوقعات تتحسب، ومرتّب الانتباه يقرر لو فيه اقتراح.</span></li>
+<li><span>الاقتراح يوصل في «النهارده» للشخص الصح جوه حد الانتباه، ويتشارك مع العيلة لو صاحبه موافق.</span></li>
+<li><span>الشخص يوافق، والتنفيذ يرجع لنفس الباب.</span></li>
+<li><span>النتيجة تتسجل وتتراجع: حصلت؟ اتقبلت؟ اتصححت؟ وزاد يتعلم منها.</span></li>
+</ol>
+<h3>اللي ماشي برّه الدايرة دي النهارده</h3>
+<ul>
+<li>التطبيق بيكتب التسوق والدوا وجزء من المخزون والبروفايل في الجداول على طول، فالعقل مابيشوفش التغيير ده.</li>
+<li><code>zad_events</code> بيسجّل بس، ومافيش حاجة بتتحرك منه.</li>
+<li>٦٢ تشغيلة للعقل فشلت، أو واقفة، أو في طابور محدش بيسحبه.</li>
+<li>التأكيد مالوش مفتاح ثابت، فلو اتعاد ممكن يكتب الفلوس مرتين. ورسالتين بنك متطابقتين ممكن واحدة منهم تتشال.</li>
+<li>الكتابات اللي فشلت وإنت أوفلاين بتظهر في شاشة المواعيد بس.</li>
+</ul>
+</div></section>
+
+<section id="agents"><div class="wrap">
+<h2>الوكلاء: عقل واحد، ونسخ أقل</h2>
+<table class="stack">
+<thead><tr><th>الوكيل</th><th>القرار</th><th>ليه</th></tr></thead>
+<tbody>
+<tr><td>A1 الشات (<code>zad-brain</code>)</td><td>يفضل، وهو زاد المنسّق</td><td>فيه ١١٣ أداة وحراس وتأكيد وتراجع</td></tr>
+<tr><td>A2 المحلل اليومي</td><td>يفضل، وكتاباته تبقى اقتراحات</td><td>بيقدر يمسح حركة لوحده (R8)، واللي بيفشل منه بيقعد في طابور محدش بيسحبه</td></tr>
+<tr><td>A3 المهام المجدولة</td><td>يفضل</td><td>بيرفض أي أداة محتاجة تأكيد</td></tr>
+<tr><td>A4 عقل الأحداث والأماكن</td><td>يندمج في ردود الأحداث</td><td>بينفّذ بأدوات المحلل من غير تأكيد</td></tr>
+<tr><td>A5 مراجعة الليل</td><td>يفضل لتجميع الذاكرة</td><td>بيغطي ٥٠ مستخدم بس من غير ترتيب (R17)</td></tr>
+<tr><td>A6 الفحص الاستباقي، وA7 جولة الأقسام</td><td>يندمجوا في مرتّب الانتباه</td><td>الرسايل الاستباقية بتطلع من ٥ أماكن، وكل مكان بينسّق لوحده</td></tr>
+<tr><td>A8 اللحظات</td><td>تفضل قناة التوصيل الوحيدة</td><td>فيها ساعات الهدوء وحدود الرسايل</td></tr>
+<tr><td>A9 قارئ إشعارات البنك</td><td>يفضل، واقتراحات بس</td><td>مابيكتبش فلوس من نفسه</td></tr>
+<tr><td>A10 جامعين العروض</td><td>يفضلوا طبقة السوق</td><td>بيجيبوا العروض والوصفات والأسعار</td></tr>
+<tr><td>A11 أكشنز <code>core-intelligence</code></td><td>تفضل أدوات، وتتقفل من غير حساب (R6). والنصوص تعدّي من A1</td><td>شغالة برّه الذاكرة والحراس</td></tr>
+<tr><td>A12 بوت تليجرام</td><td>يبقى قناة بس</td><td>عنده صوت وتأكيدات خاصة بيه</td></tr>
+<tr><td>A13 الدعم</td><td>يفضل</td><td>بيفتح تذكرة ويسلّم لإنسان</td></tr>
+<tr><td>A14 التقييم</td><td>يفضل، ويتوسّع على العيلات الـ٨</td><td>بيقيس على حالات ثابتة بس</td></tr>
+</tbody></table>
+<div class="grid">
+<div class="card"><h3>كتالوج أدوات واحد</h3>فيه كتالوجين النهارده: ١١٣ أداة للشات و١٨ للمحلل، وكل واحد ليه سياسة تأكيد مختلفة. يبقوا كتالوج واحد بسياسة واحدة.</div>
+<div class="card"><h3>١٣ حاجة ورا فلاج مقفول في الكود</h3>الذاكرة الهجين، والحل الطبقي، وتوقع البيت، والفواتير الموسمية، والفواتير المتكررة، وأهداف الأفراد، واستنتاج الحقائق، والبرومبت عند الطلب، وملخص الصبح للعيلة، وتنبيهات تغيّر الجو، والمنبه، واختيار النبرة، وجمع الترند. السيكرت على السيرفر بيغلب الكود، فهنتأكد الأول من قيمة كل فلاج، وبعدين نقيسها على العيلات ونفتحها أو نشيلها.</div>
+<div class="card"><h3>حاجات مفصولة</h3>شاشة صحة العقل، وخريطة الذاكرة، و<code>get-user-deals</code>، ودوال طابور المهام، و٤ ويدجتس مالهاش استعمال، وجدول <code>shared_grocery_list</code> الفاضي. نوصّلها أو نشيلها بقرار منك، من غير حذف تلقائي.</div>
+</div>
+</div></section>
+
+<section id="decision"><div class="wrap">
+<h2>دورة القرار: الأرقام من الحسابات، والكلام للشرح بس</h2>
+<ol class="steps">
+<li><span>يفهم الموقف: مين، وإيه، ولحد إمتى.</span></li>
+<li><span>يجمع الداتا المؤكدة وتاريخها.</span></li>
+<li><span>يكتشف الناقص والتعارض.</span></li>
+<li><span>يطلّع البدايل.</span></li>
+<li><span>يحسب التكلفة والوقت والخطر والأولوية بحسابات OR.</span></li>
+<li><span>يختار الأحسن.</span></li>
+<li><span>يشرح السبب والثقة والبدايل.</span></li>
+<li><span>يطلب الموافقة من الشخص الصح.</span></li>
+<li><span>ينفّذ من الباب.</span></li>
+<li><span>يتأكد من النتيجة ويتعلم منها.</span></li>
+</ol>
+<h3>كل قرار بيتسجل فيه</h3>
+<p>السؤال، والداتا اللي اتبنى عليها وتاريخها، والافتراضات، والقيود، والبدايل بتكلفتها ووقتها، والاختيار وسببه، والثقة، ومين لازم يوافق، والحالة، والنتيجة بعد التنفيذ. بنوسّع <code>zad_insights</code> عشان تبقى السجل ده، بدل ما نعمل جدول جديد. أما <code>zad_decision_log</code> فهو بيقيس أثر قرارات العميل نفسه على فلوسه (زي «اشتريت عربية»)، وده يفضل زي ما هو.</p>
+<h3>فين حسابات OR بتشتغل</h3>
+<table class="stack">
+<thead><tr><th>القرار</th><th>الحساب الموجود</th><th>الحالة</th></tr></thead>
+<tbody>
+<tr><td>الصرف الآمن في اليوم</td><td><code>safe_daily_spend</code></td><td>شغال</td></tr>
+<tr><td>التسوق جوه الميزانية</td><td><code>restock_on_budget</code> (LP/MILP)</td><td>شغال، والحل الطبقي مقفول</td></tr>
+<tr><td>توزيع مهام البيت</td><td><code>chore_plan</code></td><td>شغال</td></tr>
+<tr><td>قايمة الأكل</td><td><code>plan_menu</code></td><td>شغال</td></tr>
+<tr><td>ميعاد تجمّع العيلة</td><td><code>plan_gathering_time</code></td><td>شغال</td></tr>
+<tr><td>الدوا قرّب يخلص</td><td><code>check_medicine_reorder</code></td><td>شغال</td></tr>
+<tr><td>التعارضات</td><td><code>check_constraint_conflicts</code> و<code>booking_check</code></td><td>بيقول بس، ومابيحلّش بالموارد</td></tr>
+<tr><td>مين يتنبّه وإمتى</td><td>ميزانية الانتباه</td><td>موجودة، بس مش حاكمة كل المصادر</td></tr>
+</tbody></table>
+<div class="rule"><b>٣ قواعد:</b> النموذج اللغوي بيشرح بس، والأرقام من الحسابات و<code>engineGuard</code> بيراجعها قبل ما تتقال. لو الداتا قديمة أو ناقصة، زاد يسأل بدل ما يقرر. وفي الصحة، «لاحظت إن الأكل ده بيرفع السكر عندك» ملاحظة مش تشخيص، ومن داتا الشخص نفسه وبموافقته.</div>
+</div></section>
+
+<section id="memory"><div class="wrap">
+<h2>الذاكرة: ٧ أنواع، ولكل معلومة صاحب ومصدر وثقة</h2>
+<table class="stack">
+<thead><tr><th>النوع</th><th>مثال</th><th>فين النهارده</th><th>الناقص</th></tr></thead>
+<tbody>
+<tr><td>الشخصية</td><td>اسمه، ولغته، وبلده</td><td><code>zad_users</code> و<code>zad_customer_profile</code></td><td>اللغة والتوقيت</td></tr>
+<tr><td>التفضيلات</td><td>بيحب الحار، ومابيشربش لبن</td><td><code>zad_memory</code>، وأذواق الأفراد، و<code>set_item_preference</code></td><td>المصدر والتصحيح</td></tr>
+<tr><td>السلوك</td><td>بيصحى إمتى، وبيشتري إمتى</td><td><code>user_behavior_profile</code>: ١١ صف</td><td>التغطية</td></tr>
+<tr><td>اللي حصل</td><td>اشترى إيه، وقررنا إيه</td><td><code>zad_events</code> و<code>zad_chat_turns</code></td><td>القرارات مش متسجلة</td></tr>
+<tr><td>التشغيلية</td><td>مواعيده والتزاماته</td><td>الجداول نفسها، وبتتقرا وهي حية</td><td></td></tr>
+<tr><td>المشتركة مع البيت</td><td>الأب بيحب السمك</td><td><code>zad_memory_share_with_family</code> و<code>zad_family_shares</code></td><td>موافقة صريحة لكل معلومة</td></tr>
+<tr><td>الاستنتاجات</td><td>شكله بيحب الأكل البيتي</td><td>استنتاج السمات بموافقة (<code>zad_member_trait_*</code>)</td><td>تتعرض كاحتمال بثقته، مش كحقيقة</td></tr>
+</tbody></table>
+<p>كل معلومة فيها: صاحبها، وهي عن مين، ومصدرها (قالها، أو اتلاحظت، أو استنتاج، أو اتستوردت)، وتاريخها، وثقتها، ومين يشوفها، وتنتهي إمتى، واتصححت ولا لأ. «مش صح» في أي مكان بتصحح المعلومة وبتتسجل، والمعلومة الغلط ماتتقالش تاني. ده موجود النهارده للسمات (<code>zad_member_trait_verdicts</code>)، وهيتعمم على الذاكرة كلها.</p>
+<p><b>النهارده:</b> ١٢ من ٣٢ مستخدم بس عندهم ذاكرة، والذاكرة كلها ٨١ ملاحظة. <span class="dec">الهدف: كل مستخدم نشط يبقى ليه ملف أساسي في أول أسبوع.</span></p>
+</div></section>
+
+<section id="journey"><div class="wrap">
+<h2>رحلة العميل: أول فايدة في أقل من ٣ دقايق</h2>
+<ol class="steps">
+<li><span>ترحيب بجملة واحدة: زاد مساعدك، وبيتك كله في مكان واحد.</span></li>
+<li><span>الحساب، وده موجود.</span></li>
+<li><span>٣ أسئلة بس: تحب نناديك إيه، وبلدك فين (ومنه العملة والتوقيت واللغة)، وهتستعمله لنفسك ولا للعيلة.</span></li>
+<li><span>أول فايدة: يختار حاجة واحدة (ميزانية الشهر، أو قايمة البيت، أو المواعيد والدوا)، ويقولها في رسالة أو صوت، وزاد يبنيها قدامه.</span></li>
+<li><span>البيت: ينشئه ويدعو. كل دعوة مربوطة بشخص معين بنوعه وسنه. البالغ يشوف اللي هيتشارك قبل ما يوافق، والطفل يدخل بموافقة ولي أمره.</span></li>
+<li><span>كل يوم: «النهارده» فيها اللي محتاج انتباهه بس.</span></li>
+</ol>
+<div class="grid">
+<div class="card"><h3>زاد مابيسألش عن</h3>الدخل بالظبط (إلا لو العميل حب يقول)، وأي تشخيص، وكلمات السر، وأرقام الكروت.</div>
+<div class="card"><h3>بيسأل بسبب واضح</h3>الحالة الصحية عشان يفكّر بالدوا، والميزانية عشان يحسب المتاح.</div>
+<div class="card"><h3>بنقيس</h3>الوقت لحد أول فايدة، وكام واحد كمّل التسجيل، وكام واحد عمل بيت، وكام واحد رجع بعد أسبوع.</div>
+</div>
+</div></section>
+
+<section id="ui"><div class="wrap">
+<h2>الواجهة: ٤ تبويبات وزاد في النص، والـ٢٢ قسم يروحوا أماكنهم</h2>
 <div class="ia">
-<div><b>النهارده</b>قايمة واحدة باللي محتاج انتباه العيلة، ومرتّبة بمحرك القرار. كل كارت بيقول ليه، وإيه البديل، وإيه اللي يحصل لو أجّلنا. وفيه زرار ينفّذ أو يكلّف حد.</div>
-<div><b>العيلة</b>الناس زي ستوريز إنستجرام. تضغط على حد تلاقي حياته: دواه ومهامه ومصروفه ومواعيده ومدرسته وذوقه، واللي زاد يعرفه عنه، ومين شايف إيه.</div>
-<div class="z"><b>زاد</b>الزرار اللي في النص: شات وصوت، ويقدر يعمل أي حاجة في التطبيق.</div>
-<div><b>البيت</b>المخزون والقايمة والطبخ في مسار واحد، والفواتير والصيانة والمستندات.</div>
-<div><b>الفلوس</b>ميزانية البيت اللي الأب حددها، ومصروفه الشخصي (خاص بيه)، ومصروف الولاد.</div>
+<div><b>النهارده</b>الإشعارات، والاقتراحات، ومواعيد النهارده، والصلاة، وكروت العروض والأماكن وقت ما تبقى ليها لازمة.</div>
+<div><b>العيلة</b>الأفراد، وشات العيلة، والمهام، وصفحة كل فرد (دواه، ومدرسته، وذوقه، ومصروفه)، والتسبيح، والألعاب، والإنجازات، والرفيق.</div>
+<div class="z"><b>زاد</b>زرار في النص: شات وصوت، ومنه «زاد عارف عني إيه».</div>
+<div><b>البيت</b>المخزون، وقايمة التسوق، والشيف، والصيانة والعربية، والمستندات، والأسعار.</div>
+<div><b>الفلوس</b>ميزانية البيت، ومصروفك، والاشتراكات، والالتزامات والديون، وكشف الحساب، والادخار، والتقارير.</div>
 </div>
-<p style="margin-top:16px">الألعاب والتسبيح والإنجازات بتروح لصفحة الفرد. الأسعار والعروض والأماكن بتظهر ككروت في «النهارده» وقت الاحتياج. شكل العوالم (الشخصية والمشاهد) فاضل، والمتغيّر هو التنقّل. <span class="dec">ده بيغيّر جزء من قرار «كل الصفحات عوالم» (١٥/١١)، فمحتاج موافقتك.</span></p>
+<p style="margin-top:16px">حسابي (البروفايل والاشتراك والإعدادات) بيفتح من صورتك فوق. شكل العوالم والشخصيات والمشاهد بيفضل زي ما هو، والمتغيّر هو التنقّل بس. <span class="dec">ده بيغيّر جزء من قرار «كل الصفحات عوالم» بتاع ١٥/١١، فهتشوف البروتوتايب وتوافق عليه الأول.</span></p>
 </div></section>
 
-<section id="family"><div class="wrap">
-<h2>عيلة اختبار واحدة، نقيس بيها كل مرحلة</h2>
-<p class="lead">نزرع عيلة سعودية من حسابات تجريبية <code>@example.com</code> على السيرفر الحقيقي (من غير ما نلمس حسابك). المحاكي السحابي يدخل بكل فرد ويصوّر. آخر كل مرحلة نمشّي نفس العيلة ونشوف إيه اللي بقى شغال.</p>
+<section id="economy"><div class="wrap">
+<h2>الاقتصاد: كل عملية ليها تكلفة، وكل مكافأة ليها إثبات</h2>
 <div class="grid">
-<div class="card"><h3>الأب (أدمن)</h3>١٠٬٠٠٠ ريال للبيت في الشهر. إيجار وكهربا وميّة وأقساط تابي وتمارا. عربية ودوام وسواق. بيبعت مصروف للولاد.</div>
-<div class="card"><h3>الأم</h3>الطبخ والمخزون والنواقص. أدويتها. ذوقها في شي إن وأمازون.</div>
-<div class="card"><h3>البنت (بتشتغل)</h3>مواعيدها ومصروفها، والميكب. بتشارك اللي هي عايزاه بس.</div>
-<div class="card"><h3>الابن في أمريكا</h3>بيدرس، وعملته غير، ومصروفه من الأب. هو اللي يختار يشارك دواه ونواقصه ولا لأ.</div>
-<div class="card"><h3>الطفل (٨ سنين)</h3>مهامه ودروسه في وضع الطفل. الأب بيجيله تقرير عنه.</div>
-<div class="card"><h3>الجدة (من غير حساب)</h3>عندها سكر وعندها دوا. فرد في البيت الأب والأم بيشوفوه كشخص واحد.</div>
+<div class="card"><h3>دفتر الاستهلاك (المرحلة ١)</h3>كل عملية تتسجل مرة واحدة بمفتاحها: مين، وأنهي عيلة، ونوعها (نموذج، أو بحث، أو صورة، أو صوت، أو API)، والمزوّد، والكمية، والتكلفة. الأسعار موجودة في <code>zad_model_prices</code>. بكده نعرف تكلفة كل فرد وكل عيلة وكل ميزة.</div>
+<div class="card"><h3>الكوتة</h3>لكل فرد رصيده، ولو العيلة على اشتراك واحد يبقى فيه رصيد مشترك اختياري. العميل يشوف رصيده قبل ما يخلص، وشاشة «خلصت المحاولات» موجودة. ومفيش خصم مرتين.</div>
+<div class="card"><h3>الإعلانات</h3>تظهر وقت احتياج حقيقي، ومكتوب عليها إنها إعلان، ومابتغيّرش ترتيب التوصيات. المكافأة بإثبات SSV بس. آخر إثبات وصل يوم ٥/١٢، فهنسجّل فشل الإعلانات على الموبايل عشان نعرف السبب.</div>
+<div class="card"><h3>الأفلييت</h3>أمازون ليه تاج في مصر (<code>zad04-21</code>) والسعودية (<code>zad0b-21</code>). الإمارات والكويت وقطر والبحرين وعُمان وتركيا مالهمش تاج لسه. وكل منتج مكتوب عليه إنه رابط تابع.</div>
+<div class="card"><h3>الاشتراكات</h3>Google Play هو اللي بيجدد ويلغي ويرجّع الفلوس. جوه التطبيق شاشة واضحة فيها إمتى بيتجدد، وإزاي يلغي ويسترد حسب سياسة Play. وسر الفوترة يطلع من الرابط (R21).</div>
+<div class="card"><h3>التقارير</h3>تكلفة كل فرد وكل عيلة وكل ميزة وكل نموذج، والإيراد من كل خطة، والهامش.</div>
 </div>
-<p class="cap">موقف للتجربة: موعد دكتور للجدة يوم الجمعة، في نفس وقت مشوار الطفل، والسواق فاضي مرة واحدة بس.</p>
 </div></section>
 
 <section id="phases"><div class="wrap">
-<h2>المراحل بالترتيب</h2>
-<div class="phase"><div class="num">٠</div><div><h3>نأمّن ونشوف (الأسبوع ده)</h3>
-<ul><li>نعمل كومِت للـ٤٠ ملف اللي على الفرع ونرفعهم، ونغيّر رقم المايجريشنين اللي متصادمين مع الإنتاج. رفع الفرع مابينشرش حاجة، النشر بيحصل من <code>main</code> بس.</li>
-<li>مكافأة الإعلان البديلة بتدّي مكافأة من غير ما يثبت إن الإعلان اتشاف، فتتوقف.</li>
-<li>نحط أسرار حساب الـQA، ونزرع عيلة الاختبار، ونشغّل المحاكي بداتا حقيقية.</li></ul>
-<div class="done">تخلص لما: يبقى عندنا لقطات لكل فرد من العيلة على السيرفر الحقيقي، ونقطة بداية نقارن بيها.</div></div></div>
+<h2>خطة التحويل: ٨ مراحل، وكل PR صغير ومستني موافقتك</h2>
+<div class="rule">كل PR فيه: نطاقه، والملفات والجداول اللي بيلمسها، وخطة المايجريشن وإزاي نرجع فيها، والتستات، واختبار القبول على عيلات الاختبار، وتقرير قبل وبعد. ومابيتدمجش غير بموافقتك، لأن الدمج في <code>main</code> بينشر على الإنتاج.</div>
 
-<div class="phase"><div class="num">١</div><div><h3>البيت آمن والأرقام صح</h3>
-<ul><li>الطفل مايقدرش يخرج من العيلة. الدخول بيبقى طلب والأدمن يوافق عليه ويختار نوع الفرد. الدعوة مربوطة بالشخص المقصود.</li>
-<li>الإشعارات بين الأفراد تطلع من السيرفر بس. أدوات الكاش ممنوعة على الطفل. والأكشنز اللي من غير حساب يتطلب لها حساب وحد أقصى.</li>
-<li>التأكيد مايكتبش مرتين، ورسالة البنك المتطابقة ماتتسقطش، والمحلل الليلي يقترح الدمج بدل مايمسح.</li></ul>
-<div class="done">تخلص لما: تست بحسابات الطفل والبالغ يثبت كل بند، ونفس التأكيد مرتين يكتب مرة واحدة.</div>
-<p class="dec">قرارك: الانضمام بموافقة الأدمن (بيغيّر تجربة الدخول).</p></div></div>
+<div class="phase"><h3>٠. نثبت الواقع</h3><p>دلوقتي</p>
+<table class="stack">
+<thead><tr><th>PR</th><th>إيه</th><th>اختبار القبول</th><th>الرجوع</th></tr></thead>
+<tbody>
+<tr><td>#1114 <span class="chip ok">اتدمج</span></td><td>تليجرام يفهم كلام العميل مش السؤال المعلّق</td><td>تست التوجيه</td><td>revert</td></tr>
+<tr><td>#1115 <span class="chip ok">اتدمج</span></td><td>تنبيه الجو مايفترضش إن عندك عيال</td><td>تست الجو</td><td>revert</td></tr>
+<tr><td>#1119 <span class="chip ok">اتدمج</span></td><td>الحركات بعملة تانية بتتسجل</td><td>اتجرّب على الإنتاج جوه معاملة اتلغت</td><td>نشيل الدالة الجديدة</td></tr>
+<tr><td>#1116 <span class="chip ok">اتدمج</span></td><td>صور شي إن والأفلييت، وصور Unsplash مكتوب إنها توضيحية</td><td>تستات الويدجت</td><td>revert</td></tr>
+<tr><td>#1117 و#1118 <span class="chip ok">اتدمجوا</span></td><td>جولة الزراير، و٨ عيلات اختبار</td><td></td><td>سكربتات بس</td></tr>
+<tr><td>٠.١</td><td>جولة الزراير على <code>main</code>، وإنت اللي تشغّلها</td><td>تقرير فيه كل زرار بايظ</td><td></td></tr>
+<tr><td>٠.٢</td><td>تسجيل فشل الإعلانات في Sentry</td><td>الفشل الجاي يبان سببه</td><td>revert</td></tr>
+<tr><td>٠.٣</td><td>استعلام القياس، قراءة بس</td><td>بيطلّع نفس أرقام اللوحة اللي تحت</td><td></td></tr>
+<tr><td>٠.٤</td><td>سيناريوهات القبول الـ٣ كسكربت على العيلات</td><td>بتفشل النهارده، ودي نقطة البداية</td><td></td></tr>
+</tbody></table></div>
 
-<div class="phase"><div class="num">٢</div><div><h3>شخص واحد وبيت واحد</h3>
-<ul><li>سجل أفراد واحد للعيلة كلها، بحساب أو من غيره، في البيت أو مسافر. الدوا والمدرسة والمهام والمصروف كلهم بيشاوروا عليه.</li>
-<li>الملكية بالمجال: المخزون والقايمة والفواتير للبيت. الفلوس الشخصية خاصة. ميزانية البيت مشتركة.</li>
-<li>جدول صلاحيات: مين يشوف إيه عن مين، بموافقة صاحب الداتا. والابن المسافر هو اللي يقرر.</li></ul>
-<div class="done">تخلص لما: الأب والأم يشوفوا نفس الجدة بنفس الدوا، وصفحة كل فرد تتبني من مكان واحد.</div>
-<p class="dec">بنكتب ورقة التصميم الأول وتوافق عليها، وبعدها المايجريشن.</p></div></div>
+<div class="phase"><h3>١. الثقة والأرقام صح</h3><p>أمان العيلة، ودقة الفلوس، وقياس التكلفة</p>
+<table class="stack">
+<thead><tr><th>PR</th><th>إيه</th><th>اختبار القبول</th><th>الرجوع</th></tr></thead>
+<tbody>
+<tr><td>١.١</td><td>الطفل مايخرجش من العيلة لوحده (R2)</td><td>تست بحساب طفل وحساب بالغ</td><td>نرجّع السياسة القديمة</td></tr>
+<tr><td>١.٢</td><td>الإشعار لفرد تاني يطلع من السيرفر بس (R4)</td><td>عضو مايقدرش يبعت باسم البوت</td><td>نرجّع السياسة</td></tr>
+<tr><td>١.٣</td><td>أكشنز <code>core-intelligence</code> بحساب وحد أقصى (R6)</td><td>من غير حساب الرد 401</td><td>نرجّع الفلتر</td></tr>
+<tr><td>١.٤</td><td>مفتاح ثابت للتأكيد، ونافذة وقت لرسايل البنك (R7 وR11)</td><td>نفس التأكيد مرتين يكتب مرة واحدة</td><td>revert</td></tr>
+<tr><td>١.٥</td><td>مفيش مسح من غير موافقة: الدمج يبقى اقتراح (R8)</td><td>المحلل مايمسحش حركة</td><td>revert</td></tr>
+<tr><td>١.٦</td><td>أدوات الكاش ممنوعة على الطفل (R15)</td><td>الطفل يترفض</td><td>revert</td></tr>
+<tr><td>١.٧</td><td>دقة العملة بالفلس</td><td>٣٥٠٫١٢٥ دينار تفضل زي ما هي</td><td>العمود القديم يفضل لحد ما نتأكد</td></tr>
+<tr><td>١.٨</td><td>لغة وتوقيت لكل فرد، وأمريكا وباقي البلاد</td><td>الابن في أمريكا ياخد توقيته، والزوجة رسايلها بالتركي</td><td>الافتراضي القديم شغال</td></tr>
+<tr><td>١.٩</td><td>الالتزامات تظهر محجوزة في المتاح (قرارك)</td><td>الأب يشوف المتاح الحقيقي</td><td>فلاج</td></tr>
+<tr><td>١.١٠</td><td>طابور العقل يتسحب، ومراجعة الليل تغطي الكل (R16 وR17)</td><td>صفر تشغيلات واقفة</td><td>revert</td></tr>
+<tr><td>١.١١</td><td>الجرعة اللي فاتت تتسجل (R12)</td><td>الجرعة الفايتة تظهر في التاريخ</td><td>revert</td></tr>
+<tr><td>١.١٢</td><td>سر الفوترة يطلع من الرابط (R21)</td><td>الويب هوك يقبل الهيدر بس</td><td>revert</td></tr>
+<tr><td>١.١٣</td><td>دفتر الاستهلاك: نسجّل التكلفة بس</td><td>تكلفة كل عيلة اختبار ظاهرة</td><td>جدول لوحده نوقفه</td></tr>
+</tbody></table></div>
 
-<div class="phase"><div class="num">٣</div><div><h3>البيت بيتكلم مع بعضه</h3>
-<ul><li>كل كتابة تعدّي من الباب، وكل حدث يطلّع رد فعل: مهمة اتسندت فتوصل إشعار، جرعة فاتت فتتسجل والمسؤول يتنبّه، القايمة اتغيرت فاللي في السوق يعرف.</li>
-<li>طابور العقل يتصرّف، وأخطاء الأوفلاين تظهر للعميل.</li></ul>
-<div class="done">تخلص لما: الطفل يخلّص مهمة فالأب يعرف من غير ما يفتح أي شاشة.</div></div></div>
+<div class="phase"><h3>٢. شخص واحد وبيت واحد</h3><p>بتبدأ بورقة تصميم وموافقتك عليها</p>
+<table class="stack">
+<thead><tr><th>PR</th><th>إيه</th><th>اختبار القبول</th><th>الرجوع</th></tr></thead>
+<tbody>
+<tr><td>٢.١</td><td>ورقة التصميم: الشخص، والبيت، والعضوية، والصلاحيات</td><td>موافقتك</td><td></td></tr>
+<tr><td>٢.٢</td><td>سجل أفراد للبيت، ونقل الـ٤٣ فرد الموجودين</td><td>الأب والأم يشوفوا نفس الجدة بنفس الدوا</td><td>الشكل القديم شغال جنبه</td></tr>
+<tr><td>٢.٣</td><td>رقم الشخص في الدوا والمدرسة والمهام والصرف</td><td>كل حاجة تخص الجدة في صفحتها</td><td>العمود النصي يفضل</td></tr>
+<tr><td>٢.٤</td><td>طلب انضمام بموافقة، ونوع الفرد، والدعوة مربوطة بشخص (R3 وR9)</td><td>الطفل مايدخلش كبالغ</td><td>فلاج</td></tr>
+<tr><td>٢.٥</td><td>مصفوفة الصلاحيات، وتستات RLS بأدوار حقيقية (R10)</td><td>كل خانة في جدول «مين يشوف إيه» ليها تست</td><td>نرجّع السياسات</td></tr>
+<tr><td>٢.٦</td><td>الطاقم والأصول</td><td>السواق يشوف مشاويره بس</td><td>revert</td></tr>
+<tr><td>٢.٧</td><td>الشخص في أكتر من بيت، في الداتا</td><td>الابن عضو في بيت أهله وفي بيته</td><td>revert</td></tr>
+</tbody></table></div>
 
-<div class="phase"><div class="num">٤</div><div><h3>«النهارده» هو محرك القرار</h3>
-<ul><li>الرؤى والتنبيهات والاقتراحات تبقى قايمة انتباه واحدة متقاسة.</li>
-<li>القرار بيوازن بين الميزانية والأولوية والذوق والتوفر والتوصيل والالتزامات الجاية، ويقول ثقته قد إيه. لو مش متأكد بيسأل.</li>
-<li>التعارضات (موعد الجدة مع مشوار الطفل والسواق) تتحل بالـOR الموجود في <code>_shared/or</code>.</li></ul>
-<div class="done">تخلص لما: موقف الجمعة في عيلة الاختبار يطلع كارت واحد فيه قرار وسبب وبديل، ونقيس كام مرة اتقبل.</div></div></div>
+<div class="phase"><h3>٣. البيت بيتكلم مع بعضه</h3><p>الأحداث والذاكرة</p>
+<table class="stack">
+<thead><tr><th>PR</th><th>إيه</th><th>اختبار القبول</th><th>الرجوع</th></tr></thead>
+<tbody>
+<tr><td>٣.١</td><td>كل كتابات التطبيق من الباب (R13)</td><td>كل كتابة ليها حدث</td><td>الكتابة القديمة شغالة لحد ما الناس تحدّث</td></tr>
+<tr><td>٣.٢</td><td>الأحداث تحرّك ردود أفعال، بمفتاح يمنع التكرار</td><td>الطفل يخلّص مهمة فالأب يعرف</td><td>فلاج</td></tr>
+<tr><td>٣.٣</td><td>أخطاء الأوفلاين تظهر في كل شاشة (R14)</td><td>الكتابة اللي فشلت تظهر مكانها</td><td>revert</td></tr>
+<tr><td>٣.٤</td><td>حقول الذاكرة الجديدة والتصحيح</td><td>«مش صح» تصحح، والغلط ماتتقالش تاني</td><td>revert</td></tr>
+<tr><td>٣.٥</td><td>حارس الكلام عن الناس</td><td>زاد مايقولش «ولادك» لحد مالوش أولاد</td><td>revert</td></tr>
+<tr><td>٣.٦</td><td>كل النصوص من العقل الواحد، وكتالوج أدوات واحد</td><td>نفس السؤال ياخد نفس الإجابة في التطبيق وتليجرام</td><td>revert</td></tr>
+</tbody></table></div>
 
-<div class="phase"><div class="num">٥</div><div><h3>الواجهة الجديدة</h3>
-<ul><li>بروتوتايب HTML تقدر تتفاعل معاه للأسطح الأربعة بداتا عيلة الاختبار. ممكن نبدأه من دلوقتي بالتوازي، لأنه مش بيلمس الكود.</li>
-<li>بعد موافقتك نبني Flutter سطح سطح، ونشيل الأبواب القديمة في نفس الشريحة. وكل شريحة تتأكد على المحاكي بعيلة الاختبار.</li></ul>
-<div class="done">تخلص لما: أي فرد في العيلة يوصل لأي حاجة يحتاجها في ضغطتين بالكتير، وانت توافق على الصور.</div></div></div>
+<div class="phase"><h3>٤. «النهارده» هو محرك القرار</h3>
+<table class="stack">
+<thead><tr><th>PR</th><th>إيه</th><th>اختبار القبول</th><th>الرجوع</th></tr></thead>
+<tbody>
+<tr><td>٤.١</td><td>سجل القرار، بتوسيع <code>zad_insights</code></td><td>كل اقتراح فيه سبب وثقة وبدايل</td><td>الأعمدة الجديدة اختيارية</td></tr>
+<tr><td>٤.٢</td><td>قايمة انتباه واحدة بحد يومي</td><td>اللي محدش شافه أقل من ١٠٪</td><td>فلاج</td></tr>
+<tr><td>٤.٣</td><td>التعارضات تتحل بالموارد</td><td>كارت الجمعة يطلع لوحده</td><td>فلاج</td></tr>
+<tr><td>٤.٤</td><td>التسوق جوه الميزانية</td><td>قايمة بالأولوية والبدايل والتوفير</td><td>فلاج</td></tr>
+<tr><td>٤.٥</td><td>قياس القبول والتصحيح كل ليلة</td><td>اللوحة تتحدّث لوحدها</td><td></td></tr>
+</tbody></table></div>
 
-<div class="phase"><div class="num">٦</div><div><h3>اقتصاد أمين</h3>
-<ul><li>الكوتة لكل فرد ظاهرة قبل ما تخلص، والتكلفة متقسمة على النموذج والبحث والصور والصوت.</li>
-<li>الإعلان يظهر وقت احتياج حقيقي، ومكتوب عليه إنه إعلان، والمكافأة بعد إثبات SSV بس.</li>
-<li>الإلغاء والاسترداد من Google Play بخطوات واضحة جوه التطبيق، والنقرة على الأفلييت بتتقاس لحد الشراء.</li></ul>
-<div class="done">تخلص لما: نقدر نقرا دخل كل فرد وتكلفته في الشهر من مكان واحد.</div></div></div>
+<div class="phase"><h3>٥. الواجهة الجديدة</h3>
+<table class="stack">
+<thead><tr><th>PR</th><th>إيه</th><th>اختبار القبول</th><th>الرجوع</th></tr></thead>
+<tbody>
+<tr><td>٥.١</td><td>بروتوتايب تفاعلي بداتا العيلة السعودية</td><td>موافقتك على الشكل</td><td></td></tr>
+<tr><td>٥.٢</td><td>Flutter: تبويب في كل شريحة، والأبواب المكررة تتشال معاه</td><td>أي حاجة توصلها في ضغطتين بالكتير</td><td>الشكل القديم ورا فلاج لحد ما نتأكد</td></tr>
+<tr><td>٥.٣</td><td>أول تشغيل لحد أول فايدة</td><td>أقل من ٣ دقايق على المحاكي</td><td>revert</td></tr>
+<tr><td>٥.٤</td><td>عربي وإنجليزي، وجاهز لـiOS</td><td>مفيش حاجة خاصة بأندرويد بس</td><td></td></tr>
+</tbody></table></div>
 
-<div class="phase"><div class="num">٧</div><div><h3>بعد البيتا: عقل الجمهور</h3>
-ريستوك وسعر أرخص من مشتريات الناس، والترندات على ذوق كل فرد، والسفر والمطاعم والصيدليات، والمواصلات الأرخص والأقرب، وإشعارات أبشر. كل ده محتاج مستخدمين وداتا حقيقية الأول، وأغلب أدواته موجودة ومقفولة بفلاج.
-</div></div>
+<div class="phase"><h3>٦. اقتصاد أمين</h3>
+<ul><li>حدود لكل فرد وللعيلة، والإعلان وقت الحاجة ومكتوب عليه إنه إعلان، والأفلييت لكل بلد، والإلغاء والاسترداد جوه التطبيق، ولوحة تكلفة وإيراد.</li>
+<li>بتبدأ بعد ما دفتر الاستهلاك (١.١٣) يدّينا أرقام شهر.</li></ul></div>
+
+<div class="phase"><h3>٧. التوسع وذكاء الجمهور</h3>
+<ul><li>الترند، والريستوك، والأرخص من مشتريات الناس، والسفر والأماكن والحجوزات، والمواصلات الأرخص، وأسواق تانية، وتفويض اختياري للروتين.</li>
+<li>محتاج مستخدمين أكتر: النهارده عندنا ١٧١ سعر و٧٦٦ ملاحظة ريستوك، ومفيش ولا ترند طلع منهم.</li></ul></div>
 </div></section>
 
-<section id="honest"><div class="wrap">
-<h2>حدود صريحة</h2>
-<div class="grid">
-<div class="card"><h3>مفيش قرار صح ١٠٠٪</h3>اللي نقدر نعمله: كل قرار بيقول درجة ثقته، ولو مش متأكد بيسأل، وبنقيس الصح والغلط كل ليلة. التقييم الليلي موجود أصلاً، ناقص بس يغطي كل الأدوات.</div>
-<div class="card"><h3>الصحة</h3>زاد ممكن يقول «لاحظت إن الأكل ده بيرفع السكر» أو «فلان بقاله كام مرة برد». مايشخّصش، والملاحظات دي بتشتغل بموافقة الشخص نفسه.</div>
-<div class="card"><h3>الأطفال والخصوصية</h3>لو الأب بيقرا شات الطفل، الطفل لازم يعرف ده. ده كمان شرط في سياسة Google Play. والكبير بيشارك بس اللي هو اختاره.</div>
-<div class="card"><h3>من غير وكلاء جداد</h3>عندنا عقل واحد بـ١١٣ أداة ومحرك OR. الناقص إنهم يتوصلوا ببعض، مش إننا نزوّد وكلاء.</div>
-</div>
-</div></section>
-
-<section id="team"><div class="wrap">
-<h2>مين بيعمل إيه</h2>
-<div class="grid">
-<div class="card"><h3>Opus</h3>التخطيط والتصميم والأمان والفلوس والمايجريشنز، ومراجعة كل نتيجة قبل ما أقول «خلص».</div>
-<div class="card"><h3>Haiku (٢)</h3>يدوّر في الكود، ويشغّل التستات ويقولي النتيجة، ويزرع عيلة الاختبار من سكريبت مكتوب.</div>
-<div class="card"><h3>Sonnet</h3>شرايح محددة: تستات الثغرات، وشاشات Flutter بعد ما البروتوتايب يتوافق عليه.</div>
-</div>
-<p>مش محتاجين نوع وكيل جديد. اللي بيمشي على المحاكي هو الـworkflow السحابي نفسه.</p>
+<section id="measure"><div class="wrap">
+<h2>لوحة القياس: بنعرف إننا قربنا من الحلم بالأرقام دي</h2>
+<table class="stack">
+<thead><tr><th>المؤشر</th><th>النهارده (١٢/١٢)</th><th>الهدف</th><th>منين</th></tr></thead>
+<tbody>
+<tr><td>اقتراحات اتنفّذت</td><td>٢ من ٢٩٧ (أقل من ١٪)</td><td>٣٠٪ أو أكتر</td><td><code>zad_insights</code></td></tr>
+<tr><td>اقتراحات محدش شافها</td><td>٢٨٣</td><td>أقل من ١٠٪</td><td><code>zad_insights</code></td></tr>
+<tr><td>قرارات متسجلة بسببها ونتيجتها</td><td>٠</td><td>كل اقتراح</td><td>سجل القرار</td></tr>
+<tr><td>قياسات حسابات OR</td><td>٠</td><td>كل حساب بيتقاس</td><td><code>zad_or_measurements</code></td></tr>
+<tr><td>مستخدمين ليهم ذاكرة</td><td>١٢ من ٣٢</td><td>كل النشطين</td><td><code>zad_memory</code></td></tr>
+<tr><td>نشطين الأسبوع ده</td><td>١٥ من ٣٢</td><td>بيزيد</td><td><code>zad_chat_turns</code></td></tr>
+<tr><td>تشغيلات عقل فشلت أو واقفة</td><td>٦٢</td><td>صفر واقفة</td><td><code>zad_brain_runs</code></td></tr>
+<tr><td>آخر إثبات إعلان</td><td>٥/١٢</td><td>كل يوم</td><td><code>zad_ad_ssv_receipts</code></td></tr>
+<tr><td>ضغطات أفلييت في ٣٠ يوم</td><td>٢٠</td><td>بيزيد</td><td><code>affiliate_clicks</code></td></tr>
+<tr><td>مخاطر حرجة على الإنتاج</td><td>٣ (R2 وR3 وR4)</td><td>صفر</td><td>تقرير المخاطر</td></tr>
+<tr><td>سيناريوهات القبول اللي بتعدّي</td><td>٠ من ٣</td><td>٣ من ٣</td><td>سكربت العيلات</td></tr>
+<tr><td>الوقت لحد أول فايدة</td><td>مش متقاس</td><td>أقل من ٣ دقايق</td><td>حدث جديد</td></tr>
+<tr><td>تكلفة العيلة في الشهر</td><td>مش متقاسة</td><td>معروفة</td><td>دفتر الاستهلاك</td></tr>
+</tbody></table>
+<p class="cap">بنعيد القياس بعد كل مرحلة بنفس الاستعلام، وهو قراءة بس ومابيغيّرش حاجة. ولما سجل القرار ودفتر الاستهلاك يتبنوا، اللوحة دي تبقى شاشة للأدمن جوه التطبيق.</p>
 </div></section>
 
 <section id="ask"><div class="wrap">
-<h2>محتاج منك ٥ قرارات</h2>
+<h2>المطلوب منك</h2>
 <ol class="ask">
-<li><b>المحاكي بداتا حقيقية:</b> ضيف الأسرار الأربعة <code>ZAD_QA_URL/KEY/EMAIL/PW</code> في إعدادات الريبو، وشغّل «Emulator visual check» من تبويب Actions. التوكن بتاعي بيرجّع 403 على التشغيل. لو عايزني أشغّله أنا، اديني توكن فيه صلاحية Actions.</li>
-<li><b>عيلة الاختبار:</b> أزرعها على السيرفر الحقيقي بحسابات <code>@example.com</code>؟</li>
-<li><b>شكل التطبيق:</b> ٤ أسطح وزاد بدل الأقسام الـ٢٢. أبدأ البروتوتايب؟</li>
-<li><b>الانضمام:</b> بموافقة الأدمن؟</li>
-<li><b>مكافأة الإعلان البديلة:</b> نوقفها لحد ما يبقى فيه إثبات من السيرفر؟</li>
+<li><b>توافق على الخطة والترتيب.</b> الفرق الوحيد عن خطة المراجع إن قياس التكلفة اتقدّم للمرحلة ١.</li>
+<li><b>قرار:</b> الإيجار والأقساط يظهروا محجوزين من المتاح في الفلوس؟ <span class="dec">ترشيحي: آه، عشان الرقم اللي الأب بيشوفه يبقى حقيقي.</span></li>
+<li><b>قرار:</b> الشخص يقدر يبقى في أكتر من بيت في الداتا من المرحلة ٢، والواجهة بعدين؟ <span class="dec">ترشيحي: آه، عشان الابن المتجوز والجد اللي بين بيتين.</span></li>
+<li><b>شغّل جولة الزراير:</b> Actions، وبعدين Emulator visual check، وبعدين Run workflow على <code>main</code>.</li>
+<li><b>افتح AdMob</b> وشوف فيه تحذير «Ad serving limited» ولا لأ.</li>
 </ol>
 </div></section>
 </main>
-<footer><div class="wrap">خطة ١٢/١٢/٢٠٢٦. المصادر: لقطات المحاكي السحابي ٨/١٢ (تشغيلة 47956430714)، وفحص <code>docs/audit</code>، و<code>ZAD_DREAM_BRIEF.md</code>.</div></footer>
+<footer><div class="wrap">خطة ١٢/١٢/٢٠٢٦. المصادر: جولات المحاكي يومي ٨/١٢ و١٢/١٢، وعيلات الاختبار (PR #1118)، وتقارير الفحص في <code>docs/audit</code>، وأرقام من داتابيز الإنتاج من غير حسابات الاختبار، ووثيقة الرؤية اللي كتبها المراجع.</div></footer>
 </body>
 </html>
