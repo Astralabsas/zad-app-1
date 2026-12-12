@@ -41,6 +41,11 @@ export async function redeemReward(
     if (relErr) console.error("ssv receipt release failed — this reward is lost:", r.txId, relErr);
     return { status: 500, body: "grant failed" };
   }
+  const grant = data as { granted?: boolean; reason?: string } | null;
+  if (grant?.granted === false && grant.reason === "too_fast") {
+    console.log("admob-ssv skipped (already granted recently):", r.txId);
+    return { status: 200, body: "duplicate" };
+  }
   console.log("admob-ssv granted:", r.txId, JSON.stringify(data));
   return { status: 200, body: "ok" };
 }

@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/ad_reward_fallback.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -116,6 +117,7 @@ class OutOfAttemptsSheet extends ConsumerStatefulWidget {
 class _OutOfAttemptsSheetState extends ConsumerState<OutOfAttemptsSheet> {
   _Step _step = _Step.offer;
   Timer? _next;
+  bool _fallbackTried = false;
 
   @override
   void dispose() {
@@ -129,6 +131,8 @@ class _OutOfAttemptsSheetState extends ConsumerState<OutOfAttemptsSheet> {
   }
 
   /// Asks, after the wait number [i], whether the server has granted.
+  /// After 5 seconds (i >= 1), triggers the safe SSV fallback once if SSV has
+  /// not arrived yet.
   void _look(int i) {
     _next?.cancel();
     _next = Timer(rewardConfirmDelays[i], () async {
@@ -144,7 +148,24 @@ class _OutOfAttemptsSheetState extends ConsumerState<OutOfAttemptsSheet> {
       if (now != null && now.adsToday > widget.adsBefore) {
         ref.invalidate(attemptsBalanceProvider);
         Navigator.of(context).pop(true);
-      } else if (i + 1 < rewardConfirmDelays.length) {
+        return;
+      }
+      if (i >= 1 && !_fallbackTried) {
+        _fallbackTried = true;
+        final granted = await ref
+            .read(adRewardFallbackRemoteProvider)
+            .grantIfDelayed(
+              kind: widget.kind,
+              expectedAdsToday: widget.adsBefore,
+            );
+        if (!mounted) return;
+        if (granted) {
+          ref.invalidate(attemptsBalanceProvider);
+          Navigator.of(context).pop(true);
+          return;
+        }
+      }
+      if (i + 1 < rewardConfirmDelays.length) {
         _look(i + 1);
       } else {
         setState(() => _step = _Step.late);

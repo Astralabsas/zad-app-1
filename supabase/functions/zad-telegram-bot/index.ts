@@ -63,7 +63,7 @@ import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
 import { cashLeftNote } from "../zad-brain/cashLeft.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
-import { AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
+import { loadAffinity, AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
   InlineKeyboardButton, mainMenuKeyboard, dismissKeyboard,
@@ -172,11 +172,14 @@ function toGrammyKeyboard(rows: InlineKeyboardButton[][]): InlineKeyboard {
 }
 
 async function resolveUserId(sb: SupabaseClient, chatId: number): Promise<string | null> {
-  const { data } = await sb.from("telegram_bindings")
+  const { data, error } = await sb.from("telegram_bindings")
     .select("user_id")
     .eq("chat_id", chatId)
     .not("bound_at", "is", null)
+    .order("bound_at", { ascending: false })
+    .limit(1)
     .maybeSingle();
+  if (error) console.error("[resolveUserId] failed:", { code: error.code, message: error.message });
   return (data as { user_id: string } | null)?.user_id ?? null;
 }
 
@@ -1476,7 +1479,9 @@ async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Conte
   }
   if (failed) console.error("[amazon_picks] partial read:", failed.error?.message);
   const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
-  const picks = amazonPicks(inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data));
+  const picks = amazonPicks(
+    inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data), await loadAffinity(sb, userId),
+  );
   const rows = amazonButtonRows(picks, (u) => amazonOpenUrl(SUPABASE_URL, u));
   await reply(amazonPicksReply(picks, market.domain), rows.length ? { reply_markup: toGrammyKeyboard(rows) } : undefined);
 }
@@ -2538,8 +2543,23 @@ async function resolveProposalAndReply(
     p_channel: "telegram",
   });
   if (error || !result) {
-    console.error("transaction proposal resolution failed:", error?.message ?? "missing result");
-    await ctx.reply("معلش، مقدرتش أنفذ القرار دلوقتي. جرب تاني.");
+    console.error("transaction proposal resolution failed:", {
+      code: error?.code ?? null,
+      message: error?.message ?? "missing result",
+      details: error?.details ?? null,
+      hint: error?.hint ?? null,
+      proposalId,
+      decision,
+    });
+    if (error?.code === "P0002") {
+      await ctx.reply("الطلب ده مش موجود أو اتقفل من التطبيق.");
+      return;
+    }
+    const admin = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
+    const debugNote = admin !== null && chatId === admin && error?.message
+      ? `\n[debug: ${error.code ?? "err"} — ${error.message.slice(0, 140)}]`
+      : "";
+    await ctx.reply(`معلش، مقدرتش أنفذ القرار دلوقتي. جرب تاني.${debugNote}`);
     return;
   }
   const resolved = result as { ok?: boolean; status?: string; already_resolved?: boolean };
@@ -2647,7 +2667,7 @@ async function openProposal(sb: SupabaseClient, userId: string): Promise<{ id: s
 }
 
 bot.on("callback_query:data", async (ctx) => {
-  await ctx.answerCallbackQuery();
+  await ctx.answerCallbackQuery().catch(() => {});
   const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
   const chatId = ctx.chat?.id;
   if (!chatId) return;
@@ -2825,10 +2845,18 @@ bot.on("callback_query:data", async (ctx) => {
     });
     const status = (result as { status?: string } | null)?.status;
     if (error || (status !== "rejected")) {
-      console.error("amount-wrong reject failed:", error?.message ?? JSON.stringify(result));
+      console.error("amount-wrong reject failed:", {
+        code: error?.code ?? null,
+        message: error?.message ?? JSON.stringify(result),
+        details: error?.details ?? null,
+        hint: error?.hint ?? null,
+        proposalId: amountWrongId,
+      });
       await ctx.reply(status === "posted"
         ? "العملية دي كانت اتسجلت بالفعل — عدّل المبلغ من صفحة المعاملات في التطبيق."
-        : "معلش، مقدرتش أقفل الاقتراح ده دلوقتي — جرب تاني.");
+        : error?.code === "P0002"
+          ? "الطلب ده مش موجود أو اتقفل من التطبيق."
+          : "معلش، مقدرتش أقفل الاقتراح ده دلوقتي — جرب تاني.");
       return;
     }
     await ctx.reply("تمام، شلت الرقم الغلط ومش هيتحسب. ابعتلي المبلغ الصح كده: «صرفت ١٥٠ جنيه في المكان» وأنا أسجلها بعد ما تأكد.");
@@ -3501,6 +3529,15 @@ bot.on("callback_query:data", async (ctx) => {
     }
     await ctx.reply("تم");
   }
+});
+
+bot.catch((err) => {
+  console.error("grammY unhandled error:", {
+    message: err.error instanceof Error ? err.error.message : String(err.error),
+    stack: err.error instanceof Error ? err.error.stack : undefined,
+    updateId: err.ctx?.update?.update_id,
+    callbackPrefix: err.ctx?.callbackQuery?.data?.slice(0, 12),
+  });
 });
 
 // An explicitly-set project secret always wins; otherwise derive one (see context.ts for

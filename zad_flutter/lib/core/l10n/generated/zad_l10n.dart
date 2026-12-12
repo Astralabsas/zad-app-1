@@ -1546,6 +1546,12 @@ abstract class ZadL10n {
   /// **'خلص'**
   String get amazonOut;
 
+  /// No description provided for @shopPhotoCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور من Pexels'**
+  String get shopPhotoCredit;
+
   /// No description provided for @amazonLow.
   ///
   /// In ar, this message translates to:

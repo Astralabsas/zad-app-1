@@ -15,6 +15,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/features/scan/presentation/receipt_scan_sheet.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/ad_reward_fallback.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
@@ -36,12 +37,15 @@ class _SignedIn extends SessionController {
 
 /// The ad, and the server behind it: an earned ad is granted only once the
 /// test says the SSV callback landed.
-class _Server implements RewardedAds, AdRewardPreviewRemote {
+class _Server
+    implements RewardedAds, AdRewardPreviewRemote, AdRewardFallbackRemote {
   RewardedOutcome outcome = RewardedOutcome.earned;
   final List<AdKind?> watched = <AdKind?>[];
   final List<AdKind?> asked = <AdKind?>[];
   int granted = 0;
   bool child = false;
+  bool fallbackGrants = false;
+  int fallbackCalls = 0;
 
   @override
   Future<void> preload() async {}
@@ -58,6 +62,15 @@ class _Server implements RewardedAds, AdRewardPreviewRemote {
     return child
         ? const AdRewardPreview(available: false, reason: 'kids_no_ads')
         : AdRewardPreview(available: true, rewardImages: 1, adsToday: granted);
+  }
+
+  @override
+  Future<bool> grantIfDelayed({
+    AdKind? kind,
+    required int expectedAdsToday,
+  }) async {
+    fallbackCalls++;
+    return fallbackGrants;
   }
 }
 
@@ -102,6 +115,7 @@ Future<ProviderContainer> _pump(
       kidsModeActiveProvider.overrideWithValue(false),
       rewardedAdsProvider.overrideWithValue(server),
       adRewardPreviewRemoteProvider.overrideWithValue(server),
+      adRewardFallbackRemoteProvider.overrideWithValue(server),
       if (scanner != null) receiptScannerProvider.overrideWithValue(scanner),
       attemptsBalanceProvider.overrideWith(
         (ref) async => AttemptsBalance(
@@ -292,5 +306,27 @@ void main() {
     expect(find.byKey(_sheet), findsNothing);
     expect(container.read(scanControllerProvider).stage, ScanStage.failed);
     await tester.pump(const Duration(seconds: 30));
+  });
+
+  testWidgets('5-second fallback rescues a delayed SSV once and retries', (
+    tester,
+  ) async {
+    final server = _Server()..fallbackGrants = true;
+    final resent = await _refused(tester, server);
+    await tester.tap(find.byKey(_watch));
+    await tester.pump();
+    // 2s: SSV not yet arrived, fallback not yet triggered.
+    await tester.pump(rewardConfirmDelays[0]);
+    await tester.pump();
+    expect(server.fallbackCalls, 0);
+    expect(resent, isEmpty);
+    // 2s + 3s = 5s: fallback fires once and retries immediately.
+    await tester.pump(rewardConfirmDelays[1]);
+    await _frames(tester);
+    expect(server.fallbackCalls, 1);
+    expect(resent, hasLength(1));
+    expect(find.byKey(_sheet), findsNothing);
+    await tester.pump(const Duration(seconds: 30));
+    expect(server.fallbackCalls, 1);
   });
 }

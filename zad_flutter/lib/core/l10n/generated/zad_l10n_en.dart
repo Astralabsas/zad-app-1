@@ -878,6 +878,9 @@ class ZadL10nEn extends ZadL10n {
   String get amazonOut => 'Ran out';
 
   @override
+  String get shopPhotoCredit => 'Photos provided by Pexels';
+
+  @override
   String get amazonLow => 'Running low';
 
   @override

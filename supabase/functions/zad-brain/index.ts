@@ -5440,6 +5440,27 @@ async function handleRequest(req: Request): Promise<Response> {
       return new Response(JSON.stringify(out), { headers: CORS_HEADERS });
     }
 
+    // 5-second SSV fallback after onUserEarnedReward (authenticated JWT only, atomic dedupe).
+    if (body.action === "ad_reward_fallback") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      const rawKind = typeof body.kind === "string" ? body.kind.trim() : "";
+      const kind = rawKind === "chat" || rawKind === "voice" || rawKind === "scan" ? rawKind : null;
+      const expectedRaw = Number(body.expected_ads_today);
+      const expectedAdsToday = Number.isInteger(expectedRaw) && expectedRaw >= 0 ? expectedRaw : null;
+      const sbAd = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const { data, error } = await sbAd.rpc("zad_ad_reward_fallback_service", {
+        p_user: uid,
+        p_kind: kind,
+        p_expected_ads_today: expectedAdsToday,
+      });
+      if (error) {
+        console.error("[ad_reward_fallback] rpc failed:", error.message);
+        return new Response(JSON.stringify({ ok: false, granted: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
+      return new Response(JSON.stringify({ ok: true, ...(data as Record<string, unknown> | null) }), { headers: CORS_HEADERS });
+    }
+
     // gate: agent_turn وagent_turn_stream بيعدّوا على openChatCharge/withChargeSettlement جوه handleAgentTurn (الاستريم بينادي handleAgentTurn نفسه).
     // agent_confirm وagent_execute مابيكلموش موديل (runTool بس) فمفيش خصم. notification_ingest وstore_arrival مجانيين (موديل routine من غير خصم) = قرار منتج.
     if (body.action === "agent_turn" || body.action === "agent_turn_stream" || body.action === "agent_confirm" || body.action === "agent_execute" || body.action === "notification_ingest" || body.action === "store_arrival") {

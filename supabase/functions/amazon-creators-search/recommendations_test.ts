@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl } from "./recommendations.ts";
+import { amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl, tasteHints } from "./recommendations.ts";
 
 Deno.test("needs rank run-outs by consumption above low stock and the shopping list", () => {
   const needs = computeNeeds(
@@ -57,4 +57,22 @@ Deno.test("amazonImageOrNull: only Amazon's own product photos", () => {
   assertEquals(amazonImageOrNull("http://m.media-amazon.com/x.jpg"), null);
   assertEquals(amazonImageOrNull("https://evil.com/m.media-amazon.com.jpg"), null);
   assertEquals(amazonImageOrNull(null), null);
+});
+
+Deno.test("stated dislikes leave inferred needs out and liked items lead; the shopping list is kept as written", () => {
+  const inv = [
+    { item_name: "تونه", quantity: 0, low_stock_threshold: 2 },
+    { item_name: "رز", quantity: 0, low_stock_threshold: 2 },
+    { item_name: "قهوة", quantity: 0, low_stock_threshold: 2 },
+    { item_name: "كبدة", quantity: 0, low_stock_threshold: 2 },
+  ];
+  const list = [{ item_name: "كبدة", is_purchased: false }];
+  const tastes = [
+    { term: "تونة", polarity: "dislike" as const, weight: 2 },
+    { term: "كبدة", polarity: "dislike" as const, weight: 2 },
+    { term: "القهوة", polarity: "like" as const, weight: 3 },
+  ];
+  const needs = computeNeeds(inv, list, 10, undefined, tastes);
+  assertEquals(needs.map((n) => [n.name, n.kind]), [["قهوة", "out"], ["رز", "out"], ["كبدة", "list"]]);
+  assertEquals(tasteHints(inv, list, tastes), { avoid: ["تونه"], liked: ["قهوة"] });
 });

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/zad_theme.dart';
+import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/nearby/data/nearby_repository.dart';
@@ -30,8 +31,10 @@ class _Nearby implements NearbyRepository {
 }
 
 class _Images extends ItemImages {
+  new([this.known = const <String, String?>{}]);
+  final Map<String, String?> known;
   @override
-  Map<String, String?> build() => const <String, String?>{};
+  Map<String, String?> build() => known;
   @override
   void want(String name) {}
 }
@@ -105,6 +108,8 @@ void main() {
     List<Object?> picks = const <Object?>[],
     NearbySnapshot? nearby,
     bool reduceMotion = false,
+    Object? hints,
+    Map<String, String?> photos = const <String, String?>{},
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -114,7 +119,8 @@ void main() {
             () => QuietPantry(PantryView(items: pantry)),
           ),
           accountCountryProvider.overrideWithValue('EG'),
-          itemImagesProvider.overrideWith(_Images.new),
+          itemImagesProvider.overrideWith(() => _Images(photos)),
+          amazonHintsCallProvider.overrideWithValue(() async => hints),
           nearbyRepositoryProvider.overrideWithValue(_Nearby(nearby)),
           worldRpcProvider.overrideWithValue(
             (f, p) async => <String, Object?>{
@@ -201,6 +207,47 @@ void main() {
     expect(amazon.single, startsWith('https://www.amazon.eg/s?k='));
     expect(amazon.single, endsWith('&tag=zad04-21'));
     expect(clicks, <String>[kShopBlockSource]);
+  });
+
+  testWidgets('the cards follow this customer: what runs out soon is added, '
+      'what they do not want is not, and it still opens our tag', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      pantry: _short,
+      hints: <String, Object?>{
+        'items': <Object?>[
+          <String, Object?>{'name': 'لبن', 'kind': 'soon'},
+          <String, Object?>{'name': 'سمك', 'kind': 'regular'},
+        ],
+        'avoid': <Object?>['رز'],
+        'liked': <Object?>[],
+      },
+    );
+    expect(find.text('بيض'), findsOneWidget);
+    expect(find.text('لبن'), findsOneWidget);
+    expect(find.text('رز'), findsNothing);
+    expect(find.text('سمك'), findsNothing);
+    await tester.tap(find.text('لبن'));
+    await tester.pump();
+    expect(amazon.single, startsWith('https://www.amazon.eg/s?k='));
+    expect(amazon.single, endsWith('&tag=zad04-21'));
+  });
+
+  testWidgets('item photos carry the Pexels credit; no photo, no credit', (
+    tester,
+  ) async {
+    await pump(tester, pantry: _short);
+    expect(find.text('الصور من Pexels'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await pump(
+      tester,
+      pantry: _short,
+      photos: <String, String?>{'بيض': 'https://images.pexels.com/p.jpg'},
+      reduceMotion: true,
+    );
+    expect(find.text('الصور من Pexels'), findsOneWidget);
   });
 
   testWidgets('a SHEIN card opens the affiliate link the server returned', (

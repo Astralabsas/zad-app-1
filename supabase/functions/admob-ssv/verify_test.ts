@@ -9,6 +9,7 @@ import {
   rewardedUnits,
   rewardKind,
   signedContent,
+  signedContentCandidates,
 } from "./verify.ts";
 
 /**
@@ -167,4 +168,12 @@ Deno.test("custom_data بالنوع: الحساب والنوع الاتنين", 
   assertEquals(rewardKind(null), null);
   assertEquals(grantTarget(`${id}:brain`), id);
   assertEquals(grantTarget(`not-a-uuid:scan`), null);
+});
+
+Deno.test("signedContentCandidates بيفك ترميز custom_data اللي فيه نقطتين (%3A)", () => {
+  const q = "ad_network=5450&ad_unit=5974535887&custom_data=0b0e6b0a-1111-2222-3333-444455556666%3Ascan&signature=SIG&key_id=1";
+  assertEquals(signedContentCandidates(q), [
+    "ad_network=5450&ad_unit=5974535887&custom_data=0b0e6b0a-1111-2222-3333-444455556666%3Ascan",
+    "ad_network=5450&ad_unit=5974535887&custom_data=0b0e6b0a-1111-2222-3333-444455556666:scan",
+  ]);
 });

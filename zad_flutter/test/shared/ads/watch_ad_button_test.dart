@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
+import 'package:zad/shared/ads/data/ad_reward_fallback.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/ads/presentation/watch_ad_button.dart';
@@ -53,6 +54,23 @@ class _Preview implements AdRewardPreviewRemote {
   }
 }
 
+class _Fallback implements AdRewardFallbackRemote {
+  new({this.grant = false});
+  bool grant;
+  int calls = 0;
+  final List<int> expected = <int>[];
+
+  @override
+  Future<bool> grantIfDelayed({
+    AdKind? kind,
+    required int expectedAdsToday,
+  }) async {
+    calls++;
+    expected.add(expectedAdsToday);
+    return grant;
+  }
+}
+
 const _ready = AdRewardPreview(
   available: true,
   reward: 2,
@@ -60,14 +78,19 @@ const _ready = AdRewardPreview(
   adsToday: 1,
 );
 
-Future<({_Ads ads, _Preview preview, List<int> balanceReads})> _pump(
+Future<
+  ({_Ads ads, _Preview preview, _Fallback fallback, List<int> balanceReads})
+>
+_pump(
   WidgetTester tester, {
   bool allowed = true,
   AdRewardPreview? preview = _ready,
   RewardedOutcome outcome = RewardedOutcome.earned,
+  bool fallbackGrants = false,
 }) async {
   final ads = _Ads(outcome);
   final remote = _Preview(preview);
+  final fallback = _Fallback(grant: fallbackGrants);
   final reads = <int>[];
   await tester.pumpWidget(
     ProviderScope(
@@ -76,6 +99,7 @@ Future<({_Ads ads, _Preview preview, List<int> balanceReads})> _pump(
         adsAllowedProvider.overrideWithValue(allowed),
         rewardedAdsProvider.overrideWithValue(ads),
         adRewardPreviewRemoteProvider.overrideWithValue(remote),
+        adRewardFallbackRemoteProvider.overrideWithValue(fallback),
         attemptsBalanceProvider.overrideWith((ref) async {
           reads.add(reads.length);
           return const AttemptsBalance(
@@ -104,7 +128,7 @@ Future<({_Ads ads, _Preview preview, List<int> balanceReads})> _pump(
     ),
   );
   await tester.pump();
-  return (ads: ads, preview: remote, balanceReads: reads);
+  return (ads: ads, preview: remote, fallback: fallback, balanceReads: reads);
 }
 
 Finder _button() => find.byKey(const ValueKey<String>('watch-ad'));
@@ -280,4 +304,36 @@ void main() {
     await tester.pump();
     expect(find.text('مفيش إعلان دلوقتي. جرّب كمان شوية.'), findsOneWidget);
   });
+
+  testWidgets(
+    '5-second fallback grants once when SSV is delayed, skipped when SSV arrived',
+    (tester) async {
+      final delayed = await _pump(tester, fallbackGrants: true);
+      await tester.tap(_button());
+      await tester.pump();
+      expect(delayed.fallback.calls, 0);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(delayed.fallback.calls, 1);
+      expect(delayed.fallback.expected, <int>[1]);
+      expect(find.text('تمت إضافة المكافأة لرصيدك!'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+      expect(delayed.fallback.calls, 1);
+
+      final onTime = await _pump(tester, fallbackGrants: true);
+      await tester.tap(_button());
+      await tester.pump();
+      onTime.preview.answer = const AdRewardPreview(
+        available: true,
+        reward: 2,
+        boxBonus: 2,
+        adsToday: 2,
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump();
+      expect(onTime.fallback.calls, 0);
+      expect(find.text('تمت إضافة المكافأة لرصيدك!'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+    },
+  );
 }

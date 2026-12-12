@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
+import 'package:zad/shared/ads/data/ad_reward_fallback.dart';
 import 'package:zad/shared/ads/data/ad_reward_preview.dart';
 import 'package:zad/shared/ads/data/rewarded_ads.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
@@ -80,7 +81,9 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
   String? _note;
   final List<Timer> _timers = <Timer>[];
   Timer? _waitOver;
+  Timer? _fallbackTimer;
   bool _preloaded = false;
+  bool _rewardHandled = false;
 
   @override
   void dispose() {
@@ -88,6 +91,7 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
       t.cancel();
     }
     _waitOver?.cancel();
+    _fallbackTimer?.cancel();
     super.dispose();
   }
 
@@ -97,16 +101,63 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
     }),
   );
 
+  void _startSsvFallbackTimer(int adsBefore) {
+    if (_fallbackTimer != null || _rewardHandled) return;
+    _fallbackTimer = Timer(const Duration(seconds: 5), () async {
+      if (!mounted || _rewardHandled) return;
+      AdRewardPreview? now;
+      try {
+        now = await ref
+            .read(adRewardPreviewRemoteProvider)
+            .preview(kind: widget.kind);
+      } on Object catch (e) {
+        debugPrint('[ads] preview check failed: $e');
+      }
+      if (!mounted || _rewardHandled) return;
+      if (now != null && now.adsToday > adsBefore) {
+        _rewardHandled = true;
+        ref.invalidate(attemptsBalanceProvider);
+        setState(() => _note = 'تمت إضافة المكافأة لرصيدك!');
+        _askAgain();
+        return;
+      }
+      _rewardHandled = true;
+      final granted = await ref
+          .read(adRewardFallbackRemoteProvider)
+          .grantIfDelayed(kind: widget.kind, expectedAdsToday: adsBefore);
+      if (!mounted || !granted) return;
+      ref.invalidate(attemptsBalanceProvider);
+      setState(() => _note = 'تمت إضافة المكافأة لرصيدك!');
+      _askAgain();
+    });
+  }
+
   Future<void> _watch() async {
     final user = ref.read(sessionControllerProvider);
     if (user == null || _busy) return;
+    final kind = widget.kind;
+    final adsBefore =
+        (kind == null
+                ? ref.read(adRewardPreviewProvider)
+                : ref.read(adKindPreviewProvider(kind)))
+            .value
+            ?.adsToday ??
+        0;
+    _fallbackTimer?.cancel();
+    _fallbackTimer = null;
+    _rewardHandled = false;
     setState(() {
       _busy = true;
       _note = null;
     });
-    final outcome = await ref
-        .read(rewardedAdsProvider)
-        .watch(userId: user, kind: widget.kind);
+    final outcome = await watchRewardedAd(
+      ref.read(rewardedAdsProvider),
+      userId: user,
+      kind: kind,
+      onUserEarnedReward: () {
+        if (mounted) _startSsvFallbackTimer(adsBefore);
+      },
+    );
     if (!mounted) return;
     if (outcome != RewardedOutcome.unavailable) {
       ref.read(interstitialsProvider).rewardedShown();
@@ -120,6 +171,7 @@ class _WatchAdButtonState extends ConsumerState<WatchAdButton> {
       };
     });
     if (outcome == RewardedOutcome.earned) {
+      _startSsvFallbackTimer(adsBefore);
       widget.onEarned?.call();
       for (final d in rewardRereads) {
         _later(d, () => ref.invalidate(attemptsBalanceProvider));

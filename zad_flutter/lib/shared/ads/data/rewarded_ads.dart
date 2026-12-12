@@ -93,7 +93,16 @@ class AdMobRewardedAds implements RewardedAds {
   }
 
   @override
-  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
+  Future<RewardedOutcome> watch({required String userId, AdKind? kind}) =>
+      watchWithEarnedCallback(userId: userId, kind: kind);
+
+  /// Shows the ready ad (or loads one if none is) for [userId], invoking
+  /// [onUserEarnedReward] as soon as AdMob's `onUserEarnedReward` fires.
+  Future<RewardedOutcome> watchWithEarnedCallback({
+    required String userId,
+    AdKind? kind,
+    VoidCallback? onUserEarnedReward,
+  }) async {
     if (!await AdsSdk.prepare()) return RewardedOutcome.unavailable;
     RewardedAd? ad;
     if (_fresh) {
@@ -126,10 +135,16 @@ class AdMobRewardedAds implements RewardedAds {
     try {
       await ad.setServerSideOptions(
         ServerSideVerificationOptions(
+          userId: userId,
           customData: rewardCustomData(userId, kind),
         ),
       );
-      await ad.show(onUserEarnedReward: (_, _) => earned = true);
+      await ad.show(
+        onUserEarnedReward: (_, _) {
+          earned = true;
+          onUserEarnedReward?.call();
+        },
+      );
     } on Object catch (e) {
       debugPrint('[ads] show threw: $e');
       unawaited(ad.dispose());
@@ -169,6 +184,26 @@ class AdMobRewardedAds implements RewardedAds {
     });
     return loaded.future.whenComplete(giveUp.cancel);
   }
+}
+
+/// Runs [ads.watch] while forwarding [onUserEarnedReward] immediately on real
+/// AdMob ads (or upon [RewardedOutcome.earned] for test fakes).
+Future<RewardedOutcome> watchRewardedAd(
+  RewardedAds ads, {
+  required String userId,
+  AdKind? kind,
+  VoidCallback? onUserEarnedReward,
+}) async {
+  if (ads is AdMobRewardedAds) {
+    return ads.watchWithEarnedCallback(
+      userId: userId,
+      kind: kind,
+      onUserEarnedReward: onUserEarnedReward,
+    );
+  }
+  final outcome = await ads.watch(userId: userId, kind: kind);
+  if (outcome == RewardedOutcome.earned) onUserEarnedReward?.call();
+  return outcome;
 }
 
 /// The ads in use.
