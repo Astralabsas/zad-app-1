@@ -28,6 +28,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:zad/shared/ads/data/ad_failure_report.dart';
 
 /// The SDK's one-time setup.
 abstract final class AdsSdk {
@@ -183,5 +184,12 @@ void logAdLoadFailure(String kind, LoadAdError e) {
   debugPrint(
     '[ads] $kind load failed: code ${e.code} ($why) '
     'domain ${e.domain}: ${e.message}',
+  );
+  reportAdFailure(
+    format: kind,
+    stage: AdFailureStage.load,
+    code: e.code,
+    domain: e.domain,
+    message: e.message,
   );
 }
