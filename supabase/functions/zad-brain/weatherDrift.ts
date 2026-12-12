@@ -164,7 +164,7 @@ export function driftAlert(hours: DriftHour[] | null, place: string | null, tz: 
     const hi = Math.round(Math.max(...temps));
     if (hi >= HEAT_C) return { kind: "heat", value: hi, line: `الحر شديد${where} (${hi}°) خلال الـ٣ ساعات الجاية — البس خفيف وفاتح، وخد مية معاك.` };
     const lo = Math.round(Math.min(...temps));
-    if (lo <= COLD_C) return { kind: "cold", value: lo, line: `البرد شديد${where} (${lo}°) خلال الـ٣ ساعات الجاية — البس تقيل ودفّي العيال.` };
+    if (lo <= COLD_C) return { kind: "cold", value: lo, line: `البرد شديد${where} (${lo}°) خلال الـ٣ ساعات الجاية — البس تقيل ودفّي البيت.` };
   }
   return null;
 }
