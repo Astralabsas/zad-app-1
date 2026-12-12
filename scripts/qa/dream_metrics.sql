@@ -17,7 +17,8 @@
 --   household_people      zad_household_members rows (incl. archived) of real users
 --   insights_total        zad_insights rows of real users
 --   insights_acted        ... with status = 'acted'
---   insights_never_seen   ... with status = 'pending' (never seen, acted on or dismissed)
+--   insights_pending      ... with status = 'pending' (not acted on, dismissed or marked seen)
+--   insights_never_seen   ... with seen_at IS NULL
 --   decisions_logged      zad_decision_log rows of real users
 --   or_measurements       all zad_or_measurements rows (table has no user column)
 --   users_with_memory     distinct real users with a zad_memory row
@@ -66,7 +67,8 @@ SELECT metric, value FROM (
       WHERE user_id IN (SELECT id FROM real_users))::text
   UNION ALL SELECT 5, 'insights_total', (SELECT count(*) FROM ins)::text
   UNION ALL SELECT 6, 'insights_acted', (SELECT count(*) FROM ins WHERE status = 'acted')::text
-  UNION ALL SELECT 7, 'insights_never_seen', (SELECT count(*) FROM ins WHERE status = 'pending')::text
+  UNION ALL SELECT 7, 'insights_pending', (SELECT count(*) FROM ins WHERE status = 'pending')::text
+  UNION ALL SELECT 7.5, 'insights_never_seen', (SELECT count(*) FROM ins WHERE seen_at IS NULL)::text
   UNION ALL SELECT 8, 'decisions_logged', (SELECT count(*) FROM public.zad_decision_log
       WHERE user_id IN (SELECT id FROM real_users))::text
   UNION ALL SELECT 9, 'or_measurements', (SELECT count(*) FROM public.zad_or_measurements)::text
