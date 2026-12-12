@@ -8,6 +8,7 @@
 
 import { type CatalogRow, computeNeeds, type InventoryRow, matchCatalog, type ShoppingRow } from "../_shared/amazonNeeds.ts";
 import type { Runout } from "../_shared/pantryRunout.ts";
+import type { Affinity } from "../_shared/dealRelevance.ts";
 import { type AmazonMarket, productUrl, searchUrl } from "../_shared/amazonMarket.ts";
 
 export interface AmazonPick { name: string; reason: string; url: string }
@@ -15,9 +16,9 @@ export interface AmazonPick { name: string; reason: string; url: string }
 /** أهم ٣ حاجات محتاجها، كل واحدة بلينك أمازون بتاج متجر بلده. */
 export function amazonPicks(
   inv: InventoryRow[], shopping: ShoppingRow[], catalog: CatalogRow[], market: AmazonMarket, limit = 3,
-  days?: ReadonlyMap<string, Runout>,
+  days?: ReadonlyMap<string, Runout>, affinities: readonly Affinity[] = [],
 ): AmazonPick[] {
-  return computeNeeds(inv, shopping, limit, days).map((need) => {
+  return computeNeeds(inv, shopping, limit, days, affinities).map((need) => {
     const product = matchCatalog(need, catalog);
     const verified = !!(product?.asin && product.asin_verified);
     return {

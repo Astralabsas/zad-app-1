@@ -121,6 +121,16 @@ const GROCERY_ITEMS: ReadonlyArray<[string, string]> = [
   ["كاتشب", "ketchup"], ["مايونيز", "mayonnaise"], ["نشا", "corn starch"], ["شيبسي", "potato chips"],
   ["مسحوق", "laundry detergent"], ["منظف", "cleaning products"], ["صابون", "soap bar"], ["شامبو", "shampoo bottle"],
   ["معجون", "toothpaste"], ["مناديل", "tissue box"], ["كلور", "bleach bottle"], ["حفاضات", "baby diapers"],
+  // أسماء من قوايم حقيقية كانت بتطلع من غير صورة (بلاغ المالك ٨/١٢). الأطول من كلمة بتتطابق الأول.
+  ["معجون طماطم", "tomato paste"], ["فلفل اسود", "black pepper"], ["جوز هند", "coconut"],
+  ["مياه", "water bottle"], ["ماية", "water bottle"], ["كولا", "cola drink"], ["كوكاكولا", "cola drink"],
+  ["ليمون", "lemons"], ["يوسفي", "tangerines"], ["رمان", "pomegranate"], ["جوافة", "guava fruit"], ["توت", "berries"],
+  ["قرنبيط", "cauliflower"], ["زبيب", "raisins"], ["مكسرات", "mixed nuts"], ["شوفان", "oats"], ["كستناء", "chestnuts"],
+  ["شعرية", "vermicelli"], ["شعيرية", "vermicelli"], ["توست", "toast bread"], ["خميرة", "baking yeast"],
+  ["فانيليا", "vanilla"], ["قرفة", "cinnamon"], ["مسترده", "mustard"], ["مستردة", "mustard"],
+  ["شيبس", "potato chips"], ["مقرمشات", "crackers snack"], ["كوكيز", "cookies"], ["شيكولاتة", "chocolate"],
+  ["نسكافيه", "instant coffee"], ["لانشون", "sliced cold cuts"], ["ناجتس", "chicken nuggets"], ["مفروم", "minced meat"],
+  ["milk", "milk glass"], ["bread", "bread"], ["eggs", "eggs"], ["rice", "rice"], ["sugar", "sugar bowl"],
 ];
 
 /**
@@ -128,13 +138,25 @@ const GROCERY_ITEMS: ReadonlyArray<[string, string]> = [
  * عشان كارت الاحتياج مايعرضش صورة أكل عشوائية جنب "مسحوق غسيل" زي احتياطي صور الوصفات.
  */
 export function knownItemTerm(raw: string): string | null {
-  const known = new Map<string, string>([...FOOD_DICTIONARY, ...GROCERY_ITEMS]);
-  for (const word of raw.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/)) {
-    const hit = known.get(word) ?? known.get(word.replace(/^و/, "")) ?? known.get(word.replace(/^و?ال/, ""));
+  const words = fold(raw).replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const pair = i + 1 < words.length ? KNOWN_ITEMS.get(`${words[i]} ${words[i + 1]}`) : undefined;
+    const word = words[i];
+    const hit = pair ?? KNOWN_ITEMS.get(word) ?? KNOWN_ITEMS.get(word.replace(/^و/, "")) ??
+      KNOWN_ITEMS.get(word.replace(/^و?ال/, ""));
     if (hit) return hit;
   }
   return null;
 }
+
+/** «مكرونه» و«لحمه» و«ارز» زي «مكرونة» و«لحمة» و«أرز»: الناس بتكتب من غير نقط وهمزات. */
+function fold(s: string): string {
+  return s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+}
+
+const KNOWN_ITEMS = new Map<string, string>(
+  [...FOOD_DICTIONARY, ...GROCERY_ITEMS].map(([ar, en]) => [fold(ar), en]),
+);
 
 export function looksLikeFoodAlt(alt: string | null | undefined): boolean {
   const a = (alt ?? "").toLowerCase().trim();

@@ -21,6 +21,9 @@ const Map<String, String> _openers = <String, String>{
       'links that passed sheinPickLink',
   'lib/features/recipes/presentation/recipe_detail_screen.dart':
       "the dish photo's Pexels credit page (DishPhoto keeps pexels.com only)",
+  'lib/features/home/presentation/home_shop_block.dart':
+      "the item photos' credit link to pexels.com; shops open through "
+      'openAmazonSearch',
   'lib/features/home/presentation/home_picks_strip.dart':
       'social posts only (HomePick keeps youtube, tiktok and instagram)',
   'lib/features/brain/presentation/track_record_screen.dart':

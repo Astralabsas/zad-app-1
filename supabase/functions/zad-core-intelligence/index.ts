@@ -298,6 +298,7 @@ export function normalizePharmacyCategory(raw: unknown): string {
  * مش `Bearer` ولا `Client-ID` زي Unsplash. بادئة غلط بترجّع 401.
  */
 const PEXELS_API_KEY = Deno.env.get("PEXELS_API_KEY") || "";
+const UNSPLASH_ACCESS_KEY = Deno.env.get("UNSPLASH_ACCESS_KEY") || "";
 
 /** مفتاح الكاش اتغيّر مع مزوّد الصور: الروابط المخزّنة من Unsplash لسه صالحة بس بتبقى
  * لصور تانية خالص، ومفيش سبب نورّثها لمزوّد جديد. `meal_image_v2:` بيخلي الكاش القديم
@@ -400,6 +401,38 @@ async function lookupItemImage(name: string): Promise<string | null> {
     return url;
   } catch (e) {
     console.warn(`[CoreIntel] pexels item lookup failed for "${term}":`, (e as Error).message);
+    return null;
+  }
+}
+
+/** صورة من Unsplash (لترشيحات التسوق/شي إن وغيرها عند غياب og:image). */
+async function lookupUnsplashImage(rawQuery: string): Promise<string | null> {
+  const q = rawQuery.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!q || !UNSPLASH_ACCESS_KEY) return null;
+  const cacheKey = "unsplash_image_v1:" + q.toLowerCase();
+  const cached = await getCachedAiResponse(cacheKey, ITEM_IMAGE_TTL_MS);
+  if (typeof cached?.url === "string") return cached.url;
+  try {
+    const resp = await fetch(
+      "https://api.unsplash.com/search/photos?per_page=3&orientation=squarish&content_filter=high&query=" +
+        encodeURIComponent(q),
+      {
+        headers: { "Authorization": `Client-ID ${UNSPLASH_ACCESS_KEY}`, "Accept-Version": "v1" },
+        signal: AbortSignal.timeout(6000),
+      },
+    );
+    if (!resp.ok) {
+      console.warn(`[CoreIntel] unsplash ${resp.status} for "${q}"`);
+      return null;
+    }
+    const data = await resp.json();
+    const results: Array<Record<string, any>> = Array.isArray(data?.results) ? data.results : [];
+    const url = results.map((r) => r?.urls?.small ?? r?.urls?.regular).find((u) => typeof u === "string" && u.startsWith("https://"));
+    if (typeof url !== "string") return null;
+    await setCachedAiResponse(cacheKey, "unsplash_image", { url });
+    return url;
+  } catch (e) {
+    console.warn(`[CoreIntel] unsplash lookup failed for "${q}":`, (e as Error).message);
     return null;
   }
 }
@@ -3423,6 +3456,12 @@ async function handle(req: Request): Promise<Response> {
           if (url) images[name] = url;
         });
         return jsonResponse({ images });
+      }
+
+      case "unsplash_image": {
+        const q = String(payload?.query ?? payload?.title ?? "").trim();
+        const url = q ? await lookupUnsplashImage(q) : null;
+        return jsonResponse({ ok: !!url, url });
       }
 
       case "recipe_details": {

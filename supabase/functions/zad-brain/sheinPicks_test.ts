@@ -79,6 +79,13 @@ Deno.test("discovery: the page's own image, one pick per page, a failing search 
     preview: (url) => Promise.resolve(url === PAGE ? "https://img.ltwebstatic.com/a.jpg" : null),
   });
   assertEquals(withImage[0].image_url, "https://img.ltwebstatic.com/a.jpg");
+  const withFallback = await discoverSheinRows("u1", "SA", [{ term: "فستان", signal: "liked" }], {
+    now: () => now,
+    search: () => Promise.resolve([{ title: "Floral Dress | SHEIN", url: PAGE }]),
+    preview: () => Promise.resolve(null),
+    fallbackImage: () => Promise.resolve("https://images.unsplash.com/photo-1"),
+  });
+  assertEquals(withFallback[0].image_url, "https://images.unsplash.com/photo-1");
 });
 
 // ── refresh: the gates, with a fake database ────────────────────────────────────────────────────────

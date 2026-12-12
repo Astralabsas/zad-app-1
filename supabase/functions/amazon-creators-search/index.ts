@@ -1,6 +1,8 @@
 // deno-lint-ignore-file
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { amazonDays, amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl } from "./recommendations.ts";
+import { amazonDays, amazonImageOrNull, computeNeeds, marketFor, matchCatalog, productUrl, searchUrl, tasteHints } from "./recommendations.ts";
+import { loadAffinity } from "../_shared/dealRelevance.ts";
+import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 import { groqKeys } from "../_shared/keyPool.ts";
 
 // GROQ_API_KEY المفرد بيرجع 401 (فحص ما بعد النشر ٢٠٢٦-٠٩-١٤) — التاني الأول.
@@ -44,19 +46,22 @@ Deno.serve(async (req: Request) => {
         const userId = caller?.user?.id;
         if (authError || !userId) return jsonResponse({ error: "unauthorized" }, 401);
 
+        // البيت كله (نفس مخزن وقايمة التطبيق والبوت)، وتفضيلات صاحب الطلب بس.
+        const family = await householdFamilyId(sb, userId);
+        const affinity = await loadAffinity(sb, userId);
         const [inv, runout, prior, shop, catalog, user] = await Promise.all([
-          sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,unit").eq("user_id", userId).limit(300),
+          sb.from("zad_inventory").select("item_name,quantity,low_stock_threshold,unit").or(householdFilter(userId, family)).limit(300),
           // «هيخلص» = رقم التطبيق؛ prior_days_for لـ«لسه» بس. فشل = من غير «هيخلص».
           sb.rpc("zad_pantry_runout_for", { p_user: userId }),
           sb.rpc("zad_pantry_prior_days_for", { p_user: userId }),
-          sb.from("zad_shopping_list").select("item_name,is_purchased").eq("user_id", userId).eq("is_purchased", false).limit(100),
+          sb.from("zad_shopping_list").select("item_name,is_purchased").or(householdFilter(userId, family)).eq("is_purchased", false).limit(100),
           sb.from("affiliate_products").select("id,product_name_ar,product_name_search_keywords,asin,asin_verified,image_url,average_price_sar,is_active").eq("is_active", true).limit(200),
           sb.from("zad_users").select("country").eq("id", userId).maybeSingle(),
         ]);
         for (const r of [inv, runout, prior, shop, catalog]) if (r.error) console.error("[AmazonCreators] recommendations read failed:", r.error.message);
 
         const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
-        const needs = computeNeeds(inv.data ?? [], shop.data ?? [], 10, amazonDays(runout.data, prior.data));
+        const needs = computeNeeds(inv.data ?? [], shop.data ?? [], 10, amazonDays(runout.data, prior.data), affinity);
         // No stock photos. A Pexels search on the Arabic name ("مياه") returned
         // pictures that were not the product at all — children in a desert on
         // the owner's phone, 2026-09-30. Only Amazon's own product image is
@@ -67,6 +72,7 @@ Deno.serve(async (req: Request) => {
           return {
             name: need.name,
             reason: need.reason,
+            kind: need.kind,
             score: need.score,
             days_left: need.days_left,
             product_id: product?.id ?? null,
@@ -76,7 +82,8 @@ Deno.serve(async (req: Request) => {
             price: market.domain.endsWith("amazon.sa") ? (product?.average_price_sar ?? null) : null,
           };
         });
-        return jsonResponse({ domain: market.domain, tag_configured: !!market.tag, items });
+        const hints = tasteHints(inv.data ?? [], shop.data ?? [], affinity);
+        return jsonResponse({ domain: market.domain, tag_configured: !!market.tag, items, ...hints });
       }
 
       case "match_product": {

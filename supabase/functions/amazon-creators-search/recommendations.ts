@@ -13,5 +13,5 @@ export { marketFor, productUrl, searchUrl } from "../_shared/amazonMarket.ts";
 export type { AmazonMarket } from "../_shared/amazonMarket.ts";
 
 // الاحتياج والمطابقة في _shared/amazonNeeds.ts — نفسها اللي بوت تليجرام بيرشّح بيها (١٠.٤).
-export { amazonDays, amazonImageOrNull, computeNeeds, matchCatalog, normalizeAr } from "../_shared/amazonNeeds.ts";
+export { amazonDays, amazonImageOrNull, computeNeeds, matchCatalog, normalizeAr, tasteHints } from "../_shared/amazonNeeds.ts";
 export type { CatalogRow, InventoryRow, Need, ShoppingRow } from "../_shared/amazonNeeds.ts";

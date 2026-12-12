@@ -149,6 +149,8 @@ export interface DiscoverDeps {
   search: (query: string, country: string) => Promise<HitLike[]>;
   /** og:image من صفحة المنتج. فشل = null. */
   preview: (pageUrl: string) => Promise<string | null>;
+  /** صورة احتياطية (مثلاً Unsplash) لو صفحة المنتج مارجعتش صورة صالحة. */
+  fallbackImage?: (query: string, title: string) => Promise<string | null>;
   now: () => number;
 }
 
@@ -169,12 +171,17 @@ export async function discoverSheinRows(userId: string, country: string, queries
     }
   }
   const now = deps.now();
-  const images = await Promise.all(chosen.map(({ c }) => deps.preview(c.pageUrl).catch(() => null)));
+  const images = await Promise.all(chosen.map(async ({ q, c }) => {
+    const direct = productImage(await deps.preview(c.pageUrl).catch(() => null));
+    if (direct) return direct;
+    if (!deps.fallbackImage) return null;
+    return productImage(await deps.fallbackImage(q.term, c.title).catch(() => null));
+  }));
   return chosen.map(({ q, c }, i) => ({
     user_id: userId,
     page_url: c.pageUrl,
     title: c.title,
-    image_url: productImage(images[i]),
+    image_url: images[i],
     price: c.price,
     currency: c.currency,
     category: sheinCategory(q.term),
@@ -236,7 +243,10 @@ export async function refreshSheinPicks(sb: SupabaseClient, userId: string, deps
     // مفيش لينك لوحة شغال لبلده = مفيش حاجة تتعرض، فمفيش بحث.
     const { data: offers } = await sb.from("zad_affiliate_offers").select("id").eq("is_active", true)
       .or(`target_countries.cs.{${country || "ALL"}},target_countries.cs.{ALL}`).limit(1);
-    if (!offers?.length) return skip("no_link");
+    if (!offers?.length) {
+      console.warn(`[sheinPicks] skipped: no active offer in zad_affiliate_offers for country=${country || "ALL"}`);
+      return skip("no_link");
+    }
     const { data: last } = await sb.from("zad_shein_member_picks").select("found_at").eq("user_id", userId)
       .order("found_at", { ascending: false }).limit(1).maybeSingle();
     const lastAt = Date.parse(String((last as { found_at?: string } | null)?.found_at ?? ""));
@@ -261,7 +271,7 @@ export async function refreshSheinPicks(sb: SupabaseClient, userId: string, deps
   }
 }
 
-/** التركيب الحقيقي: بحث core-intelligence وصورة الصفحة. */
+/** التركيب الحقيقي: بحث core-intelligence وصورة الصفحة واحتياطي Unsplash. */
 export function liveRefreshDeps(callCore: (action: string, payload: unknown, userId: string) => Promise<any>, userId: string): RefreshDeps {
   return {
     search: async (query, country) => {
@@ -269,6 +279,10 @@ export function liveRefreshDeps(callCore: (action: string, payload: unknown, use
       return Array.isArray(res?.results) ? res.results : [];
     },
     preview: (pageUrl) => fetchPreviewImage(pageUrl),
+    fallbackImage: async (query, title) => {
+      const res = await callCore("unsplash_image", { query, title }, userId);
+      return typeof res?.url === "string" ? res.url : null;
+    },
     now: Date.now,
   };
 }
