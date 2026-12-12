@@ -320,10 +320,10 @@ function alertFor(d: DayWeather, place: string, when: string): Omit<WeatherAlert
     return { kind: "heavy_rain", line: `${when} مطر تقيل في ${place}${d.rain_mm > 0 ? ` (حوالي ${d.rain_mm} مم)` : ""} — قفّل الشبابيك، وخلي بالك من الطريق.` };
   }
   if (d.max >= HEAT_C) {
-    return { kind: "heat", line: `${when} حر شديد في ${place} (العظمى ${d.max}°) — مية كتير، وبلاش شمس الضهر خصوصاً للعيال والكبار.` };
+    return { kind: "heat", line: `${when} حر شديد في ${place} (العظمى ${d.max}°) — مية كتير، وبلاش شمس الضهر.` };
   }
   if (d.min <= COLD_C) {
-    return { kind: "cold", line: `${when} برد شديد في ${place} (الصغرى ${d.min}°) — دفّي العيال كويس بالليل.` };
+    return { kind: "cold", line: `${when} برد شديد في ${place} (الصغرى ${d.min}°) — البس تقيل ودفّي البيت كويس بالليل.` };
   }
   if (d.wind_kmh >= WIND_KMH) {
     return { kind: "wind", line: `${when} ريح شديدة في ${place} (${d.wind_kmh} كم/س) — قفّل الشبابيك وشيل الحاجات الخفيفة من البلكونة.` };

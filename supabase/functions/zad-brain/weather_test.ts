@@ -158,3 +158,15 @@ Deno.test("weather: the phone's point at home, rounded to 0.1°, beats a city th
   const plain = await loadWeather(cacheSb({}).sb, { country: "EG", city: "اكتوبر", point: { lat: 29.9, lon: 31, name: null }, timeZone: "UTC", now: NOW, fetcher });
   assertEquals(plain?.place, "اكتوبر");
 });
+
+Deno.test("weatherAlert: advice never assumes the customer has kids (seen 9/12: «دفّي العيال» to a single man)", async () => {
+  const { weatherAlert } = await import("./weather.ts");
+  const day = (over: Partial<{ code: number; max: number; min: number; rain_mm: number; wind_kmh: number }>) => ({
+    date: "2026-12-09", code: 1, label: "", max: 20, min: 12, rain_mm: 0, wind_kmh: 5, ...over,
+  });
+  for (const d of [day({ code: 95 }), day({ rain_mm: 20 }), day({ max: 44 }), day({ min: 2 }), day({ wind_kmh: 70 })]) {
+    const a = weatherAlert({ place: "إسطنبول", days: [d] } as never, "2026-12-09");
+    assert(a, `expected an alert for ${JSON.stringify(d)}`);
+    assert(!/عيال|ولاد|أطفال|اطفال/.test(a.line), a.line);
+  }
+});
