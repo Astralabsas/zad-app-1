@@ -125,6 +125,7 @@ jobs:
             zad_flutter/screenshots-backend/
             zad_flutter/diag-backend/summary.md
             zad_flutter/diag-backend/results.txt
+            zad_flutter/diag-backend/buttons.txt
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4

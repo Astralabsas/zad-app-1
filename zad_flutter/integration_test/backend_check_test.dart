@@ -1,7 +1,12 @@
 // Walks the main screens on a real emulator against the REAL backend, signed in
 // with a QA account (test/support/backend_walk.dart, test/support/
-// backend_routes.dart). READ ONLY: it opens pages and takes pictures; it never
-// taps save, delete or buy.
+// backend_routes.dart). Phase one is READ ONLY: it opens pages and takes
+// pictures. Phase two, the button walk (test/support/button_walk.dart), then
+// presses the buttons a customer would on every screen and reports the dead
+// or broken ones as «ZADBUTTON|status|screen|label|note» lines. It never
+// presses anything that can write, buy, send, delete, sign out, open the
+// camera or mic or leave the app (test/support/button_deny.dart); it only
+// photographs and closes the sheets a press opens. It reports, it never gates.
 //
 // Needs four values, passed as --dart-define by
 // .github/scripts/backend_check.sh from the GitHub Secrets ZAD_QA_URL,
@@ -27,6 +32,7 @@ import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/providers.dart';
 
 import '../test/support/backend_walk.dart';
+import '../test/support/button_walk_screens.dart';
 import '../test/support/screen_tour.dart' show tourApp;
 
 const String _url = String.fromEnvironment('ZAD_QA_URL');
@@ -45,7 +51,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 2500));
   }
 
-  testWidgets('backend: every main screen, read only', (tester) async {
+  testWidgets('backend: every main screen, then its buttons', (tester) async {
     if (!configured) {
       debugPrintSynchronously('ZADBACKEND|SKIPPED|no ZAD_QA secrets');
       return;
@@ -83,7 +89,21 @@ void main() {
             : 'ZADBACKEND|FAIL|${r.name}|${r.reason.replaceAll('|', '/')}',
       );
     }
+
+    // Phase two: the buttons. Same session, same account. Never gates.
+    try {
+      await shellButtonWalk(
+        tester,
+        shot,
+        debugPrintSynchronously,
+      ).run(buttonWalkScreens(tester));
+    } on Object catch (e) {
+      debugPrintSynchronously(
+        'ZADBUTTON|ERROR|button_walk|-|walk threw ${e.runtimeType}',
+      );
+    }
+
     final failed = walk.results.where((r) => !r.passed).toList();
     expect(failed, isEmpty, reason: failed.map((r) => r.name).join(', '));
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 40)));
 }

@@ -1,7 +1,8 @@
 // The walk behind integration_test/backend_check_test.dart: opens each of
 // backendRoutes on the signed-in shell, photographs it and records pass/fail.
 // Read only: it opens pages and scrolls nothing it could press. The only taps
-// are on the first-run cards' «not now» / «skip».
+// are on the first-run cards' «not now» / «skip». The buttons are pressed by
+// the second phase, button_walk.dart.
 
 import 'dart:async';
 
@@ -35,7 +36,8 @@ final Map<String, BackendOpener> backendOpeners = <String, BackendOpener>{
   'brain_hub': (c) => ZadScreens.showBrainHub(c),
 };
 
-const Map<String, ZadNavDestination> _tabs = <String, ZadNavDestination>{
+/// The bottom bar's tabs, by route name.
+const Map<String, ZadNavDestination> backendTabs = <String, ZadNavDestination>{
   'home': ZadNavDestination.home,
   'money': ZadNavDestination.money,
   'inventory': ZadNavDestination.inventory,
@@ -125,7 +127,7 @@ class BackendWalk {
         var reason = '';
         try {
           if (route.kind == BackendRouteKind.tab) {
-            _bar.onNavigate(_tabs[route.name]!);
+            _bar.onNavigate(backendTabs[route.name]!);
           } else {
             final opened = backendOpeners[route.name]!(_shell);
             // Its future ends when the page is closed: do not wait for it.

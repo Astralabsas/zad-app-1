@@ -2,8 +2,9 @@
 // backend_check_test.dart) against the real server with a QA account.
 //
 // READ ONLY, by construction: every entry is a page that only shows data. The
-// walk never taps a button on it. No add/edit sheet, no scan, no voice, no
-// paywall, no sign-out. test/architecture/backend_routes_test.dart keeps this
+// first walk never taps a button on it; the button walk that follows
+// (button_walk.dart) presses only what button_deny.dart lets through. No
+// add/edit sheet, no scan, no voice, no paywall, no sign-out. test/architecture/backend_routes_test.dart keeps this
 // list honest: a name that looks like a write fails the build.
 
 /// What kind of entry it is.

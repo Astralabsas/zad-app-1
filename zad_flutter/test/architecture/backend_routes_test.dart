@@ -1,11 +1,13 @@
 // The emulator backend check (integration_test/backend_check_test.dart) is
 // READ ONLY against the real server. This keeps its route list to screens
-// that only show data, and every screen route wired to an opener.
+// that only show data, and every screen route wired to an opener. The button
+// walk that follows it must reach every one of them.
 
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/backend_routes.dart';
 import '../support/backend_walk.dart';
+import '../support/button_walk_screens.dart';
 
 void main() {
   test('every route name is unique and none looks like a write', () {
@@ -46,5 +48,16 @@ void main() {
         .map((r) => r.name)
         .toSet();
     expect(backendOpeners.keys.toSet(), screens);
+  });
+
+  test('the button walk reaches every route of the first walk', () {
+    final targets = buttonWalkTargets();
+    for (final r in backendRoutes) {
+      expect(
+        targets,
+        contains(r.name),
+        reason: 'button walk skips route "${r.name}"',
+      );
+    }
   });
 }
