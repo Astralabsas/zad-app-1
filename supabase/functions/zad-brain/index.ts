@@ -2430,14 +2430,14 @@ async function handleAgentTurnInLane(
     }), { headers: CORS_HEADERS });
   }
   // P3.1: هزار/مبالغة = مفيش مسار سريع يسجّل. الموديل يرد بمرح، وأدوات الكتابة بتترفض تحت.
-  const jokeTurn = isJoke(message);
+  const jokeTurn = isJoke(customerText(message, body.user_text));
   // F4: كلام العميل نفسه (من غير بلوكات القناة)، وهل المصدر محتاج كارت تأكيد (إشعار، رسالة محوّلة، إعادة
   // محاولة، أو صفحة الدعم اللي مافيهاش زرار تراجع).
   const said = {
     message: customerText(message, body.user_text),
     confirmWrites: body.confirm_writes === true || body.surface === "support",
   };
-  const fast = jokeTurn ? null : parseFastPath(message);
+  const fast = jokeTurn ? null : parseFastPath(said.message);
   if (fast) {
     const fastReply = await answerFastPath(sb, userId, fast, declaredSource, said);
     if (fastReply) {
@@ -2523,7 +2523,11 @@ async function handleAgentTurnInLane(
   const ctx: RunContext = freshContext(userId);
   // التوجيه للوكيل المتخصص: deterministic، قبل أي نداء موديل. general = برومبت زي ما هو.
   // بند 31.6 — أساسي + استشاري تانٍ (لو الرسالة بتمس نطاقين مع بعض)، مش اختيار واحد يقصّ نص السؤال.
-  const { primary: specialist, secondary: specialistConsult } = routeSpecialists(message);
+  // كلام العميل هو اللي بيوجّه (تليجرام بيلزق السؤال المعلّق قبله: «ضيف ملح للمخزون» كان بيروح لوكيل
+  // الفلوس بسبب كلام السؤال). رد قصير زي «حوالي ٣٠٠» مالوش وكيل، فيرجع لسياق السؤال.
+  const ownRoute = routeSpecialists(said.message);
+  const { primary: specialist, secondary: specialistConsult } =
+    ownRoute.primary === "general" && said.message !== message ? routeSpecialists(message) : ownRoute;
   // استرجاع ذاكرة مرتبط بالرسالة الحالية: بدل ترتيب الثقة الثابت، الملاحظات اللي
   // فيها كلمات من رسالة العميل بتتقدم — «فاتك إني مش باكل تونة؟» بيرجّع ملاحظة
   // التونة حتى لو ثقتها أقل من ملاحظات تانية.
@@ -2638,7 +2642,7 @@ async function handleAgentTurnInLane(
   // قواعد الأدوات اللي مش معروضة مابتتبعتش (buildChatSystemPrompt).
   const scopedTools = scopeToolsForSpecialist(
     CHAT_TOOLS, specialist, specialistConsult, [
-      ...intentToolHints(message, priorAssistantText(history)),
+      ...intentToolHints(said.message, priorAssistantText(history)),
       // صفحة الدعم: الشكوى هي سبب الصفحة.
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.
@@ -2698,7 +2702,7 @@ async function handleAgentTurnInLane(
   // «ايه اللي ماقولتليش عليه الاسبوع ده؟» (التقييم q_held_back وقع كل ليلة ٣–٦/١١): النية متعرّفة والأداة معروضة،
   // بس الوكيل الخفيف بيرد من اللقطة («الأسبوع هادي») ومابيناديهاش. قراية من غير مدخلات ومن غير كتابة ⇒ بتتقرا هنا
   // قبل النداء ونتيجتها في قسم محدود، فالرد مايقدرش يتخطاها.
-  const heldBackRead = intentToolHints(message, priorAssistantText(history)).includes("what_i_held_back")
+  const heldBackRead = intentToolHints(said.message, priorAssistantText(history)).includes("what_i_held_back")
     ? await runTool(sb, userId, "what_i_held_back", { days: 7 }, snap, ctx, { source: declaredSource })
     : "";
   // م٤.٣ (خيار أ): اللقطة حسب النية، خلف نفس فلاج التحميل عند الطلب (مقفول افتراضياً).
@@ -2727,7 +2731,7 @@ async function handleAgentTurnInLane(
       : "",
     // «هشتري موبايل بـ٢٠ ألف»: الحساب بالكود (persona.ts) — الاعتراض برقم مايتسابش لحساب الموديل.
     purchase: purchaseCheckBlock(message, snap?.available, snap?.currency),
-    chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(scopedTools, intentToolHints(message, priorAssistantText(history)), onDemandPrompt(), message), snapScope),
+    chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(scopedTools, intentToolHints(said.message, priorAssistantText(history)), onDemandPrompt(), said.message), snapScope),
   };
   // بند ٥٠: القاعدة في البرومبت لما الكلام عن السكر أو الأنسولين (والفلتر تحت بيطبّقها في الكود).
   const glucoseRule = mentionsGlucose(message) ? `\n${GLUCOSE_PROMPT_RULE}` : "";
@@ -2746,9 +2750,9 @@ async function handleAgentTurnInLane(
   turnSizes.total_chars += promptParts.chat.length;
   // ٣.٢ الشريحة ٦: tools_chars = التعريفات كاملة؛ ده اللي النداء الأول بيبعته فعلاً (الخفيف محسوب).
   turnSizes.first_call_tools_chars = JSON.stringify(lazyToolsForCall(
-    scopedTools, intentToolHints(message, priorAssistantText(history)), [], history, mentionsLifeFact(message),
+    scopedTools, intentToolHints(said.message, priorAssistantText(history)), [], history, mentionsLifeFact(said.message),
   ) ?? toolsForCall(
-    scopedTools, intentToolHints(message, priorAssistantText(history)), [], 0, mentionsLifeFact(message),
+    scopedTools, intentToolHints(said.message, priorAssistantText(history)), [], 0, mentionsLifeFact(said.message),
   )).length;
   // لو جيميناي كله وقع ووصلنا لـ Groq: برومبت مختصر بنفس اللهجة (الفجوة ١٣).
   const groqSystem = groqSystemFor(snap, [
@@ -2818,7 +2822,7 @@ async function handleAgentTurnInLane(
   // stopped = لفات خلصت على اقتراحات فلوس من غير نداء موديل تاني (proposalStop.ts، ٣.٢).
   const calls = { model: 0, loops: 0, retries: 0, answer: 0, stopped: 0, models: [] as string[] };
   let lateWidened = false;
-  const turnHints = intentToolHints(message, priorAssistantText(history));
+  const turnHints = intentToolHints(said.message, priorAssistantText(history));
   const immediate = newImmediateState();
   /** اللي كان محجوز قبل آخر قرار: كتابة اترفضت مابتاكلش المبلغ ولا المسحة. */
   let heldBefore = newImmediateState();
@@ -3015,7 +3019,7 @@ async function handleAgentTurnInLane(
       systemPrompt = Object.values({
         ...promptParts,
         chat: buildChatSystemPrompt(chatSnap, body.voice_mode === true, ruleToolsFor(
-          scopedTools, [...intentToolHints(message, priorAssistantText(history)), ...requestedTools(history)], onDemandPrompt(), message,
+          scopedTools, [...intentToolHints(said.message, priorAssistantText(history)), ...requestedTools(history)], onDemandPrompt(), said.message,
         ), snapScope),
       }).join("") + glucoseRule;
     }
@@ -3143,7 +3147,7 @@ async function handleAgentTurnInLane(
   // «سويت/ضفت» من غير أداة، حتى بعد إعادة النية (forcedIntent.ts، التقييم ٢٥/١٠–٢/١١). محاولة واحدة بالأداة دي بس
   // والنداء إجباري؛ runTool بيتحقق زي أي نداء، والإيصال بيقول اللي اتسجل فعلاً.
   const forcedTool = executed.length === 0 && proposals.length === 0
-    ? forcedIntentTool(message, intentToolHints(message, priorAssistantText(history)))
+    ? forcedIntentTool(said.message, intentToolHints(said.message, priorAssistantText(history)))
     : null;
   if (forcedTool) {
     const apptTool = CHAT_TOOLS.find((t) => t.name === forcedTool);
@@ -3201,7 +3205,7 @@ async function handleAgentTurnInLane(
     unbackedLimitClaim(message, reply, priorAssistantText(history))) {
     reply = LIMIT_NOT_CHANGED_REPLY;
   }
-  if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(message, reply)) reply = WRITE_NOT_DONE_REPLY;
+  if (executed.length === 0 && proposals.length === 0 && unbackedWriteClaim(said.message, reply)) reply = WRITE_NOT_DONE_REPLY;
   // F4: «عدلت» من غير كتابة = كذب. فيه كارت مستني ⇒ الرد من الكارت؛ طلب تعديل/مسح من غير أي كتابة ⇒ «لسه».
   if (proposals.length > 0 && claimsMoneyDone(reply)) {
     reply = proposalsReply(proposals.map((p) => p.summary), proposals.map((p) => p.tool));

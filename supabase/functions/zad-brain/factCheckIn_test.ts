@@ -13,7 +13,7 @@ Deno.test("قاعدة الهزار في برومبت الشات", () => {
 
 Deno.test("الهزار موصّل في index.ts: المسار السريع وحلقة الأدوات واستخلاص الحقائق", async () => {
   const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
-  assertStringIncludes(src, "const fast = jokeTurn ? null : parseFastPath(message);");
+  assertStringIncludes(src, "const fast = jokeTurn ? null : parseFastPath(said.message);");
   assertStringIncludes(src, "if (jokeTurn && JOKE_BLOCKED_TOOLS.has(call.name))");
   assertStringIncludes(src, "if (!jokeTurn) afterResponse(\"chat facts\"");
 });
