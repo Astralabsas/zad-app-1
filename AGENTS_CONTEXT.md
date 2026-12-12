@@ -107,7 +107,8 @@ E2E_DB=t_e2e_x E2E_PORT=39xx E2E_REST=zad-e2e-rest-x bash supabase/sql/e2e/run_c
 |---|---|
 | تسليم سريع للجلسة | `docs/agent/HANDOFF.md` |
 | تفاصيل المحرك P1–P4 والفلاجات (بالطلب) | `docs/agent/ENGINE_REFERENCE.md` |
-| **الخطة الشغالة** (شرايح P0…P4، القرارات، المرفوض، الحقائق المقاسة، فريق التنفيذ) | `docs/agent/ZAD_FAMILY_PLAN.md`: قسم «دلوقتي» بس |
+| **الخطة الشغالة: خطة الحلم** (المالك وافق ١٢/١٢: حالة كل PR، و«كمّل من هنا»، وأماكن الكود) | `docs/agent/ZAD_ECOSYSTEM_PLAN.md` |
+| **الخطة القديمة** (شرايح P0…P4، القرارات، المرفوض، الحقائق المقاسة، فريق التنفيذ) | `docs/agent/ZAD_FAMILY_PLAN.md`: للتاريخ |
 | الخطة القديمة (م١…م٩، اتقفلت ٢٧/١١) | `docs/agent/ZAD_OR_PLAN.md` (مرجع) |
 | آخر جلسة وفخاخها | آخر قيد في `docs/agent/SESSION_LOG.md` |
 | مسح الحساب بعد المهلة | `zad_purge_account_data` (ميجريشن `20261203080000`) + الفانكشن `account-storage-purge` للملفات (Storage API، سر `ZAD_PROACTIVE_CRON_SECRET`). جدول أو عمود جديد بيشاور على شخص: cascade على `auth.users`، أو يتعالج في الدالة، أو يتسجل بسبب في `_schema/account_purge_test.ts`. تست `account_purge_test.sql` |
