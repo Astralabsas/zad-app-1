@@ -63,7 +63,7 @@ import { factCycleMap, type FactCycleRow } from "../zad-brain/factCycles.ts";
 import { cashLeftNote } from "../zad-brain/cashLeft.ts";
 import { factInferenceEnabled } from "../zad-brain/factCheckIn.ts";
 import { extendCallback, formatExtend, formatLookup, parseExtendCallback, parseSupportCommand, adminRoute, type AdminUpdate, replyPrompt, SUPPORT_TEXT, SUPPORT_USAGE } from "./supportDesk.ts";
-import { AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
+import { loadAffinity, AFFINITY_SCOPE } from "../_shared/dealRelevance.ts";
 import {
   adCreditKeyboard,
   InlineKeyboardButton, mainMenuKeyboard, dismissKeyboard,
@@ -1476,7 +1476,9 @@ async function replyAmazonPicks(sb: SupabaseClient, userId: string, reply: Conte
   }
   if (failed) console.error("[amazon_picks] partial read:", failed.error?.message);
   const market = marketFor((user.data as { country?: string | null } | null)?.country, (n) => Deno.env.get(n));
-  const picks = amazonPicks(inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data));
+  const picks = amazonPicks(
+    inv.data ?? [], shop.data ?? [], catalog.data ?? [], market, 3, amazonDays(runout.data, prior.data), await loadAffinity(sb, userId),
+  );
   const rows = amazonButtonRows(picks, (u) => amazonOpenUrl(SUPABASE_URL, u));
   await reply(amazonPicksReply(picks, market.domain), rows.length ? { reply_markup: toGrammyKeyboard(rows) } : undefined);
 }

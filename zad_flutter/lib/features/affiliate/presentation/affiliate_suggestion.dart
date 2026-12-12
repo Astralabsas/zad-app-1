@@ -29,6 +29,7 @@ import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 
 String _price(double v) => NumberFormat('#,##0.##', 'en').format(v);
@@ -293,6 +294,11 @@ class _ProductCard extends ConsumerWidget {
       ref.watch(accountCountryProvider),
     );
     const amazon = Color(0xFFFF9900);
+    final bag = Icon(
+      Icons.shopping_bag,
+      size: 28,
+      color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: GestureDetector(
@@ -317,11 +323,16 @@ class _ProductCard extends ConsumerWidget {
                           fit: BoxFit.cover,
                           fallback: const SizedBox.shrink(),
                         )
+                      else if (product.asinVerified)
+                        bag
                       else
-                        Icon(
-                          Icons.shopping_bag,
-                          size: 28,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.4),
+                        // The tap is a search for the item, so the item's own
+                        // photo (oil shows oil) is honest here.
+                        ZadItemPhoto(
+                          product.nameAr,
+                          width: 88,
+                          height: 88,
+                          placeholder: bag,
                         ),
                       PositionedDirectional(
                         top: 0,

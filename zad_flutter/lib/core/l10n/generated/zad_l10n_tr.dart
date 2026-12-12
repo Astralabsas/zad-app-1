@@ -875,6 +875,13 @@ class ZadL10nTr extends ZadL10n {
   String get amazonOut => 'Bitti';
 
   @override
+  String get shopPhotoCredit => 'Fotoğraflar: Pexels';
+
+  @override
+  String get sheinUnsplashCredit =>
+      'Temsili fotoğraflar Unsplash\'tan, ürünün kendisi değil';
+
+  @override
   String get amazonLow => 'Azalıyor';
 
   @override

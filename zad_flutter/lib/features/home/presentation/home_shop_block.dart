@@ -20,6 +20,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/design/components/zad_idle_motion.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
 import 'package:zad/core/design/components/zad_shop_motion.dart';
@@ -30,6 +31,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/home/presentation/home_amazon_strip.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
+import 'package:zad/shared/inventory/data/item_images.dart';
 import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/shared/modes/application/modes_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -62,6 +64,8 @@ class HomeShopBlock extends ConsumerWidget {
     }
     final l = context.l10n;
     final needs = amazonNeeds(ref);
+    final photos = ref.watch(itemImagesProvider);
+    final credited = needs.any((n) => photos[n.name] != null);
     return Padding(
       padding: const EdgeInsets.only(bottom: ZadSpacing.lg),
       child: DecoratedBox(
@@ -149,6 +153,7 @@ class HomeShopBlock extends ConsumerWidget {
                     ),
                   ),
                 ),
+              if (credited) const _PhotoCredit(),
               const SizedBox(height: ZadSpacing.md),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
@@ -198,6 +203,32 @@ class HomeShopBlock extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Pexels asks for a visible link wherever its photos are shown.
+class _PhotoCredit extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton(
+      onPressed: () => unawaited(
+        launchUrl(
+          Uri.parse('https://www.pexels.com'),
+          mode: LaunchMode.externalApplication,
+        ),
+      ),
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.lg),
+      ),
+      child: Text(
+        context.l10n.shopPhotoCredit,
+        style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
+      ),
+    ),
+  );
 }
 
 /// One card: the picture, a chip that pops, the title, the store, the button.

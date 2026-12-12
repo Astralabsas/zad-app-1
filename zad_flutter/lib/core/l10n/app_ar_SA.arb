@@ -631,6 +631,8 @@
   "chefGroupMore": "وجبات ثانية",
   "chefStepByStep": "الوصفة كاملة خطوة خطوة",
   "chefAddMissing": "أضف الناقص لقائمة التسوق ({count})",
+  "shopPhotoCredit": "الصور من Pexels",
+  "sheinUnsplashCredit": "صور توضيحية من Unsplash، مو صورة المنتج نفسه",
   "chefPhotoCredit": "صورة: {photographer} على Pexels",
   "chefAddedOne": "أضفت صنف لقائمة التسوق.",
   "chefAddedMany": "أضفت {count} أصناف لقائمة التسوق.",

@@ -848,6 +848,13 @@ class ZadL10nAr extends ZadL10n {
   String get amazonOut => 'خلص';
 
   @override
+  String get shopPhotoCredit => 'الصور من Pexels';
+
+  @override
+  String get sheinUnsplashCredit =>
+      'صور توضيحية من Unsplash، مش صورة المنتج نفسه';
+
+  @override
   String get amazonLow => 'قرب يخلص';
 
   @override
@@ -13392,6 +13399,13 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get amazonDisclosure =>
       'رابط شراء بالعمولة — زاد ياخذ عمولة بدون أي زيادة عليك';
+
+  @override
+  String get shopPhotoCredit => 'الصور من Pexels';
+
+  @override
+  String get sheinUnsplashCredit =>
+      'صور توضيحية من Unsplash، مو صورة المنتج نفسه';
 
   @override
   String get amazonNoNeeds => 'أضف اللي ناقصك، أو شوف عروض اليوم';

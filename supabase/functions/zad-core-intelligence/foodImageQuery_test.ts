@@ -61,3 +61,14 @@ Deno.test("knownItemTerm names the item, by whole words only", () => {
   assertEquals(knownItemTerm("داخل"), null);
   assertEquals(knownItemTerm("شاحن موبايل"), null);
 });
+
+Deno.test("item photos: names as people type them still find the item, and only a fixed English term is searched", () => {
+  const cases: Record<string, string> = {
+    "مكرونه": "pasta", "لحمه": "beef meat", "تونه": "tuna", "كبده": "liver", "مياه": "water bottle",
+    "ليمون": "lemons", "فلفل أسود صحيح": "black pepper", "معجون طماطم": "tomato paste", "Milk": "milk glass",
+    "توست بني من برنش": "toast bread", "أرز": "rice",
+  };
+  for (const [name, term] of Object.entries(cases)) assertEquals(knownItemTerm(name), term, name);
+  // Unknown or personal text is never sent to the photo provider.
+  for (const name of ["دوا ماما", "بيتادرم", "QAxyz-123", ""]) assertEquals(knownItemTerm(name), null, name);
+});

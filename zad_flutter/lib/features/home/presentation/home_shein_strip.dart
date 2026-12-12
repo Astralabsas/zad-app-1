@@ -33,6 +33,10 @@ const int kSheinPicksAsked = 10;
 /// Where a click from the bar is recorded.
 const String kSheinBarSource = 'shein_home_bar';
 
+/// A stand-in photo from Unsplash (not SHEIN's own picture of the item).
+bool isUnsplashPhoto(String url) =>
+    Uri.tryParse(url)?.host.endsWith('unsplash.com') ?? false;
+
 /// One pick, as `zad_shein_picks` returns it.
 class SheinPick {
   /// Creates a pick.
@@ -296,6 +300,33 @@ class HomeSheinStrip extends ConsumerWidget {
                   style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
+              // Unsplash stands in when SHEIN's page gives no photo; its terms
+              // ask for a visible credit, and it tells the customer the photo
+              // shows the kind of item, not the exact one.
+              if (picks.any((p) => isUnsplashPhoto(p.imageUrl)))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => unawaited(
+                      launchUrl(
+                        Uri.parse('https://unsplash.com'),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ZadSpacing.lg,
+                      ),
+                    ),
+                    child: Text(
+                      context.l10n.sheinUnsplashCredit,
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
