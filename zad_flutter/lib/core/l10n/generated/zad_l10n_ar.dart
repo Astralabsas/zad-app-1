@@ -19761,4 +19761,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get peopleNotSaved => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get navFourToday => 'اليوم';
+
+  @override
+  String get settingsNewNavBody =>
+      'أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت.';
 }
