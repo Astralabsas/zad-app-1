@@ -371,13 +371,11 @@ class _PaywallState extends ConsumerState<PaywallScreen>
     ),
   );
 
-  /// What ran out, when the balance says so; null lets the server decide.
+  /// Chat when it ran out, else null (the server decides; never voice).
   AdKind? _ranOut() {
     final b = ref.watch(attemptsBalanceProvider).value;
     if (b == null) return null;
-    if (b.left <= 0) return AdKind.chat;
-    if (b.voiceLeft == 0) return AdKind.voice;
-    return null;
+    return b.left <= 0 ? AdKind.chat : null;
   }
 
   List<Widget> _body(BuildContext context) {
