@@ -10,13 +10,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/brain/data/brain_lab_remote.dart';
 import 'package:zad/features/brain/data/brain_week_remote.dart';
 import 'package:zad/features/brain/domain/brain_lab.dart';
@@ -102,7 +102,7 @@ class BrainLabScreen extends ConsumerWidget {
 }
 
 String _money(double v, String currency) =>
-    '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+    '${formatMoney(v, currency)} $currency'.trim();
 
 /// What a card is showing.
 enum _Phase { idle, loading, done, failed, notAllowed }

@@ -16,9 +16,9 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -62,7 +62,7 @@ class LocalInsight {
 }
 
 String _money(double v, String currency) =>
-    '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+    '${formatMoney(v, currency)} $currency'.trim();
 
 /// The list, newest rules first as Kotlin inserts them.
 final localInsightsProvider = Provider<List<LocalInsight>>((ref) {

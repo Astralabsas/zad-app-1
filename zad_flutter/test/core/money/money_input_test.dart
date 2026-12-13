@@ -34,8 +34,8 @@ void main() {
       expect(parseMoneyInput('  50  '), 50);
     });
 
-    test('rounds to two decimals, like every other amount in the app', () {
-      expect(parseMoneyInput('33.333333'), 33.33);
+    test('rounds to three decimals (fils), like every other amount in the app', () {
+      expect(parseMoneyInput('33.333333'), 33.333);
     });
 
     test('nothing, zero and nonsense are all null', () {

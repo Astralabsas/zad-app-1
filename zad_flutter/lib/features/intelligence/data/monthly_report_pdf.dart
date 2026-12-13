@@ -30,9 +30,9 @@ library;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/intelligence/domain/monthly_analysis.dart';
 import 'package:zad/features/intelligence/domain/monthly_report.dart';
 import 'package:zad/shared/pdf/pdf_text.dart';
@@ -173,7 +173,7 @@ Future<Uint8List> buildMonthlyReportPdf(
 
 /// `1,250 ج.م` — Latin digits with grouping, cents only when there are any.
 String formatReportMoney(double v, String currency) =>
-    '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+    '${formatMoney(v, currency)} $currency'.trim();
 
 /// `37%`.
 String formatReportPercent(double v) => '${(v * 100).round()}%';

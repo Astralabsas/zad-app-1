@@ -1,6 +1,7 @@
 // P4.2 + P4.6: حل بـ٣ طبقات بالترتيب (ضروري صلب ← أهداف ← رفاهية). نقي: من غير DB ولا شبكة. مش موصّل لسه.
 // الضروري بيتحجز على الطرف العالي من النطاق (high)، والأهداف والرفاهية على المتوسط (amount).
 // كل طبقة: HiGHS عبر lp.ts، ولو فشل (استثناء أو مش optimal) رجوع لحل جشع بنسبة الأولوية/المبلغ.
+import { roundMoney } from "../money.ts";
 import { type LpModel, type LpResult, solveLp } from "./lp.ts";
 
 export type Layer = "need" | "goal" | "luxury";
@@ -43,7 +44,7 @@ export interface LayeredResult {
   fallbackReason?: "solver_infeasible" | "solver_unavailable";
 }
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = (n: number) => roundMoney(n);
 const floor2 = (n: number) => Math.floor(n * 100 + 1e-6) / 100;
 const EPS = 1e-6;
 // فرق صغير بيكسر التعادل بترتيب الـid بشكل ثابت داخل الـsolver.
