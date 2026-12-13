@@ -13864,4 +13864,578 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get psSoundDefault => 'Default sound';
+
+  @override
+  String ffLocationDisclosure(String asker) {
+    return 'Zad will know when you enter or leave the places $asker sets (like school) — even with the app closed — and tell them if you leave during the hours they set. Your location is not sent all the time, and neither is your route. A notice stays visible as long as sharing is on, and you can stop it from «My family» at any time. On the next step choose «Allow all the time».';
+  }
+
+  @override
+  String get ffServerFail => 'I could not reach the server. Try again.';
+
+  @override
+  String get ffShareTitle => 'Share when you come and go';
+
+  @override
+  String get ffAgreeContinue => 'I agree, continue';
+
+  @override
+  String get ffNeedAlways =>
+      'Agreed, but location needs «Allow all the time» to work with the app closed.';
+
+  @override
+  String get ffAgreedZones => 'Agreed — it will work on the places they set.';
+
+  @override
+  String get ffAgreedOffline =>
+      'Agreed. I will finish when the internet is back.';
+
+  @override
+  String get ffRequestsTitle => 'Follow requests';
+
+  @override
+  String get ffRequestsNote =>
+      'Nobody sees anything without your yes, and you can cancel any time.';
+
+  @override
+  String get ffDeclined => 'OK, they will not see it.';
+
+  @override
+  String ffAccepted(String scope) {
+    return 'Agreed — they can follow $scope.';
+  }
+
+  @override
+  String get ffNo => 'No';
+
+  @override
+  String get ffYes => 'Agree';
+
+  @override
+  String get ffWhoFollows => 'Who follows you';
+
+  @override
+  String get ffFollowCancelled => 'Following was cancelled.';
+
+  @override
+  String get ffRequestSent => 'Request sent — you will see it when they agree.';
+
+  @override
+  String get ffRequestFailed => 'I could not send the request. Try again.';
+
+  @override
+  String get ffFollowing => 'Following';
+
+  @override
+  String get ffFollowLoadFailed => 'I could not load the following now.';
+
+  @override
+  String get ffFollowLoading => 'Loading what is shared…';
+
+  @override
+  String get ffStatusNone => 'Not requested';
+
+  @override
+  String get ffStatusPending => 'Waiting for their yes';
+
+  @override
+  String get ffStatusGranted => 'Agreed';
+
+  @override
+  String get ffStatusDeclined => 'Declined';
+
+  @override
+  String get ffStatusRevoked => 'Cancelled';
+
+  @override
+  String get ffAskFollow => 'Ask to follow';
+
+  @override
+  String get ffAskWhat => 'What do you want to follow?';
+
+  @override
+  String get ffAskLine =>
+      'They get a request and choose. Nothing shows before their yes.';
+
+  @override
+  String get ffAskSend => 'Send the request';
+
+  @override
+  String get ffDoseMissed => 'missed';
+
+  @override
+  String get ffDoseDue => 'due';
+
+  @override
+  String ffNoSchedule(String name) {
+    return '$name: no times';
+  }
+
+  @override
+  String get ffMedsToday => 'Today\'s medicines';
+
+  @override
+  String get ffNoMeds => 'No medicines recorded.';
+
+  @override
+  String get ffSpend30 => 'Spending, last 30 days';
+
+  @override
+  String get ffTasksAppts => 'Chores and appointments';
+
+  @override
+  String get ffNoChoresOpen => 'No open chores';
+
+  @override
+  String ffChoresStillOpen(int n) {
+    return '$n chores still open';
+  }
+
+  @override
+  String ffChoresOpen(int n) {
+    return '$n open chores';
+  }
+
+  @override
+  String get ffLoadingShort => 'Loading…';
+
+  @override
+  String ffLateDoses(int n) {
+    return ' — $n missed';
+  }
+
+  @override
+  String get ffNoDosesToday => 'No doses today';
+
+  @override
+  String ffDosesCount(int taken, int total, String late) {
+    return 'Doses: $taken of $total$late';
+  }
+
+  @override
+  String ffSpent30(String amount) {
+    return '30-day spending: $amount';
+  }
+
+  @override
+  String ffZoneInside(String place) {
+    return 'Inside $place';
+  }
+
+  @override
+  String ffZoneLeft(String place) {
+    return 'Left $place';
+  }
+
+  @override
+  String ffZoneUnknown(String place) {
+    return '$place: not yet';
+  }
+
+  @override
+  String get ffNothingAgreed => 'Has not agreed to any following yet';
+
+  @override
+  String ffNotShared(String list) {
+    return 'Not shared: $list';
+  }
+
+  @override
+  String get ffReportTitle => 'Family report';
+
+  @override
+  String get ffReportLine =>
+      'Only what each member agreed to share — the rest shows after their yes.';
+
+  @override
+  String get ffReportNobody =>
+      'Nobody has joined the family yet. Send the invite code from «My family».';
+
+  @override
+  String get ffFamilyMember => 'A family member';
+
+  @override
+  String get ffWd0 => 'Sun';
+
+  @override
+  String get ffWd1 => 'Mon';
+
+  @override
+  String get ffWd2 => 'Tue';
+
+  @override
+  String get ffWd3 => 'Wed';
+
+  @override
+  String get ffWd4 => 'Thu';
+
+  @override
+  String get ffWd5 => 'Fri';
+
+  @override
+  String get ffWd6 => 'Sat';
+
+  @override
+  String get ffNoEntryYet => 'No entry or exit yet';
+
+  @override
+  String ffInsideSince(String day, String time) {
+    return 'Inside since $day$time';
+  }
+
+  @override
+  String ffLeftAt(String day, String time) {
+    return 'Left $day$time';
+  }
+
+  @override
+  String ffZoneSaved(String name) {
+    return '«$name» saved — they will get a notification.';
+  }
+
+  @override
+  String get ffZoneSaveFailed => 'I could not save the zone. Try again.';
+
+  @override
+  String ffZoneRemoved(String name) {
+    return '«$name» removed.';
+  }
+
+  @override
+  String get ffZoneRemoveFailed => 'I could not remove it. Try again.';
+
+  @override
+  String get ffPlaces => 'Places';
+
+  @override
+  String get ffNoZones =>
+      'No zones yet. While you are at the school itself, tap «Add a zone».';
+
+  @override
+  String get ffRemoveZone => 'Remove the zone';
+
+  @override
+  String get ffAddZone => 'Add a zone';
+
+  @override
+  String get ffKindSchool => 'School';
+
+  @override
+  String get ffKindClub => 'Club';
+
+  @override
+  String get ffKindOther => 'Another place';
+
+  @override
+  String get ffNoLocation =>
+      'I could not find your location. Turn location on and try again.';
+
+  @override
+  String get ffNewZone => 'New zone';
+
+  @override
+  String get ffNewZoneLine =>
+      'You get an alert if they leave it on these days and hours. Outside them it is logged without an alert.';
+
+  @override
+  String get ffZoneName => 'Its name';
+
+  @override
+  String get ffZoneNameHint => 'Nile School';
+
+  @override
+  String get ffUseHere => 'Use the place I am at now';
+
+  @override
+  String get ffPlaceSet => 'Place set ✓ — tap again if you moved';
+
+  @override
+  String get ffMustBeThere =>
+      'You must be at the place itself while you set it.';
+
+  @override
+  String get ffRadius => 'How far around it';
+
+  @override
+  String ffMeters(int r) {
+    return '$r m';
+  }
+
+  @override
+  String get ffAlertDays => 'Alert days';
+
+  @override
+  String get ffAlertHours => 'Alert hours';
+
+  @override
+  String ffFrom(String time) {
+    return 'From $time';
+  }
+
+  @override
+  String ffTo(String time) {
+    return 'Until $time';
+  }
+
+  @override
+  String get ffHoursOrder => 'The start hour must come before the end.';
+
+  @override
+  String get ffSaveZone => 'Save the zone';
+
+  @override
+  String get ffChatDisclosure =>
+      'Zad will read only your messages in the family chat — not anyone else\'s who has not agreed — to understand household requests like «we need bread» and to answer if someone in the family asks about what was said. The messages go to an AI model (Google Gemini) to be understood. The whole family will see that you agreed, and you can stop any time from here.';
+
+  @override
+  String get ffChatReadTitle => 'Should Zad read your messages?';
+
+  @override
+  String get ffChatOn => 'OK — Zad will read your messages.';
+
+  @override
+  String get ffChatOff => 'Stopped — Zad will not read your messages.';
+
+  @override
+  String get ffChatNobody => 'Zad is not reading the chat messages';
+
+  @override
+  String ffChatReaders(String names) {
+    return 'Zad is reading messages from: $names';
+  }
+
+  @override
+  String get ffChatStop => 'Stop for my messages';
+
+  @override
+  String get ffChatStart => 'Let it read my messages';
+
+  @override
+  String get ffScopeSpending => 'Spending';
+
+  @override
+  String get ffScopeTasks => 'Chores and appointments';
+
+  @override
+  String get ffScopeLocation => 'Places (school…)';
+
+  @override
+  String get ffSep => ', ';
+
+  @override
+  String get camTitle => 'Smart scanner';
+
+  @override
+  String get camScanMedicine => 'Scan a medicine box';
+
+  @override
+  String get camScanInventory => 'Scan the pantry';
+
+  @override
+  String get camScanReceipt => 'Scan a receipt';
+
+  @override
+  String get camManualAdd => 'Add items by hand';
+
+  @override
+  String get camOk => 'OK';
+
+  @override
+  String get camStatusInitial =>
+      'Take a photo of the fridge, the grocery bags or a receipt and the AI will read it!';
+
+  @override
+  String get camAnalyzingImage => 'Analysing the photo with AI...';
+
+  @override
+  String get camPermBlocked =>
+      'Camera permission is blocked for good — open settings and turn it on so you can take photos';
+
+  @override
+  String get camPermNeeded =>
+      'We need camera permission to scan. You can add by hand';
+
+  @override
+  String get camOpenFailed =>
+      'Could not open the camera. Install a camera app or enter by hand';
+
+  @override
+  String get camAnalyzeError =>
+      'Something went wrong during analysis. Try again';
+
+  @override
+  String camRecognized(String name) {
+    return 'Recognised: $name';
+  }
+
+  @override
+  String get camMedUnclear =>
+      'Could not read the box clearly, please try a clearer angle';
+
+  @override
+  String camItemsExtracted(int n) {
+    return 'Found $n items! Review and confirm';
+  }
+
+  @override
+  String get camNoItems =>
+      'The AI did not find clear items. Try a closer photo or better light, or add them by hand';
+
+  @override
+  String camReceiptExtracted(String store) {
+    return 'Read the $store receipt! Review and confirm';
+  }
+
+  @override
+  String get camReceiptUnreadable =>
+      'We could not read the receipt, please try a clearer photo';
+
+  @override
+  String get camAddCancelled => 'Adding was cancelled';
+
+  @override
+  String camInjecting(int n) {
+    return 'Adding $n items to the pantry...';
+  }
+
+  @override
+  String camInjected(String summary) {
+    return 'Added: $summary';
+  }
+
+  @override
+  String get camReceiptErrTitle => 'Could not read the receipt';
+
+  @override
+  String get camReceiptCancelled => 'The receipt was cancelled';
+
+  @override
+  String camSavedPharmacy(String store, String total) {
+    return 'Receipt $store ($total) saved in the pharmacy!';
+  }
+
+  @override
+  String camSavedHousehold(String store, String total) {
+    return 'Receipt $store ($total) saved and the pantry updated!';
+  }
+
+  @override
+  String camReceiptSummary(String store, String summary) {
+    return 'Receipt $store: $summary';
+  }
+
+  @override
+  String camSavedWithTotal(String store, String total) {
+    return 'Receipt $store saved for $total and its items added to the pantry!';
+  }
+
+  @override
+  String camReceiptSummaryTotal(String store, String total, String summary) {
+    return 'Receipt $store ($total): $summary';
+  }
+
+  @override
+  String camManualAdded(int n) {
+    return 'Added $n items by hand!';
+  }
+
+  @override
+  String get camCapturedImage => 'The captured photo';
+
+  @override
+  String get camPromptCapture => 'Take a photo of the pantry or a receipt';
+
+  @override
+  String get camPromptAi => 'The AI will pull out the items automatically';
+
+  @override
+  String get camOpenSettings => 'Open the app settings';
+
+  @override
+  String get camConfirmInventory => 'Confirm the extracted items';
+
+  @override
+  String get camExtractedList =>
+      'These items were found. You can review them before saving:';
+
+  @override
+  String get camInject => 'Add to the pantry';
+
+  @override
+  String get camSaveToPharmacy => 'Save to the pharmacy';
+
+  @override
+  String camExpiry(String date) {
+    return 'Expiry date: $date';
+  }
+
+  @override
+  String get camConfirmReceipt => 'Confirm the extracted receipt';
+
+  @override
+  String get camReviewItems =>
+      'Review the items before recording them in spending and the pantry:';
+
+  @override
+  String get camReceiptTypeHint =>
+      'Receipt type (Zad picked it, and you can change it):';
+
+  @override
+  String get camTypeGrocery => 'Supermarket';
+
+  @override
+  String get camTypeGeneral => 'General expenses';
+
+  @override
+  String get camLess => 'Decrease quantity';
+
+  @override
+  String get camMore => 'Increase quantity';
+
+  @override
+  String get camRegisterReceipt => 'Record the receipt';
+
+  @override
+  String get camAddAnother => 'Add another item';
+
+  @override
+  String camSaveCount(int n) {
+    return 'Save ($n)';
+  }
+
+  @override
+  String get camUnitPiece => 'Piece';
+
+  @override
+  String get camUnitCarton => 'Carton';
+
+  @override
+  String get camUnitBottle => 'Bottle';
+
+  @override
+  String get camCatVeg => 'Vegetables';
+
+  @override
+  String get camCatFruit => 'Fruit';
+
+  @override
+  String get camCatDairy => 'Dairy';
+
+  @override
+  String get camCatMeat => 'Meat';
+
+  @override
+  String get camCatGrocery => 'Groceries';
+
+  @override
+  String get camCatDrinks => 'Drinks';
+
+  @override
+  String get camCatCleaning => 'Cleaning';
+
+  @override
+  String get camCatCanned => 'Canned goods';
+
+  @override
+  String get camCatGeneral => 'General';
 }

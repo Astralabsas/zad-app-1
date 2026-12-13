@@ -13808,4 +13808,574 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get psSoundDefault => 'Varsayılan ses';
+
+  @override
+  String ffLocationDisclosure(String asker) {
+    return 'Zad, $asker tarafından belirlenen yerlere (okul gibi) girip çıktığını — uygulama kapalıyken bile — bilir ve belirlediği saatlerde çıkarsan ona haber verir. Konumun sürekli gönderilmez, yolun da gönderilmez. Paylaşım açık olduğu sürece görünür bir bildirim kalır; «Ailem» bölümünden istediğin zaman durdurabilirsin. Sonraki adımda «Her zaman izin ver» seçeneğini seç.';
+  }
+
+  @override
+  String get ffServerFail => 'Sunucuya ulaşamadım. Tekrar dene.';
+
+  @override
+  String get ffShareTitle => 'Giriş ve çıkışlarını paylaş';
+
+  @override
+  String get ffAgreeContinue => 'Kabul ediyorum, devam';
+
+  @override
+  String get ffNeedAlways =>
+      'Kabul ettim ama uygulama kapalıyken çalışması için konum için «Her zaman izin ver» gerekli.';
+
+  @override
+  String get ffAgreedZones => 'Kabul ettim — belirleyeceği yerlerde çalışacak.';
+
+  @override
+  String get ffAgreedOffline => 'Kabul ettim. İnternet gelince tamamlarım.';
+
+  @override
+  String get ffRequestsTitle => 'Takip istekleri';
+
+  @override
+  String get ffRequestsNote =>
+      'Onayın olmadan kimse hiçbir şey görmez, istediğin zaman iptal edebilirsin.';
+
+  @override
+  String get ffDeclined => 'Tamam, görmeyecek.';
+
+  @override
+  String ffAccepted(String scope) {
+    return 'Kabul ettim — $scope takip edebilir.';
+  }
+
+  @override
+  String get ffNo => 'Hayır';
+
+  @override
+  String get ffYes => 'Kabul et';
+
+  @override
+  String get ffWhoFollows => 'Seni kim takip ediyor';
+
+  @override
+  String get ffFollowCancelled => 'Takip iptal edildi.';
+
+  @override
+  String get ffRequestSent => 'İstek gönderildi — kabul edince göreceksin.';
+
+  @override
+  String get ffRequestFailed => 'İsteği gönderemedim. Tekrar dene.';
+
+  @override
+  String get ffFollowing => 'Takip';
+
+  @override
+  String get ffFollowLoadFailed => 'Takibi şu an getiremedim.';
+
+  @override
+  String get ffFollowLoading => 'Paylaşılanlar getiriliyor…';
+
+  @override
+  String get ffStatusNone => 'İstenmedi';
+
+  @override
+  String get ffStatusPending => 'Onayı bekleniyor';
+
+  @override
+  String get ffStatusGranted => 'Kabul etti';
+
+  @override
+  String get ffStatusDeclined => 'Reddetti';
+
+  @override
+  String get ffStatusRevoked => 'İptal edildi';
+
+  @override
+  String get ffAskFollow => 'Takip iste';
+
+  @override
+  String get ffAskWhat => 'Neyi takip etmek istiyorsun?';
+
+  @override
+  String get ffAskLine =>
+      'Ona bir istek gider, o seçer. Onayından önce hiçbir şey görünmez.';
+
+  @override
+  String get ffAskSend => 'İsteği gönder';
+
+  @override
+  String get ffDoseMissed => 'kaçtı';
+
+  @override
+  String get ffDoseDue => 'vakti geldi';
+
+  @override
+  String ffNoSchedule(String name) {
+    return '$name: saat yok';
+  }
+
+  @override
+  String get ffMedsToday => 'Bugünkü ilaçlar';
+
+  @override
+  String get ffNoMeds => 'Kayıtlı ilaç yok.';
+
+  @override
+  String get ffSpend30 => 'Son 30 günün harcaması';
+
+  @override
+  String get ffTasksAppts => 'Görevler ve randevular';
+
+  @override
+  String get ffNoChoresOpen => 'Açık görev yok';
+
+  @override
+  String ffChoresStillOpen(int n) {
+    return '$n görev hâlâ açık';
+  }
+
+  @override
+  String ffChoresOpen(int n) {
+    return '$n açık görev';
+  }
+
+  @override
+  String get ffLoadingShort => 'Getiriliyor…';
+
+  @override
+  String ffLateDoses(int n) {
+    return ' — $n kaçtı';
+  }
+
+  @override
+  String get ffNoDosesToday => 'Bugün doz yok';
+
+  @override
+  String ffDosesCount(int taken, int total, String late) {
+    return 'Dozlar: $total içinden $taken$late';
+  }
+
+  @override
+  String ffSpent30(String amount) {
+    return '30 günlük harcama: $amount';
+  }
+
+  @override
+  String ffZoneInside(String place) {
+    return '$place içinde';
+  }
+
+  @override
+  String ffZoneLeft(String place) {
+    return '$place yerinden çıktı';
+  }
+
+  @override
+  String ffZoneUnknown(String place) {
+    return '$place: henüz yok';
+  }
+
+  @override
+  String get ffNothingAgreed => 'Henüz hiçbir takibi kabul etmedi';
+
+  @override
+  String ffNotShared(String list) {
+    return 'Paylaşılmayan: $list';
+  }
+
+  @override
+  String get ffReportTitle => 'Aile raporu';
+
+  @override
+  String get ffReportLine =>
+      'Yalnızca her üyenin paylaşmayı kabul ettikleri — gerisi onayından sonra görünür.';
+
+  @override
+  String get ffReportNobody =>
+      'Aileye henüz kimse katılmadı. Davet kodunu «Ailem» bölümünden gönder.';
+
+  @override
+  String get ffFamilyMember => 'Bir aile üyesi';
+
+  @override
+  String get ffWd0 => 'Paz';
+
+  @override
+  String get ffWd1 => 'Pzt';
+
+  @override
+  String get ffWd2 => 'Sal';
+
+  @override
+  String get ffWd3 => 'Çar';
+
+  @override
+  String get ffWd4 => 'Per';
+
+  @override
+  String get ffWd5 => 'Cum';
+
+  @override
+  String get ffWd6 => 'Cmt';
+
+  @override
+  String get ffNoEntryYet => 'Henüz giriş ya da çıkış yok';
+
+  @override
+  String ffInsideSince(String day, String time) {
+    return '$day$time saatinden beri içeride';
+  }
+
+  @override
+  String ffLeftAt(String day, String time) {
+    return '$day$time çıktı';
+  }
+
+  @override
+  String ffZoneSaved(String name) {
+    return '«$name» kaydedildi — ona bildirim gidecek.';
+  }
+
+  @override
+  String get ffZoneSaveFailed => 'Bölgeyi kaydedemedim. Tekrar dene.';
+
+  @override
+  String ffZoneRemoved(String name) {
+    return '«$name» kaldırıldı.';
+  }
+
+  @override
+  String get ffZoneRemoveFailed => 'Kaldıramadım. Tekrar dene.';
+
+  @override
+  String get ffPlaces => 'Yerler';
+
+  @override
+  String get ffNoZones =>
+      'Henüz bölge yok. Okulun tam içindeyken «Bölge ekle»ye dokun.';
+
+  @override
+  String get ffRemoveZone => 'Bölgeyi kaldır';
+
+  @override
+  String get ffAddZone => 'Bölge ekle';
+
+  @override
+  String get ffKindSchool => 'Okul';
+
+  @override
+  String get ffKindClub => 'Kulüp';
+
+  @override
+  String get ffKindOther => 'Başka bir yer';
+
+  @override
+  String get ffNoLocation => 'Konumunu bulamadım. Konumu aç ve tekrar dene.';
+
+  @override
+  String get ffNewZone => 'Yeni bölge';
+
+  @override
+  String get ffNewZoneLine =>
+      'Bu gün ve saatlerde çıkarsa sana uyarı gelir. Bunların dışında uyarısız kaydedilir.';
+
+  @override
+  String get ffZoneName => 'Adı';
+
+  @override
+  String get ffZoneNameHint => 'Nil Okulu';
+
+  @override
+  String get ffUseHere => 'Şu an bulunduğum yeri kullan';
+
+  @override
+  String get ffPlaceSet => 'Yer belirlendi ✓ — hareket ettiysen tekrar dokun';
+
+  @override
+  String get ffMustBeThere => 'Belirlerken yerin tam içinde olmalısın.';
+
+  @override
+  String get ffRadius => 'Çevresinde ne kadar';
+
+  @override
+  String ffMeters(int r) {
+    return '$r m';
+  }
+
+  @override
+  String get ffAlertDays => 'Uyarı günleri';
+
+  @override
+  String get ffAlertHours => 'Uyarı saatleri';
+
+  @override
+  String ffFrom(String time) {
+    return '$time saatinden';
+  }
+
+  @override
+  String ffTo(String time) {
+    return '$time saatine kadar';
+  }
+
+  @override
+  String get ffHoursOrder => 'Başlangıç saati bitişten önce olmalı.';
+
+  @override
+  String get ffSaveZone => 'Bölgeyi kaydet';
+
+  @override
+  String get ffChatDisclosure =>
+      'Zad aile sohbetinde yalnızca senin mesajlarını okur — kabul etmemiş kimsenin mesajlarını değil — «ekmek lazım» gibi ev isteklerini anlamak ve ailede biri söylenenleri sorarsa yanıt vermek için. Mesajlar anlaşılmak üzere bir yapay zekâ modeline (Google Gemini) gönderilir. Tüm aile kabul ettiğini görecek ve istediğin zaman buradan durdurabilirsin.';
+
+  @override
+  String get ffChatReadTitle => 'Zad mesajlarını okusun mu?';
+
+  @override
+  String get ffChatOn => 'Tamam — Zad mesajlarını okuyacak.';
+
+  @override
+  String get ffChatOff => 'Durdurdum — Zad mesajlarını okumayacak.';
+
+  @override
+  String get ffChatNobody => 'Zad sohbet mesajlarını okumuyor';
+
+  @override
+  String ffChatReaders(String names) {
+    return 'Zad şu kişilerin mesajlarını okuyor: $names';
+  }
+
+  @override
+  String get ffChatStop => 'Mesajlarım için durdur';
+
+  @override
+  String get ffChatStart => 'Mesajlarımı okusun';
+
+  @override
+  String get ffScopeSpending => 'Harcama';
+
+  @override
+  String get ffScopeTasks => 'Görevler ve randevular';
+
+  @override
+  String get ffScopeLocation => 'Yerler (okul…)';
+
+  @override
+  String get ffSep => ', ';
+
+  @override
+  String get camTitle => 'Akıllı tarayıcı';
+
+  @override
+  String get camScanMedicine => 'İlaç kutusunu tara';
+
+  @override
+  String get camScanInventory => 'Stoku tara';
+
+  @override
+  String get camScanReceipt => 'Fişi tara';
+
+  @override
+  String get camManualAdd => 'Ürünleri elle ekle';
+
+  @override
+  String get camOk => 'Tamam';
+
+  @override
+  String get camStatusInitial =>
+      'Buzdolabının, market poşetlerinin ya da fişin fotoğrafını çek, yapay zekâ okusun!';
+
+  @override
+  String get camAnalyzingImage => 'Fotoğraf yapay zekâ ile inceleniyor...';
+
+  @override
+  String get camPermBlocked =>
+      'Kamera izni kalıcı olarak engellendi — fotoğraf çekebilmek için ayarları açıp izni ver';
+
+  @override
+  String get camPermNeeded =>
+      'Taramak için kamera iznine ihtiyacımız var. Elle de ekleyebilirsin';
+
+  @override
+  String get camOpenFailed =>
+      'Kamera açılamadı. Bir kamera uygulaması kur ya da elle gir';
+
+  @override
+  String get camAnalyzeError => 'Analiz sırasında bir hata oldu. Tekrar dene';
+
+  @override
+  String camRecognized(String name) {
+    return 'Tanındı: $name';
+  }
+
+  @override
+  String get camMedUnclear =>
+      'Kutu net okunamadı, lütfen daha net bir açıdan dene';
+
+  @override
+  String camItemsExtracted(int n) {
+    return '$n ürün bulundu! Gözden geçirip onayla';
+  }
+
+  @override
+  String get camNoItems =>
+      'Yapay zekâ net ürün bulamadı. Daha yakından ya da daha iyi ışıkta çekmeyi dene, ya da elle ekle';
+
+  @override
+  String camReceiptExtracted(String store) {
+    return '$store fişi okundu! Gözden geçirip onayla';
+  }
+
+  @override
+  String get camReceiptUnreadable =>
+      'Fiş okunamadı, lütfen daha net bir fotoğrafla dene';
+
+  @override
+  String get camAddCancelled => 'Ekleme iptal edildi';
+
+  @override
+  String camInjecting(int n) {
+    return '$n ürün stoka ekleniyor...';
+  }
+
+  @override
+  String camInjected(String summary) {
+    return 'Eklendi: $summary';
+  }
+
+  @override
+  String get camReceiptErrTitle => 'Fiş okunamadı';
+
+  @override
+  String get camReceiptCancelled => 'Fiş iptal edildi';
+
+  @override
+  String camSavedPharmacy(String store, String total) {
+    return '$store fişi ($total) eczaneye kaydedildi!';
+  }
+
+  @override
+  String camSavedHousehold(String store, String total) {
+    return '$store fişi ($total) kaydedildi ve stok güncellendi!';
+  }
+
+  @override
+  String camReceiptSummary(String store, String summary) {
+    return '$store fişi: $summary';
+  }
+
+  @override
+  String camSavedWithTotal(String store, String total) {
+    return '$store fişi $total tutarıyla kaydedildi, ürünler stoka eklendi!';
+  }
+
+  @override
+  String camReceiptSummaryTotal(String store, String total, String summary) {
+    return '$store fişi ($total): $summary';
+  }
+
+  @override
+  String camManualAdded(int n) {
+    return '$n ürün elle eklendi!';
+  }
+
+  @override
+  String get camCapturedImage => 'Çekilen fotoğraf';
+
+  @override
+  String get camPromptCapture => 'Stokun ya da fişin fotoğrafını çek';
+
+  @override
+  String get camPromptAi => 'Yapay zekâ ürünleri otomatik çıkaracak';
+
+  @override
+  String get camOpenSettings => 'Uygulama ayarlarını aç';
+
+  @override
+  String get camConfirmInventory => 'Çıkarılan ürünleri onayla';
+
+  @override
+  String get camExtractedList =>
+      'Şu ürünler bulundu. Kaydetmeden önce gözden geçirebilirsin:';
+
+  @override
+  String get camInject => 'Stoka ekle';
+
+  @override
+  String get camSaveToPharmacy => 'Eczaneye kaydet';
+
+  @override
+  String camExpiry(String date) {
+    return 'Son kullanma tarihi: $date';
+  }
+
+  @override
+  String get camConfirmReceipt => 'Çıkarılan fişi onayla';
+
+  @override
+  String get camReviewItems =>
+      'Harcamalara ve stoka kaydetmeden önce ürünleri gözden geçir:';
+
+  @override
+  String get camReceiptTypeHint =>
+      'Fiş türü (Zad otomatik seçti, değiştirebilirsin):';
+
+  @override
+  String get camTypeGrocery => 'Süpermarket';
+
+  @override
+  String get camTypeGeneral => 'Genel harcamalar';
+
+  @override
+  String get camLess => 'Miktarı azalt';
+
+  @override
+  String get camMore => 'Miktarı artır';
+
+  @override
+  String get camRegisterReceipt => 'Fişi kaydet';
+
+  @override
+  String get camAddAnother => 'Başka ürün ekle';
+
+  @override
+  String camSaveCount(int n) {
+    return 'Kaydet ($n)';
+  }
+
+  @override
+  String get camUnitPiece => 'Parça';
+
+  @override
+  String get camUnitCarton => 'Koli';
+
+  @override
+  String get camUnitBottle => 'Şişe';
+
+  @override
+  String get camCatVeg => 'Sebze';
+
+  @override
+  String get camCatFruit => 'Meyve';
+
+  @override
+  String get camCatDairy => 'Süt ürünleri';
+
+  @override
+  String get camCatMeat => 'Et';
+
+  @override
+  String get camCatGrocery => 'Bakliyat';
+
+  @override
+  String get camCatDrinks => 'İçecekler';
+
+  @override
+  String get camCatCleaning => 'Temizlik';
+
+  @override
+  String get camCatCanned => 'Konserve';
+
+  @override
+  String get camCatGeneral => 'Genel';
 }
