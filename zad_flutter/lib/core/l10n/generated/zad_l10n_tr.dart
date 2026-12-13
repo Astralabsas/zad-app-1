@@ -14612,4 +14612,712 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get ftbLeaveConfirm => 'Ayrıl';
+
+  @override
+  String get termsAppBar => 'Şartlar ve koşullar';
+
+  @override
+  String get termsTitle => 'Kullanım şartları ve kullanıcı sözleşmesi';
+
+  @override
+  String get termsUpdated =>
+      'Son güncelleme: Temmuz 2026\n\nZad uygulamasını kullanmadan önce lütfen bu kullanım şartlarını dikkatle okuyun.';
+
+  @override
+  String get termsS1Title => '1. Şartların kabulü';
+
+  @override
+  String get termsS1Body =>
+      'Hesap oluşturarak veya Zad uygulamasını kullanarak bu şartları kabul etmiş olursunuz. Kabul etmiyorsanız lütfen uygulamayı kullanmayın.';
+
+  @override
+  String get termsS2Title =>
+      '2. Hizmetin niteliği — biz bir araçız, sorumlu taraf değiliz';
+
+  @override
+  String get termsS2Body =>
+      'Zad yalnızca bir düzenleme ve kişisel yardım aracıdır. Kendi finansal ve ev verilerinizi takip etmenize, düzenlemenize ve görüntülemenize yardımcı olan bir yazılım sunuyoruz. Paranızı yönetmiyoruz, sizin adınıza karar vermiyoruz, paranızı tutmuyoruz, ödeme işlemiyoruz ve hiçbir şekilde finans kuruluşu, mali danışman ya da güvenilir vekil (fiduciary) olarak hareket etmiyoruz.\n\nUygulamadaki her özellik — bütçe yönetimi, harcama takibi, fatura tarama, stok takibi, abonelik takibi, bildirimler yoluyla işlem tespiti ve her türlü \"akıllı\" veya \"yapay zekâ destekli\" içgörü dahil — yalnızca zaten elinizde bulunan veya sizin ürettiğiniz bilgileri düzenlemenize yardımcı olmak için vardır. Bu bilgilerin doğruluğunu doğrulamıyoruz, garanti etmiyoruz ve sorumluluğunu üstlenmiyoruz; bunlara dayanarak yapacağınız hiçbir işlemin sorumluluğunu da üstlenmiyoruz.\n\nŞunlardan yalnızca ve yalnızca siz sorumlusunuz:\n- verdiğiniz her finansal karar;\n- uygulamanın gösterdiği, hesapladığı, tespit ettiği veya önerdiği her verinin doğruluğundan emin olmak;\n- yapay zekâ tarafından üretilen içgörüler veya tahminler ya da bildirimler yoluyla tespit dahil, her otomatik özelliğe güvenmenizin sonuçları;\n- uygulamadaki bilgiler doğru olsun ya da olmasın, bütçenizle, harcamanızla, birikimlerinizle veya ev yönetiminizle ilgili tüm sonuçlar.\n\nUygulamayı kullanmanızın sonuçlarından dolayı hiçbir şekilde sorumluluk veya yükümlülük kabul etmiyoruz. Zad\'ı kullanmanız, sizinle aramızda herhangi bir danışmanlık ilişkisi, güvenilir vekillik yükümlülüğü veya herhangi bir sonuç garantisi doğurmaz. Uygulama tamamen bir düzenleme ve kolaylaştırma aracı olarak sunulmaktadır — gösterdiği bilgileri nasıl kullandığınızın sorumluluğu tamamen size aittir.';
+
+  @override
+  String get termsS3Title => '3. Gizlilik ve veriler';
+
+  @override
+  String get termsS3Body =>
+      'Gizliliğinize saygı duyuyoruz. Verileriniz güvenli bir şekilde saklanır. Kişisel finansal verilerinizi hiçbir üçüncü tarafa satmıyoruz.';
+
+  @override
+  String get termsS4Title =>
+      '4. Üçüncü taraf yapay zekâ özellikleri — yalnızca yardım, kesin başvuru kaynağı değil';
+
+  @override
+  String get termsS4Body =>
+      'Bazı özellikler (fatura tarama, harcama tahminleri, abonelik tespiti, davranışsal içgörüler, yemek önerileri, sesli giriş) verileri işlemek ve öneriler üretmek için üçüncü taraf yapay zekâ hizmetlerini kullanır. Bu çıktılar yalnızca kolaylık olarak sunulur ve asla doğru, eksiksiz, doğrulanmış veya kesin başvuru kaynağı gibi ele alınmamalıdır. Yapay zekâ tarafından üretilen içerik yanlış, güncelliğini yitirmiş veya durumunuza uygun olmayabilir.\n\nKullanılan yapay zekâ modellerinin sahibi değiliz ve bunları kontrol etmiyoruz. Yapay zekânın ürettiği, önerdiği, tahmin ettiği veya tespit edemediği hiçbir şeyden sorumlu değiliz. Bir rakama, kategoriye veya öneriye dayanarak harekete geçmeden önce bunları kendiniz kontrol etmelisiniz. Herhangi bir yapay zekâ çıktısına finansal rehberlik olarak güvenmek tamamen kendi sorumluluğunuzdadır.';
+
+  @override
+  String get termsS5Title => '5. Aile paylaşımı';
+
+  @override
+  String get termsS5Body =>
+      'Aile üyelerinizi davet ederseniz, ev verilerinize erişimlerinden siz sorumlusunuz.';
+
+  @override
+  String get termsS6Title => '6. Yasaklı davranışlar';
+
+  @override
+  String get termsS6Body =>
+      'Zad\'ı tersine mühendislikle çözmek, hacklemek veya yasa dışı herhangi bir faaliyette kullanmak yasaktır.';
+
+  @override
+  String get termsS7Title =>
+      '7. Aracı biz sunuyoruz — sonuçtan siz sorumlusunuz';
+
+  @override
+  String get termsS7Body =>
+      'Uygulamada gösterilen hiçbir bakiyenin, harcama kategorisinin, abonelik durumunun, stok seviyesinin, eksik uyarısının veya bütçe tahmininin doğruluğunu garanti etmiyoruz ve sorumluluğunu kabul etmiyoruz. Otomatik işlem tespitinin her işlemi yakalayacağını ya da yakaladığında her zaman doğru olacağını da garanti etmiyoruz.\n\nZad\'ı kullanarak şunları kabul etmiş olursunuz:\n- biz pasif bir bilgi düzenleme aracıyız, finansal kararlarınızda etkin bir taraf değiliz;\n- uygulamayı kullanmanızdan veya ona güvenmenizden kaynaklanan her türlü mali kayıp, kaçırılan ödeme, aşırı harcama, bozulan stok, aile anlaşmazlığı veya diğer olumsuz sonuç yalnızca sizin sorumluluğunuzdadır;\n- yasaların izin verdiği azami ölçüde, bu sonuçlar için mali veya başka türlü hiçbir sorumluluk kabul etmeyeceğiz.';
+
+  @override
+  String get rscUnreadableTitle => 'Faturayı okuyamadım';
+
+  @override
+  String get rscUnreadableBody =>
+      'Daha net bir fotoğraf deneyin — kâğıt düz, ışık iyi ve son tutar fotoğrafta görünür olsun.';
+
+  @override
+  String get rscOfflineTitle => 'Sunucuya ulaşamadım';
+
+  @override
+  String get rscOfflineBody =>
+      'Fotoğraf hâlâ sizde. İnternet geri gelince tekrar deneyin.';
+
+  @override
+  String get rscPickTitle => 'Faturanın fotoğrafını çekin';
+
+  @override
+  String get rscPickBody =>
+      'Mağazayı, tutarı ve ürünleri okuyup bir şey kaydetmeden önce kontrol etmeniz için size göstereceğim.';
+
+  @override
+  String get rscOpenCamera => 'Kamerayı aç';
+
+  @override
+  String get rscPickFromGallery => 'Fotoğraflardan seç';
+
+  @override
+  String get rscPickHint =>
+      'Bakiye veya maaş bildiriminin ekran görüntüsünü de seçebilirsiniz; bunu bütçeniz yapmayı önereceğim.';
+
+  @override
+  String get rscScanAgain => 'Tekrar çek';
+
+  @override
+  String get rscConfirmTitle => 'Faturayı kontrol edin';
+
+  @override
+  String get rscNotPurchaseTitle => 'Bu bir satın alma faturası değil';
+
+  @override
+  String get rscConfirmBody =>
+      'Kaydetmeden önce tutarı ve kategoriyi kontrol edin. Henüz hiçbir şey kaydedilmedi.';
+
+  @override
+  String get rscNotPurchaseBody =>
+      'Bu, harcanmış bir şey değil, bakiye veya maaş görüntüsü gibi görünüyor. Bu rakamı gider olarak kaydetmek yerine bütçeniz yapabilirim.';
+
+  @override
+  String rscDate(String date) {
+    return 'Fatura tarihi $date — kendi gün ve ayına kaydedilecek.';
+  }
+
+  @override
+  String get rscTotalLabel => 'Tutar';
+
+  @override
+  String get rscBalanceLabel => 'Bakiye';
+
+  @override
+  String get rscCategory => 'Kategori';
+
+  @override
+  String get rscPaidHow => 'Nasıl ödendi? (faturada yazmıyor)';
+
+  @override
+  String get rscPaid => 'Ödeme şekli';
+
+  @override
+  String get rscDeductTitle => 'Tutarı bakiyemden düş';
+
+  @override
+  String get rscDeductHint =>
+      'Nakit ödediyseniz ve daha önce düştüyseniz kapatın; ürünler yalnızca kilere girer.';
+
+  @override
+  String rscAddPantry(int n) {
+    return 'Ürünleri kilere ekle ($n)';
+  }
+
+  @override
+  String get rscPantryHint =>
+      'Zaten olanların miktarı artar, alışveriş listesindekiler listeden çıkarılır.';
+
+  @override
+  String rscAddPharmacy(int n) {
+    return 'İlaçları eczaneye ekle ($n)';
+  }
+
+  @override
+  String get rscPharmacyHint =>
+      'Zaten sahip olduklarınızın stoku kutu değil hap sayısıyla artar, yeniler kaydedilir. Değiştirmek için sayıya dokunun.';
+
+  @override
+  String rscItemsReadOnly(int n) {
+    return 'Okuduğum ürünler ($n) — yalnızca inceleme için';
+  }
+
+  @override
+  String get rscSavePantryOnly => 'Yalnızca kilere ekle';
+
+  @override
+  String get rscSaveExpense => 'Gider olarak kaydet';
+
+  @override
+  String get rscSaveAndPantry => 'Kaydet ve kilere ekle';
+
+  @override
+  String get rscSaveAndPharmacy => 'Kaydet ve eczaneye ekle';
+
+  @override
+  String get rscMakeBudget => 'Bütçem yap';
+
+  @override
+  String get rscSavedQueued =>
+      'Gider kaydedildi, ürünler internet gelir gelmez girecek.';
+
+  @override
+  String rscIntakeNew(int n) {
+    return '$n yeni';
+  }
+
+  @override
+  String rscIntakeToppedUp(int n) {
+    return '$n miktarı arttı';
+  }
+
+  @override
+  String rscIntakeTicked(int n) {
+    return '$n alışveriş listesinden çıkarıldı';
+  }
+
+  @override
+  String rscIntakePillsUp(int n) {
+    return '$n stoku arttı';
+  }
+
+  @override
+  String rscIntakeUncounted(int n) {
+    return '$n sayı olmadığı için artmadı';
+  }
+
+  @override
+  String rscPantryDone(String parts) {
+    return 'Gider kaydedildi — kiler: $parts.';
+  }
+
+  @override
+  String rscPharmacyDone(String parts) {
+    return 'Gider kaydedildi — eczane: $parts.';
+  }
+
+  @override
+  String get rscPharmacyFailed =>
+      'Gider kaydedildi ama tüm ilaçlar eczaneye girmedi. Ana ekrandan kontrol edin.';
+
+  @override
+  String get rscListSep => ', ';
+
+  @override
+  String rscAddsTo(String name) {
+    return 'Şuna eklenir: $name';
+  }
+
+  @override
+  String get rscNewInPharmacy => 'Eczanede yeni';
+
+  @override
+  String rscHowMany(String unit) {
+    return 'Kaç $unit?';
+  }
+
+  @override
+  String rscCountHint(String name) {
+    return '$name — kutu sayısı × bir kutudaki miktar.';
+  }
+
+  @override
+  String get rscCancel => 'İptal';
+
+  @override
+  String get rscOk => 'Tamam';
+
+  @override
+  String get rscWalletCard => 'Visa / kart';
+
+  @override
+  String get rscWalletCash => 'Nakit';
+
+  @override
+  String get intPromptAnalyze => 'Harcamalarımı analiz et';
+
+  @override
+  String get intPromptForecast => 'Gelecek ayın harcamalarını tahmin et';
+
+  @override
+  String get intPromptMeal => 'Öğle yemeği öner';
+
+  @override
+  String get intPromptSafe => 'Mali durumum güvende mi?';
+
+  @override
+  String intSosFrom(String alias) {
+    return '$alias acil çağrı gönderdi!';
+  }
+
+  @override
+  String get intHeroTitle => 'Zad akıllı beyin';
+
+  @override
+  String get intHeroTyping => 'Zad şu an verilerinizi analiz ediyor';
+
+  @override
+  String get intHeroReady =>
+      'Çevrimiçi ve para ile ev yönetiminizde size yardıma hazır';
+
+  @override
+  String get intNoReply => 'Zad şu an yanıt veremedi — tekrar deneyin.';
+
+  @override
+  String get intAnalysing => 'Zad analiz ediyor...';
+
+  @override
+  String get intExplainAi => 'Yapay zekâ ile açıkla';
+
+  @override
+  String get intNeedThree =>
+      'Zad, finansal davranışınızı doğru analiz etmek ve dayanıklılık raporları üretmek için en az 3 harcamaya ihtiyaç duyar.';
+
+  @override
+  String intExpensesLogged(int count) {
+    return '3 harcamadan $count tanesi kaydedildi';
+  }
+
+  @override
+  String get intTalkNow => 'Zad\'la şimdi konuş';
+
+  @override
+  String get intReportTitle => 'Kapsamlı yapay zekâ raporunu oluştur';
+
+  @override
+  String get intReportSubtitle =>
+      'Tüm işlemlerinizin ve harcamalarınızın yapay zekâ modelleriyle anlık, ayrıntılı analizi';
+
+  @override
+  String get intShareReport => 'Raporu PDF olarak paylaş';
+
+  @override
+  String get intSaveFailed =>
+      'Değişiklikler kaydedilemedi — bağlantınızı kontrol edip tekrar deneyin';
+
+  @override
+  String get intRetry => 'Tekrar dene';
+
+  @override
+  String get intRefreshReport => 'Raporu yenile';
+
+  @override
+  String get intUpdateBalance => 'Bakiyeyi güncelle';
+
+  @override
+  String get intFundLabel => 'Acil durum fonu bakiyesi';
+
+  @override
+  String get intCancel => 'İptal';
+
+  @override
+  String get intSave => 'Kaydet';
+
+  @override
+  String get intLevelCritical => 'Kritik';
+
+  @override
+  String get intLevelLow => 'Düşük';
+
+  @override
+  String get intLevelHealthy => 'Sağlıklı';
+
+  @override
+  String get intStressTitle => 'Finansal dayanıklılık testi';
+
+  @override
+  String get intStressQuestion => 'Gelirin dursa kaç gün dayanabilirsin?';
+
+  @override
+  String get intStressNotEnough =>
+      'Hesaplamak için henüz yeterli harcama yok: bir hafta içinde en az 5 gerekli.';
+
+  @override
+  String intCoverageDays(int days) {
+    return '$days gün karşılama';
+  }
+
+  @override
+  String intTargetDays(int days) {
+    return 'Hedef: $days gün';
+  }
+
+  @override
+  String get intUsingAvailable =>
+      'Mevcut bakiyeniz (henüz acil durum fonu belirlemediniz)';
+
+  @override
+  String get intFundBalance => 'Acil durum fonu bakiyesi';
+
+  @override
+  String get intDailyAvg => 'Ortalama günlük harcama';
+
+  @override
+  String intSaveMonthly(String amount) {
+    return 'Hedefe ulaşmak için ayda $amount biriktirin';
+  }
+
+  @override
+  String get intDistTitle => 'Harcama dağılımı ve davranış notları';
+
+  @override
+  String get intDistSubtitle =>
+      'Kategorilere göre harcama oranları ve akıllı davranış notlarının analizi';
+
+  @override
+  String intTopCategory(String category, int percent) {
+    return 'En yüksek harcama $category kategorisinde, toplam harcamanızın %$percent oranında';
+  }
+
+  @override
+  String bhDays(int n) {
+    return '$n gün';
+  }
+
+  @override
+  String bhHours(int n) {
+    return '$n saat';
+  }
+
+  @override
+  String get bhNever => 'Hiç';
+
+  @override
+  String get bhNow => 'Az önce';
+
+  @override
+  String get bhReasonNoProactive =>
+      'Zad sizi hâlâ tanıyor ve biraz kullanımdan sonra proaktif uyarılar göndermeye başlayacak';
+
+  @override
+  String bhReasonSilent(String since) {
+    return 'Zad $since süredir proaktif uyarı göndermiyor';
+  }
+
+  @override
+  String bhReasonTasksBackedUp(int n) {
+    return 'Takılan veya geciken görevler: $n';
+  }
+
+  @override
+  String bhReasonRunsFailing(int failed, int total) {
+    return 'Başarısız çalıştırmalar: $total içinden $failed';
+  }
+
+  @override
+  String bhReasonTasksFailed(int n) {
+    return 'Başarısız olan görevler: $n';
+  }
+
+  @override
+  String bhReasonNotRetried(int n) {
+    return 'Yeniden denenmeyen istekler: $n';
+  }
+
+  @override
+  String bhReasonQuota(int percent) {
+    return 'Sohbet kullanımı günlük sınıra yaklaştı (%$percent) — yanıtlar yarına kadar durabilir';
+  }
+
+  @override
+  String get bhCannotSee =>
+      'Beynin durumunu şu an okuyamadım. Bu her şeyin yolunda olduğu anlamına gelmez — göremediğim anlamına gelir.';
+
+  @override
+  String get bhTitle => 'Zad beyin sağlığı';
+
+  @override
+  String get bhRefresh => 'Yenile';
+
+  @override
+  String get bhCannotSeeTitle => 'Beyni şu an göremiyorum';
+
+  @override
+  String get bhTryAgain => 'Tekrar dene';
+
+  @override
+  String get bhActivity => 'Etkinlik';
+
+  @override
+  String get bhLastProactive => 'Son proaktif uyarı';
+
+  @override
+  String get bhRuns7 => 'Son 7 günün çalıştırmaları';
+
+  @override
+  String get bhRunsFailed => 'Başarısız olanlar';
+
+  @override
+  String get bhInsights7 => 'Son 7 günün içgörüleri';
+
+  @override
+  String get bhInsightsPending => 'Henüz görmediğiniz içgörüler';
+
+  @override
+  String get bhLastFailureKind => 'Son arıza türü';
+
+  @override
+  String get bhFailProviderBusy => 'Sağlayıcı meşgul';
+
+  @override
+  String get bhFailConfig => 'Yapılandırma sorunu';
+
+  @override
+  String get bhFailUnknown => 'Bilinmiyor';
+
+  @override
+  String get bhTasksAndQueue => 'Görevler ve kuyruk';
+
+  @override
+  String get bhTasksBackedUp => 'Takılan veya geciken görevler';
+
+  @override
+  String get bhTasksWaiting => 'Sırasını bekleyen görevler';
+
+  @override
+  String get bhTasksFailed7 => 'Son 7 günde başarısız olan görevler';
+
+  @override
+  String get bhNotRetried => 'Yeniden denenmeyen istekler';
+
+  @override
+  String get bhChatUse => 'Sohbet kullanımı';
+
+  @override
+  String get bhRequests => 'İstekler';
+
+  @override
+  String get bhReplySize => 'Yanıt boyutu';
+
+  @override
+  String bhOfLimit(int used, int limit) {
+    return '$limit içinden $used';
+  }
+
+  @override
+  String get bhQuotaNote =>
+      'Bu hak yalnızca sohbet yanıtları içindir ve her gün GMT saatine göre sıfırlanır — Zad\'ın arka planda yaptığı işle ilgisi yoktur';
+
+  @override
+  String get bhLearning => 'Öğrenme';
+
+  @override
+  String get bhActiveGoals => 'Zad\'ın üzerinde çalıştığı hedefler';
+
+  @override
+  String get bhDrift7 => 'Zad\'ın son 7 gündeki beklenmedik eylemleri';
+
+  @override
+  String get bhStatusHealthy => 'Beyin gayet iyi çalışıyor';
+
+  @override
+  String get bhStatusQuiet => 'Göz atmaya değer bir şey var';
+
+  @override
+  String get bhStatusStalled => 'Beyin durdu ve müdahale gerekiyor';
+
+  @override
+  String get bhNoProblem =>
+      'Tespit edilen bir sorun yok. Zad arka planda çalışır ve her adımı kaydeder.';
+
+  @override
+  String get memWait => 'Dur';
+
+  @override
+  String get memForgetTitle => 'Bu notu unut?';
+
+  @override
+  String get memForgetBody => 'Zad bunu gelecek hiçbir yanıtta hatırlamayacak.';
+
+  @override
+  String get memForgetYes => 'Unut';
+
+  @override
+  String get memForgotten => 'Unutuldu';
+
+  @override
+  String get memClearTitle => 'Çıkışların silinsin mi?';
+
+  @override
+  String get memClearBody =>
+      'Kaydedilen tüm çıkışlar (saatler, harcamalar ve mağazalar) silinecek. Harcamaların kendisi silinmez.';
+
+  @override
+  String get memClearYes => 'Sil';
+
+  @override
+  String get memCleared => 'Çıkışların silindi';
+
+  @override
+  String get memSaved => 'Kaydedildi';
+
+  @override
+  String get memTitle => 'Zad benim hakkımda ne biliyor';
+
+  @override
+  String get memStale =>
+      'Son kopyayı getiremedim — gördüğünüz, burada kaydedilen son şey.';
+
+  @override
+  String get memRemembers => 'Zad\'ın sizinle ilgili hatırladıkları';
+
+  @override
+  String get memNoneTitle => 'Henüz anı yok';
+
+  @override
+  String get memNoneBody =>
+      'Zad, söylediklerinizden ve uygulamayı nasıl kullandığınızdan sizi giderek tanıyacak.';
+
+  @override
+  String get memUnknown => 'Henüz bilmiyor';
+
+  @override
+  String memPeople(int n) {
+    return '$n kişi';
+  }
+
+  @override
+  String memKids(int n) {
+    return '$n çocuk';
+  }
+
+  @override
+  String memPayDay(int day) {
+    return 'Ayın $day. günü';
+  }
+
+  @override
+  String get memWho => 'Zad için kimsiniz';
+
+  @override
+  String get memWhoSub =>
+      'Zad sizinle buna göre konuşur — istediğiniz gibi düzenleyin';
+
+  @override
+  String get memEdit => 'Düzenle';
+
+  @override
+  String get memLineName => 'Size nasıl hitap etmemi istersiniz';
+
+  @override
+  String get memLineGender => 'Cinsiyet';
+
+  @override
+  String get memLineRole => 'Evdeki rolünüz';
+
+  @override
+  String get memLineAge => 'Yaş';
+
+  @override
+  String get memLineJob => 'İşiniz';
+
+  @override
+  String get memLinePay => 'Maaş günü';
+
+  @override
+  String get memLineHome => 'Ev';
+
+  @override
+  String get memLineCity => 'Şehir';
+
+  @override
+  String get memLineDialect => 'Lehçe';
+
+  @override
+  String get memDialectDefault => 'Ülkeniz ve konuşmanız gibi';
+
+  @override
+  String get memLineVoice => 'Zad\'ın sesi';
+
+  @override
+  String get memHabitsTitle => 'Alışkanlıklarınız ve hareketleriniz';
+
+  @override
+  String get memHabitsSub =>
+      'Harcamalarınızdan ve çıkışlarınızdan — konum veya koordinat olmadan';
+
+  @override
+  String get memHabitsLearning =>
+      'Alışkanlıklarınızı hâlâ öğreniyor — harcamalarınızı kaydedin, burada görünecek.';
+
+  @override
+  String get memHabitWeekly => 'Haftalık ortalama harcamanız';
+
+  @override
+  String get memHabitTopCats => 'En çok harcadığınız şeyler';
+
+  @override
+  String get memHabitBusyDay => 'En çok harcama yaptığınız gün';
+
+  @override
+  String get memHabitSubs => 'Aylık aboneliklerin';
+
+  @override
+  String get memHabitOutings30 => 'Son 30 gündeki çıkışların';
+
+  @override
+  String memOutingsCount(int n) {
+    return '$n çıkış';
+  }
+
+  @override
+  String get memHabitPerOuting => 'Çıkış başına ortalama harcama';
+
+  @override
+  String get memHabitPlaces => 'En çok gittiğin yerler';
+
+  @override
+  String get memClearOutings => 'Çıkışlarımı sil';
+
+  @override
+  String get memListSep => ', ';
+
+  @override
+  String memUntil(String date) {
+    return '$date tarihine kadar';
+  }
+
+  @override
+  String memConfirmedTimes(int n) {
+    return '$n kez doğrulandı';
+  }
+
+  @override
+  String memAbout(String names) {
+    return 'Hakkında: $names';
+  }
+
+  @override
+  String get memForgetThis => 'Bunu unut';
 }
