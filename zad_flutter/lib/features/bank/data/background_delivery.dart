@@ -143,6 +143,7 @@ class BackgroundBankDelivery {
               title: n.title,
               text: n.text,
               verdict: verdict,
+              postedAt: n.postedAt,
             ),
           );
           settled.add(n.id);
