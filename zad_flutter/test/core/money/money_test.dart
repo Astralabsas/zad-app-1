@@ -1,54 +1,56 @@
-// Parity with the Kotlin app's `Double.asMoney()` in data/Money.kt, which is
-// `Math.round(this * 100) / 100.0`. Every value below was computed against that
-// formula rather than assumed.
+// asMoney keeps three decimals (fils, 1.7), half rounds up like Java's
+// Math.round (floor(x + 0.5)); asMoneyIn rounds to the currency's own decimals.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/core/money/money.dart';
 
 void main() {
-  group('asMoney rounds the way Kotlin does', () {
+  group('asMoney keeps fils and rounds half up at the third decimal', () {
     const cases = <(double, double)>[
       (0, 0),
       (10, 10),
-      (2.345, 2.35),
-      (10.994, 10.99),
-      (10.995, 11),
-      (10.996, 11),
-      (0.005, 0.01),
-      (99.999, 100),
-      (1234.5678, 1234.57),
-      (0.014999, 0.01),
-      (-2.345, -2.35),
+      (2.345, 2.345),
+      (350.125, 350.125),
+      (10.9994, 10.999),
+      (10.9996, 11),
+      (0.0005, 0.001),
+      (99.9999, 100),
+      (1234.5678, 1234.568),
+      (-2.345, -2.345),
       (-2.5, -2.5),
     ];
-
     for (final (input, want) in cases) {
       test('$input → $want', () => expect(input.asMoney, want));
     }
   });
 
   test('half rounds up, not away from zero, where Dart disagrees', () {
-    // Java's Math.round is floor(x + 0.5): -0.005 rounds toward positive
-    // infinity and lands on zero. Dart's own round() rounds away from zero and
-    // would give -0.01. A correction entered on one client and read on
-    // the other must not differ by a piastre.
-    expect((-0.005).asMoney, 0.0);
-    expect((-0.005 * 100).round() / 100, -0.01);
+    expect((-0.0005).asMoney, 0.0);
+    expect((-0.0005 * 1000).round() / 1000, -0.001);
   });
 
-  test('1.005 rounds down, in both languages, and that is not a bug here', () {
-    // 1.005 has no exact binary representation; the nearest double is slightly
-    // below it, so ×100 is 100.49999999999999 and the half never arrives.
-    // Kotlin does the same thing, which is what this test pins.
-    expect(1.005.asMoney, 1.0);
+  test('is idempotent', () {
+    for (final v in <double>[0, 2.35, 10.99, 350.125, -2.35]) {
+      expect(v.asMoney.asMoney, v.asMoney);
+    }
   });
 
-  test(
-    'is idempotent — rounding an already-rounded amount changes nothing',
-    () {
-      for (final v in <double>[0, 2.35, 10.99, 1234.57, -2.35]) {
-        expect(v.asMoney.asMoney, v.asMoney);
-      }
-    },
-  );
+  test('moneyDecimals: fils currencies 3, others 2, unknown 3', () {
+    for (final c in ['KWD', 'bhd', 'OMR', 'JOD', 'TND', 'IQD', 'LYD']) {
+      expect(moneyDecimals(c), 3, reason: c);
+    }
+    for (final c in ['EGP', 'SAR', 'AED', 'USD']) {
+      expect(moneyDecimals(c), 2, reason: c);
+    }
+    expect(moneyDecimals(null), 3);
+  });
+
+  test('350.125 KWD round trips; 10.005 EGP rounds to 10.01', () {
+    expect(350.125.asMoneyIn('KWD'), 350.125);
+    expect(formatMoney(350.125.asMoneyIn('KWD'), 'KWD'), '350.125');
+    expect(10.005.asMoneyIn('EGP'), 10.01);
+    expect(formatMoney(10.005.asMoneyIn('EGP'), 'EGP'), '10.01');
+    expect(formatMoney(10.5, 'EGP'), '10.5');
+    expect(formatMoney(1234.5, 'KWD'), '1,234.5');
+  });
 }

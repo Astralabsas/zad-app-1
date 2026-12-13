@@ -1,3 +1,4 @@
+import { roundMoney } from "./money.ts";
 // وضع الطوارئ — منطق مشترك بين zad-brain وzad-core-intelligence.
 
 /**
@@ -26,7 +27,7 @@ export function brokeModePlan(input: {
     ? byCycle
     : input.nowMs + days * 86_400_000;
   return {
-    cash_left: cash === null ? null : Math.round(cash * 100) / 100,
+    cash_left: cash === null ? null : roundMoney(cash),
     daily_cap: cash === null ? null : Math.floor(cash / days),
     days_left: days,
     ends_at: new Date(endMs).toISOString(),

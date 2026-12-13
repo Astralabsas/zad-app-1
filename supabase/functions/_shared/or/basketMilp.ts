@@ -1,6 +1,7 @@
 // م٥.٣: السلة على المحلات. كل صنف يتشرى من محل واحد، والهدف أقل (سعر + رسوم توصيل)،
 // مع الحد الأدنى للطلب وأقصى عدد محلات. نقي: من غير DB ولا شبكة. الحل بـHiGHS عبر lp.ts.
 // البديل (greedy): أرخص محل لكل صنف لما البيانات مش كافية، والمخرج بيقول أنهي مسار اشتغل.
+import { roundMoney } from "../money.ts";
 import { type LpConstraint, type LpModel, solveLp } from "./lp.ts";
 
 export interface BasketItem {
@@ -53,7 +54,7 @@ export interface BasketResult {
   minOrderViolations: string[];
 }
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
+const r2 = (n: number) => roundMoney(n);
 
 function unitPrice(s: BasketStore, item: string): number | null {
   const o = s.offers[item];

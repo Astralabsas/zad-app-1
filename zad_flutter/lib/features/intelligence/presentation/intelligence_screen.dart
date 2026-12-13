@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:zad/core/data/edge_client.dart';
@@ -31,6 +31,7 @@ import 'package:zad/core/design/tokens/zad_motion.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/intelligence/data/emergency_fund_remote.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/monthly_analysis.dart';
@@ -564,7 +565,7 @@ String _money(WidgetRef ref, double v) {
   final currency = ref.watch(
     budgetControllerProvider.select((s) => s.snapshot?.currency ?? ''),
   );
-  return '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+  return '${formatMoney(v, currency)} $currency'.trim();
 }
 
 // ── Not enough data ─────────────────────────────────────────────────────────

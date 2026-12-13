@@ -83,7 +83,7 @@ void main() {
       createdAt: at,
       wallet: Wallet.card,
     );
-    expect(txn.amount, 33.33);
+    expect(txn.amount, 33.333);
   });
 
   group('reading the server back', () {

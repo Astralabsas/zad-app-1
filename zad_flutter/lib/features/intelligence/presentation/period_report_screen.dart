@@ -12,7 +12,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -20,6 +19,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/intelligence/application/period_topics.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
     show monthlyReportFontAsset;
@@ -96,7 +96,7 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
     );
     final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
     String money(double v) =>
-        '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+        '${formatMoney(v, currency)} ${currency ?? ''}'.trim();
     String day(DateTime d) => '${d.day}/${d.month}';
     final change = report.changePct;
     final lines = <String>[
@@ -340,7 +340,7 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
     final spending = _read(context);
     final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
     String money(double v) =>
-        '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+        '${formatMoney(v, currency)} ${currency ?? ''}'.trim();
     final view = switch (_topic) {
       ReportTopic.spending => (
         ready: spending.report.count > 0,

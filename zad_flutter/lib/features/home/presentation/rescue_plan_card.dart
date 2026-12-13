@@ -7,11 +7,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -31,7 +31,7 @@ class RescuePlanCard extends ConsumerWidget {
     if (plan == null) return const SizedBox.shrink();
     final l = context.l10n;
     String money(double v) =>
-        '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+        '${formatMoney(v, currency)} ${currency ?? ''}'.trim();
 
     final open = ZadScreens.worldScreen(ZadWorld.subs);
 
