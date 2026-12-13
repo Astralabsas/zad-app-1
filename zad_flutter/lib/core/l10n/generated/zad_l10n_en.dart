@@ -13864,4 +13864,26 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get psSoundDefault => 'Default sound';
+
+  @override
+  String get navFourToday => 'Today';
+
+  @override
+  String get navFourFamily => 'Family';
+
+  @override
+  String get navFourHome => 'Home';
+
+  @override
+  String get navFourMoney => 'Money';
+
+  @override
+  String get navFourAskZad => 'Ask Zad';
+
+  @override
+  String get settingsNewNavTitle => 'New layout (experimental)';
+
+  @override
+  String get settingsNewNavBody =>
+      'Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time.';
 }

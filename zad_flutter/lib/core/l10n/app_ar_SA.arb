@@ -1287,15 +1287,39 @@
   "stockSignalsSugTitle": "اقتراحات اليوم",
   "stockSignalsSugEmpty": "ما فيه اقتراح اليوم: ما فيه شي ناقص.",
   "stockSignalsSugHeld": "{count} اقتراح مؤجل لوقت ثاني عشان ما نزعجك",
-  "@stockSignalsSugHeld": {"placeholders": {"count": {"type": "int"}}},
+  "@stockSignalsSugHeld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsSugAdd": "ضيفه للقائمة",
   "stockSignalsOnList": "على القائمة",
   "stockSignalsAdded": "ضفت {name} للقائمة",
-  "@stockSignalsAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@stockSignalsAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsAlready": "{name} على القائمة من قبل",
-  "@stockSignalsAlready": {"placeholders": {"name": {"type": "String"}}},
+  "@stockSignalsAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsUndone": "شلت {name} من القائمة",
-  "@stockSignalsUndone": {"placeholders": {"name": {"type": "String"}}},
+  "@stockSignalsUndone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsAddFailed": "ما قدرت أضيفه. حاول مرة ثانية.",
   "stockSignalsStockBody": "الحكم من دورة شراء بيتك مو من تخمين. «ضروري» يعني يتجاب كثير أو أنت قلت إنه أساسي، والباقي يتجاب لما يخطر.",
   "stockSignalsStockEmpty": "كل أصناف المخزن موجودة. ما فيه شي قرب يخلص.",
@@ -1306,16 +1330,43 @@
   "stockSignalsTrendsBody": "أرقام مجمّعة من ٥ بيوت أو أكثر، وصف مو نصيحة شراء.",
   "stockSignalsTrendsEmpty": "ما فيه قفزة في الشراء اليوم.",
   "stockSignalsTrendLine": "{item}: {count} مرة اليوم",
-  "@stockSignalsTrendLine": {"placeholders": {"item": {"type": "String"}, "count": {"type": "int"}}},
+  "@stockSignalsTrendLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsAudTitle": "الناقص هذا وين موجود؟",
   "stockSignalsAudEmpty": "للحين ما فيه ملاحظات كافية عن الأصناف الناقصة عندك.",
   "stockSignalsPriceEmpty": "ما فيه صنف سعره ارتفع بوضوح.",
   "stockSignalsPriceSource": "{recent, plural, few{من {recent} ملاحظات حديثة} other{من {recent} ملاحظة حديثة}} و{before} قبلها (٣ على الأقل في كل جهة)",
-  "@stockSignalsPriceSource": {"placeholders": {"recent": {"type": "int"}, "before": {"type": "int"}}},
+  "@stockSignalsPriceSource": {
+    "placeholders": {
+      "recent": {
+        "type": "int"
+      },
+      "before": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsBillBody": "نفس الشهر السنة الماضية، بأرقام فعلية. التوقع الموسمي للحين مقفول لين يتقاس.",
   "stockSignalsBillEmpty": "ما فيه فاتورة خدمة هذا الشهر أو الماضي.",
   "stockSignalsBillVs": "نفس الشهر السنة الماضية {last}: {pct}%",
-  "@stockSignalsBillVs": {"placeholders": {"last": {"type": "String"}, "pct": {"type": "int"}}},
+  "@stockSignalsBillVs": {
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsBillNoLastYear": "ما فيه فاتورة من نفس الشهر السنة الماضية نقارن فيها.",
   "stockSignalsNotAllowedBody": "هذي أرقام المخزن والفلوس للكبار في البيت.",
   "stockSignalsNotAllowedTitle": "الأرقام هذي للكبار بس",
@@ -1410,33 +1461,108 @@
   "staplesFailed": "ما قدرت أقرأ العادات الحين.",
   "staplesWrongTitle": "هذي العادة غلط؟",
   "staplesWrongBody": "بنخفيها ٣٠ يوم وما راح نقترح {item}. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.",
-  "@staplesWrongBody": {"placeholders": {"item": {"type": "String"}}},
+  "@staplesWrongBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "staplesWrongSaid": "تمام، أخفيتها ٣٠ يوم",
   "staplesUndo": "تراجع",
   "staplesMutedTitle": "مخفية مؤقتاً",
   "staplesMutedLine": "{item}: ممكن ترجع تظهر من {date}",
-  "@staplesMutedLine": {"placeholders": {"item": {"type": "String"}, "date": {"type": "String"}}},
+  "@staplesMutedLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staplesRestore": "رجعها",
   "staplesRestored": "رجعتها",
   "twinTitle": "أشياء ثانية لاحظها زاد",
   "twinBody": "من اللي مسجل عندك بس، والثقة تقل إذا تغيرت العادة.",
   "twinEmpty": "للحين ما فيه دليل كافي.",
   "twinConsumption": "{item}: يخلص منه تقريباً {amount} في الأسبوع",
-  "@twinConsumption": {"placeholders": {"item": {"type": "String"}, "amount": {"type": "String"}}},
+  "@twinConsumption": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "twinWeekly": "شراء البيت يتكرر يوم {day}",
-  "@twinWeekly": {"placeholders": {"day": {"type": "String"}}},
+  "@twinWeekly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "twinSeason": "مصروف البقالة يزيد تقريباً {percent}% في {season, select, winter{الشتاء} spring{الربيع} summer{الصيف} other{الخريف}}",
-  "@twinSeason": {"placeholders": {"season": {"type": "String"}, "percent": {"type": "int"}}},
+  "@twinSeason": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "twinTransport": "{mode, select, fuel{تدفع بنزين} ride{تدفع لتاكسي أو تطبيق توصيل ركاب} other{تدفع مواصلات عامة}} (تقريباً {count} في الشهر)",
-  "@twinTransport": {"placeholders": {"mode": {"type": "String"}, "count": {"type": "int"}}},
+  "@twinTransport": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceUse": "{count} مرات نقصت فيها الكمية بالمخزون",
-  "@twinEvidenceUse": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceUse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceWeekly": "{count} من {total} أيام تسوّق كانت بهاليوم",
-  "@twinEvidenceWeekly": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "@twinEvidenceWeekly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceSeason": "{count} سنين كان هالموسم فيها أعلى من المعتاد",
-  "@twinEvidenceSeason": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceSeason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceTransport": "{count} أيام تسجّل فيها هالمصروف",
-  "@twinEvidenceTransport": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceTransport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinWrongBody": "بنخفيها ٣٠ يوم. بعدها ممكن تظهر مرة ثانية، وتقدر ترجعها في أي وقت.",
   "sleepDiscloseTitle": "زاد يتعلّم مواعيد نومك؟",
   "sleepDiscloseBody": "إذا وافقت، جوالك بيسجّل أوقات قفل وفتح الشاشة بالليل، حتى والتطبيق مقفل، عشان زاد ما يرسل تنبيهات وإنت نايم. هذي اللحظات تبقى في جوالك؛ اللي يروح لسيرفر زاد ساعة النوم وساعة الصحيان وعدد الليالي بس. تقدر توقفه أي وقت وينمسح اللي تعلّمه.",
@@ -1983,5 +2109,7 @@
   "psStatusOff": "{label}: ما هي شغالة",
   "psTasbihDesc": "تذكير لطيف الساعة 5 العصر لو للحين ما سبّحت اليوم",
   "psNapDesc": "إشعار واحد لو غبت يومين، وواحد ثاني بعد يومين — مو أكثر من مرة في اليوم، ومو بالليل",
-  "psSleepDesc": "من أوقات قفل وفتح الشاشة بالليل، عشان ما يرسل تنبيهات وأنت نايم. ساعة النوم وساعة الصحيان بس اللي تنحفظ — مو اللحظات نفسها. الجرعات والطوارئ زي ما هي."
+  "psSleepDesc": "من أوقات قفل وفتح الشاشة بالليل، عشان ما يرسل تنبيهات وأنت نايم. ساعة النوم وساعة الصحيان بس اللي تنحفظ — مو اللحظات نفسها. الجرعات والطوارئ زي ما هي.",
+  "navFourToday": "اليوم",
+  "settingsNewNavBody": "أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت."
 }
