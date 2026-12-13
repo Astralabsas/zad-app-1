@@ -4248,6 +4248,39 @@
   "settingsTimeZoneDefault": "Hesap ülkesine göre",
   "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",
   "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}",
+  "emergencyCardTitle": "Acil durum kartı",
+  "emergencyCardOpen": "Acil durum kartını aç",
+  "emergencyCardAmbulance": "Ambulansı ara {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "Ülkendeki ambulansı ara",
+  "emergencyCardConditions": "Alerjiler ve kronik hastalıklar",
+  "emergencyCardMedicines": "İlaçlar",
+  "emergencyCardNothing": "Burada henüz kayıt yok",
+  "emergencyCardMe": "Ben",
+  "emergencyCardOffline": "Çevrimdışı. Bu son kayıtlı kopya, güncelleme {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "Kart yüklenemedi ve kayıtlı kopya yok. Ambulansı ara.",
+  "emergencyCardPhoneEmergency": "Acil numarayı ara",
+  "emergencyCardPhoneDoctor": "Doktoru ara",
+  "emergencyCardCondDiabetes": "Şeker",
+  "emergencyCardCondHypertension": "Tansiyon",
+  "emergencyCardCondAllergy": "Alerji",
+  "emergencyCardCondPregnancy": "Hamilelik",
+  "familyPersonMergeTitle": "Aynı kişi mi? “{a}” ve “{b}”",
+  "familyPersonMergeYes": "Birleştir",
+  "familyPersonMergeNo": "Aynı kişi değil",
   "ffAskLocation": "{name}, belirlediği yerlere (okul gibi) girip çıktığını bilmek istiyor",
   "ffAskScope": "{name}, şunu takip etmek istiyor: {scope}",
   "marketName": "{country, select, SA{Suudi Arabistan} EG{Mısır} AE{BAE} KW{Kuveyt} QA{Katar} BH{Bahreyn} OM{Umman} JO{Ürdün} LB{Lübnan} IQ{Irak} SY{Suriye} YE{Yemen} PS{Filistin} LY{Libya} SD{Sudan} MA{Fas} TN{Tunus} DZ{Cezayir} TR{Türkiye} other{}}",

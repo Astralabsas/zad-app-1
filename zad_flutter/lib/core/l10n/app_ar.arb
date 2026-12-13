@@ -13747,6 +13747,50 @@
       }
     }
   },
+  "emergencyCardTitle": "كارت الطوارئ",
+  "emergencyCardOpen": "افتح كارت الطوارئ",
+  "emergencyCardAmbulance": "اتصل بالإسعاف {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "اتصل بالإسعاف في بلدك",
+  "emergencyCardConditions": "حساسية وأمراض مزمنة",
+  "emergencyCardMedicines": "الأدوية",
+  "emergencyCardNothing": "لسه مفيش حاجة متسجلة هنا",
+  "emergencyCardMe": "أنا",
+  "emergencyCardOffline": "من غير نت. دي آخر نسخة محفوظة، آخر تحديث {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "مقدرتش أجيب الكارت ومفيش نسخة محفوظة. اتصل بالإسعاف.",
+  "emergencyCardPhoneEmergency": "اتصل برقم الطوارئ",
+  "emergencyCardPhoneDoctor": "اتصل بالدكتور",
+  "emergencyCardCondDiabetes": "سكر",
+  "emergencyCardCondHypertension": "ضغط",
+  "emergencyCardCondAllergy": "حساسية",
+  "emergencyCardCondPregnancy": "حمل",
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "@familyPersonMergeTitle": {
+    "description": "Admin card: two people in the household that may be the same person.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مش نفس الشخص",
   "ffAskLocation": "{name} عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)",
   "@ffAskLocation": {
     "placeholders": {

@@ -6192,6 +6192,39 @@
   "settingsTimeZoneDefault": "By account country",
   "settingsTimeZoneDefaultOption": "By account country (default)",
   "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}",
+  "emergencyCardTitle": "Emergency card",
+  "emergencyCardOpen": "Open the emergency card",
+  "emergencyCardAmbulance": "Call the ambulance {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "Call the ambulance in your country",
+  "emergencyCardConditions": "Allergies and chronic conditions",
+  "emergencyCardMedicines": "Medicines",
+  "emergencyCardNothing": "Nothing recorded here yet",
+  "emergencyCardMe": "Me",
+  "emergencyCardOffline": "Offline. This is the last saved copy, updated {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "Could not load the card and there is no saved copy. Call the ambulance.",
+  "emergencyCardPhoneEmergency": "Call the emergency number",
+  "emergencyCardPhoneDoctor": "Call the doctor",
+  "emergencyCardCondDiabetes": "Diabetes",
+  "emergencyCardCondHypertension": "Blood pressure",
+  "emergencyCardCondAllergy": "Allergy",
+  "emergencyCardCondPregnancy": "Pregnancy",
+  "familyPersonMergeTitle": "Same person? “{a}” and “{b}”",
+  "familyPersonMergeYes": "Merge",
+  "familyPersonMergeNo": "Not the same",
   "ffAskLocation": "{name} wants to know when you arrive at or leave places they set (like school)",
   "ffAskScope": "{name} wants to follow your {scope}",
   "marketName": "{country, select, SA{Saudi Arabia} EG{Egypt} AE{UAE} KW{Kuwait} QA{Qatar} BH{Bahrain} OM{Oman} JO{Jordan} LB{Lebanon} IQ{Iraq} SY{Syria} YE{Yemen} PS{Palestine} LY{Libya} SD{Sudan} MA{Morocco} TN{Tunisia} DZ{Algeria} TR{Türkiye} other{}}",

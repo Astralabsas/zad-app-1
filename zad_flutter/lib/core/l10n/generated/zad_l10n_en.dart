@@ -14587,6 +14587,70 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get emergencyCardTitle => 'Emergency card';
+
+  @override
+  String get emergencyCardOpen => 'Open the emergency card';
+
+  @override
+  String emergencyCardAmbulance(String number) {
+    return 'Call the ambulance $number';
+  }
+
+  @override
+  String get emergencyCardAmbulanceNone => 'Call the ambulance in your country';
+
+  @override
+  String get emergencyCardConditions => 'Allergies and chronic conditions';
+
+  @override
+  String get emergencyCardMedicines => 'Medicines';
+
+  @override
+  String get emergencyCardNothing => 'Nothing recorded here yet';
+
+  @override
+  String get emergencyCardMe => 'Me';
+
+  @override
+  String emergencyCardOffline(String when) {
+    return 'Offline. This is the last saved copy, updated $when';
+  }
+
+  @override
+  String get emergencyCardUnavailable =>
+      'Could not load the card and there is no saved copy. Call the ambulance.';
+
+  @override
+  String get emergencyCardPhoneEmergency => 'Call the emergency number';
+
+  @override
+  String get emergencyCardPhoneDoctor => 'Call the doctor';
+
+  @override
+  String get emergencyCardCondDiabetes => 'Diabetes';
+
+  @override
+  String get emergencyCardCondHypertension => 'Blood pressure';
+
+  @override
+  String get emergencyCardCondAllergy => 'Allergy';
+
+  @override
+  String get emergencyCardCondPregnancy => 'Pregnancy';
+
+  @override
+  String familyPersonMergeTitle(String a, String b) {
+    return 'Same person? “$a” and “$b”';
+  }
+
+  @override
+  String get familyPersonMergeYes => 'Merge';
+
+  @override
+  String get familyPersonMergeNo => 'Not the same';
+
+  @override
   String ffAskLocation(String name) {
     return '$name wants to know when you arrive at or leave places they set (like school)';
   }

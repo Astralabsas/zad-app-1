@@ -14,6 +14,7 @@ import { isCrossMemberLeak } from "../_shared/or/crossMemberLeak.ts";
 import { latestOutboundMs, recentOutbound } from "../_shared/outbound.ts";
 import { proactiveTurn, recordConversation } from "../_shared/conversationLog.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { attentionTake } from "../_shared/attentionCap.ts";
 import { CHAT_VOICE_REPLY_MOMENT, TELEGRAM_WELCOME_MOMENT, EMOTION_DIRECTIONS, emotionRangeForMoment, isVoiceEmotion, MALE_EMOTION_DIRECTIONS, situationalEmotion, voiceEmotionalRange, type VoiceEmotion, zadVoiceGender } from "../_shared/zadVoice.ts";
 import { conversationProfile } from "./persona.ts";
 import { soulBlock } from "./soul.ts";
@@ -2524,7 +2525,17 @@ async function activeSince(sb: SupabaseClient, userId: string, sinceMs: number):
   }
 }
 
+// 4.2: بوابة الانتباه اليومية الواحدة فوق سقف الصوت الخاص (من غير الفلاج مفيش فرق).
 async function holdMoment(
+  sb: SupabaseClient, row: VoiceMomentRow, nowMs: number, timeZoneOf: (row: VoiceMomentRow) => Promise<string>,
+): Promise<MomentHold | null> {
+  const held = await holdMomentOwnRules(sb, row, nowMs, timeZoneOf);
+  if (held || NEVER_HELD_MOMENTS.has(row.moment)) return held;
+  const heavyRain = row.moment === RAIN_SOON_MOMENT && (row.facts?.rain as { heavy?: unknown } | undefined)?.heavy === true;
+  return await attentionTake(sb, row.user_id, "voice_moment", heavyRain) ? null : "daily_cap";
+}
+
+async function holdMomentOwnRules(
   sb: SupabaseClient, row: VoiceMomentRow, nowMs: number, timeZoneOf: (row: VoiceMomentRow) => Promise<string>,
 ): Promise<MomentHold | null> {
   if (NEVER_HELD_MOMENTS.has(row.moment)) return null;
