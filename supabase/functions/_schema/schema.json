@@ -1708,8 +1708,7 @@
     "alert_hold_until",
     "sleep_wake",
     "travel_country",
-    "travel_since"
-  ],
+    "travel_since", "timezone", "ui_language"],
   "zad_waste_log": [
     "id",
     "item_name",

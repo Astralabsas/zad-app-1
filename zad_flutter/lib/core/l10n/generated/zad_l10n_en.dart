@@ -14484,4 +14484,18 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get camCatGeneral => 'General';
+
+  @override
+  String get settingsTimeZoneTitle => 'Time zone';
+
+  @override
+  String get settingsTimeZoneDefault => 'By account country';
+
+  @override
+  String get settingsTimeZoneDefaultOption => 'By account country (default)';
+
+  @override
+  String settingsTimeZoneDeviceNow(String device) {
+    return 'Your phone\'s time zone now: $device';
+  }
 }

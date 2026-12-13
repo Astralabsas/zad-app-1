@@ -4216,5 +4216,9 @@
   "camCatDrinks": "İçecekler",
   "camCatCleaning": "Temizlik",
   "camCatCanned": "Konserve",
-  "camCatGeneral": "Genel"
+  "camCatGeneral": "Genel",
+  "settingsTimeZoneTitle": "Saat dilimi",
+  "settingsTimeZoneDefault": "Hesap ülkesine göre",
+  "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",
+  "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}"
 }

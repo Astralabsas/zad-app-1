@@ -10,7 +10,9 @@ import {
   PARTNER_ALERT_KEY_PREFIX,
   partnerAlertKey,
   partnerAlertText,
+  partnerAlertTitle,
 } from "../familyRelay.ts";
+import { pickLanguage } from "../../zad-brain/userLanguage.ts";
 import { type AlertHold, inFastingWindow, isQuietHourIn, localHourIn, quietWindowOf } from "../../zad-brain/shared.ts";
 
 export interface PartnerPrefs {
@@ -19,6 +21,8 @@ export interface PartnerPrefs {
   sleepWake: string | null;
   muted: boolean;
   hold?: AlertHold | null;
+  /** لغة المستلم (ui_language، وإلا لهجته)؛ غايبة = عربي. */
+  lang?: "ar" | "en" | "tr";
 }
 
 export interface PartnerAlertPort {
@@ -42,8 +46,7 @@ export async function alertPartnersOfShortage(
   const stats: Record<string, number> = {};
   const bump = (k: string) => (stats[k] = (stats[k] ?? 0) + 1);
   const alias = await port.ownerAlias(ownerId);
-  const text = partnerAlertText(alias, items);
-  if (!text) return stats;
+  if (!partnerAlertText(alias, items)) return stats;
   const sinceIso = new Date(nowMs - 24 * 3600_000).toISOString();
   for (const partner of await port.partners(ownerId)) {
     try {
@@ -68,8 +71,8 @@ export async function alertPartnersOfShortage(
       }
       const err = await port.insert({
         user_id: partner.userId,
-        title: PARTNER_ALERT_TITLE,
-        message: text,
+        title: partnerAlertTitle(prefs.lang),
+        message: partnerAlertText(alias, items, prefs.lang)!,
         bot_push: true,
         dedupe_key: partnerAlertKey(ownerId, nowMs),
       });
@@ -109,12 +112,15 @@ export function supabasePartnerAlertPort(sb: SupabaseClient): PartnerAlertPort {
       return data === true;
     },
     async prefs(partnerId) {
-      const { data } = await sb.from("zad_users").select("country,sleep_bed,sleep_wake,alert_hold_from,alert_hold_to,alert_hold_until").eq("id", partnerId).maybeSingle();
-      const u = data as { country?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } & AlertHold | null;
+      const { data } = await sb.from("zad_users").select("country,timezone,ui_language,sleep_bed,sleep_wake,alert_hold_from,alert_hold_to,alert_hold_until").eq("id", partnerId).maybeSingle();
+      const u = data as { country?: string | null; timezone?: string | null; ui_language?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } & AlertHold | null;
       const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: u?.country ?? null });
       const { count } = await sb.from("zad_memory").select("id", { count: "exact", head: true })
         .eq("user_id", partnerId).eq("subject_kind", "restock_alert").gt("suppress_until", new Date().toISOString());
-      return { tz: typeof tz === "string" && tz ? tz : "Africa/Cairo", sleepBed: u?.sleep_bed ?? null, sleepWake: u?.sleep_wake ?? null, muted: (count ?? 0) > 0, hold: u ?? null };
+      const own = typeof u?.timezone === "string" && u.timezone ? u.timezone : null;
+      const { data: prof } = await sb.from("zad_customer_profile").select("dialect").eq("user_id", partnerId).maybeSingle();
+      const lang = pickLanguage(u?.ui_language, (prof as { dialect?: string | null } | null)?.dialect);
+      return { lang, tz: own ?? (typeof tz === "string" && tz ? tz : "Africa/Cairo"), sleepBed: u?.sleep_bed ?? null, sleepWake: u?.sleep_wake ?? null, muted: (count ?? 0) > 0, hold: u ?? null };
     },
     async sentSince(partnerId, sinceIso) {
       const { count } = await sb.from("app_notifications").select("id", { count: "exact", head: true })

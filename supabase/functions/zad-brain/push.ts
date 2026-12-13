@@ -108,10 +108,21 @@ export function proposalPushText(p: {
   merchant_name?: string | null;
   title?: string | null;
   txn_kind?: string | null;
-}): { title: string; body: string } {
+}, lang: "ar" | "en" | "tr" = "ar"): { title: string; body: string } {
   const amount = typeof p.amount === "number" && Number.isFinite(p.amount) && p.amount > 0
     ? `${Number(p.amount.toFixed(2))}${p.currency ? ` ${p.currency}` : ""}`
     : null;
+  const who0 = (p.merchant_name ?? p.title ?? "").trim();
+  if (lang === "en" || lang === "tr") {
+    const en = lang === "en";
+    const verb = p.txn_kind === "income" ? (en ? "Received" : "Geldi") : p.txn_kind === "transfer" ? (en ? "Transferred" : "Havale") : (en ? "Charged" : "Çekildi");
+    return {
+      title: amount ? `${verb} ${amount} — ${en ? "was it you?" : "sen miydin?"}` : (en ? "Zad needs your opinion" : "Zad'ın görüşüne ihtiyacı var"),
+      body: who0
+        ? (en ? `${who0}. Confirm it, or tell me it wasn't you.` : `${who0}. Onayla ya da ben değildim de.`)
+        : (en ? "A bank transaction is waiting for your confirmation." : "Onayını bekleyen bir banka işlemi var."),
+    };
+  }
   const verb = p.txn_kind === "income" ? "دخلك" : p.txn_kind === "transfer" ? "اتحوّل" : "اتخصم";
   const who = (p.merchant_name ?? p.title ?? "").trim();
   return {

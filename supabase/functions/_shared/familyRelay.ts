@@ -108,8 +108,15 @@ export function decidePartnerAlert(
   return "send";
 }
 
-/** نص قصير «<الاسم> ناقص عنده: أ، ب، ج» (أقصى ٣ أصناف، من غير تكرار). null لو مفيش أصناف. */
-export function partnerAlertText(ownerAlias: string | null | undefined, items: readonly string[]): string | null {
+/** عنوان تنبيه الشريك بلغة المستلم. */
+export function partnerAlertTitle(lang: "ar" | "en" | "tr" = "ar"): string {
+  return lang === "en" ? "Running low at the family home" : lang === "tr" ? "Aile evinde eksikler var" : "ناقص في بيت العيلة";
+}
+
+/** نص قصير «<الاسم> ناقص عنده: أ، ب، ج» (أقصى ٣ أصناف، من غير تكرار) بلغة المستلم. null لو مفيش أصناف. */
+export function partnerAlertText(
+  ownerAlias: string | null | undefined, items: readonly string[], lang: "ar" | "en" | "tr" = "ar",
+): string | null {
   const seen = new Set<string>();
   const shown: string[] = [];
   for (const raw of items) {
@@ -121,8 +128,10 @@ export function partnerAlertText(ownerAlias: string | null | undefined, items: r
     if (shown.length >= PARTNER_ALERT_MAX_ITEMS) break;
   }
   if (shown.length === 0) return null;
-  const who = (ownerAlias ?? "").trim() || "حد من البيت";
-  return `${who} ناقص عنده: ${shown.join("، ")}`;
+  const who = (ownerAlias ?? "").trim();
+  if (lang === "en") return `${who || "Someone at home"} is low on: ${shown.join(", ")}`;
+  if (lang === "tr") return `${who || "Evdeki biri"} şunlardan az kaldı: ${shown.join(", ")}`;
+  return `${who || "حد من البيت"} ناقص عنده: ${shown.join("، ")}`;
 }
 
 /** مفتاح فريد لكل (شريك، صاحب مخزون، لحظة): unique(user_id, dedupe_key) في app_notifications. */

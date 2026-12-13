@@ -23,6 +23,7 @@ class AccountSettings {
     this.cycleAnchor = CycleAnchor.dayOfMonth,
     this.currency,
     this.country,
+    this.timezone,
     this.petCallsEnabled = true,
     this.foodPatternEnabled = false,
   });
@@ -38,6 +39,7 @@ class AccountSettings {
     cycleAnchor: CycleAnchor.fromWire(json['cycle_anchor'] as String?),
     currency: json['currency'] as String?,
     country: json['country'] as String?,
+    timezone: json['timezone'] as String?,
     petCallsEnabled: json['pet_calls_enabled'] as bool? ?? true,
     foodPatternEnabled: json['food_pattern_enabled'] as bool? ?? false,
   );
@@ -85,6 +87,10 @@ class AccountSettings {
   /// budget period off the customer's real clock.
   final String? country;
 
+  /// The IANA zone the customer chose (`zad_users.timezone`), or null to use
+  /// the market's zone.
+  final String? timezone;
+
   /// Whether there is a confirmed limit to report.
   bool get hasConfirmedLimit =>
       monthlyLimit != null && monthlyLimit! > 0 && limitConfirmedAt != null;
@@ -104,6 +110,7 @@ class AccountSettings {
     CycleAnchor? cycleAnchor,
     String? currency,
     String? country,
+    String? timezone,
     bool? petCallsEnabled,
     bool? foodPatternEnabled,
     bool clearCycleStartDay = false,
@@ -116,6 +123,7 @@ class AccountSettings {
     cycleAnchor: cycleAnchor ?? this.cycleAnchor,
     currency: currency ?? this.currency,
     country: country ?? this.country,
+    timezone: timezone ?? this.timezone,
     petCallsEnabled: petCallsEnabled ?? this.petCallsEnabled,
     foodPatternEnabled: foodPatternEnabled ?? this.foodPatternEnabled,
   );
@@ -128,6 +136,7 @@ class AccountSettings {
     'cycle_anchor': cycleAnchor.wireName,
     'currency': currency,
     'country': country,
+    'timezone': timezone,
     'pet_calls_enabled': petCallsEnabled,
     'food_pattern_enabled': foodPatternEnabled,
   };
@@ -143,6 +152,7 @@ class AccountSettings {
     'cycle_anchor',
     'currency',
     'country',
+    'timezone',
     'pet_calls_enabled',
     'food_pattern_enabled',
   ];
