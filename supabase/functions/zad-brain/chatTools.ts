@@ -920,6 +920,26 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "set_family_relation",
+    description:
+      "احفظ صلة فرد من عيلة العميل **بالنسبة له هو** («أحمد أخويا»، «سارة بنتي»، أو جواب «مين أحمد بالنسبالك؟»). " +
+      "بعدها «أخويا» و«ابني» بيتفهموا صح في الرسايل والصيدلية من غير سؤال. member = الاسم زي ما اتقال، relation من القايمة، " +
+      "label اختياري (اللقب اللي بينادي بيه، «أبو يوسف»). لو الرد not_found أو ambiguous اسأله يقصد مين ومتخمّنش.",
+    input_schema: {
+      type: "object",
+      properties: {
+        member: { type: "string", description: "اسم الفرد زي ما العميل قاله" },
+        relation: {
+          type: "string",
+          enum: ["mother", "father", "brother", "sister", "son", "daughter", "wife", "husband", "grandmother", "grandfather", "grandson", "granddaughter", "uncle", "aunt", "cousin", "other"],
+          description: "صلته بالعميل (الفرد هو ال…)",
+        },
+        label: { type: "string", description: "اللقب لو قاله (اختياري)" },
+      },
+      required: ["member", "relation"],
+    },
+  },
+  {
     name: "ask_partner_pantry",
     description:
       "اسأل لو فرد من العيلة عنده صنف في مخزنه («عند ماما رز؟»). الرد available أو missing أو not_allowed بس " +

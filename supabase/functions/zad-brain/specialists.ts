@@ -584,7 +584,7 @@ export const SPECIALIST_TOOL_SCOPE: Record<Exclude<SpecialistId, "general">, str
     "check_medicine_reorder", "set_life_circumstance", "end_life_circumstance",
   ],
   family: [
-    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "handover_card", "relay_to_partner", "ask_partner_pantry",
+    "schedule_task", "query_family", "family_digest", "family_mediation", "emergency_card", "start_family_poll", "handover_card", "relay_to_partner", "ask_partner_pantry", "set_family_relation",
     "set_life_circumstance", "end_life_circumstance",
   ],
   home: [

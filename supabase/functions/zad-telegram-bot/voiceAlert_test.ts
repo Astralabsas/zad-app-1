@@ -141,3 +141,17 @@ Deno.test("clamp: values beyond int16 saturate, never wrap", async () => {
   assert(out.every((v, i) => i === 0 || v >= 0));
   assertEquals(out[500], 32767);
 });
+
+Deno.test("TTS: a model that times out falls to the next model on the same key (one-key pool still speaks)", async () => {
+  const tried: string[] = [];
+  const audio = btoa(String.fromCharCode(7, 7));
+  const fetcher = ((url: string) => {
+    const model = String(url).split("/models/")[1]?.split(":")[0] ?? "";
+    tried.push(model);
+    if (model === GEMINI_TTS_CHAIN[0]) return Promise.reject(new DOMException("timed out", "TimeoutError"));
+    return Promise.resolve(Response.json({ candidates: [{ content: { parts: [{ inlineData: { data: audio } }] } }] }));
+  }) as typeof fetch;
+  const pcm = await synthesizeAlertPcm("تنبيه", ["k0"], fetcher);
+  assertEquals(Array.from(pcm ?? []), [7, 7]);
+  assertEquals(tried, [GEMINI_TTS_CHAIN[0], GEMINI_TTS_CHAIN[1]]);
+});

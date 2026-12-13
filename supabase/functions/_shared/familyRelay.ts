@@ -1,7 +1,7 @@
 // familyRelay.ts — منطق خالص للتوجيه المباشر لشريك العيلة وسؤال مخزونه (E24.1a، docs/agent/E24_PHASE1_SPEC.md).
 // مفيش I/O هنا: الأعضاء من zad_family_partners، والموافقة من zad_family_share_granted(.., 'pantry')، والعدّ من السيرفر.
 
-import { KIN_ROLES } from "./familyMembers.ts";
+import { resolveKin } from "./kinship.ts";
 import { normalizeAr } from "./amazonNeeds.ts";
 
 export interface FamilyPartner {
@@ -9,6 +9,9 @@ export interface FamilyPartner {
   memberId: string;
   alias: string | null;
   role: string | null;
+  /** الصلة اللي المرسل حفظها لهذا الفرد (zad_member_relations)، واللقب. */
+  relation?: string | null;
+  label?: string | null;
   /** دور الفرد في البيت من zad_customer_profile (mother/father/wife/husband…)، ممكن ينقص لو مفيش صف. */
   householdRole?: string | null;
   /** تليجرام لو متربط (bound_at مش null). */
@@ -26,18 +29,28 @@ const same = (a: string | null | undefined, b: string) => normalizeAr(a ?? "") =
  * الشريك اللي [hint] بتشاور عليه (اسم/alias/صلة). أكتر من واحد يطابق ⇒ ambiguous ومايخمنش (زي pickKinMember).
  * hint فاضي: شريك واحد بس ⇒ هو، أكتر ⇒ ambiguous.
  */
-export function resolvePartner(partners: readonly FamilyPartner[], hint: string | null | undefined): PartnerResolution {
+export function resolvePartner(
+  partners: readonly FamilyPartner[], hint: string | null | undefined, speakerRole?: string | null,
+): PartnerResolution {
   if (partners.length === 0) return { kind: "none" };
   const h = normalizeAr(hint ?? "");
   if (h === "") {
     return partners.length === 1 ? { kind: "ok", partner: partners[0] } : { kind: "ambiguous", candidates: [...partners] };
   }
   const byName = partners.filter((p) => same(p.alias, h));
-  const kin = Object.entries(KIN_ROLES).find(([k]) => normalizeAr(k) === h)?.[1];
-  // الصلة بتتطابق على household_role (الأولوية) وبعدين family_members.role؛ كلمة الدور نفسها تتطابق على الاتنين.
-  const roleHit = (r: string | null | undefined) => r != null && (same(r, h) || (kin?.includes(r) ?? false));
-  const byRole = partners.filter((p) => roleHit(p.householdRole) || roleHit(p.role));
-  const matches = byName.length > 0 ? byName : byRole;
+  if (byName.length > 0) {
+    return byName.length > 1 ? { kind: "ambiguous", candidates: byName } : { kind: "ok", partner: byName[0] };
+  }
+  // الاسم > الصلة المحفوظة > المستنتجة من دور المتكلم (kinship.ts). كلمة الدور نفسها (mother…) بتتطابق على الدورين.
+  const kin = resolveKin(h, partners.map((p) => ({
+    userId: p.userId, name: p.alias ?? "", relation: p.relation ?? null, label: p.label ?? null, householdRole: p.householdRole ?? p.role,
+  })), speakerRole);
+  if (kin.kind === "ok") return { kind: "ok", partner: partners.find((p) => p.userId === kin.candidate.userId)! };
+  if (kin.kind === "ambiguous") {
+    return { kind: "ambiguous", candidates: partners.filter((p) => kin.candidates.some((c) => c.userId === p.userId)) };
+  }
+  const roleHit = (r: string | null | undefined) => r != null && same(r, h);
+  const matches = partners.filter((p) => roleHit(p.householdRole) || roleHit(p.role));
   if (matches.length === 0) return { kind: "none" };
   if (matches.length > 1) return { kind: "ambiguous", candidates: matches };
   return { kind: "ok", partner: matches[0] };

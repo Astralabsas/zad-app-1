@@ -2,6 +2,7 @@
 // failure returns a reason string that becomes the tool_result the model reads back.
 // Kept in their own module (no Deno.serve here) so they're importable by tests directly.
 
+import { RELATIONS } from "../_shared/kinship.ts";
 import { occasionMd } from "./occasions.ts";
 import { quietTopicRejection } from "./engagement.ts";
 import { cardBudgetRejection } from "./attention.ts";
@@ -885,6 +886,14 @@ export const validateRelayToPartner: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+export const validateSetFamilyRelation: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["set_family_relation"] ?? 0) >= 3) return { ok: false, reason: "٣ صلات في المرة بالكتير" };
+  if (str(input.member).length < 1) return { ok: false, reason: "member ناقص — اسم الفرد" };
+  if (!(RELATIONS as readonly string[]).includes(str(input.relation))) return { ok: false, reason: "relation مش من القايمة" };
+  if (str(input.label).length > 40) return { ok: false, reason: "label أطول من ٤٠ حرف" };
+  return { ok: true };
+};
+
 export const validateAskPartnerPantry: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["ask_partner_pantry"] ?? 0) >= 3) return { ok: false, reason: "٣ أصناف في المرة بالكتير" };
   if (str(input.to).length < 1) return { ok: false, reason: "to ناقص — اسم الفرد أو صلته" };
@@ -1410,6 +1419,7 @@ export const VALIDATORS: Record<string, Validator> = {
   share_memory_with_family: validateShareMemory,
   relay_to_partner: validateRelayToPartner,
   ask_partner_pantry: validateAskPartnerPantry,
+  set_family_relation: validateSetFamilyRelation,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
   delete_document: validateDeleteDocument,
@@ -1436,7 +1446,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "relay_to_partner", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "relay_to_partner", "set_family_relation", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "confirm_obligation",

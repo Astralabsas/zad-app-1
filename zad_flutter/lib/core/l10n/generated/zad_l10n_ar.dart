@@ -13146,6 +13146,28 @@ class ZadL10nAr extends ZadL10n {
   String alarmNoticeBody(String time) {
     return 'اضغط عشان أظبط المنبه $time';
   }
+
+  @override
+  String get navFourToday => 'النهارده';
+
+  @override
+  String get navFourFamily => 'العيلة';
+
+  @override
+  String get navFourHome => 'البيت';
+
+  @override
+  String get navFourMoney => 'الفلوس';
+
+  @override
+  String get navFourAskZad => 'اسأل زاد';
+
+  @override
+  String get settingsNewNavTitle => 'شكل جديد للتنقل (تجريبي)';
+
+  @override
+  String get settingsNewNavBody =>
+      'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19747,4 +19769,11 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get peopleNotSaved => 'ما انحفظ. جرّب مرة ثانية.';
+
+  @override
+  String get navFourToday => 'اليوم';
+
+  @override
+  String get settingsNewNavBody =>
+      'أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت.';
 }

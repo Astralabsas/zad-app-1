@@ -2265,7 +2265,7 @@
   "schoolRoomLabel": "Derslik (isteğe bağlı)",
   "schoolSlotFailed": "Ders kaydedilmedi, tekrar dene",
   "schoolDayLabel": "Gün",
-  "picksBarTitle": "Zad\u2019ın seçtikleri",
+  "picksBarTitle": "Zad’ın seçtikleri",
   "sheinBarTitle": "SHEIN'den al",
   "sheinBarSub": "Şu an gündemde olanlar ve evinin ihtiyacı",
   "sheinBarTrending": "Gündemde",
@@ -3181,27 +3181,88 @@
   "prayerThirstTitle": "Daha az susamak için",
   "prayerThirstBody": "Sahurda tuzlu, turşu, kafein ve ağır tatlıyı azalt. Su, yoğurt, salatalık ve meyve yardımcı olur. Suyu iftarla imsak arasına yay. Kronik hastalık, ilaç ya da gebelik varsa orucu ve ilaç saatlerini doktoruna sor.",
   "prayerNextTitle": "Sonraki namaz",
-  "@prayerNextTitle": {"description": "Item 48: Next prayer"},
+  "@prayerNextTitle": {
+    "description": "Item 48: Next prayer"
+  },
   "prayerNextIn": "{prayer} için {left} kaldı",
-  "@prayerNextIn": {"description": "Item 48: Next prayer in a while", "placeholders": {"prayer": {"type": "String"}, "left": {"type": "String"}}},
+  "@prayerNextIn": {
+    "description": "Item 48: Next prayer in a while",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "prayerLeftHM": "{hours} sa {minutes} dk",
-  "@prayerLeftHM": {"description": "Item 48: hours and minutes", "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@prayerLeftHM": {
+    "description": "Item 48: hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "prayerLeftM": "{minutes} dk",
-  "@prayerLeftM": {"description": "Item 48: minutes", "placeholders": {"minutes": {"type": "int"}}},
+  "@prayerLeftM": {
+    "description": "Item 48: minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "rmCountdownTitle": "Ramazan'a kalan",
-  "@rmCountdownTitle": {"description": "Item 48: Time to Ramadan"},
+  "@rmCountdownTitle": {
+    "description": "Item 48: Time to Ramadan"
+  },
   "rmCountdownBody": "{days} gün {hours} saat",
-  "@rmCountdownBody": {"description": "Item 48: days and hours to Ramadan", "placeholders": {"days": {"type": "int"}, "hours": {"type": "int"}}},
+  "@rmCountdownBody": {
+    "description": "Item 48: days and hours to Ramadan",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "rmInProgress": "Ramazan'ınız mübarek olsun, bugün {day}. gün",
-  "@rmInProgress": {"description": "Item 48: Ramadan day", "placeholders": {"day": {"type": "int"}}},
+  "@rmInProgress": {
+    "description": "Item 48: Ramadan day",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "prayerAlertsTitle": "Her namazda haber ver",
-  "@prayerAlertsTitle": {"description": "Item 48: Alert me at each prayer, all year"},
+  "@prayerAlertsTitle": {
+    "description": "Item 48: Alert me at each prayer, all year"
+  },
   "prayerAlertsHint": "Tüm yıl boyunca bildirim istediğiniz namazları seçin",
-  "@prayerAlertsHint": {"description": "Item 48: Pick the prayers to be alerted for"},
+  "@prayerAlertsHint": {
+    "description": "Item 48: Pick the prayers to be alerted for"
+  },
   "prayerSalahTitle": "{prayer} vakti",
-  "@prayerSalahTitle": {"description": "Item 48: It is time for a prayer", "placeholders": {"prayer": {"type": "String"}}},
+  "@prayerSalahTitle": {
+    "description": "Item 48: It is time for a prayer",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "prayerSalahBody": "Namaz vaktinde",
-  "@prayerSalahBody": {"description": "Item 48: Prayer on time"},
+  "@prayerSalahBody": {
+    "description": "Item 48: Prayer on time"
+  },
   "prayerChannel": "Zad — iftar ve sahur",
   "prayerIftarTitle": "Akşam vakti",
   "prayerIftarBody": "Su ve hurmayla yavaşça başla",
@@ -3251,65 +3312,181 @@
   "hcAllergyWarning": "Öneriler garanti değildir: içindekileri her zaman kendin kontrol et.",
   "hcSaveFailed": "Kaydedilmedi. Bu yalnızca yetişkinler içindir ve internet gerektirir.",
   "rmFasting": "Oruçluyum",
-  "@rmFasting": {"description": "Item 48: I am fasting"},
+  "@rmFasting": {
+    "description": "Item 48: I am fasting"
+  },
   "rmWaterAlert": "Akşam ile imsak arasında su içmeyi hatırlat",
-  "@rmWaterAlert": {"description": "Item 48: Remind me to drink water between Maghrib and Fajr"},
+  "@rmWaterAlert": {
+    "description": "Item 48: Remind me to drink water between Maghrib and Fajr"
+  },
   "rmWaterHint": "Ramazan'da veya “Oruçluyum” açıkken çalışır",
-  "@rmWaterHint": {"description": "Item 48: Works in Ramadan, or while \u201cI am fasting\u201d is on"},
+  "@rmWaterHint": {
+    "description": "Item 48: Works in Ramadan, or while “I am fasting” is on"
+  },
   "rmWaterTitle": "Su vakti",
-  "@rmWaterTitle": {"description": "Item 48: Time for water"},
+  "@rmWaterTitle": {
+    "description": "Item 48: Time for water"
+  },
   "rmWaterBody": "İmsaktan önce yavaşça bir bardak",
-  "@rmWaterBody": {"description": "Item 48: A glass, slowly, before Fajr"},
+  "@rmWaterBody": {
+    "description": "Item 48: A glass, slowly, before Fajr"
+  },
   "rmEasyOn": "Kilerinizden sahurda az tüketin: {items}",
-  "@rmEasyOn": {"description": "Item 48: From your pantry, go easy on these at suhoor: {items}", "placeholders": {"items": {"type": "String"}}},
+  "@rmEasyOn": {
+    "description": "Item 48: From your pantry, go easy on these at suhoor: {items}",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "rmPrefer": "Kilerinizden sahura iyi gelenler: {items}",
-  "@rmPrefer": {"description": "Item 48: Good at suhoor from your pantry: {items}", "placeholders": {"items": {"type": "String"}}},
+  "@rmPrefer": {
+    "description": "Item 48: Good at suhoor from your pantry: {items}",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "rmMedsTitle": "Bazı ilaç saatleri oruç vaktine denk geliyor",
-  "@rmMedsTitle": {"description": "Item 48: Some medicine times fall while fasting"},
+  "@rmMedsTitle": {
+    "description": "Item 48: Some medicine times fall while fasting"
+  },
   "rmMedsBody": "Doktoruna danış, saati kendin değiştirme. İlaç hatırlatmaları aynen kalır.",
-  "@rmMedsBody": {"description": "Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are."},
+  "@rmMedsBody": {
+    "description": "Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are."
+  },
   "rmOpenPharmacy": "Eczaneyi aç",
-  "@rmOpenPharmacy": {"description": "Item 48: Open the pharmacy"},
+  "@rmOpenPharmacy": {
+    "description": "Item 48: Open the pharmacy"
+  },
   "rmFamilyTitle": "Evin sahuru",
-  "@rmFamilyTitle": {"description": "Item 48: Household suhoor"},
+  "@rmFamilyTitle": {
+    "description": "Item 48: Household suhoor"
+  },
   "rmFamilyNone": "Henüz saat belirlenmedi",
-  "@rmFamilyNone": {"description": "Item 48: No time set yet"},
+  "@rmFamilyNone": {
+    "description": "Item 48: No time set yet"
+  },
   "rmFamilyTime": "Saat: {time}",
-  "@rmFamilyTime": {"description": "Item 48: Time: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmFamilyTime": {
+    "description": "Item 48: Time: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmFamilySuggest": "Çoğunuza uyan: {time}",
-  "@rmFamilySuggest": {"description": "Item 48: Suits the most of you: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmFamilySuggest": {
+    "description": "Item 48: Suits the most of you: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmFamilySet": "Saati belirle",
-  "@rmFamilySet": {"description": "Item 48: Set the time"},
+  "@rmFamilySet": {
+    "description": "Item 48: Set the time"
+  },
   "rmFamilyUse": "Öneriyi kullan",
-  "@rmFamilyUse": {"description": "Item 48: Use the suggestion"},
+  "@rmFamilyUse": {
+    "description": "Item 48: Use the suggestion"
+  },
   "rmNotSuit": "Bu saat {names} için uygun değil",
-  "@rmNotSuit": {"description": "Item 48: This time does not suit {names}", "placeholders": {"names": {"type": "String"}}},
+  "@rmNotSuit": {
+    "description": "Item 48: This time does not suit {names}",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "rmUnknown": "Uyku saatini söylemeyen kişi sayısı: {count}. Onlara sorun.",
-  "@rmUnknown": {"description": "Item 48: Members who have not said when they sleep: {count}. Ask them.", "placeholders": {"count": {"type": "int"}}},
+  "@rmUnknown": {
+    "description": "Item 48: Members who have not said when they sleep: {count}. Ask them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rmBeforeFajr": "Sahur imsaktan önce olmalı",
-  "@rmBeforeFajr": {"description": "Item 48: Suhoor has to be before Fajr"},
+  "@rmBeforeFajr": {
+    "description": "Item 48: Suhoor has to be before Fajr"
+  },
   "rmSaveFailed": "Kaydedilmedi. İnternet gerekiyor.",
-  "@rmSaveFailed": {"description": "Item 48: Not saved. It needs the internet."},
+  "@rmSaveFailed": {
+    "description": "Item 48: Not saved. It needs the internet."
+  },
   "rmPlanTitle": "Sahur çevresinde uykun",
-  "@rmPlanTitle": {"description": "Item 48: Your sleep around suhoor"},
+  "@rmPlanTitle": {
+    "description": "Item 48: Your sleep around suhoor"
+  },
   "rmPlanAsk": "Genelde ne zaman yatıp kalktığını söyle. Söylemeden tahmin yürütmeyiz.",
-  "@rmPlanAsk": {"description": "Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess."},
+  "@rmPlanAsk": {
+    "description": "Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess."
+  },
   "rmPlanSet": "Uyku saatlerimi gir",
-  "@rmPlanSet": {"description": "Item 48: Set my sleep times"},
+  "@rmPlanSet": {
+    "description": "Item 48: Set my sleep times"
+  },
   "rmPlanBed": "Genelde kaçta yatarsın?",
-  "@rmPlanBed": {"description": "Item 48: When do you usually go to bed?"},
+  "@rmPlanBed": {
+    "description": "Item 48: When do you usually go to bed?"
+  },
   "rmPlanWake": "Kaçta kalkarsın?",
-  "@rmPlanWake": {"description": "Item 48: And when do you wake?"},
+  "@rmPlanWake": {
+    "description": "Item 48: And when do you wake?"
+  },
   "rmPlanFirst": "{from} ile {to} arasında uyu",
-  "@rmPlanFirst": {"description": "Item 48: Sleep from {from} to {to}", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@rmPlanFirst": {
+    "description": "Item 48: Sleep from {from} to {to}",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "rmPlanSecond": "Sabah namazından sonra {from} ile {to} arası",
-  "@rmPlanSecond": {"description": "Item 48: After Fajr, from {from} to {to}", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@rmPlanSecond": {
+    "description": "Item 48: After Fajr, from {from} to {to}",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "rmPlanNap": "Öğleden sonra yaklaşık {minutes} dakika kestir",
-  "@rmPlanNap": {"description": "Item 48: And a nap of about {minutes} minutes after midday", "placeholders": {"minutes": {"type": "int"}}},
+  "@rmPlanNap": {
+    "description": "Item 48: And a nap of about {minutes} minutes after midday",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "rmPlanBusy": "O sabahki ilk işin: {time}",
-  "@rmPlanBusy": {"description": "Item 48: Your first thing that morning: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmPlanBusy": {
+    "description": "Item 48: Your first thing that morning: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmSleepRange": "Yatış 20.00–03.00, kalkış 04.00–12.00 arası olmalı",
-  "@rmSleepRange": {"description": "Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon"},
+  "@rmSleepRange": {
+    "description": "Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon"
+  },
   "rxTitle": "Eczane radarı",
   "rxIntro": "Seyahatte de olsan çevrendeki en yakın açık eczaneler.",
   "rxTravel": "Seyahatte misin? Yolculuğa yetecek ve biraz fazla ilacını reçetenle birlikte yanına al. İnsülin kullanıyorsan ve saat farkı varsa saatleri doktoruna sor.",
@@ -3717,5 +3894,12 @@
   "peopleRelationGrandfather": "Büyükbaba",
   "peopleRelationGrandmother": "Büyükanne",
   "alarmNoticeTitle": "Zad alarmı",
-  "alarmNoticeBody": "{time} alarmını kurmak için dokun"
+  "alarmNoticeBody": "{time} alarmını kurmak için dokun",
+  "navFourToday": "Bugün",
+  "navFourFamily": "Aile",
+  "navFourHome": "Ev",
+  "navFourMoney": "Para",
+  "navFourAskZad": "Zad'a sor",
+  "settingsNewNavTitle": "Yeni düzen (deneysel)",
+  "settingsNewNavBody": "Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin."
 }

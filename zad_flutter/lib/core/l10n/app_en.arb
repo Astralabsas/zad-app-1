@@ -2892,23 +2892,51 @@
   "familyCodeHint": "For example: ZAD-1234",
   "familyJoinPasteLink": "Have an invite link? Open the join window",
   "familyChatCardTitle": "Family chat",
-  "@familyChatCardTitle": {"description": "The family chat card on the family home."},
+  "@familyChatCardTitle": {
+    "description": "The family chat card on the family home."
+  },
   "familyChatCardEmpty": "Start the family's first message",
-  "@familyChatCardEmpty": {"description": "Chat card when there are no messages yet."},
+  "@familyChatCardEmpty": {
+    "description": "Chat card when there are no messages yet."
+  },
   "familyChatCardYou": "You",
-  "@familyChatCardYou": {"description": "Prefix of the last message when the viewer sent it."},
+  "@familyChatCardYou": {
+    "description": "Prefix of the last message when the viewer sent it."
+  },
   "familyChatCardMedia": "Attachment",
-  "@familyChatCardMedia": {"description": "Chat card preview when the last message has no text."},
+  "@familyChatCardMedia": {
+    "description": "Chat card preview when the last message has no text."
+  },
   "familyChatCardTyping": "{name} is typing…",
-  "@familyChatCardTyping": {"description": "Chat line while a member types.", "placeholders": {"name": {"type": "String"}}},
+  "@familyChatCardTyping": {
+    "description": "Chat line while a member types.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "familyChatOnlineCount": "{count, plural, =1{1 online now} other{{count} online now}}",
-  "@familyChatOnlineCount": {"description": "Chat header: how many members are online.", "placeholders": {"count": {"type": "int"}}},
+  "@familyChatOnlineCount": {
+    "description": "Chat header: how many members are online.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "familyAddTitle": "Add someone to the family",
-  "@familyAddTitle": {"description": "Title of the add-person sheet."},
+  "@familyAddTitle": {
+    "description": "Title of the add-person sheet."
+  },
   "familyAddLabel": "Add",
-  "@familyAddLabel": {"description": "Label under the plus circle in the people row."},
+  "@familyAddLabel": {
+    "description": "Label under the plus circle in the people row."
+  },
   "familySectionsTitle": "Family sections",
-  "@familySectionsTitle": {"description": "Heading above the section tiles."},
+  "@familySectionsTitle": {
+    "description": "Heading above the section tiles."
+  },
   "familyTabTasks": "Tasks",
   "familyTabMembers": "Members",
   "familyTabGroceries": "Groceries",
@@ -3784,7 +3812,19 @@
   "choreAssignInvalidTitle": "Write the chore's name (up to 120 characters).",
   "choreAssignFailed": "The chore wasn't assigned. Try again.",
   "choreAssignMessage": "{assigner} asked {assignee} to do: {title}",
-  "@choreAssignMessage": {"placeholders": {"assigner": {"type": "String"}, "assignee": {"type": "String"}, "title": {"type": "String"}}},
+  "@choreAssignMessage": {
+    "placeholders": {
+      "assigner": {
+        "type": "String"
+      },
+      "assignee": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "choreRespondNotYours": "This chore is someone else's.",
   "choreRespondNotPending": "This chore was already answered.",
   "choreRespondFailed": "Couldn't save your answer. Try again.",
@@ -3793,23 +3833,47 @@
   "memberTraitsFailed": "Couldn't save. Try again.",
   "memberTraitsSaved": "Member details saved.",
   "choreCardAssignee": "Assigned to: {name}",
-  "@choreCardAssignee": {"placeholders": {"name": {"type": "String"}}},
+  "@choreCardAssignee": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "choreCardMinutes": "{minutes} min",
-  "@choreCardMinutes": {"placeholders": {"minutes": {"type": "String"}}},
+  "@choreCardMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "choreStatusPending": "Waiting for an answer",
   "choreStatusAccepted": "Accepted",
   "choreStatusRejected": "Declined",
   "choreStatusDone": "Done",
   "choreCardGone": "This chore was cancelled.",
   "choreCardReason": "Reason: {reason}",
-  "@choreCardReason": {"placeholders": {"reason": {"type": "String"}}},
+  "@choreCardReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "choreAccept": "Accept",
   "choreReject": "Decline",
   "choreRejectReasonLabel": "Reason (optional)",
   "choreRejectConfirm": "Decline the chore",
   "choreUndoAssign": "Take the assignment back",
   "memberAssignAction": "Give {name} a chore",
-  "@memberAssignAction": {"placeholders": {"name": {"type": "String"}}},
+  "@memberAssignAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "memberAssignSheetTitle": "Assign a chore",
   "memberAssignTitleLabel": "Chore name",
   "memberAssignSuggest": "Zad suggests",
@@ -3877,13 +3941,31 @@
   "brainWeekUndone": "Undone",
   "brainWeekNotUndoable": "Can't be undone",
   "brainWeekUndoConfirmTitle": "Undo \"{label}\"?",
-  "@brainWeekUndoConfirmTitle": {"placeholders": {"label": {"type": "String"}}},
+  "@brainWeekUndoConfirmTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "brainWeekUndoConfirmBody": "Zad will put it back as it was before the change. You won't be able to undo the undo.",
   "brainWeekUndoKeep": "Wait",
   "brainWeekUndoDone": "Undid \"{label}\"",
-  "@brainWeekUndoDone": {"placeholders": {"label": {"type": "String"}}},
+  "@brainWeekUndoDone": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "brainWeekShowAll": "Show all ({count})",
-  "@brainWeekShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "@brainWeekShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "brainWeekShowLess": "Show less",
   "brainLabCardTitle": "Zad's lab",
   "brainLabCardBody": "Try before you decide: can your home afford it? What is the cheapest basket? Who does what?",
@@ -3905,13 +3987,40 @@
   "brainLabVerdictTight": "It will be tight, but you will not go under",
   "brainLabVerdictNot": "You can't afford it: the balance goes below zero",
   "brainLabResFirstNegative": "The balance first goes below zero in {month}",
-  "@brainLabResFirstNegative": {"placeholders": {"month": {"type": "String"}}},
+  "@brainLabResFirstNegative": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "brainLabResLowest": "Lowest balance: {amount} in {month}",
-  "@brainLabResLowest": {"placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}},
+  "@brainLabResLowest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "brainLabResPayback": "The monthly surplus pays it back in {months} months",
-  "@brainLabResPayback": {"placeholders": {"months": {"type": "int"}}},
+  "@brainLabResPayback": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
   "brainLabResDailyCut": "You would need to save {amount} a day to break even",
-  "@brainLabResDailyCut": {"placeholders": {"amount": {"type": "String"}}},
+  "@brainLabResDailyCut": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "brainLabResLowHistory": "Under two months of history, so this is approximate",
   "brainLabResFits": "This cycle: absorbed without you noticing",
   "brainLabResNoticeable": "This cycle: you will feel it a little",
@@ -3925,11 +4034,35 @@
   "brainLabBasketNoPricesTitle": "Not enough trusted prices",
   "brainLabBasketNoPricesBody": "Zad only quotes a price once at least three homes reported it.",
   "brainLabBasketTotal": "Total: {amount}",
-  "@brainLabBasketTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "@brainLabBasketTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "brainLabBasketLine": "{item} x {qty}: {amount}",
-  "@brainLabBasketLine": {"placeholders": {"item": {"type": "String"}, "qty": {"type": "int"}, "amount": {"type": "String"}}},
+  "@brainLabBasketLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "brainLabBasketUnavailable": "No trusted price for {items}",
-  "@brainLabBasketUnavailable": {"placeholders": {"items": {"type": "String"}}},
+  "@brainLabBasketUnavailable": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "brainLabBasketThin": "Few prices are available, so the comparison is approximate",
   "brainLabChoreTitle": "Who does what",
   "brainLabChoreBody": "Zad proposes how to share the open chores by each person's time and taste. You decide.",
@@ -3940,12 +4073,42 @@
   "agentToolFamilyChorePlanApply": "Family chore split",
   "balanceCardOwnLabel": "Your balance now",
   "balanceCardFreeLine": "Free to spend {free} {currency}",
-  "@balanceCardFreeLine": {"placeholders": {"free": {"type": "String"}, "currency": {"type": "String"}}},
+  "@balanceCardFreeLine": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "monthlyLimitSpentCounted": "Spent, counted in the balance · {amount}",
-  "@monthlyLimitSpentCounted": {"placeholders": {"amount": {"type": "String"}}},
+  "@monthlyLimitSpentCounted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "monthlyLimitCycleTransactions": "This cycle's transactions",
   "balanceCardSemantics": "Your balance {balance} {currency}, free to spend {free} {currency}, {days} days left",
-  "@balanceCardSemantics": {"placeholders": {"balance": {"type": "String"}, "free": {"type": "String"}, "currency": {"type": "String"}, "days": {"type": "int"}}},
+  "@balanceCardSemantics": {
+    "placeholders": {
+      "balance": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      },
+      "currency": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsCardTitle": "Your home in numbers",
   "stockSignalsCardBody": "Pantry, medicine, prices and bills, each number with its source.",
   "stockSignalsEyebrow": "Numbers from the server, with their source",
@@ -3958,19 +4121,49 @@
   "stockSignalsChannelFailed": "This section could not be read, which is not the same as nothing to show. Try again shortly.",
   "stockSignalsSugTitle": "Today's suggestions",
   "stockSignalsSugBody": "Zad shows at most {count} suggestions a day so it does not nag. Medicine that ran out always shows.",
-  "@stockSignalsSugBody": {"placeholders": {"count": {"type": "int"}}},
+  "@stockSignalsSugBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsSugEmpty": "No suggestion today: nothing is running short.",
   "stockSignalsSugHeld": "{count} more suggestions held for later so we do not nag",
-  "@stockSignalsSugHeld": {"placeholders": {"count": {"type": "int"}}},
+  "@stockSignalsSugHeld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsSugAdd": "Add to the list",
   "stockSignalsOnList": "On the list",
   "stockSignalsAdded": "Added {name} to the list",
-  "@stockSignalsAdded": {"placeholders": {"name": {"type": "String"}}},
+  "@stockSignalsAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsAlready": "{name} is already on the list",
-  "@stockSignalsAlready": {"placeholders": {"name": {"type": "String"}}},
+  "@stockSignalsAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsUndo": "Undo",
   "stockSignalsUndone": "Took {name} off the list",
-  "@stockSignalsUndone": {"placeholders": {"name": {"type": "String"}}},
+  "@stockSignalsUndone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsAddFailed": "Could not add it. Try again.",
   "stockSignalsOut": "Out",
   "stockSignalsSoon": "Running out",
@@ -3985,42 +4178,129 @@
   "stockSignalsMedBody": "Stock ÷ doses a day × units per dose, not a general consumption rate.",
   "stockSignalsMedEmpty": "Every medicine has more than a week of stock.",
   "stockSignalsMedDays": "Lasts {days} days",
-  "@stockSignalsMedDays": {"placeholders": {"days": {"type": "int"}}},
+  "@stockSignalsMedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsMedNoForecast": "No forecast",
   "stockSignalsMedAsNeeded": "As needed with no dose schedule, so we do not forecast when it runs out.",
   "stockSignalsTrendsTitle": "What homes are buying today",
   "stockSignalsTrendsBody": "Pooled numbers from 5 homes or more. A description, not buying advice.",
   "stockSignalsTrendsEmpty": "No jump in buying today.",
   "stockSignalsTrendLine": "{item}: {count} purchases today",
-  "@stockSignalsTrendLine": {"placeholders": {"item": {"type": "String"}, "count": {"type": "int"}}},
+  "@stockSignalsTrendLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsAudTitle": "Where is what you are short of?",
   "stockSignalsAudBody": "The chance the item is in stock at the store, from people's reports over the last 90 days.",
   "stockSignalsAudEmpty": "Not enough reports yet about the items you are short of.",
   "stockSignalsAudLine": "{item}: {store}, {pct}%",
-  "@stockSignalsAudLine": {"placeholders": {"item": {"type": "String"}, "store": {"type": "String"}, "pct": {"type": "int"}}},
+  "@stockSignalsAudLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "store": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsPriceTitle": "Prices that rose",
   "stockSignalsPriceBody": "Median of the last 14 days against the median of the 15 to 60 days before.",
   "stockSignalsPriceEmpty": "No item has clearly risen in price.",
   "stockSignalsPriceLine": "{item}: +{pct}% ({before} → {recent})",
-  "@stockSignalsPriceLine": {"placeholders": {"item": {"type": "String"}, "pct": {"type": "int"}, "before": {"type": "String"}, "recent": {"type": "String"}}},
+  "@stockSignalsPriceLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      },
+      "before": {
+        "type": "String"
+      },
+      "recent": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsPriceSource": "From {recent} recent reports and {before} before (at least 3 on each side)",
-  "@stockSignalsPriceSource": {"placeholders": {"recent": {"type": "int"}, "before": {"type": "int"}}},
+  "@stockSignalsPriceSource": {
+    "placeholders": {
+      "recent": {
+        "type": "int"
+      },
+      "before": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsBillTitle": "Bills against last year",
   "stockSignalsBillBody": "The same month last year, actual numbers. The seasonal forecast stays off until it is measured.",
   "stockSignalsBillEmpty": "No utility bill this month or last.",
   "stockSignalsBillLine": "{label} {month}: {amount}",
-  "@stockSignalsBillLine": {"placeholders": {"label": {"type": "String"}, "month": {"type": "String"}, "amount": {"type": "String"}}},
+  "@stockSignalsBillLine": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "stockSignalsBillVs": "Same month last year {last}: {pct}%",
-  "@stockSignalsBillVs": {"placeholders": {"last": {"type": "String"}, "pct": {"type": "int"}}},
+  "@stockSignalsBillVs": {
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "stockSignalsBillNoLastYear": "No bill from the same month last year to compare with.",
   "agentToolStockSuggestionAdd": "Added a suggestion to the list",
   "chefJourneyStock": "Pantry",
   "chefJourneyAsk": "Ideas",
   "chefJourneyCook": "Cook",
   "chefJourneyStepLabel": "Stage {n} of 3: {name}",
-  "@chefJourneyStepLabel": {"placeholders": {"n": {"type": "int"}, "name": {"type": "String"}}},
+  "@chefJourneyStepLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "chefCookNowCount": "{count, plural, =1{1 dish ready from your pantry} other{{count} dishes ready from your pantry}}",
-  "@chefCookNowCount": {"placeholders": {"count": {"type": "int"}}},
+  "@chefCookNowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "familyStockTitle": "Household stock",
   "familyStockItems": "Items in stock",
   "familyStockLow": "Running low",
@@ -4041,21 +4321,75 @@
   "remoteLockedMedicines": "Their medicines need their consent before you can see them.",
   "remoteLockedSpending": "Their spending needs their consent before you can see it.",
   "familyStockLowItem": "{name}: {qty} left",
-  "@familyStockLowItem": {"placeholders": {"name": {"type": "String"}, "qty": {"type": "int"}}},
+  "@familyStockLowItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
   "remoteMedicinesLine": "{active} medicines in use, {missed} doses missed this week",
-  "@remoteMedicinesLine": {"placeholders": {"active": {"type": "int"}, "missed": {"type": "int"}}},
+  "@remoteMedicinesLine": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "missed": {
+        "type": "int"
+      }
+    }
+  },
   "remoteMedicinesLowLine": "{count} medicines nearly finished",
-  "@remoteMedicinesLowLine": {"placeholders": {"count": {"type": "int"}}},
+  "@remoteMedicinesLowLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "remoteStockLine": "{items} items, {low} running low",
-  "@remoteStockLine": {"placeholders": {"items": {"type": "int"}, "low": {"type": "int"}}},
+  "@remoteStockLine": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      }
+    }
+  },
   "medTaskForPerson": "For {person}",
-  "@medTaskForPerson": {"placeholders": {"person": {"type": "String"}}},
+  "@medTaskForPerson": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      }
+    }
+  },
   "medTaskDaysLeft": "What is left lasts {count} days",
-  "@medTaskDaysLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@medTaskDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "medTaskNotEnoughToday": "What is left will not cover today's doses",
   "medTaskPharmacyStep": "Next step: the pharmacy",
   "medTaskNearest": "{name}, {meters} m away",
-  "@medTaskNearest": {"placeholders": {"name": {"type": "String"}, "meters": {"type": "int"}}},
+  "@medTaskNearest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
   "medTaskNoPharmacy": "No recent location, so no pharmacy is suggested.",
   "medTaskDoneButton": "Record the refill",
   "medTaskQtyTitle": "How much did you get",
@@ -4091,7 +4425,13 @@
   "rescuePlanDefer": "Can wait",
   "rescuePlanUncovered": "Needs your decision",
   "rescuePlanShortfall": "Short by {amount}",
-  "@rescuePlanShortfall": {"placeholders": {"amount": {"type": "String"}}},
+  "@rescuePlanShortfall": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "apptWentYes": "Yes, I went",
   "apptWentTitle": "My appointments",
   "apptWentDone": "Done, the appointment is marked as attended.",
@@ -4151,7 +4491,16 @@
   "staplesUndo": "Undo",
   "staplesMutedTitle": "Hidden for now",
   "staplesMutedLine": "{item}: may show again from {date}",
-  "@staplesMutedLine": {"placeholders": {"item": {"type": "String"}, "date": {"type": "String"}}},
+  "@staplesMutedLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "staplesRestore": "Bring back",
   "staplesRestored": "Brought back",
   "staplesNotSaved": "That was not saved. Try again.",
@@ -4159,29 +4508,122 @@
   "twinBody": "From what you have recorded only. Confidence drops if the habit changes.",
   "twinEmpty": "Not enough evidence yet.",
   "twinConsumption": "{item}: about {amount} used a week",
-  "@twinConsumption": {"placeholders": {"item": {"type": "String"}, "amount": {"type": "String"}}},
+  "@twinConsumption": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "twinWeekly": "Home shopping repeats on {day}",
-  "@twinWeekly": {"placeholders": {"day": {"type": "String"}}},
+  "@twinWeekly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "twinSeason": "Grocery spending rises about {percent}% in {season, select, winter{winter} spring{spring} summer{summer} other{autumn}}",
-  "@twinSeason": {"placeholders": {"season": {"type": "String"}, "percent": {"type": "int"}}},
+  "@twinSeason": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "twinCommitment": "A monthly payment: {name}, about {amount}",
-  "@twinCommitment": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
+  "@twinCommitment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "twinTransport": "{mode, select, fuel{You pay for fuel} ride{You pay for taxis or ride apps} other{You pay for public transport}} (about {count} a month)",
-  "@twinTransport": {"placeholders": {"mode": {"type": "String"}, "count": {"type": "int"}}},
+  "@twinTransport": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinWhy": "Why: {evidence} in the last {window} days, last on {date}",
-  "@twinWhy": {"placeholders": {"evidence": {"type": "String"}, "window": {"type": "int"}, "date": {"type": "String"}}},
+  "@twinWhy": {
+    "placeholders": {
+      "evidence": {
+        "type": "String"
+      },
+      "window": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "twinEvidenceUse": "the stock went down {count} times",
-  "@twinEvidenceUse": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceUse": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceRepurchase": "an estimate from {count} repeat purchases",
-  "@twinEvidenceRepurchase": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceRepurchase": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceWeekly": "{count} of {total} shopping days fell on this day",
-  "@twinEvidenceWeekly": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
+  "@twinEvidenceWeekly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceSeason": "this season ran above usual in {count} years",
-  "@twinEvidenceSeason": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceSeason": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceCommitment": "{count} payments about a month apart",
-  "@twinEvidenceCommitment": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceCommitment": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceTransport": "this spend was recorded on {count} days",
-  "@twinEvidenceTransport": {"placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceTransport": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "twinWrongBody": "It will be hidden for 30 days. It may show again after that, and you can bring it back any time.",
   "sleepDiscloseTitle": "Let Zad learn your sleep times?",
   "sleepDiscloseBody": "If you agree, your phone records when the screen is locked and unlocked at night, even while the app is closed, so Zad stays quiet while you sleep. Those moments stay on your phone; only your bedtime, wake time and the number of nights are sent to Zad's server. You can turn it off at any time, which clears what was learned.",
@@ -4194,7 +4636,13 @@
   "adCardGives": "This ad gives you {reward}",
   "adCardMore": "Watch more, get more",
   "pricesPrivateRefused": "The price for “{item}” was not shared: medicine and health prices are private and are never shown to others.",
-  "@pricesPrivateRefused": {"placeholders": {"item": {"type": "String"}}},
+  "@pricesPrivateRefused": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
   "familyLinksMeds": "Who sees my medicines",
   "familyLinksMedsNote": "Nobody until you switch them on. They see names, doses and times only, never your stock or spending. Private medicines stay private.",
   "familyLinksMedsShared": "Medicines opened to you",
@@ -4597,27 +5045,88 @@
   "prayerThirstTitle": "To be less thirsty",
   "prayerThirstBody": "At suhoor go easy on salty and pickled food, caffeine and heavy sweets. Water, yoghurt, cucumber and fruit help. Spread your water between Maghrib and Fajr. With a chronic condition, medicine or pregnancy, ask your doctor about fasting and dose times.",
   "prayerNextTitle": "Next prayer",
-  "@prayerNextTitle": {"description": "Item 48: Next prayer"},
+  "@prayerNextTitle": {
+    "description": "Item 48: Next prayer"
+  },
   "prayerNextIn": "{prayer} in {left}",
-  "@prayerNextIn": {"description": "Item 48: Next prayer in a while", "placeholders": {"prayer": {"type": "String"}, "left": {"type": "String"}}},
+  "@prayerNextIn": {
+    "description": "Item 48: Next prayer in a while",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "prayerLeftHM": "{hours} h {minutes} min",
-  "@prayerLeftHM": {"description": "Item 48: hours and minutes", "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@prayerLeftHM": {
+    "description": "Item 48: hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "prayerLeftM": "{minutes} min",
-  "@prayerLeftM": {"description": "Item 48: minutes", "placeholders": {"minutes": {"type": "int"}}},
+  "@prayerLeftM": {
+    "description": "Item 48: minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "rmCountdownTitle": "Until Ramadan",
-  "@rmCountdownTitle": {"description": "Item 48: Time to Ramadan"},
+  "@rmCountdownTitle": {
+    "description": "Item 48: Time to Ramadan"
+  },
   "rmCountdownBody": "{days} days and {hours} hours",
-  "@rmCountdownBody": {"description": "Item 48: days and hours to Ramadan", "placeholders": {"days": {"type": "int"}, "hours": {"type": "int"}}},
+  "@rmCountdownBody": {
+    "description": "Item 48: days and hours to Ramadan",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "rmInProgress": "Ramadan Kareem, today is day {day}",
-  "@rmInProgress": {"description": "Item 48: Ramadan day", "placeholders": {"day": {"type": "int"}}},
+  "@rmInProgress": {
+    "description": "Item 48: Ramadan day",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "prayerAlertsTitle": "Alert me at each prayer",
-  "@prayerAlertsTitle": {"description": "Item 48: Alert me at each prayer, all year"},
+  "@prayerAlertsTitle": {
+    "description": "Item 48: Alert me at each prayer, all year"
+  },
   "prayerAlertsHint": "Pick the prayers you want an alert for, all year round",
-  "@prayerAlertsHint": {"description": "Item 48: Pick the prayers to be alerted for"},
+  "@prayerAlertsHint": {
+    "description": "Item 48: Pick the prayers to be alerted for"
+  },
   "prayerSalahTitle": "Time for {prayer}",
-  "@prayerSalahTitle": {"description": "Item 48: It is time for a prayer", "placeholders": {"prayer": {"type": "String"}}},
+  "@prayerSalahTitle": {
+    "description": "Item 48: It is time for a prayer",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "prayerSalahBody": "Prayer on time",
-  "@prayerSalahBody": {"description": "Item 48: Prayer on time"},
+  "@prayerSalahBody": {
+    "description": "Item 48: Prayer on time"
+  },
   "prayerChannel": "Zad — iftar and suhoor",
   "prayerIftarTitle": "It is Maghrib",
   "prayerIftarBody": "Start gently with water and dates",
@@ -4667,65 +5176,181 @@
   "hcAllergyWarning": "Suggestions are no guarantee: always check the ingredients yourself.",
   "hcSaveFailed": "Not saved. This is for adults only and needs the internet.",
   "rmFasting": "I am fasting",
-  "@rmFasting": {"description": "Item 48: I am fasting"},
+  "@rmFasting": {
+    "description": "Item 48: I am fasting"
+  },
   "rmWaterAlert": "Remind me to drink water between Maghrib and Fajr",
-  "@rmWaterAlert": {"description": "Item 48: Remind me to drink water between Maghrib and Fajr"},
+  "@rmWaterAlert": {
+    "description": "Item 48: Remind me to drink water between Maghrib and Fajr"
+  },
   "rmWaterHint": "Works in Ramadan, or while “I am fasting” is on",
-  "@rmWaterHint": {"description": "Item 48: Works in Ramadan, or while \u201cI am fasting\u201d is on"},
+  "@rmWaterHint": {
+    "description": "Item 48: Works in Ramadan, or while “I am fasting” is on"
+  },
   "rmWaterTitle": "Time for water",
-  "@rmWaterTitle": {"description": "Item 48: Time for water"},
+  "@rmWaterTitle": {
+    "description": "Item 48: Time for water"
+  },
   "rmWaterBody": "A glass, slowly, before Fajr",
-  "@rmWaterBody": {"description": "Item 48: A glass, slowly, before Fajr"},
+  "@rmWaterBody": {
+    "description": "Item 48: A glass, slowly, before Fajr"
+  },
   "rmEasyOn": "From your pantry, go easy on these at suhoor: {items}",
-  "@rmEasyOn": {"description": "Item 48: From your pantry, go easy on these at suhoor: {items}", "placeholders": {"items": {"type": "String"}}},
+  "@rmEasyOn": {
+    "description": "Item 48: From your pantry, go easy on these at suhoor: {items}",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "rmPrefer": "Good at suhoor from your pantry: {items}",
-  "@rmPrefer": {"description": "Item 48: Good at suhoor from your pantry: {items}", "placeholders": {"items": {"type": "String"}}},
+  "@rmPrefer": {
+    "description": "Item 48: Good at suhoor from your pantry: {items}",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "rmMedsTitle": "Some medicine times fall while fasting",
-  "@rmMedsTitle": {"description": "Item 48: Some medicine times fall while fasting"},
+  "@rmMedsTitle": {
+    "description": "Item 48: Some medicine times fall while fasting"
+  },
   "rmMedsBody": "Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are.",
-  "@rmMedsBody": {"description": "Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are."},
+  "@rmMedsBody": {
+    "description": "Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are."
+  },
   "rmOpenPharmacy": "Open the pharmacy",
-  "@rmOpenPharmacy": {"description": "Item 48: Open the pharmacy"},
+  "@rmOpenPharmacy": {
+    "description": "Item 48: Open the pharmacy"
+  },
   "rmFamilyTitle": "Household suhoor",
-  "@rmFamilyTitle": {"description": "Item 48: Household suhoor"},
+  "@rmFamilyTitle": {
+    "description": "Item 48: Household suhoor"
+  },
   "rmFamilyNone": "No time set yet",
-  "@rmFamilyNone": {"description": "Item 48: No time set yet"},
+  "@rmFamilyNone": {
+    "description": "Item 48: No time set yet"
+  },
   "rmFamilyTime": "Time: {time}",
-  "@rmFamilyTime": {"description": "Item 48: Time: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmFamilyTime": {
+    "description": "Item 48: Time: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmFamilySuggest": "Suits the most of you: {time}",
-  "@rmFamilySuggest": {"description": "Item 48: Suits the most of you: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmFamilySuggest": {
+    "description": "Item 48: Suits the most of you: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmFamilySet": "Set the time",
-  "@rmFamilySet": {"description": "Item 48: Set the time"},
+  "@rmFamilySet": {
+    "description": "Item 48: Set the time"
+  },
   "rmFamilyUse": "Use the suggestion",
-  "@rmFamilyUse": {"description": "Item 48: Use the suggestion"},
+  "@rmFamilyUse": {
+    "description": "Item 48: Use the suggestion"
+  },
   "rmNotSuit": "This time does not suit {names}",
-  "@rmNotSuit": {"description": "Item 48: This time does not suit {names}", "placeholders": {"names": {"type": "String"}}},
+  "@rmNotSuit": {
+    "description": "Item 48: This time does not suit {names}",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "rmUnknown": "Members who have not said when they sleep: {count}. Ask them.",
-  "@rmUnknown": {"description": "Item 48: Members who have not said when they sleep: {count}. Ask them.", "placeholders": {"count": {"type": "int"}}},
+  "@rmUnknown": {
+    "description": "Item 48: Members who have not said when they sleep: {count}. Ask them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rmBeforeFajr": "Suhoor has to be before Fajr",
-  "@rmBeforeFajr": {"description": "Item 48: Suhoor has to be before Fajr"},
+  "@rmBeforeFajr": {
+    "description": "Item 48: Suhoor has to be before Fajr"
+  },
   "rmSaveFailed": "Not saved. It needs the internet.",
-  "@rmSaveFailed": {"description": "Item 48: Not saved. It needs the internet."},
+  "@rmSaveFailed": {
+    "description": "Item 48: Not saved. It needs the internet."
+  },
   "rmPlanTitle": "Your sleep around suhoor",
-  "@rmPlanTitle": {"description": "Item 48: Your sleep around suhoor"},
+  "@rmPlanTitle": {
+    "description": "Item 48: Your sleep around suhoor"
+  },
   "rmPlanAsk": "Tell Zad when you usually sleep and wake. Without that we will not guess.",
-  "@rmPlanAsk": {"description": "Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess."},
+  "@rmPlanAsk": {
+    "description": "Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess."
+  },
   "rmPlanSet": "Set my sleep times",
-  "@rmPlanSet": {"description": "Item 48: Set my sleep times"},
+  "@rmPlanSet": {
+    "description": "Item 48: Set my sleep times"
+  },
   "rmPlanBed": "When do you usually go to bed?",
-  "@rmPlanBed": {"description": "Item 48: When do you usually go to bed?"},
+  "@rmPlanBed": {
+    "description": "Item 48: When do you usually go to bed?"
+  },
   "rmPlanWake": "And when do you wake?",
-  "@rmPlanWake": {"description": "Item 48: And when do you wake?"},
+  "@rmPlanWake": {
+    "description": "Item 48: And when do you wake?"
+  },
   "rmPlanFirst": "Sleep from {from} to {to}",
-  "@rmPlanFirst": {"description": "Item 48: Sleep from {from} to {to}", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@rmPlanFirst": {
+    "description": "Item 48: Sleep from {from} to {to}",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "rmPlanSecond": "After Fajr, from {from} to {to}",
-  "@rmPlanSecond": {"description": "Item 48: After Fajr, from {from} to {to}", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@rmPlanSecond": {
+    "description": "Item 48: After Fajr, from {from} to {to}",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "rmPlanNap": "And a nap of about {minutes} minutes after midday",
-  "@rmPlanNap": {"description": "Item 48: And a nap of about {minutes} minutes after midday", "placeholders": {"minutes": {"type": "int"}}},
+  "@rmPlanNap": {
+    "description": "Item 48: And a nap of about {minutes} minutes after midday",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "rmPlanBusy": "Your first thing that morning: {time}",
-  "@rmPlanBusy": {"description": "Item 48: Your first thing that morning: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmPlanBusy": {
+    "description": "Item 48: Your first thing that morning: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmSleepRange": "Bedtime from 8 pm to 3 am, waking from 4 am to noon",
-  "@rmSleepRange": {"description": "Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon"},
+  "@rmSleepRange": {
+    "description": "Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon"
+  },
   "rxTitle": "Pharmacy radar",
   "rxIntro": "The nearest open pharmacies around you, also while travelling.",
   "rxTravel": "Travelling? Carry enough medicine for the trip and some spare, with your prescription. If you take insulin and the time zone changes, ask your doctor about the timing.",
@@ -5064,11 +5689,38 @@
   "profileEditName": "Change the name",
   "profileEditNameFailed": "Could not save the name right now. Try again.",
   "twinContextWeekend": "{higher, select, weekend{You spend about {percent}% more at the weekend than on other days} other{You spend about {percent}% less at the weekend than on other days}}",
-  "@twinContextWeekend": {"description": "Spending rhythm: weekend against other days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
+  "@twinContextWeekend": {
+    "description": "Spending rhythm: weekend against other days.",
+    "placeholders": {
+      "higher": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "twinContextRain": "{higher, select, rainy{You spend about {percent}% more on rainy days than on dry ones} other{You spend about {percent}% less on rainy days than on dry ones}}",
-  "@twinContextRain": {"description": "Spending rhythm: rainy against dry days.", "placeholders": {"higher": {"type": "String"}, "percent": {"type": "int"}}},
+  "@twinContextRain": {
+    "description": "Spending rhythm: rainy against dry days.",
+    "placeholders": {
+      "higher": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "twinEvidenceContext": "{count} days of spending were compared",
-  "@twinEvidenceContext": {"description": "Evidence behind a context rhythm.", "placeholders": {"count": {"type": "int"}}},
+  "@twinEvidenceContext": {
+    "description": "Evidence behind a context rhythm.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "msDisclaimer": "This only identifies what is written on the box or the prescription. It is not a recommendation and not a substitute for your doctor or pharmacist. Zad is not responsible for any treatment or purchase decision. Prices are approximate and may differ.",
   "msEntryBox": "Scan a medicine box",
   "msEntryRx": "Scan a prescription",
@@ -5136,7 +5788,17 @@
   "placesNeedNotifications": "Notifications are off for Zad, so the alert will not appear when you reach a shop.",
   "placesAllowNotifications": "Turn on notifications",
   "pantryUnitShown": "{unit, select, piece{pcs} kilo{kg} gram{g} litre{L} box{box} bag{bag} bottle{bottle} crate{crate} other{{stored}}}",
-  "@pantryUnitShown": {"description": "A stored pantry unit as read. Arabic shows the stored word.", "placeholders": {"unit": {"type": "String"}, "stored": {"type": "String"}}},
+  "@pantryUnitShown": {
+    "description": "A stored pantry unit as read. Arabic shows the stored word.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "stored": {
+        "type": "String"
+      }
+    }
+  },
   "popularStoresHeader": "Popular stores in your country",
   "popularStoresEmpty": "No stores listed for your country yet.",
   "popularStoresOpen": "Open {store}",
@@ -5176,5 +5838,12 @@
   "peopleRelationGrandfather": "Grandfather",
   "peopleRelationGrandmother": "Grandmother",
   "alarmNoticeTitle": "Zad alarm",
-  "alarmNoticeBody": "Tap to set the alarm for {time}"
+  "alarmNoticeBody": "Tap to set the alarm for {time}",
+  "navFourToday": "Today",
+  "navFourFamily": "Family",
+  "navFourHome": "Home",
+  "navFourMoney": "Money",
+  "navFourAskZad": "Ask Zad",
+  "settingsNewNavTitle": "New layout (experimental)",
+  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time."
 }
