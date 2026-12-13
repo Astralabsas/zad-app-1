@@ -6,7 +6,7 @@
 
 create table if not exists public.zad_attention_sends (
   id bigint generated always as identity primary key,
-  user_id uuid not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
   channel text not null,
   critical boolean not null default false,
   sent_at timestamptz not null default now()
