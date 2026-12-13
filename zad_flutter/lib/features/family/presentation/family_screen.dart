@@ -19,7 +19,6 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:zad/features/family/presentation/family_add_sheet.dart';
 import 'package:zad/features/family/presentation/family_chat_card.dart';
 import 'package:zad/features/family/presentation/family_chat_screen.dart';
@@ -41,6 +40,7 @@ import 'package:zad/shared/family/domain/family.dart';
 import 'package:zad/shared/family/domain/family_life.dart';
 import 'package:zad/shared/family/presentation/member_traits_prompt.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -462,7 +462,7 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           children: <Widget>[
             IconButton(
               tooltip: l.emergencyCardTitle,
-              onPressed: () => unawaited(showEmergencyCard(context)),
+              onPressed: () => unawaited(ZadScreens.showEmergencyCard(context)),
               icon: const Icon(Icons.medical_information_outlined),
               style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
             ),

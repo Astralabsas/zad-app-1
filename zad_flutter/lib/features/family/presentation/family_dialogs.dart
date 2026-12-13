@@ -19,11 +19,11 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
-import 'package:zad/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -44,7 +44,7 @@ Future<bool> confirmAndSendSos(BuildContext context, WidgetRef ref) async {
         children: <Widget>[
           Text(context.l10n.fdlSosBody),
           TextButton.icon(
-            onPressed: () => unawaited(showEmergencyCard(c)),
+            onPressed: () => unawaited(ZadScreens.showEmergencyCard(c)),
             icon: const Icon(Icons.medical_information_outlined),
             label: Text(context.l10n.emergencyCardOpen),
           ),
