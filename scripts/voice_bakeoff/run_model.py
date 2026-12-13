@@ -91,6 +91,36 @@ def arab3(dialects):
         return f
     return make
 
+def chatterbox(dialects):
+    """Chatterbox Multilingual (a Voicebox engine; Arabic is one of its 23 languages), cloning the Gemini reference clip."""
+    def make(out):
+        import torch
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        try:
+            m = ChatterboxMultilingualTTS.from_pretrained(device="cpu", t3_model="v3")
+        except TypeError:
+            m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+        refs = {k: edge_ref(k) for k in dialects}
+        def f(text, dialect, path):
+            wav = m.generate(text, language_id="ar", audio_prompt_path=refs[dialect])
+            return write_wav(path, wav.squeeze().detach().cpu().numpy(), m.sr)
+        return f
+    return make
+
+def omnivoice(dialects):
+    """OmniVoice base (a Voicebox engine, 600+ languages, non-commercial weights), zero-shot cloning; 16 steps to keep CPU time sane."""
+    def make(out):
+        from omnivoice import OmniVoice
+        m = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cpu")
+        refs = {k: edge_ref(k) for k in dialects}
+        def f(text, dialect, path):
+            audio = m.generate(text=text, ref_audio=refs[dialect], ref_text=ref_text(dialect), num_step=16)
+            a = audio[0] if isinstance(audio, (list, tuple)) else audio
+            a = a.squeeze().detach().cpu().numpy() if hasattr(a, "detach") else a
+            return write_wav(path, a, 24000)
+        return f
+    return make
+
 def unavailable(msg):
     def make(out):
         raise RuntimeError(msg)
@@ -130,6 +160,8 @@ MODELS = {
     "saudi-moss": (SA, unavailable("HF repo Rabe3/Saudi-tts-full-finetune-1 does not exist or is private (401 on API and search); no MOSS-TTS Saudi repo found")),
     "habibi-sau": (SA, habibi_cli(SA)),
     "silma": (BOTH, silma(BOTH)),
+    "chatterbox-mtl": (BOTH, chatterbox(BOTH)),
+    "omnivoice": (BOTH, omnivoice(BOTH)),
     "groq-saudi": (BOTH, groq(BOTH)),
     "gemini-current": (BOTH, gemini(BOTH)),
 }

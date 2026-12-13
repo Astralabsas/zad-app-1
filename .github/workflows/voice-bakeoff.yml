@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [gemini-current, groq-saudi, egtts, nilettts, saudi-xtts, silma, 3arab-voicedesign, namaa-saudi, habibi-sau]
+        model: [gemini-current, groq-saudi, egtts, nilettts, saudi-xtts, silma, 3arab-voicedesign, namaa-saudi, habibi-sau, chatterbox-mtl, omnivoice]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,6 +44,8 @@ jobs:
             nilettts|egtts|saudi-xtts) pip install -q coqui-tts "torch<2.9" "torchaudio<2.9" "transformers<4.50" ;;
             habibi-sau) pip install -q habibi-tts && pip install -q --force-reinstall --no-deps "torch==2.8.0" "torchaudio==2.8.0" "torchvision==0.23.0" --index-url https://download.pytorch.org/whl/cpu ;;
             namaa-saudi) pip install -q habibi-tts soundfile && pip install -q --force-reinstall --no-deps "torch==2.8.0" "torchaudio==2.8.0" "torchvision==0.23.0" --index-url https://download.pytorch.org/whl/cpu ;;
+            chatterbox-mtl) pip install -q chatterbox-tts ;;
+            omnivoice) pip install -q git+https://github.com/k2-fsa/OmniVoice.git ;;
             silma) pip install -q silma-tts && pip install -q --force-reinstall --no-deps "torch==2.8.0" "torchaudio==2.8.0" "torchvision==0.23.0" --index-url https://download.pytorch.org/whl/cpu ;;
             3arab-voicedesign)
               git clone -q https://github.com/sherif1313/3arab-TTS.git
