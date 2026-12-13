@@ -84,7 +84,7 @@ import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receipt
 import { CONFIRM_REQUIRED_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
-import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
+import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
@@ -2352,7 +2352,7 @@ async function handleAgentTurn(
         }
       }
       // قرار المالك ٢/١١: لما المدفوع متحط، الحساب ده على المجاني (حارة internal)؛ من غيره زي الخلفية.
-      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)));
+      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge))));
     }
     let lane: Lane = "paid";
     if (!paid) {
@@ -2365,7 +2365,7 @@ async function handleAgentTurn(
         }), { headers: CORS_HEADERS });
       }
     }
-    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)));
+    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge))));
   } finally {
     if (!gateErr) {
       const { error } = await sb.rpc("zad_turn_end", { p_user: userId });
