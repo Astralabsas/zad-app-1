@@ -21914,6 +21914,18 @@ abstract class ZadL10n {
   /// **'جدة'**
   String get peopleRelationGrandmother;
 
+  /// No description provided for @alarmNoticeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه زاد'**
+  String get alarmNoticeTitle;
+
+  /// No description provided for @alarmNoticeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط عشان أظبط المنبه {time}'**
+  String alarmNoticeBody(String time);
+
   /// No description provided for @navFourToday.
   ///
   /// In ar, this message translates to:

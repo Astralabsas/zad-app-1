@@ -13356,6 +13356,14 @@ class ZadL10nEn extends ZadL10n {
   String get peopleRelationGrandmother => 'Grandmother';
 
   @override
+  String get alarmNoticeTitle => 'Zad alarm';
+
+  @override
+  String alarmNoticeBody(String time) {
+    return 'Tap to set the alarm for $time';
+  }
+
+  @override
   String get navFourToday => 'Today';
 
   @override
