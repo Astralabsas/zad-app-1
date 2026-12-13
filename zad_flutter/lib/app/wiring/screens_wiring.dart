@@ -31,6 +31,7 @@ import 'package:zad/features/companion/presentation/companion_studio_screen.dart
 import 'package:zad/features/companion/presentation/games_hub.dart';
 import 'package:zad/features/debts/presentation/debts_tab.dart';
 import 'package:zad/features/documents/presentation/documents_screen.dart';
+import 'package:zad/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:zad/features/family/presentation/family_screen.dart';
 import 'package:zad/features/glucose/presentation/glucose_screen.dart';
 import 'package:zad/features/glucose/presentation/health_context_screen.dart';
@@ -148,6 +149,7 @@ void wireScreens() {
   ZadScreens.showGamesHub = showGamesHub;
   ZadScreens.showPaywallScreen = showPaywallScreen;
   ZadScreens.showTelegramBotSheet = showTelegramBotSheet;
+  ZadScreens.showEmergencyCard = showEmergencyCard;
   ZadScreens.showAddMedicineSheet = showAddMedicineSheet;
   ZadScreens.showPricesScreen = showPricesScreen;
   ZadScreens.showProfileScreen = showProfileScreen;

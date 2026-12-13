@@ -71,3 +71,6 @@
 الكرون التلقائي لسه مش متجدول (محتاج المالك يجدول الاستدعاء)؛ من غير `labels` الهجين مش هيعدّي أبداً بالتصميم.
 
 - شارة الحساسية على قايمة التسوق: أكشن `shopping_allergy_flags` في zad-brain (`shoppingAllergyFlags` في `decideRestock.ts`، قراية بس من غير موديل، JWT) بيرجّع `{item_name, allergen}` للسطور المفتوحة (العميل وعيلته) حسب ملاحظات حساسية العميل نفسه. فشل القراية = 500 مش قايمة فاضية. التطبيق `features/inventory/data/shopping_allergy.dart` (كاش في صندوق documents) وشارة بس: مابتمنعش ولا بتشيل ولا بترتّب.
+
+## كارت الطوارئ (٢.٨)
+`zad-brain` action `emergency_card_data` (`emergencyCardData.ts`): العميل + اللي بيتولى أمرهم + أفراد العيلة بموافقة `zad_family_share_granted(..., 'medicines')` بس. حالات صحية (`zad_health_context`) وأرقام (`zad_glucose_settings`) وأدوية. Flutter: `features/emergency/`، نسخة أوفلاين في `ScreenCache` (صندوق documents، بيتمسح عند الخروج). مفيش بوابة بصمة: `MainActivity` بيمدّ `FlutterActivity` ومفيش PIN للتطبيق (local_auth محتاج FragmentActivity).
