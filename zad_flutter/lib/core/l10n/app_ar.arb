@@ -13746,5 +13746,57 @@
         "type": "String"
       }
     }
-  }
+  },
+  "ffAskLocation": "{name} عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)",
+  "@ffAskLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ffAskScope": "{name} عايز يتابع {scope}",
+  "@ffAskScope": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "marketName": "{country, select, SA{السعودية} EG{مصر} AE{الإمارات} KW{الكويت} QA{قطر} BH{البحرين} OM{عُمان} JO{الأردن} LB{لبنان} IQ{العراق} SY{سوريا} YE{اليمن} PS{فلسطين} LY{ليبيا} SD{السودان} MA{المغرب} TN{تونس} DZ{الجزائر} TR{تركيا} other{}}",
+  "@marketName": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "ftbChoresTitle": "المهام العائلية",
+  "ftbChoresDone": "{done}/{total} منجزة",
+  "@ftbChoresDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ftbFilterPending": "قادمة",
+  "ftbFilterDone": "منجزة",
+  "ftbNoChores": "لا توجد مهام",
+  "ftbNoChoresBody": "ضيف مهمة عشان أفراد العائلة يشاركوا فيها",
+  "ftbMembersHint": "اضغط على أي عضو لتفاصيل إنجازاته",
+  "ftbDeleteFamilyButton": "حذف العائلة وإعادة الإنشاء",
+  "ftbLeaveFamilyButton": "مغادرة العائلة",
+  "ftbDeleteFamilyTitle": "حذف العائلة نهائياً",
+  "ftbLeaveFamilyTitle": "تأكيد المغادرة",
+  "ftbDeleteFamilyBody": "إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.",
+  "ftbLeaveFamilyBody": "هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟",
+  "ftbDeleteConfirm": "حذف نهائي",
+  "ftbLeaveConfirm": "مغادرة"
 }

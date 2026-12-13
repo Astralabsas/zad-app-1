@@ -90,7 +90,10 @@ class SettingsScreen extends ConsumerWidget {
         child: ZadWorldScaffold(
           world: ZadWorld.profile,
           title: l.settingsWorldTitle,
-          stateLine: <String>[?market?.nameAr, limit].join(' · '),
+          stateLine: <String>[
+            ?market == null ? null : l.marketName(market.country),
+            limit,
+          ].join(' · '),
           scene: (loop) => ProfileWorldScene(loop, plan: paid ? plan : null),
           zado: ZadWorldZado(
             left: 140,

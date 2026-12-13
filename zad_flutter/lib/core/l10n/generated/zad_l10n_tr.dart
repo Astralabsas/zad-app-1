@@ -14526,4 +14526,90 @@ class ZadL10nTr extends ZadL10n {
   String settingsTimeZoneDeviceNow(String device) {
     return 'Telefonunun saat dilimi şu an: $device';
   }
+
+  @override
+  String ffAskLocation(String name) {
+    return '$name, belirlediği yerlere (okul gibi) girip çıktığını bilmek istiyor';
+  }
+
+  @override
+  String ffAskScope(String name, String scope) {
+    return '$name, şunu takip etmek istiyor: $scope';
+  }
+
+  @override
+  String marketName(String country) {
+    String _temp0 = intl.Intl.selectLogic(country, {
+      'SA': 'Suudi Arabistan',
+      'EG': 'Mısır',
+      'AE': 'BAE',
+      'KW': 'Kuveyt',
+      'QA': 'Katar',
+      'BH': 'Bahreyn',
+      'OM': 'Umman',
+      'JO': 'Ürdün',
+      'LB': 'Lübnan',
+      'IQ': 'Irak',
+      'SY': 'Suriye',
+      'YE': 'Yemen',
+      'PS': 'Filistin',
+      'LY': 'Libya',
+      'SD': 'Sudan',
+      'MA': 'Fas',
+      'TN': 'Tunus',
+      'DZ': 'Cezayir',
+      'TR': 'Türkiye',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ftbChoresTitle => 'Aile görevleri';
+
+  @override
+  String ftbChoresDone(int done, int total) {
+    return '$done/$total tamamlandı';
+  }
+
+  @override
+  String get ftbFilterPending => 'Yaklaşan';
+
+  @override
+  String get ftbFilterDone => 'Tamamlanan';
+
+  @override
+  String get ftbNoChores => 'Görev yok';
+
+  @override
+  String get ftbNoChoresBody => 'Aile üyelerinin katılması için bir görev ekle';
+
+  @override
+  String get ftbMembersHint => 'Başarılarını görmek için bir üyeye dokun';
+
+  @override
+  String get ftbDeleteFamilyButton => 'Aileyi sil ve yeniden oluştur';
+
+  @override
+  String get ftbLeaveFamilyButton => 'Aileden ayrıl';
+
+  @override
+  String get ftbDeleteFamilyTitle => 'Aileyi kalıcı olarak sil';
+
+  @override
+  String get ftbLeaveFamilyTitle => 'Ayrılmayı onayla';
+
+  @override
+  String get ftbDeleteFamilyBody =>
+      'Bu ailenin son üyesi sensin. Silersen sohbet, görevler ve tüm veriler kalıcı olarak silinir ve geri alınamaz. Sonra yeni bir aile oluşturabilirsin.';
+
+  @override
+  String get ftbLeaveFamilyBody =>
+      'Aile sohbetine, görevlere ve ortak bakiyelere erişimini kaybedeceksin. Aileden ayrılmak istediğine emin misin?';
+
+  @override
+  String get ftbDeleteConfirm => 'Kalıcı olarak sil';
+
+  @override
+  String get ftbLeaveConfirm => 'Ayrıl';
 }

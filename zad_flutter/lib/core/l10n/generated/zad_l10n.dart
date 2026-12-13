@@ -24043,6 +24043,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'توقيت جهازك الآن: {device}'**
   String settingsTimeZoneDeviceNow(String device);
+
+  /// No description provided for @ffAskLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)'**
+  String ffAskLocation(String name);
+
+  /// No description provided for @ffAskScope.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} عايز يتابع {scope}'**
+  String ffAskScope(String name, String scope);
+
+  /// No description provided for @marketName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{country, select, SA{السعودية} EG{مصر} AE{الإمارات} KW{الكويت} QA{قطر} BH{البحرين} OM{عُمان} JO{الأردن} LB{لبنان} IQ{العراق} SY{سوريا} YE{اليمن} PS{فلسطين} LY{ليبيا} SD{السودان} MA{المغرب} TN{تونس} DZ{الجزائر} TR{تركيا} other{}}'**
+  String marketName(String country);
+
+  /// No description provided for @ftbChoresTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام العائلية'**
+  String get ftbChoresTitle;
+
+  /// No description provided for @ftbChoresDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done}/{total} منجزة'**
+  String ftbChoresDone(int done, int total);
+
+  /// No description provided for @ftbFilterPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادمة'**
+  String get ftbFilterPending;
+
+  /// No description provided for @ftbFilterDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'منجزة'**
+  String get ftbFilterDone;
+
+  /// No description provided for @ftbNoChores.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مهام'**
+  String get ftbNoChores;
+
+  /// No description provided for @ftbNoChoresBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف مهمة عشان أفراد العائلة يشاركوا فيها'**
+  String get ftbNoChoresBody;
+
+  /// No description provided for @ftbMembersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي عضو لتفاصيل إنجازاته'**
+  String get ftbMembersHint;
+
+  /// No description provided for @ftbDeleteFamilyButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العائلة وإعادة الإنشاء'**
+  String get ftbDeleteFamilyButton;
+
+  /// No description provided for @ftbLeaveFamilyButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة العائلة'**
+  String get ftbLeaveFamilyButton;
+
+  /// No description provided for @ftbDeleteFamilyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العائلة نهائياً'**
+  String get ftbDeleteFamilyTitle;
+
+  /// No description provided for @ftbLeaveFamilyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد المغادرة'**
+  String get ftbLeaveFamilyTitle;
+
+  /// No description provided for @ftbDeleteFamilyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.'**
+  String get ftbDeleteFamilyBody;
+
+  /// No description provided for @ftbLeaveFamilyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟'**
+  String get ftbLeaveFamilyBody;
+
+  /// No description provided for @ftbDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي'**
+  String get ftbDeleteConfirm;
+
+  /// No description provided for @ftbLeaveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة'**
+  String get ftbLeaveConfirm;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

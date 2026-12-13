@@ -14585,4 +14585,90 @@ class ZadL10nEn extends ZadL10n {
   String settingsTimeZoneDeviceNow(String device) {
     return 'Your phone\'s time zone now: $device';
   }
+
+  @override
+  String ffAskLocation(String name) {
+    return '$name wants to know when you arrive at or leave places they set (like school)';
+  }
+
+  @override
+  String ffAskScope(String name, String scope) {
+    return '$name wants to follow your $scope';
+  }
+
+  @override
+  String marketName(String country) {
+    String _temp0 = intl.Intl.selectLogic(country, {
+      'SA': 'Saudi Arabia',
+      'EG': 'Egypt',
+      'AE': 'UAE',
+      'KW': 'Kuwait',
+      'QA': 'Qatar',
+      'BH': 'Bahrain',
+      'OM': 'Oman',
+      'JO': 'Jordan',
+      'LB': 'Lebanon',
+      'IQ': 'Iraq',
+      'SY': 'Syria',
+      'YE': 'Yemen',
+      'PS': 'Palestine',
+      'LY': 'Libya',
+      'SD': 'Sudan',
+      'MA': 'Morocco',
+      'TN': 'Tunisia',
+      'DZ': 'Algeria',
+      'TR': 'Türkiye',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ftbChoresTitle => 'Family chores';
+
+  @override
+  String ftbChoresDone(int done, int total) {
+    return '$done/$total done';
+  }
+
+  @override
+  String get ftbFilterPending => 'Upcoming';
+
+  @override
+  String get ftbFilterDone => 'Done';
+
+  @override
+  String get ftbNoChores => 'No chores';
+
+  @override
+  String get ftbNoChoresBody => 'Add a chore so the family can pitch in';
+
+  @override
+  String get ftbMembersHint => 'Tap a member to see their achievements';
+
+  @override
+  String get ftbDeleteFamilyButton => 'Delete the family and start over';
+
+  @override
+  String get ftbLeaveFamilyButton => 'Leave the family';
+
+  @override
+  String get ftbDeleteFamilyTitle => 'Delete the family for good';
+
+  @override
+  String get ftbLeaveFamilyTitle => 'Confirm leaving';
+
+  @override
+  String get ftbDeleteFamilyBody =>
+      'You are the last member of this family. Deleting it erases the chat, the chores and all data for good, and you cannot undo it. You can create a new family afterwards.';
+
+  @override
+  String get ftbLeaveFamilyBody =>
+      'You will lose access to the family chat, the chores and the shared balances. Are you sure you want to leave the family?';
+
+  @override
+  String get ftbDeleteConfirm => 'Delete for good';
+
+  @override
+  String get ftbLeaveConfirm => 'Leave';
 }

@@ -14352,6 +14352,92 @@ class ZadL10nAr extends ZadL10n {
   String settingsTimeZoneDeviceNow(String device) {
     return 'توقيت جهازك الآن: $device';
   }
+
+  @override
+  String ffAskLocation(String name) {
+    return '$name عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)';
+  }
+
+  @override
+  String ffAskScope(String name, String scope) {
+    return '$name عايز يتابع $scope';
+  }
+
+  @override
+  String marketName(String country) {
+    String _temp0 = intl.Intl.selectLogic(country, {
+      'SA': 'السعودية',
+      'EG': 'مصر',
+      'AE': 'الإمارات',
+      'KW': 'الكويت',
+      'QA': 'قطر',
+      'BH': 'البحرين',
+      'OM': 'عُمان',
+      'JO': 'الأردن',
+      'LB': 'لبنان',
+      'IQ': 'العراق',
+      'SY': 'سوريا',
+      'YE': 'اليمن',
+      'PS': 'فلسطين',
+      'LY': 'ليبيا',
+      'SD': 'السودان',
+      'MA': 'المغرب',
+      'TN': 'تونس',
+      'DZ': 'الجزائر',
+      'TR': 'تركيا',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get ftbChoresTitle => 'المهام العائلية';
+
+  @override
+  String ftbChoresDone(int done, int total) {
+    return '$done/$total منجزة';
+  }
+
+  @override
+  String get ftbFilterPending => 'قادمة';
+
+  @override
+  String get ftbFilterDone => 'منجزة';
+
+  @override
+  String get ftbNoChores => 'لا توجد مهام';
+
+  @override
+  String get ftbNoChoresBody => 'ضيف مهمة عشان أفراد العائلة يشاركوا فيها';
+
+  @override
+  String get ftbMembersHint => 'اضغط على أي عضو لتفاصيل إنجازاته';
+
+  @override
+  String get ftbDeleteFamilyButton => 'حذف العائلة وإعادة الإنشاء';
+
+  @override
+  String get ftbLeaveFamilyButton => 'مغادرة العائلة';
+
+  @override
+  String get ftbDeleteFamilyTitle => 'حذف العائلة نهائياً';
+
+  @override
+  String get ftbLeaveFamilyTitle => 'تأكيد المغادرة';
+
+  @override
+  String get ftbDeleteFamilyBody =>
+      'إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.';
+
+  @override
+  String get ftbLeaveFamilyBody =>
+      'هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟';
+
+  @override
+  String get ftbDeleteConfirm => 'حذف نهائي';
+
+  @override
+  String get ftbLeaveConfirm => 'مغادرة';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -21108,4 +21194,22 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get ffChatNobody => 'زاد ما يقرأ رسائل الشات';
+
+  @override
+  String ffAskLocation(String name) {
+    return '$name يبي يعرف إذا دخلت أو طلعت من أماكن هو يحددها (مثل المدرسة)';
+  }
+
+  @override
+  String ffAskScope(String name, String scope) {
+    return '$name يبي يتابع $scope';
+  }
+
+  @override
+  String get ftbDeleteFamilyBody =>
+      'أنت آخر فرد في هذه العائلة. حذفها يمسح الشات والمهام وكل البيانات نهائياً ولا يمكن التراجع عنه، وتقدر تنشئ عائلة جديدة بعدها.';
+
+  @override
+  String get ftbLeaveFamilyBody =>
+      'بتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك تبي تغادر العائلة؟';
 }
