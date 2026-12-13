@@ -2144,6 +2144,10 @@
   "voiceHoldToTalk": "اضغط وتكلم، واضغط مرة ثانية للإرسال",
   "voiceReleaseToReply": "أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد",
   "emergencyCardTitle": "كارت الطوارئ",
+  "emergencyBiometricReason": "افتح بطاقة الطوارئ",
+  "emergencyBiometricTitle": "اقفل البطاقة بالبصمة أو الوجه",
+  "emergencyBiometricNote": "اختياري، لك أنت فقط على هذا الجوال. البطاقة تفتح بدون إنترنت أيضًا.",
+  "emergencyBiometricUnlock": "افتح البطاقة",
   "emergencyCardOpen": "افتح كارت الطوارئ",
   "emergencyCardAmbulance": "اتصل بالإسعاف {number}",
   "emergencyCardAmbulanceNone": "اتصل بالإسعاف في بلدك",
@@ -2158,5 +2162,8 @@
   "emergencyCardCondDiabetes": "سكر",
   "emergencyCardCondHypertension": "ضغط",
   "emergencyCardCondAllergy": "حساسية",
-  "emergencyCardCondPregnancy": "حمل"
+  "emergencyCardCondPregnancy": "حمل",
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مو نفس الشخص"
 }

@@ -13764,6 +13764,10 @@
     }
   },
   "emergencyCardTitle": "كارت الطوارئ",
+  "emergencyBiometricReason": "افتح كارت الطوارئ",
+  "emergencyBiometricTitle": "اقفل الكارت بالبصمة أو الوش",
+  "emergencyBiometricNote": "اختياري، ليك إنت بس على الموبايل ده. الكارت لسه بيفتح من غير نت.",
+  "emergencyBiometricUnlock": "افتح الكارت",
   "emergencyCardOpen": "افتح كارت الطوارئ",
   "emergencyCardAmbulance": "اتصل بالإسعاف {number}",
   "@emergencyCardAmbulance": {
@@ -13792,5 +13796,19 @@
   "emergencyCardCondDiabetes": "سكر",
   "emergencyCardCondHypertension": "ضغط",
   "emergencyCardCondAllergy": "حساسية",
-  "emergencyCardCondPregnancy": "حمل"
+  "emergencyCardCondPregnancy": "حمل",
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "@familyPersonMergeTitle": {
+    "description": "Admin card: two people in the household that may be the same person.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مش نفس الشخص"
 }

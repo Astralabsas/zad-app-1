@@ -118,6 +118,8 @@ dependencies:
   file_picker: ^13.1.0
   crypto: ^3.0.7
   url_launcher: ^6.3.2
+  # Optional fingerprint/face lock on the emergency card (each person's own choice).
+  local_auth: ^3.0.0
   # ── Lottie, for the same res/raw animations the Kotlin app plays
   # (garden burst, confetti, success check, scan line…).
   lottie: ^3.6.1

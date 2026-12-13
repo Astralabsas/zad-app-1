@@ -63,3 +63,28 @@ final FutureProvider<EmergencyCardResult?> emergencyCardProvider =
         },
       );
     });
+
+/// The signed-in account (the lock choice is kept per account on this phone).
+final Provider<String?> emergencyUserIdProvider = Provider<String?>((ref) {
+  try {
+    return ref.watch(supabaseClientProvider).auth.currentUser?.id;
+  } on Object {
+    return null; // no client (a widget test): no saved choice, so no lock
+  }
+});
+
+const String _kBiometricKey = 'emergency_card_biometric';
+
+/// Whether this person chose the fingerprint/face lock on this phone. Off by
+/// default; only they can turn it on, and nothing in the family reaches it.
+bool emergencyBiometricOn(ScreenCache cache, String? userId) =>
+    cache.read(_kBiometricKey, userId)?.firstOrNull?['on'] == true;
+
+/// Keeps the choice.
+Future<void> setEmergencyBiometric(
+  ScreenCache cache,
+  String? userId, {
+  required bool on,
+}) => cache.write(_kBiometricKey, userId, <Map<String, dynamic>>[
+  <String, dynamic>{'on': on},
+]);

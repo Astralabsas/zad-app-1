@@ -6195,6 +6195,10 @@
   "settingsTimeZoneDefaultOption": "By account country (default)",
   "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}",
   "emergencyCardTitle": "Emergency card",
+  "emergencyBiometricReason": "Open the emergency card",
+  "emergencyBiometricTitle": "Lock the card with fingerprint or face",
+  "emergencyBiometricNote": "Optional, only for you on this phone. The card still opens offline.",
+  "emergencyBiometricUnlock": "Unlock the card",
   "emergencyCardOpen": "Open the emergency card",
   "emergencyCardAmbulance": "Call the ambulance {number}",
   "@emergencyCardAmbulance": {
@@ -6223,5 +6227,8 @@
   "emergencyCardCondDiabetes": "Diabetes",
   "emergencyCardCondHypertension": "Blood pressure",
   "emergencyCardCondAllergy": "Allergy",
-  "emergencyCardCondPregnancy": "Pregnancy"
+  "emergencyCardCondPregnancy": "Pregnancy",
+  "familyPersonMergeTitle": "Same person? “{a}” and “{b}”",
+  "familyPersonMergeYes": "Merge",
+  "familyPersonMergeNo": "Not the same"
 }

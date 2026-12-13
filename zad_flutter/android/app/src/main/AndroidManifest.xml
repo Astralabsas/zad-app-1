@@ -19,6 +19,7 @@
     <!-- The phone's own alarm (AlarmClock.ACTION_SET_ALARM), plan 1.14. -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
 
     <!--
       Location for "shops near you": one fix when the customer taps, never a

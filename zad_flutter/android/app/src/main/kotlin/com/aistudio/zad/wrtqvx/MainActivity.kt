@@ -16,12 +16,12 @@ import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.util.Log
 import java.util.Locale
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var pendingRingtone: MethodChannel.Result? = null
     private var shareChannel: MethodChannel? = null
     private var pendingShare: Map<String, Any?>? = null
