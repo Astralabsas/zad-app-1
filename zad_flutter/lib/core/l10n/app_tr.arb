@@ -4277,5 +4277,8 @@
   "emergencyCardCondDiabetes": "Şeker",
   "emergencyCardCondHypertension": "Tansiyon",
   "emergencyCardCondAllergy": "Alerji",
-  "emergencyCardCondPregnancy": "Hamilelik"
+  "emergencyCardCondPregnancy": "Hamilelik",
+  "familyPersonMergeTitle": "Aynı kişi mi? “{a}” ve “{b}”",
+  "familyPersonMergeYes": "Birleştir",
+  "familyPersonMergeNo": "Aynı kişi değil"
 }

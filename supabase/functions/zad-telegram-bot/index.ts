@@ -16,6 +16,7 @@
 // through that table, never by anything the client claims about itself.
 import { decideLifeEvent } from "../_shared/lifeEventDecide.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
+import { attentionTake } from "../_shared/attentionCap.ts";
 import { type DealLogRow, decideSearchAlert, type RestRow } from "../_shared/searchHealthAlert.ts";
 import { decideFlyerAlert, type FlyerReadRow } from "../_shared/flyerHealthAlert.ts";
 import { decideOpsAlert, type CronJobRow } from "../_shared/opsAlert.ts";
@@ -4079,6 +4080,10 @@ Deno.serve(async (req: Request) => {
       if (!decision.send) {
         if (!alreadyClaimed) await sb.from("zad_bot_notification_push").update({ reason: decision.reason }).eq("notification_id", notification_id);
         return reply({ ok: true, delivered: false, reason: decision.reason });
+      }
+      if (!await attentionTake(sb, user_id, "telegram_notification")) {
+        await sb.from("zad_bot_notification_push").update({ reason: "attention_cap" }).eq("notification_id", notification_id);
+        return reply({ ok: true, delivered: false, reason: "attention_cap" });
       }
       await sendTelegramMessage(chatId, notificationText(title, body ?? ""));
       await sb.from("zad_bot_notification_push").update({ status: "sent", reason: null }).eq("notification_id", notification_id);

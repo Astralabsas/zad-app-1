@@ -13,6 +13,7 @@
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
+import { attentionTake } from "../_shared/attentionCap.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
@@ -150,7 +151,10 @@ export async function pushToDevice(
   // في الخلفية، فكود التطبيق عمره ما بيشتغل — ولحظات الصوت محتاجة التطبيق هو اللي يستلم
   // عشان يتكلم بصوت زاد (ZadFirebaseMessagingService).
   dataOnly = false,
+  // 4.2: عدّي على سقف الانتباه اليومي (ZAD_ATTENTION_CAP). من غيره الإرسال زي ما هو.
+  attention?: { critical: boolean },
 ): Promise<PushDelivery> {
+  if (attention && !await attentionTake(sb, userId, "push", attention.critical)) return "failed";
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
   body = guardGlucose(guardHealthInference(body).text, title).text;

@@ -2156,5 +2156,8 @@
   "emergencyCardCondDiabetes": "سكر",
   "emergencyCardCondHypertension": "ضغط",
   "emergencyCardCondAllergy": "حساسية",
-  "emergencyCardCondPregnancy": "حمل"
+  "emergencyCardCondPregnancy": "حمل",
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مو نفس الشخص"
 }
