@@ -316,8 +316,12 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
     .insert(eventRow(dedupeHash)).select("id").maybeSingle();
   // R11: نفس النص تاني بوقت بعيد (> ١٠ دقايق) = معاملة تانية حقيقية، بصمتها بتضم الوقت (فإعادة نشرها بتتكرر صح).
   if ((dedupeErr as any)?.code === "23505" && postedMs !== null) {
+    // The latest row with the same text, not only the first: a repost of the second one must compare
+    // against the second, or it would count as a third transaction.
     const { data: prior } = await sb.from("zad_notification_ingest_events").select("posted_at")
-      .eq("user_id", userId).eq("dedupe_hash", dedupeHash).maybeSingle();
+      .eq("user_id", userId).eq("package_name", packageName)
+      .eq("title", redactNotificationText(title)).eq("body", redactNotificationText(text))
+      .not("posted_at", "is", null).order("posted_at", { ascending: false }).limit(1).maybeSingle();
     const priorIso = (prior as { posted_at?: string | null } | null)?.posted_at;
     if (isSecondTransaction(priorIso ? Date.parse(priorIso) : null, postedMs)) {
       dedupeHash = await sha256Hex(`${userId}\n${packageName}\n${rawText}\n${postedMs}`);
