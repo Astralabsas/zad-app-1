@@ -1,7 +1,8 @@
 -- 4.2 slice A: zad_attention_take cap, critical bypass, local-day reset.
 insert into public.zad_users (id, timezone) values
   ('00000000-0000-0000-0000-0000000000b1', null),
-  ('00000000-0000-0000-0000-0000000000b2', 'Pacific/Kiritimati');
+  ('00000000-0000-0000-0000-0000000000b2', 'Pacific/Kiritimati'),
+  ('00000000-0000-0000-0000-0000000000b9', null);
 do $$
 declare u constant uuid := '00000000-0000-0000-0000-0000000000b1'; i int;
 begin
