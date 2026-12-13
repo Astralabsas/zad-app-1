@@ -5553,7 +5553,7 @@ async function handleRequest(req: Request): Promise<Response> {
         if (decision.shouldQueue) {
           await sb.from("zad_brain_queue").insert({ user_id: userId, trigger, user_message: userMessage ?? null, last_error: String(e) });
         }
-        await sb.from("zad_brain_runs").update({ status: "queued", finished_at: new Date().toISOString(), error: String(e) }).eq("id", runId);
+        await sb.from("zad_brain_runs").update({ status: decision.shouldQueue ? "queued" : "failed", finished_at: new Date().toISOString(), error: String(e) }).eq("id", runId);
         return new Response(JSON.stringify(decision.body), { status: decision.status, headers: CORS_HEADERS });
       }
 
