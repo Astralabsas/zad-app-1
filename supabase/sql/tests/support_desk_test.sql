@@ -81,7 +81,7 @@ begin
   assert public.zad_support_lookup(-100, ' owner@zad.APP ') ->> 'user_id' = u::text, 'by login email, any case';
   assert public.zad_support_lookup(-100, 'help@x.com') ->> 'user_id' = other::text, 'by a ticket contact email';
   assert public.zad_support_lookup(-100, 'nobody') ->> 'found' = 'false', 'not found';
-  assert (select count(*) from zad_support_access_log where action = 'lookup') = 4, 'every lookup logged';
+  assert (select count(*) from zad_support_access_log where action = 'lookup') = 6, 'every lookup logged';
 
   -- Renewal: from the current expiry (pro until +10 days) ⇒ +40 days, through zad_set_tier.
   r := public.zad_support_extend(-100, u, 30);
