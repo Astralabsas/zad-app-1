@@ -16,6 +16,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:zad/shared/ads/data/ad_failure_report.dart';
 import 'package:zad/shared/ads/data/ad_revenue.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
@@ -94,7 +95,14 @@ class AdMobRewardedAds implements RewardedAds {
 
   @override
   Future<RewardedOutcome> watch({required String userId, AdKind? kind}) async {
-    if (!await AdsSdk.prepare()) return RewardedOutcome.unavailable;
+    if (!await AdsSdk.prepare()) {
+      reportAdFailure(
+        format: 'rewarded',
+        stage: AdFailureStage.unavailable,
+        message: 'sdk not ready',
+      );
+      return RewardedOutcome.unavailable;
+    }
     RewardedAd? ad;
     if (_fresh) {
       ad = _ready;
@@ -103,7 +111,14 @@ class AdMobRewardedAds implements RewardedAds {
       ad = await _fetch();
       if (identical(ad, _ready)) _ready = null;
     }
-    if (ad == null) return RewardedOutcome.unavailable;
+    if (ad == null) {
+      reportAdFailure(
+        format: 'rewarded',
+        stage: AdFailureStage.unavailable,
+        message: 'no ad loaded',
+      );
+      return RewardedOutcome.unavailable;
+    }
 
     final done = Completer<RewardedOutcome>();
     var earned = false;
@@ -119,6 +134,13 @@ class AdMobRewardedAds implements RewardedAds {
       },
       onAdFailedToShowFullScreenContent: (a, e) {
         debugPrint('[ads] show failed: $e');
+        reportAdFailure(
+          format: 'rewarded',
+          stage: AdFailureStage.show,
+          code: e.code,
+          domain: e.domain,
+          message: e.message,
+        );
         unawaited(a.dispose());
         if (!done.isCompleted) done.complete(RewardedOutcome.unavailable);
       },
@@ -132,6 +154,12 @@ class AdMobRewardedAds implements RewardedAds {
       await ad.show(onUserEarnedReward: (_, _) => earned = true);
     } on Object catch (e) {
       debugPrint('[ads] show threw: $e');
+      reportAdFailure(
+        format: 'rewarded',
+        stage: AdFailureStage.show,
+        domain: e.runtimeType.toString(),
+        message: '$e',
+      );
       unawaited(ad.dispose());
       return RewardedOutcome.unavailable;
     }
@@ -160,6 +188,12 @@ class AdMobRewardedAds implements RewardedAds {
         ),
       ).catchError((Object e) {
         debugPrint('[ads] load threw: $e');
+        reportAdFailure(
+          format: 'rewarded',
+          stage: AdFailureStage.load,
+          domain: e.runtimeType.toString(),
+          message: '$e',
+        );
         if (!loaded.isCompleted) loaded.complete(null);
       }),
     );
