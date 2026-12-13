@@ -11,18 +11,49 @@ def write_wav(path, samples, sr):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(a.tobytes())
     return len(a) / sr
 
-REF_TEXT = "مرحبا بكم في زاد، أنا هنا عشان أساعدكم في كل يوم."
+REF_DIR = pathlib.Path(os.environ.get("REF_DIR", "refs"))
+ACCENT = {"eg": "Egyptian Arabic colloquial accent (Cairene), as spoken naturally in Egypt",
+          "sa": "Saudi / Gulf Arabic colloquial accent"}
 
 def wav_seconds(path):
     with wave.open(str(path)) as w: return w.getnframes() / w.getframerate()
 
-def edge_ref(dialect, out):
-    """Reference voice for XTTS-style cloning (free edge-tts)."""
-    v = "ar-EG-SalmaNeural" if dialect == "eg" else "ar-SA-HamedNeural"
-    subprocess.run([sys.executable, "-m", "edge_tts", "--voice", v, "--text",
-                    REF_TEXT, "--write-media", str(out) + ".mp3"], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out) + ".mp3", "-ar", "24000", "-ac", "1", str(out)], check=True)
-    return str(out)
+def ref_text(dialect):
+    return (REF_DIR / f"ref_{dialect}.txt").read_text(encoding="utf-8").strip()
+
+def edge_ref(dialect, out=None):
+    """Reference clip for cloning models: the warm female Gemini clip made by make_refs.py (name kept for callers)."""
+    return str(REF_DIR / f"ref_{dialect}.wav")
+
+def gemini_prompt(text, dialect):
+    """Mirrors buildTtsPrompt in _shared/zadVoice.ts (warm, young woman, country accent)."""
+    return "\n".join([
+        "Read the following text aloud as a voice performance — generate audio only, no written text.",
+        "Voice: a young, cute, very natural-sounding woman, never robotic or announcer-like.",
+        f"Speak with a {ACCENT[dialect]}.",
+        "Delivery: Warm, relaxed and completely natural, like a young woman chatting with her closest friend on the phone. Casual rhythm, audible breaths, small natural pauses, a smile you can hear.",
+        "Say exactly the words in the text, in its own language, without adding words.",
+        "Stop the moment the text ends: no closing words or sounds after its last word.",
+        "", text, "", "Now generate the speech audio for this text."])
+
+def gemini_pcm(text, dialect, key, voice="Aoede", model="gemini-2.5-flash-preview-tts"):
+    import base64, json as j, urllib.request, urllib.error
+    body = {"contents": [{"parts": [{"text": gemini_prompt(text, dialect)}]}], "generationConfig": {
+        "responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    for attempt in range(5):
+        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                     data=j.dumps(body).encode(), headers={"content-type": "application/json", "x-goog-api-key": key})
+        try:
+            r = j.load(urllib.request.urlopen(req, timeout=120))
+            return base64.b64decode(r["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 503) or attempt == 4: raise
+            time.sleep(15 * (attempt + 1))
+
+def write_pcm(path, pcm, sr=24000):
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(pcm)
+    return len(pcm) / 2 / sr
 
 def run(model_id, dialects, make_synth, outdir):
     """make_synth(dialect_refs) -> fn(text, dialect, path) -> audio seconds. Never raises."""

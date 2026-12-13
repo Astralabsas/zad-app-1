@@ -1,5 +1,6 @@
 """Usage: python run_model.py <model_id> <outdir>. Best-effort; errors land in timing.json, exit code always 0."""
-import os, sys
+import os, sys, time, json
+from pathlib import Path
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
 
@@ -30,7 +31,7 @@ def habibi_cli(dialects, dialect_id="SAU"):
     def make(out):
         ref = edge_ref("sa", out / "ref_sa.wav")
         def f(text, dialect, path):
-            subprocess.run(["habibi-tts_infer-cli", "--dialect", dialect_id, "--ref_audio", ref, "--ref_text", REF_TEXT,
+            subprocess.run(["habibi-tts_infer-cli", "--dialect", dialect_id, "--ref_audio", ref, "--ref_text", ref_text("sa"),
                             "--gen_text", text, "--output_dir", str(path.parent), "--output_file", path.name], check=True)
             return wav_seconds(path)
         return f
@@ -50,9 +51,9 @@ def namaa(dialects):
         model = load_model(DiT, cfg, ckpt, vocab_file=vocab, device="cpu").to(torch.float32).eval()
         vocoder = load_vocoder(device="cpu")
         ref = edge_ref("sa", out / "ref_sa.wav")
-        ref_audio, ref_text = preprocess_ref_audio_text(ref, REF_TEXT)
+        ref_audio, ref_txt = preprocess_ref_audio_text(ref, ref_text("sa"))
         def f(text, dialect, path):
-            wave_, sr, _ = infer_process(ref_audio, ref_text, text, model, vocoder, nfe_step=32, speed=1.0, device="cpu")
+            wave_, sr, _ = infer_process(ref_audio, ref_txt, text, model, vocoder, nfe_step=32, speed=1.0, device="cpu")
             return write_wav(path, wave_, sr)
         return f
     return make
@@ -73,7 +74,7 @@ def silma(dialects):
         t = SilmaTTS()
         refs = {k: edge_ref(k, out / f"ref_{k}.wav") for k in dialects}
         def f(text, dialect, path):
-            t.infer(ref_file=refs[dialect], ref_text=REF_TEXT, gen_text=text, file_wave=str(path), seed=None, speed=1)
+            t.infer(ref_file=refs[dialect], ref_text=ref_text(dialect), gen_text=text, file_wave=str(path), seed=None, speed=1)
             return wav_seconds(path)
         return f
     return make
@@ -97,30 +98,24 @@ def unavailable(msg):
 
 def gemini(dialects):
     def make(out):
-        import base64, json as j, urllib.request
         key = os.environ["GEMINI_KEY"]
         def f(text, dialect, path):
-            body = {"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"],
-                    "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Aoede"}}}}}
-            req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
-                                         data=j.dumps(body).encode(), headers={"content-type": "application/json", "x-goog-api-key": key})
-            r = j.load(urllib.request.urlopen(req, timeout=120))
-            pcm = base64.b64decode(r["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-            import wave
-            with wave.open(str(path), "wb") as w:
-                w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
-            return len(pcm) / 2 / 24000
+            return write_pcm(path, gemini_pcm(text, dialect, key))
         return f
     return make
 
-def edge(dialects):
+def groq(dialects):
+    """Groq orpheus-arabic-saudi (the only Groq Arabic TTS; Saudi dialect, also used for the Egyptian sentences). 10 req/min."""
     def make(out):
+        import urllib.request
+        key = os.environ["GROQ_KEY"]
         def f(text, dialect, path):
-            v = "ar-EG-SalmaNeural" if dialect == "eg" else "ar-SA-HamedNeural"
-            subprocess.run([sys.executable, "-m", "edge_tts", "--voice", v, "--text", text, "--write-media", str(path) + ".mp3"], check=True)
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path) + ".mp3", "-ar", "24000", "-ac", "1", str(path)], check=True)
-            os.remove(str(path) + ".mp3")
-            with wave.open(str(path)) as w: return w.getnframes() / w.getframerate()
+            time.sleep(8)
+            req = urllib.request.Request("https://api.groq.com/openai/v1/audio/speech",
+                data=json.dumps({"model": "canopylabs/orpheus-arabic-saudi", "input": text, "voice": "lulwa", "response_format": "wav"}).encode(),
+                headers={"content-type": "application/json", "authorization": "Bearer " + key, "user-agent": "voice-bakeoff/1.0"})
+            Path(path).write_bytes(urllib.request.urlopen(req, timeout=120).read())
+            return wav_seconds(path)
         return f
     return make
 
@@ -135,7 +130,7 @@ MODELS = {
     "saudi-moss": (SA, unavailable("HF repo Rabe3/Saudi-tts-full-finetune-1 does not exist or is private (401 on API and search); no MOSS-TTS Saudi repo found")),
     "habibi-sau": (SA, habibi_cli(SA)),
     "silma": (BOTH, silma(BOTH)),
-    "edge-baseline": (BOTH, edge(BOTH)),
+    "groq-saudi": (BOTH, groq(BOTH)),
     "gemini-current": (BOTH, gemini(BOTH)),
 }
 if __name__ == "__main__":
