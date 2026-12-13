@@ -1,4 +1,4 @@
--- 2.2: one person per real human per household. Father and mother typing the same grandmother differently.
+-- 2.2: one person per real human per household. Auto-merge only within one typist; across typists -> suggestion.
 \set ON_ERROR_STOP on
 do $$
 declare
@@ -25,14 +25,18 @@ begin
 
   -- people each parent typed.
   insert into zad_household_members (user_id, display_name, kind) values
-    (dad, 'ماما فاطمة', 'elder'), (mom, 'تيتا فاطمة', 'elder'),         -- same proper name -> one person
+    (dad, 'ماما فاطمة', 'elder'), (mom, 'تيتا فاطمة', 'elder'),         -- same name, different typists -> two + suggestion
+    (dad, 'تيتا فاطمة', 'elder'),                                        -- same typist -> same person as dad's «ماما فاطمة"
     (dad, 'جدتي', 'elder'), (mom, 'جدتي', 'elder'),                      -- two different grandmothers
     (dad, 'ماما', 'elder'), (dad, 'أمي', 'elder'),                       -- same word, same owner -> one
     (mom, 'نبيلة', 'elder'), (dad, 'نبيلة', 'adult'),                    -- same name, different kind -> two
     (dad, 'لماما', 'elder');                                             -- «ل» + kin word is the same «ماما»
   select count(distinct person_id) into n from zad_household_members
    where user_id in (dad, mom) and display_name in ('ماما فاطمة', 'تيتا فاطمة');
-  if n <> 1 then raise exception 'fatma should be one person, got %', n; end if;
+  if n <> 2 then raise exception 'two typists, two fatmas, got %', n; end if;
+  select count(distinct person_id) into n from zad_household_members
+   where user_id = dad and display_name in ('ماما فاطمة', 'تيتا فاطمة');
+  if n <> 1 then raise exception 'same typist merges, got %', n; end if;
   select count(distinct person_id) into n from zad_household_members where display_name = 'جدتي';
   if n <> 2 then raise exception 'two grandmothers got %', n; end if;
   select count(distinct person_id) into n from zad_household_members where user_id = dad and display_name in ('ماما', 'أمي', 'لماما');
@@ -44,6 +48,8 @@ begin
   perform zad_persons_backfill(fam);
   select count(*) into n from zad_person_merge_suggestions where household_id = fam and reason = 'same_kin_word';
   if n < 1 then raise exception 'no suggestion for the two grandmothers'; end if;
+  select count(*) into n from zad_person_merge_suggestions where household_id = fam and reason = 'same_name';
+  if n <> 1 then raise exception 'fatma suggestion: %', n; end if;
 
   -- text columns resolve: dad's «ماما فاطمة» and mom's «تيتا فاطمة» -> the same id.
   insert into zad_pharmacy_items (user_id, for_person) values (dad, 'ماما فاطمة'), (mom, 'تيتا فاطمة'), (dad, 'جدتي'), (mom, 'جدتي'), (dad, 'غريبة');
@@ -53,7 +59,7 @@ begin
   insert into zad_relative_care values (mom, 'تيتا فاطمة');
   perform zad_persons_backfill_text_columns();
   select count(distinct person_id) into n from zad_pharmacy_items where for_person in ('ماما فاطمة', 'تيتا فاطمة');
-  if n <> 1 then raise exception 'pharmacy resolves to % ids', n; end if;
+  if n <> 2 then raise exception 'pharmacy resolves to % ids', n; end if;
   if (select person_id from zad_pharmacy_items where user_id = dad and for_person = 'جدتي')
      = (select person_id from zad_pharmacy_items where user_id = mom and for_person = 'جدتي') then
     raise exception 'two grandmothers collapsed in pharmacy'; end if;
@@ -86,8 +92,8 @@ begin
   -- a new household_members row gets its person by the trigger; a leaver's person is archived and scrubbed.
   insert into zad_household_members (user_id, display_name, kind) values (mom, 'ستي فاطمة', 'elder');
   if (select person_id from zad_household_members where display_name = 'ستي فاطمة')
-     is distinct from (select person_id from zad_household_members where user_id = dad and display_name = 'ماما فاطمة') then
-    raise exception 'trigger resolves to the same fatma'; end if;
+     is distinct from (select person_id from zad_household_members where user_id = mom and display_name = 'تيتا فاطمة') then
+    raise exception 'trigger resolves to mom''s own fatma'; end if;
   delete from family_members where user_id = other;
   if (select archived_at from zad_persons where household_id = fam2) is null
      or (select display_name from zad_persons where household_id = fam2) <> 'فرد سابق' then raise exception 'leaver'; end if;
@@ -102,13 +108,24 @@ declare
   n int;
 begin
   grant select on zad_persons, zad_person_relations, zad_person_merge_suggestions to authenticated;
+  perform set_config('t.mom_only', (select string_agg(distinct person_id::text, ',') from zad_household_members
+    where user_id = '22222222-2222-2222-2222-222222222222' and person_id is not null
+      and person_id not in (select person_id from zad_household_members where user_id = dad and person_id is not null)), false);
   set local role authenticated;
   perform set_config('request.jwt.claim.sub', kid::text, true);
   select count(*) into n from zad_persons;
   if n <> 1 or (select linked_user_id from zad_persons) <> kid then raise exception 'minor sees % persons', n; end if;
   select count(*) into n from zad_person_merge_suggestions; if n <> 0 then raise exception 'minor sees suggestions'; end if;
   perform set_config('request.jwt.claim.sub', dad::text, true);
-  select count(*) into n from zad_persons; if n < 6 then raise exception 'adult sees only %', n; end if;
+  select count(*) into n from zad_persons; if n < 4 then raise exception 'adult sees only %', n; end if;
+  -- privacy: dad sees his own typed people, never mom's (and she never dad's).
+  if exists (select 1 from zad_persons where id::text = any(string_to_array(current_setting('t.mom_only'), ','))) then
+    raise exception 'dad reads a person only mom typed'; end if;
+  perform set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', true);
+  if exists (select 1 from zad_persons where display_name in ('ماما', 'لماما', 'أمي')) then
+    raise exception 'mom reads a person only dad typed'; end if;
+  if not exists (select 1 from zad_persons where display_name = 'جدتي') then raise exception 'mom lost her own'; end if;
+  perform set_config('request.jwt.claim.sub', dad::text, true);
   if exists (select 1 from zad_person_relations r join zad_persons v on v.id = r.viewer_person_id where v.linked_user_id is distinct from dad) then
     raise exception 'dad reads others'' labels'; end if;
   select count(*) into n from zad_person_merge_suggestions; if n < 1 then raise exception 'admin sees no suggestions'; end if;

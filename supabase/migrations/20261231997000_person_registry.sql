@@ -1,9 +1,10 @@
 -- 2.2 سجل أشخاص واحد للبيت (عقد: docs/agent/design/2.1-person-household.md). شريحة ١: بيانات بس، من غير تغيير في الواجهة.
 -- الأب والأم كل واحد عنده «نسخته» من الجدة في zad_household_members؛ هنا الشخص الحقيقي صف واحد في zad_persons لكل بيت.
 -- قاعدة الدمج (نفس تطبيع normalizeForPerson + ما فوقه):
---   * اسم علم («فاطمة»، «ماما فاطمة»، «تيتا فاطمة») بعد شيل كلمة القرابة = نفس المفتاح عند كل أفراد البيت، فيتدمجوا لو النوع واحد.
---   * كلمة قرابة لوحدها («ماما»، «جدتي») نسبية لمين قالها: ماما الأب غير ماما الأم. بتتدمج جوه كل صاحب حساب بس،
---     وبين اتنين مختلفين بتفضل شخصين وبتتسجل في zad_person_merge_suggestions للأدمن.
+--   * الدمج التلقائي جوه نفس اللي كتب بس (name_key فيه صاحب الصف): «ماما» و«أمي» و«لماما» عند الأب شخص واحد، و«ماما فاطمة»
+--     و«تيتا فاطمة» عند نفس الشخص واحدة. بين اتنين مختلفين (اسم علم أو كلمة قرابة، «تيتا فاطمة» عند الأب وعند الأم ممكن تكون
+--     جدتين) بيفضلوا شخصين وبيتسجل اقتراح في zad_person_merge_suggestions للأدمن.
+--   * خصوصية: صفوف zad_household_members خاصة بصاحبها؛ شخص من غير حساب مقروء لصاحب الصف اللي بيشاور عليه بس.
 -- مابنمسحش ولا نغيّر: النص القديم (for_person وغيره) باقي، وzad_member_relations (#1135) شغال زي ما هو.
 -- الرجوع: الجداول والأعمدة الجديدة مالهاش قارئ في الكود القديم. drop للجدولين والعمود person_id والتريجرات آمن.
 
@@ -154,13 +155,24 @@ $$;
 revoke all on function public.zad_person_is_me(uuid) from public, anon;
 grant execute on function public.zad_person_is_me(uuid) to authenticated, service_role;
 
+-- شخص من غير حساب: اللي كتبه (صف zad_household_members غير مؤرشف بيشاور عليه) بس.
+create or replace function public.zad_person_typed_by_me(p_person uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.zad_household_members h
+                  where h.person_id = p_person and h.user_id = (select auth.uid()) and h.archived_at is null)
+$$;
+revoke all on function public.zad_person_typed_by_me(uuid) from public, anon;
+grant execute on function public.zad_person_typed_by_me(uuid) to authenticated, service_role;
+
 alter table public.zad_persons enable row level security;
 revoke all on public.zad_persons from anon, authenticated;
 grant select on public.zad_persons to authenticated;
 grant all on public.zad_persons to service_role;
 drop policy if exists persons_select on public.zad_persons;
 create policy persons_select on public.zad_persons for select to authenticated
-  using (public.zad_person_reader(household_id, linked_user_id));
+  using (
+    (linked_user_id is not null and public.zad_person_reader(household_id, linked_user_id))
+    or (linked_user_id is null and public.zad_person_typed_by_me(id)));
 
 alter table public.zad_person_relations enable row level security;
 revoke all on public.zad_person_relations from anon, authenticated;
@@ -253,7 +265,7 @@ begin
     return v_id;
   end if;
   v_kin := public.zad_person_kin_word(p_row.display_name);
-  v_nk := case when v_kin is not null then 'kin:' || v_kin || ':' || p_row.user_id::text else v_key end;
+  v_nk := case when v_kin is not null then 'kin:' || v_kin || ':' else 'name:' || v_key || ':' end || p_row.user_id::text;
   select id into v_id from public.zad_persons
    where household_id = v_h and name_key = v_nk and kind = p_row.kind
      and linked_user_id is null and archived_at is null;
@@ -290,9 +302,10 @@ begin
    where user_id = p_owner and archived_at is null and person_id is not null
      and public.zad_person_key(display_name) = v_key;
   if array_length(v_ids, 1) = 1 then return v_ids[1]; end if;
+  -- شخص بحساب اسمه (alias) نفس المفتاح. الأشخاص من غير حساب بتوع كاتبهم بس (فوق).
   if public.zad_person_kin_word(p_text) is not null then return null; end if;
   select array_agg(id) into v_ids from public.zad_persons
-   where household_id = v_h and name_key = v_key and archived_at is null;
+   where household_id = v_h and name_key = v_key and linked_user_id is not null and archived_at is null;
   if array_length(v_ids, 1) = 1 then return v_ids[1]; end if;
   return null;
 end;
@@ -434,17 +447,19 @@ begin
     end if;
   end loop;
 
-  -- ٣) نفس كلمة القرابة من اتنين مختلفين: يتسجلوا للأدمن يدمجهم بإيده لو هما نفس الشخص.
+  -- ٣) نفس الاسم أو كلمة القرابة من اتنين مختلفين: يتسجلوا للأدمن يدمجهم بإيده لو هما نفس الشخص.
   insert into public.zad_person_merge_suggestions (household_id, person_a, person_b, reason)
-  select a.household_id, least(a.id, b.id), greatest(a.id, b.id), 'same_kin_word'
+  select a.household_id, a.id, b.id,
+         case when split_part(a.name_key, ':', 1) = 'kin' then 'same_kin_word' else 'same_name' end
     from public.zad_persons a
     join public.zad_persons b
-      on b.household_id = a.household_id and b.id <> a.id and b.kind = a.kind
+      on b.household_id = a.household_id and b.kind = a.kind and a.id < b.id
+     and split_part(a.name_key, ':', 1) = split_part(b.name_key, ':', 1)
      and split_part(a.name_key, ':', 2) = split_part(b.name_key, ':', 2)
-   where a.name_key like 'kin:%' and b.name_key like 'kin:%'
-     and a.archived_at is null and b.archived_at is null
      and split_part(a.name_key, ':', 3) <> split_part(b.name_key, ':', 3)
-     and a.id < b.id
+   where split_part(a.name_key, ':', 1) in ('kin', 'name')
+     and a.archived_at is null and b.archived_at is null
+     and a.linked_user_id is null and b.linked_user_id is null
      and (p_household is null or a.household_id = p_household)
   on conflict (person_a, person_b) do nothing;
 
