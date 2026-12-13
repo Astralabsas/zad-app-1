@@ -26,7 +26,7 @@ jobs:
           pip install -q numpy edge-tts huggingface_hub transformers torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
           case "${{ matrix.model }}" in
             voicetut) pip install -q voicetut-tts ;;
-            nilettts|egtts|saudi-xtts) pip install -q coqui-tts ;;
+            nilettts|egtts|saudi-xtts) pip install -q coqui-tts "torch<2.9" "torchaudio<2.9" "transformers<4.50" ;;
             habibi-sau) pip install -q habibi-tts ;;
           esac
       - name: Render
