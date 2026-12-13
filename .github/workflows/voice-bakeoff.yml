@@ -25,9 +25,14 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
           pip install -q numpy edge-tts huggingface_hub transformers torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
           case "${{ matrix.model }}" in
-            voicetut) pip install -q voicetut-tts ;;
+            voicetut) pip install -q git+https://github.com/k2-fsa/OmniVoice.git voicetut-tts ;;
             nilettts|egtts|saudi-xtts) pip install -q coqui-tts "torch<2.9" "torchaudio<2.9" "transformers<4.50" ;;
             habibi-sau) pip install -q habibi-tts ;;
+            namaa-saudi) pip install -q habibi-tts soundfile ;;
+            silma) pip install -q silma-tts ;;
+            3arab-voicedesign)
+              git clone -q https://github.com/sherif1313/3arab-TTS.git
+              pip install -q -e ./3arab-TTS --extra-index-url https://download.pytorch.org/whl/cpu ;;
           esac
       - name: Render
         continue-on-error: true

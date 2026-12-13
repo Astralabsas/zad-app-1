@@ -11,12 +11,17 @@ def write_wav(path, samples, sr):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(a.tobytes())
     return len(a) / sr
 
+REF_TEXT = "مرحبا بكم في زاد، أنا هنا عشان أساعدكم في كل يوم."
+
+def wav_seconds(path):
+    with wave.open(str(path)) as w: return w.getnframes() / w.getframerate()
+
 def edge_ref(dialect, out):
     """Reference voice for XTTS-style cloning (free edge-tts)."""
     v = "ar-EG-SalmaNeural" if dialect == "eg" else "ar-SA-HamedNeural"
     subprocess.run([sys.executable, "-m", "edge_tts", "--voice", v, "--text",
-                    "مرحبا بكم في زاد، أنا هنا عشان أساعدكم في كل يوم.", "--write-media", str(out) + ".mp3"], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out) + ".mp3", "-ar", "22050", "-ac", "1", str(out)], check=True)
+                    REF_TEXT, "--write-media", str(out) + ".mp3"], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out) + ".mp3", "-ar", "24000", "-ac", "1", str(out)], check=True)
     return str(out)
 
 def run(model_id, dialects, make_synth, outdir):
