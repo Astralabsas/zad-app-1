@@ -1197,8 +1197,7 @@
     "title",
     "transaction_id",
     "updated_at",
-    "user_id"
-  ],
+    "user_id", "posted_at"],
   "zad_notification_offers": [
     "code",
     "created_at",
