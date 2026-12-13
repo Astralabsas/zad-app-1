@@ -1218,7 +1218,9 @@
     "title",
     "transaction_id",
     "updated_at",
-    "user_id", "posted_at"],
+    "user_id",
+    "posted_at"
+  ],
   "zad_notification_offers": [
     "code",
     "created_at",
@@ -1484,8 +1486,33 @@
     "title",
     "user_id"
   ],
-  "zad_popular_stores": ["affiliate_network", "category", "country", "id", "is_active", "name", "rank", "store_key", "updated_at", "url"],
-  "zad_trending_pages": ["affiliate_offer_id", "category", "country", "handle", "id", "is_active", "kind", "name", "rank", "score", "source", "updated_at", "url"],
+  "zad_popular_stores": [
+    "affiliate_network",
+    "category",
+    "country",
+    "id",
+    "is_active",
+    "name",
+    "rank",
+    "store_key",
+    "updated_at",
+    "url"
+  ],
+  "zad_trending_pages": [
+    "affiliate_offer_id",
+    "category",
+    "country",
+    "handle",
+    "id",
+    "is_active",
+    "kind",
+    "name",
+    "rank",
+    "score",
+    "source",
+    "updated_at",
+    "url"
+  ],
   "zad_shein_products": [
     "affiliate_url",
     "category",
@@ -1708,7 +1735,10 @@
     "alert_hold_until",
     "sleep_wake",
     "travel_country",
-    "travel_since", "timezone", "ui_language"],
+    "travel_since",
+    "timezone",
+    "ui_language"
+  ],
   "zad_waste_log": [
     "id",
     "item_name",
@@ -2183,10 +2213,45 @@
     "user_override",
     "wrong_times"
   ],
-  "zad_my_all_traits": ["id", "user_id", "trait", "key", "value", "evidence_count", "window_days", "last_seen", "confidence_pct", "verdict", "computed_at"],
-  "zad_my_all_muted_traits": ["id", "user_id", "trait", "key", "value", "muted_until"],
-  "zad_member_relations": ["label", "member_id", "owner_id", "relation", "source", "updated_at"],
-  "zad_member_tastes": ["id", "item", "liked", "source", "subject_member_id", "subject_user_id", "updated_at", "user_id"],
+  "zad_my_all_traits": [
+    "id",
+    "user_id",
+    "trait",
+    "key",
+    "value",
+    "evidence_count",
+    "window_days",
+    "last_seen",
+    "confidence_pct",
+    "verdict",
+    "computed_at"
+  ],
+  "zad_my_all_muted_traits": [
+    "id",
+    "user_id",
+    "trait",
+    "key",
+    "value",
+    "muted_until"
+  ],
+  "zad_member_relations": [
+    "label",
+    "member_id",
+    "owner_id",
+    "relation",
+    "source",
+    "updated_at"
+  ],
+  "zad_member_tastes": [
+    "id",
+    "item",
+    "liked",
+    "source",
+    "subject_member_id",
+    "subject_user_id",
+    "updated_at",
+    "user_id"
+  ],
   "zad_my_muted_staples": [
     "id",
     "user_id",
@@ -2274,6 +2339,14 @@
     "share",
     "source",
     "state",
+    "updated_at",
+    "user_id"
+  ],
+  "zad_care_checks": [
+    "check_key",
+    "condition",
+    "every_days",
+    "last_done",
     "updated_at",
     "user_id"
   ]

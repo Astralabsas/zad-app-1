@@ -16,8 +16,8 @@ revoke all on function public.zad_round_money(uuid, numeric) from public, anon;
 grant execute on function public.zad_round_money(uuid, numeric) to authenticated, service_role;
 
 alter table public.zad_category_budgets alter column amount type numeric(14, 3);
-alter table public.transaction_proposals alter column amount type numeric(14, 3);
-alter table public.place_visits alter column spent_total type numeric(14, 3);
+alter table public.zad_transaction_proposals alter column amount type numeric(14, 3);
+alter table public.zad_place_visits alter column spent_total type numeric(14, 3);
 
 -- zad_intent_money_core: body of 20261129020000_settings_buttons_door.sql, only round(x, 2) changed.
 create or replace function public.zad_intent_money_core(p_uid uuid, p_kind text, p_payload jsonb, p_occurred timestamptz)

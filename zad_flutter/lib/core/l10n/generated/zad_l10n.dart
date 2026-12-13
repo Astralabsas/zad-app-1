@@ -2551,13 +2551,13 @@ abstract class ZadL10n {
   /// No description provided for @voiceHoldToTalk.
   ///
   /// In ar, this message translates to:
-  /// **'دوس مع الاستمرار واتكلم'**
+  /// **'اضغط واتكلم، واضغط تاني للإرسال'**
   String get voiceHoldToTalk;
 
   /// No description provided for @voiceReleaseToReply.
   ///
   /// In ar, this message translates to:
-  /// **'بسمعك… سيب عشان أرد'**
+  /// **'بسمعك… سيب أو اضغط تاني عشان أرد'**
   String get voiceReleaseToReply;
 
   /// No description provided for @voicePressToInterrupt.
@@ -21001,6 +21001,168 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'حمل'**
   String get hcBadgePregnancy;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي مشكلة في الغدة'**
+  String get hcThyroid;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدة'**
+  String get hcBadgeThyroid;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي دهون عالية'**
+  String get hcCholesterol;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'دهون'**
+  String get hcBadgeCholesterol;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي ربو'**
+  String get hcAsthma;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربو'**
+  String get hcBadgeAsthma;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي مشكلة في القلب'**
+  String get hcHeart;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلب'**
+  String get hcBadgeHeart;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندي مشكلة في الكلى'**
+  String get hcKidney;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلى'**
+  String get hcBadgeKidney;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعاتي'**
+  String get careTitle;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده تذكير عام مش نصيحة طبية. اسأل دكتورك عن الميعاد المناسب ليك.'**
+  String get careAskDoctor;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماسجّلتش آخر مرة'**
+  String get careNever;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر مرة: {date}'**
+  String careLastDone(String date);
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميعاد الجاي تقريباً: {date}'**
+  String careNextDue(String date);
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّى ميعادها'**
+  String get careOverdue;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملتها النهارده'**
+  String get careMarkDone;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجّل'**
+  String get careSaved;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحليل التراكمي'**
+  String get careCheckHba1c;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص العين'**
+  String get careCheckEye;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل بول للكلى'**
+  String get careCheckKidneyUrine;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص القدم'**
+  String get careCheckFoot;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل الدهون'**
+  String get careCheckLipids;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'قياس الضغط في البيت'**
+  String get careCheckHomeBp;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الكلى'**
+  String get careCheckKidney;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل الغدة'**
+  String get careCheckTsh;
+
+  /// 2.10 care plans.
+  ///
+  /// In ar, this message translates to:
+  /// **'وظائف الكلى'**
+  String get careCheckKidneyFunction;
 
   /// Health context badge and menu.
   ///

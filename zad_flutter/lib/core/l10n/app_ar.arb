@@ -954,8 +954,8 @@
   "voiceWorking": "يفكر عقل زاد وينفذ طلبك…",
   "voiceListening": "زاد سامعك — اتكلم براحتك",
   "voiceTapMic": "اضغط المايك وكلّم زاد",
-  "voiceHoldToTalk": "دوس مع الاستمرار واتكلم",
-  "voiceReleaseToReply": "بسمعك… سيب عشان أرد",
+  "voiceHoldToTalk": "اضغط واتكلم، واضغط تاني للإرسال",
+  "voiceReleaseToReply": "بسمعك… سيب أو اضغط تاني عشان أرد",
   "voicePressToInterrupt": "دوس واتكلم عشان تقاطعني",
   "voiceOrPick": "أو اختار سؤال جاهز:",
   "budgetSuggest": "زاد يقترح تعديل ميزانيتك إلى {amount} بناءً على متوسط آخر شهرين",
@@ -12126,6 +12126,124 @@
   "hcBadgePregnancy": "حمل",
   "@hcBadgePregnancy": {
     "description": "Health context badge and menu."
+  },
+  "hcThyroid": "عندي مشكلة في الغدة",
+  "@hcThyroid": {
+    "description": "2.10 care plans."
+  },
+  "hcBadgeThyroid": "غدة",
+  "@hcBadgeThyroid": {
+    "description": "2.10 care plans."
+  },
+  "hcCholesterol": "عندي دهون عالية",
+  "@hcCholesterol": {
+    "description": "2.10 care plans."
+  },
+  "hcBadgeCholesterol": "دهون",
+  "@hcBadgeCholesterol": {
+    "description": "2.10 care plans."
+  },
+  "hcAsthma": "عندي ربو",
+  "@hcAsthma": {
+    "description": "2.10 care plans."
+  },
+  "hcBadgeAsthma": "ربو",
+  "@hcBadgeAsthma": {
+    "description": "2.10 care plans."
+  },
+  "hcHeart": "عندي مشكلة في القلب",
+  "@hcHeart": {
+    "description": "2.10 care plans."
+  },
+  "hcBadgeHeart": "قلب",
+  "@hcBadgeHeart": {
+    "description": "2.10 care plans."
+  },
+  "hcKidney": "عندي مشكلة في الكلى",
+  "@hcKidney": {
+    "description": "2.10 care plans."
+  },
+  "hcBadgeKidney": "كلى",
+  "@hcBadgeKidney": {
+    "description": "2.10 care plans."
+  },
+  "careTitle": "متابعاتي",
+  "@careTitle": {
+    "description": "2.10 care plans."
+  },
+  "careAskDoctor": "ده تذكير عام مش نصيحة طبية. اسأل دكتورك عن الميعاد المناسب ليك.",
+  "@careAskDoctor": {
+    "description": "2.10 care plans."
+  },
+  "careNever": "لسه ماسجّلتش آخر مرة",
+  "@careNever": {
+    "description": "2.10 care plans."
+  },
+  "careLastDone": "آخر مرة: {date}",
+  "@careLastDone": {
+    "description": "2.10 care plans.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "careNextDue": "الميعاد الجاي تقريباً: {date}",
+  "@careNextDue": {
+    "description": "2.10 care plans.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "careOverdue": "عدّى ميعادها",
+  "@careOverdue": {
+    "description": "2.10 care plans."
+  },
+  "careMarkDone": "عملتها النهارده",
+  "@careMarkDone": {
+    "description": "2.10 care plans."
+  },
+  "careSaved": "اتسجّل",
+  "@careSaved": {
+    "description": "2.10 care plans."
+  },
+  "careCheckHba1c": "التحليل التراكمي",
+  "@careCheckHba1c": {
+    "description": "2.10 care plans."
+  },
+  "careCheckEye": "فحص العين",
+  "@careCheckEye": {
+    "description": "2.10 care plans."
+  },
+  "careCheckKidneyUrine": "تحليل بول للكلى",
+  "@careCheckKidneyUrine": {
+    "description": "2.10 care plans."
+  },
+  "careCheckFoot": "فحص القدم",
+  "@careCheckFoot": {
+    "description": "2.10 care plans."
+  },
+  "careCheckLipids": "تحليل الدهون",
+  "@careCheckLipids": {
+    "description": "2.10 care plans."
+  },
+  "careCheckHomeBp": "قياس الضغط في البيت",
+  "@careCheckHomeBp": {
+    "description": "2.10 care plans."
+  },
+  "careCheckKidney": "متابعة الكلى",
+  "@careCheckKidney": {
+    "description": "2.10 care plans."
+  },
+  "careCheckTsh": "تحليل الغدة",
+  "@careCheckTsh": {
+    "description": "2.10 care plans."
+  },
+  "careCheckKidneyFunction": "وظائف الكلى",
+  "@careCheckKidneyFunction": {
+    "description": "2.10 care plans."
   },
   "hcMenuSubtitle": "اللي زاد ياخده في حسابه في الأكل",
   "@hcMenuSubtitle": {

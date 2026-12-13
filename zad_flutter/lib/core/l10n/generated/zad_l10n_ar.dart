@@ -1444,10 +1444,10 @@ class ZadL10nAr extends ZadL10n {
   String get voiceTapMic => 'اضغط المايك وكلّم زاد';
 
   @override
-  String get voiceHoldToTalk => 'دوس مع الاستمرار واتكلم';
+  String get voiceHoldToTalk => 'اضغط واتكلم، واضغط تاني للإرسال';
 
   @override
-  String get voiceReleaseToReply => 'بسمعك… سيب عشان أرد';
+  String get voiceReleaseToReply => 'بسمعك… سيب أو اضغط تاني عشان أرد';
 
   @override
   String get voicePressToInterrupt => 'دوس واتكلم عشان تقاطعني';
@@ -12602,6 +12602,92 @@ class ZadL10nAr extends ZadL10n {
   String get hcBadgePregnancy => 'حمل';
 
   @override
+  String get hcThyroid => 'عندي مشكلة في الغدة';
+
+  @override
+  String get hcBadgeThyroid => 'غدة';
+
+  @override
+  String get hcCholesterol => 'عندي دهون عالية';
+
+  @override
+  String get hcBadgeCholesterol => 'دهون';
+
+  @override
+  String get hcAsthma => 'عندي ربو';
+
+  @override
+  String get hcBadgeAsthma => 'ربو';
+
+  @override
+  String get hcHeart => 'عندي مشكلة في القلب';
+
+  @override
+  String get hcBadgeHeart => 'قلب';
+
+  @override
+  String get hcKidney => 'عندي مشكلة في الكلى';
+
+  @override
+  String get hcBadgeKidney => 'كلى';
+
+  @override
+  String get careTitle => 'متابعاتي';
+
+  @override
+  String get careAskDoctor =>
+      'ده تذكير عام مش نصيحة طبية. اسأل دكتورك عن الميعاد المناسب ليك.';
+
+  @override
+  String get careNever => 'لسه ماسجّلتش آخر مرة';
+
+  @override
+  String careLastDone(String date) {
+    return 'آخر مرة: $date';
+  }
+
+  @override
+  String careNextDue(String date) {
+    return 'الميعاد الجاي تقريباً: $date';
+  }
+
+  @override
+  String get careOverdue => 'عدّى ميعادها';
+
+  @override
+  String get careMarkDone => 'عملتها النهارده';
+
+  @override
+  String get careSaved => 'اتسجّل';
+
+  @override
+  String get careCheckHba1c => 'التحليل التراكمي';
+
+  @override
+  String get careCheckEye => 'فحص العين';
+
+  @override
+  String get careCheckKidneyUrine => 'تحليل بول للكلى';
+
+  @override
+  String get careCheckFoot => 'فحص القدم';
+
+  @override
+  String get careCheckLipids => 'تحليل الدهون';
+
+  @override
+  String get careCheckHomeBp => 'قياس الضغط في البيت';
+
+  @override
+  String get careCheckKidney => 'متابعة الكلى';
+
+  @override
+  String get careCheckTsh => 'تحليل الغدة';
+
+  @override
+  String get careCheckKidneyFunction => 'وظائف الكلى';
+
+  @override
   String get hcMenuSubtitle => 'اللي زاد ياخده في حسابه في الأكل';
 
   @override
@@ -14823,6 +14909,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get voiceSheetBrainDown => 'ما قدرت أوصل لعقل زاد الحين';
+
+  @override
+  String get voiceHoldToTalk => 'اضغط وتكلم، واضغط مرة ثانية للإرسال';
+
+  @override
+  String get voiceReleaseToReply =>
+      'أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد';
 
   @override
   String get financesNoCategories =>
@@ -20532,6 +20625,16 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcBadgePregnancy => 'حمل';
+
+  @override
+  String get careAskDoctor =>
+      'هذا تذكير عام وليس نصيحة طبية. اسأل دكتورك عن الموعد المناسب لك.';
+
+  @override
+  String get careNever => 'ما سجلت آخر مرة للحين';
+
+  @override
+  String get careMarkDone => 'سويتها اليوم';
 
   @override
   String get hcMenuSubtitle => 'اللي ياخذه زاد في حسابه بالأكل';

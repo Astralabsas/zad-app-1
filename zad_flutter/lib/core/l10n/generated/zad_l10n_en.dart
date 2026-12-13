@@ -1478,10 +1478,11 @@ class ZadL10nEn extends ZadL10n {
   String get voiceTapMic => 'Tap the mic and talk to Zad';
 
   @override
-  String get voiceHoldToTalk => 'Press and hold to talk';
+  String get voiceHoldToTalk => 'Tap and talk, tap again to send';
 
   @override
-  String get voiceReleaseToReply => 'I\'m listening… let go so I can answer';
+  String get voiceReleaseToReply =>
+      'I\'m listening… let go or tap again to send';
 
   @override
   String get voicePressToInterrupt => 'Press and talk to interrupt me';
@@ -12790,6 +12791,92 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcBadgePregnancy => 'Pregnancy';
+
+  @override
+  String get hcThyroid => 'I have a thyroid condition';
+
+  @override
+  String get hcBadgeThyroid => 'Thyroid';
+
+  @override
+  String get hcCholesterol => 'I have high cholesterol';
+
+  @override
+  String get hcBadgeCholesterol => 'Cholesterol';
+
+  @override
+  String get hcAsthma => 'I have asthma';
+
+  @override
+  String get hcBadgeAsthma => 'Asthma';
+
+  @override
+  String get hcHeart => 'I have a heart condition';
+
+  @override
+  String get hcBadgeHeart => 'Heart';
+
+  @override
+  String get hcKidney => 'I have a kidney condition';
+
+  @override
+  String get hcBadgeKidney => 'Kidney';
+
+  @override
+  String get careTitle => 'My check-ups';
+
+  @override
+  String get careAskDoctor =>
+      'A general reminder, not medical advice. Ask your doctor what timing suits you.';
+
+  @override
+  String get careNever => 'No date yet';
+
+  @override
+  String careLastDone(String date) {
+    return 'Last time: $date';
+  }
+
+  @override
+  String careNextDue(String date) {
+    return 'Next around: $date';
+  }
+
+  @override
+  String get careOverdue => 'Overdue';
+
+  @override
+  String get careMarkDone => 'I did it today';
+
+  @override
+  String get careSaved => 'Saved';
+
+  @override
+  String get careCheckHba1c => 'HbA1c blood test';
+
+  @override
+  String get careCheckEye => 'Eye exam';
+
+  @override
+  String get careCheckKidneyUrine => 'Urine test for kidneys';
+
+  @override
+  String get careCheckFoot => 'Foot exam';
+
+  @override
+  String get careCheckLipids => 'Lipids test';
+
+  @override
+  String get careCheckHomeBp => 'Home blood pressure';
+
+  @override
+  String get careCheckKidney => 'Kidney check';
+
+  @override
+  String get careCheckTsh => 'Thyroid test';
+
+  @override
+  String get careCheckKidneyFunction => 'Kidney function test';
 
   @override
   String get hcMenuSubtitle => 'What Zad takes into account with food';

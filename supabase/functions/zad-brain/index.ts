@@ -157,7 +157,7 @@ import { readNotificationEvent } from "./notificationEvents.ts";
 import { isOfferApp, OFFER_SCHEMA, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { eventInstant, LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, lifeEventCard, lifeEventPrompt, lifeKindOf, parseLifeEvent } from "./lifeEvents.ts";
 // المرحلة ٣ — الوكلاء المتخصصون: توجيه + هوية في البرومبت + trace في zad_brain_runs.
-import { intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
+import { careCheckIntent, intentToolHints, mentionsLifeFact, priorAssistantText, shouldWidenTools, LIMIT_NOT_CHANGED_REPLY, SNAPSHOT_REFUSAL_REPLY, snapshotLeak, unbackedLimitClaim, unbackedReminderClaim, unbackedWriteClaim, rejectedWriteNote, WRITE_NOT_DONE_REPLY, unbackedDeleteClaim, DELETE_NOT_DONE_REPLY, recordSpecialistTrace, routeSpecialists, ruleIntentKeys, specialistPromptBlock, scopeToolsForSpecialist } from "./specialists.ts";
 // Phase 3 — صندوق بريد الأيدجنتس: تقرير كل تنفيذ ناجح يوصل للعقل، والعقل بيقرا غير المقروء.
 import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail, sendAgentReport } from "./agentMail.ts";
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
@@ -213,6 +213,7 @@ import { runOutWhen } from "../_shared/or/medicineRunOut.ts";
 import { calibratedTsbOn } from "./seasonalBillWiring.ts";
 import { recurringObligationCandidate } from "./recurringBillWiring.ts";import { describeReorder, parseReorderInput } from "./pharmacyReorderTool.ts";
 import { budgetAtStart, circumstanceBudget, circumstanceBudgetLine, circumstanceBudgetRule, circumstanceCost } from "./circumstanceBudget.ts";
+import { careEnabled, careNightly, carePromptFor } from "./careContext.ts";
 import { homeEmergencyRule, technicianFollowUp, techniciansForSnapshot } from "./homeEmergency.ts";
 import { loadWhileAway, whileAwayBlock } from "./whileAway.ts";
 import { campaignAndTasteRules, type CampaignRow, pickHomeCampaign, recipeTaste } from "./campaigns.ts";
@@ -2646,6 +2647,8 @@ async function handleAgentTurnInLane(
       ...intentToolHints(said.message, priorAssistantText(history)),
       // صفحة الدعم: الشكوى هي سبب الصفحة.
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
+      // 2.10: «آخر تراكمي كان…» (أو رد على سؤالنا عنه).
+      ...(careEnabled() && careCheckIntent(said.message, priorAssistantText(history)) ? ["record_care_check"] : []),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.
       ...(snap?.asked_this_morning?.kind === "gift" || snap?.asked_this_morning?.kind === "event_reserve" ? ["set_life_goal"] : []),
       // تحدي شغال: «خلاص كفاية» لازم تلاقي أداة القفل حتى من غير كلمة «تحدي».
@@ -2712,6 +2715,8 @@ async function handleAgentTurnInLane(
     : undefined;
   const promptParts: Record<string, string> = {
     soul: soulBlock(snap?.customer?.zad_voice),
+    // 2.10: حالاته المعلنة والمتابعات اللي عدّى ميعادها (خلف ZAD_CARE_PLANS). ليه هو بس.
+    care: careEnabled() ? await carePromptFor(sb, userId, localNowContext(await accountTimeZone(sb, userId).catch(() => "Africa/Cairo")).date) : "",
     held_back: heldBackRead
       ? "\n=== اللي سكتّ عنه (نتيجة what_i_held_back، اتقرت قبل ردك) ===\n" + heldBackRead.slice(0, 2500) +
         "\n=== نهاية القسم ===\nالعميل بيسأل عن اللي ماقولتلوش. جاوبه من القسم ده بالأسباب، ولو فاضي قول إنك ماسكتّش عن حاجة الأسبوع ده.\n"
@@ -5154,6 +5159,12 @@ async function handleRequest(req: Request): Promise<Response> {
             }
           } catch (e) {
             console.error("[dream] consolidation failed for user", u.id, e);
+          }
+          // 2.10: كارت متابعة صحية واحد في الأسبوع على الأكتر (مش push).
+          try {
+            await careNightly(sbDream, u.id, localNowContext(await accountTimeZone(sbDream, u.id).catch(() => "Africa/Cairo")).date);
+          } catch (e) {
+            console.warn("[care] nightly failed for user", u.id, e);
           }
 
           synthesized++;

@@ -1397,6 +1397,21 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    // 2.10 (ZAD_CARE_PLANS): متابعة صحية عامة. ماتتعرضش غير لما الكلام عن تحليل أو فحص أو متابعة.
+    name: "record_care_check",
+    description:
+      "سجّل إن العميل عمل متابعة صحية (تحليل تراكمي، فحص عين أو قدم أو كلى، تحليل دهون أو غدة، قياس ضغط) وقال امتى، " +
+      "عشان زاد يفتكر الميعاد الجاي. بس من كلامه هو. التاريخ ماتخمّنوش: لو ماقالوش اسأله. من غير تشخيص ولا جرعة ولا رقم مستهدف.",
+    input_schema: {
+      type: "object",
+      properties: {
+        check_key: { type: "string", enum: ["hba1c", "eye", "kidney_urine", "foot", "lipids", "home_bp", "kidney", "tsh", "kidney_function"] },
+        done_on: { type: "string", description: "تاريخ آخر مرة YYYY-MM-DD زي ما قاله (النهارده لو قال «النهارده»)" },
+      },
+      required: ["check_key", "done_on"],
+    },
+  },
+  {
     name: "remember_occasion",
     description:
       "سجّل عيد ميلاد أو ذكرى جواز — للعميل نفسه أو لحد من عيلته وصحابه — عشان زاد يفكّره الصبح قبلها بـ٣ أيام " +
