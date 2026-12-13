@@ -100,10 +100,7 @@ class _EditTransactionSheetState extends ConsumerState<EditTransactionSheet> {
     text: widget.txn.title,
   );
   late final TextEditingController _amount = TextEditingController(
-    text: _plain(
-      widget.txn.amount,
-      ref.read(budgetControllerProvider).snapshot?.currency,
-    ),
+    text: _plain(widget.txn.amount, widget.txn.currency),
   );
   late final TextEditingController _forPerson = TextEditingController(
     text: widget.txn.forPerson ?? '',
