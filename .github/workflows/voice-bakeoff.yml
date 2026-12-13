@@ -1,0 +1,62 @@
+name: voice-bakeoff
+on: workflow_dispatch
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [voicetut, nilettts, egtts, 3arab-voicedesign, namaa-saudi, saudi-xtts, saudi-moss, habibi-sau, silma, edge-baseline, gemini-current]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ matrix.model }}-v1
+      - name: Install
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng
+          pip install -q numpy edge-tts huggingface_hub transformers torch torchaudio --extra-index-url https://download.pytorch.org/whl/cpu
+          case "${{ matrix.model }}" in
+            voicetut) pip install -q voicetut-tts ;;
+            nilettts|egtts|saudi-xtts) pip install -q coqui-tts ;;
+            habibi-sau) pip install -q habibi-tts ;;
+          esac
+      - name: Render
+        continue-on-error: true
+        env:
+          GEMINI_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
+        run: python scripts/voice_bakeoff/run_model.py "${{ matrix.model }}" out
+      - name: Ensure report exists
+        if: always()
+        run: |
+          mkdir -p out/${{ matrix.model }}
+          [ -f out/${{ matrix.model }}/timing.json ] || echo '{"model":"${{ matrix.model }}","error":"runner crashed before writing report (see job log)","items":[]}' > out/${{ matrix.model }}/timing.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-bakeoff-${{ matrix.model }}
+          path: out/
+  summary:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: voice-bakeoff-*, path: all, merge-multiple: true }
+      - name: Summarize
+        run: |
+          python3 - <<'PY' | tee $GITHUB_STEP_SUMMARY > all/summary.md
+          import json,glob
+          print("| model | ok/total | mean RTF | error |\n|---|---|---|---|")
+          for f in sorted(glob.glob("all/*/timing.json")):
+              r=json.load(open(f)); it=r["items"]; ok=[i for i in it if "error" not in i]
+              rtf=[i["rtf"] for i in ok if i.get("rtf")]
+              print(f'| {r["model"]} | {len(ok)}/{len(it)} | {sum(rtf)/len(rtf):.2f} |' if rtf else f'| {r["model"]} | {len(ok)}/{len(it)} | - |', (r.get("error") or next((i["error"] for i in it if "error" in i),"") or "").replace("|","/")[:120], "|")
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: voice-bakeoff, path: all/ }
