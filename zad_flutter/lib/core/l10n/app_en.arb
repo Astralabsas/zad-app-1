@@ -6221,5 +6221,8 @@
   "emergencyCardCondDiabetes": "Diabetes",
   "emergencyCardCondHypertension": "Blood pressure",
   "emergencyCardCondAllergy": "Allergy",
-  "emergencyCardCondPregnancy": "Pregnancy"
+  "emergencyCardCondPregnancy": "Pregnancy",
+  "familyPersonMergeTitle": "Same person? “{a}” and “{b}”",
+  "familyPersonMergeYes": "Merge",
+  "familyPersonMergeNo": "Not the same"
 }
