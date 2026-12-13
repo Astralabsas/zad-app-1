@@ -45,6 +45,22 @@ Deno.test("resolvePartner: kin word matches the household role, once", () => {
   assertEquals(two.kind, "ambiguous");
 });
 
+const rel = (id: string, alias: string | null, householdRole: string, relation: string | null = null): FamilyPartner =>
+  ({ ...p(id, alias), householdRole, relation });
+
+Deno.test("resolvePartner: «أخويا» resolves to the son-role member when the speaker is a son", () => {
+  const r = resolvePartner([rel("1", "خالد", "son"), rel("2", "سارة", "mother")], "أخويا", "son");
+  assertEquals(r.kind === "ok" && r.partner.userId, "1");
+});
+
+Deno.test("resolvePartner: two brothers are ambiguous; a saved relation wins", () => {
+  const two = [rel("1", "خالد", "son"), rel("2", "يوسف", "son")];
+  assertEquals(resolvePartner(two, "اخويا", "son").kind, "ambiguous");
+  const saved = [rel("1", "خالد", "son"), rel("2", "يوسف", "son", "brother")];
+  const r = resolvePartner(saved, "اخويا", "son");
+  assertEquals(r.kind === "ok" && r.partner.userId, "2");
+});
+
 Deno.test("resolvePartner: unknown hint is none", () => {
   assertEquals(resolvePartner([p("1", "بسمة")], "خالد").kind, "none");
 });

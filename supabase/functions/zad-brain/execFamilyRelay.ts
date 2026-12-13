@@ -5,6 +5,7 @@
 // الـI/O ورا RelayPort عشان التست يشتغل من غير قاعدة بيانات.
 
 import { isCustomerChatId } from "../_shared/telegramChat.ts";
+import { loadRelations } from "../_shared/familyMembers.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import {
   decideRelay, type FamilyPartner, type PantryRow, pantryAnswer, type PartnerResolution, RELAY_DAILY_CAP, resolvePartner,
@@ -17,6 +18,8 @@ export interface RelaySender { memberId: string; familyId: string; alias: string
 export interface RelayPort {
   sender(userId: string): Promise<RelaySender | null>;
   partners(userId: string): Promise<FamilyPartner[]>;
+  /** household_role بتاع المرسل (لاستنتاج «أخويا»). اختياري. */
+  speakerRole?(userId: string): Promise<string | null>;
   pantryGranted(viewerId: string, ownerId: string): Promise<boolean>;
   pantryRows(ownerId: string): Promise<PantryRow[]>;
   /** رسايل التوجيه اللي المرسل بعتها في آخر ٢٤ ساعة. */
@@ -41,7 +44,9 @@ export async function execFamilyRelay(
   if (name !== "relay_to_partner" && name !== "ask_partner_pantry") return undefined;
   const me = await port.sender(userId);
   if (!me) return "العميل مش في عيلة على زاد — الأداة دي للعيلات بس.";
-  const resolution = resolvePartner(await port.partners(userId), typeof input?.to === "string" ? input.to : "");
+  const resolution = resolvePartner(
+    await port.partners(userId), typeof input?.to === "string" ? input.to : "", port.speakerRole ? await port.speakerRole(userId) : null,
+  );
 
   if (name === "ask_partner_pantry") {
     const item = typeof input?.item === "string" ? input.item.trim() : "";
@@ -102,8 +107,17 @@ export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
     },
     async partners(userId) {
       const { data } = await sb.rpc("zad_family_partners", { p_user: userId });
+      const rel = await loadRelations(sb, userId).catch(() => new Map<string, { relation: string; label: string | null }>());
       return ((data ?? []) as Array<{ user_id: string; member_id: string; alias: string | null; role: string | null; chat_id: number | string | null; household_role?: string | null }>)
-        .map((r) => ({ userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, householdRole: r.household_role ?? null, chatId: r.chat_id === null ? null : Number(r.chat_id) }));
+        .map((r) => ({
+          userId: r.user_id, memberId: r.member_id, alias: r.alias, role: r.role, householdRole: r.household_role ?? null,
+          relation: rel.get(r.user_id)?.relation ?? null, label: rel.get(r.user_id)?.label ?? null,
+          chatId: r.chat_id === null ? null : Number(r.chat_id),
+        }));
+    },
+    async speakerRole(userId) {
+      const { data } = await sb.from("zad_customer_profile").select("household_role").eq("user_id", userId).maybeSingle();
+      return (data as { household_role?: string | null } | null)?.household_role ?? null;
     },
     async pantryGranted(viewerId, ownerId) {
       const { data } = await sb.rpc("zad_family_share_granted", { p_viewer: viewerId, p_owner: ownerId, p_scope: "pantry" });
