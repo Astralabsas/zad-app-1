@@ -12,11 +12,11 @@ create unique index if not exists family_pending_invites_token_key on public.fam
 create table if not exists public.family_join_requests (
   id uuid primary key default gen_random_uuid(),
   family_id uuid not null references public.family_groups(id) on delete cascade,
-  user_id uuid not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
   alias text,
   created_at timestamptz not null default now(),
   decided_at timestamptz,
-  decided_by uuid,
+  decided_by uuid references auth.users(id) on delete cascade,
   decision text,
   constraint family_join_requests_decision_check check (decision is null or decision in ('approved', 'rejected'))
 );
