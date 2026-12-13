@@ -338,15 +338,14 @@ Deno.test("store_arrival is a proactive kind with its own title", () => {
   assert(!n.title.includes("طلبتها"));
 });
 
-// 11. Exhausted retries → decideOnBrainFailure says to queue (non-chat) and never a 500
-Deno.test("decideOnBrainFailure queues for daily/event triggers and never returns a 500", () => {
-  const daily = decideOnBrainFailure("daily");
-  assert(daily.shouldQueue);
-  assert(daily.status !== 500);
-
-  const event = decideOnBrainFailure("event");
-  assert(event.shouldQueue);
-  assert(event.status !== 500);
+// 11. Exhausted retries → a daily/event run is not queued (nothing drains it, plan 1.10 R16) and never a 500
+Deno.test("decideOnBrainFailure does not queue daily/event runs and never returns a 500", () => {
+  for (const trigger of ["daily", "event"]) {
+    const d = decideOnBrainFailure(trigger);
+    assertEquals(d.shouldQueue, false, trigger);
+    assert(d.status !== 500);
+    assertEquals(d.body.skipped, true);
+  }
 });
 
 // 11b. chat does not queue silently — gets a real message instead

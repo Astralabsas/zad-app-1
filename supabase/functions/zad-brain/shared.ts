@@ -617,7 +617,10 @@ export function decideOnBrainFailure(trigger: string): { shouldQueue: boolean; s
   if (trigger === "chat") {
     return { shouldQueue: false, status: 200, body: { message: "زاد مش قادر يفكر دلوقتي، جرب بعد شوية" } };
   }
-  return { shouldQueue: true, status: 200, body: { queued: true } };
+  // Plan 1.10 (R16): nothing drains daily/event rows from zad_brain_queue (the only drain
+  // is Telegram's retry), so queuing them left runs "queued" forever. The run is marked
+  // failed instead; the next daily run covers the day.
+  return { shouldQueue: false, status: 200, body: { skipped: true, reason: "model_unavailable" } };
 }
 
 /**
