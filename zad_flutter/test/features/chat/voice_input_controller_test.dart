@@ -65,6 +65,19 @@ class _FakeRecorder implements VoiceRecorder {
   }
 }
 
+/// Opens its microphone only when told to, like a permission dialog does.
+class _SlowStartRecorder extends _FakeRecorder {
+  new(this._gate);
+
+  final Future<void> _gate;
+
+  @override
+  Future<bool> hasPermission() async {
+    await _gate;
+    return true;
+  }
+}
+
 class _FakeTranscriber implements Transcriber {
   String? answer = 'سجل خمسين قهوة';
   Exception? failWith;
@@ -104,6 +117,36 @@ void main() {
       final view = container.read(voiceInputControllerProvider);
       expect(view.stage, VoiceStage.recording);
       expect(recorder.started, isTrue);
+    });
+
+    test('a release during the microphone opening is kept', () async {
+      // The bug that kept the clip from ever reaching the server: the finger
+      // came up while `start` was still awaiting the permission or the native
+      // session, `stopAndTranscribe` saw «not recording yet» and returned, and
+      // the recorder then ran with nobody left to stop it.
+      final gate = Completer<void>();
+      final slow = _SlowStartRecorder(gate.future);
+      final container = ProviderContainer(
+        overrides: [
+          voiceRecorderProvider.overrideWithValue(slow),
+          transcriberProvider.overrideWithValue(transcriber),
+        ],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(voiceInputControllerProvider.notifier);
+
+      final pressed = controller.start();
+      final released = controller.stopAndTranscribe();
+      gate.complete();
+      await pressed;
+      await released;
+
+      expect(slow.started, isFalse, reason: 'the recorder must be stopped');
+      expect(transcriber.calls, 1, reason: 'the clip must reach the server');
+      expect(
+        container.read(voiceInputControllerProvider).transcript,
+        'سجل خمسين قهوة',
+      );
     });
 
     test('a second press while recording does nothing', () async {
