@@ -34,7 +34,8 @@ test('the pane shows the order, where we stopped, and what is left', async ($, o
 
   await $.session.start({ cwd: '/workspaces/zad-app-1', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
-  expect(await ui.find({ type: 'Text', text: /باقي 2 من 3/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /اتقفل 1 من 3/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /1\/3 ١. الثقة/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /وافق على ترتيب/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /مايجريشن ٢.٢/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /الصوت مايقعش/ })).toBeTruthy()

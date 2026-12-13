@@ -51,6 +51,8 @@ const rowsOf = (p: Plan): Row[] => p.sections.flatMap(s => s.rows)
 const count = (p: Plan, status: string) => rowsOf(p).filter(r => r.status === status).length
 const summary = (p: Plan) => `الحلم: باقي ${rowsOf(p).length - count(p, DONE)} من ${rowsOf(p).length}`
 
+const pad = (s: string) => s.padEnd(8)
+
 const bar = (pct: number, n = 16) => {
   const filled = Math.max(0, Math.min(n, Math.round((pct / 100) * n)))
   return '█'.repeat(filled) + '░'.repeat(n - filled)
@@ -122,19 +124,41 @@ export const register: Register = on => {
     const done = count(p, DONE)
     return (
       <Box flexDirection="column">
-        <Text bold>
-          باقي {total - done} من {total} · اتقفل {done}
-        </Text>
-        <Text>{bar(total ? (done / total) * 100 : 0)}</Text>
-        <Text dimColor>
-          ⏳ مستنيك {count(p, '⏳')}  🟡 ناقص {count(p, '🟡')}  ⬜ مابدأش {count(p, '⬜')} · من {p.source}
-        </Text>
-        {m.ctxPercent === undefined ? null : (
-          <Text dimColor>
-            context {bar(m.ctxPercent, 10)} {Math.round(m.ctxPercent)}%
-            {m.limits.map(l => `  ${l.kind} ${Math.round(l.percentUsed)}%`).join('')}
+        <Text bold>الكونتكست والكوتة</Text>
+        {m.ctxPercent === undefined ? (
+          <Text dimColor>لسه مفيش قراءة</Text>
+        ) : (
+          <Text>
+            {pad('context')} {bar(m.ctxPercent)} {Math.round(m.ctxPercent)}%
           </Text>
         )}
+        {m.limits.map(l => (
+          <Text>
+            {pad(l.kind)} {bar(l.percentUsed)} {Math.round(l.percentUsed)}%{l.resetsAt ? `  ترجع ${l.resetsAt}` : ''}
+          </Text>
+        ))}
+        <Box flexDirection="column" marginTop={1}>
+          <Text bold>
+            الخطة كلها: اتقفل {done} من {total}
+          </Text>
+          <Text>
+            {bar(total ? (done / total) * 100 : 0)} {total ? Math.round((done / total) * 100) : 0}%
+          </Text>
+          <Text dimColor>
+            ⏳ مستنيك {count(p, '⏳')}  🟡 ناقص {count(p, '🟡')}  ⬜ مابدأش {count(p, '⬜')} · من {p.source}
+          </Text>
+        </Box>
+        <Box flexDirection="column" marginTop={1}>
+          <Text bold>المراحل</Text>
+          {p.sections.map(s => {
+            const d = s.rows.filter(r => r.status === DONE).length
+            return (
+              <Text>
+                {bar((d / s.rows.length) * 100, 10)} {d}/{s.rows.length} {s.title.slice(0, 40)}
+              </Text>
+            )
+          })}
+        </Box>
         {p.order ? (
           <Box flexDirection="column" marginTop={1}>
             <Text bold>الترتيب</Text>
@@ -152,7 +176,7 @@ export const register: Register = on => {
           return left.length === 0 ? null : (
             <Box flexDirection="column" marginTop={1}>
               <Text bold>
-                {s.title} (باقي {left.length} من {s.rows.length})
+                {s.title} (باقي {left.length})
               </Text>
               {left.map(r => (
                 <Text>
