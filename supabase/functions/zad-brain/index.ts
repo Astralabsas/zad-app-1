@@ -123,7 +123,7 @@ import { handleFactAnswer, learnFactsFromChat } from "./factCheckIn.ts";
 import { isJoke, JOKE_BLOCKED_TOOLS, JOKE_RULE, JOKE_TOOL_RESULT } from "../_shared/or/jokeFilter.ts";
 import { AgentSource, AuditScope, recordAction, writeRows } from "./audit.ts";
 import { statedFoodTaste } from "../_shared/householdTastes.ts";
-import { commitIntent, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
+import { commitIntent, confirmEventKey, DUPLICATE_REPLY, type IntentSource, isDoorRefusal, logGuard, refusalText } from "./commitIntent.ts";
 import { redactNotificationText } from "./redact.ts";
 import { type LearnedFormat, learnedCases, learnedSenders, senderKnown } from "./learnedFormats.ts";
 import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
@@ -3414,6 +3414,8 @@ async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any)
   const scope: AuditScope = {
     source: body.source === "telegram" ? "telegram" : body.source === "voice" ? "voice" : "confirm",
     runId: null,
+    // A second tap or a retry of the same proposal is one write (plan 1.4, R7).
+    eventKey: await confirmEventKey(body.client_event_id, input),
   };
   const result = await runTool(sb, userId, tool, input, snap, ctx, scope);
   const rejected = result.startsWith("مرفوض:");

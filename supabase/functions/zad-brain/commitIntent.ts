@@ -52,6 +52,17 @@ async function sha(text: string): Promise<string> {
   return Array.from(new Uint8Array(buf).slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * The key of a confirmation (plan 1.4, risk R7). Neither the app nor Telegram sends a key
+ * with agent_confirm, so a double tap or a retry used to write twice. A key the client
+ * sends wins; otherwise the same input confirmed again within the same 10 minutes is one
+ * write. The input is the exact proposal the customer saw, handed back untouched.
+ */
+export async function confirmEventKey(given: unknown, input: unknown, now = Date.now()): Promise<string> {
+  if (typeof given === "string" && given.trim()) return given.trim().slice(0, 80);
+  return `confirm:${await sha(stable(input))}:${Math.floor(now / 600_000)}`;
+}
+
 /** مفتاح التكرار (≤ ١٠٠ حرف، شرط الباب). */
 export async function intentKey(scope: AuditScope, tool: string, input: unknown): Promise<string> {
   const given = typeof scope.eventKey === "string" ? scope.eventKey.trim() : "";
