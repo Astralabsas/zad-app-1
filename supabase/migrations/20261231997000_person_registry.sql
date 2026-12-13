@@ -425,25 +425,26 @@ create trigger member_relations_to_persons after insert or update or delete on p
 create or replace function public.zad_persons_backfill(p_household uuid default null)
 returns void language plpgsql security definer set search_path = public as $$
 declare
-  r record;
+  v_fm public.family_members;           -- typed: a plain record does not cast to a table row type
+  v_hm public.zad_household_members;
   v_id uuid;
 begin
   -- ١) شخص لكل عضو.
-  for r in select * from public.family_members m
+  for v_fm in select m.* from public.family_members m
             where m.family_id is not null and m.person_id is null
               and (p_household is null or m.family_id = p_household) loop
-    v_id := public.zad_person_for_member(r);
-    update public.family_members set person_id = v_id where id = r.id;
+    v_id := public.zad_person_for_member(v_fm);
+    update public.family_members set person_id = v_id where id = v_fm.id;
   end loop;
 
   -- ٢) صفوف البيت: «أنا» والمتزامنين والمربوطين بعضو ثم الناس من غير حساب (بالدمج).
-  for r in select h.* from public.zad_household_members h
+  for v_hm in select h.* from public.zad_household_members h
             where h.archived_at is null and h.person_id is null
               and (p_household is null or public.zad_person_household(h.user_id) = p_household)
             order by (h.kind = 'self') desc, (h.family_member_id is not null) desc, h.created_at, h.id loop
-    v_id := public.zad_person_for_household_row(r);
+    v_id := public.zad_person_for_household_row(v_hm);
     if v_id is not null then
-      update public.zad_household_members set person_id = v_id where id = r.id;
+      update public.zad_household_members set person_id = v_id where id = v_hm.id;
     end if;
   end loop;
 
