@@ -1,0 +1,1 @@
+{ "name": "zad-plan", "version": "1.0.0", "description": "Live pane for Zad's dream plan (ZAD_ECOSYSTEM_PLAN.md): where we stopped, the approved order, and what is left.", "types": "./types/index.d.ts" }
