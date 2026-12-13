@@ -2114,8 +2114,10 @@ Deno.serve(async (req: Request) => {
   if (isServiceRoleToken(token, supabaseKey)) return handle(req);
   const userId = tokenSubject(token);
   if (!userId) {
-    // مفتاح anon (اللي جوه الـAPK) من غير حساب: مفيش رصيد يتخصم منه، فالمسح والصوت مقفولين.
-    return meter.kind ? jsonResponse({ error: "unauthorized" }, 401) : handle(req);
+    // مفتاح anon (اللي جوه الـAPK) من غير حساب: مفيش رصيد ولا حد أقصى يتحسب عليه، فكل
+    // الأكشنز مقفولة (خطة ١.٣، R6). التطبيق مابينادي الدالة دي غير بعد تسجيل الدخول،
+    // والعقل وتليجرام والـworkflows بمفتاح الخدمة وعدّوا فوق.
+    return jsonResponse({ error: "unauthorized" }, 401);
   }
   const gateClock = meter.kind === "voice" ? stageTimer() : null;
   const key = meter.kind === "scan" || meter.kind === "voice" ? await scanRequestKey(action as string, payload) : undefined;
