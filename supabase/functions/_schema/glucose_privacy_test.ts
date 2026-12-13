@@ -10,8 +10,14 @@ const HEALTH = /zad_(glucose|insulin)_[a-z_]+|zad_health_context/;
 /**
  * الوحيدين اللي مسموح لهم يلمسوا الداتا دي من السيرفر. ٧٫٤: الشيف بيقرا الحالة المعلنة للمدفوع بس.
  * ٨/١٢ (قرار المالك): علامة قايمة الشرا لصاحب الحساسية بس، من غير موديل (التست تحت بيقيّد مين يناديها).
+ * ١٣/١٢ (٢.٨): كارت الطوارئ بيقرا صفوف العميل نفسه وصفوف الأفراد اللي وافقوا على مشاركة «الأدوية» بس
+ * (zad_family_share_granted)، من غير موديل ولا برومبت.
  */
-const ALLOWED_TS = ["zad-core-intelligence/healthContext.ts", "zad-brain/shoppingHealthAllergy.ts"];
+const ALLOWED_TS = [
+  "zad-core-intelligence/healthContext.ts",
+  "zad-brain/shoppingHealthAllergy.ts",
+  "zad-brain/emergencyCardData.ts",
+];
 
 async function* files(dir: URL, ext: string): AsyncGenerator<URL> {
   for await (const e of Deno.readDir(dir)) {
