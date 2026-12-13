@@ -8915,6 +8915,14 @@ class ZadL10nAr extends ZadL10n {
   String get familyLoungeBudget => 'إجمالي ميزانية العيلة';
 
   @override
+  String get familyLoungeRealAvailable => 'المتاح الحقيقي للعيلة';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available (محجوز $reserved)';
+  }
+
+  @override
   String get memberScoreLabel => 'الإنجاز';
 
   @override
@@ -18550,6 +18558,14 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get familyLoungeBudget => 'إجمالي ميزانية العائلة';
+
+  @override
+  String get familyLoungeRealAvailable => 'المتاح الحقيقي للعائلة';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available (محجوز $reserved)';
+  }
 
   @override
   String get choreAssignInvalidTitle => 'اكتب اسم المهمة (حتى ١٢٠ حرف).';

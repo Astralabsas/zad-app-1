@@ -14806,6 +14806,18 @@ abstract class ZadL10n {
   /// **'إجمالي ميزانية العيلة'**
   String get familyLoungeBudget;
 
+  /// Living-room card (family admin): money available across members who share spending, after reserved commitments.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح الحقيقي للعيلة'**
+  String get familyLoungeRealAvailable;
+
+  /// Available amount with the reserved commitments in brackets.
+  ///
+  /// In ar, this message translates to:
+  /// **'{available} (محجوز {reserved})'**
+  String familyLoungeReservedValue(String available, String reserved);
+
   /// Profile: the 0–100% score under the member's picture.
   ///
   /// In ar, this message translates to:

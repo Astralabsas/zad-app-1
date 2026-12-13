@@ -1243,6 +1243,8 @@
   "familyLoungeChores": "مهام مفتوحة",
   "familyLoungeAdults": "الكبار في البيت",
   "familyLoungeBudget": "إجمالي ميزانية العائلة",
+  "familyLoungeRealAvailable": "المتاح الحقيقي للعائلة",
+  "familyLoungeReservedValue": "{available} (محجوز {reserved})",
   "familyChatCardYou": "أنت",
   "familyChatOnlineCount": "{count, plural, =1{واحد متصل الحين} other{{count} متصلين الحين}}",
   "choreAssignInvalidTitle": "اكتب اسم المهمة (حتى ١٢٠ حرف).",
