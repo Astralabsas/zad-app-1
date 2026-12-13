@@ -33,6 +33,9 @@ Map<String, dynamic> buildNotificationIngestPayload({
   required String text,
   required BankNotificationVerdict verdict,
   String source = 'notification_listener',
+  // When the phone posted the notification (UTC). Lets the server tell two
+  // real, identical bank messages from a repost. Omitted when unknown.
+  DateTime? postedAt,
 }) => <String, dynamic>{
   'action': 'notification_ingest',
   'user_id': userId,
@@ -40,6 +43,7 @@ Map<String, dynamic> buildNotificationIngestPayload({
   'package_name': packageName,
   'title': title,
   'text': text,
+  if (postedAt != null) 'posted_at': postedAt.millisecondsSinceEpoch,
   'client_classification': _wireName(verdict.classification),
   'parsed': verdict.amount == null
       ? const <String, dynamic>{}

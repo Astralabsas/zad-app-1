@@ -9,7 +9,7 @@ import { LIFE_EVENT_SCHEMA, type LifeEvent, type LifeKind, eventInstant, lifeEve
 import { proposeLearnedMoney } from "./learnedMoney.ts";
 import { readNotificationEvent } from "./notificationEvents.ts";
 import { type GateVerdict, type SenderCacheStore, decideGate, gatePrompt, looksLikeMoneyMoved, parseGateVerdict, hydrateSenderCache, persistSenderOutcome, prefilterNotification, proposalFieldsFromVerdict, proposalTitle, recordSenderOutcome, ruleGate, txnKindFor, utilityReminderPlan } from "./notificationGate.ts";
-import { normalizeClientClassification, sha256Hex } from "./notificationHelpers.ts";
+import { isSecondTransaction, normalizeClientClassification, sha256Hex, validPostedAt } from "./notificationHelpers.ts";
 import { OFFER_SCHEMA, isOfferApp, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
 import { redactNotificationText } from "./redact.ts";
@@ -300,16 +300,31 @@ export async function handleNotificationIngest(sb: SupabaseClient, userId: strin
 
   // البصمة بتتحسب على النص الخام عشان التكرار يفضل يتمسك بنفس الدقة، والنص اللي بيتخزّن
   // منقّى. الاتنين مقصودين: المطابقة محتاجة الخام، والتخزين لأ.
-  const dedupeHash = await sha256Hex(`${userId}\n${packageName}\n${rawText}`);
-  const { data: insertedEvent, error: dedupeErr } = await sb.from("zad_notification_ingest_events").insert({
+  let dedupeHash = await sha256Hex(`${userId}\n${packageName}\n${rawText}`);
+  const postedMs = validPostedAt(body.posted_at);
+  const eventRow = (hash: string) => ({
     user_id: userId,
-    dedupe_hash: dedupeHash,
+    dedupe_hash: hash,
     package_name: packageName,
     title: redactNotificationText(title),
     body: redactNotificationText(text),
     client_classification: String(body.client_classification ?? null),
     status: "received",
-  }).select("id").maybeSingle();
+    posted_at: postedMs === null ? null : new Date(postedMs).toISOString(),
+  });
+  let { data: insertedEvent, error: dedupeErr } = await sb.from("zad_notification_ingest_events")
+    .insert(eventRow(dedupeHash)).select("id").maybeSingle();
+  // R11: نفس النص تاني بوقت بعيد (> ١٠ دقايق) = معاملة تانية حقيقية، بصمتها بتضم الوقت (فإعادة نشرها بتتكرر صح).
+  if ((dedupeErr as any)?.code === "23505" && postedMs !== null) {
+    const { data: prior } = await sb.from("zad_notification_ingest_events").select("posted_at")
+      .eq("user_id", userId).eq("dedupe_hash", dedupeHash).maybeSingle();
+    const priorIso = (prior as { posted_at?: string | null } | null)?.posted_at;
+    if (isSecondTransaction(priorIso ? Date.parse(priorIso) : null, postedMs)) {
+      dedupeHash = await sha256Hex(`${userId}\n${packageName}\n${rawText}\n${postedMs}`);
+      ({ data: insertedEvent, error: dedupeErr } = await sb.from("zad_notification_ingest_events")
+        .insert(eventRow(dedupeHash)).select("id").maybeSingle());
+    }
+  }
   let ingestEventId = (insertedEvent as { id?: string } | null)?.id;
   let existingEventStatus: string | null = null;
   if (dedupeErr) {
