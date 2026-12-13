@@ -53,6 +53,7 @@
 // Validators (Task 16.1/16.2) live in validators.ts — untouched, still the sole gate
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
+import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
 import { qtyFromFraction } from "./readingFraction.ts";
@@ -5471,6 +5472,20 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ ok: true, flags }), { headers: CORS_HEADERS });
       } catch (e) {
         console.error("[shopping_allergy_flags] failed:", e instanceof Error ? e.message : e);
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
+    }
+
+    // ٢.٨: كارت الطوارئ للموبايل (emergencyCardData.ts). قراية بس، الهوية من JWT، والأفراد بالموافقة على «الأدوية» بس.
+    if (body.action === "emergency_card_data") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      try {
+        const sbCard = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        const card = await emergencyCardData(supabaseEmergencyPort(sbCard, uid), uid);
+        return new Response(JSON.stringify({ ok: true, card }), { headers: CORS_HEADERS });
+      } catch (e) {
+        console.error("[emergency_card_data] failed:", e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
       }
     }

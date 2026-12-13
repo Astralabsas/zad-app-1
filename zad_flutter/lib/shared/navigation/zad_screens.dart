@@ -45,6 +45,10 @@ abstract final class ZadScreens {
   /// «حاجتي أنا»: only for an adult, on their own phone.
   static late OpenScreen showPrivateSpaceScreen;
 
+  // ── emergency
+  /// «كارت الطوارئ».
+  static late OpenScreen showEmergencyCard;
+
   // ── prayer
   /// الصلاة ورمضان.
   static late OpenScreen showPrayerScreen;

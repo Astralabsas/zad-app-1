@@ -37,6 +37,8 @@ const Map<String, String> _openers = <String, String>{
   'lib/features/maintenance/presentation/trusted_technicians_sheet.dart':
       'a phone call',
   'lib/features/glucose/presentation/glucose_call.dart': 'a phone call',
+  'lib/features/emergency/presentation/emergency_card_screen.dart':
+      'a phone call to the emergency number',
   'lib/features/pharmacy/presentation/pharmacy_radar_screen.dart':
       'a phone call, a map, or a web page the server filtered of shops',
   'lib/features/nearby/presentation/popular_stores_section.dart':
