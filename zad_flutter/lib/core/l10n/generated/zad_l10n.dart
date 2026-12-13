@@ -24050,6 +24050,30 @@ abstract class ZadL10n {
   /// **'كارت الطوارئ'**
   String get emergencyCardTitle;
 
+  /// No description provided for @emergencyBiometricReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح كارت الطوارئ'**
+  String get emergencyBiometricReason;
+
+  /// No description provided for @emergencyBiometricTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل الكارت بالبصمة أو الوش'**
+  String get emergencyBiometricTitle;
+
+  /// No description provided for @emergencyBiometricNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري، ليك إنت بس على الموبايل ده. الكارت لسه بيفتح من غير نت.'**
+  String get emergencyBiometricNote;
+
+  /// No description provided for @emergencyBiometricUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الكارت'**
+  String get emergencyBiometricUnlock;
+
   /// No description provided for @emergencyCardOpen.
   ///
   /// In ar, this message translates to:

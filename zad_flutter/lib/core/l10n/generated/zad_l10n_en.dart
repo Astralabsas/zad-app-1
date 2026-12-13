@@ -14590,6 +14590,20 @@ class ZadL10nEn extends ZadL10n {
   String get emergencyCardTitle => 'Emergency card';
 
   @override
+  String get emergencyBiometricReason => 'Open the emergency card';
+
+  @override
+  String get emergencyBiometricTitle =>
+      'Lock the card with fingerprint or face';
+
+  @override
+  String get emergencyBiometricNote =>
+      'Optional, only for you on this phone. The card still opens offline.';
+
+  @override
+  String get emergencyBiometricUnlock => 'Unlock the card';
+
+  @override
   String get emergencyCardOpen => 'Open the emergency card';
 
   @override

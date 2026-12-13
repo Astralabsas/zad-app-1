@@ -14531,6 +14531,19 @@ class ZadL10nTr extends ZadL10n {
   String get emergencyCardTitle => 'Acil durum kartı';
 
   @override
+  String get emergencyBiometricReason => 'Acil durum kartını aç';
+
+  @override
+  String get emergencyBiometricTitle => 'Kartı parmak izi veya yüzle kilitle';
+
+  @override
+  String get emergencyBiometricNote =>
+      'İsteğe bağlı, yalnızca bu telefonda sana özel. Kart çevrimdışıyken de açılır.';
+
+  @override
+  String get emergencyBiometricUnlock => 'Kartın kilidini aç';
+
+  @override
   String get emergencyCardOpen => 'Acil durum kartını aç';
 
   @override
