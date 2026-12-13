@@ -6,12 +6,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/glucose/presentation/health_art.dart';
 import 'package:zad/shared/glucose/data/health_context_repository.dart';
+import 'package:zad/shared/glucose/domain/care_catalog.dart';
 
 /// Opens the screen.
 Future<void> showHealthContextScreen(BuildContext context) =>
@@ -33,6 +35,7 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
   Map<String, String>? _mine;
   bool _failed = false;
   bool _busy = false;
+  Map<String, DateTime?> _care = <String, DateTime?>{};
 
   @override
   void initState() {
@@ -42,10 +45,16 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
 
   Future<void> _load() async {
     try {
-      final mine = await ref.read(healthContextRemoteProvider).mine();
+      final remote = ref.read(healthContextRemoteProvider);
+      final mine = await remote.mine();
+      // The list is a bonus: a failed read leaves it empty, never the screen.
+      final care = await remote.careChecks().catchError(
+        (Object _) => <String, DateTime?>{},
+      );
       if (!mounted) return;
       setState(() {
         _mine = mine;
+        _care = care;
         _failed = false;
       });
     } on Object catch (e) {
@@ -68,6 +77,80 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
     }
     await _load();
     if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _markDone(CareCheck c) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    final now = ref.read(nowProvider)();
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(healthContextRemoteProvider)
+          .markCareDone(c.condition, c.key, c.everyDays, now);
+      messenger.showSnackBar(SnackBar(content: Text(l.careSaved)));
+    } on Object catch (e) {
+      debugPrint('care check write failed: $e');
+      messenger.showSnackBar(SnackBar(content: Text(l.hcSaveFailed)));
+    }
+    await _load();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  String _careLabel(String key) {
+    final l = context.l10n;
+    return switch (key) {
+      'hba1c' => l.careCheckHba1c,
+      'eye' => l.careCheckEye,
+      'kidney_urine' => l.careCheckKidneyUrine,
+      'foot' => l.careCheckFoot,
+      'lipids' => l.careCheckLipids,
+      'home_bp' => l.careCheckHomeBp,
+      'kidney' => l.careCheckKidney,
+      'tsh' => l.careCheckTsh,
+      _ => l.careCheckKidneyFunction,
+    };
+  }
+
+  String _day(DateTime d) => d.toIso8601String().substring(0, 10);
+
+  Widget _careList(BuildContext context, Set<String> declared) {
+    final l = context.l10n;
+    final now = ref.read(nowProvider)();
+    final items = careFor(declared);
+    if (items.isEmpty) return const SizedBox.shrink();
+    final muted = ZadType.labelSmall.copyWith(color: ZadColors.inkMuted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: ZadSpacing.md),
+        Text(l.careTitle, style: ZadType.titleMedium),
+        Text(l.careAskDoctor, style: muted),
+        for (final c in items)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(_careLabel(c.key)),
+            subtitle: Text(
+              <String>[
+                if (_care[c.key] == null)
+                  l.careNever
+                else
+                  l.careLastDone(_day(_care[c.key]!)),
+                if (c.nextDue(_care[c.key]) case final next?)
+                  if (c.isDue(_care[c.key], now))
+                    l.careOverdue
+                  else
+                    l.careNextDue(_day(next)),
+              ].join(' · '),
+            ),
+            trailing: TextButton(
+              onPressed: _busy ? null : () => _markDone(c),
+              child: Text(l.careMarkDone),
+            ),
+          ),
+        const SizedBox(height: ZadSpacing.md),
+      ],
+    );
   }
 
   final PageController _pages = PageController();
@@ -101,6 +184,11 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
       ('hypertension', l.hcHypertension, l.hcBadgeHypertension),
       ('allergy', l.hcAllergy, l.hcBadgeAllergy),
       ('pregnancy', l.hcPregnancy, l.hcBadgePregnancy),
+      ('thyroid', l.hcThyroid, l.hcBadgeThyroid),
+      ('cholesterol', l.hcCholesterol, l.hcBadgeCholesterol),
+      ('asthma', l.hcAsthma, l.hcBadgeAsthma),
+      ('heart', l.hcHeart, l.hcBadgeHeart),
+      ('kidney', l.hcKidney, l.hcBadgeKidney),
     ];
     final allergens = <(String, String)>[
       ('milk', l.hcAllergenMilk),
@@ -196,6 +284,8 @@ class _HealthState extends ConsumerState<HealthContextScreen> {
                           ),
                           Text(l.hcAllergyWarning, style: muted),
                         ],
+                        if (mine.containsKey(key))
+                          _careList(context, <String>{key}),
                       ],
                     ),
                 ],
