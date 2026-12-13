@@ -25,6 +25,10 @@ class _Server implements FamilyRemote {
   /// Makes the next role change raise, the way the guard trigger does.
   String? triggerRaises;
 
+  /// The public code only sends a request (2.4); the rows an admin sees.
+  bool consent = false;
+  final List<Map<String, dynamic>> requests = <Map<String, dynamic>>[];
+
   var _ids = 0;
 
   void seedFamily(String familyId, List<(String user, String role)> people) {
@@ -81,6 +85,18 @@ class _Server implements FamilyRemote {
     if (family == null) {
       return <String, dynamic>{'ok': false, 'reason': 'invalid_code'};
     }
+    if (consent) {
+      requests.add(<String, dynamic>{
+        'id': 'r${_ids++}',
+        'user_id': 'me',
+        'alias': alias,
+      });
+      return <String, dynamic>{
+        'ok': true,
+        'pending': true,
+        'request_id': requests.last['id'],
+      };
+    }
     final id = 'm${_ids++}';
     members[id] = <String, dynamic>{
       'id': id,
@@ -90,6 +106,20 @@ class _Server implements FamilyRemote {
       'family_id': family.key,
     };
     return <String, dynamic>{'ok': true, 'family_id': family.key};
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchJoinRequests(String familyId) async =>
+      requests;
+
+  @override
+  Future<Map<String, dynamic>> decideJoin({
+    required String requestId,
+    required bool approve,
+    String? kind,
+  }) async {
+    requests.removeWhere((r) => r['id'] == requestId);
+    return <String, dynamic>{'ok': true, 'approved': approve, 'kind': kind};
   }
 
   @override
@@ -192,8 +222,32 @@ void main() {
   test('joining with the right code lands as a member, admins first', () async {
     server.seedFamily('f1', <(String, String)>[('mum', 'admin')]);
     final family = await repo.join(code: 'ZAD-AAAAAAAAAA', alias: 'أحمد');
-    expect(family.me('me')?.role, FamilyRole.member);
+    expect(family!.me('me')?.role, FamilyRole.member);
     expect(family.members.first.role, FamilyRole.admin);
+  });
+
+  test('the public code only sends a request: no family, no error', () async {
+    server
+      ..seedFamily('f1', <(String, String)>[('mum', 'admin')])
+      ..consent = true;
+    expect(await repo.join(code: 'ZAD-AAAAAAAAAA', alias: 'x'), isNull);
+    expect(await repo.refresh(), isA<NoFamily>());
+  });
+
+  test('an admin reads the waiting requests and answers one', () async {
+    server
+      ..seedFamily('f1', <(String, String)>[('me', 'admin')])
+      ..requests.add(<String, dynamic>{
+        'id': 'r9',
+        'user_id': 'u',
+        'alias': 'ضيف',
+      });
+    await repo.refresh();
+    final waiting = await repo.joinRequests();
+    expect(waiting.single.id, 'r9');
+    expect(waiting.single.alias, 'ضيف');
+    await repo.decideJoin(waiting.single, approve: true, kind: 'child');
+    expect(await repo.joinRequests(), isEmpty);
   });
 
   test('no network is "needs a network", not a mystery', () async {

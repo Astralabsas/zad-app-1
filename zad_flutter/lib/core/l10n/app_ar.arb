@@ -6906,6 +6906,11 @@
   "familyCodeLabel": "كود الدعوة",
   "familyCodeHint": "مثال: ZAD-1234",
   "familyJoinPasteLink": "عندك رابط دعوة؟ افتح نافذة الانضمام",
+  "familyJoinSentNotice": "طلبك اتبعت، مستني موافقة الأدمن",
+  "familyJoinReqTitle": "طلبات انضمام",
+  "familyJoinReqApproveAdult": "قبول كبير",
+  "familyJoinReqApproveChild": "قبول كطفل",
+  "familyJoinReqReject": "رفض",
   "familyChatCardTitle": "شات العيلة",
   "@familyChatCardTitle": {
     "description": "The family chat card on the family home."

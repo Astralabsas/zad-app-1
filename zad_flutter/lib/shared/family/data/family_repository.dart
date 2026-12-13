@@ -119,9 +119,45 @@ class FamilyRepository {
   Future<Family> create({String? alias}) =>
       _enter(() => _remote.createFamily(alias: alias));
 
-  /// Joins the family whose invite code is [code].
-  Future<Family> join({required String code, String? alias}) =>
-      _enter(() => _remote.joinFamily(code: code, alias: alias));
+  /// Joins the family whose invite code is [code]. A personal invite token
+  /// joins at once; the family's public code only sends a request, and then
+  /// this returns null: the admin has to approve.
+  Future<Family?> join({required String code, String? alias}) async {
+    final result = await _guard(
+      () => _remote.joinFamily(code: code, alias: alias),
+    );
+    if (result['ok'] == true && result['pending'] == true) return null;
+    final family = await _entered(result);
+    return family;
+  }
+
+  /// The undecided join requests of the signed-in admin's family.
+  Future<List<JoinRequest>> joinRequests() async {
+    final family = _require();
+    final rows = await _guard(() => _remote.fetchJoinRequests(family.id));
+    return rows.map(JoinRequest.fromJson).toList();
+  }
+
+  /// Approves (with the member's [kind]) or rejects [request]. Admins only.
+  Future<void> decideJoin(
+    JoinRequest request, {
+    required bool approve,
+    String? kind,
+  }) async {
+    final result = await _guard(
+      () => _remote.decideJoin(
+        requestId: request.id,
+        approve: approve,
+        kind: kind,
+      ),
+    );
+    if (result['ok'] != true) {
+      throw FamilyException(
+        FamilyFailure.fromReason(result['reason'] as String?),
+      );
+    }
+    await _guard(refresh);
+  }
 
   /// Leaves the family.
   Future<void> leave() async {
@@ -205,8 +241,10 @@ class FamilyRepository {
   /// Forgets the family. Called on sign-out along with the other caches.
   Future<void> clear() => _cache.delete(_key);
 
-  Future<Family> _enter(Future<Map<String, dynamic>> Function() call) async {
-    final result = await _guard(call);
+  Future<Family> _enter(Future<Map<String, dynamic>> Function() call) =>
+      _guard(call).then(_entered);
+
+  Future<Family> _entered(Map<String, dynamic> result) async {
     if (result['ok'] != true) {
       throw FamilyException(
         FamilyFailure.fromReason(result['reason'] as String?),

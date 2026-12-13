@@ -50,6 +50,9 @@ String inviteLink(String code) =>
 String extractInviteCode(String raw) {
   final fromLink = RegExp(r'code=([A-Za-z0-9\-]+)').firstMatch(raw);
   if (fromLink != null) return fromLink.group(1)!.toUpperCase();
-  final code = RegExp('ZAD-[A-Za-z0-9]+', caseSensitive: false).firstMatch(raw);
+  final code = RegExp(
+    'ZAD-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)?',
+    caseSensitive: false,
+  ).firstMatch(raw);
   return (code?.group(0) ?? raw.trim()).toUpperCase();
 }

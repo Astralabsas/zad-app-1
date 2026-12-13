@@ -25,6 +25,7 @@ import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_custody_card.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_home_links_card.dart';
+import 'package:zad/features/family/presentation/family_join_requests_card.dart';
 import 'package:zad/features/family/presentation/family_lounge_card.dart';
 import 'package:zad/features/family/presentation/family_presence_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
@@ -90,7 +91,10 @@ class FamilyScreen extends ConsumerWidget {
         showFinancials: showFinancials,
         initialTab: initialTab,
       ),
-      NoFamily() => _NoFamily(busy: view.isBusy),
+      NoFamily() => _NoFamily(
+        busy: view.isBusy,
+        requestSent: view.joinRequestSent,
+      ),
       _ => const _Loading(),
     };
   }
@@ -156,9 +160,12 @@ class _Loading extends ConsumerWidget {
 // ── No family yet ───────────────────────────────────────────────────────────
 
 class _NoFamily extends ConsumerStatefulWidget {
-  const new({required this.busy});
+  const new({required this.busy, this.requestSent = false});
 
   final bool busy;
+
+  /// The public code was used; an admin has not answered.
+  final bool requestSent;
 
   @override
   ConsumerState<_NoFamily> createState() => _NoFamilyState();
@@ -223,6 +230,8 @@ class _NoFamilyState extends ConsumerState<_NoFamily> {
             padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
             sliver: SliverList.list(
               children: <Widget>[
+                if (widget.requestSent)
+                  ZadWorldCard(child: Text(l.familyJoinSentNotice)),
                 ZadWorldCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,6 +467,8 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
           ),
         ),
         slivers: <Widget>[
+          if (view.isAdmin && view.requests.isNotEmpty)
+            const SliverToBoxAdapter(child: FamilyJoinRequestsCard()),
           SliverToBoxAdapter(
             child: FamilyStories(
               family: family,

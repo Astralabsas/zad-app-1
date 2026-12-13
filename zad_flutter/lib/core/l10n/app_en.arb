@@ -2891,6 +2891,11 @@
   "familyCodeLabel": "Invite code",
   "familyCodeHint": "For example: ZAD-1234",
   "familyJoinPasteLink": "Have an invite link? Open the join window",
+  "familyJoinSentNotice": "Your request was sent. Waiting for the admin's approval",
+  "familyJoinReqTitle": "Join requests",
+  "familyJoinReqApproveAdult": "Accept as adult",
+  "familyJoinReqApproveChild": "Accept as child",
+  "familyJoinReqReject": "Decline",
   "familyChatCardTitle": "Family chat",
   "@familyChatCardTitle": {
     "description": "The family chat card on the family home."

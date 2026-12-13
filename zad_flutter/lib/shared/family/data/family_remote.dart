@@ -34,6 +34,16 @@ abstract interface class FamilyRemote {
   /// `zad_rotate_family_invite_code`.
   Future<Map<String, dynamic>> rotateInviteCode();
 
+  /// The undecided join requests of [familyId] (admins see them; RLS).
+  Future<List<Map<String, dynamic>>> fetchJoinRequests(String familyId);
+
+  /// `zad_family_join_decide`.
+  Future<Map<String, dynamic>> decideJoin({
+    required String requestId,
+    required bool approve,
+    String? kind,
+  });
+
   /// Changes a member's role.
   Future<void> setRole({required String memberId, required String role});
 
@@ -99,6 +109,28 @@ class SupabaseFamilyRemote implements FamilyRemote {
   }) => _rpc('zad_join_family', <String, dynamic>{
     'p_invite_code': code,
     'p_alias': alias,
+  });
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchJoinRequests(String familyId) async {
+    final rows = await _client
+        .from('family_join_requests')
+        .select('id, user_id, alias')
+        .eq('family_id', familyId)
+        .isFilter('decision', null)
+        .order('created_at');
+    return rows.cast<Map<String, dynamic>>();
+  }
+
+  @override
+  Future<Map<String, dynamic>> decideJoin({
+    required String requestId,
+    required bool approve,
+    String? kind,
+  }) => _rpc('zad_family_join_decide', <String, dynamic>{
+    'p_request': requestId,
+    'p_approve': approve,
+    'p_kind': kind,
   });
 
   @override

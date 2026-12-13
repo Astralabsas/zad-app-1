@@ -7218,6 +7218,21 @@ class ZadL10nAr extends ZadL10n {
   String get familyJoinPasteLink => 'عندك رابط دعوة؟ افتح نافذة الانضمام';
 
   @override
+  String get familyJoinSentNotice => 'طلبك اتبعت، مستني موافقة الأدمن';
+
+  @override
+  String get familyJoinReqTitle => 'طلبات انضمام';
+
+  @override
+  String get familyJoinReqApproveAdult => 'قبول كبير';
+
+  @override
+  String get familyJoinReqApproveChild => 'قبول كطفل';
+
+  @override
+  String get familyJoinReqReject => 'رفض';
+
+  @override
   String get familyChatCardTitle => 'شات العيلة';
 
   @override
