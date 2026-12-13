@@ -129,7 +129,7 @@ export async function synthesizeAlertPcm(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
           {
             method: "POST",
-            // مفتاح معلّق بياخد ١٠ ثواني بالكتير، وبعدين بنجرّب المفتاح اللي بعده (مش باقي الموديلات عليه).
+            // A hanging call takes 10 seconds at most, then the next key (or, on the last key, the next model).
             signal: AbortSignal.timeout(TTS_ATTEMPT_TIMEOUT_MS),
             headers: { "Content-Type": "application/json", "x-goog-api-key": apiKeys[ki] },
             body: JSON.stringify({
@@ -160,8 +160,10 @@ export async function synthesizeAlertPcm(
         return trimRunawaySpeech(heard, text);
       } catch (e) {
         attempts.push(`k${ki}/${model}:${(e as Error)?.name === "TimeoutError" ? "timeout" : "threw"}`);
-        // مفتاح اتعلّق → المفتاح اللي بعده علطول، من غير ما نجرّب الموديلات التانية على نفس المفتاح.
-        if ((e as Error)?.name === "TimeoutError") break;
+        // A hung key: the next key straight away, if there is one. On the last key the next (lighter)
+        // model is tried instead: breaking there left a one-key pool with no voice at all (logs
+        // 12/12/2026: «k0/gemini-3.8-flash-tts:timeout» and nothing after it).
+        if ((e as Error)?.name === "TimeoutError" && ki < apiKeys.length - 1) break;
       }
     }
   }
