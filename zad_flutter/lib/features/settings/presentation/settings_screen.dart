@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -28,6 +29,8 @@ import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/crowd/application/crowd_sharing_controller.dart';
+import 'package:zad/shared/market/application/account_locale_writer.dart';
+import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -124,6 +127,20 @@ class SettingsScreen extends ConsumerWidget {
                         title: 'يوم الراتب',
                         subtitle: _cycleDescription(settings?.cycleStartDay),
                         onTap: () => _pickCycleDay(context, ref),
+                      ),
+                      ZadWorldMenuRow(
+                        key: const ValueKey<String>('time-zone-row'),
+                        art: ZadIconArt.calendar,
+                        color: color,
+                        title: l.settingsTimeZoneTitle,
+                        subtitle:
+                            ref.watch(
+                              settingsControllerProvider.select(
+                                (v) => v.settings?.timezone,
+                              ),
+                            ) ??
+                            l.settingsTimeZoneDefault,
+                        onTap: () => _pickTimeZone(context, ref),
                       ),
                       const _BankChannelRows(),
                     ],
@@ -390,6 +407,57 @@ class SettingsScreen extends ConsumerWidget {
   /// instead of looking like a field somebody forgot to fill in.
   static String _cycleDescription(int? day) =>
       day == null ? 'من أول الشهر (لسه مش متحدد)' : 'يوم $day من كل شهر';
+
+  /// The zones offered. The phone's own zone is suggested, never applied
+  /// silently (the account's zone is deliberately not the device's).
+  static const List<String> _zones = <String>[
+    'Africa/Cairo',
+    'Asia/Riyadh',
+    'Asia/Dubai',
+    'Asia/Kuwait',
+    'Asia/Qatar',
+    'Asia/Baghdad',
+    'Europe/Istanbul',
+    'Europe/London',
+    'Europe/Berlin',
+    'America/New_York',
+    'America/Chicago',
+    'America/Los_Angeles',
+    'America/Toronto',
+  ];
+
+  static Future<void> _pickTimeZone(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final device = DateTime.now().timeZoneName;
+    final current = ref.read(accountTimeZoneProvider);
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text(l.settingsTimeZoneTitle),
+        children: <Widget>[
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, ''),
+            child: Text(l.settingsTimeZoneDefaultOption),
+          ),
+          for (final z in _zones)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, z),
+              child: Text(z == current ? '$z  ✓' : z),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(l.settingsTimeZoneDeviceNow(device)),
+          ),
+        ],
+      ),
+    );
+    if (choice == null) return;
+    await saveAccountTimeZone(
+      ref.read(supabaseClientProvider),
+      choice.isEmpty ? null : choice,
+    );
+    await ref.read(settingsControllerProvider.notifier).refresh(force: true);
+  }
 
   static Future<void> _pickCycleDay(BuildContext context, WidgetRef ref) async {
     final current = ref

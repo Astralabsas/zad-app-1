@@ -13611,5 +13611,17 @@
   "camCatDrinks": "مشروبات",
   "camCatCleaning": "منظفات",
   "camCatCanned": "معلبات",
-  "camCatGeneral": "عام"
+  "camCatGeneral": "عام",
+  "settingsTimeZoneTitle": "المنطقة الزمنية",
+  "settingsTimeZoneDefault": "حسب بلد الحساب",
+  "settingsTimeZoneDefaultOption": "حسب بلد الحساب (الافتراضي)",
+  "settingsTimeZoneDeviceNow": "توقيت جهازك الآن: {device}",
+  "@settingsTimeZoneDeviceNow": {
+    "description": "Hint under the zone picker: the phone's own zone name",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  }
 }

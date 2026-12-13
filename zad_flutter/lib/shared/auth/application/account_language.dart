@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/market/application/account_locale_writer.dart';
 
 const String _field = 'app_language';
 
@@ -60,5 +61,12 @@ class _SupabaseAccountLanguage implements AccountLanguage {
     await _client.auth.updateUser(
       UserAttributes(data: <String, dynamic>{_field: name}),
     );
+    // The server writes its own texts in this language. Best effort: the
+    // metadata above is the source of truth the app reads back.
+    try {
+      await saveAccountUiLanguage(_client, name);
+    } on Object {
+      // Offline or the column is not there yet: the next choice sends it.
+    }
   }
 }

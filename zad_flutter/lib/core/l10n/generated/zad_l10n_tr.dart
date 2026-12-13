@@ -14408,4 +14408,19 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get camCatGeneral => 'Genel';
+
+  @override
+  String get settingsTimeZoneTitle => 'Saat dilimi';
+
+  @override
+  String get settingsTimeZoneDefault => 'Hesap ülkesine göre';
+
+  @override
+  String get settingsTimeZoneDefaultOption =>
+      'Hesap ülkesine göre (varsayılan)';
+
+  @override
+  String settingsTimeZoneDeviceNow(String device) {
+    return 'Telefonunun saat dilimi şu an: $device';
+  }
 }

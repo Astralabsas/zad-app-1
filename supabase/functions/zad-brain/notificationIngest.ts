@@ -12,6 +12,7 @@ import { type GateVerdict, type SenderCacheStore, decideGate, gatePrompt, looksL
 import { isSecondTransaction, normalizeClientClassification, sha256Hex, validPostedAt } from "./notificationHelpers.ts";
 import { OFFER_SCHEMA, isOfferApp, offerExpiresAt, offerPrompt, parseOffer, storeFromPackage } from "./notificationOffers.ts";
 import { proposalPushText, pushToDevice, pushToTelegram } from "./push.ts";
+import { userLanguage } from "./userLanguage.ts";
 import { redactNotificationText } from "./redact.ts";
 import { DUPLICATE_PROPOSAL_WINDOW_MS, localNowContext, pickCrossChannelTwin, pickDuplicateProposalSibling, twinEnrichment } from "./shared.ts";
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -126,7 +127,7 @@ async function deliverNotificationPrompt(
         .eq("id", prompt.proposalId)
         .eq("user_id", userId)
         .maybeSingle();
-      const text = proposalPushText((p ?? {}) as Parameters<typeof proposalPushText>[0]);
+      const text = proposalPushText((p ?? {}) as Parameters<typeof proposalPushText>[0], await userLanguage(sb, userId).catch(() => "ar" as const));
       const pushed = await pushToDevice(sb, userId, text.title, text.body, {
         route: "transaction_proposals",
         kind: "confirm_transaction",

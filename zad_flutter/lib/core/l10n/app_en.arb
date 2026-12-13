@@ -6155,5 +6155,9 @@
   "camCatDrinks": "Drinks",
   "camCatCleaning": "Cleaning",
   "camCatCanned": "Canned goods",
-  "camCatGeneral": "General"
+  "camCatGeneral": "General",
+  "settingsTimeZoneTitle": "Time zone",
+  "settingsTimeZoneDefault": "By account country",
+  "settingsTimeZoneDefaultOption": "By account country (default)",
+  "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}"
 }

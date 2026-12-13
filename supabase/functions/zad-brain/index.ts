@@ -5069,8 +5069,7 @@ async function handleRequest(req: Request): Promise<Response> {
           // حقايق بكياناتها وزمنها من محادثة اليوم وشات العيلة (الموافقين بس). البوابة SQL: يوم
           // مافيهوش ≥ ٣ رسايل من العميل من آخر مراجعة = مفيش نداء موديل. فشلها مابيوقفش الباقي.
           try {
-            const { data: tzData } = await sbDream.rpc("zad_market_timezone", { p_country: (u as { country?: string | null }).country ?? null });
-            const timeZone = typeof tzData === "string" && tzData ? tzData : "Africa/Cairo";
+            const timeZone = await accountTimeZone(sbDream, u.id).catch(() => "Africa/Cairo");
             let openShopping: Promise<Set<string>> | null = null;
             const night = await consolidateDay({
               dueTurns: async () => {
