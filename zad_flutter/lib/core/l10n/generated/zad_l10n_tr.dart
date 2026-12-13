@@ -14378,4 +14378,26 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get camCatGeneral => 'Genel';
+
+  @override
+  String get navFourToday => 'Bugün';
+
+  @override
+  String get navFourFamily => 'Aile';
+
+  @override
+  String get navFourHome => 'Ev';
+
+  @override
+  String get navFourMoney => 'Para';
+
+  @override
+  String get navFourAskZad => 'Zad\'a sor';
+
+  @override
+  String get settingsNewNavTitle => 'Yeni düzen (deneysel)';
+
+  @override
+  String get settingsNewNavBody =>
+      'Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin.';
 }

@@ -4,6 +4,7 @@
 // 'medicines') — نفس الدالة اللي بتفتح الرؤية، وبتتأكد إن الاتنين لسه في نفس العيلة.
 
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { resolveKin } from "./kinship.ts";
 
 /** صلة القرابة (بعد normalizeForPerson في zad-brain/shared.ts) ⇐ household_role في ملف الفرد. */
 export const KIN_ROLES: Record<string, readonly string[]> = {
@@ -20,6 +21,21 @@ export interface FamilyCandidate {
   name: string;
   /** وافق إن اللي بيسجّل يتابع أدويته. */
   granted: boolean;
+  /** الصلة المحفوظة (zad_member_relations) واللقب، ودور اللي بيسجّل في البيت (لاستنتاج «أخويا»). */
+  relation?: string | null;
+  label?: string | null;
+  viewerRole?: string | null;
+}
+
+const asKin = (c: FamilyCandidate) => ({
+  userId: c.userId, name: c.name, relation: c.relation ?? null, label: c.label ?? null, householdRole: c.role,
+});
+
+/** الصلات اللي [ownerId] حفظها لأفراد عيلته: userId ⇒ {relation,label}. فشل القراية = فاضية. */
+export async function loadRelations(sb: SupabaseClient, ownerId: string): Promise<Map<string, { relation: string; label: string | null }>> {
+  const { data } = await sb.from("zad_member_relations").select("member_id,relation,label").eq("owner_id", ownerId);
+  return new Map(((data ?? []) as Array<{ member_id: string; relation: string; label: string | null }>)
+    .map((r) => [r.member_id, { relation: r.relation, label: r.label }]));
 }
 
 /**
@@ -28,11 +44,10 @@ export interface FamilyCandidate {
  */
 export function pickKinMember(forPerson: string | null, candidates: readonly FamilyCandidate[]): FamilyCandidate | null {
   if (!forPerson) return null;
-  const roles = KIN_ROLES[forPerson];
-  const byName = candidates.filter((c) => c.name.trim() && c.name.trim() === forPerson);
-  const matches = byName.length > 0 ? byName : roles ? candidates.filter((c) => c.role && roles.includes(c.role)) : [];
-  if (matches.length !== 1 || !matches[0].granted) return null;
-  return matches[0];
+  const r = resolveKin(forPerson, candidates.map(asKin), candidates[0]?.viewerRole);
+  if (r.kind !== "ok") return null;
+  const m = candidates.find((c) => c.userId === r.candidate.userId) ?? null;
+  return m?.granted ? m : null;
 }
 
 /** أفراد عيلة اللي بيسجّل (غيره)، بدورهم واسمهم وهل وافقوا على متابعة الأدوية. */
@@ -47,6 +62,11 @@ export async function familyMedicineCandidates(sb: SupabaseClient, senderId: str
   const ids = [...new Set(rows.map((r) => r.user_id))];
   const { data: profiles } = await sb.from("zad_customer_profile").select("user_id,household_role,preferred_name")
     .in("user_id", ids);
+  const [relations, mine2] = await Promise.all([
+    loadRelations(sb, senderId).catch(() => new Map<string, { relation: string; label: string | null }>()),
+    sb.from("zad_customer_profile").select("household_role").eq("user_id", senderId).maybeSingle(),
+  ]);
+  const viewerRole = ((mine2.data as { household_role?: string | null } | null)?.household_role) ?? null;
   const profileOf = new Map(((profiles ?? []) as Array<{ user_id: string; household_role: string | null; preferred_name: string | null }>)
     .map((p) => [p.user_id, p]));
   const out: FamilyCandidate[] = [];
@@ -59,6 +79,9 @@ export async function familyMedicineCandidates(sb: SupabaseClient, senderId: str
       role: p?.household_role ?? null,
       name: (p?.preferred_name ?? "").trim() || alias.trim() || "فرد من العيلة",
       granted: granted === true,
+      relation: relations.get(id)?.relation ?? null,
+      label: relations.get(id)?.label ?? null,
+      viewerRole,
     });
   }
   return out;
@@ -106,8 +129,5 @@ export async function medicineWhoOptions(sb: SupabaseClient, senderId: string): 
 
 /** الاسم اللي اتقال بيشاور على أكتر من فرد (بنتين بدور واحد، اسمين متطابقين) ⇒ نسأل. */
 export function ambiguousPerson(label: string, candidates: readonly FamilyCandidate[]): boolean {
-  const byName = candidates.filter((c) => alias(c.name) === alias(label));
-  if (byName.length > 0) return byName.length > 1;
-  const roles = KIN_ROLES[label];
-  return !!roles && candidates.filter((c) => c.role && roles.includes(c.role)).length > 1;
+  return resolveKin(label, candidates.map(asKin), candidates[0]?.viewerRole).kind === "ambiguous";
 }
