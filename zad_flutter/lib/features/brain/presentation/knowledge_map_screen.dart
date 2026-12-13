@@ -13,7 +13,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/design/components/zad_empty_state.dart';
 import 'package:zad/core/design/components/zad_kotlin_surfaces.dart';
 import 'package:zad/core/design/components/zad_pressable.dart';
@@ -25,6 +24,7 @@ import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/brain/application/brain_member_nodes.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
 import 'package:zad/features/brain/domain/knowledge_map.dart';
@@ -44,7 +44,7 @@ const Color _textDim = ZadPalette.sciFiTextSecondary;
 const Color _banking = Color(0xFF3B82F6);
 
 String _money(double v, String? currency) =>
-    '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+    '${formatMoney(v, currency)} ${currency ?? ''}'.trim();
 
 /// What the map draws: its areas and the family under them, and nothing while
 /// it shows its empty state.

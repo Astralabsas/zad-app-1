@@ -2,14 +2,14 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/env/zad_env.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
 
 /// An amount with the account's currency.
 String familyMoney(double v, String currency) =>
-    '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+    '${formatMoney(v, currency)} $currency'.trim();
 
 /// The account's currency symbol, or empty.
 String familyCurrency(WidgetRef ref) => ref.watch(

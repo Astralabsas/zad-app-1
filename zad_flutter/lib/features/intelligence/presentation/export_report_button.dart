@@ -7,11 +7,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/intelligence/data/report_pdf.dart';
 import 'package:zad/features/intelligence/domain/brain_report.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
@@ -36,8 +36,7 @@ import 'package:zad/shared/transactions/data/transactions_repository.dart';
   final today = DateTime.utc(now.year, now.month, now.day);
   final view = ref.read(budgetControllerProvider);
   final currency = view.snapshot?.currency ?? '';
-  String money(double v) =>
-      '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+  String money(double v) => '${formatMoney(v, currency)} $currency'.trim();
   final learning = ref.read(pantryLearningViewProvider);
   final report = buildBrainReport(
     transactions: ref.read(transactionsControllerProvider).rows,

@@ -20,13 +20,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:share_plus/share_plus.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_sheet_hero.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
@@ -69,8 +69,7 @@ class ExecutiveDossier {
   /// The account's currency.
   final String currency;
 
-  String _money(double v) =>
-      '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+  String _money(double v) => '${formatMoney(v, currency)} $currency'.trim();
 
   /// «تاريخ الإصدار: yyyy-MM-dd».
   String get issuedLine {

@@ -1,11 +1,33 @@
-/// Money is a `double` rounded to two decimals at every boundary, mirroring the
+/// Money is a `double` rounded to its minor units (3 decimals max) at every
+/// boundary, mirroring the
 /// Kotlin app's `Double.asMoney()` in `data/Money.kt`. There is no minor-units
 /// migration and there is not going to be one.
 library;
 
-/// Two-decimal rounding for money.
+import 'package:intl/intl.dart';
+
+/// Decimal places a currency keeps (fils): 3 for KWD, BHD, OMR, JOD, TND, IQD
+/// and LYD, 2 for the rest. Unknown currency keeps 3 so no fils are cut.
+/// Same map as `zad_money_decimals` (SQL) and `_shared/money.ts` (edge).
+int moneyDecimals(String? currency) {
+  final c = (currency ?? '').trim().toUpperCase();
+  if (c.isEmpty) return 3;
+  return const {'KWD', 'BHD', 'OMR', 'JOD', 'TND', 'IQD', 'LYD'}.contains(c)
+      ? 3
+      : 2;
+}
+
+/// Display text for an amount: grouped, at most the currency's decimals,
+/// trailing zeros dropped (350.125 KWD -> "350.125", 10.5 EGP -> "10.5").
+String formatMoney(num amount, [String? currency]) {
+  final d = moneyDecimals(currency);
+  return NumberFormat('#,##0.${'#' * d}', 'en').format(amount);
+}
+
+/// Money rounding. Three decimals is lossless for two-decimal currencies
+/// (every value they store has at most two) and keeps the fils of KWD.
 extension Money on double {
-  /// Rounds to two decimals exactly the way the Kotlin app does.
+  /// Rounds to three decimals the way the Kotlin app rounds to two.
   ///
   /// Kotlin uses `Math.round(this * 100) / 100.0`, and Java's `Math.round`
   /// is `floor(x + 0.5)` — half rounds **up**, toward positive infinity.
@@ -17,8 +39,16 @@ extension Money on double {
   /// transaction's direction lives in `is_expense` rather than in the
   /// number. A negative amount is a correction, not an impossibility, and
   /// the two clients must not disagree about one.
-  double get asMoney => (this * 100 + 0.5).floorToDouble() / 100;
+  double get asMoney => (this * 1000 + 0.5).floorToDouble() / 1000;
+
+  /// Rounds to the decimals of [currency] (2 for EGP, 3 for KWD), half up.
+  double asMoneyIn(String? currency) {
+    final f = _pow10(moneyDecimals(currency));
+    return (this * f + 0.5).floorToDouble() / f;
+  }
 }
+
+double _pow10(int n) => n == 3 ? 1000 : 100;
 
 /// Reads an amount the user typed.
 ///

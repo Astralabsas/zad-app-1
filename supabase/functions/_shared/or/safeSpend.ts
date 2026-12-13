@@ -1,3 +1,4 @@
+import { roundMoney } from "../money.ts";
 export function mulberry32(seed: number): () => number {
   return function () {
     let t = (seed += 0x6D2B79F5);
@@ -54,7 +55,7 @@ export function safeSpendToday(
 
   const days = Math.max(1, Math.floor(daysUntilPayday));
   const perDayRaw = (available - obligationsUntilPayday - margin) / days;
-  const perDay = Math.round(Math.max(0, perDayRaw) * 100) / 100;
+  const perDay = roundMoney(Math.max(0, perDayRaw));
 
   if (spendHistory.length < MIN_HISTORY_DAYS) {
     return { perDay, approximate: true, reachProbability: null, paths: 0 };

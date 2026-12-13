@@ -7,8 +7,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
@@ -17,7 +17,7 @@ import 'package:zad/shared/transactions/domain/transaction.dart';
 const String kZadWidgetProvider = 'com.aistudio.zad.wrtqvx.ZadBalanceWidget';
 
 String _money(double v, String currency) =>
-    '${NumberFormat('#,##0.##', 'en').format(v)} $currency'.trim();
+    '${formatMoney(v, currency)} $currency'.trim();
 
 /// What the widget shows, as the keys ZadBalanceWidget.kt reads.
 ///

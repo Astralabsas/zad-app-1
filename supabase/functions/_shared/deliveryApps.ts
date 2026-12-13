@@ -1,3 +1,4 @@
+import { roundMoney } from "./money.ts";
 // deliveryApps.ts — تطبيقات التوصيل اللي رسومها بتتقري من فواتير العملاء (ZAD_PLAN ٤.١٠).
 //
 // قايمة مقفولة عن قصد: اسم من بره القايمة (مطعم، محل، غلطة قراية) مابيتخزنش كرسوم توصيل. نفس تطبيقات
@@ -32,5 +33,5 @@ export function deliveryApp(name: unknown): { key: string; name: string } | null
 /** رسوم توصيل معقولة: رقم موجب أقل من ١٠٠٠ بكسرين، وإلا null. */
 export function deliveryFee(raw: unknown): number | null {
   const fee = typeof raw === "string" ? Number(raw.replace(/[^\d.]/g, "")) : Number(raw);
-  return Number.isFinite(fee) && fee > 0 && fee < 1000 ? Math.round(fee * 100) / 100 : null;
+  return Number.isFinite(fee) && fee > 0 && fee < 1000 ? roundMoney(fee) : null;
 }
