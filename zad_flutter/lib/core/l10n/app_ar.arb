@@ -10571,5 +10571,12 @@
   "peopleRelationGrandmother": "جدة",
   "@peopleRelationGrandmother": {
     "description": "Relation: grandmother."
-  }
+  },
+  "navFourToday": "النهارده",
+  "navFourFamily": "العيلة",
+  "navFourHome": "البيت",
+  "navFourMoney": "الفلوس",
+  "navFourAskZad": "اسأل زاد",
+  "settingsNewNavTitle": "شكل جديد للتنقل (تجريبي)",
+  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت."
 }

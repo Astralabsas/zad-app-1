@@ -5174,5 +5174,12 @@
   "peopleRelationBrother": "Brother",
   "peopleRelationSister": "Sister",
   "peopleRelationGrandfather": "Grandfather",
-  "peopleRelationGrandmother": "Grandmother"
+  "peopleRelationGrandmother": "Grandmother",
+  "navFourToday": "Today",
+  "navFourFamily": "Family",
+  "navFourHome": "Home",
+  "navFourMoney": "Money",
+  "navFourAskZad": "Ask Zad",
+  "settingsNewNavTitle": "New layout (experimental)",
+  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time."
 }

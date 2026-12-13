@@ -29,6 +29,7 @@ import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/crowd/application/crowd_sharing_controller.dart';
 import 'package:zad/shared/market/domain/market.dart';
+import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -331,7 +332,19 @@ class SettingsScreen extends ConsumerWidget {
 
                   ZadWorldGroup(
                     title: l.settingsGroupAccount,
-                    children: <Widget>[ZadSlots.signOutTile()],
+                    children: <Widget>[
+                      SwitchListTile(
+                        key: const ValueKey<String>('new-nav'),
+                        secondary: _tile(ZadIconArt.house, color),
+                        title: Text(l.settingsNewNavTitle),
+                        subtitle: Text(l.settingsNewNavBody),
+                        value: ref.watch(newNavEnabledProvider),
+                        onChanged: (on) => ref
+                            .read(newNavEnabledProvider.notifier)
+                            .set(enabled: on),
+                      ),
+                      ZadSlots.signOutTile(),
+                    ],
                   ),
                   const VersionLine(),
                 ],
