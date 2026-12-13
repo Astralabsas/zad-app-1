@@ -86,7 +86,7 @@ const List<ReceiptType> _receiptTypes = <ReceiptType>[
 String _receiptTypeLabel(ZadL10n l, ReceiptType t) => switch (t) {
   ReceiptType.pharmacy => l.shopKindPharmacy,
   ReceiptType.grocery => l.camTypeGrocery,
-  ReceiptType.general => l.camTypeGeneral,
+  _ => l.camTypeGeneral,
 };
 
 // l10n: data-begin
@@ -180,6 +180,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   }
 
   Future<void> _shoot(CameraMode mode) async {
+    final l10n = context.l10n;
     setState(() => _mode = mode);
     final status = await Permission.camera.request();
     if (!mounted) return;
@@ -187,9 +188,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       final blocked = status.isPermanentlyDenied;
       setState(() {
         _permanentlyDenied = blocked;
-        _status = blocked
-            ? context.l10n.camPermBlocked
-            : context.l10n.camPermNeeded;
+        _status = blocked ? l10n.camPermBlocked : l10n.camPermNeeded;
       });
       return;
     }
@@ -200,7 +199,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           .read(receiptCameraProvider)
           .capture(ReceiptImageSource.camera);
     } on Object {
-      _say(context.l10n.camOpenFailed);
+      _say(l10n.camOpenFailed);
       return;
     }
     if (bytes == null || !mounted) return;
@@ -208,7 +207,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _image = bytes;
       _flash = true;
       _analyzing = true;
-      _status = context.l10n.camAnalyzingImage;
+      _status = l10n.camAnalyzingImage;
     });
     Future<void>.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _flash = false);
@@ -279,6 +278,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   /// Reads [bytes] in the current mode; throws what the server refused with.
   Future<void> _read(Uint8List bytes) async {
+    final l10n = context.l10n;
     final userId = ref.read(signedInUserIdProvider)() ?? '';
     // The codes on the picture are read on the phone before any model.
     final shortcut = ref.read(barcodeShortcutProvider);
@@ -295,14 +295,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         if (med != null) med = withExpiry(med, product?.expiry);
         if (med != null && med.name.trim().isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
-          _say(context.l10n.camRecognized(med.name));
+          _say(l10n.camRecognized(med.name));
           if (mounted) {
             unawaited(
               _confirmMedicine(med, code: known ? null : product?.code),
             );
           }
         } else {
-          _say(context.l10n.camMedUnclear);
+          _say(l10n.camMedUnclear);
         }
       case CameraMode.inventory:
         final item = product == null ? null : shortcut.pantry(product);
@@ -313,7 +313,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   .pantry(userId: userId, image: bytes);
         if (items.isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
-          _say(context.l10n.camItemsExtracted(items.length));
+          _say(l10n.camItemsExtracted(items.length));
           // One item and one code: saving it teaches the code.
           if (mounted) {
             unawaited(
@@ -324,9 +324,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
             );
           }
         } else {
-          _say(
-            context.l10n.camNoItems,
-          );
+          _say(l10n.camNoItems);
         }
       case CameraMode.receipt:
         // A Saudi e-invoice's QR carries the total: offered before the model.
@@ -334,7 +332,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           final onlyTotal = await _askInvoiceQr(invoice);
           if (!mounted || onlyTotal == null) return;
           if (onlyTotal) {
-            _say(context.l10n.scanQrTotalRead);
+            _say(l10n.scanQrTotalRead);
             unawaited(
               _confirmReceipt(
                 ScannedReceipt(
@@ -355,10 +353,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         // A silent "0" save is worse than an error.
         if (receipt.total > 0 || receipt.items.isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
-          _say(context.l10n.camReceiptExtracted(receipt.storeName));
+          _say(l10n.camReceiptExtracted(receipt.storeName));
           if (mounted) unawaited(_confirmReceipt(receipt));
         } else {
-          _say(context.l10n.camReceiptUnreadable);
+          _say(l10n.camReceiptUnreadable);
           if (mounted) unawaited(_receiptError());
         }
     }
@@ -389,18 +387,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     List<ScannedPantryItem> parsed, {
     String? code,
   }) async {
+    final l10n = context.l10n;
     final kept = await showDialog<List<ScannedPantryItem>>(
       context: context,
       builder: (_) => _PantryConfirmDialog(items: parsed),
     );
     if (!mounted) return;
     if (kept == null) {
-      _say(context.l10n.camAddCancelled);
+      _say(l10n.camAddCancelled);
       return;
     }
     setState(() {
       _image = null;
-      _status = context.l10n.camInjecting(kept.length);
+      _status = l10n.camInjecting(kept.length);
     });
     final summary = await ref.read(cameraActionsProvider.notifier).injectPantry(
       <IntakeLine>[
@@ -416,17 +415,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     if (code != null && kept.length == 1) {
       await ref.read(barcodeShortcutProvider).rememberPantry(code, kept.single);
     }
-    _say(context.l10n.camInjected(summary));
+    _say(l10n.camInjected(summary));
   }
 
   Future<void> _confirmMedicine(ScannedMedicine med, {String? code}) async {
+    final l10n = context.l10n;
     final save = await showDialog<bool>(
       context: context,
       builder: (_) => _MedicineConfirmDialog(med: med),
     );
     if (!mounted) return;
     if (save != true) {
-      _say(context.l10n.camAddCancelled);
+      _say(l10n.camAddCancelled);
       return;
     }
     await ref.read(cameraActionsProvider.notifier).addMedicine(med);
@@ -446,7 +446,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (!mounted) return;
     }
     setState(() => _image = null);
-    _say(context.l10n.camRecognized(med.name));
+    _say(l10n.camRecognized(med.name));
   }
 
   Future<void> _receiptError() => showDialog<void>(
@@ -457,11 +457,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         icon: Icon(Icons.error_outline, color: scheme.error),
         title: Text(
           context.l10n.camReceiptErrTitle,
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        content: Text(
-          context.l10n.camReceiptUnreadable,
-        ),
+        content: Text(context.l10n.camReceiptUnreadable),
         actions: <Widget>[
           FilledButton(
             onPressed: () {
@@ -479,6 +477,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _receiptRetaken = false;
 
   Future<void> _confirmReceipt(ScannedReceipt parsed) async {
+    final l10n = context.l10n;
     final answer = await showDialog<Object>(
       context: context,
       builder: (_) => _ReceiptConfirmDialog(
@@ -497,7 +496,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     _receiptRetaken = false;
     final picked = answer as (ScannedReceipt, ReceiptSaveMode)?;
     if (picked == null) {
-      _say(context.l10n.camReceiptCancelled);
+      _say(l10n.camReceiptCancelled);
       return;
     }
     final (receipt, mode) = picked;
@@ -534,32 +533,32 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (!mounted) return;
       separate = same == false;
     }
-    final doneText = context.l10n.scanDeductOnlyDone;
+    final doneText = l10n.scanDeductOnlyDone;
     if (receipt.type == ReceiptType.pharmacy) {
       await actions.savePharmacyReceipt(receipt, separate: separate);
-      _say(context.l10n.camSavedPharmacy(receipt.storeName, total));
+      _say(l10n.camSavedPharmacy(receipt.storeName, total));
     } else if (isHouseholdReceipt(receipt)) {
-      _say(context.l10n.camSavedHousehold(receipt.storeName, total));
+      _say(l10n.camSavedHousehold(receipt.storeName, total));
       final summary = await actions.saveHouseholdReceipt(
         receipt,
         separate: separate,
         mode: mode,
       );
-      _say(context.l10n.camReceiptSummary(
+      _say(
+        l10n.camReceiptSummary(
           receipt.storeName,
           _summaryText(summary, doneText),
-        ));
-    } else {
-      _say(
-        context.l10n.camSavedWithTotal(receipt.storeName, total),
+        ),
       );
+    } else {
+      _say(l10n.camSavedWithTotal(receipt.storeName, total));
       final summary = await actions.saveReceipt(
         receipt,
         separate: separate,
         mode: mode,
       );
       _say(
-        context.l10n.camReceiptSummaryTotal(
+        l10n.camReceiptSummaryTotal(
           receipt.storeName,
           total,
           _summaryText(summary, doneText),
@@ -572,13 +571,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       summary.isEmpty ? empty : summary;
 
   Future<void> _manual() async {
+    final l10n = context.l10n;
     final items = await showDialog<List<IntakeLine>>(
       context: context,
       builder: (_) => const _ManualInventoryDialog(),
     );
     if (items == null || items.isEmpty || !mounted) return;
     await ref.read(cameraActionsProvider.notifier).injectPantry(items);
-    _say(context.l10n.camManualAdded(items.length));
+    _say(l10n.camManualAdded(items.length));
   }
 
   @override
@@ -653,7 +653,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                               icon: const Icon(Icons.medication, size: 22),
                               label: Text(
                                 '   ${context.l10n.camScanMedicine}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -673,7 +673,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                               icon: const Icon(Icons.camera_alt, size: 22),
                               label: Text(
                                 '   ${context.l10n.camScanInventory}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -695,7 +695,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                               icon: const Icon(Icons.receipt, size: 22),
                               label: Text(
                                 '   ${context.l10n.camScanReceipt}',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -721,7 +721,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                       icon: const Icon(Icons.edit, size: 18),
                       label: Text(
                         '   ${context.l10n.camManualAdd}',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 14,
                         ),
@@ -804,7 +804,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                   const SizedBox(height: 12),
                                   Text(
                                     context.l10n.financesAnalysing,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -862,7 +862,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                     icon: const Icon(Icons.settings, size: 18),
                                     label: Text(
                                       context.l10n.camOpenSettings,
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -926,7 +926,7 @@ class _PantryConfirmDialogState extends State<_PantryConfirmDialog> {
       icon: const Text('  ', style: TextStyle(fontSize: 24)),
       title: Text(
         context.l10n.camConfirmInventory,
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 400),
@@ -1074,7 +1074,7 @@ class _MedicineConfirmDialog extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '${context.l10n.phFieldTimesOptional}: '
-              '${times.replaceAll(',', '، ')}',
+              '${times.replaceAll(',', context.l10n.ffSep)}',
               style: text.bodySmall,
             ),
           ],
@@ -1162,7 +1162,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
       icon: const Icon(Icons.receipt),
       title: Text(
         context.l10n.camConfirmReceipt,
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 420),
@@ -1175,10 +1175,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(
-              context.l10n.camReviewItems,
-              style: text.bodySmall,
-            ),
+            Text(context.l10n.camReviewItems, style: text.bodySmall),
             if (_linesSum case final sum?) ...<Widget>[
               const SizedBox(height: 8),
               ReceiptMismatchCard(
@@ -1228,10 +1225,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
                     ChoiceChip(
                       selected: _mode == value,
                       onSelected: (_) => setState(() => _mode = value),
-                      label: Text(
-                      _receiptTypeLabel(context.l10n, value),
-                      style: text.labelSmall,
-                    ),
+                      label: Text(label, style: text.labelSmall),
                     ),
                 ],
               ),
@@ -1343,7 +1337,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
       icon: const Text('  ', style: TextStyle(fontSize: 24)),
       title: Text(
         context.l10n.camManualAdd,
-        style: TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 500),
@@ -1418,7 +1412,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                   initialValue: row.name,
                   decoration: InputDecoration(
                     labelText: context.l10n.shopFieldName,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (v) => setState(() => row.name = v),
                 ),
@@ -1441,7 +1435,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
                     labelText: context.l10n.shopFieldQty,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (v) => row.quantity = int.tryParse(v) ?? 0,
                 ),
@@ -1454,7 +1448,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: context.l10n.pantryUnit,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   items: <DropdownMenuItem<String>>[
                     for (final u in _units)
@@ -1473,7 +1467,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: context.l10n.quickCategory,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   items: <DropdownMenuItem<String>>[
                     for (final c in _manualCategories)
