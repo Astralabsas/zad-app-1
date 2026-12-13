@@ -68,10 +68,23 @@ export async function momentInApp(sb: SupabaseClient, userId: string, title: str
   if (error) throw new Error(error.message);
 }
 
-/** توقيت سوق العميل (zad_market_timezone على بلده). فشل = UTC، زي باقي الفانكشن. */
+/** المنطقة الزمنية صالحة (IANA) في وقت التشغيل؟ */
+export function isValidTimeZone(tz: unknown): tz is string {
+  if (typeof tz !== "string" || tz === "") return false;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** توقيت العميل: اللي اختاره (zad_users.timezone) وإلا توقيت سوق بلده (zad_market_timezone). فشل = UTC. */
 export async function accountTimeZone(sb: SupabaseClient, userId: string): Promise<string> {
-  const { data: u } = await sb.from("zad_users").select("country").eq("id", userId).maybeSingle();
-  const { data: tz, error } = await sb.rpc("zad_market_timezone", { p_country: (u as { country?: string | null } | null)?.country ?? null });
+  const { data: u } = await sb.from("zad_users").select("country,timezone").eq("id", userId).maybeSingle();
+  const row = u as { country?: string | null; timezone?: string | null } | null;
+  if (isValidTimeZone(row?.timezone)) return row!.timezone!;
+  const { data: tz, error } = await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null });
   if (error) console.error("[agent_tasks] zad_market_timezone failed:", error.message);
   return typeof tz === "string" && tz ? tz : "UTC";
 }

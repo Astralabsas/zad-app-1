@@ -109,12 +109,13 @@ export function supabasePartnerAlertPort(sb: SupabaseClient): PartnerAlertPort {
       return data === true;
     },
     async prefs(partnerId) {
-      const { data } = await sb.from("zad_users").select("country,sleep_bed,sleep_wake,alert_hold_from,alert_hold_to,alert_hold_until").eq("id", partnerId).maybeSingle();
-      const u = data as { country?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } & AlertHold | null;
+      const { data } = await sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake,alert_hold_from,alert_hold_to,alert_hold_until").eq("id", partnerId).maybeSingle();
+      const u = data as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } & AlertHold | null;
       const { data: tz } = await sb.rpc("zad_market_timezone", { p_country: u?.country ?? null });
       const { count } = await sb.from("zad_memory").select("id", { count: "exact", head: true })
         .eq("user_id", partnerId).eq("subject_kind", "restock_alert").gt("suppress_until", new Date().toISOString());
-      return { tz: typeof tz === "string" && tz ? tz : "Africa/Cairo", sleepBed: u?.sleep_bed ?? null, sleepWake: u?.sleep_wake ?? null, muted: (count ?? 0) > 0, hold: u ?? null };
+      const own = typeof u?.timezone === "string" && u.timezone ? u.timezone : null;
+      return { tz: own ?? (typeof tz === "string" && tz ? tz : "Africa/Cairo"), sleepBed: u?.sleep_bed ?? null, sleepWake: u?.sleep_wake ?? null, muted: (count ?? 0) > 0, hold: u ?? null };
     },
     async sentSince(partnerId, sinceIso) {
       const { count } = await sb.from("app_notifications").select("id", { count: "exact", head: true })
