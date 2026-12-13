@@ -13746,5 +13746,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "@familyPersonMergeTitle": {
+    "description": "Admin card: two people in the household that may be the same person.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مش نفس الشخص"
 }

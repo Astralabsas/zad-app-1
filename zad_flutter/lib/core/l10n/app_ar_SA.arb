@@ -2140,5 +2140,8 @@
   "navFourToday": "اليوم",
   "settingsNewNavBody": "أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت.",
   "voiceHoldToTalk": "اضغط وتكلم، واضغط مرة ثانية للإرسال",
-  "voiceReleaseToReply": "أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد"
+  "voiceReleaseToReply": "أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد",
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مو نفس الشخص"
 }

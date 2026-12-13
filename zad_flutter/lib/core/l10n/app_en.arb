@@ -6191,5 +6191,8 @@
   "settingsTimeZoneTitle": "Time zone",
   "settingsTimeZoneDefault": "By account country",
   "settingsTimeZoneDefaultOption": "By account country (default)",
-  "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}"
+  "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}",
+  "familyPersonMergeTitle": "Same person? “{a}” and “{b}”",
+  "familyPersonMergeYes": "Merge",
+  "familyPersonMergeNo": "Not the same"
 }

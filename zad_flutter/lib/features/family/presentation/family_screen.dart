@@ -27,6 +27,7 @@ import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/family/presentation/family_home_links_card.dart';
 import 'package:zad/features/family/presentation/family_join_requests_card.dart';
 import 'package:zad/features/family/presentation/family_lounge_card.dart';
+import 'package:zad/features/family/presentation/family_person_merge_card.dart';
 import 'package:zad/features/family/presentation/family_presence_card.dart';
 import 'package:zad/features/family/presentation/family_scene.dart';
 import 'package:zad/features/family/presentation/family_sections.dart';
@@ -469,6 +470,8 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
         slivers: <Widget>[
           if (view.isAdmin && view.requests.isNotEmpty)
             const SliverToBoxAdapter(child: FamilyJoinRequestsCard()),
+          if (view.isAdmin)
+            const SliverToBoxAdapter(child: FamilyPersonMergeCard()),
           SliverToBoxAdapter(
             child: FamilyStories(
               family: family,

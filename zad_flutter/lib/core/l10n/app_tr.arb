@@ -4247,5 +4247,8 @@
   "settingsTimeZoneTitle": "Saat dilimi",
   "settingsTimeZoneDefault": "Hesap ülkesine göre",
   "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",
-  "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}"
+  "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}",
+  "familyPersonMergeTitle": "Aynı kişi mi? “{a}” ve “{b}”",
+  "familyPersonMergeYes": "Birleştir",
+  "familyPersonMergeNo": "Aynı kişi değil"
 }
