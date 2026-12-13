@@ -23,6 +23,7 @@ import { medicinePrice, medicinePriceReply, pricePayload } from "./medicinePrice
 import { emergencyCard, emergencyCountry } from "./emergency.ts";
 import { newPollMetadata } from "./familyPolls.ts";
 import { execFamilyRelay, supabaseRelayPort } from "./execFamilyRelay.ts";
+import { execSetFamilyRelation } from "./execKinship.ts";
 import { householdFamilyId, householdFilter } from "../_shared/household.ts";
 
 /** رد «ساهم بسعر»: مايقولش «دخل أسعار الجمهور» غير لو دخل فعلاً (E31/E32). */
@@ -313,6 +314,11 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
       // E24.1b: توجيه لشريك العيلة وسؤال مخزونه (execFamilyRelay.ts) — القرار على السيرفر، والقناتين بنفس الأداة.
       const reply = await execFamilyRelay(name, userId, input, supabaseRelayPort(sb));
       if (reply?.startsWith("sent")) ctx.mutationCount++;
+      return reply;
+    }
+    case "set_family_relation": {
+      const reply = await execSetFamilyRelation(sb, userId, input);
+      if (reply.startsWith("saved")) ctx.mutationCount++;
       return reply;
     }
     case "emergency_card": {
