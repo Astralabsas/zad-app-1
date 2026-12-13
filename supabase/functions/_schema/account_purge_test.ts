@@ -45,6 +45,7 @@ const KEPT: Record<string, string> = {
   "sinking_funds.created_by": "set null على الحي: صندوق العيلة بيفضل",
   "zad_household_members.family_member_id": "رابط لعضوية العيلة: مسح العضوية بيمسح الاسم وسنة الميلاد (تريجر 20261231870000) وset null",
   "zad_household_members.linked_user_id": "set null على الحي: الفرد صف في بيت حساب تاني",
+  "zad_persons.linked_user_id": "set null على auth.users؛ تريجر خروج العضو بيأرشف الشخص ويمسح اسمه وسنة ميلاده قبل كده",
   "zad_appointments.family_member_id": "set null مع family_members؛ الصف نفسه cascade مع صاحبه",
   "zad_pharmacy_items.family_member_id": "set null مع family_members؛ الصف نفسه cascade مع صاحبه",
   "zad_custody_schedules.proposed_by": "set null على auth.users؛ تريجر خروج العضو بيوقف الجدول الأول",
