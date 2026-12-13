@@ -1316,7 +1316,17 @@ export const validateAddHouseholdPerson: Validator = (input, _snap, ctx) => {
   return reason ? { ok: false, reason } : { ok: true };
 };
 
+// 2.10: متابعة صحية — مفتاح من الكتالوج وتاريخ حقيقي. مرة أو اتنين في اللفة.
+export const validateRecordCareCheck: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["record_care_check"] ?? 0) >= 3) return { ok: false, reason: "وصلت لحد ٣ متابعات في المرة" };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String((input as Record<string, unknown>).done_on ?? ""))) {
+    return { ok: false, reason: "done_on لازم YYYY-MM-DD — لو العميل ماقالش امتى اسأله" };
+  }
+  return { ok: true };
+};
+
 export const VALIDATORS: Record<string, Validator> = {
+  record_care_check: validateRecordCareCheck,
   add_household_person: validateAddHouseholdPerson,
   log_transaction: validateLogTransaction,
   update_transaction: validateUpdateTransaction,
@@ -1447,7 +1457,7 @@ export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
   "start_family_poll", "relay_to_partner", "set_family_relation", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
-  "remember_occasion", "save_trusted_technician", "answer_same_product",
+  "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "confirm_obligation",
   // المرحلة ٢-ب

@@ -2206,6 +2206,14 @@
     "verdict",
     "computed_at"
   ],
+  "zad_care_checks": [
+    "check_key",
+    "condition",
+    "every_days",
+    "last_done",
+    "updated_at",
+    "user_id"
+  ],
   "zad_health_context": [
     "condition",
     "created_at",

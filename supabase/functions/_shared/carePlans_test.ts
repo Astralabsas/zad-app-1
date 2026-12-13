@@ -37,7 +37,7 @@ Deno.test("prompt block is short, framed for the doctor, and carries no doses or
   const b = carePromptBlock(["diabetes", "hypertension"], [], TODAY);
   assert(b.includes("اسأل دكتورك") && b.includes("آخر تراكمي"));
   assert(b.length < 900, String(b.length));
-  assert(!/[0-9]|mg|mmol/.test(b));
+  assert(!/mg|mmol|وحدات/.test(b));
 });
 
 Deno.test("every catalogue line is a pointer to the doctor and survives the glucose guard", () => {

@@ -16,6 +16,7 @@ import { conflictAction, type HouseholdMember, memberIdFor, memoryTimeRefusal } 
 import { pendingAnswerable, SENSITIVE_TOPIC_LABEL, type SensitiveTopic, sensitiveTopic } from "./sensitiveMemory.ts";
 import { occasionDateLabel, occasionMd, occasionNote, type OccasionKind } from "./occasions.ts";
 import { TOOLS } from "./toolDefs.ts";
+import { recordCareCheck } from "./careContext.ts";
 import { intentSource } from "./commitIntent.ts";
 
 /** Returns undefined when `name` is not one of this file's tools. */
@@ -490,6 +491,11 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         previous: null, next: w.rows[0],
       });
       return `اتسجل: ${row.name} في «الصيانة» ← «فنيين بثق فيهم» — رقمه هناك بنقرة وقت الطوارئ.`;
+    }
+    case "record_care_check": {
+      const r = await recordCareCheck(sb, userId, input, String(snap?.now_local?.date ?? new Date().toISOString().slice(0, 10)));
+      if (!r.startsWith("مرفوض")) ctx.mutationCount++;
+      return r;
     }
     case "remember_occasion": {
       // المناسبة ملاحظة عادية في الذاكرة ومعاها يومها (20261006000000). الجملة بتتكتب هنا مش من

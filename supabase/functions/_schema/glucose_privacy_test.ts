@@ -11,7 +11,9 @@ const HEALTH = /zad_(glucose|insulin)_[a-z_]+|zad_health_context/;
  * الوحيدين اللي مسموح لهم يلمسوا الداتا دي من السيرفر. ٧٫٤: الشيف بيقرا الحالة المعلنة للمدفوع بس.
  * ٨/١٢ (قرار المالك): علامة قايمة الشرا لصاحب الحساسية بس، من غير موديل (التست تحت بيقيّد مين يناديها).
  */
-const ALLOWED_TS = ["zad-core-intelligence/healthContext.ts", "zad-brain/shoppingHealthAllergy.ts"];
+const ALLOWED_TS = ["zad-core-intelligence/healthContext.ts", "zad-brain/shoppingHealthAllergy.ts",
+  // 2.10 (13/12، قرار المالك): متابعة الحالات المزمنة للشخص نفسه، خلف ZAD_CARE_PLANS.
+  "zad-brain/careContext.ts"];
 
 async function* files(dir: URL, ext: string): AsyncGenerator<URL> {
   for await (const e of Deno.readDir(dir)) {
@@ -53,7 +55,7 @@ Deno.test("no other migration reads the health tables (twin, crowd, family brain
   const offenders: string[] = [];
   for await (const f of files(new URL("migrations/", ROOT), ".sql")) {
     const name = f.pathname.split("/").pop()!;
-    if (name.startsWith("20261215")) continue;
+    if (name.startsWith("20261215") || name === "20261231996000_chronic_care.sql") continue;
     if (HEALTH.test(await Deno.readTextFile(f))) offenders.push(name);
   }
   assertEquals(offenders, []);
