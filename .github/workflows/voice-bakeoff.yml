@@ -1,5 +1,8 @@
 name: voice-bakeoff
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/voice-bakeoff]  # temporary: dispatch needs the file on main; remove before merge
 jobs:
   render:
     runs-on: ubuntu-latest
