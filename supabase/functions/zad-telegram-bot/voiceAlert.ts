@@ -116,6 +116,8 @@ export async function synthesizeAlertPcm(
   apiKeys: string[],
   fetcher: typeof fetch = fetch,
   style: { emotion?: VoiceEmotion; country?: string | null; voice?: ZadVoiceGender } = {},
+  /** HTTP statuses of failed attempts, for the provider chain's cooldowns. */
+  statuses: number[] = [],
 ): Promise<Uint8Array | null> {
   if (!text || apiKeys.length === 0) return null;
   const attempts: string[] = [];
@@ -143,6 +145,7 @@ export async function synthesizeAlertPcm(
         );
         if (!res.ok) {
           attempts.push(`k${ki}/${model}:${res.status}`);
+          statuses.push(res.status);
           await res.body?.cancel();
           // 429 = عداد الموديل ده خلص على المفتاح ده؛ الموديل اللي بعده ليه عداد لوحده.
           if (res.status === 404 || res.status === 400 || res.status === 429) continue;

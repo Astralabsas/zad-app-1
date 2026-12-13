@@ -36,6 +36,7 @@ import {
 } from "./receiptBankMatch.ts";
 import { alertEmotion, alertSpeechText, geminiKeysFromEnv, pcmToMp3, synthesizeAlertPcm, wantsVoice, speechLimitForMoment } from "./voiceAlert.ts";
 import { synthesizeVoiceWithFallback } from "./voiceFallback.ts";
+import { pgVoiceChainStore } from "../_shared/voiceChain.ts";
 import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
 import { type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
@@ -416,7 +417,7 @@ async function deliverVoiceAlert(
   // لهجة الحساب وصوت «ملفي» — نفس مصدر المكالمة الحية والتطبيق، وبيتقروا مع بعض.
   const { country, voice } = await loadVoiceAccount(sb, userId);
   const text = speech?.trim() ? alertSpeechText("", speech, speechLimitForMoment(moment)) : alertSpeechText(title, body);
-  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice });
+  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb));
   if (via !== "gemini") {
     // Gemini وقع: صف واحد يقراه ?job=ops_alert (kind='voice_fallback')، وماينكسرش الفويس بسببه.
     sb.from("zad_admin_alert_log").upsert({ kind: "voice_fallback", last_sent: new Date().toISOString(), state: JSON.stringify({ via }) })
