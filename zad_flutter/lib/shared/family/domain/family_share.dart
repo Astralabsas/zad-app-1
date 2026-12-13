@@ -12,31 +12,27 @@ import 'package:zad/shared/places/domain/places.dart' show ChildZone;
 /// What can be followed.
 enum FamilyShareScope {
   /// Medicines and today's doses.
-  medicines('medicines', 'الأدوية'),
+  medicines('medicines'),
 
   /// The last 30 days' spending, as a total and top categories.
-  spending('spending', 'المصروف'),
+  spending('spending'),
 
   /// Upcoming appointments and open chores.
-  tasks('tasks', 'المهام والمواعيد'),
+  tasks('tasks'),
 
   /// Coming to and leaving the zones a parent sets (school, club) — for a
   /// child only. Google Play forbids following an adult's location, a
   /// spouse's included, even with their yes (migration 20261003110000).
-  location('location', 'الأماكن (المدرسة…)'),
+  location('location'),
 
   /// Whether something is in their pantry, and an alert when it runs low
-  /// (`partnerPantryAlert`, migration 20261130110000). Between adults. The
-  /// screen words it from the ARB, so [label] is only the wire name.
-  pantry('pantry', 'pantry');
+  /// (`partnerPantryAlert`, migration 20261130110000). Between adults.
+  pantry('pantry');
 
-  new(this.wire, this.label);
+  new(this.wire);
 
-  /// The server's name for it.
+  /// The server's name for it. The screen words each scope from the ARB.
   final String wire;
-
-  /// What the screen calls it.
-  final String label;
 
   /// The scope named [wire], or null.
   static FamilyShareScope? fromWire(String? wire) {
@@ -72,14 +68,6 @@ enum FamilyShareStatus {
   /// Whether a new request can be sent.
   bool get canAskAgain => this == declined || this == revoked;
 }
-
-/// What the member is asked, in full, before they answer: the scope's label
-/// is too short to agree to.
-String shareAskText(FamilyShareScope scope, String asker) => switch (scope) {
-  FamilyShareScope.location =>
-    '$asker عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)',
-  _ => '$asker عايز يتابع ${scope.label}',
-};
 
 /// One row: [ownerId]'s [scope], followed by [viewerId].
 class FamilyShare {

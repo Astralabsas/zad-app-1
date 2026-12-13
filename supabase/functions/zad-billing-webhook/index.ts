@@ -22,12 +22,16 @@
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { JWT } from "npm:google-auth-library@9";
+import { checkBillingAuth } from "../_shared/googleOidc.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(supabaseUrl, serviceKey);
 
 const RTDN_SECRET = Deno.env.get("ZAD_RTDN_SECRET") ?? "";
+const BILLING_AUTH_MODE = Deno.env.get("BILLING_AUTH_MODE") ?? "secret";
+const BILLING_PUBSUB_AUDIENCE = Deno.env.get("BILLING_PUBSUB_AUDIENCE") ?? "";
+const BILLING_PUBSUB_SA_EMAIL = Deno.env.get("BILLING_PUBSUB_SA_EMAIL") ?? "";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -94,17 +98,23 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   // الدالة شغالة بـ verify_jwt = false عشان Pub/Sub تعرف توصلها، فالتوثيق
-  // مسؤوليتنا. لو السيكريت مش متظبّط، بنقفل بدل ما نفتح — endpoint شغال
-  // بمفتاح الخدمة ومفتوح للإنترنت أسوأ من endpoint مقفول.
-  if (!RTDN_SECRET) {
+  // مسؤوليتنا. BILLING_AUTH_MODE: secret (الافتراضي) | both (انتقالي) | oidc.
+  // oidc = توكن جوجل الموقّع من Pub/Sub push authentication (docs/agent/BILLING_OIDC.md).
+  if (!RTDN_SECRET && BILLING_AUTH_MODE !== "oidc") {
     console.error("[RTDN] ZAD_RTDN_SECRET غير مضبوط — رفض كل الطلبات");
     return new Response(JSON.stringify({ error: "server_misconfigured" }), { status: 500, headers: corsHeaders });
   }
-  const provided = new URL(req.url).searchParams.get("secret")
-    ?? req.headers.get("X-Rtdn-Secret") ?? "";
-  if (provided !== RTDN_SECRET) {
+  const auth = await checkBillingAuth({
+    mode: BILLING_AUTH_MODE,
+    secret: RTDN_SECRET,
+    providedSecret: new URL(req.url).searchParams.get("secret") ?? req.headers.get("X-Rtdn-Secret") ?? "",
+    bearer: (req.headers.get("Authorization") ?? "").replace(/^Bearer /i, ""),
+    oidc: { audience: BILLING_PUBSUB_AUDIENCE, email: BILLING_PUBSUB_SA_EMAIL },
+  });
+  if (!auth.ok) {
     return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
   }
+  console.log("[RTDN] auth used:", auth.used);
 
   try {
     const body = await req.json();

@@ -121,7 +121,7 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
         children: <Widget>[
           _heading(
             ZadIconArt.star,
-            'المهام العائلية',
+            context.l10n.ftbChoresTitle,
             trailing: widget.isAdmin && widget.showFinancials
                 ? FilledButton.tonalIcon(
                     // The theme's buttons are full width; in a row that is
@@ -133,13 +133,15 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
                       showAddChoreDialog(context, ref, widget.family.members),
                     ),
                     icon: const Icon(ZadIcons.add, size: 18),
-                    label: const Text('إضافة'),
+                    label: Text(context.l10n.commonAdd),
                   )
                 : null,
           ),
           _subtitle(
-            '${chores.where((c) => c.isCompleted).length}/${chores.length} '
-            'منجزة',
+            context.l10n.ftbChoresDone(
+              chores.where((c) => c.isCompleted).length,
+              chores.length,
+            ),
           ),
           const MorningDigestCard(),
           // M5.2: each member's time and taste (an admin: anyone's), and the
@@ -181,9 +183,9 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
             spacing: ZadSpacing.sm,
             children: <Widget>[
               for (final (key, label) in <(String, String)>[
-                ('all', 'الكل'),
-                ('pending', 'قادمة'),
-                ('done', 'منجزة'),
+                ('all', context.l10n.txFilterAll),
+                ('pending', context.l10n.ftbFilterPending),
+                ('done', context.l10n.ftbFilterDone),
               ])
                 FilterChip(
                   label: Text(label),
@@ -201,8 +203,8 @@ class _FamilyTasksTabState extends ConsumerState<FamilyTasksTab> {
               child: ZadEmptyState(
                 art: ZadArt.icon(ZadIconArt.star, size: 64),
                 icon: ZadIcons.chore,
-                title: 'لا توجد مهام',
-                message: 'ضيف مهمة عشان أفراد العائلة يشاركوا فيها',
+                title: context.l10n.ftbNoChores,
+                message: context.l10n.ftbNoChoresBody,
               ),
             ),
           for (final MapEntry(key: member, value: list) in byMember.entries)
@@ -374,8 +376,8 @@ class FamilyMembersTab extends ConsumerWidget {
       padding: _listPadding,
       sliver: SliverList.list(
         children: <Widget>[
-          _heading(ZadIconArt.family, 'أفراد العائلة'),
-          _subtitle('اضغط على أي عضو لتفاصيل إنجازاته'),
+          _heading(ZadIconArt.family, context.l10n.wsFamilyMembers),
+          _subtitle(context.l10n.ftbMembersHint),
           const FamilyStatusCard(),
           const FamilyFollowRequestsCard(),
           const NotificationSharingCard(),
@@ -385,7 +387,7 @@ class FamilyMembersTab extends ConsumerWidget {
               child: OutlinedButton.icon(
                 onPressed: () => unawaited(showFamilyReport(context, currency)),
                 icon: const Icon(Icons.summarize_outlined, size: 18),
-                label: const Text('تقرير العيلة'),
+                label: Text(context.l10n.ffReportTitle),
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
               ),
             ),
@@ -429,7 +431,11 @@ class FamilyMembersTab extends ConsumerWidget {
                 ? null
                 : () => unawaited(_confirmLeave(context, ref, sole: sole)),
             icon: Icon(sole ? ZadIcons.delete : ZadIcons.leave, size: 18),
-            label: Text(sole ? 'حذف العائلة وإعادة الإنشاء' : 'مغادرة العائلة'),
+            label: Text(
+              sole
+                  ? context.l10n.ftbDeleteFamilyButton
+                  : context.l10n.ftbLeaveFamilyButton,
+            ),
           ),
         ],
       ),
@@ -447,26 +453,31 @@ class FamilyMembersTab extends ConsumerWidget {
         art: ZadArt.icon(sole ? ZadIconArt.trash : ZadIconArt.house, size: 64),
         tint: ZadColors.terracottaRust,
         scrollable: true,
-        title: Text(sole ? 'حذف العائلة نهائياً' : 'تأكيد المغادرة'),
+        title: Text(
+          sole
+              ? context.l10n.ftbDeleteFamilyTitle
+              : context.l10n.ftbLeaveFamilyTitle,
+        ),
         content: Text(
           sole
-              ? 'إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل '
-                    'البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة '
-                    'بعد كده.'
-              : 'هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد '
-                    'إنك عايز تغادر العائلة؟',
+              ? context.l10n.ftbDeleteFamilyBody
+              : context.l10n.ftbLeaveFamilyBody,
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: ZadColors.terracottaRust,
             ),
             onPressed: () => Navigator.of(c).pop(true),
-            child: Text(sole ? 'حذف نهائي' : 'مغادرة'),
+            child: Text(
+              sole
+                  ? context.l10n.ftbDeleteConfirm
+                  : context.l10n.ftbLeaveConfirm,
+            ),
           ),
         ],
       ),
