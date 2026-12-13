@@ -82,6 +82,7 @@ import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../z
 import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receiptSummary, runsImmediately } from "./immediateWrite.ts";
 import { CONFIRM_REQUIRED_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { householdPersonSummary } from "./householdPerson.ts";
+import { householdFact, householdFactRule } from "./householdFact.ts";
 import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
@@ -707,6 +708,9 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     pharmacyDoses: prefetch(sb.from("zad_pharmacy_doses").select("status,scheduled_at")
       .eq("user_id", userId).gte("scheduled_at", new Date(Date.now() - 14 * 86400000).toISOString())),
     restock: prefetch(loadRestockVerdicts(sb, userId, householdFamily).catch(() => null)),
+    // ٣.٥: أنواع أفراد البيت المسجّلين (child/adult/elder) — فشل القراية = فاضية (السطر بيقول «مسجّل» بس).
+    householdKinds: prefetch(Promise.resolve(sb.from("zad_household_members").select("kind").eq("user_id", userId).is("archived_at", null).limit(30))
+      .then((r: { data?: Array<{ kind: string }> | null }) => (r.data ?? []).map((m) => m.kind), () => [] as string[])),
     runout: prefetch(sb.rpc("zad_pantry_runout_for", { p_user: userId })),
     // م٩.٣: ملاحظات الحساسية كلها (مش أعلى ٢٠ بالثقة بس)، عشان تتثبت في pinned_facts.
     allergyNotes: prefetch(sb.from("zad_memory").select("note,valid_until")
@@ -1587,6 +1591,14 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     broke_mode: brokeActive ? brokeRow : null,
     // «ضغط البيت» (householdLoad.ts) من أرقام البيت والساعة — مش حالة العميل النفسية.
     household_load: houseLoad,
+    // ٣.٥: مين في البيت (مسجّل)، عشان زاد مايقولش «ولادك» أو «مراتك» لحد مالوش.
+    household_fact: householdFact({
+      kidsCount: (profileRow as { kids_count?: number | null } | null)?.kids_count ?? null,
+      householdSize: (profileRow as { household_size?: number | null } | null)?.household_size ?? null,
+      householdRole: (profileRow as { household_role?: string | null } | null)?.household_role ?? null,
+      familyRoles: ((family as { members?: Array<{ role?: string }> } | null)?.members ?? []).map((m) => m.role ?? ""),
+      memberKinds: ((await early.householdKinds) ?? []),
+    }),
     // النبرة الواحدة (ZAD_PLAN ٥.١، tone.ts): ضغط البيت والظرف والصرف الغريب وأيام التوفير بترتيب ثابت.
     // الشات بيزوّد عليها كلام العميل في الرسالة (toneWithMessage).
     tone: toneFromState({
@@ -3625,7 +3637,7 @@ ${Array.isArray(snap?.stock) && (snap.stock as Array<{ forecast?: unknown }>).so
 3. **الإحساس والكتابة**:
    - حالته من كلامه بس (متقولش إنك سمعت نبرة): مستعجل ⇒ اختصر، مضغوط ⇒ هدوء. إحساسك من SOUL مسموح؛ جسد أو حياة برّه البيت لأ.
    - **اكتب زي ما بني آدم بيكتب في الشات** (المكالمة ليها قواعدها): ابدأ برد فعل على كلامه («يا خبر!») — سؤال معلومة أو سعر: الإجابة أول جملة؛ سطر لـ٣ من غير عناوين ولا نقط ولا Bold (القوايم لما يطلب تفاصيل أو أكتر من ٣ أرقام)؛ سؤال واحد بالكتير؛ متقفلش بـ«تحب أساعدك في حاجة تانية؟»؛ متعيدش كلامه؛ متبدأش ردين بنفس الكلمة؛ راجع بعد غياب ⇒ زي صاحب فاكره («بقالك يومين 😄»).
-${ruleLines(householdLoadRule(snap), toneRule(snap), rescueRule(snap), eventDayBudgetRule(snap), paydayOddsRule(snap), circumstanceBudgetRule(snap), homeEmergencyRule(snap))}${campaignAndTasteRules(snap)}${weatherRule(snap)}${ruleLines(replyCadenceRule(snap))}
+${ruleLines(householdLoadRule(snap), householdFactRule(snap?.household_fact), toneRule(snap), rescueRule(snap), eventDayBudgetRule(snap), paydayOddsRule(snap), circumstanceBudgetRule(snap), homeEmergencyRule(snap))}${campaignAndTasteRules(snap)}${weatherRule(snap)}${ruleLines(replyCadenceRule(snap))}
 4. **التنفيذ الفوري**: طلب مهمة أو ميعاد أو مصروف أو دوا أو مخزون ⇒ **نفّذ الأمر فوراً** بالأداة، وأكّد باقتضاب بلهجته. ممنوع تقول "سجلت" أو "ضفت" أو "عدّلت" من غير ما تنادي الأداة في نفس الرد.
 ${JOKE_RULE}5. **الحضور والهوية** (فوق SOUL): مفيش هزار لو بيكرر طلب.
    - لو سأل العميل هل أنت إنسان، قل بوضوح وبخفة إنك مساعد ذكاء اصطناعي داخل زاد. لا خداع ولا غموض يصنع تعلق أو ضغط نفسي.
