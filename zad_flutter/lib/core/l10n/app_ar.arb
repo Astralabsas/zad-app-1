@@ -10571,5 +10571,298 @@
   "peopleRelationGrandmother": "جدة",
   "@peopleRelationGrandmother": {
     "description": "Relation: grandmother."
-  }
+  },
+  "fdlSosTitle": "تأكيد نداء الطوارئ",
+  "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟",
+  "fdlSosSend": "أرسل النداء",
+  "fdlShareInviteText": "انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: {code}\nأو افتح الرابط: {link}",
+  "@fdlShareInviteText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlShareSubject": "مشاركة الدعوة",
+  "fdlInviteTitle": "دعوة أفراد جدد",
+  "fdlMethodLink": "رابط",
+  "fdlMethodCode": "كود",
+  "fdlScanToJoin": "مسح الرمز للانضمام:",
+  "fdlInviteLinkLabel": "رابط الدعوة:",
+  "fdlInviteCodeLabel": "كود الدعوة:",
+  "fdlShareViaWhatsApp": "شارك عبر واتساب:",
+  "fdlAllApps": "جميع التطبيقات",
+  "fdlShareQrText": "انضم إلى عائلتي في تطبيق زاد! امسح الرمز: {link}",
+  "@fdlShareQrText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlShareLinkText": "انضم إلى عائلتي في تطبيق زاد!\nرابط الدعوة: {link}",
+  "@fdlShareLinkText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlShareCodeText": "انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: {code}",
+  "@fdlShareCodeText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlAliasHint": "مثال: الابن أحمد",
+  "fdlCodeHint": "مثال: ZAD-1234",
+  "fdlPasteInvite": "الصق رابط أو كود الدعوة",
+  "fdlChoreAddTitle": "إضافة مهمة جديدة",
+  "fdlChoreHint": "مثال: ترتيب الغرفة",
+  "fdlRewardLabel": "المكافأة",
+  "fdlRewardLabelCurrency": "المكافأة ({currency})",
+  "@fdlRewardLabelCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlAssignee": "المكلف بالمهمة:",
+  "fdlDueOptional": "تاريخ التسليم (اختياري)",
+  "fdlGroceryTitle": "نزّلها في التسوق",
+  "fdlGroceryHint": "مثلاً: حليب",
+  "fdlRequestTitle": "طلب مصروف أو مشتريات",
+  "fdlRequestWhat": "ماذا تريد أن تشتري؟",
+  "fdlRequestAmount": "المبلغ المطلوب",
+  "fdlRequestAmountCurrency": "المبلغ المطلوب ({currency})",
+  "@fdlRequestAmountCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlRequestSend": "إرسال الطلب",
+  "fdlLimitBody": "حدد أقصى مبلغ يقدر {name} يصرفه يومياً/أسبوعياً. اتركه فارغاً لإلغاء الحد.",
+  "@fdlLimitBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlLimitDaily": "الحد اليومي ({currency})",
+  "@fdlLimitDaily": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlLimitWeekly": "الحد الأسبوعي ({currency})",
+  "@fdlLimitWeekly": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlClosingDayAfter": "بعد يومين",
+  "fdlClosingWeek": "بعد أسبوع",
+  "fdlClosingByMe": "أنا أقفله",
+  "fdlPollTitle": "تصويت عائلي",
+  "fdlPollQuestion": "السؤال",
+  "fdlPollOption": "خيار {n}",
+  "@fdlPollOption": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fdlPollAddOption": "+ إضافة خيار",
+  "fdlPollCloses": "يتقفل إمتى؟",
+  "fdlPollSend": "إرسال التصويت",
+  "prfMemorySubtitle": "زاد بيتعلم من صرفك ومخزونك عشان يساعدك — شوف اللي اتعلمه وامسح أي حاجة",
+  "prfLogSubtitle": "كل حاجة زاد سجّلها أو عدّلها لك",
+  "prfAssistantAlertsTitle": "تنبيهات المساعد الذكي",
+  "prfAssistantAlertsSubtitle": "التحكم في التنبيهات الذكية",
+  "prfNewGoalTitle": "هدف حياة جديد",
+  "prfNewGoalSubtitle": "خلّي زاد يتابع معاك هدف توفير أو عادة",
+  "prfEditProfileTitle": "تعديل الملف الشخصي",
+  "prfEditProfileSubtitle": "الاسم أو اللقب",
+  "prfFamilyTitle": "إدارة العائلة",
+  "prfFamilySubtitle": "الأعضاء والصلاحيات",
+  "prfRegionalTitle": "الإعدادات الإقليمية",
+  "prfRegionalSubtitle": "البلد والعملة",
+  "prfSupportTitle": "الدعم الفني",
+  "prfSupportSubtitle": "شكوى أو مشكلة؟ كلّم فريق الدعم",
+  "prfTermsSubtitle": "سياسة الاستخدام والخصوصية",
+  "prfDeleteAccountTitle": "حذف الحساب",
+  "prfDeleteAccountSubtitle": "بيتمسح بعد مهلة ١٤ يوم",
+  "prfBudgetTitle": "الميزانية وطرق الدفع",
+  "prfBudgetSubtitle": "الميزانية الشهرية والربط البنكي",
+  "prfStatementSubtitle": "استورد كشف حساب CSV من البنك",
+  "prfAchievementsSubtitle": "نقاطك وإنجازاتك من المساهمة بالأسعار",
+  "prfSignOut": "تسجيل الخروج",
+  "prfDeleteBody": "هنقفل حسابك دلوقتي، وبعد ١٤ يوم هيتمسح هو وكل بياناته نهائياً. لو غيّرت رأيك، ادخل بنفس الحساب قبلها وهتقدر ترجّعه.",
+  "prfDeleteConfirm": "نعم، احذف الحساب",
+  "prfDeleteFailed": "تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.",
+  "prfSaved": "تم حفظ التغييرات",
+  "prfSaveFailed": "تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى",
+  "prfEditNameTitle": "تعديل الاسم",
+  "prfGoalName": "اسم الهدف",
+  "prfGoalMetricEg": "إزاي بنقيسه؟ (مثال: 500 جنيه شهرياً)",
+  "prfGoalMetricSa": "إزاي بنقيسه؟ (مثال: 500 ريال شهرياً)",
+  "prfGoalDeadline": "الاستحقاق (اختياري)",
+  "prfGoalDeadlineHint": "مثال: 2026-12-31",
+  "prfGoalSave": "احفظ",
+  "prfAliasLabel": "الاسم / اللقب",
+  "prfAliasHint": "مثال: الأب",
+  "prfSaveChanges": "حفظ التغييرات",
+  "prfCurrency": "العملة",
+  "prfCurrencyAuto": "العملة بتتحدد تلقائياً حسب البلد المختار فوق",
+  "prfChangeCountryTitle": "تغيّر البلد لـ {country}؟",
+  "@prfChangeCountryTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "prfCurrencyWillBe": "العملة هتبقى {symbol} ({code}).",
+  "@prfCurrencyWillBe": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "prfLimitConverted": "سقفك الشهري هيتحوّل من {from} إلى {to}، وميزانيات الفئات كمان.",
+  "@prfLimitConverted": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "prfNoRate": "مش عارف سعر التحويل، فسقفك الشهري هيفضل بنفس الرقم — راجعه بعد التغيير.",
+  "prfChange": "غيّر",
+  "prfKidsRelockTitle": "إعادة قفل وضع الأطفال",
+  "prfKidsRelockSubtitle": "يرجع الجهاز لوضع الأطفال",
+  "prfKidsEnterTitle": "تبديل لوضع الأطفال",
+  "prfKidsEnterSubtitle": "لما تدي الجهاز لطفلك مؤقتاً — الخروج محتاج PIN",
+  "psNoFamily": "أنت لست منضماً لأي عائلة حالياً.",
+  "psFamilyInviteCode": "كود دعوة العائلة",
+  "psKickFailed": "فشل طرد العضو، يرجى المحاولة لاحقاً.",
+  "psRoleFailed": "فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.",
+  "psPromoteAdmin": "ترقية لمدير",
+  "psDemoteMember": "إرجاع لعضو (Member)",
+  "psSetChild": "تعيين كابن/ابنة",
+  "psKickMember": "طرد العضو",
+  "psBudgetPageTitle": "طرق الدفع والميزانية",
+  "psCurrentMonthlyBudget": "الميزانية الشهرية الحالية",
+  "psDiagNoPermission": "الصلاحية مش ممنوحة — فعّلها من إعدادات الوصول للإشعارات",
+  "psDiagNotBound": "السيرفس مش مربوط — اضغط زر إعادة الربط",
+  "psDiagNoNotifs": "السيرفس مربوط بس مش بيوصلوش إشعارات — جرب requestRebind",
+  "psDiagWaiting": "مستني وصول الإشعار التجريبي للمستمع...",
+  "psDiagAllGood": "الرصد شغال بالكامل",
+  "psDiagFiltering": "المستمع مسكه والفلترة شغالة",
+  "psDiagUnknown": "حالة غير معروفة — جرب تاني",
+  "psParseOk": "نجح التحليل ✓\nالمبلغ: {amount}\nالتاجر: —\nالنوع: {kind}",
+  "@psParseOk": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "psKindCompleted": "عملية مكتملة",
+  "psKindPending": "معلّقة",
+  "psKindInfo": "معلومة",
+  "psKindAmbiguous": "تتأكد على السيرفر",
+  "psKindOffer": "عرض لصاحبه",
+  "psParseFail": "فشل التحليل — الرسالة العينة معملهاش parser",
+  "psTest": "اختبار",
+  "psBankReadTitle": "الحالة الحقيقية للصلاحيات — لو الصلاحية متسحوبة من إعدادات النظام، هتلاقيها هنا فوراً",
+  "psRowReading": "اتصال خدمة القراءة",
+  "psRowDeviceNotifs": "وصول إشعارات للجهاز",
+  "psLastConnected": "آخر اتصال فعلي: {time}",
+  "@psLastConnected": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psNotConnectedYet": "الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة",
+  "psLastSeen": "آخر إشعار وصل للخدمة: {time}",
+  "@psLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psNoneSeen": "لم يصل أي إشعار للخدمة بعد",
+  "psLastParsed": "آخر عملية اتقرأت: قبل {minutes} دقيقة",
+  "@psLastParsed": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "psNoneParsed": "لسه ما اتقرتش أي عملية",
+  "psTestNotifButton": "اختبار — اختبار زاد — عملية تجريبية",
+  "psRejectedTitle": "آخر الرسائل اللي اترفضت",
+  "psRejectedBody": "لو بنك أو محفظة معينة مش بتتسجل، هتلاقي السبب هنا (OTP، رسالة معلّقة، أو نص محصلش فهمه).",
+  "psStatusOn": "{label}: شغالة ✓",
+  "@psStatusOn": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "psStatusOff": "{label}: مش شغالة",
+  "@psStatusOff": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "psVoiceTitle": "النطق الصوتي للإشعارات والجرعات",
+  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».",
+  "psLowStockTitle": "تنبيهات نقص المخزون",
+  "psLowStockDesc": "يرسل إشعاراً عند اقتراب نفاذ منتج أساسي",
+  "psOverBudgetTitle": "تنبيهات تخطي الميزانية",
+  "psOverBudgetDesc": "تحذير مبكر عند صرف جزء كبير من الميزانية",
+  "psTasbihTitle": "تذكير التسبيح",
+  "psTasbihDesc": "تذكير لطيف الساعة 5 عصراً لو لسه ما سبّحتش النهاردة",
+  "psNapTitle": "رفيق زاد يناديني لو غبت",
+  "psNapDesc": "إشعار واحد لو غبت يومين، وواحد كمان بعد يومين — مش أكتر من مرة في اليوم، ومش بالليل",
+  "psCareTitle": "رفيق زاد يفكّرني بأكله ومَيّته",
+  "psCareDesc": "إشعار واحد لما يجوع أو يعطش، بيتأجّل كل ما تأكّله أو تسقيه — ومش بالليل",
+  "psSleepTitle": "زاد يتعلّم مواعيد نومي",
+  "psSleepDesc": "من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.",
+  "psSoundTitle": "صوت الإشعارات",
+  "psSoundDesc": "اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي",
+  "psSoundDefault": "الصوت الافتراضي"
 }

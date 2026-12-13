@@ -13354,4 +13354,514 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get peopleRelationGrandmother => 'Grandmother';
+
+  @override
+  String get fdlSosTitle => 'Confirm emergency call';
+
+  @override
+  String get fdlSosBody =>
+      'An instant alert will go to everyone in the family saying you need help. Sure?';
+
+  @override
+  String get fdlSosSend => 'Send the call';
+
+  @override
+  String fdlShareInviteText(String code, String link) {
+    return 'Join my family on the Zad app!\nInvite code: $code\nOr open the link: $link';
+  }
+
+  @override
+  String get fdlShareSubject => 'Share the invite';
+
+  @override
+  String get fdlInviteTitle => 'Invite new members';
+
+  @override
+  String get fdlMethodLink => 'Link';
+
+  @override
+  String get fdlMethodCode => 'Code';
+
+  @override
+  String get fdlScanToJoin => 'Scan the code to join:';
+
+  @override
+  String get fdlInviteLinkLabel => 'Invite link:';
+
+  @override
+  String get fdlInviteCodeLabel => 'Invite code:';
+
+  @override
+  String get fdlShareViaWhatsApp => 'Share via WhatsApp:';
+
+  @override
+  String get fdlAllApps => 'All apps';
+
+  @override
+  String fdlShareQrText(String link) {
+    return 'Join my family on the Zad app! Scan the code: $link';
+  }
+
+  @override
+  String fdlShareLinkText(String link) {
+    return 'Join my family on the Zad app!\nInvite link: $link';
+  }
+
+  @override
+  String fdlShareCodeText(String code) {
+    return 'Join my family on the Zad app!\nInvite code: $code';
+  }
+
+  @override
+  String get fdlAliasHint => 'e.g. Son Ahmed';
+
+  @override
+  String get fdlCodeHint => 'e.g. ZAD-1234';
+
+  @override
+  String get fdlPasteInvite => 'Paste an invite link or code';
+
+  @override
+  String get fdlChoreAddTitle => 'Add a new chore';
+
+  @override
+  String get fdlChoreHint => 'e.g. Tidy the room';
+
+  @override
+  String get fdlRewardLabel => 'Reward';
+
+  @override
+  String fdlRewardLabelCurrency(String currency) {
+    return 'Reward ($currency)';
+  }
+
+  @override
+  String get fdlAssignee => 'Assigned to:';
+
+  @override
+  String get fdlDueOptional => 'Due date (optional)';
+
+  @override
+  String get fdlGroceryTitle => 'Add it to shopping';
+
+  @override
+  String get fdlGroceryHint => 'e.g. milk';
+
+  @override
+  String get fdlRequestTitle => 'Request money or purchases';
+
+  @override
+  String get fdlRequestWhat => 'What do you want to buy?';
+
+  @override
+  String get fdlRequestAmount => 'Amount requested';
+
+  @override
+  String fdlRequestAmountCurrency(String currency) {
+    return 'Amount requested ($currency)';
+  }
+
+  @override
+  String get fdlRequestSend => 'Send the request';
+
+  @override
+  String fdlLimitBody(String name) {
+    return 'Set the most $name can spend daily/weekly. Leave it empty to remove the limit.';
+  }
+
+  @override
+  String fdlLimitDaily(String currency) {
+    return 'Daily limit ($currency)';
+  }
+
+  @override
+  String fdlLimitWeekly(String currency) {
+    return 'Weekly limit ($currency)';
+  }
+
+  @override
+  String get fdlClosingDayAfter => 'In two days';
+
+  @override
+  String get fdlClosingWeek => 'In a week';
+
+  @override
+  String get fdlClosingByMe => 'I will close it';
+
+  @override
+  String get fdlPollTitle => 'Family poll';
+
+  @override
+  String get fdlPollQuestion => 'Question';
+
+  @override
+  String fdlPollOption(int n) {
+    return 'Option $n';
+  }
+
+  @override
+  String get fdlPollAddOption => '+ Add an option';
+
+  @override
+  String get fdlPollCloses => 'When does it close?';
+
+  @override
+  String get fdlPollSend => 'Send the poll';
+
+  @override
+  String get prfMemorySubtitle =>
+      'Zad learns from your spending and stock to help you — see what it learnt and delete anything';
+
+  @override
+  String get prfLogSubtitle => 'Everything Zad recorded or changed for you';
+
+  @override
+  String get prfAssistantAlertsTitle => 'Smart assistant alerts';
+
+  @override
+  String get prfAssistantAlertsSubtitle => 'Control the smart alerts';
+
+  @override
+  String get prfNewGoalTitle => 'New life goal';
+
+  @override
+  String get prfNewGoalSubtitle =>
+      'Let Zad follow a saving goal or a habit with you';
+
+  @override
+  String get prfEditProfileTitle => 'Edit profile';
+
+  @override
+  String get prfEditProfileSubtitle => 'Name or nickname';
+
+  @override
+  String get prfFamilyTitle => 'Manage the family';
+
+  @override
+  String get prfFamilySubtitle => 'Members and permissions';
+
+  @override
+  String get prfRegionalTitle => 'Regional settings';
+
+  @override
+  String get prfRegionalSubtitle => 'Country and currency';
+
+  @override
+  String get prfSupportTitle => 'Support';
+
+  @override
+  String get prfSupportSubtitle =>
+      'A complaint or a problem? Talk to the support team';
+
+  @override
+  String get prfTermsSubtitle => 'Usage and privacy policy';
+
+  @override
+  String get prfDeleteAccountTitle => 'Delete account';
+
+  @override
+  String get prfDeleteAccountSubtitle => 'Deleted after a 14-day grace period';
+
+  @override
+  String get prfBudgetTitle => 'Budget and payment methods';
+
+  @override
+  String get prfBudgetSubtitle => 'Monthly budget and bank link';
+
+  @override
+  String get prfStatementSubtitle => 'Import a CSV statement from the bank';
+
+  @override
+  String get prfAchievementsSubtitle =>
+      'Your points and achievements from contributing prices';
+
+  @override
+  String get prfSignOut => 'Sign out';
+
+  @override
+  String get prfDeleteBody =>
+      'We will close your account now, and after 14 days it and all its data are deleted for good. If you change your mind, sign in to the same account before then and you can restore it.';
+
+  @override
+  String get prfDeleteConfirm => 'Yes, delete the account';
+
+  @override
+  String get prfDeleteFailed =>
+      'Could not delete the account. Check your connection and try again.';
+
+  @override
+  String get prfSaved => 'Changes saved';
+
+  @override
+  String get prfSaveFailed =>
+      'Could not save the changes — check your connection and try again';
+
+  @override
+  String get prfEditNameTitle => 'Edit name';
+
+  @override
+  String get prfGoalName => 'Goal name';
+
+  @override
+  String get prfGoalMetricEg => 'How do we measure it? (e.g. 500 EGP a month)';
+
+  @override
+  String get prfGoalMetricSa => 'How do we measure it? (e.g. 500 SAR a month)';
+
+  @override
+  String get prfGoalDeadline => 'Due date (optional)';
+
+  @override
+  String get prfGoalDeadlineHint => 'e.g. 2026-12-31';
+
+  @override
+  String get prfGoalSave => 'Save';
+
+  @override
+  String get prfAliasLabel => 'Name / nickname';
+
+  @override
+  String get prfAliasHint => 'e.g. Dad';
+
+  @override
+  String get prfSaveChanges => 'Save changes';
+
+  @override
+  String get prfCurrency => 'Currency';
+
+  @override
+  String get prfCurrencyAuto =>
+      'The currency follows the country you picked above';
+
+  @override
+  String prfChangeCountryTitle(String country) {
+    return 'Change the country to $country?';
+  }
+
+  @override
+  String prfCurrencyWillBe(String symbol, String code) {
+    return 'The currency will become $symbol ($code).';
+  }
+
+  @override
+  String prfLimitConverted(String from, String to) {
+    return 'Your monthly limit will change from $from to $to, and so will the category budgets.';
+  }
+
+  @override
+  String get prfNoRate =>
+      'I do not know the exchange rate, so your monthly limit stays at the same number — review it after the change.';
+
+  @override
+  String get prfChange => 'Change';
+
+  @override
+  String get prfKidsRelockTitle => 'Lock kids mode again';
+
+  @override
+  String get prfKidsRelockSubtitle => 'Puts the device back in kids mode';
+
+  @override
+  String get prfKidsEnterTitle => 'Switch to kids mode';
+
+  @override
+  String get prfKidsEnterSubtitle =>
+      'For when you hand the device to your child for a while — leaving needs the PIN';
+
+  @override
+  String get psNoFamily => 'You have not joined any family yet.';
+
+  @override
+  String get psFamilyInviteCode => 'Family invite code';
+
+  @override
+  String get psKickFailed =>
+      'Could not remove the member, please try again later.';
+
+  @override
+  String get psRoleFailed =>
+      'Could not change the role, please try again later.';
+
+  @override
+  String get psPromoteAdmin => 'Promote to admin';
+
+  @override
+  String get psDemoteMember => 'Back to member';
+
+  @override
+  String get psSetChild => 'Set as child';
+
+  @override
+  String get psKickMember => 'Remove member';
+
+  @override
+  String get psBudgetPageTitle => 'Payment methods and budget';
+
+  @override
+  String get psCurrentMonthlyBudget => 'Current monthly budget';
+
+  @override
+  String get psDiagNoPermission =>
+      'Permission is not granted — turn it on in the notification access settings';
+
+  @override
+  String get psDiagNotBound =>
+      'The service is not bound — tap the rebind button';
+
+  @override
+  String get psDiagNoNotifs =>
+      'The service is bound but no notifications reach it — try requestRebind';
+
+  @override
+  String get psDiagWaiting =>
+      'Waiting for the test notification to reach the listener...';
+
+  @override
+  String get psDiagAllGood => 'Monitoring works end to end';
+
+  @override
+  String get psDiagFiltering => 'The listener caught it and filtering works';
+
+  @override
+  String get psDiagUnknown => 'Unknown state — try again';
+
+  @override
+  String psParseOk(String amount, String kind) {
+    return 'Parsing worked ✓\nAmount: $amount\nMerchant: —\nType: $kind';
+  }
+
+  @override
+  String get psKindCompleted => 'Completed transaction';
+
+  @override
+  String get psKindPending => 'Pending';
+
+  @override
+  String get psKindInfo => 'Information';
+
+  @override
+  String get psKindAmbiguous => 'Confirmed on the server';
+
+  @override
+  String get psKindOffer => 'An offer for its owner';
+
+  @override
+  String get psParseFail => 'Parsing failed — the sample message has no parser';
+
+  @override
+  String get psTest => 'Test';
+
+  @override
+  String get psBankReadTitle =>
+      'The real state of the permissions — if one is withdrawn in system settings, you see it here at once';
+
+  @override
+  String get psRowReading => 'Reading service connection';
+
+  @override
+  String get psRowDeviceNotifs => 'Notifications reaching the device';
+
+  @override
+  String psLastConnected(String time) {
+    return 'Last real connection: $time';
+  }
+
+  @override
+  String get psNotConnectedYet =>
+      'The service has not connected yet, even if the permission is on';
+
+  @override
+  String psLastSeen(String time) {
+    return 'Last notification that reached the service: $time';
+  }
+
+  @override
+  String get psNoneSeen => 'No notification has reached the service yet';
+
+  @override
+  String psLastParsed(int minutes) {
+    return 'Last transaction read: $minutes min ago';
+  }
+
+  @override
+  String get psNoneParsed => 'No transaction read yet';
+
+  @override
+  String get psTestNotifButton => 'Test — Zad test — sample transaction';
+
+  @override
+  String get psRejectedTitle => 'Latest rejected messages';
+
+  @override
+  String get psRejectedBody =>
+      'If a bank or wallet is not being recorded, you will find the reason here (OTP, a pending message, or text that was not understood).';
+
+  @override
+  String psStatusOn(String label) {
+    return '$label: working ✓';
+  }
+
+  @override
+  String psStatusOff(String label) {
+    return '$label: not working';
+  }
+
+  @override
+  String get psVoiceTitle => 'Spoken notifications and doses';
+
+  @override
+  String get psVoiceDesc =>
+      'Zad says the medicine and appointment reminders aloud while the app is open; when it is closed the notification carries «Listen to Zad».';
+
+  @override
+  String get psLowStockTitle => 'Low stock alerts';
+
+  @override
+  String get psLowStockDesc =>
+      'Sends a notification when a staple product is about to run out';
+
+  @override
+  String get psOverBudgetTitle => 'Over-budget alerts';
+
+  @override
+  String get psOverBudgetDesc =>
+      'An early warning when a large part of the budget is spent';
+
+  @override
+  String get psTasbihTitle => 'Tasbih reminder';
+
+  @override
+  String get psTasbihDesc =>
+      'A gentle reminder at 5 pm if you have not done your tasbih today';
+
+  @override
+  String get psNapTitle => 'My Zad companion calls me when I am away';
+
+  @override
+  String get psNapDesc =>
+      'One notification if you are away two days, and one more two days later — no more than once a day, never at night';
+
+  @override
+  String get psCareTitle => 'My Zad companion reminds me to feed and water it';
+
+  @override
+  String get psCareDesc =>
+      'One notification when it is hungry or thirsty, pushed back each time you feed or water it — never at night';
+
+  @override
+  String get psSleepTitle => 'Zad learns my sleep times';
+
+  @override
+  String get psSleepDesc =>
+      'From when the screen locks and unlocks at night, so it does not send alerts while you sleep. Only the bedtime and wake-up time are kept — not the moments themselves. Doses and emergencies stay as they are.';
+
+  @override
+  String get psSoundTitle => 'Notification sound';
+
+  @override
+  String get psSoundDesc =>
+      'Pick any notification sound installed on your device instead of the default';
+
+  @override
+  String get psSoundDefault => 'Default sound';
 }
