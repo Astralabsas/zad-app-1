@@ -5,7 +5,9 @@
 # Log: .claude/tasks/<slice>/worker.log (gitignored). Never pushes, never merges.
 set -u
 # Keys live outside the repo (chmod 600). Tool shells don't read ~/.bashrc, so load them here.
-[ -f "$HOME/.zad_worker_keys" ] && . "$HOME/.zad_worker_keys"
+# set -a exports them, so opencode (a child process) sees the keys even when the file has no `export`.
+[ -f "$HOME/.zad_worker_keys" ] && { set -a; . "$HOME/.zad_worker_keys"; set +a; }
+export PATH="$HOME/.opencode/bin:$PATH"
 ROOT=/workspaces/zad-app-1
 SLICE="$1"; MODEL="$2"; FALLBACK="${3:-}"; BASE="${4:-main}"
 SPEC="$ROOT/.claude/tasks/$SLICE/TASK_WORKER.md"
