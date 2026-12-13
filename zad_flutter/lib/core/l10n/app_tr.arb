@@ -2265,7 +2265,7 @@
   "schoolRoomLabel": "Derslik (isteğe bağlı)",
   "schoolSlotFailed": "Ders kaydedilmedi, tekrar dene",
   "schoolDayLabel": "Gün",
-  "picksBarTitle": "Zad\u2019ın seçtikleri",
+  "picksBarTitle": "Zad’ın seçtikleri",
   "sheinBarTitle": "SHEIN'den al",
   "sheinBarSub": "Şu an gündemde olanlar ve evinin ihtiyacı",
   "sheinBarTrending": "Gündemde",
@@ -3181,27 +3181,88 @@
   "prayerThirstTitle": "Daha az susamak için",
   "prayerThirstBody": "Sahurda tuzlu, turşu, kafein ve ağır tatlıyı azalt. Su, yoğurt, salatalık ve meyve yardımcı olur. Suyu iftarla imsak arasına yay. Kronik hastalık, ilaç ya da gebelik varsa orucu ve ilaç saatlerini doktoruna sor.",
   "prayerNextTitle": "Sonraki namaz",
-  "@prayerNextTitle": {"description": "Item 48: Next prayer"},
+  "@prayerNextTitle": {
+    "description": "Item 48: Next prayer"
+  },
   "prayerNextIn": "{prayer} için {left} kaldı",
-  "@prayerNextIn": {"description": "Item 48: Next prayer in a while", "placeholders": {"prayer": {"type": "String"}, "left": {"type": "String"}}},
+  "@prayerNextIn": {
+    "description": "Item 48: Next prayer in a while",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
   "prayerLeftHM": "{hours} sa {minutes} dk",
-  "@prayerLeftHM": {"description": "Item 48: hours and minutes", "placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@prayerLeftHM": {
+    "description": "Item 48: hours and minutes",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "prayerLeftM": "{minutes} dk",
-  "@prayerLeftM": {"description": "Item 48: minutes", "placeholders": {"minutes": {"type": "int"}}},
+  "@prayerLeftM": {
+    "description": "Item 48: minutes",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "rmCountdownTitle": "Ramazan'a kalan",
-  "@rmCountdownTitle": {"description": "Item 48: Time to Ramadan"},
+  "@rmCountdownTitle": {
+    "description": "Item 48: Time to Ramadan"
+  },
   "rmCountdownBody": "{days} gün {hours} saat",
-  "@rmCountdownBody": {"description": "Item 48: days and hours to Ramadan", "placeholders": {"days": {"type": "int"}, "hours": {"type": "int"}}},
+  "@rmCountdownBody": {
+    "description": "Item 48: days and hours to Ramadan",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "rmInProgress": "Ramazan'ınız mübarek olsun, bugün {day}. gün",
-  "@rmInProgress": {"description": "Item 48: Ramadan day", "placeholders": {"day": {"type": "int"}}},
+  "@rmInProgress": {
+    "description": "Item 48: Ramadan day",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "prayerAlertsTitle": "Her namazda haber ver",
-  "@prayerAlertsTitle": {"description": "Item 48: Alert me at each prayer, all year"},
+  "@prayerAlertsTitle": {
+    "description": "Item 48: Alert me at each prayer, all year"
+  },
   "prayerAlertsHint": "Tüm yıl boyunca bildirim istediğiniz namazları seçin",
-  "@prayerAlertsHint": {"description": "Item 48: Pick the prayers to be alerted for"},
+  "@prayerAlertsHint": {
+    "description": "Item 48: Pick the prayers to be alerted for"
+  },
   "prayerSalahTitle": "{prayer} vakti",
-  "@prayerSalahTitle": {"description": "Item 48: It is time for a prayer", "placeholders": {"prayer": {"type": "String"}}},
+  "@prayerSalahTitle": {
+    "description": "Item 48: It is time for a prayer",
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "prayerSalahBody": "Namaz vaktinde",
-  "@prayerSalahBody": {"description": "Item 48: Prayer on time"},
+  "@prayerSalahBody": {
+    "description": "Item 48: Prayer on time"
+  },
   "prayerChannel": "Zad — iftar ve sahur",
   "prayerIftarTitle": "Akşam vakti",
   "prayerIftarBody": "Su ve hurmayla yavaşça başla",
@@ -3251,65 +3312,181 @@
   "hcAllergyWarning": "Öneriler garanti değildir: içindekileri her zaman kendin kontrol et.",
   "hcSaveFailed": "Kaydedilmedi. Bu yalnızca yetişkinler içindir ve internet gerektirir.",
   "rmFasting": "Oruçluyum",
-  "@rmFasting": {"description": "Item 48: I am fasting"},
+  "@rmFasting": {
+    "description": "Item 48: I am fasting"
+  },
   "rmWaterAlert": "Akşam ile imsak arasında su içmeyi hatırlat",
-  "@rmWaterAlert": {"description": "Item 48: Remind me to drink water between Maghrib and Fajr"},
+  "@rmWaterAlert": {
+    "description": "Item 48: Remind me to drink water between Maghrib and Fajr"
+  },
   "rmWaterHint": "Ramazan'da veya “Oruçluyum” açıkken çalışır",
-  "@rmWaterHint": {"description": "Item 48: Works in Ramadan, or while \u201cI am fasting\u201d is on"},
+  "@rmWaterHint": {
+    "description": "Item 48: Works in Ramadan, or while “I am fasting” is on"
+  },
   "rmWaterTitle": "Su vakti",
-  "@rmWaterTitle": {"description": "Item 48: Time for water"},
+  "@rmWaterTitle": {
+    "description": "Item 48: Time for water"
+  },
   "rmWaterBody": "İmsaktan önce yavaşça bir bardak",
-  "@rmWaterBody": {"description": "Item 48: A glass, slowly, before Fajr"},
+  "@rmWaterBody": {
+    "description": "Item 48: A glass, slowly, before Fajr"
+  },
   "rmEasyOn": "Kilerinizden sahurda az tüketin: {items}",
-  "@rmEasyOn": {"description": "Item 48: From your pantry, go easy on these at suhoor: {items}", "placeholders": {"items": {"type": "String"}}},
+  "@rmEasyOn": {
+    "description": "Item 48: From your pantry, go easy on these at suhoor: {items}",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "rmPrefer": "Kilerinizden sahura iyi gelenler: {items}",
-  "@rmPrefer": {"description": "Item 48: Good at suhoor from your pantry: {items}", "placeholders": {"items": {"type": "String"}}},
+  "@rmPrefer": {
+    "description": "Item 48: Good at suhoor from your pantry: {items}",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
   "rmMedsTitle": "Bazı ilaç saatleri oruç vaktine denk geliyor",
-  "@rmMedsTitle": {"description": "Item 48: Some medicine times fall while fasting"},
+  "@rmMedsTitle": {
+    "description": "Item 48: Some medicine times fall while fasting"
+  },
   "rmMedsBody": "Doktoruna danış, saati kendin değiştirme. İlaç hatırlatmaları aynen kalır.",
-  "@rmMedsBody": {"description": "Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are."},
+  "@rmMedsBody": {
+    "description": "Item 48: Ask your doctor about them, and do not change a time on your own. Dose reminders stay as they are."
+  },
   "rmOpenPharmacy": "Eczaneyi aç",
-  "@rmOpenPharmacy": {"description": "Item 48: Open the pharmacy"},
+  "@rmOpenPharmacy": {
+    "description": "Item 48: Open the pharmacy"
+  },
   "rmFamilyTitle": "Evin sahuru",
-  "@rmFamilyTitle": {"description": "Item 48: Household suhoor"},
+  "@rmFamilyTitle": {
+    "description": "Item 48: Household suhoor"
+  },
   "rmFamilyNone": "Henüz saat belirlenmedi",
-  "@rmFamilyNone": {"description": "Item 48: No time set yet"},
+  "@rmFamilyNone": {
+    "description": "Item 48: No time set yet"
+  },
   "rmFamilyTime": "Saat: {time}",
-  "@rmFamilyTime": {"description": "Item 48: Time: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmFamilyTime": {
+    "description": "Item 48: Time: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmFamilySuggest": "Çoğunuza uyan: {time}",
-  "@rmFamilySuggest": {"description": "Item 48: Suits the most of you: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmFamilySuggest": {
+    "description": "Item 48: Suits the most of you: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmFamilySet": "Saati belirle",
-  "@rmFamilySet": {"description": "Item 48: Set the time"},
+  "@rmFamilySet": {
+    "description": "Item 48: Set the time"
+  },
   "rmFamilyUse": "Öneriyi kullan",
-  "@rmFamilyUse": {"description": "Item 48: Use the suggestion"},
+  "@rmFamilyUse": {
+    "description": "Item 48: Use the suggestion"
+  },
   "rmNotSuit": "Bu saat {names} için uygun değil",
-  "@rmNotSuit": {"description": "Item 48: This time does not suit {names}", "placeholders": {"names": {"type": "String"}}},
+  "@rmNotSuit": {
+    "description": "Item 48: This time does not suit {names}",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "rmUnknown": "Uyku saatini söylemeyen kişi sayısı: {count}. Onlara sorun.",
-  "@rmUnknown": {"description": "Item 48: Members who have not said when they sleep: {count}. Ask them.", "placeholders": {"count": {"type": "int"}}},
+  "@rmUnknown": {
+    "description": "Item 48: Members who have not said when they sleep: {count}. Ask them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rmBeforeFajr": "Sahur imsaktan önce olmalı",
-  "@rmBeforeFajr": {"description": "Item 48: Suhoor has to be before Fajr"},
+  "@rmBeforeFajr": {
+    "description": "Item 48: Suhoor has to be before Fajr"
+  },
   "rmSaveFailed": "Kaydedilmedi. İnternet gerekiyor.",
-  "@rmSaveFailed": {"description": "Item 48: Not saved. It needs the internet."},
+  "@rmSaveFailed": {
+    "description": "Item 48: Not saved. It needs the internet."
+  },
   "rmPlanTitle": "Sahur çevresinde uykun",
-  "@rmPlanTitle": {"description": "Item 48: Your sleep around suhoor"},
+  "@rmPlanTitle": {
+    "description": "Item 48: Your sleep around suhoor"
+  },
   "rmPlanAsk": "Genelde ne zaman yatıp kalktığını söyle. Söylemeden tahmin yürütmeyiz.",
-  "@rmPlanAsk": {"description": "Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess."},
+  "@rmPlanAsk": {
+    "description": "Item 48: Tell Zad when you usually sleep and wake. Without that we will not guess."
+  },
   "rmPlanSet": "Uyku saatlerimi gir",
-  "@rmPlanSet": {"description": "Item 48: Set my sleep times"},
+  "@rmPlanSet": {
+    "description": "Item 48: Set my sleep times"
+  },
   "rmPlanBed": "Genelde kaçta yatarsın?",
-  "@rmPlanBed": {"description": "Item 48: When do you usually go to bed?"},
+  "@rmPlanBed": {
+    "description": "Item 48: When do you usually go to bed?"
+  },
   "rmPlanWake": "Kaçta kalkarsın?",
-  "@rmPlanWake": {"description": "Item 48: And when do you wake?"},
+  "@rmPlanWake": {
+    "description": "Item 48: And when do you wake?"
+  },
   "rmPlanFirst": "{from} ile {to} arasında uyu",
-  "@rmPlanFirst": {"description": "Item 48: Sleep from {from} to {to}", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@rmPlanFirst": {
+    "description": "Item 48: Sleep from {from} to {to}",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "rmPlanSecond": "Sabah namazından sonra {from} ile {to} arası",
-  "@rmPlanSecond": {"description": "Item 48: After Fajr, from {from} to {to}", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@rmPlanSecond": {
+    "description": "Item 48: After Fajr, from {from} to {to}",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "rmPlanNap": "Öğleden sonra yaklaşık {minutes} dakika kestir",
-  "@rmPlanNap": {"description": "Item 48: And a nap of about {minutes} minutes after midday", "placeholders": {"minutes": {"type": "int"}}},
+  "@rmPlanNap": {
+    "description": "Item 48: And a nap of about {minutes} minutes after midday",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "rmPlanBusy": "O sabahki ilk işin: {time}",
-  "@rmPlanBusy": {"description": "Item 48: Your first thing that morning: {time}", "placeholders": {"time": {"type": "String"}}},
+  "@rmPlanBusy": {
+    "description": "Item 48: Your first thing that morning: {time}",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "rmSleepRange": "Yatış 20.00–03.00, kalkış 04.00–12.00 arası olmalı",
-  "@rmSleepRange": {"description": "Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon"},
+  "@rmSleepRange": {
+    "description": "Item 48: Bedtime from 8 pm to 3 am, waking from 4 am to noon"
+  },
   "rxTitle": "Eczane radarı",
   "rxIntro": "Seyahatte de olsan çevrendeki en yakın açık eczaneler.",
   "rxTravel": "Seyahatte misin? Yolculuğa yetecek ve biraz fazla ilacını reçetenle birlikte yanına al. İnsülin kullanıyorsan ve saat farkı varsa saatleri doktoruna sor.",
@@ -3716,6 +3893,8 @@
   "peopleRelationSister": "Kız kardeş",
   "peopleRelationGrandfather": "Büyükbaba",
   "peopleRelationGrandmother": "Büyükanne",
+  "alarmNoticeTitle": "Zad alarmı",
+  "alarmNoticeBody": "{time} alarmını kurmak için dokun",
   "navFourToday": "Bugün",
   "navFourFamily": "Aile",
   "navFourHome": "Ev",
@@ -3723,6 +3902,316 @@
   "navFourAskZad": "Zad'a sor",
   "settingsNewNavTitle": "Yeni düzen (deneysel)",
   "settingsNewNavBody": "Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin.",
+  "fdlSosTitle": "Acil çağrıyı onayla",
+  "fdlSosBody": "Tüm aile üyelerine hemen yardıma ihtiyacın olduğunu bildiren bir uyarı gidecek. Emin misin?",
+  "fdlSosSend": "Çağrıyı gönder",
+  "fdlShareInviteText": "Zad uygulamasında aileme katıl!\nDavet kodu: {code}\nYa da bağlantıyı aç: {link}",
+  "fdlShareSubject": "Daveti paylaş",
+  "fdlInviteTitle": "Yeni üyeleri davet et",
+  "fdlMethodLink": "Bağlantı",
+  "fdlMethodCode": "Kod",
+  "fdlScanToJoin": "Katılmak için kodu tara:",
+  "fdlInviteLinkLabel": "Davet bağlantısı:",
+  "fdlInviteCodeLabel": "Davet kodu:",
+  "fdlShareViaWhatsApp": "WhatsApp ile paylaş:",
+  "fdlAllApps": "Tüm uygulamalar",
+  "fdlShareQrText": "Zad uygulamasında aileme katıl! Kodu tara: {link}",
+  "fdlShareLinkText": "Zad uygulamasında aileme katıl!\nDavet bağlantısı: {link}",
+  "fdlShareCodeText": "Zad uygulamasında aileme katıl!\nDavet kodu: {code}",
+  "fdlAliasHint": "örn. Oğul Ahmet",
+  "fdlCodeHint": "örn. ZAD-1234",
+  "fdlPasteInvite": "Davet bağlantısını ya da kodunu yapıştır",
+  "fdlChoreAddTitle": "Yeni görev ekle",
+  "fdlChoreHint": "örn. Odayı topla",
+  "fdlRewardLabel": "Ödül",
+  "fdlRewardLabelCurrency": "Ödül ({currency})",
+  "fdlAssignee": "Görevli:",
+  "fdlDueOptional": "Teslim tarihi (isteğe bağlı)",
+  "fdlGroceryTitle": "Alışverişe ekle",
+  "fdlGroceryHint": "örn. süt",
+  "fdlRequestTitle": "Harçlık ya da alışveriş talebi",
+  "fdlRequestWhat": "Ne almak istiyorsun?",
+  "fdlRequestAmount": "İstenen tutar",
+  "fdlRequestAmountCurrency": "İstenen tutar ({currency})",
+  "fdlRequestSend": "Talebi gönder",
+  "fdlLimitBody": "{name} için günlük/haftalık en yüksek harcamayı belirle. Sınırı kaldırmak için boş bırak.",
+  "fdlLimitDaily": "Günlük sınır ({currency})",
+  "fdlLimitWeekly": "Haftalık sınır ({currency})",
+  "fdlClosingDayAfter": "İki gün sonra",
+  "fdlClosingWeek": "Bir hafta sonra",
+  "fdlClosingByMe": "Ben kapatırım",
+  "fdlPollTitle": "Aile oylaması",
+  "fdlPollQuestion": "Soru",
+  "fdlPollOption": "Seçenek {n}",
+  "fdlPollAddOption": "+ Seçenek ekle",
+  "fdlPollCloses": "Ne zaman kapanır?",
+  "fdlPollSend": "Oylamayı gönder",
+  "prfMemorySubtitle": "Zad yardımcı olmak için harcamandan ve stokundan öğrenir — öğrendiklerini gör, istediğini sil",
+  "prfLogSubtitle": "Zad'ın senin için kaydettiği ya da değiştirdiği her şey",
+  "prfAssistantAlertsTitle": "Akıllı asistan uyarıları",
+  "prfAssistantAlertsSubtitle": "Akıllı uyarıları yönet",
+  "prfNewGoalTitle": "Yeni yaşam hedefi",
+  "prfNewGoalSubtitle": "Zad bir tasarruf hedefini ya da alışkanlığı seninle takip etsin",
+  "prfEditProfileTitle": "Profili düzenle",
+  "prfEditProfileSubtitle": "Ad ya da takma ad",
+  "prfFamilyTitle": "Aileyi yönet",
+  "prfFamilySubtitle": "Üyeler ve yetkiler",
+  "prfRegionalTitle": "Bölgesel ayarlar",
+  "prfRegionalSubtitle": "Ülke ve para birimi",
+  "prfSupportTitle": "Destek",
+  "prfSupportSubtitle": "Şikayet ya da sorun mu var? Destek ekibiyle konuş",
+  "prfTermsSubtitle": "Kullanım ve gizlilik politikası",
+  "prfDeleteAccountTitle": "Hesabı sil",
+  "prfDeleteAccountSubtitle": "14 günlük süreden sonra silinir",
+  "prfBudgetTitle": "Bütçe ve ödeme yöntemleri",
+  "prfBudgetSubtitle": "Aylık bütçe ve banka bağlantısı",
+  "prfStatementSubtitle": "Bankadan CSV hesap özeti içe aktar",
+  "prfAchievementsSubtitle": "Fiyat katkılarından kazandığın puanlar ve başarılar",
+  "prfSignOut": "Çıkış yap",
+  "prfDeleteBody": "Hesabını şimdi kapatacağız, 14 gün sonra hesap ve tüm verileri kalıcı olarak silinecek. Fikrini değiştirirsen o süre dolmadan aynı hesapla giriş yap, geri getirebilirsin.",
+  "prfDeleteConfirm": "Evet, hesabı sil",
+  "prfDeleteFailed": "Hesap silinemedi. Bağlantını kontrol edip tekrar dene.",
+  "prfSaved": "Değişiklikler kaydedildi",
+  "prfSaveFailed": "Değişiklikler kaydedilemedi — bağlantını kontrol edip tekrar dene",
+  "prfEditNameTitle": "Adı düzenle",
+  "prfGoalName": "Hedef adı",
+  "prfGoalMetricEg": "Nasıl ölçeceğiz? (örn. ayda 500 EGP)",
+  "prfGoalMetricSa": "Nasıl ölçeceğiz? (örn. ayda 500 SAR)",
+  "prfGoalDeadline": "Bitiş tarihi (isteğe bağlı)",
+  "prfGoalDeadlineHint": "örn. 2026-12-31",
+  "prfGoalSave": "Kaydet",
+  "prfAliasLabel": "Ad / takma ad",
+  "prfAliasHint": "örn. Baba",
+  "prfSaveChanges": "Değişiklikleri kaydet",
+  "prfCurrency": "Para birimi",
+  "prfCurrencyAuto": "Para birimi yukarıda seçtiğin ülkeye göre otomatik belirlenir",
+  "prfChangeCountryTitle": "Ülkeyi {country} olarak değiştir?",
+  "prfCurrencyWillBe": "Para birimi {symbol} ({code}) olacak.",
+  "prfLimitConverted": "Aylık sınırın {from} değerinden {to} değerine dönüşecek, kategori bütçeleri de öyle.",
+  "prfNoRate": "Dönüşüm oranını bilmiyorum, bu yüzden aylık sınırın aynı rakamda kalacak — değişiklikten sonra gözden geçir.",
+  "prfChange": "Değiştir",
+  "prfKidsRelockTitle": "Çocuk modunu yeniden kilitle",
+  "prfKidsRelockSubtitle": "Cihazı çocuk moduna geri alır",
+  "prfKidsEnterTitle": "Çocuk moduna geç",
+  "prfKidsEnterSubtitle": "Cihazı çocuğuna kısa süreliğine verirken — çıkmak için PIN gerekir",
+  "psNoFamily": "Şu anda hiçbir aileye katılmadın.",
+  "psFamilyInviteCode": "Aile davet kodu",
+  "psKickFailed": "Üye çıkarılamadı, lütfen sonra tekrar dene.",
+  "psRoleFailed": "Yetki değiştirilemedi, lütfen sonra tekrar dene.",
+  "psPromoteAdmin": "Yönetici yap",
+  "psDemoteMember": "Üyeye geri döndür",
+  "psSetChild": "Çocuk olarak ayarla",
+  "psKickMember": "Üyeyi çıkar",
+  "psBudgetPageTitle": "Ödeme yöntemleri ve bütçe",
+  "psCurrentMonthlyBudget": "Güncel aylık bütçe",
+  "psDiagNoPermission": "İzin verilmemiş — bildirim erişimi ayarlarından aç",
+  "psDiagNotBound": "Servis bağlı değil — yeniden bağla düğmesine bas",
+  "psDiagNoNotifs": "Servis bağlı ama bildirim ulaşmıyor — requestRebind dene",
+  "psDiagWaiting": "Test bildiriminin dinleyiciye ulaşması bekleniyor...",
+  "psDiagAllGood": "İzleme tamamen çalışıyor",
+  "psDiagFiltering": "Dinleyici yakaladı ve filtreleme çalışıyor",
+  "psDiagUnknown": "Bilinmeyen durum — tekrar dene",
+  "psParseOk": "Ayrıştırma başarılı ✓\nTutar: {amount}\nİşyeri: —\nTür: {kind}",
+  "psKindCompleted": "Tamamlanan işlem",
+  "psKindPending": "Beklemede",
+  "psKindInfo": "Bilgi",
+  "psKindAmbiguous": "Sunucuda doğrulanır",
+  "psKindOffer": "Sahibine bir teklif",
+  "psParseFail": "Ayrıştırma başarısız — örnek mesajın ayrıştırıcısı yok",
+  "psTest": "Test",
+  "psBankReadTitle": "İzinlerin gerçek durumu — bir izin sistem ayarlarından geri alınırsa burada hemen görürsün",
+  "psRowReading": "Okuma servisi bağlantısı",
+  "psRowDeviceNotifs": "Cihaza bildirim ulaşması",
+  "psLastConnected": "Son gerçek bağlantı: {time}",
+  "psNotConnectedYet": "İzin açık olsa bile servis henüz bağlanmadı",
+  "psLastSeen": "Servise ulaşan son bildirim: {time}",
+  "psNoneSeen": "Servise henüz hiç bildirim ulaşmadı",
+  "psLastParsed": "Okunan son işlem: {minutes} dk önce",
+  "psNoneParsed": "Henüz okunan işlem yok",
+  "psTestNotifButton": "Test — Zad testi — örnek işlem",
+  "psRejectedTitle": "Son reddedilen mesajlar",
+  "psRejectedBody": "Belirli bir banka ya da cüzdan kaydedilmiyorsa nedenini burada bulursun (OTP, bekleyen mesaj ya da anlaşılamayan metin).",
+  "psStatusOn": "{label}: çalışıyor ✓",
+  "psStatusOff": "{label}: çalışmıyor",
+  "psVoiceTitle": "Bildirimlerin ve dozların sesli okunması",
+  "psVoiceDesc": "Uygulama açıkken Zad ilaç ve randevu hatırlatmalarını sesli söyler; kapalıyken bildirimde «Zad'ı dinle» düğmesi olur.",
+  "psLowStockTitle": "Düşük stok uyarıları",
+  "psLowStockDesc": "Temel bir ürün bitmek üzereyken bildirim gönderir",
+  "psOverBudgetTitle": "Bütçe aşımı uyarıları",
+  "psOverBudgetDesc": "Bütçenin büyük kısmı harcandığında erken uyarı",
+  "psTasbihTitle": "Tesbih hatırlatması",
+  "psTasbihDesc": "Bugün tesbih yapmadıysan saat 17:00'de nazik bir hatırlatma",
+  "psNapTitle": "Zad arkadaşım uzak kalırsam beni çağırır",
+  "psNapDesc": "İki gün uzak kalırsan bir bildirim, iki gün sonra bir tane daha — günde birden fazla değil, geceleri hiç",
+  "psCareTitle": "Zad arkadaşım beni yemeği ve suyu için uyarır",
+  "psCareDesc": "Acıktığında ya da susadığında bir bildirim, her beslediğinde ya da suladığında ertelenir — geceleri hiç",
+  "psSleepTitle": "Zad uyku saatlerimi öğrenir",
+  "psSleepDesc": "Geceleri ekranın kilitlenme ve açılma saatlerinden öğrenir, böylece sen uyurken uyarı göndermez. Yalnızca yatma ve uyanma saati saklanır — anların kendisi değil. Dozlar ve acil durumlar olduğu gibi kalır.",
+  "psSoundTitle": "Bildirim sesi",
+  "psSoundDesc": "Varsayılan ses yerine cihazına kurulu herhangi bir bildirim sesini seç",
+  "psSoundDefault": "Varsayılan ses",
+  "ffLocationDisclosure": "Zad, {asker} tarafından belirlenen yerlere (okul gibi) girip çıktığını — uygulama kapalıyken bile — bilir ve belirlediği saatlerde çıkarsan ona haber verir. Konumun sürekli gönderilmez, yolun da gönderilmez. Paylaşım açık olduğu sürece görünür bir bildirim kalır; «Ailem» bölümünden istediğin zaman durdurabilirsin. Sonraki adımda «Her zaman izin ver» seçeneğini seç.",
+  "ffServerFail": "Sunucuya ulaşamadım. Tekrar dene.",
+  "ffShareTitle": "Giriş ve çıkışlarını paylaş",
+  "ffAgreeContinue": "Kabul ediyorum, devam",
+  "ffNeedAlways": "Kabul ettim ama uygulama kapalıyken çalışması için konum için «Her zaman izin ver» gerekli.",
+  "ffAgreedZones": "Kabul ettim — belirleyeceği yerlerde çalışacak.",
+  "ffAgreedOffline": "Kabul ettim. İnternet gelince tamamlarım.",
+  "ffRequestsTitle": "Takip istekleri",
+  "ffRequestsNote": "Onayın olmadan kimse hiçbir şey görmez, istediğin zaman iptal edebilirsin.",
+  "ffDeclined": "Tamam, görmeyecek.",
+  "ffAccepted": "Kabul ettim — {scope} takip edebilir.",
+  "ffNo": "Hayır",
+  "ffYes": "Kabul et",
+  "ffWhoFollows": "Seni kim takip ediyor",
+  "ffFollowCancelled": "Takip iptal edildi.",
+  "ffRequestSent": "İstek gönderildi — kabul edince göreceksin.",
+  "ffRequestFailed": "İsteği gönderemedim. Tekrar dene.",
+  "ffFollowing": "Takip",
+  "ffFollowLoadFailed": "Takibi şu an getiremedim.",
+  "ffFollowLoading": "Paylaşılanlar getiriliyor…",
+  "ffStatusNone": "İstenmedi",
+  "ffStatusPending": "Onayı bekleniyor",
+  "ffStatusGranted": "Kabul etti",
+  "ffStatusDeclined": "Reddetti",
+  "ffStatusRevoked": "İptal edildi",
+  "ffAskFollow": "Takip iste",
+  "ffAskWhat": "Neyi takip etmek istiyorsun?",
+  "ffAskLine": "Ona bir istek gider, o seçer. Onayından önce hiçbir şey görünmez.",
+  "ffAskSend": "İsteği gönder",
+  "ffDoseMissed": "kaçtı",
+  "ffDoseDue": "vakti geldi",
+  "ffNoSchedule": "{name}: saat yok",
+  "ffMedsToday": "Bugünkü ilaçlar",
+  "ffNoMeds": "Kayıtlı ilaç yok.",
+  "ffSpend30": "Son 30 günün harcaması",
+  "ffTasksAppts": "Görevler ve randevular",
+  "ffNoChoresOpen": "Açık görev yok",
+  "ffChoresStillOpen": "{n} görev hâlâ açık",
+  "ffChoresOpen": "{n} açık görev",
+  "ffLoadingShort": "Getiriliyor…",
+  "ffLateDoses": " — {n} kaçtı",
+  "ffNoDosesToday": "Bugün doz yok",
+  "ffDosesCount": "Dozlar: {total} içinden {taken}{late}",
+  "ffSpent30": "30 günlük harcama: {amount}",
+  "ffZoneInside": "{place} içinde",
+  "ffZoneLeft": "{place} yerinden çıktı",
+  "ffZoneUnknown": "{place}: henüz yok",
+  "ffNothingAgreed": "Henüz hiçbir takibi kabul etmedi",
+  "ffNotShared": "Paylaşılmayan: {list}",
+  "ffReportTitle": "Aile raporu",
+  "ffReportLine": "Yalnızca her üyenin paylaşmayı kabul ettikleri — gerisi onayından sonra görünür.",
+  "ffReportNobody": "Aileye henüz kimse katılmadı. Davet kodunu «Ailem» bölümünden gönder.",
+  "ffFamilyMember": "Bir aile üyesi",
+  "ffWd0": "Paz",
+  "ffWd1": "Pzt",
+  "ffWd2": "Sal",
+  "ffWd3": "Çar",
+  "ffWd4": "Per",
+  "ffWd5": "Cum",
+  "ffWd6": "Cmt",
+  "ffNoEntryYet": "Henüz giriş ya da çıkış yok",
+  "ffInsideSince": "{day}{time} saatinden beri içeride",
+  "ffLeftAt": "{day}{time} çıktı",
+  "ffZoneSaved": "«{name}» kaydedildi — ona bildirim gidecek.",
+  "ffZoneSaveFailed": "Bölgeyi kaydedemedim. Tekrar dene.",
+  "ffZoneRemoved": "«{name}» kaldırıldı.",
+  "ffZoneRemoveFailed": "Kaldıramadım. Tekrar dene.",
+  "ffPlaces": "Yerler",
+  "ffNoZones": "Henüz bölge yok. Okulun tam içindeyken «Bölge ekle»ye dokun.",
+  "ffRemoveZone": "Bölgeyi kaldır",
+  "ffAddZone": "Bölge ekle",
+  "ffKindSchool": "Okul",
+  "ffKindClub": "Kulüp",
+  "ffKindOther": "Başka bir yer",
+  "ffNoLocation": "Konumunu bulamadım. Konumu aç ve tekrar dene.",
+  "ffNewZone": "Yeni bölge",
+  "ffNewZoneLine": "Bu gün ve saatlerde çıkarsa sana uyarı gelir. Bunların dışında uyarısız kaydedilir.",
+  "ffZoneName": "Adı",
+  "ffZoneNameHint": "Nil Okulu",
+  "ffUseHere": "Şu an bulunduğum yeri kullan",
+  "ffPlaceSet": "Yer belirlendi ✓ — hareket ettiysen tekrar dokun",
+  "ffMustBeThere": "Belirlerken yerin tam içinde olmalısın.",
+  "ffRadius": "Çevresinde ne kadar",
+  "ffMeters": "{r} m",
+  "ffAlertDays": "Uyarı günleri",
+  "ffAlertHours": "Uyarı saatleri",
+  "ffFrom": "{time} saatinden",
+  "ffTo": "{time} saatine kadar",
+  "ffHoursOrder": "Başlangıç saati bitişten önce olmalı.",
+  "ffSaveZone": "Bölgeyi kaydet",
+  "ffChatDisclosure": "Zad aile sohbetinde yalnızca senin mesajlarını okur — kabul etmemiş kimsenin mesajlarını değil — «ekmek lazım» gibi ev isteklerini anlamak ve ailede biri söylenenleri sorarsa yanıt vermek için. Mesajlar anlaşılmak üzere bir yapay zekâ modeline (Google Gemini) gönderilir. Tüm aile kabul ettiğini görecek ve istediğin zaman buradan durdurabilirsin.",
+  "ffChatReadTitle": "Zad mesajlarını okusun mu?",
+  "ffChatOn": "Tamam — Zad mesajlarını okuyacak.",
+  "ffChatOff": "Durdurdum — Zad mesajlarını okumayacak.",
+  "ffChatNobody": "Zad sohbet mesajlarını okumuyor",
+  "ffChatReaders": "Zad şu kişilerin mesajlarını okuyor: {names}",
+  "ffChatStop": "Mesajlarım için durdur",
+  "ffChatStart": "Mesajlarımı okusun",
+  "ffScopeSpending": "Harcama",
+  "ffScopeTasks": "Görevler ve randevular",
+  "ffScopeLocation": "Yerler (okul…)",
+  "ffSep": ", ",
+  "camTitle": "Akıllı tarayıcı",
+  "camScanMedicine": "İlaç kutusunu tara",
+  "camScanInventory": "Stoku tara",
+  "camScanReceipt": "Fişi tara",
+  "camManualAdd": "Ürünleri elle ekle",
+  "camOk": "Tamam",
+  "camStatusInitial": "Buzdolabının, market poşetlerinin ya da fişin fotoğrafını çek, yapay zekâ okusun!",
+  "camAnalyzingImage": "Fotoğraf yapay zekâ ile inceleniyor...",
+  "camPermBlocked": "Kamera izni kalıcı olarak engellendi — fotoğraf çekebilmek için ayarları açıp izni ver",
+  "camPermNeeded": "Taramak için kamera iznine ihtiyacımız var. Elle de ekleyebilirsin",
+  "camOpenFailed": "Kamera açılamadı. Bir kamera uygulaması kur ya da elle gir",
+  "camAnalyzeError": "Analiz sırasında bir hata oldu. Tekrar dene",
+  "camRecognized": "Tanındı: {name}",
+  "camMedUnclear": "Kutu net okunamadı, lütfen daha net bir açıdan dene",
+  "camItemsExtracted": "{n} ürün bulundu! Gözden geçirip onayla",
+  "camNoItems": "Yapay zekâ net ürün bulamadı. Daha yakından ya da daha iyi ışıkta çekmeyi dene, ya da elle ekle",
+  "camReceiptExtracted": "{store} fişi okundu! Gözden geçirip onayla",
+  "camReceiptUnreadable": "Fiş okunamadı, lütfen daha net bir fotoğrafla dene",
+  "camAddCancelled": "Ekleme iptal edildi",
+  "camInjecting": "{n} ürün stoka ekleniyor...",
+  "camInjected": "Eklendi: {summary}",
+  "camReceiptErrTitle": "Fiş okunamadı",
+  "camReceiptCancelled": "Fiş iptal edildi",
+  "camSavedPharmacy": "{store} fişi ({total}) eczaneye kaydedildi!",
+  "camSavedHousehold": "{store} fişi ({total}) kaydedildi ve stok güncellendi!",
+  "camReceiptSummary": "{store} fişi: {summary}",
+  "camSavedWithTotal": "{store} fişi {total} tutarıyla kaydedildi, ürünler stoka eklendi!",
+  "camReceiptSummaryTotal": "{store} fişi ({total}): {summary}",
+  "camManualAdded": "{n} ürün elle eklendi!",
+  "camCapturedImage": "Çekilen fotoğraf",
+  "camPromptCapture": "Stokun ya da fişin fotoğrafını çek",
+  "camPromptAi": "Yapay zekâ ürünleri otomatik çıkaracak",
+  "camOpenSettings": "Uygulama ayarlarını aç",
+  "camConfirmInventory": "Çıkarılan ürünleri onayla",
+  "camExtractedList": "Şu ürünler bulundu. Kaydetmeden önce gözden geçirebilirsin:",
+  "camInject": "Stoka ekle",
+  "camSaveToPharmacy": "Eczaneye kaydet",
+  "camExpiry": "Son kullanma tarihi: {date}",
+  "camConfirmReceipt": "Çıkarılan fişi onayla",
+  "camReviewItems": "Harcamalara ve stoka kaydetmeden önce ürünleri gözden geçir:",
+  "camReceiptTypeHint": "Fiş türü (Zad otomatik seçti, değiştirebilirsin):",
+  "camTypeGrocery": "Süpermarket",
+  "camTypeGeneral": "Genel harcamalar",
+  "camLess": "Miktarı azalt",
+  "camMore": "Miktarı artır",
+  "camRegisterReceipt": "Fişi kaydet",
+  "camAddAnother": "Başka ürün ekle",
+  "camSaveCount": "Kaydet ({n})",
+  "camUnitPiece": "Parça",
+  "camUnitCarton": "Koli",
+  "camUnitBottle": "Şişe",
+  "camCatVeg": "Sebze",
+  "camCatFruit": "Meyve",
+  "camCatDairy": "Süt ürünleri",
+  "camCatMeat": "Et",
+  "camCatGrocery": "Bakliyat",
+  "camCatDrinks": "İçecekler",
+  "camCatCleaning": "Temizlik",
+  "camCatCanned": "Konserve",
+  "camCatGeneral": "Genel",
   "settingsTimeZoneTitle": "Saat dilimi",
   "settingsTimeZoneDefault": "Hesap ülkesine göre",
   "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",

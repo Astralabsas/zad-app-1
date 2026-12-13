@@ -36,16 +36,32 @@ import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
-String _aliasOf(WidgetRef ref, String userId) {
+String _aliasOf(BuildContext context, WidgetRef ref, String userId) {
   final members = ref.read(familyControllerProvider).family?.members;
   for (final m in members ?? const <FamilyMember>[]) {
     if (m.userId == userId && m.alias.isNotEmpty) return m.alias;
   }
-  return 'حد من العيلة';
+  return context.l10n.notifShareSomeone;
 }
 
+String _scopeName(ZadL10n l, FamilyShareScope s) => switch (s) {
+  FamilyShareScope.medicines => l.phMedicines,
+  FamilyShareScope.spending => l.ffScopeSpending,
+  FamilyShareScope.tasks => l.ffScopeTasks,
+  FamilyShareScope.location => l.ffScopeLocation,
+  FamilyShareScope.pantry => l.familySharePantry,
+};
+
+String _statusName(ZadL10n l, FamilyShareStatus? s) => switch (s) {
+  null => l.ffStatusNone,
+  FamilyShareStatus.pending => l.ffStatusPending,
+  FamilyShareStatus.granted => l.ffStatusGranted,
+  FamilyShareStatus.declined => l.ffStatusDeclined,
+  FamilyShareStatus.revoked => l.ffStatusRevoked,
+};
+
 String _scopeLabel(BuildContext context, FamilyShareScope s) =>
-    s == FamilyShareScope.pantry ? context.l10n.familySharePantry : s.label;
+    _scopeName(context.l10n, s);
 
 String _askText(BuildContext context, FamilyShareScope s, String asker) =>
     s == FamilyShareScope.pantry
@@ -60,13 +76,8 @@ void _say(BuildContext context, String text) =>
 /// Play's prominent disclosure for background location, said plainly: what
 /// is shared, that it works with the app closed, what is not shared, the
 /// notice that stays up, and how to stop.
-String locationDisclosure(String asker) =>
-    'زاد هيعرف لما تدخل أو تخرج من الأماكن اللي $asker يحددها (زي المدرسة) '
-    '— حتى والتطبيق مقفول — ويقوله لو خرجت في المواعيد اللي حددها. '
-    'مش هيتبعت مكانك طول الوقت ولا خط سيرك. '
-    'هيفضل فيه إشعار ظاهر طول ما المشاركة شغالة، '
-    'وتقدر توقفها من «عيلتي» في أي وقت. '
-    'في الخطوة الجاية اختار «السماح طول الوقت».';
+String locationDisclosure(ZadL10n l10n, String asker) =>
+    l10n.ffLocationDisclosure(asker);
 
 /// While-in-use, then "all the time": what zones need to fire with the app
 /// closed. Each is disclosed first, on [context]; a no asks nothing. True when
@@ -124,7 +135,7 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
       ref.invalidate(familySharesProvider);
       if (context.mounted) _say(context, done);
     } on Object {
-      if (context.mounted) _say(context, 'مقدرتش أوصل للسيرفر. جرّب تاني.');
+      if (context.mounted) _say(context, context.l10n.ffServerFail);
     }
   }
 
@@ -141,16 +152,21 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
         art: ZadArt.icon(ZadIconArt.pin, size: 64),
         tint: ZadWorldColors.family,
         scrollable: true,
-        title: const Text('مشاركة دخولك وخروجك'),
-        content: Text(locationDisclosure(_aliasOf(ref, share.viewerId))),
+        title: Text(context.l10n.ffShareTitle),
+        content: Text(
+          locationDisclosure(
+            context.l10n,
+            _aliasOf(context, ref, share.viewerId),
+          ),
+        ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('مش دلوقتي'),
+            child: Text(context.l10n.commonNotNow),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text('موافق، كمّل'),
+            child: Text(context.l10n.ffAgreeContinue),
           ),
         ],
       ),
@@ -162,7 +178,7 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
       await ref.read(familySharesRemoteProvider).answer(share.id, accept: true);
       ref.invalidate(familySharesProvider);
     } on Object {
-      if (context.mounted) _say(context, 'مقدرتش أوصل للسيرفر. جرّب تاني.');
+      if (context.mounted) _say(context, context.l10n.ffServerFail);
       return;
     }
     if (!host.mounted) return;
@@ -172,11 +188,10 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
     _say(
       context,
       !always
-          ? 'وافقت، بس محتاج «السماح طول الوقت» للموقع '
-                'عشان يشتغل والتطبيق مقفول.'
+          ? context.l10n.ffNeedAlways
           : synced
-          ? 'وافقت — هيشتغل على الأماكن اللي هيحددها.'
-          : 'وافقت. هكمّل لما النت يرجع.',
+          ? context.l10n.ffAgreedZones
+          : context.l10n.ffAgreedOffline,
     );
   }
 
@@ -209,14 +224,17 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                 children: <Widget>[
                   ZadArt.icon(ZadIconArt.bell, size: 28),
                   const SizedBox(width: ZadSpacing.sm),
-                  const Expanded(
-                    child: Text('طلبات متابعة', style: ZadType.titleSmall),
+                  Expanded(
+                    child: Text(
+                      context.l10n.ffRequestsTitle,
+                      style: ZadType.titleSmall,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: ZadSpacing.xs),
               Text(
-                'محدش بيشوف حاجة غير بموافقتك، وتقدر تلغي في أي وقت.',
+                context.l10n.ffRequestsNote,
                 style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
               ),
               const SizedBox(height: ZadSpacing.sm),
@@ -227,7 +245,11 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          _askText(context, s.scope, _aliasOf(ref, s.viewerId)),
+                          _askText(
+                            context,
+                            s.scope,
+                            _aliasOf(context, ref, s.viewerId),
+                          ),
                           style: ZadType.bodyMedium,
                         ),
                       ),
@@ -237,10 +259,10 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                             context,
                             ref,
                             (r) => r.answer(s.id, accept: false),
-                            'تمام، مش هيشوفها.',
+                            context.l10n.ffDeclined,
                           ),
                         ),
-                        child: const Text('لأ'),
+                        child: Text(context.l10n.notifShareNo),
                       ),
                       FilledButton(
                         onPressed: () => unawaited(
@@ -250,14 +272,15 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                                   context,
                                   ref,
                                   (r) => r.answer(s.id, accept: true),
-                                  'وافقت — يقدر يتابع '
-                                  '${_scopeLabel(context, s.scope)}.',
+                                  context.l10n.ffAccepted(
+                                    _scopeLabel(context, s.scope),
+                                  ),
                                 ),
                         ),
                         style: FilledButton.styleFrom(
                           minimumSize: const Size(0, 44),
                         ),
-                        child: const Text('وافق'),
+                        child: Text(context.l10n.ffYes),
                       ),
                     ],
                   ),
@@ -269,8 +292,11 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                 children: <Widget>[
                   ZadArt.icon(ZadIconArt.shield, size: 28),
                   const SizedBox(width: ZadSpacing.sm),
-                  const Expanded(
-                    child: Text('مين بيتابعك', style: ZadType.titleSmall),
+                  Expanded(
+                    child: Text(
+                      context.l10n.ffWhoFollows,
+                      style: ZadType.titleSmall,
+                    ),
                   ),
                 ],
               ),
@@ -280,7 +306,7 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        '${_aliasOf(ref, s.viewerId)} — '
+                        '${_aliasOf(context, ref, s.viewerId)} — '
                         '${_scopeLabel(context, s.scope)}',
                         style: ZadType.bodyMedium,
                       ),
@@ -291,14 +317,14 @@ class FamilyFollowRequestsCard extends ConsumerWidget {
                           context,
                           ref,
                           (r) => r.revoke(s.id),
-                          'اتلغت المتابعة.',
+                          context.l10n.ffFollowCancelled,
                         );
                         // The zones and the notice come off this phone too.
                         if (s.scope == FamilyShareScope.location) {
                           await _syncZones(ref);
                         }
                       }()),
-                      child: const Text('إلغاء'),
+                      child: Text(context.l10n.commonCancel),
                     ),
                   ],
                 ),
@@ -380,11 +406,11 @@ class MemberFollowSection extends ConsumerWidget {
           context,
           sent.status == 'granted'
               ? context.l10n.familyFollowStarted
-              : 'اتبعت الطلب — هيظهرلك لما يوافق.',
+              : context.l10n.ffRequestSent,
         );
       }
     } on Object {
-      if (context.mounted) _say(context, 'مقدرتش أبعت الطلب. جرّب تاني.');
+      if (context.mounted) _say(context, context.l10n.ffRequestFailed);
     }
   }
 
@@ -399,7 +425,7 @@ class MemberFollowSection extends ConsumerWidget {
           children: <Widget>[
             ZadArt.icon(ZadIconArt.family, size: 24),
             const SizedBox(width: 6),
-            const Text('المتابعة', style: ZadType.titleSmall),
+            Text(context.l10n.ffFollowing, style: ZadType.titleSmall),
           ],
         ),
         const SizedBox(height: ZadSpacing.sm),
@@ -408,8 +434,8 @@ class MemberFollowSection extends ConsumerWidget {
             art: ZadIconArt.shield,
             loading: !async.hasError,
             text: async.hasError
-                ? 'مقدرتش أجيب المتابعة دلوقتي.'
-                : 'بجيب اللي متشارك…',
+                ? context.l10n.ffFollowLoadFailed
+                : context.l10n.ffFollowLoading,
           )
         else ...<Widget>[
           Wrap(
@@ -420,13 +446,7 @@ class MemberFollowSection extends ConsumerWidget {
                 Chip(
                   label: Text(
                     '${_scopeLabel(context, scope)}: '
-                    '${switch (_status(view, scope)) {
-                      null => 'مش متطلبة',
-                      FamilyShareStatus.pending => 'مستني موافقته',
-                      FamilyShareStatus.granted => 'وافق',
-                      FamilyShareStatus.declined => 'رفض',
-                      FamilyShareStatus.revoked => 'اتلغت',
-                    }}',
+                    '${_statusName(context.l10n, _status(view, scope))}',
                     style: ZadType.labelSmall,
                   ),
                 ),
@@ -442,7 +462,7 @@ class MemberFollowSection extends ConsumerWidget {
               child: TextButton.icon(
                 onPressed: () => unawaited(_ask(context, ref, view)),
                 icon: const Icon(Icons.person_add_alt, size: 18),
-                label: const Text('اطلب متابعة'),
+                label: Text(context.l10n.ffAskFollow),
               ),
             ),
           // Where the pantry yes shows up: the server's partner alert lands
@@ -512,8 +532,8 @@ class _AskSheetState extends State<_AskSheet> {
           ZadSheetHero(
             art: ZadArt.icon(ZadIconArt.shield, size: 64),
             tint: ZadWorldColors.family,
-            title: 'عايز تتابع إيه؟',
-            line: 'هيوصله طلب ويختار هو. مفيش حاجة هتبان قبل موافقته.',
+            title: context.l10n.ffAskWhat,
+            line: context.l10n.ffAskLine,
           ),
           const SizedBox(height: ZadSpacing.md),
           for (final s in widget.askable)
@@ -531,7 +551,7 @@ class _AskSheetState extends State<_AskSheet> {
                 ? null
                 : () => Navigator.of(context).pop(_chosen),
             style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-            child: const Text('ابعت الطلب'),
+            child: Text(context.l10n.ffAskSend),
           ),
         ],
       ),
@@ -539,18 +559,18 @@ class _AskSheetState extends State<_AskSheet> {
   );
 }
 
-String _doseMark(FollowedDoseState state) => switch (state) {
+String _doseMark(ZadL10n l, FollowedDoseState state) => switch (state) {
   FollowedDoseState.taken => '✓',
   FollowedDoseState.skipped => '—',
-  FollowedDoseState.missed => 'فاتت',
-  FollowedDoseState.due => 'وقتها',
+  FollowedDoseState.missed => l.ffDoseMissed,
+  FollowedDoseState.due => l.ffDoseDue,
   FollowedDoseState.upcoming => '…',
 };
 
 /// «فيتامين: 08:00 ✓ · 20:00 …».
-String _doseLine(FollowedMedicine m) {
-  if (m.today.isEmpty) return '${m.name}: من غير مواعيد';
-  final slots = m.today.map((t) => '${t.time} ${_doseMark(t.state)}');
+String _doseLine(ZadL10n l, FollowedMedicine m) {
+  if (m.today.isEmpty) return l.ffNoSchedule(m.name);
+  final slots = m.today.map((t) => '${t.time} ${_doseMark(l, t.state)}');
   return '${m.name}: ${slots.join(' · ')}';
 }
 
@@ -569,18 +589,18 @@ class _Medicines extends StatelessWidget {
           children: <Widget>[
             ZadArt.icon(ZadIconArt.pill, size: 24),
             const SizedBox(width: ZadSpacing.sm),
-            const Expanded(
-              child: Text('الأدوية النهارده', style: ZadType.labelLarge),
+            Expanded(
+              child: Text(context.l10n.ffMedsToday, style: ZadType.labelLarge),
             ),
           ],
         ),
         const SizedBox(height: ZadSpacing.xs),
         if (meds.isEmpty)
-          const FamilyArtLine(art: ZadIconArt.pill, text: 'مفيش أدوية متسجلة.'),
+          FamilyArtLine(art: ZadIconArt.pill, text: context.l10n.ffNoMeds),
         for (final m in meds)
           Padding(
             padding: const EdgeInsets.only(bottom: ZadSpacing.xs),
-            child: Text(_doseLine(m), style: ZadType.bodyMedium),
+            child: Text(_doseLine(context.l10n, m), style: ZadType.bodyMedium),
           ),
       ],
     ),
@@ -607,8 +627,8 @@ class _Spending extends StatelessWidget {
           children: <Widget>[
             ZadArt.icon(ZadIconArt.chart, size: 24),
             const SizedBox(width: ZadSpacing.sm),
-            const Expanded(
-              child: Text('المصروف آخر ٣٠ يوم', style: ZadType.labelLarge),
+            Expanded(
+              child: Text(context.l10n.ffSpend30, style: ZadType.labelLarge),
             ),
           ],
         ),
@@ -640,14 +660,16 @@ class _Tasks extends StatelessWidget {
           children: <Widget>[
             ZadArt.icon(ZadIconArt.calendar, size: 24),
             const SizedBox(width: ZadSpacing.sm),
-            const Expanded(
-              child: Text('المهام والمواعيد', style: ZadType.labelLarge),
+            Expanded(
+              child: Text(context.l10n.ffTasksAppts, style: ZadType.labelLarge),
             ),
           ],
         ),
         const SizedBox(height: ZadSpacing.xs),
         Text(
-          choresOpen == 0 ? 'مفيش مهام مفتوحة' : '$choresOpen مهام لسه مفتوحة',
+          choresOpen == 0
+              ? context.l10n.ffNoChoresOpen
+              : context.l10n.ffChoresStillOpen(choresOpen),
           style: ZadType.bodyMedium,
         ),
         for (final a in appointments)
@@ -666,8 +688,10 @@ String familyReportLine(
   FollowedMember? view,
   String currency, {
   String? pantryLine,
+  ZadL10n? l10n,
 }) {
-  if (view == null) return 'بجيب…';
+  final l = l10n ?? zadL10nArabic;
+  if (view == null) return l.ffLoadingShort;
   final parts = <String>[];
   if (view.medicines case final meds?) {
     final slots = [for (final m in meds) ...m.today];
@@ -675,33 +699,34 @@ String familyReportLine(
     final missed = slots
         .where((s) => s.state == FollowedDoseState.missed)
         .length;
-    final late = missed > 0 ? ' — $missed فاتت' : '';
+    final late = missed > 0 ? l.ffLateDoses(missed) : '';
     parts.add(
       slots.isEmpty
-          ? 'مفيش جرعات النهارده'
-          : 'جرعات: $taken من ${slots.length}$late',
+          ? l.ffNoDosesToday
+          : l.ffDosesCount(taken, slots.length, late),
     );
   }
   if (view.spent30d case final spent?) {
     parts.add(
-      'صرف ٣٠ يوم: ${NumberFormat('#,##0', 'en').format(spent)} $currency'
-          .trim(),
+      l.ffSpent30(
+        '${NumberFormat('#,##0', 'en').format(spent)} $currency'.trim(),
+      ),
     );
   }
   if (view.choresOpen case final open?) {
-    parts.add(open == 0 ? 'مفيش مهام مفتوحة' : '$open مهام مفتوحة');
+    parts.add(open == 0 ? l.ffNoChoresOpen : l.ffChoresOpen(open));
   }
   if (view.zones case final zones? when zones.isNotEmpty) {
     parts.add(
       zones
           .map(
             (z) => switch (z.state) {
-              ZoneState.inside => 'جوه ${z.label}',
-              ZoneState.left => 'خرج من ${z.label}',
-              ZoneState.unknown => '${z.label}: لسه',
+              ZoneState.inside => l.ffZoneInside(z.label),
+              ZoneState.left => l.ffZoneLeft(z.label),
+              ZoneState.unknown => l.ffZoneUnknown(z.label),
             },
           )
-          .join('، '),
+          .join(l.ffSep),
     );
   }
   // A pantry yes has no figures here (its alerts go to notifications), but
@@ -710,16 +735,16 @@ String familyReportLine(
       pantryLine != null) {
     parts.add(pantryLine);
   }
-  if (parts.isEmpty) return 'لسه ماوافقش على أي متابعة';
+  if (parts.isEmpty) return l.ffNothingAgreed;
   final missing = <String>[
     for (final s in view.followable)
       if (s != FamilyShareScope.pantry &&
           view.statusOf(s) != FamilyShareStatus.granted)
-        s.label,
+        _scopeName(l, s),
   ];
   return [
     ...parts,
-    if (missing.isNotEmpty) 'مش متشارك: ${missing.join('، ')}',
+    if (missing.isNotEmpty) l.ffNotShared(missing.join(l.ffSep)),
   ].join(' · ');
 }
 
@@ -756,14 +781,14 @@ class _FamilyReportSheet extends ConsumerWidget {
           ZadSheetHero(
             art: ZadArt.icon(ZadIconArt.chart, size: 64),
             tint: ZadWorldColors.family,
-            title: 'تقرير العيلة',
-            line: 'اللي كل فرد وافق يشاركه بس — والباقي بيبان بعد موافقته.',
+            title: context.l10n.ffReportTitle,
+            line: context.l10n.ffReportLine,
           ),
           const SizedBox(height: ZadSpacing.lg),
           if (members.isEmpty)
             FamilyArtLine(
               art: ZadIconArt.family,
-              text: 'لسه محدش انضم للعيلة. ابعت كود الدعوة من «عيلتي».',
+              text: context.l10n.ffReportNobody,
               style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
             ),
           for (final (i, m) in members.indexed)
@@ -777,7 +802,7 @@ class _FamilyReportSheet extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        m.alias.isEmpty ? 'فرد من العيلة' : m.alias,
+                        m.alias.isEmpty ? context.l10n.ffFamilyMember : m.alias,
                         style: ZadType.titleSmall,
                       ),
                       const SizedBox(height: ZadSpacing.xs),
@@ -786,6 +811,7 @@ class _FamilyReportSheet extends ConsumerWidget {
                           ref.watch(followedMemberProvider(m.userId)).value,
                           currency,
                           pantryLine: context.l10n.familyReportPantry,
+                          l10n: context.l10n,
                         ),
                         style: ZadType.bodySmall.copyWith(
                           color: ZadColors.inkMuted,
@@ -802,30 +828,38 @@ class _FamilyReportSheet extends ConsumerWidget {
   }
 }
 
-const List<String> _weekdays = <String>[
-  'الأحد',
-  'الاتنين',
-  'التلات',
-  'الأربع',
-  'الخميس',
-  'الجمعة',
-  'السبت',
-];
+String _weekday(ZadL10n l, int d) => switch (d) {
+  0 => l.ffWd0,
+  1 => l.ffWd1,
+  2 => l.ffWd2,
+  3 => l.ffWd3,
+  4 => l.ffWd4,
+  5 => l.ffWd5,
+  _ => l.ffWd6,
+};
 
 /// «جوه من 7:45» / «خرج 11:20» / «خرج امبارح 13:10» — the zone's last state,
 /// in the account's market zone. Pure, for tests.
-String zoneStateLine(FollowedZone z, tz.Location zone, DateTime now) {
+String zoneStateLine(
+  FollowedZone z,
+  tz.Location zone,
+  DateTime now, {
+  ZadL10n? l10n,
+}) {
+  final l = l10n ?? zadL10nArabic;
   final since = z.since;
   if (z.state == ZoneState.unknown || since == null) {
-    return 'لسه مفيش دخول ولا خروج';
+    return l.ffNoEntryYet;
   }
   final at = tz.TZDateTime.from(since.toUtc(), zone);
   final today = tz.TZDateTime.from(now.toUtc(), zone);
   final time = DateFormat('HH:mm').format(at);
   final sameDay =
       at.year == today.year && at.month == today.month && at.day == today.day;
-  final day = sameDay ? '' : '${_weekdays[at.weekday % 7]} ';
-  return z.state == ZoneState.inside ? 'جوه من $day$time' : 'خرج $day$time';
+  final day = sameDay ? '' : '${_weekday(l, at.weekday % 7)} ';
+  return z.state == ZoneState.inside
+      ? l.ffInsideSince(day, time)
+      : l.ffLeftAt(day, time);
 }
 
 /// The parent's view of a child's zones: each one's last state, «شيل», and
@@ -860,10 +894,10 @@ class _Zones extends ConsumerWidget {
           );
       ref.invalidate(followedMemberProvider(memberId));
       if (context.mounted) {
-        _say(context, 'اتحفظ «${draft.label}» — هيوصله إشعار بيه.');
+        _say(context, context.l10n.ffZoneSaved(draft.label));
       }
     } on Object {
-      if (context.mounted) _say(context, 'مقدرتش أحفظ النطاق. جرّب تاني.');
+      if (context.mounted) _say(context, context.l10n.ffZoneSaveFailed);
     }
   }
 
@@ -875,9 +909,9 @@ class _Zones extends ConsumerWidget {
     try {
       await ref.read(familySharesRemoteProvider).deleteZone(z.id);
       ref.invalidate(followedMemberProvider(memberId));
-      if (context.mounted) _say(context, 'اتشال «${z.label}».');
+      if (context.mounted) _say(context, context.l10n.ffZoneRemoved(z.label));
     } on Object {
-      if (context.mounted) _say(context, 'مقدرتش أشيله. جرّب تاني.');
+      if (context.mounted) _say(context, context.l10n.ffZoneRemoveFailed);
     }
   }
 
@@ -894,15 +928,14 @@ class _Zones extends ConsumerWidget {
             children: <Widget>[
               ZadArt.icon(ZadIconArt.pin, size: 24),
               const SizedBox(width: ZadSpacing.sm),
-              const Expanded(child: Text('الأماكن', style: ZadType.labelLarge)),
+              Expanded(
+                child: Text(context.l10n.ffPlaces, style: ZadType.labelLarge),
+              ),
             ],
           ),
           const SizedBox(height: ZadSpacing.xs),
           if (zones.isEmpty)
-            const FamilyArtLine(
-              art: ZadIconArt.school,
-              text: 'لسه مفيش نطاقات. وانت في المدرسة نفسها، دوس «ضيف نطاق».',
-            ),
+            FamilyArtLine(art: ZadIconArt.school, text: context.l10n.ffNoZones),
           for (final z in zones)
             Row(
               children: <Widget>[
@@ -922,7 +955,7 @@ class _Zones extends ConsumerWidget {
                     children: <Widget>[
                       Text(z.label, style: ZadType.bodyMedium),
                       Text(
-                        zoneStateLine(z, zone, now),
+                        zoneStateLine(z, zone, now, l10n: context.l10n),
                         style: ZadType.bodySmall.copyWith(
                           color: ZadColors.inkMuted,
                         ),
@@ -932,7 +965,7 @@ class _Zones extends ConsumerWidget {
                 ),
                 IconButton(
                   onPressed: () => unawaited(_remove(context, ref, z)),
-                  tooltip: 'شيل النطاق',
+                  tooltip: context.l10n.ffRemoveZone,
                   icon: const Icon(ZadIcons.dismiss, size: 18),
                 ),
               ],
@@ -943,7 +976,7 @@ class _Zones extends ConsumerWidget {
               child: TextButton.icon(
                 onPressed: () => unawaited(_add(context, ref)),
                 icon: const Icon(Icons.add_location_alt_outlined, size: 18),
-                label: const Text('ضيف نطاق'),
+                label: Text(context.l10n.ffAddZone),
               ),
             ),
         ],
@@ -964,13 +997,14 @@ typedef _ZoneDraft = ({
   String to,
 });
 
-const List<({String kind, String label})> _zoneKinds =
-    <({String kind, String label})>[
-      (kind: 'school', label: 'مدرسة'),
-      (kind: 'club', label: 'نادي'),
-      (kind: 'home', label: 'البيت'),
-      (kind: 'other', label: 'مكان تاني'),
-    ];
+const List<String> _zoneKinds = <String>['school', 'club', 'home', 'other'];
+
+String _zoneKindLabel(ZadL10n l, String kind) => switch (kind) {
+  'school' => l.ffKindSchool,
+  'club' => l.ffKindClub,
+  'home' => l.placesOrbitHome,
+  _ => l.ffKindOther,
+};
 
 /// A new zone: its name, the parent's own position as its centre (they stand
 /// at the school), how wide, and the days and hours a leaving is worth an
@@ -1024,9 +1058,7 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
     setState(() {
       _locating = false;
       _point = fix == null ? _point : (lat: fix.at.lat, lon: fix.at.lon);
-      _problem = fix == null
-          ? 'مقدرتش أعرف مكانك. شغّل الموقع وجرّب تاني.'
-          : null;
+      _problem = fix == null ? context.l10n.ffNoLocation : null;
     });
   }
 
@@ -1062,19 +1094,17 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
               ZadSheetHero(
                 art: ZadArt.icon(ZadIconArt.pin, size: 64),
                 tint: ZadWorldColors.family,
-                title: 'نطاق جديد',
-                line:
-                    'هيوصلك تنبيه لو خرج منه في الأيام والساعات دي. '
-                    'برّاها بيتسجل من غير تنبيه.',
+                title: context.l10n.ffNewZone,
+                line: context.l10n.ffNewZoneLine,
               ),
               const SizedBox(height: ZadSpacing.md),
               TextField(
                 controller: _label,
                 maxLength: 40,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'اسمه',
-                  hintText: 'مدرسة النيل',
+                decoration: InputDecoration(
+                  labelText: context.l10n.ffZoneName,
+                  hintText: context.l10n.ffZoneNameHint,
                 ),
               ),
               Wrap(
@@ -1082,9 +1112,9 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                 children: <Widget>[
                   for (final k in _zoneKinds)
                     ChoiceChip(
-                      label: Text(k.label),
-                      selected: _kind == k.kind,
-                      onSelected: (_) => setState(() => _kind = k.kind),
+                      label: Text(_zoneKindLabel(context.l10n, k)),
+                      selected: _kind == k,
+                      onSelected: (_) => setState(() => _kind = k),
                     ),
                 ],
               ),
@@ -1100,12 +1130,12 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                     : const Icon(Icons.my_location, size: 18),
                 label: Text(
                   point == null
-                      ? 'استخدم المكان اللي أنا فيه دلوقتي'
-                      : 'اتحدد المكان ✓ — دوس تاني لو اتحركت',
+                      ? context.l10n.ffUseHere
+                      : context.l10n.ffPlaceSet,
                 ),
               ),
               Text(
-                _problem ?? 'لازم تكون في المكان نفسه وانت بتحدده.',
+                _problem ?? context.l10n.ffMustBeThere,
                 style: ZadType.bodySmall.copyWith(
                   color: _problem == null
                       ? ZadColors.inkMuted
@@ -1113,26 +1143,26 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                 ),
               ),
               const SizedBox(height: ZadSpacing.md),
-              const Text('قد إيه حواليه', style: ZadType.labelLarge),
+              Text(context.l10n.ffRadius, style: ZadType.labelLarge),
               Wrap(
                 spacing: ZadSpacing.sm,
                 children: <Widget>[
                   for (final r in const <int>[150, 300, 500])
                     ChoiceChip(
-                      label: Text('$r م'),
+                      label: Text(context.l10n.ffMeters(r)),
                       selected: _radius == r,
                       onSelected: (_) => setState(() => _radius = r),
                     ),
                 ],
               ),
               const SizedBox(height: ZadSpacing.md),
-              const Text('أيام التنبيه', style: ZadType.labelLarge),
+              Text(context.l10n.ffAlertDays, style: ZadType.labelLarge),
               Wrap(
                 spacing: ZadSpacing.xs,
                 children: <Widget>[
                   for (var d = 0; d < 7; d++)
                     FilterChip(
-                      label: Text(_weekdays[d]),
+                      label: Text(_weekday(context.l10n, d)),
                       selected: _days.contains(d),
                       onSelected: (on) =>
                           setState(() => on ? _days.add(d) : _days.remove(d)),
@@ -1140,7 +1170,7 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                 ],
               ),
               const SizedBox(height: ZadSpacing.md),
-              const Text('ساعات التنبيه', style: ZadType.labelLarge),
+              Text(context.l10n.ffAlertHours, style: ZadType.labelLarge),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -1149,7 +1179,7 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
                       ),
-                      child: Text('من ${_hhmm(_from)}'),
+                      child: Text(context.l10n.ffFrom(_hhmm(_from))),
                     ),
                   ),
                   const SizedBox(width: ZadSpacing.sm),
@@ -1159,14 +1189,14 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48),
                       ),
-                      child: Text('لحد ${_hhmm(_to)}'),
+                      child: Text(context.l10n.ffTo(_hhmm(_to))),
                     ),
                   ),
                 ],
               ),
               if (!_hoursOk)
                 Text(
-                  'ساعة البداية لازم تبقى قبل النهاية.',
+                  context.l10n.ffHoursOrder,
                   style: ZadType.bodySmall.copyWith(
                     color: ZadColors.terracottaRust,
                   ),
@@ -1186,7 +1216,7 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
                         to: _hhmm(_to),
                       )),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                child: const Text('احفظ النطاق'),
+                child: Text(context.l10n.ffSaveZone),
               ),
             ],
           ),
@@ -1199,11 +1229,7 @@ class _AddZoneSheetState extends ConsumerState<_AddZoneSheet> {
 /// What a writer reads before letting زاد read their family-chat messages:
 /// whose messages, what for, that they go to an AI model, that the family
 /// sees the yes, and how to stop.
-const String chatReadingDisclosure =
-    'زاد هيقرا رسايلك انت بس في شات العيلة — مش رسايل حد تاني ماوافقش — '
-    'عشان يفهم طلبات البيت زي «محتاجين عيش» ويرد لو حد من العيلة سأله عن '
-    'اللي اتقال. الرسايل بتتبعت لموديل ذكاء اصطناعي (Google Gemini) عشان '
-    'تتفهم. العيلة كلها هتشوف إنك موافق، وتقدر توقف في أي وقت من هنا.';
+String chatReadingDisclosure(ZadL10n l10n) => l10n.ffChatDisclosure;
 
 /// «زاد بيقرا رسايل: بابا، ماما» at the top of the family chat, with this
 /// account's own switch (migration 20261003120000). Nothing while it loads
@@ -1220,16 +1246,16 @@ class FamilyChatConsentStrip extends ConsumerWidget {
           art: ZadArt.icon(ZadIconArt.chat, size: 64),
           tint: ZadWorldColors.family,
           scrollable: true,
-          title: const Text('زاد يقرا رسايلك؟'),
-          content: const Text(chatReadingDisclosure),
+          title: Text(context.l10n.ffChatReadTitle),
+          content: Text(chatReadingDisclosure(context.l10n)),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialog).pop(false),
-              child: const Text('مش دلوقتي'),
+              child: Text(context.l10n.commonNotNow),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialog).pop(true),
-              child: const Text('موافق'),
+              child: Text(context.l10n.commuteConsentAgree),
             ),
           ],
         ),
@@ -1240,13 +1266,10 @@ class FamilyChatConsentStrip extends ConsumerWidget {
       await ref.read(familySharesRemoteProvider).setChatConsent(on: on);
       ref.invalidate(familyChatConsentProvider);
       if (context.mounted) {
-        _say(
-          context,
-          on ? 'تمام — زاد هيقرا رسايلك.' : 'وقفت — زاد مش هيقرا رسايلك.',
-        );
+        _say(context, on ? context.l10n.ffChatOn : context.l10n.ffChatOff);
       }
     } on Object {
-      if (context.mounted) _say(context, 'مقدرتش أوصل للسيرفر. جرّب تاني.');
+      if (context.mounted) _say(context, context.l10n.ffServerFail);
     }
   }
 
@@ -1268,15 +1291,19 @@ class FamilyChatConsentStrip extends ConsumerWidget {
           Expanded(
             child: Text(
               consent.readers.isEmpty
-                  ? 'زاد مش بيقرا رسايل الشات'
-                  : 'زاد بيقرا رسايل: ${consent.readers.join('، ')}',
+                  ? context.l10n.ffChatNobody
+                  : context.l10n.ffChatReaders(
+                      consent.readers.join(context.l10n.ffSep),
+                    ),
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
           ),
           TextButton(
             onPressed: () => unawaited(_set(context, ref, !consent.mine)),
             style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-            child: Text(consent.mine ? 'وقّف لرسايلي' : 'خلّيه يقرا رسايلي'),
+            child: Text(
+              consent.mine ? context.l10n.ffChatStop : context.l10n.ffChatStart,
+            ),
           ),
         ],
       ),

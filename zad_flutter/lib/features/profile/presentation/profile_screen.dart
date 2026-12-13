@@ -139,39 +139,37 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.brain,
                         color: color,
-                        title: 'زاد عارف عني إيه',
+                        title: context.l10n.brainCardMemoryTitle,
                         // «التحليل الذكي للسلوك» was a switch that saved a
                         // flag nothing read (owner: «التفعيلات وهمية»,
                         // 2026-10-01). Zad analyses to help either way; this
                         // is where the customer sees what it learnt and
                         // deletes any of it.
-                        subtitle:
-                            'زاد بيتعلم من صرفك ومخزونك عشان يساعدك — شوف '
-                            'اللي اتعلمه وامسح أي حاجة',
+                        subtitle: context.l10n.prfMemorySubtitle,
                         onTap: () =>
                             unawaited(ZadScreens.showMemoryScreen(context)),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.folder,
                         color: color,
-                        title: 'سجل تعديلات زاد',
-                        subtitle: 'كل حاجة زاد سجّلها أو عدّلها لك',
+                        title: context.l10n.brainCardLogTitle,
+                        subtitle: context.l10n.prfLogSubtitle,
                         onTap: () =>
                             unawaited(ZadScreens.showAgentActionLog(context)),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.bell,
                         color: color,
-                        title: 'تنبيهات المساعد الذكي',
-                        subtitle: 'التحكم في التنبيهات الذكية',
+                        title: context.l10n.prfAssistantAlertsTitle,
+                        subtitle: context.l10n.prfAssistantAlertsSubtitle,
                         onTap: () =>
                             unawaited(showAssistantAlertsScreen(context)),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.star,
                         color: color,
-                        title: 'هدف حياة جديد',
-                        subtitle: 'خلّي زاد يتابع معاك هدف توفير أو عادة',
+                        title: context.l10n.prfNewGoalTitle,
+                        subtitle: context.l10n.prfNewGoalSubtitle,
                         onTap: () => unawaited(_newGoal(context, ref)),
                       ),
                       ZadWorldMenuRow(
@@ -202,8 +200,8 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.person,
                         color: color,
-                        title: 'تعديل الملف الشخصي',
-                        subtitle: 'الاسم أو اللقب',
+                        title: context.l10n.prfEditProfileTitle,
+                        subtitle: context.l10n.prfEditProfileSubtitle,
                         onTap: () => Navigator.of(context).push<void>(
                           MaterialPageRoute<void>(
                             builder: (_) => const EditProfileScreen(),
@@ -213,8 +211,8 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.family,
                         color: color,
-                        title: 'إدارة العائلة',
-                        subtitle: 'الأعضاء والصلاحيات',
+                        title: context.l10n.prfFamilyTitle,
+                        subtitle: context.l10n.prfFamilySubtitle,
                         onTap: () =>
                             unawaited(showFamilyManagementScreen(context)),
                       ),
@@ -228,8 +226,8 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.pin,
                         color: color,
-                        title: 'الإعدادات الإقليمية',
-                        subtitle: 'البلد والعملة',
+                        title: context.l10n.prfRegionalTitle,
+                        subtitle: context.l10n.prfRegionalSubtitle,
                         onTap: () => unawaited(showRegionalSheet(context)),
                       ),
                       // The tour moved here from home (ZAD_PLAN ١٠.٨, owner
@@ -253,8 +251,8 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.heart,
                         color: color,
-                        title: 'الدعم الفني',
-                        subtitle: 'شكوى أو مشكلة؟ كلّم فريق الدعم',
+                        title: context.l10n.prfSupportTitle,
+                        subtitle: context.l10n.prfSupportSubtitle,
                         onTap: () => unawaited(
                           ZadScreens.showHelpSupportScreen(context),
                         ),
@@ -262,8 +260,8 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.shield,
                         color: color,
-                        title: 'الشروط والأحكام',
-                        subtitle: 'سياسة الاستخدام والخصوصية',
+                        title: context.l10n.settingsTermsTitle,
+                        subtitle: context.l10n.prfTermsSubtitle,
                         onTap: () =>
                             unawaited(ZadScreens.showTermsScreen(context)),
                       ),
@@ -292,8 +290,8 @@ class ProfileScreen extends ConsumerWidget {
                         art: ZadIconArt.trash,
                         color: color,
                         danger: true,
-                        title: 'حذف الحساب',
-                        subtitle: 'بيتمسح بعد مهلة ١٤ يوم',
+                        title: context.l10n.prfDeleteAccountTitle,
+                        subtitle: context.l10n.prfDeleteAccountSubtitle,
                         onTap: () => unawaited(_deleteAccount(context, ref)),
                       ),
                     ],
@@ -305,16 +303,16 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.chart,
                         color: color,
-                        title: 'الميزانية وطرق الدفع',
-                        subtitle: 'الميزانية الشهرية والربط البنكي',
+                        title: context.l10n.prfBudgetTitle,
+                        subtitle: context.l10n.prfBudgetSubtitle,
                         onTap: () =>
                             unawaited(showPaymentAndBudgetScreen(context)),
                       ),
                       ZadWorldMenuRow(
                         art: ZadIconArt.receipt,
                         color: color,
-                        title: 'استيراد كشف حساب',
-                        subtitle: 'استورد كشف حساب CSV من البنك',
+                        title: context.l10n.sectionStatement,
+                        subtitle: context.l10n.prfStatementSubtitle,
                         onTap: () => unawaited(
                           ZadScreens.showStatementImportScreen(context),
                         ),
@@ -354,8 +352,8 @@ class ProfileScreen extends ConsumerWidget {
                       ZadWorldMenuRow(
                         art: ZadIconArt.star,
                         color: color,
-                        title: 'الإنجازات والرتب',
-                        subtitle: 'نقاطك وإنجازاتك من المساهمة بالأسعار',
+                        title: context.l10n.familyToolAchievements,
+                        subtitle: context.l10n.prfAchievementsSubtitle,
                         onTap: () => unawaited(
                           ZadScreens.showAchievementsScreen(context),
                         ),
@@ -375,7 +373,7 @@ class ProfileScreen extends ConsumerWidget {
                       onPressed: () =>
                           unawaited(ZadScreens.confirmAndSignOut(context, ref)),
                       icon: const Icon(ZadIcons.leave, size: 20),
-                      label: const Text('تسجيل الخروج'),
+                      label: Text(context.l10n.prfSignOut),
                     ),
                   ),
                 ],
@@ -433,24 +431,21 @@ class ProfileScreen extends ConsumerWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(
-          'حذف الحساب',
+          context.l10n.prfDeleteAccountTitle,
           style: TextStyle(color: ZadColors.terracottaRust),
         ),
-        content: const Text(
-          'هنقفل حسابك دلوقتي، وبعد ١٤ يوم هيتمسح هو وكل بياناته نهائياً. '
-          'لو غيّرت رأيك، ادخل بنفس الحساب قبلها وهتقدر ترجّعه.',
-        ),
+        content: Text(context.l10n.prfDeleteBody),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: ZadColors.terracottaRust,
             ),
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('نعم، احذف الحساب'),
+            child: Text(context.l10n.prfDeleteConfirm),
           ),
         ],
       ),
@@ -458,6 +453,7 @@ class ProfileScreen extends ConsumerWidget {
     if (!(sure ?? false) || !context.mounted) return;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final failedText = context.l10n.prfDeleteFailed;
     unawaited(
       showDialog<void>(
         context: context,
@@ -473,11 +469,7 @@ class ProfileScreen extends ConsumerWidget {
     if (deleted) {
       navigator.popUntil((r) => r.isFirst);
     } else {
-      messenger?.showSnackBar(
-        const SnackBar(
-          content: Text('تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.'),
-        ),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(failedText)));
     }
   }
 
@@ -527,12 +519,7 @@ class _Header extends ConsumerWidget {
         .read(profileControllerProvider.notifier)
         .setAvatar(await file.readAsBytes());
     if (context.mounted) {
-      _say(
-        context,
-        ok
-            ? 'تم حفظ التغييرات'
-            : 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى',
-      );
+      _say(context, ok ? context.l10n.prfSaved : context.l10n.prfSaveFailed);
     }
   }
 
@@ -545,12 +532,7 @@ class _Header extends ConsumerWidget {
     if (name == null || !context.mounted) return;
     final ok = await ref.read(profileControllerProvider.notifier).setName(name);
     if (context.mounted) {
-      _say(
-        context,
-        ok
-            ? 'تم حفظ التغييرات'
-            : 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى',
-      );
+      _say(context, ok ? context.l10n.prfSaved : context.l10n.prfSaveFailed);
     }
   }
 
@@ -687,18 +669,18 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(
-      'تعديل الاسم',
+      context.l10n.prfEditNameTitle,
       style: ZadType.titleLarge.copyWith(color: ZadColors.green700),
     ),
     content: TextField(
       controller: _name,
       autofocus: true,
-      decoration: const InputDecoration(labelText: 'الاسم'),
+      decoration: InputDecoration(labelText: context.l10n.quickName),
     ),
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -706,7 +688,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
             Navigator.of(context).pop(_name.text.trim());
           }
         },
-        child: const Text('حفظ'),
+        child: Text(context.l10n.commonSave),
       ),
     ],
   );
@@ -737,7 +719,7 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('هدف حياة جديد'),
+    title: Text(context.l10n.prfNewGoalTitle),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -745,7 +727,7 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
           TextField(
             controller: _title,
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'اسم الهدف'),
+            decoration: InputDecoration(labelText: context.l10n.prfGoalName),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 10),
@@ -753,16 +735,16 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
             controller: _metric,
             decoration: InputDecoration(
               labelText: widget.egypt
-                  ? 'إزاي بنقيسه؟ (مثال: 500 جنيه شهرياً)'
-                  : 'إزاي بنقيسه؟ (مثال: 500 ريال شهرياً)',
+                  ? context.l10n.prfGoalMetricEg
+                  : context.l10n.prfGoalMetricSa,
             ),
           ),
           const SizedBox(height: 10),
           TextField(
             controller: _deadline,
-            decoration: const InputDecoration(
-              labelText: 'الاستحقاق (اختياري)',
-              hintText: 'مثال: 2026-12-31',
+            decoration: InputDecoration(
+              labelText: context.l10n.prfGoalDeadline,
+              hintText: context.l10n.prfGoalDeadlineHint,
             ),
           ),
         ],
@@ -771,7 +753,7 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       TextButton(
         onPressed: _title.text.trim().isEmpty
@@ -781,7 +763,7 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
                 _metric.text.trim(),
                 _deadline.text.trim(),
               )),
-        child: const Text('احفظ'),
+        child: Text(context.l10n.prfGoalSave),
       ),
     ],
   );
@@ -822,12 +804,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         .setName(_alias.text);
     if (!mounted) return;
     setState(() => _saving = false);
-    _say(
-      context,
-      ok
-          ? 'تم حفظ التغييرات'
-          : 'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى',
-    );
+    _say(context, ok ? context.l10n.prfSaved : context.l10n.prfSaveFailed);
     if (ok) {
       await HapticFeedback.mediumImpact();
       if (mounted) Navigator.of(context).pop();
@@ -847,7 +824,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       decoration: BoxDecoration(gradient: ZadColors.canvas),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text('تعديل الملف الشخصي')),
+        appBar: AppBar(title: Text(context.l10n.prfEditProfileTitle)),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: <Widget>[
@@ -871,14 +848,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               initialValue: view.email,
               enabled: false,
               textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
+              decoration: InputDecoration(labelText: context.l10n.authEmail),
             ),
             const SizedBox(height: ZadSpacing.lg),
             TextField(
               controller: _alias,
-              decoration: const InputDecoration(
-                labelText: 'الاسم / اللقب',
-                hintText: 'مثال: الأب',
+              decoration: InputDecoration(
+                labelText: context.l10n.prfAliasLabel,
+                hintText: context.l10n.prfAliasHint,
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -893,7 +870,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('حفظ التغييرات'),
+                    : Text(context.l10n.prfSaveChanges),
               ),
             ),
           ],
@@ -935,9 +912,9 @@ class _RegionalSheet extends ConsumerWidget {
         controller: scroll,
         padding: const EdgeInsets.fromLTRB(20, ZadSpacing.xl, 20, 32),
         children: <Widget>[
-          const Text('الإعدادات الإقليمية', style: ZadType.titleLarge),
+          Text(context.l10n.prfRegionalTitle, style: ZadType.titleLarge),
           const SizedBox(height: 20),
-          const Text('البلد', style: ZadType.titleSmall),
+          Text(context.l10n.authCountry, style: ZadType.titleSmall),
           const SizedBox(height: ZadSpacing.sm),
           GridView.count(
             crossAxisCount: 3,
@@ -958,7 +935,7 @@ class _RegionalSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: ZadSpacing.xl),
-          const Text('العملة', style: ZadType.titleSmall),
+          Text(context.l10n.prfCurrency, style: ZadType.titleSmall),
           const SizedBox(height: ZadSpacing.sm),
           Text(
             current == null
@@ -968,7 +945,7 @@ class _RegionalSheet extends ConsumerWidget {
           ),
           const SizedBox(height: ZadSpacing.xs),
           Text(
-            'العملة بتتحدد تلقائياً حسب البلد المختار فوق',
+            context.l10n.prfCurrencyAuto,
             style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
           ),
         ],
@@ -991,25 +968,27 @@ class _RegionalSheet extends ConsumerWidget {
     final sure = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('تغيّر البلد لـ ${to.nameAr}؟'),
+        title: Text(context.l10n.prfChangeCountryTitle(to.nameAr)),
         content: Text(
           <String>[
-            'العملة هتبقى ${to.currencySymbol} (${to.currency}).',
+            context.l10n.prfCurrencyWillBe(to.currencySymbol, to.currency),
             if (limit > 0 && converted != null)
-              'سقفك الشهري هيتحوّل من ${limit.asMoney} ${from!.currencySymbol} '
-                  'إلى $converted ${to.currencySymbol}، وميزانيات الفئات كمان.'
+              context.l10n.prfLimitConverted(
+                '${limit.asMoney} ${from!.currencySymbol}',
+                '$converted ${to.currencySymbol}',
+              )
             else if (limit > 0)
-              _noRate,
+              context.l10n.prfNoRate,
           ].join('\n\n'),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(c).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('غيّر'),
+            child: Text(context.l10n.prfChange),
           ),
         ],
       ),
@@ -1028,12 +1007,9 @@ class _RegionalSheet extends ConsumerWidget {
         if (amount > 0) await store.write(category, (amount * rate).asMoney);
       }
     }
-    if (context.mounted) _say(context, 'تم حفظ التغييرات');
+    if (context.mounted) _say(context, context.l10n.prfSaved);
   }
 }
-
-const String _noRate =
-    'مش عارف سعر التحويل، فسقفك الشهري هيفضل بنفس الرقم — راجعه بعد التغيير.';
 
 class _MarketTile extends StatelessWidget {
   const new({required this.market, required this.selected, this.onTap});
@@ -1094,8 +1070,8 @@ class _KidsModeCard extends ConsumerWidget {
         child: ZadWorldMenuRow(
           art: ZadIconArt.shield,
           color: ZadWorld.profile.color,
-          title: 'إعادة قفل وضع الأطفال',
-          subtitle: 'يرجع الجهاز لوضع الأطفال',
+          title: context.l10n.prfKidsRelockTitle,
+          subtitle: context.l10n.prfKidsRelockSubtitle,
           onTap: () => ref.read(kidsModeProvider.notifier).relock(),
         ),
       );
@@ -1114,8 +1090,8 @@ class _KidsModeCard extends ConsumerWidget {
       child: ZadWorldMenuRow(
         art: ZadIconArt.school,
         color: ZadWorld.profile.color,
-        title: 'تبديل لوضع الأطفال',
-        subtitle: 'لما تدي الجهاز لطفلك مؤقتاً — الخروج محتاج PIN',
+        title: context.l10n.prfKidsEnterTitle,
+        subtitle: context.l10n.prfKidsEnterSubtitle,
         onTap: () => unawaited(enter()),
         trailing: Switch(
           value: manual,

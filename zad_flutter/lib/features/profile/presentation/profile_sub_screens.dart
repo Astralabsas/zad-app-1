@@ -136,7 +136,7 @@ class FamilyManagementScreen extends ConsumerWidget {
     final me = family?.me(view.userId);
 
     return ProfileSubPage(
-      title: 'إدارة العائلة',
+      title: context.l10n.prfFamilyTitle,
       body: ZadAppearOnEntry(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -146,9 +146,7 @@ class FamilyManagementScreen extends ConsumerWidget {
                   child: Column(
                     children: <Widget>[
                       _hero(ZadIconArt.family),
-                      const KtEmptyState(
-                        title: 'أنت لست منضماً لأي عائلة حالياً.',
-                      ),
+                      KtEmptyState(title: context.l10n.psNoFamily),
                     ],
                   ),
                 )
@@ -162,7 +160,7 @@ class FamilyManagementScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            'كود دعوة العائلة',
+                            context.l10n.psFamilyInviteCode,
                             style: ZadType.labelMedium.copyWith(
                               color: Colors.white.withValues(alpha: 0.8),
                             ),
@@ -179,7 +177,7 @@ class FamilyManagementScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'أفراد العائلة',
+                      context.l10n.wsFamilyMembers,
                       style: ZadType.titleMedium.copyWith(
                         fontWeight: FontWeight.bold,
                         color: scheme.onSurface,
@@ -217,9 +215,12 @@ class FamilyManagementScreen extends ConsumerWidget {
                                     ),
                                     Text(
                                       switch (member.role) {
-                                        FamilyRole.admin => 'مدير العائلة',
-                                        FamilyRole.child => 'ابن/ابنة',
-                                        FamilyRole.member => 'عضو',
+                                        FamilyRole.admin =>
+                                          context.l10n.memberRoleAdmin,
+                                        FamilyRole.child =>
+                                          context.l10n.memberRoleChild,
+                                        FamilyRole.member =>
+                                          context.l10n.memberRoleMember,
                                       },
                                       style: TextStyle(
                                         fontSize: 12,
@@ -234,41 +235,39 @@ class FamilyManagementScreen extends ConsumerWidget {
                                 PopupMenuButton<String>(
                                   tooltip: 'More',
                                   icon: const Icon(Icons.more_vert),
-                                  onSelected: (choice) => unawaited(
-                                    switch (choice) {
-                                      'kick' => _act(
-                                        context,
-                                        () => controller.remove(member),
-                                        'فشل طرد العضو، يرجى المحاولة لاحقاً.',
-                                      ),
-                                      _ => _act(
-                                        context,
-                                        () => controller.setRole(
-                                          member,
-                                          FamilyRole.fromWire(choice),
+                                  onSelected: (choice) =>
+                                      unawaited(switch (choice) {
+                                        'kick' => _act(
+                                          context,
+                                          () => controller.remove(member),
+                                          context.l10n.psKickFailed,
                                         ),
-                                        'فشل تغيير الصلاحية، يرجى المحاولة '
-                                        'لاحقاً.',
-                                      ),
-                                    },
-                                  ),
+                                        _ => _act(
+                                          context,
+                                          () => controller.setRole(
+                                            member,
+                                            FamilyRole.fromWire(choice),
+                                          ),
+                                          context.l10n.psRoleFailed,
+                                        ),
+                                      }),
                                   itemBuilder: (_) => <PopupMenuEntry<String>>[
-                                    const PopupMenuItem<String>(
+                                    PopupMenuItem<String>(
                                       value: 'admin',
-                                      child: Text('ترقية لمدير'),
+                                      child: Text(context.l10n.psPromoteAdmin),
                                     ),
-                                    const PopupMenuItem<String>(
+                                    PopupMenuItem<String>(
                                       value: 'member',
-                                      child: Text('إرجاع لعضو (Member)'),
+                                      child: Text(context.l10n.psDemoteMember),
                                     ),
-                                    const PopupMenuItem<String>(
+                                    PopupMenuItem<String>(
                                       value: 'child',
-                                      child: Text('تعيين كابن/ابنة'),
+                                      child: Text(context.l10n.psSetChild),
                                     ),
                                     PopupMenuItem<String>(
                                       value: 'kick',
                                       child: Text(
-                                        'طرد العضو',
+                                        context.l10n.psKickMember,
                                         style: TextStyle(color: scheme.error),
                                       ),
                                     ),
@@ -317,7 +316,7 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
         .trim();
 
     return ProfileSubPage(
-      title: 'طرق الدفع والميزانية',
+      title: context.l10n.psBudgetPageTitle,
       body: ZadAppearOnEntry(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -331,7 +330,7 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'الميزانية الشهرية الحالية',
+                      context.l10n.psCurrentMonthlyBudget,
                       style: ZadType.labelMedium.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -358,12 +357,12 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
                               );
                               setState(() => _edit = false);
                             },
-                            child: const Text('حفظ'),
+                            child: Text(context.l10n.commonSave),
                           ),
                           const SizedBox(width: 8),
                           TextButton(
                             onPressed: () => setState(() => _edit = false),
-                            child: const Text('إلغاء'),
+                            child: Text(context.l10n.commonCancel),
                           ),
                         ],
                       ),
@@ -437,26 +436,26 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
   }
 
   String _time(DateTime at) =>
-      DateFormat('d MMM y h:mm a', 'ar').format(at.toLocal());
+      DateFormat('d MMM y h:mm a', context.dateLocale).format(at.toLocal());
 
   /// Kotlin's `BankReadingStatus.diagnose`.
   String _diagnose(BankAccessState s, DateTime? lastParsed) {
     if (!s.granted) {
-      return 'الصلاحية مش ممنوحة — فعّلها من إعدادات الوصول للإشعارات';
+      return context.l10n.psDiagNoPermission;
     }
     if (s.lastConnectedAt == null) {
-      return 'السيرفس مش مربوط — اضغط زر إعادة الربط';
+      return context.l10n.psDiagNotBound;
     }
     return switch (s.testResult) {
       null || 'sent' =>
         s.lastSeenAnyAt == null
-            ? 'السيرفس مربوط بس مش بيوصلوش إشعارات — جرب requestRebind'
-            : 'مستني وصول الإشعار التجريبي للمستمع...',
+            ? context.l10n.psDiagNoNotifs
+            : context.l10n.psDiagWaiting,
       'received_by_listener' =>
         lastParsed != null
-            ? 'الرصد شغال بالكامل'
-            : 'المستمع مسكه والفلترة شغالة',
-      _ => 'حالة غير معروفة — جرب تاني',
+            ? context.l10n.psDiagAllGood
+            : context.l10n.psDiagFiltering,
+      _ => context.l10n.psDiagUnknown,
     };
   }
 
@@ -470,18 +469,21 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
     final ok = amount != null && verdict.reason == null;
     final lifeEventLabel = context.l10n.bankTestLifeEvent;
     final result = ok
-        ? 'نجح التحليل ✓\n'
-              'المبلغ: $amount ${verdict.currency ?? ''}\n'
-              'التاجر: —\n'
-              'النوع: ${switch (verdict.classification) {
-                BankNotificationClass.completedTransaction => 'عملية مكتملة',
-                BankNotificationClass.failedOrPendingTransaction => 'معلّقة',
-                BankNotificationClass.informationalOnly => 'معلومة',
-                BankNotificationClass.ambiguous => 'تتأكد على السيرفر',
-                BankNotificationClass.lifeEvent => lifeEventLabel,
-                BankNotificationClass.offer => 'عرض لصاحبه', // l10n: done-later
-              }}'
-        : 'فشل التحليل — الرسالة العينة معملهاش parser';
+        ? context.l10n.psParseOk(
+            '$amount ${verdict.currency ?? ''}',
+            switch (verdict.classification) {
+              BankNotificationClass.completedTransaction =>
+                context.l10n.psKindCompleted,
+              BankNotificationClass.failedOrPendingTransaction =>
+                context.l10n.psKindPending,
+              BankNotificationClass.informationalOnly =>
+                context.l10n.psKindInfo,
+              BankNotificationClass.ambiguous => context.l10n.psKindAmbiguous,
+              BankNotificationClass.lifeEvent => lifeEventLabel,
+              BankNotificationClass.offer => context.l10n.psKindOffer,
+            },
+          )
+        : context.l10n.psParseFail;
     unawaited(
       showDialog<void>(
         context: context,
@@ -491,15 +493,15 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
             size: 64,
           ),
           scrollable: true,
-          title: const Text(
-            'اختبار',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          title: Text(
+            context.l10n.psTest,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           content: Text(result),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(c).pop(),
-              child: const Text('تمام'),
+              child: Text(context.l10n.commonOk),
             ),
           ],
         ),
@@ -534,7 +536,7 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
             const SizedBox(width: ZadSpacing.sm),
             Expanded(
               child: Text(
-                'قراءة إشعارات البنك',
+                context.l10n.permBankTitle,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: scheme.onSurface,
@@ -544,52 +546,53 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          'الحالة الحقيقية للصلاحيات — لو الصلاحية متسحوبة من إعدادات النظام، '
-          'هتلاقيها هنا فوراً',
-          style: small(),
-        ),
+        Text(context.l10n.psBankReadTitle, style: small()),
         const SizedBox(height: 12),
         _StatusRow(
-          label: 'قراءة إشعارات البنك',
+          label: context.l10n.permBankTitle,
           isOn: s.granted,
-          actionLabel: s.granted ? null : 'تفعيل',
+          actionLabel: s.granted ? null : context.l10n.subsEnable,
           onAction: () => unawaited(ZadScreens.showBankAccessGuide(context)),
         ),
         const SizedBox(height: 8),
         _StatusRow(
-          label: 'اتصال خدمة القراءة',
+          label: context.l10n.psRowReading,
           isOn: s.lastConnectedAt != null,
           actionLabel: s.granted && s.lastConnectedAt == null
-              ? 'إعادة المحاولة'
+              ? context.l10n.chefDetailRetry
               : null,
           onAction: () => unawaited(notifier.refresh()),
         ),
         Text(
           s.lastConnectedAt != null
-              ? 'آخر اتصال فعلي: ${_time(s.lastConnectedAt!)}'
-              : 'الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة',
+              ? context.l10n.psLastConnected(_time(s.lastConnectedAt!))
+              : context.l10n.psNotConnectedYet,
           style: small(),
         ),
         const SizedBox(height: 8),
-        _StatusRow(label: 'وصول إشعارات للجهاز', isOn: s.lastSeenAnyAt != null),
+        _StatusRow(
+          label: context.l10n.psRowDeviceNotifs,
+          isOn: s.lastSeenAnyAt != null,
+        ),
         Text(
           s.lastSeenAnyAt != null
-              ? 'آخر إشعار وصل للخدمة: ${_time(s.lastSeenAnyAt!)}'
-              : 'لم يصل أي إشعار للخدمة بعد',
+              ? context.l10n.psLastSeen(_time(s.lastSeenAnyAt!))
+              : context.l10n.psNoneSeen,
           style: small(),
         ),
         const SizedBox(height: 8),
         Text(
           lastParsed != null
-              ? 'آخر عملية اتقرأت: قبل ${now.difference(lastParsed).inMinutes} '
-                    'دقيقة'
-              : 'لسه ما اتقرتش أي عملية',
+              ? context.l10n.psLastParsed(now.difference(lastParsed).inMinutes)
+              : context.l10n.psNoneParsed,
           style: small(),
         ),
         if (support) ...<Widget>[
           const SizedBox(height: 16),
-          FilledButton(onPressed: _testParser, child: const Text('اختبار')),
+          FilledButton(
+            onPressed: _testParser,
+            child: Text(context.l10n.psTest),
+          ),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () async {
@@ -603,7 +606,7 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
                   );
               await notifier.refresh();
             },
-            child: const Text('اختبار — اختبار زاد — عملية تجريبية'),
+            child: Text(context.l10n.psTestNotifButton),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -613,7 +616,7 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
         if (rejected.isNotEmpty) ...<Widget>[
           const SizedBox(height: 16),
           Text(
-            'آخر الرسائل اللي اترفضت',
+            context.l10n.psRejectedTitle,
             style: ZadType.labelLarge.copyWith(
               fontWeight: FontWeight.bold,
               color: scheme.onSurface,
@@ -621,8 +624,7 @@ class _BankStatusState extends ConsumerState<BankReadingStatusSection> {
           ),
           const SizedBox(height: 4),
           Text(
-            'لو بنك أو محفظة معينة مش بتتسجل، هتلاقي السبب هنا (OTP، رسالة '
-            'معلّقة، أو نص محصلش فهمه).',
+            context.l10n.psRejectedBody,
             style: ZadType.bodySmall.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
@@ -712,7 +714,9 @@ class _StatusRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              '$label: ${isOn ? 'شغالة ✓' : 'مش شغالة'}',
+              isOn
+                  ? context.l10n.psStatusOn(label)
+                  : context.l10n.psStatusOff(label),
               style: TextStyle(color: scheme.onSurface, fontSize: 13),
             ),
           ),
@@ -765,7 +769,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
         setState(() => prefs.setEnabled(key, enabled: v));
 
     return ProfileSubPage(
-      title: 'تنبيهات المساعد الذكي',
+      title: context.l10n.prfAssistantAlertsTitle,
       body: ZadAppearOnEntry(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -777,30 +781,28 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
               // decision (2026-09-29), and the tone picker chose between
               // voices زاد no longer has — both switches did nothing.
               AlertSwitchItem(
-                title: 'النطق الصوتي للإشعارات والجرعات',
-                desc:
-                    'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، '
-                    'ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».',
+                title: context.l10n.psVoiceTitle,
+                desc: context.l10n.psVoiceDesc,
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.voiceSpokenAlerts),
                 onChanged: (v) => set(AlertPrefs.voiceSpokenAlerts, v: v),
               ),
               AlertSwitchItem(
-                title: 'تنبيهات نقص المخزون',
-                desc: 'يرسل إشعاراً عند اقتراب نفاذ منتج أساسي',
+                title: context.l10n.psLowStockTitle,
+                desc: context.l10n.psLowStockDesc,
                 // What the alerts read: on until turned off. Shown with
                 // isEnabled, it read «off» while the alerts kept coming.
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.lowInventory),
                 onChanged: (v) => set(AlertPrefs.lowInventory, v: v),
               ),
               AlertSwitchItem(
-                title: 'تنبيهات تخطي الميزانية',
-                desc: 'تحذير مبكر عند صرف جزء كبير من الميزانية',
+                title: context.l10n.psOverBudgetTitle,
+                desc: context.l10n.psOverBudgetDesc,
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.budgetOverrun),
                 onChanged: (v) => set(AlertPrefs.budgetOverrun, v: v),
               ),
               AlertSwitchItem(
-                title: 'تذكير التسبيح',
-                desc: 'تذكير لطيف الساعة 5 عصراً لو لسه ما سبّحتش النهاردة',
+                title: context.l10n.psTasbihTitle,
+                desc: context.l10n.psTasbihDesc,
                 checked: on(AlertPrefs.tasbihReminder),
                 onChanged: (v) {
                   set(AlertPrefs.tasbihReminder, v: v);
@@ -808,10 +810,8 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 },
               ),
               AlertSwitchItem(
-                title: 'رفيق زاد يناديني لو غبت',
-                desc:
-                    'إشعار واحد لو غبت يومين، وواحد كمان بعد يومين — '
-                    'مش أكتر من مرة في اليوم، ومش بالليل',
+                title: context.l10n.psNapTitle,
+                desc: context.l10n.psNapDesc,
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.companionNap),
                 onChanged: (v) {
                   set(AlertPrefs.companionNap, v: v);
@@ -821,10 +821,8 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 },
               ),
               AlertSwitchItem(
-                title: 'رفيق زاد يفكّرني بأكله ومَيّته',
-                desc:
-                    'إشعار واحد لما يجوع أو يعطش، بيتأجّل كل ما تأكّله '
-                    'أو تسقيه — ومش بالليل',
+                title: context.l10n.psCareTitle,
+                desc: context.l10n.psCareDesc,
                 checked: prefs.isEnabledUnlessOff(AlertPrefs.companionCare),
                 onChanged: (v) {
                   set(AlertPrefs.companionCare, v: v);
@@ -837,11 +835,8 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
               ),
               // إيقاع النوم (الشريحة ٣٧): النتيجة بس بتروح للسيرفر.
               AlertSwitchItem(
-                title: 'زاد يتعلّم مواعيد نومي',
-                desc:
-                    'من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش '
-                    'تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي '
-                    'بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.',
+                title: context.l10n.psSleepTitle,
+                desc: context.l10n.psSleepDesc,
                 checked: on(AlertPrefs.learnSleep),
                 onChanged: (v) async {
                   // Turning it on needs a yes to the disclosure first.
@@ -854,7 +849,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
               const UrgentRelaySwitch(),
               Divider(color: scheme.outlineVariant, height: 32),
               Text(
-                'صوت الإشعارات',
+                context.l10n.psSoundTitle,
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: scheme.onSurface,
@@ -862,7 +857,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي',
+                context.l10n.psSoundDesc,
                 style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: 12),
@@ -870,7 +865,7 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      _soundTitle ?? 'الصوت الافتراضي',
+                      _soundTitle ?? context.l10n.psSoundDefault,
                       style: TextStyle(
                         fontSize: 13,
                         color: scheme.onSurfaceVariant,
@@ -880,14 +875,14 @@ class _AlertsState extends ConsumerState<AssistantAlertsScreen> {
                   TextButton(
                     onPressed: () async {
                       final picked = await pickNotificationSound(
-                        title: 'صوت الإشعارات',
+                        title: context.l10n.psSoundTitle,
                         existing: prefs.notificationSoundUri,
                       );
                       if (picked.cancelled) return;
                       prefs.setNotificationSoundUri(picked.uri);
                       await _readSoundTitle();
                     },
-                    child: const Text('تغيير'),
+                    child: Text(context.l10n.commonChange),
                   ),
                 ],
               ),

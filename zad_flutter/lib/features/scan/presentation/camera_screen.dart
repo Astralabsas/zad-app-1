@@ -77,12 +77,21 @@ Future<void> openZadCamera(BuildContext context) async {
   }
 }
 
-const List<(ReceiptType, String)> _receiptTypes = <(ReceiptType, String)>[
-  (ReceiptType.pharmacy, 'صيدلية'),
-  (ReceiptType.grocery, 'سوبرماركت'),
-  (ReceiptType.general, 'مصاريف عامة'),
+const List<ReceiptType> _receiptTypes = <ReceiptType>[
+  ReceiptType.pharmacy,
+  ReceiptType.grocery,
+  ReceiptType.general,
 ];
 
+String _receiptTypeLabel(ZadL10n l, ReceiptType t) => switch (t) {
+  ReceiptType.pharmacy => l.shopKindPharmacy,
+  ReceiptType.grocery => l.camTypeGrocery,
+  _ => l.camTypeGeneral,
+};
+
+// l10n: data-begin
+// Stored as typed: units and categories are the Arabic values the pantry
+// keeps; only the label shown is translated.
 const List<String> _units = <String>[
   'قطعة',
   'كجم',
@@ -106,8 +115,31 @@ const List<String> _manualCategories = <String>[
   'عام',
 ];
 
-/// Shown while the photo is being analysed (one place, two call sites).
-const String _analyzingText = 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+String _unitLabel(ZadL10n l, String unit) => switch (unit) {
+  'قطعة' => l.camUnitPiece,
+  'كجم' => l.pantryUnitKilo,
+  'لتر' => l.pantryUnitLitre,
+  'حبة' => l.pantryUnitPiece,
+  'علبة' => l.pantryUnitCan,
+  'كرتون' => l.camUnitCarton,
+  'زجاجة' => l.camUnitBottle,
+  'كيس' => l.pantryUnitBag,
+  _ => unit,
+};
+
+String _categoryLabel(ZadL10n l, String category) => switch (category) {
+  'خضار' => l.camCatVeg,
+  'فواكه' => l.camCatFruit,
+  'ألبان' => l.camCatDairy,
+  'لحوم' => l.camCatMeat,
+  'بقالة' => l.camCatGrocery,
+  'مشروبات' => l.camCatDrinks,
+  'منظفات' => l.camCatCleaning,
+  'معلبات' => l.camCatCanned,
+  'عام' => l.camCatGeneral,
+  _ => category,
+};
+// l10n: data-end
 
 /// The screen.
 class CameraScreen extends ConsumerStatefulWidget {
@@ -124,9 +156,9 @@ class CameraScreen extends ConsumerStatefulWidget {
 class _CameraScreenState extends ConsumerState<CameraScreen> {
   late CameraMode _mode = widget.initialMode;
   Uint8List? _image;
-  String _status =
-      'التقط صورة للثلاجة أو أكياس البقالة أو الفاتورة وسيستخرجها الذكاء '
-      'الاصطناعي!';
+  String? _status;
+
+  String get _shownStatus => _status ?? context.l10n.camStatusInitial;
   bool _analyzing = false;
   bool _flash = false;
   bool _permanentlyDenied = false;
@@ -148,6 +180,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   }
 
   Future<void> _shoot(CameraMode mode) async {
+    final l10n = context.l10n;
     setState(() => _mode = mode);
     final status = await Permission.camera.request();
     if (!mounted) return;
@@ -155,10 +188,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       final blocked = status.isPermanentlyDenied;
       setState(() {
         _permanentlyDenied = blocked;
-        _status = blocked
-            ? 'صلاحية الكاميرا ممنوعة نهائياً — افتح الإعدادات وفعّلها عشان '
-                  'تقدر تصوّر'
-            : 'نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً';
+        _status = blocked ? l10n.camPermBlocked : l10n.camPermNeeded;
       });
       return;
     }
@@ -169,7 +199,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           .read(receiptCameraProvider)
           .capture(ReceiptImageSource.camera);
     } on Object {
-      _say('تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي');
+      _say(l10n.camOpenFailed);
       return;
     }
     if (bytes == null || !mounted) return;
@@ -177,7 +207,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _image = bytes;
       _flash = true;
       _analyzing = true;
-      _status = _analyzingText;
+      _status = l10n.camAnalyzingImage;
     });
     Future<void>.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _flash = false);
@@ -224,7 +254,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _say(refusalMessage(context.l10n, refusal));
       return;
     }
-    _say('حدث خطأ أثناء التحليل. جرب مرة أخرى');
+    _say(context.l10n.camAnalyzeError);
   }
 
   /// After the ad: reads the kept photo again, once the reward has landed.
@@ -236,7 +266,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _mode = mode;
       _refusedImage = null;
       _analyzing = true;
-      _status = _analyzingText;
+      _status = context.l10n.camAnalyzingImage;
     });
     try {
       await retryAfterAd<void>(delays: delays, run: () => _read(bytes));
@@ -248,6 +278,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
 
   /// Reads [bytes] in the current mode; throws what the server refused with.
   Future<void> _read(Uint8List bytes) async {
+    final l10n = context.l10n;
     final userId = ref.read(signedInUserIdProvider)() ?? '';
     // The codes on the picture are read on the phone before any model.
     final shortcut = ref.read(barcodeShortcutProvider);
@@ -264,14 +295,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         if (med != null) med = withExpiry(med, product?.expiry);
         if (med != null && med.name.trim().isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
-          _say('تم التعرف على: ${med.name}');
+          _say(l10n.camRecognized(med.name));
           if (mounted) {
             unawaited(
               _confirmMedicine(med, code: known ? null : product?.code),
             );
           }
         } else {
-          _say('تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح');
+          _say(l10n.camMedUnclear);
         }
       case CameraMode.inventory:
         final item = product == null ? null : shortcut.pantry(product);
@@ -282,7 +313,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   .pantry(userId: userId, image: bytes);
         if (items.isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
-          _say('تم استخراج ${items.length} منتج! راجعها وأكّد');
+          _say(l10n.camItemsExtracted(items.length));
           // One item and one code: saving it teaches the code.
           if (mounted) {
             unawaited(
@@ -293,10 +324,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
             );
           }
         } else {
-          _say(
-            'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، '
-            'أو أضفها يدوياً',
-          );
+          _say(l10n.camNoItems);
         }
       case CameraMode.receipt:
         // A Saudi e-invoice's QR carries the total: offered before the model.
@@ -304,7 +332,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           final onlyTotal = await _askInvoiceQr(invoice);
           if (!mounted || onlyTotal == null) return;
           if (onlyTotal) {
-            _say(context.l10n.scanQrTotalRead);
+            _say(l10n.scanQrTotalRead);
             unawaited(
               _confirmReceipt(
                 ScannedReceipt(
@@ -325,10 +353,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         // A silent "0" save is worse than an error.
         if (receipt.total > 0 || receipt.items.isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
-          _say('تم استخراج فاتورة ${receipt.storeName}! راجعها وأكّد');
+          _say(l10n.camReceiptExtracted(receipt.storeName));
           if (mounted) unawaited(_confirmReceipt(receipt));
         } else {
-          _say('لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح');
+          _say(l10n.camReceiptUnreadable);
           if (mounted) unawaited(_receiptError());
         }
     }
@@ -359,18 +387,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     List<ScannedPantryItem> parsed, {
     String? code,
   }) async {
+    final l10n = context.l10n;
     final kept = await showDialog<List<ScannedPantryItem>>(
       context: context,
       builder: (_) => _PantryConfirmDialog(items: parsed),
     );
     if (!mounted) return;
     if (kept == null) {
-      _say('تم إلغاء الإضافة');
+      _say(l10n.camAddCancelled);
       return;
     }
     setState(() {
       _image = null;
-      _status = 'جاري حقن ${kept.length} منتجات في المخزون...';
+      _status = l10n.camInjecting(kept.length);
     });
     final summary = await ref.read(cameraActionsProvider.notifier).injectPantry(
       <IntakeLine>[
@@ -386,17 +415,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     if (code != null && kept.length == 1) {
       await ref.read(barcodeShortcutProvider).rememberPantry(code, kept.single);
     }
-    _say('تم الحقن: $summary');
+    _say(l10n.camInjected(summary));
   }
 
   Future<void> _confirmMedicine(ScannedMedicine med, {String? code}) async {
+    final l10n = context.l10n;
     final save = await showDialog<bool>(
       context: context,
       builder: (_) => _MedicineConfirmDialog(med: med),
     );
     if (!mounted) return;
     if (save != true) {
-      _say('تم إلغاء الإضافة');
+      _say(l10n.camAddCancelled);
       return;
     }
     await ref.read(cameraActionsProvider.notifier).addMedicine(med);
@@ -416,7 +446,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (!mounted) return;
     }
     setState(() => _image = null);
-    _say('تم التعرف على: ${med.name}');
+    _say(l10n.camRecognized(med.name));
   }
 
   Future<void> _receiptError() => showDialog<void>(
@@ -425,20 +455,18 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       final scheme = Theme.of(c).colorScheme;
       return AlertDialog(
         icon: Icon(Icons.error_outline, color: scheme.error),
-        title: const Text(
-          'تعذّرت قراءة الفاتورة',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        title: Text(
+          context.l10n.camReceiptErrTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        content: const Text(
-          'لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح',
-        ),
+        content: Text(context.l10n.camReceiptUnreadable),
         actions: <Widget>[
           FilledButton(
             onPressed: () {
               Navigator.of(c).pop();
               setState(() => _image = null);
             },
-            child: const Text('حسناً'),
+            child: Text(context.l10n.camOk),
           ),
         ],
       );
@@ -449,6 +477,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   bool _receiptRetaken = false;
 
   Future<void> _confirmReceipt(ScannedReceipt parsed) async {
+    final l10n = context.l10n;
     final answer = await showDialog<Object>(
       context: context,
       builder: (_) => _ReceiptConfirmDialog(
@@ -467,7 +496,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     _receiptRetaken = false;
     final picked = answer as (ScannedReceipt, ReceiptSaveMode)?;
     if (picked == null) {
-      _say('تم إلغاء الفاتورة');
+      _say(l10n.camReceiptCancelled);
       return;
     }
     final (receipt, mode) = picked;
@@ -504,31 +533,36 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       if (!mounted) return;
       separate = same == false;
     }
-    final doneText = context.l10n.scanDeductOnlyDone;
+    final doneText = l10n.scanDeductOnlyDone;
     if (receipt.type == ReceiptType.pharmacy) {
       await actions.savePharmacyReceipt(receipt, separate: separate);
-      _say('تم تسجيل فاتورة ${receipt.storeName} ($total) في الصيدلية!');
+      _say(l10n.camSavedPharmacy(receipt.storeName, total));
     } else if (isHouseholdReceipt(receipt)) {
-      _say('تم تسجيل فاتورة ${receipt.storeName} ($total) وتحديث المخزون!');
+      _say(l10n.camSavedHousehold(receipt.storeName, total));
       final summary = await actions.saveHouseholdReceipt(
         receipt,
         separate: separate,
         mode: mode,
       );
-      _say('فاتورة ${receipt.storeName}: ${_summaryText(summary, doneText)}');
-    } else {
       _say(
-        'تم تسجيل فاتورة ${receipt.storeName} بقيمة $total والمنتجات في '
-        'المخزون!',
+        l10n.camReceiptSummary(
+          receipt.storeName,
+          _summaryText(summary, doneText),
+        ),
       );
+    } else {
+      _say(l10n.camSavedWithTotal(receipt.storeName, total));
       final summary = await actions.saveReceipt(
         receipt,
         separate: separate,
         mode: mode,
       );
       _say(
-        'فاتورة ${receipt.storeName} ($total): '
-        '${_summaryText(summary, doneText)}',
+        l10n.camReceiptSummaryTotal(
+          receipt.storeName,
+          total,
+          _summaryText(summary, doneText),
+        ),
       );
     }
   }
@@ -537,13 +571,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       summary.isEmpty ? empty : summary;
 
   Future<void> _manual() async {
+    final l10n = context.l10n;
     final items = await showDialog<List<IntakeLine>>(
       context: context,
       builder: (_) => const _ManualInventoryDialog(),
     );
     if (items == null || items.isEmpty || !mounted) return;
     await ref.read(cameraActionsProvider.notifier).injectPantry(items);
-    _say('تمت إضافة ${items.length} منتجات يدوياً!');
+    _say(l10n.camManualAdded(items.length));
   }
 
   @override
@@ -567,7 +602,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         backgroundColor: bg,
         body: ZadWorldScaffold(
           world: ZadWorld.inv,
-          title: 'الماسح الذكي',
+          title: context.l10n.camTitle,
           scene: CameraWorldScene.new,
           zado: const ZadWorldZado(
             left: 30,
@@ -616,9 +651,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                   ? null
                                   : () => _shoot(CameraMode.pharmacy),
                               icon: const Icon(Icons.medication, size: 22),
-                              label: const Text(
-                                '   مسح علبة دواء',
-                                style: TextStyle(
+                              label: Text(
+                                '   ${context.l10n.camScanMedicine}',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -636,9 +671,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                   ? null
                                   : () => _shoot(CameraMode.inventory),
                               icon: const Icon(Icons.camera_alt, size: 22),
-                              label: const Text(
-                                '   مسح المخزون',
-                                style: TextStyle(
+                              label: Text(
+                                '   ${context.l10n.camScanInventory}',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -658,9 +693,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                   ? null
                                   : () => _shoot(CameraMode.receipt),
                               icon: const Icon(Icons.receipt, size: 22),
-                              label: const Text(
-                                '   مسح الفاتورة',
-                                style: TextStyle(
+                              label: Text(
+                                '   ${context.l10n.camScanReceipt}',
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 14,
                                 ),
@@ -684,9 +719,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                       ),
                       onPressed: _manual,
                       icon: const Icon(Icons.edit, size: 18),
-                      label: const Text(
-                        '   إضافة منتجات يدوياً',
-                        style: TextStyle(
+                      label: Text(
+                        '   ${context.l10n.camManualAdd}',
+                        style: const TextStyle(
                           fontWeight: FontWeight.w500,
                           fontSize: 14,
                         ),
@@ -722,7 +757,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                             Image.memory(
                               _image!,
                               fit: BoxFit.contain,
-                              semanticLabel: 'الصورة الملتقطة',
+                              semanticLabel: context.l10n.camCapturedImage,
                             )
                           else
                             Column(
@@ -737,7 +772,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  'التقط صورة للمخزون أو الفاتورة',
+                                  context.l10n.camPromptCapture,
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: scheme.onSurfaceVariant,
@@ -745,7 +780,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'سيقوم AI باستخراج المنتجات تلقائياً',
+                                  context.l10n.camPromptAi,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: scheme.onSurfaceVariant.withValues(
@@ -767,9 +802,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                     height: 96,
                                   ),
                                   const SizedBox(height: 12),
-                                  const Text(
-                                    'جاري التحليل...',
-                                    style: TextStyle(
+                                  Text(
+                                    context.l10n.financesAnalysing,
+                                    style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -785,10 +820,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                   const SizedBox(height: 16),
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
-                    child: _status.isEmpty
+                    child: _shownStatus.isEmpty
                         ? const SizedBox.shrink()
                         : Container(
-                            key: ValueKey<String>(_status),
+                            key: ValueKey<String>(_shownStatus),
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
@@ -798,7 +833,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                             child: Column(
                               children: <Widget>[
                                 Text(
-                                  _status,
+                                  _shownStatus,
                                   textAlign: TextAlign.center,
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(color: scheme.onSurface),
@@ -825,9 +860,9 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
                                       }
                                     },
                                     icon: const Icon(Icons.settings, size: 18),
-                                    label: const Text(
-                                      'افتح إعدادات التطبيق',
-                                      style: TextStyle(
+                                    label: Text(
+                                      context.l10n.camOpenSettings,
+                                      style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -889,9 +924,9 @@ class _PantryConfirmDialogState extends State<_PantryConfirmDialog> {
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
       icon: const Text('  ', style: TextStyle(fontSize: 24)),
-      title: const Text(
-        'تأكيد المخزون المستخرج',
-        style: TextStyle(fontWeight: FontWeight.bold),
+      title: Text(
+        context.l10n.camConfirmInventory,
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 400),
@@ -900,7 +935,7 @@ class _PantryConfirmDialogState extends State<_PantryConfirmDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              'تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:',
+              context.l10n.camExtractedList,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -928,13 +963,13 @@ class _PantryConfirmDialogState extends State<_PantryConfirmDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: scheme.primary),
           onPressed: () => Navigator.of(context).pop(_list),
           icon: const Icon(Icons.check, size: 18),
-          label: const Text('   حقن في المخزون'),
+          label: Text('   ${context.l10n.camInject}'),
         ),
       ],
     );
@@ -984,7 +1019,7 @@ class _ItemTile extends StatelessWidget {
           ),
           ...trailing,
           IconButton(
-            tooltip: 'حذف',
+            tooltip: context.l10n.commonDelete,
             onPressed: onDelete,
             icon: Icon(Icons.delete, color: scheme.error),
           ),
@@ -1007,7 +1042,7 @@ class _MedicineConfirmDialog extends StatelessWidget {
     return AlertDialog(
       icon: Icon(Icons.medication, size: 28, color: scheme.primary),
       title: Text(
-        'مسح علبة دواء',
+        context.l10n.camScanMedicine,
         style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
       ),
       content: Column(
@@ -1039,16 +1074,18 @@ class _MedicineConfirmDialog extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '${context.l10n.phFieldTimesOptional}: '
-              '${times.replaceAll(',', '، ')}',
+              '${times.replaceAll(',', context.l10n.ffSep)}',
               style: text.bodySmall,
             ),
           ],
           if (expiry != null) ...<Widget>[
             const SizedBox(height: 8),
             Text(
-              'تاريخ الانتهاء: ${expiry.year.toString().padLeft(4, '0')}-'
-              '${expiry.month.toString().padLeft(2, '0')}-'
-              '${expiry.day.toString().padLeft(2, '0')}',
+              context.l10n.camExpiry(
+                '${expiry.year.toString().padLeft(4, '0')}-'
+                '${expiry.month.toString().padLeft(2, '0')}-'
+                '${expiry.day.toString().padLeft(2, '0')}',
+              ),
               style: text.labelSmall?.copyWith(
                 color: context.zadExt.textTertiary,
               ),
@@ -1059,12 +1096,12 @@ class _MedicineConfirmDialog extends StatelessWidget {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).pop(true),
           icon: const Icon(Icons.check, size: 18),
-          label: const Text('   حفظ في الصيدلية'),
+          label: Text('   ${context.l10n.camSaveToPharmacy}'),
         ),
       ],
     );
@@ -1123,9 +1160,9 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
     final text = Theme.of(context).textTheme;
     return AlertDialog(
       icon: const Icon(Icons.receipt),
-      title: const Text(
-        'تأكيد الفاتورة المستخرجة',
-        style: TextStyle(fontWeight: FontWeight.bold),
+      title: Text(
+        context.l10n.camConfirmReceipt,
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 420),
@@ -1138,10 +1175,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
               style: text.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text(
-              'راجع المنتجات قبل التسجيل في المصروفات والمخزون:',
-              style: text.bodySmall,
-            ),
+            Text(context.l10n.camReviewItems, style: text.bodySmall),
             if (_linesSum case final sum?) ...<Widget>[
               const SizedBox(height: 8),
               ReceiptMismatchCard(
@@ -1157,18 +1191,21 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
             ],
             const SizedBox(height: 12),
             Text(
-              'نوع الفاتورة (زاد صنّفها تلقائياً، وتقدر تغيّرها):',
+              context.l10n.camReceiptTypeHint,
               style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
               children: <Widget>[
-                for (final (value, label) in _receiptTypes)
+                for (final value in _receiptTypes)
                   FilterChip(
                     selected: _type == value,
                     onSelected: (_) => setState(() => _type = value),
-                    label: Text(label, style: text.labelSmall),
+                    label: Text(
+                      _receiptTypeLabel(context.l10n, value),
+                      style: text.labelSmall,
+                    ),
                   ),
               ],
             ),
@@ -1210,7 +1247,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
                             dimension: 32,
                             child: IconButton(
                               padding: EdgeInsets.zero,
-                              tooltip: 'إنقاص الكمية',
+                              tooltip: context.l10n.camLess,
                               onPressed: () => setState(() {
                                 final q = _items[idx].quantity - 1;
                                 _items[idx] = _withQty(
@@ -1234,7 +1271,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
                             dimension: 32,
                             child: IconButton(
                               padding: EdgeInsets.zero,
-                              tooltip: 'زيادة الكمية',
+                              tooltip: context.l10n.camMore,
                               onPressed: () => setState(() {
                                 _items[idx] = _withQty(
                                   _items[idx],
@@ -1258,7 +1295,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton.icon(
           onPressed: () => Navigator.of(context).pop((
@@ -1268,7 +1305,7 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
                 : _mode,
           )),
           icon: const Icon(Icons.check, size: 18),
-          label: const Text('   تسجيل الفاتورة'),
+          label: Text('   ${context.l10n.camRegisterReceipt}'),
         ),
       ],
     );
@@ -1278,8 +1315,8 @@ class _ReceiptConfirmDialogState extends State<_ReceiptConfirmDialog> {
 class _ManualRow {
   String name = '';
   int quantity = 1;
-  String unit = 'قطعة';
-  String category = 'عام';
+  String unit = 'قطعة'; // l10n: data
+  String category = 'عام'; // l10n: data
 }
 
 class _ManualInventoryDialog extends StatefulWidget {
@@ -1298,9 +1335,9 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
     final valid = _rows.where((r) => r.name.trim().isNotEmpty).toList();
     return AlertDialog(
       icon: const Text('  ', style: TextStyle(fontSize: 24)),
-      title: const Text(
-        'إضافة منتجات يدوياً',
-        style: TextStyle(fontWeight: FontWeight.bold),
+      title: Text(
+        context.l10n.camManualAdd,
+        style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 500),
@@ -1322,7 +1359,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
             TextButton.icon(
               onPressed: () => setState(() => _rows.add(_ManualRow())),
               icon: const Icon(Icons.add),
-              label: const Text('   إضافة منتج آخر'),
+              label: Text('   ${context.l10n.camAddAnother}'),
             ),
           ],
         ),
@@ -1330,7 +1367,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton.icon(
           onPressed: valid.isEmpty
@@ -1345,7 +1382,7 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                     ),
                 ]),
           icon: const Icon(Icons.check, size: 18),
-          label: Text('حفظ (${valid.length})'),
+          label: Text(context.l10n.camSaveCount(valid.length)),
         ),
       ],
     );
@@ -1373,16 +1410,16 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
               Expanded(
                 child: TextFormField(
                   initialValue: row.name,
-                  decoration: const InputDecoration(
-                    labelText: 'اسم المنتج',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.shopFieldName,
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (v) => setState(() => row.name = v),
                 ),
               ),
               if (_rows.length > 1)
                 IconButton(
-                  tooltip: 'حذف',
+                  tooltip: context.l10n.commonDelete,
                   onPressed: () => setState(() => _rows.removeAt(idx)),
                   icon: Icon(Icons.close, color: scheme.error),
                 ),
@@ -1396,9 +1433,9 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                 child: TextFormField(
                   initialValue: '${row.quantity}',
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'الكمية',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.shopFieldQty,
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (v) => row.quantity = int.tryParse(v) ?? 0,
                 ),
@@ -1409,13 +1446,16 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                 child: DropdownButtonFormField<String>(
                   initialValue: row.unit,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'الوحدة',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.pantryUnit,
+                    border: const OutlineInputBorder(),
                   ),
                   items: <DropdownMenuItem<String>>[
                     for (final u in _units)
-                      DropdownMenuItem<String>(value: u, child: Text(u)),
+                      DropdownMenuItem<String>(
+                        value: u,
+                        child: Text(_unitLabel(context.l10n, u)),
+                      ),
                   ],
                   onChanged: (u) => row.unit = u ?? row.unit,
                 ),
@@ -1425,13 +1465,16 @@ class _ManualInventoryDialogState extends State<_ManualInventoryDialog> {
                 child: DropdownButtonFormField<String>(
                   initialValue: row.category,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'التصنيف',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.quickCategory,
+                    border: const OutlineInputBorder(),
                   ),
                   items: <DropdownMenuItem<String>>[
                     for (final c in _manualCategories)
-                      DropdownMenuItem<String>(value: c, child: Text(c)),
+                      DropdownMenuItem<String>(
+                        value: c,
+                        child: Text(_categoryLabel(context.l10n, c)),
+                      ),
                   ],
                   onChanged: (c) => row.category = c ?? row.category,
                 ),
