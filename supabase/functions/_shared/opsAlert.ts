@@ -50,6 +50,8 @@ function stoppedFor(since: string | null | undefined, nowMs: number): string {
 
 export function decideOpsAlert(input: {
   crons?: CronJobRow[]; queueFailures?: FailedQueueJob[]; killSwitches?: KillSwitch[];
+  /** آخر مرة صوت تليجرام وقع من Gemini (zad_admin_alert_log kind='voice_fallback'): via=azure اتنقذ، none اتفقد. */
+  voiceFallback?: { at: string; via: "azure" | "none" } | null;
   now: Date; lastAlertAt?: Date | null;
 }): OpsAlertDecision {
   const nowMs = input.now.getTime();
@@ -67,6 +69,14 @@ export function decideOpsAlert(input: {
       : k.name.startsWith("job:") ? `المهمة ${clip(k.name.slice(4), 40)} واقفة (${clip(k.name, 40)})`
       : `مفتاح وقف اتقفل: ${clip(k.name, 40)}`;
     issues.push(`${what}${stoppedFor(k.since, nowMs)}${k.reason ? ` (${clip(k.reason, 80)})` : ""}`);
+  }
+  const vf = input.voiceFallback;
+  const vfAt = vf?.at ? Date.parse(vf.at) : NaN;
+  if (vf && !Number.isNaN(vfAt) && nowMs - vfAt <= ALERT_GAP_MS && nowMs >= vfAt) {
+    kinds.add("voice_fallback");
+    issues.push(vf.via === "azure"
+      ? "صوت Gemini وقع في تليجرام، والفويس اتبعت من Azure"
+      : "صوت Gemini وقع في تليجرام ومفيش احتياطي اشتغل، الفويس اتبعت نص بس");
   }
   for (const c of input.crons ?? []) {
     if (c.active === false) continue;

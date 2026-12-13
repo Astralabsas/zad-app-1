@@ -1,6 +1,6 @@
 // صوت زاد اختيار العميل في «ملفي» (20261004090000): Gemini بصوت الولد وAzure بالصوت الرجالي لنفس البلد.
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { azureVoiceFor } from "./azureVoice.ts";
+import { azureVoiceFor } from "../_shared/azureVoice.ts";
 import { requestGeminiVoice } from "./voice.ts";
 import { ZAD_MALE_VOICE, ZAD_VOICE } from "../_shared/zadVoice.ts";
 

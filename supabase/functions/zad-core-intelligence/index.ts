@@ -23,7 +23,7 @@ import { foodFallbackUrl, knownItemTerm, looksLikeFoodAlt, toFoodSearchTerm } fr
 import { DEFAULT_TEXT_MODEL, escalateOnBadJson, escalationModel } from "./textRouting.ts";
 import { stageTimer, timingLogLine } from "../_shared/stageTiming.ts";
 import { bearerToken, chatReplyEmotion, extractDialectHint, requestGeminiVoice, requestVoiceWithFallback, validateVoicePayload, GEMINI_TTS_MODEL } from "./voice.ts";
-import { azureSpeechConfig, azureTtsHealth } from "./azureVoice.ts";
+import { azureSpeechConfig, azureTtsHealth } from "../_shared/azureVoice.ts";
 import { voiceNameFor } from "../_shared/zadVoice.ts";
 import { loadVoiceAccount } from "../_shared/voiceAccount.ts";
 import { METER_PROMPT, readGlucoseMeter } from "./glucoseMeter.ts";
