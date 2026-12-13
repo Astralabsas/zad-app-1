@@ -1,5 +1,4 @@
--- إعلان المكافأة من غير نوع بيدّي اللي خلص فعلاً (20261231998000_ad_reward_infers_kind): الصوت خلص ⇒ صوت، النص خلص ⇒ نص،
--- وإلا سلّم الشات؛ والنوع المكتوب صراحة بيفضل زي ما هو. القواعد التانية (الطفل، المشترك، فاصل الدقيقة) ماتغيرتش.
+-- إعلان المكافأة من غير نوع بيدّي اللي خلص فعلاً (20261231998000_ad_reward_infers_kind): الرسايل لسه فيها والنص خلص ⇒ نص، وإلا سلّم الشات؛ الصوت بنوع صريح بس؛ والنوع المكتوب صراحة بيفضل زي ما هو. القواعد التانية (الطفل، المشترك، فاصل الدقيقة) ماتغيرتش.
 --
 --   psql < supabase/sql/tests/scratch_scaffold.sql
 --   psql < supabase/sql/tests/ad_reward_infers_kind_test.sql
@@ -57,29 +56,32 @@ create or replace function pg_temp.as_service() returns void language sql as $$
 begin;
 do $$
 declare
-  a uuid := gen_random_uuid();  -- voice exhausted
-  b uuid := gen_random_uuid();  -- voice left, text exhausted
-  c uuid := gen_random_uuid();  -- voice left, text fine: ladder
+  a uuid := gen_random_uuid();  -- voice exhausted, chat left: never inferred as voice
+  b uuid := gen_random_uuid();  -- chat left, text exhausted: text
+  c uuid := gen_random_uuid();  -- nothing exhausted: ladder
   d uuid := gen_random_uuid();  -- explicit kind wins
   e uuid := gen_random_uuid();  -- text exhausted but already has a bonus
+  f uuid := gen_random_uuid();  -- chat exhausted AND text exhausted: chat ladder
   g jsonb;
 begin
-  insert into auth.users (id) values (a), (b), (c), (d), (e);
+  insert into auth.users (id) values (a), (b), (c), (d), (e), (f);
   perform pg_temp.as_service();
   perform zad_entitlement_status(a); perform zad_entitlement_status(b); perform zad_entitlement_status(c);
-  perform zad_entitlement_status(d); perform zad_entitlement_status(e);
-  update zad_entitlements set voice_left = 0 where user_id = a;
-  update zad_entitlements set voice_left = 3 where user_id in (b, c, d, e);
-  insert into zad_text_ai_usage (user_id, used) values (b, 40), (e, 45);
+  perform zad_entitlement_status(d); perform zad_entitlement_status(e); perform zad_entitlement_status(f);
+  update zad_entitlements set voice_left = 0, chat_left = 3 where user_id = a;
+  update zad_entitlements set voice_left = 3, chat_left = 3 where user_id in (b, c, d, e);
+  update zad_entitlements set voice_left = 3, chat_left = 0 where user_id = f;
+  insert into zad_text_ai_usage (user_id, used) values (b, 40), (e, 45), (f, 50);
   update zad_entitlements set text_bonus = 7 where user_id = e;
 
   g := zad_ad_reward_grant(a, null);
-  assert (g->>'granted')::boolean and g->>'kind' = 'voice' and (g->>'reward_voice')::int = 1, format('voice: %s', g);
-  assert (select kind from zad_ad_grants where user_id = a) = 'voice', 'inferred kind is recorded';
+  assert (g->>'granted')::boolean and g->'kind' = 'null'::jsonb, format('voice is never inferred: %s', g);
+  assert (select kind from zad_ad_grants where user_id = a) is null, 'ladder grant keeps a null kind';
 
   g := zad_ad_reward_grant(b, null);
   assert (g->>'granted')::boolean and g->>'kind' = 'text' and (g->>'reward_text')::int = 10, format('text: %s', g);
   assert (select text_bonus from zad_entitlements where user_id = b) = 10, 'bonus added';
+  assert (select kind from zad_ad_grants where user_id = b) = 'text', 'inferred text is recorded';
 
   g := zad_ad_reward_grant(c, null);
   assert (g->>'granted')::boolean and g->'kind' = 'null'::jsonb and (g->>'reward')::int > 0, format('ladder: %s', g);
@@ -90,8 +92,17 @@ begin
   g := zad_ad_reward_grant(e, null);
   assert g->'kind' = 'null'::jsonb, format('has a bonus already: %s', g);
 
-  -- the 60 s gap still holds for the inferred kind.
-  g := zad_ad_reward_grant(a, null);
+  g := zad_ad_reward_grant(f, null);
+  assert (g->>'granted')::boolean and g->'kind' = 'null'::jsonb, format('chat out wins over text: %s', g);
+
+  g := zad_ad_reward_grant(d, 'voice');
+  assert not (g->>'granted')::boolean and g->>'reason' = 'too_fast', 'gap holds';
+  update zad_ad_grants set granted_at = now() - interval '61 seconds' where user_id = d;
+  g := zad_ad_reward_grant(d, 'voice');
+  assert (g->>'granted')::boolean and g->>'kind' = 'voice' and (g->>'reward_voice')::int = 1, format('explicit voice: %s', g);
+
+  -- the 60 s gap still holds without a kind.
+  g := zad_ad_reward_grant(b, null);
   assert not (g->>'granted')::boolean and g->>'reason' = 'too_fast', format('gap: %s', g);
 end $$;
 rollback;

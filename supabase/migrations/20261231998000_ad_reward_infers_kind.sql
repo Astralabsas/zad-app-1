@@ -1,7 +1,7 @@
 -- «بتفرج على الإعلان ومابيجيش محاولات» (المالك ١٣/١٢): على الإنتاج ٣ إيصالات SSV و٣ منح في ١٤ يوم، كلهم kind = null
 -- (WatchAdButton() في الـpaywall وألعاب الحيوان من غير kind)، فالسيرفر كان بيطلع سلّم الشات حتى لو اللي خلص صوت أو نص.
--- دلوقتي kind = null يتحدد من اللي خلص فعلاً: voice_left = 0 ⇒ voice؛ وإلا نص اليوم (UTC) ≥ ٤٠ من غير text_bonus ⇒ text؛
--- وإلا سلّم الشات زي الأول. باقي القواعد زي ما هي بالحرف (SSV بس، الطفل، المشترك، فاصل ٦٠ث، سقف السكان).
+-- دلوقتي kind = null: لو الرسايل لسه فيها (chat_left > 0) ونص اليوم (UTC) ≥ ٤٠ من غير text_bonus ⇒ text؛ وإلا سلّم الشات زي الأول.
+-- الصوت مابيتحددش من غير نوع صريح. باقي القواعد زي ما هي بالحرف (SSV بس، الطفل، المشترك، فاصل ٦٠ث، سقف السكان).
 -- الجسم منسوخ من الإنتاج (pg_get_functiondef ١٣/١٢). الرجوع: ارجع تعريف 20261231500000.
 
 create or replace function public.zad_ad_reward_grant(p_user uuid default null, p_kind text default null)
@@ -61,15 +61,14 @@ begin
     return jsonb_build_object('granted', false, 'reason', 'too_fast');
   end if;
 
-  -- من غير نوع: اللي خلص فعلاً (الصوت، ثم النص)، وإلا سلّم الشات.
-  if v_kind is null then
-    if coalesce((select voice_left from public.zad_entitlements where user_id = uid), 0) = 0 then
-      v_kind := 'voice';
-    elsif coalesce((select used from public.zad_text_ai_usage
-                     where user_id = uid and day = (now() at time zone 'utc')::date), 0) >= 40
-          and coalesce((select text_bonus from public.zad_entitlements where user_id = uid), 0) = 0 then
-      v_kind := 'text';
-    end if;
+  -- من غير نوع: الرسايل خلصت ⇒ سلّم الشات؛ وإلا لو النص خلص ⇒ نص؛ وإلا السلّم. الصوت مابيتحددش من هنا أبداً
+  -- (٣٥ من ٦٠ حساب صوتهم صفر): الصوت بنوع صريح بس، والسلّم بيدّيه في الخطوة التانية.
+  if v_kind is null
+     and coalesce((select chat_left from public.zad_entitlements where user_id = uid), 0) > 0
+     and coalesce((select used from public.zad_text_ai_usage
+                    where user_id = uid and day = (now() at time zone 'utc')::date), 0) >= 40
+     and coalesce((select text_bonus from public.zad_entitlements where user_id = uid), 0) = 0 then
+    v_kind := 'text';
   end if;
 
   if v_kind = 'scan' and public.zad_photos_today(uid)
