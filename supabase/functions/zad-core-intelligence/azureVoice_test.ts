@@ -1,7 +1,7 @@
 // احتياطي Azure TTS: الصوت الصح لكل بلد/لغة/شخصية، الـSSML مايتحقنش، وسقوط مسبح Gemini
 // كله بيوصل Azure بنفس فورمات PCM. كل النداءات mock fetcher — مفيش شبكة.
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { AZURE_OUTPUT_FORMAT, azureSpeechConfig, azureVoiceFor, buildAzureSsml, requestAzureVoice, speakableText } from "./azureVoice.ts";
+import { AZURE_OUTPUT_FORMAT, azureSpeechConfig, azureVoiceFor, buildAzureSsml, requestAzureVoice, speakableText } from "../_shared/azureVoice.ts";
 import { requestVoiceWithFallback } from "./voice.ts";
 
 const AZURE = { key: "AZ-SECRET", region: "westeurope" };

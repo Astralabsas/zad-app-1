@@ -10,7 +10,7 @@
 //
 // الأسرار: AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (مثلاً westeurope). غياب أي واحد = مقفول.
 
-import { countryCode, ZAD_MALE_VOICE, ZAD_VOICE } from "../_shared/zadVoice.ts";
+import { countryCode, ZAD_MALE_VOICE, ZAD_VOICE } from "./zadVoice.ts";
 
 export const AZURE_OUTPUT_FORMAT = "raw-24khz-16bit-mono-pcm";
 

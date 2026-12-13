@@ -34,6 +34,8 @@ import {
   type BankMatch, linkKeyboard, linkQuestion, parseBankCandidates, parseLinkCallback, parseSeparateCallback, pickLinkCandidate,
 } from "./receiptBankMatch.ts";
 import { alertEmotion, alertSpeechText, geminiKeysFromEnv, pcmToMp3, synthesizeAlertPcm, wantsVoice, speechLimitForMoment } from "./voiceAlert.ts";
+import { synthesizeVoiceWithFallback } from "./voiceFallback.ts";
+import { azureSpeechConfig } from "../_shared/azureVoice.ts";
 import { detectDialectFromText } from "../_shared/dialect.ts";
 import { type BotDialect, chatBotDialect, localizeBotText } from "./botDialect.ts";
 import { countryKeyboard, COUNTRY_QUESTION, countrySavedReply, parseCountryCallback, shouldAskCountry } from "./countryAsk.ts";
@@ -413,7 +415,12 @@ async function deliverVoiceAlert(
   // لهجة الحساب وصوت «ملفي» — نفس مصدر المكالمة الحية والتطبيق، وبيتقروا مع بعض.
   const { country, voice } = await loadVoiceAccount(sb, userId);
   const text = speech?.trim() ? alertSpeechText("", speech, speechLimitForMoment(moment)) : alertSpeechText(title, body);
-  const pcm = await synthesizeAlertPcm(text, geminiKeysFromEnv(), fetch, { emotion, country, voice });
+  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice });
+  if (via !== "gemini") {
+    // Gemini وقع: صف واحد يقراه ?job=ops_alert (kind='voice_fallback')، وماينكسرش الفويس بسببه.
+    sb.from("zad_admin_alert_log").upsert({ kind: "voice_fallback", last_sent: new Date().toISOString(), state: JSON.stringify({ via }) })
+      .then(({ error }) => { if (error) console.error("[voiceAlert] fallback log failed:", error.message); });
+  }
   if (!pcm) return; // السبب اتسجّل جوه synthesizeAlertPcm — النص وصل خلاص.
   await sendTelegramVoice(chatId, pcmToMp3(pcm));
   console.log(`[voiceAlert] delivered ${pcm.byteLength} bytes PCM as voice note`);
@@ -4091,9 +4098,10 @@ Deno.serve(async (req: Request) => {
     try {
       const sb = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const now = new Date();
-      const [health, last] = await Promise.all([
+      const [health, last, vfRow] = await Promise.all([
         sb.rpc("zad_diag_cron_health"),
         sb.from("zad_admin_alert_log").select("last_sent").eq("kind", "ops_alert").maybeSingle(),
+        sb.from("zad_admin_alert_log").select("last_sent,state").eq("kind", "voice_fallback").maybeSingle(),
       ]);
       if (health.error || last.error) {
         console.error("[ops_alert] read failed:", health.error?.message ?? last.error?.message);
@@ -4101,7 +4109,11 @@ Deno.serve(async (req: Request) => {
       }
       const lastSent = (last.data as { last_sent?: string } | null)?.last_sent;
       const crons = ((health.data as { jobs?: CronJobRow[] } | null)?.jobs ?? []);
-      const d = decideOpsAlert({ crons, now, lastAlertAt: lastSent ? new Date(lastSent) : null });
+      const vf = vfRow.data as { last_sent?: string; state?: string | null } | null;
+      let vfVia: "azure" | "none" = "none";
+      try { if (JSON.parse(vf?.state ?? "{}").via === "azure") vfVia = "azure"; } catch { /* state مش JSON ⇒ none */ }
+      const voiceFallback = vf?.last_sent ? { at: vf.last_sent, via: vfVia } : null;
+      const d = decideOpsAlert({ crons, voiceFallback, now, lastAlertAt: lastSent ? new Date(lastSent) : null });
       if (!d.alert) return new Response(JSON.stringify({ ok: true, alert: false, reason: d.reason }), { headers: { "Content-Type": "application/json" } });
       const chatId = adminChatId(Deno.env.get("ZAD_ADMIN_CHAT_ID"));
       if (chatId === null) {
