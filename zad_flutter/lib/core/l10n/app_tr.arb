@@ -4249,6 +4249,10 @@
   "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",
   "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}",
   "emergencyCardTitle": "Acil durum kartı",
+  "emergencyBiometricReason": "Acil durum kartını aç",
+  "emergencyBiometricTitle": "Kartı parmak izi veya yüzle kilitle",
+  "emergencyBiometricNote": "İsteğe bağlı, yalnızca bu telefonda sana özel. Kart çevrimdışıyken de açılır.",
+  "emergencyBiometricUnlock": "Kartın kilidini aç",
   "emergencyCardOpen": "Acil durum kartını aç",
   "emergencyCardAmbulance": "Ambulansı ara {number}",
   "@emergencyCardAmbulance": {

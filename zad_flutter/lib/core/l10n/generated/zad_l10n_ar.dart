@@ -13926,6 +13926,19 @@ class ZadL10nAr extends ZadL10n {
   String get emergencyCardTitle => 'كارت الطوارئ';
 
   @override
+  String get emergencyBiometricReason => 'افتح كارت الطوارئ';
+
+  @override
+  String get emergencyBiometricTitle => 'اقفل الكارت بالبصمة أو الوش';
+
+  @override
+  String get emergencyBiometricNote =>
+      'اختياري، ليك إنت بس على الموبايل ده. الكارت لسه بيفتح من غير نت.';
+
+  @override
+  String get emergencyBiometricUnlock => 'افتح الكارت';
+
+  @override
   String get emergencyCardOpen => 'افتح كارت الطوارئ';
 
   @override
@@ -20418,6 +20431,19 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get emergencyCardTitle => 'كارت الطوارئ';
+
+  @override
+  String get emergencyBiometricReason => 'افتح بطاقة الطوارئ';
+
+  @override
+  String get emergencyBiometricTitle => 'اقفل البطاقة بالبصمة أو الوجه';
+
+  @override
+  String get emergencyBiometricNote =>
+      'اختياري، لك أنت فقط على هذا الجوال. البطاقة تفتح بدون إنترنت أيضًا.';
+
+  @override
+  String get emergencyBiometricUnlock => 'افتح البطاقة';
 
   @override
   String get emergencyCardOpen => 'افتح كارت الطوارئ';
