@@ -63,7 +63,8 @@ import 'zad_l10n_tr.dart';
 /// be consistent with the languages listed in the ZadL10n.supportedLocales
 /// property.
 abstract class ZadL10n {
-  ZadL10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  ZadL10n(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -83,19 +84,20 @@ abstract class ZadL10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
     Locale('ar', 'SA'),
     Locale('en'),
-    Locale('tr')
+    Locale('tr'),
   ];
 
   /// The app's name, in the task switcher.
@@ -15774,7 +15776,12 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'رصيدك {balance} {currency}، المتاح للصرف الحر {free} {currency}، باقي {days} يوم'**
-  String balanceCardSemantics(String balance, String free, String currency, int days);
+  String balanceCardSemantics(
+    String balance,
+    String free,
+    String currency,
+    int days,
+  );
 
   /// No description provided for @stockSignalsCardTitle.
   ///
@@ -16170,7 +16177,12 @@ abstract class ZadL10n {
   ///
   /// In ar, this message translates to:
   /// **'{item}: +{pct}% ({before} ← {recent})'**
-  String stockSignalsPriceLine(String item, int pct, String before, String recent);
+  String stockSignalsPriceLine(
+    String item,
+    int pct,
+    String before,
+    String recent,
+  );
 
   /// No description provided for @stockSignalsPriceSource.
   ///
@@ -24169,6 +24181,114 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مش نفس الشخص'**
   String get familyPersonMergeNo;
+
+  /// No description provided for @ffAskLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)'**
+  String ffAskLocation(String name);
+
+  /// No description provided for @ffAskScope.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} عايز يتابع {scope}'**
+  String ffAskScope(String name, String scope);
+
+  /// No description provided for @marketName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{country, select, SA{السعودية} EG{مصر} AE{الإمارات} KW{الكويت} QA{قطر} BH{البحرين} OM{عُمان} JO{الأردن} LB{لبنان} IQ{العراق} SY{سوريا} YE{اليمن} PS{فلسطين} LY{ليبيا} SD{السودان} MA{المغرب} TN{تونس} DZ{الجزائر} TR{تركيا} other{}}'**
+  String marketName(String country);
+
+  /// No description provided for @ftbChoresTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام العائلية'**
+  String get ftbChoresTitle;
+
+  /// No description provided for @ftbChoresDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done}/{total} منجزة'**
+  String ftbChoresDone(int done, int total);
+
+  /// No description provided for @ftbFilterPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادمة'**
+  String get ftbFilterPending;
+
+  /// No description provided for @ftbFilterDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'منجزة'**
+  String get ftbFilterDone;
+
+  /// No description provided for @ftbNoChores.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مهام'**
+  String get ftbNoChores;
+
+  /// No description provided for @ftbNoChoresBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف مهمة عشان أفراد العائلة يشاركوا فيها'**
+  String get ftbNoChoresBody;
+
+  /// No description provided for @ftbMembersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي عضو لتفاصيل إنجازاته'**
+  String get ftbMembersHint;
+
+  /// No description provided for @ftbDeleteFamilyButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العائلة وإعادة الإنشاء'**
+  String get ftbDeleteFamilyButton;
+
+  /// No description provided for @ftbLeaveFamilyButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة العائلة'**
+  String get ftbLeaveFamilyButton;
+
+  /// No description provided for @ftbDeleteFamilyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العائلة نهائياً'**
+  String get ftbDeleteFamilyTitle;
+
+  /// No description provided for @ftbLeaveFamilyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد المغادرة'**
+  String get ftbLeaveFamilyTitle;
+
+  /// No description provided for @ftbDeleteFamilyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.'**
+  String get ftbDeleteFamilyBody;
+
+  /// No description provided for @ftbLeaveFamilyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟'**
+  String get ftbLeaveFamilyBody;
+
+  /// No description provided for @ftbDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي'**
+  String get ftbDeleteConfirm;
+
+  /// No description provided for @ftbLeaveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة'**
+  String get ftbLeaveConfirm;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
@@ -24180,35 +24300,40 @@ class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['ar', 'en', 'tr'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_ZadL10nDelegate old) => false;
 }
 
 ZadL10n lookupZadL10n(Locale locale) {
-
   // Lookup logic when language+country codes are specified.
   switch (locale.languageCode) {
-    case 'ar': {
-  switch (locale.countryCode) {
-    case 'SA': return ZadL10nArSa();
-   }
-  break;
-   }
+    case 'ar':
+      {
+        switch (locale.countryCode) {
+          case 'SA':
+            return ZadL10nArSa();
+        }
+        break;
+      }
   }
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar': return ZadL10nAr();
-    case 'en': return ZadL10nEn();
-    case 'tr': return ZadL10nTr();
+    case 'ar':
+      return ZadL10nAr();
+    case 'en':
+      return ZadL10nEn();
+    case 'tr':
+      return ZadL10nTr();
   }
 
   throw FlutterError(
     'ZadL10n.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
+    'that was used.',
   );
 }
