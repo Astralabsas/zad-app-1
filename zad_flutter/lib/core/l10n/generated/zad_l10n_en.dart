@@ -7301,6 +7301,22 @@ class ZadL10nEn extends ZadL10n {
   String get familyJoinPasteLink => 'Have an invite link? Open the join window';
 
   @override
+  String get familyJoinSentNotice =>
+      'Your request was sent. Waiting for the admin\'s approval';
+
+  @override
+  String get familyJoinReqTitle => 'Join requests';
+
+  @override
+  String get familyJoinReqApproveAdult => 'Accept as adult';
+
+  @override
+  String get familyJoinReqApproveChild => 'Accept as child';
+
+  @override
+  String get familyJoinReqReject => 'Decline';
+
+  @override
   String get familyChatCardTitle => 'Family chat';
 
   @override

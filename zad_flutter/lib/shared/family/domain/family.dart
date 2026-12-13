@@ -225,6 +225,30 @@ enum FamilyFailure {
   };
 }
 
+/// A person who asked to join with the family's public code and waits for an
+/// admin (`family_join_requests`, undecided).
+@immutable
+class JoinRequest {
+  /// Creates a request.
+  const new({required this.id, required this.userId, required this.alias});
+
+  /// Reads a `family_join_requests` row.
+  factory fromJson(Map<String, dynamic> json) => JoinRequest(
+    id: json['id'] as String,
+    userId: json['user_id'] as String,
+    alias: (json['alias'] as String?) ?? '',
+  );
+
+  /// The row id, what the admin decides on.
+  final String id;
+
+  /// The requester's account.
+  final String userId;
+
+  /// The name they asked to be known by.
+  final String alias;
+}
+
 /// A family action that did not happen, and why.
 class FamilyException implements Exception {
   /// Creates the exception.

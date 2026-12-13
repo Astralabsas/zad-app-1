@@ -12118,6 +12118,36 @@ abstract class ZadL10n {
   /// **'عندك رابط دعوة؟ افتح نافذة الانضمام'**
   String get familyJoinPasteLink;
 
+  /// No description provided for @familyJoinSentNotice.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك اتبعت، مستني موافقة الأدمن'**
+  String get familyJoinSentNotice;
+
+  /// No description provided for @familyJoinReqTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات انضمام'**
+  String get familyJoinReqTitle;
+
+  /// No description provided for @familyJoinReqApproveAdult.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول كبير'**
+  String get familyJoinReqApproveAdult;
+
+  /// No description provided for @familyJoinReqApproveChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول كطفل'**
+  String get familyJoinReqApproveChild;
+
+  /// No description provided for @familyJoinReqReject.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get familyJoinReqReject;
+
   /// The family chat card on the family home.
   ///
   /// In ar, this message translates to:

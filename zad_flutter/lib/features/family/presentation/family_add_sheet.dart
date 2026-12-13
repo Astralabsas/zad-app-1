@@ -224,11 +224,14 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
 
   /// Records the kind and year with the server (it applies them when the
   /// person joins), then closes the sheet and runs [run]. A failure does not
-  /// stop the invite: it says the details were not saved.
-  Future<void> _close(VoidCallback run) async {
+  /// stop the invite: it says the details were not saved, and the shared
+  /// code is the family's public one (joining by it waits for an admin).
+  /// [run] gets the code to share: the person's own invite token when saved.
+  Future<void> _close(void Function(String code) run) async {
     final messenger = ScaffoldMessenger.of(widget.host);
     final failed = ZadL10n.of(context).familyAddPrepareFailed;
     var saved = false;
+    String? token;
     try {
       final answer = await widget.ref
           .read(familyLifeRemoteProvider)
@@ -238,29 +241,30 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
             birthYear: parseBirthYear(_year.text),
           );
       saved = answer['ok'] == true;
+      token = saved ? answer['token'] as String? : null;
     } on Object {
       saved = false;
     }
     if (!mounted) return;
     Navigator.of(context).pop();
     if (!saved) messenger.showSnackBar(SnackBar(content: Text(failed)));
-    run();
+    run(token ?? widget.family.inviteCode);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final code = widget.family.inviteCode;
     final now = DateTime.now();
     final yearOk = birthYearValid(_year.text, now);
     final year = yearOk ? parseBirthYear(_year.text) : null;
-    Widget row(IconData icon, String label, VoidCallback run) => ListTile(
-      minTileHeight: 56,
-      leading: Icon(icon, color: ZadWorldColors.family),
-      title: Text(label, style: ZadType.bodyLarge),
-      trailing: Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
-      onTap: () => unawaited(_close(run)),
-    );
+    Widget row(IconData icon, String label, void Function(String code) run) =>
+        ListTile(
+          minTileHeight: 56,
+          leading: Icon(icon, color: ZadWorldColors.family),
+          title: Text(label, style: ZadType.bodyLarge),
+          trailing: Icon(Icons.chevron_left_rounded, color: ZadColors.inkMuted),
+          onTap: () => unawaited(_close(run)),
+        );
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         bottom: ZadSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
@@ -332,7 +336,7 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
                   ? null
                   : () => unawaited(
                       _close(
-                        () => unawaited(
+                        (code) => unawaited(
                           SharePlus.instance.share(
                             ShareParams(
                               // l10n: data-begin
@@ -355,12 +359,12 @@ class _FamilyAddBodyState extends State<_FamilyAddBody> {
           row(
             ZadIcons.invite,
             l.familyActionInvite,
-            () => unawaited(showInviteDialog(widget.host, code)),
+            (c) => unawaited(showInviteDialog(widget.host, c)),
           ),
           row(
             ZadIcons.joinFamily,
             l.familyJoinButton,
-            () => unawaited(showJoinFamilyDialog(widget.host, widget.ref)),
+            (_) => unawaited(showJoinFamilyDialog(widget.host, widget.ref)),
           ),
         ],
       ),

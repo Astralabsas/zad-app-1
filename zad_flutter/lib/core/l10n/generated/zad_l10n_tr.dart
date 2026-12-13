@@ -7286,6 +7286,22 @@ class ZadL10nTr extends ZadL10n {
       'Davet bağlantın mı var? Katılma penceresini aç';
 
   @override
+  String get familyJoinSentNotice =>
+      'İsteğin gönderildi. Yöneticinin onayı bekleniyor';
+
+  @override
+  String get familyJoinReqTitle => 'Katılma istekleri';
+
+  @override
+  String get familyJoinReqApproveAdult => 'Yetişkin olarak kabul et';
+
+  @override
+  String get familyJoinReqApproveChild => 'Çocuk olarak kabul et';
+
+  @override
+  String get familyJoinReqReject => 'Reddet';
+
+  @override
   String get familyChatCardTitle => 'Aile sohbeti';
 
   @override
