@@ -100,7 +100,10 @@ class _EditTransactionSheetState extends ConsumerState<EditTransactionSheet> {
     text: widget.txn.title,
   );
   late final TextEditingController _amount = TextEditingController(
-    text: _plain(widget.txn.amount),
+    text: _plain(
+      widget.txn.amount,
+      ref.read(budgetControllerProvider).snapshot?.currency,
+    ),
   );
   late final TextEditingController _forPerson = TextEditingController(
     text: widget.txn.forPerson ?? '',
@@ -303,9 +306,9 @@ class _EditTransactionSheetState extends ConsumerState<EditTransactionSheet> {
 }
 
 /// The figure without grouping separators, for an editable field.
-String _plain(double value) {
-  final rounded = value.asMoney;
+String _plain(double value, String? currency) {
+  final rounded = value.asMoneyIn(currency);
   return rounded == rounded.roundToDouble()
       ? rounded.toStringAsFixed(0)
-      : rounded.toStringAsFixed(2);
+      : rounded.toStringAsFixed(moneyDecimals(currency));
 }

@@ -59,7 +59,10 @@ class _MonthlyLimitSheetState extends ConsumerState<MonthlyLimitSheet> {
     // opening figure unchanged would quietly hand back everything spent since.
     text: switch (ref.read(budgetControllerProvider).snapshot?.remaining ??
         ref.read(settingsControllerProvider).settings?.monthlyLimit) {
-      final double current when current > 0 => _plain(current),
+      final double current when current > 0 => _plain(
+        current,
+        ref.read(settingsControllerProvider).settings?.currency,
+      ),
       _ => '',
     },
   );
@@ -334,9 +337,9 @@ class _Preview extends StatelessWidget {
 String _shown(double v) => NumberFormat('#,##0.##', 'en').format(v);
 
 /// The figure without grouping separators, for an editable field.
-String _plain(double value) {
-  final rounded = value.asMoney;
+String _plain(double value, String? currency) {
+  final rounded = value.asMoneyIn(currency);
   return rounded == rounded.roundToDouble()
       ? rounded.toStringAsFixed(0)
-      : rounded.toStringAsFixed(2);
+      : rounded.toStringAsFixed(moneyDecimals(currency));
 }

@@ -21,6 +21,7 @@ import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/features/proposals/application/proposal_snooze.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
@@ -408,6 +409,9 @@ class ProposalCard extends ConsumerWidget {
     final currency = (proposal.currency?.trim().isNotEmpty ?? false)
         ? proposal.currency!
         : marketFor(country)?.currencySymbol ?? '';
+    final decimals = proposal.currency == null
+        ? 2
+        : moneyDecimals(proposal.currency);
     final source = proposal.merchantName ?? proposal.bankName;
     final needsKind = proposal.status == ProposalStatus.needsClassification;
     final direction = needsKind
@@ -470,7 +474,8 @@ class ProposalCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        '${proposal.amount.toStringAsFixed(2)} $currency',
+                        '${proposal.amount.toStringAsFixed(decimals)}'
+                        ' $currency',
                         style: ZadType.titleMedium.copyWith(
                           fontWeight: FontWeight.bold,
                           color: scheme.onSurface,

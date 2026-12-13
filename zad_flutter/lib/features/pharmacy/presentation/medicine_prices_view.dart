@@ -14,14 +14,20 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
 import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
 
 /// A price as text: no decimals for a whole number.
-String moneyText(double v, [String currency = '']) =>
-    '${v % 1 == 0 ? v.toStringAsFixed(0) : v.toStringAsFixed(2)} $currency'
-        .trim();
+String moneyText(double v, [String currency = '']) {
+  final decimals = v % 1 == 0
+      ? 0
+      : currency.isEmpty
+      ? 2
+      : moneyDecimals(currency);
+  return '${v.toStringAsFixed(decimals)} $currency'.trim();
+}
 
 /// The block.
 class MedicinePricesView extends ConsumerWidget {
