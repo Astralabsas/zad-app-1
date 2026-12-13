@@ -111,10 +111,23 @@ class VoiceInputController extends Notifier<VoiceInputView> {
     return const VoiceInputView();
   }
 
-  /// Starts capturing.
-  Future<void> start() async {
-    if (!ref.mounted || state.isBusy) return;
+  /// The press that is still opening the microphone (permission, file, native
+  /// start). A release that arrives meanwhile must wait for it, not be dropped.
+  Future<void>? _starting;
 
+  /// Starts capturing.
+  Future<void> start() {
+    if (!ref.mounted || state.isBusy || _starting != null) {
+      return Future<void>.value();
+    }
+    final opening = _begin();
+    _starting = opening;
+    return opening.whenComplete(() {
+      if (identical(_starting, opening)) _starting = null;
+    });
+  }
+
+  Future<void> _begin() async {
     final recorder = ref.read(voiceRecorderProvider);
     try {
       if (!await recorder.hasPermission()) {
@@ -145,7 +158,13 @@ class VoiceInputController extends Notifier<VoiceInputView> {
   }
 
   /// Stops, transcribes, and leaves the words in [VoiceInputView.transcript].
+  ///
+  /// A release that lands while the microphone is still opening waits for it:
+  /// dropping it left the recorder running with nobody to stop it, so the
+  /// clip never went anywhere (a quick press, or the first permission dialog).
   Future<void> stopAndTranscribe() async {
+    final opening = _starting;
+    if (opening != null) await opening;
     if (!ref.mounted || !state.isRecording) return;
     await _stopAmplitude();
     state = const VoiceInputView(stage: VoiceStage.transcribing);

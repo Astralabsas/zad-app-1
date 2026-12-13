@@ -2551,13 +2551,13 @@ abstract class ZadL10n {
   /// No description provided for @voiceHoldToTalk.
   ///
   /// In ar, this message translates to:
-  /// **'دوس مع الاستمرار واتكلم'**
+  /// **'اضغط واتكلم، واضغط تاني للإرسال'**
   String get voiceHoldToTalk;
 
   /// No description provided for @voiceReleaseToReply.
   ///
   /// In ar, this message translates to:
-  /// **'بسمعك… سيب عشان أرد'**
+  /// **'بسمعك… سيب أو اضغط تاني عشان أرد'**
   String get voiceReleaseToReply;
 
   /// No description provided for @voicePressToInterrupt.

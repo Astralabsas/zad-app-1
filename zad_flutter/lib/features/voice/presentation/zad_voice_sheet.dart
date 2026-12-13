@@ -20,6 +20,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_palette.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -123,13 +124,41 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
     );
   }
 
+  /// When the finger went down, and whether the last press was only a tap.
+  DateTime? _downAt;
+  bool _tapMode = false;
+
+  /// A press shorter than this is a tap, not «دوس مع الاستمرار». The old
+  /// behaviour recorded a fraction of a second and answered with «لم أسمع»,
+  /// so a tap never reached the server. Now it starts the recording and the
+  /// next tap ends it.
+  static const Duration _tapLimit = Duration(milliseconds: 450);
+
   Future<void> _pressDown() async {
+    _downAt = ref.read(nowProvider)();
+    final input = ref.read(voiceInputControllerProvider.notifier);
+    if (_tapMode && ref.read(voiceInputControllerProvider).isRecording) {
+      // The second tap of a tap-to-talk: this one ends it.
+      _tapMode = false;
+      _downAt = null;
+      await input.stopAndTranscribe();
+      return;
+    }
+    _tapMode = false;
     _voice.stop();
     if (_turnFailed) setState(() => _turnFailed = false);
-    await ref.read(voiceInputControllerProvider.notifier).start();
+    await input.start();
   }
 
   Future<void> _release() async {
+    final down = _downAt;
+    _downAt = null;
+    if (down == null) return;
+    if (ref.read(nowProvider)().difference(down) < _tapLimit) {
+      // A tap: keep recording until the next tap.
+      _tapMode = true;
+      return;
+    }
     await ref.read(voiceInputControllerProvider.notifier).stopAndTranscribe();
   }
 

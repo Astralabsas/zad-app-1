@@ -1472,10 +1472,11 @@ class ZadL10nTr extends ZadL10n {
   String get voiceTapMic => 'Mikrofona dokun ve Zad ile konuş';
 
   @override
-  String get voiceHoldToTalk => 'Konuşmak için basılı tut';
+  String get voiceHoldToTalk => 'Dokun ve konuş, göndermek için tekrar dokun';
 
   @override
-  String get voiceReleaseToReply => 'Dinliyorum… yanıt verebilmem için bırak';
+  String get voiceReleaseToReply =>
+      'Dinliyorum… bırak ya da göndermek için tekrar dokun';
 
   @override
   String get voicePressToInterrupt => 'Sözümü kesmek için bas ve konuş';

@@ -1444,10 +1444,10 @@ class ZadL10nAr extends ZadL10n {
   String get voiceTapMic => 'اضغط المايك وكلّم زاد';
 
   @override
-  String get voiceHoldToTalk => 'دوس مع الاستمرار واتكلم';
+  String get voiceHoldToTalk => 'اضغط واتكلم، واضغط تاني للإرسال';
 
   @override
-  String get voiceReleaseToReply => 'بسمعك… سيب عشان أرد';
+  String get voiceReleaseToReply => 'بسمعك… سيب أو اضغط تاني عشان أرد';
 
   @override
   String get voicePressToInterrupt => 'دوس واتكلم عشان تقاطعني';
@@ -14856,6 +14856,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get voiceSheetBrainDown => 'ما قدرت أوصل لعقل زاد الحين';
+
+  @override
+  String get voiceHoldToTalk => 'اضغط وتكلم، واضغط مرة ثانية للإرسال';
+
+  @override
+  String get voiceReleaseToReply =>
+      'أسمعك… ارفع إصبعك أو اضغط مرة ثانية عشان أرد';
 
   @override
   String get financesNoCategories =>

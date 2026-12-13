@@ -1478,10 +1478,11 @@ class ZadL10nEn extends ZadL10n {
   String get voiceTapMic => 'Tap the mic and talk to Zad';
 
   @override
-  String get voiceHoldToTalk => 'Press and hold to talk';
+  String get voiceHoldToTalk => 'Tap and talk, tap again to send';
 
   @override
-  String get voiceReleaseToReply => 'I\'m listening… let go so I can answer';
+  String get voiceReleaseToReply =>
+      'I\'m listening… let go or tap again to send';
 
   @override
   String get voicePressToInterrupt => 'Press and talk to interrupt me';
