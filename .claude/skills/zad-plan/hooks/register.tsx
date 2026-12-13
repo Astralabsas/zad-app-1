@@ -51,7 +51,22 @@ const rowsOf = (p: Plan): Row[] => p.sections.flatMap(s => s.rows)
 const count = (p: Plan, status: string) => rowsOf(p).filter(r => r.status === status).length
 const summary = (p: Plan) => `الحلم: باقي ${rowsOf(p).length - count(p, DONE)} من ${rowsOf(p).length}`
 
-const pad = (s: string) => s.padEnd(8)
+const pad = (s: string) => s.padEnd(14)
+const LABEL: Record<string, string> = { five_hour: 'كوتة ٥ ساعات', seven_day: 'الأسبوعية', seven_day_opus: 'أسبوعية Opus', spend_limit: 'حد الصرف' }
+const label = (kind: string) => LABEL[kind] ?? kind
+/** Reset time in Cairo: the hour for the 5-hour window, the day and hour for the week. */
+const resets = (iso?: string) => {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const left = Math.max(0, d.getTime() - Date.now()) / 3_600_000
+  const at = d.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', weekday: left > 20 ? 'short' : undefined, hour: 'numeric', minute: '2-digit' })
+  return `  ترجع ${at}`
+}
+const meterLine = (m: Meter) =>
+  [m.ctxPercent === undefined ? '' : `كونتكست ${Math.round(m.ctxPercent)}%`, ...m.limits.map(l => `${label(l.kind)} ${Math.round(l.percentUsed)}%`)]
+    .filter(Boolean)
+    .join(' · ')
 
 const bar = (pct: number, n = 16) => {
   const filled = Math.max(0, Math.min(n, Math.round((pct / 100) * n)))
@@ -77,7 +92,7 @@ async function refresh($: EngineInterface): Promise<void> {
     const before = await read($, plan)
     if (JSON.stringify(before) === JSON.stringify(parsed)) return
     await update($, plan, () => parsed)
-    $.ui.status(summary(parsed))
+    $.ui.status([summary(parsed), meterLine(await read($, meter))].filter(Boolean).join(' · '))
   } catch (err) {
     await update($, plan, p => ({ ...p, read: false, error: String(err).slice(0, 200) }))
     $.ui.status('خطة الحلم: الملف مش لاقيه')
@@ -112,6 +127,7 @@ export const register: Register = on => {
       ctxPercent: e.context.percent,
       limits: e.rateLimits.map(r => ({ kind: r.kind, percentUsed: r.percentUsed, resetsAt: r.resetsAt })),
     }))
+    $.ui.status(meterLine(await read($, meter)))
     return next(e)
   })
 
@@ -129,12 +145,12 @@ export const register: Register = on => {
           <Text dimColor>لسه مفيش قراءة</Text>
         ) : (
           <Text>
-            {pad('context')} {bar(m.ctxPercent)} {Math.round(m.ctxPercent)}%
+            {pad('الكونتكست')} {bar(m.ctxPercent)} {Math.round(m.ctxPercent)}%
           </Text>
         )}
         {m.limits.map(l => (
           <Text>
-            {pad(l.kind)} {bar(l.percentUsed)} {Math.round(l.percentUsed)}%{l.resetsAt ? `  ترجع ${l.resetsAt}` : ''}
+            {pad(label(l.kind))} {bar(l.percentUsed)} {Math.round(l.percentUsed)}%{resets(l.resetsAt)}
           </Text>
         ))}
         <Box flexDirection="column" marginTop={1}>
