@@ -239,3 +239,20 @@ begin
   );
 end;
 $function$;
+
+-- The app's way to set its own zone / language (a preference, not money: no intent kind). Own row only.
+-- p_timezone: IANA name, or null to go back to the market zone; p_ui_language: 'ar' | 'en' | 'tr' or null (= leave alone).
+create or replace function public.zad_set_my_locale(p_timezone text default null, p_ui_language text default null, p_clear_timezone boolean default false)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not_signed_in'; end if;
+  if p_timezone is not null and not public.zad_valid_timezone(p_timezone) then raise exception 'bad_timezone'; end if;
+  if p_ui_language is not null and p_ui_language not in ('ar', 'en', 'tr') then raise exception 'bad_language'; end if;
+  update public.zad_users
+     set timezone = case when p_clear_timezone then null else coalesce(p_timezone, timezone) end,
+         ui_language = coalesce(p_ui_language, ui_language)
+   where id = auth.uid();
+end;
+$$;
+revoke all on function public.zad_set_my_locale(text, text, boolean) from public, anon;
+grant execute on function public.zad_set_my_locale(text, text, boolean) to authenticated;

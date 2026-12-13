@@ -19,6 +19,7 @@ import 'package:zad/shared/settings/data/settings_repository.dart';
 ///
 /// Read in the order that best matches the server:
 ///
+/// 0. the zone the customer chose in settings (`zad_users.timezone`);
 /// 1. `marketTimeZone(country)` from the cached settings row — the literal
 ///    mirror of `zad_market_timezone(u.country)`, which is exactly what
 ///    `zad_enqueue_missed_doses` feeds into its slot arithmetic;
@@ -28,7 +29,11 @@ import 'package:zad/shared/settings/data/settings_repository.dart';
 /// 3. `Africa/Cairo` — the SQL's own fallback for an unknown country, and
 ///    deliberately not the device's zone.
 final accountTimeZoneProvider = Provider<String>((ref) {
-  final country = ref.watch(cachedAccountSettingsProvider)?.country;
+  final settings = ref.watch(cachedAccountSettingsProvider);
+  // The zone the customer chose (zad_users.timezone) beats their market's.
+  final chosen = settings?.timezone;
+  if (chosen != null && chosen.isNotEmpty) return chosen;
+  final country = settings?.country;
   if (country != null && country.isNotEmpty) return marketTimeZone(country);
 
   final fromBudget = ref.watch(budgetRepositoryProvider).cached()?.timeZone;
