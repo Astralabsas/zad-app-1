@@ -26,6 +26,20 @@ Deno.test("the ledger and the budget are among them", () => {
   }
 });
 
+Deno.test("cash and income allocation are refused for a child (plan 1.6, R15)", async () => {
+  for (const tool of ["log_cash_spend", "log_cash_withdrawal", "allocate_income"]) {
+    assert(CHILD_BLOCKED_TOOLS.includes(tool), tool);
+    const v = await validateTool(tool, {}, child, freshContext("kid"));
+    assertEquals(v.ok, false, tool);
+    if (!v.ok) assertStringIncludes(v.reason, "حساب طفل");
+  }
+});
+
+Deno.test("a parent can still log cash", async () => {
+  const v = await validateTool("log_cash_spend", {}, parent, freshContext("dad"));
+  if (!v.ok) assert(!v.reason.includes("حساب طفل"), v.reason);
+});
+
 Deno.test("a child keeps the pantry, reminders and a savings challenge", async () => {
   for (const tool of ["add_shopping_item", "add_appointment", "start_savings_challenge", "remember"]) {
     const v = await validateTool(tool, {}, child, freshContext("kid"));

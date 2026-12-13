@@ -1512,6 +1512,9 @@ export const CHILD_BLOCKED_TOOLS = [
   "set_category_budget",
   ...CONFIRM_REQUIRED_TOOLS,
   "set_transaction_category", "merge_duplicate_expense", "reconcile_cash_balance",
+  // الكاش وتوزيع الدخل دفتر وميزانية زي log_transaction (خطة ١.٦، R15). مش في
+  // CONFIRM_REQUIRED_TOOLS بقرار المالك، فلازم يتكتبوا هنا صراحة.
+  "log_cash_spend", "log_cash_withdrawal", "allocate_income",
   "confirm_cycle_start", "confirm_obligation", "set_market", "save_trusted_technician",
   // دمج أصناف البيت — قرار ولي الأمر.
   "answer_same_product",
