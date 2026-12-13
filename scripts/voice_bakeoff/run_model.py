@@ -128,9 +128,14 @@ def unavailable(msg):
 
 def gemini(dialects):
     def make(out):
-        key = os.environ["GEMINI_KEY"]
+        keys = [k for k in (os.environ.get("GEMINI_KEY"), os.environ.get("GEMINI_KEY_2")) if k and not k.startswith("gsk_")]
         def f(text, dialect, path):
-            return write_pcm(path, gemini_pcm(text, dialect, key))
+            time.sleep(20)  # the TTS preview model rate-limits hard
+            for i, key in enumerate(keys):
+                try:
+                    return write_pcm(path, gemini_pcm(text, dialect, key))
+                except Exception:
+                    if i == len(keys) - 1: raise
         return f
     return make
 
@@ -138,7 +143,8 @@ def groq(dialects):
     """Groq orpheus-arabic-saudi (the only Groq Arabic TTS; Saudi dialect, also used for the Egyptian sentences). 10 req/min."""
     def make(out):
         import urllib.request
-        key = os.environ["GROQ_KEY"]
+        # The promo workflows sometimes hold the Groq key (gsk_...) in the second Gemini secret.
+        key = next(k for k in (os.environ.get("GROQ_KEY"), os.environ.get("GEMINI_KEY_2")) if k and k.startswith("gsk_"))
         def f(text, dialect, path):
             time.sleep(8)
             req = urllib.request.Request("https://api.groq.com/openai/v1/audio/speech",

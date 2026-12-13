@@ -57,6 +57,7 @@ jobs:
         env:
           GEMINI_KEY: ${{ secrets.ZAD_PROMO_GEMINI_KEY }}
           GROQ_KEY: ${{ secrets.ZAD_PROMO_GROQ_KEY }}
+          GEMINI_KEY_2: ${{ secrets.ZAD_PROMO_GEMINI_KEY_2 }}
           REF_DIR: refs
         run: python scripts/voice_bakeoff/run_model.py "${{ matrix.model }}" out
       - name: Ensure report exists
