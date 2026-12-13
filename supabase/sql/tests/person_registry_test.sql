@@ -44,6 +44,12 @@ begin
   select count(distinct person_id) into n from zad_household_members where display_name = 'نبيلة';
   if n <> 2 then raise exception 'kind separates %', n; end if;
 
+  -- prod already had members with no person when the migration ran: the backfill must link them
+  -- (it failed on prod with «cannot cast type record to family_members»).
+  update family_members set person_id = null where user_id = kid;
+  perform zad_persons_backfill(fam);
+  if exists (select 1 from family_members where person_id is null) then raise exception 'backfill left a member without person'; end if;
+
   -- suggestions list the ambiguous cross-owner kin words for the admin.
   perform zad_persons_backfill(fam);
   select count(*) into n from zad_person_merge_suggestions where household_id = fam and reason = 'same_kin_word';
