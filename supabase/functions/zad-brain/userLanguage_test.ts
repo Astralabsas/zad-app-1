@@ -31,3 +31,16 @@ Deno.test("accountTimeZone: the chosen zone wins, a bad one falls back to the ma
   assertEquals(await accountTimeZone(fake({ zad_users: { country: "SA", timezone: "Mars/Base" } }, "Asia/Riyadh"), "u"), "Asia/Riyadh");
   assertEquals(await accountTimeZone(fake({ zad_users: { country: "SA", timezone: null } }, "Asia/Riyadh"), "u"), "Asia/Riyadh");
 });
+
+import { proposalPushText } from "./push.ts";
+import { partnerAlertText, partnerAlertTitle } from "../_shared/familyRelay.ts";
+
+Deno.test("server push texts follow the recipient's language, Arabic by default", () => {
+  const p = { amount: 12.5, currency: "USD", merchant_name: "Cafe" };
+  assertEquals(proposalPushText(p).title, "اتخصم 12.5 USD — إنت؟");
+  assertEquals(proposalPushText(p, "en").title, "Charged 12.5 USD — was it you?");
+  assertEquals(proposalPushText(p, "tr").title, "Çekildi 12.5 USD — sen miydin?");
+  assertEquals(partnerAlertText("Sam", ["rice"], "en"), "Sam is low on: rice");
+  assertEquals(partnerAlertText("Sam", ["rice"]), "Sam ناقص عنده: rice");
+  assertEquals(partnerAlertTitle("tr"), "Aile evinde eksikler var");
+});
