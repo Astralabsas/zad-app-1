@@ -1527,6 +1527,19 @@ export const CHILD_BLOCKED_TOOLS = [
   "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock",
 ];
 
+/**
+ * Tools an unattended run (the daily analyst, an event) may not execute: nobody is there
+ * to say yes, and they delete or merge the household's money records. The run proposes
+ * them through emit_insight instead (plan 1.5, risk R8).
+ */
+export const UNATTENDED_REFUSED_TOOLS = ["merge_duplicate_expense"];
+
+/** The refusal an unattended run gets for one of UNATTENDED_REFUSED_TOOLS, or null. */
+export function unattendedRefusal(name: string): string | null {
+  if (!UNATTENDED_REFUSED_TOOLS.includes(name)) return null;
+  return "مرفوض: مفيش حد حاضر يوافق، والأداة دي بتمسح حركة فلوس. اعرضها كاقتراح بـemit_insight (اذكر الحركتين وليه شكلهم مكرر)، والعميل يأكد بنفسه.";
+}
+
 /** Whether the snapshot is a child's (family_members.role = 'child'). */
 export function isChildSnapshot(snap: any): boolean {
   return snap?.family?.mine?.role === "child";

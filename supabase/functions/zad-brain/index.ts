@@ -80,7 +80,7 @@ import bankCorpus from "./testdata/bank_corpus.json" with { type: "json" };
 import { explainData, explainSystem, isExplainTopic } from "./explain.ts";
 import { buildSupportEmail, DEFAULT_SUPPORT_INBOX, sendSupportEmail } from "../zad-support/email.ts";
 import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receiptSummary, runsImmediately } from "./immediateWrite.ts";
-import { CONFIRM_REQUIRED_TOOLS, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
+import { CONFIRM_REQUIRED_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { householdPersonSummary } from "./householdPerson.ts";
 import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
@@ -5569,7 +5569,7 @@ async function handleRequest(req: Request): Promise<Response> {
       const turnRejections: string[] = [];
       const toolResults: Array<{ id: string; name: string; content: string }> = [];
       for (const call of reply.toolCalls) {
-        const result = await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
+        const result = unattendedRefusal(call.name) ?? await runTool(sb, userId, call.name, call.input, snap, ctx, scope);
         toolResults.push({ id: call.id, name: call.name, content: result });
         if (result.startsWith("مرفوض:")) turnRejections.push(`${call.name}: ${result}`);
         else executedSummaries.push(result);
