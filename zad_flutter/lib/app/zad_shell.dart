@@ -19,6 +19,8 @@ import 'package:zad/app/link/app_link.dart';
 import 'package:zad/app/places_offers_screen.dart';
 import 'package:zad/app/share/share_intake.dart';
 import 'package:zad/app/share/share_router.dart';
+import 'package:zad/app/shell/four_tab_map.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/last_tab.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
@@ -66,6 +68,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/touched_sections.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -319,7 +322,11 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     });
   }
 
-  String get _title => switch (_tab) {
+  String get _title => ref.watch(newNavEnabledProvider)
+      ? fourTabLabel(_tab, context.l10n)
+      : _oldTitle;
+
+  String get _oldTitle => switch (_tab) {
     ZadNavDestination.money => context.l10n.navMoney,
     ZadNavDestination.inventory => context.l10n.navHomeStock,
     ZadNavDestination.family => context.l10n.navMyFamily,
@@ -467,6 +474,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       notificationsControllerProvider.select((v) => v.unread > 0),
     );
     final name = ref.watch(customerCallNameProvider);
+    // Plan 5.2a: the four-tab layout, behind a flag that is off by default.
+    final newNav = ref.watch(newNavEnabledProvider);
     final avatar = ref.watch(
       profileControllerProvider.select((v) => v.avatarUrl),
     );
@@ -513,7 +522,11 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                     onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
                     onNotifications: () =>
                         unawaited(showNotificationCenter(context)),
-                    onAvatar: () => unawaited(showProfileScreen(context)),
+                    onAvatar: () => unawaited(
+                      newNav
+                          ? showZadAccountSheet(context)
+                          : showProfileScreen(context),
+                    ),
                     balance: const AttemptsChip(),
                     season: const SeasonHeaderLayer(),
                     fold: _fold,
@@ -534,22 +547,38 @@ class _ZadShellState extends ConsumerState<ZadShell> {
                         onNotification: _onScroll,
                         child: ZadScrollAwayScope(
                           resetWhenChanged: _tab,
-                          child: _tabStack(),
+                          child: newNav
+                              ? ZadFourTabBody(
+                                  current: _tab,
+                                  opened: _opened,
+                                  home: HomeScreen(
+                                    onOpenVoice: () => unawaited(_openVoice()),
+                                    onOpenCamera: () =>
+                                        unawaited(_openCamera()),
+                                  ),
+                                )
+                              : _tabStack(),
                         ),
                       ),
                     ),
                   ),
                 ],
               ),
-              bottomNavigationBar: ZadBottomNavBar(
-                current: _tab,
-                onNavigate: _show,
-                onOpenCamera: () => unawaited(_openCamera()),
-                onOpenVoice: () => unawaited(_openVoice()),
-                onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
-                // The occasion's colours on the bar every screen shares.
-                accent: campaignGradient(ref.watch(homeCampaignProvider)),
-              ),
+              bottomNavigationBar: newNav
+                  ? ZadFourTabBar(
+                      current: _tab,
+                      onNavigate: _show,
+                      onOpenChat: () => unawaited(_openChat()),
+                    )
+                  : ZadBottomNavBar(
+                      current: _tab,
+                      onNavigate: _show,
+                      onOpenCamera: () => unawaited(_openCamera()),
+                      onOpenVoice: () => unawaited(_openVoice()),
+                      onOpenDrawer: () => _scaffold.currentState?.openDrawer(),
+                      // The occasion's colours on the bar every screen shares.
+                      accent: campaignGradient(ref.watch(homeCampaignProvider)),
+                    ),
             ),
           ),
         ),
