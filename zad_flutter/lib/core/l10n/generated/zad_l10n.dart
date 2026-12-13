@@ -21914,6 +21914,60 @@ abstract class ZadL10n {
   /// **'جدة'**
   String get peopleRelationGrandmother;
 
+  /// No description provided for @alarmNoticeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه زاد'**
+  String get alarmNoticeTitle;
+
+  /// No description provided for @alarmNoticeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط عشان أظبط المنبه {time}'**
+  String alarmNoticeBody(String time);
+
+  /// No description provided for @navFourToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهارده'**
+  String get navFourToday;
+
+  /// No description provided for @navFourFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة'**
+  String get navFourFamily;
+
+  /// No description provided for @navFourHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get navFourHome;
+
+  /// No description provided for @navFourMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس'**
+  String get navFourMoney;
+
+  /// No description provided for @navFourAskZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسأل زاد'**
+  String get navFourAskZad;
+
+  /// No description provided for @settingsNewNavTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل جديد للتنقل (تجريبي)'**
+  String get settingsNewNavTitle;
+
+  /// No description provided for @settingsNewNavBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.'**
+  String get settingsNewNavBody;
+
   /// No description provided for @fdlSosTitle.
   ///
   /// In ar, this message translates to:
@@ -23773,48 +23827,6 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'عام'**
   String get camCatGeneral;
-
-  /// No description provided for @navFourToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'النهارده'**
-  String get navFourToday;
-
-  /// No description provided for @navFourFamily.
-  ///
-  /// In ar, this message translates to:
-  /// **'العيلة'**
-  String get navFourFamily;
-
-  /// No description provided for @navFourHome.
-  ///
-  /// In ar, this message translates to:
-  /// **'البيت'**
-  String get navFourHome;
-
-  /// No description provided for @navFourMoney.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفلوس'**
-  String get navFourMoney;
-
-  /// No description provided for @navFourAskZad.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسأل زاد'**
-  String get navFourAskZad;
-
-  /// No description provided for @settingsNewNavTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'شكل جديد للتنقل (تجريبي)'**
-  String get settingsNewNavTitle;
-
-  /// No description provided for @settingsNewNavBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.'**
-  String get settingsNewNavBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

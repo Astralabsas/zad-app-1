@@ -12880,6 +12880,22 @@
   "@peopleRelationGrandmother": {
     "description": "Relation: grandmother."
   },
+  "alarmNoticeTitle": "منبه زاد",
+  "alarmNoticeBody": "اضغط عشان أظبط المنبه {time}",
+  "@alarmNoticeBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "navFourToday": "النهارده",
+  "navFourFamily": "العيلة",
+  "navFourHome": "البيت",
+  "navFourMoney": "الفلوس",
+  "navFourAskZad": "اسأل زاد",
+  "settingsNewNavTitle": "شكل جديد للتنقل (تجريبي)",
+  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.",
   "fdlSosTitle": "تأكيد نداء الطوارئ",
   "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟",
   "fdlSosSend": "أرسل النداء",
@@ -13595,12 +13611,5 @@
   "camCatDrinks": "مشروبات",
   "camCatCleaning": "منظفات",
   "camCatCanned": "معلبات",
-  "camCatGeneral": "عام",
-  "navFourToday": "النهارده",
-  "navFourFamily": "العيلة",
-  "navFourHome": "البيت",
-  "navFourMoney": "الفلوس",
-  "navFourAskZad": "اسأل زاد",
-  "settingsNewNavTitle": "شكل جديد للتنقل (تجريبي)",
-  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت."
+  "camCatGeneral": "عام"
 }

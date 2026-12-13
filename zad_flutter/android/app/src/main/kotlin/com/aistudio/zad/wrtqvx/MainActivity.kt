@@ -10,6 +10,7 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
+import android.provider.AlarmClock
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.telephony.TelephonyManager
@@ -178,6 +179,44 @@ class MainActivity : FlutterActivity() {
                     "openAutostart" -> result.success(openAutostart())
                     else -> result.notImplemented()
                 }
+            }
+        // The phone's own alarm (ZAD_PLAN 1.14): zad-brain asks, Dart sends
+        // hour/minute/label/days (java.util.Calendar day ints), and the clock
+        // app sets it without opening (EXTRA_SKIP_UI). False when the phone has
+        // no clock app that takes the intent, or refuses it.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "zad/alarm")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "setAlarm") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val hour = call.argument<Int>("hour")
+                val minute = call.argument<Int>("minute")
+                if (hour == null || minute == null) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                val intent = Intent(AlarmClock.ACTION_SET_ALARM)
+                    .putExtra(AlarmClock.EXTRA_HOUR, hour)
+                    .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, call.argument<String>("label") ?: "")
+                    .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                val days = call.argument<List<Int>>("days")
+                if (!days.isNullOrEmpty()) {
+                    intent.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, ArrayList(days))
+                }
+                if (intent.resolveActivity(packageManager) == null) {
+                    result.success(false)
+                    return@setMethodCallHandler
+                }
+                result.success(
+                    try {
+                        startActivity(intent)
+                        true
+                    } catch (e: Exception) {
+                        false
+                    },
+                )
             }
         // Kotlin's TravelDetector.detectCurrentCountryCode: the network's
         // country (right while roaming, unlike the SIM's), else the locale's.

@@ -18,6 +18,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
 import 'package:zad/shared/affiliate/domain/affiliate.dart';
+import 'package:zad/shared/alerts/data/native_alarm.dart';
 import 'package:zad/shared/alerts/domain/push_alert.dart';
 
 /// The channel alerts arrive on. Kotlin's id, so an alert is the same channel
@@ -159,6 +160,29 @@ List<AndroidNotificationAction> _learningActions() {
       showsUserInterface: true,
     ),
   ];
+}
+
+/// «اضغط عشان أظبط المنبه»: a tap on it sets the alarm (the app is then in
+/// front, which Android requires to start the clock).
+Future<void> _showAlarmNotice(AlarmRequest request) async {
+  await _local.show(
+    id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
+    title: request.label.isEmpty
+        ? zadL10nArabic.alarmNoticeTitle
+        : request.label,
+    body: request.noticeText(zadL10nArabic),
+    notificationDetails: const NotificationDetails(
+      android: AndroidNotificationDetails(
+        kAlertChannelId,
+        _channelName,
+        channelDescription: _channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: 'ic_stat_zad',
+      ),
+    ),
+    payload: request.toPayload(),
+  );
 }
 
 Future<void> _showLocal(PushAlert alert) async {
@@ -418,7 +442,13 @@ void routeNotificationResponse({
   void Function(String learningId, {required bool yes})? onLearning,
   void Function(String appointmentId)? onWent,
   void Function(String url)? onLink,
+  void Function(AlarmRequest request)? onAlarm,
 }) {
+  final alarm = alarmFromPayload(payload);
+  if (alarm != null) {
+    onAlarm?.call(alarm);
+    return;
+  }
   // The offer's own post or video rides in front (ZAD_PLAN ٤.٢٢): a tap on the
   // notification, or its «افتح العرض» button, opens it; any other button
   // answers what the rest of the payload asks.
@@ -497,6 +527,16 @@ void routeNotificationResponse({
 /// «🔊 اسمع زاد»; a press brings the app up and زاد says it.
 @pragma('vm:entry-point')
 Future<void> zadBackgroundMessage(RemoteMessage message) async {
+  if (kNativeAlarmEnabled && message.data['action'] == kSetNativeAlarmAction) {
+    await Firebase.initializeApp();
+    await _initLocal();
+    await handleNativeAlarmPush(
+      message.data,
+      inForeground: false,
+      showNotice: _showAlarmNotice,
+    );
+    return;
+  }
   if (!shouldShowLocally(
     hasNotificationBlock: message.notification != null,
     inForeground: false,
@@ -557,12 +597,21 @@ class FirebasePushPlatform implements PushPlatform {
         onLearning: onLearning,
         onWent: onWent,
         onLink: (url) => unawaited(openSourceLink(url)),
+        onAlarm: (request) => unawaited(setNativeAlarm(request)),
       ),
     );
 
     _subscriptions
       ..add(
-        FirebaseMessaging.onMessage.listen((m) {
+        FirebaseMessaging.onMessage.listen((m) async {
+          // An alarm ask (flag ZAD_NATIVE_ALARM); anything else as before.
+          if (await handleNativeAlarmPush(
+            m.data,
+            inForeground: true,
+            showNotice: _showAlarmNotice,
+          )) {
+            return;
+          }
           final alert = PushAlert.fromMessage(
             data: m.data,
             notificationTitle: m.notification?.title,
@@ -598,6 +647,7 @@ class FirebasePushPlatform implements PushPlatform {
           onLearning: onLearning,
           onWent: onWent,
           onLink: (url) => unawaited(openSourceLink(url)),
+          onAlarm: (request) => unawaited(setNativeAlarm(request)),
         );
       }
     }
