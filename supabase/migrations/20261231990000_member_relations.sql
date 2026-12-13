@@ -23,6 +23,8 @@ returns boolean language sql stable security definer set search_path = public as
     select 1 from public.family_members a
     join public.family_members b on b.family_id = a.family_id
     where a.user_id = p_a and b.user_id = p_b
+      -- Only about yourself: without this any signed-in user could probe whether two strangers share a family.
+      and (p_a = (select auth.uid()) or (select auth.role()) = 'service_role')
   );
 $$;
 revoke all on function public.zad_same_family(uuid, uuid) from public, anon;
