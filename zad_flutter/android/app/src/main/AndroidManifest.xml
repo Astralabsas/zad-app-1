@@ -176,6 +176,11 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Plan 1.14: without this, on Android 11+ resolveActivity never sees the clock app and
+             «صحّيني» always fails. -->
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM"/>
+        </intent>
         <!-- «زاد يقرا من إيه؟» (item 60): the apps it can suggest, and only
              these; the same list as kSuggestedReadApps. -->
         <package android:name="sa.gov.moi"/>
