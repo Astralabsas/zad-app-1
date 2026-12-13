@@ -2283,8 +2283,8 @@ export async function goodNightFacts(
     )
       .then((r) => (r.data ?? []) as Array<{ item_name: string; quantity: number | null; low_stock_threshold: number | null }>, () => []),
     // جدول الحصص (الشريحة ٢١): مواد بكرة لكل طفل ⇒ «جهّز الشنطة».
-    sb.from("zad_school_timetable").select("person,weekday,period,starts,subject").eq("user_id", userId)
-      .eq("weekday", weekdayOfDate(local.date, 1)).limit(60)
+    sb.from("zad_school_timetable").select("person,weekday:weekday_iso,period,starts,subject").eq("user_id", userId)
+      .eq("weekday_iso", weekdayOfDate(local.date, 1)).limit(60)
       .then((r) => (r.data ?? []) as TimetableRow[], () => []),
   ]);
   const spentToday = Math.round(spentRows.reduce((sum, t) => sum + Math.abs(Number(t.amount) || 0), 0) * 100) / 100;

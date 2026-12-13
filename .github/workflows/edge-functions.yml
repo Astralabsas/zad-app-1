@@ -485,6 +485,7 @@ jobs:
           supabase/sql/tests/join_consent_scaffold.sql supabase/migrations/20261202030000_family_pending_invites.sql supabase/migrations/20261231994000_join_with_consent.sql supabase/sql/tests/join_consent_test.sql
           supabase/sql/tests/person_registry_scaffold.sql supabase/migrations/20261231990000_member_relations.sql supabase/migrations/20261231997000_person_registry.sql supabase/sql/tests/person_registry_test.sql
           supabase/sql/tests/person_registry_scaffold.sql supabase/migrations/20261231990000_member_relations.sql supabase/migrations/20261231997000_person_registry.sql supabase/migrations/20261232000000_person_merge_resolve.sql supabase/sql/tests/person_merge_resolve_test.sql
+          supabase/sql/tests/person_ids_scaffold.sql supabase/migrations/20261231990000_member_relations.sql supabase/migrations/20261231997000_person_registry.sql supabase/migrations/20261232000000_person_merge_resolve.sql supabase/migrations/20261232010000_person_ids_everywhere.sql supabase/sql/tests/person_ids_test.sql
           LIST
 
   # P1.6a: ساندوتش الزرار (button_manifest.json): الباب ⇐ zad_events ⇐ البوت على Postgres + PostgREST حقيقيين (نفس السكريبت المحلي).

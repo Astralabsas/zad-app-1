@@ -65,7 +65,7 @@ export function localDate(iso: string, timeZone: string): string | null {
 }
 
 function weekdayOf(date: string): number {
-  return new Date(`${date}T00:00:00Z`).getUTCDay();
+  return new Date(`${date}T00:00:00Z`).getUTCDay() || 7; // ISO زي weekday_iso
 }
 
 /** الأيام الفاضلة في الدوا بمعدله، أو null لو مش معروف. */
