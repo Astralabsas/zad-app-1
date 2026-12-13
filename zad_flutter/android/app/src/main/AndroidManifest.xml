@@ -16,6 +16,8 @@
     <!-- Kotlin's CameraScreen asks for the camera before shooting, and says
          so when it is refused or blocked. Declared here, the capture intent
          needs it granted, so the scanner requests it the same way. -->
+    <!-- The phone's own alarm (AlarmClock.ACTION_SET_ALARM), plan 1.14. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM"/>
     <uses-permission android:name="android.permission.CAMERA"/>
 
     <!--
