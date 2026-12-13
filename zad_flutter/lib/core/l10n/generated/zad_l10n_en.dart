@@ -9047,6 +9047,14 @@ class ZadL10nEn extends ZadL10n {
   String get familyLoungeBudget => 'Family budget total';
 
   @override
+  String get familyLoungeRealAvailable => 'Family\'s real available';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available ($reserved reserved)';
+  }
+
+  @override
   String get memberScoreLabel => 'Done';
 
   @override

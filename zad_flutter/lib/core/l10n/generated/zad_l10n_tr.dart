@@ -9010,6 +9010,15 @@ class ZadL10nTr extends ZadL10n {
   String get familyLoungeBudget => 'Toplam aile bütçesi';
 
   @override
+  String get familyLoungeRealAvailable =>
+      'Ailenin gerçek kullanılabilir tutarı';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available ($reserved ayrıldı)';
+  }
+
+  @override
   String get memberScoreLabel => 'Tamamlanan';
 
   @override

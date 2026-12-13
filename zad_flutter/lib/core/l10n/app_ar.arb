@@ -8243,6 +8243,22 @@
   "@familyLoungeBudget": {
     "description": "Living-room card: the family budget total, adults only."
   },
+  "familyLoungeRealAvailable": "المتاح الحقيقي للعيلة",
+  "@familyLoungeRealAvailable": {
+    "description": "Living-room card (family admin): money available across members who share spending, after reserved commitments."
+  },
+  "familyLoungeReservedValue": "{available} (محجوز {reserved})",
+  "@familyLoungeReservedValue": {
+    "description": "Available amount with the reserved commitments in brackets.",
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "reserved": {
+        "type": "String"
+      }
+    }
+  },
   "memberScoreLabel": "الإنجاز",
   "@memberScoreLabel": {
     "description": "Profile: the 0–100% score under the member's picture."

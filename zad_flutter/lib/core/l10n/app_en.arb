@@ -3799,6 +3799,8 @@
   "familyLoungeChores": "Open chores",
   "familyLoungeAdults": "Adults at home",
   "familyLoungeBudget": "Family budget total",
+  "familyLoungeRealAvailable": "Family's real available",
+  "familyLoungeReservedValue": "{available} ({reserved} reserved)",
   "memberScoreLabel": "Done",
   "memberTasksLabel": "Chores",
   "memberTreesLabel": "Trees",

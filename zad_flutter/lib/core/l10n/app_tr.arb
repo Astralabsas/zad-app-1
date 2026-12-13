@@ -2454,6 +2454,8 @@
   "familyLoungeChores": "Açık görevler",
   "familyLoungeAdults": "Evdeki yetişkinler",
   "familyLoungeBudget": "Toplam aile bütçesi",
+  "familyLoungeRealAvailable": "Ailenin gerçek kullanılabilir tutarı",
+  "familyLoungeReservedValue": "{available} ({reserved} ayrıldı)",
   "memberScoreLabel": "Tamamlanan",
   "memberTasksLabel": "Görevler",
   "memberTreesLabel": "Ağaçlar",
