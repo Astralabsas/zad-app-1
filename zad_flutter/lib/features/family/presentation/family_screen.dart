@@ -19,6 +19,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/design/tokens/zad_world_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/emergency/presentation/emergency_card_screen.dart';
 import 'package:zad/features/family/presentation/family_add_sheet.dart';
 import 'package:zad/features/family/presentation/family_chat_card.dart';
 import 'package:zad/features/family/presentation/family_chat_screen.dart';
@@ -456,15 +457,26 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
         // The emergency call sits beside the title, on the first screen.
         // Floating over the page, at either end, it covered the cards' text
         // (owner).
-        headerAction: IconButton(
-          tooltip: l.familyActionSos,
-          onPressed: () => unawaited(confirmAndSendSos(context, ref)),
-          icon: const Icon(ZadIcons.sos),
-          style: IconButton.styleFrom(
-            minimumSize: const Size(48, 48),
-            foregroundColor: Colors.white,
-            backgroundColor: ZadColors.terracottaRust,
-          ),
+        headerAction: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            IconButton(
+              tooltip: l.emergencyCardTitle,
+              onPressed: () => unawaited(showEmergencyCard(context)),
+              icon: const Icon(Icons.medical_information_outlined),
+              style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+            ),
+            IconButton(
+              tooltip: l.familyActionSos,
+              onPressed: () => unawaited(confirmAndSendSos(context, ref)),
+              icon: const Icon(ZadIcons.sos),
+              style: IconButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: Colors.white,
+                backgroundColor: ZadColors.terracottaRust,
+              ),
+            ),
+          ],
         ),
         slivers: <Widget>[
           if (view.isAdmin && view.requests.isNotEmpty)

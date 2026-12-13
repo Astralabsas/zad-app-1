@@ -2135,5 +2135,21 @@
   "ffChatOff": "وقّفت — زاد ما بيقرأ رسائلك.",
   "ffChatNobody": "زاد ما يقرأ رسائل الشات",
   "navFourToday": "اليوم",
-  "settingsNewNavBody": "أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت."
+  "settingsNewNavBody": "أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت.",
+  "emergencyCardTitle": "كارت الطوارئ",
+  "emergencyCardOpen": "افتح كارت الطوارئ",
+  "emergencyCardAmbulance": "اتصل بالإسعاف {number}",
+  "emergencyCardAmbulanceNone": "اتصل بالإسعاف في بلدك",
+  "emergencyCardConditions": "حساسية وأمراض مزمنة",
+  "emergencyCardMedicines": "الأدوية",
+  "emergencyCardNothing": "ما فيه شي مسجّل هنا للحين",
+  "emergencyCardMe": "أنا",
+  "emergencyCardOffline": "بدون إنترنت. هذي آخر نسخة محفوظة، آخر تحديث {when}",
+  "emergencyCardUnavailable": "ما قدرت أجيب الكرت وما فيه نسخة محفوظة. اتصل بالإسعاف.",
+  "emergencyCardPhoneEmergency": "اتصل برقم الطوارئ",
+  "emergencyCardPhoneDoctor": "اتصل بالدكتور",
+  "emergencyCardCondDiabetes": "سكر",
+  "emergencyCardCondHypertension": "ضغط",
+  "emergencyCardCondAllergy": "حساسية",
+  "emergencyCardCondPregnancy": "حمل"
 }

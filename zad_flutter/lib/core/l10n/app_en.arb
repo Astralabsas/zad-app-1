@@ -6164,5 +6164,35 @@
   "settingsTimeZoneTitle": "Time zone",
   "settingsTimeZoneDefault": "By account country",
   "settingsTimeZoneDefaultOption": "By account country (default)",
-  "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}"
+  "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}",
+  "emergencyCardTitle": "Emergency card",
+  "emergencyCardOpen": "Open the emergency card",
+  "emergencyCardAmbulance": "Call the ambulance {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "Call the ambulance in your country",
+  "emergencyCardConditions": "Allergies and chronic conditions",
+  "emergencyCardMedicines": "Medicines",
+  "emergencyCardNothing": "Nothing recorded here yet",
+  "emergencyCardMe": "Me",
+  "emergencyCardOffline": "Offline. This is the last saved copy, updated {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "Could not load the card and there is no saved copy. Call the ambulance.",
+  "emergencyCardPhoneEmergency": "Call the emergency number",
+  "emergencyCardPhoneDoctor": "Call the doctor",
+  "emergencyCardCondDiabetes": "Diabetes",
+  "emergencyCardCondHypertension": "Blood pressure",
+  "emergencyCardCondAllergy": "Allergy",
+  "emergencyCardCondPregnancy": "Pregnancy"
 }
