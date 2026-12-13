@@ -1472,10 +1472,11 @@ class ZadL10nTr extends ZadL10n {
   String get voiceTapMic => 'Mikrofona dokun ve Zad ile konuş';
 
   @override
-  String get voiceHoldToTalk => 'Konuşmak için basılı tut';
+  String get voiceHoldToTalk => 'Dokun ve konuş, göndermek için tekrar dokun';
 
   @override
-  String get voiceReleaseToReply => 'Dinliyorum… yanıt verebilmem için bırak';
+  String get voiceReleaseToReply =>
+      'Dinliyorum… bırak ya da göndermek için tekrar dokun';
 
   @override
   String get voicePressToInterrupt => 'Sözümü kesmek için bas ve konuş';
@@ -12737,6 +12738,92 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcBadgePregnancy => 'Hamilelik';
+
+  @override
+  String get hcThyroid => 'Tiroid sorunum var';
+
+  @override
+  String get hcBadgeThyroid => 'Tiroid';
+
+  @override
+  String get hcCholesterol => 'Kolesterolüm yüksek';
+
+  @override
+  String get hcBadgeCholesterol => 'Kolesterol';
+
+  @override
+  String get hcAsthma => 'Astımım var';
+
+  @override
+  String get hcBadgeAsthma => 'Astım';
+
+  @override
+  String get hcHeart => 'Kalp sorunum var';
+
+  @override
+  String get hcBadgeHeart => 'Kalp';
+
+  @override
+  String get hcKidney => 'Böbrek sorunum var';
+
+  @override
+  String get hcBadgeKidney => 'Böbrek';
+
+  @override
+  String get careTitle => 'Kontrollerim';
+
+  @override
+  String get careAskDoctor =>
+      'Genel bir hatırlatma, tıbbi tavsiye değil. Sana uygun zamanı doktoruna sor.';
+
+  @override
+  String get careNever => 'Henüz tarih yok';
+
+  @override
+  String careLastDone(String date) {
+    return 'Son seferi: $date';
+  }
+
+  @override
+  String careNextDue(String date) {
+    return 'Sıradaki yaklaşık: $date';
+  }
+
+  @override
+  String get careOverdue => 'Zamanı geçti';
+
+  @override
+  String get careMarkDone => 'Bugün yaptırdım';
+
+  @override
+  String get careSaved => 'Kaydedildi';
+
+  @override
+  String get careCheckHba1c => 'HbA1c testi';
+
+  @override
+  String get careCheckEye => 'Göz muayenesi';
+
+  @override
+  String get careCheckKidneyUrine => 'Böbrekler için idrar tahlili';
+
+  @override
+  String get careCheckFoot => 'Ayak muayenesi';
+
+  @override
+  String get careCheckLipids => 'Yağ (lipid) tahlili';
+
+  @override
+  String get careCheckHomeBp => 'Evde tansiyon ölçümü';
+
+  @override
+  String get careCheckKidney => 'Böbrek kontrolü';
+
+  @override
+  String get careCheckTsh => 'Tiroid tahlili';
+
+  @override
+  String get careCheckKidneyFunction => 'Böbrek fonksiyon testi';
 
   @override
   String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';

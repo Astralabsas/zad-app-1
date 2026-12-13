@@ -79,6 +79,30 @@ class _Mic extends VoiceInputController {
   VoiceInputView build() => const VoiceInputView();
 }
 
+/// Counts what the sheet asks of the microphone.
+class _CountingMic extends VoiceInputController {
+  int starts = 0;
+  int stops = 0;
+
+  @override
+  VoiceInputView build() => const VoiceInputView();
+
+  @override
+  Future<void> start() async {
+    starts++;
+    state = const VoiceInputView(stage: VoiceStage.recording);
+  }
+
+  @override
+  Future<void> stopAndTranscribe() async {
+    stops++;
+    state = const VoiceInputView();
+  }
+
+  @override
+  Future<void> cancel() async {}
+}
+
 class _Synth implements VoiceSynthesizer {
   final requested = <String>[];
 
@@ -130,20 +154,27 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    _CountingMic? mic,
+    DateTime Function()? now,
+  }) async {
     await tester.binding.setSurfaceSize(const Size(420, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           chatControllerProvider.overrideWith(() => chat),
-          voiceInputControllerProvider.overrideWith(_Mic.new),
+          voiceInputControllerProvider.overrideWith(
+            mic == null ? _Mic.new : () => mic,
+          ),
           voiceSynthesizerProvider.overrideWithValue(synth),
           voicePlayerProvider.overrideWithValue(_Player()),
           voiceOpenersProvider.overrideWith(
             (ref) => VoiceOpeners(ref.watch(voiceSynthesizerProvider), _Kept()),
           ),
           localStoreProvider.overrideWithValue(store),
+          if (now != null) nowProvider.overrideWithValue(now),
           // The ad still mounts with ads off; it just takes no room and
           // never touches the SDK.
           adsAllowedProvider.overrideWithValue(false),
@@ -157,6 +188,43 @@ void main() {
       ),
     );
   }
+
+  testWidgets('a tap starts the recording and the next tap sends it', (
+    tester,
+  ) async {
+    final mic = _CountingMic();
+    final clock = DateTime.utc(2026, 12, 13, 12);
+    await pump(tester, mic: mic, now: () => clock);
+    final button = find.byIcon(Icons.mic);
+
+    // A tap: down and up at once. Recording must go on, not be cut to nothing.
+    final tap = await tester.startGesture(tester.getCenter(button));
+    await tap.up();
+    await tester.pump();
+    expect((mic.starts, mic.stops), (1, 0));
+
+    // The second tap ends it and the clip goes to the server.
+    final second = await tester.startGesture(tester.getCenter(button));
+    await tester.pump();
+    await second.up();
+    await tester.pump();
+    expect((mic.starts, mic.stops), (1, 1));
+  });
+
+  testWidgets('a held press is sent when the finger lifts', (tester) async {
+    final mic = _CountingMic();
+    var clock = DateTime.utc(2026, 12, 13, 12);
+    await pump(tester, mic: mic, now: () => clock);
+
+    final hold = await tester.startGesture(
+      tester.getCenter(find.byIcon(Icons.mic)),
+    );
+    clock = clock.add(const Duration(seconds: 1));
+    await hold.up();
+    await tester.pump();
+
+    expect((mic.starts, mic.stops), (1, 1));
+  });
 
   testWidgets('a question from the sheet goes out as a voice turn', (
     tester,

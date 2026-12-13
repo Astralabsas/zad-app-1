@@ -15,6 +15,17 @@ abstract class HealthContextRemote {
 
   /// Declares or withdraws one condition.
   Future<void> set(String condition, {required bool on, String? note});
+
+  /// Follow-up check key to the day it was last done (null = never).
+  Future<Map<String, DateTime?>> careChecks();
+
+  /// Marks one follow-up check done on [on].
+  Future<void> markCareDone(
+    String condition,
+    String key,
+    int everyDays,
+    DateTime on,
+  );
 }
 
 class _SupabaseHealthContextRemote implements HealthContextRemote {
@@ -31,6 +42,41 @@ class _SupabaseHealthContextRemote implements HealthContextRemote {
     return <String, String>{
       for (final r in rows) r['condition'] as String: '${r['note'] ?? ''}',
     };
+  }
+
+  @override
+  Future<Map<String, DateTime?>> careChecks() async {
+    final rows = await _client
+        .from('zad_care_checks')
+        .select('check_key,last_done')
+        .eq('user_id', _client.auth.currentUser?.id ?? '');
+    return <String, DateTime?>{
+      for (final r in rows)
+        r['check_key'] as String: r['last_done'] == null
+            ? null
+            : DateTime.tryParse('${r['last_done']}'),
+    };
+  }
+
+  @override
+  Future<void> markCareDone(
+    String condition,
+    String key,
+    int everyDays,
+    DateTime on,
+  ) async {
+    final res = await _client.rpc<dynamic>(
+      'zad_care_check_done',
+      params: <String, dynamic>{
+        'p_condition': condition,
+        'p_check_key': key,
+        'p_every_days': everyDays,
+        'p_done_on': on.toIso8601String().substring(0, 10),
+      },
+    );
+    if (res is Map && res['ok'] != true) {
+      throw StateError('care check refused: ${res['reason']}');
+    }
   }
 
   @override

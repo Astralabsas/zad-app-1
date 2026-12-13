@@ -21,6 +21,25 @@ class _Remote implements HealthContextRemote {
     writes.add((condition, on, note));
     on ? rows[condition] = note ?? '' : rows.remove(condition);
   }
+
+  final Map<String, DateTime?> care = <String, DateTime?>{};
+  final List<(String, String, int)> done = <(String, String, int)>[];
+
+  @override
+  Future<Map<String, DateTime?>> careChecks() async => <String, DateTime?>{
+    ...care,
+  };
+
+  @override
+  Future<void> markCareDone(
+    String condition,
+    String key,
+    int everyDays,
+    DateTime on,
+  ) async {
+    done.add((condition, key, everyDays));
+    care[key] = on;
+  }
 }
 
 void main() {
@@ -71,4 +90,38 @@ void main() {
     await t.pumpAndSettle();
     expect(remote.rows, isEmpty);
   });
+
+  testWidgets(
+    'shows my check-ups for a declared condition and marks one done',
+    (t) async {
+      t.view.physicalSize = const Size(1200, 4000);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final remote = _Remote()
+        ..rows['diabetes'] = ''
+        ..care['hba1c'] = DateTime(2025);
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...quietOrbOverrides,
+            healthContextRemoteProvider.overrideWithValue(remote),
+          ],
+          child: const MaterialApp(
+            locale: Locale('ar'),
+            localizationsDelegates: ZadL10n.localizationsDelegates,
+            supportedLocales: ZadL10n.supportedLocales,
+            home: HealthContextScreen(),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text(l.careTitle), findsOneWidget);
+      expect(find.text(l.careCheckHba1c), findsOneWidget);
+      expect(find.textContaining(l.careOverdue), findsWidgets);
+      expect(find.text(l.careAskDoctor), findsOneWidget);
+      await t.tap(find.widgetWithText(TextButton, l.careMarkDone).first);
+      await t.pumpAndSettle();
+      expect(remote.done, <(String, String, int)>[('diabetes', 'hba1c', 90)]);
+    },
+  );
 }
