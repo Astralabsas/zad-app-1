@@ -13168,6 +13168,1075 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get settingsNewNavBody =>
       'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.';
+
+  @override
+  String get fdlSosTitle => 'تأكيد نداء الطوارئ';
+
+  @override
+  String get fdlSosBody =>
+      'هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟';
+
+  @override
+  String get fdlSosSend => 'أرسل النداء';
+
+  @override
+  String fdlShareInviteText(String code, String link) {
+    return 'انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: $code\nأو افتح الرابط: $link';
+  }
+
+  @override
+  String get fdlShareSubject => 'مشاركة الدعوة';
+
+  @override
+  String get fdlInviteTitle => 'دعوة أفراد جدد';
+
+  @override
+  String get fdlMethodLink => 'رابط';
+
+  @override
+  String get fdlMethodCode => 'كود';
+
+  @override
+  String get fdlScanToJoin => 'مسح الرمز للانضمام:';
+
+  @override
+  String get fdlInviteLinkLabel => 'رابط الدعوة:';
+
+  @override
+  String get fdlInviteCodeLabel => 'كود الدعوة:';
+
+  @override
+  String get fdlShareViaWhatsApp => 'شارك عبر واتساب:';
+
+  @override
+  String get fdlAllApps => 'جميع التطبيقات';
+
+  @override
+  String fdlShareQrText(String link) {
+    return 'انضم إلى عائلتي في تطبيق زاد! امسح الرمز: $link';
+  }
+
+  @override
+  String fdlShareLinkText(String link) {
+    return 'انضم إلى عائلتي في تطبيق زاد!\nرابط الدعوة: $link';
+  }
+
+  @override
+  String fdlShareCodeText(String code) {
+    return 'انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: $code';
+  }
+
+  @override
+  String get fdlAliasHint => 'مثال: الابن أحمد';
+
+  @override
+  String get fdlCodeHint => 'مثال: ZAD-1234';
+
+  @override
+  String get fdlPasteInvite => 'الصق رابط أو كود الدعوة';
+
+  @override
+  String get fdlChoreAddTitle => 'إضافة مهمة جديدة';
+
+  @override
+  String get fdlChoreHint => 'مثال: ترتيب الغرفة';
+
+  @override
+  String get fdlRewardLabel => 'المكافأة';
+
+  @override
+  String fdlRewardLabelCurrency(String currency) {
+    return 'المكافأة ($currency)';
+  }
+
+  @override
+  String get fdlAssignee => 'المكلف بالمهمة:';
+
+  @override
+  String get fdlDueOptional => 'تاريخ التسليم (اختياري)';
+
+  @override
+  String get fdlGroceryTitle => 'نزّلها في التسوق';
+
+  @override
+  String get fdlGroceryHint => 'مثلاً: حليب';
+
+  @override
+  String get fdlRequestTitle => 'طلب مصروف أو مشتريات';
+
+  @override
+  String get fdlRequestWhat => 'ماذا تريد أن تشتري؟';
+
+  @override
+  String get fdlRequestAmount => 'المبلغ المطلوب';
+
+  @override
+  String fdlRequestAmountCurrency(String currency) {
+    return 'المبلغ المطلوب ($currency)';
+  }
+
+  @override
+  String get fdlRequestSend => 'إرسال الطلب';
+
+  @override
+  String fdlLimitBody(String name) {
+    return 'حدد أقصى مبلغ يقدر $name يصرفه يومياً/أسبوعياً. اتركه فارغاً لإلغاء الحد.';
+  }
+
+  @override
+  String fdlLimitDaily(String currency) {
+    return 'الحد اليومي ($currency)';
+  }
+
+  @override
+  String fdlLimitWeekly(String currency) {
+    return 'الحد الأسبوعي ($currency)';
+  }
+
+  @override
+  String get fdlClosingDayAfter => 'بعد يومين';
+
+  @override
+  String get fdlClosingWeek => 'بعد أسبوع';
+
+  @override
+  String get fdlClosingByMe => 'أنا أقفله';
+
+  @override
+  String get fdlPollTitle => 'تصويت عائلي';
+
+  @override
+  String get fdlPollQuestion => 'السؤال';
+
+  @override
+  String fdlPollOption(int n) {
+    return 'خيار $n';
+  }
+
+  @override
+  String get fdlPollAddOption => '+ إضافة خيار';
+
+  @override
+  String get fdlPollCloses => 'يتقفل إمتى؟';
+
+  @override
+  String get fdlPollSend => 'إرسال التصويت';
+
+  @override
+  String get prfMemorySubtitle =>
+      'زاد بيتعلم من صرفك ومخزونك عشان يساعدك — شوف اللي اتعلمه وامسح أي حاجة';
+
+  @override
+  String get prfLogSubtitle => 'كل حاجة زاد سجّلها أو عدّلها لك';
+
+  @override
+  String get prfAssistantAlertsTitle => 'تنبيهات المساعد الذكي';
+
+  @override
+  String get prfAssistantAlertsSubtitle => 'التحكم في التنبيهات الذكية';
+
+  @override
+  String get prfNewGoalTitle => 'هدف حياة جديد';
+
+  @override
+  String get prfNewGoalSubtitle => 'خلّي زاد يتابع معاك هدف توفير أو عادة';
+
+  @override
+  String get prfEditProfileTitle => 'تعديل الملف الشخصي';
+
+  @override
+  String get prfEditProfileSubtitle => 'الاسم أو اللقب';
+
+  @override
+  String get prfFamilyTitle => 'إدارة العائلة';
+
+  @override
+  String get prfFamilySubtitle => 'الأعضاء والصلاحيات';
+
+  @override
+  String get prfRegionalTitle => 'الإعدادات الإقليمية';
+
+  @override
+  String get prfRegionalSubtitle => 'البلد والعملة';
+
+  @override
+  String get prfSupportTitle => 'الدعم الفني';
+
+  @override
+  String get prfSupportSubtitle => 'شكوى أو مشكلة؟ كلّم فريق الدعم';
+
+  @override
+  String get prfTermsSubtitle => 'سياسة الاستخدام والخصوصية';
+
+  @override
+  String get prfDeleteAccountTitle => 'حذف الحساب';
+
+  @override
+  String get prfDeleteAccountSubtitle => 'بيتمسح بعد مهلة ١٤ يوم';
+
+  @override
+  String get prfBudgetTitle => 'الميزانية وطرق الدفع';
+
+  @override
+  String get prfBudgetSubtitle => 'الميزانية الشهرية والربط البنكي';
+
+  @override
+  String get prfStatementSubtitle => 'استورد كشف حساب CSV من البنك';
+
+  @override
+  String get prfAchievementsSubtitle => 'نقاطك وإنجازاتك من المساهمة بالأسعار';
+
+  @override
+  String get prfSignOut => 'تسجيل الخروج';
+
+  @override
+  String get prfDeleteBody =>
+      'هنقفل حسابك دلوقتي، وبعد ١٤ يوم هيتمسح هو وكل بياناته نهائياً. لو غيّرت رأيك، ادخل بنفس الحساب قبلها وهتقدر ترجّعه.';
+
+  @override
+  String get prfDeleteConfirm => 'نعم، احذف الحساب';
+
+  @override
+  String get prfDeleteFailed =>
+      'تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get prfSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get prfSaveFailed =>
+      'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get prfEditNameTitle => 'تعديل الاسم';
+
+  @override
+  String get prfGoalName => 'اسم الهدف';
+
+  @override
+  String get prfGoalMetricEg => 'إزاي بنقيسه؟ (مثال: 500 جنيه شهرياً)';
+
+  @override
+  String get prfGoalMetricSa => 'إزاي بنقيسه؟ (مثال: 500 ريال شهرياً)';
+
+  @override
+  String get prfGoalDeadline => 'الاستحقاق (اختياري)';
+
+  @override
+  String get prfGoalDeadlineHint => 'مثال: 2026-12-31';
+
+  @override
+  String get prfGoalSave => 'احفظ';
+
+  @override
+  String get prfAliasLabel => 'الاسم / اللقب';
+
+  @override
+  String get prfAliasHint => 'مثال: الأب';
+
+  @override
+  String get prfSaveChanges => 'حفظ التغييرات';
+
+  @override
+  String get prfCurrency => 'العملة';
+
+  @override
+  String get prfCurrencyAuto => 'العملة بتتحدد تلقائياً حسب البلد المختار فوق';
+
+  @override
+  String prfChangeCountryTitle(String country) {
+    return 'تغيّر البلد لـ $country؟';
+  }
+
+  @override
+  String prfCurrencyWillBe(String symbol, String code) {
+    return 'العملة هتبقى $symbol ($code).';
+  }
+
+  @override
+  String prfLimitConverted(String from, String to) {
+    return 'سقفك الشهري هيتحوّل من $from إلى $to، وميزانيات الفئات كمان.';
+  }
+
+  @override
+  String get prfNoRate =>
+      'مش عارف سعر التحويل، فسقفك الشهري هيفضل بنفس الرقم — راجعه بعد التغيير.';
+
+  @override
+  String get prfChange => 'غيّر';
+
+  @override
+  String get prfKidsRelockTitle => 'إعادة قفل وضع الأطفال';
+
+  @override
+  String get prfKidsRelockSubtitle => 'يرجع الجهاز لوضع الأطفال';
+
+  @override
+  String get prfKidsEnterTitle => 'تبديل لوضع الأطفال';
+
+  @override
+  String get prfKidsEnterSubtitle =>
+      'لما تدي الجهاز لطفلك مؤقتاً — الخروج محتاج PIN';
+
+  @override
+  String get psNoFamily => 'أنت لست منضماً لأي عائلة حالياً.';
+
+  @override
+  String get psFamilyInviteCode => 'كود دعوة العائلة';
+
+  @override
+  String get psKickFailed => 'فشل طرد العضو، يرجى المحاولة لاحقاً.';
+
+  @override
+  String get psRoleFailed => 'فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.';
+
+  @override
+  String get psPromoteAdmin => 'ترقية لمدير';
+
+  @override
+  String get psDemoteMember => 'إرجاع لعضو (Member)';
+
+  @override
+  String get psSetChild => 'تعيين كابن/ابنة';
+
+  @override
+  String get psKickMember => 'طرد العضو';
+
+  @override
+  String get psBudgetPageTitle => 'طرق الدفع والميزانية';
+
+  @override
+  String get psCurrentMonthlyBudget => 'الميزانية الشهرية الحالية';
+
+  @override
+  String get psDiagNoPermission =>
+      'الصلاحية مش ممنوحة — فعّلها من إعدادات الوصول للإشعارات';
+
+  @override
+  String get psDiagNotBound => 'السيرفس مش مربوط — اضغط زر إعادة الربط';
+
+  @override
+  String get psDiagNoNotifs =>
+      'السيرفس مربوط بس مش بيوصلوش إشعارات — جرب requestRebind';
+
+  @override
+  String get psDiagWaiting => 'مستني وصول الإشعار التجريبي للمستمع...';
+
+  @override
+  String get psDiagAllGood => 'الرصد شغال بالكامل';
+
+  @override
+  String get psDiagFiltering => 'المستمع مسكه والفلترة شغالة';
+
+  @override
+  String get psDiagUnknown => 'حالة غير معروفة — جرب تاني';
+
+  @override
+  String psParseOk(String amount, String kind) {
+    return 'نجح التحليل ✓\nالمبلغ: $amount\nالتاجر: —\nالنوع: $kind';
+  }
+
+  @override
+  String get psKindCompleted => 'عملية مكتملة';
+
+  @override
+  String get psKindPending => 'معلّقة';
+
+  @override
+  String get psKindInfo => 'معلومة';
+
+  @override
+  String get psKindAmbiguous => 'تتأكد على السيرفر';
+
+  @override
+  String get psKindOffer => 'عرض لصاحبه';
+
+  @override
+  String get psParseFail => 'فشل التحليل — الرسالة العينة معملهاش parser';
+
+  @override
+  String get psTest => 'اختبار';
+
+  @override
+  String get psBankReadTitle =>
+      'الحالة الحقيقية للصلاحيات — لو الصلاحية متسحوبة من إعدادات النظام، هتلاقيها هنا فوراً';
+
+  @override
+  String get psRowReading => 'اتصال خدمة القراءة';
+
+  @override
+  String get psRowDeviceNotifs => 'وصول إشعارات للجهاز';
+
+  @override
+  String psLastConnected(String time) {
+    return 'آخر اتصال فعلي: $time';
+  }
+
+  @override
+  String get psNotConnectedYet =>
+      'الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة';
+
+  @override
+  String psLastSeen(String time) {
+    return 'آخر إشعار وصل للخدمة: $time';
+  }
+
+  @override
+  String get psNoneSeen => 'لم يصل أي إشعار للخدمة بعد';
+
+  @override
+  String psLastParsed(int minutes) {
+    return 'آخر عملية اتقرأت: قبل $minutes دقيقة';
+  }
+
+  @override
+  String get psNoneParsed => 'لسه ما اتقرتش أي عملية';
+
+  @override
+  String get psTestNotifButton => 'اختبار — اختبار زاد — عملية تجريبية';
+
+  @override
+  String get psRejectedTitle => 'آخر الرسائل اللي اترفضت';
+
+  @override
+  String get psRejectedBody =>
+      'لو بنك أو محفظة معينة مش بتتسجل، هتلاقي السبب هنا (OTP، رسالة معلّقة، أو نص محصلش فهمه).';
+
+  @override
+  String psStatusOn(String label) {
+    return '$label: شغالة ✓';
+  }
+
+  @override
+  String psStatusOff(String label) {
+    return '$label: مش شغالة';
+  }
+
+  @override
+  String get psVoiceTitle => 'النطق الصوتي للإشعارات والجرعات';
+
+  @override
+  String get psVoiceDesc =>
+      'زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».';
+
+  @override
+  String get psLowStockTitle => 'تنبيهات نقص المخزون';
+
+  @override
+  String get psLowStockDesc => 'يرسل إشعاراً عند اقتراب نفاذ منتج أساسي';
+
+  @override
+  String get psOverBudgetTitle => 'تنبيهات تخطي الميزانية';
+
+  @override
+  String get psOverBudgetDesc => 'تحذير مبكر عند صرف جزء كبير من الميزانية';
+
+  @override
+  String get psTasbihTitle => 'تذكير التسبيح';
+
+  @override
+  String get psTasbihDesc =>
+      'تذكير لطيف الساعة 5 عصراً لو لسه ما سبّحتش النهاردة';
+
+  @override
+  String get psNapTitle => 'رفيق زاد يناديني لو غبت';
+
+  @override
+  String get psNapDesc =>
+      'إشعار واحد لو غبت يومين، وواحد كمان بعد يومين — مش أكتر من مرة في اليوم، ومش بالليل';
+
+  @override
+  String get psCareTitle => 'رفيق زاد يفكّرني بأكله ومَيّته';
+
+  @override
+  String get psCareDesc =>
+      'إشعار واحد لما يجوع أو يعطش، بيتأجّل كل ما تأكّله أو تسقيه — ومش بالليل';
+
+  @override
+  String get psSleepTitle => 'زاد يتعلّم مواعيد نومي';
+
+  @override
+  String get psSleepDesc =>
+      'من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.';
+
+  @override
+  String get psSoundTitle => 'صوت الإشعارات';
+
+  @override
+  String get psSoundDesc =>
+      'اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي';
+
+  @override
+  String get psSoundDefault => 'الصوت الافتراضي';
+
+  @override
+  String ffLocationDisclosure(String asker) {
+    return 'زاد هيعرف لما تدخل أو تخرج من الأماكن اللي $asker يحددها (زي المدرسة) — حتى والتطبيق مقفول — ويقوله لو خرجت في المواعيد اللي حددها. مش هيتبعت مكانك طول الوقت ولا خط سيرك. هيفضل فيه إشعار ظاهر طول ما المشاركة شغالة، وتقدر توقفها من «عيلتي» في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».';
+  }
+
+  @override
+  String get ffServerFail => 'مقدرتش أوصل للسيرفر. جرّب تاني.';
+
+  @override
+  String get ffShareTitle => 'مشاركة دخولك وخروجك';
+
+  @override
+  String get ffAgreeContinue => 'موافق، كمّل';
+
+  @override
+  String get ffNeedAlways =>
+      'وافقت، بس محتاج «السماح طول الوقت» للموقع عشان يشتغل والتطبيق مقفول.';
+
+  @override
+  String get ffAgreedZones => 'وافقت — هيشتغل على الأماكن اللي هيحددها.';
+
+  @override
+  String get ffAgreedOffline => 'وافقت. هكمّل لما النت يرجع.';
+
+  @override
+  String get ffRequestsTitle => 'طلبات متابعة';
+
+  @override
+  String get ffRequestsNote =>
+      'محدش بيشوف حاجة غير بموافقتك، وتقدر تلغي في أي وقت.';
+
+  @override
+  String get ffDeclined => 'تمام، مش هيشوفها.';
+
+  @override
+  String ffAccepted(String scope) {
+    return 'وافقت — يقدر يتابع $scope.';
+  }
+
+  @override
+  String get ffNo => 'لأ';
+
+  @override
+  String get ffYes => 'وافق';
+
+  @override
+  String get ffWhoFollows => 'مين بيتابعك';
+
+  @override
+  String get ffFollowCancelled => 'اتلغت المتابعة.';
+
+  @override
+  String get ffRequestSent => 'اتبعت الطلب — هيظهرلك لما يوافق.';
+
+  @override
+  String get ffRequestFailed => 'مقدرتش أبعت الطلب. جرّب تاني.';
+
+  @override
+  String get ffFollowing => 'المتابعة';
+
+  @override
+  String get ffFollowLoadFailed => 'مقدرتش أجيب المتابعة دلوقتي.';
+
+  @override
+  String get ffFollowLoading => 'بجيب اللي متشارك…';
+
+  @override
+  String get ffStatusNone => 'مش متطلبة';
+
+  @override
+  String get ffStatusPending => 'مستني موافقته';
+
+  @override
+  String get ffStatusGranted => 'وافق';
+
+  @override
+  String get ffStatusDeclined => 'رفض';
+
+  @override
+  String get ffStatusRevoked => 'اتلغت';
+
+  @override
+  String get ffAskFollow => 'اطلب متابعة';
+
+  @override
+  String get ffAskWhat => 'عايز تتابع إيه؟';
+
+  @override
+  String get ffAskLine => 'هيوصله طلب ويختار هو. مفيش حاجة هتبان قبل موافقته.';
+
+  @override
+  String get ffAskSend => 'ابعت الطلب';
+
+  @override
+  String get ffDoseMissed => 'فاتت';
+
+  @override
+  String get ffDoseDue => 'وقتها';
+
+  @override
+  String ffNoSchedule(String name) {
+    return '$name: من غير مواعيد';
+  }
+
+  @override
+  String get ffMedsToday => 'الأدوية النهارده';
+
+  @override
+  String get ffNoMeds => 'مفيش أدوية متسجلة.';
+
+  @override
+  String get ffSpend30 => 'المصروف آخر ٣٠ يوم';
+
+  @override
+  String get ffTasksAppts => 'المهام والمواعيد';
+
+  @override
+  String get ffNoChoresOpen => 'مفيش مهام مفتوحة';
+
+  @override
+  String ffChoresStillOpen(int n) {
+    return '$n مهام لسه مفتوحة';
+  }
+
+  @override
+  String ffChoresOpen(int n) {
+    return '$n مهام مفتوحة';
+  }
+
+  @override
+  String get ffLoadingShort => 'بجيب…';
+
+  @override
+  String ffLateDoses(int n) {
+    return ' — $n فاتت';
+  }
+
+  @override
+  String get ffNoDosesToday => 'مفيش جرعات النهارده';
+
+  @override
+  String ffDosesCount(int taken, int total, String late) {
+    return 'جرعات: $taken من $total$late';
+  }
+
+  @override
+  String ffSpent30(String amount) {
+    return 'صرف ٣٠ يوم: $amount';
+  }
+
+  @override
+  String ffZoneInside(String place) {
+    return 'جوه $place';
+  }
+
+  @override
+  String ffZoneLeft(String place) {
+    return 'خرج من $place';
+  }
+
+  @override
+  String ffZoneUnknown(String place) {
+    return '$place: لسه';
+  }
+
+  @override
+  String get ffNothingAgreed => 'لسه ماوافقش على أي متابعة';
+
+  @override
+  String ffNotShared(String list) {
+    return 'مش متشارك: $list';
+  }
+
+  @override
+  String get ffReportTitle => 'تقرير العيلة';
+
+  @override
+  String get ffReportLine =>
+      'اللي كل فرد وافق يشاركه بس — والباقي بيبان بعد موافقته.';
+
+  @override
+  String get ffReportNobody =>
+      'لسه محدش انضم للعيلة. ابعت كود الدعوة من «عيلتي».';
+
+  @override
+  String get ffFamilyMember => 'فرد من العيلة';
+
+  @override
+  String get ffWd0 => 'الأحد';
+
+  @override
+  String get ffWd1 => 'الاتنين';
+
+  @override
+  String get ffWd2 => 'التلات';
+
+  @override
+  String get ffWd3 => 'الأربع';
+
+  @override
+  String get ffWd4 => 'الخميس';
+
+  @override
+  String get ffWd5 => 'الجمعة';
+
+  @override
+  String get ffWd6 => 'السبت';
+
+  @override
+  String get ffNoEntryYet => 'لسه مفيش دخول ولا خروج';
+
+  @override
+  String ffInsideSince(String day, String time) {
+    return 'جوه من $day$time';
+  }
+
+  @override
+  String ffLeftAt(String day, String time) {
+    return 'خرج $day$time';
+  }
+
+  @override
+  String ffZoneSaved(String name) {
+    return 'اتحفظ «$name» — هيوصله إشعار بيه.';
+  }
+
+  @override
+  String get ffZoneSaveFailed => 'مقدرتش أحفظ النطاق. جرّب تاني.';
+
+  @override
+  String ffZoneRemoved(String name) {
+    return 'اتشال «$name».';
+  }
+
+  @override
+  String get ffZoneRemoveFailed => 'مقدرتش أشيله. جرّب تاني.';
+
+  @override
+  String get ffPlaces => 'الأماكن';
+
+  @override
+  String get ffNoZones =>
+      'لسه مفيش نطاقات. وانت في المدرسة نفسها، دوس «ضيف نطاق».';
+
+  @override
+  String get ffRemoveZone => 'شيل النطاق';
+
+  @override
+  String get ffAddZone => 'ضيف نطاق';
+
+  @override
+  String get ffKindSchool => 'مدرسة';
+
+  @override
+  String get ffKindClub => 'نادي';
+
+  @override
+  String get ffKindOther => 'مكان تاني';
+
+  @override
+  String get ffNoLocation => 'مقدرتش أعرف مكانك. شغّل الموقع وجرّب تاني.';
+
+  @override
+  String get ffNewZone => 'نطاق جديد';
+
+  @override
+  String get ffNewZoneLine =>
+      'هيوصلك تنبيه لو خرج منه في الأيام والساعات دي. برّاها بيتسجل من غير تنبيه.';
+
+  @override
+  String get ffZoneName => 'اسمه';
+
+  @override
+  String get ffZoneNameHint => 'مدرسة النيل';
+
+  @override
+  String get ffUseHere => 'استخدم المكان اللي أنا فيه دلوقتي';
+
+  @override
+  String get ffPlaceSet => 'اتحدد المكان ✓ — دوس تاني لو اتحركت';
+
+  @override
+  String get ffMustBeThere => 'لازم تكون في المكان نفسه وانت بتحدده.';
+
+  @override
+  String get ffRadius => 'قد إيه حواليه';
+
+  @override
+  String ffMeters(int r) {
+    return '$r م';
+  }
+
+  @override
+  String get ffAlertDays => 'أيام التنبيه';
+
+  @override
+  String get ffAlertHours => 'ساعات التنبيه';
+
+  @override
+  String ffFrom(String time) {
+    return 'من $time';
+  }
+
+  @override
+  String ffTo(String time) {
+    return 'لحد $time';
+  }
+
+  @override
+  String get ffHoursOrder => 'ساعة البداية لازم تبقى قبل النهاية.';
+
+  @override
+  String get ffSaveZone => 'احفظ النطاق';
+
+  @override
+  String get ffChatDisclosure =>
+      'زاد هيقرا رسايلك انت بس في شات العيلة — مش رسايل حد تاني ماوافقش — عشان يفهم طلبات البيت زي «محتاجين عيش» ويرد لو حد من العيلة سأله عن اللي اتقال. الرسايل بتتبعت لموديل ذكاء اصطناعي (Google Gemini) عشان تتفهم. العيلة كلها هتشوف إنك موافق، وتقدر توقف في أي وقت من هنا.';
+
+  @override
+  String get ffChatReadTitle => 'زاد يقرا رسايلك؟';
+
+  @override
+  String get ffChatOn => 'تمام — زاد هيقرا رسايلك.';
+
+  @override
+  String get ffChatOff => 'وقفت — زاد مش هيقرا رسايلك.';
+
+  @override
+  String get ffChatNobody => 'زاد مش بيقرا رسايل الشات';
+
+  @override
+  String ffChatReaders(String names) {
+    return 'زاد بيقرا رسايل: $names';
+  }
+
+  @override
+  String get ffChatStop => 'وقّف لرسايلي';
+
+  @override
+  String get ffChatStart => 'خلّيه يقرا رسايلي';
+
+  @override
+  String get ffScopeSpending => 'المصروف';
+
+  @override
+  String get ffScopeTasks => 'المهام والمواعيد';
+
+  @override
+  String get ffScopeLocation => 'الأماكن (المدرسة…)';
+
+  @override
+  String get ffSep => '، ';
+
+  @override
+  String get camTitle => 'الماسح الذكي';
+
+  @override
+  String get camScanMedicine => 'مسح علبة دواء';
+
+  @override
+  String get camScanInventory => 'مسح المخزون';
+
+  @override
+  String get camScanReceipt => 'مسح الفاتورة';
+
+  @override
+  String get camManualAdd => 'إضافة منتجات يدوياً';
+
+  @override
+  String get camOk => 'حسناً';
+
+  @override
+  String get camStatusInitial =>
+      'التقط صورة للثلاجة أو أكياس البقالة أو الفاتورة وسيستخرجها الذكاء الاصطناعي!';
+
+  @override
+  String get camAnalyzingImage => 'جاري تحليل الصورة بالذكاء الاصطناعي...';
+
+  @override
+  String get camPermBlocked =>
+      'صلاحية الكاميرا ممنوعة نهائياً — افتح الإعدادات وفعّلها عشان تقدر تصوّر';
+
+  @override
+  String get camPermNeeded =>
+      'نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً';
+
+  @override
+  String get camOpenFailed =>
+      'تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي';
+
+  @override
+  String get camAnalyzeError => 'حدث خطأ أثناء التحليل. جرب مرة أخرى';
+
+  @override
+  String camRecognized(String name) {
+    return 'تم التعرف على: $name';
+  }
+
+  @override
+  String get camMedUnclear =>
+      'تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح';
+
+  @override
+  String camItemsExtracted(int n) {
+    return 'تم استخراج $n منتج! راجعها وأكّد';
+  }
+
+  @override
+  String get camNoItems =>
+      'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، أو أضفها يدوياً';
+
+  @override
+  String camReceiptExtracted(String store) {
+    return 'تم استخراج فاتورة $store! راجعها وأكّد';
+  }
+
+  @override
+  String get camReceiptUnreadable =>
+      'لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح';
+
+  @override
+  String get camAddCancelled => 'تم إلغاء الإضافة';
+
+  @override
+  String camInjecting(int n) {
+    return 'جاري حقن $n منتجات في المخزون...';
+  }
+
+  @override
+  String camInjected(String summary) {
+    return 'تم الحقن: $summary';
+  }
+
+  @override
+  String get camReceiptErrTitle => 'تعذّرت قراءة الفاتورة';
+
+  @override
+  String get camReceiptCancelled => 'تم إلغاء الفاتورة';
+
+  @override
+  String camSavedPharmacy(String store, String total) {
+    return 'تم تسجيل فاتورة $store ($total) في الصيدلية!';
+  }
+
+  @override
+  String camSavedHousehold(String store, String total) {
+    return 'تم تسجيل فاتورة $store ($total) وتحديث المخزون!';
+  }
+
+  @override
+  String camReceiptSummary(String store, String summary) {
+    return 'فاتورة $store: $summary';
+  }
+
+  @override
+  String camSavedWithTotal(String store, String total) {
+    return 'تم تسجيل فاتورة $store بقيمة $total والمنتجات في المخزون!';
+  }
+
+  @override
+  String camReceiptSummaryTotal(String store, String total, String summary) {
+    return 'فاتورة $store ($total): $summary';
+  }
+
+  @override
+  String camManualAdded(int n) {
+    return 'تمت إضافة $n منتجات يدوياً!';
+  }
+
+  @override
+  String get camCapturedImage => 'الصورة الملتقطة';
+
+  @override
+  String get camPromptCapture => 'التقط صورة للمخزون أو الفاتورة';
+
+  @override
+  String get camPromptAi => 'سيقوم AI باستخراج المنتجات تلقائياً';
+
+  @override
+  String get camOpenSettings => 'افتح إعدادات التطبيق';
+
+  @override
+  String get camConfirmInventory => 'تأكيد المخزون المستخرج';
+
+  @override
+  String get camExtractedList =>
+      'تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:';
+
+  @override
+  String get camInject => 'حقن في المخزون';
+
+  @override
+  String get camSaveToPharmacy => 'حفظ في الصيدلية';
+
+  @override
+  String camExpiry(String date) {
+    return 'تاريخ الانتهاء: $date';
+  }
+
+  @override
+  String get camConfirmReceipt => 'تأكيد الفاتورة المستخرجة';
+
+  @override
+  String get camReviewItems =>
+      'راجع المنتجات قبل التسجيل في المصروفات والمخزون:';
+
+  @override
+  String get camReceiptTypeHint =>
+      'نوع الفاتورة (زاد صنّفها تلقائياً، وتقدر تغيّرها):';
+
+  @override
+  String get camTypeGrocery => 'سوبرماركت';
+
+  @override
+  String get camTypeGeneral => 'مصاريف عامة';
+
+  @override
+  String get camLess => 'إنقاص الكمية';
+
+  @override
+  String get camMore => 'زيادة الكمية';
+
+  @override
+  String get camRegisterReceipt => 'تسجيل الفاتورة';
+
+  @override
+  String get camAddAnother => 'إضافة منتج آخر';
+
+  @override
+  String camSaveCount(int n) {
+    return 'حفظ ($n)';
+  }
+
+  @override
+  String get camUnitPiece => 'قطعة';
+
+  @override
+  String get camUnitCarton => 'كرتون';
+
+  @override
+  String get camUnitBottle => 'زجاجة';
+
+  @override
+  String get camCatVeg => 'خضار';
+
+  @override
+  String get camCatFruit => 'فواكه';
+
+  @override
+  String get camCatDairy => 'ألبان';
+
+  @override
+  String get camCatMeat => 'لحوم';
+
+  @override
+  String get camCatGrocery => 'بقالة';
+
+  @override
+  String get camCatDrinks => 'مشروبات';
+
+  @override
+  String get camCatCleaning => 'منظفات';
+
+  @override
+  String get camCatCanned => 'معلبات';
+
+  @override
+  String get camCatGeneral => 'عام';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -19776,4 +20845,135 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get settingsNewNavBody =>
       'أربع تبويبات: اليوم والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم متى ما بغيت.';
+
+  @override
+  String get prfGoalMetricEg => 'كيف نقيسه؟ (مثال: 500 جنيه شهرياً)';
+
+  @override
+  String get prfGoalMetricSa => 'كيف نقيسه؟ (مثال: 500 ريال شهرياً)';
+
+  @override
+  String get prfNoRate =>
+      'ما أعرف سعر التحويل، فسقفك الشهري بيبقى على نفس الرقم — راجعه بعد التغيير.';
+
+  @override
+  String get psDiagNoPermission =>
+      'الصلاحية ما هي ممنوحة — فعّلها من إعدادات الوصول للإشعارات';
+
+  @override
+  String get psDiagNotBound => 'الخدمة ما هي مربوطة — اضغط زر إعادة الربط';
+
+  @override
+  String get psDiagNoNotifs =>
+      'الخدمة مربوطة بس ما توصلها إشعارات — جرّب requestRebind';
+
+  @override
+  String get psNoneParsed => 'للحين ما انقرأت أي عملية';
+
+  @override
+  String get psRejectedBody =>
+      'لو بنك أو محفظة معينة ما تنسجل، تلقى السبب هنا (OTP، رسالة معلّقة، أو نص ما انفهم).';
+
+  @override
+  String psStatusOff(String label) {
+    return '$label: ما هي شغالة';
+  }
+
+  @override
+  String get psTasbihDesc =>
+      'تذكير لطيف الساعة 5 العصر لو للحين ما سبّحت اليوم';
+
+  @override
+  String get psNapDesc =>
+      'إشعار واحد لو غبت يومين، وواحد ثاني بعد يومين — مو أكثر من مرة في اليوم، ومو بالليل';
+
+  @override
+  String get psSleepDesc =>
+      'من أوقات قفل وفتح الشاشة بالليل، عشان ما يرسل تنبيهات وأنت نايم. ساعة النوم وساعة الصحيان بس اللي تنحفظ — مو اللحظات نفسها. الجرعات والطوارئ زي ما هي.';
+
+  @override
+  String ffLocationDisclosure(String asker) {
+    return 'زاد بيعرف إذا دخلت أو طلعت من الأماكن اللي $asker يحددها (مثل المدرسة) — حتى لو التطبيق مقفل — وينبّهه إذا طلعت في المواعيد اللي حددها. ما يرسل موقعك طول الوقت ولا مسارك. يبقى إشعار ظاهر طول ما المشاركة شغالة، وتقدر توقفها من «عيلتي» في أي وقت. في الخطوة الجاية اختر «السماح طوال الوقت».';
+  }
+
+  @override
+  String get ffDeclined => 'تمام، ما بيشوفها.';
+
+  @override
+  String get ffFollowLoadFailed => 'ما قدرت أجيب المتابعة الحين.';
+
+  @override
+  String get ffStatusNone => 'ما هي مطلوبة';
+
+  @override
+  String get ffAskWhat => 'وش تبي تتابع؟';
+
+  @override
+  String get ffAskLine => 'بيوصله طلب وهو يختار. ما يبان شي قبل موافقته.';
+
+  @override
+  String get ffMedsToday => 'أدوية اليوم';
+
+  @override
+  String get ffNoMeds => 'ما فيه أدوية مسجلة.';
+
+  @override
+  String get ffNoChoresOpen => 'ما فيه مهام مفتوحة';
+
+  @override
+  String ffChoresStillOpen(int n) {
+    return '$n مهام للحين مفتوحة';
+  }
+
+  @override
+  String get ffNoDosesToday => 'ما فيه جرعات اليوم';
+
+  @override
+  String ffZoneUnknown(String place) {
+    return '$place: للحين';
+  }
+
+  @override
+  String get ffNothingAgreed => 'للحين ما وافق على أي متابعة';
+
+  @override
+  String ffNotShared(String list) {
+    return 'غير مشارك: $list';
+  }
+
+  @override
+  String get ffReportNobody =>
+      'للحين ما أحد انضم للعائلة. أرسل كود الدعوة من «عيلتي».';
+
+  @override
+  String get ffNoEntryYet => 'للحين ما فيه دخول ولا خروج';
+
+  @override
+  String get ffNoZones =>
+      'للحين ما فيه نطاقات. وأنت في المدرسة نفسها، اضغط «أضف نطاق».';
+
+  @override
+  String get ffNewZoneLine =>
+      'بيوصلك تنبيه إذا طلع منه في هالأيام والساعات. خارجها ينسجل بدون تنبيه.';
+
+  @override
+  String get ffUseHere => 'استخدم المكان اللي أنا فيه الحين';
+
+  @override
+  String get ffRadius => 'كم يبعد حوله';
+
+  @override
+  String ffTo(String time) {
+    return 'إلى $time';
+  }
+
+  @override
+  String get ffChatDisclosure =>
+      'زاد بيقرأ رسائلك أنت بس في شات العائلة — مو رسائل أحد ثاني ما وافق — عشان يفهم طلبات البيت مثل «نبي خبز» ويرد إذا أحد من العائلة سأله عن اللي انقال. الرسائل تنرسل لنموذج ذكاء اصطناعي (Google Gemini) عشان تنفهم. العائلة كلها بتشوف إنك موافق، وتقدر توقف في أي وقت من هنا.';
+
+  @override
+  String get ffChatOff => 'وقّفت — زاد ما بيقرأ رسائلك.';
+
+  @override
+  String get ffChatNobody => 'زاد ما يقرأ رسائل الشات';
 }

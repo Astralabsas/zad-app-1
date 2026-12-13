@@ -12895,5 +12895,721 @@
   "navFourMoney": "الفلوس",
   "navFourAskZad": "اسأل زاد",
   "settingsNewNavTitle": "شكل جديد للتنقل (تجريبي)",
-  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت."
+  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.",
+  "fdlSosTitle": "تأكيد نداء الطوارئ",
+  "fdlSosBody": "هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟",
+  "fdlSosSend": "أرسل النداء",
+  "fdlShareInviteText": "انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: {code}\nأو افتح الرابط: {link}",
+  "@fdlShareInviteText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlShareSubject": "مشاركة الدعوة",
+  "fdlInviteTitle": "دعوة أفراد جدد",
+  "fdlMethodLink": "رابط",
+  "fdlMethodCode": "كود",
+  "fdlScanToJoin": "مسح الرمز للانضمام:",
+  "fdlInviteLinkLabel": "رابط الدعوة:",
+  "fdlInviteCodeLabel": "كود الدعوة:",
+  "fdlShareViaWhatsApp": "شارك عبر واتساب:",
+  "fdlAllApps": "جميع التطبيقات",
+  "fdlShareQrText": "انضم إلى عائلتي في تطبيق زاد! امسح الرمز: {link}",
+  "@fdlShareQrText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlShareLinkText": "انضم إلى عائلتي في تطبيق زاد!\nرابط الدعوة: {link}",
+  "@fdlShareLinkText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlShareCodeText": "انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: {code}",
+  "@fdlShareCodeText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlAliasHint": "مثال: الابن أحمد",
+  "fdlCodeHint": "مثال: ZAD-1234",
+  "fdlPasteInvite": "الصق رابط أو كود الدعوة",
+  "fdlChoreAddTitle": "إضافة مهمة جديدة",
+  "fdlChoreHint": "مثال: ترتيب الغرفة",
+  "fdlRewardLabel": "المكافأة",
+  "fdlRewardLabelCurrency": "المكافأة ({currency})",
+  "@fdlRewardLabelCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlAssignee": "المكلف بالمهمة:",
+  "fdlDueOptional": "تاريخ التسليم (اختياري)",
+  "fdlGroceryTitle": "نزّلها في التسوق",
+  "fdlGroceryHint": "مثلاً: حليب",
+  "fdlRequestTitle": "طلب مصروف أو مشتريات",
+  "fdlRequestWhat": "ماذا تريد أن تشتري؟",
+  "fdlRequestAmount": "المبلغ المطلوب",
+  "fdlRequestAmountCurrency": "المبلغ المطلوب ({currency})",
+  "@fdlRequestAmountCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlRequestSend": "إرسال الطلب",
+  "fdlLimitBody": "حدد أقصى مبلغ يقدر {name} يصرفه يومياً/أسبوعياً. اتركه فارغاً لإلغاء الحد.",
+  "@fdlLimitBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlLimitDaily": "الحد اليومي ({currency})",
+  "@fdlLimitDaily": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlLimitWeekly": "الحد الأسبوعي ({currency})",
+  "@fdlLimitWeekly": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "fdlClosingDayAfter": "بعد يومين",
+  "fdlClosingWeek": "بعد أسبوع",
+  "fdlClosingByMe": "أنا أقفله",
+  "fdlPollTitle": "تصويت عائلي",
+  "fdlPollQuestion": "السؤال",
+  "fdlPollOption": "خيار {n}",
+  "@fdlPollOption": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fdlPollAddOption": "+ إضافة خيار",
+  "fdlPollCloses": "يتقفل إمتى؟",
+  "fdlPollSend": "إرسال التصويت",
+  "prfMemorySubtitle": "زاد بيتعلم من صرفك ومخزونك عشان يساعدك — شوف اللي اتعلمه وامسح أي حاجة",
+  "prfLogSubtitle": "كل حاجة زاد سجّلها أو عدّلها لك",
+  "prfAssistantAlertsTitle": "تنبيهات المساعد الذكي",
+  "prfAssistantAlertsSubtitle": "التحكم في التنبيهات الذكية",
+  "prfNewGoalTitle": "هدف حياة جديد",
+  "prfNewGoalSubtitle": "خلّي زاد يتابع معاك هدف توفير أو عادة",
+  "prfEditProfileTitle": "تعديل الملف الشخصي",
+  "prfEditProfileSubtitle": "الاسم أو اللقب",
+  "prfFamilyTitle": "إدارة العائلة",
+  "prfFamilySubtitle": "الأعضاء والصلاحيات",
+  "prfRegionalTitle": "الإعدادات الإقليمية",
+  "prfRegionalSubtitle": "البلد والعملة",
+  "prfSupportTitle": "الدعم الفني",
+  "prfSupportSubtitle": "شكوى أو مشكلة؟ كلّم فريق الدعم",
+  "prfTermsSubtitle": "سياسة الاستخدام والخصوصية",
+  "prfDeleteAccountTitle": "حذف الحساب",
+  "prfDeleteAccountSubtitle": "بيتمسح بعد مهلة ١٤ يوم",
+  "prfBudgetTitle": "الميزانية وطرق الدفع",
+  "prfBudgetSubtitle": "الميزانية الشهرية والربط البنكي",
+  "prfStatementSubtitle": "استورد كشف حساب CSV من البنك",
+  "prfAchievementsSubtitle": "نقاطك وإنجازاتك من المساهمة بالأسعار",
+  "prfSignOut": "تسجيل الخروج",
+  "prfDeleteBody": "هنقفل حسابك دلوقتي، وبعد ١٤ يوم هيتمسح هو وكل بياناته نهائياً. لو غيّرت رأيك، ادخل بنفس الحساب قبلها وهتقدر ترجّعه.",
+  "prfDeleteConfirm": "نعم، احذف الحساب",
+  "prfDeleteFailed": "تعذر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.",
+  "prfSaved": "تم حفظ التغييرات",
+  "prfSaveFailed": "تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى",
+  "prfEditNameTitle": "تعديل الاسم",
+  "prfGoalName": "اسم الهدف",
+  "prfGoalMetricEg": "إزاي بنقيسه؟ (مثال: 500 جنيه شهرياً)",
+  "prfGoalMetricSa": "إزاي بنقيسه؟ (مثال: 500 ريال شهرياً)",
+  "prfGoalDeadline": "الاستحقاق (اختياري)",
+  "prfGoalDeadlineHint": "مثال: 2026-12-31",
+  "prfGoalSave": "احفظ",
+  "prfAliasLabel": "الاسم / اللقب",
+  "prfAliasHint": "مثال: الأب",
+  "prfSaveChanges": "حفظ التغييرات",
+  "prfCurrency": "العملة",
+  "prfCurrencyAuto": "العملة بتتحدد تلقائياً حسب البلد المختار فوق",
+  "prfChangeCountryTitle": "تغيّر البلد لـ {country}؟",
+  "@prfChangeCountryTitle": {
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "prfCurrencyWillBe": "العملة هتبقى {symbol} ({code}).",
+  "@prfCurrencyWillBe": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "prfLimitConverted": "سقفك الشهري هيتحوّل من {from} إلى {to}، وميزانيات الفئات كمان.",
+  "@prfLimitConverted": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "prfNoRate": "مش عارف سعر التحويل، فسقفك الشهري هيفضل بنفس الرقم — راجعه بعد التغيير.",
+  "prfChange": "غيّر",
+  "prfKidsRelockTitle": "إعادة قفل وضع الأطفال",
+  "prfKidsRelockSubtitle": "يرجع الجهاز لوضع الأطفال",
+  "prfKidsEnterTitle": "تبديل لوضع الأطفال",
+  "prfKidsEnterSubtitle": "لما تدي الجهاز لطفلك مؤقتاً — الخروج محتاج PIN",
+  "psNoFamily": "أنت لست منضماً لأي عائلة حالياً.",
+  "psFamilyInviteCode": "كود دعوة العائلة",
+  "psKickFailed": "فشل طرد العضو، يرجى المحاولة لاحقاً.",
+  "psRoleFailed": "فشل تغيير الصلاحية، يرجى المحاولة لاحقاً.",
+  "psPromoteAdmin": "ترقية لمدير",
+  "psDemoteMember": "إرجاع لعضو (Member)",
+  "psSetChild": "تعيين كابن/ابنة",
+  "psKickMember": "طرد العضو",
+  "psBudgetPageTitle": "طرق الدفع والميزانية",
+  "psCurrentMonthlyBudget": "الميزانية الشهرية الحالية",
+  "psDiagNoPermission": "الصلاحية مش ممنوحة — فعّلها من إعدادات الوصول للإشعارات",
+  "psDiagNotBound": "السيرفس مش مربوط — اضغط زر إعادة الربط",
+  "psDiagNoNotifs": "السيرفس مربوط بس مش بيوصلوش إشعارات — جرب requestRebind",
+  "psDiagWaiting": "مستني وصول الإشعار التجريبي للمستمع...",
+  "psDiagAllGood": "الرصد شغال بالكامل",
+  "psDiagFiltering": "المستمع مسكه والفلترة شغالة",
+  "psDiagUnknown": "حالة غير معروفة — جرب تاني",
+  "psParseOk": "نجح التحليل ✓\nالمبلغ: {amount}\nالتاجر: —\nالنوع: {kind}",
+  "@psParseOk": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "psKindCompleted": "عملية مكتملة",
+  "psKindPending": "معلّقة",
+  "psKindInfo": "معلومة",
+  "psKindAmbiguous": "تتأكد على السيرفر",
+  "psKindOffer": "عرض لصاحبه",
+  "psParseFail": "فشل التحليل — الرسالة العينة معملهاش parser",
+  "psTest": "اختبار",
+  "psBankReadTitle": "الحالة الحقيقية للصلاحيات — لو الصلاحية متسحوبة من إعدادات النظام، هتلاقيها هنا فوراً",
+  "psRowReading": "اتصال خدمة القراءة",
+  "psRowDeviceNotifs": "وصول إشعارات للجهاز",
+  "psLastConnected": "آخر اتصال فعلي: {time}",
+  "@psLastConnected": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psNotConnectedYet": "الخدمة لم تتصل بعد، حتى لو كانت الصلاحية مفعلة",
+  "psLastSeen": "آخر إشعار وصل للخدمة: {time}",
+  "@psLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "psNoneSeen": "لم يصل أي إشعار للخدمة بعد",
+  "psLastParsed": "آخر عملية اتقرأت: قبل {minutes} دقيقة",
+  "@psLastParsed": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "psNoneParsed": "لسه ما اتقرتش أي عملية",
+  "psTestNotifButton": "اختبار — اختبار زاد — عملية تجريبية",
+  "psRejectedTitle": "آخر الرسائل اللي اترفضت",
+  "psRejectedBody": "لو بنك أو محفظة معينة مش بتتسجل، هتلاقي السبب هنا (OTP، رسالة معلّقة، أو نص محصلش فهمه).",
+  "psStatusOn": "{label}: شغالة ✓",
+  "@psStatusOn": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "psStatusOff": "{label}: مش شغالة",
+  "@psStatusOff": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "psVoiceTitle": "النطق الصوتي للإشعارات والجرعات",
+  "psVoiceDesc": "زاد تقول تذكير الدوا والمواعيد بصوتها لما التطبيق مفتوح، ولما يكون مقفول الإشعار بيبقى عليه «اسمع زاد».",
+  "psLowStockTitle": "تنبيهات نقص المخزون",
+  "psLowStockDesc": "يرسل إشعاراً عند اقتراب نفاذ منتج أساسي",
+  "psOverBudgetTitle": "تنبيهات تخطي الميزانية",
+  "psOverBudgetDesc": "تحذير مبكر عند صرف جزء كبير من الميزانية",
+  "psTasbihTitle": "تذكير التسبيح",
+  "psTasbihDesc": "تذكير لطيف الساعة 5 عصراً لو لسه ما سبّحتش النهاردة",
+  "psNapTitle": "رفيق زاد يناديني لو غبت",
+  "psNapDesc": "إشعار واحد لو غبت يومين، وواحد كمان بعد يومين — مش أكتر من مرة في اليوم، ومش بالليل",
+  "psCareTitle": "رفيق زاد يفكّرني بأكله ومَيّته",
+  "psCareDesc": "إشعار واحد لما يجوع أو يعطش، بيتأجّل كل ما تأكّله أو تسقيه — ومش بالليل",
+  "psSleepTitle": "زاد يتعلّم مواعيد نومي",
+  "psSleepDesc": "من أوقات قفل وفتح الشاشة بالليل، عشان مايبعتش تنبيهات وإنت نايم. ساعة النوم وساعة الصحيان بس اللي بتتحفظ — مش اللحظات نفسها. الجرعات والطوارئ زي ما هي.",
+  "psSoundTitle": "صوت الإشعارات",
+  "psSoundDesc": "اختار من أي صوت إشعار مثبّت على جهازك بدل الصوت الافتراضي",
+  "psSoundDefault": "الصوت الافتراضي",
+  "ffLocationDisclosure": "زاد هيعرف لما تدخل أو تخرج من الأماكن اللي {asker} يحددها (زي المدرسة) — حتى والتطبيق مقفول — ويقوله لو خرجت في المواعيد اللي حددها. مش هيتبعت مكانك طول الوقت ولا خط سيرك. هيفضل فيه إشعار ظاهر طول ما المشاركة شغالة، وتقدر توقفها من «عيلتي» في أي وقت. في الخطوة الجاية اختار «السماح طول الوقت».",
+  "@ffLocationDisclosure": {
+    "placeholders": {
+      "asker": {
+        "type": "String"
+      }
+    }
+  },
+  "ffServerFail": "مقدرتش أوصل للسيرفر. جرّب تاني.",
+  "ffShareTitle": "مشاركة دخولك وخروجك",
+  "ffAgreeContinue": "موافق، كمّل",
+  "ffNeedAlways": "وافقت، بس محتاج «السماح طول الوقت» للموقع عشان يشتغل والتطبيق مقفول.",
+  "ffAgreedZones": "وافقت — هيشتغل على الأماكن اللي هيحددها.",
+  "ffAgreedOffline": "وافقت. هكمّل لما النت يرجع.",
+  "ffRequestsTitle": "طلبات متابعة",
+  "ffRequestsNote": "محدش بيشوف حاجة غير بموافقتك، وتقدر تلغي في أي وقت.",
+  "ffDeclined": "تمام، مش هيشوفها.",
+  "ffAccepted": "وافقت — يقدر يتابع {scope}.",
+  "@ffAccepted": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "ffNo": "لأ",
+  "ffYes": "وافق",
+  "ffWhoFollows": "مين بيتابعك",
+  "ffFollowCancelled": "اتلغت المتابعة.",
+  "ffRequestSent": "اتبعت الطلب — هيظهرلك لما يوافق.",
+  "ffRequestFailed": "مقدرتش أبعت الطلب. جرّب تاني.",
+  "ffFollowing": "المتابعة",
+  "ffFollowLoadFailed": "مقدرتش أجيب المتابعة دلوقتي.",
+  "ffFollowLoading": "بجيب اللي متشارك…",
+  "ffStatusNone": "مش متطلبة",
+  "ffStatusPending": "مستني موافقته",
+  "ffStatusGranted": "وافق",
+  "ffStatusDeclined": "رفض",
+  "ffStatusRevoked": "اتلغت",
+  "ffAskFollow": "اطلب متابعة",
+  "ffAskWhat": "عايز تتابع إيه؟",
+  "ffAskLine": "هيوصله طلب ويختار هو. مفيش حاجة هتبان قبل موافقته.",
+  "ffAskSend": "ابعت الطلب",
+  "ffDoseMissed": "فاتت",
+  "ffDoseDue": "وقتها",
+  "ffNoSchedule": "{name}: من غير مواعيد",
+  "@ffNoSchedule": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ffMedsToday": "الأدوية النهارده",
+  "ffNoMeds": "مفيش أدوية متسجلة.",
+  "ffSpend30": "المصروف آخر ٣٠ يوم",
+  "ffTasksAppts": "المهام والمواعيد",
+  "ffNoChoresOpen": "مفيش مهام مفتوحة",
+  "ffChoresStillOpen": "{n} مهام لسه مفتوحة",
+  "@ffChoresStillOpen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ffChoresOpen": "{n} مهام مفتوحة",
+  "@ffChoresOpen": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ffLoadingShort": "بجيب…",
+  "ffLateDoses": " — {n} فاتت",
+  "@ffLateDoses": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "ffNoDosesToday": "مفيش جرعات النهارده",
+  "ffDosesCount": "جرعات: {taken} من {total}{late}",
+  "@ffDosesCount": {
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "late": {
+        "type": "String"
+      }
+    }
+  },
+  "ffSpent30": "صرف ٣٠ يوم: {amount}",
+  "@ffSpent30": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ffZoneInside": "جوه {place}",
+  "@ffZoneInside": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ffZoneLeft": "خرج من {place}",
+  "@ffZoneLeft": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ffZoneUnknown": "{place}: لسه",
+  "@ffZoneUnknown": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "ffNothingAgreed": "لسه ماوافقش على أي متابعة",
+  "ffNotShared": "مش متشارك: {list}",
+  "@ffNotShared": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "ffReportTitle": "تقرير العيلة",
+  "ffReportLine": "اللي كل فرد وافق يشاركه بس — والباقي بيبان بعد موافقته.",
+  "ffReportNobody": "لسه محدش انضم للعيلة. ابعت كود الدعوة من «عيلتي».",
+  "ffFamilyMember": "فرد من العيلة",
+  "ffWd0": "الأحد",
+  "ffWd1": "الاتنين",
+  "ffWd2": "التلات",
+  "ffWd3": "الأربع",
+  "ffWd4": "الخميس",
+  "ffWd5": "الجمعة",
+  "ffWd6": "السبت",
+  "ffNoEntryYet": "لسه مفيش دخول ولا خروج",
+  "ffInsideSince": "جوه من {day}{time}",
+  "@ffInsideSince": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ffLeftAt": "خرج {day}{time}",
+  "@ffLeftAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ffZoneSaved": "اتحفظ «{name}» — هيوصله إشعار بيه.",
+  "@ffZoneSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ffZoneSaveFailed": "مقدرتش أحفظ النطاق. جرّب تاني.",
+  "ffZoneRemoved": "اتشال «{name}».",
+  "@ffZoneRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ffZoneRemoveFailed": "مقدرتش أشيله. جرّب تاني.",
+  "ffPlaces": "الأماكن",
+  "ffNoZones": "لسه مفيش نطاقات. وانت في المدرسة نفسها، دوس «ضيف نطاق».",
+  "ffRemoveZone": "شيل النطاق",
+  "ffAddZone": "ضيف نطاق",
+  "ffKindSchool": "مدرسة",
+  "ffKindClub": "نادي",
+  "ffKindOther": "مكان تاني",
+  "ffNoLocation": "مقدرتش أعرف مكانك. شغّل الموقع وجرّب تاني.",
+  "ffNewZone": "نطاق جديد",
+  "ffNewZoneLine": "هيوصلك تنبيه لو خرج منه في الأيام والساعات دي. برّاها بيتسجل من غير تنبيه.",
+  "ffZoneName": "اسمه",
+  "ffZoneNameHint": "مدرسة النيل",
+  "ffUseHere": "استخدم المكان اللي أنا فيه دلوقتي",
+  "ffPlaceSet": "اتحدد المكان ✓ — دوس تاني لو اتحركت",
+  "ffMustBeThere": "لازم تكون في المكان نفسه وانت بتحدده.",
+  "ffRadius": "قد إيه حواليه",
+  "ffMeters": "{r} م",
+  "@ffMeters": {
+    "placeholders": {
+      "r": {
+        "type": "int"
+      }
+    }
+  },
+  "ffAlertDays": "أيام التنبيه",
+  "ffAlertHours": "ساعات التنبيه",
+  "ffFrom": "من {time}",
+  "@ffFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ffTo": "لحد {time}",
+  "@ffTo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ffHoursOrder": "ساعة البداية لازم تبقى قبل النهاية.",
+  "ffSaveZone": "احفظ النطاق",
+  "ffChatDisclosure": "زاد هيقرا رسايلك انت بس في شات العيلة — مش رسايل حد تاني ماوافقش — عشان يفهم طلبات البيت زي «محتاجين عيش» ويرد لو حد من العيلة سأله عن اللي اتقال. الرسايل بتتبعت لموديل ذكاء اصطناعي (Google Gemini) عشان تتفهم. العيلة كلها هتشوف إنك موافق، وتقدر توقف في أي وقت من هنا.",
+  "ffChatReadTitle": "زاد يقرا رسايلك؟",
+  "ffChatOn": "تمام — زاد هيقرا رسايلك.",
+  "ffChatOff": "وقفت — زاد مش هيقرا رسايلك.",
+  "ffChatNobody": "زاد مش بيقرا رسايل الشات",
+  "ffChatReaders": "زاد بيقرا رسايل: {names}",
+  "@ffChatReaders": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "ffChatStop": "وقّف لرسايلي",
+  "ffChatStart": "خلّيه يقرا رسايلي",
+  "ffScopeSpending": "المصروف",
+  "ffScopeTasks": "المهام والمواعيد",
+  "ffScopeLocation": "الأماكن (المدرسة…)",
+  "ffSep": "، ",
+  "camTitle": "الماسح الذكي",
+  "camScanMedicine": "مسح علبة دواء",
+  "camScanInventory": "مسح المخزون",
+  "camScanReceipt": "مسح الفاتورة",
+  "camManualAdd": "إضافة منتجات يدوياً",
+  "camOk": "حسناً",
+  "camStatusInitial": "التقط صورة للثلاجة أو أكياس البقالة أو الفاتورة وسيستخرجها الذكاء الاصطناعي!",
+  "camAnalyzingImage": "جاري تحليل الصورة بالذكاء الاصطناعي...",
+  "camPermBlocked": "صلاحية الكاميرا ممنوعة نهائياً — افتح الإعدادات وفعّلها عشان تقدر تصوّر",
+  "camPermNeeded": "نحتاج صلاحية الكاميرا للمسح. يمكنك الإضافة يدوياً",
+  "camOpenFailed": "تعذر فتح الكاميرا. ثبّت تطبيق كاميرا أو استخدم الإدخال اليدوي",
+  "camAnalyzeError": "حدث خطأ أثناء التحليل. جرب مرة أخرى",
+  "camRecognized": "تم التعرف على: {name}",
+  "@camRecognized": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "camMedUnclear": "تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح",
+  "camItemsExtracted": "تم استخراج {n} منتج! راجعها وأكّد",
+  "@camItemsExtracted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camNoItems": "لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، أو أضفها يدوياً",
+  "camReceiptExtracted": "تم استخراج فاتورة {store}! راجعها وأكّد",
+  "@camReceiptExtracted": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      }
+    }
+  },
+  "camReceiptUnreadable": "لم نتمكن من قراءة الفاتورة، يرجى المحاولة بصورة أوضح",
+  "camAddCancelled": "تم إلغاء الإضافة",
+  "camInjecting": "جاري حقن {n} منتجات في المخزون...",
+  "@camInjecting": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camInjected": "تم الحقن: {summary}",
+  "@camInjected": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "camReceiptErrTitle": "تعذّرت قراءة الفاتورة",
+  "camReceiptCancelled": "تم إلغاء الفاتورة",
+  "camSavedPharmacy": "تم تسجيل فاتورة {store} ({total}) في الصيدلية!",
+  "@camSavedPharmacy": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "camSavedHousehold": "تم تسجيل فاتورة {store} ({total}) وتحديث المخزون!",
+  "@camSavedHousehold": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "camReceiptSummary": "فاتورة {store}: {summary}",
+  "@camReceiptSummary": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "camSavedWithTotal": "تم تسجيل فاتورة {store} بقيمة {total} والمنتجات في المخزون!",
+  "@camSavedWithTotal": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "camReceiptSummaryTotal": "فاتورة {store} ({total}): {summary}",
+  "@camReceiptSummaryTotal": {
+    "placeholders": {
+      "store": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "camManualAdded": "تمت إضافة {n} منتجات يدوياً!",
+  "@camManualAdded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camCapturedImage": "الصورة الملتقطة",
+  "camPromptCapture": "التقط صورة للمخزون أو الفاتورة",
+  "camPromptAi": "سيقوم AI باستخراج المنتجات تلقائياً",
+  "camOpenSettings": "افتح إعدادات التطبيق",
+  "camConfirmInventory": "تأكيد المخزون المستخرج",
+  "camExtractedList": "تم استخراج المنتجات التالية. يمكنك مراجعتها قبل الحفظ:",
+  "camInject": "حقن في المخزون",
+  "camSaveToPharmacy": "حفظ في الصيدلية",
+  "camExpiry": "تاريخ الانتهاء: {date}",
+  "@camExpiry": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "camConfirmReceipt": "تأكيد الفاتورة المستخرجة",
+  "camReviewItems": "راجع المنتجات قبل التسجيل في المصروفات والمخزون:",
+  "camReceiptTypeHint": "نوع الفاتورة (زاد صنّفها تلقائياً، وتقدر تغيّرها):",
+  "camTypeGrocery": "سوبرماركت",
+  "camTypeGeneral": "مصاريف عامة",
+  "camLess": "إنقاص الكمية",
+  "camMore": "زيادة الكمية",
+  "camRegisterReceipt": "تسجيل الفاتورة",
+  "camAddAnother": "إضافة منتج آخر",
+  "camSaveCount": "حفظ ({n})",
+  "@camSaveCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "camUnitPiece": "قطعة",
+  "camUnitCarton": "كرتون",
+  "camUnitBottle": "زجاجة",
+  "camCatVeg": "خضار",
+  "camCatFruit": "فواكه",
+  "camCatDairy": "ألبان",
+  "camCatMeat": "لحوم",
+  "camCatGrocery": "بقالة",
+  "camCatDrinks": "مشروبات",
+  "camCatCleaning": "منظفات",
+  "camCatCanned": "معلبات",
+  "camCatGeneral": "عام"
 }

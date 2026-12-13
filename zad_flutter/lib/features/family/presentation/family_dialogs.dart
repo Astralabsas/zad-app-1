@@ -37,21 +37,19 @@ Future<bool> confirmAndSendSos(BuildContext context, WidgetRef ref) async {
       art: ZadArt.icon(ZadIconArt.bell, size: 64),
       tint: ZadColors.terracottaRust,
       scrollable: true,
-      title: const Text('تأكيد نداء الطوارئ'),
-      content: const Text(
-        'هيتبعت تنبيه فوري لكل أفراد العائلة إنك محتاج مساعدة. متأكد؟',
-      ),
+      title: Text(context.l10n.fdlSosTitle),
+      content: Text(context.l10n.fdlSosBody),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: ZadColors.terracottaRust,
           ),
           onPressed: () => Navigator.of(c).pop(true),
-          child: const Text('أرسل النداء'),
+          child: Text(context.l10n.fdlSosSend),
         ),
       ],
     ),
@@ -98,12 +96,11 @@ class _InviteDialogState extends State<_InviteDialog> {
   }
 
   String get _shareText =>
-      'انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: ${widget.code}\n'
-      'أو افتح الرابط: ${inviteLink(widget.code)}';
+      context.l10n.fdlShareInviteText(widget.code, inviteLink(widget.code));
 
   Future<void> _share(String text) async {
     await SharePlus.instance.share(
-      ShareParams(text: text, subject: 'مشاركة الدعوة'),
+      ShareParams(text: text, subject: context.l10n.fdlShareSubject),
     );
     if (mounted) _flash();
   }
@@ -114,11 +111,11 @@ class _InviteDialogState extends State<_InviteDialog> {
     return ZadHeroDialog(
       art: ZadArt.icon(ZadIconArt.family, size: 64),
       tint: ZadWorldColors.family,
-      title: const Row(
+      title: Row(
         children: <Widget>[
-          Icon(ZadIcons.invite, color: ZadWorldColors.family),
-          SizedBox(width: ZadSpacing.sm),
-          Flexible(child: Text('دعوة أفراد جدد')),
+          const Icon(ZadIcons.invite, color: ZadWorldColors.family),
+          const SizedBox(width: ZadSpacing.sm),
+          Flexible(child: Text(context.l10n.fdlInviteTitle)),
         ],
       ),
       content: SingleChildScrollView(
@@ -132,9 +129,9 @@ class _InviteDialogState extends State<_InviteDialog> {
               children: <Widget>[
                 for (final (i, label) in <String>[
                   'QR',
-                  'رابط',
-                  'كود',
-                  'واتساب',
+                  context.l10n.fdlMethodLink,
+                  context.l10n.fdlMethodCode,
+                  context.l10n.shopWhatsApp,
                 ].indexed)
                   FilterChip(
                     label: Text(label),
@@ -147,7 +144,7 @@ class _InviteDialogState extends State<_InviteDialog> {
             const SizedBox(height: ZadSpacing.lg),
             ...switch (_method) {
               0 => <Widget>[
-                _label('مسح الرمز للانضمام:'),
+                _label(context.l10n.fdlScanToJoin),
                 const SizedBox(height: ZadSpacing.sm),
                 Center(
                   child: Container(
@@ -169,7 +166,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                 ),
               ],
               1 => <Widget>[
-                _label('رابط الدعوة:'),
+                _label(context.l10n.fdlInviteLinkLabel),
                 const SizedBox(height: ZadSpacing.sm),
                 Container(
                   padding: const EdgeInsetsDirectional.only(
@@ -191,7 +188,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'انسخ',
+                        tooltip: context.l10n.offersCopy,
                         icon: const Icon(
                           ZadIcons.copy,
                           size: 18,
@@ -211,7 +208,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                 ),
               ],
               2 => <Widget>[
-                _label('كود الدعوة:'),
+                _label(context.l10n.fdlInviteCodeLabel),
                 const SizedBox(height: ZadSpacing.sm),
                 Container(
                   padding: const EdgeInsets.all(ZadSpacing.lg),
@@ -231,7 +228,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                 ),
               ],
               _ => <Widget>[
-                _label('شارك عبر واتساب:'),
+                _label(context.l10n.fdlShareViaWhatsApp),
                 const SizedBox(height: ZadSpacing.md),
                 Row(
                   children: <Widget>[
@@ -242,7 +239,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                         ),
                         onPressed: () => unawaited(_share(_shareText)),
                         icon: const Icon(ZadIcons.ask, size: 16),
-                        label: const Text('واتساب'),
+                        label: Text(context.l10n.shopWhatsApp),
                       ),
                     ),
                     const SizedBox(width: ZadSpacing.sm),
@@ -250,7 +247,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                       child: FilledButton.tonalIcon(
                         onPressed: () => unawaited(_share(_shareText)),
                         icon: const Icon(ZadIcons.share, size: 16),
-                        label: const Text('جميع التطبيقات'),
+                        label: Text(context.l10n.fdlAllApps),
                       ),
                     ),
                   ],
@@ -261,17 +258,13 @@ class _InviteDialogState extends State<_InviteDialog> {
             FilledButton.icon(
               onPressed: () => unawaited(
                 _share(switch (_method) {
-                  0 =>
-                    'انضم إلى عائلتي في تطبيق زاد! امسح الرمز: '
-                        '${inviteLink(code)}',
-                  1 =>
-                    'انضم إلى عائلتي في تطبيق زاد!\n'
-                        'رابط الدعوة: ${inviteLink(code)}',
-                  _ => 'انضم إلى عائلتي في تطبيق زاد!\nكود الدعوة: $code',
+                  0 => context.l10n.fdlShareQrText(inviteLink(code)),
+                  1 => context.l10n.fdlShareLinkText(inviteLink(code)),
+                  _ => context.l10n.fdlShareCodeText(code),
                 }),
               ),
               icon: const Icon(ZadIcons.share, size: 18),
-              label: const Text('مشاركة'),
+              label: Text(context.l10n.familyActionShare),
             ),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
@@ -288,7 +281,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                           ),
                           const SizedBox(width: ZadSpacing.xs),
                           Text(
-                            'تم',
+                            context.l10n.commonDone,
                             style: ZadType.labelMedium.copyWith(
                               color: ZadWorldColors.family,
                             ),
@@ -304,7 +297,7 @@ class _InviteDialogState extends State<_InviteDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('تم'),
+          child: Text(context.l10n.commonDone),
         ),
       ],
     );
@@ -370,11 +363,11 @@ class _JoinDialogState extends State<_JoinDialog> {
   Widget build(BuildContext context) => ZadHeroDialog(
     art: ZadArt.icon(ZadIconArt.house, size: 64),
     tint: ZadWorldColors.family,
-    title: const Row(
+    title: Row(
       children: <Widget>[
-        Icon(ZadIcons.joinFamily, color: ZadWorldColors.family),
-        SizedBox(width: ZadSpacing.sm),
-        Flexible(child: Text('الانضمام للعائلة')),
+        const Icon(ZadIcons.joinFamily, color: ZadWorldColors.family),
+        const SizedBox(width: ZadSpacing.sm),
+        Flexible(child: Text(context.l10n.familyJoinButton)),
       ],
     ),
     content: SingleChildScrollView(
@@ -383,9 +376,9 @@ class _JoinDialogState extends State<_JoinDialog> {
         children: <Widget>[
           TextField(
             controller: _alias,
-            decoration: const InputDecoration(
-              labelText: 'اسمك في العيلة (اختياري)',
-              hintText: 'مثال: الابن أحمد',
+            decoration: InputDecoration(
+              labelText: context.l10n.familyAliasLabel,
+              hintText: context.l10n.fdlAliasHint,
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -395,9 +388,9 @@ class _JoinDialogState extends State<_JoinDialog> {
             textDirection: TextDirection.ltr,
             textCapitalization: TextCapitalization.characters,
             autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'كود الدعوة',
-              hintText: 'مثال: ZAD-1234',
+            decoration: InputDecoration(
+              labelText: context.l10n.familyCodeLabel,
+              hintText: context.l10n.fdlCodeHint,
             ),
             onChanged: (v) {
               final code = extractInviteCode(v);
@@ -414,7 +407,7 @@ class _JoinDialogState extends State<_JoinDialog> {
           OutlinedButton.icon(
             onPressed: () => unawaited(_paste()),
             icon: const Icon(ZadIcons.copy, size: 18),
-            label: const Text('الصق رابط أو كود الدعوة'),
+            label: Text(context.l10n.fdlPasteInvite),
           ),
         ],
       ),
@@ -422,7 +415,7 @@ class _JoinDialogState extends State<_JoinDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: _ready
@@ -430,7 +423,7 @@ class _JoinDialogState extends State<_JoinDialog> {
                   Navigator.of(context)
                       .pop((_code.text.trim(), _alias.text.trim()))
             : null,
-        child: const Text('الانضمام للعائلة'),
+        child: Text(context.l10n.familyJoinButton),
       ),
     ],
   );
@@ -515,7 +508,7 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
     return ZadHeroDialog(
       art: ZadArt.icon(ZadIconArt.star, size: 64),
       tint: ZadWorldColors.family,
-      title: const Text('إضافة مهمة جديدة'),
+      title: Text(context.l10n.fdlChoreAddTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -524,9 +517,9 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
             TextField(
               controller: _title,
               autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'اسم المهمة',
-                hintText: 'مثال: ترتيب الغرفة',
+              decoration: InputDecoration(
+                labelText: context.l10n.memberAssignTitleLabel,
+                hintText: context.l10n.fdlChoreHint,
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -539,8 +532,8 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
               textDirection: TextDirection.ltr,
               decoration: InputDecoration(
                 labelText: currency.isEmpty
-                    ? 'المكافأة'
-                    : 'المكافأة ($currency)',
+                    ? context.l10n.fdlRewardLabel
+                    : context.l10n.fdlRewardLabelCurrency(currency),
               ),
             ),
             const SizedBox(height: ZadSpacing.sm),
@@ -556,7 +549,7 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
               ),
             ),
             const SizedBox(height: ZadSpacing.md),
-            const Text('المكلف بالمهمة:', style: ZadType.labelMedium),
+            Text(context.l10n.fdlAssignee, style: ZadType.labelMedium),
             const SizedBox(height: ZadSpacing.xs),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 150),
@@ -593,7 +586,7 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
               icon: const Icon(ZadIcons.duration, size: 16),
               label: Text(
                 _due == null
-                    ? 'تاريخ التسليم (اختياري)'
+                    ? context.l10n.fdlDueOptional
                     : '${_due!.year}/${_due!.month}/${_due!.day}',
               ),
             ),
@@ -603,13 +596,13 @@ class _AddChoreDialogState extends ConsumerState<_AddChoreDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _saving || _title.text.trim().isEmpty
               ? null
               : () => unawaited(_save()),
-          child: const Text('إضافة'),
+          child: Text(context.l10n.commonAdd),
         ),
       ],
     );
@@ -632,7 +625,7 @@ Future<void> showQuickTaskDialog(
         art: ZadArt.icon(ZadIconArt.star, size: 64),
         tint: ZadWorldColors.family,
         scrollable: true,
-        title: const Text('إضافة مهمة جديدة'),
+        title: Text(context.l10n.fdlChoreAddTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -640,12 +633,14 @@ Future<void> showQuickTaskDialog(
             TextField(
               controller: fields[0],
               autofocus: true,
-              decoration: const InputDecoration(labelText: 'اسم المهمة'),
+              decoration: InputDecoration(
+                labelText: context.l10n.memberAssignTitleLabel,
+              ),
             ),
             const SizedBox(height: ZadSpacing.md),
             DropdownButtonFormField<String>(
               initialValue: assignee,
-              decoration: const InputDecoration(labelText: 'المكلف بالمهمة:'),
+              decoration: InputDecoration(labelText: context.l10n.fdlAssignee),
               items: <DropdownMenuItem<String>>[
                 for (final m in members)
                   DropdownMenuItem<String>(value: m.id, child: Text(m.alias)),
@@ -657,14 +652,14 @@ Future<void> showQuickTaskDialog(
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(c).pop(),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () {
               final title = fields[0].text.trim();
               if (title.isNotEmpty) Navigator.of(c).pop((assignee, title));
             },
-            child: const Text('إضافة'),
+            child: Text(context.l10n.commonAdd),
           ),
         ],
       ),
@@ -681,9 +676,9 @@ Future<void> showQuickGroceryDialog(BuildContext context, WidgetRef ref) async {
   final name = await _askText(
     context,
     art: ZadIconArt.cart,
-    title: 'نزّلها في التسوق',
-    hint: 'مثلاً: حليب',
-    action: 'إضافة',
+    title: context.l10n.fdlGroceryTitle,
+    hint: context.l10n.fdlGroceryHint,
+    action: context.l10n.commonAdd,
   );
   if (name == null) return;
   await ref.read(familyLifeControllerProvider.notifier).addGrocery(name);
@@ -712,7 +707,7 @@ Future<String?> _askText(
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(c).pop(fields[0].text.trim()),
@@ -739,14 +734,14 @@ Future<void> showPurchaseRequestDialog(
       art: ZadArt.icon(ZadIconArt.coin, size: 64),
       tint: ZadColors.mustardOchre,
       scrollable: true,
-      title: const Text('طلب مصروف أو مشتريات'),
+      title: Text(context.l10n.fdlRequestTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           TextField(
             controller: fields[0],
             autofocus: true,
-            decoration: const InputDecoration(labelText: 'ماذا تريد أن تشتري؟'),
+            decoration: InputDecoration(labelText: context.l10n.fdlRequestWhat),
           ),
           const SizedBox(height: ZadSpacing.sm),
           TextField(
@@ -755,8 +750,8 @@ Future<void> showPurchaseRequestDialog(
             textDirection: TextDirection.ltr,
             decoration: InputDecoration(
               labelText: currency.isEmpty
-                  ? 'المبلغ المطلوب'
-                  : 'المبلغ المطلوب ($currency)',
+                  ? context.l10n.fdlRequestAmount
+                  : context.l10n.fdlRequestAmountCurrency(currency),
             ),
           ),
         ],
@@ -764,7 +759,7 @@ Future<void> showPurchaseRequestDialog(
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () {
@@ -774,7 +769,7 @@ Future<void> showPurchaseRequestDialog(
               Navigator.of(c).pop((what, value));
             }
           },
-          child: const Text('إرسال الطلب'),
+          child: Text(context.l10n.fdlRequestSend),
         ),
       ],
     ),
@@ -802,13 +797,12 @@ Future<void> showSpendLimitDialog(
       art: ZadArt.icon(ZadIconArt.shield, size: 64),
       tint: ZadColors.mustardOchre,
       scrollable: true,
-      title: const Text('حد الإنفاق'),
+      title: Text(context.l10n.profileSpendLimit),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            'حدد أقصى مبلغ يقدر ${member.alias} يصرفه يومياً/أسبوعياً. '
-            'اتركه فارغاً لإلغاء الحد.',
+            context.l10n.fdlLimitBody(member.alias),
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.md),
@@ -816,28 +810,32 @@ Future<void> showSpendLimitDialog(
             controller: fields[0],
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textDirection: TextDirection.ltr,
-            decoration: InputDecoration(labelText: 'الحد اليومي ($currency)'),
+            decoration: InputDecoration(
+              labelText: context.l10n.fdlLimitDaily(currency),
+            ),
           ),
           const SizedBox(height: ZadSpacing.sm),
           TextField(
             controller: fields[1],
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textDirection: TextDirection.ltr,
-            decoration: InputDecoration(labelText: 'الحد الأسبوعي ($currency)'),
+            decoration: InputDecoration(
+              labelText: context.l10n.fdlLimitWeekly(currency),
+            ),
           ),
         ],
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.commonCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(c).pop((
             parseMoneyInput(fields[0].text),
             parseMoneyInput(fields[1].text),
           )),
-          child: const Text('تم'),
+          child: Text(context.l10n.commonDone),
         ),
       ],
     ),
@@ -869,12 +867,13 @@ const int _pollQuestionMax = 200;
 const int _pollOptionMax = 60;
 
 /// When a poll closes on its own: a label and the duration (null = by hand).
-const List<(String, Duration?)> pollClosings = <(String, Duration?)>[
-  ('بكرة', Duration(days: 1)),
-  ('بعد يومين', Duration(days: 2)),
-  ('بعد أسبوع', Duration(days: 7)),
-  ('أنا أقفله', null),
-];
+final List<(String Function(ZadL10n), Duration?)> pollClosings =
+    <(String Function(ZadL10n), Duration?)>[
+      ((l) => l.eventTomorrow, const Duration(days: 1)),
+      ((l) => l.fdlClosingDayAfter, const Duration(days: 2)),
+      ((l) => l.fdlClosingWeek, const Duration(days: 7)),
+      ((l) => l.fdlClosingByMe, null),
+    ];
 
 class _PollDialog extends StatefulWidget {
   const new();
@@ -904,7 +903,7 @@ class _PollDialogState extends State<_PollDialog> {
   Widget build(BuildContext context) => ZadHeroDialog(
     art: ZadArt.icon(ZadIconArt.chart, size: 64),
     tint: ZadWorldColors.family,
-    title: const Text('تصويت عائلي'),
+    title: Text(context.l10n.fdlPollTitle),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -914,8 +913,8 @@ class _PollDialogState extends State<_PollDialog> {
             controller: _question,
             autofocus: true,
             maxLength: _pollQuestionMax,
-            decoration: const InputDecoration(
-              labelText: 'السؤال',
+            decoration: InputDecoration(
+              labelText: context.l10n.fdlPollQuestion,
               counterText: '',
             ),
           ),
@@ -926,7 +925,7 @@ class _PollDialogState extends State<_PollDialog> {
                 controller: o,
                 maxLength: _pollOptionMax,
                 decoration: InputDecoration(
-                  labelText: 'خيار ${i + 1}',
+                  labelText: context.l10n.fdlPollOption(i + 1),
                   counterText: '',
                 ),
               ),
@@ -937,11 +936,11 @@ class _PollDialogState extends State<_PollDialog> {
               child: TextButton(
                 onPressed: () =>
                     setState(() => _options.add(TextEditingController())),
-                child: const Text('+ إضافة خيار'),
+                child: Text(context.l10n.fdlPollAddOption),
               ),
             ),
           const SizedBox(height: ZadSpacing.sm),
-          const Text('يتقفل إمتى؟', style: ZadType.labelMedium),
+          Text(context.l10n.fdlPollCloses, style: ZadType.labelMedium),
           const SizedBox(height: ZadSpacing.xs),
           Wrap(
             spacing: ZadSpacing.xs,
@@ -949,7 +948,7 @@ class _PollDialogState extends State<_PollDialog> {
             children: <Widget>[
               for (final (i, c) in pollClosings.indexed)
                 ChoiceChip(
-                  label: Text(c.$1),
+                  label: Text(c.$1(context.l10n)),
                   selected: _closing == i,
                   onSelected: (_) => setState(() => _closing = i),
                 ),
@@ -961,7 +960,7 @@ class _PollDialogState extends State<_PollDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -974,7 +973,7 @@ class _PollDialogState extends State<_PollDialog> {
                 .pop((_question.text.trim(), valid, pollClosings[_closing].$2));
           }
         },
-        child: const Text('إرسال التصويت'),
+        child: Text(context.l10n.fdlPollSend),
       ),
     ],
   );
