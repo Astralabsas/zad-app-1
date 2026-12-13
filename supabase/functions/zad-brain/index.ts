@@ -4885,9 +4885,38 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbDream = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const targetUserId = body.user_id;
 
-      const { data: users } = targetUserId
-        ? await sbDream.from("zad_users").select("id, currency, monthly_limit, country").eq("id", targetUserId)
-        : await sbDream.from("zad_users").select("id, currency, monthly_limit, country").limit(50);
+      // R17: with no user_id this used to read `.limit(50)` with no order, so past 50 accounts some
+      // never got their night (60 accounts on 12/12/2026). Now every account gets its own call with
+      // user_id, three at a time, like run_daily_brain; each call does one account's work below.
+      if (!targetUserId) {
+        const { data: accounts, error: accountsErr } = await sbDream.from("zad_users").select("id").order("id");
+        if (accountsErr) {
+          return new Response(JSON.stringify({ ok: false, error: accountsErr.message }), { status: 500, headers: CORS_HEADERS });
+        }
+        const ids = (accounts ?? []).map((a: { id: string }) => a.id);
+        const fanOut = runDailyForUsers(ids, async (userId) => {
+          try {
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/zad-brain`, {
+              method: "POST",
+              headers: { "content-type": "application/json", "authorization": `Bearer ${SERVICE_ROLE_KEY}` },
+              body: JSON.stringify({ action: "nightly_dream_reflection", user_id: userId }),
+              signal: AbortSignal.timeout(140_000),
+            });
+            if (!res.ok) console.error(`[dream] ${userId} → ${res.status}`);
+            await res.body?.cancel();
+            return res.ok;
+          } catch (e) {
+            console.error(`[dream] ${userId} failed:`, (e as Error).message);
+            return false;
+          }
+        }).then((r) => console.log(`[dream] started=${r.started} ok=${r.ok} failed=${r.failed}`));
+        const dreamRuntime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+        if (dreamRuntime?.waitUntil) dreamRuntime.waitUntil(fanOut);
+        else await fanOut;
+        return new Response(JSON.stringify({ ok: true, accounts: ids.length }), { status: 202, headers: CORS_HEADERS });
+      }
+
+      const { data: users } = await sbDream.from("zad_users").select("id, currency, monthly_limit, country").eq("id", targetUserId);
 
       let synthesized = 0;
       for (const u of (users ?? [])) {
