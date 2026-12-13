@@ -21913,6 +21913,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'جدة'**
   String get peopleRelationGrandmother;
+
+  /// No description provided for @alarmNoticeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبه زاد'**
+  String get alarmNoticeTitle;
+
+  /// No description provided for @alarmNoticeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط عشان أظبط المنبه {time}'**
+  String alarmNoticeBody(String time);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -167,8 +167,10 @@ List<AndroidNotificationAction> _learningActions() {
 Future<void> _showAlarmNotice(AlarmRequest request) async {
   await _local.show(
     id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 31),
-    title: request.label.isEmpty ? 'منبه زاد' : request.label,
-    body: request.noticeText,
+    title: request.label.isEmpty
+        ? zadL10nArabic.alarmNoticeTitle
+        : request.label,
+    body: request.noticeText(zadL10nArabic),
     notificationDetails: const NotificationDetails(
       android: AndroidNotificationDetails(
         kAlertChannelId,

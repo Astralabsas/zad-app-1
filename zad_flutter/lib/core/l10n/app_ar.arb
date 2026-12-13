@@ -10571,5 +10571,14 @@
   "peopleRelationGrandmother": "جدة",
   "@peopleRelationGrandmother": {
     "description": "Relation: grandmother."
+  },
+  "alarmNoticeTitle": "منبه زاد",
+  "alarmNoticeBody": "اضغط عشان أظبط المنبه {time}",
+  "@alarmNoticeBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

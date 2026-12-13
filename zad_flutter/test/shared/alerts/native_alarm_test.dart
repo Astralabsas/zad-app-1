@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/data/native_alarm.dart';
 
 Map<String, dynamic> _push({
@@ -45,7 +46,7 @@ void main() {
   test('payload round trip and notice text', () {
     final r = parseNativeAlarm(_push(minute: '0'))!;
     expect(alarmFromPayload(r.toPayload()), r);
-    expect(r.noticeText, 'اضغط عشان أظبط المنبه ٦:٠٠');
+    expect(r.noticeText(zadL10nArabic), 'اضغط عشان أظبط المنبه ٦:٠٠');
     expect(alarmFromPayload('home'), isNull);
     expect(alarmFromPayload('nativeAlarm:{bad'), isNull);
   });

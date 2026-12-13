@@ -13138,6 +13138,14 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get peopleRelationGrandmother => 'جدة';
+
+  @override
+  String get alarmNoticeTitle => 'منبه زاد';
+
+  @override
+  String alarmNoticeBody(String time) {
+    return 'اضغط عشان أظبط المنبه $time';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

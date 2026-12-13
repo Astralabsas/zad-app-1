@@ -3715,5 +3715,7 @@
   "peopleRelationBrother": "Erkek kardeş",
   "peopleRelationSister": "Kız kardeş",
   "peopleRelationGrandfather": "Büyükbaba",
-  "peopleRelationGrandmother": "Büyükanne"
+  "peopleRelationGrandmother": "Büyükanne",
+  "alarmNoticeTitle": "Zad alarmı",
+  "alarmNoticeBody": "{time} alarmını kurmak için dokun"
 }

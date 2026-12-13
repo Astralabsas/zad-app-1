@@ -11,6 +11,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:zad/core/l10n/l10n.dart';
 
 /// `--dart-define=ZAD_NATIVE_ALARM=true` turns the handler on.
 const bool kNativeAlarmEnabled = bool.fromEnvironment('ZAD_NATIVE_ALARM');
@@ -47,12 +48,12 @@ class AlarmRequest {
   /// Calendar day ints, empty for a one-off alarm.
   final List<int> days;
 
-  /// The notification body for a closed app, e.g. «اضغط عشان أظبط المنبه ٦:٠٠».
-  String get noticeText {
-    const digits = '٠١٢٣٤٥٦٧٨٩';
+  /// The notification body for a closed app («Tap to set the alarm for 6:00»).
+  String noticeText(ZadL10n l10n) {
+    const digits = '٠١٢٣٤٥٦٧٨٩'; // l10n: data
     String ar(String s) => s.split('').map((c) => digits[int.parse(c)]).join();
     final time = '${ar('$hour')}:${ar(minute.toString().padLeft(2, '0'))}';
-    return 'اضغط عشان أظبط المنبه $time';
+    return l10n.alarmNoticeBody(time);
   }
 
   /// A payload for a notification tap.

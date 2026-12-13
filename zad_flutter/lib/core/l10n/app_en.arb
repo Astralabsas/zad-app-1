@@ -5174,5 +5174,7 @@
   "peopleRelationBrother": "Brother",
   "peopleRelationSister": "Sister",
   "peopleRelationGrandfather": "Grandfather",
-  "peopleRelationGrandmother": "Grandmother"
+  "peopleRelationGrandmother": "Grandmother",
+  "alarmNoticeTitle": "Zad alarm",
+  "alarmNoticeBody": "Tap to set the alarm for {time}"
 }
