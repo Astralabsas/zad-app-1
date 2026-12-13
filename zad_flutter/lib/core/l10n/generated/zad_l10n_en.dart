@@ -10500,6 +10500,10 @@ class ZadL10nEn extends ZadL10n {
   String get adCardMore => 'Watch more, get more';
 
   @override
+  String get adTestBuildNote =>
+      'This is a test ad and does not grant a reward. Rewards work in the Play build.';
+
+  @override
   String pricesPrivateRefused(String item) {
     return 'The price for “$item” was not shared: medicine and health prices are private and are never shown to others.';
   }

@@ -10457,6 +10457,10 @@ class ZadL10nTr extends ZadL10n {
   String get adCardMore => 'Daha çok izle, daha çok kazan';
 
   @override
+  String get adTestBuildNote =>
+      'Bu bir test reklamıdır ve ödül vermez. Ödüller Play sürümünde çalışır.';
+
+  @override
   String pricesPrivateRefused(String item) {
     return '“$item” fiyatı paylaşılmadı: ilaç ve sağlık fiyatları özeldir ve başkalarına asla gösterilmez.';
   }

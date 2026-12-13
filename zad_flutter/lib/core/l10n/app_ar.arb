@@ -9385,6 +9385,7 @@
     }
   },
   "adCardMore": "شاهد أكتر، خد أكتر",
+  "adTestBuildNote": "ده إعلان تجريبي ومابيدّيش مكافأة. المكافأة بتشتغل في نسخة Play.",
   "pricesPrivateRefused": "سعر «{item}» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.",
   "@pricesPrivateRefused": {
     "placeholders": {

@@ -10347,6 +10347,10 @@ class ZadL10nAr extends ZadL10n {
   String get adCardMore => 'شاهد أكتر، خد أكتر';
 
   @override
+  String get adTestBuildNote =>
+      'ده إعلان تجريبي ومابيدّيش مكافأة. المكافأة بتشتغل في نسخة Play.';
+
+  @override
   String pricesPrivateRefused(String item) {
     return 'سعر «$item» مااتشاركش: أسعار الأدوية ومنتجات الصحة خاصة، ومابتتعرضش لحد.';
   }
@@ -19143,6 +19147,10 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get adCardMore => 'شاهد أكثر، خذ أكثر';
+
+  @override
+  String get adTestBuildNote =>
+      'هذا إعلان تجريبي وما يعطي مكافأة. المكافأة تشتغل في نسخة Play.';
 
   @override
   String pricesPrivateRefused(String item) {

@@ -36,6 +36,7 @@ import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/companion/presentation/companion_paywall_aside.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -370,6 +371,15 @@ class _PaywallState extends ConsumerState<PaywallScreen>
     ),
   );
 
+  /// What ran out, when the balance says so; null lets the server decide.
+  AdKind? _ranOut() {
+    final b = ref.watch(attemptsBalanceProvider).value;
+    if (b == null) return null;
+    if (b.left <= 0) return AdKind.chat;
+    if (b.voiceLeft == 0) return AdKind.voice;
+    return null;
+  }
+
   List<Widget> _body(BuildContext context) {
     final l = context.l10n;
     return <Widget>[
@@ -477,7 +487,7 @@ class _PaywallState extends ConsumerState<PaywallScreen>
             // c924d8ae; it hides itself on paid plans, in kids mode and
             // when the server has no ad to offer.
             const SizedBox(height: ZadSpacing.md),
-            const WatchAdButton(),
+            WatchAdButton(kind: _ranOut()),
           ],
         ),
       ),
