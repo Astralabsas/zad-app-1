@@ -21955,6 +21955,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.'**
   String get settingsNewNavBody;
+
+  /// No description provided for @settingsTimeZoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنطقة الزمنية'**
+  String get settingsTimeZoneTitle;
+
+  /// No description provided for @settingsTimeZoneDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب بلد الحساب'**
+  String get settingsTimeZoneDefault;
+
+  /// No description provided for @settingsTimeZoneDefaultOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب بلد الحساب (الافتراضي)'**
+  String get settingsTimeZoneDefaultOption;
+
+  /// Hint under the zone picker: the phone's own zone name
+  ///
+  /// In ar, this message translates to:
+  /// **'توقيت جهازك الآن: {device}'**
+  String settingsTimeZoneDeviceNow(String device);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

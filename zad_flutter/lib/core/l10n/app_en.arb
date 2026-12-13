@@ -5181,5 +5181,9 @@
   "navFourMoney": "Money",
   "navFourAskZad": "Ask Zad",
   "settingsNewNavTitle": "New layout (experimental)",
-  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time."
+  "settingsNewNavBody": "Four tabs: Today, Family, Home and Money, with Zad in the middle. Experimental; switch back to the old layout any time.",
+  "settingsTimeZoneTitle": "Time zone",
+  "settingsTimeZoneDefault": "By account country",
+  "settingsTimeZoneDefaultOption": "By account country (default)",
+  "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}"
 }

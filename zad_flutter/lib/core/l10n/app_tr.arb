@@ -3722,5 +3722,9 @@
   "navFourMoney": "Para",
   "navFourAskZad": "Zad'a sor",
   "settingsNewNavTitle": "Yeni düzen (deneysel)",
-  "settingsNewNavBody": "Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin."
+  "settingsNewNavBody": "Dört sekme: Bugün, Aile, Ev ve Para; ortada Zad. Deneyseldir; istediğin zaman eski düzene dönebilirsin.",
+  "settingsTimeZoneTitle": "Saat dilimi",
+  "settingsTimeZoneDefault": "Hesap ülkesine göre",
+  "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",
+  "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}"
 }

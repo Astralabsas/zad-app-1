@@ -13160,6 +13160,20 @@ class ZadL10nAr extends ZadL10n {
   @override
   String get settingsNewNavBody =>
       'أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.';
+
+  @override
+  String get settingsTimeZoneTitle => 'المنطقة الزمنية';
+
+  @override
+  String get settingsTimeZoneDefault => 'حسب بلد الحساب';
+
+  @override
+  String get settingsTimeZoneDefaultOption => 'حسب بلد الحساب (الافتراضي)';
+
+  @override
+  String settingsTimeZoneDeviceNow(String device) {
+    return 'توقيت جهازك الآن: $device';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

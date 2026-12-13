@@ -10578,5 +10578,13 @@
   "navFourMoney": "الفلوس",
   "navFourAskZad": "اسأل زاد",
   "settingsNewNavTitle": "شكل جديد للتنقل (تجريبي)",
-  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت."
+  "settingsNewNavBody": "أربع تبويبات: النهارده والعيلة والبيت والفلوس، وزاد في النص. تجريبي، وتقدر ترجع للشكل القديم في أي وقت.",
+  "settingsTimeZoneTitle": "المنطقة الزمنية",
+  "settingsTimeZoneDefault": "حسب بلد الحساب",
+  "settingsTimeZoneDefaultOption": "حسب بلد الحساب (الافتراضي)",
+  "settingsTimeZoneDeviceNow": "توقيت جهازك الآن: {device}",
+  "@settingsTimeZoneDeviceNow": {
+    "description": "Hint under the zone picker: the phone's own zone name",
+    "placeholders": {"device": {"type": "String"}}
+  }
 }

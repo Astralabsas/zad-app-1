@@ -132,14 +132,14 @@ class SettingsScreen extends ConsumerWidget {
                         key: const ValueKey<String>('time-zone-row'),
                         art: ZadIconArt.calendar,
                         color: color,
-                        title: 'المنطقة الزمنية',
+                        title: l.settingsTimeZoneTitle,
                         subtitle:
                             ref.watch(
                               settingsControllerProvider.select(
                                 (v) => v.settings?.timezone,
                               ),
                             ) ??
-                            'حسب بلد الحساب',
+                            l.settingsTimeZoneDefault,
                         onTap: () => _pickTimeZone(context, ref),
                       ),
                       const _BankChannelRows(),
@@ -427,16 +427,17 @@ class SettingsScreen extends ConsumerWidget {
   ];
 
   static Future<void> _pickTimeZone(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
     final device = DateTime.now().timeZoneName;
     final current = ref.read(accountTimeZoneProvider);
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('المنطقة الزمنية'),
+        title: Text(l.settingsTimeZoneTitle),
         children: <Widget>[
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, ''),
-            child: const Text('حسب بلد الحساب (الافتراضي)'),
+            child: Text(l.settingsTimeZoneDefaultOption),
           ),
           for (final z in _zones)
             SimpleDialogOption(
@@ -445,7 +446,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text('توقيت جهازك الآن: $device'),
+            child: Text(l.settingsTimeZoneDeviceNow(device)),
           ),
         ],
       ),
