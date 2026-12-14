@@ -94,7 +94,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('استنى'),
+              child: Text(context.l10n.memWait),
             ),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -110,32 +110,30 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
 
   Future<void> _forget(MemoryNote note) async {
     final yes = await _confirm(
-      title: 'تنسى الملاحظة دي؟',
-      body: 'زاد مش هيفتكرها تاني في أي رد جاي.',
-      yes: 'انساها',
+      title: context.l10n.memForgetTitle,
+      body: context.l10n.memForgetBody,
+      yes: context.l10n.memForgetYes,
       art: ZadIconArt.trash,
     );
     if (!yes || !mounted) return;
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .forget(note);
-    if (mounted) _say(failure?.message ?? 'اتنسيت');
+    if (mounted) _say(failure?.message ?? context.l10n.memForgotten);
   }
 
   Future<void> _clearOutings() async {
     final yes = await _confirm(
-      title: 'تمسح خروجاتك؟',
-      body:
-          'هنمسح كل الخروجات المتسجلة (أوقات وصرف ومحلات). المصاريف نفسها '
-          'مش هتتمسح.',
-      yes: 'امسحها',
+      title: context.l10n.memClearTitle,
+      body: context.l10n.memClearBody,
+      yes: context.l10n.memClearYes,
       art: ZadIconArt.pin,
     );
     if (!yes || !mounted) return;
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .clearOutings();
-    if (mounted) _say(failure?.message ?? 'اتمسحت خروجاتك');
+    if (mounted) _say(failure?.message ?? context.l10n.memCleared);
   }
 
   /// "Right" or "wrong" on a staple or another trait; [wrongBody] is what
@@ -209,7 +207,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     final failure = await ref
         .read(memoryControllerProvider.notifier)
         .saveProfile(edited);
-    if (mounted) _say(failure?.message ?? 'اتحفظ');
+    if (mounted) _say(failure?.message ?? context.l10n.memSaved);
   }
 
   @override
@@ -231,7 +229,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
       decoration: BoxDecoration(gradient: ZadColors.canvas),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text('زاد عارف عني إيه')),
+        appBar: AppBar(title: Text(context.l10n.memTitle)),
         body: RefreshIndicator(
           onRefresh: () {
             _rereadStaples();
@@ -248,9 +246,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
               ),
               const SizedBox(height: ZadSpacing.md),
               if (view.error != null) ...<Widget>[
-                const _Banner(
-                  'مقدرتش أجيب آخر نسخة — اللي قدامك آخر حاجة اتحفظت هنا.',
-                ),
+                _Banner(context.l10n.memStale),
                 const SizedBox(height: ZadSpacing.md),
               ],
               _ProfileCard(
@@ -298,7 +294,7 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                   bottom: ZadSpacing.sm,
                 ),
                 child: Text(
-                  'اللي زاد فاكره عنك',
+                  context.l10n.memRemembers,
                   style: ZadType.labelLarge.copyWith(color: ZadColors.inkMuted),
                 ),
               ),
@@ -323,15 +319,14 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                 ZadEmptyState(
                   icon: ZadIcons.memory,
                   art: ZadArt.icon(ZadIconArt.seed, size: 64),
-                  title: 'لسه مفيش ذكريات',
-                  message:
-                      'زاد هيتعلم عنك تدريجيًا من كلامك واستخدامك للتطبيق.',
+                  title: context.l10n.memNoneTitle,
+                  message: context.l10n.memNoneBody,
                 )
               else
                 for (final note in notes) ...<Widget>[
                   _NoteCard(
                     note: note,
-                    lastDay: lastDayLabel(note.validUntil, zone),
+                    lastDay: lastDayLabel(note.validUntil, zone, context.l10n),
                     forgetting: view.forgettingId == note.id,
                     onForget: view.forgettingId == null
                         ? () => _forget(note)
@@ -461,21 +456,21 @@ class _ProfileCard extends StatelessWidget {
   final bool saving;
   final VoidCallback onEdit;
 
-  static const String _unknown = 'لسه مش عارفاه';
-
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final unknown = l.memUnknown;
     final p = profile ?? const CustomerProfile();
     final household = <String>[
-      if (p.householdSize case final int n) '$n أفراد',
-      if (p.kidsCount case final int n) '$n عيال',
+      if (p.householdSize case final int n) l.memPeople(n),
+      if (p.kidsCount case final int n) l.memKids(n),
     ].join(' · ');
     final pay = switch (p.payDay) {
       final int day => <String>[
-        'يوم $day',
+        l.memPayDay(day),
         if (p.payFrequency case final String f) ProfileLabels.frequency(f),
       ].join(' · '),
-      null => _unknown,
+      null => unknown,
     };
 
     return ZadCard(
@@ -484,8 +479,8 @@ class _ProfileCard extends StatelessWidget {
         children: <Widget>[
           _CardHeader(
             art: ZadIconArt.person,
-            title: 'إنت مين عند زاد',
-            subtitle: 'زاد بيكلمك على أساس ده — عدّله براحتك',
+            title: l.memWho,
+            subtitle: l.memWhoSub,
             action: FilledButton.tonalIcon(
               onPressed: saving ? null : onEdit,
               style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
@@ -495,26 +490,32 @@ class _ProfileCard extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(ZadIcons.edit, size: 16),
-              label: const Text('تعديل'),
+              label: Text(l.memEdit),
             ),
           ),
           const SizedBox(height: ZadSpacing.md),
-          _Line('بتحب أناديك', p.preferredName ?? _unknown),
-          _Line('النوع', p.gender.labelled(ProfileLabels.gender) ?? _unknown),
+          _Line(l.memLineName, p.preferredName ?? unknown),
           _Line(
-            'دورك في البيت',
-            p.householdRole.labelled(ProfileLabels.role) ?? _unknown,
+            l.memLineGender,
+            p.gender.labelled(ProfileLabels.gender) ?? unknown,
           ),
-          _Line('العمر', p.ageRange.labelled(ProfileLabels.age) ?? _unknown),
-          _Line('شغلك', p.occupation ?? _unknown),
-          _Line('القبض', pay),
-          _Line('البيت', household.isEmpty ? _unknown : household),
-          _Line('المدينة', p.city ?? _unknown),
           _Line(
-            'اللهجة',
-            p.dialect.labelled(ProfileLabels.dialect) ?? 'زي بلدك وكلامك',
+            l.memLineRole,
+            p.householdRole.labelled(ProfileLabels.role) ?? unknown,
           ),
-          _Line('صوت زاد', ProfileLabels.zadVoice(p.zadVoice ?? 'female')),
+          _Line(
+            l.memLineAge,
+            p.ageRange.labelled(ProfileLabels.age) ?? unknown,
+          ),
+          _Line(l.memLineJob, p.occupation ?? unknown),
+          _Line(l.memLinePay, pay),
+          _Line(l.memLineHome, household.isEmpty ? unknown : household),
+          _Line(l.memLineCity, p.city ?? unknown),
+          _Line(
+            l.memLineDialect,
+            p.dialect.labelled(ProfileLabels.dialect) ?? l.memDialectDefault,
+          ),
+          _Line(l.memLineVoice, ProfileLabels.zadVoice(p.zadVoice ?? 'female')),
         ],
       ),
     );
@@ -544,52 +545,58 @@ class _HabitsCard extends StatelessWidget {
   String _amount(double v) => '${_money(v)} ${currency ?? ''}'.trim();
 
   @override
-  Widget build(BuildContext context) => ZadCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        const _CardHeader(
-          art: ZadIconArt.chart,
-          title: 'عاداتك وتحركاتك',
-          subtitle: 'من صرفك وخروجاتك — من غير أماكن ولا إحداثيات',
-        ),
-        const SizedBox(height: ZadSpacing.md),
-        if (habits.isEmpty)
-          Text(
-            'لسه بيتعلم عاداتك — سجّل مصاريفك وهتبان هنا.',
-            style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
-          )
-        else ...<Widget>[
-          if (habits.avgWeeklySpending case final double v)
-            _Line('متوسط صرفك في الأسبوع', _amount(v)),
-          if (habits.topCategories.isNotEmpty)
-            _Line('أكتر حاجات بتصرف عليها', habits.topCategories.join('، ')),
-          if (habits.busiestWeekday case final String day)
-            _Line('أكتر يوم بتصرف فيه', day),
-          if (habits.subscriptionsMonthly case final double v)
-            _Line('اشتراكاتك في الشهر', _amount(v)),
-          if (habits.outingsCount > 0) ...<Widget>[
-            _Line('خروجاتك آخر ٣٠ يوم', '${habits.outingsCount} خروجة'),
-            if (habits.avgSpendPerOuting case final double v)
-              _Line('متوسط صرف الخروجة', _amount(v)),
-            if (habits.topPlaces.isNotEmpty)
-              _Line('أكتر أماكن بتروحها', habits.topPlaces.join('، ')),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: clearing ? null : onClearOutings,
-                style: TextButton.styleFrom(
-                  foregroundColor: ZadColors.terracottaRust,
-                  minimumSize: const Size(0, 44),
-                ),
-                child: const Text('امسح خروجاتي'),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return ZadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _CardHeader(
+            art: ZadIconArt.chart,
+            title: l.memHabitsTitle,
+            subtitle: l.memHabitsSub,
+          ),
+          const SizedBox(height: ZadSpacing.md),
+          if (habits.isEmpty)
+            Text(
+              l.memHabitsLearning,
+              style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
+            )
+          else ...<Widget>[
+            if (habits.avgWeeklySpending case final double v)
+              _Line(l.memHabitWeekly, _amount(v)),
+            if (habits.topCategories.isNotEmpty)
+              _Line(l.memHabitTopCats, habits.topCategories.join(l.memListSep)),
+            if (habits.busiestWeekday case final String day)
+              _Line(l.memHabitBusyDay, day),
+            if (habits.subscriptionsMonthly case final double v)
+              _Line(l.memHabitSubs, _amount(v)),
+            if (habits.outingsCount > 0) ...<Widget>[
+              _Line(
+                l.memHabitOutings30,
+                l.memOutingsCount(habits.outingsCount),
               ),
-            ),
+              if (habits.avgSpendPerOuting case final double v)
+                _Line(l.memHabitPerOuting, _amount(v)),
+              if (habits.topPlaces.isNotEmpty)
+                _Line(l.memHabitPlaces, habits.topPlaces.join(l.memListSep)),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: clearing ? null : onClearOutings,
+                  style: TextButton.styleFrom(
+                    foregroundColor: ZadColors.terracottaRust,
+                    minimumSize: const Size(0, 44),
+                  ),
+                  child: Text(l.memClearOutings),
+                ),
+              ),
+            ],
           ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// E33-1: what the server derived about the household's staples, each with
@@ -918,13 +925,14 @@ class _TraitsCard extends StatelessWidget {
 /// «لحد ٩ أكتوبر» for a temporary note: the last day it holds, in the
 /// account's zone. [until] is the first instant it no longer does — midnight
 /// after that day — so a second earlier is the day itself.
-String? lastDayLabel(DateTime? until, tz.Location zone) {
+String? lastDayLabel(DateTime? until, tz.Location zone, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
   if (until == null) return null;
   final last = tz.TZDateTime.from(
     until.toUtc().subtract(const Duration(seconds: 1)),
     zone,
   );
-  return 'لحد ${DateFormat('d MMMM', 'ar').format(last)}';
+  return t.memUntil(DateFormat('d MMMM', t.localeName).format(last));
 }
 
 class _NoteCard extends StatelessWidget {
@@ -985,7 +993,7 @@ class _NoteCard extends StatelessWidget {
                   ),
                   if (note.evidenceCount > 1)
                     Text(
-                      'اتأكدت ${note.evidenceCount} مرة',
+                      context.l10n.memConfirmedTimes(note.evidenceCount),
                       style: ZadType.labelSmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -999,7 +1007,9 @@ class _NoteCard extends StatelessWidget {
                     ),
                   if (note.about.isNotEmpty)
                     Text(
-                      'عن: ${note.about.join('، ')}',
+                      context.l10n.memAbout(
+                        note.about.join(context.l10n.memListSep),
+                      ),
                       style: ZadType.labelSmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -1011,7 +1021,7 @@ class _NoteCard extends StatelessWidget {
         ),
         IconButton(
           onPressed: onForget,
-          tooltip: 'انسى دي',
+          tooltip: context.l10n.memForgetThis,
           icon: forgetting
               ? const SizedBox.square(
                   dimension: 16,

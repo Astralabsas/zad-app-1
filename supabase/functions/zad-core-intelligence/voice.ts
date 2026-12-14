@@ -21,8 +21,9 @@
 // أندرويد الآلي. `voice-selftest` كان افتراضيه صح طول الوقت، فالفحص الذاتي كان أخضر
 // والإنتاج ميت — نفس المتغير، افتراضيين مختلفين. متحقَّق حي 2026-09-12: الموديل ده
 // رجّع 77504 بايت صوت بصوت Aoede.
-import { buildTtsPrompt, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
+import { buildTtsPrompt, countryCode, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
+import { groqSaudiPcm } from "../_shared/groqVoice.ts";
 import { type ChainStep, runVoiceChain, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail } from "../_shared/ttsTail.ts";
@@ -267,13 +268,13 @@ export async function requestGeminiVoiceWithPool(
 }
 
 /** The audio response a client plays: PCM plus who spoke it, with which model, at what rate. */
-function spoken(body: ReadableStream<Uint8Array> | null, provider: "gemini" | "azure", from?: Response): Response {
+function spoken(body: ReadableStream<Uint8Array> | BodyInit | null, provider: "gemini" | "azure" | "groq", from?: Response): Response {
   return new Response(body, {
     status: 200,
     headers: {
       "Content-Type": "audio/pcm",
       "X-Zad-Voice-Provider": provider,
-      "X-Zad-Voice-Model": provider === "azure" ? "azure" : from?.headers.get("X-Zad-Voice-Model") ?? GEMINI_TTS_MODEL,
+      "X-Zad-Voice-Model": provider !== "gemini" ? provider : from?.headers.get("X-Zad-Voice-Model") ?? GEMINI_TTS_MODEL,
       "X-Zad-Voice-Rate": from?.headers.get("X-Zad-Voice-Rate") ?? String(TTS_SAMPLE_RATE),
     },
   });
@@ -338,6 +339,7 @@ export async function requestVoiceWithFallback(
   /** بعد المدفوع وقبل Azure (المالك ١٢/١١): المشاعر بتفضل، لأن Azure صوته محايد. */
   freeAfterPaidKeys: string[] = [],
   chainStore: VoiceChainStore | null = null,
+  groqKey = "",
 ): Promise<Response> {
   if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys);
   // One chain (_shared/voiceChain.ts): providers that hit a quota/5xx sleep in Postgres, the next speaks.
@@ -364,10 +366,21 @@ export async function requestVoiceWithFallback(
       return { ok: false, status: res.status, retryAfterSec: Number(res.headers.get("Retry-After")) || undefined };
     },
   } : null;
+  const groqStep: ChainStep<Response> | null = groqKey ? {
+    id: "groq_saudi",
+    run: async () => {
+      const r = await groqSaudiPcm(input.text, input.voice ?? "female", groqKey, fetcher);
+      if (r.ok) return { ok: true, value: spoken(r.value as unknown as BodyInit, "groq") };
+      attempts.push({ provider: "groq_saudi", status: r.status, error: r.error });
+      return r;
+    },
+  } : null;
   const steps: ChainStep<Response>[] = [
     ...(geminiKeys.length ? [geminiStep("gemini_paid", geminiKeys)] : []),
     ...(freeAfterPaidKeys.length ? [geminiStep("gemini_free", freeAfterPaidKeys, freeAfterPaidTtsPool)] : []),
   ];
+  // Saudi accounts hear Groq's Saudi voice first; everyone else gets it after Gemini, before Azure.
+  if (groqStep) countryCode(input.country ?? legacyDialectCountry(dialectInstruction)) === "SA" ? steps.unshift(groqStep) : steps.push(groqStep);
   if (azureStep) preferAzure ? steps.unshift(azureStep) : steps.push(azureStep);
   const hit = await runVoiceChain(steps, chainStore);
   if (hit) {

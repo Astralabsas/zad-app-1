@@ -24343,6 +24343,1614 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'مغادرة'**
   String get ftbLeaveConfirm;
+
+  /// No description provided for @termsAppBar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروط والأحكام'**
+  String get termsAppBar;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام واتفاقية المستخدم'**
+  String get termsTitle;
+
+  /// No description provided for @termsUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تحديث: يوليو 2026\n\nمن فضلك اقرأ شروط الاستخدام دي بعناية قبل ما تستخدم تطبيق زاد.'**
+  String get termsUpdated;
+
+  /// No description provided for @termsS1Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'١. الموافقة على الشروط'**
+  String get termsS1Title;
+
+  /// No description provided for @termsS1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'بإنشائك حساب أو استخدامك لتطبيق زاد، فإنك توافق على هذه الشروط. لو مش موافق، من فضلك متستخدمش التطبيق.'**
+  String get termsS1Body;
+
+  /// No description provided for @termsS2Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'٢. طبيعة الخدمة — إحنا أداة، مش جهة مسؤولة'**
+  String get termsS2Title;
+
+  /// No description provided for @termsS2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد هو أداة تنظيمية ومساعدة شخصية فقط. إحنا بنوفر برنامج بيساعدك تتابع وتنظم وتعرض بياناتك المالية والمنزلية الخاصة بيك. إحنا مش بندير فلوسك، ولا بناخد قرارات نيابةً عنك، ولا بنحتفظ بأموالك، ولا بنعالج مدفوعات، ولا بنعمل كمؤسسة مالية أو مستشار مالي أو أمين استئماني من أي نوع.\n\nكل ميزة في التطبيق — بما فيها إدارة الميزانية، تتبع المصاريف، مسح الفواتير، متابعة المخزون، تتبع الاشتراكات، اكتشاف المعاملات عن طريق الإشعارات، وأي رؤية \"ذكية\" أو \"مبنية على الذكاء الاصطناعي\" — موجودة فقط عشان تساعدك تنظم معلومات إنت أصلاً عندك أو بتنتجها. إحنا مش بنتحقق من دقة المعلومات دي ولا بنضمنها ولا بنتحمل مسؤوليتها، ولا مسؤولية أي إجراء تتخذه بناءً عليها.\n\nإنت، وإنت بس، المسؤول عن:\n- كل قرار مالي بتاخده؛\n- التأكد من دقة أي بيانات معروضة أو محسوبة أو مكتشَفة أو مقترحة من التطبيق؛\n- نتائج اعتمادك على أي ميزة آلية، بما فيها الرؤى أو التوقعات المولّدة بالذكاء الاصطناعي أو الاكتشاف عن طريق الإشعارات؛\n- كل النتائج المتعلقة بميزانيتك أو إنفاقك أو مدخراتك أو إدارة منزلك، سواء كانت معلومات التطبيق دقيقة أو لأ.\n\nإحنا مش بنتحمل أي مسؤولية أو التزام من أي نوع عن نتائج استخدامك للتطبيق. استخدامك لزاد مش بينشئ أي علاقة استشارية أو التزام أمانة أو ضمان لأي نتيجة بينك وبيننا. التطبيق متاح كأداة تنظيمية وتسهيلية بحتة — مسؤولية إزاي بتستخدم المعلومات اللي بيعرضها بالكامل عليك.'**
+  String get termsS2Body;
+
+  /// No description provided for @termsS3Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'٣. الخصوصية والبيانات'**
+  String get termsS3Title;
+
+  /// No description provided for @termsS3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنحترم خصوصيتك. بياناتك مخزنة بشكل آمن. إحنا مش بنبيع بياناتك المالية الشخصية لأي طرف تالت.'**
+  String get termsS3Body;
+
+  /// No description provided for @termsS4Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'٤. ميزات الذكاء الاصطناعي من أطراف خارجية — مساعدة فقط، مش مرجعية'**
+  String get termsS4Title;
+
+  /// No description provided for @termsS4Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض الميزات (مسح الفواتير، توقعات الإنفاق، اكتشاف الاشتراكات، الرؤى السلوكية، اقتراحات الوجبات، الإدخال الصوتي) بتستخدم خدمات ذكاء اصطناعي من أطراف خارجية لمعالجة البيانات وتوليد الاقتراحات. المخرجات دي متاحة كتسهيل فقط، وميتعاملش معاها أبدًا كأنها دقيقة أو كاملة أو موثّقة أو مرجعية. المحتوى المولّد بالذكاء الاصطناعي ممكن يكون غلط أو قديم أو مش مناسب لحالتك.\n\nإحنا مش مالكين ولا متحكمين في نماذج الذكاء الاصطناعي المستخدمة. إحنا مش مسؤولين عن أي حاجة الذكاء الاصطناعي يولدها أو يقترحها أو يتوقعها أو يفشل يكتشفها. لازم تتأكد بنفسك من أي رقم أو تصنيف أو توصية قبل ما تتصرف بناءً عليها. اعتمادك على أي مخرج من الذكاء الاصطناعي كتوجيه مالي بيكون بالكامل على مسؤوليتك الخاصة.'**
+  String get termsS4Body;
+
+  /// No description provided for @termsS5Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'٥. مشاركة العائلة'**
+  String get termsS5Title;
+
+  /// No description provided for @termsS5Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو دعيت أفراد من عائلتك، إنت المسؤول عن وصولهم لبيانات منزلك.'**
+  String get termsS5Body;
+
+  /// No description provided for @termsS6Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'٦. السلوك الممنوع'**
+  String get termsS6Title;
+
+  /// No description provided for @termsS6Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممنوع تعمل هندسة عكسية أو اختراق أو تستخدم زاد في أي نشاط غير قانوني.'**
+  String get termsS6Body;
+
+  /// No description provided for @termsS7Title.
+  ///
+  /// In ar, this message translates to:
+  /// **'٧. إحنا بنوفر الأداة — وإنت المسؤول عن النتيجة'**
+  String get termsS7Title;
+
+  /// No description provided for @termsS7Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحنا مش بنضمن ولا بنتحمل مسؤولية دقة أي رصيد أو فئة مصروف أو حالة اشتراك أو مستوى مخزون أو تنبيه نقص أو توقع ميزانية معروض في التطبيق. وإحنا مش بنضمن إن الاكتشاف التلقائي للمعاملات هيلتقط كل معاملة، ولا إنه هيكون صح دايمًا لما يلتقطها.\n\nباستخدامك لزاد، إنت مقر بإن:\n- إحنا أداة تنظيم معلومات سلبية، مش طرف فاعل في قراراتك المالية؛\n- أي خسارة مالية أو دفعة فاتت أو إسراف في الإنفاق أو تلف مخزون أو خلاف عائلي أو أي نتيجة سلبية تانية ناتجة عن استخدامك أو اعتمادك على التطبيق هي مسؤوليتك وحدك؛\n- إحنا مش هنتحمل أي مسؤولية، مالية أو غيرها، عن النتايج دي، لأقصى حد يسمح بيه القانون.'**
+  String get termsS7Body;
+
+  /// No description provided for @rscUnreadableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أقرا الفاتورة'**
+  String get rscUnreadableTitle;
+
+  /// No description provided for @rscUnreadableBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ الأخير ظاهر في الصورة.'**
+  String get rscUnreadableBody;
+
+  /// No description provided for @rscOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أوصل للسيرفر'**
+  String get rscOfflineTitle;
+
+  /// No description provided for @rscOfflineBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة لسه معاك. جرب تاني لما النت يرجع.'**
+  String get rscOfflineBody;
+
+  /// No description provided for @rscPickTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الفاتورة'**
+  String get rscPickTitle;
+
+  /// No description provided for @rscPickBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هقرا المحل والمبلغ والأصناف، وأوريهملك تتأكد منهم قبل ما أسجّل أي حاجة.'**
+  String get rscPickBody;
+
+  /// No description provided for @rscOpenCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الكاميرا'**
+  String get rscOpenCamera;
+
+  /// No description provided for @rscPickFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من الصور'**
+  String get rscPickFromGallery;
+
+  /// No description provided for @rscPickHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر كمان تختار صورة إشعار رصيد أو راتب، وهعرض عليك تخليه ميزانيتك.'**
+  String get rscPickHint;
+
+  /// No description provided for @rscScanAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر تاني'**
+  String get rscScanAgain;
+
+  /// No description provided for @rscConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكد من الفاتورة'**
+  String get rscConfirmTitle;
+
+  /// No description provided for @rscNotPurchaseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي مش فاتورة شراء'**
+  String get rscNotPurchaseTitle;
+
+  /// No description provided for @rscConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع المبلغ والفئة قبل ما تحفظ. لسه ماتسجّلش حاجة.'**
+  String get rscConfirmBody;
+
+  /// No description provided for @rscNotPurchaseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دي شكلها صورة رصيد أو راتب، مش حاجة اتصرفت. أقدر أخلي الرقم ده ميزانيتك بدل ما أسجّله مصروف.'**
+  String get rscNotPurchaseBody;
+
+  /// No description provided for @rscDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الفاتورة {date} — هتتسجل على يومها وشهرها.'**
+  String rscDate(String date);
+
+  /// No description provided for @rscTotalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get rscTotalLabel;
+
+  /// No description provided for @rscBalanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد'**
+  String get rscBalanceLabel;
+
+  /// No description provided for @rscCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get rscCategory;
+
+  /// No description provided for @rscPaidHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدفعت إزاي؟ (الفاتورة مش مكتوب عليها)'**
+  String get rscPaidHow;
+
+  /// No description provided for @rscPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتدفعت'**
+  String get rscPaid;
+
+  /// No description provided for @rscDeductTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخصم المبلغ من رصيدي'**
+  String get rscDeductTitle;
+
+  /// No description provided for @rscDeductHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفلها لو دفعت كاش وخصمته قبل كده، والأصناف تدخل المخزن بس.'**
+  String get rscDeductHint;
+
+  /// No description provided for @rscAddPantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف الأصناف للمخزن ({n})'**
+  String rscAddPantry(int n);
+
+  /// No description provided for @rscPantryHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها.'**
+  String get rscPantryHint;
+
+  /// No description provided for @rscAddPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف الأدوية للصيدلية ({n})'**
+  String rscAddPharmacy(int n);
+
+  /// No description provided for @rscPharmacyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي عندك هيزيد رصيده بالحباية مش بالعلبة، والجديد هيتسجل. دوس على العدد لو عايز تعدّله.'**
+  String get rscPharmacyHint;
+
+  /// No description provided for @rscItemsReadOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصناف اللي قريتها ({n}) — للمراجعة بس'**
+  String rscItemsReadOnly(int n);
+
+  /// No description provided for @rscSavePantryOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف للمخزن بس'**
+  String get rscSavePantryOnly;
+
+  /// No description provided for @rscSaveExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ كمصروف'**
+  String get rscSaveExpense;
+
+  /// No description provided for @rscSaveAndPantry.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ وضيف للمخزن'**
+  String get rscSaveAndPantry;
+
+  /// No description provided for @rscSaveAndPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ وضيف للصيدلية'**
+  String get rscSaveAndPharmacy;
+
+  /// No description provided for @rscMakeBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'خليها ميزانيتي'**
+  String get rscMakeBudget;
+
+  /// No description provided for @rscSavedQueued.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل المصروف، والأصناف هتدخل أول ما النت يرجع.'**
+  String get rscSavedQueued;
+
+  /// No description provided for @rscIntakeNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} جديد'**
+  String rscIntakeNew(int n);
+
+  /// No description provided for @rscIntakeToppedUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} زادت كميته'**
+  String rscIntakeToppedUp(int n);
+
+  /// No description provided for @rscIntakeTicked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} اتشال من المشتريات'**
+  String rscIntakeTicked(int n);
+
+  /// No description provided for @rscIntakePillsUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} زاد رصيده'**
+  String rscIntakePillsUp(int n);
+
+  /// No description provided for @rscIntakeUncounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من غير عدد مازادش'**
+  String rscIntakeUncounted(int n);
+
+  /// No description provided for @rscPantryDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل المصروف — المخزن: {parts}.'**
+  String rscPantryDone(String parts);
+
+  /// No description provided for @rscPharmacyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتسجل المصروف — الصيدلية: {parts}.'**
+  String rscPharmacyDone(String parts);
+
+  /// No description provided for @rscPharmacyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف اتسجل، بس مش كل الأدوية دخلت الصيدلية. راجعها من البيت.'**
+  String get rscPharmacyFailed;
+
+  /// No description provided for @rscListSep.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get rscListSep;
+
+  /// No description provided for @rscAddsTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'يزيد: {name}'**
+  String rscAddsTo(String name);
+
+  /// No description provided for @rscNewInPharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد في الصيدلية'**
+  String get rscNewInPharmacy;
+
+  /// No description provided for @rscHowMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'كام {unit}؟'**
+  String rscHowMany(String unit);
+
+  /// No description provided for @rscCountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} — عدد العلب × اللي في العلبة الواحدة.'**
+  String rscCountHint(String name);
+
+  /// No description provided for @rscCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get rscCancel;
+
+  /// No description provided for @rscOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get rscOk;
+
+  /// No description provided for @rscWalletCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيزا / بطاقة'**
+  String get rscWalletCard;
+
+  /// No description provided for @rscWalletCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاش'**
+  String get rscWalletCash;
+
+  /// No description provided for @intPromptAnalyze.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلل مصاريفي'**
+  String get intPromptAnalyze;
+
+  /// No description provided for @intPromptForecast.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقع مصاريف الشهر القادم'**
+  String get intPromptForecast;
+
+  /// No description provided for @intPromptMeal.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترح وجبة للغداء'**
+  String get intPromptMeal;
+
+  /// No description provided for @intPromptSafe.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل وضعي المالي آمن؟'**
+  String get intPromptSafe;
+
+  /// No description provided for @intSosFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'نداء طوارئ من {alias}!'**
+  String intSosFrom(String alias);
+
+  /// No description provided for @intHeroTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقل زاد الذكي'**
+  String get intHeroTitle;
+
+  /// No description provided for @intHeroTyping.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يحلل بياناتك الآن'**
+  String get intHeroTyping;
+
+  /// No description provided for @intHeroReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية'**
+  String get intHeroReady;
+
+  /// No description provided for @intNoReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مقدرش يرد دلوقتي — جرّب تاني.'**
+  String get intNoReply;
+
+  /// No description provided for @intAnalysing.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يقوم بالتحليل...'**
+  String get intAnalysing;
+
+  /// No description provided for @intExplainAi.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشرح بالذكاء الاصطناعي'**
+  String get intExplainAi;
+
+  /// No description provided for @intNeedThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج عقل زاد إلى 3 مصاريف على الأقل لتحليل سلوكك المالي بدقة وتوليد تقارير الصمود المالي.'**
+  String get intNeedThree;
+
+  /// No description provided for @intExpensesLogged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل {count} من 3 مصاريف'**
+  String intExpensesLogged(int count);
+
+  /// No description provided for @intTalkNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدث مع زاد الآن'**
+  String get intTalkNow;
+
+  /// No description provided for @intReportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توليد تقرير الذكاء الاصطناعي الشامل'**
+  String get intReportTitle;
+
+  /// No description provided for @intReportSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل فوري دقيق لجميع حركاتك ومصروفاتك عبر نماذج الذكاء الاصطناعي'**
+  String get intReportSubtitle;
+
+  /// No description provided for @intShareReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة التقرير PDF'**
+  String get intShareReport;
+
+  /// No description provided for @intSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى'**
+  String get intSaveFailed;
+
+  /// No description provided for @intRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get intRetry;
+
+  /// No description provided for @intRefreshReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث التقرير'**
+  String get intRefreshReport;
+
+  /// No description provided for @intUpdateBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الرصيد'**
+  String get intUpdateBalance;
+
+  /// No description provided for @intFundLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد صندوق الطوارئ'**
+  String get intFundLabel;
+
+  /// No description provided for @intCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get intCancel;
+
+  /// No description provided for @intSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get intSave;
+
+  /// No description provided for @intLevelCritical.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرج'**
+  String get intLevelCritical;
+
+  /// No description provided for @intLevelLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'منخفض'**
+  String get intLevelLow;
+
+  /// No description provided for @intLevelHealthy.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحي'**
+  String get intLevelHealthy;
+
+  /// No description provided for @intStressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبار الصمود المالي'**
+  String get intStressTitle;
+
+  /// No description provided for @intStressQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم يوماً تستطيع الصمود لو توقف دخلك؟'**
+  String get intStressQuestion;
+
+  /// No description provided for @intStressNotEnough.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش مصروفات كفاية للحساب: محتاج ٥ على الأقل على مدى أسبوع.'**
+  String get intStressNotEnough;
+
+  /// No description provided for @intCoverageDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم تغطية'**
+  String intCoverageDays(int days);
+
+  /// No description provided for @intTargetDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف: {days} يوم'**
+  String intTargetDays(int days);
+
+  /// No description provided for @intUsingAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك المتاح حالياً (لسه محددتش صندوق طوارئ)'**
+  String get intUsingAvailable;
+
+  /// No description provided for @intFundBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيد صندوق الطوارئ'**
+  String get intFundBalance;
+
+  /// No description provided for @intDailyAvg.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الصرف اليومي'**
+  String get intDailyAvg;
+
+  /// No description provided for @intSaveMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّر {amount} شهرياً للوصول للهدف'**
+  String intSaveMonthly(String amount);
+
+  /// No description provided for @intDistTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع المصروفات والملاحظات السلوكية'**
+  String get intDistTitle;
+
+  /// No description provided for @intDistSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل نسب الصرف على الفئات والملاحظات السلوكية الذكية'**
+  String get intDistSubtitle;
+
+  /// No description provided for @intTopCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعلى استهلاك في فئة {category} بنسبة {percent}% من إجمالي مصروفاتك'**
+  String intTopCategory(String category, int percent);
+
+  /// No description provided for @bhDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{يوم واحد} =2{يومين} few{{n} أيام} other{{n} يوم}}'**
+  String bhDays(int n);
+
+  /// No description provided for @bhHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{ساعة واحدة} =2{ساعتين} few{{n} ساعات} other{{n} ساعة}}'**
+  String bhHours(int n);
+
+  /// No description provided for @bhNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولا مرة'**
+  String get bhNever;
+
+  /// No description provided for @bhNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلوقتي'**
+  String get bhNow;
+
+  /// No description provided for @bhReasonNoProactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد لسه بيتعرف عليك، وهيبدأ يبعتلك تنبيهات استباقية بعد شوية استخدام'**
+  String get bhReasonNoProactive;
+
+  /// No description provided for @bhReasonSilent.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بطّل يبعت تنبيهات استباقية من {since}'**
+  String bhReasonSilent(String since);
+
+  /// No description provided for @bhReasonTasksBackedUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المهام الواقفة أو المتأخرة: {n}'**
+  String bhReasonTasksBackedUp(int n);
+
+  /// No description provided for @bhReasonRunsFailing.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد التشغيلات الفاشلة: {failed} من {total}'**
+  String bhReasonRunsFailing(int failed, int total);
+
+  /// No description provided for @bhReasonTasksFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المهام اللي فشلت: {n}'**
+  String bhReasonTasksFailed(int n);
+
+  /// No description provided for @bhReasonNotRetried.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطلبات اللي ماتعادتش: {n}'**
+  String bhReasonNotRetried(int n);
+
+  /// No description provided for @bhReasonQuota.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الشات قرب من الحد اليومي ({percent}%) — ممكن الردود تقف لحد بكرة'**
+  String bhReasonQuota(int percent);
+
+  /// No description provided for @bhCannotSee.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أقرا حالة العقل دلوقتي. ده مش معناه إن كل حاجة تمام — معناه إني مش شايف.'**
+  String get bhCannotSee;
+
+  /// No description provided for @bhTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحة عقل زاد'**
+  String get bhTitle;
+
+  /// No description provided for @bhRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّث'**
+  String get bhRefresh;
+
+  /// No description provided for @bhCannotSeeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش شايف العقل دلوقتي'**
+  String get bhCannotSeeTitle;
+
+  /// No description provided for @bhTryAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرب تاني'**
+  String get bhTryAgain;
+
+  /// No description provided for @bhActivity.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط'**
+  String get bhActivity;
+
+  /// No description provided for @bhLastProactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تنبيه استباقي'**
+  String get bhLastProactive;
+
+  /// No description provided for @bhRuns7.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيلات آخر ٧ أيام'**
+  String get bhRuns7;
+
+  /// No description provided for @bhRunsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'منها فشلت'**
+  String get bhRunsFailed;
+
+  /// No description provided for @bhInsights7.
+  ///
+  /// In ar, this message translates to:
+  /// **'رؤى آخر ٧ أيام'**
+  String get bhInsights7;
+
+  /// No description provided for @bhInsightsPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'رؤى لسه مشوفتهاش'**
+  String get bhInsightsPending;
+
+  /// No description provided for @bhLastFailureKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع آخر عطل'**
+  String get bhLastFailureKind;
+
+  /// No description provided for @bhFailProviderBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزوّد مشغول'**
+  String get bhFailProviderBusy;
+
+  /// No description provided for @bhFailConfig.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشكلة إعداد'**
+  String get bhFailConfig;
+
+  /// No description provided for @bhFailUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معروف'**
+  String get bhFailUnknown;
+
+  /// No description provided for @bhTasksAndQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام والطابور'**
+  String get bhTasksAndQueue;
+
+  /// No description provided for @bhTasksBackedUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهام واقفة أو متأخرة'**
+  String get bhTasksBackedUp;
+
+  /// No description provided for @bhTasksWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهام مستنية دورها'**
+  String get bhTasksWaiting;
+
+  /// No description provided for @bhTasksFailed7.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهام فشلت آخر ٧ أيام'**
+  String get bhTasksFailed7;
+
+  /// No description provided for @bhNotRetried.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات ماتعادتش'**
+  String get bhNotRetried;
+
+  /// No description provided for @bhChatUse.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام الشات'**
+  String get bhChatUse;
+
+  /// No description provided for @bhRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get bhRequests;
+
+  /// No description provided for @bhReplySize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الردود'**
+  String get bhReplySize;
+
+  /// No description provided for @bhOfLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{used} من {limit}'**
+  String bhOfLimit(int used, int limit);
+
+  /// No description provided for @bhQuotaNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد ده بتاع ردود الشات بس، وبيتصفّر كل يوم بتوقيت جرينتش — مالوش علاقة بشغل زاد في الخلفية'**
+  String get bhQuotaNote;
+
+  /// No description provided for @bhLearning.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعلّم'**
+  String get bhLearning;
+
+  /// No description provided for @bhActiveGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهداف زاد شغال عليها'**
+  String get bhActiveGoals;
+
+  /// No description provided for @bhDrift7.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصرفات غير متوقعة من زاد آخر ٧ أيام'**
+  String get bhDrift7;
+
+  /// No description provided for @bhStatusHealthy.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقل شغال تمام'**
+  String get bhStatusHealthy;
+
+  /// No description provided for @bhStatusQuiet.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه حاجة تستاهل نظرة'**
+  String get bhStatusQuiet;
+
+  /// No description provided for @bhStatusStalled.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقل واقف ومحتاج تدخّل'**
+  String get bhStatusStalled;
+
+  /// No description provided for @bhNoProblem.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أي مشكلة مرصودة. زاد بيشتغل في الخلفية وبيسجّل كل خطوة.'**
+  String get bhNoProblem;
+
+  /// No description provided for @memWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنى'**
+  String get memWait;
+
+  /// No description provided for @memForgetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنسى الملاحظة دي؟'**
+  String get memForgetTitle;
+
+  /// No description provided for @memForgetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد مش هيفتكرها تاني في أي رد جاي.'**
+  String get memForgetBody;
+
+  /// No description provided for @memForgetYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'انساها'**
+  String get memForgetYes;
+
+  /// No description provided for @memForgotten.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسيت'**
+  String get memForgotten;
+
+  /// No description provided for @memClearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمسح خروجاتك؟'**
+  String get memClearTitle;
+
+  /// No description provided for @memClearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنمسح كل الخروجات المتسجلة (أوقات وصرف ومحلات). المصاريف نفسها مش هتتمسح.'**
+  String get memClearBody;
+
+  /// No description provided for @memClearYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسحها'**
+  String get memClearYes;
+
+  /// No description provided for @memCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسحت خروجاتك'**
+  String get memCleared;
+
+  /// No description provided for @memSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ'**
+  String get memSaved;
+
+  /// No description provided for @memTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد عارف عني إيه'**
+  String get memTitle;
+
+  /// No description provided for @memStale.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أجيب آخر نسخة — اللي قدامك آخر حاجة اتحفظت هنا.'**
+  String get memStale;
+
+  /// No description provided for @memRemembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي زاد فاكره عنك'**
+  String get memRemembers;
+
+  /// No description provided for @memNoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش ذكريات'**
+  String get memNoneTitle;
+
+  /// No description provided for @memNoneBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد هيتعلم عنك تدريجيًا من كلامك واستخدامك للتطبيق.'**
+  String get memNoneBody;
+
+  /// No description provided for @memUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مش عارفاه'**
+  String get memUnknown;
+
+  /// No description provided for @memPeople.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} أفراد'**
+  String memPeople(int n);
+
+  /// No description provided for @memKids.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} عيال'**
+  String memKids(int n);
+
+  /// No description provided for @memPayDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day}'**
+  String memPayDay(int day);
+
+  /// No description provided for @memWho.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت مين عند زاد'**
+  String get memWho;
+
+  /// No description provided for @memWhoSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيكلمك على أساس ده — عدّله براحتك'**
+  String get memWhoSub;
+
+  /// No description provided for @memEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get memEdit;
+
+  /// No description provided for @memLineName.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتحب أناديك'**
+  String get memLineName;
+
+  /// No description provided for @memLineGender.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get memLineGender;
+
+  /// No description provided for @memLineRole.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك في البيت'**
+  String get memLineRole;
+
+  /// No description provided for @memLineAge.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمر'**
+  String get memLineAge;
+
+  /// No description provided for @memLineJob.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغلك'**
+  String get memLineJob;
+
+  /// No description provided for @memLinePay.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبض'**
+  String get memLinePay;
+
+  /// No description provided for @memLineHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get memLineHome;
+
+  /// No description provided for @memLineCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة'**
+  String get memLineCity;
+
+  /// No description provided for @memLineDialect.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهجة'**
+  String get memLineDialect;
+
+  /// No description provided for @memDialectDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي بلدك وكلامك'**
+  String get memDialectDefault;
+
+  /// No description provided for @memLineVoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت زاد'**
+  String get memLineVoice;
+
+  /// No description provided for @memHabitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاداتك وتحركاتك'**
+  String get memHabitsTitle;
+
+  /// No description provided for @memHabitsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صرفك وخروجاتك — من غير أماكن ولا إحداثيات'**
+  String get memHabitsSub;
+
+  /// No description provided for @memHabitsLearning.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بيتعلم عاداتك — سجّل مصاريفك وهتبان هنا.'**
+  String get memHabitsLearning;
+
+  /// No description provided for @memHabitWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط صرفك في الأسبوع'**
+  String get memHabitWeekly;
+
+  /// No description provided for @memHabitTopCats.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر حاجات بتصرف عليها'**
+  String get memHabitTopCats;
+
+  /// No description provided for @memHabitBusyDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر يوم بتصرف فيه'**
+  String get memHabitBusyDay;
+
+  /// No description provided for @memHabitSubs.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراكاتك في الشهر'**
+  String get memHabitSubs;
+
+  /// No description provided for @memHabitOutings30.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروجاتك آخر ٣٠ يوم'**
+  String get memHabitOutings30;
+
+  /// No description provided for @memOutingsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} خروجة'**
+  String memOutingsCount(int n);
+
+  /// No description provided for @memHabitPerOuting.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط صرف الخروجة'**
+  String get memHabitPerOuting;
+
+  /// No description provided for @memHabitPlaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتر أماكن بتروحها'**
+  String get memHabitPlaces;
+
+  /// No description provided for @memClearOutings.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح خروجاتي'**
+  String get memClearOutings;
+
+  /// No description provided for @memListSep.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get memListSep;
+
+  /// No description provided for @memUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحد {date}'**
+  String memUntil(String date);
+
+  /// No description provided for @memConfirmedTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتأكدت {n} مرة'**
+  String memConfirmedTimes(int n);
+
+  /// No description provided for @memAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن: {names}'**
+  String memAbout(String names);
+
+  /// No description provided for @memForgetThis.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسى دي'**
+  String get memForgetThis;
+
+  /// No description provided for @modesBrokeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفلس لآخر الشهر؟'**
+  String get modesBrokeTitle;
+
+  /// No description provided for @modesBrokeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء'**
+  String get modesBrokeSubtitle;
+
+  /// No description provided for @modesBrokeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل وضع الطوارئ'**
+  String get modesBrokeAction;
+
+  /// No description provided for @modesEmergencyActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الطوارئ شغال'**
+  String get modesEmergencyActive;
+
+  /// No description provided for @modesBrokePrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام'**
+  String get modesBrokePrompt;
+
+  /// No description provided for @modesBrokeAllowance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفك النهارده {money} بالظبط — فاضل {days} يوم'**
+  String modesBrokeAllowance(String money, int days);
+
+  /// No description provided for @modesBrokeBannerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.'**
+  String get modesBrokeBannerHint;
+
+  /// No description provided for @modesHowMuchHave.
+  ///
+  /// In ar, this message translates to:
+  /// **'معايا كام؟'**
+  String get modesHowMuchHave;
+
+  /// No description provided for @modesGotPaidEndMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبضت — اقفل الوضع'**
+  String get modesGotPaidEndMode;
+
+  /// No description provided for @modesEmergencyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الطوارئ'**
+  String get modesEmergencyTitle;
+
+  /// No description provided for @modesBrokeDialogHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {days} يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.'**
+  String modesBrokeDialogHint(int days);
+
+  /// No description provided for @modesHowMuchMonthEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاك كام لآخر الشهر؟'**
+  String get modesHowMuchMonthEnd;
+
+  /// No description provided for @modesChallengeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي ٣٠ يوم توفير'**
+  String get modesChallengeTitle;
+
+  /// No description provided for @modesChallengeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة'**
+  String get modesChallengeSubtitle;
+
+  /// No description provided for @modesStartChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التحدي'**
+  String get modesStartChallenge;
+
+  /// No description provided for @modesStopChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف التحدي'**
+  String get modesStopChallenge;
+
+  /// No description provided for @modesChallengeDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي {days} يوم توفير'**
+  String modesChallengeDays(int days);
+
+  /// No description provided for @modesChallengeDayOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {day} من {total}'**
+  String modesChallengeDayOf(int day, int total);
+
+  /// No description provided for @modesShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا في اليوم {day} من تحدي {days} يوم توفير مع زاد وسلسلتي {streak} يوم ورا بعض! تيجي تتحداني؟'**
+  String modesShareText(int day, int days, int streak);
+
+  /// No description provided for @modesShareChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التحدي'**
+  String get modesShareChallenge;
+
+  /// No description provided for @modesStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورا بعض'**
+  String get modesStreak;
+
+  /// No description provided for @modesDaysWon.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم كسبته'**
+  String get modesDaysWon;
+
+  /// No description provided for @modesBestStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول سلسلة'**
+  String get modesBestStreak;
+
+  /// No description provided for @modesSpentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت النهارده {spent} من {cap}'**
+  String modesSpentToday(String spent, String cap);
+
+  /// No description provided for @modesCapSuggestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.'**
+  String get modesCapSuggestion;
+
+  /// No description provided for @modesCapSpecify.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد أقصى مبلغ هتصرفه في اليوم.'**
+  String get modesCapSpecify;
+
+  /// No description provided for @modesDailyCap.
+  ///
+  /// In ar, this message translates to:
+  /// **'السقف اليومي'**
+  String get modesDailyCap;
+
+  /// No description provided for @modesDaysChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{d} يوم'**
+  String modesDaysChoice(int d);
+
+  /// No description provided for @modesStopConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التحدي؟'**
+  String get modesStopConfirmTitle;
+
+  /// No description provided for @modesStopConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت ما تحب.'**
+  String get modesStopConfirmBody;
+
+  /// No description provided for @docScanNotClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش واضحة في الصورة — صحّحها أو شيلها'**
+  String get docScanNotClear;
+
+  /// No description provided for @docScanAsNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند اللزوم — من غير مواعيد'**
+  String get docScanAsNeeded;
+
+  /// No description provided for @docScanTimesPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} مرات في اليوم'**
+  String docScanTimesPerDay(int n);
+
+  /// No description provided for @docScanDurationDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمدة {d} يوم'**
+  String docScanDurationDays(int d);
+
+  /// No description provided for @docScanTimesNotWritten.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرات مش مكتوبة — حددها في الصيدلية'**
+  String get docScanTimesNotWritten;
+
+  /// No description provided for @famSavRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get famSavRamadan;
+
+  /// No description provided for @famSavEidAlFitr.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الفطر'**
+  String get famSavEidAlFitr;
+
+  /// No description provided for @famSavEidAlAdha.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الأضحى'**
+  String get famSavEidAlAdha;
+
+  /// No description provided for @famSavBackToSchool.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة للمدارس'**
+  String get famSavBackToSchool;
+
+  /// No description provided for @famSavErrClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحدي ده خلص وقته.'**
+  String get famSavErrClosed;
+
+  /// No description provided for @famSavErrNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العضو ده مالوش حساب يتسجل عليه.'**
+  String get famSavErrNoAccount;
+
+  /// No description provided for @famSavErrRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — جرّب تاني.'**
+  String get famSavErrRecord;
+
+  /// No description provided for @famSavErrChallengeRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش التحدي — جرّب تاني.'**
+  String get famSavErrChallengeRecord;
+
+  /// No description provided for @famSavChallengeRewardAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي مكتمل! اتضافت المكافأة لرصيدك.'**
+  String get famSavChallengeRewardAdded;
+
+  /// No description provided for @famSavErrNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — اتأكد من النت.'**
+  String get famSavErrNet;
+
+  /// No description provided for @famSavSeasonChallengeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي {eventName} {badge}'**
+  String famSavSeasonChallengeTitle(String eventName, String badge);
+
+  /// No description provided for @famSavAdminRewardOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة يحددها مسؤول العيلة بس.'**
+  String get famSavAdminRewardOnly;
+
+  /// No description provided for @famSavChallengesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديات العائلة المالية'**
+  String get famSavChallengesTitle;
+
+  /// No description provided for @famSavNewChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدٍ جديد'**
+  String get famSavNewChallenge;
+
+  /// No description provided for @famSavNoActiveChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحديات نشطة حالياً'**
+  String get famSavNoActiveChallenges;
+
+  /// No description provided for @famSavBadgeSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}، وسامه {badge}'**
+  String famSavBadgeSemantics(String title, String badge);
+
+  /// No description provided for @famSavEarnedBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'كسبت وسام {badge}'**
+  String famSavEarnedBadge(String badge);
+
+  /// No description provided for @famSavFundDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنجاز التحدي!'**
+  String get famSavFundDone;
+
+  /// No description provided for @famSavCompleteChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام التحدي'**
+  String get famSavCompleteChallenge;
+
+  /// No description provided for @famSavProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {target}'**
+  String famSavProgress(String current, String target);
+
+  /// No description provided for @famSavReward.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة: {amount}'**
+  String famSavReward(String amount);
+
+  /// No description provided for @famSavNewFund.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق جديد'**
+  String get famSavNewFund;
+
+  /// No description provided for @famSavNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الصندوق'**
+  String get famSavNameLabel;
+
+  /// No description provided for @famSavTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستهدف'**
+  String get famSavTargetLabel;
+
+  /// No description provided for @famSavLinkSeason.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط بمناسبة (اختياري)'**
+  String get famSavLinkSeason;
+
+  /// No description provided for @famSavAddAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مبلغ'**
+  String get famSavAddAmount;
+
+  /// No description provided for @famSavAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get famSavAmount;
+
+  /// No description provided for @famSavFundsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صناديق التجميع'**
+  String get famSavFundsTitle;
+
+  /// No description provided for @famSavJoinFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم إلى عائلة لتتمكن من المشاركة في التحديات'**
+  String get famSavJoinFamily;
+
+  /// No description provided for @famSavSeasonOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي {name}: وفّروا سوا، واللي يخلّصه ياخد الوسام'**
+  String famSavSeasonOffer(String name);
+
+  /// No description provided for @famSavStartIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأه'**
+  String get famSavStartIt;
+
+  /// No description provided for @famSavChallengeTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التحدي'**
+  String get famSavChallengeTitleLabel;
+
+  /// No description provided for @famSavRewardLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة المكافأة'**
+  String get famSavRewardLabel;
+
+  /// No description provided for @famSavDurationDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة بالأيام'**
+  String get famSavDurationDays;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

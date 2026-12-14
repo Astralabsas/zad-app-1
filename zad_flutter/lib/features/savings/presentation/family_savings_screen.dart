@@ -40,11 +40,11 @@ Future<void> showFamilySavingsScreen(BuildContext context) =>
 /// An upcoming season a fund can be tied to.
 typedef _Season = ({String id, String name, DateTime start});
 
-String _seasonName(String? slug, String name) => switch (slug) {
-  'ramadan' => 'رمضان',
-  'eid_al_fitr' => 'عيد الفطر',
-  'eid_al_adha' => 'عيد الأضحى',
-  'back_to_school' => 'العودة للمدارس',
+String _seasonName(ZadL10n l10n, String? slug, String name) => switch (slug) {
+  'ramadan' => l10n.famSavRamadan,
+  'eid_al_fitr' => l10n.famSavEidAlFitr,
+  'eid_al_adha' => l10n.famSavEidAlAdha,
+  'back_to_school' => l10n.famSavBackToSchool,
   _ => name,
 };
 
@@ -181,14 +181,14 @@ Future<double?> _askAmount(BuildContext context, String title, String label) =>
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('إلغاء'),
+              child: Text(dialogContext.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () {
                 final v = double.tryParse(c.text.trim());
                 if (v != null && v > 0) Navigator.of(dialogContext).pop(v);
               },
-              child: const Text('حفظ'),
+              child: Text(dialogContext.l10n.commonSave),
             ),
           ],
         );
@@ -218,6 +218,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
   }
 
   Future<void> _load() async {
+    final l10n = context.l10n;
     final familyId = ref.read(familyControllerProvider).family?.id;
     if (familyId == null) return;
     final client = ref.read(supabaseClientProvider);
@@ -245,7 +246,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
         final fam = e['family_id'];
         if (fam != null && '$fam' != familyId) continue;
         final id = '${e['id']}';
-        final name = _seasonName(e['slug'] as String?, '${e['name']}');
+        final name = _seasonName(l10n, e['slug'] as String?, '${e['name']}');
         if (e['is_recurring'] == true) {
           DateTime? next;
           for (final w in windows.where((w) => '${w['event_id']}' == id)) {
@@ -296,7 +297,11 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
   }
 
   Future<void> _contribute(Map<String, dynamic> fund) async {
-    final amount = await _askAmount(context, 'إضافة مبلغ', 'المبلغ');
+    final amount = await _askAmount(
+      context,
+      context.l10n.famSavAddAmount,
+      context.l10n.famSavAmount,
+    );
     if (amount == null) return;
     try {
       await contributeToFund(
@@ -328,16 +333,16 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
         ),
         child: Icon(ZadIcons.savings, size: 18, color: ZadColors.mustardOchre),
       ),
-      title: 'صناديق التجميع',
+      title: context.l10n.famSavFundsTitle,
       action: family == null
           ? null
           : TextButton(
               onPressed: () => unawaited(_create()),
-              child: const Text('صندوق جديد'),
+              child: Text(context.l10n.famSavNewFund),
             ),
       children: <Widget>[
         if (family == null)
-          const _Hint('انضم إلى عائلة لتتمكن من المشاركة في التحديات')
+          _Hint(context.l10n.famSavJoinFamily)
         else ...<Widget>[
           SavingsScene(
             phase: !_loaded
@@ -371,7 +376,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
                         ),
                         if (done)
                           Text(
-                            'تم إنجاز التحدي!',
+                            context.l10n.famSavFundDone,
                             style: ZadType.labelSmall.copyWith(
                               color: ZadColors.green600,
                             ),
@@ -379,7 +384,7 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
                         else
                           TextButton(
                             onPressed: () => unawaited(_contribute(fund)),
-                            child: const Text('إضافة مبلغ'),
+                            child: Text(context.l10n.famSavAddAmount),
                           ),
                       ],
                     ),
@@ -387,8 +392,10 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
                     _Progress(fraction: fraction, done: done),
                     const SizedBox(height: ZadSpacing.xs),
                     Text(
-                      '${familyMoney(current, currency)} من '
-                      '${familyMoney(target, currency)}',
+                      context.l10n.famSavProgress(
+                        familyMoney(current, currency),
+                        familyMoney(target, currency),
+                      ),
                       style: ZadType.labelSmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -437,7 +444,7 @@ class _NewFundState extends State<_NewFundDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(
-      'صندوق جديد',
+      context.l10n.famSavNewFund,
       style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
     ),
     content: SingleChildScrollView(
@@ -447,24 +454,24 @@ class _NewFundState extends State<_NewFundDialog> {
         children: <Widget>[
           TextField(
             controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'اسم الصندوق',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.famSavNameLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: ZadSpacing.md),
           TextField(
             controller: _target,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'المبلغ المستهدف',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.famSavTargetLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           if (widget.seasons.isNotEmpty) ...<Widget>[
             const SizedBox(height: ZadSpacing.md),
             Text(
-              'ربط بمناسبة (اختياري)',
+              context.l10n.famSavLinkSeason,
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
             RadioGroup<String>(
@@ -489,7 +496,7 @@ class _NewFundState extends State<_NewFundDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -501,7 +508,7 @@ class _NewFundState extends State<_NewFundDialog> {
             widget.seasons.where((s) => s.id == _season).firstOrNull,
           ));
         },
-        child: const Text('حفظ'),
+        child: Text(context.l10n.commonSave),
       ),
     ],
   );
@@ -564,6 +571,7 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
           ?.showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _complete(Map<String, dynamic> c, double current) async {
+    final l10n = context.l10n;
     final remaining = _num(c['target_amount']) - current;
     try {
       final result = await ref
@@ -577,16 +585,16 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
           );
       if (result['ok'] != true) {
         _say(switch (result['reason']) {
-          'closed' => 'التحدي ده خلص وقته.',
-          'member_has_no_account' => 'العضو ده مالوش حساب يتسجل عليه.',
-          _ => 'ماتسجلش — جرّب تاني.',
+          'closed' => l10n.famSavErrClosed,
+          'member_has_no_account' => l10n.famSavErrNoAccount,
+          _ => l10n.famSavErrRecord,
         });
       } else if (_num(result['paid']) > 0) {
-        _say('تحدي مكتمل! اتضافت المكافأة لرصيدك.');
+        _say(l10n.famSavChallengeRewardAdded);
       }
     } on Object catch (e) {
       debugPrint('contribute to challenge failed: $e');
-      _say('ماتسجلش — اتأكد من النت.');
+      _say(l10n.famSavErrNet);
     }
     await _load();
   }
@@ -594,6 +602,7 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
   /// A new challenge; with [season], one tied to the occasion: its title and
   /// badge, ending with it.
   Future<void> _create({ActiveCampaign? season}) async {
+    final l10n = context.l10n;
     final familyId = ref.read(familyControllerProvider).family?.id;
     if (familyId == null) return;
     final now = ref.read(nowProvider)().toUtc();
@@ -601,7 +610,11 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
     final result = await showDialog<(String, double, double, int)>(
       context: context,
       builder: (_) => _NewChallengeDialog(
-        initialTitle: c == null ? '' : 'تحدي ${c.eventName} ${c.badge}'.trim(),
+        initialTitle: c == null
+            ? ''
+            : context.l10n
+                  .famSavSeasonChallengeTitle('${c.eventName}', c.badge)
+                  .trim(),
         initialDays: season == null
             ? 7
             : season.end
@@ -629,8 +642,8 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
       // The server's guard: only an admin sets a reward.
       _say(
         '$e'.contains('only_admins_set_rewards')
-            ? 'المكافأة يحددها مسؤول العيلة بس.'
-            : 'ماتسجلش التحدي — جرّب تاني.',
+            ? l10n.famSavAdminRewardOnly
+            : l10n.famSavErrChallengeRecord,
       );
     }
     await _load();
@@ -650,12 +663,12 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
         !_challenges.any((c) => c['season_key'] == season.campaign.eventKey);
     return _Card(
       icon: Icon(Icons.emoji_events, size: 22, color: ZadColors.ink),
-      title: 'تحديات العائلة المالية',
+      title: context.l10n.famSavChallengesTitle,
       action: family == null
           ? null
           : TextButton(
               onPressed: () => unawaited(_create()),
-              child: const Text('تحدٍ جديد'),
+              child: Text(context.l10n.famSavNewChallenge),
             ),
       children: <Widget>[
         if (offerSeason)
@@ -665,9 +678,9 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
             onStart: () => unawaited(_create(season: season)),
           ),
         if (family == null)
-          const _Hint('انضم إلى عائلة لتتمكن من المشاركة في التحديات')
+          _Hint(context.l10n.famSavJoinFamily)
         else if (_challenges.isEmpty)
-          const _Hint('لا توجد تحديات نشطة حالياً')
+          _Hint(context.l10n.famSavNoActiveChallenges)
         else
           for (final c in _challenges)
             () {
@@ -691,7 +704,10 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
                             '${c['title']}',
                             semanticsLabel: badge == null
                                 ? null
-                                : '${c['title']}، وسامه $badge',
+                                : context.l10n.famSavBadgeSemantics(
+                                    '${c['title']}',
+                                    badge,
+                                  ),
                             style: ZadType.bodyMedium.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -700,8 +716,8 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
                         if (done)
                           Text(
                             badge == null
-                                ? 'تم إنجاز التحدي!'
-                                : 'كسبت وسام $badge',
+                                ? context.l10n.famSavFundDone
+                                : context.l10n.famSavEarnedBadge(badge),
                             style: ZadType.labelSmall.copyWith(
                               color: ZadColors.green600,
                             ),
@@ -709,7 +725,7 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
                         else
                           TextButton(
                             onPressed: () => unawaited(_complete(c, current)),
-                            child: const Text('إتمام التحدي'),
+                            child: Text(context.l10n.famSavCompleteChallenge),
                           ),
                       ],
                     ),
@@ -723,8 +739,10 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            '${familyMoney(current, currency)} من '
-                            '${familyMoney(target, currency)}',
+                            context.l10n.famSavProgress(
+                              familyMoney(current, currency),
+                              familyMoney(target, currency),
+                            ),
                             style: ZadType.labelSmall.copyWith(
                               color: ZadColors.inkMuted,
                             ),
@@ -732,7 +750,9 @@ class _ChallengesState extends ConsumerState<FinancialChallengesCard> {
                         ),
                         if (reward > 0)
                           Text(
-                            'المكافأة: ${familyMoney(reward, currency)}',
+                            context.l10n.famSavReward(
+                              familyMoney(reward, currency),
+                            ),
                             style: ZadType.labelSmall.copyWith(
                               color: ZadColors.inkMuted,
                             ),
@@ -783,31 +803,34 @@ class _NewChallengeState extends State<_NewChallengeDialog> {
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: Text(
-      'تحدٍ جديد',
+      context.l10n.famSavNewChallenge,
       style: ZadType.titleLarge.copyWith(fontWeight: FontWeight.w700),
     ),
     content: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          TextField(controller: _title, decoration: _deco('عنوان التحدي')),
+          TextField(
+            controller: _title,
+            decoration: _deco(context.l10n.famSavChallengeTitleLabel),
+          ),
           const SizedBox(height: ZadSpacing.md),
           TextField(
             controller: _target,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: _deco('المبلغ المستهدف'),
+            decoration: _deco(context.l10n.famSavTargetLabel),
           ),
           const SizedBox(height: ZadSpacing.md),
           TextField(
             controller: _reward,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: _deco('قيمة المكافأة'),
+            decoration: _deco(context.l10n.famSavRewardLabel),
           ),
           const SizedBox(height: ZadSpacing.md),
           TextField(
             controller: _days,
             keyboardType: TextInputType.number,
-            decoration: _deco('المدة بالأيام'),
+            decoration: _deco(context.l10n.famSavDurationDays),
           ),
         ],
       ),
@@ -815,7 +838,7 @@ class _NewChallengeState extends State<_NewChallengeDialog> {
     actions: <Widget>[
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('إلغاء'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () {
@@ -828,7 +851,7 @@ class _NewChallengeState extends State<_NewChallengeDialog> {
             int.tryParse(_days.text.trim()) ?? 7,
           ));
         },
-        child: const Text('حفظ'),
+        child: Text(context.l10n.commonSave),
       ),
     ],
   );
@@ -853,7 +876,7 @@ class _SeasonOffer extends StatelessWidget {
         ],
         Expanded(
           child: Text(
-            'تحدي $name: وفّروا سوا، واللي يخلّصه ياخد الوسام',
+            context.l10n.famSavSeasonOffer(name),
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
         ),
@@ -862,7 +885,7 @@ class _SeasonOffer extends StatelessWidget {
           style: FilledButton.styleFrom(
             minimumSize: const Size(0, kZadMinTapTarget),
           ),
-          child: const Text('ابدأه'),
+          child: Text(context.l10n.famSavStartIt),
         ),
       ],
     ),

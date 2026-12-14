@@ -53,15 +53,20 @@ Future<void> showDocumentScanSheet(BuildContext context, DocumentKind kind) {
 
 /// What a schedule line says, in words. [noTimes] is added when the paper
 /// gave no clock times, so nothing will remind until they are chosen.
-String scheduleText(PrescriptionLine m, {required String noTimes}) {
-  if (!m.legible) return 'مش واضحة في الصورة — صحّحها أو شيلها';
-  if (m.asNeeded) return 'عند اللزوم — من غير مواعيد';
+String scheduleText(
+  BuildContext context,
+  PrescriptionLine m, {
+  required String noTimes,
+}) {
+  if (!m.legible) return context.l10n.docScanNotClear;
+  if (m.asNeeded) return context.l10n.docScanAsNeeded;
   final parts = <String>[
-    if (m.timesPerDay case final n?) '$n مرات في اليوم',
-    if (m.suggestedTimes case final t?) t.replaceAll(',', '، '),
-    if (m.durationDays case final d?) 'لمدة $d يوم',
+    if (m.timesPerDay case final n?) context.l10n.docScanTimesPerDay(n),
+    if (m.suggestedTimes case final t?)
+      t.replaceAll(',', context.l10n.listSeparator),
+    if (m.durationDays case final d?) context.l10n.docScanDurationDays(d),
   ];
-  if (parts.isEmpty) return 'المرات مش مكتوبة — حددها في الصيدلية';
+  if (parts.isEmpty) return context.l10n.docScanTimesNotWritten;
   if (m.suggestedTimes == null) parts.add(noTimes);
   return parts.join(' · ');
 }
@@ -368,7 +373,7 @@ class _PrescriptionReview extends ConsumerWidget {
             subtitle: Text(
               <String>[
                 if (m.instructions case final t? when t.isNotEmpty) '«$t»',
-                scheduleText(m, noTimes: context.l10n.phTimesNone),
+                scheduleText(context, m, noTimes: context.l10n.phTimesNone),
               ].join('\n'),
               style: ZadType.labelSmall.copyWith(
                 color: m.legible

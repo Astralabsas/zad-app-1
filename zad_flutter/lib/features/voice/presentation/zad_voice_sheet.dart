@@ -113,6 +113,10 @@ class _ZadVoiceSheetState extends ConsumerState<ZadVoiceSheet> {
 
   void _submit(String text) {
     if (text.trim().isEmpty) return;
+    if (ref.read(chatControllerProvider.notifier).openScreenLocally(text)) {
+      Navigator.of(context).pop();
+      return;
+    }
     setState(() {
       _recognized = text;
       _reply = '';

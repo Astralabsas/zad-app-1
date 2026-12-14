@@ -2,11 +2,12 @@
 // Gemini ثم Azure، والمزود اللي كوتته خلصت بينام لحد ما تتجدد. لو الكل وقع النص هو اللي وصل.
 
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
+import { groqSaudiPcm } from "../_shared/groqVoice.ts";
 import { type ChainStep, runVoiceChain, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
-import { voiceNameFor, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
+import { countryCode, voiceNameFor, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { synthesizeAlertPcm } from "./voiceAlert.ts";
 
-export type VoiceVia = "gemini" | "azure" | "none";
+export type VoiceVia = "gemini" | "azure" | "groq" | "none";
 
 /** PCM 24kHz خام — نفس فورمات Gemini، فـpcmToMp3 بيشتغل على الاتنين من غير تعديل. */
 export async function synthesizeVoiceWithFallback(
@@ -16,6 +17,7 @@ export async function synthesizeVoiceWithFallback(
   fetcher: typeof fetch = fetch,
   style: { emotion?: VoiceEmotion; country?: string | null; voice?: ZadVoiceGender } = {},
   store: VoiceChainStore | null = null,
+  groqKey = "",
 ): Promise<{ pcm: Uint8Array | null; via: VoiceVia }> {
   const steps: ChainStep<Uint8Array>[] = [];
   if (geminiKeys.length) {
@@ -27,6 +29,10 @@ export async function synthesizeVoiceWithFallback(
         return pcm ? { ok: true, value: pcm } : { ok: false, status: worstStatus(statuses) };
       },
     });
+  }
+  if (groqKey) {
+    const groq: ChainStep<Uint8Array> = { id: "groq_saudi", run: () => groqSaudiPcm(text, style.voice ?? "female", groqKey, fetcher) };
+    countryCode(style.country) === "SA" ? steps.unshift(groq) : steps.push(groq);
   }
   if (azure) {
     steps.push({
@@ -48,5 +54,5 @@ export async function synthesizeVoiceWithFallback(
     });
   }
   const hit = await runVoiceChain(steps, store);
-  return hit ? { pcm: hit.value, via: hit.id === "azure" ? "azure" : "gemini" } : { pcm: null, via: "none" };
+  return hit ? { pcm: hit.value, via: hit.id === "azure" ? "azure" : hit.id === "groq_saudi" ? "groq" : "gemini" } : { pcm: null, via: "none" };
 }

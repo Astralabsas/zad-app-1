@@ -89,7 +89,46 @@ enum AgentScreen {
   nearby('nearby'),
 
   /// مستنداتي — حارس المستندات.
-  documents('documents');
+  documents('documents'),
+
+  /// الادخار العائلي.
+  savings('savings'),
+
+  /// ألعاب زادو.
+  games('games'),
+
+  /// استوديو الرفيق.
+  companion('companion'),
+
+  /// الإعدادات.
+  settings('settings'),
+
+  /// الإنجازات.
+  achievements('achievements'),
+
+  /// شات العيلة.
+  familyChat('family_chat'),
+
+  /// أماكني.
+  places('places'),
+
+  /// العروض.
+  offers('offers'),
+
+  /// السكر.
+  glucose('glucose'),
+
+  /// الصلاة.
+  prayer('prayer'),
+
+  /// كارت الطوارئ.
+  emergency('emergency'),
+
+  /// المساعدة والدعم.
+  helpSupport('help_support'),
+
+  /// رادار الصيدليات.
+  pharmacyRadar('pharmacy_radar');
 
   new(this.wireName);
 

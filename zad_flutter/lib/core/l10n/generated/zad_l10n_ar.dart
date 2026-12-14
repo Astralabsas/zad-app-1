@@ -14544,6 +14544,969 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get ftbLeaveConfirm => 'مغادرة';
+
+  @override
+  String get termsAppBar => 'الشروط والأحكام';
+
+  @override
+  String get termsTitle => 'شروط الاستخدام واتفاقية المستخدم';
+
+  @override
+  String get termsUpdated =>
+      'آخر تحديث: يوليو 2026\n\nمن فضلك اقرأ شروط الاستخدام دي بعناية قبل ما تستخدم تطبيق زاد.';
+
+  @override
+  String get termsS1Title => '١. الموافقة على الشروط';
+
+  @override
+  String get termsS1Body =>
+      'بإنشائك حساب أو استخدامك لتطبيق زاد، فإنك توافق على هذه الشروط. لو مش موافق، من فضلك متستخدمش التطبيق.';
+
+  @override
+  String get termsS2Title => '٢. طبيعة الخدمة — إحنا أداة، مش جهة مسؤولة';
+
+  @override
+  String get termsS2Body =>
+      'زاد هو أداة تنظيمية ومساعدة شخصية فقط. إحنا بنوفر برنامج بيساعدك تتابع وتنظم وتعرض بياناتك المالية والمنزلية الخاصة بيك. إحنا مش بندير فلوسك، ولا بناخد قرارات نيابةً عنك، ولا بنحتفظ بأموالك، ولا بنعالج مدفوعات، ولا بنعمل كمؤسسة مالية أو مستشار مالي أو أمين استئماني من أي نوع.\n\nكل ميزة في التطبيق — بما فيها إدارة الميزانية، تتبع المصاريف، مسح الفواتير، متابعة المخزون، تتبع الاشتراكات، اكتشاف المعاملات عن طريق الإشعارات، وأي رؤية \"ذكية\" أو \"مبنية على الذكاء الاصطناعي\" — موجودة فقط عشان تساعدك تنظم معلومات إنت أصلاً عندك أو بتنتجها. إحنا مش بنتحقق من دقة المعلومات دي ولا بنضمنها ولا بنتحمل مسؤوليتها، ولا مسؤولية أي إجراء تتخذه بناءً عليها.\n\nإنت، وإنت بس، المسؤول عن:\n- كل قرار مالي بتاخده؛\n- التأكد من دقة أي بيانات معروضة أو محسوبة أو مكتشَفة أو مقترحة من التطبيق؛\n- نتائج اعتمادك على أي ميزة آلية، بما فيها الرؤى أو التوقعات المولّدة بالذكاء الاصطناعي أو الاكتشاف عن طريق الإشعارات؛\n- كل النتائج المتعلقة بميزانيتك أو إنفاقك أو مدخراتك أو إدارة منزلك، سواء كانت معلومات التطبيق دقيقة أو لأ.\n\nإحنا مش بنتحمل أي مسؤولية أو التزام من أي نوع عن نتائج استخدامك للتطبيق. استخدامك لزاد مش بينشئ أي علاقة استشارية أو التزام أمانة أو ضمان لأي نتيجة بينك وبيننا. التطبيق متاح كأداة تنظيمية وتسهيلية بحتة — مسؤولية إزاي بتستخدم المعلومات اللي بيعرضها بالكامل عليك.';
+
+  @override
+  String get termsS3Title => '٣. الخصوصية والبيانات';
+
+  @override
+  String get termsS3Body =>
+      'بنحترم خصوصيتك. بياناتك مخزنة بشكل آمن. إحنا مش بنبيع بياناتك المالية الشخصية لأي طرف تالت.';
+
+  @override
+  String get termsS4Title =>
+      '٤. ميزات الذكاء الاصطناعي من أطراف خارجية — مساعدة فقط، مش مرجعية';
+
+  @override
+  String get termsS4Body =>
+      'بعض الميزات (مسح الفواتير، توقعات الإنفاق، اكتشاف الاشتراكات، الرؤى السلوكية، اقتراحات الوجبات، الإدخال الصوتي) بتستخدم خدمات ذكاء اصطناعي من أطراف خارجية لمعالجة البيانات وتوليد الاقتراحات. المخرجات دي متاحة كتسهيل فقط، وميتعاملش معاها أبدًا كأنها دقيقة أو كاملة أو موثّقة أو مرجعية. المحتوى المولّد بالذكاء الاصطناعي ممكن يكون غلط أو قديم أو مش مناسب لحالتك.\n\nإحنا مش مالكين ولا متحكمين في نماذج الذكاء الاصطناعي المستخدمة. إحنا مش مسؤولين عن أي حاجة الذكاء الاصطناعي يولدها أو يقترحها أو يتوقعها أو يفشل يكتشفها. لازم تتأكد بنفسك من أي رقم أو تصنيف أو توصية قبل ما تتصرف بناءً عليها. اعتمادك على أي مخرج من الذكاء الاصطناعي كتوجيه مالي بيكون بالكامل على مسؤوليتك الخاصة.';
+
+  @override
+  String get termsS5Title => '٥. مشاركة العائلة';
+
+  @override
+  String get termsS5Body =>
+      'لو دعيت أفراد من عائلتك، إنت المسؤول عن وصولهم لبيانات منزلك.';
+
+  @override
+  String get termsS6Title => '٦. السلوك الممنوع';
+
+  @override
+  String get termsS6Body =>
+      'ممنوع تعمل هندسة عكسية أو اختراق أو تستخدم زاد في أي نشاط غير قانوني.';
+
+  @override
+  String get termsS7Title => '٧. إحنا بنوفر الأداة — وإنت المسؤول عن النتيجة';
+
+  @override
+  String get termsS7Body =>
+      'إحنا مش بنضمن ولا بنتحمل مسؤولية دقة أي رصيد أو فئة مصروف أو حالة اشتراك أو مستوى مخزون أو تنبيه نقص أو توقع ميزانية معروض في التطبيق. وإحنا مش بنضمن إن الاكتشاف التلقائي للمعاملات هيلتقط كل معاملة، ولا إنه هيكون صح دايمًا لما يلتقطها.\n\nباستخدامك لزاد، إنت مقر بإن:\n- إحنا أداة تنظيم معلومات سلبية، مش طرف فاعل في قراراتك المالية؛\n- أي خسارة مالية أو دفعة فاتت أو إسراف في الإنفاق أو تلف مخزون أو خلاف عائلي أو أي نتيجة سلبية تانية ناتجة عن استخدامك أو اعتمادك على التطبيق هي مسؤوليتك وحدك؛\n- إحنا مش هنتحمل أي مسؤولية، مالية أو غيرها، عن النتايج دي، لأقصى حد يسمح بيه القانون.';
+
+  @override
+  String get rscUnreadableTitle => 'مقدرتش أقرا الفاتورة';
+
+  @override
+  String get rscUnreadableBody =>
+      'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ الأخير ظاهر في الصورة.';
+
+  @override
+  String get rscOfflineTitle => 'مقدرتش أوصل للسيرفر';
+
+  @override
+  String get rscOfflineBody => 'الصورة لسه معاك. جرب تاني لما النت يرجع.';
+
+  @override
+  String get rscPickTitle => 'صوّر الفاتورة';
+
+  @override
+  String get rscPickBody =>
+      'هقرا المحل والمبلغ والأصناف، وأوريهملك تتأكد منهم قبل ما أسجّل أي حاجة.';
+
+  @override
+  String get rscOpenCamera => 'افتح الكاميرا';
+
+  @override
+  String get rscPickFromGallery => 'اختار من الصور';
+
+  @override
+  String get rscPickHint =>
+      'تقدر كمان تختار صورة إشعار رصيد أو راتب، وهعرض عليك تخليه ميزانيتك.';
+
+  @override
+  String get rscScanAgain => 'صوّر تاني';
+
+  @override
+  String get rscConfirmTitle => 'اتأكد من الفاتورة';
+
+  @override
+  String get rscNotPurchaseTitle => 'دي مش فاتورة شراء';
+
+  @override
+  String get rscConfirmBody =>
+      'راجع المبلغ والفئة قبل ما تحفظ. لسه ماتسجّلش حاجة.';
+
+  @override
+  String get rscNotPurchaseBody =>
+      'دي شكلها صورة رصيد أو راتب، مش حاجة اتصرفت. أقدر أخلي الرقم ده ميزانيتك بدل ما أسجّله مصروف.';
+
+  @override
+  String rscDate(String date) {
+    return 'تاريخ الفاتورة $date — هتتسجل على يومها وشهرها.';
+  }
+
+  @override
+  String get rscTotalLabel => 'المبلغ';
+
+  @override
+  String get rscBalanceLabel => 'الرصيد';
+
+  @override
+  String get rscCategory => 'الفئة';
+
+  @override
+  String get rscPaidHow => 'اتدفعت إزاي؟ (الفاتورة مش مكتوب عليها)';
+
+  @override
+  String get rscPaid => 'اتدفعت';
+
+  @override
+  String get rscDeductTitle => 'اخصم المبلغ من رصيدي';
+
+  @override
+  String get rscDeductHint =>
+      'اقفلها لو دفعت كاش وخصمته قبل كده، والأصناف تدخل المخزن بس.';
+
+  @override
+  String rscAddPantry(int n) {
+    return 'ضيف الأصناف للمخزن ($n)';
+  }
+
+  @override
+  String get rscPantryHint =>
+      'اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها.';
+
+  @override
+  String rscAddPharmacy(int n) {
+    return 'ضيف الأدوية للصيدلية ($n)';
+  }
+
+  @override
+  String get rscPharmacyHint =>
+      'اللي عندك هيزيد رصيده بالحباية مش بالعلبة، والجديد هيتسجل. دوس على العدد لو عايز تعدّله.';
+
+  @override
+  String rscItemsReadOnly(int n) {
+    return 'الأصناف اللي قريتها ($n) — للمراجعة بس';
+  }
+
+  @override
+  String get rscSavePantryOnly => 'ضيف للمخزن بس';
+
+  @override
+  String get rscSaveExpense => 'احفظ كمصروف';
+
+  @override
+  String get rscSaveAndPantry => 'احفظ وضيف للمخزن';
+
+  @override
+  String get rscSaveAndPharmacy => 'احفظ وضيف للصيدلية';
+
+  @override
+  String get rscMakeBudget => 'خليها ميزانيتي';
+
+  @override
+  String get rscSavedQueued =>
+      'اتسجل المصروف، والأصناف هتدخل أول ما النت يرجع.';
+
+  @override
+  String rscIntakeNew(int n) {
+    return '$n جديد';
+  }
+
+  @override
+  String rscIntakeToppedUp(int n) {
+    return '$n زادت كميته';
+  }
+
+  @override
+  String rscIntakeTicked(int n) {
+    return '$n اتشال من المشتريات';
+  }
+
+  @override
+  String rscIntakePillsUp(int n) {
+    return '$n زاد رصيده';
+  }
+
+  @override
+  String rscIntakeUncounted(int n) {
+    return '$n من غير عدد مازادش';
+  }
+
+  @override
+  String rscPantryDone(String parts) {
+    return 'اتسجل المصروف — المخزن: $parts.';
+  }
+
+  @override
+  String rscPharmacyDone(String parts) {
+    return 'اتسجل المصروف — الصيدلية: $parts.';
+  }
+
+  @override
+  String get rscPharmacyFailed =>
+      'المصروف اتسجل، بس مش كل الأدوية دخلت الصيدلية. راجعها من البيت.';
+
+  @override
+  String get rscListSep => '، ';
+
+  @override
+  String rscAddsTo(String name) {
+    return 'يزيد: $name';
+  }
+
+  @override
+  String get rscNewInPharmacy => 'جديد في الصيدلية';
+
+  @override
+  String rscHowMany(String unit) {
+    return 'كام $unit؟';
+  }
+
+  @override
+  String rscCountHint(String name) {
+    return '$name — عدد العلب × اللي في العلبة الواحدة.';
+  }
+
+  @override
+  String get rscCancel => 'إلغاء';
+
+  @override
+  String get rscOk => 'تمام';
+
+  @override
+  String get rscWalletCard => 'فيزا / بطاقة';
+
+  @override
+  String get rscWalletCash => 'كاش';
+
+  @override
+  String get intPromptAnalyze => 'حلل مصاريفي';
+
+  @override
+  String get intPromptForecast => 'توقع مصاريف الشهر القادم';
+
+  @override
+  String get intPromptMeal => 'اقترح وجبة للغداء';
+
+  @override
+  String get intPromptSafe => 'هل وضعي المالي آمن؟';
+
+  @override
+  String intSosFrom(String alias) {
+    return 'نداء طوارئ من $alias!';
+  }
+
+  @override
+  String get intHeroTitle => 'عقل زاد الذكي';
+
+  @override
+  String get intHeroTyping => 'زاد يحلل بياناتك الآن';
+
+  @override
+  String get intHeroReady => 'متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية';
+
+  @override
+  String get intNoReply => 'زاد مقدرش يرد دلوقتي — جرّب تاني.';
+
+  @override
+  String get intAnalysing => 'زاد يقوم بالتحليل...';
+
+  @override
+  String get intExplainAi => 'اشرح بالذكاء الاصطناعي';
+
+  @override
+  String get intNeedThree =>
+      'يحتاج عقل زاد إلى 3 مصاريف على الأقل لتحليل سلوكك المالي بدقة وتوليد تقارير الصمود المالي.';
+
+  @override
+  String intExpensesLogged(int count) {
+    return 'تم تسجيل $count من 3 مصاريف';
+  }
+
+  @override
+  String get intTalkNow => 'تحدث مع زاد الآن';
+
+  @override
+  String get intReportTitle => 'توليد تقرير الذكاء الاصطناعي الشامل';
+
+  @override
+  String get intReportSubtitle =>
+      'تحليل فوري دقيق لجميع حركاتك ومصروفاتك عبر نماذج الذكاء الاصطناعي';
+
+  @override
+  String get intShareReport => 'مشاركة التقرير PDF';
+
+  @override
+  String get intSaveFailed =>
+      'تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى';
+
+  @override
+  String get intRetry => 'إعادة المحاولة';
+
+  @override
+  String get intRefreshReport => 'تحديث التقرير';
+
+  @override
+  String get intUpdateBalance => 'تحديث الرصيد';
+
+  @override
+  String get intFundLabel => 'رصيد صندوق الطوارئ';
+
+  @override
+  String get intCancel => 'إلغاء';
+
+  @override
+  String get intSave => 'حفظ';
+
+  @override
+  String get intLevelCritical => 'حرج';
+
+  @override
+  String get intLevelLow => 'منخفض';
+
+  @override
+  String get intLevelHealthy => 'صحي';
+
+  @override
+  String get intStressTitle => 'اختبار الصمود المالي';
+
+  @override
+  String get intStressQuestion => 'كم يوماً تستطيع الصمود لو توقف دخلك؟';
+
+  @override
+  String get intStressNotEnough =>
+      'لسه مفيش مصروفات كفاية للحساب: محتاج ٥ على الأقل على مدى أسبوع.';
+
+  @override
+  String intCoverageDays(int days) {
+    return '$days يوم تغطية';
+  }
+
+  @override
+  String intTargetDays(int days) {
+    return 'الهدف: $days يوم';
+  }
+
+  @override
+  String get intUsingAvailable =>
+      'رصيدك المتاح حالياً (لسه محددتش صندوق طوارئ)';
+
+  @override
+  String get intFundBalance => 'رصيد صندوق الطوارئ';
+
+  @override
+  String get intDailyAvg => 'متوسط الصرف اليومي';
+
+  @override
+  String intSaveMonthly(String amount) {
+    return 'وفّر $amount شهرياً للوصول للهدف';
+  }
+
+  @override
+  String get intDistTitle => 'توزيع المصروفات والملاحظات السلوكية';
+
+  @override
+  String get intDistSubtitle =>
+      'تحليل نسب الصرف على الفئات والملاحظات السلوكية الذكية';
+
+  @override
+  String intTopCategory(String category, int percent) {
+    return 'أعلى استهلاك في فئة $category بنسبة $percent% من إجمالي مصروفاتك';
+  }
+
+  @override
+  String bhDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n يوم',
+      few: '$n أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bhHours(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ساعة',
+      few: '$n ساعات',
+      two: 'ساعتين',
+      one: 'ساعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bhNever => 'ولا مرة';
+
+  @override
+  String get bhNow => 'دلوقتي';
+
+  @override
+  String get bhReasonNoProactive =>
+      'زاد لسه بيتعرف عليك، وهيبدأ يبعتلك تنبيهات استباقية بعد شوية استخدام';
+
+  @override
+  String bhReasonSilent(String since) {
+    return 'زاد بطّل يبعت تنبيهات استباقية من $since';
+  }
+
+  @override
+  String bhReasonTasksBackedUp(int n) {
+    return 'عدد المهام الواقفة أو المتأخرة: $n';
+  }
+
+  @override
+  String bhReasonRunsFailing(int failed, int total) {
+    return 'عدد التشغيلات الفاشلة: $failed من $total';
+  }
+
+  @override
+  String bhReasonTasksFailed(int n) {
+    return 'عدد المهام اللي فشلت: $n';
+  }
+
+  @override
+  String bhReasonNotRetried(int n) {
+    return 'عدد الطلبات اللي ماتعادتش: $n';
+  }
+
+  @override
+  String bhReasonQuota(int percent) {
+    return 'استخدام الشات قرب من الحد اليومي ($percent%) — ممكن الردود تقف لحد بكرة';
+  }
+
+  @override
+  String get bhCannotSee =>
+      'معرفتش أقرا حالة العقل دلوقتي. ده مش معناه إن كل حاجة تمام — معناه إني مش شايف.';
+
+  @override
+  String get bhTitle => 'صحة عقل زاد';
+
+  @override
+  String get bhRefresh => 'حدّث';
+
+  @override
+  String get bhCannotSeeTitle => 'مش شايف العقل دلوقتي';
+
+  @override
+  String get bhTryAgain => 'جرب تاني';
+
+  @override
+  String get bhActivity => 'النشاط';
+
+  @override
+  String get bhLastProactive => 'آخر تنبيه استباقي';
+
+  @override
+  String get bhRuns7 => 'تشغيلات آخر ٧ أيام';
+
+  @override
+  String get bhRunsFailed => 'منها فشلت';
+
+  @override
+  String get bhInsights7 => 'رؤى آخر ٧ أيام';
+
+  @override
+  String get bhInsightsPending => 'رؤى لسه مشوفتهاش';
+
+  @override
+  String get bhLastFailureKind => 'نوع آخر عطل';
+
+  @override
+  String get bhFailProviderBusy => 'المزوّد مشغول';
+
+  @override
+  String get bhFailConfig => 'مشكلة إعداد';
+
+  @override
+  String get bhFailUnknown => 'غير معروف';
+
+  @override
+  String get bhTasksAndQueue => 'المهام والطابور';
+
+  @override
+  String get bhTasksBackedUp => 'مهام واقفة أو متأخرة';
+
+  @override
+  String get bhTasksWaiting => 'مهام مستنية دورها';
+
+  @override
+  String get bhTasksFailed7 => 'مهام فشلت آخر ٧ أيام';
+
+  @override
+  String get bhNotRetried => 'طلبات ماتعادتش';
+
+  @override
+  String get bhChatUse => 'استخدام الشات';
+
+  @override
+  String get bhRequests => 'الطلبات';
+
+  @override
+  String get bhReplySize => 'حجم الردود';
+
+  @override
+  String bhOfLimit(int used, int limit) {
+    return '$used من $limit';
+  }
+
+  @override
+  String get bhQuotaNote =>
+      'الرصيد ده بتاع ردود الشات بس، وبيتصفّر كل يوم بتوقيت جرينتش — مالوش علاقة بشغل زاد في الخلفية';
+
+  @override
+  String get bhLearning => 'التعلّم';
+
+  @override
+  String get bhActiveGoals => 'أهداف زاد شغال عليها';
+
+  @override
+  String get bhDrift7 => 'تصرفات غير متوقعة من زاد آخر ٧ أيام';
+
+  @override
+  String get bhStatusHealthy => 'العقل شغال تمام';
+
+  @override
+  String get bhStatusQuiet => 'فيه حاجة تستاهل نظرة';
+
+  @override
+  String get bhStatusStalled => 'العقل واقف ومحتاج تدخّل';
+
+  @override
+  String get bhNoProblem =>
+      'مفيش أي مشكلة مرصودة. زاد بيشتغل في الخلفية وبيسجّل كل خطوة.';
+
+  @override
+  String get memWait => 'استنى';
+
+  @override
+  String get memForgetTitle => 'تنسى الملاحظة دي؟';
+
+  @override
+  String get memForgetBody => 'زاد مش هيفتكرها تاني في أي رد جاي.';
+
+  @override
+  String get memForgetYes => 'انساها';
+
+  @override
+  String get memForgotten => 'اتنسيت';
+
+  @override
+  String get memClearTitle => 'تمسح خروجاتك؟';
+
+  @override
+  String get memClearBody =>
+      'هنمسح كل الخروجات المتسجلة (أوقات وصرف ومحلات). المصاريف نفسها مش هتتمسح.';
+
+  @override
+  String get memClearYes => 'امسحها';
+
+  @override
+  String get memCleared => 'اتمسحت خروجاتك';
+
+  @override
+  String get memSaved => 'اتحفظ';
+
+  @override
+  String get memTitle => 'زاد عارف عني إيه';
+
+  @override
+  String get memStale =>
+      'مقدرتش أجيب آخر نسخة — اللي قدامك آخر حاجة اتحفظت هنا.';
+
+  @override
+  String get memRemembers => 'اللي زاد فاكره عنك';
+
+  @override
+  String get memNoneTitle => 'لسه مفيش ذكريات';
+
+  @override
+  String get memNoneBody =>
+      'زاد هيتعلم عنك تدريجيًا من كلامك واستخدامك للتطبيق.';
+
+  @override
+  String get memUnknown => 'لسه مش عارفاه';
+
+  @override
+  String memPeople(int n) {
+    return '$n أفراد';
+  }
+
+  @override
+  String memKids(int n) {
+    return '$n عيال';
+  }
+
+  @override
+  String memPayDay(int day) {
+    return 'يوم $day';
+  }
+
+  @override
+  String get memWho => 'إنت مين عند زاد';
+
+  @override
+  String get memWhoSub => 'زاد بيكلمك على أساس ده — عدّله براحتك';
+
+  @override
+  String get memEdit => 'تعديل';
+
+  @override
+  String get memLineName => 'بتحب أناديك';
+
+  @override
+  String get memLineGender => 'النوع';
+
+  @override
+  String get memLineRole => 'دورك في البيت';
+
+  @override
+  String get memLineAge => 'العمر';
+
+  @override
+  String get memLineJob => 'شغلك';
+
+  @override
+  String get memLinePay => 'القبض';
+
+  @override
+  String get memLineHome => 'البيت';
+
+  @override
+  String get memLineCity => 'المدينة';
+
+  @override
+  String get memLineDialect => 'اللهجة';
+
+  @override
+  String get memDialectDefault => 'زي بلدك وكلامك';
+
+  @override
+  String get memLineVoice => 'صوت زاد';
+
+  @override
+  String get memHabitsTitle => 'عاداتك وتحركاتك';
+
+  @override
+  String get memHabitsSub => 'من صرفك وخروجاتك — من غير أماكن ولا إحداثيات';
+
+  @override
+  String get memHabitsLearning =>
+      'لسه بيتعلم عاداتك — سجّل مصاريفك وهتبان هنا.';
+
+  @override
+  String get memHabitWeekly => 'متوسط صرفك في الأسبوع';
+
+  @override
+  String get memHabitTopCats => 'أكتر حاجات بتصرف عليها';
+
+  @override
+  String get memHabitBusyDay => 'أكتر يوم بتصرف فيه';
+
+  @override
+  String get memHabitSubs => 'اشتراكاتك في الشهر';
+
+  @override
+  String get memHabitOutings30 => 'خروجاتك آخر ٣٠ يوم';
+
+  @override
+  String memOutingsCount(int n) {
+    return '$n خروجة';
+  }
+
+  @override
+  String get memHabitPerOuting => 'متوسط صرف الخروجة';
+
+  @override
+  String get memHabitPlaces => 'أكتر أماكن بتروحها';
+
+  @override
+  String get memClearOutings => 'امسح خروجاتي';
+
+  @override
+  String get memListSep => '، ';
+
+  @override
+  String memUntil(String date) {
+    return 'لحد $date';
+  }
+
+  @override
+  String memConfirmedTimes(int n) {
+    return 'اتأكدت $n مرة';
+  }
+
+  @override
+  String memAbout(String names) {
+    return 'عن: $names';
+  }
+
+  @override
+  String get memForgetThis => 'انسى دي';
+
+  @override
+  String get modesBrokeTitle => 'مفلس لآخر الشهر؟';
+
+  @override
+  String get modesBrokeSubtitle =>
+      'زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء';
+
+  @override
+  String get modesBrokeAction => 'فعّل وضع الطوارئ';
+
+  @override
+  String get modesEmergencyActive => 'وضع الطوارئ شغال';
+
+  @override
+  String get modesBrokePrompt =>
+      'قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام';
+
+  @override
+  String modesBrokeAllowance(String money, int days) {
+    return 'مصروفك النهارده $money بالظبط — فاضل $days يوم';
+  }
+
+  @override
+  String get modesBrokeBannerHint =>
+      'وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.';
+
+  @override
+  String get modesHowMuchHave => 'معايا كام؟';
+
+  @override
+  String get modesGotPaidEndMode => 'قبضت — اقفل الوضع';
+
+  @override
+  String get modesEmergencyTitle => 'وضع الطوارئ';
+
+  @override
+  String modesBrokeDialogHint(int days) {
+    return 'فاضل $days يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.';
+  }
+
+  @override
+  String get modesHowMuchMonthEnd => 'معاك كام لآخر الشهر؟';
+
+  @override
+  String get modesChallengeTitle => 'تحدي ٣٠ يوم توفير';
+
+  @override
+  String get modesChallengeSubtitle =>
+      'سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة';
+
+  @override
+  String get modesStartChallenge => 'ابدأ التحدي';
+
+  @override
+  String get modesStopChallenge => 'إيقاف التحدي';
+
+  @override
+  String modesChallengeDays(int days) {
+    return 'تحدي $days يوم توفير';
+  }
+
+  @override
+  String modesChallengeDayOf(int day, int total) {
+    return 'اليوم $day من $total';
+  }
+
+  @override
+  String modesShareText(int day, int days, int streak) {
+    return 'أنا في اليوم $day من تحدي $days يوم توفير مع زاد وسلسلتي $streak يوم ورا بعض! تيجي تتحداني؟';
+  }
+
+  @override
+  String get modesShareChallenge => 'شارك التحدي';
+
+  @override
+  String get modesStreak => 'ورا بعض';
+
+  @override
+  String get modesDaysWon => 'يوم كسبته';
+
+  @override
+  String get modesBestStreak => 'أطول سلسلة';
+
+  @override
+  String modesSpentToday(String spent, String cap) {
+    return 'صرفت النهارده $spent من $cap';
+  }
+
+  @override
+  String get modesCapSuggestion =>
+      'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.';
+
+  @override
+  String get modesCapSpecify => 'حدد أقصى مبلغ هتصرفه في اليوم.';
+
+  @override
+  String get modesDailyCap => 'السقف اليومي';
+
+  @override
+  String modesDaysChoice(int d) {
+    return '$d يوم';
+  }
+
+  @override
+  String get modesStopConfirmTitle => 'توقف التحدي؟';
+
+  @override
+  String get modesStopConfirmBody =>
+      'السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت ما تحب.';
+
+  @override
+  String get docScanNotClear => 'مش واضحة في الصورة — صحّحها أو شيلها';
+
+  @override
+  String get docScanAsNeeded => 'عند اللزوم — من غير مواعيد';
+
+  @override
+  String docScanTimesPerDay(int n) {
+    return '$n مرات في اليوم';
+  }
+
+  @override
+  String docScanDurationDays(int d) {
+    return 'لمدة $d يوم';
+  }
+
+  @override
+  String get docScanTimesNotWritten => 'المرات مش مكتوبة — حددها في الصيدلية';
+
+  @override
+  String get famSavRamadan => 'رمضان';
+
+  @override
+  String get famSavEidAlFitr => 'عيد الفطر';
+
+  @override
+  String get famSavEidAlAdha => 'عيد الأضحى';
+
+  @override
+  String get famSavBackToSchool => 'العودة للمدارس';
+
+  @override
+  String get famSavErrClosed => 'التحدي ده خلص وقته.';
+
+  @override
+  String get famSavErrNoAccount => 'العضو ده مالوش حساب يتسجل عليه.';
+
+  @override
+  String get famSavErrRecord => 'ماتسجلش — جرّب تاني.';
+
+  @override
+  String get famSavErrChallengeRecord => 'ماتسجلش التحدي — جرّب تاني.';
+
+  @override
+  String get famSavChallengeRewardAdded =>
+      'تحدي مكتمل! اتضافت المكافأة لرصيدك.';
+
+  @override
+  String get famSavErrNet => 'ماتسجلش — اتأكد من النت.';
+
+  @override
+  String famSavSeasonChallengeTitle(String eventName, String badge) {
+    return 'تحدي $eventName $badge';
+  }
+
+  @override
+  String get famSavAdminRewardOnly => 'المكافأة يحددها مسؤول العيلة بس.';
+
+  @override
+  String get famSavChallengesTitle => 'تحديات العائلة المالية';
+
+  @override
+  String get famSavNewChallenge => 'تحدٍ جديد';
+
+  @override
+  String get famSavNoActiveChallenges => 'لا توجد تحديات نشطة حالياً';
+
+  @override
+  String famSavBadgeSemantics(String title, String badge) {
+    return '$title، وسامه $badge';
+  }
+
+  @override
+  String famSavEarnedBadge(String badge) {
+    return 'كسبت وسام $badge';
+  }
+
+  @override
+  String get famSavFundDone => 'تم إنجاز التحدي!';
+
+  @override
+  String get famSavCompleteChallenge => 'إتمام التحدي';
+
+  @override
+  String famSavProgress(String current, String target) {
+    return '$current من $target';
+  }
+
+  @override
+  String famSavReward(String amount) {
+    return 'المكافأة: $amount';
+  }
+
+  @override
+  String get famSavNewFund => 'صندوق جديد';
+
+  @override
+  String get famSavNameLabel => 'اسم الصندوق';
+
+  @override
+  String get famSavTargetLabel => 'المبلغ المستهدف';
+
+  @override
+  String get famSavLinkSeason => 'ربط بمناسبة (اختياري)';
+
+  @override
+  String get famSavAddAmount => 'إضافة مبلغ';
+
+  @override
+  String get famSavAmount => 'المبلغ';
+
+  @override
+  String get famSavFundsTitle => 'صناديق التجميع';
+
+  @override
+  String get famSavJoinFamily =>
+      'انضم إلى عائلة لتتمكن من المشاركة في التحديات';
+
+  @override
+  String famSavSeasonOffer(String name) {
+    return 'تحدي $name: وفّروا سوا، واللي يخلّصه ياخد الوسام';
+  }
+
+  @override
+  String get famSavStartIt => 'ابدأه';
+
+  @override
+  String get famSavChallengeTitleLabel => 'عنوان التحدي';
+
+  @override
+  String get famSavRewardLabel => 'قيمة المكافأة';
+
+  @override
+  String get famSavDurationDays => 'المدة بالأيام';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -21403,4 +22366,166 @@ class ZadL10nArSa extends ZadL10nAr {
   @override
   String get ftbLeaveFamilyBody =>
       'بتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك تبي تغادر العائلة؟';
+
+  @override
+  String get termsUpdated =>
+      'آخر تحديث: يوليو 2026\n\nيرجى قراءة شروط الاستخدام هذه بعناية قبل استخدام تطبيق زاد.';
+
+  @override
+  String get termsS1Body =>
+      'بإنشائك حساباً أو استخدامك لتطبيق زاد، فإنك توافق على هذه الشروط. إذا كنت غير موافق، يرجى عدم استخدام التطبيق.';
+
+  @override
+  String get termsS2Title => '٢. طبيعة الخدمة — نحن أداة، لسنا جهة مسؤولة';
+
+  @override
+  String get termsS2Body =>
+      'زاد أداة تنظيمية ومساعدة شخصية فقط. نوفّر برنامجاً يساعدك على متابعة بياناتك المالية والمنزلية الخاصة بك وتنظيمها وعرضها. نحن لا ندير أموالك، ولا نتخذ قرارات نيابةً عنك، ولا نحتفظ بأموالك، ولا نعالج المدفوعات، ولا نعمل كمؤسسة مالية أو مستشار مالي أو أمين استثمار من أي نوع.\n\nكل ميزة في التطبيق — بما فيها إدارة الميزانية، وتتبع المصاريف، ومسح الفواتير، ومتابعة المخزون، وتتبع الاشتراكات، واكتشاف المعاملات عن طريق الإشعارات، وأي خاصية «ذكية» أو «مبنية على الذكاء الاصطناعي» — موجودة فقط لمساعدتك على تنظيم معلومات لديك أصلاً أو تنتجها. نحن لا نتحقق من دقة هذه المعلومات ولا نضمنها ولا نتحمل مسؤوليتها، ولا مسؤولية أي إجراء تتخذه بناءً عليها.\n\nأنت، وأنت وحدك، المسؤول عن:\n- كل قرار مالي تتخذه؛\n- التأكد من دقة أي بيانات معروضة أو محسوبة أو مكتشَفة أو مقترحة من التطبيق؛\n- نتائج اعتمادك على أي ميزة آلية، بما فيها الرؤى أو التوقعات المولّدة بالذكاء الاصطناعي أو الاكتشاف عن طريق الإشعارات؛\n- كل النتائج المتعلقة بميزانيتك أو إنفاقك أو مدخراتك أو إدارة منزلك، سواء كانت معلومات التطبيق دقيقة أو غير دقيقة.\n\nنحن لا نتحمل أي مسؤولية أو التزام من أي نوع عن نتائج استخدامك للتطبيق. استخدامك لزاد لا ينشئ أي علاقة استشارية أو التزام أمانة أو ضمان لأي نتيجة بينك وبيننا. التطبيق متاح كأداة تنظيمية وتسهيلية بحتة، والمسؤولية الكاملة عن طريقة استخدامك للمعلومات التي يعرضها تقع عليك.';
+
+  @override
+  String get termsS3Body =>
+      'نحترم خصوصيتك. بياناتك مخزنة بشكل آمن. لا نبيع بياناتك المالية الشخصية لأي طرف ثالث.';
+
+  @override
+  String get termsS4Title =>
+      '٤. ميزات الذكاء الاصطناعي من أطراف خارجية — مساعدة فقط، لا مرجعية';
+
+  @override
+  String get termsS4Body =>
+      'بعض الميزات (مسح الفواتير، توقعات الإنفاق، اكتشاف الاشتراكات، الرؤى السلوكية، اقتراحات الوجبات، الإدخال الصوتي) تستخدم خدمات ذكاء اصطناعي من أطراف خارجية لمعالجة البيانات وتوليد الاقتراحات. هذه المخرجات متاحة كتسهيل فقط، ولا يجوز التعامل معها أبداً على أنها دقيقة أو كاملة أو موثّقة أو مرجعية. قد يكون المحتوى المولّد بالذكاء الاصطناعي خاطئاً أو قديماً أو غير مناسب لحالتك.\n\nنحن لا نملك نماذج الذكاء الاصطناعي المستخدمة ولا نتحكم فيها. نحن لسنا مسؤولين عن أي شيء يولّده الذكاء الاصطناعي أو يقترحه أو يتوقعه أو يفشل في اكتشافه. يجب أن تتأكد بنفسك من أي رقم أو تصنيف أو توصية قبل أن تتصرف بناءً عليها. اعتمادك على أي مخرج من الذكاء الاصطناعي كتوجيه مالي يكون على مسؤوليتك الخاصة بالكامل.';
+
+  @override
+  String get termsS5Body =>
+      'إذا دعوت أفراداً من عائلتك، فأنت المسؤول عن وصولهم إلى بيانات منزلك.';
+
+  @override
+  String get termsS7Body =>
+      'نحن لا نضمن ولا نتحمل مسؤولية دقة أي رصيد أو فئة مصروف أو حالة اشتراك أو مستوى مخزون أو تنبيه نقص أو توقع ميزانية معروض في التطبيق. ولا نضمن أن الاكتشاف التلقائي للمعاملات سيلتقط كل معاملة، ولا أنه سيكون صحيحاً دائماً عندما يلتقطها.\n\nباستخدامك لزاد، فإنك تقرّ بأن:\n- نحن أداة لتنظيم المعلومات فقط، ولسنا طرفاً فاعلاً في قراراتك المالية؛\n- أي خسارة مالية أو دفعة فائتة أو إسراف في الإنفاق أو تلف مخزون أو خلاف عائلي أو أي نتيجة سلبية أخرى ناتجة عن استخدامك للتطبيق أو اعتمادك عليه هي مسؤوليتك وحدك؛\n- نحن لن نتحمل أي مسؤولية، مالية أو غيرها، عن هذه النتائج، إلى أقصى حد يسمح به القانون.';
+
+  @override
+  String get rscOfflineBody =>
+      'الصورة ما زالت معك. حاول مرة أخرى عندما يعود الاتصال بالإنترنت.';
+
+  @override
+  String get rscNotPurchaseTitle => 'هذه ليست فاتورة شراء';
+
+  @override
+  String get rscConfirmBody =>
+      'راجع المبلغ والفئة قبل الحفظ. لم يتم تسجيل شيء بعد.';
+
+  @override
+  String get rscNotPurchaseBody =>
+      'يبدو أنها صورة رصيد أو راتب، وليست عملية صرف تمت. أقدر أجعل هذا الرقم ميزانيتك بدلاً من تسجيله كمصروف.';
+
+  @override
+  String get rscPaidHow => 'كيف تم الدفع؟ (غير مكتوب على الفاتورة)';
+
+  @override
+  String get rscPharmacyHint =>
+      'ما عندك سيزيد رصيده بالحبة وليس بالعلبة، والجديد سيُسجَّل. اضغط على العدد إذا أردت تعديله.';
+
+  @override
+  String get rscPharmacyFailed =>
+      'تم تسجيل المصروف، لكن لم تدخل كل الأدوية الصيدلية. راجعها من المنزل.';
+
+  @override
+  String get intNoReply => 'زاد ما قدر يرد الحين — جرّب مرة ثانية.';
+
+  @override
+  String get intStressNotEnough =>
+      'ما فيه مصروفات كافية للحساب بعد: نحتاج ٥ على الأقل خلال أسبوع.';
+
+  @override
+  String get intUsingAvailable =>
+      'رصيدك المتاح حالياً (ما حددت صندوق طوارئ بعد)';
+
+  @override
+  String get bhNow => 'الحين';
+
+  @override
+  String get bhReasonNoProactive =>
+      'زاد ما زال يتعرّف عليك، ويبدأ يرسل لك تنبيهات استباقية بعد فترة من الاستخدام';
+
+  @override
+  String bhReasonQuota(int percent) {
+    return 'استخدام الشات قريب من الحد اليومي ($percent%) — ممكن الردود توقف حتى بكرة';
+  }
+
+  @override
+  String get bhCannotSee =>
+      'ما قدرت أقرأ حالة العقل الحين. هذا لا يعني أن كل شيء تمام — يعني أني ما شايف.';
+
+  @override
+  String get bhCannotSeeTitle => 'ما أقدر أشوف العقل الحين';
+
+  @override
+  String get bhInsightsPending => 'رؤى ما شفتها بعد';
+
+  @override
+  String get bhQuotaNote =>
+      'هذا الرصيد خاص بردود الشات فقط، ويتصفّر كل يوم بتوقيت غرينتش — ما له علاقة بشغل زاد في الخلفية';
+
+  @override
+  String get bhNoProblem =>
+      'ما فيه أي مشكلة مرصودة. زاد يشتغل في الخلفية ويسجّل كل خطوة.';
+
+  @override
+  String get memForgetBody => 'زاد ما راح يتذكرها مرة ثانية في أي رد جاي.';
+
+  @override
+  String get memClearBody =>
+      'راح نمسح كل الخروجات المسجلة (أوقات وصرف ومحلات). المصاريف نفسها ما راح تنمسح.';
+
+  @override
+  String get memTitle => 'زاد يعرف عني إيش';
+
+  @override
+  String get memNoneTitle => 'ما فيه ذكريات بعد';
+
+  @override
+  String get memUnknown => 'ما أعرفه بعد';
+
+  @override
+  String get memWho => 'وش علاقتك بزاد';
+
+  @override
+  String get memWhoSub => 'زاد يكلمك على هذا الأساس — عدّله براحتك';
+
+  @override
+  String get memHabitsLearning =>
+      'ما زال يتعلم عاداتك — سجّل مصاريفك وراح تظهر هنا.';
+
+  @override
+  String memUntil(String date) {
+    return 'لين $date';
+  }
+
+  @override
+  String get memForgetThis => 'انسَ هذي';
+
+  @override
+  String modesBrokeAllowance(String money, int days) {
+    return 'مصروفك اليوم $money بالضبط — باقي $days يوم';
+  }
+
+  @override
+  String modesSpentToday(String spent, String cap) {
+    return 'صرفت اليوم $spent من $cap';
+  }
+
+  @override
+  String get modesCapSuggestion =>
+      'اقترحت سقف أقل قليلاً من متوسط صرفك — عدّله براحتك.';
+
+  @override
+  String get docScanNotClear => 'مو واضحة في الصورة — صحّحها أو احذفها';
+
+  @override
+  String get docScanTimesNotWritten => 'المرات مو مكتوبة — حدّدها في الصيدلية';
+
+  @override
+  String get famSavErrClosed => 'هذا التحدي انتهى وقته.';
+
+  @override
+  String get famSavErrNoAccount => 'هذا العضو ما له حساب يُسجَّل عليه.';
 }
