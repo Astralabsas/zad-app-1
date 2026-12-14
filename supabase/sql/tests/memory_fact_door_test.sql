@@ -13,7 +13,7 @@ insert into public.zad_memory (id, user_id, scope, note, confidence, embedding) 
 
 -- تصحيح: نفس الصف، النص الجديد، changed_at، والـembedding اتمسح، والثقة طلعت. valid_from ثابتة (من إمتى).
 select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"memory.fact_corrected","client_event_id":"f1","payload":{"id":"a1000000-0000-0000-0000-000000000001","note":"بقى مابيحبش الجبنة"}}') ->> 'ok')::boolean, 'correct');
-select pg_temp.check((select note = 'بقى مابيحبش الجبنة' and changed_at is not null and embedding is null and confidence >= 0.95
+select pg_temp.check((select note = 'بقى مابيحبش الجبنة' and changed_at is not null and embedding is null and confidence >= 0.949  -- real: 0.95 is stored as 0.9499999
   and valid_from <= created_at + interval '1 second' from zad_memory where id = 'a1000000-0000-0000-0000-000000000001'), 'corrected in place');
 select pg_temp.check((select count(*) = 0 from zad_memory where note = 'بيحب الجبنة'), 'the old wording is gone');
 select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"memory.fact_corrected","client_event_id":"f2","payload":{"id":"a1000000-0000-0000-0000-000000000001","note":"x"}}') ->> 'reason') = 'note_invalid', 'note too short');
