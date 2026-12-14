@@ -33,7 +33,7 @@ export interface ToolDeps {
     familyId?: string | null,
     time?: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource },
   ) => Promise<
-    | { status: "inserted" | "strengthened" | "conflict" | "expired" | "frozen" }
+    | { status: "inserted" | "strengthened" | "conflict" | "expired" | "frozen" | "retired" }
     | { status: "sensitive"; topic: SensitiveTopic }
     | { status: "error"; message: string }
   >;

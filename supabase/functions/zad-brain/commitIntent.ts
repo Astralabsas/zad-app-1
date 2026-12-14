@@ -27,6 +27,7 @@ export type IntentKind =
   | "trait.set" | "trait.end" | "trait.taste_set"
   | "household.person_added"
   | "profile.fact_set" | "profile.fact_forget" | "profile.fact_asked" | "profile.fact_deny"
+  | "memory.fact_disputed"
   | "purchase.rated";
 export type IntentSource = "manual" | "receipt" | "bank" | "model" | "cron";
 

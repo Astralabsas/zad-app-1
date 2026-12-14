@@ -198,6 +198,8 @@ sell your personal data.
 about you, since when, and when you corrected it. You can correct a line, pin it (Zad then uses it but
 does not change or strengthen it on its own) or delete it; a deleted line is no longer read by the
 assistant. Only you can do this on your own memory.
+When you tell Zad in chat that something it said from memory is wrong, that line is removed or corrected and its old
+wording is kept only as a short-lived marker (180 days, visible only to you) so the assistant does not learn it again.
 
 **Quiet hours and message limits.** Non-urgent notifications arrive silently during your sleep window
 (or 11 pm to 7 am your time if you have none); dose, SOS and glucose alerts still ring. To avoid
