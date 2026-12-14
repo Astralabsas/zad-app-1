@@ -202,7 +202,8 @@ Future<bool> handleNativeAlarmPush(
   if (!enabled) return false;
   final request = parseNativeAlarm(data);
   if (request == null) return false;
-  if (inForeground) {
+  // A 4.7 suggestion is never set unasked: it waits for a tap.
+  if (inForeground && data['suggest'] != '1') {
     if (await setter(request)) return true;
   }
   await showNotice(request);
