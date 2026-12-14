@@ -19,3 +19,20 @@ export async function attentionTake(
     return true;
   }
 }
+
+/** Acceptance metric: share of that UTC day's items nobody saw (insight seen_at null, notification is_read false). Target < 0.10. */
+export async function attentionUnseenRatio(
+  sb: Pick<SupabaseClient, "from">, day: string,
+): Promise<{ shown: number; unseen: number; ratio: number | null }> {
+  const from = `${day}T00:00:00Z`;
+  const to = new Date(Date.parse(from) + 86_400_000).toISOString();
+  const [ins, notes] = await Promise.all([
+    sb.from("zad_insights").select("seen_at").gte("created_at", from).lt("created_at", to),
+    sb.from("app_notifications").select("is_read").gte("created_at", from).lt("created_at", to),
+  ]);
+  const a = (ins.data ?? []) as { seen_at: string | null }[];
+  const b = (notes.data ?? []) as { is_read: boolean | null }[];
+  const shown = a.length + b.length;
+  const unseen = a.filter((r) => !r.seen_at).length + b.filter((r) => !r.is_read).length;
+  return { shown, unseen, ratio: shown ? unseen / shown : null };
+}

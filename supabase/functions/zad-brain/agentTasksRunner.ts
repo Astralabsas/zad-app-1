@@ -244,10 +244,11 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
     }
     // تذكير العربية (carReminder.ts): رسالة من اللي العميل كتبه، من غير موديل.
     if (task.kind === "car_reminder") {
+      let capped = false; // 4.2: الموبايل رفضه السقف ⇒ تليجرام كمان
       try {
         if (await deliverCarReminder(sb, task, {
-          pushDevice: (uid, title, text, data) => pushToDevice(sb, uid, title, text, data),
-          pushTelegram: (uid, title, text, taskId) => pushToTelegram(uid, title, text, fetch, taskId, false, "car_reminder"),
+          pushDevice: async (uid, title, text, data) => { const r = await pushToDevice(sb, uid, title, text, data); capped = r === "capped"; return r; },
+          pushTelegram: async (uid, title, text, taskId) => capped ? "failed" : await pushToTelegram(uid, title, text, fetch, taskId, false, "car_reminder", undefined, undefined, undefined, undefined, undefined, undefined, undefined, true),
         }) === "sent") {
           processed++;
           (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });
@@ -261,11 +262,12 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
     }
     // الرفيق بينادي باسمه (petCall.ts): رسالة ثابتة، من غير موديل، وبتتلغي لو اتأكل في النص.
     if (task.kind === "pet_call") {
+      let capped = false; // 4.2: الموبايل رفضه السقف ⇒ تليجرام كمان
       try {
         if (await deliverPetCall(sb, task, {
-          pushDevice: (uid, title, text, data) => pushToDevice(sb, uid, title, text, data),
-          pushTelegram: (uid, title, text, taskId, need) =>
-            pushToTelegram(uid, title, text, fetch, taskId, false, undefined, undefined, undefined, undefined, undefined, undefined, need),
+          pushDevice: async (uid, title, text, data) => { const r = await pushToDevice(sb, uid, title, text, data); capped = r === "capped"; return r; },
+          pushTelegram: async (uid, title, text, taskId, need) =>
+            capped ? "failed" : pushToTelegram(uid, title, text, fetch, taskId, false, undefined, undefined, undefined, undefined, undefined, undefined, need, undefined, true),
         }) === "sent") {
           processed++;
           (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });
@@ -279,11 +281,12 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
     }
     // صنف ضروري خلص (restockLink.ts): رسالة ثابتة بلينك أمازون، من غير موديل.
     if (task.kind === "restock_link") {
+      let capped = false; // 4.2: الموبايل رفضه السقف ⇒ تليجرام كمان
       try {
         if (await deliverRestockLink(sb, task, {
-          pushDevice: (uid, title, text, data) => pushToDevice(sb, uid, title, text, data),
-          pushTelegram: (uid, title, text, taskId, links) =>
-            pushToTelegram(uid, title, text, fetch, taskId, false, undefined, undefined, undefined, undefined, undefined, links),
+          pushDevice: async (uid, title, text, data) => { const r = await pushToDevice(sb, uid, title, text, data); capped = r === "capped"; return r; },
+          pushTelegram: async (uid, title, text, taskId, links) =>
+            capped ? "failed" : pushToTelegram(uid, title, text, fetch, taskId, false, undefined, undefined, undefined, undefined, undefined, links, undefined, undefined, true),
           env: (n) => Deno.env.get(n),
         }) === "sent") {
           processed++;
@@ -398,12 +401,13 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const learning = task.kind === HOUSE_LEARNING_KIND ? await houseLearningForTask(sb, task.user_id, task.id) : null;
       // «اتعلمت إن» في الملخص الأسبوعي (٥.٢) بنفس الطريقة: data-only بزرارين «صح / مش صح».
       const answerPush = trial ? habitTrialPush(trial, finalText) : learning ? houseLearningPush(learning, finalText) : null;
-      if (answerPush) await pushToDevice(sb, task.user_id, notice.title, answerPush.body, answerPush.data, true, { critical: false });
-      else await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false });
+      const pushed = answerPush
+        ? await pushToDevice(sb, task.user_id, notice.title, answerPush.body, answerPush.data, true, { critical: false })
+        : await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false });
       // المبادرات بتروح تليجرام كمان: من غيرها كانت بتقف في قايمة جوه التطبيق (FCM صفر
       // توكن). الطلبات مابتروحش — العميل غالبًا طلبها من نفس القناة اللي هيشوف ردها فيها.
-      if (notice.proactive) {
-        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined);
+      if (notice.proactive && pushed !== "capped") {
+        const tg = await pushToTelegram(task.user_id, notice.title, finalText, fetch, task.id, notice.voice, task.kind ?? undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, true);
         console.log(`[agent_tasks] proactive ${task.kind} for task ${task.id} → telegram: ${tg}`);
       }
       (await deliveredFor(task.user_id)).push({ kind: task.kind, at: new Date().toISOString() });

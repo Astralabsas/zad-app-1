@@ -15,7 +15,7 @@ import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { attentionTake } from "../_shared/attentionCap.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
-import { QUIET_CHANNEL_ID, shouldSendQuiet } from "./quietPush.ts";
+import { QUIET_CHANNEL_ID, isUrgentPush, shouldSendQuiet } from "./quietPush.ts";
 import { quietWindowOf } from "./shared.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
@@ -97,7 +97,7 @@ function pemToDer(pem: string): Uint8Array {
   return der;
 }
 
-export type PushDelivery = "sent" | "no_tokens" | "no_credentials" | "failed";
+export type PushDelivery = "sent" | "no_tokens" | "no_credentials" | "failed" | "capped";
 
 /**
  * نص إشعار «إنت؟» على الموبايل لاقتراح معاملة بنكية (٢٠٢٦-٠٩-٢٨). قبل كده السؤال كان بيروح
@@ -154,9 +154,10 @@ export async function pushToDevice(
   // عشان يتكلم بصوت زاد (ZadFirebaseMessagingService).
   dataOnly = false,
   // 4.2: عدّي على سقف الانتباه اليومي (ZAD_ATTENTION_CAP). من غيره الإرسال زي ما هو.
-  attention?: { critical: boolean },
+  // من غير الباراميتر: مستعجل (isUrgentPush) بيعدّي دايماً، والباقي بيتحسب. `false` = اتحسب قبل كده (لحظات الصوت، ردود الدعم).
+  attention?: { critical: boolean } | false,
 ): Promise<PushDelivery> {
-  if (attention && !await attentionTake(sb, userId, "push", attention.critical)) return "failed";
+  if (attention !== false && !await attentionTake(sb, userId, "push", attention?.critical ?? isUrgentPush(extraData))) return "capped";
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
   body = guardGlucose(guardHealthInference(body).text, title).text;
@@ -176,7 +177,7 @@ export async function pushToDevice(
       const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
       let tz = row?.timezone || "";
       if (!tz) tz = String((await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null })).data ?? "") || "Africa/Cairo";
-      quiet = shouldSendQuiet(Date.now(), tz, quietWindowOf(row?.sleep_bed, row?.sleep_wake), extraData, attention?.critical ?? false);
+      quiet = shouldSendQuiet(Date.now(), tz, quietWindowOf(row?.sleep_bed, row?.sleep_wake), extraData, (attention || undefined)?.critical ?? false);
     } catch { /* مانعرفش ⇒ زي الأول */ }
     if (quiet) dataOnly = false;
 
@@ -285,6 +286,8 @@ export async function pushToTelegram(
   petNeed?: "hungry" | "thirsty",
   // حدث حياة من إشعار (ZAD_PLAN ٢.٨): البوت بيحط [✅ سجّله وفكّرني] [🙅 لأ] لو فيه ميعاد جاي، وزرار الرابط لو https.
   lifeEvent?: { id: string; offered: boolean; link: string | null },
+  // 4.2: العنصر ده اتحسب على سقف الانتباه قبل كده (على الموبايل أو لحظة الصوت)، فالبوت مايحسبوش تاني.
+  attentionCounted = false,
 ): Promise<TelegramDelivery> {
   // م٧.١٢: نفس حارس الاستنتاج الصحي على قناة تليجرام.
   title = guardGlucose(guardHealthInference(title).text, body).text;
@@ -303,6 +306,7 @@ export async function pushToTelegram(
       // حد تليجرام 4096 حرف للرسالة كلها (العنوان + سطرين + النص).
       body: JSON.stringify({
         user_id: userId, title, body: body.slice(0, 3500),
+        ...(attentionCounted ? { attention_counted: true } : {}),
         ...(dismissTaskId ? { dismiss_task_id: dismissTaskId } : {}),
         ...(voice ? { voice: true } : {}),
         ...(voice && moment ? { moment } : {}),

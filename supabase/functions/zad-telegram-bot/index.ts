@@ -113,6 +113,7 @@ import {
   relaySupportMessage, sendTicketToAdmin,
 } from "./supportReply.ts";
 import { pushToDevice } from "../zad-brain/push.ts";
+import { URGENT_PUSH_MOMENTS } from "../zad-brain/quietPush.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -186,7 +187,7 @@ async function resolveUserId(sb: SupabaseClient, chatId: number): Promise<string
 
 /** إشعار الجهاز لرسالة دعم، في الخلفية. */
 function supportPush(sb: SupabaseClient): (userId: string, title: string, body: string) => void {
-  return (userId, title, body) => runInBackground(pushToDevice(sb, userId, title, body.slice(0, 200), { route: "support" }));
+  return (userId, title, body) => runInBackground(pushToDevice(sb, userId, title, body.slice(0, 200), { route: "support" }, false, false));
 }
 
 /** «انت في أنهي بلد؟» — مرة واحدة لحساب من غير بلد (countryAsk.ts). مابيوقفش الرسالة:
@@ -4215,6 +4216,11 @@ Deno.serve(async (req: Request) => {
       const chatId = await resolveChatId(sb, user_id);
       if (chatId === null) {
         return new Response(JSON.stringify({ ok: true, delivered: false, reason: "not linked" }), { headers: { "Content-Type": "application/json" } });
+      }
+      // 4.2: القايمة الواحدة. التنبيه الحرج (فويس أو لحظة مستعجلة) بيعدّي، والمتحسب قبل كده مابيتحسبش تاني.
+      const pl = payload as { voice?: boolean; moment?: string; attention_counted?: boolean };
+      if (!pl.attention_counted && !await attentionTake(sb, user_id, "telegram_push", pl.voice === true || URGENT_PUSH_MOMENTS.has(pl.moment ?? ""))) {
+        return new Response(JSON.stringify({ ok: true, delivered: false, reason: "attention_cap" }), { headers: { "Content-Type": "application/json" } });
       }
       // اختياري: لو الرسالة مبادرة من مهمة استباقية، بتاخد أزرار رفض (pd:<task>). تريجرات
       // الداتابيز مابتبعتش الحقل ده، فرسايلهم بتفضل زي ما هي من غير أزرار.
