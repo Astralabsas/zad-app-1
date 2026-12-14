@@ -15,6 +15,8 @@ import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import { attentionTake } from "../_shared/attentionCap.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
+import { QUIET_CHANNEL_ID, shouldSendQuiet } from "./quietPush.ts";
+import { quietWindowOf } from "./shared.ts";
 
 export const FCM_V1_ENDPOINT = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send";
 const TOKEN_CACHE_TTL_MS = 50 * 60 * 1000; // توكن OAuth2 صالح ساعة — نجدده قبلها بـ10 دقايق
@@ -167,6 +169,17 @@ export async function pushToDevice(
       return "no_credentials";
     }
 
+    // ٤.٩: في ساعات الهدوء غير المستعجل بيروح على قناة صامتة وبلوك notification (مش data-only: التطبيق كان هيرن).
+    let quiet = false;
+    try {
+      const { data: u } = await sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake").eq("id", userId).maybeSingle();
+      const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
+      let tz = row?.timezone || "";
+      if (!tz) tz = String((await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null })).data ?? "") || "Africa/Cairo";
+      quiet = shouldSendQuiet(Date.now(), tz, quietWindowOf(row?.sleep_bed, row?.sleep_wake), extraData, attention?.critical ?? false);
+    } catch { /* مانعرفش ⇒ زي الأول */ }
+    if (quiet) dataOnly = false;
+
     const { data: rows } = await sb.from("zad_fcm_tokens")
       .select("token")
       .eq("user_id", userId);
@@ -190,7 +203,9 @@ export async function pushToDevice(
               token,
               ...(dataOnly ? {} : { notification: { title, body } }),
               data: { title, body, ...extraData },
-              android: { priority: "HIGH" },
+              android: quiet
+                ? { priority: "NORMAL", notification: { channel_id: QUIET_CHANNEL_ID } }
+                : { priority: "HIGH" },
             },
           }),
         });
