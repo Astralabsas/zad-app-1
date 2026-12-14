@@ -6743,5 +6743,10 @@
   "staffTripStatusCancelled": "Cancelled",
   "staffFailed": "That did not work. Check the code or try again.",
   "staffSave": "Save",
-  "staffClose": "OK"
+  "staffClose": "OK",
+  "prayerModeAskBody": "Turn on prayer mode? (prayer times, azkar and tasbih)",
+  "prayerModeAskYes": "Yes, turn it on",
+  "prayerModeAskNo": "Not now",
+  "settingsPrayerModeTitle": "Prayer mode",
+  "settingsPrayerModeBody": "Prayer times, azkar and tasbih. Turn it off any time."
 }

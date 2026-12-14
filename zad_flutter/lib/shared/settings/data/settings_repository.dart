@@ -129,6 +129,12 @@ class SupabaseSettingsRemote implements SettingsRemote {
       });
     }
 
+    if (row.containsKey('prayer_mode')) {
+      await _send('prayer.mode_set', <String, dynamic>{
+        'on': row['prayer_mode'],
+      });
+    }
+
     return await _read(row['id'] as String);
   }
 
@@ -250,6 +256,9 @@ class SettingsRepository {
           clearCycleStartDay: day == null,
         );
       }
+      if (payload.containsKey('prayer_mode')) {
+        merged = merged.copyWith(prayerMode: payload['prayer_mode'] as bool?);
+      }
       if (payload.containsKey('country')) {
         merged = merged.copyWith(
           country: payload['country'] as String?,
@@ -327,6 +336,19 @@ class SettingsRepository {
       id: outboxIdFor('pet_calls_enabled'),
       kind: OutboxKind.updateAccountSettings,
       payload: <String, dynamic>{'id': userId, 'pet_calls_enabled': on},
+    );
+    return next;
+  }
+
+  /// Prayer mode (plan 4.20) on or off: cache, then queue.
+  Future<AccountSettings> setPrayerMode({required bool on}) async {
+    final userId = _requireUserId();
+    final next = (cached() ?? const AccountSettings()).copyWith(prayerMode: on);
+    await _write(next);
+    await _outbox().enqueue(
+      id: outboxIdFor('prayer_mode'),
+      kind: OutboxKind.updateAccountSettings,
+      payload: <String, dynamic>{'id': userId, 'prayer_mode': on},
     );
     return next;
   }
@@ -449,6 +471,14 @@ class SettingsRepository {
       if (got != wanted) {
         throw StateError('cycle_start_day read back as $got, wanted $wanted');
       }
+    }
+
+    if (sent.containsKey('prayer_mode') &&
+        stored['prayer_mode'] != sent['prayer_mode']) {
+      throw StateError(
+        'prayer_mode read back as ${stored['prayer_mode']}, wanted '
+        '${sent['prayer_mode']}',
+      );
     }
 
     for (final column in const <String>['country', 'currency']) {

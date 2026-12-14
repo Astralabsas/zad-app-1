@@ -2279,5 +2279,10 @@
   "staffTripStatusCancelled": "انلغى",
   "staffFailed": "ما تمت. تأكد من الكود أو جرّب مرة ثانية.",
   "staffSave": "حفظ",
-  "staffClose": "تمام"
+  "staffClose": "تمام",
+  "prayerModeAskBody": "تبي أفعّل وضع الصلاة؟ (مواقيت الصلاة والأذكار والتسبيح)",
+  "prayerModeAskYes": "نعم، فعّله",
+  "prayerModeAskNo": "ليس الآن",
+  "settingsPrayerModeTitle": "وضع الصلاة",
+  "settingsPrayerModeBody": "مواقيت الصلاة والأذكار والتسبيح. تقدر تقفله في أي وقت."
 }

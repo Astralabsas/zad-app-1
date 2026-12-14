@@ -15275,4 +15275,21 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get staffClose => 'Tamam';
+
+  @override
+  String get prayerModeAskBody =>
+      'Namaz modunu açalım mı? (namaz vakitleri, zikirler ve tesbih)';
+
+  @override
+  String get prayerModeAskYes => 'Evet, aç';
+
+  @override
+  String get prayerModeAskNo => 'Şimdi değil';
+
+  @override
+  String get settingsPrayerModeTitle => 'Namaz modu';
+
+  @override
+  String get settingsPrayerModeBody =>
+      'Namaz vakitleri, zikirler ve tesbih. İstediğin zaman kapatabilirsin.';
 }

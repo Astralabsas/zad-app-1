@@ -51,6 +51,7 @@ import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
 import 'package:zad/features/home/presentation/occasion_card.dart';
+import 'package:zad/features/home/presentation/prayer_mode_ask_card.dart';
 import 'package:zad/features/home/presentation/quiet_banner.dart';
 import 'package:zad/features/home/presentation/rescue_card.dart';
 import 'package:zad/features/home/presentation/rescue_plan_card.dart';
@@ -221,6 +222,7 @@ class HomeScreen extends ConsumerWidget {
             delegate: SliverChildListDelegate(<Widget>[
               _block(const HomeGlanceCard()),
               if (mode == HomeMode.current) _block(const HomeModeSuggestCard()),
+              _block(const PrayerModeAskCard()),
               ...smartOrder
                   ? <Widget>[...urgent, ...today, ...money, ...worlds]
                   : <Widget>[...money, ...urgent, ...worlds, ...today],

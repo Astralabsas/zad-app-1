@@ -171,6 +171,20 @@ void main() {
     expectDoorOnly(call);
   });
 
+  test(
+    'prayer mode sends prayer.mode_set and verifies the read-back',
+    () async {
+      await repo.setPrayerMode(on: true);
+      wire.row = <String, dynamic>{'prayer_mode': true};
+      await repo.sendQueued(only());
+      final call = wire.doorCalls.single;
+      expect(call['p_kind'], 'prayer.mode_set');
+      expect(call['p_payload'], <String, dynamic>{'on': true});
+      expectDoorOnly(call);
+      expect(repo.cached()?.prayerMode, isTrue);
+    },
+  );
+
   test('a refusal is permanent and nothing reads back after it', () async {
     await repo.setCycleStartDay(27);
     wire.answer = <String, dynamic>{'ok': false, 'reason': 'cycle_day_invalid'};

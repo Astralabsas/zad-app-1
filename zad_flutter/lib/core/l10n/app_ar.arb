@@ -14641,5 +14641,10 @@
   "staffTripStatusCancelled": "اتلغى",
   "staffFailed": "ماتمّتش. اتأكد من الكود أو جرّب تاني.",
   "staffSave": "حفظ",
-  "staffClose": "تمام"
+  "staffClose": "تمام",
+  "prayerModeAskBody": "تحب أفعّل وضع الصلاة؟ (مواعيد الصلاة والأذكار والتسبيح)",
+  "prayerModeAskYes": "أيوه، فعّله",
+  "prayerModeAskNo": "مش دلوقتي",
+  "settingsPrayerModeTitle": "وضع الصلاة",
+  "settingsPrayerModeBody": "مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت."
 }

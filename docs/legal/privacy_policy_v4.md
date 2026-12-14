@@ -13,6 +13,8 @@ budgets, expenses and income, obligations and debts, pantry items, shopping list
 and dose times, appointments, subscriptions, documents you choose to scan, family chat messages,
 family tasks, and what you write or say to Zad's assistant.
 
+**Prayer mode (optional).** Zad asks once whether you want prayer mode. If you turn it on, we store that choice to show prayer times and azkar; you can turn it off in Settings at any time, and it is not used for ads.
+
 **What you allow through permissions** (each is optional and asked for when you first use the
 feature):
 

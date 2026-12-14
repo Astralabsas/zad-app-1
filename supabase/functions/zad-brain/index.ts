@@ -116,6 +116,7 @@ import { COMMUTE_SCOPE, readCommute } from "./commute.ts";
 import { fuelForecast, fuelForecastLine, type FuelTxn } from "./fuelForecast.ts";
 import { AFFINITY_SCOPE, affinityNote, loadAffinity, type Polarity, signalTerms, statedPreference } from "../_shared/dealRelevance.ts";
 import { foodProfile } from "./foodProfile.ts";
+import { loadPrayerMode, PRAYER_NUDGE_MOMENTS } from "./prayerMode.ts";
 import { seasonFor, seasonInstruction, upcomingSeason, upcomingSeasonInstruction } from "../_shared/season.ts";
 import { SEASON_PLAN_DAYS, seasonPlanInstruction, upcomingCalendarSeasons } from "../_shared/seasonCalendar.ts";
 import { buildMenu, describeMenu, feedbackMap, parseMenuDishes } from "./menuTool.ts";
@@ -5420,6 +5421,10 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ ok: false, error: "moment not allowed" }), { status: 400, headers: CORS_HEADERS });
       }
       const sbEvent = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      // وضع الصلاة (4.20): تذكير التسبيح والإفطار مابيتبعتوش إلا لو العميل فعّله صراحةً.
+      if (PRAYER_NUDGE_MOMENTS.has(moment) && !(await loadPrayerMode(sbEvent, eventUserId))) {
+        return new Response(JSON.stringify({ ok: true, status: "prayer_mode_off" }), { headers: CORS_HEADERS });
+      }
       const { data: tzRow } = await sbEvent.rpc("zad_market_timezone", {
         p_country: ((await sbEvent.from("zad_users").select("country").eq("id", eventUserId).maybeSingle()).data as { country?: string } | null)?.country ?? null,
       });
