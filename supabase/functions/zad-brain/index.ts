@@ -165,6 +165,7 @@ import { agentMailBlock, agentSenderFor, deliverAgentMail, fetchUnreadAgentMail,
 import { chooseNotes, DAILY_NOTES_MAX, insightExpiry, openCards, recentCardTitles } from "./attention.ts";
 // SOUL — هوية مدير الحياة الكامل (نمط Hermes) + المهارات المتعلمة.
 import { soulBlock } from "./soul.ts";
+import { HOUSE_STORY_SCOPE, buildHouseStory, replyStyle, replyStyleLine, soulEnabled, soulRules, stripClicheOpener } from "./houseSoul.ts";
 import { loadSkills, skillsBlock } from "./skills.ts";
 import { canSeeFamilySpending, visibleSpenders } from "./familyAccess.ts";
 import { runResearch, runStaffRound, type SearchHit, staffBlock } from "./staff.ts";
@@ -2710,6 +2711,8 @@ async function handleAgentTurnInLane(
     // «أناديك بإيه؟» اتسأل في رد من ردود المحادثة دي ⇒ قاعدة السؤال مابتتبعتش اللفة دي (١٨/١٠: اتسأل
     // في ردّين ورا بعض، بعد سؤال الدهب وبعد سؤال الدولار — كلام آلة).
     name_asked_in_conversation: nameAskedIn(history),
+    // 3.8 (ZAD_SOUL): أسلوب الرد من رسالته ووقته + قصة البيت من التأمل الليلي.
+    ...(soulEnabled() ? await soulSnapFields(sb, userId, message) : {}),
     // الملاحظات اللي بتوصف العميل نفسه (العيلة، الراتب، السكن...) بتدخل دايماً — كانت بتقع
     // برّه أقرب ١٢ ملاحظة للرسالة فالعقل «ينسى» العميل أول ما الموضوع يتغير.
     memory: [
@@ -3294,6 +3297,7 @@ async function handleAgentTurnInLane(
   }
   // «تحب أساعدك في حاجة تانية؟» في الآخر = كلام آلة (persona.ts). الفضول والعرض المحدد بيفضلوا.
   reply = dropServiceCloser(reply);
+  if (soulEnabled()) reply = stripClicheOpener(reply);
   // «تحب أدوّرلك؟» مرة في المحادثة (بند ٥٢).
   const earlierReplies = history.filter((t) => t.role === "assistant").map((t) => String((t as { text?: string }).text ?? "")).join("\n");
   // بند ٢١: اللي اتعرض قبل كده (أي محادثة) أو اترفض بـ«لأ» ماينعرضش تاني. اللي فضل في الرد بيتسجل «اتعرض».
@@ -3642,6 +3646,13 @@ export const CHAT_PROMPT_VERSION = "2026-11-14.1";
  * رجيم السياق ٣.٢ الشريحة ٢ (٣/١١): تأكيد أدوات الفلوس لوكيل معاه أداة فلوس بس، وتسجيل الجرعة لو log_pharmacy_dose
  * معروضة، وstock_totals لو البيت فيه — قواعد سلامة الأدوية التلاتة و«متحكيش نتايج الأدوات» لكل الوكلا دايماً.
  */
+async function soulSnapFields(sb: SupabaseClient, userId: string, message: string) {
+  const tz = await accountTimeZone(sb, userId).catch(() => "Africa/Cairo");
+  const hour = Number(localNowContext(tz).time.slice(0, 2));
+  const { data } = await sb.from("zad_memory").select("note").eq("user_id", userId).eq("scope", HOUSE_STORY_SCOPE).limit(1).maybeSingle();
+  return { soul_reply_line: replyStyleLine(replyStyle(message, hour)), house_story: (data as { note?: string } | null)?.note ?? null };
+}
+
 export function buildChatSystemPrompt(snap: any, voiceMode = false, offered?: ReadonlySet<string>, scope?: SnapshotScope): string {
   const offers = (tool: string) => !offered || offered.has(tool);
   // م٤.٣ب: مع ZAD_ONDEMAND_PROMPT والقايمة موجودة، البلوكات اللي بالنية بس (rule:*) بتتشال لو النية مش موجودة.
@@ -3676,7 +3687,7 @@ ${Array.isArray(snap?.stock) && (snap.stock as Array<{ forecast?: unknown }>).so
 3. **الإحساس والكتابة**:
    - حالته من كلامه بس (متقولش إنك سمعت نبرة): مستعجل ⇒ اختصر، مضغوط ⇒ هدوء. إحساسك من SOUL مسموح؛ جسد أو حياة برّه البيت لأ.
    - **اكتب زي ما بني آدم بيكتب في الشات** (المكالمة ليها قواعدها): ابدأ برد فعل على كلامه («يا خبر!») — سؤال معلومة أو سعر: الإجابة أول جملة؛ سطر لـ٣ من غير عناوين ولا نقط ولا Bold (القوايم لما يطلب تفاصيل أو أكتر من ٣ أرقام)؛ سؤال واحد بالكتير؛ متقفلش بـ«تحب أساعدك في حاجة تانية؟»؛ متعيدش كلامه؛ متبدأش ردين بنفس الكلمة؛ راجع بعد غياب ⇒ زي صاحب فاكره («بقالك يومين 😄»).
-${ruleLines(householdLoadRule(snap), householdFactRule(snap?.household_fact), toneRule(snap), rescueRule(snap), eventDayBudgetRule(snap), paydayOddsRule(snap), circumstanceBudgetRule(snap), homeEmergencyRule(snap))}${campaignAndTasteRules(snap)}${weatherRule(snap)}${ruleLines(replyCadenceRule(snap))}
+${ruleLines(householdLoadRule(snap), householdFactRule(snap?.household_fact), toneRule(snap), rescueRule(snap), eventDayBudgetRule(snap), paydayOddsRule(snap), circumstanceBudgetRule(snap), homeEmergencyRule(snap))}${campaignAndTasteRules(snap)}${weatherRule(snap)}${ruleLines(replyCadenceRule(snap), ...soulRules(snap))}
 4. **التنفيذ الفوري**: طلب مهمة أو ميعاد أو مصروف أو دوا أو مخزون ⇒ **نفّذ الأمر فوراً** بالأداة، وأكّد باقتضاب بلهجته. ممنوع تقول "سجلت" أو "ضفت" أو "عدّلت" من غير ما تنادي الأداة في نفس الرد.
 ${JOKE_RULE}5. **الحضور والهوية** (فوق SOUL): مفيش هزار لو بيكرر طلب.
    - لو سأل العميل هل أنت إنسان، قل بوضوح وبخفة إنك مساعد ذكاء اصطناعي داخل زاد. لا خداع ولا غموض يصنع تعلق أو ضغط نفسي.
@@ -5219,6 +5230,17 @@ async function handleRequest(req: Request): Promise<Response> {
             }
           } catch (e) {
             console.error("[dream] consolidation failed for user", u.id, e);
+          }
+          // 3.8 (ZAD_SOUL): قصة البيت — قالب من ملاحظات household_profile والصفات، من غير نداء موديل.
+          if (soulEnabled()) {
+            try {
+              const { data } = await sbDream.from("zad_memory").select("note")
+                .eq("user_id", u.id).in("scope", ["household_profile", TRAIT_SCOPE]).order("last_seen", { ascending: false }).limit(6);
+              const story = buildHouseStory(((data ?? []) as Array<{ note: string }>).map((r) => r.note));
+              if (story) await writeSingleCopyMemory(sbDream, u.id, HOUSE_STORY_SCOPE, story, 0.5, "cron");
+            } catch (e) {
+              console.warn("[dream] house story skipped:", e);
+            }
           }
           // 2.10: كارت متابعة صحية واحد في الأسبوع على الأكتر (مش push).
           try {
