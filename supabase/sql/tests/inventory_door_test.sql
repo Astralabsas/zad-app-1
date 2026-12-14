@@ -20,7 +20,7 @@ select pg_temp.check((select count(*) = 1 and bool_and(user_id = '11111111-1111-
     and low_stock_threshold = 1 and restock_mode = 'staple' and restock_cycle_days = 30)
   from zad_inventory where id = 'c1000000-0000-0000-0000-0000000000a1'), 'one row; the missing quantity kept its count');
 select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.updated","client_event_id":"u1","payload":{"id":"c1000000-0000-0000-0000-0000000000a1","item_name":"x"}}') ->> 'duplicate')::boolean, 'same event id is a duplicate');
-select pg_temp.check((select count(*) = 3 from zad_events where kind = 'inventory.updated'), 'one event per event id (u1, u2, u3)');
+select pg_temp.check((select count(*) = 2 from zad_events where kind = 'inventory.updated'), 'one event per event id (u1, u2)');
 
 -- صف عيلة: يتعدّل من عضو تاني، وuser_id بتاع صاحبه مابيتغيرش.
 select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"inventory.updated","client_event_id":"u3","payload":{"id":"c1000000-0000-0000-0000-000000000001","item_name":"لبن كامل","quantity":4}}') ->> 'ok')::boolean, 'family row edit');
