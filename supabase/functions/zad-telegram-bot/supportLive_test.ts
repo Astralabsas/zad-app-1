@@ -103,27 +103,33 @@ const ok = (live: boolean, channel = "telegram") => ({
 
 Deno.test("admin reply: reaches that customer once; a redelivery sends nothing; a failed send tells the admin", async () => {
   const w = wire();
-  const said = await deliverSupportReply(fake({ rpc: ok(false), chat: 555 }).sb, answer, w.send, w.push);
-  assertStringIncludes(said!, "وعلى تليجرام");
+  const agentRows = { zad_support_tickets: [{ app_version: "agent" }] }; // تذكرة فتحها المساعد على تليجرام
+  const said = await deliverSupportReply(fake({ rpc: ok(false), rows: agentRows, chat: 555 }).sb, answer, w.send, w.push);
+  assertStringIncludes(said!, "على تليجرام");
   assertStringIncludes(said!, ID);
   assertEquals(w.sent.map((s) => s[0]), [555]);
-  assertEquals(w.pushed, ["u"]);
+  assertEquals(w.pushed, []); // تذكرة تليجرام: رسالة واحدة، من غير إشعار جهاز
 
   const dup = wire();
   assertEquals(await deliverSupportReply(fake({ rpc: { zad_support_reply: { data: { ok: false, reason: "duplicate" } } }, chat: 555 }).sb, answer, dup.send, dup.push), null);
   assertEquals([dup.sent.length, dup.pushed.length], [0, 0]);
 
-  assertStringIncludes((await deliverSupportReply(fake({ rpc: ok(true), chat: 555 }).sb, answer, wire([555]).send, () => {}))!, "ماوصلش على تليجرام");
+  const failedSend = wire([555]);
+  assertStringIncludes((await deliverSupportReply(fake({ rpc: ok(true), chat: 555 }).sb, answer, failedSend.send, failedSend.push))!, "ماوصلش على تليجرام");
+  assertEquals(failedSend.pushed, ["u"]); // التليجرام وقع: الرد ماينضعش، بيروح إشعار
   assertStringIncludes((await deliverSupportReply(fake({ rpc: { zad_support_reply: { error: { message: "x" } } } }).sb, answer, w.send, w.push))!, "ماوصلش للعميل");
   // محادثة حية: وصلت = من غير تأكيد يزحم الشات.
   assertEquals(await deliverSupportReply(fake({ rpc: ok(true), chat: 555 }).sb, answer, wire().send, () => {}), null);
-  const app = wire();
-  await deliverSupportReply(fake({ rpc: ok(true, "app"), chat: 555 }).sb, answer, app.send, app.push);
-  assertStringIncludes(app.sent[0][1], "المساعدة والدعم");
-  // ربط قديم على جروب مابيتبعتلوش.
+  // تذكرة من التطبيق (حية أو لأ): إشعار واحد وصفر تليجرام.
+  for (const live of [true, false]) {
+    const app = wire();
+    await deliverSupportReply(fake({ rpc: ok(live, "app"), chat: 555 }).sb, answer, app.send, app.push);
+    assertEquals([app.sent.length, app.pushed], [0, ["u"]]);
+  }
+  // ربط قديم على جروب مابيتبعتلوش: الرد بيروح إشعار بدل ما يضيع.
   const group = wire();
-  await deliverSupportReply(fake({ rpc: ok(false), chat: -200 }).sb, answer, group.send, group.push);
-  assertEquals(group.sent.length, 0);
+  await deliverSupportReply(fake({ rpc: ok(false), rows: agentRows, chat: -200 }).sb, answer, group.send, group.push);
+  assertEquals([group.sent.length, group.pushed.length], [0, 1]);
 });
 
 Deno.test("a new ticket is one admin message; no admin chat closes a live one instead of swallowing messages", async () => {
@@ -136,7 +142,7 @@ Deno.test("a new ticket is one admin message; no admin chat closes a live one in
   assertEquals(none.calls[0], ["zad_support_close", { p_ticket: ID, p_by: "unavailable" }]);
   // فشل الإرسال بيفك الحجز.
   const failed = fake({ rows: { zad_support_tickets: [{ ...card, app_version: "agent" }] } });
-  await sendTicketToAdmin(failed.sb, ID, -100, wire([-100]).send).catch(() => {});
+  await sendTicketToAdmin(failed.sb, ID, -100, () => Promise.reject(new Error("Telegram sendMessage failed (403)"))).catch(() => {});
   assertEquals(failed.calls.at(-1), ["update zad_support_tickets", { admin_notified_at: null }]);
 });
 
@@ -148,7 +154,10 @@ Deno.test("relay: customer lines go to the admin; a close tells both sides, not 
   const idle = wire();
   await relaySupportMessage(fake({ rows: row("system", "idle", "اتقفلت"), chat: 555 }).sb, 2, -100, idle.send, idle.push);
   assertEquals(idle.sent.map((s) => s[0]), [-100, 555]);
-  assertEquals(idle.pushed, ["u"]);
+  assertEquals(idle.pushed, []); // تذكرة تليجرام: الإغلاق رسالة واحدة
+  const appClose = wire();
+  await relaySupportMessage(fake({ rows: { ...row("system", "idle", "اتقفلت"), zad_support_tickets: [{ live_channel: "app" }] }, chat: 555 }).sb, 4, -100, appClose.send, appClose.push);
+  assertEquals([appClose.sent.map((s) => s[0]), appClose.pushed], [[-100], ["u"]]);
   const own = wire();
   await relaySupportMessage(fake({ rows: row("system", "customer", "اتقفلت"), chat: 555 }).sb, 3, -100, own.send, own.push);
   assertEquals([own.sent.map((s) => s[0]), own.pushed], [[-100], []]);
@@ -170,4 +179,14 @@ Deno.test("customer side: while live from Telegram the assistant is bypassed; ot
   assertEquals(await endByCustomer(fake({}).sb, "u"), "notLive");
   assertEquals(await closeByAdmin(fake({ rpc: { zad_support_close: { data: { ok: true } } } }).sb, ID), null);
   assertStringIncludes((await closeByAdmin(fake({}).sb, ID))!, "مقفولة بالفعل");
+});
+
+Deno.test("a send that may have reached Telegram (timeout) keeps the claim; only a 4xx gives it back", async () => {
+  const rows = { zad_support_tickets: [{ ...card, app_version: "agent" }] };
+  const timeout = fake({ rows });
+  await sendTicketToAdmin(timeout.sb, ID, -100, () => Promise.reject(new Error("request timed out"))).catch(() => {});
+  assertEquals(timeout.calls.some((c) => c[0] === "update zad_support_tickets" && (c[1] as { admin_notified_at: unknown }).admin_notified_at === null), false);
+  const rejected = fake({ rows });
+  await sendTicketToAdmin(rejected.sb, ID, -100, () => Promise.reject(new Error("Telegram sendMessage failed (400)"))).catch(() => {});
+  assertEquals(rejected.calls.at(-1), ["update zad_support_tickets", { admin_notified_at: null }]);
 });
