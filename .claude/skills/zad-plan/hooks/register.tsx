@@ -35,7 +35,9 @@ export function parsePlan(text: string, source = ''): Plan {
       if (inResume) handoff = title
       sections.push({ title, rows: [] })
     } else if (line.startsWith('|')) {
-      const [status = '', id = '', name = ''] = line.split('|').slice(1, -1).map(c => c.trim())
+      const [cell = '', id = '', name = ''] = line.split('|').slice(1, -1).map(c => c.trim())
+      // The status cell often carries the PR too: «✅ (#1177)».
+      const status = [DONE, ...OPEN].find(s => cell.startsWith(s)) ?? ''
       if (status === DONE || OPEN.includes(status)) {
         sections.at(-1)?.rows.push({ status, id, name: plain(name) })
       }
