@@ -40,6 +40,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
@@ -58,7 +59,14 @@ class ShoppingListRepository {
     required String Function() newId,
     required String? Function() signedInUserId,
     Box<String>? marks,
-  }) : _marks = marks,
+    Future<void> Function(
+      String kind,
+      String clientEventId,
+      Map<String, dynamic> payload,
+    )?
+    door,
+  }) : _door = door,
+       _marks = marks,
        _cache = cache,
        _remote = remote,
        _outbox = outbox,
@@ -70,6 +78,19 @@ class ShoppingListRepository {
   final Outbox Function() _outbox;
   final String Function() _newId;
   final String? Function() _signedInUserId;
+
+  /// Sends one intent through the door (`zad_commit_my_intent`). Null: lines
+  /// are upserted straight into the table, as before.
+  final Future<void> Function(
+    String kind,
+    String clientEventId,
+    Map<String, dynamic> payload,
+  )?
+  _door;
+
+  /// Payload key marking a queued write that goes through the door; never
+  /// sent to the table.
+  static const String _doorKey = 'door';
 
   /// Which lines were added by [addShortages], and which of those the
   /// customer deleted. Null: nothing is remembered, as before.
@@ -223,7 +244,7 @@ class ShoppingListRepository {
       createdAt: at,
       isPending: true,
     );
-    await _save(item);
+    await _save(item, door: 'added');
     return item;
   }
 
@@ -250,7 +271,7 @@ class ShoppingListRepository {
     final next = current
         .copyWith(isPurchased: purchased)
         .markPending(pending: true);
-    await _save(next);
+    await _save(next, door: 'checked');
     return next;
   }
 
@@ -349,7 +370,30 @@ class ShoppingListRepository {
 
   /// Sends one queued write.
   Future<void> sendQueued(OutboxEntry entry) async {
-    final stored = await _remote.upsertReturning(entry.payload);
+    final mode = entry.payload[_doorKey];
+    final row = <String, dynamic>{...entry.payload}..remove(_doorKey);
+    final door = _door;
+    if (mode != null && door != null) {
+      final id = row['id'] as String;
+      // Both steps are idempotent, so a tick that overtook its unsent add
+      // (the outbox keeps one entry per line) still finds the row.
+      await door('shopping.item_added', 'shopping-add:$id', row);
+      if (mode == 'checked') {
+        await door('shopping.item_checked', _newId(), <String, dynamic>{
+          'id': id,
+          'checked': row['is_purchased'],
+        });
+      }
+      final cached = _read(_cache.get(id) ?? '');
+      if (cached != null) {
+        await _cache.put(
+          id,
+          jsonEncode(cached.markPending(pending: false).toCacheJson()),
+        );
+      }
+      return;
+    }
+    final stored = await _remote.upsertReturning(row);
     if (stored == null) return;
 
     final confirmed = ShoppingItem.fromJson(stored).markPending(pending: false);
@@ -376,12 +420,15 @@ class ShoppingListRepository {
     );
   }
 
-  Future<void> _save(ShoppingItem item) async {
+  Future<void> _save(ShoppingItem item, {String? door}) async {
     await _cache.put(item.id, jsonEncode(item.toCacheJson()));
     await _outbox().enqueue(
       id: 'shopping:${item.id}',
       kind: OutboxKind.upsertShoppingItem,
-      payload: item.toUpsertJson(),
+      payload: <String, dynamic>{
+        ...item.toUpsertJson(),
+        _doorKey: ?door,
+      },
     );
   }
 
@@ -416,5 +463,13 @@ final Provider<ShoppingListRepository> shoppingListRepositoryProvider =
         newId: const Uuid().v4,
         signedInUserId: ref.watch(signedInUserIdProvider),
         marks: store.device,
+        door: (kind, clientEventId, payload) async {
+          await commitMyIntent(
+            ref.read(supabaseClientProvider),
+            kind: kind,
+            clientEventId: clientEventId,
+            payload: payload,
+          );
+        },
       );
     });
