@@ -1,6 +1,8 @@
 /// The home for a child or an elder: one card, the voice, nothing to type.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
@@ -27,7 +29,15 @@ final homeStyleProvider = Provider<HomeStyle>((ref) {
 /// One big card; a tap anywhere on it opens the mic.
 class SimpleHome extends StatelessWidget {
   /// Creates it.
-  const new({required this.onOpenVoice, this.name = '', super.key});
+  const new({
+    required this.onOpenVoice,
+    this.name = '',
+    this.actions = const <SimpleAction>[],
+    super.key,
+  });
+
+  /// Big tiles under the mic («البسيط»); none for a child or an elder.
+  final List<SimpleAction> actions;
 
   /// Opens the voice sheet.
   final VoidCallback? onOpenVoice;
@@ -76,6 +86,17 @@ class SimpleHome extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: ZadType.headlineLarge,
                     ),
+                    if (actions.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: ZadSpacing.lg),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: ZadSpacing.md,
+                        runSpacing: ZadSpacing.md,
+                        children: <Widget>[
+                          for (final a in actions) _ActionTile(action: a),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -85,4 +106,57 @@ class SimpleHome extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One big tile of «البسيط».
+@immutable
+class SimpleAction {
+  /// Creates it.
+  const new({required this.icon, required this.label, required this.onTap});
+
+  /// Its icon.
+  final IconData icon;
+
+  /// Its name.
+  final String label;
+
+  /// Opens it.
+  final Future<void> Function(BuildContext context) onTap;
+}
+
+class _ActionTile extends StatelessWidget {
+  const new({required this.action});
+
+  final SimpleAction action;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: action.label,
+    child: InkWell(
+      key: const ValueKey<String>('simple-action'),
+      borderRadius: BorderRadius.circular(24),
+      onTap: () => unawaited(action.onTap(context)),
+      child: Container(
+        width: 140,
+        padding: const EdgeInsets.all(ZadSpacing.md),
+        decoration: BoxDecoration(
+          color: ZadColors.surface,
+          border: Border.all(color: ZadColors.inkMuted),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          children: <Widget>[
+            Icon(action.icon, size: 56),
+            const SizedBox(height: ZadSpacing.sm),
+            Text(
+              action.label,
+              textAlign: TextAlign.center,
+              style: ZadType.headlineLarge,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

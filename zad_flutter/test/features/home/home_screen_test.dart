@@ -24,6 +24,7 @@ import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/design/components/zad_balance_card.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/home/application/home_mode.dart';
 import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_screen.dart';
@@ -994,4 +995,38 @@ void main() {
     expect(find.byTooltip('اخرج من الحساب'), findsNothing);
     expect(find.textContaining('تسجيل الخروج'), findsNothing);
   });
+
+  for (final mode in HomeMode.values) {
+    testWidgets('«شكل زاد» ${mode.name} builds home', (tester) async {
+      final container = containerWith(
+        extra: <Override>[
+          homeModeProvider.overrideWith(() => _FixedMode(mode)),
+        ],
+      );
+      addTearDown(container.dispose);
+      await pumpHome(tester, container);
+      expect(tester.takeException(), isNull);
+      final tiles = find.byKey(const ValueKey<String>('simple-action'));
+      if (mode == HomeMode.simple) {
+        expect(
+          find.byKey(const ValueKey<String>('simple-home-card')),
+          findsOne,
+        );
+        expect(tiles.evaluate().length, lessThanOrEqualTo(4));
+        expect(tiles, findsWidgets);
+        expect(find.byType(HomeWorldScene), findsNothing);
+      } else {
+        expect(tiles, findsNothing);
+        expect(find.byType(ZadBalanceCard), findsOneWidget);
+      }
+    });
+  }
+}
+
+class _FixedMode extends HomeModeController {
+  new(this.mode);
+  final HomeMode mode;
+
+  @override
+  HomeMode build() => mode;
 }

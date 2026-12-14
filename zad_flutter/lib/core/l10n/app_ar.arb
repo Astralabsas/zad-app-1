@@ -14527,5 +14527,13 @@
   "famSavStartIt": "ابدأه",
   "famSavChallengeTitleLabel": "عنوان التحدي",
   "famSavRewardLabel": "قيمة المكافأة",
-  "famSavDurationDays": "المدة بالأيام"
+  "famSavDurationDays": "المدة بالأيام",
+  "homeModeTitle": "شكل زاد",
+  "homeModeBody": "اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.",
+  "homeModeCurrent": "الحالي",
+  "homeModeSmart": "الذكي",
+  "homeModeSimple": "البسيط",
+  "homeModeSuggestBody": "هل تفضّل شكلاً أبسط؟ أيقونات أكبر وخطوات أقل، والصوت أولاً.",
+  "homeModeSuggestTry": "جرّب البسيط",
+  "homeModeSuggestNo": "لا، شكراً"
 }

@@ -15507,6 +15507,32 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get famSavDurationDays => 'المدة بالأيام';
+
+  @override
+  String get homeModeTitle => 'شكل زاد';
+
+  @override
+  String get homeModeBody =>
+      'اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.';
+
+  @override
+  String get homeModeCurrent => 'الحالي';
+
+  @override
+  String get homeModeSmart => 'الذكي';
+
+  @override
+  String get homeModeSimple => 'البسيط';
+
+  @override
+  String get homeModeSuggestBody =>
+      'هل تفضّل شكلاً أبسط؟ أيقونات أكبر وخطوات أقل، والصوت أولاً.';
+
+  @override
+  String get homeModeSuggestTry => 'جرّب البسيط';
+
+  @override
+  String get homeModeSuggestNo => 'لا، شكراً';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

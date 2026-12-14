@@ -15770,4 +15770,30 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get famSavDurationDays => 'Duration in days';
+
+  @override
+  String get homeModeTitle => 'How Zad looks';
+
+  @override
+  String get homeModeBody =>
+      'Pick the look that suits you. Current stays as it is, Smart puts what matters now first, Simple has big icons and voice first.';
+
+  @override
+  String get homeModeCurrent => 'Current';
+
+  @override
+  String get homeModeSmart => 'Smart';
+
+  @override
+  String get homeModeSimple => 'Simple';
+
+  @override
+  String get homeModeSuggestBody =>
+      'Would you like a simpler look? Bigger icons, fewer steps, voice first.';
+
+  @override
+  String get homeModeSuggestTry => 'Try Simple';
+
+  @override
+  String get homeModeSuggestNo => 'No, thanks';
 }

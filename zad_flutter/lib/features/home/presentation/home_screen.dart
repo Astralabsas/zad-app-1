@@ -28,6 +28,7 @@ import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/period/budget_period.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
+import 'package:zad/features/home/application/home_mode.dart';
 import 'package:zad/features/home/data/rescue_plan_remote.dart';
 import 'package:zad/features/home/presentation/bank_listening_pill.dart';
 import 'package:zad/features/home/presentation/birthday_celebration.dart';
@@ -39,6 +40,7 @@ import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
+import 'package:zad/features/home/presentation/home_mode_suggest_card.dart';
 import 'package:zad/features/home/presentation/home_picks_strip.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
@@ -115,6 +117,54 @@ class HomeScreen extends ConsumerWidget {
       return SimpleHome(onOpenVoice: onOpenVoice, name: name);
     }
 
+    final mode = ref.watch(homeModeProvider);
+    // «شكل زاد» (5.13): big icons, the top four sections, voice first.
+    if (mode == HomeMode.simple) {
+      return SimpleHome(
+        onOpenVoice: onOpenVoice,
+        name: name,
+        actions: <SimpleAction>[
+          for (final s in zadSections.take(4))
+            SimpleAction(icon: s.icon, label: s.label(l10n), onTap: s.open),
+        ],
+      );
+    }
+
+    // The blocks in groups: «الحالي» keeps the order it always had, «الذكي»
+    // puts what is urgent and today's first, then the money and the worlds.
+    final money = <Widget>[_Budget(view: view)];
+    final urgent = <Widget>[
+      _block(const AiAlertBannerSlot()),
+      _block(ZadSlots.homeProposalsSection()),
+      _block(const HomeCriticalCard()),
+      _block(const RescueCard()),
+      _block(const QuietModeBanner()),
+      _block(const HomeOfflineBanner()),
+      _block(RescuePlanCard(currency: view.snapshot?.currency)),
+    ];
+    final worlds = <Widget>[
+      _block(const ZadAppearOnEntry(child: _WorldsCard())),
+    ];
+    final today = <Widget>[
+      _block(const GroceryPurchasePromptHost()),
+      _block(const InventoryCheckInSlot()),
+      _block(const OccasionCardSlot()),
+      _block(const BirthdayCelebration()),
+      _block(const TravelBannerSlot()),
+      _block(const TripCardSlot()),
+      _block(const ZadAppearOnEntry(child: HomeTodayCard())),
+      _block(const HomeFamilyStrip()),
+      _block(const ZadAppearOnEntry(child: DailyBriefCard())),
+      _block(const ZadAppearOnEntry(child: FamilyStockCard())),
+      _block(const HomeViewStrip()),
+      _block(const HomeRecentTransactions()),
+      _block(const CloseDayCard()),
+      _block(ZadSlots.brokeModeSlot()),
+      _block(ZadSlots.savingsChallengeSlot()),
+      _block(const UrgentRecipeSlot()),
+    ];
+    final smartOrder = mode == HomeMode.smart;
+
     return ZadWorldScaffold(
       world: ZadWorld.home,
       // Keeps the offset if the shell rebuilds this subtree (the budget
@@ -165,35 +215,10 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
-              // 1. The money.
-              _Budget(view: view),
-              // 2. Urgent only.
-              _block(const AiAlertBannerSlot()),
-              _block(ZadSlots.homeProposalsSection()),
-              _block(const HomeCriticalCard()),
-              _block(const RescueCard()),
-              _block(const QuietModeBanner()),
-              _block(const HomeOfflineBanner()),
-              _block(RescuePlanCard(currency: view.snapshot?.currency)),
-              // 3. «عوالمك»: every section, none folded.
-              _block(const ZadAppearOnEntry(child: _WorldsCard())),
-              // 4. Today.
-              _block(const GroceryPurchasePromptHost()),
-              _block(const InventoryCheckInSlot()),
-              _block(const OccasionCardSlot()),
-              _block(const BirthdayCelebration()),
-              _block(const TravelBannerSlot()),
-              _block(const TripCardSlot()),
-              _block(const ZadAppearOnEntry(child: HomeTodayCard())),
-              _block(const HomeFamilyStrip()),
-              _block(const ZadAppearOnEntry(child: DailyBriefCard())),
-              _block(const ZadAppearOnEntry(child: FamilyStockCard())),
-              _block(const HomeViewStrip()),
-              _block(const HomeRecentTransactions()),
-              _block(const CloseDayCard()),
-              _block(ZadSlots.brokeModeSlot()),
-              _block(ZadSlots.savingsChallengeSlot()),
-              _block(const UrgentRecipeSlot()),
+              if (mode == HomeMode.current) _block(const HomeModeSuggestCard()),
+              ...smartOrder
+                  ? <Widget>[...urgent, ...today, ...money, ...worlds]
+                  : <Widget>[...money, ...urgent, ...worlds, ...today],
               // 5. What Zad asks to be switched on or filled in. Below today's
               // blocks: a list of things that are off must not be the first
               // thing a customer meets.
