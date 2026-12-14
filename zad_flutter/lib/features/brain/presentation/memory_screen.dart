@@ -122,6 +122,33 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
     if (mounted) _say(failure?.message ?? context.l10n.memForgotten);
   }
 
+  Future<void> _correct(MemoryNote note) async {
+    final typed = await showDialog<String>(
+      context: context,
+      builder: (_) => _CorrectDialog(initial: note.note),
+    );
+    if (typed == null || typed.length < 2 || typed == note.note || !mounted) {
+      return;
+    }
+    final failure = await ref
+        .read(memoryControllerProvider.notifier)
+        .correct(note, typed);
+    if (mounted) _say(failure?.message ?? context.l10n.memCorrected);
+  }
+
+  Future<void> _freeze(MemoryNote note) async {
+    final failure = await ref
+        .read(memoryControllerProvider.notifier)
+        .setFrozen(note, frozen: !note.frozen);
+    if (!mounted) return;
+    _say(
+      failure?.message ??
+          (note.frozen
+              ? context.l10n.memUnfrozenDone
+              : context.l10n.memFrozenDone),
+    );
+  }
+
   Future<void> _clearOutings() async {
     final yes = await _confirm(
       title: context.l10n.memClearTitle,
@@ -331,6 +358,8 @@ class _MemoryScreenState extends ConsumerState<MemoryScreen> {
                     onForget: view.forgettingId == null
                         ? () => _forget(note)
                         : null,
+                    onCorrect: () => _correct(note),
+                    onFreeze: () => _freeze(note),
                   ),
                   const SizedBox(height: ZadSpacing.sm),
                 ],
@@ -935,14 +964,69 @@ String? lastDayLabel(DateTime? until, tz.Location zone, [ZadL10n? l]) {
   return t.memUntil(DateFormat('d MMMM', t.localeName).format(last));
 }
 
+/// Owns the text controller, so it outlives the dialog's closing animation.
+class _CorrectDialog extends StatefulWidget {
+  const new({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_CorrectDialog> createState() => _CorrectDialogState();
+}
+
+class _CorrectDialogState extends State<_CorrectDialog> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(l.memCorrectTitle),
+      content: TextField(
+        controller: _text,
+        autofocus: true,
+        maxLength: 400,
+        minLines: 1,
+        maxLines: 4,
+        decoration: InputDecoration(hintText: l.memCorrectHint),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.commonCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_text.text.trim()),
+          child: Text(l.commonSave),
+        ),
+      ],
+    );
+  }
+}
+
+String _day(BuildContext context, DateTime at) =>
+    DateFormat('d MMMM yyyy', context.l10n.localeName).format(at.toLocal());
+
 class _NoteCard extends StatelessWidget {
   const new({
     required this.note,
     required this.lastDay,
     required this.forgetting,
     required this.onForget,
+    required this.onCorrect,
+    required this.onFreeze,
   });
 
+  final VoidCallback onCorrect;
+  final VoidCallback onFreeze;
   final MemoryNote note;
   final String? lastDay;
   final bool forgetting;
@@ -1014,9 +1098,46 @@ class _NoteCard extends StatelessWidget {
                         color: ZadColors.inkMuted,
                       ),
                     ),
+                  if (note.frozen)
+                    Text(
+                      context.l10n.memFrozenTag,
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.green700,
+                      ),
+                    ),
+                  if (note.since case final since?)
+                    Text(
+                      context.l10n.memSince(_day(context, since)),
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
+                  if (note.changedAt case final changed?)
+                    Text(
+                      context.l10n.memChanged(_day(context, changed)),
+                      style: ZadType.labelSmall.copyWith(
+                        color: ZadColors.inkMuted,
+                      ),
+                    ),
                 ],
               ),
             ],
+          ),
+        ),
+        IconButton(
+          onPressed: onCorrect,
+          tooltip: context.l10n.memCorrectThis,
+          icon: const Icon(ZadIcons.edit, size: 18),
+        ),
+        IconButton(
+          onPressed: onFreeze,
+          tooltip: note.frozen
+              ? context.l10n.memUnfreezeThis
+              : context.l10n.memFreezeThis,
+          icon: Icon(
+            ZadIcons.pin,
+            size: 18,
+            color: note.frozen ? ZadColors.green700 : null,
           ),
         ),
         IconButton(

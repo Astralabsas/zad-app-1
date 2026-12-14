@@ -14335,6 +14335,31 @@
     }
   },
   "memForgetThis": "انسى دي",
+  "memSince": "من {date}",
+  "@memSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memChanged": "اتصحّحت {date}",
+  "@memChanged": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memCorrectThis": "مش صح، صحّحها",
+  "memCorrectTitle": "صحّح المعلومة دي",
+  "memCorrectHint": "المعلومة الصح",
+  "memFreezeThis": "ثبّتها",
+  "memUnfreezeThis": "فك التثبيت",
+  "memFrozenTag": "مثبّتة",
+  "memCorrected": "اتصحّحت",
+  "memFrozenDone": "اتثبّتت. زاد مش هيغيّرها لوحده",
+  "memUnfrozenDone": "اتفك التثبيت",
   "modesBrokeTitle": "مفلس لآخر الشهر؟",
   "modesBrokeSubtitle": "زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء",
   "modesBrokeAction": "فعّل وضع الطوارئ",

@@ -21,6 +21,9 @@ class MemoryNote {
     this.evidenceCount = 1,
     this.validUntil,
     this.about = const <String>[],
+    this.since,
+    this.changedAt,
+    this.frozen = false,
   });
 
   /// Reads a row.
@@ -35,6 +38,9 @@ class MemoryNote {
       for (final a in (json['about'] as List<dynamic>?) ?? const <dynamic>[])
         if (a is String && a.isNotEmpty) a,
     ],
+    since: DateTime.tryParse((json['valid_from'] as String?) ?? ''),
+    changedAt: DateTime.tryParse((json['changed_at'] as String?) ?? ''),
+    frozen: json['frozen'] == true,
   );
 
   /// The row id.
@@ -63,6 +69,31 @@ class MemoryNote {
   /// `zad_memory_entities` names.
   final List<String> about;
 
+  /// When the fact started to hold (`valid_from`); null before the server
+  /// sends it.
+  final DateTime? since;
+
+  /// When the customer last corrected the wording; null if never.
+  final DateTime? changedAt;
+
+  /// Pinned by the customer: used as it is, never rewritten by the brain.
+  final bool frozen;
+
+  /// This note with a new wording, correction time or pin.
+  MemoryNote copyWith({String? note, DateTime? changedAt, bool? frozen}) =>
+      MemoryNote(
+        id: id,
+        scope: scope,
+        note: note ?? this.note,
+        confidence: confidence,
+        evidenceCount: evidenceCount,
+        validUntil: validUntil,
+        about: about,
+        since: since,
+        changedAt: changedAt ?? this.changedAt,
+        frozen: frozen ?? this.frozen,
+      );
+
   /// Whether the note still holds at [now].
   bool isLiveAt(DateTime now) => validUntil?.isAfter(now) ?? true;
 
@@ -75,6 +106,9 @@ class MemoryNote {
     'evidence_count': evidenceCount,
     'valid_until': ?validUntil?.toUtc().toIso8601String(),
     'about': about,
+    'valid_from': ?since?.toUtc().toIso8601String(),
+    'changed_at': ?changedAt?.toUtc().toIso8601String(),
+    'frozen': frozen,
   };
 }
 

@@ -2,6 +2,8 @@
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
 
 /// Reads and changes what زاد knows about the customer.
 ///
@@ -17,8 +19,14 @@ abstract interface class MemoryRemote {
     required int limit,
   });
 
-  /// Deletes one note.
+  /// Deletes one note, through the door (`memory.fact_deleted`).
   Future<void> deleteNote(String id);
+
+  /// Replaces a note's wording (`memory.fact_corrected`).
+  Future<void> correctNote(String id, String note);
+
+  /// Pins or unpins a note (`memory.fact_frozen`).
+  Future<void> freezeNote(String id, {required bool frozen});
 
   /// Whether a note is still there.
   Future<bool> noteExists(String id);
@@ -89,10 +97,11 @@ class SupabaseMemoryRemote implements MemoryRemote {
         'zad_memory_live_notes',
         params: <String, dynamic>{'p_user': userId, 'p_limit': limit},
       );
-      return <Map<String, dynamic>>[
+      final live = <Map<String, dynamic>>[
         for (final r in (rows as List<dynamic>? ?? const <dynamic>[]))
           Map<String, dynamic>.from(r as Map),
       ];
+      return await _withHistory(userId, live);
     } on PostgrestException catch (e) {
       if (e.code != 'PGRST202') rethrow;
       final rows = await _client
@@ -105,9 +114,51 @@ class SupabaseMemoryRemote implements MemoryRemote {
     }
   }
 
+  /// `valid_from`, `changed_at` and `frozen` (3.7) ride on the owner's own
+  /// rows. Before 20261232130000 reaches the project the columns are missing
+  /// (42703) and the notes show without them.
+  Future<List<Map<String, dynamic>>> _withHistory(
+    String userId,
+    List<Map<String, dynamic>> live,
+  ) async {
+    try {
+      final rows = await _client
+          .from('zad_memory')
+          .select('id, valid_from, changed_at, frozen')
+          .eq('user_id', userId);
+      final byId = <String, Map<String, dynamic>>{
+        for (final r in rows) r['id'] as String: r,
+      };
+      return <Map<String, dynamic>>[
+        for (final n in live) <String, dynamic>{...n, ...?byId[n['id']]},
+      ];
+    } on PostgrestException catch (e) {
+      if (e.code != '42703') rethrow;
+      return live;
+    }
+  }
+
+  Future<void> _door(String kind, Map<String, dynamic> payload) =>
+      commitMyIntent(
+        _client,
+        kind: kind,
+        clientEventId: const Uuid().v4(),
+        payload: payload,
+      );
+
   @override
   Future<void> deleteNote(String id) =>
-      _client.from('zad_memory').delete().eq('id', id);
+      _door('memory.fact_deleted', <String, dynamic>{'id': id});
+
+  @override
+  Future<void> correctNote(String id, String note) =>
+      _door('memory.fact_corrected', <String, dynamic>{'id': id, 'note': note});
+
+  @override
+  Future<void> freezeNote(String id, {required bool frozen}) => _door(
+    'memory.fact_frozen',
+    <String, dynamic>{'id': id, 'frozen': frozen},
+  );
 
   @override
   Future<bool> noteExists(String id) async =>

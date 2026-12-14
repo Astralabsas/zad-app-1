@@ -74,6 +74,18 @@ class _Remote implements MemoryRemote {
   }
 
   @override
+  Future<void> correctNote(String id, String note) async {
+    _net();
+    notes.firstWhere((n) => n['id'] == id)['note'] = note;
+  }
+
+  @override
+  Future<void> freezeNote(String id, {required bool frozen}) async {
+    _net();
+    notes.firstWhere((n) => n['id'] == id)['frozen'] = frozen;
+  }
+
+  @override
   Future<bool> noteExists(String id) async => notes.any((n) => n['id'] == id);
 
   @override
@@ -192,6 +204,24 @@ void main() {
     });
     await repo.refresh();
     expect(repo.cached().occasions, hasLength(1));
+  });
+
+  test('correcting and pinning update the cached note', () async {
+    await repo.refresh();
+    final note = repo.cached().notes.first;
+
+    expect(await repo.correct(note, ' بقى بيصرف أقل '), isNull);
+    expect(await repo.setFrozen(note, frozen: true), isNull);
+
+    final stored = repo.cached().notes.first;
+    expect(stored.note, 'بقى بيصرف أقل');
+    expect(stored.changedAt, isNotNull);
+    expect(stored.frozen, isTrue);
+    expect(remote.notes.first['note'], 'بقى بيصرف أقل');
+
+    remote.offline = true;
+    expect(await repo.correct(stored, 'تاني'), MemoryWriteFailure.offline);
+    expect(repo.cached().notes.first.note, 'بقى بيصرف أقل');
   });
 
   test('one part failing fails the refresh and keeps the last whole', () async {

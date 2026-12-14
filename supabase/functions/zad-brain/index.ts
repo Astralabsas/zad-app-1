@@ -516,7 +516,7 @@ async function writeMemoryNoteWithLinking(
   familyId: string | null = null,
   time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource } = {},
 ): Promise<
-  | { status: "inserted" | "strengthened" | "conflict" | "expired" }
+  | { status: "inserted" | "strengthened" | "conflict" | "expired" | "frozen" }
   | { status: "sensitive"; topic: SensitiveTopic }
   | { status: "error"; message: string }
 > {
@@ -527,8 +527,9 @@ async function writeMemoryNoteWithLinking(
     p_valid_until: time.validUntil ?? null,
   });
   if (error) return { status: "error", message: error.message };
-  const upsertStatus = data as "inserted" | "strengthened" | "conflict" | "expired";
-  if (upsertStatus === "expired") return { status: upsertStatus };
+  const upsertStatus = data as "inserted" | "strengthened" | "conflict" | "expired" | "frozen";
+  // «frozen» (3.7): العميل جمّد حقيقة شبه دي، فمفيش كتابة ولا تقوية.
+  if (upsertStatus === "expired" || upsertStatus === "frozen") return { status: upsertStatus };
 
   const noteId = upsertStatus === "conflict" ? null : await liveNoteId(sb, userId, scope, note);
   if (noteId && time.about?.length) await attachEntities(sb, userId, noteId, time.about);

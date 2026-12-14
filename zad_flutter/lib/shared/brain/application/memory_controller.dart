@@ -128,6 +128,25 @@ class MemoryController extends Notifier<MemoryView> {
     return failure;
   }
 
+  /// Replaces [note]'s wording. Null when it did.
+  Future<MemoryWriteFailure?> correct(MemoryNote note, String text) async {
+    final repository = ref.read(memoryRepositoryProvider);
+    final failure = await repository.correct(note, text);
+    if (ref.mounted) state = state.copyWith(snapshot: repository.cached());
+    return failure;
+  }
+
+  /// Pins or unpins [note]. Null when it did.
+  Future<MemoryWriteFailure?> setFrozen(
+    MemoryNote note, {
+    required bool frozen,
+  }) async {
+    final repository = ref.read(memoryRepositoryProvider);
+    final failure = await repository.setFrozen(note, frozen: frozen);
+    if (ref.mounted) state = state.copyWith(snapshot: repository.cached());
+    return failure;
+  }
+
   /// Saves the profile form. Null when it did.
   Future<MemoryWriteFailure?> saveProfile(CustomerProfile profile) async {
     state = state.copyWith(savingProfile: true);
