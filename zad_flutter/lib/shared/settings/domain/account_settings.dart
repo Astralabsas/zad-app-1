@@ -26,6 +26,7 @@ class AccountSettings {
     this.timezone,
     this.petCallsEnabled = true,
     this.foodPatternEnabled = false,
+    this.prayerMode,
   });
 
   /// Reads a `zad_users` row.
@@ -42,6 +43,7 @@ class AccountSettings {
     timezone: json['timezone'] as String?,
     petCallsEnabled: json['pet_calls_enabled'] as bool? ?? true,
     foodPatternEnabled: json['food_pattern_enabled'] as bool? ?? false,
+    prayerMode: json['prayer_mode'] as bool?,
   );
 
   /// Whether the pet may call the customer on Telegram and by notification.
@@ -50,6 +52,10 @@ class AccountSettings {
   /// Whether Zad may describe the home's food from its purchases. Off until
   /// the customer turns it on.
   final bool foodPatternEnabled;
+
+  /// Prayer mode (plan 4.20): prayer times, azkar and tasbih nudges. Null
+  /// means the customer was never asked, which is not the same as no.
+  final bool? prayerMode;
 
   /// The ceiling the customer says they have for a cycle.
   ///
@@ -113,6 +119,7 @@ class AccountSettings {
     String? timezone,
     bool? petCallsEnabled,
     bool? foodPatternEnabled,
+    bool? prayerMode,
     bool clearCycleStartDay = false,
   }) => AccountSettings(
     monthlyLimit: monthlyLimit ?? this.monthlyLimit,
@@ -126,6 +133,7 @@ class AccountSettings {
     timezone: timezone ?? this.timezone,
     petCallsEnabled: petCallsEnabled ?? this.petCallsEnabled,
     foodPatternEnabled: foodPatternEnabled ?? this.foodPatternEnabled,
+    prayerMode: prayerMode ?? this.prayerMode,
   );
 
   /// Round-trips through the cache.
@@ -139,6 +147,7 @@ class AccountSettings {
     'timezone': timezone,
     'pet_calls_enabled': petCallsEnabled,
     'food_pattern_enabled': foodPatternEnabled,
+    'prayer_mode': prayerMode,
   };
 
   /// The columns a settings read asks the server for.
@@ -155,5 +164,6 @@ class AccountSettings {
     'timezone',
     'pet_calls_enabled',
     'food_pattern_enabled',
+    'prayer_mode',
   ];
 }
