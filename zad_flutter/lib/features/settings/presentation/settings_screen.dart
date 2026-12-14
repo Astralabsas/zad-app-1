@@ -29,6 +29,7 @@ import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/crowd/application/crowd_sharing_controller.dart';
+import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/shared/market/application/account_locale_writer.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
@@ -353,6 +354,28 @@ class SettingsScreen extends ConsumerWidget {
                   ZadWorldGroup(
                     title: l.settingsGroupAccount,
                     children: <Widget>[
+                      ListTile(
+                        key: const ValueKey<String>('home-mode'),
+                        leading: _tile(ZadIconArt.house, color),
+                        title: Text(l.homeModeTitle),
+                        subtitle: Text(l.homeModeBody),
+                      ),
+                      for (final (mode, name) in <(HomeMode, String)>[
+                        (HomeMode.current, l.homeModeCurrent),
+                        (HomeMode.smart, l.homeModeSmart),
+                        (HomeMode.simple, l.homeModeSimple),
+                      ])
+                        ListTile(
+                          key: ValueKey<String>('home-mode-${mode.name}'),
+                          title: Text(name),
+                          trailing: ref.watch(homeModeProvider) == mode
+                              ? const Icon(Icons.check)
+                              : null,
+                          onTap: () {
+                            ref.read(homeModeProvider.notifier).set(mode);
+                            ref.read(homeModeSuggestedProvider.notifier).done();
+                          },
+                        ),
                       SwitchListTile(
                         key: const ValueKey<String>('new-nav'),
                         secondary: _tile(ZadIconArt.house, color),
