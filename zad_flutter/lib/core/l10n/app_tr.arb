@@ -1127,6 +1127,8 @@
   "shopBudgetLeft": "Kalan bütçe: {amount}",
   "shopBudgetPct": "Bütçenin %{pct} kadarı",
   "shopOverBudget": "Bu liste kalan bütçeni aşıyor!",
+  "shopCanWait": "Bekleyebilir",
+  "shopAddedBy": "Ekleyen: {name}",
   "shopMayNeed": "Bunlara da ihtiyacın olabilir",
   "shopAddToList": "Listeye ekle",
   "shopStockLow": "Evde yalnızca {qty} var",

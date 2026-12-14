@@ -6862,6 +6862,18 @@ abstract class ZadL10n {
   /// **'هذه القائمة تتجاوز الميزانية المتبقية!'**
   String get shopOverBudget;
 
+  /// Household shopping list, over budget: this line can wait.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن تستنى'**
+  String get shopCanWait;
+
+  /// Household shopping list: which member added the line.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضافه {name}'**
+  String shopAddedBy(String name);
+
   /// Shopping: suggestions title.
   ///
   /// In ar, this message translates to:
