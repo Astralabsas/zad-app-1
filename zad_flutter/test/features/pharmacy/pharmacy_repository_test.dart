@@ -744,4 +744,63 @@ void main() {
       expect(queued(OutboxKind.confirmPharmacyQuantity), hasLength(1));
     });
   });
+
+  group('through the door', () {
+    late List<String> sent;
+    late List<Map<String, dynamic>> payloads;
+    late PharmacyRepository viaDoor;
+
+    setUp(() {
+      sent = <String>[];
+      payloads = <Map<String, dynamic>>[];
+      viaDoor = PharmacyRepository(
+        cache: cache,
+        remote: remote,
+        outbox: () => outbox,
+        newId: () => 'm${ids++}',
+        signedInUserId: () => 'user-1',
+        door: (kind, eventId, payload) async {
+          sent.add('$kind $eventId');
+          payloads.add(payload);
+        },
+      );
+      pharmacy = viaDoor;
+    });
+
+    test('add, count and snooze go as intents, not to the table', () async {
+      final m = await viaDoor.add(name: 'كونكور', unit: 'قرص');
+      await viaDoor.confirmQuantity(m.id, 24);
+      await viaDoor.snooze(m.id, scheduledAt: slot, now: now);
+      await outbox.flush();
+
+      expect(
+        sent.map((e) => e.split(' ').first).toList()..sort(),
+        <String>[
+          'pharmacy.dose_snoozed',
+          'pharmacy.item_saved',
+          'pharmacy.quantity_confirmed',
+        ],
+      );
+      final saved = payloads.firstWhere((p) => p['name'] == 'كونكور');
+      expect(saved['id'], m.id);
+      expect(saved.containsKey('door'), isFalse);
+      expect(payloads.any((p) => p['quantity'] == 24), isTrue);
+      expect(payloads.any((p) => p['minutes'] == 15), isTrue);
+      expect(remote.rows, isEmpty);
+      expect(remote.snoozes, isEmpty);
+      expect(queued(OutboxKind.upsertPharmacyItem), isEmpty);
+    });
+
+    test('an entry queued before the door still goes to the table', () async {
+      await outbox.enqueue(
+        id: 'pharmacy:old',
+        kind: OutboxKind.upsertPharmacyItem,
+        payload: <String, dynamic>{'id': 'old', 'name': 'x'},
+      );
+      await outbox.flush();
+
+      expect(sent, isEmpty);
+      expect(queued(OutboxKind.upsertPharmacyItem), isEmpty);
+    });
+  });
 }
