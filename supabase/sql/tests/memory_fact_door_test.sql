@@ -38,7 +38,7 @@ end $$;
 select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
 select pg_temp.check((select count(*) = 3 from public.zad_memory), 'owner reads own');
 reset role;
-select set_config('request.jwt.claims', '', false);
+select set_config('request.jwt.claims', '{}', false);
 select pg_temp.check((select note = 'مابياكلش سمك' from zad_memory where id = 'a1000000-0000-0000-0000-000000000002'), 'still untouched after the neighbour tried');
 
 -- تجميد: بيتقري عادي، والكتابة التلقائية (upsert) بتقف بـ'frozen' ومابتقوّيش ولا بتغيّر؛ وفك التجميد بيرجّعها.
