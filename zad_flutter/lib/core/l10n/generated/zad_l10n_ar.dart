@@ -475,6 +475,27 @@ class ZadL10nAr extends ZadL10n {
   String get drawerGroupHome => 'البيت والعيلة';
 
   @override
+  String get drawerRoomHome => 'البيت';
+
+  @override
+  String get drawerFamilyMembers => 'الأفراد';
+
+  @override
+  String get drawerReceipt => 'الإيصال';
+
+  @override
+  String get drawerSavings => 'الادخار';
+
+  @override
+  String get apptAddCta => 'سجّل ميعاد';
+
+  @override
+  String get apptAskZad => 'قول لزاد';
+
+  @override
+  String get subsAddFirst => 'ضيف أول اشتراك';
+
+  @override
   String get drawerAllFeatures => 'كل المزايا';
 
   @override
@@ -4660,7 +4681,7 @@ class ZadL10nAr extends ZadL10n {
   String get worldLabelTx => 'المعاملات';
 
   @override
-  String get worldLabelBudget => 'الميزانية';
+  String get worldLabelBudget => 'فلوسي';
 
   @override
   String get worldLabelStmt => 'كشف الحساب';

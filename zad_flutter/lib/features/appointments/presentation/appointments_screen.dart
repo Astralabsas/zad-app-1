@@ -70,6 +70,13 @@ Color _kindAccent(String kind) => switch (kind) {
   _ => const Color(0xFF334155),
 };
 
+/// Western digits for dates: intl's Arabic draws Arabic-Indic ones, beside the
+/// Western digits of every other screen (emulator review, 2026-12-13).
+String _latin(String s) => s.replaceAllMapped(
+  RegExp('[\u0660-\u0669]'),
+  (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+);
+
 /// The screen.
 class AppointmentsScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
@@ -211,8 +218,8 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
     final at = a.startsAt;
     if (at == null) return a.startsAtRaw;
     final local = _local(at);
-    final date = DateFormat('EEEE d MMM', 'ar').format(local);
-    final time = DateFormat.jm('ar').format(local);
+    final date = _latin(DateFormat('EEEE d MMM', 'ar').format(local));
+    final time = _latin(DateFormat.jm('ar').format(local));
     final member = _roster?.byId(a.familyMemberId ?? '')?.name ?? '';
     final who = member.isNotEmpty ? member : (a.forPerson ?? '').trim();
     final parts = <String>[
@@ -305,9 +312,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
     ];
     final next = upcoming.isEmpty ? null : upcoming.first;
     final nextAt = next?.startsAt == null ? null : _local(next!.startsAt!);
-    final weekday = DateFormat('EEEE', 'ar').format(nowLocal);
-    final month = DateFormat('MMMM', 'ar').format(nowLocal);
-    final dayNumber = DateFormat.d('ar').format(nowLocal);
+    final weekday = _latin(DateFormat('EEEE', 'ar').format(nowLocal));
+    final month = _latin(DateFormat('MMMM', 'ar').format(nowLocal));
+    final dayNumber = _latin(DateFormat.d('ar').format(nowLocal));
 
     return Scaffold(
       backgroundColor: ZadWorldColors.tint(ZadWorld.appt.color),
@@ -353,18 +360,34 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                       icon: ZadIcons.pending,
                       title: 'مقدرناش نجيب مواعيدك دلوقتي',
                       message: 'اتأكد من النت وجرّب تاني.',
-                      action: OutlinedButton(
-                        onPressed: () => unawaited(_load()),
-                        child: const Text('جرّب تاني'),
+                      action: Wrap(
+                        spacing: ZadSpacing.sm,
+                        alignment: WrapAlignment.center,
+                        children: <Widget>[
+                          OutlinedButton(
+                            onPressed: () => unawaited(_load()),
+                            child: const Text('جرّب تاني'),
+                          ),
+                          // A way on while the list will not load: the voice
+                          // path does not need it.
+                          TextButton(
+                            onPressed: _openVoice,
+                            child: Text(context.l10n.apptAskZad),
+                          ),
+                        ],
                       ),
                     )
                   else if (!hasUpcoming)
-                    const ZadEmptyState(
+                    ZadEmptyState(
                       icon: ZadIcons.paid,
                       title: 'مفيش مواعيد جاية',
                       message:
                           'سجّل ميعاد أو مشوار، أو قولها لزاد بصوتك — وهي '
                           'هتفكّرك قبلها.',
+                      action: FilledButton(
+                        onPressed: () => unawaited(_add()),
+                        child: Text(context.l10n.apptAddCta),
+                      ),
                     ),
                   if (next != null && nextAt != null) ...<Widget>[
                     _NextCard(
@@ -472,10 +495,12 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                                 title: r.text,
                                 subtitle: r.at == null
                                     ? null
-                                    : DateFormat(
-                                        'EEEE d MMM · h:mm a',
-                                        'ar',
-                                      ).format(_local(r.at!)),
+                                    : _latin(
+                                        DateFormat(
+                                          'EEEE d MMM · h:mm a',
+                                          'ar',
+                                        ).format(_local(r.at!)),
+                                      ),
                               ),
                             ),
                         ],
@@ -545,8 +570,8 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
         local.month == today.month &&
         local.day == today.day;
     return sameDay
-        ? DateFormat.jm('ar').format(local)
-        : DateFormat('EEE', 'ar').format(local);
+        ? _latin(DateFormat.jm('ar').format(local))
+        : _latin(DateFormat('EEE', 'ar').format(local));
   }
 }
 
@@ -973,7 +998,7 @@ class _AddState extends ConsumerState<_AddAppointmentDialog> {
                     },
                     icon: const Icon(Icons.calendar_month, size: 18),
                     label: Text(
-                      DateFormat('EEE d MMM', 'ar').format(_date),
+                      _latin(DateFormat('EEE d MMM', 'ar').format(_date)),
                       maxLines: 1,
                     ),
                   ),

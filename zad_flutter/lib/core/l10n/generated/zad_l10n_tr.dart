@@ -478,6 +478,27 @@ class ZadL10nTr extends ZadL10n {
   String get drawerGroupHome => 'Ev ve aile';
 
   @override
+  String get drawerRoomHome => 'Ev';
+
+  @override
+  String get drawerFamilyMembers => 'Üyeler';
+
+  @override
+  String get drawerReceipt => 'Fiş';
+
+  @override
+  String get drawerSavings => 'Birikim';
+
+  @override
+  String get apptAddCta => 'Randevu ekle';
+
+  @override
+  String get apptAskZad => 'Zad\'a söyle';
+
+  @override
+  String get subsAddFirst => 'İlkini ekle';
+
+  @override
   String get drawerAllFeatures => 'Tüm özellikler';
 
   @override
@@ -4760,7 +4781,7 @@ class ZadL10nTr extends ZadL10n {
   String get worldLabelTx => 'İşlemler';
 
   @override
-  String get worldLabelBudget => 'Bütçe';
+  String get worldLabelBudget => 'Param';
 
   @override
   String get worldLabelStmt => 'Ekstre';

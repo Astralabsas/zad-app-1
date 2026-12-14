@@ -322,6 +322,10 @@ class DocumentsWorld extends StatelessWidget {
                     icon: ZadIcons.document,
                     title: l.docsEmptyTitle,
                     message: l.docsEmptyMessage,
+                    action: FilledButton(
+                      onPressed: onAdd,
+                      child: Text(l.docsAdd),
+                    ),
                   )
                 else
                   ZadWorldCard(

@@ -481,6 +481,27 @@ class ZadL10nEn extends ZadL10n {
   String get drawerGroupHome => 'Home and family';
 
   @override
+  String get drawerRoomHome => 'Home';
+
+  @override
+  String get drawerFamilyMembers => 'Members';
+
+  @override
+  String get drawerReceipt => 'Receipt';
+
+  @override
+  String get drawerSavings => 'Savings';
+
+  @override
+  String get apptAddCta => 'Add an appointment';
+
+  @override
+  String get apptAskZad => 'Tell Zad';
+
+  @override
+  String get subsAddFirst => 'Add the first one';
+
+  @override
   String get drawerAllFeatures => 'All features';
 
   @override
@@ -4767,7 +4788,7 @@ class ZadL10nEn extends ZadL10n {
   String get worldLabelTx => 'Transactions';
 
   @override
-  String get worldLabelBudget => 'Budget';
+  String get worldLabelBudget => 'My money';
 
   @override
   String get worldLabelStmt => 'Statement';
