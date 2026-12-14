@@ -891,19 +891,9 @@ class _OrbPainter extends CustomPainter {
     // 8-hands. Two hands over the eyes, in the body's colour.
     if (frame.cover > 0.01) _coverHands(canvas, center, radius, sky, deep);
 
-    // 8a. The character's crest, unless a hat covers the head.
-    if (persona != null && !look!.outfit.coversHead) {
-      _crest(canvas, center, radius, phase, persona.crest);
-    }
-
-    // 8b. Accessory, inside the squash so it bounces with the body.
-    _accessory(canvas, center, radius);
-
-    // 8b2. What the companion wears.
-    if (look != null) _outfit(canvas, center, radius, phase, look.outfit);
-
-    // 8c. The season's look, also inside the squash.
-    _occasionLook(canvas, center, radius, phase);
+    // 8a-c. Crest, accessory, outfit and the season's look, inside the squash
+    // so they bounce with the body; orbLayers decides what shows.
+    _layers(canvas, center, radius, phase, center, radius);
     final wave = frame.wave;
     if (wave != null) _wavingHand(canvas, center, radius, sky, deep, wave);
     canvas.restore();
@@ -1185,6 +1175,38 @@ class _OrbPainter extends CustomPainter {
     canvas.drawPath(path, Paint()..color = color);
   }
 
+  /// Paints [orbLayers]. Glasses sit on the face, which بذرة carries higher
+  /// and wider ([face], [faceR]); everything else sits on the body.
+  void _layers(
+    Canvas canvas,
+    Offset c,
+    double r,
+    double phase,
+    Offset face,
+    double faceR,
+  ) {
+    final outfit = look?.outfit ?? CompanionOutfit.none;
+    final crest = look?.persona.crest;
+    for (final layer in orbLayers(
+      crest: crest,
+      outfit: outfit,
+      accessory: accessory,
+      season: occasion.look,
+    )) {
+      switch (layer) {
+        case OrbLayer.crest:
+          _crest(canvas, c, r, phase, crest!);
+        case OrbLayer.accessory:
+          _accessory(canvas, c, r);
+        case OrbLayer.outfit:
+          final onFace = outfit.onFace;
+          _outfit(canvas, onFace ? face : c, onFace ? faceR : r, phase, outfit);
+        case OrbLayer.season:
+          _occasionLook(canvas, c, r, phase);
+      }
+    }
+  }
+
   void _accessory(Canvas canvas, Offset c, double r) {
     switch (accessory) {
       case OrbAccessory.none:
@@ -1403,12 +1425,7 @@ class _OrbPainter extends CustomPainter {
             );
         }
       case OrbOccasionLook.winterCap:
-        // The head is the family accessories' place: a chosen one stays.
-        if (accessory != OrbAccessory.none) return;
-        final worn = look;
-        if (worn != null && !seasonCapFits(worn.outfit, worn.persona.crest)) {
-          return;
-        }
+        // Whether it fits the head is decided by orbLayers.
         final knit = occasion.primary ?? _crownGem;
         final trim = occasion.secondary ?? Colors.white;
         final rimTop = c.dy - r * 0.62;
@@ -1654,21 +1671,7 @@ class _OrbPainter extends CustomPainter {
       );
     }
 
-    if (!look!.outfit.coversHead) {
-      _crest(canvas, center, radius, phase, persona.crest);
-    }
-    _accessory(canvas, center, radius);
-    // Glasses sit on the face, which بذرة carries higher and wider; hats sit
-    // on the body.
-    final onFace = look!.outfit.onFace;
-    _outfit(
-      canvas,
-      onFace ? face : center,
-      onFace ? faceR : radius,
-      phase,
-      look!.outfit,
-    );
-    _occasionLook(canvas, center, radius, phase);
+    _layers(canvas, center, radius, phase, face, faceR);
     final wave = frame.wave;
     if (wave != null) _wavingHand(canvas, center, radius, sky, deep, wave);
   }

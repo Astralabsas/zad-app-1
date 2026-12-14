@@ -12,6 +12,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:zad/shared/companion/domain/companion_catalog.dart';
+import 'package:zad/shared/orb/domain/orb_accessory.dart';
 
 /// The kind of look.
 enum OrbOccasionLook {
@@ -87,3 +88,47 @@ class OrbOccasion {
 /// headgear. The cap is the only season look that sits on the head.
 bool seasonCapFits(CompanionOutfit outfit, PersonaCrest? crest) =>
     !outfit.coversHead && !(crest?.isHeadgear ?? false);
+
+/// What the orb paints on top of its body, in paint order.
+enum OrbLayer {
+  /// The character's own crest.
+  crest,
+
+  /// The family accessory.
+  accessory,
+
+  /// The worn outfit.
+  outfit,
+
+  /// The season's look.
+  season,
+}
+
+/// The layers drawn, bottom to top. One rule for every skin, outfit,
+/// accessory and season: the head holds one thing, and the order of who wins
+/// is outfit, then the family accessory, then the season's cap; a skin's own
+/// crest gives way to an outfit that covers the head. Nothing is painted
+/// under a thing that would hide it.
+List<OrbLayer> orbLayers({
+  required PersonaCrest? crest,
+  required CompanionOutfit outfit,
+  required OrbAccessory accessory,
+  required OrbOccasionLook season,
+}) {
+  final onHead =
+      accessory == OrbAccessory.bow ||
+      accessory == OrbAccessory.flower ||
+      accessory == OrbAccessory.crown;
+  final headFree = seasonCapFits(outfit, crest);
+  return <OrbLayer>[
+    if (crest != null && !outfit.coversHead) OrbLayer.crest,
+    if (accessory != OrbAccessory.none &&
+        (!onHead || headFree) &&
+        !(accessory == OrbAccessory.glasses && outfit.onFace))
+      OrbLayer.accessory,
+    if (outfit != CompanionOutfit.none) OrbLayer.outfit,
+    if (season != OrbOccasionLook.none &&
+        (season != OrbOccasionLook.winterCap || (headFree && !onHead)))
+      OrbLayer.season,
+  ];
+}
