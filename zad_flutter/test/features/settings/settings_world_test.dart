@@ -198,7 +198,11 @@ void main() {
   ) async {
     await _open(tester, _app(_sa));
     final line = find.text('الإصدار 1.1.4');
-    await tester.scrollUntilVisible(line, 400);
+    await tester.scrollUntilVisible(
+      line,
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
     final container = ProviderScope.containerOf(tester.element(line));
     Future<void> tap(int times) async {
       for (var i = 0; i < times; i++) {

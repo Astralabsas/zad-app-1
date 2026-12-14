@@ -16,7 +16,14 @@ class AutoAccentController extends Notifier<bool> {
   static const String _key = 'auto_accent';
 
   @override
-  bool build() => ref.read(localStoreProvider).device.get(_key) != 'off';
+  bool build() {
+    try {
+      return ref.read(localStoreProvider).device.get(_key) != 'off';
+    } on Object {
+      // No device store (a test host without bootstrap): the default, on.
+      return true;
+    }
+  }
 
   /// Sets it.
   void set({required bool enabled}) {
