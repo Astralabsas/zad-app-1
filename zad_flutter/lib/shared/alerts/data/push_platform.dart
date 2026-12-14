@@ -138,8 +138,8 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
       ?.createNotificationChannel(
         const AndroidNotificationChannel(
           kQuietChannelId,
-          'تنبيهات هادية بالليل',
-          description: 'تنبيهات زاد وقت النوم، من غير صوت',
+          'تنبيهات هادية بالليل', // l10n: data (channel label, no context here)
+          description: 'تنبيهات زاد وقت النوم، من غير صوت', // l10n: data
           importance: Importance.low,
         ),
       );
