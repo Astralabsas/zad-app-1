@@ -37,6 +37,7 @@ import 'package:zad/features/budget/presentation/budget_gate_screen.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/agent_screen_router.dart';
 import 'package:zad/features/chat/presentation/chat_screen.dart';
+import 'package:zad/features/family/presentation/family_chat_screen.dart';
 import 'package:zad/features/family/presentation/family_dialogs.dart';
 import 'package:zad/features/home/application/home_campaign.dart';
 import 'package:zad/features/home/application/home_widget_controller.dart';
@@ -68,6 +69,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/touched_sections.dart';
@@ -352,6 +354,19 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         await _openBrain();
       case 'deals':
         await showPlacesOffers(context, PlacesOffersSection.offers);
+      case 'settings':
+        await ZadScreens.showSettingsScreen(context);
+      case 'savings':
+        await ZadScreens.showFamilySavingsScreen(context);
+      case 'receipt':
+        await ZadScreens.showReceiptScanSheet(context, ref);
+      case 'chef':
+        await ZadScreens.showHouseholdSection(
+          context,
+          HouseholdSection.recipes,
+        );
+      case 'family_chat':
+        await showFamilyChat(context);
       default:
         for (final s in zadSections) {
           if (s.id == id) {
@@ -448,11 +463,15 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     if (ref.watch(kidsModeActiveProvider)) return const KidsShell();
     // Who is home: checked on open and resume, for adults who share it.
     ref.watch(presenceWatcherProvider);
-    final drawer = focusDrawer(
-      zadDrawerEntries,
-      ref.watch(touchedSectionsProvider),
-      _tab.name,
-    );
+    // The house map shows every room whole; the old drawer folds what this
+    // customer has not touched under «كل المزايا».
+    final drawer = ref.watch(newNavEnabledProvider)
+        ? (shown: zadHouseMapEntries, more: const <ZadDrawerEntry>[])
+        : focusDrawer(
+            zadDrawerEntries,
+            ref.watch(touchedSectionsProvider),
+            _tab.name,
+          );
 
     // Kotlin's BudgetGateScreen: no money screen before the ceiling is
     // confirmed — decided only once the server has said so.

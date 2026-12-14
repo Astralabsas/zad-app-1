@@ -940,6 +940,48 @@ abstract class ZadL10n {
   /// **'البيت والعيلة'**
   String get drawerGroupHome;
 
+  /// No description provided for @drawerRoomHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get drawerRoomHome;
+
+  /// No description provided for @drawerFamilyMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأفراد'**
+  String get drawerFamilyMembers;
+
+  /// No description provided for @drawerReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال'**
+  String get drawerReceipt;
+
+  /// No description provided for @drawerSavings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الادخار'**
+  String get drawerSavings;
+
+  /// No description provided for @apptAddCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل ميعاد'**
+  String get apptAddCta;
+
+  /// No description provided for @apptAskZad.
+  ///
+  /// In ar, this message translates to:
+  /// **'قول لزاد'**
+  String get apptAskZad;
+
+  /// No description provided for @subsAddFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف أول اشتراك'**
+  String get subsAddFirst;
+
   /// No description provided for @drawerAllFeatures.
   ///
   /// In ar, this message translates to:
@@ -8215,7 +8257,7 @@ abstract class ZadL10n {
   /// A world's name, in the links strip and its own title.
   ///
   /// In ar, this message translates to:
-  /// **'الميزانية'**
+  /// **'فلوسي'**
   String get worldLabelBudget;
 
   /// A world's name, in the links strip and its own title.

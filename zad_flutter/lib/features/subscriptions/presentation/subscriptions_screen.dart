@@ -254,6 +254,10 @@ class _SubsState extends ConsumerState<SubscriptionsScreen> {
       icon: ZadIcons.recurring,
       title: _tab == 0 ? l.subsNone : l.subsNoneInTab,
       message: l.subsEmptyHint,
+      action: FilledButton(
+        onPressed: () => unawaited(showAddEditSubscriptionDialog(context)),
+        child: Text(l.subsAddFirst),
+      ),
     );
     final obligationKinds = _obligationKinds(_tab);
 
