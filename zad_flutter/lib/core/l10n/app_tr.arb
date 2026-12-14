@@ -4464,5 +4464,203 @@
   "memUntil": "{date} tarihine kadar",
   "memConfirmedTimes": "{n} kez doğrulandı",
   "memAbout": "Hakkında: {names}",
-  "memForgetThis": "Bunu unut"
+  "memForgetThis": "Bunu unut",
+  "modesBrokeTitle": "Ay sonuna kadar param bitti mi?",
+  "modesBrokeSubtitle": "Zad elindekini kalan günlere böler ve alışveriş önerilerini durdurur.",
+  "modesBrokeAction": "Acil durum modunu aç",
+  "modesEmergencyActive": "Acil durum modu açık",
+  "modesBrokePrompt": "Ay sonuna kadar ne kadarın olduğunu söyle, günlere bölüştüreyim.",
+  "modesBrokeAllowance": "Bugünkü harcama payın: {money} — kalan {days} gün.",
+  "@modesBrokeAllowance": {
+    "placeholders": {
+        "money": {
+          "type": "String"
+        },
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesBrokeBannerHint": "Alışveriş önerileri durduruldu, yalnızca evdekilerle tarifler var. Birlikte aşacağız.",
+  "modesHowMuchHave": "Elimde ne kadar var?",
+  "modesGotPaidEndMode": "Maaşı aldım — modu kapat",
+  "modesEmergencyTitle": "Acil durum modu",
+  "modesBrokeDialogHint": "{days} gün kaldı. Elindekini yaz ya da boş bırak, bakiyenden hesaplayayım.",
+  "@modesBrokeDialogHint": {
+    "placeholders": {
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesHowMuchMonthEnd": "Ay sonuna kadar ne kadarın var?",
+  "modesChallengeTitle": "30 günlük tasarruf meydan okuması",
+  "modesChallengeSubtitle": "Günlük limit, art arda günler ve Zad her aşamada sesiyle seninle kutlar.",
+  "modesStartChallenge": "Meydan okumayı başlat",
+  "modesStopChallenge": "Meydan okumayı durdur",
+  "modesChallengeDays": "{days} günlük tasarruf meydan okuması",
+  "@modesChallengeDays": {
+    "placeholders": {
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesChallengeDayOf": "{total} günün {day}. günü",
+  "@modesChallengeDayOf": {
+    "placeholders": {
+        "day": {
+          "type": "int"
+        },
+        "total": {
+          "type": "int"
+        }
+    }
+  },
+  "modesShareText": "Zad ile {days} günlük tasarruf meydan okumasının {day}. günündeyim, serim {streak} gün üst üste! Sen de bana meydan okur musun?",
+  "@modesShareText": {
+    "placeholders": {
+        "day": {
+          "type": "int"
+        },
+        "days": {
+          "type": "int"
+        },
+        "streak": {
+          "type": "int"
+        }
+    }
+  },
+  "modesShareChallenge": "Meydan okumayı paylaş",
+  "modesStreak": "üst üste",
+  "modesDaysWon": "kazandığım gün",
+  "modesBestStreak": "En uzun seri",
+  "modesSpentToday": "Bugün {spent} harcadım, limit {cap}",
+  "@modesSpentToday": {
+    "placeholders": {
+        "spent": {
+          "type": "String"
+        },
+        "cap": {
+          "type": "String"
+        }
+    }
+  },
+  "modesCapSuggestion": "Ortalama harcamanın biraz altında bir limit önerdim. İstediğin gibi değiştir.",
+  "modesCapSpecify": "Bir günde en fazla ne kadar harcayacağını belirle.",
+  "modesDailyCap": "Günlük limit",
+  "modesDaysChoice": "{d} gün",
+  "@modesDaysChoice": {
+    "placeholders": {
+        "d": {
+          "type": "int"
+        }
+    }
+  },
+  "modesStopConfirmTitle": "Meydan okuma durdurulsun mu?",
+  "modesStopConfirmBody": "Serin bozulacak, kazandığın günler yine de sayılacak. İstediğin zaman tekrar başlayabilirsin.",
+  "docScanNotClear": "Fotoğrafta net değil — düzelt ya da kaldır",
+  "docScanAsNeeded": "Gerektiğinde — belirli saat yok",
+  "docScanTimesPerDay": "Günde {n} kez",
+  "@docScanTimesPerDay": {
+    "placeholders": {
+        "n": {
+          "type": "int"
+        }
+    }
+  },
+  "docScanDurationDays": "{d} gün boyunca",
+  "@docScanDurationDays": {
+    "placeholders": {
+        "d": {
+          "type": "int"
+        }
+    }
+  },
+  "docScanTimesNotWritten": "Saatler yazılmamış — eczaneden belirlet",
+  "famSavRamadan": "Ramazan",
+  "famSavEidAlFitr": "Ramazan Bayramı",
+  "famSavEidAlAdha": "Kurban Bayramı",
+  "famSavBackToSchool": "Okula dönüş",
+  "famSavErrClosed": "Bu meydan okumanın süresi doldu.",
+  "famSavErrNoAccount": "Bu üyenin kaydedileceği bir hesabı yok.",
+  "famSavErrRecord": "Kaydedilemedi — tekrar dene.",
+  "famSavErrChallengeRecord": "Meydan okuma kaydedilemedi — tekrar dene.",
+  "famSavChallengeRewardAdded": "Meydan okuma tamamlandı! Ödül bakiyene eklendi.",
+  "famSavErrNet": "Kaydedilemedi — internet bağlantını kontrol et.",
+  "famSavSeasonChallengeTitle": "{eventName} {badge} meydan okuması",
+  "@famSavSeasonChallengeTitle": {
+    "placeholders": {
+        "eventName": {
+          "type": "String"
+        },
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavAdminRewardOnly": "Ödülü yalnızca aile yöneticisi belirler.",
+  "famSavChallengesTitle": "Ailenin finansal meydan okumaları",
+  "famSavNewChallenge": "Yeni meydan okuma",
+  "famSavNoActiveChallenges": "Şu anda aktif meydan okuma yok",
+  "famSavBadgeSemantics": "{title}, rozeti: {badge}",
+  "@famSavBadgeSemantics": {
+    "placeholders": {
+        "title": {
+          "type": "String"
+        },
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavEarnedBadge": "{badge} rozetini kazandın",
+  "@famSavEarnedBadge": {
+    "placeholders": {
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavFundDone": "Meydan okuma tamamlandı!",
+  "famSavCompleteChallenge": "Meydan okumayı tamamla",
+  "famSavProgress": "{current} / {target}",
+  "@famSavProgress": {
+    "placeholders": {
+        "current": {
+          "type": "String"
+        },
+        "target": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavReward": "Ödül: {amount}",
+  "@famSavReward": {
+    "placeholders": {
+        "amount": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavNewFund": "Yeni fon",
+  "famSavNameLabel": "Fon adı",
+  "famSavTargetLabel": "Hedef tutar",
+  "famSavLinkSeason": "Bir etkinlikle bağla (isteğe bağlı)",
+  "famSavAddAmount": "Tutar ekle",
+  "famSavAmount": "Tutar",
+  "famSavFundsTitle": "Birikim fonları",
+  "famSavJoinFamily": "Meydan okumalara katılmak için bir aileye katıl",
+  "famSavSeasonOffer": "{name} meydan okuması: birlikte biriktirin, bitiren rozeti alır",
+  "@famSavSeasonOffer": {
+    "placeholders": {
+        "name": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavStartIt": "Başlat",
+  "famSavChallengeTitleLabel": "Meydan okuma başlığı",
+  "famSavRewardLabel": "Ödül tutarı",
+  "famSavDurationDays": "Süre (gün)"
 }

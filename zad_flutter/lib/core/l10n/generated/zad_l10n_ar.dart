@@ -15156,6 +15156,251 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get memForgetThis => 'انسى دي';
+
+  @override
+  String get modesBrokeTitle => 'مفلس لآخر الشهر؟';
+
+  @override
+  String get modesBrokeSubtitle =>
+      'زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء';
+
+  @override
+  String get modesBrokeAction => 'فعّل وضع الطوارئ';
+
+  @override
+  String get modesEmergencyActive => 'وضع الطوارئ شغال';
+
+  @override
+  String get modesBrokePrompt =>
+      'قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام';
+
+  @override
+  String modesBrokeAllowance(String money, int days) {
+    return 'مصروفك النهارده $money بالظبط — فاضل $days يوم';
+  }
+
+  @override
+  String get modesBrokeBannerHint =>
+      'وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.';
+
+  @override
+  String get modesHowMuchHave => 'معايا كام؟';
+
+  @override
+  String get modesGotPaidEndMode => 'قبضت — اقفل الوضع';
+
+  @override
+  String get modesEmergencyTitle => 'وضع الطوارئ';
+
+  @override
+  String modesBrokeDialogHint(int days) {
+    return 'فاضل $days يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.';
+  }
+
+  @override
+  String get modesHowMuchMonthEnd => 'معاك كام لآخر الشهر؟';
+
+  @override
+  String get modesChallengeTitle => 'تحدي ٣٠ يوم توفير';
+
+  @override
+  String get modesChallengeSubtitle =>
+      'سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة';
+
+  @override
+  String get modesStartChallenge => 'ابدأ التحدي';
+
+  @override
+  String get modesStopChallenge => 'إيقاف التحدي';
+
+  @override
+  String modesChallengeDays(int days) {
+    return 'تحدي $days يوم توفير';
+  }
+
+  @override
+  String modesChallengeDayOf(int day, int total) {
+    return 'اليوم $day من $total';
+  }
+
+  @override
+  String modesShareText(int day, int days, int streak) {
+    return 'أنا في اليوم $day من تحدي $days يوم توفير مع زاد وسلسلتي $streak يوم ورا بعض! تيجي تتحداني؟';
+  }
+
+  @override
+  String get modesShareChallenge => 'شارك التحدي';
+
+  @override
+  String get modesStreak => 'ورا بعض';
+
+  @override
+  String get modesDaysWon => 'يوم كسبته';
+
+  @override
+  String get modesBestStreak => 'أطول سلسلة';
+
+  @override
+  String modesSpentToday(String spent, String cap) {
+    return 'صرفت النهارده $spent من $cap';
+  }
+
+  @override
+  String get modesCapSuggestion =>
+      'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.';
+
+  @override
+  String get modesCapSpecify => 'حدد أقصى مبلغ هتصرفه في اليوم.';
+
+  @override
+  String get modesDailyCap => 'السقف اليومي';
+
+  @override
+  String modesDaysChoice(int d) {
+    return '$d يوم';
+  }
+
+  @override
+  String get modesStopConfirmTitle => 'توقف التحدي؟';
+
+  @override
+  String get modesStopConfirmBody =>
+      'السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت ما تحب.';
+
+  @override
+  String get docScanNotClear => 'مش واضحة في الصورة — صحّحها أو شيلها';
+
+  @override
+  String get docScanAsNeeded => 'عند اللزوم — من غير مواعيد';
+
+  @override
+  String docScanTimesPerDay(int n) {
+    return '$n مرات في اليوم';
+  }
+
+  @override
+  String docScanDurationDays(int d) {
+    return 'لمدة $d يوم';
+  }
+
+  @override
+  String get docScanTimesNotWritten => 'المرات مش مكتوبة — حددها في الصيدلية';
+
+  @override
+  String get famSavRamadan => 'رمضان';
+
+  @override
+  String get famSavEidAlFitr => 'عيد الفطر';
+
+  @override
+  String get famSavEidAlAdha => 'عيد الأضحى';
+
+  @override
+  String get famSavBackToSchool => 'العودة للمدارس';
+
+  @override
+  String get famSavErrClosed => 'التحدي ده خلص وقته.';
+
+  @override
+  String get famSavErrNoAccount => 'العضو ده مالوش حساب يتسجل عليه.';
+
+  @override
+  String get famSavErrRecord => 'ماتسجلش — جرّب تاني.';
+
+  @override
+  String get famSavErrChallengeRecord => 'ماتسجلش التحدي — جرّب تاني.';
+
+  @override
+  String get famSavChallengeRewardAdded =>
+      'تحدي مكتمل! اتضافت المكافأة لرصيدك.';
+
+  @override
+  String get famSavErrNet => 'ماتسجلش — اتأكد من النت.';
+
+  @override
+  String famSavSeasonChallengeTitle(String eventName, String badge) {
+    return 'تحدي $eventName $badge';
+  }
+
+  @override
+  String get famSavAdminRewardOnly => 'المكافأة يحددها مسؤول العيلة بس.';
+
+  @override
+  String get famSavChallengesTitle => 'تحديات العائلة المالية';
+
+  @override
+  String get famSavNewChallenge => 'تحدٍ جديد';
+
+  @override
+  String get famSavNoActiveChallenges => 'لا توجد تحديات نشطة حالياً';
+
+  @override
+  String famSavBadgeSemantics(String title, String badge) {
+    return '$title، وسامه $badge';
+  }
+
+  @override
+  String famSavEarnedBadge(String badge) {
+    return 'كسبت وسام $badge';
+  }
+
+  @override
+  String get famSavFundDone => 'تم إنجاز التحدي!';
+
+  @override
+  String get famSavCompleteChallenge => 'إتمام التحدي';
+
+  @override
+  String famSavProgress(String current, String target) {
+    return '$current من $target';
+  }
+
+  @override
+  String famSavReward(String amount) {
+    return 'المكافأة: $amount';
+  }
+
+  @override
+  String get famSavNewFund => 'صندوق جديد';
+
+  @override
+  String get famSavNameLabel => 'اسم الصندوق';
+
+  @override
+  String get famSavTargetLabel => 'المبلغ المستهدف';
+
+  @override
+  String get famSavLinkSeason => 'ربط بمناسبة (اختياري)';
+
+  @override
+  String get famSavAddAmount => 'إضافة مبلغ';
+
+  @override
+  String get famSavAmount => 'المبلغ';
+
+  @override
+  String get famSavFundsTitle => 'صناديق التجميع';
+
+  @override
+  String get famSavJoinFamily =>
+      'انضم إلى عائلة لتتمكن من المشاركة في التحديات';
+
+  @override
+  String famSavSeasonOffer(String name) {
+    return 'تحدي $name: وفّروا سوا، واللي يخلّصه ياخد الوسام';
+  }
+
+  @override
+  String get famSavStartIt => 'ابدأه';
+
+  @override
+  String get famSavChallengeTitleLabel => 'عنوان التحدي';
+
+  @override
+  String get famSavRewardLabel => 'قيمة المكافأة';
+
+  @override
+  String get famSavDurationDays => 'المدة بالأيام';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).

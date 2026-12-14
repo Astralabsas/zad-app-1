@@ -15416,4 +15416,251 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get memForgetThis => 'Forget this';
+
+  @override
+  String get modesBrokeTitle => 'Broke until month end?';
+
+  @override
+  String get modesBrokeSubtitle =>
+      'Zad splits what you have over the days left and stops any purchase suggestions.';
+
+  @override
+  String get modesBrokeAction => 'Turn on emergency mode';
+
+  @override
+  String get modesEmergencyActive => 'Emergency mode is on';
+
+  @override
+  String get modesBrokePrompt =>
+      'Tell me how much you have until month end and I will split it across the days.';
+
+  @override
+  String modesBrokeAllowance(String money, int days) {
+    return 'Today\'s spending allowance: $money — $days days left.';
+  }
+
+  @override
+  String get modesBrokeBannerHint =>
+      'Purchase suggestions are paused; only recipes from what\'s at home. We\'ll get through this together.';
+
+  @override
+  String get modesHowMuchHave => 'How much do I have?';
+
+  @override
+  String get modesGotPaidEndMode => 'Got paid — end the mode';
+
+  @override
+  String get modesEmergencyTitle => 'Emergency mode';
+
+  @override
+  String modesBrokeDialogHint(int days) {
+    return '$days days left. Enter what you actually have, or leave it empty and I will work it out from your balance.';
+  }
+
+  @override
+  String get modesHowMuchMonthEnd => 'How much do you have until month end?';
+
+  @override
+  String get modesChallengeTitle => '30-day saving challenge';
+
+  @override
+  String get modesChallengeSubtitle =>
+      'A daily cap, a streak of days, and Zad celebrates with you in its voice at every milestone.';
+
+  @override
+  String get modesStartChallenge => 'Start the challenge';
+
+  @override
+  String get modesStopChallenge => 'Stop the challenge';
+
+  @override
+  String modesChallengeDays(int days) {
+    return '$days-day saving challenge';
+  }
+
+  @override
+  String modesChallengeDayOf(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String modesShareText(int day, int days, int streak) {
+    return 'I\'m on day $day of my $days-day saving challenge with Zad, and my streak is $streak days in a row! Want to take me on?';
+  }
+
+  @override
+  String get modesShareChallenge => 'Share the challenge';
+
+  @override
+  String get modesStreak => 'in a row';
+
+  @override
+  String get modesDaysWon => 'days won';
+
+  @override
+  String get modesBestStreak => 'Longest streak';
+
+  @override
+  String modesSpentToday(String spent, String cap) {
+    return 'Spent today: $spent of $cap';
+  }
+
+  @override
+  String get modesCapSuggestion =>
+      'I suggested a cap a bit lower than your average spending. Adjust it as you like.';
+
+  @override
+  String get modesCapSpecify => 'Set the most you will spend in a day.';
+
+  @override
+  String get modesDailyCap => 'Daily cap';
+
+  @override
+  String modesDaysChoice(int d) {
+    return '$d days';
+  }
+
+  @override
+  String get modesStopConfirmTitle => 'Stop the challenge?';
+
+  @override
+  String get modesStopConfirmBody =>
+      'Your streak will end, but the days you have won will still count. You can start again whenever you like.';
+
+  @override
+  String get docScanNotClear => 'Not clear in the photo — fix it or remove it';
+
+  @override
+  String get docScanAsNeeded => 'As needed — no set times';
+
+  @override
+  String docScanTimesPerDay(int n) {
+    return '$n times a day';
+  }
+
+  @override
+  String docScanDurationDays(int d) {
+    return 'for $d days';
+  }
+
+  @override
+  String get docScanTimesNotWritten =>
+      'Times not written — set them at the pharmacy';
+
+  @override
+  String get famSavRamadan => 'Ramadan';
+
+  @override
+  String get famSavEidAlFitr => 'Eid al-Fitr';
+
+  @override
+  String get famSavEidAlAdha => 'Eid al-Adha';
+
+  @override
+  String get famSavBackToSchool => 'Back to school';
+
+  @override
+  String get famSavErrClosed => 'This challenge has ended.';
+
+  @override
+  String get famSavErrNoAccount =>
+      'This member has no account to record it on.';
+
+  @override
+  String get famSavErrRecord => 'Couldn\'t record it — try again.';
+
+  @override
+  String get famSavErrChallengeRecord =>
+      'Couldn\'t record the challenge — try again.';
+
+  @override
+  String get famSavChallengeRewardAdded =>
+      'Challenge complete! The reward was added to your balance.';
+
+  @override
+  String get famSavErrNet => 'Couldn\'t record it — check your connection.';
+
+  @override
+  String famSavSeasonChallengeTitle(String eventName, String badge) {
+    return 'Challenge $eventName $badge';
+  }
+
+  @override
+  String get famSavAdminRewardOnly => 'Only the family admin sets the reward.';
+
+  @override
+  String get famSavChallengesTitle => 'Family money challenges';
+
+  @override
+  String get famSavNewChallenge => 'New challenge';
+
+  @override
+  String get famSavNoActiveChallenges => 'No active challenges right now';
+
+  @override
+  String famSavBadgeSemantics(String title, String badge) {
+    return '$title, badge: $badge';
+  }
+
+  @override
+  String famSavEarnedBadge(String badge) {
+    return 'Earned the $badge badge';
+  }
+
+  @override
+  String get famSavFundDone => 'Challenge done!';
+
+  @override
+  String get famSavCompleteChallenge => 'Complete the challenge';
+
+  @override
+  String famSavProgress(String current, String target) {
+    return '$current of $target';
+  }
+
+  @override
+  String famSavReward(String amount) {
+    return 'Reward: $amount';
+  }
+
+  @override
+  String get famSavNewFund => 'New fund';
+
+  @override
+  String get famSavNameLabel => 'Fund name';
+
+  @override
+  String get famSavTargetLabel => 'Target amount';
+
+  @override
+  String get famSavLinkSeason => 'Link to an occasion (optional)';
+
+  @override
+  String get famSavAddAmount => 'Add amount';
+
+  @override
+  String get famSavAmount => 'Amount';
+
+  @override
+  String get famSavFundsTitle => 'Savings funds';
+
+  @override
+  String get famSavJoinFamily => 'Join a family to take part in challenges';
+
+  @override
+  String famSavSeasonOffer(String name) {
+    return '$name challenge: save together, and whoever finishes it earns the badge';
+  }
+
+  @override
+  String get famSavStartIt => 'Start it';
+
+  @override
+  String get famSavChallengeTitleLabel => 'Challenge title';
+
+  @override
+  String get famSavRewardLabel => 'Reward amount';
+
+  @override
+  String get famSavDurationDays => 'Duration in days';
 }

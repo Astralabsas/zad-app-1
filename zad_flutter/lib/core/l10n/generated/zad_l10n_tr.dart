@@ -15320,4 +15320,253 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get memForgetThis => 'Bunu unut';
+
+  @override
+  String get modesBrokeTitle => 'Ay sonuna kadar param bitti mi?';
+
+  @override
+  String get modesBrokeSubtitle =>
+      'Zad elindekini kalan günlere böler ve alışveriş önerilerini durdurur.';
+
+  @override
+  String get modesBrokeAction => 'Acil durum modunu aç';
+
+  @override
+  String get modesEmergencyActive => 'Acil durum modu açık';
+
+  @override
+  String get modesBrokePrompt =>
+      'Ay sonuna kadar ne kadarın olduğunu söyle, günlere bölüştüreyim.';
+
+  @override
+  String modesBrokeAllowance(String money, int days) {
+    return 'Bugünkü harcama payın: $money — kalan $days gün.';
+  }
+
+  @override
+  String get modesBrokeBannerHint =>
+      'Alışveriş önerileri durduruldu, yalnızca evdekilerle tarifler var. Birlikte aşacağız.';
+
+  @override
+  String get modesHowMuchHave => 'Elimde ne kadar var?';
+
+  @override
+  String get modesGotPaidEndMode => 'Maaşı aldım — modu kapat';
+
+  @override
+  String get modesEmergencyTitle => 'Acil durum modu';
+
+  @override
+  String modesBrokeDialogHint(int days) {
+    return '$days gün kaldı. Elindekini yaz ya da boş bırak, bakiyenden hesaplayayım.';
+  }
+
+  @override
+  String get modesHowMuchMonthEnd => 'Ay sonuna kadar ne kadarın var?';
+
+  @override
+  String get modesChallengeTitle => '30 günlük tasarruf meydan okuması';
+
+  @override
+  String get modesChallengeSubtitle =>
+      'Günlük limit, art arda günler ve Zad her aşamada sesiyle seninle kutlar.';
+
+  @override
+  String get modesStartChallenge => 'Meydan okumayı başlat';
+
+  @override
+  String get modesStopChallenge => 'Meydan okumayı durdur';
+
+  @override
+  String modesChallengeDays(int days) {
+    return '$days günlük tasarruf meydan okuması';
+  }
+
+  @override
+  String modesChallengeDayOf(int day, int total) {
+    return '$total günün $day. günü';
+  }
+
+  @override
+  String modesShareText(int day, int days, int streak) {
+    return 'Zad ile $days günlük tasarruf meydan okumasının $day. günündeyim, serim $streak gün üst üste! Sen de bana meydan okur musun?';
+  }
+
+  @override
+  String get modesShareChallenge => 'Meydan okumayı paylaş';
+
+  @override
+  String get modesStreak => 'üst üste';
+
+  @override
+  String get modesDaysWon => 'kazandığım gün';
+
+  @override
+  String get modesBestStreak => 'En uzun seri';
+
+  @override
+  String modesSpentToday(String spent, String cap) {
+    return 'Bugün $spent harcadım, limit $cap';
+  }
+
+  @override
+  String get modesCapSuggestion =>
+      'Ortalama harcamanın biraz altında bir limit önerdim. İstediğin gibi değiştir.';
+
+  @override
+  String get modesCapSpecify =>
+      'Bir günde en fazla ne kadar harcayacağını belirle.';
+
+  @override
+  String get modesDailyCap => 'Günlük limit';
+
+  @override
+  String modesDaysChoice(int d) {
+    return '$d gün';
+  }
+
+  @override
+  String get modesStopConfirmTitle => 'Meydan okuma durdurulsun mu?';
+
+  @override
+  String get modesStopConfirmBody =>
+      'Serin bozulacak, kazandığın günler yine de sayılacak. İstediğin zaman tekrar başlayabilirsin.';
+
+  @override
+  String get docScanNotClear => 'Fotoğrafta net değil — düzelt ya da kaldır';
+
+  @override
+  String get docScanAsNeeded => 'Gerektiğinde — belirli saat yok';
+
+  @override
+  String docScanTimesPerDay(int n) {
+    return 'Günde $n kez';
+  }
+
+  @override
+  String docScanDurationDays(int d) {
+    return '$d gün boyunca';
+  }
+
+  @override
+  String get docScanTimesNotWritten =>
+      'Saatler yazılmamış — eczaneden belirlet';
+
+  @override
+  String get famSavRamadan => 'Ramazan';
+
+  @override
+  String get famSavEidAlFitr => 'Ramazan Bayramı';
+
+  @override
+  String get famSavEidAlAdha => 'Kurban Bayramı';
+
+  @override
+  String get famSavBackToSchool => 'Okula dönüş';
+
+  @override
+  String get famSavErrClosed => 'Bu meydan okumanın süresi doldu.';
+
+  @override
+  String get famSavErrNoAccount => 'Bu üyenin kaydedileceği bir hesabı yok.';
+
+  @override
+  String get famSavErrRecord => 'Kaydedilemedi — tekrar dene.';
+
+  @override
+  String get famSavErrChallengeRecord =>
+      'Meydan okuma kaydedilemedi — tekrar dene.';
+
+  @override
+  String get famSavChallengeRewardAdded =>
+      'Meydan okuma tamamlandı! Ödül bakiyene eklendi.';
+
+  @override
+  String get famSavErrNet => 'Kaydedilemedi — internet bağlantını kontrol et.';
+
+  @override
+  String famSavSeasonChallengeTitle(String eventName, String badge) {
+    return '$eventName $badge meydan okuması';
+  }
+
+  @override
+  String get famSavAdminRewardOnly =>
+      'Ödülü yalnızca aile yöneticisi belirler.';
+
+  @override
+  String get famSavChallengesTitle => 'Ailenin finansal meydan okumaları';
+
+  @override
+  String get famSavNewChallenge => 'Yeni meydan okuma';
+
+  @override
+  String get famSavNoActiveChallenges => 'Şu anda aktif meydan okuma yok';
+
+  @override
+  String famSavBadgeSemantics(String title, String badge) {
+    return '$title, rozeti: $badge';
+  }
+
+  @override
+  String famSavEarnedBadge(String badge) {
+    return '$badge rozetini kazandın';
+  }
+
+  @override
+  String get famSavFundDone => 'Meydan okuma tamamlandı!';
+
+  @override
+  String get famSavCompleteChallenge => 'Meydan okumayı tamamla';
+
+  @override
+  String famSavProgress(String current, String target) {
+    return '$current / $target';
+  }
+
+  @override
+  String famSavReward(String amount) {
+    return 'Ödül: $amount';
+  }
+
+  @override
+  String get famSavNewFund => 'Yeni fon';
+
+  @override
+  String get famSavNameLabel => 'Fon adı';
+
+  @override
+  String get famSavTargetLabel => 'Hedef tutar';
+
+  @override
+  String get famSavLinkSeason => 'Bir etkinlikle bağla (isteğe bağlı)';
+
+  @override
+  String get famSavAddAmount => 'Tutar ekle';
+
+  @override
+  String get famSavAmount => 'Tutar';
+
+  @override
+  String get famSavFundsTitle => 'Birikim fonları';
+
+  @override
+  String get famSavJoinFamily =>
+      'Meydan okumalara katılmak için bir aileye katıl';
+
+  @override
+  String famSavSeasonOffer(String name) {
+    return '$name meydan okuması: birlikte biriktirin, bitiren rozeti alır';
+  }
+
+  @override
+  String get famSavStartIt => 'Başlat';
+
+  @override
+  String get famSavChallengeTitleLabel => 'Meydan okuma başlığı';
+
+  @override
+  String get famSavRewardLabel => 'Ödül tutarı';
+
+  @override
+  String get famSavDurationDays => 'Süre (gün)';
 }

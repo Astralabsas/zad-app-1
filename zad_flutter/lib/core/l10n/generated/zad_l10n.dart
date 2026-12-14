@@ -25345,6 +25345,420 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'انسى دي'**
   String get memForgetThis;
+
+  /// No description provided for @modesBrokeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفلس لآخر الشهر؟'**
+  String get modesBrokeTitle;
+
+  /// No description provided for @modesBrokeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء'**
+  String get modesBrokeSubtitle;
+
+  /// No description provided for @modesBrokeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل وضع الطوارئ'**
+  String get modesBrokeAction;
+
+  /// No description provided for @modesEmergencyActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الطوارئ شغال'**
+  String get modesEmergencyActive;
+
+  /// No description provided for @modesBrokePrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام'**
+  String get modesBrokePrompt;
+
+  /// No description provided for @modesBrokeAllowance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفك النهارده {money} بالظبط — فاضل {days} يوم'**
+  String modesBrokeAllowance(String money, int days);
+
+  /// No description provided for @modesBrokeBannerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.'**
+  String get modesBrokeBannerHint;
+
+  /// No description provided for @modesHowMuchHave.
+  ///
+  /// In ar, this message translates to:
+  /// **'معايا كام؟'**
+  String get modesHowMuchHave;
+
+  /// No description provided for @modesGotPaidEndMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبضت — اقفل الوضع'**
+  String get modesGotPaidEndMode;
+
+  /// No description provided for @modesEmergencyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الطوارئ'**
+  String get modesEmergencyTitle;
+
+  /// No description provided for @modesBrokeDialogHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {days} يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.'**
+  String modesBrokeDialogHint(int days);
+
+  /// No description provided for @modesHowMuchMonthEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاك كام لآخر الشهر؟'**
+  String get modesHowMuchMonthEnd;
+
+  /// No description provided for @modesChallengeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي ٣٠ يوم توفير'**
+  String get modesChallengeTitle;
+
+  /// No description provided for @modesChallengeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة'**
+  String get modesChallengeSubtitle;
+
+  /// No description provided for @modesStartChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التحدي'**
+  String get modesStartChallenge;
+
+  /// No description provided for @modesStopChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف التحدي'**
+  String get modesStopChallenge;
+
+  /// No description provided for @modesChallengeDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي {days} يوم توفير'**
+  String modesChallengeDays(int days);
+
+  /// No description provided for @modesChallengeDayOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {day} من {total}'**
+  String modesChallengeDayOf(int day, int total);
+
+  /// No description provided for @modesShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا في اليوم {day} من تحدي {days} يوم توفير مع زاد وسلسلتي {streak} يوم ورا بعض! تيجي تتحداني؟'**
+  String modesShareText(int day, int days, int streak);
+
+  /// No description provided for @modesShareChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك التحدي'**
+  String get modesShareChallenge;
+
+  /// No description provided for @modesStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورا بعض'**
+  String get modesStreak;
+
+  /// No description provided for @modesDaysWon.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم كسبته'**
+  String get modesDaysWon;
+
+  /// No description provided for @modesBestStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول سلسلة'**
+  String get modesBestStreak;
+
+  /// No description provided for @modesSpentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت النهارده {spent} من {cap}'**
+  String modesSpentToday(String spent, String cap);
+
+  /// No description provided for @modesCapSuggestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.'**
+  String get modesCapSuggestion;
+
+  /// No description provided for @modesCapSpecify.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد أقصى مبلغ هتصرفه في اليوم.'**
+  String get modesCapSpecify;
+
+  /// No description provided for @modesDailyCap.
+  ///
+  /// In ar, this message translates to:
+  /// **'السقف اليومي'**
+  String get modesDailyCap;
+
+  /// No description provided for @modesDaysChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'{d} يوم'**
+  String modesDaysChoice(int d);
+
+  /// No description provided for @modesStopConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقف التحدي؟'**
+  String get modesStopConfirmTitle;
+
+  /// No description provided for @modesStopConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت ما تحب.'**
+  String get modesStopConfirmBody;
+
+  /// No description provided for @docScanNotClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش واضحة في الصورة — صحّحها أو شيلها'**
+  String get docScanNotClear;
+
+  /// No description provided for @docScanAsNeeded.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند اللزوم — من غير مواعيد'**
+  String get docScanAsNeeded;
+
+  /// No description provided for @docScanTimesPerDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} مرات في اليوم'**
+  String docScanTimesPerDay(int n);
+
+  /// No description provided for @docScanDurationDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لمدة {d} يوم'**
+  String docScanDurationDays(int d);
+
+  /// No description provided for @docScanTimesNotWritten.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرات مش مكتوبة — حددها في الصيدلية'**
+  String get docScanTimesNotWritten;
+
+  /// No description provided for @famSavRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get famSavRamadan;
+
+  /// No description provided for @famSavEidAlFitr.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الفطر'**
+  String get famSavEidAlFitr;
+
+  /// No description provided for @famSavEidAlAdha.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الأضحى'**
+  String get famSavEidAlAdha;
+
+  /// No description provided for @famSavBackToSchool.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة للمدارس'**
+  String get famSavBackToSchool;
+
+  /// No description provided for @famSavErrClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحدي ده خلص وقته.'**
+  String get famSavErrClosed;
+
+  /// No description provided for @famSavErrNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'العضو ده مالوش حساب يتسجل عليه.'**
+  String get famSavErrNoAccount;
+
+  /// No description provided for @famSavErrRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — جرّب تاني.'**
+  String get famSavErrRecord;
+
+  /// No description provided for @famSavErrChallengeRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش التحدي — جرّب تاني.'**
+  String get famSavErrChallengeRecord;
+
+  /// No description provided for @famSavChallengeRewardAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي مكتمل! اتضافت المكافأة لرصيدك.'**
+  String get famSavChallengeRewardAdded;
+
+  /// No description provided for @famSavErrNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — اتأكد من النت.'**
+  String get famSavErrNet;
+
+  /// No description provided for @famSavSeasonChallengeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي {eventName} {badge}'**
+  String famSavSeasonChallengeTitle(String eventName, String badge);
+
+  /// No description provided for @famSavAdminRewardOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة يحددها مسؤول العيلة بس.'**
+  String get famSavAdminRewardOnly;
+
+  /// No description provided for @famSavChallengesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديات العائلة المالية'**
+  String get famSavChallengesTitle;
+
+  /// No description provided for @famSavNewChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدٍ جديد'**
+  String get famSavNewChallenge;
+
+  /// No description provided for @famSavNoActiveChallenges.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تحديات نشطة حالياً'**
+  String get famSavNoActiveChallenges;
+
+  /// No description provided for @famSavBadgeSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}، وسامه {badge}'**
+  String famSavBadgeSemantics(String title, String badge);
+
+  /// No description provided for @famSavEarnedBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'كسبت وسام {badge}'**
+  String famSavEarnedBadge(String badge);
+
+  /// No description provided for @famSavFundDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنجاز التحدي!'**
+  String get famSavFundDone;
+
+  /// No description provided for @famSavCompleteChallenge.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام التحدي'**
+  String get famSavCompleteChallenge;
+
+  /// No description provided for @famSavProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {target}'**
+  String famSavProgress(String current, String target);
+
+  /// No description provided for @famSavReward.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكافأة: {amount}'**
+  String famSavReward(String amount);
+
+  /// No description provided for @famSavNewFund.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق جديد'**
+  String get famSavNewFund;
+
+  /// No description provided for @famSavNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الصندوق'**
+  String get famSavNameLabel;
+
+  /// No description provided for @famSavTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستهدف'**
+  String get famSavTargetLabel;
+
+  /// No description provided for @famSavLinkSeason.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط بمناسبة (اختياري)'**
+  String get famSavLinkSeason;
+
+  /// No description provided for @famSavAddAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مبلغ'**
+  String get famSavAddAmount;
+
+  /// No description provided for @famSavAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get famSavAmount;
+
+  /// No description provided for @famSavFundsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صناديق التجميع'**
+  String get famSavFundsTitle;
+
+  /// No description provided for @famSavJoinFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم إلى عائلة لتتمكن من المشاركة في التحديات'**
+  String get famSavJoinFamily;
+
+  /// No description provided for @famSavSeasonOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي {name}: وفّروا سوا، واللي يخلّصه ياخد الوسام'**
+  String famSavSeasonOffer(String name);
+
+  /// No description provided for @famSavStartIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأه'**
+  String get famSavStartIt;
+
+  /// No description provided for @famSavChallengeTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان التحدي'**
+  String get famSavChallengeTitleLabel;
+
+  /// No description provided for @famSavRewardLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة المكافأة'**
+  String get famSavRewardLabel;
+
+  /// No description provided for @famSavDurationDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة بالأيام'**
+  String get famSavDurationDays;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

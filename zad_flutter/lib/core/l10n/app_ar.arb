@@ -14258,5 +14258,203 @@
       }
     }
   },
-  "memForgetThis": "انسى دي"
+  "memForgetThis": "انسى دي",
+  "modesBrokeTitle": "مفلس لآخر الشهر؟",
+  "modesBrokeSubtitle": "زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء",
+  "modesBrokeAction": "فعّل وضع الطوارئ",
+  "modesEmergencyActive": "وضع الطوارئ شغال",
+  "modesBrokePrompt": "قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام",
+  "modesBrokeAllowance": "مصروفك النهارده {money} بالظبط — فاضل {days} يوم",
+  "@modesBrokeAllowance": {
+    "placeholders": {
+        "money": {
+          "type": "String"
+        },
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesBrokeBannerHint": "وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.",
+  "modesHowMuchHave": "معايا كام؟",
+  "modesGotPaidEndMode": "قبضت — اقفل الوضع",
+  "modesEmergencyTitle": "وضع الطوارئ",
+  "modesBrokeDialogHint": "فاضل {days} يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.",
+  "@modesBrokeDialogHint": {
+    "placeholders": {
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesHowMuchMonthEnd": "معاك كام لآخر الشهر؟",
+  "modesChallengeTitle": "تحدي ٣٠ يوم توفير",
+  "modesChallengeSubtitle": "سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة",
+  "modesStartChallenge": "ابدأ التحدي",
+  "modesStopChallenge": "إيقاف التحدي",
+  "modesChallengeDays": "تحدي {days} يوم توفير",
+  "@modesChallengeDays": {
+    "placeholders": {
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesChallengeDayOf": "اليوم {day} من {total}",
+  "@modesChallengeDayOf": {
+    "placeholders": {
+        "day": {
+          "type": "int"
+        },
+        "total": {
+          "type": "int"
+        }
+    }
+  },
+  "modesShareText": "أنا في اليوم {day} من تحدي {days} يوم توفير مع زاد وسلسلتي {streak} يوم ورا بعض! تيجي تتحداني؟",
+  "@modesShareText": {
+    "placeholders": {
+        "day": {
+          "type": "int"
+        },
+        "days": {
+          "type": "int"
+        },
+        "streak": {
+          "type": "int"
+        }
+    }
+  },
+  "modesShareChallenge": "شارك التحدي",
+  "modesStreak": "ورا بعض",
+  "modesDaysWon": "يوم كسبته",
+  "modesBestStreak": "أطول سلسلة",
+  "modesSpentToday": "صرفت النهارده {spent} من {cap}",
+  "@modesSpentToday": {
+    "placeholders": {
+        "spent": {
+          "type": "String"
+        },
+        "cap": {
+          "type": "String"
+        }
+    }
+  },
+  "modesCapSuggestion": "اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.",
+  "modesCapSpecify": "حدد أقصى مبلغ هتصرفه في اليوم.",
+  "modesDailyCap": "السقف اليومي",
+  "modesDaysChoice": "{d} يوم",
+  "@modesDaysChoice": {
+    "placeholders": {
+        "d": {
+          "type": "int"
+        }
+    }
+  },
+  "modesStopConfirmTitle": "توقف التحدي؟",
+  "modesStopConfirmBody": "السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت ما تحب.",
+  "docScanNotClear": "مش واضحة في الصورة — صحّحها أو شيلها",
+  "docScanAsNeeded": "عند اللزوم — من غير مواعيد",
+  "docScanTimesPerDay": "{n} مرات في اليوم",
+  "@docScanTimesPerDay": {
+    "placeholders": {
+        "n": {
+          "type": "int"
+        }
+    }
+  },
+  "docScanDurationDays": "لمدة {d} يوم",
+  "@docScanDurationDays": {
+    "placeholders": {
+        "d": {
+          "type": "int"
+        }
+    }
+  },
+  "docScanTimesNotWritten": "المرات مش مكتوبة — حددها في الصيدلية",
+  "famSavRamadan": "رمضان",
+  "famSavEidAlFitr": "عيد الفطر",
+  "famSavEidAlAdha": "عيد الأضحى",
+  "famSavBackToSchool": "العودة للمدارس",
+  "famSavErrClosed": "التحدي ده خلص وقته.",
+  "famSavErrNoAccount": "العضو ده مالوش حساب يتسجل عليه.",
+  "famSavErrRecord": "ماتسجلش — جرّب تاني.",
+  "famSavErrChallengeRecord": "ماتسجلش التحدي — جرّب تاني.",
+  "famSavChallengeRewardAdded": "تحدي مكتمل! اتضافت المكافأة لرصيدك.",
+  "famSavErrNet": "ماتسجلش — اتأكد من النت.",
+  "famSavSeasonChallengeTitle": "تحدي {eventName} {badge}",
+  "@famSavSeasonChallengeTitle": {
+    "placeholders": {
+        "eventName": {
+          "type": "String"
+        },
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavAdminRewardOnly": "المكافأة يحددها مسؤول العيلة بس.",
+  "famSavChallengesTitle": "تحديات العائلة المالية",
+  "famSavNewChallenge": "تحدٍ جديد",
+  "famSavNoActiveChallenges": "لا توجد تحديات نشطة حالياً",
+  "famSavBadgeSemantics": "{title}، وسامه {badge}",
+  "@famSavBadgeSemantics": {
+    "placeholders": {
+        "title": {
+          "type": "String"
+        },
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavEarnedBadge": "كسبت وسام {badge}",
+  "@famSavEarnedBadge": {
+    "placeholders": {
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavFundDone": "تم إنجاز التحدي!",
+  "famSavCompleteChallenge": "إتمام التحدي",
+  "famSavProgress": "{current} من {target}",
+  "@famSavProgress": {
+    "placeholders": {
+        "current": {
+          "type": "String"
+        },
+        "target": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavReward": "المكافأة: {amount}",
+  "@famSavReward": {
+    "placeholders": {
+        "amount": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavNewFund": "صندوق جديد",
+  "famSavNameLabel": "اسم الصندوق",
+  "famSavTargetLabel": "المبلغ المستهدف",
+  "famSavLinkSeason": "ربط بمناسبة (اختياري)",
+  "famSavAddAmount": "إضافة مبلغ",
+  "famSavAmount": "المبلغ",
+  "famSavFundsTitle": "صناديق التجميع",
+  "famSavJoinFamily": "انضم إلى عائلة لتتمكن من المشاركة في التحديات",
+  "famSavSeasonOffer": "تحدي {name}: وفّروا سوا، واللي يخلّصه ياخد الوسام",
+  "@famSavSeasonOffer": {
+    "placeholders": {
+        "name": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavStartIt": "ابدأه",
+  "famSavChallengeTitleLabel": "عنوان التحدي",
+  "famSavRewardLabel": "قيمة المكافأة",
+  "famSavDurationDays": "المدة بالأيام"
 }

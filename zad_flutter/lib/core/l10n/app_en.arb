@@ -6408,5 +6408,203 @@
   "memUntil": "Until {date}",
   "memConfirmedTimes": "{n, plural, =1{Confirmed once} other{Confirmed {n} times}}",
   "memAbout": "About: {names}",
-  "memForgetThis": "Forget this"
+  "memForgetThis": "Forget this",
+  "modesBrokeTitle": "Broke until month end?",
+  "modesBrokeSubtitle": "Zad splits what you have over the days left and stops any purchase suggestions.",
+  "modesBrokeAction": "Turn on emergency mode",
+  "modesEmergencyActive": "Emergency mode is on",
+  "modesBrokePrompt": "Tell me how much you have until month end and I will split it across the days.",
+  "modesBrokeAllowance": "Today's spending allowance: {money} — {days} days left.",
+  "@modesBrokeAllowance": {
+    "placeholders": {
+        "money": {
+          "type": "String"
+        },
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesBrokeBannerHint": "Purchase suggestions are paused; only recipes from what's at home. We'll get through this together.",
+  "modesHowMuchHave": "How much do I have?",
+  "modesGotPaidEndMode": "Got paid — end the mode",
+  "modesEmergencyTitle": "Emergency mode",
+  "modesBrokeDialogHint": "{days} days left. Enter what you actually have, or leave it empty and I will work it out from your balance.",
+  "@modesBrokeDialogHint": {
+    "placeholders": {
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesHowMuchMonthEnd": "How much do you have until month end?",
+  "modesChallengeTitle": "30-day saving challenge",
+  "modesChallengeSubtitle": "A daily cap, a streak of days, and Zad celebrates with you in its voice at every milestone.",
+  "modesStartChallenge": "Start the challenge",
+  "modesStopChallenge": "Stop the challenge",
+  "modesChallengeDays": "{days}-day saving challenge",
+  "@modesChallengeDays": {
+    "placeholders": {
+        "days": {
+          "type": "int"
+        }
+    }
+  },
+  "modesChallengeDayOf": "Day {day} of {total}",
+  "@modesChallengeDayOf": {
+    "placeholders": {
+        "day": {
+          "type": "int"
+        },
+        "total": {
+          "type": "int"
+        }
+    }
+  },
+  "modesShareText": "I'm on day {day} of my {days}-day saving challenge with Zad, and my streak is {streak} days in a row! Want to take me on?",
+  "@modesShareText": {
+    "placeholders": {
+        "day": {
+          "type": "int"
+        },
+        "days": {
+          "type": "int"
+        },
+        "streak": {
+          "type": "int"
+        }
+    }
+  },
+  "modesShareChallenge": "Share the challenge",
+  "modesStreak": "in a row",
+  "modesDaysWon": "days won",
+  "modesBestStreak": "Longest streak",
+  "modesSpentToday": "Spent today: {spent} of {cap}",
+  "@modesSpentToday": {
+    "placeholders": {
+        "spent": {
+          "type": "String"
+        },
+        "cap": {
+          "type": "String"
+        }
+    }
+  },
+  "modesCapSuggestion": "I suggested a cap a bit lower than your average spending. Adjust it as you like.",
+  "modesCapSpecify": "Set the most you will spend in a day.",
+  "modesDailyCap": "Daily cap",
+  "modesDaysChoice": "{d} days",
+  "@modesDaysChoice": {
+    "placeholders": {
+        "d": {
+          "type": "int"
+        }
+    }
+  },
+  "modesStopConfirmTitle": "Stop the challenge?",
+  "modesStopConfirmBody": "Your streak will end, but the days you have won will still count. You can start again whenever you like.",
+  "docScanNotClear": "Not clear in the photo — fix it or remove it",
+  "docScanAsNeeded": "As needed — no set times",
+  "docScanTimesPerDay": "{n} times a day",
+  "@docScanTimesPerDay": {
+    "placeholders": {
+        "n": {
+          "type": "int"
+        }
+    }
+  },
+  "docScanDurationDays": "for {d} days",
+  "@docScanDurationDays": {
+    "placeholders": {
+        "d": {
+          "type": "int"
+        }
+    }
+  },
+  "docScanTimesNotWritten": "Times not written — set them at the pharmacy",
+  "famSavRamadan": "Ramadan",
+  "famSavEidAlFitr": "Eid al-Fitr",
+  "famSavEidAlAdha": "Eid al-Adha",
+  "famSavBackToSchool": "Back to school",
+  "famSavErrClosed": "This challenge has ended.",
+  "famSavErrNoAccount": "This member has no account to record it on.",
+  "famSavErrRecord": "Couldn't record it — try again.",
+  "famSavErrChallengeRecord": "Couldn't record the challenge — try again.",
+  "famSavChallengeRewardAdded": "Challenge complete! The reward was added to your balance.",
+  "famSavErrNet": "Couldn't record it — check your connection.",
+  "famSavSeasonChallengeTitle": "Challenge {eventName} {badge}",
+  "@famSavSeasonChallengeTitle": {
+    "placeholders": {
+        "eventName": {
+          "type": "String"
+        },
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavAdminRewardOnly": "Only the family admin sets the reward.",
+  "famSavChallengesTitle": "Family money challenges",
+  "famSavNewChallenge": "New challenge",
+  "famSavNoActiveChallenges": "No active challenges right now",
+  "famSavBadgeSemantics": "{title}, badge: {badge}",
+  "@famSavBadgeSemantics": {
+    "placeholders": {
+        "title": {
+          "type": "String"
+        },
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavEarnedBadge": "Earned the {badge} badge",
+  "@famSavEarnedBadge": {
+    "placeholders": {
+        "badge": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavFundDone": "Challenge done!",
+  "famSavCompleteChallenge": "Complete the challenge",
+  "famSavProgress": "{current} of {target}",
+  "@famSavProgress": {
+    "placeholders": {
+        "current": {
+          "type": "String"
+        },
+        "target": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavReward": "Reward: {amount}",
+  "@famSavReward": {
+    "placeholders": {
+        "amount": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavNewFund": "New fund",
+  "famSavNameLabel": "Fund name",
+  "famSavTargetLabel": "Target amount",
+  "famSavLinkSeason": "Link to an occasion (optional)",
+  "famSavAddAmount": "Add amount",
+  "famSavAmount": "Amount",
+  "famSavFundsTitle": "Savings funds",
+  "famSavJoinFamily": "Join a family to take part in challenges",
+  "famSavSeasonOffer": "{name} challenge: save together, and whoever finishes it earns the badge",
+  "@famSavSeasonOffer": {
+    "placeholders": {
+        "name": {
+          "type": "String"
+        }
+    }
+  },
+  "famSavStartIt": "Start it",
+  "famSavChallengeTitleLabel": "Challenge title",
+  "famSavRewardLabel": "Reward amount",
+  "famSavDurationDays": "Duration in days"
 }
