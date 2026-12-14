@@ -25999,6 +25999,84 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'لا، شكراً'**
   String get homeModeSuggestNo;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة سريعة'**
+  String get homeGlanceTitle;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفلوس'**
+  String get homeGlanceMoney;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصحة'**
+  String get homeGlanceHealth;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get homeGlanceHouse;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه بيحمّل...'**
+  String get homeGlanceLoading;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش متاح دلوقتي'**
+  String get homeGlanceUnknown;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص {amount}'**
+  String homeGlanceMoneyNeg(String amount);
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضل {amount} بس'**
+  String homeGlanceMoneyLow(String amount);
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح {amount}'**
+  String homeGlanceMoneyOk(String amount);
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعات فاتت: {count}'**
+  String homeGlanceHealthMissed(int count);
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الجرعات ماشية'**
+  String get homeGlanceHealthOk;
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حاجة بتخلص أو قربت تفسد'**
+  String homeGlanceHouseSome(int count);
+
+  /// Home: parent quick-look card.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن تمام'**
+  String get homeGlanceHouseOk;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -4716,5 +4716,18 @@
   "homeModeSimple": "Basit",
   "homeModeSuggestBody": "Daha basit bir görünüm ister misiniz? Daha büyük simgeler, daha az adım, önce ses.",
   "homeModeSuggestTry": "Basit'i dene",
-  "homeModeSuggestNo": "Hayır, teşekkürler"
+  "homeModeSuggestNo": "Hayır, teşekkürler",
+  "homeGlanceTitle": "Hızlı bakış",
+  "homeGlanceMoney": "Para",
+  "homeGlanceHealth": "Sağlık",
+  "homeGlanceHouse": "Ev",
+  "homeGlanceLoading": "Hâlâ yükleniyor...",
+  "homeGlanceUnknown": "Şu an yok",
+  "homeGlanceMoneyNeg": "{amount} eksik",
+  "homeGlanceMoneyLow": "Sadece {amount} kaldı",
+  "homeGlanceMoneyOk": "{amount} kullanılabilir",
+  "homeGlanceHealthMissed": "Kaçan dozlar: {count}",
+  "homeGlanceHealthOk": "Tüm dozlar yolunda",
+  "homeGlanceHouseSome": "{count} ürün bitiyor veya bozulmak üzere",
+  "homeGlanceHouseOk": "Kiler iyi"
 }

@@ -2213,5 +2213,18 @@
   "docScanNotClear": "مو واضحة في الصورة — صحّحها أو احذفها",
   "docScanTimesNotWritten": "المرات مو مكتوبة — حدّدها في الصيدلية",
   "famSavErrClosed": "هذا التحدي انتهى وقته.",
-  "famSavErrNoAccount": "هذا العضو ما له حساب يُسجَّل عليه."
+  "famSavErrNoAccount": "هذا العضو ما له حساب يُسجَّل عليه.",
+  "homeGlanceTitle": "نظرة سريعة",
+  "homeGlanceMoney": "الفلوس",
+  "homeGlanceHealth": "الصحة",
+  "homeGlanceHouse": "البيت",
+  "homeGlanceLoading": "توه يحمّل...",
+  "homeGlanceUnknown": "مب متاح الحين",
+  "homeGlanceMoneyNeg": "ناقص {amount}",
+  "homeGlanceMoneyLow": "باقي {amount} بس",
+  "homeGlanceMoneyOk": "متاح {amount}",
+  "homeGlanceHealthMissed": "جرعات فاتت: {count}",
+  "homeGlanceHealthOk": "كل الجرعات ماشية",
+  "homeGlanceHouseSome": "{count} أغراض تخلص أو قربت تخرب",
+  "homeGlanceHouseOk": "المخزن تمام"
 }
