@@ -92,5 +92,31 @@ void openAgentScreen(
       unawaited(ZadScreens.showLifeGoalPickerSheet(context));
     case AgentScreen.nearby:
       unawaited(ZadScreens.showNearbyStores(context));
+    case AgentScreen.savings:
+      unawaited(ZadScreens.showFamilySavingsScreen(context));
+    case AgentScreen.games:
+      unawaited(ZadScreens.showGamesHub(context));
+    case AgentScreen.companion:
+      unawaited(ZadScreens.showCompanionStudio(context));
+    case AgentScreen.settings:
+      unawaited(ZadScreens.showSettingsScreen(context));
+    case AgentScreen.achievements:
+      unawaited(ZadScreens.showAchievementsScreen(context));
+    case AgentScreen.familyChat:
+      unawaited(ZadScreens.showFamilyScreen(context));
+    case AgentScreen.places:
+      unawaited(ZadScreens.showMyPlaces(context));
+    case AgentScreen.offers:
+      unawaited(ZadScreens.showOffersScreen(context));
+    case AgentScreen.glucose:
+      unawaited(ZadScreens.showGlucoseScreen(context));
+    case AgentScreen.prayer:
+      unawaited(ZadScreens.showPrayerScreen(context));
+    case AgentScreen.emergency:
+      unawaited(ZadScreens.showEmergencyCard(context));
+    case AgentScreen.helpSupport:
+      unawaited(ZadScreens.showHelpSupportScreen(context));
+    case AgentScreen.pharmacyRadar:
+      unawaited(ZadScreens.showPharmacyRadar(context));
   }
 }

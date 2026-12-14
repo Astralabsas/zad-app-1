@@ -975,7 +975,7 @@ export const validateUpdateEmergencyFundBalance: Validator = (input, _snap, ctx)
 //   premium_plans — دي شاشة الدفع. وكيل يقدر يوجّه العميل لصفحة اشتراك هو نمط مظلم،
 //                   والريبو ده شال شارات دفع مضلّلة قبل كده (8082933). مش هنرجّعها من
 //                   باب تاني.
-//   deals         — مصير الشاشة دي نفسه تحت المراجعة (صلاحية الموقع الخلفي، بند L-3).
+//   deals         — شاشة العروض فُتحت باسم `offers` بطلب المالك (٥.١٢)، و`deals` نفسها لسه برّه.
 //   knowledge_map — قيمتها للعميل ضعيفة كأمر صوتي.
 export const APP_COMMAND_SCREENS = [
   "inventory", "shopping", "pharmacy", "budget", "tasks", "family",
@@ -990,6 +990,10 @@ export const APP_COMMAND_SCREENS = [
   "zad_memory", "agent_action_log", "assistant_alerts",
   // «مستنداتي» — حارس المستندات (الشريحة ٣٢).
   "documents",
+  // باقي شاشات التطبيق (5.12): «افتحلي الادخار / الألعاب / الرفيق / الإعدادات / الإنجازات / شات العيلة /
+  // أماكني / العروض / السكر / الصلاة / كارت الطوارئ / المساعدة / رادار الصيدليات». premium_plans لسه برّه.
+  "savings", "games", "companion", "settings", "achievements", "family_chat",
+  "places", "offers", "glucose", "prayer", "emergency", "help_support", "pharmacy_radar",
 ] as const;
 export const APP_COMMAND_ACTIONS = [
   "open",            // افتح الشاشة

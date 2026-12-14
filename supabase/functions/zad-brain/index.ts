@@ -1793,7 +1793,7 @@ export async function executeTool(sb: SupabaseClient, userId: string, name: stri
   { const r = await execTransactions(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
   { const r = await execShoppingBudget(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
   { const r = await execInsightsMemory(name, sb, userId, input, snap, ctx, scope, deps); if (r !== undefined) return r; }
-  return `أداة غير معروفة: ${name}`;
+  return `أداة غير معروفة: ${name} — لو الطلب شاشة في التطبيق نادِ app_command بدالها، وماتقولش «مقدرش».`;
 }
 
 /** مُصدَّرة للاختبار (bookingGuard_test.ts). */

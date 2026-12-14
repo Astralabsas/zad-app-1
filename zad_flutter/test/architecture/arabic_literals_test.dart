@@ -25,6 +25,8 @@ import 'package:flutter_test/flutter_test.dart';
 const Set<String> _dataFiles = <String>{
   // Matched against the bank notification's own text.
   'shared/bank/domain/bank_keywords.dart',
+  // Screen names the customer says, matched against the whole message.
+  'shared/chat/domain/screen_matcher.dart',
   // Matched against the item name the customer typed.
   'shared/inventory/domain/food_emoji.dart',
   'shared/inventory/domain/product_family.dart',
