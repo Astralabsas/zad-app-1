@@ -26,7 +26,7 @@ const List<String> buttonDenyWords = <String>[
   'واتساب', 'تيليجرام', 'تليجرام', 'دعو', 'ادع', 'رابط',
   // leave the app / sign out
   'خروج', 'اخرج', 'افتح', 'امازون', 'شي ان', 'متجر', 'اطلب',
-  // The battery exemption is a system dialog: the driver hung on it (run 49338418337).
+  // The battery exemption is a system dialog: the driver hung on it.
   'شغال دايما',
   // camera / mic / files
   'كاميرا', 'صور', 'مايك', 'ميكروفون', 'صوت', 'تسجيل', 'مسح ضوئي', 'سكان',
