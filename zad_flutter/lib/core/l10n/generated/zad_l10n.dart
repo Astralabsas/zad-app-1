@@ -6340,6 +6340,12 @@ abstract class ZadL10n {
   /// **'جولة في زاد'**
   String get tourOpen;
 
+  /// No description provided for @homeTourButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة'**
+  String get homeTourButton;
+
   /// No description provided for @profileTourSubtitle.
   ///
   /// In ar, this message translates to:

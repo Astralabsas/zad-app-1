@@ -3678,6 +3678,9 @@ class ZadL10nEn extends ZadL10n {
   String get tourOpen => 'Tour of Zad';
 
   @override
+  String get homeTourButton => 'Tour';
+
+  @override
   String get profileTourSubtitle =>
       'A quick walk through every part of the app';
 

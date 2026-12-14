@@ -3672,6 +3672,9 @@ class ZadL10nTr extends ZadL10n {
   String get tourOpen => 'Zad turu';
 
   @override
+  String get homeTourButton => 'Tur';
+
+  @override
   String get profileTourSubtitle =>
       'Uygulamanın her bölümünde hızlı bir gezinti';
 

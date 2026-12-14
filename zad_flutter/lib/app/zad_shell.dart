@@ -73,6 +73,7 @@ import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/new_nav.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/touched_sections.dart';
+import 'package:zad/shared/navigation/tour_flag.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/notifications/application/notifications_controller.dart';
@@ -173,7 +174,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       // بند ٦٠: once, to whoever already gave notification access.
       if (mounted) await maybeAskAppChoice(context, ref);
       // The guided tour, once per phone, right after the first steps.
-      if (mounted && ref.read(tourDueProvider)) {
+      if (mounted && kTourEnabled && ref.read(tourDueProvider)) {
         // Seen only once it has been finished or skipped: if the app dies
         // mid-tour it is still due on the next launch.
         await showZadTour(context);
