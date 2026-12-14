@@ -9,7 +9,8 @@
 --                               نفس الشرط (الصف بتاع العميل نفسه).
 --   pharmacy.dose_snoozed       موجود من 20261122120000 (item_id, scheduled_at, minutes)، واتضاف بس لقايمة غلاف الموبايل.
 --
--- القاصر: zad_intent_pharmacy_can_write بتمنعه من الباب كله (20261128190000)، فالنوعين الجداد بيمروا عليها بالحرف قبل أي كتابة.
+-- القاصر: zad_intent_pharmacy_can_write بتمنعه من الباب كله (20261128190000)، فالنوعين الجداد بيمروا عليها قبل أي كتابة.
+-- الاستثناء: القاصر يأجّل جرعة دواه هو (pharmacy.dose_snoozed على صفه بس)؛ البالغ بيفضل على المسار القديم.
 -- الأنواع القديمة (pharmacy.added/updated/...) زي ما هي. تريجر العميل (20261232050000) سايبه: الاتنين يشتغلوا.
 -- Dispatch: تعديل نصي على آخر تعريف لـzad_intent_pharmacy وعلى غلاف الموبايل (الاتنين بيرفعوا لو المرساة مش موجودة).
 
@@ -30,9 +31,11 @@ declare
   v_qty int;
   v_at timestamptz;
   v_user uuid;
+  v_min int;
 begin
   -- القاصر ممنوع من الباب كله، والصف بتاع العميل نفسه بس (RLS الجدول).
-  if not public.zad_intent_pharmacy_can_write(p_uid, p_uid) then
+  -- الاستثناء الوحيد: القاصر يأجّل جرعة دواه هو (وقت بس، وRLS بتسمح بيه النهارده).
+  if p_kind <> 'pharmacy.dose_snoozed' and not public.zad_intent_pharmacy_can_write(p_uid, p_uid) then
     return jsonb_build_object('ok', false, 'reason', 'member_not_granted');
   end if;
 
@@ -48,6 +51,28 @@ begin
   select * into v_row from public.zad_pharmacy_items where id = v_id for update;
   if v_row.id is not null and v_row.user_id is distinct from p_uid then
     return jsonb_build_object('ok', false, 'reason', 'item_not_found');
+  end if;
+
+  if p_kind = 'pharmacy.dose_snoozed' then
+    if v_row.id is null then
+      return jsonb_build_object('ok', false, 'reason', 'item_not_found');
+    end if;
+    begin
+      v_at := (p_payload ->> 'scheduled_at')::timestamptz;
+      v_min := (p_payload ->> 'minutes')::numeric::int;
+    exception when others then
+      return jsonb_build_object('ok', false, 'reason', 'dose_slot_invalid');
+    end;
+    if v_at is null then
+      return jsonb_build_object('ok', false, 'reason', 'dose_slot_invalid');
+    end if;
+    if v_min is null or v_min not between 5 and 240 then
+      return jsonb_build_object('ok', false, 'reason', 'snooze_minutes_invalid');
+    end if;
+    insert into public.zad_dose_snoozes (user_id, item_id, scheduled_at, snooze_until)
+    values (p_uid, v_id, v_at, now() + make_interval(mins => v_min))
+    on conflict (user_id, item_id, scheduled_at) do update set snooze_until = excluded.snooze_until;
+    return jsonb_build_object('ok', true, 'row_id', v_id, 'payload', p_payload || jsonb_build_object('row_id', v_id));
   end if;
 
   if p_kind = 'pharmacy.quantity_confirmed' then
@@ -143,7 +168,8 @@ begin
       raise exception 'zad_intent_pharmacy: anchor not found';
     end if;
     execute replace(v_def, v_anchor,
-      'if p_kind in (''pharmacy.item_saved'', ''pharmacy.quantity_confirmed'') then' || chr(10) ||
+      'if p_kind in (''pharmacy.item_saved'', ''pharmacy.quantity_confirmed'')' || chr(10) ||
+      '       or (p_kind = ''pharmacy.dose_snoozed'' and public.zad_is_minor_user(p_uid)) then' || chr(10) ||
       '    return public.zad_intent_pharmacy_client(p_uid, p_kind, p_payload, p_occurred);' || chr(10) ||
       '  end if;' || chr(10) || '  ' || v_anchor);
   end if;

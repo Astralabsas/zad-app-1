@@ -52,8 +52,11 @@ insert into public.zad_pharmacy_items (id, user_id, name, remaining_quantity) va
 select pg_temp.check(public.zad_intent_pharmacy(:k, 'pharmacy.item_saved', jsonb_build_object('id', gen_random_uuid()::text, 'name', 'دوا قاصر'), now()) ->> 'reason' = 'member_not_granted', 'child cannot add');
 select pg_temp.check(public.zad_intent_pharmacy(:k, 'pharmacy.item_saved', jsonb_build_object('id', :ik::text, 'name', 'غيّرت'), now()) ->> 'reason' = 'member_not_granted', 'child cannot edit even its own');
 select pg_temp.check(public.zad_intent_pharmacy(:k, 'pharmacy.quantity_confirmed', jsonb_build_object('item_id', :ik::text, 'quantity', 99), now()) ->> 'reason' = 'member_not_granted', 'child cannot confirm a count');
-select pg_temp.check(public.zad_intent_pharmacy(:k, 'pharmacy.dose_snoozed', jsonb_build_object('item_id', :ik::text, 'scheduled_at', now(), 'minutes', 15), now()) ->> 'reason' = 'item_not_found', 'child cannot snooze');
-select pg_temp.check((select name = 'فيتامين' and remaining_quantity = 4 from public.zad_pharmacy_items where id = :ik) and not exists (select 1 from public.zad_dose_snoozes where item_id = :ik), 'child row untouched');
+select pg_temp.check((public.zad_intent_pharmacy(:k, 'pharmacy.dose_snoozed', jsonb_build_object('item_id', :ik::text, 'scheduled_at', '2026-12-14T08:00:00Z', 'minutes', 15), now()) ->> 'ok')::boolean, 'child can snooze its own dose');
+select pg_temp.check((select count(*) = 1 from public.zad_dose_snoozes where item_id = :ik and user_id = :k), 'child snooze row written');
+insert into public.zad_pharmacy_items (id, user_id, name) values ('d0000000-0000-0000-0000-0000000000b9', :a, 'دوا الأب');
+select pg_temp.check(public.zad_intent_pharmacy(:k, 'pharmacy.dose_snoozed', jsonb_build_object('item_id', 'd0000000-0000-0000-0000-0000000000b9', 'scheduled_at', now(), 'minutes', 15), now()) ->> 'reason' = 'item_not_found', 'child cannot snooze another member''s dose');
+select pg_temp.check((select name = 'فيتامين' and remaining_quantity = 4 from public.zad_pharmacy_items where id = :ik), 'child row untouched');
 -- وولي الأمر مايكتبش على دوا الطفل ولا على دوا ب من غير موافقة.
 select pg_temp.check(public.zad_intent_pharmacy(:a, 'pharmacy.quantity_confirmed', jsonb_build_object('item_id', :ik::text, 'quantity', 1), now()) ->> 'reason' = 'item_not_found', 'guardian cannot confirm the child''s count');
 
