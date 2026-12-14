@@ -2388,5 +2388,25 @@
     "last_done",
     "updated_at",
     "user_id"
+  ],
+  "zad_household_staff": [
+    "claim_code",
+    "claim_expires_at",
+    "created_at",
+    "family_id",
+    "id",
+    "kind",
+    "label",
+    "user_id"
+  ],
+  "zad_trips": [
+    "at",
+    "created_at",
+    "family_id",
+    "id",
+    "place",
+    "staff_id",
+    "status",
+    "title"
   ]
 }

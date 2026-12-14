@@ -26161,6 +26161,156 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قفّل'**
   String get goBubbleDismiss;
+
+  /// No description provided for @staffMyTripsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاويري'**
+  String get staffMyTripsTitle;
+
+  /// No description provided for @staffNoTrips.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مشاوير دلوقتي.'**
+  String get staffNoTrips;
+
+  /// No description provided for @staffTripDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت'**
+  String get staffTripDone;
+
+  /// No description provided for @staffTripReopen.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعها'**
+  String get staffTripReopen;
+
+  /// No description provided for @staffAdminTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطاقم والمشاوير'**
+  String get staffAdminTitle;
+
+  /// No description provided for @staffAddDriver.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة سواق'**
+  String get staffAddDriver;
+
+  /// No description provided for @staffDriverLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سواق'**
+  String get staffDriverLabel;
+
+  /// No description provided for @staffMaidLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساعدة'**
+  String get staffMaidLabel;
+
+  /// No description provided for @staffOtherLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'طاقم'**
+  String get staffOtherLabel;
+
+  /// No description provided for @staffNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم (اختياري)'**
+  String get staffNameLabel;
+
+  /// No description provided for @staffInviteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الدعوة'**
+  String get staffInviteTitle;
+
+  /// No description provided for @staffInviteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اديه الكود ده، وهيشتغل 7 أيام ومرة واحدة: {code}'**
+  String staffInviteBody(String code);
+
+  /// No description provided for @staffUnclaimed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ماستخدمش الكود: {code}'**
+  String staffUnclaimed(String code);
+
+  /// No description provided for @staffTripAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشوار جديد'**
+  String get staffTripAdd;
+
+  /// No description provided for @staffTripTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشوار'**
+  String get staffTripTitleLabel;
+
+  /// No description provided for @staffTripPlaceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان (اختياري)'**
+  String get staffTripPlaceLabel;
+
+  /// No description provided for @staffTripCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء المشوار'**
+  String get staffTripCancel;
+
+  /// No description provided for @staffRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل من الطاقم'**
+  String get staffRemove;
+
+  /// No description provided for @staffClaimTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك كود من البيت؟'**
+  String get staffClaimTitle;
+
+  /// No description provided for @staffClaimLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود الطاقم'**
+  String get staffClaimLabel;
+
+  /// No description provided for @staffClaimButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدم الكود'**
+  String get staffClaimButton;
+
+  /// No description provided for @staffTripStatusCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتلغى'**
+  String get staffTripStatusCancelled;
+
+  /// No description provided for @staffFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتمّتش. اتأكد من الكود أو جرّب تاني.'**
+  String get staffFailed;
+
+  /// No description provided for @staffSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get staffSave;
+
+  /// No description provided for @staffClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get staffClose;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

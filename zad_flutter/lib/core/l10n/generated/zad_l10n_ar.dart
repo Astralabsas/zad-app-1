@@ -15625,6 +15625,85 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get goBubbleDismiss => 'قفّل';
+
+  @override
+  String get staffMyTripsTitle => 'مشاويري';
+
+  @override
+  String get staffNoTrips => 'مفيش مشاوير دلوقتي.';
+
+  @override
+  String get staffTripDone => 'خلصت';
+
+  @override
+  String get staffTripReopen => 'رجّعها';
+
+  @override
+  String get staffAdminTitle => 'الطاقم والمشاوير';
+
+  @override
+  String get staffAddDriver => 'إضافة سواق';
+
+  @override
+  String get staffDriverLabel => 'سواق';
+
+  @override
+  String get staffMaidLabel => 'مساعدة';
+
+  @override
+  String get staffOtherLabel => 'طاقم';
+
+  @override
+  String get staffNameLabel => 'الاسم (اختياري)';
+
+  @override
+  String get staffInviteTitle => 'كود الدعوة';
+
+  @override
+  String staffInviteBody(String code) {
+    return 'اديه الكود ده، وهيشتغل 7 أيام ومرة واحدة: $code';
+  }
+
+  @override
+  String staffUnclaimed(String code) {
+    return 'لسه ماستخدمش الكود: $code';
+  }
+
+  @override
+  String get staffTripAdd => 'مشوار جديد';
+
+  @override
+  String get staffTripTitleLabel => 'المشوار';
+
+  @override
+  String get staffTripPlaceLabel => 'المكان (اختياري)';
+
+  @override
+  String get staffTripCancel => 'إلغاء المشوار';
+
+  @override
+  String get staffRemove => 'شيل من الطاقم';
+
+  @override
+  String get staffClaimTitle => 'عندك كود من البيت؟';
+
+  @override
+  String get staffClaimLabel => 'كود الطاقم';
+
+  @override
+  String get staffClaimButton => 'استخدم الكود';
+
+  @override
+  String get staffTripStatusCancelled => 'اتلغى';
+
+  @override
+  String get staffFailed => 'ماتمّتش. اتأكد من الكود أو جرّب تاني.';
+
+  @override
+  String get staffSave => 'حفظ';
+
+  @override
+  String get staffClose => 'تمام';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -22732,4 +22811,83 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get goBubbleDismiss => 'إغلاق';
+
+  @override
+  String get staffMyTripsTitle => 'مشاويري';
+
+  @override
+  String get staffNoTrips => 'ما فيه مشاوير الحين.';
+
+  @override
+  String get staffTripDone => 'خلصت';
+
+  @override
+  String get staffTripReopen => 'رجّعها';
+
+  @override
+  String get staffAdminTitle => 'الطاقم والمشاوير';
+
+  @override
+  String get staffAddDriver => 'إضافة سائق';
+
+  @override
+  String get staffDriverLabel => 'سائق';
+
+  @override
+  String get staffMaidLabel => 'مساعدة';
+
+  @override
+  String get staffOtherLabel => 'طاقم';
+
+  @override
+  String get staffNameLabel => 'الاسم (اختياري)';
+
+  @override
+  String get staffInviteTitle => 'كود الدعوة';
+
+  @override
+  String staffInviteBody(String code) {
+    return 'عطه هذا الكود، يشتغل 7 أيام ومرة وحدة: $code';
+  }
+
+  @override
+  String staffUnclaimed(String code) {
+    return 'لسه ما استخدم الكود: $code';
+  }
+
+  @override
+  String get staffTripAdd => 'مشوار جديد';
+
+  @override
+  String get staffTripTitleLabel => 'المشوار';
+
+  @override
+  String get staffTripPlaceLabel => 'المكان (اختياري)';
+
+  @override
+  String get staffTripCancel => 'إلغاء المشوار';
+
+  @override
+  String get staffRemove => 'إزالة من الطاقم';
+
+  @override
+  String get staffClaimTitle => 'عندك كود من البيت؟';
+
+  @override
+  String get staffClaimLabel => 'كود الطاقم';
+
+  @override
+  String get staffClaimButton => 'استخدم الكود';
+
+  @override
+  String get staffTripStatusCancelled => 'انلغى';
+
+  @override
+  String get staffFailed => 'ما تمت. تأكد من الكود أو جرّب مرة ثانية.';
+
+  @override
+  String get staffSave => 'حفظ';
+
+  @override
+  String get staffClose => 'تمام';
 }
