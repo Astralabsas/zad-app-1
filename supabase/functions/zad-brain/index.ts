@@ -228,7 +228,7 @@ import { videoAlive } from "./videoLinks.ts";
 import { dealCountry, dealsAtPlace, dealsHere, dealSource, linkCheck, nearbySource, type StoredDealRow } from "./tasteDeals.ts";
 import { dealPutPayload, findCustomerCities, type FlyerReadRow, flyerEntries, flyerReadOutcome, INSTAGRAM_STORES_PER_RUN, accountDayTargets, isInstagramHashtagDay, nextFlyer, searchedDeals, STORES_PER_RUN, TIKTOK_STORES_PER_RUN, YOUTUBE_STORES_PER_RUN } from "./storeDeals.ts";
 import { replyCadence, replyCadenceRule } from "./replyCadence.ts";
-import { ENGAGEMENT_WINDOW_DAYS, engagementFrom, type InsightRow } from "./engagement.ts";
+import { DISMISS_MUTE_DAYS, engagementFrom, type InsightRow } from "./engagement.ts";
 import { monthlyAverages, monthRunway, projectDecision } from "./decisionImpact.ts";
 import { DECISION_OPEN_MAX } from "./decisionReview.ts";
 import { monthlyTotals, resilience } from "./longMemory.ts";
@@ -788,8 +788,8 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
     timetable: prefetch(sb.from("zad_school_timetable")
       .select("person,weekday:weekday_iso,period,starts,subject").eq("user_id", userId).limit(300)),
     insightHistory: prefetch(sb.from("zad_insights")
-      .select("dedupe_key,title,status,kind,priority,surface,created_at,expires_at,seen_at").eq("user_id", userId)
-      .gte("created_at", new Date(Date.now() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString())
+      .select("dedupe_key,title,status,kind,priority,surface,created_at,expires_at,seen_at,updated_at").eq("user_id", userId)
+      .gte("created_at", new Date(Date.now() - DISMISS_MUTE_DAYS * 86_400_000).toISOString())
       .order("created_at", { ascending: false }).limit(200)),
     telegram: prefetch(sb.from("telegram_bindings")
       .select("user_id", { count: "exact", head: true }).eq("user_id", userId).not("bound_at", "is", null)),
