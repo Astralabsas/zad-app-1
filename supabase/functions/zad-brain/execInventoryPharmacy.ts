@@ -398,7 +398,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       // الشات يرجع كلام بس، لأن مسار الوكيل بيسبق البروتوكول القديم ومابيقعش عليه.
       const spoken = String(input.name ?? "").trim();
       const { data: items } = await sb.from("zad_pharmacy_items")
-        .select("id,name,remaining_quantity,unit,daily_dose_count,for_person").eq("user_id", userId);
+        .select("id,name,remaining_quantity,unit,daily_dose_count,for_person,person_id").eq("user_id", userId);
       const rows = medicinesOfPerson(
         (items ?? []) as Array<{ id: string; name: string; remaining_quantity: number; unit: string | null; daily_dose_count: number | null; for_person: string | null }>,
         input.for_person,

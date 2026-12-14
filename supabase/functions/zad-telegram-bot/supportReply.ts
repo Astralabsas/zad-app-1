@@ -23,7 +23,10 @@ export const LIVE_TEXT = {
 
 export const END_KEYBOARD: InlineKeyboardButton[][] = [[{ text: "إنهاء المحادثة مع الدعم", callback_data: "se:end" }]];
 
-/** تذكرة واحدة = رسالة واحدة: الصف بيتحجز قبل الإرسال، وفشل الإرسال بيفك الحجز ويرمي. */
+/** رد 4xx من تليجرام = الرسالة اترفضت أكيد. أي حاجة تانية (مهلة، شبكة، 5xx) = ممكن تكون وصلت، فالحجز يفضل ماتتبعتش مرتين. */
+const definitelyRejected = (e: unknown) => /\(4\d\d\)/.test(e instanceof Error ? e.message : "");
+
+/** تذكرة واحدة = رسالة واحدة: الصف بيتحجز قبل الإرسال، وفشل الإرسال المؤكد بس بيفك الحجز، والخطأ بيترمي. */
 export async function sendTicketToAdmin(sb: SupabaseClient, ticketId: string, adminChat: number | null, send: Send): Promise<boolean> {
   // من غير شات أدمن المحادثة الحية بتتقفل على طول، عشان ماتبلعش رسايل محدش هيقراها.
   if (adminChat === null) {
@@ -40,7 +43,7 @@ export async function sendTicketToAdmin(sb: SupabaseClient, ticketId: string, ad
   try {
     await send(adminChat, clampForTelegram(ticketCard(ticket)), ticketButtons(ticket.id, ticket.live === true));
   } catch (e) {
-    await sb.from("zad_support_tickets").update({ admin_notified_at: null }).eq("id", ticketId);
+    if (definitelyRejected(e)) await sb.from("zad_support_tickets").update({ admin_notified_at: null }).eq("id", ticketId);
     throw e;
   }
   return true;
@@ -76,19 +79,23 @@ export async function relaySupportMessage(
     try {
       await toAdmin(`العميل: ${m.body}`, true);
     } catch (e) {
-      await sb.from("zad_support_messages").update({ relayed_at: null }).eq("id", messageId);
+      if (definitelyRejected(e)) await sb.from("zad_support_messages").update({ relayed_at: null }).eq("id", messageId);
       throw e;
     }
     return true;
   }
   await toAdmin(m.body, false);
   if (m.via === "customer") return true;
-  push(m.user_id, "محادثة الدعم", m.body);
+  // رسالة واحدة للعميل على قناة التذكرة: تليجرام للتذكرة اللي فتحها منه، وإشعار الجهاز لغير كده.
   const { data: ticket } = await sb.from("zad_support_tickets").select("live_channel").eq("id", m.ticket_id).maybeSingle();
-  if ((ticket as { live_channel?: string } | null)?.live_channel !== "telegram") return true;
+  if ((ticket as { live_channel?: string } | null)?.live_channel !== "telegram") {
+    push(m.user_id, "محادثة الدعم", m.body);
+    return true;
+  }
   try {
     const chatId = await resolveChatId(sb, m.user_id);
-    if (chatId !== null) await send(chatId, m.body);
+    if (chatId === null) push(m.user_id, "محادثة الدعم", m.body);
+    else await send(chatId, m.body);
   } catch (e) {
     console.error("[support] close notice failed:", e instanceof Error ? e.message : e);
     await toAdmin("العميل ماوصلوش على تليجرام إن المحادثة اتقفلت.", false);
@@ -97,8 +104,8 @@ export async function relaySupportMessage(
 }
 
 /**
- * رد الأدمن للعميل: رسالة في المحادثة وإشعار في التطبيق (zad_support_reply، مرة واحدة لكل رسالة أدمن) وتليجرام
- * الخاص لو مربوط. بيرجع اللي يتقال للأدمن، أو null لو مفيش حاجة تتقال (اتبعت قبل كده، أو محادثة حية ووصلت).
+ * رد الأدمن للعميل: رسالة في المحادثة وصف صامت في صندوق التطبيق (zad_support_reply، مرة واحدة لكل رسالة أدمن)،
+ * وبعدها وصول واحد مرئي على قناة التذكرة (تليجرام الخاص أو إشعار الجهاز). بيرجع اللي يتقال للأدمن، أو null لو مفيش حاجة تتقال (اتبعت قبل كده، أو محادثة حية ووصلت).
  */
 export async function deliverSupportReply(
   sb: SupabaseClient,
@@ -123,24 +130,33 @@ export async function deliverSupportReply(
         : "الرد ماتبعتش: لازم يكون نص من ١ لـ٣٥٠٠ حرف.",
     );
   }
-  push(result.user_id, "رد من فريق دعم زاد", reply.text);
+  // رد واحد على قناة التذكرة (الإشعار في صندوق التطبيق صامت، اتكتب في zad_support_reply): تليجرام للتذكرة اللي
+  // فتحها العميل منه، وإشعار الجهاز لغير كده. لو تليجرام مش واصل نرجع للإشعار عشان الرد مايضيعش.
+  const { data: row } = await sb.from("zad_support_tickets").select("app_version").eq("id", reply.ticketId).maybeSingle();
+  const onTelegram = (result.live === true && result.channel === "telegram") || (row as { app_version?: string } | null)?.app_version === "agent";
+  const pushIt = () => push(result.user_id!, "رد من فريق دعم زاد", reply.text);
+  if (!onTelegram) {
+    pushIt();
+    return result.live ? null : told("الرد وصل العميل في التطبيق.");
+  }
   try {
     const chatId = await resolveChatId(sb, result.user_id);
-    if (chatId !== null) {
-      // محادثة حية من التطبيق: رد العميل على تليجرام كان هيروح للمساعد، فبنقوله يرد منين.
-      const here = result.live === true && result.channel === "telegram";
-      const text = here
-        ? `الدعم: ${reply.text}`
-        : `رد فريق دعم زاد على «${result.subject ?? ""}»:\n\n${reply.text}` +
-          (result.live ? "\n\nللرد: من صفحة «المساعدة والدعم» في التطبيق." : "");
-      await send(chatId, clampForTelegram(text), here ? END_KEYBOARD : undefined);
+    if (chatId === null) {
+      pushIt();
+      return told("الرد وصل العميل في التطبيق (مفيش تليجرام خاص مربوط).");
     }
+    // محادثة حية من تليجرام: رد العميل هيروح للمساعد، فبنقوله يرد منين.
+    const live = result.live === true;
+    const text = live
+      ? `الدعم: ${reply.text}`
+      : `رد فريق دعم زاد على «${result.subject ?? ""}»:\n\n${reply.text}`;
+    await send(chatId, clampForTelegram(text), live ? END_KEYBOARD : undefined);
     // في المحادثة الحية السكوت = وصلت؛ تأكيد على كل سطر هيزحم الشات.
-    if (result.live) return null;
-    return told(chatId === null ? "الرد وصل العميل في التطبيق (مفيش تليجرام خاص مربوط)." : "الرد وصل العميل في التطبيق وعلى تليجرام.");
+    return live ? null : told("الرد وصل العميل على تليجرام.");
   } catch (e) {
     console.error("[support] telegram delivery failed:", e instanceof Error ? e.message : e);
-    return told("الرد وصل التطبيق، بس ماوصلش على تليجرام العميل.");
+    pushIt();
+    return told("الرد ماوصلش على تليجرام العميل، اتبعت إشعار على الجهاز.");
   }
 }
 

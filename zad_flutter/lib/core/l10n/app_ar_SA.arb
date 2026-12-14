@@ -1243,6 +1243,8 @@
   "familyLoungeChores": "مهام مفتوحة",
   "familyLoungeAdults": "الكبار في البيت",
   "familyLoungeBudget": "إجمالي ميزانية العائلة",
+  "familyLoungeRealAvailable": "المتاح الحقيقي للعائلة",
+  "familyLoungeReservedValue": "{available} (محجوز {reserved})",
   "familyChatCardYou": "أنت",
   "familyChatOnlineCount": "{count, plural, =1{واحد متصل الحين} other{{count} متصلين الحين}}",
   "choreAssignInvalidTitle": "اكتب اسم المهمة (حتى ١٢٠ حرف).",
@@ -2163,5 +2165,9 @@
   "emergencyCardCondPregnancy": "حمل",
   "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
   "familyPersonMergeYes": "دمج",
-  "familyPersonMergeNo": "مو نفس الشخص"
+  "familyPersonMergeNo": "مو نفس الشخص",
+  "ffAskLocation": "{name} يبي يعرف إذا دخلت أو طلعت من أماكن هو يحددها (مثل المدرسة)",
+  "ffAskScope": "{name} يبي يتابع {scope}",
+  "ftbDeleteFamilyBody": "أنت آخر فرد في هذه العائلة. حذفها يمسح الشات والمهام وكل البيانات نهائياً ولا يمكن التراجع عنه، وتقدر تنشئ عائلة جديدة بعدها.",
+  "ftbLeaveFamilyBody": "بتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك تبي تغادر العائلة؟"
 }

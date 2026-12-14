@@ -469,7 +469,9 @@ class ButtonWalk {
         await _settle(3);
       }
     } on Object catch (e) {
-      _emit('ERROR', s.name, '-', 'walk threw ${e.runtimeType}');
+      final msg = '$e'.replaceAll('\n', ' ').replaceAll('|', '/');
+      final short = msg.length > 160 ? msg.substring(0, 160) : msg;
+      _emit('ERROR', s.name, '-', 'walk threw $short');
     }
   }
 

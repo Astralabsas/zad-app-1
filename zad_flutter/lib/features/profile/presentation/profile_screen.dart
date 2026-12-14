@@ -93,7 +93,11 @@ class ProfileScreen extends ConsumerWidget {
           world: ZadWorld.profile,
           title: l.worldLabelProfile,
           // name · market · plan — whichever of them is known.
-          stateLine: <String>[shownName, ?market?.nameAr, ?plan].join(' · '),
+          stateLine: <String>[
+            shownName,
+            ?market == null ? null : l.marketName(market.country),
+            ?plan,
+          ].join(' · '),
           scene: (loop) => ProfileWorldScene(loop, plan: paid ? plan : null),
           zado: ZadWorldZado(
             left: 140,
@@ -968,7 +972,11 @@ class _RegionalSheet extends ConsumerWidget {
     final sure = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text(context.l10n.prfChangeCountryTitle(to.nameAr)),
+        title: Text(
+          context.l10n.prfChangeCountryTitle(
+            context.l10n.marketName(to.country),
+          ),
+        ),
         content: Text(
           <String>[
             context.l10n.prfCurrencyWillBe(to.currencySymbol, to.currency),
@@ -1037,7 +1045,7 @@ class _MarketTile extends StatelessWidget {
           Text(market.flag, style: const TextStyle(fontSize: 22)),
           const SizedBox(height: 2),
           Text(
-            market.nameAr,
+            context.l10n.marketName(market.country),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: ZadType.labelMedium,

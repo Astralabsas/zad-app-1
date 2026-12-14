@@ -126,7 +126,12 @@ class _BudgetGateState extends ConsumerState<BudgetGateScreen> {
                                 Text(
                                   market == null
                                       ? (view.settings?.currency ?? '—')
-                                      : '${market.nameAr} — ${market.currency}',
+                                      : [
+                                          context.l10n.marketName(
+                                            market.country,
+                                          ),
+                                          market.currency,
+                                        ].join(' — '),
                                   style: ZadType.titleSmall.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),

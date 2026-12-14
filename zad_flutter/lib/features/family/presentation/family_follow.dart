@@ -63,10 +63,14 @@ String _statusName(ZadL10n l, FamilyShareStatus? s) => switch (s) {
 String _scopeLabel(BuildContext context, FamilyShareScope s) =>
     _scopeName(context.l10n, s);
 
-String _askText(BuildContext context, FamilyShareScope s, String asker) =>
-    s == FamilyShareScope.pantry
-    ? context.l10n.familyShareAskPantry(asker)
-    : shareAskText(s, asker);
+String _askText(BuildContext context, FamilyShareScope s, String asker) {
+  final l = context.l10n;
+  return switch (s) {
+    FamilyShareScope.pantry => l.familyShareAskPantry(asker),
+    FamilyShareScope.location => l.ffAskLocation(asker),
+    _ => l.ffAskScope(asker, _scopeName(l, s)),
+  };
+}
 
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.maybeOf(context)

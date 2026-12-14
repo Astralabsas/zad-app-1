@@ -77,11 +77,15 @@ export function formatLookup(r: Record<string, unknown> | null): string {
     : "مفيش";
   const tickets = Array.isArray(r.tickets) ? r.tickets as Array<{ at?: string; subject?: string; status?: string }> : [];
   const bank = typeof r.bank_last === "string" ? (BANK[r.bank_last] ?? r.bank_last) : "مفيش إشارة";
+  const premium = typeof r.tier === "string" && r.tier !== "free";
+  const where = [r.city, r.country].filter((x) => typeof x === "string" && x).join("، ") || "؟";
+  const fam = r.family && typeof r.family === "object" ? r.family as { role?: string; members?: number; admin?: string } : null;
   return [
-    `${r.user_id}`,
-    `اتسجل ${day(r.created_at)} · ${r.country ?? "؟"}`,
-    `الباقة: ${r.tier ?? "free"}${r.tier_expires_at ? ` لحد ${day(r.tier_expires_at)}` : ""} · فاضل شات ${r.chat_left ?? "—"}، تصوير ${r.scan_left ?? "—"}`,
-    `آخر فتح للتطبيق: ${day(r.last_open)} (آخر نشاط ${day(r.last_event)})`,
+    `${r.name ? `${r.name} · ` : ""}${r.user_id}`,
+    `اتسجل ${day(r.created_at)} · ${where} · لغة ${r.ui_language ?? "؟"} · توقيت ${r.timezone ?? "؟"}`,
+    `الباقة: ${premium ? `Premium (${r.tier})${r.tier_expires_at ? ` لحد ${day(r.tier_expires_at)}` : ""}` : "مجانية"} · فاضل شات ${r.chat_left ?? "—"}، تصوير ${r.scan_left ?? "—"}`,
+    `آخر شات: ${day(r.last_chat)} · آخر فتح للتطبيق: ${day(r.last_open)} (آخر نشاط ${day(r.last_event)})`,
+    `العيلة: ${fam ? `${fam.role ?? "عضو"}${fam.admin ? ` عند ${fam.admin}` : ""} · ${fam.members ?? 1} أعضاء` : "مفيش"}`,
     `قراية البنك: ${bank}${r.bank_last_at ? ` (${day(r.bank_last_at)})` : ""}`,
     `تليجرام: ${r.telegram ? "مربوط" : "مش مربوط"}`,
     `العقل آخر ٧ أيام: ${r.brain_runs_7d ?? 0} لفة، أعطال: ${failedLine}`,
