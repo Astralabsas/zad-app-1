@@ -9,7 +9,7 @@ on:
         description: Flag
         required: true
         type: choice
-        options: [ZAD_ONE_CARD, ZAD_SOUL, ZAD_WAKE_SUGGEST, ZAD_CARE_PLANS, ZAD_ATTENTION_CAP]
+        options: [ZAD_ONE_CARD, ZAD_SOUL, ZAD_WAKE_SUGGEST, ZAD_CARE_PLANS, ZAD_ATTENTION_CAP, ZAD_BANK_WATCH]
       state:
         description: on or off
         required: true

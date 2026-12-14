@@ -785,6 +785,8 @@ Deno.test("the open-app redirect goes only to known places, and straight to Zad'
   assertEquals(telegramModule.appLinkRedirect("pet"), "intent://open?to=pet#Intent;scheme=zad;package=com.aistudio.zad.wrtqvx;end");
   assertEquals(telegramModule.appLinkRedirect("deals"), "intent://open?to=deals#Intent;scheme=zad;package=com.aistudio.zad.wrtqvx;end");
   assertEquals(telegramModule.appLinkRedirect("rewards"), "intent://open?to=rewards#Intent;scheme=zad;package=com.aistudio.zad.wrtqvx;end");
+  assertEquals(telegramModule.appLinkRedirect("bank"), "intent://open?to=bank#Intent;scheme=zad;package=com.aistudio.zad.wrtqvx;end");
+  assertEquals(telegramModule.bankFixRow("https://x.supabase.co")[0].url, "https://x.supabase.co/functions/v1/zad-telegram-bot?open=bank");
   assertEquals(telegramModule.appLinkRedirect("invite", "ZAD-AB12"), "intent://open?to=invite&code=ZAD-AB12#Intent;scheme=zad;package=com.aistudio.zad.wrtqvx;end");
   assertEquals(telegramModule.appLinkRedirect("invite"), null);
   assertEquals(telegramModule.appLinkRedirect("invite", "x;end#Intent"), null);

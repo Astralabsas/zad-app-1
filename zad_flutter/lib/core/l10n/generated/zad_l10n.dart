@@ -26228,6 +26228,24 @@ abstract class ZadL10n {
   /// **'قفّل'**
   String get goBubbleDismiss;
 
+  /// No description provided for @goBubbleBank.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنك وقف، تعالى نفعّله'**
+  String get goBubbleBank;
+
+  /// No description provided for @goBubbleBankAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّله'**
+  String get goBubbleBankAction;
+
+  /// No description provided for @goBubbleBattery.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثني زاد من توفير البطارية'**
+  String get goBubbleBattery;
+
   /// No description provided for @deadLetterTitle.
   ///
   /// In ar, this message translates to:

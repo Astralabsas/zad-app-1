@@ -14,6 +14,8 @@ import 'package:zad/core/env/zad_env.dart';
 import 'package:zad/features/bank/data/background_delivery.dart';
 import 'package:zad/features/bank/data/bank_remote.dart';
 import 'package:zad/shared/auth/data/background_session.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/data/bank_background_pulse.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
 import 'package:zad/shared/bank/domain/tracked_financial_apps.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
@@ -27,6 +29,7 @@ Future<void> bankBackgroundMain() async {
   const listener = ZadBankListener();
   try {
     if (!ZadEnv.isConfigured) return;
+    await _pulse(listener);
     await Supabase.initialize(
       url: ZadEnv.supabaseUrl,
       publishableKey: ZadEnv.supabaseAnonKey,
@@ -87,4 +90,43 @@ _backgroundRoute(SupabaseClient supabase) async {
     // Informational only: the server takes the account from the key's row.
     userId: supabase.auth.currentUser?.id ?? '',
   );
+}
+
+/// ZAD_BANK_WATCH: tells the server the channel stopped, with the device key,
+/// while the app is closed. Never blocks or fails the delivery that follows.
+Future<void> _pulse(ZadBankListener listener) async {
+  try {
+    const vault = SecureDeviceKeyVault();
+    final key = await DeviceSendKey.stored(vault);
+    if (key == null) return;
+    final granted = await listener.isPermissionGranted();
+    final status = await listener.listenerStatus();
+    final now = DateTime.now();
+    final http_ = http.Client();
+    try {
+      await runBackgroundPulse(
+        reading: BankAccessState(
+          granted: granted,
+          pending: 0,
+          lastConnectedAt: status.lastConnectedAt,
+          lastSeenAnyAt: status.lastSeenAnyAt,
+          lastDisconnectedAt: status.lastDisconnectedAt,
+          checkedAt: now,
+        ),
+        vault: vault,
+        now: now,
+        send: (body) => sendIngestWithDeviceKey(
+          client: http_,
+          supabaseUrl: ZadEnv.supabaseUrl,
+          anonKey: ZadEnv.supabaseAnonKey,
+          deviceKey: key,
+          payload: body,
+        ),
+      );
+    } finally {
+      http_.close();
+    }
+  } on Object catch (e) {
+    debugPrint('[bank_background] pulse failed: $e');
+  }
 }

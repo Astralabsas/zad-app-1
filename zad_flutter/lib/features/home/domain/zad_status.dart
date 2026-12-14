@@ -270,14 +270,7 @@ class ZadStatusReading {
 
 /// Whether the bank row is a problem for [s]. A brand-new account never had
 /// access and «جهّز زاد لبيتك» already asks for it, so nothing here yet.
-bool showBankBanner(BankAccessState s) {
-  if (s.checkedAt == null) return false;
-  return switch (s.health) {
-    BankAccessHealth.stalled => true,
-    BankAccessHealth.notGranted => s.lastConnectedAt != null,
-    BankAccessHealth.flowing || BankAccessHealth.grantedButSilent => false,
-  };
-}
+bool showBankBanner(BankAccessState s) => s.stoppedAfterWorking;
 
 /// How long «مش دلوقتي» puts the location row away.
 const Duration kLocationBannerSnooze = Duration(days: 7);

@@ -106,6 +106,11 @@ const int kBankBacklogAt = 5;
 /// `STALL_AFTER_MS`.
 const Duration kListenerStallAfter = Duration(hours: 12);
 
+/// How long the system may keep the listener unbound before it counts as down
+/// (it normally rebinds within seconds). Same value as the Kotlin watchdog's
+/// `DISCONNECT_GRACE_MS`.
+const Duration kBankDisconnectGrace = Duration(minutes: 5);
+
 /// What the screen draws.
 class BankAccessState {
   /// Creates a state.
@@ -115,6 +120,7 @@ class BankAccessState {
     this.lastCapturedAt,
     this.lastConnectedAt,
     this.lastSeenAnyAt,
+    this.lastDisconnectedAt,
     this.testResult,
     this.checking = false,
     this.checkedAt,
@@ -136,6 +142,10 @@ class BankAccessState {
   /// (Kotlin's `lastSawNotificationAt`).
   final DateTime? lastSeenAnyAt;
 
+  /// When the system last unbound the listener (Kotlin's
+  /// `onListenerDisconnected`). Later than [lastConnectedAt] means it is down.
+  final DateTime? lastDisconnectedAt;
+
   /// The test notification: `sent`, `received_by_listener`, or null.
   final String? testResult;
 
@@ -153,7 +163,7 @@ class BankAccessState {
   /// been given the permission and seen nothing yet, as «وقف» while the
   /// listener was bound and working (owner, 2026-10-13).
   bool isAlive(DateTime now) {
-    if (!granted || lastConnectedAt == null) return false;
+    if (!granted || lastConnectedAt == null || _disconnected) return false;
     final seen = _lastSignOfLife;
     return seen == null || now.difference(seen) < kListenerStallAfter;
   }
@@ -170,9 +180,31 @@ class BankAccessState {
     return bound.isAfter(seen) ? bound : seen;
   }
 
+  /// Whether the system unbound the listener and has not bound it again
+  /// within [kBankDisconnectGrace]: dead now, not after twelve silent hours.
+  bool get _disconnected {
+    final gone = lastDisconnectedAt;
+    final at = checkedAt;
+    if (gone == null || at == null) return false;
+    final bound = lastConnectedAt;
+    return (bound == null || gone.isAfter(bound)) &&
+        at.difference(gone) >= kBankDisconnectGrace;
+  }
+
+  /// Whether the channel worked once and has stopped: dead, or access taken
+  /// back. Never-granted and granted-but-silent are not this.
+  bool get stoppedAfterWorking =>
+      checkedAt != null &&
+      switch (health) {
+        BankAccessHealth.stalled => true,
+        BankAccessHealth.notGranted => lastConnectedAt != null,
+        BankAccessHealth.flowing || BankAccessHealth.grantedButSilent => false,
+      };
+
   /// The reading to show.
   BankAccessHealth get health {
     if (!granted) return BankAccessHealth.notGranted;
+    if (_disconnected) return BankAccessHealth.stalled;
     final seen = _lastSignOfLife;
     final at = checkedAt;
     if (seen != null &&
@@ -198,6 +230,7 @@ class BankAccessState {
     lastCapturedAt: lastCapturedAt ?? this.lastCapturedAt,
     lastConnectedAt: lastConnectedAt,
     lastSeenAnyAt: lastSeenAnyAt,
+    lastDisconnectedAt: lastDisconnectedAt,
     testResult: testResult,
     checking: checking ?? this.checking,
     checkedAt: checkedAt,
@@ -254,6 +287,7 @@ class BankAccessController extends Notifier<BankAccessState> {
         lastCapturedAt: marker.lastCapturedAt(),
         lastConnectedAt: connectedAt,
         lastSeenAnyAt: status.lastSeenAnyAt,
+        lastDisconnectedAt: status.lastDisconnectedAt,
         testResult: status.testResult,
         checkedAt: ref.read(nowProvider)(),
       );

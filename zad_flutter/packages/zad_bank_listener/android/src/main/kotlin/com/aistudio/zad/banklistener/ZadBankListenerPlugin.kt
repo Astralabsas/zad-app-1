@@ -132,6 +132,9 @@ class ZadBankListenerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
                         "lastSeenAnyAt" to ZadNotificationListenerService.readMillis(
                             context, ZadNotificationListenerService.LAST_SEEN_ANY_AT,
                         ),
+                        "lastDisconnectedAt" to ZadNotificationListenerService.readMillis(
+                            context, ZadNotificationListenerService.LAST_DISCONNECTED_AT,
+                        ),
                         "testSentAt" to ZadNotificationListenerService.readMillis(
                             context, ZadNotificationListenerService.TEST_AT,
                         ),

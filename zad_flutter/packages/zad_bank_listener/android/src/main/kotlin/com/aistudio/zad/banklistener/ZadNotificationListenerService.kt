@@ -137,6 +137,8 @@ class ZadNotificationListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         ScreenEvents.unregister(applicationContext)
         super.onListenerDisconnected()
+        // فصل الخدمة بيتسجّل فوراً: Dart بيعتبر القناة واقفة لو الفصل أحدث من آخر ربط، من غير ما يستنى ١٢ ساعة صمت.
+        markNow(applicationContext, LAST_DISCONNECTED_AT)
         // أندرويد بيفك الخدمة تحت ضغط الذاكرة ومش دايماً بيرجع يربطها. قبل كده الربط كان
         // مستني العميل يفتح زاد؛ دلوقتي بيتطلب هنا فوراً، والحارس بيكرره كل كام ساعة.
         try {
@@ -156,6 +158,7 @@ class ZadNotificationListenerService : NotificationListenerService() {
         const val PREFS = "zad_bank_listener"
         const val LAST_CONNECTED_AT = "last_connected_at"
         const val LAST_SEEN_ANY_AT = "last_seen_any_at"
+        const val LAST_DISCONNECTED_AT = "last_disconnected_at"
         const val TEST_MARKER_PERSON = "test:zad-diagnostic"
         const val TEST_AT = "test_sent_at"
         const val TEST_RESULT = "test_result"

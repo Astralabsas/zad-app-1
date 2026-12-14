@@ -15189,6 +15189,15 @@ class ZadL10nTr extends ZadL10n {
   String get goBubbleDismiss => 'Kapat';
 
   @override
+  String get goBubbleBank => 'Banka okuma durdu, birlikte açalım';
+
+  @override
+  String get goBubbleBankAction => 'Aç';
+
+  @override
+  String get goBubbleBattery => 'Zad\'ı pil tasarrufundan çıkar';
+
+  @override
   String get deadLetterTitle => 'Kaydedilemedi — tekrar dene';
 
   @override

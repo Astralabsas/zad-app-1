@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/features/bank/presentation/bank_access_guide_screen.dart';
 import 'package:zad/features/chat/presentation/agent_screen_router.dart';
 import 'package:zad/features/voice/presentation/zad_voice_sheet.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
@@ -106,6 +107,7 @@ class _ZadPetDockState extends ConsumerState<ZadPetDock> {
                             action: AgentScreenAction.open,
                           ),
                         ),
+                        onBank: () => unawaited(openBankReading(_host(), ref)),
                         onOpenVoice: () =>
                             unawaited(showZadVoiceSheet(_host())),
                       ),

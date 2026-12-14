@@ -13,6 +13,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/brain/data/home_signals_controller.dart';
 import 'package:zad/shared/brain/domain/home_signals.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
@@ -126,3 +127,40 @@ class GoBubbleController extends Notifier<AgentScreen?> {
 final goBubbleProvider = NotifierProvider<GoBubbleController, AgentScreen?>(
   GoBubbleController.new,
 );
+
+/// Whether the customer put the bank bubble away this run.
+class BankBubbleDismissed extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Hides it until the app starts again (or the channel is fixed and breaks
+  /// again later).
+  void dismiss() => state = true;
+}
+
+/// The bank bubble's dismissal.
+final bankBubbleDismissedProvider = NotifierProvider<BankBubbleDismissed, bool>(
+  BankBubbleDismissed.new,
+);
+
+/// Whether Zado says «البنك وقف»: the channel worked and stopped, and the
+/// customer has not put it away. Beats the once-a-day pointer: it is the
+/// thing that makes every purchase go unrecorded.
+final bankBubbleProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(fourthWallEnabledProvider) &&
+      !ref.watch(kidsModeActiveProvider) &&
+      !ref.watch(bankBubbleDismissedProvider) &&
+      ref.watch(bankAccessControllerProvider).stoppedAfterWorking,
+);
+
+/// Whether Android still limits Zad in the background (false when it cannot
+/// be told), so the bubble can add the battery step.
+final FutureProvider<bool> bankBatteryRestrictedProvider =
+    FutureProvider.autoDispose<bool>((ref) async {
+      try {
+        return await ref.read(batteryUnrestrictedProvider)() == false;
+      } on Object {
+        return false;
+      }
+    });

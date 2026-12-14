@@ -41,6 +41,9 @@ internal object ListenerWatchdog {
      */
     const val STALL_AFTER_MS = 12L * 60 * 60 * 1000
 
+    /** فصل أحدث من آخر ربط بيعدّي المدة دي من غير ما النظام يربط تاني ⇒ القناة واقفة (نفس kBankDisconnectGrace في Dart). */
+    const val DISCONNECT_GRACE_MS = 5L * 60 * 1000
+
     /** تنبيه واحد في اليوم بالكتير، مهما الحارس صحي. */
     const val ALERT_EVERY_MS = 24L * 60 * 60 * 1000
 
@@ -55,9 +58,20 @@ internal object ListenerWatchdog {
      * حالة القناة من اللي الخدمة سجّلته. اللي عمره ما فعّل القراية مابيتنبّهش —
      * ده قرار العميل مش عطل.
      */
-    fun verdict(granted: Boolean, lastConnectedAt: Long?, lastSeenAnyAt: Long?, now: Long): Verdict {
+    fun verdict(
+        granted: Boolean,
+        lastConnectedAt: Long?,
+        lastSeenAnyAt: Long?,
+        now: Long,
+        lastDisconnectedAt: Long? = null,
+    ): Verdict {
         if (lastConnectedAt == null) return Verdict.FINE
         if (!granted) return Verdict.REVOKED
+        if (lastDisconnectedAt != null && lastDisconnectedAt > lastConnectedAt &&
+            now - lastDisconnectedAt >= DISCONNECT_GRACE_MS
+        ) {
+            return Verdict.STALLED
+        }
         val seen = maxOf(lastSeenAnyAt ?: 0L, lastConnectedAt)
         return if (now - seen >= STALL_AFTER_MS) Verdict.STALLED else Verdict.FINE
     }
@@ -106,6 +120,7 @@ internal object ListenerWatchdog {
             ZadNotificationListenerService.readMillis(context, ZadNotificationListenerService.LAST_CONNECTED_AT),
             ZadNotificationListenerService.readMillis(context, ZadNotificationListenerService.LAST_SEEN_ANY_AT),
             now,
+            ZadNotificationListenerService.readMillis(context, ZadNotificationListenerService.LAST_DISCONNECTED_AT),
         ) == Verdict.STALLED
         if (stalled) toggleComponent(context)
         return rebind(context)
@@ -147,7 +162,10 @@ internal object ListenerWatchdog {
             ZadNotificationListenerService.readMillis(context, ZadNotificationListenerService.LAST_CONNECTED_AT),
             ZadNotificationListenerService.readMillis(context, ZadNotificationListenerService.LAST_SEEN_ANY_AT),
             now,
+            ZadNotificationListenerService.readMillis(context, ZadNotificationListenerService.LAST_DISCONNECTED_AT),
         )
+        // نبض الحالة للسيرفر والتطبيق مقفول (BackgroundDelivery بيشغّل محرك Dart اللي بيبعته، ومرة في اليوم أو لما الحالة تتغيّر).
+        BackgroundDelivery.schedule(context)
         val lastAlert = ZadNotificationListenerService.readMillis(context, LAST_ALERT_AT)
         if (!shouldAlert(v, lastAlert, now)) return
         if (alert(context, v)) ZadNotificationListenerService.markNow(context, LAST_ALERT_AT)
