@@ -10,7 +10,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zad/features/chat/presentation/agent_screen_router.dart';
 import 'package:zad/features/voice/presentation/zad_voice_sheet.dart';
+import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
 import 'package:zad/shared/companion/presentation/companion_moments.dart';
 import 'package:zad/shared/companion/presentation/companion_pet.dart';
@@ -96,6 +98,14 @@ class _ZadPetDockState extends ConsumerState<ZadPetDock> {
                         visible: seen,
                         reading: stage.reading,
                         bottomClear: ZadPetDock.barClear,
+                        onGo: (screen) => openAgentScreen(
+                          _host(),
+                          ref,
+                          AgentAppCommand(
+                            screen: screen,
+                            action: AgentScreenAction.open,
+                          ),
+                        ),
                         onOpenVoice: () =>
                             unawaited(showZadVoiceSheet(_host())),
                       ),

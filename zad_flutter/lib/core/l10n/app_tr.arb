@@ -4729,5 +4729,14 @@
   "homeGlanceHealthMissed": "Kaçan dozlar: {count}",
   "homeGlanceHealthOk": "Tüm dozlar yolunda",
   "homeGlanceHouseSome": "{count} ürün bitiyor veya bozulmak üzere",
-  "homeGlanceHouseOk": "Kiler iyi"
+  "homeGlanceHouseOk": "Kiler iyi",
+  "goBubblePharmacy": "Eczaneye gidelim",
+  "goBubbleBudget": "Bütçeye gidelim",
+  "goBubbleShopping": "Alışveriş listesine gidelim",
+  "goBubbleInventory": "Kilere gidelim",
+  "goBubbleRecipes": "Zad Şef'e gidelim",
+  "goBubbleSubscriptions": "Aboneliklere gidelim",
+  "goBubbleDocuments": "Belgelerime gidelim",
+  "goBubbleInsights": "Zad içgörülerine gidelim",
+  "goBubbleDismiss": "Kapat"
 }

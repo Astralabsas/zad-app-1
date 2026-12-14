@@ -15845,4 +15845,31 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeGlanceHouseOk => 'Pantry is fine';
+
+  @override
+  String get goBubblePharmacy => 'Let\'s go to the pharmacy';
+
+  @override
+  String get goBubbleBudget => 'Let\'s go to the budget';
+
+  @override
+  String get goBubbleShopping => 'Let\'s go to the shopping list';
+
+  @override
+  String get goBubbleInventory => 'Let\'s go to the pantry';
+
+  @override
+  String get goBubbleRecipes => 'Let\'s go to Zad Chef';
+
+  @override
+  String get goBubbleSubscriptions => 'Let\'s go to subscriptions';
+
+  @override
+  String get goBubbleDocuments => 'Let\'s go to my documents';
+
+  @override
+  String get goBubbleInsights => 'Let\'s go to Zad insights';
+
+  @override
+  String get goBubbleDismiss => 'Dismiss';
 }

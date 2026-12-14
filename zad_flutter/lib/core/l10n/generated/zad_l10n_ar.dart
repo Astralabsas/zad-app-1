@@ -15582,6 +15582,33 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeGlanceHouseOk => 'المخزن تمام';
+
+  @override
+  String get goBubblePharmacy => 'تعالى نروح الصيدلية';
+
+  @override
+  String get goBubbleBudget => 'تعالى نروح الميزانية';
+
+  @override
+  String get goBubbleShopping => 'تعالى نروح قائمة الشراء';
+
+  @override
+  String get goBubbleInventory => 'تعالى نروح المخزون';
+
+  @override
+  String get goBubbleRecipes => 'تعالى نروح شيف زاد';
+
+  @override
+  String get goBubbleSubscriptions => 'تعالى نروح الاشتراكات';
+
+  @override
+  String get goBubbleDocuments => 'تعالى نروح مستنداتي';
+
+  @override
+  String get goBubbleInsights => 'تعالى نروح تحليلات زاد';
+
+  @override
+  String get goBubbleDismiss => 'قفّل';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -22652,4 +22679,31 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get homeGlanceHouseOk => 'المخزن تمام';
+
+  @override
+  String get goBubblePharmacy => 'تعال نروح الصيدلية';
+
+  @override
+  String get goBubbleBudget => 'تعال نروح الميزانية';
+
+  @override
+  String get goBubbleShopping => 'تعال نروح قائمة التسوق';
+
+  @override
+  String get goBubbleInventory => 'تعال نروح المخزون';
+
+  @override
+  String get goBubbleRecipes => 'تعال نروح شيف زاد';
+
+  @override
+  String get goBubbleSubscriptions => 'تعال نروح الاشتراكات';
+
+  @override
+  String get goBubbleDocuments => 'تعال نروح مستنداتي';
+
+  @override
+  String get goBubbleInsights => 'تعال نروح تحليلات زاد';
+
+  @override
+  String get goBubbleDismiss => 'إغلاق';
 }

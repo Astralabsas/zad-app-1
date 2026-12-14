@@ -42,8 +42,7 @@ enum PersonaCrest {
   calyx,
 
   /// Three small puffs — غيمة.
-  cloud,
-  ;
+  cloud;
 
   /// The crest is itself headgear (a beret, a sugar cap), so nothing else
   /// may be drawn over the head.

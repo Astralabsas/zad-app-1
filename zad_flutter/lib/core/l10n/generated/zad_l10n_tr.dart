@@ -15787,4 +15787,31 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeGlanceHouseOk => 'Kiler iyi';
+
+  @override
+  String get goBubblePharmacy => 'Eczaneye gidelim';
+
+  @override
+  String get goBubbleBudget => 'Bütçeye gidelim';
+
+  @override
+  String get goBubbleShopping => 'Alışveriş listesine gidelim';
+
+  @override
+  String get goBubbleInventory => 'Kilere gidelim';
+
+  @override
+  String get goBubbleRecipes => 'Zad Şef\'e gidelim';
+
+  @override
+  String get goBubbleSubscriptions => 'Aboneliklere gidelim';
+
+  @override
+  String get goBubbleDocuments => 'Belgelerime gidelim';
+
+  @override
+  String get goBubbleInsights => 'Zad içgörülerine gidelim';
+
+  @override
+  String get goBubbleDismiss => 'Kapat';
 }

@@ -2226,5 +2226,14 @@
   "homeGlanceHealthMissed": "جرعات فاتت: {count}",
   "homeGlanceHealthOk": "كل الجرعات ماشية",
   "homeGlanceHouseSome": "{count} أغراض تخلص أو قربت تخرب",
-  "homeGlanceHouseOk": "المخزن تمام"
+  "homeGlanceHouseOk": "المخزن تمام",
+  "goBubblePharmacy": "تعال نروح الصيدلية",
+  "goBubbleBudget": "تعال نروح الميزانية",
+  "goBubbleShopping": "تعال نروح قائمة التسوق",
+  "goBubbleInventory": "تعال نروح المخزون",
+  "goBubbleRecipes": "تعال نروح شيف زاد",
+  "goBubbleSubscriptions": "تعال نروح الاشتراكات",
+  "goBubbleDocuments": "تعال نروح مستنداتي",
+  "goBubbleInsights": "تعال نروح تحليلات زاد",
+  "goBubbleDismiss": "إغلاق"
 }
