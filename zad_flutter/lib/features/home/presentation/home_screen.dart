@@ -46,6 +46,7 @@ import 'package:zad/features/home/presentation/home_priority_blocks.dart';
 import 'package:zad/features/home/presentation/home_shein_strip.dart';
 import 'package:zad/features/home/presentation/home_shop_block.dart';
 import 'package:zad/features/home/presentation/home_today_card.dart';
+import 'package:zad/features/home/presentation/home_tour_button.dart';
 import 'package:zad/features/home/presentation/home_world_scene.dart';
 import 'package:zad/features/home/presentation/inventory_check_in_card.dart';
 import 'package:zad/features/home/presentation/metrics_duo.dart';
@@ -265,6 +266,8 @@ class HomeScreen extends ConsumerWidget {
               _block(const AdWeekCard()),
               _block(ZadSlots.homeTelegramBlocks()),
               _block(ZadSlots.homeInsightsSection(onOpenCamera: onOpenCamera)),
+              // Replays the guided tour; last, so it never crowds the top.
+              _block(const HomeTourButton()),
             ]),
           ),
         ),

@@ -3612,6 +3612,9 @@ class ZadL10nAr extends ZadL10n {
   String get tourOpen => 'جولة في زاد';
 
   @override
+  String get homeTourButton => 'جولة';
+
+  @override
   String get profileTourSubtitle => 'لفّة سريعة على كل حتة في التطبيق';
 
   @override
