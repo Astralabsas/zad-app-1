@@ -1461,7 +1461,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "relay_to_partner", "set_family_relation", "log_decision", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "confirm_obligation",

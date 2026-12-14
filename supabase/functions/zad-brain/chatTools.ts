@@ -1236,8 +1236,36 @@ export const CHAT_TOOLS: ToolDef[] = [
         one_time_cost: { type: "number", description: "تكلفة مرة واحدة (المقدم، الرسوم، التمن)" },
         monthly_cost: { type: "number", description: "تكلفة جديدة كل شهر (قسط، مصاريف المدرسة، بنزين)" },
         monthly_income_change: { type: "number", description: "تغيير في الدخل الشهري (+ زيادة، - نقص)" },
+        kind: { type: "string", enum: ["gold", "invest", "save", "other"], description: "نوع القرار: دهب، استثمار، ادخار، غيره" },
       },
       required: ["label"],
+    },
+  },
+  {
+    name: "decision_experience",
+    description:
+      "قبل ما العميل يقرر يشتري **دهب** أو يستثمر أو يوفّر مبلغ («معايا مبلغ أشتري دهب؟»، «أستثمر فلوسي؟»): " +
+      "بيرجّع قراراته هو السابقة من النوع ده ونتايجها، والمتاح عنده، وسطر «من تجارب N بيوت» مجهول من الجمهور لو ٣ بيوت على الأقل. " +
+      "قول الجمهور بمصدره وكتجربة مش وعد، ولو crowd_line فاضي ماتذكرش جمهور ولا تألّف. سعر الدهب نفسه من gold_price.",
+    input_schema: {
+      type: "object",
+      properties: { kind: { type: "string", enum: ["gold", "invest", "save", "other"] } },
+      required: ["kind"],
+    },
+  },
+  {
+    name: "set_decision_result",
+    description:
+      "سجّل نتيجة قرار اتسجّل قبل كده بـlog_decision لما العميل يقولها («بعت الدهب وكسبت ٤٠٠»، «الاستثمار خسّرني»). " +
+      "result = gained أو lost أو neutral، وvalue المبلغ لو قاله. بتتحسب في تجارب الجمهور المجهولة بس لو العميل مش قافل المشاركة.",
+    input_schema: {
+      type: "object",
+      properties: {
+        label: { type: "string", description: "اسم القرار زي ما اتسجّل" },
+        result: { type: "string", enum: ["gained", "lost", "neutral"] },
+        value: { type: "number", description: "المبلغ الكسبان أو الخسران (موجب)" },
+      },
+      required: ["label", "result"],
     },
   },
   {
