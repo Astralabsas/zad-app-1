@@ -502,7 +502,10 @@ class ChatController extends Notifier<ChatView> {
             .where(
               (p) =>
                   p.tool != proposal.tool ||
-                  jsonEncode(p.input) != jsonEncode(proposal.input),
+                  // A bundle is confirmed with the lines left after the
+                  // customer's removals, so its input differs from the card.
+                  (proposal.tool != 'bundle' &&
+                      jsonEncode(p.input) != jsonEncode(proposal.input)),
             )
             .toList(),
       );

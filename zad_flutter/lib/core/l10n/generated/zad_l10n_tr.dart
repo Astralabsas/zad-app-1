@@ -1304,6 +1304,12 @@ class ZadL10nTr extends ZadL10n {
   String get chatDoIt => 'Yap';
 
   @override
+  String get chatBundleConfirm => 'Tamam';
+
+  @override
+  String get chatBundleRemoveLine => 'Bu satırı kaldır';
+
+  @override
   String get chatTranscribing => 'Konuşma yazıya çevriliyor…';
 
   @override

@@ -72,6 +72,7 @@ class AgentExecuted {
   bool get touchedMoney =>
       // «دفعت النت» بيسجّل مصروف (ZAD_PLAN ١٠.٢أ) — الاسم مافيهوش كلمة فلوس.
       tool == 'mark_subscription_paid' ||
+      tool == 'bundle' ||
       tool.contains('transaction') ||
       tool.contains('expense') ||
       tool.contains('income') ||
@@ -82,6 +83,7 @@ class AgentExecuted {
   /// list, the pharmacy or the subscriptions — so those screens are stale
   /// the moment the turn returns, just as the figures are for money.
   bool get touchedHousehold =>
+      tool == 'bundle' ||
       tool.contains('inventory') ||
       tool.contains('shopping') ||
       tool.contains('pharmacy') ||

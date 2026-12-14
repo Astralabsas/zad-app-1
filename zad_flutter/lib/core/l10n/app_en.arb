@@ -357,6 +357,8 @@
   "chatSubscribeMore": "Subscribe for more attempts",
   "chatNotDone": "Not done yet.",
   "chatDoIt": "Do it",
+  "chatBundleConfirm": "Done",
+  "chatBundleRemoveLine": "Remove this line",
   "chatTranscribing": "Turning speech into text…",
   "chatHint": "Write to Zad…",
   "chatSend": "Send",

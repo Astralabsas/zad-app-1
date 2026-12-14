@@ -1278,6 +1278,12 @@ class ZadL10nAr extends ZadL10n {
   String get chatDoIt => 'اعملها';
 
   @override
+  String get chatBundleConfirm => 'تمام';
+
+  @override
+  String get chatBundleRemoveLine => 'شيل السطر ده';
+
+  @override
   String get chatTranscribing => 'بحوّل الكلام…';
 
   @override
@@ -16040,6 +16046,9 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get chatDoIt => 'سوّها';
+
+  @override
+  String get chatBundleRemoveLine => 'شيل هالسطر';
 
   @override
   String get chatTranscribing => 'أحوّل الكلام…';

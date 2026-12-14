@@ -793,6 +793,108 @@ class ChatLockCard extends ConsumerWidget {
   }
 }
 
+/// Several writes from one sentence under one card: each line has its own
+/// remove, and one tap runs the lines that are left (row 4.6).
+class ChatBundleCard extends ConsumerStatefulWidget {
+  /// Creates the card.
+  const new({required this.messageId, required this.proposal, super.key});
+
+  /// The reply it came with.
+  final String messageId;
+
+  /// The bundle (`input.items` are the lines).
+  final AgentProposal proposal;
+
+  @override
+  ConsumerState<ChatBundleCard> createState() => _ChatBundleCardState();
+}
+
+class _ChatBundleCardState extends ConsumerState<ChatBundleCard> {
+  late final List<Map<String, dynamic>> _lines = <Map<String, dynamic>>[
+    for (final raw in (widget.proposal.input['items'] as List<Object?>? ?? []))
+      if (raw is Map) Map<String, dynamic>.from(raw),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = ref.watch(
+      chatControllerProvider.select((v) => v.confirming.contains('bundle')),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: ZadSpacing.sm),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: ZadColors.mint50,
+          shape: zadSquircle(ZadRadii.chip),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(ZadSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (var i = 0; i < _lines.length; i++)
+                Row(
+                  key: ValueKey<String>('bundle-line-$i'),
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        (_lines[i]['summary'] as String?) ?? '',
+                        style: ZadType.bodySmall.copyWith(
+                          color: ZadColors.slate,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: ValueKey<String>('bundle-remove-$i'),
+                      tooltip: context.l10n.chatBundleRemoveLine,
+                      constraints: const BoxConstraints(
+                        minWidth: kZadMinTapTarget,
+                        minHeight: kZadMinTapTarget,
+                      ),
+                      onPressed: busy
+                          ? null
+                          : () => setState(() => _lines.removeAt(i)),
+                      icon: const Icon(Icons.close, size: 18),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: ZadSpacing.xs),
+              Text(
+                context.l10n.chatNotDone,
+                style: ZadType.labelSmall.copyWith(
+                  color: ZadColors.mustardOchre,
+                ),
+              ),
+              const SizedBox(height: ZadSpacing.md),
+              FilledButton(
+                key: const ValueKey<String>('bundle-confirm'),
+                onPressed: busy || _lines.isEmpty
+                    ? null
+                    : () {
+                        unawaited(HapticFeedback.mediumImpact());
+                        unawaited(
+                          ref
+                              .read(chatControllerProvider.notifier)
+                              .confirm(
+                                widget.messageId,
+                                AgentProposal(
+                                  tool: 'bundle',
+                                  summary: widget.proposal.summary,
+                                  input: <String, dynamic>{'items': _lines},
+                                ),
+                              ),
+                        );
+                      },
+                child: Text(context.l10n.chatBundleConfirm),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Something the server is waiting to be allowed to do.
 class ChatProposal extends ConsumerWidget {
   /// Creates the card.
@@ -806,6 +908,9 @@ class ChatProposal extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (proposal.tool == 'bundle') {
+      return ChatBundleCard(messageId: messageId, proposal: proposal);
+    }
     final busy = ref.watch(
       chatControllerProvider.select(
         (v) => v.confirming.contains(proposal.tool),
