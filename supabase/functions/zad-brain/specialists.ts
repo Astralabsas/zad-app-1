@@ -293,6 +293,8 @@ const HELD_INTENT = /(ما|م) ?(قولتليش|قلتليش|قولتلناش|ب
 
 // م٤.٣ب — قواعد البرومبت اللي بتدخل بنية الرسالة (مش بأداة): ZAD_ONDEMAND_PROMPT=1 بس. المفاتيح الوهمية `rule:*`
 // بتتحط في نفس مجموعة `offered` عشان buildChatSystemPrompt يسألها بـoffers().
+// ٣.١٠: «معايا مبلغ أشتري دهب؟» / «أستثمر فلوسي؟» / «بعت الدهب وكسبت».
+const DECISION_EXPERIENCE_INTENT = /(اشتري|اجيب|اخد)\s*(ال)?(دهب|ذهب|سبيك)|معايا (مبلغ|فلوس)|استثمر|استثمار|(بعت|بعنا)\s*(ال)?(دهب|ذهب)/;
 const DECISION_RULE_INTENT = /لو (اشتريت|اشتري|هشتري|نقلت|انقل|هنقل|غيرت|استقلت)|افكر (اشتري|انقل|اغير|استقيل)|(اشتريه|اشتريها|انقل|نغير|اخده|اخدها)\s*(ولا|ام) ?لا|ينفع (اشتري|ننقل|نشتري|اخد)|قررت|قررنا|خلاص (اشتريت|اشترينا|نقلنا|قررت)|عملت القرار|قرار (كبير|مهم)|هتاثر|هيأثر|هيوثر/;
 const RESILIENCE_RULE_INTENT = /الشهر ده (تقيل|صعب|وحش)|مش هنعدي|مش هعدي|مخنوق|ضايق ماديا|الدنيا (ضيقه|صعبه)|مش هقدر اكمل الشهر|قلقان|قلقانه/;
 const CIRCUMSTANCE_RULE_INTENT = /(عيان|تعبان|مريض|مستشفي|وفاه|طوارئ|امتحانات|ثانويه عامه|ظرف|ظروف)|هدي (التنبيهات|الاشعارات)|وقف التنبيهات|رجع (التنبيهات|الوضع|عادي)|خلاص (الظرف|رجعنا)/;
@@ -305,6 +307,7 @@ export function ruleIntentKeys(message: string): string[] {
   const norm = normalize(message);
   const keys: string[] = [];
   if (DECISION_RULE_INTENT.test(norm)) keys.push("decision_impact", "log_decision");
+  if (DECISION_EXPERIENCE_INTENT.test(norm)) keys.push("decision_experience", "set_decision_result");
   if (RESILIENCE_RULE_INTENT.test(norm)) keys.push("household_resilience");
   if (CIRCUMSTANCE_RULE_INTENT.test(norm)) keys.push("set_life_circumstance", "end_life_circumstance");
   if (CHANNELS_RULE_INTENT.test(norm)) keys.push("rule:channels");
@@ -325,6 +328,7 @@ export function intentToolHints(message: string, priorReply = ""): string[] {
   if (MEMORY_INTENT.test(norm) && !tools.includes("remember")) tools.push("remember", "update_customer_profile");
   // جواب «أفتكر إن …؟ صح؟» على ملاحظة حساسة (sensitiveMemory.ts): «آه» لوحدها مافيهاش نية، السؤال اللي قبلها فيه.
   if (/افتكر ان .*صح\s*؟/.test(normalize(priorReply)) && !tools.includes("remember")) tools.push("remember");
+  if (DECISION_EXPERIENCE_INTENT.test(norm)) tools.push("decision_experience", "set_decision_result");
   if (OCCASION_INTENT.test(norm)) tools.push("remember_occasion");
   if (HOUSEHOLD_PERSON_INTENT.test(norm)) tools.push("add_household_person");
   if (GOLD_INTENT.test(norm) && !OWN_MONEY.test(norm)) tools.push("gold_price");
