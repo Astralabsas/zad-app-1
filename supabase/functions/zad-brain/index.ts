@@ -72,6 +72,7 @@ import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn,
 import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { runDailyForUsers } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
+import { runWakeSuggestions, wakeSuggestEnabled } from "./wakeAlarm.ts";
 import { ACCEPTANCE_CASES, ACCEPTANCE_PROBE, ACCEPTANCE_USER_ID, internalLeak, machineCloser, TEST_CAP_REPLY, testDailyCap } from "./acceptance.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
 import { type EvalCase, judgeEval } from "./evals/judge.ts";
@@ -4857,6 +4858,16 @@ async function handleRequest(req: Request): Promise<Response> {
       const sbDigest = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
       const summary = await runFamilyDigest(sbDigest, (userId, title, text) => pushToDevice(sbDigest, userId, title, text, { route: "family" }));
       console.log(`[family_digest] ${JSON.stringify(summary)}`);
+      return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
+    }
+
+    // 4.7: اقتراح وقت الصحيان قبل النوم بساعة. خلف ZAD_WAKE_SUGGEST (مقفول). مفروض يتنادى كل ساعة؛ بيبعت مرة في اليوم لكل عميل.
+    if (body.action === "run_wake_suggestions") {
+      if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
+      const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 

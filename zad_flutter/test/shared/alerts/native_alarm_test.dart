@@ -97,6 +97,20 @@ void main() {
       expect(notices.length, 1);
     });
 
+    test('suggestion in foreground waits for a tap', () async {
+      var sets = 0;
+      var notices = 0;
+      await handleNativeAlarmPush(
+        {..._push(), 'suggest': '1'},
+        inForeground: true,
+        enabled: true,
+        setter: (_) async => ++sets > 0,
+        showNotice: (_) async => notices++,
+      );
+      expect(sets, 0);
+      expect(notices, 1);
+    });
+
     test('invalid push is not consumed even when on', () async {
       final consumed = await handleNativeAlarmPush(
         _push(hour: '99'),
