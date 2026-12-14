@@ -2375,7 +2375,7 @@ async function handle(req: Request): Promise<Response> {
       // سلمى (Azure) كانت الأول من ٢٠٢٦-١٠-٠١ — صوت واحد ثابت بس من غير أي مشاعر، فالمساعد كله
       // كان بيتقال محايد. دلوقتي Azure احتياطي بس لما كوتة Gemini تخلص.
       const upstream = await requestVoiceWithFallback(
-        voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS, pgVoiceChainStore(supabase),
+        voiceRequest, GEMINI_KEYS, AZURE_SPEECH, fetch, extractDialectHint(payload), false, FREE_AFTER_PAID_KEYS, pgVoiceChainStore(supabase), Deno.env.get("GROQ_API_KEY") ?? "",
       );
       ttsClock.stage("tts_first_byte");
       console.log(timingLogLine("zad-core-intelligence", "voice_synthesize", ttsClock.done(), {

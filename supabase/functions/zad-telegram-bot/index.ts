@@ -417,8 +417,8 @@ async function deliverVoiceAlert(
   // لهجة الحساب وصوت «ملفي» — نفس مصدر المكالمة الحية والتطبيق، وبيتقروا مع بعض.
   const { country, voice } = await loadVoiceAccount(sb, userId);
   const text = speech?.trim() ? alertSpeechText("", speech, speechLimitForMoment(moment)) : alertSpeechText(title, body);
-  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb));
-  if (via !== "gemini") {
+  const { pcm, via } = await synthesizeVoiceWithFallback(text, geminiKeysFromEnv(), azureSpeechConfig((n) => Deno.env.get(n)), fetch, { emotion, country, voice }, pgVoiceChainStore(sb), Deno.env.get("GROQ_API_KEY") ?? "");
+  if (via === "azure" || via === "none") {
     // Gemini وقع: صف واحد يقراه ?job=ops_alert (kind='voice_fallback')، وماينكسرش الفويس بسببه.
     sb.from("zad_admin_alert_log").upsert({ kind: "voice_fallback", last_sent: new Date().toISOString(), state: JSON.stringify({ via }) })
       .then(({ error }) => { if (error) console.error("[voiceAlert] fallback log failed:", error.message); });
