@@ -2199,7 +2199,7 @@ export const ONDEMAND_FIRST_CALL_FULL_TOOLS = ["log_transaction"];
 export const INTENT_RULE_TOOLS: ReadonlySet<string> = new Set([
   "set_broke_mode", "start_savings_challenge", "set_item_preference", "find_deals", "suggest_recipes",
   // م٤.٣ب: قواعد كانت دايماً في البرومبت وبقت بالنية (hint أو ruleIntentKeys في specialists.ts).
-  "store_location", "remember_occasion", "decision_impact", "log_decision", "household_resilience",
+  "store_location", "remember_occasion", "decision_impact", "log_decision", "decision_experience", "set_decision_result", "household_resilience",
   "set_life_circumstance", "end_life_circumstance", "open_support_ticket",
 ]);
 const APPOINTMENT_RULE_TOOLS = ["add_appointment", "update_appointment", "delete_appointment", "find_appointments", "add_place_reminder"];
@@ -4815,9 +4815,9 @@ async function handleRequest(req: Request): Promise<Response> {
         notifyInApp: (uid, title, text, key) => momentInApp(sbMoments, uid, title, text, key),
         compose: async (system, user) =>
           (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
-        pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbMoments, userId, title, text, data, dataOnly),
+        pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbMoments, userId, title, text, data, dataOnly, false),
         pushTelegram: (userId, title, text, voice, moment, speech, emotion, doseId) =>
-          pushToTelegram(userId, title, text, fetch, undefined, voice, moment, speech, emotion, doseId),
+          pushToTelegram(userId, title, text, fetch, undefined, voice, moment, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
       });
       console.log(`[voice_moments] sent=${summary.sent} skipped=${summary.skipped} failed=${summary.failed}`);
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
@@ -5404,8 +5404,8 @@ async function handleRequest(req: Request): Promise<Response> {
         notifyInApp: (uid, title, text, key) => momentInApp(sbPlace, uid, title, text, key),
         compose: async (system, user) =>
           (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
-        pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbPlace, userId, title, text, data, dataOnly),
-        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId),
+        pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbPlace, userId, title, text, data, dataOnly, false),
+        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
       }, 5, placeUserId);
       return new Response(JSON.stringify({ ok: true, status: "processed", ...outing, ...summary }), { headers: CORS_HEADERS });
     }
@@ -5488,8 +5488,8 @@ async function handleRequest(req: Request): Promise<Response> {
         notifyInApp: (uid, title, text, key) => momentInApp(sbEvent, uid, title, text, key),
         compose: async (system, user) =>
           (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
-        pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbEvent, userId, title, text, data, dataOnly),
-        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId),
+        pushDevice: (userId, title, text, data, dataOnly) => pushToDevice(sbEvent, userId, title, text, data, dataOnly, false),
+        pushTelegram: (userId, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(userId, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
       }, 5, eventUserId);
       return new Response(JSON.stringify({ ok: true, status: "processed", ...summary }), { headers: CORS_HEADERS });
     }

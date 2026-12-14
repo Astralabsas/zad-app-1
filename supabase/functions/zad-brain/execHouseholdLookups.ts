@@ -1,6 +1,7 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
 import { loadHouseholdTastes } from "../_shared/householdTastes.ts";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
+import { DECISION_KINDS, type DecisionKind, decisionExperience, type OwnDecision } from "./decisionMemory.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
@@ -374,8 +375,9 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         .select("id,label,decided_at").eq("user_id", userId).lt("reviews", 2)
         .order("decided_at", { ascending: false }).limit(50);
       if (openErr) return `مقدرتش أسجّل القرار دلوقتي: ${openErr.message}`;
+      const kind = DECISION_KINDS.includes(input?.kind) ? input.kind : "other";
       const fields = {
-        one_time_cost: oneTime, monthly_cost: monthly, monthly_income_change: incomeChange,
+        kind, one_time_cost: oneTime, monthly_cost: monthly, monthly_income_change: incomeChange,
         baseline_income: avg.income, baseline_spend: avg.spend, baseline_days: avg.historyDays,
       };
       // نفس القرار آخر ٣٠ يوم = تصحيح أرقامه، مش قرار تاني.
@@ -393,6 +395,35 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       if (error) return `مقدرتش أسجّل القرار: ${error.message}`;
       ctx.mutationCount++;
       return `اتسجّل «${label}». هراجع معاه بعد شهر وبعد ٣ شهور: الفايض الفعلي قصاد المحسوب.`;
+    }
+    case "decision_experience": {
+      // ٣.١٠: قرارات العميل نفسه من النوع ده + المتاح، والجمهور نسب مجهولة من الـSQL (أرضية ٣ بيوت + المشاركة).
+      const kind: DecisionKind = DECISION_KINDS.includes(input?.kind) ? input.kind : "other";
+      const [own, crowd] = await Promise.all([
+        sb.from("zad_decision_log").select("label,decided_at,one_time_cost,result,result_value")
+          .eq("user_id", userId).eq("kind", kind).order("decided_at", { ascending: false }).limit(5),
+        sb.rpc("zad_crowd_decision_outcomes", { p_kind: kind }),
+      ]);
+      if (own.error) return `مقدرتش أقرا قراراتك دلوقتي: ${own.error.message}`;
+      // فشل قراية الجمهور = من غير جمهور، مش فشل الرد.
+      const row = crowd.error ? null : ((crowd.data ?? [])[0] ?? null);
+      return JSON.stringify(decisionExperience(kind, (own.data ?? []) as OwnDecision[], snap?.available ?? null, row));
+    }
+    case "set_decision_result": {
+      const label = typeof input?.label === "string" ? input.label.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+      if (!label || !["gained", "lost", "neutral"].includes(input?.result)) return "مرفوض: محتاج اسم القرار ونتيجته (gained/lost/neutral).";
+      const { data: rows, error } = await sb.from("zad_decision_log").select("id,label").eq("user_id", userId)
+        .order("decided_at", { ascending: false }).limit(50);
+      if (error) return `مقدرتش أسجّل النتيجة: ${error.message}`;
+      const hit = ((rows ?? []) as Array<{ id: string; label: string }>).find((d) => itemKey(d.label) === itemKey(label));
+      if (!hit) return "مرفوض: مفيش قرار بالاسم ده متسجّل — سجّله بـlog_decision الأول.";
+      const value = Number(input?.value);
+      const { error: upErr } = await sb.from("zad_decision_log").update({
+        result: input.result, result_value: Number.isFinite(value) ? Math.abs(value) : null, result_at: new Date().toISOString(),
+      }).eq("id", hit.id).eq("user_id", userId);
+      if (upErr) return `مقدرتش أسجّل النتيجة: ${upErr.message}`;
+      ctx.mutationCount++;
+      return `اتسجّلت نتيجة «${hit.label}».`;
     }
     case "weather_forecast": {
       // الجو لمدينة سمّاها العميل (جوه بلده)، وإلا مكانه في السناب شوت. Open-Meteo من غير مفتاح، وكاش ٣ ساعات.

@@ -1,4 +1,4 @@
--- 4.20 أ: prayer.mode_set من الباب. بعد سلسلة modes_door (…20261232100000) + 20261232150000. Scratch بس.
+-- 4.20 أ: prayer.mode_set من الباب. بعد سلسلة modes_door (…20261232100000) + 20261232160000. Scratch بس.
 \set ON_ERROR_STOP on
 create function pg_temp.check(ok boolean, msg text) returns void language plpgsql as $$
 begin if ok is not true then raise exception 'FAILED: %', msg; end if; end $$;

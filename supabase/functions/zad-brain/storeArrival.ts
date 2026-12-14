@@ -339,8 +339,8 @@ function runVoiceMomentsInBackground(sb: SupabaseClient, userId: string, label: 
     notifyInApp: (uid, title, text, key) => momentInApp(sb, uid, title, text, key),
     compose: async (system, user) =>
       (await callModel({ model: MODEL_ROUTINE, system, tools: [], history: [{ role: "user", text: user }], maxTokens: 500 })).text,
-    pushDevice: (uid, title, text, data, dataOnly) => pushToDevice(sb, uid, title, text, data, dataOnly),
-    pushTelegram: (uid, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(uid, title, text, fetch, undefined, voice, m, speech, emotion, doseId),
+    pushDevice: (uid, title, text, data, dataOnly) => pushToDevice(sb, uid, title, text, data, dataOnly, false),
+    pushTelegram: (uid, title, text, voice, m, speech, emotion, doseId) => pushToTelegram(uid, title, text, fetch, undefined, voice, m, speech, emotion, doseId, undefined, undefined, undefined, undefined, true),
   }, 5, userId)
     .then((r) => console.log(`${label} → ${JSON.stringify(r)}`))
     .catch((e) => console.error(`${label} processing failed:`, (e as Error)?.message));

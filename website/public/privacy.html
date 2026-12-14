@@ -66,7 +66,7 @@
 
 <main class="wrap">
   <h1>Privacy Policy</h1>
-  <p class="meta">Effective date: December 8, 2026 · Zad (Android package <code>com.aistudio.zad.wrtqvx</code>) · Data controller: Astra Labs</p>
+  <p class="meta">Version 4.1 · Effective date: December 14, 2026 · Zad (Android package <code>com.aistudio.zad.wrtqvx</code>) · Data controller: Astra Labs</p>
 
   <div class="summary">
     <p>In short: Zad collects only what the features you use need. We do not sell your personal data. Every permission is optional and asked for when you first use the feature. TikTok is connected only if you choose to, and you can disconnect it or delete your whole account at any time.</p>
@@ -106,10 +106,11 @@
     <li><strong>Camera and photos.</strong> For scanning receipts, pantry items, medicines and documents you choose to photograph. Barcodes and QR codes in those pictures are read on your phone first, with Google's ML Kit: the picture is not sent to Google for this, but ML Kit sends Google device, app and performance data for diagnostics and usage statistics. A picture the phone cannot read this way is sent to our server and AI services.</li>
     <li><strong>Microphone.</strong> Only while you hold the voice button to speak to Zad.</li>
     <li><strong>Notifications, exact alarms, battery settings.</strong> For reminders (doses, appointments, bills) and to keep bank-message reading working in the background.</li>
+    <li><strong>Phone alarm and fingerprint or face lock.</strong> When you ask Zad for a wake-up alarm, it opens your phone's own clock app with the time and name you chose (Android's alarm permission); the alarm lives in your clock app. If you turn on the optional lock on the emergency card (<a href="#health">section 2</a>), Android's fingerprint or face check runs on your phone; nothing from it is sent to us.</li>
   </ul>
 
   <h3>Collected automatically</h3>
-  <p>Device model, Android version, app version, crash reports and diagnostics, approximate feature usage, and your IP address. Crash reports are sent without personal data or screenshots. On the free plan, Google AdMob collects the advertising ID and device data to show and measure ads (see <a href="#ads">section 7</a>).</p>
+  <p>Device model, Android version, app version, crash reports and diagnostics, approximate feature usage, and your IP address. Crash reports are sent without personal data or screenshots. We also keep, for each AI request, which model answered, how many tokens it used and what it cost, with your account ID, to control costs; it is deleted with your account. Your time zone and app language are kept on your account so that reminders and quiet hours follow your clock. Our support team can look up an account when you write to support (name, country, city, language, time zone, family role, plan, recent app activity times and recent support tickets, not your money or purchases), and each lookup is logged. On the free plan, Google AdMob collects the advertising ID and device data to show and measure ads (see <a href="#ads">section 7</a>).</p>
 
   <h2 id="health">2. Health-related data</h2>
   <p>Zad is a household organiser, not a medical service. It is not a medical device and does not diagnose, treat, cure or prevent any medical condition. Ask a doctor or pharmacist for medical advice, diagnosis or treatment. It stores health-related data only for the features you use:</p>
@@ -122,6 +123,9 @@
     <li><strong>Appointments:</strong> including medical ones you add, or read from a booking notice.</li>
     <li><strong>Result notices:</strong> with notification access, a notice that a result (for example a lab result) is ready may be kept as a note.</li>
     <li><strong>Sleep window:</strong> Zad estimates your usual bedtime and wake time from when the screen is locked and unlocked, to keep quiet at night. This is off unless you turn it on in Zad, after an explanation you accept; turning it off clears what was learned. The screen times stay on your phone; only the bedtime, wake time and number of nights are sent to our server.</li>
+    <li><strong>Check-up reminders (conditions you declared):</strong> for a condition you told Zad (for example diabetes, high blood pressure, cholesterol, thyroid or kidney), Zad keeps a short list of general check-ups with the date you said you last did each one and how often it usually comes up. The reminder is a question to ask your doctor: no doses, targets or diagnosis. Adults only. At most one such reminder a week, and two dismissals silence it for 60 days. You and a family member you allowed to follow your medicines can see the list.</li>
+    <li><strong>Emergency card:</strong> a card with the allergies and conditions you told Zad, your medicines with dose times, and the emergency and doctor phone numbers you gave. It covers you, people whose medicines you manage, and family members who allowed you to follow their medicines. A copy is kept on your phone so it opens without internet. An optional fingerprint or face lock is each person's own choice.</li>
+    <li><strong>Wake-up suggestion:</strong> if you have a sleep window, Zad can work out a wake time for tomorrow from your first appointment, morning doses and your usual wake time, and send you a notification about an hour before bed offering to set a phone alarm. It does not store the suggestion.</li>
     <li><strong>What you tell the assistant:</strong> health details you say, type or photograph (for example an allergy) may be kept as part of your chat and the assistant's memory of your household.</li>
   </ul>
   <p><strong>Pharmacy radar.</strong> To find pharmacies, the point rounded to about 100 m and the local day and time are sent to our server, which asks OpenStreetMap, LocationIQ and, within a daily limit, Google Places for pharmacies, phone numbers and opening hours; from Google's answer we keep nothing but the place identifier. If you ask Zad to search web pages, the medicine name and city are sent to the search services we use, without your identity.</p>
@@ -155,7 +159,7 @@
   <p><strong>Who processes it:</strong> Supabase (storage) and Google Play (purchases). The AI services listed in <a href="#ai">AI services</a> receive what a request needs, which can include amounts, merchants, bank names, balances, debts and the text of a bank message that could not be read on the phone. If you link Telegram, confirmations and replies pass through Telegram. Zad does not put financial records in its ad requests, and we do not sell them.</p>
 
   <h3 id="ai">AI services</h3>
-  <p>Zad's assistant and readers use Google's Gemini API (chat, photos, documents, voice). If it is unavailable, text and speech-to-text may go to Groq. Spoken replies may be generated by Gemini or Microsoft Azure Speech. Photos and files are not sent to Groq.</p>
+  <p>Zad's assistant and readers use Google's Gemini API (chat, photos, documents, voice). If it is unavailable, text and speech-to-text may go to Groq. Spoken replies may be generated by Gemini, Groq or Microsoft Azure Speech. Photos and files are not sent to Groq.</p>
 
   <h2 id="tiktok">4. TikTok data</h2>
   <p>Connecting TikTok is optional. Zad uses TikTok's official APIs only (TikTok Login Kit, Content Posting API and, where granted, the Research API). It never scrapes TikTok or uses unofficial libraries, and it never sees your TikTok password.</p>
@@ -183,7 +187,10 @@
 
   <h2 id="use">5. How we use data</h2>
   <p>To run the features you use; to record and categorise your spending; to remind you; to answer you through the assistant; to keep your family's shared data in sync; to share content to TikTok when you ask; to prevent abuse and enforce usage limits; to fix crashes; to process purchases; and, on the free plan, to show ads. <strong>We do not sell your personal data</strong>, and we do not use it to train our own AI models.</p>
+  <p><strong>What Zad remembers.</strong> The screen "What Zad knows about me" lists what the assistant remembers about you, since when, and when you corrected it. You can correct a line, pin it (Zad then uses it but does not change or strengthen it on its own) or delete it; a deleted line is no longer read by the assistant. Only you can do this on your own memory.</p>
+  <p><strong>Quiet hours and message limits.</strong> Non-urgent notifications arrive silently during your sleep window (or 11 pm to 7 am your time if you have none); dose, SOS and glucose alerts still ring. To avoid overload we keep a record of each proactive message sent to you (channel and time, not its text) and limit non-urgent ones to a few a day.</p>
   <p>You can switch off sharing the prices you report and your shopping-list items with other households in Settings, under Privacy; once it is off, they stop counting in the shared price figures from the next update, and nothing already stored is deleted.</p>
+  <p><strong>Decisions and their results.</strong> When you tell Zad about a money decision (gold, an investment, saving or other) it can keep the decision, and the result you tell it later (gained, lost or no change, with the amount if you say it). Only you can read your own rows. Before you decide something similar, Zad may show you your past decisions and an anonymous line such as "from the experience of 5 homes", made only of percentages. It appears only when at least 3 different homes contributed (a family counts as one), and it leaves out children and anyone who switched off crowd sharing. No names, amounts or IDs are shared.</p>
 
   <h2 id="processors">6. Who processes your data</h2>
   <div class="table">
@@ -192,7 +199,7 @@
       <tbody>
         <tr><td>Supabase</td><td>Hosting, database, sign-in, server functions</td><td>All account data, stored with per-user access rules</td></tr>
         <tr><td>Google Gemini API</td><td>Main AI: chat, receipt and document reading, bank-message classification, voice</td><td>The text, image or audio needed for the request you made</td></tr>
-        <tr><td>Groq</td><td>Backup AI; speech-to-text</td><td>The text or audio needed for that request</td></tr>
+        <tr><td>Groq</td><td>Backup AI; speech-to-text; spoken replies</td><td>The text or audio needed for that request, or the reply text to be spoken</td></tr>
         <tr><td>Microsoft Azure Speech</td><td>Backup voice for spoken replies</td><td>The reply text to be spoken</td></tr>
         <tr><td>TikTok</td><td>Sign-in with TikTok and content sharing, only if you connect it</td><td>Your authorization, and the content you choose to share</td></tr>
         <tr><td>Google AdMob</td><td>Ads on the free plan</td><td>Advertising ID, device and usage data, approximate location from IP</td></tr>
@@ -215,6 +222,8 @@
 
   <h2 id="children">8. Family and children</h2>
   <p>Zad is for adults (18 and over). An adult can create a family and invite members. A parent may add a child member, who signs in to their own account inside the family, or turn on PIN-protected kids mode on their own phone. Child members and kids mode get no ads and no advertising ID, cannot connect TikTok, and see a reduced app (tasks, savings challenges, family chat). A parent can view and delete a child's data.</p>
+  <p><strong>Joining a family.</strong> Someone who joins with an invite code sends a request with the name they chose, and a family head approves or rejects it. What you call each family member (for example "mother") is kept for you only. When someone finishes a family task, the family's other heads get a notice with the task's title.</p>
+  <p><strong>Household staff</strong> (optional): a family head can give a household worker, such as a driver, a one-time code valid for 7 days. The worker signs in to their own account and enters it. The worker is not a family member and cannot see your money, health, memory or chat. The worker sees only their own record and the trips assigned to them (title, place, time, status); family heads see and manage them and can remove the worker, which deletes their trips.</p>
   <p><strong>People in your home without an account</strong> (optional): an adult can add them, by typing or by telling the assistant, and only after confirming. Zad stores the name, how they are related to you, and the birth year (from the age you give), which may belong to a child. This list is visible only to the account that added them and is used to tailor that account's plans and suggestions; what you tell the assistant about them goes to the AI services like the rest of your chat. Removing a person erases the name, relation and birth year from the list, not what you wrote in chats or notes; deleting your account removes the list. Only add what you are comfortable and entitled to share.</p>
   <p>School zones are optional. A parent can be told when a child leaves a place the parent set, during hours the parent set, only after the child agrees on their own phone. The child's phone shows a permanent notice while it is on, and either side can stop it. Zad sends only "entered" and "left" events and does not store the child's route. The server keeps no last location for a child account. Zad does not offer location tracking of any adult.</p>
 
@@ -246,6 +255,7 @@
   <p>Our service providers may process data in countries other than yours, including the United States and the European Union. Where required, we rely on safeguards such as standard contractual clauses offered by those providers.</p>
 
   <h2 id="changes">14. Changes</h2>
+  <p>Version 4.1 (December 14, 2026) adds check-up reminders, the emergency card, wake-up suggestions and phone alarms, quiet hours, what Zad remembers and how to correct it, household staff, joining with approval, decisions and their results, Groq spoken replies, and the cost and support records described above.</p>
   <p>If this policy changes, we will update the effective date at the top of this page, and if the change is material we will let you know through the contact channels available to us or with an app update.</p>
 
   <h2 id="contact">15. Contact</h2>

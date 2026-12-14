@@ -23,3 +23,17 @@ Deno.test("flag on: refusal, pass, and error fail open", async () => {
     Deno.env.delete("ZAD_ATTENTION_CAP");
   }
 });
+
+import { attentionUnseenRatio } from "./attentionCap.ts";
+
+Deno.test("unseen ratio over insights and notifications", async () => {
+  const rows: Record<string, unknown[]> = {
+    zad_insights: [{ seen_at: "x" }, { seen_at: null }],
+    app_notifications: [{ is_read: true }, { is_read: true }, { is_read: false }, { is_read: true }],
+  };
+  const q = (t: string) => ({ select: () => ({ gte: () => ({ lt: () => Promise.resolve({ data: rows[t] }) }) }) });
+  const r = await attentionUnseenRatio({ from: q } as never, "2026-12-13");
+  assertEquals(r, { shown: 6, unseen: 2, ratio: 2 / 6 });
+  rows.zad_insights = []; rows.app_notifications = [];
+  assertEquals((await attentionUnseenRatio({ from: q } as never, "2026-12-13")).ratio, null);
+});
