@@ -189,6 +189,7 @@ import { notePurchaseIntent } from "./purchaseIntent.ts";
 import { isServiceLine } from "./serviceLine.ts";
 import { forcedLogReply, shouldForceLog } from "./forcedLog.ts";
 import { endsOnProposals, proposalsReply } from "./proposalStop.ts";
+import { BUNDLE_TOOL, BUNDLEABLE_TOOLS, bundleProposal, confirmBundle, oneCardEnabled, shouldBundle, type BundleLine } from "./oneCard.ts";
 import { itemSaidInMessage, shouldForceConsume } from "./forcedConsume.ts";
 import { kindFixCandidate, kindFixReply, kindFixTarget, shouldForceKindFix } from "./forcedKindFix.ts";
 import { pantryLinesWithoutPrice, pricelessResult } from "./pricelessPurchase.ts";
@@ -2011,6 +2012,12 @@ function describeProposal(
       return `سقف الصرف الشهري يبقى ${money(input.monthly_limit)}`;
     case "add_household_person":
       return householdPersonSummary(input);
+    case "add_shopping_item":
+      return `قايمة الشرا: ${input.item_name}${input.quantity ? ` × ${input.quantity}` : ""}`;
+    case "add_inventory_item":
+      return `مخزون: ${input.item_name}${input.quantity ? ` × ${input.quantity}` : ""}`;
+    case "add_appointment":
+      return `ميعاد: ${input.title}${input.for_person ? ` (${input.for_person})` : ""} — ${input.starts_at}`;
     case "mark_subscription_paid":
       return `دفعت «${input.title}»${input.amount ? ` بـ${money(input.amount)}` : ""} — هسجلها مصروف وأقدّم التجديد`;
     default:
@@ -2933,7 +2940,18 @@ async function handleAgentTurnInLane(
     const proposalsBefore = proposals.length;
 
     const deletesInRound = reply.toolCalls.filter((c) => c.name === "delete_transaction").length;
+    // 4.6: 2+ writes in one turn = one card (ZAD_ONE_CARD). The lines run on «تمام» through the same runTool door.
+    const bundleRound = shouldBundle(oneCardEnabled((k) => Deno.env.get(k)), reply.toolCalls.map((c) => c.name));
+    const bundleLines: BundleLine[] = [];
     for (const call of reply.toolCalls) {
+      if (bundleRound && BUNDLEABLE_TOOLS.has(call.name)) {
+        const v = await validateTool(call.name, call.input, snap, ctx);
+        if (!v.ok) { toolResults.push({ id: call.id, name: call.name, content: `مرفوض: ${v.reason} — عدّل وحاول تاني.` }); continue; }
+        ctx.counts[call.name] = (ctx.counts[call.name] ?? 0) + 1;
+        bundleLines.push({ tool: call.name, input: call.input, summary: describeProposal(call.name, call.input, snap.currency ?? "غير معروف") });
+        toolResults.push({ id: call.id, name: call.name, content: "status=awaiting_user_confirmation" });
+        continue;
+      }
       // م٤.٣ج: طلب أدوات (الأسماء بتتقرا من الهيستوري في اللفة الجاية). مش أداة بيانات: مفيش تنفيذ ولا تسجيل.
       if (call.name === LOAD_TOOLS_NAME) {
         toolResults.push({ id: call.id, name: call.name, content: "تم. الأدوات المطلوبة معروضة دلوقتي، نادِها." });
@@ -3031,6 +3049,10 @@ async function handleAgentTurnInLane(
       toolResults.push({ id: call.id, name: call.name, content: result });
     }
 
+    if (bundleLines.length > 0) {
+      const card = bundleProposal(bundleLines);
+      proposals.push(card);
+    }
     history.push({ role: "tool", results: toolResults });
     // م٤.٣ج: أدوات اتطلبت ⇒ القواعد بتاعتها (المواعيد وقواعد النوايا) تدخل البرومبت من اللفة الجاية.
     if (reply.toolCalls.some((c) => c.name === LOAD_TOOLS_NAME)) {
@@ -3042,6 +3064,11 @@ async function handleAgentTurnInLane(
       }).join("") + glucoseRule;
     }
     turnClock.lap(`tools_${turn}`);
+    if (bundleLines.length > 0 && bundleLines.length === reply.toolCalls.length) {
+      modelText = `جهّزتلك ${bundleLines.length} عمليات في كارت واحد: ${proposals[proposals.length - 1].summary}. راجعهم وقول تمام.`;
+      calls.stopped++;
+      break;
+    }
     // كل نداءات اللفة بقت كروت «أكّد؟» ومفيش طلب تاني ⇒ الرد من الاقتراحات، من غير ما البرومبت كله يتبعت تاني.
     if (endsOnProposals({
       calledTools: reply.toolCalls.map((c) => c.name), proposedInRound: proposals.length - proposalsBefore,
@@ -3417,6 +3444,15 @@ async function handleAgentTurnInLane(
 async function handleAgentConfirm(sb: SupabaseClient, userId: string, body: any): Promise<Response> {
   const tool = String(body.tool ?? "");
   const input = body.input ?? {};
+  if (tool === BUNDLE_TOOL && oneCardEnabled((k) => Deno.env.get(k))) {
+    // 4.6: each kept line is its own write with its own idempotency key (hash of tool+input); one failure never drops the rest.
+    const snapB = await buildSnapshot(sb, userId);
+    const out = await confirmBundle(input.items, async (t, i) => {
+      const scopeB: AuditScope = { source: "confirm", runId: null, eventKey: await confirmEventKey(null, i) };
+      return await runTool(sb, userId, t, i, snapB, freshContext(userId), scopeB);
+    });
+    return new Response(JSON.stringify({ ok: out.ok, summary: out.summary, results: out.results }), { headers: CORS_HEADERS });
+  }
   if (!CONFIRM_REQUIRED_TOOLS.includes(tool)) {
     return new Response(
       JSON.stringify({ ok: false, error: "not_a_confirmable_tool" }),

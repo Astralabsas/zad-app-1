@@ -876,6 +876,8 @@
   "chatSubscribeMore": "اشترك وخد محاولات أكتر",
   "chatNotDone": "لسه ماتنفذش.",
   "chatDoIt": "اعملها",
+  "chatBundleConfirm": "تمام",
+  "chatBundleRemoveLine": "شيل السطر ده",
   "chatTranscribing": "بحوّل الكلام…",
   "chatHint": "اكتب لزاد…",
   "chatSend": "ابعت",

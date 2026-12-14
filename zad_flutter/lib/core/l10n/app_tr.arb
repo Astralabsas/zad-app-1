@@ -357,6 +357,8 @@
   "chatSubscribeMore": "Daha çok hak için abone ol",
   "chatNotDone": "Henüz yapılmadı.",
   "chatDoIt": "Yap",
+  "chatBundleConfirm": "Tamam",
+  "chatBundleRemoveLine": "Bu satırı kaldır",
   "chatTranscribing": "Konuşma yazıya çevriliyor…",
   "chatHint": "Zad'a yaz…",
   "chatSend": "Gönder",

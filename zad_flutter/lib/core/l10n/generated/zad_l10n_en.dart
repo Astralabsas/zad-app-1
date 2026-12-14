@@ -1307,6 +1307,12 @@ class ZadL10nEn extends ZadL10n {
   String get chatDoIt => 'Do it';
 
   @override
+  String get chatBundleConfirm => 'Done';
+
+  @override
+  String get chatBundleRemoveLine => 'Remove this line';
+
+  @override
   String get chatTranscribing => 'Turning speech into text…';
 
   @override
