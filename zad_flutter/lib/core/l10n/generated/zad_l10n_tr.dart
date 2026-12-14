@@ -15838,4 +15838,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get goBubbleDismiss => 'Kapat';
+
+  @override
+  String get deadLetterTitle => 'Kaydedilemedi — tekrar dene';
+
+  @override
+  String get deadLetterRetry => 'Tekrar dene';
+
+  @override
+  String get deadLetterDiscard => 'Sil';
 }

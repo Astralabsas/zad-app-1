@@ -47,6 +47,7 @@ import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
@@ -299,6 +300,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
         padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
         sliver: SliverList.list(
           children: <Widget>[
+            const DeadLettersBanner(kinds: DeadLetterKinds.shopping),
             _BudgetCard(
               total: basket,
               priced: open.where((i) => i.estimatedPrice > 0).length,

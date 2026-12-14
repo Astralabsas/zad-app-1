@@ -13,6 +13,7 @@ import 'package:zad/core/crash/crash_log.dart';
 import 'package:zad/core/data/local/boxes.dart';
 import 'package:zad/core/data/sync/app_sync_triggers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
+import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/data/sync/outbox_runner.dart';
 import 'package:zad/core/data/sync/outbox_wiring.dart';
 
@@ -145,3 +146,15 @@ final Provider<OutboxRunner> outboxRunnerProvider = Provider<OutboxRunner>((
   runner.start();
   return runner;
 });
+
+/// Writes the outbox gave up on, re-read whenever the box changes. A dead
+/// letter is a write the user believed was saved, so screens show it in place
+/// (`shared/sync/dead_letters_banner.dart`).
+final StreamProvider<List<OutboxEntry>> deadLettersProvider =
+    StreamProvider<List<OutboxEntry>>((ref) async* {
+      final outbox = ref.watch(outboxProvider);
+      yield outbox.deadLetters();
+      await for (final _ in ref.watch(localStoreProvider).outbox.watch()) {
+        yield outbox.deadLetters();
+      }
+    });

@@ -6702,5 +6702,8 @@
   "goBubbleSubscriptions": "Let's go to subscriptions",
   "goBubbleDocuments": "Let's go to my documents",
   "goBubbleInsights": "Let's go to Zad insights",
-  "goBubbleDismiss": "Dismiss"
+  "goBubbleDismiss": "Dismiss",
+  "deadLetterTitle": "Not saved — try again",
+  "deadLetterRetry": "Try again",
+  "deadLetterDiscard": "Discard"
 }
