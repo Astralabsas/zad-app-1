@@ -248,6 +248,7 @@
     "family_id",
     "id",
     "invited_by",
+    "is_home",
     "last_seen_at",
     "member_kind",
     "person_id",
