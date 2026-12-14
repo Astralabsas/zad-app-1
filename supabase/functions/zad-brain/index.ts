@@ -72,6 +72,8 @@ import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn,
 import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { runDailyForUsers } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
+import { attentionCapEnabled } from "../_shared/attentionCap.ts";
+import { runAttentionDigest } from "./attentionDigestRun.ts";
 import { runWakeSuggestions, wakeSuggestEnabled } from "./wakeAlarm.ts";
 import { ACCEPTANCE_CASES, ACCEPTANCE_PROBE, ACCEPTANCE_USER_ID, internalLeak, machineCloser, TEST_CAP_REPLY, testDailyCap } from "./acceptance.ts";
 import { EVAL_CASES } from "./evals/cases.ts";
@@ -4881,6 +4883,17 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
+      return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
+    }
+
+    // 4.2: سطر المساء الواحد باللي السقف اليومي مسكه. كرون كل ساعة؛ بيبعت مرة في اليوم لكل عميل بعد ٨ بالليل بتوقيته. خلف ZAD_ATTENTION_CAP.
+    if (body.action === "run_attention_digest") {
+      if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      if (!attentionCapEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
+      const sbAtt = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const summary = await runAttentionDigest(sbAtt, (userId, title, text) => pushToDevice(sbAtt, userId, title, text, undefined, false, false));
       return new Response(JSON.stringify({ ok: true, ...summary }), { headers: CORS_HEADERS });
     }
 

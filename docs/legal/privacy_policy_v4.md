@@ -201,8 +201,8 @@ assistant. Only you can do this on your own memory.
 
 **Quiet hours and message limits.** Non-urgent notifications arrive silently during your sleep window
 (or 11 pm to 7 am your time if you have none); dose, SOS and glucose alerts still ring. To avoid
-overload we keep a record of each proactive message sent to you (channel and time, not its text) and
-limit non-urgent ones to a few a day.
+overload we keep a record of each proactive message sent to you (channel and time) and
+limit non-urgent ones to a few a day. When a message is held back by that limit, we keep its title for that day and send you one summary line in the evening; held titles are deleted after 7 days or with your account.
 
 You can switch off sharing the prices you report and your shopping-list items with other households in
 Settings, under Privacy; once it is off, they stop counting in the shared price figures from the next
