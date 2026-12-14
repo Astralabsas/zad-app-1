@@ -17,6 +17,9 @@ enum AppLinkTarget {
   /// The page with the rewarded ad.
   rewards,
 
+  /// The bank-reading enable screen (the bot's «قراءة البنك وقفت» button).
+  bank,
+
   /// The join-family dialog, with the invite's code.
   invite,
 }
@@ -43,6 +46,7 @@ AppLink? appLinkFrom(Object? raw) {
     'pet' => const AppLink(AppLinkTarget.pet),
     'deals' => const AppLink(AppLinkTarget.deals),
     'rewards' => const AppLink(AppLinkTarget.rewards),
+    'bank' => const AppLink(AppLinkTarget.bank),
     'invite' when code is String && _inviteCode.hasMatch(code) => AppLink(
       AppLinkTarget.invite,
       code: code,

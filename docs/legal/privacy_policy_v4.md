@@ -27,7 +27,7 @@ feature):
   app's notification. A notification Zad cannot classify on the phone is sent to our
   server to be classified, and is kept only if it is a transaction. Zad never asks for bank
   logins, PINs, CVV codes or one-time passwords, and ignores OTP messages. Full card numbers are masked
-  before storage (see section 3).
+  before storage (see section 3). If Android stops this reading, Zad can tell our server only that it stopped (a state name and the time, no message text), even when the app is closed, so we can tell you in the app and on Telegram.
 - **Booking, travel and document notices (separate switches, off until you turn them on).** If you
   turn them on, Zad can also read a doctor-booking notice (to add an appointment), a flight notice
   (to add a trip) and a government-service notice such as Absher (to add a document due date). Each

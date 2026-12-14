@@ -33,6 +33,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
 import 'package:zad/features/bank/presentation/app_choice_screen.dart';
+import 'package:zad/features/bank/presentation/bank_access_guide_screen.dart';
 import 'package:zad/features/budget/presentation/budget_gate_screen.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/agent_screen_router.dart';
@@ -293,6 +294,7 @@ class _ZadShellState extends ConsumerState<ZadShell> {
         PlacesOffersSection.offers,
       ),
       AppLinkTarget.rewards => ZadScreens.showPaywallScreen(context),
+      AppLinkTarget.bank => openBankReading(context, ref),
       AppLinkTarget.invite => showJoinFamilyDialog(
         context,
         ref,

@@ -12,9 +12,9 @@ export const DEVICE_KEY_HEADER = "x-zad-device-key";
 
 /**
  * أكشنز المكان اللي محرك الخلفية بيبعتها من غير جلسة (الجيوفنس: وصول محل، رجوع
- * البيت، ملخص المشوار). عليها حد معدّل لكل مفتاح.
+ * البيت، ملخص المشوار، ونبض قراءة البنك bank_pulse). عليها حد معدّل لكل مفتاح.
  */
-export const DEVICE_KEY_PLACE_ACTIONS: readonly string[] = ["store_arrival", "place_event", "commute_summary"];
+export const DEVICE_KEY_PLACE_ACTIONS: readonly string[] = ["store_arrival", "place_event", "commute_summary", "bank_pulse"];
 
 /** الأكشنز اللي المفتاح يفتحها، وبس. أي أكشن تاني بيفضل ٤٠١. */
 export const DEVICE_KEY_ACTIONS: readonly string[] = ["notification_ingest", ...DEVICE_KEY_PLACE_ACTIONS];

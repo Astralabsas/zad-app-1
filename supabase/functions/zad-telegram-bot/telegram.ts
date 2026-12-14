@@ -105,7 +105,7 @@ export const PROACTIVE_OK_TURN = "تمام";
 export const PROACTIVE_MORE_PROMPT = "اشرحلي الرسالة اللي لسه بعتهالي دي أكتر: ليه بعتها، وأعمل إيه؟";
 
 /** الأماكن اللي زرار تليجرام يقدر يفتحها في التطبيق. قايمة مقفولة: الرابط عام ومن غير تسجيل دخول. */
-export type AppLinkTarget = "pet" | "deals" | "rewards";
+export type AppLinkTarget = "pet" | "deals" | "rewards" | "bank";
 
 const APP_PACKAGE = "com.aistudio.zad.wrtqvx";
 
@@ -122,7 +122,7 @@ export function appLinkRedirect(to: string | null, code: string | null = null): 
   const intent = (query: string) => `intent://open?${query}#Intent;scheme=zad;package=${APP_PACKAGE};end`;
   // دعوة العيلة (inviteLink في التطبيق) بتاخد كودها معاها.
   if (to === "invite") return code && /^[A-Za-z0-9-]{4,32}$/.test(code) ? intent(`to=invite&code=${code}`) : null;
-  if (to !== "pet" && to !== "deals" && to !== "rewards") return null;
+  if (to !== "pet" && to !== "deals" && to !== "rewards" && to !== "bank") return null;
   return intent(`to=${to}`);
 }
 
@@ -178,6 +178,11 @@ export function petCallKeyboard(need: "hungry" | "thirsty", supabaseUrl: string)
     [{ text: need === "hungry" ? "افتح زاد وأكّله" : "افتح زاد واسقيه", url: appLinkUrl(supabaseUrl, "pet") }],
     [{ text: "شوف عرض النهاردة", url: appLinkUrl(supabaseUrl, "deals") }],
   ];
+}
+
+/** زرار «قراءة البنك وقفت»: بيفتح شاشة التفعيل في التطبيق مباشرة (`to=bank`). */
+export function bankFixRow(supabaseUrl: string): InlineKeyboardButton[] {
+  return [{ text: "افتح زاد وفعّل البنك", url: appLinkUrl(supabaseUrl, "bank") }];
 }
 
 /** "pc:<task uuid>:<f|w>" — أي حاجة تانية null. */

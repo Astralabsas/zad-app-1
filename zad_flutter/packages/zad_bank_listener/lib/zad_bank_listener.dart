@@ -188,6 +188,7 @@ class ZadBankListener {
     return ListenerStatus(
       lastConnectedAt: at(map?['lastConnectedAt']),
       lastSeenAnyAt: at(map?['lastSeenAnyAt']),
+      lastDisconnectedAt: at(map?['lastDisconnectedAt']),
       testSentAt: at(map?['testSentAt']),
       testResult: map?['testResult'] as String?,
     );
@@ -327,6 +328,7 @@ class ListenerStatus {
   const new({
     this.lastConnectedAt,
     this.lastSeenAnyAt,
+    this.lastDisconnectedAt,
     this.testSentAt,
     this.testResult,
   });
@@ -336,6 +338,10 @@ class ListenerStatus {
 
   /// When it last saw any notification.
   final DateTime? lastSeenAnyAt;
+
+  /// When the service was last unbound by the system. Later than
+  /// [lastConnectedAt] means it is down right now.
+  final DateTime? lastDisconnectedAt;
 
   /// When the last test notification was sent.
   final DateTime? testSentAt;

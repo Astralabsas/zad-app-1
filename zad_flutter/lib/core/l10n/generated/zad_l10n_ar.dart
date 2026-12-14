@@ -15196,6 +15196,15 @@ class ZadL10nAr extends ZadL10n {
   String get goBubbleDismiss => 'قفّل';
 
   @override
+  String get goBubbleBank => 'البنك وقف، تعالى نفعّله';
+
+  @override
+  String get goBubbleBankAction => 'فعّله';
+
+  @override
+  String get goBubbleBattery => 'استثني زاد من توفير البطارية';
+
+  @override
   String get deadLetterTitle => 'ماتسجلش — حاول تاني';
 
   @override
@@ -22074,6 +22083,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get goBubbleDismiss => 'إغلاق';
+
+  @override
+  String get goBubbleBank => 'قراءة البنك توقفت، تعال نفعّلها';
+
+  @override
+  String get goBubbleBankAction => 'فعّلها';
+
+  @override
+  String get goBubbleBattery => 'استثنِ زاد من توفير البطارية';
 
   @override
   String get deadLetterTitle => 'ما انحفظ — حاول مرة ثانية';

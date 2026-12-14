@@ -73,7 +73,7 @@ import {
   InlineKeyboardButton, mainMenuKeyboard, dismissKeyboard,
   proactiveDismissKeyboard, parseProactiveDismissCallback, proactiveDismissReply,
   parseProactiveReplyCallback, PROACTIVE_MORE_PROMPT, PROACTIVE_OK_TURN,
-  reasonForCode, parseDismissCallback, appLinkRedirect, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
+  reasonForCode, parseDismissCallback, appLinkRedirect, bankFixRow, petCallKeyboard, parsePetCareCallback, petCareReply, normalizeBindingCode, bindingReply, isFamilyInviteCode, looksLikeLinkCode, FAMILY_CODE_REPLY, adminChatId, mapButtonRow, amazonButtonRows, amazonLinkButtons, sheinLinkButtons, amazonOpenUrl, amazonAppRedirect, sheinOpenUrl, sheinAppRedirect, type BindingStatus, unlinkReply, memoryNoteForDismissal,
   formatBalanceMessage, type BudgetStateRow, formatTransactionsMessage, formatInsightTitle,
   confirmSpendKeyboard, parseSpendCallback, pendingQuestionAnswered, refusedSpendReply,
   transactionProposalKeyboard, parseTransactionProposalCallback,
@@ -4232,6 +4232,8 @@ Deno.serve(async (req: Request) => {
       const petRows = validTask && (pet_need === "hungry" || pet_need === "thirsty")
         ? petCallKeyboard(pet_need, SUPABASE_URL)
         : [];
+      // «قراءة البنك وقفت»: زرار يفتح شاشة التفعيل في التطبيق.
+      const bankRow = pl.moment === "listener_gap_alert" ? bankFixRow(SUPABASE_URL) : null;
       const dismissRows = validTask && !petRows.length ? proactiveDismissKeyboard(dismiss_task_id!) : [];
       // «اتعلمت إن» (٥.٢): الملخص الأسبوعي اللي قال نمط بياخد «صح / مش صح» فوق أزرار الرفض. فشل القراية = من غيرهم.
       const learningRows = dismissRows.length ? await learningRowsForTask(sb, user_id, dismiss_task_id!) : [];
@@ -4295,8 +4297,8 @@ Deno.serve(async (req: Request) => {
         ? [...(dealSource.row ? [dealSource.row] : []), ...dealKeyboard(deal_moment_id)]
         : petRows.length
         ? petRows
-        : mapRow || amazonRows.length || dismissRows.length
-        ? [...(mapRow ? [mapRow] : []), ...amazonRows, ...learningRows, ...(memoryBlock?.rows ?? []), ...(habitBlock?.rows ?? []), ...dismissRows]
+        : mapRow || amazonRows.length || dismissRows.length || bankRow
+        ? [...(bankRow ? [bankRow] : []), ...(mapRow ? [mapRow] : []), ...amazonRows, ...learningRows, ...(memoryBlock?.rows ?? []), ...(habitBlock?.rows ?? []), ...dismissRows]
         : undefined;
       const shown = [body, memoryBlock?.text, habitBlock?.text].filter(Boolean).join("\n\n");
       if (dealSource.photo) {

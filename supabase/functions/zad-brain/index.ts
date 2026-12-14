@@ -133,6 +133,7 @@ import { classifyMessage, lockedReply, quotaExempt } from "./entitlement.ts";
 import { type ChatCharge, openChatCharge, openDailyCapCharge, withChargeSettlement } from "./gate.ts";
 import { chatRequestKey } from "../_shared/requestKey.ts";
 import { hasServiceRoleAuthorization, resolveAuthedUserId } from "./auth.ts";
+import { bankPulseName, bankWatchEnabled, shouldRecordBankPulse } from "./bankPulse.ts";
 import { DEVICE_KEY_PLACE_HOURLY_LIMIT, type DeviceKeyCall, resolveDeviceKeyCall } from "./deviceKey.ts";
 import { secretMatches } from "../_shared/cronSecret.ts";
 import { HABIT_TRIAL_KINDS, habitTrialForTask, habitTrialPush } from "./habitTrialPush.ts";
@@ -5350,6 +5351,28 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const out = await decideLifeEvent(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), lifeUserId, id, body.yes === true);
       return new Response(JSON.stringify(out), { status: out.ok ? 200 : out.status === "not_found" ? 404 : 500, headers: CORS_HEADERS });
+    }
+
+    // نبض قراءة البنك من الخلفية (ZAD_BANK_WATCH، bankPulse.ts): اسم الحالة بس، والحساب من مفتاح الجهاز.
+    if (body.action === "bank_pulse") {
+      const pulseCall = await resolveUserOrDeviceKey(req, body);
+      if (pulseCall.kind === "limited") return LIMITED_RESPONSE();
+      if (pulseCall.kind !== "ok") {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      const name = bankPulseName(body.state);
+      if (!bankWatchEnabled() || !name) {
+        return new Response(JSON.stringify({ ok: true, recorded: false }), { headers: CORS_HEADERS });
+      }
+      const sbPulse = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+      const { data: last } = await sbPulse.from("zad_product_events").select("at")
+        .eq("user_id", pulseCall.userId).eq("name", name).order("at", { ascending: false }).limit(1).maybeSingle();
+      const lastMs = typeof last?.at === "string" ? Date.parse(last.at) : null;
+      if (!shouldRecordBankPulse(Number.isNaN(lastMs) ? null : lastMs, Date.now())) {
+        return new Response(JSON.stringify({ ok: true, recorded: false }), { headers: CORS_HEADERS });
+      }
+      const { error } = await sbPulse.from("zad_product_events").insert({ user_id: pulseCall.userId, name });
+      return new Response(JSON.stringify({ ok: !error, recorded: !error }), { status: error ? 500 : 200, headers: CORS_HEADERS });
     }
 
     // gate: service (webhook/DB trigger)، من غير خصم من العميل.

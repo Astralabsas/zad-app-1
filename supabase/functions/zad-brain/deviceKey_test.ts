@@ -17,7 +17,7 @@ function req(key?: string): Request {
 }
 
 Deno.test("the device key opens exactly the allow-list and nothing else", () => {
-  assertEquals([...DEVICE_KEY_ACTIONS].sort(), ["commute_summary", "notification_ingest", "place_event", "store_arrival"]);
+  assertEquals([...DEVICE_KEY_ACTIONS].sort(), ["bank_pulse", "commute_summary", "notification_ingest", "place_event", "store_arrival"]);
   for (const a of DEVICE_KEY_ACTIONS) assertEquals(deviceKeyAllows(a), true, a);
   for (const a of [
     "agent_turn", "agent_turn_stream", "agent_execute", "agent_confirm", "booking_check", "home_deals",

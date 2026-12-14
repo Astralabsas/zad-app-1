@@ -654,11 +654,15 @@ class CompanionFloatingPet extends ConsumerStatefulWidget {
     this.reading,
     this.bottomClear = 72,
     this.onGo,
+    this.onBank,
     super.key,
   });
 
   /// Opens the screen the «تعالى نروح» bubble names; null shows no bubble.
   final void Function(AgentScreen screen)? onGo;
+
+  /// Opens the bank-reading enable screen from Zado's «البنك وقف» bubble.
+  final VoidCallback? onBank;
 
   /// Its box.
   final double size;
@@ -931,7 +935,7 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
                 // Over the pet; under it when it stands near the top.
                 top: petTop < 56 ? petTop + box : petTop - 52,
                 width: GoBubble.width,
-                child: GoBubble(onGo: go),
+                child: GoBubble(onGo: go, onBank: widget.onBank),
               ),
             Positioned(
               left: _at.dx * room.width,

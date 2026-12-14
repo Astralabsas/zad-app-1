@@ -15190,6 +15190,15 @@ class ZadL10nEn extends ZadL10n {
   String get goBubbleDismiss => 'Dismiss';
 
   @override
+  String get goBubbleBank => 'The bank channel stopped. Let\'s turn it back on';
+
+  @override
+  String get goBubbleBankAction => 'Turn on';
+
+  @override
+  String get goBubbleBattery => 'Exempt Zad from battery saving';
+
+  @override
   String get deadLetterTitle => 'Not saved — try again';
 
   @override
