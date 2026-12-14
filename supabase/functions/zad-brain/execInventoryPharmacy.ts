@@ -171,7 +171,7 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const itemName = String(input.item_name).trim();
       // Task 30 — نفس منطق update_inventory_qty: المطابقة بـfamily_id لو العميل في
       // عيلة، عشان يقدر يحذف صنف عضو تاني ضافه من المخزون المشترك.
-      const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+      const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
       const familyId = (fam as { family_id: string } | null)?.family_id ?? null;
       const { data: candidates } = await sb.from("zad_inventory").select("*")
         .eq("item_name", itemName).or(inventoryOwnerFilter(userId, familyId));

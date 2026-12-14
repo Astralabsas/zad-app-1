@@ -101,7 +101,7 @@ async function telegramSend(chatId: number, text: string): Promise<void> {
 export function supabaseRelayPort(sb: SupabaseClient): RelayPort {
   return {
     async sender(userId) {
-      const { data } = await sb.from("family_members").select("id,family_id,alias").eq("user_id", userId).limit(1).maybeSingle();
+      const { data } = await sb.from("family_members").select("id,family_id,alias").eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
       const m = data as { id?: string; family_id?: string; alias?: string | null } | null;
       return m?.id && m.family_id ? { memberId: m.id, familyId: m.family_id, alias: m.alias ?? null } : null;
     },

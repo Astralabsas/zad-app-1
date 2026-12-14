@@ -484,7 +484,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
     }
     case "query_family": {
       const { data: membership } = await sb.from("family_members")
-        .select("family_id,role").eq("user_id", userId).maybeSingle();
+        .select("family_id,role").eq("user_id", userId).eq("is_home", true).maybeSingle();
       const familyId = (membership as { family_id: string } | null)?.family_id;
       const isFamilyAdmin = (membership as { role?: string | null } | null)?.role === "admin";
       if (!familyId) return "العميل مش منضم لعيلة في التطبيق — مفيش أفراد أو أولاد مسجلين.";

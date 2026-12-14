@@ -1,5 +1,6 @@
 -- 2.7: a member of one family joins a second one through the consent flow; the first stays home. join_consent chain + 20261232060000.
 \set ON_ERROR_STOP on
+update public.zad_server_flags set enabled = true where key = 'multi_household';
 do $$
 declare
   adm1 uuid := '11111111-1111-1111-1111-111111111111';

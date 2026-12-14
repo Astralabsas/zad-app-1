@@ -296,7 +296,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
     }
     case "start_family_poll": {
       // تصويت عيلة من زاد (familyPolls.ts): بيتحط في شات العيلة باسم زاد، والعيلة كلها بيوصلها إشعار.
-      const { data: me } = await sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+      const { data: me } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
       const familyId = (me as { family_id?: string } | null)?.family_id;
       if (!familyId) return "العميل مش في عيلة على زاد — التصويت للعيلات بس. ممكن يعمل عيلة من «عيلتي».";
       const meta = newPollMetadata(input);
@@ -333,7 +333,7 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
           .gte("starts_at", new Date(now - 30 * 86_400_000).toISOString())
           .lte("starts_at", new Date(now + 30 * 86_400_000).toISOString()).order("starts_at", { ascending: true }),
         (async () => {
-          const { data: me } = await sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+          const { data: me } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
           if (!(me as { family_id?: string } | null)?.family_id) return [];
           const { data } = await sb.from("family_members").select("alias,role,user_id").eq("family_id", (me as { family_id: string }).family_id);
           return ((data ?? []) as Array<{ alias: string | null; role: string | null; user_id: string | null }>)

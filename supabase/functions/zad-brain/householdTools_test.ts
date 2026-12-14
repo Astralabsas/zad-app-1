@@ -147,8 +147,8 @@ function fakeDb(tables: Record<string, Row[]>, names: Record<string, string> = {
 }
 
 const FAMILY = [
-  { user_id: "mom", family_id: "f1" },
-  { user_id: "dad", family_id: "f1" },
+  { user_id: "mom", family_id: "f1", is_home: true },
+  { user_id: "dad", family_id: "f1", is_home: true },
 ];
 
 Deno.test("dad's «اشتريت لبن» tops up the household's milk, and the rate is learnt for its owner", async () => {

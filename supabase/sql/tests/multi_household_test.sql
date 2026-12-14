@@ -1,6 +1,7 @@
 -- 2.7: a person in more than one household. The son (s) is a child in his parents' house (fam) and the admin of his own (fam2).
 -- Runs after the rls_matrix chain (scratch, view_rpcs, visibility_matrix, rls_matrix scaffolds + migrations) + 20261232060000. Scratch only.
 \set ON_ERROR_STOP on
+update public.zad_server_flags set enabled = true where key = 'multi_household';
 do $$ begin
   if exists (select 1 from pg_namespace where nspname in ('storage', 'supabase_functions', 'realtime')) then
     raise exception 'scratch database only — this is a real Supabase database';
@@ -90,4 +91,16 @@ reset role;
 -- no "my family = any row" lookup is left.
 select pg_temp.check(not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and p.prosrc ~* 'family_members( [a-z]+)? where [a-z_.]*user_id = [a-z_.]+(\(\))? limit 1'), 'no unordered limit 1 family lookup left');
+-- a client cannot write is_home directly, and with the flag off the old refusal stays.
+select pg_temp.who('s');
+do $$ declare n int; begin
+  begin update public.family_members set is_home = not is_home where user_id = pg_temp.u('s'); get diagnostics n = row_count;
+    raise exception 'FAIL: client wrote is_home (% rows, user %)', n, current_user;
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+update public.zad_server_flags set enabled = false where key = 'multi_household';
+select pg_temp.who('b');
+select pg_temp.check((public.zad_create_family('x'))->>'reason' = 'already_in_family', 'flag off: a second house is refused');
+reset role;
 select 'multi_household: all checks passed';

@@ -147,7 +147,7 @@ Deno.serve(async (req: Request) => {
       const { data: me } = await supabase.from("zad_users").select("country,cycle_start_day").eq("id", userId).maybeSingle();
       const { data: tzData } = await supabase.rpc("zad_market_timezone", { p_country: (me as { country?: string } | null)?.country ?? null });
       const tz = typeof tzData === "string" && tzData ? tzData : "UTC";
-      const { data: fam } = await supabase.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+      const { data: fam } = await supabase.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
       const familyId = (fam as { family_id?: string } | null)?.family_id ?? null;
       const { data: members } = familyId
         ? await supabase.from("family_members").select("user_id").eq("family_id", familyId)

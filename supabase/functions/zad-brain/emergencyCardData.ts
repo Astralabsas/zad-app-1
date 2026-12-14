@@ -78,7 +78,7 @@ export function supabaseEmergencyPort(sb: any, viewerId: string): EmergencyPort 
       return (data as { country?: string | null } | null)?.country ?? null;
     },
     async members() {
-      const { data: me } = await sb.from("family_members").select("family_id").eq("user_id", viewerId).maybeSingle();
+      const { data: me } = await sb.from("family_members").select("family_id").eq("user_id", viewerId).eq("is_home", true).maybeSingle();
       const fid = (me as { family_id?: string } | null)?.family_id;
       if (!fid) return [];
       return (await rows<{ user_id: string | null; alias: string | null }>(sb.from("family_members").select("user_id,alias").eq("family_id", fid)))

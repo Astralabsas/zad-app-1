@@ -97,7 +97,7 @@ type Sb = any;
 /** فشل أي قراية = مفيش سؤال (أحسن من سؤال غلط). */
 export async function loadFamilyShareAsk(sb: Sb, userId: string, history: AskHistory, nowMs = Date.now()): Promise<FamilyShareAsk | null> {
   try {
-    const { data: me, error: meErr } = await sb.from("family_members").select("family_id,role").eq("user_id", userId).maybeSingle();
+    const { data: me, error: meErr } = await sb.from("family_members").select("family_id,role").eq("user_id", userId).eq("is_home", true).maybeSingle();
     if (meErr || !me?.family_id || me.role === "child") return null;
     const [{ count, error: sizeErr }, { data: notes, error: notesErr }] = await Promise.all([
       sb.from("family_members").select("id", { count: "exact", head: true }).eq("family_id", me.family_id),

@@ -13,7 +13,7 @@ function db(pantry: unknown[], open: unknown[], occasional: string[] = []) {
   return {
     from: (table: string) =>
       table === "family_members"
-        ? { select: () => ({ eq: () => ({ limit: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }) }) }
+        ? { select: () => ({ eq: () => ({ eq: () => ({ limit: () => ({ maybeSingle: () => Promise.resolve({ data: null, error: null }) }) }) }) }) }
         : answer(table === "zad_inventory" ? pantry : open),
     rpc: () => Promise.resolve({ data: occasional, error: null }),
   } as any;

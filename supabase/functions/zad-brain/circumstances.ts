@@ -117,7 +117,7 @@ export async function loadCircumstance(sb: SupabaseClient, userId: string, now =
     const [{ data: rows, error }, { data: member }] = await Promise.all([
       sb.from("zad_life_circumstances").select("id,kind,source,started_at,ends_at,ended_at,detail")
         .eq("user_id", userId).gte("ends_at", since).order("ends_at", { ascending: false }).limit(20),
-      sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle(),
+      sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle(),
     ]);
     if (error) return NORMAL;
     let sosAt: string | null = null;

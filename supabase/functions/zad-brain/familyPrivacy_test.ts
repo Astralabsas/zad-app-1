@@ -8,10 +8,10 @@ import { childToneBlock } from "./persona.ts";
 type Row = Record<string, unknown>;
 
 const members: Row[] = [
-  { id: "m1", family_id: "f", user_id: "me", role: "admin", alias: "أحمد", balance: 111, savings_goal: 222 },
-  { id: "m2", family_id: "f", user_id: "other", role: "child", alias: "سارة", balance: 9999, savings_goal: 7777 },
-  { id: "m3", family_id: "f", user_id: "adult", role: "member", alias: "منى", balance: 5555, savings_goal: 0 },
-  { id: "m4", family_id: "f", user_id: "kid2", role: "child", alias: "عمر", balance: 333, savings_goal: 0 },
+  { id: "m1", family_id: "f", is_home: true, user_id: "me", role: "admin", alias: "أحمد", balance: 111, savings_goal: 222 },
+  { id: "m2", family_id: "f", is_home: true, user_id: "other", role: "child", alias: "سارة", balance: 9999, savings_goal: 7777 },
+  { id: "m3", family_id: "f", is_home: true, user_id: "adult", role: "member", alias: "منى", balance: 5555, savings_goal: 0 },
+  { id: "m4", family_id: "f", is_home: true, user_id: "kid2", role: "child", alias: "عمر", balance: 333, savings_goal: 0 },
 ];
 const tables: Record<string, Row[]> = {
   family_members: members,

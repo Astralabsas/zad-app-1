@@ -12,8 +12,23 @@
 --     his parents' house (they see his spending) and an admin in his own (nobody there is a child of his).
 --  5. Every function that picked "my family" with `from family_members where user_id = X limit 1` (unordered, so random
 --     with two rows) is rewritten in place to `order by is_home desc limit 1`: the home family. One-family users are unchanged.
---  6. Edge functions that read `.eq('user_id', id).maybeSingle()` on family_members error for a two-family user; they
---     are a follow-up (nobody has two memberships until this ships).
+--  6. Gate: a second membership is refused ('already_in_family', as today) unless zad_flag('multi_household') is on
+--     (zad_server_flags, default off, service role only). Clients cannot change is_home except through zad_set_home_family.
+--  7. Edge functions that read `.eq('user_id', id).maybeSingle()` on family_members error for a two-family user; they
+--     read the home row (is_home = true) in the same PR.
+
+create table if not exists public.zad_server_flags (
+  key text primary key, enabled boolean not null default false, updated_at timestamptz not null default now());
+alter table public.zad_server_flags enable row level security;
+revoke all on public.zad_server_flags from public, anon, authenticated;
+grant select, insert, update on public.zad_server_flags to service_role;
+insert into public.zad_server_flags (key, enabled) values ('multi_household', false) on conflict do nothing;
+create or replace function public.zad_flag(p_key text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select enabled from public.zad_server_flags where key = p_key), false);
+$$;
+revoke execute on function public.zad_flag(text) from public, anon;
+grant execute on function public.zad_flag(text) to authenticated, service_role;
 
 alter table public.family_members add column if not exists is_home boolean not null default true;
 
@@ -34,6 +49,20 @@ $$;
 drop trigger if exists family_members_set_home on public.family_members;
 create trigger family_members_set_home before insert on public.family_members
   for each row execute function public.zad_family_members_set_home();
+
+create or replace function public.zad_family_members_home_guard()
+returns trigger language plpgsql as $$
+begin
+  if new.is_home is distinct from old.is_home and current_user in ('authenticated', 'anon')
+     and coalesce(current_setting('zad.set_home', true), '') <> 'on' then
+    raise exception 'home_is_set_by_zad_set_home_family' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists family_members_home_guard on public.family_members;
+create trigger family_members_home_guard before update on public.family_members
+  for each row execute function public.zad_family_members_home_guard();
 
 create or replace function public.zad_family_members_promote_home()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -66,8 +95,10 @@ begin
   if not exists (select 1 from public.family_members where user_id = v_uid and family_id = p_family) then
     return jsonb_build_object('ok', false, 'reason', 'not_a_member');
   end if;
+  perform set_config('zad.set_home', 'on', true);
   update public.family_members set is_home = false where user_id = v_uid and is_home and family_id <> p_family;
   update public.family_members set is_home = true where user_id = v_uid and family_id = p_family;
+  perform set_config('zad.set_home', 'off', true);
   return jsonb_build_object('ok', true, 'family_id', p_family);
 end;
 $$;
@@ -82,11 +113,12 @@ declare
   e record;
 begin
   for e in select * from (values
-    ('zad_create_family', E'  if exists (select 1 from public.family_members where user_id = v_uid) then\n    return jsonb_build_object(''ok'', false, ''reason'', ''already_in_family'');\n  end if;\n', '', false),
+    ('zad_create_family', 'if exists (select 1 from public.family_members where user_id = v_uid) then',
+       'if exists (select 1 from public.family_members where user_id = v_uid) and not public.zad_flag(''multi_household'') then', false),
     ('zad_join_family', 'select id, family_id into v_mine from public.family_members where user_id = v_uid;',
-       'select id, family_id into v_mine from public.family_members where user_id = v_uid and family_id = v_family;', true),
+       'select id, family_id into v_mine from public.family_members where user_id = v_uid and (family_id = v_family or not public.zad_flag(''multi_household''));', true),
     ('zad_family_join_decide', 'if exists (select 1 from public.family_members where user_id = v_req.user_id) then',
-       'if exists (select 1 from public.family_members where user_id = v_req.user_id and family_id = v_req.family_id) then', false)
+       'if exists (select 1 from public.family_members where user_id = v_req.user_id and (family_id = v_req.family_id or not public.zad_flag(''multi_household''))) then', false)
   ) as t(fn, old_txt, new_txt, required) loop
     select p.oid into v_oid from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and p.proname = e.fn limit 1;

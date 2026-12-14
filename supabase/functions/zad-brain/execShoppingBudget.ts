@@ -54,7 +54,7 @@ export async function execShoppingBudget(name: string, sb: SupabaseClient, userI
       // ضافه، فالمطابقة بـfamily_id مش user_id. before.id اتأكد ملكيته/مشاركته هنا،
       // فالـupdate بعدين بيمشي بـid لوحده من غير فلتر user_id تاني (كان هيرفض
       // يلاقي الصف لو مالكه الحقيقي عضو تاني في العيلة).
-      const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+      const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
       const familyId = (fam as { family_id: string } | null)?.family_id ?? null;
       // المطابقة في inventoryRow.ts: اسم متكرر أو صف العميل من غير family_id كانوا بيرجّعوا
       // «مش موجود» (زرار «خلص» في تليجرام، ٢٠٢٦-٠٩-٢٩).

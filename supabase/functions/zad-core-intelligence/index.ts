@@ -2655,7 +2655,7 @@ async function handle(req: Request): Promise<Response> {
         // شوف التعليق تحت). فشل أي منهم مايوقفش الاقتراح، بيرجع من غير التخصيص ده بس.
         let familySize = 1;
         try {
-          const { data: fm } = await supabase.from("family_members").select("family_id").eq("user_id", user_id).maybeSingle();
+          const { data: fm } = await supabase.from("family_members").select("family_id").eq("user_id", user_id).eq("is_home", true).maybeSingle();
           if (fm?.family_id) {
             const { count } = await supabase.from("family_members").select("id", { count: "exact", head: true }).eq("family_id", fm.family_id);
             if (count && count > 0) familySize = count;
@@ -4255,7 +4255,7 @@ async function handle(req: Request): Promise<Response> {
         const { data: fm } = await supabase
           .from("family_members")
           .select("family_id")
-          .eq("user_id", user_id)
+          .eq("user_id", user_id).eq("is_home", true)
           .maybeSingle();
 
         if (!fm?.family_id || !Array.isArray(events) || events.length === 0) {

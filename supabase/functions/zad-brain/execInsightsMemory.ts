@@ -58,7 +58,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       const hint = String(input.category_hint ?? "").trim();
       const since = new Date(Date.now() - 30 * 86400000).toISOString();
       const { data: fam } = await sb.from("family_members")
-        .select("user_id, alias, family_id, role").eq("user_id", userId).maybeSingle();
+        .select("user_id, alias, family_id, role").eq("user_id", userId).eq("is_home", true).maybeSingle();
       if (!fam?.family_id) return "العميل مش منضم لعيلة — الوساطة للعائلات فقط.";
       // Service role reads every member's transactions here, so the role rule RLS would
       // apply has to be applied by hand: a child (or plain member) never sees the others'.
@@ -266,7 +266,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       }
       const target = Math.round(weeklyAvg * (pct / 100));
       const challengeText = `تحدي "${cat}": قلّل ${cat} ${pct}٪ الأسبوع ده — وفّر ~${target} خلال ٧ أيام`;
-      const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+      const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
       if (fam?.family_id) {
         await sb.from("family_financial_challenges").insert({
           family_id: fam.family_id,
@@ -380,7 +380,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       // مفيش تخمين — لو مفيش family_id حقيقي، الملاحظة بتتسجل عادية (خاصة) بصمت.
       let shareFamilyId: string | null = null;
       if (input.share_with_family === true) {
-        const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle();
+        const { data: fam } = await sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle();
         shareFamilyId = (fam as { family_id: string } | null)?.family_id ?? null;
       }
 
