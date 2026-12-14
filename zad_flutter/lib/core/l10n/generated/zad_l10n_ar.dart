@@ -15533,6 +15533,55 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get homeModeSuggestNo => 'لا، شكراً';
+
+  @override
+  String get homeGlanceTitle => 'نظرة سريعة';
+
+  @override
+  String get homeGlanceMoney => 'الفلوس';
+
+  @override
+  String get homeGlanceHealth => 'الصحة';
+
+  @override
+  String get homeGlanceHouse => 'البيت';
+
+  @override
+  String get homeGlanceLoading => 'لسه بيحمّل...';
+
+  @override
+  String get homeGlanceUnknown => 'مش متاح دلوقتي';
+
+  @override
+  String homeGlanceMoneyNeg(String amount) {
+    return 'ناقص $amount';
+  }
+
+  @override
+  String homeGlanceMoneyLow(String amount) {
+    return 'فاضل $amount بس';
+  }
+
+  @override
+  String homeGlanceMoneyOk(String amount) {
+    return 'متاح $amount';
+  }
+
+  @override
+  String homeGlanceHealthMissed(int count) {
+    return 'جرعات فاتت: $count';
+  }
+
+  @override
+  String get homeGlanceHealthOk => 'كل الجرعات ماشية';
+
+  @override
+  String homeGlanceHouseSome(int count) {
+    return '$count حاجة بتخلص أو قربت تفسد';
+  }
+
+  @override
+  String get homeGlanceHouseOk => 'المخزن تمام';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -22554,4 +22603,53 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get famSavErrNoAccount => 'هذا العضو ما له حساب يُسجَّل عليه.';
+
+  @override
+  String get homeGlanceTitle => 'نظرة سريعة';
+
+  @override
+  String get homeGlanceMoney => 'الفلوس';
+
+  @override
+  String get homeGlanceHealth => 'الصحة';
+
+  @override
+  String get homeGlanceHouse => 'البيت';
+
+  @override
+  String get homeGlanceLoading => 'توه يحمّل...';
+
+  @override
+  String get homeGlanceUnknown => 'مب متاح الحين';
+
+  @override
+  String homeGlanceMoneyNeg(String amount) {
+    return 'ناقص $amount';
+  }
+
+  @override
+  String homeGlanceMoneyLow(String amount) {
+    return 'باقي $amount بس';
+  }
+
+  @override
+  String homeGlanceMoneyOk(String amount) {
+    return 'متاح $amount';
+  }
+
+  @override
+  String homeGlanceHealthMissed(int count) {
+    return 'جرعات فاتت: $count';
+  }
+
+  @override
+  String get homeGlanceHealthOk => 'كل الجرعات ماشية';
+
+  @override
+  String homeGlanceHouseSome(int count) {
+    return '$count أغراض تخلص أو قربت تخرب';
+  }
+
+  @override
+  String get homeGlanceHouseOk => 'المخزن تمام';
 }

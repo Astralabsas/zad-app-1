@@ -15738,4 +15738,53 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get homeModeSuggestNo => 'Hayır, teşekkürler';
+
+  @override
+  String get homeGlanceTitle => 'Hızlı bakış';
+
+  @override
+  String get homeGlanceMoney => 'Para';
+
+  @override
+  String get homeGlanceHealth => 'Sağlık';
+
+  @override
+  String get homeGlanceHouse => 'Ev';
+
+  @override
+  String get homeGlanceLoading => 'Hâlâ yükleniyor...';
+
+  @override
+  String get homeGlanceUnknown => 'Şu an yok';
+
+  @override
+  String homeGlanceMoneyNeg(String amount) {
+    return '$amount eksik';
+  }
+
+  @override
+  String homeGlanceMoneyLow(String amount) {
+    return 'Sadece $amount kaldı';
+  }
+
+  @override
+  String homeGlanceMoneyOk(String amount) {
+    return '$amount kullanılabilir';
+  }
+
+  @override
+  String homeGlanceHealthMissed(int count) {
+    return 'Kaçan dozlar: $count';
+  }
+
+  @override
+  String get homeGlanceHealthOk => 'Tüm dozlar yolunda';
+
+  @override
+  String homeGlanceHouseSome(int count) {
+    return '$count ürün bitiyor veya bozulmak üzere';
+  }
+
+  @override
+  String get homeGlanceHouseOk => 'Kiler iyi';
 }

@@ -39,6 +39,7 @@ import 'package:zad/features/home/presentation/daily_brief_card.dart';
 import 'package:zad/features/home/presentation/grocery_purchase_prompt.dart';
 import 'package:zad/features/home/presentation/home_activation_card.dart';
 import 'package:zad/features/home/presentation/home_blocks.dart';
+import 'package:zad/features/home/presentation/home_glance_card.dart';
 import 'package:zad/features/home/presentation/home_mode_suggest_card.dart';
 import 'package:zad/features/home/presentation/home_picks_strip.dart';
 import 'package:zad/features/home/presentation/home_priority_blocks.dart';
@@ -215,6 +216,7 @@ class HomeScreen extends ConsumerWidget {
           ),
           sliver: SliverList(
             delegate: SliverChildListDelegate(<Widget>[
+              _block(const HomeGlanceCard()),
               if (mode == HomeMode.current) _block(const HomeModeSuggestCard()),
               ...smartOrder
                   ? <Widget>[...urgent, ...today, ...money, ...worlds]

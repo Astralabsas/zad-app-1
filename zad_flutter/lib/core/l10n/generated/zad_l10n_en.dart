@@ -15796,4 +15796,53 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get homeModeSuggestNo => 'No, thanks';
+
+  @override
+  String get homeGlanceTitle => 'Quick look';
+
+  @override
+  String get homeGlanceMoney => 'Money';
+
+  @override
+  String get homeGlanceHealth => 'Health';
+
+  @override
+  String get homeGlanceHouse => 'Home';
+
+  @override
+  String get homeGlanceLoading => 'Still loading...';
+
+  @override
+  String get homeGlanceUnknown => 'Not available now';
+
+  @override
+  String homeGlanceMoneyNeg(String amount) {
+    return 'Short by $amount';
+  }
+
+  @override
+  String homeGlanceMoneyLow(String amount) {
+    return 'Only $amount left';
+  }
+
+  @override
+  String homeGlanceMoneyOk(String amount) {
+    return '$amount available';
+  }
+
+  @override
+  String homeGlanceHealthMissed(int count) {
+    return 'Missed doses: $count';
+  }
+
+  @override
+  String get homeGlanceHealthOk => 'All doses on track';
+
+  @override
+  String homeGlanceHouseSome(int count) {
+    return '$count items running out or about to expire';
+  }
+
+  @override
+  String get homeGlanceHouseOk => 'Pantry is fine';
 }
