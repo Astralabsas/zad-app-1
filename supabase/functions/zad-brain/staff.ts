@@ -462,7 +462,7 @@ export async function runStaffRound(sb: SupabaseClient, userId: string, now = ne
       sb.from("zad_fcm_tokens").select("id").eq("user_id", userId).limit(1),
       sb.from("telegram_bindings").select("chat_id").eq("user_id", userId).limit(1),
       sb.from("zad_family_shares").select("requested_at").eq("owner_id", userId).eq("status", "pending"),
-      sb.from("family_members").select("id,family_id,role").eq("user_id", userId).maybeSingle(),
+      sb.from("family_members").select("id,family_id,role").eq("user_id", userId).eq("is_home", true).maybeSingle(),
       sb.from("zad_agent_messages").select("subject").eq("user_id", userId).gte("created_at", since7),
       sb.from("agent_goals").select("title,target_value,current_value,deadline_date,created_at").eq("user_id", userId).eq("status", "active").limit(10),
       sb.from("zad_subscriptions").select("title,amount,category,type,billing_cycle").eq("user_id", userId).eq("is_active", true).limit(50),

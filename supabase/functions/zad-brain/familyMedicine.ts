@@ -129,7 +129,7 @@ export async function tellMemberMedicineAdded(
     if (names.length === 0) return;
     const [{ data: profile }, { data: member }] = await Promise.all([
       sb.from("zad_customer_profile").select("preferred_name").eq("user_id", senderId).maybeSingle(),
-      sb.from("family_members").select("alias").eq("user_id", senderId).limit(1).maybeSingle(),
+      sb.from("family_members").select("alias").eq("user_id", senderId).eq("is_home", true).limit(1).maybeSingle(),
     ]);
     const senderName = ((profile as { preferred_name?: string | null } | null)?.preferred_name ?? "").trim() ||
       ((member as { alias?: string | null } | null)?.alias ?? "").trim() || "حد من العيلة";

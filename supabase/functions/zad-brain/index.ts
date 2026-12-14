@@ -890,7 +890,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       // العضوية الأولى بس هنا — المهام والأهداف والتسبيحة كلها family-scoped،
       // فلازم نعرف family_id الأول (جولة تانية تحت بعد ما العضوية تتحل).
       sb.from("family_members").select("family_id,role,alias,balance,savings_goal,daily_limit,weekly_limit,last_seen_at")
-        .eq("user_id", userId).maybeSingle(),
+        .eq("user_id", userId).eq("is_home", true).maybeSingle(),
       // حارس المستندات (الشريحة ٣٢): النوع وصاحبه والتاريخ بس. آخر عنصر — نفس سبب ملاحظة الترتيب فوق.
       sb.from("zad_documents").select("kind,holder,label,expires_on").eq("user_id", userId).limit(50),
       // ٥.٥: دقة avg_weekly_spending المقاسة عند البيت ده (دفتر التوقعات) — بتتقال جنب التوقع.

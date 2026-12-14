@@ -18,7 +18,7 @@ export function householdFilter(userId: string, familyId: string | null): string
 /** عيلة العميل (عضوية واحدة)، أو null. خطأ القراية = null: العميل بيشوف بتاعه بس، مش لا شيء. */
 export async function householdFamilyId(sb: SupabaseClient, userId: string): Promise<string | null> {
   const { data, error } = await sb.from("family_members").select("family_id")
-    .eq("user_id", userId).limit(1).maybeSingle();
+    .eq("user_id", userId).eq("is_home", true).limit(1).maybeSingle();
   if (error) {
     console.error("[household] family lookup failed:", error.message);
     return null;

@@ -2224,7 +2224,7 @@ async function familyTimeFor(
     const country = (u as { country?: string | null } | null)?.country ?? null;
     if (!isWeekendEve(date, country)) return null;
     const [{ data: member }, broke] = await Promise.all([
-      sb.from("family_members").select("family_id").eq("user_id", userId).maybeSingle(),
+      sb.from("family_members").select("family_id").eq("user_id", userId).eq("is_home", true).maybeSingle(),
       sb.from("zad_broke_mode").select("ends_at,ended_at").eq("user_id", userId).maybeSingle()
         .then((r) => r.error ? true : isBrokeModeActive(r.data as { ends_at?: string | null; ended_at?: string | null } | null, Date.now()), () => true),
     ]);
@@ -2631,7 +2631,7 @@ export function momentSourceUrl(facts: unknown): string | null {
 
 /** حساب ابن؟ (family_members.role = child). فشل القراءة ⇒ true (آمن). */
 export async function isChildAccount(sb: SupabaseClient, userId: string): Promise<boolean> {
-  const { data, error } = await sb.from("family_members").select("role").eq("user_id", userId).maybeSingle();
+  const { data, error } = await sb.from("family_members").select("role").eq("user_id", userId).eq("is_home", true).maybeSingle();
   if (error) return true;
   return (data as { role?: string } | null)?.role === "child";
 }
