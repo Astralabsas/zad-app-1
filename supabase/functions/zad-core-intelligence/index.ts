@@ -13,6 +13,8 @@ import { isSuhoorSuitable } from "../zad-brain/suhoorSuitable.ts";
 import { seasonFor } from "../_shared/season.ts";
 import { deliveryApp, deliveryFee } from "../_shared/deliveryApps.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.6";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { recordUsage } from "../_shared/usageLedger.ts";
 import { redactForLog } from "./redact.ts";
 import { isServiceRoleToken, providerHealth, tokenSubject } from "./providerHealth.ts";
 import { addressingBlock } from "../_shared/customerProfile.ts";
@@ -502,6 +504,8 @@ const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY") ?? "";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const supabase = createClient(supabaseUrl, supabaseKey);
+// Who a model call inside a metered request belongs to (usage ledger, plan 1.13).
+const ledgerUser = new AsyncLocalStorage<string>();
 
 /** أطراف رادار الصيدليات الحقيقية (pharmacyRadar.ts). */
 function radarDeps(): RadarDeps {
@@ -856,6 +860,13 @@ async function callGeminiNative(opts: {
       return await callGeminiNative({ ...opts, thinkingBudget: undefined });
     }
     const data = await resp.json();
+    const ledgerUid = ledgerUser.getStore();
+    if (ledgerUid && resp.ok) {
+      recordUsage(supabase, {
+        userId: ledgerUid, source: "core-intelligence", kind: "model", provider: "gemini", model: opts.model,
+        inputTokens: data.usageMetadata?.promptTokenCount, outputTokens: data.usageMetadata?.candidatesTokenCount,
+      });
+    }
     const parts = data.candidates?.[0]?.content?.parts ?? [];
     const text = parts.map((p: { text?: string }) => p.text || "").join("") || null;
     if (resp.ok && !text) {
@@ -2127,7 +2138,7 @@ Deno.serve(async (req: Request) => {
   }, userId, meter, key);
   gateClock?.stage("gate");
   if (gate.refusal) return jsonResponse(gate.refusal.body, gate.refusal.status);
-  const res = await handle(req);
+  const res = await ledgerUser.run(userId, () => handle(req));
   if (gateClock) {
     gateClock.stage("handle");
     console.log(timingLogLine("zad-core-intelligence", String(action), gateClock.done(), { phase: "outer", status: res.status }));

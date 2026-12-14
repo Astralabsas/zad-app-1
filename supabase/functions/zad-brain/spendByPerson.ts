@@ -13,6 +13,8 @@ export interface PersonTxn {
   is_expense: boolean | null;
   created_at: string;
   for_person?: string | null;
+  /** نفس الشخص بأي اسم (2.3): لو موجود بيجمّع بيه، وإلا بالنص. */
+  person_id?: string | null;
 }
 
 export interface PersonSpend {
@@ -26,16 +28,17 @@ export interface PersonSpend {
 /** الصرف على كل شخص آخر [days] يوم، الأكبر الأول. فاضية = محدش اتسجل له صرف. */
 export function spendByPerson(rows: PersonTxn[], nowMs: number, days = SPEND_BY_PERSON_DAYS): PersonSpend[] {
   const since = nowMs - days * 86_400_000;
-  const byPerson = new Map<string, { total: number; count: number; cats: Map<string, number> }>();
+  const byPerson = new Map<string, { total: number; count: number; cats: Map<string, number>; name: string }>();
   for (const r of rows) {
-    const person = (r.for_person ?? "").trim();
-    if (!person) continue;
+    const typed = (r.for_person ?? "").trim();
+    if (!typed) continue;
+    const person = r.person_id ? `#${r.person_id}` : typed;
     const isExpense = r.txn_kind ? r.txn_kind === "expense" : r.is_expense === true;
     if (!isExpense) continue;
     if (Date.parse(r.created_at) < since) continue;
     const amount = Number(r.amount);
     if (!Number.isFinite(amount) || amount <= 0) continue;
-    const p = byPerson.get(person) ?? { total: 0, count: 0, cats: new Map() };
+    const p = byPerson.get(person) ?? { total: 0, count: 0, cats: new Map(), name: typed };
     p.total += amount;
     p.count += 1;
     const cat = (r.category ?? "").trim() || "أخرى";
@@ -43,8 +46,8 @@ export function spendByPerson(rows: PersonTxn[], nowMs: number, days = SPEND_BY_
     byPerson.set(person, p);
   }
   return [...byPerson.entries()]
-    .map(([person, p]) => ({
-      person,
+    .map(([, p]) => ({
+      person: p.name,
       total: Math.round(p.total * 100) / 100,
       count: p.count,
       top_categories: [...p.cats.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([c]) => c),

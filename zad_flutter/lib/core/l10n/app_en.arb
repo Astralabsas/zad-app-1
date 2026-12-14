@@ -3799,6 +3799,8 @@
   "familyLoungeChores": "Open chores",
   "familyLoungeAdults": "Adults at home",
   "familyLoungeBudget": "Family budget total",
+  "familyLoungeRealAvailable": "Family's real available",
+  "familyLoungeReservedValue": "{available} ({reserved} reserved)",
   "memberScoreLabel": "Done",
   "memberTasksLabel": "Chores",
   "memberTreesLabel": "Trees",
@@ -6192,6 +6194,43 @@
   "settingsTimeZoneDefault": "By account country",
   "settingsTimeZoneDefaultOption": "By account country (default)",
   "settingsTimeZoneDeviceNow": "Your phone's time zone now: {device}",
+  "emergencyCardTitle": "Emergency card",
+  "emergencyBiometricReason": "Open the emergency card",
+  "emergencyBiometricTitle": "Lock the card with fingerprint or face",
+  "emergencyBiometricNote": "Optional, only for you on this phone. The card still opens offline.",
+  "emergencyBiometricUnlock": "Unlock the card",
+  "emergencyCardOpen": "Open the emergency card",
+  "emergencyCardAmbulance": "Call the ambulance {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "Call the ambulance in your country",
+  "emergencyCardConditions": "Allergies and chronic conditions",
+  "emergencyCardMedicines": "Medicines",
+  "emergencyCardNothing": "Nothing recorded here yet",
+  "emergencyCardMe": "Me",
+  "emergencyCardOffline": "Offline. This is the last saved copy, updated {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "Could not load the card and there is no saved copy. Call the ambulance.",
+  "emergencyCardPhoneEmergency": "Call the emergency number",
+  "emergencyCardPhoneDoctor": "Call the doctor",
+  "emergencyCardCondDiabetes": "Diabetes",
+  "emergencyCardCondHypertension": "Blood pressure",
+  "emergencyCardCondAllergy": "Allergy",
+  "emergencyCardCondPregnancy": "Pregnancy",
+  "familyPersonMergeTitle": "Same person? “{a}” and “{b}”",
+  "familyPersonMergeYes": "Merge",
+  "familyPersonMergeNo": "Not the same",
   "ffAskLocation": "{name} wants to know when you arrive at or leave places they set (like school)",
   "ffAskScope": "{name} wants to follow your {scope}",
   "marketName": "{country, select, SA{Saudi Arabia} EG{Egypt} AE{UAE} KW{Kuwait} QA{Qatar} BH{Bahrain} OM{Oman} JO{Jordan} LB{Lebanon} IQ{Iraq} SY{Syria} YE{Yemen} PS{Palestine} LY{Libya} SD{Sudan} MA{Morocco} TN{Tunisia} DZ{Algeria} TR{Türkiye} other{}}",
@@ -6417,12 +6456,12 @@
   "modesBrokeAllowance": "Today's spending allowance: {money} — {days} days left.",
   "@modesBrokeAllowance": {
     "placeholders": {
-        "money": {
-          "type": "String"
-        },
-        "days": {
-          "type": "int"
-        }
+      "money": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesBrokeBannerHint": "Purchase suggestions are paused; only recipes from what's at home. We'll get through this together.",
@@ -6432,9 +6471,9 @@
   "modesBrokeDialogHint": "{days} days left. Enter what you actually have, or leave it empty and I will work it out from your balance.",
   "@modesBrokeDialogHint": {
     "placeholders": {
-        "days": {
-          "type": "int"
-        }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesHowMuchMonthEnd": "How much do you have until month end?",
@@ -6445,34 +6484,34 @@
   "modesChallengeDays": "{days}-day saving challenge",
   "@modesChallengeDays": {
     "placeholders": {
-        "days": {
-          "type": "int"
-        }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesChallengeDayOf": "Day {day} of {total}",
   "@modesChallengeDayOf": {
     "placeholders": {
-        "day": {
-          "type": "int"
-        },
-        "total": {
-          "type": "int"
-        }
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "modesShareText": "I'm on day {day} of my {days}-day saving challenge with Zad, and my streak is {streak} days in a row! Want to take me on?",
   "@modesShareText": {
     "placeholders": {
-        "day": {
-          "type": "int"
-        },
-        "days": {
-          "type": "int"
-        },
-        "streak": {
-          "type": "int"
-        }
+      "day": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
     }
   },
   "modesShareChallenge": "Share the challenge",
@@ -6482,12 +6521,12 @@
   "modesSpentToday": "Spent today: {spent} of {cap}",
   "@modesSpentToday": {
     "placeholders": {
-        "spent": {
-          "type": "String"
-        },
-        "cap": {
-          "type": "String"
-        }
+      "spent": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      }
     }
   },
   "modesCapSuggestion": "I suggested a cap a bit lower than your average spending. Adjust it as you like.",
@@ -6496,9 +6535,9 @@
   "modesDaysChoice": "{d} days",
   "@modesDaysChoice": {
     "placeholders": {
-        "d": {
-          "type": "int"
-        }
+      "d": {
+        "type": "int"
+      }
     }
   },
   "modesStopConfirmTitle": "Stop the challenge?",
@@ -6508,17 +6547,17 @@
   "docScanTimesPerDay": "{n} times a day",
   "@docScanTimesPerDay": {
     "placeholders": {
-        "n": {
-          "type": "int"
-        }
+      "n": {
+        "type": "int"
+      }
     }
   },
   "docScanDurationDays": "for {d} days",
   "@docScanDurationDays": {
     "placeholders": {
-        "d": {
-          "type": "int"
-        }
+      "d": {
+        "type": "int"
+      }
     }
   },
   "docScanTimesNotWritten": "Times not written — set them at the pharmacy",
@@ -6535,12 +6574,12 @@
   "famSavSeasonChallengeTitle": "Challenge {eventName} {badge}",
   "@famSavSeasonChallengeTitle": {
     "placeholders": {
-        "eventName": {
-          "type": "String"
-        },
-        "badge": {
-          "type": "String"
-        }
+      "eventName": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavAdminRewardOnly": "Only the family admin sets the reward.",
@@ -6550,20 +6589,20 @@
   "famSavBadgeSemantics": "{title}, badge: {badge}",
   "@famSavBadgeSemantics": {
     "placeholders": {
-        "title": {
-          "type": "String"
-        },
-        "badge": {
-          "type": "String"
-        }
+      "title": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavEarnedBadge": "Earned the {badge} badge",
   "@famSavEarnedBadge": {
     "placeholders": {
-        "badge": {
-          "type": "String"
-        }
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavFundDone": "Challenge done!",
@@ -6571,20 +6610,20 @@
   "famSavProgress": "{current} of {target}",
   "@famSavProgress": {
     "placeholders": {
-        "current": {
-          "type": "String"
-        },
-        "target": {
-          "type": "String"
-        }
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "famSavReward": "Reward: {amount}",
   "@famSavReward": {
     "placeholders": {
-        "amount": {
-          "type": "String"
-        }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "famSavNewFund": "New fund",
@@ -6598,9 +6637,9 @@
   "famSavSeasonOffer": "{name} challenge: save together, and whoever finishes it earns the badge",
   "@famSavSeasonOffer": {
     "placeholders": {
-        "name": {
-          "type": "String"
-        }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "famSavStartIt": "Start it",

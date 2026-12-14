@@ -53,6 +53,7 @@
 // Validators (Task 16.1/16.2) live in validators.ts — untouched, still the sole gate
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
+import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
 import { qtyFromFraction } from "./readingFraction.ts";
@@ -83,7 +84,7 @@ import { asksToChange, claimsMoneyDone, customerText, newImmediateState, receipt
 import { CONFIRM_REQUIRED_TOOLS, unattendedRefusal, freshContext, latinDigits, occurredAtIso, looksLikeAnsweredQuestion, RunContext, validateTool , APPOINTMENT_KINDS , APPOINTMENT_RECURRENCES, APP_COMMAND_SCREENS, PLACE_REMINDER_PLACE_VALUES } from "./validators.ts";
 import { householdPersonSummary } from "./householdPerson.ts";
 import { householdFact, householdFactRule } from "./householdFact.ts";
-import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, Turn, ToolDef } from "./callModel.ts";
+import { callModel, embedText, embedSelfTest, hasEvalKey, hasGroq, inLane, smokeTestTools, streamGeminiTurn, turnTemperature, withUsageLedger, Turn, ToolDef } from "./callModel.ts";
 import { type Lane, laneFor } from "./keyLanes.ts";
 import { chatLane, FREE_BUSY_REPLY, freeDailyBudget, gateReply, historyWindow, turnsPerMinute } from "./freeLane.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
@@ -784,7 +785,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       .select("kind,started_at,ends_at,ended_at,confirmed,detail").eq("user_id", userId).like("kind", "shift_%")
       .gt("ends_at", new Date().toISOString()).order("started_at", { ascending: false }).limit(10)),
     timetable: prefetch(sb.from("zad_school_timetable")
-      .select("person,weekday,period,starts,subject").eq("user_id", userId).limit(300)),
+      .select("person,weekday:weekday_iso,period,starts,subject").eq("user_id", userId).limit(300)),
     insightHistory: prefetch(sb.from("zad_insights")
       .select("dedupe_key,title,status,kind,priority,surface,created_at,expires_at,seen_at").eq("user_id", userId)
       .gte("created_at", new Date(Date.now() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString())
@@ -804,7 +805,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       // الـ٢٠٠ صف كانت بتخلص قبل ما توصل ٩٠ يوم فعلياً، فـ"آخر شهرين/تلاتة للتحليل والتنبؤ"
       // كان بيتقصر بصمت من غير ما حد يلاحظ. ١٢٠ يوم عشان يغطي أطول نافذة مستخدمة (اكتشاف
       // دورة الراتب/الالتزام الثابت)، مش بس أقصر نافذة (الشذوذ).
-      sb.from("zad_transactions").select("id,amount,title,category,is_expense,txn_kind,created_at,merchant_name,bank_name,for_person,linked_obligation_id")
+      sb.from("zad_transactions").select("id,amount,title,category,is_expense,txn_kind,created_at,merchant_name,bank_name,for_person,person_id,linked_obligation_id")
         .eq("user_id", userId).gte("created_at", new Date(Date.now() - 120 * 86400000).toISOString())
         .order("created_at", { ascending: false }).limit(600),
       sb.from("zad_inventory").select("id,item_name,category,quantity,unit,expiry_date,low_stock_threshold,created_at,restock_mode,restock_cycle_days,opened_at,opened_life_days")
@@ -2351,7 +2352,7 @@ async function handleAgentTurn(
         }
       }
       // قرار المالك ٢/١١: لما المدفوع متحط، الحساب ده على المجاني (حارة internal)؛ من غيره زي الخلفية.
-      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)));
+      return await withChargeSettlement(sb, userId, charge, () => inLane("internal", () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge))));
     }
     let lane: Lane = "paid";
     if (!paid) {
@@ -2364,7 +2365,7 @@ async function handleAgentTurn(
         }), { headers: CORS_HEADERS });
       }
     }
-    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge)));
+    return await withChargeSettlement(sb, userId, charge, () => inLane(lane, () => withUsageLedger(sb, userId, () => handleAgentTurnInLane(sb, userId, body, paid, onText, charge))));
   } finally {
     if (!gateErr) {
       const { error } = await sb.rpc("zad_turn_end", { p_user: userId });
@@ -5471,6 +5472,20 @@ async function handleRequest(req: Request): Promise<Response> {
         return new Response(JSON.stringify({ ok: true, flags }), { headers: CORS_HEADERS });
       } catch (e) {
         console.error("[shopping_allergy_flags] failed:", e instanceof Error ? e.message : e);
+        return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
+      }
+    }
+
+    // ٢.٨: كارت الطوارئ للموبايل (emergencyCardData.ts). قراية بس، الهوية من JWT، والأفراد بالموافقة على «الأدوية» بس.
+    if (body.action === "emergency_card_data") {
+      const uid = await resolveRequestUserId(req, body);
+      if (!uid) return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      try {
+        const sbCard = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        const card = await emergencyCardData(supabaseEmergencyPort(sbCard, uid), uid);
+        return new Response(JSON.stringify({ ok: true, card }), { headers: CORS_HEADERS });
+      } catch (e) {
+        console.error("[emergency_card_data] failed:", e instanceof Error ? e.message : e);
         return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 500, headers: CORS_HEADERS });
       }
     }

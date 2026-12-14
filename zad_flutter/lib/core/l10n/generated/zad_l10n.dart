@@ -14806,6 +14806,18 @@ abstract class ZadL10n {
   /// **'إجمالي ميزانية العيلة'**
   String get familyLoungeBudget;
 
+  /// Living-room card (family admin): money available across members who share spending, after reserved commitments.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتاح الحقيقي للعيلة'**
+  String get familyLoungeRealAvailable;
+
+  /// Available amount with the reserved commitments in brackets.
+  ///
+  /// In ar, this message translates to:
+  /// **'{available} (محجوز {reserved})'**
+  String familyLoungeReservedValue(String available, String reserved);
+
   /// Profile: the 0–100% score under the member's picture.
   ///
   /// In ar, this message translates to:
@@ -24043,6 +24055,144 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'توقيت جهازك الآن: {device}'**
   String settingsTimeZoneDeviceNow(String device);
+
+  /// No description provided for @emergencyCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت الطوارئ'**
+  String get emergencyCardTitle;
+
+  /// No description provided for @emergencyBiometricReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح كارت الطوارئ'**
+  String get emergencyBiometricReason;
+
+  /// No description provided for @emergencyBiometricTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقفل الكارت بالبصمة أو الوش'**
+  String get emergencyBiometricTitle;
+
+  /// No description provided for @emergencyBiometricNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري، ليك إنت بس على الموبايل ده. الكارت لسه بيفتح من غير نت.'**
+  String get emergencyBiometricNote;
+
+  /// No description provided for @emergencyBiometricUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الكارت'**
+  String get emergencyBiometricUnlock;
+
+  /// No description provided for @emergencyCardOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح كارت الطوارئ'**
+  String get emergencyCardOpen;
+
+  /// No description provided for @emergencyCardAmbulance.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالإسعاف {number}'**
+  String emergencyCardAmbulance(String number);
+
+  /// No description provided for @emergencyCardAmbulanceNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالإسعاف في بلدك'**
+  String get emergencyCardAmbulanceNone;
+
+  /// No description provided for @emergencyCardConditions.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساسية وأمراض مزمنة'**
+  String get emergencyCardConditions;
+
+  /// No description provided for @emergencyCardMedicines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوية'**
+  String get emergencyCardMedicines;
+
+  /// No description provided for @emergencyCardNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش حاجة متسجلة هنا'**
+  String get emergencyCardNothing;
+
+  /// No description provided for @emergencyCardMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get emergencyCardMe;
+
+  /// No description provided for @emergencyCardOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير نت. دي آخر نسخة محفوظة، آخر تحديث {when}'**
+  String emergencyCardOffline(String when);
+
+  /// No description provided for @emergencyCardUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقدرتش أجيب الكارت ومفيش نسخة محفوظة. اتصل بالإسعاف.'**
+  String get emergencyCardUnavailable;
+
+  /// No description provided for @emergencyCardPhoneEmergency.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل برقم الطوارئ'**
+  String get emergencyCardPhoneEmergency;
+
+  /// No description provided for @emergencyCardPhoneDoctor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل بالدكتور'**
+  String get emergencyCardPhoneDoctor;
+
+  /// No description provided for @emergencyCardCondDiabetes.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكر'**
+  String get emergencyCardCondDiabetes;
+
+  /// No description provided for @emergencyCardCondHypertension.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضغط'**
+  String get emergencyCardCondHypertension;
+
+  /// No description provided for @emergencyCardCondAllergy.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساسية'**
+  String get emergencyCardCondAllergy;
+
+  /// No description provided for @emergencyCardCondPregnancy.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمل'**
+  String get emergencyCardCondPregnancy;
+
+  /// Admin card: two people in the household that may be the same person.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الشخص؟ «{a}» و«{b}»'**
+  String familyPersonMergeTitle(String a, String b);
+
+  /// No description provided for @familyPersonMergeYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'دمج'**
+  String get familyPersonMergeYes;
+
+  /// No description provided for @familyPersonMergeNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش نفس الشخص'**
+  String get familyPersonMergeNo;
 
   /// No description provided for @ffAskLocation.
   ///

@@ -23,6 +23,7 @@ import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
 import 'package:zad/shared/family/application/family_life_controller.dart';
 import 'package:zad/shared/family/domain/family.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/worlds/art/zad_art.dart';
 import 'package:zad/shared/worlds/art/zad_art_kinds.dart';
 
@@ -38,7 +39,17 @@ Future<bool> confirmAndSendSos(BuildContext context, WidgetRef ref) async {
       tint: ZadColors.terracottaRust,
       scrollable: true,
       title: Text(context.l10n.fdlSosTitle),
-      content: Text(context.l10n.fdlSosBody),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(context.l10n.fdlSosBody),
+          TextButton.icon(
+            onPressed: () => unawaited(ZadScreens.showEmergencyCard(c)),
+            icon: const Icon(Icons.medical_information_outlined),
+            label: Text(context.l10n.emergencyCardOpen),
+          ),
+        ],
+      ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(false),

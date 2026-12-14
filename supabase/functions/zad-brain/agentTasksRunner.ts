@@ -398,8 +398,8 @@ export async function processDueAgentTasks(sb: SupabaseClient, deps: AgentTaskDe
       const learning = task.kind === HOUSE_LEARNING_KIND ? await houseLearningForTask(sb, task.user_id, task.id) : null;
       // «اتعلمت إن» في الملخص الأسبوعي (٥.٢) بنفس الطريقة: data-only بزرارين «صح / مش صح».
       const answerPush = trial ? habitTrialPush(trial, finalText) : learning ? houseLearningPush(learning, finalText) : null;
-      if (answerPush) await pushToDevice(sb, task.user_id, notice.title, answerPush.body, answerPush.data, true);
-      else await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind));
+      if (answerPush) await pushToDevice(sb, task.user_id, notice.title, answerPush.body, answerPush.data, true, { critical: false });
+      else await pushToDevice(sb, task.user_id, notice.title, finalText.slice(0, 180), agentTaskPushData(task.kind), false, { critical: false });
       // المبادرات بتروح تليجرام كمان: من غيرها كانت بتقف في قايمة جوه التطبيق (FCM صفر
       // توكن). الطلبات مابتروحش — العميل غالبًا طلبها من نفس القناة اللي هيشوف ردها فيها.
       if (notice.proactive) {

@@ -51,6 +51,9 @@ class FamilyLoungeCard extends ConsumerWidget {
     final home = ref.watch(familyHomeProvider).value;
     if (home == null) return const SizedBox.shrink();
     final l = context.l10n;
+    final real = showFinancials
+        ? ref.watch(familyMoneyViewProvider).value
+        : null;
 
     VoidCallback? world(ZadWorld w) {
       final open = ZadScreens.worldScreen(w);
@@ -90,7 +93,9 @@ class FamilyLoungeCard extends ConsumerWidget {
               (
                 'budget_total',
                 ZadIconArt.coin,
-                l.familyLoungeBudget,
+                real == null
+                    ? l.familyLoungeBudget
+                    : l.familyLoungeRealAvailable,
                 world(ZadWorld.budget),
               ),
           ])
@@ -104,7 +109,12 @@ class FamilyLoungeCard extends ConsumerWidget {
               art: art,
               label: label,
               value: key == 'budget_total'
-                  ? familyMoney(value, familyCurrency(ref))
+                  ? (real == null
+                        ? familyMoney(value, familyCurrency(ref))
+                        : l.familyLoungeReservedValue(
+                            familyMoney(real.available, real.currency),
+                            familyMoney(real.reserved, real.currency),
+                          ))
                   : count(value),
               onTap: onTap,
             ),

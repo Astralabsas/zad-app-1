@@ -9010,6 +9010,15 @@ class ZadL10nTr extends ZadL10n {
   String get familyLoungeBudget => 'Toplam aile bütçesi';
 
   @override
+  String get familyLoungeRealAvailable =>
+      'Ailenin gerçek kullanılabilir tutarı';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available ($reserved ayrıldı)';
+  }
+
+  @override
   String get memberScoreLabel => 'Tamamlanan';
 
   @override
@@ -14526,6 +14535,83 @@ class ZadL10nTr extends ZadL10n {
   String settingsTimeZoneDeviceNow(String device) {
     return 'Telefonunun saat dilimi şu an: $device';
   }
+
+  @override
+  String get emergencyCardTitle => 'Acil durum kartı';
+
+  @override
+  String get emergencyBiometricReason => 'Acil durum kartını aç';
+
+  @override
+  String get emergencyBiometricTitle => 'Kartı parmak izi veya yüzle kilitle';
+
+  @override
+  String get emergencyBiometricNote =>
+      'İsteğe bağlı, yalnızca bu telefonda sana özel. Kart çevrimdışıyken de açılır.';
+
+  @override
+  String get emergencyBiometricUnlock => 'Kartın kilidini aç';
+
+  @override
+  String get emergencyCardOpen => 'Acil durum kartını aç';
+
+  @override
+  String emergencyCardAmbulance(String number) {
+    return 'Ambulansı ara $number';
+  }
+
+  @override
+  String get emergencyCardAmbulanceNone => 'Ülkendeki ambulansı ara';
+
+  @override
+  String get emergencyCardConditions => 'Alerjiler ve kronik hastalıklar';
+
+  @override
+  String get emergencyCardMedicines => 'İlaçlar';
+
+  @override
+  String get emergencyCardNothing => 'Burada henüz kayıt yok';
+
+  @override
+  String get emergencyCardMe => 'Ben';
+
+  @override
+  String emergencyCardOffline(String when) {
+    return 'Çevrimdışı. Bu son kayıtlı kopya, güncelleme $when';
+  }
+
+  @override
+  String get emergencyCardUnavailable =>
+      'Kart yüklenemedi ve kayıtlı kopya yok. Ambulansı ara.';
+
+  @override
+  String get emergencyCardPhoneEmergency => 'Acil numarayı ara';
+
+  @override
+  String get emergencyCardPhoneDoctor => 'Doktoru ara';
+
+  @override
+  String get emergencyCardCondDiabetes => 'Şeker';
+
+  @override
+  String get emergencyCardCondHypertension => 'Tansiyon';
+
+  @override
+  String get emergencyCardCondAllergy => 'Alerji';
+
+  @override
+  String get emergencyCardCondPregnancy => 'Hamilelik';
+
+  @override
+  String familyPersonMergeTitle(String a, String b) {
+    return 'Aynı kişi mi? “$a” ve “$b”';
+  }
+
+  @override
+  String get familyPersonMergeYes => 'Birleştir';
+
+  @override
+  String get familyPersonMergeNo => 'Aynı kişi değil';
 
   @override
   String ffAskLocation(String name) {

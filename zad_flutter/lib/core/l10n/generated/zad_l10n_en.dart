@@ -9047,6 +9047,14 @@ class ZadL10nEn extends ZadL10n {
   String get familyLoungeBudget => 'Family budget total';
 
   @override
+  String get familyLoungeRealAvailable => 'Family\'s real available';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available ($reserved reserved)';
+  }
+
+  @override
   String get memberScoreLabel => 'Done';
 
   @override
@@ -14585,6 +14593,84 @@ class ZadL10nEn extends ZadL10n {
   String settingsTimeZoneDeviceNow(String device) {
     return 'Your phone\'s time zone now: $device';
   }
+
+  @override
+  String get emergencyCardTitle => 'Emergency card';
+
+  @override
+  String get emergencyBiometricReason => 'Open the emergency card';
+
+  @override
+  String get emergencyBiometricTitle =>
+      'Lock the card with fingerprint or face';
+
+  @override
+  String get emergencyBiometricNote =>
+      'Optional, only for you on this phone. The card still opens offline.';
+
+  @override
+  String get emergencyBiometricUnlock => 'Unlock the card';
+
+  @override
+  String get emergencyCardOpen => 'Open the emergency card';
+
+  @override
+  String emergencyCardAmbulance(String number) {
+    return 'Call the ambulance $number';
+  }
+
+  @override
+  String get emergencyCardAmbulanceNone => 'Call the ambulance in your country';
+
+  @override
+  String get emergencyCardConditions => 'Allergies and chronic conditions';
+
+  @override
+  String get emergencyCardMedicines => 'Medicines';
+
+  @override
+  String get emergencyCardNothing => 'Nothing recorded here yet';
+
+  @override
+  String get emergencyCardMe => 'Me';
+
+  @override
+  String emergencyCardOffline(String when) {
+    return 'Offline. This is the last saved copy, updated $when';
+  }
+
+  @override
+  String get emergencyCardUnavailable =>
+      'Could not load the card and there is no saved copy. Call the ambulance.';
+
+  @override
+  String get emergencyCardPhoneEmergency => 'Call the emergency number';
+
+  @override
+  String get emergencyCardPhoneDoctor => 'Call the doctor';
+
+  @override
+  String get emergencyCardCondDiabetes => 'Diabetes';
+
+  @override
+  String get emergencyCardCondHypertension => 'Blood pressure';
+
+  @override
+  String get emergencyCardCondAllergy => 'Allergy';
+
+  @override
+  String get emergencyCardCondPregnancy => 'Pregnancy';
+
+  @override
+  String familyPersonMergeTitle(String a, String b) {
+    return 'Same person? “$a” and “$b”';
+  }
+
+  @override
+  String get familyPersonMergeYes => 'Merge';
+
+  @override
+  String get familyPersonMergeNo => 'Not the same';
 
   @override
   String ffAskLocation(String name) {

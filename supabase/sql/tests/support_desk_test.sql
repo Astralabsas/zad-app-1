@@ -20,6 +20,11 @@ end $$;
 create schema if not exists auth;
 create table if not exists auth.users (id uuid primary key, email text);
 create table if not exists public.zad_users (id uuid primary key, country text, created_at timestamptz default now());
+alter table public.zad_users add column if not exists name text, add column if not exists currency text,
+  add column if not exists ui_language text, add column if not exists timezone text;
+create table if not exists public.zad_user_city (user_id uuid primary key, city text);
+create table if not exists public.zad_chat_turns (user_id uuid, created_at timestamptz default now());
+create table if not exists public.family_members (family_id uuid, user_id uuid, role text, alias text, created_at timestamptz default now());
 create table if not exists public.zad_entitlements (
   user_id uuid primary key, tier text, tier_expires_at timestamptz, chat_left int, scan_left int);
 create table if not exists public.zad_tiers (tier text primary key, sort_order int);
@@ -38,6 +43,7 @@ create or replace function public.zad_problem_kind(p text) returns text language
   $$ select case when p ~* 'gemini' then 'الذكاء مش متاح' else 'تانية' end $$;
 
 \i supabase/migrations/20261107123000_support_desk.sql
+\i supabase/migrations/20261232010000_support_card.sql
 
 do $$
 declare
@@ -53,6 +59,20 @@ begin
   insert into zad_brain_runs values (u, 'failed', 'Error: every gemini model unavailable');
   insert into zad_transactions values (u, 73519.25, 'كارفور');
 
+  update zad_users set name = 'ميرو', currency = 'EGP', ui_language = 'ar', timezone = 'Africa/Cairo' where id = u;
+  insert into zad_user_city values (u, 'القاهرة');
+  insert into zad_chat_turns values (u, now() - interval '2 days'), (u, now() - interval '1 day');
+  insert into family_members values ('99999999-9999-4999-8999-999999999999', u, 'admin', 'ميرو'),
+    ('99999999-9999-4999-8999-999999999999', other, 'member', 'تيتة');
+
+  r := public.zad_support_lookup(-100, u::text);
+  assert r ->> 'name' = 'ميرو' and r ->> 'city' = 'القاهرة' and r ->> 'ui_language' = 'ar'
+     and r ->> 'timezone' = 'Africa/Cairo' and r ->> 'currency' = 'EGP', 'card profile: ' || r::text;
+  assert (r ->> 'last_chat')::timestamptz > now() - interval '25 hours', 'last chat turn';
+  assert r -> 'family' ->> 'role' = 'admin' and (r -> 'family' ->> 'members')::int = 2 and r -> 'family' ->> 'admin' = 'ميرو', 'family: ' || r::text;
+  r := public.zad_support_lookup(-100, other::text);
+  assert r -> 'family' ->> 'role' = 'member' and r ->> 'last_chat' is null, 'member without chat: ' || r::text;
+
   r := public.zad_support_lookup(-100, u::text);
   assert r ->> 'found' = 'true' and r ->> 'tier' = 'pro' and r ->> 'bank_last' = 'bank.off', 'by id: ' || r::text;
   assert r -> 'brain_failed_7d' ->> 'الذكاء مش متاح' = '1', 'failures by kind';
@@ -61,7 +81,7 @@ begin
   assert public.zad_support_lookup(-100, ' owner@zad.APP ') ->> 'user_id' = u::text, 'by login email, any case';
   assert public.zad_support_lookup(-100, 'help@x.com') ->> 'user_id' = other::text, 'by a ticket contact email';
   assert public.zad_support_lookup(-100, 'nobody') ->> 'found' = 'false', 'not found';
-  assert (select count(*) from zad_support_access_log where action = 'lookup') = 4, 'every lookup logged';
+  assert (select count(*) from zad_support_access_log where action = 'lookup') = 6, 'every lookup logged';
 
   -- Renewal: from the current expiry (pro until +10 days) ⇒ +40 days, through zad_set_tier.
   r := public.zad_support_extend(-100, u, 30);

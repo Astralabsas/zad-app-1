@@ -26,3 +26,7 @@ grant all on all tables in schema public to service_role;
 grant all on all sequences in schema public to service_role;
 grant usage on schema auth to service_role;
 grant select on auth.users to service_role;
+
+-- 2.3: zad-brain now selects person_id on these (the real column comes from migration 20261232020000).
+alter table public.zad_pharmacy_items add column if not exists person_id uuid;
+alter table public.zad_transactions add column if not exists person_id uuid;

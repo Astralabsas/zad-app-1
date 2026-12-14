@@ -43,6 +43,21 @@ Deno.test("the lookup reply is technical state only", () => {
   assertEquals(formatLookup({ found: false }), "مالقيتش حساب بالـID أو الإيميل ده.");
 });
 
+Deno.test("the support card: Premium shows expiry, free says free, family and activity are there", () => {
+  const base = {
+    found: true, user_id: ID, name: "ميرو", created_at: "2026-10-01T10:00:00Z", country: "EG", city: "القاهرة",
+    ui_language: "ar", timezone: "Africa/Cairo", chat_left: 3, scan_left: 1, last_chat: "2026-12-12T08:00:00Z",
+    last_open: "2026-12-11T09:00:00Z", last_event: "2026-12-12T09:00:00Z", family: { role: "admin", members: 4, admin: "ميرو" },
+    tickets: [{ at: "2026-12-01T00:00:00Z", subject: "البنك", status: "open" }],
+  };
+  const pro = formatLookup({ ...base, tier: "pro", tier_expires_at: "2027-01-05T00:00:00Z" });
+  for (const s of ["ميرو", "القاهرة، EG", "لغة ar", "Africa/Cairo", "Premium (pro) لحد 2027-01-05", "آخر شات: 2026-12-12", "admin عند ميرو · 4 أعضاء", "البنك (open)"]) {
+    assert(pro.includes(s), s);
+  }
+  const free = formatLookup({ ...base, tier: "free", family: null });
+  assert(free.includes("مجانية") && !free.includes("Premium") && free.includes("العيلة: مفيش"));
+});
+
 Deno.test("the renewal reply says what happened", () => {
   assert(formatExtend({ ok: true, applied: true, tier: "pro", until: "2026-12-07T00:00:00Z" }).includes("2026-12-07"));
   assert(formatExtend({ ok: true, applied: false, reason: "higher_plan_active" }).includes("باقة أعلى"));

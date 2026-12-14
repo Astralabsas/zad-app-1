@@ -2454,6 +2454,8 @@
   "familyLoungeChores": "Açık görevler",
   "familyLoungeAdults": "Evdeki yetişkinler",
   "familyLoungeBudget": "Toplam aile bütçesi",
+  "familyLoungeRealAvailable": "Ailenin gerçek kullanılabilir tutarı",
+  "familyLoungeReservedValue": "{available} ({reserved} ayrıldı)",
   "memberScoreLabel": "Tamamlanan",
   "memberTasksLabel": "Görevler",
   "memberTreesLabel": "Ağaçlar",
@@ -4248,6 +4250,43 @@
   "settingsTimeZoneDefault": "Hesap ülkesine göre",
   "settingsTimeZoneDefaultOption": "Hesap ülkesine göre (varsayılan)",
   "settingsTimeZoneDeviceNow": "Telefonunun saat dilimi şu an: {device}",
+  "emergencyCardTitle": "Acil durum kartı",
+  "emergencyBiometricReason": "Acil durum kartını aç",
+  "emergencyBiometricTitle": "Kartı parmak izi veya yüzle kilitle",
+  "emergencyBiometricNote": "İsteğe bağlı, yalnızca bu telefonda sana özel. Kart çevrimdışıyken de açılır.",
+  "emergencyBiometricUnlock": "Kartın kilidini aç",
+  "emergencyCardOpen": "Acil durum kartını aç",
+  "emergencyCardAmbulance": "Ambulansı ara {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "Ülkendeki ambulansı ara",
+  "emergencyCardConditions": "Alerjiler ve kronik hastalıklar",
+  "emergencyCardMedicines": "İlaçlar",
+  "emergencyCardNothing": "Burada henüz kayıt yok",
+  "emergencyCardMe": "Ben",
+  "emergencyCardOffline": "Çevrimdışı. Bu son kayıtlı kopya, güncelleme {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "Kart yüklenemedi ve kayıtlı kopya yok. Ambulansı ara.",
+  "emergencyCardPhoneEmergency": "Acil numarayı ara",
+  "emergencyCardPhoneDoctor": "Doktoru ara",
+  "emergencyCardCondDiabetes": "Şeker",
+  "emergencyCardCondHypertension": "Tansiyon",
+  "emergencyCardCondAllergy": "Alerji",
+  "emergencyCardCondPregnancy": "Hamilelik",
+  "familyPersonMergeTitle": "Aynı kişi mi? “{a}” ve “{b}”",
+  "familyPersonMergeYes": "Birleştir",
+  "familyPersonMergeNo": "Aynı kişi değil",
   "ffAskLocation": "{name}, belirlediği yerlere (okul gibi) girip çıktığını bilmek istiyor",
   "ffAskScope": "{name}, şunu takip etmek istiyor: {scope}",
   "marketName": "{country, select, SA{Suudi Arabistan} EG{Mısır} AE{BAE} KW{Kuveyt} QA{Katar} BH{Bahreyn} OM{Umman} JO{Ürdün} LB{Lübnan} IQ{Irak} SY{Suriye} YE{Yemen} PS{Filistin} LY{Libya} SD{Sudan} MA{Fas} TN{Tunus} DZ{Cezayir} TR{Türkiye} other{}}",
@@ -4473,12 +4512,12 @@
   "modesBrokeAllowance": "Bugünkü harcama payın: {money} — kalan {days} gün.",
   "@modesBrokeAllowance": {
     "placeholders": {
-        "money": {
-          "type": "String"
-        },
-        "days": {
-          "type": "int"
-        }
+      "money": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesBrokeBannerHint": "Alışveriş önerileri durduruldu, yalnızca evdekilerle tarifler var. Birlikte aşacağız.",
@@ -4488,9 +4527,9 @@
   "modesBrokeDialogHint": "{days} gün kaldı. Elindekini yaz ya da boş bırak, bakiyenden hesaplayayım.",
   "@modesBrokeDialogHint": {
     "placeholders": {
-        "days": {
-          "type": "int"
-        }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesHowMuchMonthEnd": "Ay sonuna kadar ne kadarın var?",
@@ -4501,34 +4540,34 @@
   "modesChallengeDays": "{days} günlük tasarruf meydan okuması",
   "@modesChallengeDays": {
     "placeholders": {
-        "days": {
-          "type": "int"
-        }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesChallengeDayOf": "{total} günün {day}. günü",
   "@modesChallengeDayOf": {
     "placeholders": {
-        "day": {
-          "type": "int"
-        },
-        "total": {
-          "type": "int"
-        }
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "modesShareText": "Zad ile {days} günlük tasarruf meydan okumasının {day}. günündeyim, serim {streak} gün üst üste! Sen de bana meydan okur musun?",
   "@modesShareText": {
     "placeholders": {
-        "day": {
-          "type": "int"
-        },
-        "days": {
-          "type": "int"
-        },
-        "streak": {
-          "type": "int"
-        }
+      "day": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
     }
   },
   "modesShareChallenge": "Meydan okumayı paylaş",
@@ -4538,12 +4577,12 @@
   "modesSpentToday": "Bugün {spent} harcadım, limit {cap}",
   "@modesSpentToday": {
     "placeholders": {
-        "spent": {
-          "type": "String"
-        },
-        "cap": {
-          "type": "String"
-        }
+      "spent": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      }
     }
   },
   "modesCapSuggestion": "Ortalama harcamanın biraz altında bir limit önerdim. İstediğin gibi değiştir.",
@@ -4552,9 +4591,9 @@
   "modesDaysChoice": "{d} gün",
   "@modesDaysChoice": {
     "placeholders": {
-        "d": {
-          "type": "int"
-        }
+      "d": {
+        "type": "int"
+      }
     }
   },
   "modesStopConfirmTitle": "Meydan okuma durdurulsun mu?",
@@ -4564,17 +4603,17 @@
   "docScanTimesPerDay": "Günde {n} kez",
   "@docScanTimesPerDay": {
     "placeholders": {
-        "n": {
-          "type": "int"
-        }
+      "n": {
+        "type": "int"
+      }
     }
   },
   "docScanDurationDays": "{d} gün boyunca",
   "@docScanDurationDays": {
     "placeholders": {
-        "d": {
-          "type": "int"
-        }
+      "d": {
+        "type": "int"
+      }
     }
   },
   "docScanTimesNotWritten": "Saatler yazılmamış — eczaneden belirlet",
@@ -4591,12 +4630,12 @@
   "famSavSeasonChallengeTitle": "{eventName} {badge} meydan okuması",
   "@famSavSeasonChallengeTitle": {
     "placeholders": {
-        "eventName": {
-          "type": "String"
-        },
-        "badge": {
-          "type": "String"
-        }
+      "eventName": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavAdminRewardOnly": "Ödülü yalnızca aile yöneticisi belirler.",
@@ -4606,20 +4645,20 @@
   "famSavBadgeSemantics": "{title}, rozeti: {badge}",
   "@famSavBadgeSemantics": {
     "placeholders": {
-        "title": {
-          "type": "String"
-        },
-        "badge": {
-          "type": "String"
-        }
+      "title": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavEarnedBadge": "{badge} rozetini kazandın",
   "@famSavEarnedBadge": {
     "placeholders": {
-        "badge": {
-          "type": "String"
-        }
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavFundDone": "Meydan okuma tamamlandı!",
@@ -4627,20 +4666,20 @@
   "famSavProgress": "{current} / {target}",
   "@famSavProgress": {
     "placeholders": {
-        "current": {
-          "type": "String"
-        },
-        "target": {
-          "type": "String"
-        }
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "famSavReward": "Ödül: {amount}",
   "@famSavReward": {
     "placeholders": {
-        "amount": {
-          "type": "String"
-        }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "famSavNewFund": "Yeni fon",
@@ -4654,9 +4693,9 @@
   "famSavSeasonOffer": "{name} meydan okuması: birlikte biriktirin, bitiren rozeti alır",
   "@famSavSeasonOffer": {
     "placeholders": {
-        "name": {
-          "type": "String"
-        }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "famSavStartIt": "Başlat",

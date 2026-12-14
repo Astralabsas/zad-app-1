@@ -27,6 +27,7 @@ import { mentionsGlucose } from "../_shared/or/glucoseGuard.ts";
 import { evalKeyOrder, internalKeyOrder, keyOrder, type Lane, paidReservedCount, reservedCount } from "./keyLanes.ts";
 import { DeadKeys, RATE_LIMIT_DEFAULT_MS } from "../_shared/deadKeys.ts";
 import { recordRound, routesAfterBreaker } from "./engineBreaker.ts";
+import { type RpcClient, recordUsage } from "../_shared/usageLedger.ts";
 import { freeGeminiKeys, geminiKeys, groqKeys, paidGeminiKeys, freeAfterPaidKeys } from "../_shared/keyPool.ts";
 export type ToolCall = { id: string; name: string; input: any; thoughtSignature?: string };
 
@@ -284,7 +285,38 @@ function healthTurn(history: Turn[]): boolean {
   return history.some((t) => (t.role === "user" || t.role === "assistant") && mentionsGlucose(t.text ?? ""));
 }
 
-export async function callModel(opts: {
+type LedgerCtx = { sb: RpcClient; userId: string };
+let ledgerStore: { run<T>(c: LedgerCtx, fn: () => T): T; getStore(): LedgerCtx | undefined } | null = null;
+try {
+  const { AsyncLocalStorage } = await import("node:async_hooks");
+  ledgerStore = new AsyncLocalStorage<LedgerCtx>();
+} catch {
+  ledgerStore = null;
+}
+
+/** Every callModel inside [fn] writes one usage-ledger row for [userId] (plan 1.13). */
+export function withUsageLedger<T>(sb: LedgerCtx["sb"], userId: string, fn: () => T): T {
+  return ledgerStore ? ledgerStore.run({ sb, userId }, fn) : fn();
+}
+
+function ledger(reply: ModelReply, askedModel: string): void {
+  const ctx = ledgerStore?.getStore();
+  if (!ctx) return;
+  const model = reply.model ?? askedModel;
+  recordUsage(ctx.sb, {
+    userId: ctx.userId, source: "zad-brain", kind: "model", model,
+    provider: /^gemini/.test(model) ? "gemini" : reply.model ? "groq" : cfg().provider,
+    inputTokens: reply.usage.inTok, outputTokens: reply.usage.outTok,
+  });
+}
+
+export async function callModel(opts: Parameters<typeof callModelRaw>[0]): Promise<ModelReply> {
+  const reply = await callModelRaw(opts);
+  ledger(reply, opts.model);
+  return reply;
+}
+
+async function callModelRaw(opts: {
   model: string;
   system: string;
   tools: ToolDef[];
@@ -1158,6 +1190,7 @@ export async function streamGeminiTurn(opts: {
     const lines = res.body.pipeThrough(new TextDecoderStream());
     const reply = await accumulateGeminiStream(sseData(lines), opts.onText);
     modelCooldownUntil.delete(model);
+    ledger({ ...reply, model }, model);
     return reply;
   }
   throw new ProviderUnavailableError(`gemini stream 429 on ${model} (every key)`, "429");

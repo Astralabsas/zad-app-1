@@ -8915,6 +8915,14 @@ class ZadL10nAr extends ZadL10n {
   String get familyLoungeBudget => 'إجمالي ميزانية العيلة';
 
   @override
+  String get familyLoungeRealAvailable => 'المتاح الحقيقي للعيلة';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available (محجوز $reserved)';
+  }
+
+  @override
   String get memberScoreLabel => 'الإنجاز';
 
   @override
@@ -14354,6 +14362,83 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get emergencyCardTitle => 'كارت الطوارئ';
+
+  @override
+  String get emergencyBiometricReason => 'افتح كارت الطوارئ';
+
+  @override
+  String get emergencyBiometricTitle => 'اقفل الكارت بالبصمة أو الوش';
+
+  @override
+  String get emergencyBiometricNote =>
+      'اختياري، ليك إنت بس على الموبايل ده. الكارت لسه بيفتح من غير نت.';
+
+  @override
+  String get emergencyBiometricUnlock => 'افتح الكارت';
+
+  @override
+  String get emergencyCardOpen => 'افتح كارت الطوارئ';
+
+  @override
+  String emergencyCardAmbulance(String number) {
+    return 'اتصل بالإسعاف $number';
+  }
+
+  @override
+  String get emergencyCardAmbulanceNone => 'اتصل بالإسعاف في بلدك';
+
+  @override
+  String get emergencyCardConditions => 'حساسية وأمراض مزمنة';
+
+  @override
+  String get emergencyCardMedicines => 'الأدوية';
+
+  @override
+  String get emergencyCardNothing => 'لسه مفيش حاجة متسجلة هنا';
+
+  @override
+  String get emergencyCardMe => 'أنا';
+
+  @override
+  String emergencyCardOffline(String when) {
+    return 'من غير نت. دي آخر نسخة محفوظة، آخر تحديث $when';
+  }
+
+  @override
+  String get emergencyCardUnavailable =>
+      'مقدرتش أجيب الكارت ومفيش نسخة محفوظة. اتصل بالإسعاف.';
+
+  @override
+  String get emergencyCardPhoneEmergency => 'اتصل برقم الطوارئ';
+
+  @override
+  String get emergencyCardPhoneDoctor => 'اتصل بالدكتور';
+
+  @override
+  String get emergencyCardCondDiabetes => 'سكر';
+
+  @override
+  String get emergencyCardCondHypertension => 'ضغط';
+
+  @override
+  String get emergencyCardCondAllergy => 'حساسية';
+
+  @override
+  String get emergencyCardCondPregnancy => 'حمل';
+
+  @override
+  String familyPersonMergeTitle(String a, String b) {
+    return 'نفس الشخص؟ «$a» و«$b»';
+  }
+
+  @override
+  String get familyPersonMergeYes => 'دمج';
+
+  @override
+  String get familyPersonMergeNo => 'مش نفس الشخص';
+
+  @override
   String ffAskLocation(String name) {
     return '$name عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)';
   }
@@ -19438,6 +19523,14 @@ class ZadL10nArSa extends ZadL10nAr {
   String get familyLoungeBudget => 'إجمالي ميزانية العائلة';
 
   @override
+  String get familyLoungeRealAvailable => 'المتاح الحقيقي للعائلة';
+
+  @override
+  String familyLoungeReservedValue(String available, String reserved) {
+    return '$available (محجوز $reserved)';
+  }
+
+  @override
   String get choreAssignInvalidTitle => 'اكتب اسم المهمة (حتى ١٢٠ حرف).';
 
   @override
@@ -22157,6 +22250,83 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get ffChatNobody => 'زاد ما يقرأ رسائل الشات';
+
+  @override
+  String get emergencyCardTitle => 'كارت الطوارئ';
+
+  @override
+  String get emergencyBiometricReason => 'افتح بطاقة الطوارئ';
+
+  @override
+  String get emergencyBiometricTitle => 'اقفل البطاقة بالبصمة أو الوجه';
+
+  @override
+  String get emergencyBiometricNote =>
+      'اختياري، لك أنت فقط على هذا الجوال. البطاقة تفتح بدون إنترنت أيضًا.';
+
+  @override
+  String get emergencyBiometricUnlock => 'افتح البطاقة';
+
+  @override
+  String get emergencyCardOpen => 'افتح كارت الطوارئ';
+
+  @override
+  String emergencyCardAmbulance(String number) {
+    return 'اتصل بالإسعاف $number';
+  }
+
+  @override
+  String get emergencyCardAmbulanceNone => 'اتصل بالإسعاف في بلدك';
+
+  @override
+  String get emergencyCardConditions => 'حساسية وأمراض مزمنة';
+
+  @override
+  String get emergencyCardMedicines => 'الأدوية';
+
+  @override
+  String get emergencyCardNothing => 'ما فيه شي مسجّل هنا للحين';
+
+  @override
+  String get emergencyCardMe => 'أنا';
+
+  @override
+  String emergencyCardOffline(String when) {
+    return 'بدون إنترنت. هذي آخر نسخة محفوظة، آخر تحديث $when';
+  }
+
+  @override
+  String get emergencyCardUnavailable =>
+      'ما قدرت أجيب الكرت وما فيه نسخة محفوظة. اتصل بالإسعاف.';
+
+  @override
+  String get emergencyCardPhoneEmergency => 'اتصل برقم الطوارئ';
+
+  @override
+  String get emergencyCardPhoneDoctor => 'اتصل بالدكتور';
+
+  @override
+  String get emergencyCardCondDiabetes => 'سكر';
+
+  @override
+  String get emergencyCardCondHypertension => 'ضغط';
+
+  @override
+  String get emergencyCardCondAllergy => 'حساسية';
+
+  @override
+  String get emergencyCardCondPregnancy => 'حمل';
+
+  @override
+  String familyPersonMergeTitle(String a, String b) {
+    return 'نفس الشخص؟ «$a» و«$b»';
+  }
+
+  @override
+  String get familyPersonMergeYes => 'دمج';
+
+  @override
+  String get familyPersonMergeNo => 'مو نفس الشخص';
 
   @override
   String ffAskLocation(String name) {

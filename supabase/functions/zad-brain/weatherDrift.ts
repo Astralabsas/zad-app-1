@@ -205,7 +205,7 @@ function driftEventsOf(
     const ms = Date.parse(a.starts_at);
     if (a.user_id === userId && Number.isFinite(ms)) out.push({ ms, label: `ميعاد «${(a.title ?? "").trim() || "من غير اسم"}»` });
   }
-  const weekday = new Date(`${local.date}T12:00:00Z`).getUTCDay();
+  const weekday = new Date(`${local.date}T12:00:00Z`).getUTCDay() || 7; // ISO ١..٧ (weekday_iso)
   const first = new Map<string, TimetableRow>();
   for (const r of tt) {
     if (r.user_id !== userId || r.weekday !== weekday || !r.starts) continue;
@@ -246,7 +246,7 @@ export async function runWeatherDrift(sb: SupabaseClient, deps: DriftDeps): Prom
         .gte("created_at", new Date(nowMs - DRIFT_DEDUPE_MS).toISOString()),
       sb.from("zad_appointments").select("user_id,title,starts_at").in("user_id", ids).eq("status", "upcoming")
         .gte("starts_at", new Date(nowMs).toISOString()).lte("starts_at", new Date(nowMs + DRIFT_EVENT_LEAD_MS).toISOString()),
-      sb.from("zad_school_timetable").select("user_id,person,weekday,period,starts").in("user_id", ids).limit(500),
+      sb.from("zad_school_timetable").select("user_id,person,weekday:weekday_iso,period,starts").in("user_id", ids).limit(500),
     ]);
     const childIds = new Set(((kids ?? []) as Array<{ user_id: string }>).map((k) => k.user_id));
     const recentKinds = new Map<string, Set<string>>();

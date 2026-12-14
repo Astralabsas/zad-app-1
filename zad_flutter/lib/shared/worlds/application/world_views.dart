@@ -154,6 +154,29 @@ final FutureProvider<FamilyHome?> familyHomeProvider =
       return FamilyHome.tryParse(raw);
     });
 
+/// `zad_family_money_view()`: the family's available money after the reserved
+/// commitments. Null for a non-admin, mixed currencies or any failure — the
+/// lounge then keeps the old budget line.
+final FutureProvider<({double available, double reserved, String currency})?>
+familyMoneyViewProvider =
+    FutureProvider.autoDispose<
+      ({double available, double reserved, String currency})?
+    >((ref) async {
+      final raw = await ref
+          .watch(worldViewsRepositoryProvider)
+          .fetch('zad_family_money_view');
+      final t = raw is Map ? raw['totals'] : null;
+      if (t is! Map) return null;
+      final available = t['available'];
+      final reserved = t['reserved'];
+      if (available is! num || reserved is! num) return null;
+      return (
+        available: available.toDouble(),
+        reserved: reserved.toDouble(),
+        currency: '${t['currency'] ?? ''}',
+      );
+    });
+
 /// `zad_view_family(p_member_id)`; null on any failure or `ok: false`.
 final FutureProviderFamily<WorldView?, String> memberViewProvider =
     FutureProvider.autoDispose.family<WorldView?, String>((

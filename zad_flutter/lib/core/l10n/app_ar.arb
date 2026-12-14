@@ -8243,6 +8243,22 @@
   "@familyLoungeBudget": {
     "description": "Living-room card: the family budget total, adults only."
   },
+  "familyLoungeRealAvailable": "المتاح الحقيقي للعيلة",
+  "@familyLoungeRealAvailable": {
+    "description": "Living-room card (family admin): money available across members who share spending, after reserved commitments."
+  },
+  "familyLoungeReservedValue": "{available} (محجوز {reserved})",
+  "@familyLoungeReservedValue": {
+    "description": "Available amount with the reserved commitments in brackets.",
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "reserved": {
+        "type": "String"
+      }
+    }
+  },
   "memberScoreLabel": "الإنجاز",
   "@memberScoreLabel": {
     "description": "Profile: the 0–100% score under the member's picture."
@@ -13747,6 +13763,54 @@
       }
     }
   },
+  "emergencyCardTitle": "كارت الطوارئ",
+  "emergencyBiometricReason": "افتح كارت الطوارئ",
+  "emergencyBiometricTitle": "اقفل الكارت بالبصمة أو الوش",
+  "emergencyBiometricNote": "اختياري، ليك إنت بس على الموبايل ده. الكارت لسه بيفتح من غير نت.",
+  "emergencyBiometricUnlock": "افتح الكارت",
+  "emergencyCardOpen": "افتح كارت الطوارئ",
+  "emergencyCardAmbulance": "اتصل بالإسعاف {number}",
+  "@emergencyCardAmbulance": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardAmbulanceNone": "اتصل بالإسعاف في بلدك",
+  "emergencyCardConditions": "حساسية وأمراض مزمنة",
+  "emergencyCardMedicines": "الأدوية",
+  "emergencyCardNothing": "لسه مفيش حاجة متسجلة هنا",
+  "emergencyCardMe": "أنا",
+  "emergencyCardOffline": "من غير نت. دي آخر نسخة محفوظة، آخر تحديث {when}",
+  "@emergencyCardOffline": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyCardUnavailable": "مقدرتش أجيب الكارت ومفيش نسخة محفوظة. اتصل بالإسعاف.",
+  "emergencyCardPhoneEmergency": "اتصل برقم الطوارئ",
+  "emergencyCardPhoneDoctor": "اتصل بالدكتور",
+  "emergencyCardCondDiabetes": "سكر",
+  "emergencyCardCondHypertension": "ضغط",
+  "emergencyCardCondAllergy": "حساسية",
+  "emergencyCardCondPregnancy": "حمل",
+  "familyPersonMergeTitle": "نفس الشخص؟ «{a}» و«{b}»",
+  "@familyPersonMergeTitle": {
+    "description": "Admin card: two people in the household that may be the same person.",
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "familyPersonMergeYes": "دمج",
+  "familyPersonMergeNo": "مش نفس الشخص",
   "ffAskLocation": "{name} عايز يعرف لما تدخل أو تخرج من أماكن هو يحددها (زي المدرسة)",
   "@ffAskLocation": {
     "placeholders": {
@@ -14267,12 +14331,12 @@
   "modesBrokeAllowance": "مصروفك النهارده {money} بالظبط — فاضل {days} يوم",
   "@modesBrokeAllowance": {
     "placeholders": {
-        "money": {
-          "type": "String"
-        },
-        "days": {
-          "type": "int"
-        }
+      "money": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesBrokeBannerHint": "وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.",
@@ -14282,9 +14346,9 @@
   "modesBrokeDialogHint": "فاضل {days} يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.",
   "@modesBrokeDialogHint": {
     "placeholders": {
-        "days": {
-          "type": "int"
-        }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesHowMuchMonthEnd": "معاك كام لآخر الشهر؟",
@@ -14295,34 +14359,34 @@
   "modesChallengeDays": "تحدي {days} يوم توفير",
   "@modesChallengeDays": {
     "placeholders": {
-        "days": {
-          "type": "int"
-        }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "modesChallengeDayOf": "اليوم {day} من {total}",
   "@modesChallengeDayOf": {
     "placeholders": {
-        "day": {
-          "type": "int"
-        },
-        "total": {
-          "type": "int"
-        }
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "modesShareText": "أنا في اليوم {day} من تحدي {days} يوم توفير مع زاد وسلسلتي {streak} يوم ورا بعض! تيجي تتحداني؟",
   "@modesShareText": {
     "placeholders": {
-        "day": {
-          "type": "int"
-        },
-        "days": {
-          "type": "int"
-        },
-        "streak": {
-          "type": "int"
-        }
+      "day": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
     }
   },
   "modesShareChallenge": "شارك التحدي",
@@ -14332,12 +14396,12 @@
   "modesSpentToday": "صرفت النهارده {spent} من {cap}",
   "@modesSpentToday": {
     "placeholders": {
-        "spent": {
-          "type": "String"
-        },
-        "cap": {
-          "type": "String"
-        }
+      "spent": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      }
     }
   },
   "modesCapSuggestion": "اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.",
@@ -14346,9 +14410,9 @@
   "modesDaysChoice": "{d} يوم",
   "@modesDaysChoice": {
     "placeholders": {
-        "d": {
-          "type": "int"
-        }
+      "d": {
+        "type": "int"
+      }
     }
   },
   "modesStopConfirmTitle": "توقف التحدي؟",
@@ -14358,17 +14422,17 @@
   "docScanTimesPerDay": "{n} مرات في اليوم",
   "@docScanTimesPerDay": {
     "placeholders": {
-        "n": {
-          "type": "int"
-        }
+      "n": {
+        "type": "int"
+      }
     }
   },
   "docScanDurationDays": "لمدة {d} يوم",
   "@docScanDurationDays": {
     "placeholders": {
-        "d": {
-          "type": "int"
-        }
+      "d": {
+        "type": "int"
+      }
     }
   },
   "docScanTimesNotWritten": "المرات مش مكتوبة — حددها في الصيدلية",
@@ -14385,12 +14449,12 @@
   "famSavSeasonChallengeTitle": "تحدي {eventName} {badge}",
   "@famSavSeasonChallengeTitle": {
     "placeholders": {
-        "eventName": {
-          "type": "String"
-        },
-        "badge": {
-          "type": "String"
-        }
+      "eventName": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavAdminRewardOnly": "المكافأة يحددها مسؤول العيلة بس.",
@@ -14400,20 +14464,20 @@
   "famSavBadgeSemantics": "{title}، وسامه {badge}",
   "@famSavBadgeSemantics": {
     "placeholders": {
-        "title": {
-          "type": "String"
-        },
-        "badge": {
-          "type": "String"
-        }
+      "title": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavEarnedBadge": "كسبت وسام {badge}",
   "@famSavEarnedBadge": {
     "placeholders": {
-        "badge": {
-          "type": "String"
-        }
+      "badge": {
+        "type": "String"
+      }
     }
   },
   "famSavFundDone": "تم إنجاز التحدي!",
@@ -14421,20 +14485,20 @@
   "famSavProgress": "{current} من {target}",
   "@famSavProgress": {
     "placeholders": {
-        "current": {
-          "type": "String"
-        },
-        "target": {
-          "type": "String"
-        }
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
     }
   },
   "famSavReward": "المكافأة: {amount}",
   "@famSavReward": {
     "placeholders": {
-        "amount": {
-          "type": "String"
-        }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "famSavNewFund": "صندوق جديد",
@@ -14448,9 +14512,9 @@
   "famSavSeasonOffer": "تحدي {name}: وفّروا سوا، واللي يخلّصه ياخد الوسام",
   "@famSavSeasonOffer": {
     "placeholders": {
-        "name": {
-          "type": "String"
-        }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "famSavStartIt": "ابدأه",
