@@ -7,7 +7,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
-import 'package:zad/features/home/application/home_mode.dart';
+import 'package:zad/shared/home_mode/home_mode.dart';
 
 /// The card, or nothing.
 class HomeModeSuggestCard extends ConsumerWidget {

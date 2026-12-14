@@ -23,7 +23,7 @@ import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/app_language.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/l10n/language_picker.dart';
-import 'package:zad/features/home/application/home_mode.dart';
+import 'package:zad/shared/home_mode/home_mode.dart';
 import 'package:zad/features/settings/presentation/monthly_limit_sheet.dart';
 import 'package:zad/features/settings/presentation/version_line.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
