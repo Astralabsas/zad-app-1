@@ -23,6 +23,7 @@
 // رجّع 77504 بايت صوت بصوت Aoede.
 import { buildTtsPrompt, emotionForMoment, GEMINI_TTS_CHAIN, inferEmotion, isVoiceEmotion, PERSONA_VOICES, voiceForPersona, type VoiceEmotion, type ZadVoiceGender } from "../_shared/zadVoice.ts";
 import { type AzureSpeechConfig, requestAzureVoice } from "../_shared/azureVoice.ts";
+import { type ChainStep, runVoiceChain, type VoiceChainStore, worstStatus } from "../_shared/voiceChain.ts";
 import { trimRunawaySpeech } from "../_shared/ttsTrim.ts";
 import { cutSpokenTail } from "../_shared/ttsTail.ts";
 import { TTS_SAMPLE_RATE } from "../_shared/ttsTrim.ts";
@@ -336,51 +337,42 @@ export async function requestVoiceWithFallback(
   preferAzure = false,
   /** بعد المدفوع وقبل Azure (المالك ١٢/١١): المشاعر بتفضل، لأن Azure صوته محايد. */
   freeAfterPaidKeys: string[] = [],
+  chainStore: VoiceChainStore | null = null,
 ): Promise<Response> {
   if (input.lock) return await requestLockedVoice(input, input.lock, geminiKeys, azure, fetcher, dialectInstruction, freeAfterPaidKeys);
-  // سلمى (Azure) الأول — كانت لردود الشات من ٢٠٢٦-١٠-٠١ لحد ٢٠٢٦-١٠-٢٧، ومحدش بيطلبها دلوقتي:
-  // المالك عاوز المشاعر في الشات كمان، وسلمى مالهاش مشاعر.
-  if (preferAzure && azure) {
-    try {
+  // One chain (_shared/voiceChain.ts): providers that hit a quota/5xx sleep in Postgres, the next speaks.
+  // preferAzure (unused today) only moves Azure first: سلمى مالهاش مشاعر.
+  const attempts: unknown[] = [];
+  const geminiStep = (id: string, keys: string[], pool?: TtsPoolState): ChainStep<Response> => ({
+    id,
+    run: async () => {
+      const res = await requestGeminiVoiceWithPool(input, keys, fetcher, dialectInstruction, undefined, pool);
+      if (res.ok && res.body) return { ok: true, value: spoken(res.body, "gemini", res) };
+      let a: Array<{ status?: number | null }> = [];
+      try { a = (await res.json())?.attempts ?? []; } catch { /* non-json */ }
+      attempts.push(...a);
+      return { ok: false, status: worstStatus(a.map((x) => x.status)) };
+    },
+  });
+  const azureStep: ChainStep<Response> | null = azure ? {
+    id: "azure",
+    run: async () => {
       const res = await requestAzureVoice(input, azure, fetcher);
-      if (res.ok && res.body) {
-        return spoken(res.body, "azure");
-      }
-      console.error(`[CoreIntel] Azure TTS (primary) failed: HTTP ${res.status}; trying Gemini`);
-      await res.body?.cancel();
-    } catch (e) {
-      console.error(`[CoreIntel] Azure TTS (primary) threw: ${String((e as Error)?.message ?? e).slice(0, 200)}`);
-    }
-  }
-  let gemini = await requestGeminiVoiceWithPool(input, geminiKeys, fetcher, dialectInstruction);
-  if (gemini.ok && gemini.body) {
-    return spoken(gemini.body, "gemini", gemini);
-  }
-  if (freeAfterPaidKeys.length > 0) {
-    await gemini.body?.cancel();
-    gemini = await requestGeminiVoiceWithPool(
-      input, freeAfterPaidKeys, fetcher, dialectInstruction, undefined, freeAfterPaidTtsPool,
-    );
-    if (gemini.ok && gemini.body) {
-      console.warn("[CoreIntel] voice: paid key spent; served on a free key");
-      return spoken(gemini.body, "gemini", gemini);
-    }
-  }
-  let attempts: unknown[] = [];
-  try { attempts = (await gemini.json())?.attempts ?? []; } catch { /* non-json */ }
-  if (azure) {
-    try {
-      const res = await requestAzureVoice(input, azure, fetcher);
-      if (res.ok && res.body) {
-        console.warn(`[CoreIntel] voice served by Azure fallback; gemini attempts=${JSON.stringify(attempts)}`);
-        return spoken(res.body, "azure");
-      }
-      console.error(`[CoreIntel] Azure TTS fallback failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      if (res.ok && res.body) return { ok: true, value: spoken(res.body, "azure") };
       attempts.push({ provider: "azure", status: res.status });
-    } catch (e) {
-      console.error(`[CoreIntel] Azure TTS fallback threw: ${String((e as Error)?.message ?? e).slice(0, 200)}`);
-      attempts.push({ provider: "azure", status: null });
-    }
+      await res.body?.cancel();
+      return { ok: false, status: res.status, retryAfterSec: Number(res.headers.get("Retry-After")) || undefined };
+    },
+  } : null;
+  const steps: ChainStep<Response>[] = [
+    ...(geminiKeys.length ? [geminiStep("gemini_paid", geminiKeys)] : []),
+    ...(freeAfterPaidKeys.length ? [geminiStep("gemini_free", freeAfterPaidKeys, freeAfterPaidTtsPool)] : []),
+  ];
+  if (azureStep) preferAzure ? steps.unshift(azureStep) : steps.push(azureStep);
+  const hit = await runVoiceChain(steps, chainStore);
+  if (hit) {
+    if (hit.id !== "gemini_paid") console.warn(`[CoreIntel] voice served by ${hit.id}; attempts=${JSON.stringify(attempts)}`);
+    return hit.value;
   }
   return new Response(
     JSON.stringify({ error: "voice_provider_unavailable", attempts }),

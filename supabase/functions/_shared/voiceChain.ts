@@ -1,0 +1,72 @@
+// voiceChain.ts — one ordered TTS provider chain for the app voice and Telegram voice (plans 1.16, 1.17).
+// A provider that answers 429 sleeps until its reset (Retry-After, else 1h); 5xx sleeps 5 min; the next
+// provider speaks. State lives in zad_voice_provider_state so every edge instance sees it.
+// Providers today: gemini_paid, gemini_free, azure. Free HF Spaces join only once they exist in main code.
+
+export const QUOTA_COOLDOWN_MS = 60 * 60_000;
+export const SERVER_COOLDOWN_MS = 5 * 60_000;
+
+export type StepResult<T> = { ok: true; value: T } | { ok: false; status: number | null; retryAfterSec?: number; error?: string };
+export interface ChainStep<T> { id: string; run: () => Promise<StepResult<T>> }
+export interface VoiceChainStore {
+  /** provider id -> cooled_until (epoch ms) */
+  cooledUntil(): Promise<Map<string, number>>;
+  record(id: string, ok: boolean, cooledUntilMs: number | null, error?: string): Promise<void>;
+}
+
+/** Minimal supabase-js shape, so tests need no client. */
+// deno-lint-ignore no-explicit-any
+export function pgVoiceChainStore(sb: { from: (t: string) => any }): VoiceChainStore {
+  const T = "zad_voice_provider_state";
+  return {
+    async cooledUntil() {
+      const out = new Map<string, number>();
+      try {
+        const { data } = await sb.from(T).select("provider,cooled_until");
+        for (const r of data ?? []) if (r.cooled_until) out.set(r.provider, Date.parse(r.cooled_until));
+      } catch { /* no state = no cooldown */ }
+      return out;
+    },
+    async record(id, ok, cooledUntilMs, error) {
+      try {
+        const { data } = await sb.from(T).select("ok_count,fail_count").eq("provider", id).maybeSingle();
+        await sb.from(T).upsert({
+          provider: id,
+          cooled_until: cooledUntilMs ? new Date(cooledUntilMs).toISOString() : null,
+          last_error: ok ? null : (error ?? null),
+          ok_count: (data?.ok_count ?? 0) + (ok ? 1 : 0),
+          fail_count: (data?.fail_count ?? 0) + (ok ? 0 : 1),
+          updated_at: new Date().toISOString(),
+        });
+      } catch { /* state is best effort; voice must not break on it */ }
+    },
+  };
+}
+
+/** Which 429/5xx among a Gemini pool's attempt statuses decides the cooldown (429 wins). */
+export function worstStatus(statuses: Array<number | null | undefined>): number | null {
+  if (statuses.includes(429)) return 429;
+  return statuses.find((s) => typeof s === "number" && s >= 500) ?? null;
+}
+
+/** First provider (in order, not cooling) that speaks; null = none, caller falls back to text. */
+export async function runVoiceChain<T>(
+  steps: ChainStep<T>[],
+  store: VoiceChainStore | null,
+  now: () => number = Date.now,
+): Promise<{ id: string; value: T } | null> {
+  const cooled = store ? await store.cooledUntil() : new Map<string, number>();
+  for (const s of steps) {
+    if ((cooled.get(s.id) ?? 0) > now()) continue;
+    let r: StepResult<T>;
+    try { r = await s.run(); } catch (e) { r = { ok: false, status: null, error: String((e as Error)?.name ?? e) }; }
+    if (r.ok) {
+      await store?.record(s.id, true, null);
+      return { id: s.id, value: r.value };
+    }
+    const until = r.status === 429 ? now() + (r.retryAfterSec ? r.retryAfterSec * 1000 : QUOTA_COOLDOWN_MS)
+      : r.status !== null && r.status >= 500 ? now() + SERVER_COOLDOWN_MS : null;
+    await store?.record(s.id, false, until, r.error ?? (r.status === null ? "threw" : `http_${r.status}`));
+  }
+  return null;
+}
