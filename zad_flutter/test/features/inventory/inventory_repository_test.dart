@@ -584,6 +584,37 @@ void main() {
   });
 
   group('removing a row', () {
+    test('through the door: update and delete are intents, not table writes',
+        () async {
+      final viaDoor = InventoryRepository(
+        cache: pantryBox,
+        remote: pantryRemote,
+        outbox: () => outbox,
+        newId: () => 'door${ids++}',
+        signedInUserId: () => 'user-1',
+        clock: () => now,
+        viaDoor: true,
+      );
+      pantryRemote.rows = <Map<String, dynamic>>[serverRow('remote-1')];
+      await viaDoor.refresh();
+      final item = viaDoor.cached().single;
+
+      await viaDoor.update(item.copyWith(itemName: 'اسم جديد'));
+      await viaDoor.remove('remote-1');
+      await outbox.flush();
+
+      expect(
+        pantryRemote.intents.map((i) => i['kind']),
+        contains('inventory.deleted'),
+      );
+      expect(pantryRemote.removed, isEmpty);
+      final del = pantryRemote.intents.firstWhere(
+        (i) => i['kind'] == 'inventory.deleted',
+      );
+      expect(del['payload'], <String, dynamic>{'item_id': 'remote-1'});
+      expect(del['client_event_id'], startsWith('door'));
+    });
+
     test('queues the delete so it cannot come back', () async {
       pantryRemote.rows = <Map<String, dynamic>>[serverRow('remote-1')];
       await pantry.refresh();
