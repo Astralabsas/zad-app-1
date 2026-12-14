@@ -39,6 +39,21 @@ class _Memory extends MemoryController {
   }
 
   @override
+  Future<MemoryWriteFailure?> correct(MemoryNote note, String text) async {
+    calls.add('correct:${note.id}:$text');
+    return failure;
+  }
+
+  @override
+  Future<MemoryWriteFailure?> setFrozen(
+    MemoryNote note, {
+    required bool frozen,
+  }) async {
+    calls.add('freeze:${note.id}:$frozen');
+    return failure;
+  }
+
+  @override
   Future<MemoryWriteFailure?> clearOutings() async {
     calls.add('clear');
     return failure;
@@ -309,6 +324,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(fake.calls, <String>['forget:n1']);
     expect(find.text('اتنسيت'), findsOneWidget);
+  });
+
+  testWidgets('a note shows since, can be corrected and pinned', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      MemorySnapshot(
+        notes: <MemoryNote>[
+          MemoryNote(
+            id: 'n1',
+            scope: 'general',
+            note: 'بيحب الجبنة',
+            since: DateTime.utc(2026, 3, 5),
+            changedAt: DateTime.utc(2026, 11, 20),
+          ),
+        ],
+      ),
+    );
+    await tester.scrollUntilVisible(find.byTooltip('مش صح، صحّحها'), 200);
+    expect(find.textContaining('من 5 مارس 2026'), findsOneWidget);
+    expect(find.textContaining('اتصحّحت 20 نوفمبر 2026'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('مش صح، صحّحها'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'بقى مابيحبش الجبنة');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(fake.calls, <String>['correct:n1:بقى مابيحبش الجبنة']);
+
+    await tester.tap(find.byTooltip('ثبّتها'));
+    await tester.pumpAndSettle();
+    expect(fake.calls.last, 'freeze:n1:true');
   });
 
   testWidgets('a forget that did not happen says why', (tester) async {

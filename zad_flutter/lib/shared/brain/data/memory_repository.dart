@@ -190,6 +190,40 @@ class MemoryRepository {
     return null;
   });
 
+  /// Replaces [note]'s wording with [text]. Null when the door took it.
+  Future<MemoryWriteFailure?> correct(MemoryNote note, String text) =>
+      _write(() async {
+        final clean = text.trim();
+        await _remote.correctNote(note.id, clean);
+        await _replace(
+          note.id,
+          (n) => n.copyWith(note: clean, changedAt: _now()),
+        );
+        return null;
+      });
+
+  /// Pins or unpins [note]. Null when the door took it.
+  Future<MemoryWriteFailure?> setFrozen(
+    MemoryNote note, {
+    required bool frozen,
+  }) => _write(() async {
+    await _remote.freezeNote(note.id, frozen: frozen);
+    await _replace(note.id, (n) => n.copyWith(frozen: frozen));
+    return null;
+  });
+
+  Future<void> _replace(String id, MemoryNote Function(MemoryNote) change) {
+    final current = cached();
+    return _store(
+      current.copyWith(
+        notes: <MemoryNote>[
+          for (final n in current.notes)
+            if (n.id == id) change(n) else n,
+        ],
+      ),
+    );
+  }
+
   /// Saves the profile form. Null when the server's row reads back as sent.
   Future<MemoryWriteFailure?> saveProfile(CustomerProfile profile) =>
       _write(() async {

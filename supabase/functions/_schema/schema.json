@@ -1160,11 +1160,13 @@
     "warranty_expiry_date"
   ],
   "zad_memory": [
+    "changed_at",
     "confidence",
     "created_at",
     "embedding",
     "evidence_count",
     "family_id",
+    "frozen",
     "id",
     "last_seen",
     "member_id",

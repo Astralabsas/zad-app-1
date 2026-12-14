@@ -407,6 +407,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       if (written.status === "error") return `فشل الحفظ: ${written.message}`;
       if (written.status === "sensitive") return "ماحفظتهاش: حساسة."; // الكشف فوق مسكها قبل كده
       if (written.status === "expired") return "مرفوض: الميعاد اللي الحقيقة دي صحيحة لحده عدّى — ماسجلتهاش.";
+      if (written.status === "frozen") return "فيه ملاحظة شبهها العميل جمّدها — ماغيّرتهاش. لو عايز يغيّرها يصحّحها من «زاد عارف عني إيه».";
       const data = written.status;
 
       // zad_memory_upsert used to read a contradiction as agreement: a near-identical note
