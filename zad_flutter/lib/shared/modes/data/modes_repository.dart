@@ -12,6 +12,8 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/shared/modes/domain/modes.dart';
 
@@ -51,18 +53,32 @@ class SupabaseModesRemote implements ModesRemote {
       .eq('user_id', userId)
       .maybeSingle();
 
-  @override
-  Future<void> upsertBrokeMode(Map<String, dynamic> row) =>
-      _client.from('zad_broke_mode').upsert(row, onConflict: 'user_id');
+  // Writes go through the door (3.1ب): `mode.broke_set` / `savings.challenge_*`.
+  Future<void> _door(
+    String kind,
+    Map<String, dynamic> payload, [
+    String? key,
+  ]) => commitMyIntent(
+    _client,
+    kind: kind,
+    clientEventId: key ?? const Uuid().v4(),
+    payload: payload,
+  );
 
   @override
-  Future<void> endBrokeMode(String userId, DateTime at) => _client
-      .from('zad_broke_mode')
-      .update(<String, dynamic>{
-        'ended_at': at.toUtc().toIso8601String(),
-        'updated_at': at.toUtc().toIso8601String(),
-      })
-      .eq('user_id', userId);
+  Future<void> upsertBrokeMode(Map<String, dynamic> row) =>
+      _door('mode.broke_set', <String, dynamic>{
+        'on': true,
+        'ends_at': row['ends_at'],
+        'cash_left': row['cash_left'],
+        'daily_cap': row['daily_cap'],
+        'currency': row['currency'],
+        'source': row['source'],
+      });
+
+  @override
+  Future<void> endBrokeMode(String userId, DateTime at) =>
+      _door('mode.broke_set', <String, dynamic>{'on': false});
 
   @override
   Future<Map<String, dynamic>?> activeChallenge(String userId) => _client
@@ -73,17 +89,23 @@ class SupabaseModesRemote implements ModesRemote {
       .maybeSingle();
 
   @override
-  Future<void> insertChallenge(Map<String, dynamic> row) =>
-      _client.from('zad_savings_challenges').insert(row);
+  Future<void> insertChallenge(Map<String, dynamic> row) {
+    final id = const Uuid().v4();
+    return _door('savings.challenge_added', <String, dynamic>{
+      'id': id,
+      'started_on': row['started_on'],
+      'length_days': row['length_days'],
+      'daily_cap': row['daily_cap'],
+      'currency': row['currency'],
+      'source': row['source'],
+    }, 'challenge_added:$id');
+  }
 
   @override
-  Future<void> abandonChallenge(String id, DateTime at) => _client
-      .from('zad_savings_challenges')
-      .update(<String, dynamic>{
-        'status': 'abandoned',
-        'updated_at': at.toUtc().toIso8601String(),
-      })
-      .eq('id', id);
+  Future<void> abandonChallenge(String id, DateTime at) => _door(
+    'savings.challenge_updated',
+    <String, dynamic>{'id': id, 'status': 'abandoned'},
+  );
 }
 
 /// Both states, read, written and cached.
