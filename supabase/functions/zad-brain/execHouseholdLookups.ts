@@ -175,7 +175,7 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         sb.from("zad_pharmacy_items").select("name,dosage,dose_times,remaining_quantity,daily_dose_count,units_per_dose,for_person,is_recurring").eq("user_id", userId),
         sb.from("zad_appointments").select("title,starts_at,kind,for_person").eq("user_id", userId)
           .gte("starts_at", new Date(Date.now() - 86_400_000).toISOString()).lte("starts_at", until).order("starts_at", { ascending: true }).limit(50),
-        sb.from("zad_school_timetable").select("person,weekday,period,subject,starts").eq("user_id", userId),
+        sb.from("zad_school_timetable").select("person,weekday:weekday_iso,period,subject,starts").eq("user_id", userId),
         sb.rpc("zad_budget_state", { p_user: userId, p_tz: timeZone }),
         sb.from("zad_obligations").select("title,amount,due_day").eq("user_id", userId).eq("active", true),
         sb.from("zad_shopping_list").select("item_name").or(householdFilter(userId, householdFamily)).eq("is_purchased", false).limit(20),

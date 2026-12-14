@@ -4,14 +4,14 @@ import { schoolDay, weekdayOfDate } from "./school.ts";
 import { momentFallback } from "./voiceMoments.ts";
 
 const rows = [
-  { person: "عمر", weekday: 0, period: 2, starts: null, subject: "علوم" },
-  { person: "عمر", weekday: 0, period: 1, starts: "07:45:00", subject: "رياضيات" },
-  { person: "سلمى", weekday: 0, period: 1, starts: null, subject: "رسم" },
+  { person: "عمر", weekday: 7, period: 2, starts: null, subject: "علوم" },
+  { person: "عمر", weekday: 7, period: 1, starts: "07:45:00", subject: "رياضيات" },
+  { person: "سلمى", weekday: 7, period: 1, starts: null, subject: "رسم" },
   { person: "عمر", weekday: 1, period: 1, starts: null, subject: "عربي" },
 ];
 
 Deno.test("school day: each child's subjects in period order, with the first time when written", () => {
-  assertEquals(schoolDay(rows, 0), [
+  assertEquals(schoolDay(rows, 7), [
     { person: "عمر", subjects: ["رياضيات", "علوم"], first_start: "07:45" },
     { person: "سلمى", subjects: ["رسم"], first_start: null },
   ]);
@@ -19,9 +19,9 @@ Deno.test("school day: each child's subjects in period order, with the first tim
 });
 
 Deno.test("school day: the weekday of a local date, and of the next day", () => {
-  assertEquals(weekdayOfDate("2026-10-04"), 0, "a Sunday");
+  assertEquals(weekdayOfDate("2026-10-04"), 7, "a Sunday is 7 (ISO)");
   assertEquals(weekdayOfDate("2026-10-04", 1), 1);
-  assertEquals(weekdayOfDate("2026-10-10", 1), 0, "Saturday → Sunday");
+  assertEquals(weekdayOfDate("2026-10-10", 1), 7, "Saturday → Sunday");
 });
 
 Deno.test("good night: no appointment tomorrow, so the reminder is the school bag", () => {

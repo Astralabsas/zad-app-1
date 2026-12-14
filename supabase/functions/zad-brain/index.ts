@@ -785,7 +785,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       .select("kind,started_at,ends_at,ended_at,confirmed,detail").eq("user_id", userId).like("kind", "shift_%")
       .gt("ends_at", new Date().toISOString()).order("started_at", { ascending: false }).limit(10)),
     timetable: prefetch(sb.from("zad_school_timetable")
-      .select("person,weekday,period,starts,subject").eq("user_id", userId).limit(300)),
+      .select("person,weekday:weekday_iso,period,starts,subject").eq("user_id", userId).limit(300)),
     insightHistory: prefetch(sb.from("zad_insights")
       .select("dedupe_key,title,status,kind,priority,surface,created_at,expires_at,seen_at").eq("user_id", userId)
       .gte("created_at", new Date(Date.now() - ENGAGEMENT_WINDOW_DAYS * 86_400_000).toISOString())
@@ -805,7 +805,7 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       // الـ٢٠٠ صف كانت بتخلص قبل ما توصل ٩٠ يوم فعلياً، فـ"آخر شهرين/تلاتة للتحليل والتنبؤ"
       // كان بيتقصر بصمت من غير ما حد يلاحظ. ١٢٠ يوم عشان يغطي أطول نافذة مستخدمة (اكتشاف
       // دورة الراتب/الالتزام الثابت)، مش بس أقصر نافذة (الشذوذ).
-      sb.from("zad_transactions").select("id,amount,title,category,is_expense,txn_kind,created_at,merchant_name,bank_name,for_person,linked_obligation_id")
+      sb.from("zad_transactions").select("id,amount,title,category,is_expense,txn_kind,created_at,merchant_name,bank_name,for_person,person_id,linked_obligation_id")
         .eq("user_id", userId).gte("created_at", new Date(Date.now() - 120 * 86400000).toISOString())
         .order("created_at", { ascending: false }).limit(600),
       sb.from("zad_inventory").select("id,item_name,category,quantity,unit,expiry_date,low_stock_threshold,created_at,restock_mode,restock_cycle_days,opened_at,opened_life_days")

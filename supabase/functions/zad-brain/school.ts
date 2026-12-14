@@ -18,7 +18,7 @@ export interface SchoolDay {
   first_start: string | null;
 }
 
-/** حصص [weekday] (٠ = الأحد) لكل شخص، بالترتيب. اليوم اللي مالوش حصص = مش في القايمة. */
+/** حصص [weekday] (ISO: ١ = الاثنين … ٧ = الأحد، من weekday_iso) لكل شخص، بالترتيب. اليوم اللي مالوش حصص = مش في القايمة. */
 export function schoolDay(rows: readonly TimetableRow[], weekday: number): SchoolDay[] {
   const byPerson = new Map<string, TimetableRow[]>();
   for (const r of rows) {
@@ -36,8 +36,8 @@ export function schoolDay(rows: readonly TimetableRow[], weekday: number): Schoo
   });
 }
 
-/** اليوم في الأسبوع (٠ = الأحد) لتاريخ YYYY-MM-DD — من غير منطقة زمنية: التاريخ نفسه محلي. */
+/** اليوم في الأسبوع ISO (١ = الاثنين … ٧ = الأحد) لتاريخ YYYY-MM-DD — من غير منطقة زمنية: التاريخ نفسه محلي. */
 export function weekdayOfDate(localDate: string, plusDays = 0): number {
   const d = new Date(`${localDate}T12:00:00Z`);
-  return new Date(d.getTime() + plusDays * 86_400_000).getUTCDay();
+  return new Date(d.getTime() + plusDays * 86_400_000).getUTCDay() || 7;
 }

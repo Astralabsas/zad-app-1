@@ -167,10 +167,13 @@ export function normalizeForPerson(raw: unknown): string | null {
 /**
  * أدوية «لمين» المقصود: for_person فاضي = الكل، «أنا» = اللي من غير اسم، وغير كده اسم الشخص.
  */
-export function medicinesOfPerson<T extends { for_person?: string | null }>(rows: readonly T[], raw: unknown): T[] {
+export function medicinesOfPerson<T extends { for_person?: string | null; person_id?: string | null }>(rows: readonly T[], raw: unknown): T[] {
   if (typeof raw !== "string" || !raw.trim()) return [...rows];
   const who = (normalizeForPerson(raw) ?? "").toLowerCase();
-  return rows.filter((r) => (normalizeForPerson(r.for_person) ?? "").toLowerCase() === who);
+  const byText = (r: T) => (normalizeForPerson(r.for_person) ?? "").toLowerCase() === who;
+  // نفس الشخص تحت اسم تاني («تيتا» و«جدتي») بيتحسب لو الرقم واحد (2.3). من غير person_id: النص بس زي الأول.
+  const ids = new Set(rows.filter(byText).map((r) => r.person_id).filter((id): id is string => !!id));
+  return rows.filter((r) => byText(r) || (!!r.person_id && ids.has(r.person_id)));
 }
 
 /** «كونكور (ماما)» — الأسماء المتشابهة لازم تتقال ومعاها بتاعة مين. */
