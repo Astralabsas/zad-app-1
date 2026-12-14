@@ -208,6 +208,8 @@ You can switch off sharing the prices you report and your shopping-list items wi
 Settings, under Privacy; once it is off, they stop counting in the shared price figures from the next
 update, and nothing already stored is deleted.
 
+**Decisions and their results.** When you tell Zad about a money decision (gold, an investment, saving or other) it can keep the decision, and the result you tell it later (gained, lost or no change, with the amount if you say it). Only you can read your own rows. Before you decide something similar, Zad may show you your past decisions and an anonymous line such as "from the experience of 5 homes", made only of percentages. It appears only when at least 3 different homes contributed (a family counts as one), and it leaves out children and anyone who switched off crowd sharing. No names, amounts or IDs are shared.
+
 ## 5. Who processes your data
 
 | Service | What it does | What it receives |
@@ -309,6 +311,6 @@ astralabs.supp@gmail.com. We answer within 30 days.
 
 Version 4.1 (December 14, 2026) adds check-up reminders, the emergency card, wake-up suggestions and
 phone alarms, quiet hours, what Zad remembers and how to correct it, household staff, joining with
-approval, Groq spoken replies, and the cost and support records described above.
+approval, decisions and their results, Groq spoken replies, and the cost and support records described above.
 
 If this policy changes, we will update the effective date at the top of this page, and if the change is material we will let you know through the contact channels available to us or with an app update.
