@@ -10140,6 +10140,13 @@ class ZadL10nEn extends ZadL10n {
   }
 
   @override
+  String get settingsAutoAccentTitle => 'Colours that change over time';
+
+  @override
+  String get settingsAutoAccentBody =>
+      'A new accent colour each week, and special ones for Ramadan, Eid and National Day. Turn it off for the classic look.';
+
+  @override
   String get settingsSeasonCountry => 'Occasions of the country you are in';
 
   @override

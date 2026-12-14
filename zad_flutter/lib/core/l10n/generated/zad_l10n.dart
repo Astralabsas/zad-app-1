@@ -78,8 +78,7 @@ abstract class ZadL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class ZadL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -16591,6 +16588,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'{line} (تقريباً، حسب رؤية الهلال)'**
   String widgetSeasonApprox(String line);
+
+  /// No description provided for @settingsAutoAccentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان بتتغير مع الوقت'**
+  String get settingsAutoAccentTitle;
+
+  /// No description provided for @settingsAutoAccentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون جديد كل أسبوع، وألوان خاصة لرمضان والعيد واليوم الوطني. اقفله لو عايز الشكل الكلاسيك.'**
+  String get settingsAutoAccentBody;
 
   /// No description provided for @settingsSeasonCountry.
   ///

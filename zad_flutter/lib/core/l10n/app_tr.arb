@@ -2732,6 +2732,8 @@
   "settingsSeasonTitle": "Mevsimlik görünüm",
   "eidDateApprox": "Bayram tarihi yaklaşıktır; resmi hilal gözlemine bağlıdır.",
   "widgetSeasonApprox": "{line} (yaklaşık, hilal gözlemi bekleniyor)",
+  "settingsAutoAccentTitle": "Zamanla değişen renkler",
+  "settingsAutoAccentBody": "Her hafta yeni bir vurgu rengi; Ramazan, Bayram ve Ulusal Gün için özel renkler. Klasik görünüm için kapat.",
   "settingsSeasonCountry": "Bulunduğun ülkenin özel günleri",
   "settingsSeasonBody": "Kendiliğinden sakin renkler: 25 Aralık - 7 Ocak arası Noel ve yılbaşı, bulunduğun ülkenin özel günleri. İstemezsen kapat.",
   "settingsSeasonChristmas": "Noel",

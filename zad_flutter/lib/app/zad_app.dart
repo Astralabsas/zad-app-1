@@ -21,6 +21,7 @@ import 'package:zad/shared/ads/application/app_open.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/ads/data/ads_sdk.dart';
 import 'package:zad/shared/companion/application/pet_stage_provider.dart';
+import 'package:zad/shared/seasons/season_accent_controller.dart';
 import 'package:zad/shared/seasons/season_wash.dart';
 
 /// Whether the app follows the phone's dark mode.
@@ -117,6 +118,9 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
       // geofence plugin or an account.
       ..watch(placesRunnerProvider);
 
+    final accent = ref.watch(seasonAccentProvider);
+    // Week 0 is the base look: no override at all.
+    final seasonal = accent == null || accent.isBase ? null : accent;
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
@@ -125,8 +129,8 @@ class _ZadAppState extends ConsumerState<ZadApp> with WidgetsBindingObserver {
         _adBreaks,
         ref.watch(petStageProvider).observer,
       ],
-      theme: ZadTheme.light(),
-      darkTheme: ZadTheme.dark(),
+      theme: ZadTheme.light(accent: seasonal?.accent, tint: seasonal?.tint),
+      darkTheme: ZadTheme.dark(accent: seasonal?.accent, tint: seasonal?.tint),
       themeMode: followSystemDarkMode ? ThemeMode.system : ThemeMode.light,
       // A switch is a swap, as in Compose: tweening from the light theme would
       // show the static tokens (already switched) against a half-dark scheme.
