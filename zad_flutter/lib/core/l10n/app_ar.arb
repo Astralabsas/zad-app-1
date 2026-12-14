@@ -14574,5 +14574,8 @@
   "goBubbleSubscriptions": "تعالى نروح الاشتراكات",
   "goBubbleDocuments": "تعالى نروح مستنداتي",
   "goBubbleInsights": "تعالى نروح تحليلات زاد",
-  "goBubbleDismiss": "قفّل"
+  "goBubbleDismiss": "قفّل",
+  "deadLetterTitle": "ماتسجلش — حاول تاني",
+  "deadLetterRetry": "حاول تاني",
+  "deadLetterDiscard": "شيله"
 }

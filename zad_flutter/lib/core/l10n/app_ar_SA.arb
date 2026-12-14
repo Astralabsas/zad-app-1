@@ -2238,5 +2238,8 @@
   "goBubbleSubscriptions": "تعال نروح الاشتراكات",
   "goBubbleDocuments": "تعال نروح مستنداتي",
   "goBubbleInsights": "تعال نروح تحليلات زاد",
-  "goBubbleDismiss": "إغلاق"
+  "goBubbleDismiss": "إغلاق",
+  "deadLetterTitle": "ما انحفظ — حاول مرة ثانية",
+  "deadLetterRetry": "حاول مرة ثانية",
+  "deadLetterDiscard": "احذفه"
 }

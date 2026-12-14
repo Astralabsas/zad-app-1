@@ -4742,5 +4742,8 @@
   "goBubbleSubscriptions": "Aboneliklere gidelim",
   "goBubbleDocuments": "Belgelerime gidelim",
   "goBubbleInsights": "Zad içgörülerine gidelim",
-  "goBubbleDismiss": "Kapat"
+  "goBubbleDismiss": "Kapat",
+  "deadLetterTitle": "Kaydedilemedi — tekrar dene",
+  "deadLetterRetry": "Tekrar dene",
+  "deadLetterDiscard": "Sil"
 }

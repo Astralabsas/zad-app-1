@@ -26155,6 +26155,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قفّل'**
   String get goBubbleDismiss;
+
+  /// No description provided for @deadLetterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — حاول تاني'**
+  String get deadLetterTitle;
+
+  /// No description provided for @deadLetterRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get deadLetterRetry;
+
+  /// No description provided for @deadLetterDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيله'**
+  String get deadLetterDiscard;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {
