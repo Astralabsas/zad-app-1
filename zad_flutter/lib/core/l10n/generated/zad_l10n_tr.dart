@@ -3967,6 +3967,14 @@ class ZadL10nTr extends ZadL10n {
   String get shopOverBudget => 'Bu liste kalan bütçeni aşıyor!';
 
   @override
+  String get shopCanWait => 'Bekleyebilir';
+
+  @override
+  String shopAddedBy(String name) {
+    return 'Ekleyen: $name';
+  }
+
+  @override
   String get shopMayNeed => 'Bunlara da ihtiyacın olabilir';
 
   @override
@@ -15830,6 +15838,15 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get goBubbleDismiss => 'Kapat';
+
+  @override
+  String get deadLetterTitle => 'Kaydedilemedi — tekrar dene';
+
+  @override
+  String get deadLetterRetry => 'Tekrar dene';
+
+  @override
+  String get deadLetterDiscard => 'Sil';
 
   @override
   String get staffMyTripsTitle => 'Yolculuklarım';

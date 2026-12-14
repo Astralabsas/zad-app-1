@@ -32,9 +32,12 @@ import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/affiliate/application/affiliate_match_controller.dart';
 import 'package:zad/shared/affiliate/presentation/amazon_buy_chip.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/family/application/family_controller.dart';
+import 'package:zad/shared/inventory/application/household_shopping_flag.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/inventory/data/restock_cycles.dart';
+import 'package:zad/shared/inventory/domain/household_list.dart';
 import 'package:zad/shared/inventory/domain/necessity.dart';
 import 'package:zad/shared/inventory/domain/pantry_categories.dart';
 import 'package:zad/shared/inventory/domain/product_family.dart';
@@ -44,6 +47,7 @@ import 'package:zad/shared/inventory/presentation/necessity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
+import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_row.dart';
@@ -152,12 +156,20 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     await ref.read(shoppingControllerProvider.notifier).add(text);
   }
 
+  /// The household list's twin lines: a kept line's id to every id of its name.
+  Map<String, List<String>> _twins = const <String, List<String>>{};
+
   /// Ticks [ids] as bought; the tick that leaves nothing to buy is a break,
   /// once (E13). A save that throws reports nothing.
   Future<void> _buy(List<String> ids) async {
     if (ids.isEmpty) return;
     final controller = ref.read(shoppingControllerProvider.notifier);
-    await controller.buy(ids);
+    // One tick covers the same line another member added.
+    await controller.buy(
+      <String>{
+        for (final id in ids) ..._twins[id] ?? <String>[id],
+      }.toList(),
+    );
     if (!mounted || _doneReported) return;
     if (ref.read(shoppingControllerProvider).outstanding.isNotEmpty) return;
     _doneReported = true;
@@ -242,7 +254,20 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
     final controller = ref.read(shoppingControllerProvider.notifier);
     final budget = ref.watch(budgetControllerProvider);
     final currency = budget.snapshot?.currency ?? '';
-    final outstanding = view.outstanding
+    final household = ref.watch(householdShoppingFlagProvider).value ?? false;
+    var open = view.outstanding;
+    var canWait = const <String>{};
+    var basket = basketTotal(open);
+    if (household && ref.watch(familyControllerProvider).family != null) {
+      final h = householdList(open, spendable: budget.spendable);
+      open = h.lines;
+      canWait = h.canWait;
+      _twins = h.twins;
+      basket = basketTotal(open);
+    } else {
+      _twins = const <String, List<String>>{};
+    }
+    final outstanding = open
         .where((i) => _priority == null || i.priority == _priority)
         .toList();
     // What the house already holds, beside each line: the list is read
@@ -275,12 +300,11 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
         padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
         sliver: SliverList.list(
           children: <Widget>[
+            const DeadLettersBanner(kinds: DeadLetterKinds.shopping),
             _BudgetCard(
-              total: basketTotal(view.outstanding),
-              priced: view.outstanding
-                  .where((i) => i.estimatedPrice > 0)
-                  .length,
-              lines: view.outstanding.length,
+              total: basket,
+              priced: open.where((i) => i.estimatedPrice > 0).length,
+              lines: open.length,
               remaining: budget.spendable,
               limit: budget.snapshot?.openingBalance,
               currency: currency,
@@ -420,6 +444,7 @@ class _ShoppingListViewState extends ConsumerState<ShoppingListView> {
                         _Line(
                           item: group.lines.first,
                           currency: currency,
+                          canWait: canWait.contains(group.lines.first.id),
                           stock: pantryStockFor(group.name, pantry),
                           pantryCounter: _counter,
                           onBought: _buy,
@@ -873,7 +898,11 @@ class _Line extends ConsumerWidget {
     required this.onBought,
     this.stock,
     this.showBuy = true,
+    this.canWait = false,
   });
+
+  /// Over the budget: this one can wait (household list only).
+  final bool canWait;
 
   /// Whether an unticked line offers «من أمازون» (off for the brands inside
   /// a staple's group, which has its own).
@@ -902,6 +931,24 @@ class _Line extends ConsumerWidget {
             shoppingAllergyFlagsProvider.select((f) => f[item.itemName]),
           );
     final color = bought ? ZadColors.inkMuted : _priorityColor(item.priority);
+    // Whose line it is, when the household list is on and it is not mine.
+    final addedBy =
+        !bought &&
+            item.userId.isNotEmpty &&
+            (ref.watch(householdShoppingFlagProvider).value ?? false)
+        ? ref
+              .watch(familyControllerProvider)
+              .family
+              ?.members
+              .where(
+                (m) =>
+                    m.userId == item.userId &&
+                    m.userId != ref.read(familyControllerProvider).userId &&
+                    m.alias.isNotEmpty,
+              )
+              .map((m) => l.shopAddedBy(m.alias))
+              .firstOrNull
+        : null;
     final details = <String>[
       if (!bought) _priorityLabel(l, item.priority),
       if (!bought)
@@ -916,6 +963,8 @@ class _Line extends ConsumerWidget {
       if (item.estimatedPrice > 0)
         '${_money(item.estimatedPrice * item.quantity)} $currency'.trim(),
       if (item.store case final s? when s.isNotEmpty) s,
+      if (canWait && !bought) l.shopCanWait,
+      ?addedBy,
       if (item.predictedDaysLeft case final d? when !bought) l.shopRunsOutIn(d),
       if (!bought) ?_stockNote(l, stock),
     ];

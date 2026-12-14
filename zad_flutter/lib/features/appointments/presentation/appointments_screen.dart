@@ -38,6 +38,7 @@ import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/domain/family_roster.dart';
@@ -351,6 +352,7 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
                 // obligations) sit under them (owner, 2026-09-28:
                 // «صفحة المواعيد غير منظمة»).
                 children: <Widget>[
+                  const DeadLettersBanner(kinds: DeadLetterKinds.appointments),
                   if (_loading && items == null)
                     ZadArtLoading(
                       art: ZadArt.icon(ZadIconArt.calendar, size: 64),

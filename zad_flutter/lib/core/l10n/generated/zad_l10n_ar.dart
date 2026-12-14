@@ -3908,6 +3908,14 @@ class ZadL10nAr extends ZadL10n {
   String get shopOverBudget => 'هذه القائمة تتجاوز الميزانية المتبقية!';
 
   @override
+  String get shopCanWait => 'ممكن تستنى';
+
+  @override
+  String shopAddedBy(String name) {
+    return 'أضافه $name';
+  }
+
+  @override
   String get shopMayNeed => 'قد تحتاج أيضاً';
 
   @override
@@ -15627,6 +15635,15 @@ class ZadL10nAr extends ZadL10n {
   String get goBubbleDismiss => 'قفّل';
 
   @override
+  String get deadLetterTitle => 'ماتسجلش — حاول تاني';
+
+  @override
+  String get deadLetterRetry => 'حاول تاني';
+
+  @override
+  String get deadLetterDiscard => 'شيله';
+
+  @override
   String get staffMyTripsTitle => 'مشاويري';
 
   @override
@@ -22811,6 +22828,15 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get goBubbleDismiss => 'إغلاق';
+
+  @override
+  String get deadLetterTitle => 'ما انحفظ — حاول مرة ثانية';
+
+  @override
+  String get deadLetterRetry => 'حاول مرة ثانية';
+
+  @override
+  String get deadLetterDiscard => 'احذفه';
 
   @override
   String get staffMyTripsTitle => 'مشاويري';

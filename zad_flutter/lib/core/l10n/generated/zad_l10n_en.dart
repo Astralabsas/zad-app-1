@@ -3974,6 +3974,14 @@ class ZadL10nEn extends ZadL10n {
   String get shopOverBudget => 'This list is over the budget you have left!';
 
   @override
+  String get shopCanWait => 'Can wait';
+
+  @override
+  String shopAddedBy(String name) {
+    return 'Added by $name';
+  }
+
+  @override
   String get shopMayNeed => 'You may also need';
 
   @override
@@ -15888,6 +15896,15 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get goBubbleDismiss => 'Dismiss';
+
+  @override
+  String get deadLetterTitle => 'Not saved — try again';
+
+  @override
+  String get deadLetterRetry => 'Try again';
+
+  @override
+  String get deadLetterDiscard => 'Discard';
 
   @override
   String get staffMyTripsTitle => 'My trips';

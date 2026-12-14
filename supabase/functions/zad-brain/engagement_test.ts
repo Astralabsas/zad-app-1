@@ -95,3 +95,21 @@ Deno.test("engagement: the insight tools refuse a quiet topic, except what is cr
   const ask = await validateAskUser({ title: "بيتادرم", body: "فاضل كام؟", dedupe_key: "betaderm_low_20261004", answer_type: "number" }, snap, freshContext("u"));
   assertEquals(ask.ok, false);
 });
+
+// 3.9: two dismissals of one form in 30 days mute it; once does not; urgent never; expires.
+Deno.test("3.9 dismissed twice mutes the form (any date suffix), once does not, urgent never, expires", () => {
+  const d = (key: string, day: string, status = "dismissed") =>
+    ({ dedupe_key: key, status, created_at: at(`${day}T06:00:00Z`), updated_at: at(`${day}T08:00:00Z`) });
+  const emit = (e: ReturnType<typeof engagementFrom>, key: string, priority = "normal") =>
+    quietTopicRejection({ dedupe_key: key, priority }, e);
+  const two = [d("food_budget_20260929", "2026-09-29"), d("food_budget_20261002", "2026-10-02")];
+  const e = engagementFrom(two, NOW);
+  assert(emit(e, "food_budget_20261004") !== null); // new date, same form: not generated
+  assertEquals(emit(e, "food_budget_20261004", "critical"), null);
+  assertEquals(emit(e, "rent_due_20261004"), null);
+  assertEquals(emit(engagementFrom([two[0]], NOW), "food_budget_20261004"), null); // once: still generated
+  const urgent = engagementFrom([d("dose_due_20260929", "2026-09-29"), d("dose_due_20261002", "2026-10-02")], NOW);
+  assertEquals(emit(urgent, "dose_due_20261004"), null);
+  const later = Date.parse("2026-11-05T12:00:00Z"); // 30+ days after the last dismissal
+  assertEquals(emit(engagementFrom(two, later), "food_budget_20261104"), null);
+});

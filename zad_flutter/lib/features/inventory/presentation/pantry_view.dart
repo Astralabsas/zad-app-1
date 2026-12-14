@@ -52,6 +52,7 @@ import 'package:zad/shared/inventory/presentation/quantity_text.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
@@ -402,6 +403,7 @@ class _PantryViewState extends ConsumerState<PantryView> {
           padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
           sliver: SliverList.list(
             children: <Widget>[
+              const DeadLettersBanner(kinds: DeadLetterKinds.pantry),
               const PantryStatusCard(),
               if (expiring.isNotEmpty) ...<Widget>[
                 _ExpiringCard(

@@ -30,6 +30,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart' as pc;
+import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/worlds/application/world_views.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/presentation/world_status_cards.dart';
@@ -146,6 +147,7 @@ class _PharmacyViewState extends ConsumerState<PharmacyView>
             padding: const EdgeInsets.symmetric(horizontal: ZadSpacing.gutter),
             sliver: SliverList.list(
               children: <Widget>[
+                const DeadLettersBanner(kinds: DeadLetterKinds.pharmacy),
                 if (others.isNotEmpty) ...<Widget>[
                   const FamilyTabs(),
                   const SizedBox(height: ZadSpacing.lg),

@@ -17,11 +17,18 @@
 // ماظهرش لا بيتعد تجاهل ولا بيكسر السلسلة، ومهلة الرد بتبدأ من ظهوره. مقيس على الحي ٢٠٢٦-١٠-١١: ٣ من
 // ٦ حسابات مالهمش لا إشعارات ولا تليجرام، و٠ من ٤٣ كارت آخر ٢١ يوم اتعمل بيها أو اترفضت.
 
+import { URGENT_PUSH_MOMENTS } from "./quietPush.ts";
+
 const HOUR_MS = 3_600_000;
 export const ENGAGEMENT_WINDOW_DAYS = 21;
 /** وقت كفاية يرد فيه قبل ما نعدّها تجاهل. */
 export const REACTION_GRACE_MS = 48 * HOUR_MS;
 export const QUIET_AFTER_IGNORED = 3;
+/** 3.9: رفضين صريحين لنفس «الشكل» (topic) في ٣٠ يوم ⇒ الشكل ده ساكت ٣٠ يوم من آخر رفض. */
+export const DISMISS_MUTE_DAYS = 30;
+export const MUTE_AFTER_DISMISSED = 2;
+// shortcut: وقت الرفض = updated_at (مفيش dismissed_at على zad_insights) وماظبطناش backoff أطول عند التكرار، لما يتطلب نضيف عمود.
+// shortcut: التأجيل (snooze) للكروت مالوش أثر على السيرفر لسه (proposal_snooze.dart على العميل بس) فمفيش توقيت متعلَّم، لما العميل يكتبه نبني عليه.
 
 export interface InsightRow {
   dedupe_key: string | null;
@@ -32,6 +39,8 @@ export interface InsightRow {
   seen_at?: string | null;
   kind?: string | null;
   priority?: string | null;
+  /** وقت آخر تغيير للحالة — بنستعمله كوقت الرفض. */
+  updated_at?: string | null;
 }
 
 /** الكارت اتعرض للعميل إمتى — null لو ماظهرش. تليجرام بياخد وقت كتابته (التريجر بيبعت ساعتها). */
@@ -47,6 +56,13 @@ export interface Engagement {
   quiet_topics: Array<{ topic: string; ignored_in_a_row: number; last_title: string | null }>;
   /** مواضيع العميل بيتعامل معاها (مرتين على الأقل، ٦٠٪ أو أكتر). */
   welcomed_topics: string[];
+  /** 3.9: أشكال اتر فضت مرتين في آخر ٣٠ يوم — ساكتة إلا الحرج. */
+  muted_forms: string[];
+}
+
+/** الصحة المستعجلة (جرعة، سكر، طوارئ) عمرها ما تتسكّت بالتعلم من الرفض. */
+export function isUrgentForm(topic: string): boolean {
+  return /^(dose|glucose|sos|urgent|medication)(_|$)/.test(topic) || URGENT_PUSH_MOMENTS.has(topic);
 }
 
 const MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";
@@ -82,6 +98,16 @@ export function engagementFrom(
     const topic = insightTopic(r.dedupe_key);
     byTopic.set(topic, [...(byTopic.get(topic) ?? []), r]);
   }
+  const muted_forms: string[] = [];
+  const dismissSince = now - DISMISS_MUTE_DAYS * 24 * HOUR_MS;
+  const dismissed = new Map<string, number>();
+  for (const r of rows) {
+    const t = Date.parse(r.updated_at ?? r.created_at);
+    if (r.status !== "dismissed" || !r.dedupe_key || r.dedupe_key.includes(":") || !(t >= dismissSince)) continue;
+    const topic = insightTopic(r.dedupe_key);
+    dismissed.set(topic, (dismissed.get(topic) ?? 0) + 1);
+  }
+  for (const [topic, n] of dismissed) if (n >= MUTE_AFTER_DISMISSED && !isUrgentForm(topic)) muted_forms.push(topic);
   const quiet: Engagement["quiet_topics"] = [];
   const welcomed: string[] = [];
   for (const [topic, list] of byTopic) {
@@ -101,7 +127,7 @@ export function engagementFrom(
     const acted = list.filter((r) => r.status === "acted").length;
     if (acted >= 2 && acted / list.length >= 0.6) welcomed.push(topic);
   }
-  return { quiet_topics: quiet, welcomed_topics: welcomed };
+  return { quiet_topics: quiet, welcomed_topics: welcomed, muted_forms };
 }
 
 /** null = مسموح؛ وإلا سبب الرفض للموديل. الحرج دايماً بيعدّي. */
@@ -111,6 +137,9 @@ export function quietTopicRejection(
 ): string | null {
   if (!engagement || input.priority === "critical") return null;
   const topic = insightTopic(input.dedupe_key);
+  if (engagement.muted_forms?.includes(topic) && !isUrgentForm(topic)) {
+    return `العميل رفض «${topic}» مرتين في آخر ${DISMISS_MUTE_DAYS} يوم — ماتبعتش بنفس الشكل تاني إلا لو بقى حرج.`;
+  }
   const hit = engagement.quiet_topics.find((q) => q.topic === topic);
   if (!hit) return null;
   return `العميل تجاهل آخر ${hit.ignored_in_a_row} تنبيهات عن الموضوع ده («${hit.last_title ?? topic}») — ماتبعتش تاني ` +
