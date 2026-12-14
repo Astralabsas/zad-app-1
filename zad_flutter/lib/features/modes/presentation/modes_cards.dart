@@ -16,6 +16,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/core/money/money.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/domain/safe_daily_spend.dart';
@@ -55,9 +56,9 @@ class BrokeModeSlot extends ConsumerWidget {
     if (!offerEntry) return const SizedBox.shrink();
     return _EntryCard(
       art: ZadIconArt.coin,
-      title: 'مفلس لآخر الشهر؟',
-      subtitle: 'زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء',
-      action: 'فعّل وضع الطوارئ',
+      title: context.l10n.modesBrokeTitle,
+      subtitle: context.l10n.modesBrokeSubtitle,
+      action: context.l10n.modesBrokeAction,
       onTap: () => unawaited(showBrokeModeDialog(context, ref, daysLeft)),
     );
   }
@@ -92,7 +93,7 @@ class _BrokeBanner extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'وضع الطوارئ شغال',
+                      context.l10n.modesEmergencyActive,
                       style: ZadType.titleSmall.copyWith(
                         color: ink,
                         fontWeight: FontWeight.w700,
@@ -100,10 +101,11 @@ class _BrokeBanner extends ConsumerWidget {
                     ),
                     Text(
                       cap == null
-                          ? 'قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام'
-                          : 'مصروفك النهارده '
-                                '${_money(cap, mode.currency ?? '')} '
-                                'بالظبط — فاضل $days يوم',
+                          ? context.l10n.modesBrokePrompt
+                          : context.l10n.modesBrokeAllowance(
+                              _money(cap, mode.currency ?? ''),
+                              days,
+                            ),
                       style: ZadType.bodyMedium.copyWith(color: ink),
                     ),
                   ],
@@ -113,7 +115,7 @@ class _BrokeBanner extends ConsumerWidget {
           ),
           const SizedBox(height: ZadSpacing.sm),
           Text(
-            'وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.',
+            context.l10n.modesBrokeBannerHint,
             style: ZadType.bodySmall.copyWith(
               color: ink.withValues(alpha: 0.85),
             ),
@@ -126,14 +128,14 @@ class _BrokeBanner extends ConsumerWidget {
                 FilledButton(
                   onPressed: () =>
                       unawaited(showBrokeModeDialog(context, ref, days)),
-                  child: const Text('معايا كام؟'),
+                  child: Text(context.l10n.modesHowMuchHave),
                 ),
               TextButton(
                 onPressed: () => unawaited(
                   ref.read(modesControllerProvider.notifier).endBroke(),
                 ),
                 style: TextButton.styleFrom(foregroundColor: ink),
-                child: const Text('قبضت — اقفل الوضع'),
+                child: Text(context.l10n.modesGotPaidEndMode),
               ),
             ],
           ),
@@ -164,14 +166,11 @@ Future<void> showBrokeModeDialog(
         return ZadHeroDialog(
           art: ZadArt.icon(ZadIconArt.coin, size: 64),
           scrollable: true,
-          title: const Text('وضع الطوارئ'),
+          title: Text(c.l10n.modesEmergencyTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                'فاضل ${daysLeft < 1 ? 1 : daysLeft} يوم. اكتب اللي معاك '
-                'فعلاً، أو سيبه فاضي وأحسب من رصيدك.',
-              ),
+              Text(c.l10n.modesBrokeDialogHint(daysLeft < 1 ? 1 : daysLeft)),
               const SizedBox(height: ZadSpacing.md),
               TextField(
                 controller: controller,
@@ -179,8 +178,8 @@ Future<void> showBrokeModeDialog(
                   decimal: true,
                 ),
                 textDirection: TextDirection.ltr,
-                decoration: const InputDecoration(
-                  labelText: 'معاك كام لآخر الشهر؟',
+                decoration: InputDecoration(
+                  labelText: c.l10n.modesHowMuchMonthEnd,
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -189,13 +188,13 @@ Future<void> showBrokeModeDialog(
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(c).pop(),
-              child: const Text('إلغاء'),
+              child: Text(c.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: ok
                   ? () => Navigator.of(c).pop((cash: zero ? 0.0 : parsed))
                   : null,
-              child: const Text('فعّل وضع الطوارئ'),
+              child: Text(c.l10n.modesBrokeAction),
             ),
           ],
         );
@@ -227,9 +226,9 @@ class SavingsChallengeSlot extends ConsumerWidget {
       if (!offerEntry) return const SizedBox.shrink();
       return _EntryCard(
         art: ZadIconArt.star,
-        title: 'تحدي ٣٠ يوم توفير',
-        subtitle: 'سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة',
-        action: 'ابدأ التحدي',
+        title: context.l10n.modesChallengeTitle,
+        subtitle: context.l10n.modesChallengeSubtitle,
+        action: context.l10n.modesStartChallenge,
         onTap: () => unawaited(showChallengeDialog(context, ref)),
       );
     }
@@ -250,7 +249,7 @@ class SavingsChallengeSlot extends ConsumerWidget {
               foregroundColor: ZadColors.inkMuted,
               minimumSize: const Size(0, 44),
             ),
-            child: const Text('إيقاف التحدي'),
+            child: Text(context.l10n.modesStopChallenge),
           ),
       ],
     );
@@ -292,13 +291,16 @@ class _ChallengeCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      'تحدي ${challenge.lengthDays} يوم توفير',
+                      context.l10n.modesChallengeDays(challenge.lengthDays),
                       style: ZadType.titleSmall.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      'اليوم $dayIndex من ${challenge.lengthDays}',
+                      context.l10n.modesChallengeDayOf(
+                        dayIndex,
+                        challenge.lengthDays,
+                      ),
                       style: ZadType.bodySmall.copyWith(
                         color: ZadColors.inkMuted,
                       ),
@@ -310,14 +312,15 @@ class _ChallengeCard extends StatelessWidget {
                 onPressed: () => unawaited(
                   SharePlus.instance.share(
                     ShareParams(
-                      text:
-                          'أنا في اليوم $dayIndex من تحدي '
-                          '${challenge.lengthDays} يوم توفير مع زاد وسلسلتي '
-                          '${challenge.streak} يوم ورا بعض! تيجي تتحداني؟',
+                      text: context.l10n.modesShareText(
+                        dayIndex,
+                        challenge.lengthDays,
+                        challenge.streak,
+                      ),
                     ),
                   ),
                 ),
-                tooltip: 'شارك التحدي',
+                tooltip: context.l10n.modesShareChallenge,
                 icon: Icon(ZadIcons.send, color: ZadColors.forestEmerald),
               ),
             ],
@@ -327,19 +330,27 @@ class _ChallengeCard extends StatelessWidget {
             children: <Widget>[
               _Stat(
                 value: '${challenge.streak}',
-                label: 'ورا بعض',
+                label: context.l10n.modesStreak,
                 icon: ZadAnimKind.fire,
               ),
               const SizedBox(width: ZadSpacing.lg),
-              _Stat(value: '${challenge.daysWon}', label: 'يوم كسبته'),
+              _Stat(
+                value: '${challenge.daysWon}',
+                label: context.l10n.modesDaysWon,
+              ),
               const SizedBox(width: ZadSpacing.lg),
-              _Stat(value: '${challenge.bestStreak}', label: 'أطول سلسلة'),
+              _Stat(
+                value: '${challenge.bestStreak}',
+                label: context.l10n.modesBestStreak,
+              ),
             ],
           ),
           const SizedBox(height: ZadSpacing.sm),
           Text(
-            'صرفت النهارده ${_money(todaySpent, currency)} من '
-            '${_money(cap, currency)}',
+            context.l10n.modesSpentToday(
+              _money(todaySpent, currency),
+              _money(cap, currency),
+            ),
             style: ZadType.bodyMedium.copyWith(
               color: over ? ZadColors.terracottaRust : ZadColors.ink,
             ),
@@ -491,15 +502,15 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
         return ZadHeroDialog(
           art: ZadArt.icon(ZadIconArt.star, size: 64),
           scrollable: true,
-          title: const Text('تحدي ٣٠ يوم توفير'),
+          title: Text(c.l10n.modesChallengeTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
                 average != null
-                    ? 'اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.'
-                    : 'حدد أقصى مبلغ هتصرفه في اليوم.',
+                    ? c.l10n.modesCapSuggestion
+                    : c.l10n.modesCapSpecify,
               ),
               const SizedBox(height: ZadSpacing.md),
               TextField(
@@ -508,7 +519,7 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
                   decimal: true,
                 ),
                 textDirection: TextDirection.ltr,
-                decoration: const InputDecoration(labelText: 'السقف اليومي'),
+                decoration: InputDecoration(labelText: c.l10n.modesDailyCap),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: ZadSpacing.md),
@@ -517,7 +528,7 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
                 children: <Widget>[
                   for (final d in const <int>[7, 14, 30])
                     ChoiceChip(
-                      label: Text('$d يوم'),
+                      label: Text(c.l10n.modesDaysChoice(d)),
                       selected: length == d,
                       onSelected: (_) => setState(() => length = d),
                     ),
@@ -528,13 +539,13 @@ Future<void> showChallengeDialog(BuildContext context, WidgetRef ref) async {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(c).pop(),
-              child: const Text('إلغاء'),
+              child: Text(c.l10n.commonCancel),
             ),
             FilledButton(
               onPressed: valid
                   ? () => Navigator.of(c).pop((parsed, length))
                   : null,
-              child: const Text('ابدأ التحدي'),
+              child: Text(c.l10n.modesStartChallenge),
             ),
           ],
         );
@@ -551,22 +562,19 @@ Future<void> _confirmStop(BuildContext context, WidgetRef ref) async {
     builder: (c) => ZadHeroDialog(
       art: ZadArt.icon(ZadIconArt.flame, size: 64),
       scrollable: true,
-      title: const Text('توقف التحدي؟'),
-      content: const Text(
-        'السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت '
-        'ما تحب.',
-      ),
+      title: Text(c.l10n.modesStopConfirmTitle),
+      content: Text(c.l10n.modesStopConfirmBody),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(c).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(c.l10n.commonCancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(c).pop(true),
           style: TextButton.styleFrom(
             foregroundColor: ZadColors.terracottaRust,
           ),
-          child: const Text('إيقاف التحدي'),
+          child: Text(c.l10n.modesStopChallenge),
         ),
       ],
     ),

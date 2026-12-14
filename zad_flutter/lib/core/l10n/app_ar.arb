@@ -13862,5 +13862,663 @@
   "ftbDeleteFamilyBody": "إنت آخر فرد في العائلة دي. حذفها هيمسح الشات والمهام وكل البيانات نهائياً ومينفعش ترجعها، وتقدر تنشئ عائلة جديدة بعد كده.",
   "ftbLeaveFamilyBody": "هتفقد الوصول لشات العائلة والمهام والأرصدة المشتركة. متأكد إنك عايز تغادر العائلة؟",
   "ftbDeleteConfirm": "حذف نهائي",
-  "ftbLeaveConfirm": "مغادرة"
+  "ftbLeaveConfirm": "مغادرة",
+  "termsAppBar": "الشروط والأحكام",
+  "termsTitle": "شروط الاستخدام واتفاقية المستخدم",
+  "termsUpdated": "آخر تحديث: يوليو 2026\n\nمن فضلك اقرأ شروط الاستخدام دي بعناية قبل ما تستخدم تطبيق زاد.",
+  "termsS1Title": "١. الموافقة على الشروط",
+  "termsS1Body": "بإنشائك حساب أو استخدامك لتطبيق زاد، فإنك توافق على هذه الشروط. لو مش موافق، من فضلك متستخدمش التطبيق.",
+  "termsS2Title": "٢. طبيعة الخدمة — إحنا أداة، مش جهة مسؤولة",
+  "termsS2Body": "زاد هو أداة تنظيمية ومساعدة شخصية فقط. إحنا بنوفر برنامج بيساعدك تتابع وتنظم وتعرض بياناتك المالية والمنزلية الخاصة بيك. إحنا مش بندير فلوسك، ولا بناخد قرارات نيابةً عنك، ولا بنحتفظ بأموالك، ولا بنعالج مدفوعات، ولا بنعمل كمؤسسة مالية أو مستشار مالي أو أمين استئماني من أي نوع.\n\nكل ميزة في التطبيق — بما فيها إدارة الميزانية، تتبع المصاريف، مسح الفواتير، متابعة المخزون، تتبع الاشتراكات، اكتشاف المعاملات عن طريق الإشعارات، وأي رؤية \"ذكية\" أو \"مبنية على الذكاء الاصطناعي\" — موجودة فقط عشان تساعدك تنظم معلومات إنت أصلاً عندك أو بتنتجها. إحنا مش بنتحقق من دقة المعلومات دي ولا بنضمنها ولا بنتحمل مسؤوليتها، ولا مسؤولية أي إجراء تتخذه بناءً عليها.\n\nإنت، وإنت بس، المسؤول عن:\n- كل قرار مالي بتاخده؛\n- التأكد من دقة أي بيانات معروضة أو محسوبة أو مكتشَفة أو مقترحة من التطبيق؛\n- نتائج اعتمادك على أي ميزة آلية، بما فيها الرؤى أو التوقعات المولّدة بالذكاء الاصطناعي أو الاكتشاف عن طريق الإشعارات؛\n- كل النتائج المتعلقة بميزانيتك أو إنفاقك أو مدخراتك أو إدارة منزلك، سواء كانت معلومات التطبيق دقيقة أو لأ.\n\nإحنا مش بنتحمل أي مسؤولية أو التزام من أي نوع عن نتائج استخدامك للتطبيق. استخدامك لزاد مش بينشئ أي علاقة استشارية أو التزام أمانة أو ضمان لأي نتيجة بينك وبيننا. التطبيق متاح كأداة تنظيمية وتسهيلية بحتة — مسؤولية إزاي بتستخدم المعلومات اللي بيعرضها بالكامل عليك.",
+  "termsS3Title": "٣. الخصوصية والبيانات",
+  "termsS3Body": "بنحترم خصوصيتك. بياناتك مخزنة بشكل آمن. إحنا مش بنبيع بياناتك المالية الشخصية لأي طرف تالت.",
+  "termsS4Title": "٤. ميزات الذكاء الاصطناعي من أطراف خارجية — مساعدة فقط، مش مرجعية",
+  "termsS4Body": "بعض الميزات (مسح الفواتير، توقعات الإنفاق، اكتشاف الاشتراكات، الرؤى السلوكية، اقتراحات الوجبات، الإدخال الصوتي) بتستخدم خدمات ذكاء اصطناعي من أطراف خارجية لمعالجة البيانات وتوليد الاقتراحات. المخرجات دي متاحة كتسهيل فقط، وميتعاملش معاها أبدًا كأنها دقيقة أو كاملة أو موثّقة أو مرجعية. المحتوى المولّد بالذكاء الاصطناعي ممكن يكون غلط أو قديم أو مش مناسب لحالتك.\n\nإحنا مش مالكين ولا متحكمين في نماذج الذكاء الاصطناعي المستخدمة. إحنا مش مسؤولين عن أي حاجة الذكاء الاصطناعي يولدها أو يقترحها أو يتوقعها أو يفشل يكتشفها. لازم تتأكد بنفسك من أي رقم أو تصنيف أو توصية قبل ما تتصرف بناءً عليها. اعتمادك على أي مخرج من الذكاء الاصطناعي كتوجيه مالي بيكون بالكامل على مسؤوليتك الخاصة.",
+  "termsS5Title": "٥. مشاركة العائلة",
+  "termsS5Body": "لو دعيت أفراد من عائلتك، إنت المسؤول عن وصولهم لبيانات منزلك.",
+  "termsS6Title": "٦. السلوك الممنوع",
+  "termsS6Body": "ممنوع تعمل هندسة عكسية أو اختراق أو تستخدم زاد في أي نشاط غير قانوني.",
+  "termsS7Title": "٧. إحنا بنوفر الأداة — وإنت المسؤول عن النتيجة",
+  "termsS7Body": "إحنا مش بنضمن ولا بنتحمل مسؤولية دقة أي رصيد أو فئة مصروف أو حالة اشتراك أو مستوى مخزون أو تنبيه نقص أو توقع ميزانية معروض في التطبيق. وإحنا مش بنضمن إن الاكتشاف التلقائي للمعاملات هيلتقط كل معاملة، ولا إنه هيكون صح دايمًا لما يلتقطها.\n\nباستخدامك لزاد، إنت مقر بإن:\n- إحنا أداة تنظيم معلومات سلبية، مش طرف فاعل في قراراتك المالية؛\n- أي خسارة مالية أو دفعة فاتت أو إسراف في الإنفاق أو تلف مخزون أو خلاف عائلي أو أي نتيجة سلبية تانية ناتجة عن استخدامك أو اعتمادك على التطبيق هي مسؤوليتك وحدك؛\n- إحنا مش هنتحمل أي مسؤولية، مالية أو غيرها، عن النتايج دي، لأقصى حد يسمح بيه القانون.",
+  "rscUnreadableTitle": "مقدرتش أقرا الفاتورة",
+  "rscUnreadableBody": "جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ الأخير ظاهر في الصورة.",
+  "rscOfflineTitle": "مقدرتش أوصل للسيرفر",
+  "rscOfflineBody": "الصورة لسه معاك. جرب تاني لما النت يرجع.",
+  "rscPickTitle": "صوّر الفاتورة",
+  "rscPickBody": "هقرا المحل والمبلغ والأصناف، وأوريهملك تتأكد منهم قبل ما أسجّل أي حاجة.",
+  "rscOpenCamera": "افتح الكاميرا",
+  "rscPickFromGallery": "اختار من الصور",
+  "rscPickHint": "تقدر كمان تختار صورة إشعار رصيد أو راتب، وهعرض عليك تخليه ميزانيتك.",
+  "rscScanAgain": "صوّر تاني",
+  "rscConfirmTitle": "اتأكد من الفاتورة",
+  "rscNotPurchaseTitle": "دي مش فاتورة شراء",
+  "rscConfirmBody": "راجع المبلغ والفئة قبل ما تحفظ. لسه ماتسجّلش حاجة.",
+  "rscNotPurchaseBody": "دي شكلها صورة رصيد أو راتب، مش حاجة اتصرفت. أقدر أخلي الرقم ده ميزانيتك بدل ما أسجّله مصروف.",
+  "rscDate": "تاريخ الفاتورة {date} — هتتسجل على يومها وشهرها.",
+  "@rscDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rscTotalLabel": "المبلغ",
+  "rscBalanceLabel": "الرصيد",
+  "rscCategory": "الفئة",
+  "rscPaidHow": "اتدفعت إزاي؟ (الفاتورة مش مكتوب عليها)",
+  "rscPaid": "اتدفعت",
+  "rscDeductTitle": "اخصم المبلغ من رصيدي",
+  "rscDeductHint": "اقفلها لو دفعت كاش وخصمته قبل كده، والأصناف تدخل المخزن بس.",
+  "rscAddPantry": "ضيف الأصناف للمخزن ({n})",
+  "@rscAddPantry": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscPantryHint": "اللي موجود هتزيد كميته، واللي في قايمة المشتريات هيتشال منها.",
+  "rscAddPharmacy": "ضيف الأدوية للصيدلية ({n})",
+  "@rscAddPharmacy": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscPharmacyHint": "اللي عندك هيزيد رصيده بالحباية مش بالعلبة، والجديد هيتسجل. دوس على العدد لو عايز تعدّله.",
+  "rscItemsReadOnly": "الأصناف اللي قريتها ({n}) — للمراجعة بس",
+  "@rscItemsReadOnly": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscSavePantryOnly": "ضيف للمخزن بس",
+  "rscSaveExpense": "احفظ كمصروف",
+  "rscSaveAndPantry": "احفظ وضيف للمخزن",
+  "rscSaveAndPharmacy": "احفظ وضيف للصيدلية",
+  "rscMakeBudget": "خليها ميزانيتي",
+  "rscSavedQueued": "اتسجل المصروف، والأصناف هتدخل أول ما النت يرجع.",
+  "rscIntakeNew": "{n} جديد",
+  "@rscIntakeNew": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscIntakeToppedUp": "{n} زادت كميته",
+  "@rscIntakeToppedUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscIntakeTicked": "{n} اتشال من المشتريات",
+  "@rscIntakeTicked": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscIntakePillsUp": "{n} زاد رصيده",
+  "@rscIntakePillsUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscIntakeUncounted": "{n} من غير عدد مازادش",
+  "@rscIntakeUncounted": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rscPantryDone": "اتسجل المصروف — المخزن: {parts}.",
+  "@rscPantryDone": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "rscPharmacyDone": "اتسجل المصروف — الصيدلية: {parts}.",
+  "@rscPharmacyDone": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "rscPharmacyFailed": "المصروف اتسجل، بس مش كل الأدوية دخلت الصيدلية. راجعها من البيت.",
+  "rscListSep": "، ",
+  "rscAddsTo": "يزيد: {name}",
+  "@rscAddsTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rscNewInPharmacy": "جديد في الصيدلية",
+  "rscHowMany": "كام {unit}؟",
+  "@rscHowMany": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "rscCountHint": "{name} — عدد العلب × اللي في العلبة الواحدة.",
+  "@rscCountHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rscCancel": "إلغاء",
+  "rscOk": "تمام",
+  "rscWalletCard": "فيزا / بطاقة",
+  "rscWalletCash": "كاش",
+  "intPromptAnalyze": "حلل مصاريفي",
+  "intPromptForecast": "توقع مصاريف الشهر القادم",
+  "intPromptMeal": "اقترح وجبة للغداء",
+  "intPromptSafe": "هل وضعي المالي آمن؟",
+  "intSosFrom": "نداء طوارئ من {alias}!",
+  "@intSosFrom": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "intHeroTitle": "عقل زاد الذكي",
+  "intHeroTyping": "زاد يحلل بياناتك الآن",
+  "intHeroReady": "متصل ومستعد لمساعدتك في إدارتك المالية والمنزلية",
+  "intNoReply": "زاد مقدرش يرد دلوقتي — جرّب تاني.",
+  "intAnalysing": "زاد يقوم بالتحليل...",
+  "intExplainAi": "اشرح بالذكاء الاصطناعي",
+  "intNeedThree": "يحتاج عقل زاد إلى 3 مصاريف على الأقل لتحليل سلوكك المالي بدقة وتوليد تقارير الصمود المالي.",
+  "intExpensesLogged": "تم تسجيل {count} من 3 مصاريف",
+  "@intExpensesLogged": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "intTalkNow": "تحدث مع زاد الآن",
+  "intReportTitle": "توليد تقرير الذكاء الاصطناعي الشامل",
+  "intReportSubtitle": "تحليل فوري دقيق لجميع حركاتك ومصروفاتك عبر نماذج الذكاء الاصطناعي",
+  "intShareReport": "مشاركة التقرير PDF",
+  "intSaveFailed": "تعذر حفظ التغييرات — تحقق من الاتصال وحاول مرة أخرى",
+  "intRetry": "إعادة المحاولة",
+  "intRefreshReport": "تحديث التقرير",
+  "intUpdateBalance": "تحديث الرصيد",
+  "intFundLabel": "رصيد صندوق الطوارئ",
+  "intCancel": "إلغاء",
+  "intSave": "حفظ",
+  "intLevelCritical": "حرج",
+  "intLevelLow": "منخفض",
+  "intLevelHealthy": "صحي",
+  "intStressTitle": "اختبار الصمود المالي",
+  "intStressQuestion": "كم يوماً تستطيع الصمود لو توقف دخلك؟",
+  "intStressNotEnough": "لسه مفيش مصروفات كفاية للحساب: محتاج ٥ على الأقل على مدى أسبوع.",
+  "intCoverageDays": "{days} يوم تغطية",
+  "@intCoverageDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "intTargetDays": "الهدف: {days} يوم",
+  "@intTargetDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "intUsingAvailable": "رصيدك المتاح حالياً (لسه محددتش صندوق طوارئ)",
+  "intFundBalance": "رصيد صندوق الطوارئ",
+  "intDailyAvg": "متوسط الصرف اليومي",
+  "intSaveMonthly": "وفّر {amount} شهرياً للوصول للهدف",
+  "@intSaveMonthly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "intDistTitle": "توزيع المصروفات والملاحظات السلوكية",
+  "intDistSubtitle": "تحليل نسب الصرف على الفئات والملاحظات السلوكية الذكية",
+  "intTopCategory": "أعلى استهلاك في فئة {category} بنسبة {percent}% من إجمالي مصروفاتك",
+  "@intTopCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bhDays": "{n, plural, =1{يوم واحد} =2{يومين} few{{n} أيام} other{{n} يوم}}",
+  "@bhDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bhHours": "{n, plural, =1{ساعة واحدة} =2{ساعتين} few{{n} ساعات} other{{n} ساعة}}",
+  "@bhHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bhNever": "ولا مرة",
+  "bhNow": "دلوقتي",
+  "bhReasonNoProactive": "زاد لسه بيتعرف عليك، وهيبدأ يبعتلك تنبيهات استباقية بعد شوية استخدام",
+  "bhReasonSilent": "زاد بطّل يبعت تنبيهات استباقية من {since}",
+  "@bhReasonSilent": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "bhReasonTasksBackedUp": "عدد المهام الواقفة أو المتأخرة: {n}",
+  "@bhReasonTasksBackedUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bhReasonRunsFailing": "عدد التشغيلات الفاشلة: {failed} من {total}",
+  "@bhReasonRunsFailing": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bhReasonTasksFailed": "عدد المهام اللي فشلت: {n}",
+  "@bhReasonTasksFailed": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bhReasonNotRetried": "عدد الطلبات اللي ماتعادتش: {n}",
+  "@bhReasonNotRetried": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bhReasonQuota": "استخدام الشات قرب من الحد اليومي ({percent}%) — ممكن الردود تقف لحد بكرة",
+  "@bhReasonQuota": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bhCannotSee": "معرفتش أقرا حالة العقل دلوقتي. ده مش معناه إن كل حاجة تمام — معناه إني مش شايف.",
+  "bhTitle": "صحة عقل زاد",
+  "bhRefresh": "حدّث",
+  "bhCannotSeeTitle": "مش شايف العقل دلوقتي",
+  "bhTryAgain": "جرب تاني",
+  "bhActivity": "النشاط",
+  "bhLastProactive": "آخر تنبيه استباقي",
+  "bhRuns7": "تشغيلات آخر ٧ أيام",
+  "bhRunsFailed": "منها فشلت",
+  "bhInsights7": "رؤى آخر ٧ أيام",
+  "bhInsightsPending": "رؤى لسه مشوفتهاش",
+  "bhLastFailureKind": "نوع آخر عطل",
+  "bhFailProviderBusy": "المزوّد مشغول",
+  "bhFailConfig": "مشكلة إعداد",
+  "bhFailUnknown": "غير معروف",
+  "bhTasksAndQueue": "المهام والطابور",
+  "bhTasksBackedUp": "مهام واقفة أو متأخرة",
+  "bhTasksWaiting": "مهام مستنية دورها",
+  "bhTasksFailed7": "مهام فشلت آخر ٧ أيام",
+  "bhNotRetried": "طلبات ماتعادتش",
+  "bhChatUse": "استخدام الشات",
+  "bhRequests": "الطلبات",
+  "bhReplySize": "حجم الردود",
+  "bhOfLimit": "{used} من {limit}",
+  "@bhOfLimit": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "bhQuotaNote": "الرصيد ده بتاع ردود الشات بس، وبيتصفّر كل يوم بتوقيت جرينتش — مالوش علاقة بشغل زاد في الخلفية",
+  "bhLearning": "التعلّم",
+  "bhActiveGoals": "أهداف زاد شغال عليها",
+  "bhDrift7": "تصرفات غير متوقعة من زاد آخر ٧ أيام",
+  "bhStatusHealthy": "العقل شغال تمام",
+  "bhStatusQuiet": "فيه حاجة تستاهل نظرة",
+  "bhStatusStalled": "العقل واقف ومحتاج تدخّل",
+  "bhNoProblem": "مفيش أي مشكلة مرصودة. زاد بيشتغل في الخلفية وبيسجّل كل خطوة.",
+  "memWait": "استنى",
+  "memForgetTitle": "تنسى الملاحظة دي؟",
+  "memForgetBody": "زاد مش هيفتكرها تاني في أي رد جاي.",
+  "memForgetYes": "انساها",
+  "memForgotten": "اتنسيت",
+  "memClearTitle": "تمسح خروجاتك؟",
+  "memClearBody": "هنمسح كل الخروجات المتسجلة (أوقات وصرف ومحلات). المصاريف نفسها مش هتتمسح.",
+  "memClearYes": "امسحها",
+  "memCleared": "اتمسحت خروجاتك",
+  "memSaved": "اتحفظ",
+  "memTitle": "زاد عارف عني إيه",
+  "memStale": "مقدرتش أجيب آخر نسخة — اللي قدامك آخر حاجة اتحفظت هنا.",
+  "memRemembers": "اللي زاد فاكره عنك",
+  "memNoneTitle": "لسه مفيش ذكريات",
+  "memNoneBody": "زاد هيتعلم عنك تدريجيًا من كلامك واستخدامك للتطبيق.",
+  "memUnknown": "لسه مش عارفاه",
+  "memPeople": "{n} أفراد",
+  "@memPeople": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "memKids": "{n} عيال",
+  "@memKids": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "memPayDay": "يوم {day}",
+  "@memPayDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "memWho": "إنت مين عند زاد",
+  "memWhoSub": "زاد بيكلمك على أساس ده — عدّله براحتك",
+  "memEdit": "تعديل",
+  "memLineName": "بتحب أناديك",
+  "memLineGender": "النوع",
+  "memLineRole": "دورك في البيت",
+  "memLineAge": "العمر",
+  "memLineJob": "شغلك",
+  "memLinePay": "القبض",
+  "memLineHome": "البيت",
+  "memLineCity": "المدينة",
+  "memLineDialect": "اللهجة",
+  "memDialectDefault": "زي بلدك وكلامك",
+  "memLineVoice": "صوت زاد",
+  "memHabitsTitle": "عاداتك وتحركاتك",
+  "memHabitsSub": "من صرفك وخروجاتك — من غير أماكن ولا إحداثيات",
+  "memHabitsLearning": "لسه بيتعلم عاداتك — سجّل مصاريفك وهتبان هنا.",
+  "memHabitWeekly": "متوسط صرفك في الأسبوع",
+  "memHabitTopCats": "أكتر حاجات بتصرف عليها",
+  "memHabitBusyDay": "أكتر يوم بتصرف فيه",
+  "memHabitSubs": "اشتراكاتك في الشهر",
+  "memHabitOutings30": "خروجاتك آخر ٣٠ يوم",
+  "memOutingsCount": "{n} خروجة",
+  "@memOutingsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "memHabitPerOuting": "متوسط صرف الخروجة",
+  "memHabitPlaces": "أكتر أماكن بتروحها",
+  "memClearOutings": "امسح خروجاتي",
+  "memListSep": "، ",
+  "memUntil": "لحد {date}",
+  "@memUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memConfirmedTimes": "اتأكدت {n} مرة",
+  "@memConfirmedTimes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "memAbout": "عن: {names}",
+  "@memAbout": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "memForgetThis": "انسى دي",
+  "modesBrokeTitle": "مفلس لآخر الشهر؟",
+  "modesBrokeSubtitle": "زاد تقسّم اللي معاك على الأيام الباقية وتوقف أي اقتراح شراء",
+  "modesBrokeAction": "فعّل وضع الطوارئ",
+  "modesEmergencyActive": "وضع الطوارئ شغال",
+  "modesBrokePrompt": "قولي معاك كام لآخر الشهر وأنا أقسّمهم على الأيام",
+  "modesBrokeAllowance": "مصروفك النهارده {money} بالظبط — فاضل {days} يوم",
+  "@modesBrokeAllowance": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "modesBrokeBannerHint": "وقفت اقتراحات الشراء، والوصفات من اللي في البيت بس. هنعدّيها سوا.",
+  "modesHowMuchHave": "معايا كام؟",
+  "modesGotPaidEndMode": "قبضت — اقفل الوضع",
+  "modesEmergencyTitle": "وضع الطوارئ",
+  "modesBrokeDialogHint": "فاضل {days} يوم. اكتب اللي معاك فعلاً، أو سيبه فاضي وأحسب من رصيدك.",
+  "@modesBrokeDialogHint": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "modesHowMuchMonthEnd": "معاك كام لآخر الشهر؟",
+  "modesChallengeTitle": "تحدي ٣٠ يوم توفير",
+  "modesChallengeSubtitle": "سقف يومي، سلسلة أيام، وزاد تحتفل معاك بصوتها في كل محطة",
+  "modesStartChallenge": "ابدأ التحدي",
+  "modesStopChallenge": "إيقاف التحدي",
+  "modesChallengeDays": "تحدي {days} يوم توفير",
+  "@modesChallengeDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "modesChallengeDayOf": "اليوم {day} من {total}",
+  "@modesChallengeDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "modesShareText": "أنا في اليوم {day} من تحدي {days} يوم توفير مع زاد وسلسلتي {streak} يوم ورا بعض! تيجي تتحداني؟",
+  "@modesShareText": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "modesShareChallenge": "شارك التحدي",
+  "modesStreak": "ورا بعض",
+  "modesDaysWon": "يوم كسبته",
+  "modesBestStreak": "أطول سلسلة",
+  "modesSpentToday": "صرفت النهارده {spent} من {cap}",
+  "@modesSpentToday": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "cap": {
+        "type": "String"
+      }
+    }
+  },
+  "modesCapSuggestion": "اقترحت سقف أقل شوية من متوسط صرفك — عدّله براحتك.",
+  "modesCapSpecify": "حدد أقصى مبلغ هتصرفه في اليوم.",
+  "modesDailyCap": "السقف اليومي",
+  "modesDaysChoice": "{d} يوم",
+  "@modesDaysChoice": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      }
+    }
+  },
+  "modesStopConfirmTitle": "توقف التحدي؟",
+  "modesStopConfirmBody": "السلسلة هتقف والأيام اللي كسبتها هتفضل محسوبة. تقدر تبدأ تاني وقت ما تحب.",
+  "docScanNotClear": "مش واضحة في الصورة — صحّحها أو شيلها",
+  "docScanAsNeeded": "عند اللزوم — من غير مواعيد",
+  "docScanTimesPerDay": "{n} مرات في اليوم",
+  "@docScanTimesPerDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "docScanDurationDays": "لمدة {d} يوم",
+  "@docScanDurationDays": {
+    "placeholders": {
+      "d": {
+        "type": "int"
+      }
+    }
+  },
+  "docScanTimesNotWritten": "المرات مش مكتوبة — حددها في الصيدلية",
+  "famSavRamadan": "رمضان",
+  "famSavEidAlFitr": "عيد الفطر",
+  "famSavEidAlAdha": "عيد الأضحى",
+  "famSavBackToSchool": "العودة للمدارس",
+  "famSavErrClosed": "التحدي ده خلص وقته.",
+  "famSavErrNoAccount": "العضو ده مالوش حساب يتسجل عليه.",
+  "famSavErrRecord": "ماتسجلش — جرّب تاني.",
+  "famSavErrChallengeRecord": "ماتسجلش التحدي — جرّب تاني.",
+  "famSavChallengeRewardAdded": "تحدي مكتمل! اتضافت المكافأة لرصيدك.",
+  "famSavErrNet": "ماتسجلش — اتأكد من النت.",
+  "famSavSeasonChallengeTitle": "تحدي {eventName} {badge}",
+  "@famSavSeasonChallengeTitle": {
+    "placeholders": {
+      "eventName": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "famSavAdminRewardOnly": "المكافأة يحددها مسؤول العيلة بس.",
+  "famSavChallengesTitle": "تحديات العائلة المالية",
+  "famSavNewChallenge": "تحدٍ جديد",
+  "famSavNoActiveChallenges": "لا توجد تحديات نشطة حالياً",
+  "famSavBadgeSemantics": "{title}، وسامه {badge}",
+  "@famSavBadgeSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "famSavEarnedBadge": "كسبت وسام {badge}",
+  "@famSavEarnedBadge": {
+    "placeholders": {
+      "badge": {
+        "type": "String"
+      }
+    }
+  },
+  "famSavFundDone": "تم إنجاز التحدي!",
+  "famSavCompleteChallenge": "إتمام التحدي",
+  "famSavProgress": "{current} من {target}",
+  "@famSavProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "famSavReward": "المكافأة: {amount}",
+  "@famSavReward": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "famSavNewFund": "صندوق جديد",
+  "famSavNameLabel": "اسم الصندوق",
+  "famSavTargetLabel": "المبلغ المستهدف",
+  "famSavLinkSeason": "ربط بمناسبة (اختياري)",
+  "famSavAddAmount": "إضافة مبلغ",
+  "famSavAmount": "المبلغ",
+  "famSavFundsTitle": "صناديق التجميع",
+  "famSavJoinFamily": "انضم إلى عائلة لتتمكن من المشاركة في التحديات",
+  "famSavSeasonOffer": "تحدي {name}: وفّروا سوا، واللي يخلّصه ياخد الوسام",
+  "@famSavSeasonOffer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "famSavStartIt": "ابدأه",
+  "famSavChallengeTitleLabel": "عنوان التحدي",
+  "famSavRewardLabel": "قيمة المكافأة",
+  "famSavDurationDays": "المدة بالأيام"
 }

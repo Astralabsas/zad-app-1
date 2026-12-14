@@ -33,51 +33,40 @@ Future<void> showBrainHealth(BuildContext context) => Navigator.of(context)
       MaterialPageRoute<void>(builder: (_) => const BrainHealthScreen()),
     );
 
-/// "3 ساعات", "ساعتين", "يوم واحد" — Arabic counts agree with the number.
-String arabicCount(int n, {required bool days}) {
-  if (days) {
-    return switch (n) {
-      1 => 'يوم واحد',
-      2 => 'يومين',
-      >= 3 && <= 10 => '$n أيام',
-      _ => '$n يوم',
-    };
-  }
-  return switch (n) {
-    1 => 'ساعة واحدة',
-    2 => 'ساعتين',
-    >= 3 && <= 10 => '$n ساعات',
-    _ => '$n ساعة',
-  };
-}
-
-/// How long since the last proactive message, in words.
-String durationSince(int? hours) {
-  if (hours == null) return 'ولا مرة';
-  if (hours < 1) return 'دلوقتي';
-  if (hours < 24) return arabicCount(hours, days: false);
-  return arabicCount(hours ~/ 24, days: true);
+/// How long since the last proactive message, in words. [l] defaults to
+/// Arabic where no context is at hand.
+String durationSince(int? hours, [ZadL10n? l]) {
+  final t = l ?? zadL10nArabic;
+  if (hours == null) return t.bhNever;
+  if (hours < 1) return t.bhNow;
+  if (hours < 24) return t.bhHours(hours);
+  return t.bhDays(hours ~/ 24);
 }
 
 /// What a reason says, with its figures.
-String reasonText(BrainHealthReason reason, BrainHealth h) => switch (reason) {
-  BrainHealthReason.noProactiveYet =>
-    'زاد لسه بيتعرف عليك، وهيبدأ يبعتلك تنبيهات استباقية بعد شوية استخدام',
-  BrainHealthReason.proactiveSilent =>
-    'زاد بطّل يبعت تنبيهات استباقية من '
-        '${durationSince(h.hoursSinceLastProactive)}',
-  BrainHealthReason.tasksBackedUp =>
-    'عدد المهام الواقفة أو المتأخرة: ${h.tasksBackedUp}',
-  BrainHealthReason.runsFailing =>
-    'عدد التشغيلات الفاشلة: ${h.failedRunsLast7Days} من ${h.runsLast7Days}',
-  BrainHealthReason.tasksFailed =>
-    'عدد المهام اللي فشلت: ${h.failedTasksLast7Days}',
-  BrainHealthReason.requestsNotRetried =>
-    'عدد الطلبات اللي ماتعادتش: ${h.queueRowsLast7Days}',
-  BrainHealthReason.chatQuotaNearLimit =>
-    'استخدام الشات قرب من الحد اليومي '
-        '(${(h.chatQuotaRatio * 100).floor()}%) — ممكن الردود تقف لحد بكرة',
-};
+String reasonText(ZadL10n l, BrainHealthReason reason, BrainHealth h) =>
+    switch (reason) {
+      BrainHealthReason.noProactiveYet => l.bhReasonNoProactive,
+      BrainHealthReason.proactiveSilent => l.bhReasonSilent(
+        durationSince(h.hoursSinceLastProactive, l),
+      ),
+      BrainHealthReason.tasksBackedUp => l.bhReasonTasksBackedUp(
+        h.tasksBackedUp,
+      ),
+      BrainHealthReason.runsFailing => l.bhReasonRunsFailing(
+        h.failedRunsLast7Days,
+        h.runsLast7Days,
+      ),
+      BrainHealthReason.tasksFailed => l.bhReasonTasksFailed(
+        h.failedTasksLast7Days,
+      ),
+      BrainHealthReason.requestsNotRetried => l.bhReasonNotRetried(
+        h.queueRowsLast7Days,
+      ),
+      BrainHealthReason.chatQuotaNearLimit => l.bhReasonQuota(
+        (h.chatQuotaRatio * 100).floor(),
+      ),
+    };
 
 Color _statusColor(BrainHealthStatus s) => switch (s) {
   BrainHealthStatus.healthy => ZadColors.green600,
@@ -95,10 +84,6 @@ class BrainHealthScreen extends ConsumerStatefulWidget {
 }
 
 class _BrainHealthScreenState extends ConsumerState<BrainHealthScreen> {
-  static const String _cannotSee =
-      'معرفتش أقرا حالة العقل دلوقتي. ده مش معناه إن كل حاجة تمام — معناه '
-      'إني مش شايف.';
-
   @override
   void initState() {
     super.initState();
@@ -116,7 +101,7 @@ class _BrainHealthScreenState extends ConsumerState<BrainHealthScreen> {
     if (!ok && sayFailure && mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text(_cannotSee)));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.bhCannotSee)));
     }
   }
 
@@ -130,11 +115,11 @@ class _BrainHealthScreenState extends ConsumerState<BrainHealthScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
-          title: const Text('صحة عقل زاد'),
+          title: Text(context.l10n.bhTitle),
           actions: <Widget>[
             IconButton(
               onPressed: view.isLoading ? null : _refresh,
-              tooltip: 'حدّث',
+              tooltip: context.l10n.bhRefresh,
               icon: view.isLoading && health != null
                   ? const SizedBox.square(
                       dimension: 20,
@@ -151,12 +136,12 @@ class _BrainHealthScreenState extends ConsumerState<BrainHealthScreen> {
           null => ZadEmptyState(
             icon: ZadIcons.failed,
             art: ZadArt.icon(ZadIconArt.wrench, size: 64),
-            title: 'مش شايف العقل دلوقتي',
-            message: _cannotSee,
+            title: context.l10n.bhCannotSeeTitle,
+            message: context.l10n.bhCannotSee,
             tone: ZadEmptyTone.problem,
             action: FilledButton(
               onPressed: _refresh,
-              child: const Text('جرب تاني'),
+              child: Text(context.l10n.bhTryAgain),
             ),
           ),
           final BrainHealth h => _Body(health: h),
@@ -173,6 +158,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final h = health;
     final ratio = h.chatQuotaRatio.clamp(0.0, 1.0);
     final quotaColor = h.chatQuotaRatio >= BrainHealthLimits.chatQuotaWarnRatio
@@ -191,45 +177,45 @@ class _Body extends StatelessWidget {
         _StatusBanner(health: h),
         const SizedBox(height: ZadSpacing.md),
         _Section(
-          title: 'النشاط',
+          title: l.bhActivity,
           children: <Widget>[
             _Metric(
-              'آخر تنبيه استباقي',
-              durationSince(h.hoursSinceLastProactive),
+              l.bhLastProactive,
+              durationSince(h.hoursSinceLastProactive, l),
             ),
-            _Metric('تشغيلات آخر ٧ أيام', '${h.runsLast7Days}'),
+            _Metric(l.bhRuns7, '${h.runsLast7Days}'),
             _Metric(
-              'منها فشلت',
+              l.bhRunsFailed,
               '${h.failedRunsLast7Days}',
               alarming: h.failedRunsLast7Days > 0,
             ),
-            _Metric('رؤى آخر ٧ أيام', '${h.insightsLast7Days}'),
-            _Metric('رؤى لسه مشوفتهاش', '${h.pendingInsights}'),
+            _Metric(l.bhInsights7, '${h.insightsLast7Days}'),
+            _Metric(l.bhInsightsPending, '${h.pendingInsights}'),
             if (h.lastFailureKind case final BrainFailureKind kind)
-              _Metric('نوع آخر عطل', switch (kind) {
-                BrainFailureKind.providerBusy => 'المزوّد مشغول',
-                BrainFailureKind.configuration => 'مشكلة إعداد',
-                BrainFailureKind.other => 'غير معروف',
+              _Metric(l.bhLastFailureKind, switch (kind) {
+                BrainFailureKind.providerBusy => l.bhFailProviderBusy,
+                BrainFailureKind.configuration => l.bhFailConfig,
+                BrainFailureKind.other => l.bhFailUnknown,
               }),
           ],
         ),
         const SizedBox(height: ZadSpacing.md),
         _Section(
-          title: 'المهام والطابور',
+          title: l.bhTasksAndQueue,
           children: <Widget>[
             _Metric(
-              'مهام واقفة أو متأخرة',
+              l.bhTasksBackedUp,
               '${h.tasksBackedUp}',
               alarming: h.tasksBackedUp > 0,
             ),
-            _Metric('مهام مستنية دورها', '${h.pendingTasksCount}'),
+            _Metric(l.bhTasksWaiting, '${h.pendingTasksCount}'),
             _Metric(
-              'مهام فشلت آخر ٧ أيام',
+              l.bhTasksFailed7,
               '${h.failedTasksLast7Days}',
               alarming: h.failedTasksLast7Days > 0,
             ),
             _Metric(
-              'طلبات ماتعادتش',
+              l.bhNotRetried,
               '${h.queueRowsLast7Days}',
               alarming: h.queueRowsLast7Days > 0,
             ),
@@ -237,15 +223,15 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: ZadSpacing.md),
         _Section(
-          title: 'استخدام الشات',
+          title: l.bhChatUse,
           children: <Widget>[
             _Metric(
-              'الطلبات',
-              '${h.requestsToday} من ${BrainHealthLimits.dailyRequests}',
+              l.bhRequests,
+              l.bhOfLimit(h.requestsToday, BrainHealthLimits.dailyRequests),
             ),
             _Metric(
-              'حجم الردود',
-              '${h.tokensToday} من ${BrainHealthLimits.dailyTokens}',
+              l.bhReplySize,
+              l.bhOfLimit(h.tokensToday, BrainHealthLimits.dailyTokens),
             ),
             const SizedBox(height: ZadSpacing.md),
             ClipRRect(
@@ -259,19 +245,18 @@ class _Body extends StatelessWidget {
             ),
             const SizedBox(height: ZadSpacing.sm),
             Text(
-              'الرصيد ده بتاع ردود الشات بس، وبيتصفّر كل يوم بتوقيت جرينتش — '
-              'مالوش علاقة بشغل زاد في الخلفية',
+              l.bhQuotaNote,
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
           ],
         ),
         const SizedBox(height: ZadSpacing.md),
         _Section(
-          title: 'التعلّم',
+          title: l.bhLearning,
           children: <Widget>[
-            _Metric('أهداف زاد شغال عليها', '${h.activeGoals}'),
+            _Metric(l.bhActiveGoals, '${h.activeGoals}'),
             _Metric(
-              'تصرفات غير متوقعة من زاد آخر ٧ أيام',
+              l.bhDrift7,
               '${h.driftLast7Days}',
               alarming: h.driftLast7Days > 0,
             ),
@@ -413,11 +398,14 @@ class _StatusBanner extends StatelessWidget {
     final status = health.status;
     final tint = _statusColor(status);
     final (art, title) = switch (status) {
-      BrainHealthStatus.healthy => (ZadIconArt.shield, 'العقل شغال تمام'),
-      BrainHealthStatus.quiet => (ZadIconArt.bell, 'فيه حاجة تستاهل نظرة'),
+      BrainHealthStatus.healthy => (
+        ZadIconArt.shield,
+        context.l10n.bhStatusHealthy,
+      ),
+      BrainHealthStatus.quiet => (ZadIconArt.bell, context.l10n.bhStatusQuiet),
       BrainHealthStatus.stalled => (
         ZadIconArt.wrench,
-        'العقل واقف ومحتاج تدخّل',
+        context.l10n.bhStatusStalled,
       ),
     };
 
@@ -442,7 +430,7 @@ class _StatusBanner extends StatelessWidget {
             const SizedBox(height: ZadSpacing.md),
             if (health.reasons.isEmpty)
               Text(
-                'مفيش أي مشكلة مرصودة. زاد بيشتغل في الخلفية وبيسجّل كل خطوة.',
+                context.l10n.bhNoProblem,
                 style: ZadType.bodyMedium.copyWith(color: ZadColors.inkMuted),
               )
             else
@@ -465,7 +453,7 @@ class _StatusBanner extends StatelessWidget {
                       const SizedBox(width: ZadSpacing.sm),
                       Expanded(
                         child: Text(
-                          reasonText(r, health),
+                          reasonText(context.l10n, r, health),
                           style: ZadType.bodyMedium.copyWith(
                             color: ZadColors.slate,
                           ),

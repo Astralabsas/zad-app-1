@@ -118,15 +118,13 @@ class ReceiptScanSheet extends ConsumerWidget {
         child: switch (view.stage) {
           ScanStage.idle => const _Pick(),
           ScanStage.working => const _Working(),
-          ScanStage.unreadable => const Column(
+          ScanStage.unreadable => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              ScanScene(phase: ScanPhase.empty),
+              const ScanScene(phase: ScanPhase.empty),
               _Retry(
-                title: 'مقدرتش أقرا الفاتورة',
-                message:
-                    'جرب صورة أوضح — الورقة مفرودة، الإضاءة كويسة، والمبلغ '
-                    'الأخير ظاهر في الصورة.',
+                title: context.l10n.rscUnreadableTitle,
+                message: context.l10n.rscUnreadableBody,
                 tone: ZadEmptyTone.waiting,
               ),
             ],
@@ -136,13 +134,13 @@ class ReceiptScanSheet extends ConsumerWidget {
             children: <Widget>[
               _Retry(
                 title: refusal == null
-                    ? 'مقدرتش أوصل للسيرفر'
+                    ? context.l10n.rscOfflineTitle
                     : refusalTitle(context.l10n, refusal),
                 message:
                     (refusal == null
                         ? null
                         : refusalMessage(context.l10n, refusal)) ??
-                    'الصورة لسه معاك. جرب تاني لما النت يرجع.',
+                    context.l10n.rscOfflineBody,
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
                     : ZadEmptyTone.problem,
@@ -196,31 +194,30 @@ class _Pick extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text('صوّر الفاتورة', style: ZadType.titleMedium),
+        Text(context.l10n.rscPickTitle, style: ZadType.titleMedium),
         const SizedBox(height: ZadSpacing.sm),
         Text(
-          'هقرا المحل والمبلغ والأصناف، وأوريهملك تتأكد منهم قبل ما أسجّل '
-          'أي حاجة.',
+          context.l10n.rscPickBody,
           style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
         ),
         const SizedBox(height: ZadSpacing.xl),
         FilledButton.icon(
           onPressed: () => controller.scan(ReceiptImageSource.camera),
           icon: const Icon(ZadIcons.scan),
-          label: const Text('افتح الكاميرا'),
+          label: Text(context.l10n.rscOpenCamera),
         ),
         const SizedBox(height: ZadSpacing.md),
         OutlinedButton.icon(
           onPressed: () => controller.scan(ReceiptImageSource.gallery),
           icon: const Icon(ZadIcons.inventory),
-          label: const Text('اختار من الصور'),
+          label: Text(context.l10n.rscPickFromGallery),
         ),
         const SizedBox(height: ZadSpacing.sm),
         Text(
           // Said here because it is the non-obvious half: the same reader
           // handles a screenshot of a bank notification, and offers to make it
           // the budget rather than an expense.
-          'تقدر كمان تختار صورة إشعار رصيد أو راتب، وهعرض عليك تخليه ميزانيتك.',
+          context.l10n.rscPickHint,
           style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
         ),
       ],
@@ -280,7 +277,7 @@ class _Retry extends ConsumerWidget {
           onPressed: () => ref
               .read(scanControllerProvider.notifier)
               .scan(ReceiptImageSource.camera),
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.rscScanAgain),
         ),
       ],
     );
@@ -326,17 +323,18 @@ class _ReadingState extends ConsumerState<_Reading> {
       children: <Widget>[
         const ScanScene(phase: ScanPhase.result),
         Text(
-          receipt.type.isPurchase ? 'اتأكد من الفاتورة' : 'دي مش فاتورة شراء',
+          receipt.type.isPurchase
+              ? context.l10n.rscConfirmTitle
+              : context.l10n.rscNotPurchaseTitle,
           style: ZadType.titleMedium,
         ),
         const SizedBox(height: ZadSpacing.sm),
         Text(
           receipt.type.isPurchase
-              ? 'راجع المبلغ والفئة قبل ما تحفظ. لسه ماتسجّلش حاجة.'
+              ? context.l10n.rscConfirmBody
               // The distinction that stops a salary notice being recorded as
               // spending — which is what the Kotlin screen does today.
-              : 'دي شكلها صورة رصيد أو راتب، مش حاجة اتصرفت. أقدر أخلي الرقم '
-                    'ده ميزانيتك بدل ما أسجّله مصروف.',
+              : context.l10n.rscNotPurchaseBody,
           style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
         ),
         const SizedBox(height: ZadSpacing.lg),
@@ -347,9 +345,10 @@ class _ReadingState extends ConsumerState<_Reading> {
         ],
         if (receipt.type.isPurchase && receipt.purchasedOn != null) ...<Widget>[
           Text(
-            'تاريخ الفاتورة ${receipt.purchasedOn!.day}/'
-            '${receipt.purchasedOn!.month}/${receipt.purchasedOn!.year} — '
-            'هتتسجل على يومها وشهرها.',
+            context.l10n.rscDate(
+              '${receipt.purchasedOn!.day}/${receipt.purchasedOn!.month}/'
+              '${receipt.purchasedOn!.year}',
+            ),
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.md),
@@ -361,7 +360,9 @@ class _ReadingState extends ConsumerState<_Reading> {
           textDirection: TextDirection.ltr,
           style: ZadType.figure(26),
           decoration: InputDecoration(
-            labelText: receipt.type.isPurchase ? 'المبلغ' : 'الرصيد',
+            labelText: receipt.type.isPurchase
+                ? context.l10n.rscTotalLabel
+                : context.l10n.rscBalanceLabel,
           ),
           onChanged: (_) {
             setState(() {});
@@ -387,7 +388,7 @@ class _ReadingState extends ConsumerState<_Reading> {
         if (receipt.type.isPurchase) ...<Widget>[
           const SizedBox(height: ZadSpacing.lg),
           Text(
-            'الفئة',
+            context.l10n.rscCategory,
             style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.sm),
@@ -412,8 +413,8 @@ class _ReadingState extends ConsumerState<_Reading> {
           const SizedBox(height: ZadSpacing.lg),
           Text(
             receipt.paidWith == null
-                ? 'اتدفعت إزاي؟ (الفاتورة مش مكتوب عليها)'
-                : 'اتدفعت',
+                ? context.l10n.rscPaidHow
+                : context.l10n.rscPaid,
             style: ZadType.labelMedium.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.sm),
@@ -511,12 +512,12 @@ class _ReadingState extends ConsumerState<_Reading> {
               onChanged: busy
                   ? null
                   : (v) => controller.setRecordExpense(value: v),
-              title: const Text(
-                'اخصم المبلغ من رصيدي',
+              title: Text(
+                context.l10n.rscDeductTitle,
                 style: ZadType.titleSmall,
               ),
               subtitle: Text(
-                'اقفلها لو دفعت كاش وخصمته قبل كده، والأصناف تدخل المخزن بس.',
+                context.l10n.rscDeductHint,
                 style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
               ),
             ),
@@ -527,14 +528,14 @@ class _ReadingState extends ConsumerState<_Reading> {
                   ? null
                   : (v) => controller.setAddToPantry(value: v),
               title: Text(
-                'ضيف الأصناف للمخزن '
-                '(${receipt.items.length - view.excludedItems.length})',
+                context.l10n.rscAddPantry(
+                  receipt.items.length - view.excludedItems.length,
+                ),
                 style: ZadType.titleSmall,
               ),
               subtitle: Text(
                 medicineLinesOf(receipt).isEmpty
-                    ? 'اللي موجود هتزيد كميته، واللي في قايمة المشتريات '
-                          'هيتشال منها.'
+                    ? context.l10n.rscPantryHint
                     : context.l10n.scanPantryWithMedicines,
                 style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
               ),
@@ -566,15 +567,15 @@ class _ReadingState extends ConsumerState<_Reading> {
                   ? null
                   : (v) => controller.setAddToPharmacy(value: v),
               title: Text(
-                'ضيف الأدوية للصيدلية '
-                '(${receipt.items.length - view.excludedItems.length})',
+                context.l10n.rscAddPharmacy(
+                  receipt.items.length - view.excludedItems.length,
+                ),
                 style: ZadType.titleSmall,
               ),
               subtitle: Text(
                 // Said because it is the one thing that surprises: the count
                 // is in what a dose takes, not in boxes.
-                'اللي عندك هيزيد رصيده بالحباية مش بالعلبة، والجديد هيتسجل. '
-                'دوس على العدد لو عايز تعدّله.',
+                context.l10n.rscPharmacyHint,
                 style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
               ),
             ),
@@ -603,7 +604,7 @@ class _ReadingState extends ConsumerState<_Reading> {
             Text(
               // Groceries go into the pantry and medicines into the
               // pharmacy; a restaurant bill's lines are meals.
-              'الأصناف اللي قريتها (${receipt.items.length}) — للمراجعة بس',
+              context.l10n.rscItemsReadOnly(receipt.items.length),
               style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
             ),
             const SizedBox(height: ZadSpacing.sm),
@@ -633,14 +634,15 @@ class _ReadingState extends ConsumerState<_Reading> {
             child: busy
                 ? const _ButtonSpinner()
                 : Text(switch (view) {
-                    _ when !view.recordExpense => 'ضيف للمخزن بس',
+                    _ when !view.recordExpense =>
+                      context.l10n.rscSavePantryOnly,
                     _ when view.excludedItems.length >= receipt.items.length =>
-                      'احفظ كمصروف',
+                      context.l10n.rscSaveExpense,
                     _ when view.offersPantry && view.addToPantry =>
-                      'احفظ وضيف للمخزن',
+                      context.l10n.rscSaveAndPantry,
                     _ when view.offersPharmacy && view.addToPharmacy =>
-                      'احفظ وضيف للصيدلية',
-                    _ => 'احفظ كمصروف',
+                      context.l10n.rscSaveAndPharmacy,
+                    _ => context.l10n.rscSaveExpense,
                   }),
           )
         else
@@ -648,12 +650,14 @@ class _ReadingState extends ConsumerState<_Reading> {
             onPressed: busy || _parsedTotal == null
                 ? null
                 : () => _save(controller.useAsMonthlyLimit),
-            child: busy ? const _ButtonSpinner() : const Text('خليها ميزانيتي'),
+            child: busy
+                ? const _ButtonSpinner()
+                : Text(context.l10n.rscMakeBudget),
           ),
         const SizedBox(height: ZadSpacing.sm),
         TextButton(
           onPressed: busy ? null : controller.reset,
-          child: const Text('صوّر تاني'),
+          child: Text(context.l10n.rscScanAgain),
         ),
         // One small native ad, below every action with clear space so it is
         // never tapped for a button. It takes no room until an ad loads, and
@@ -671,9 +675,9 @@ class _ReadingState extends ConsumerState<_Reading> {
       // Said on the screen underneath, which outlives this sheet.
       final after = ref.read(scanControllerProvider);
       final stocked = after.savedQueued
-          ? 'اتسجل المصروف، والأصناف هتدخل أول ما النت يرجع.'
-          : _intakeMessage(after.lastIntake) ??
-                _pharmacyMessage(after.lastPharmacyIntake);
+          ? context.l10n.rscSavedQueued
+          : _intakeMessage(context.l10n, after.lastIntake) ??
+                _pharmacyMessage(context.l10n, after.lastPharmacyIntake);
       final left = after.cashLeft;
       final said = <String>[
         ?stocked,
@@ -692,31 +696,31 @@ class _ReadingState extends ConsumerState<_Reading> {
   }
 
   /// What the pantry got, in one line — or that it got nothing.
-  static String? _intakeMessage(PantryIntakeResult? intake) {
+  static String? _intakeMessage(ZadL10n l, PantryIntakeResult? intake) {
     if (intake == null) return null;
     final parts = <String>[
-      if (intake.added > 0) '${intake.added} جديد',
-      if (intake.toppedUp > 0) '${intake.toppedUp} زادت كميته',
-      if (intake.ticked > 0) '${intake.ticked} اتشال من المشتريات',
+      if (intake.added > 0) l.rscIntakeNew(intake.added),
+      if (intake.toppedUp > 0) l.rscIntakeToppedUp(intake.toppedUp),
+      if (intake.ticked > 0) l.rscIntakeTicked(intake.ticked),
     ];
     if (parts.isEmpty) return null;
-    return 'اتسجل المصروف — المخزن: ${parts.join('، ')}.';
+    return l.rscPantryDone(parts.join(l.rscListSep));
   }
 
   /// What the pharmacy got, in one line — including what it did not.
-  static String? _pharmacyMessage(PharmacyIntakeResult? intake) {
+  static String? _pharmacyMessage(ZadL10n l, PharmacyIntakeResult? intake) {
     if (intake == null) return null;
     if (intake.failed) {
-      return 'المصروف اتسجل، بس مش كل الأدوية دخلت الصيدلية. راجعها من البيت.';
+      return l.rscPharmacyFailed;
     }
     final parts = <String>[
-      if (intake.added > 0) '${intake.added} جديد',
-      if (intake.toppedUp > 0) '${intake.toppedUp} زاد رصيده',
-      if (intake.ticked > 0) '${intake.ticked} اتشال من المشتريات',
-      if (intake.uncounted > 0) '${intake.uncounted} من غير عدد مازادش',
+      if (intake.added > 0) l.rscIntakeNew(intake.added),
+      if (intake.toppedUp > 0) l.rscIntakePillsUp(intake.toppedUp),
+      if (intake.ticked > 0) l.rscIntakeTicked(intake.ticked),
+      if (intake.uncounted > 0) l.rscIntakeUncounted(intake.uncounted),
     ];
     if (parts.isEmpty) return null;
-    return 'اتسجل المصروف — الصيدلية: ${parts.join('، ')}.';
+    return l.rscPharmacyDone(parts.join(l.rscListSep));
   }
 
   /// Asks how many units a line adds, and keeps the answer.
@@ -770,8 +774,8 @@ class _MedicineRow extends StatelessWidget {
                   // Which medicine it adds to, so a wrong match can be
                   // unticked before it changes somebody's count.
                   switch (proposal.medicine) {
-                    final m? => 'يزيد: ${m.name}',
-                    null => 'جديد في الصيدلية',
+                    final m? => context.l10n.rscAddsTo(m.name),
+                    null => context.l10n.rscNewInPharmacy,
                   },
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -790,7 +794,7 @@ class _MedicineRow extends StatelessWidget {
             ),
             child: Text(
               needsCount
-                  ? 'كام ${proposal.unit}؟'
+                  ? context.l10n.rscHowMany(proposal.unit)
                   : '+${proposal.count} ${proposal.unit}',
             ),
           ),
@@ -834,13 +838,13 @@ class _CountDialogState extends State<_CountDialog> {
   Widget build(BuildContext context) {
     final p = widget.proposal;
     return AlertDialog(
-      title: Text('كام ${p.unit}؟', style: ZadType.titleMedium),
+      title: Text(context.l10n.rscHowMany(p.unit), style: ZadType.titleMedium),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            '${p.line.name} — عدد العلب × اللي في العلبة الواحدة.',
+            context.l10n.rscCountHint(p.line.name),
             style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
           ),
           const SizedBox(height: ZadSpacing.md),
@@ -857,13 +861,13 @@ class _CountDialogState extends State<_CountDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.rscCancel),
         ),
         FilledButton(
           onPressed: _parsed == null
               ? null
               : () => Navigator.of(context).pop(_parsed),
-          child: const Text('تمام'),
+          child: Text(context.l10n.rscOk),
         ),
       ],
     );
@@ -968,7 +972,7 @@ String _plain(double value) {
 /// is the account's market's (InstaPay in Egypt, STC Pay in Saudi Arabia).
 List<(Wallet, String)> receiptWallets(ZadL10n l, String? country) =>
     <(Wallet, String)>[
-      (Wallet.card, 'فيزا / بطاقة'),
-      (Wallet.cash, 'كاش'),
+      (Wallet.card, l.rscWalletCard),
+      (Wallet.cash, l.rscWalletCash),
       (Wallet.bank, bankWalletLabel(l, country)),
     ];
