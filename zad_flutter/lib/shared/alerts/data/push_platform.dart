@@ -26,6 +26,10 @@ import 'package:zad/shared/alerts/domain/push_alert.dart';
 /// installed.
 const String kAlertChannelId = 'zad_agent_channel';
 
+/// Quiet hours: the server routes a non-urgent push here (no sound), plan 4.9.
+/// The id is quietPush.ts's QUIET_CHANNEL_ID.
+const String kQuietChannelId = 'zad_quiet_channel';
+
 /// What the app needs from the platform.
 abstract interface class PushPlatform {
   /// Starts listening. [onAlert] gets every message that arrives while the
@@ -125,6 +129,18 @@ Future<void> _initLocal({DidReceiveNotificationResponseCallback? onTap}) async {
           _channelName,
           description: _channelDescription,
           importance: Importance.high,
+        ),
+      );
+  await _local
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
+      ?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          kQuietChannelId,
+          'تنبيهات هادية بالليل', // l10n: data (channel label, no context here)
+          description: 'تنبيهات زاد وقت النوم، من غير صوت', // l10n: data
+          importance: Importance.low,
         ),
       );
 }
