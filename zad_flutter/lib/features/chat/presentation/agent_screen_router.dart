@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
+import 'package:zad/shared/companion/application/go_bubble.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
@@ -21,6 +22,7 @@ void openAgentScreen(
   AgentAppCommand command,
 ) {
   final add = command.action == AgentScreenAction.addItem;
+  ref.read(screenOpensProvider.notifier).bump(command.screen);
 
   void household(HouseholdSection section, [Future<void> Function()? form]) {
     unawaited(ZadScreens.showHouseholdSection(context, section));

@@ -26086,6 +26086,60 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'المخزن تمام'**
   String get homeGlanceHouseOk;
+
+  /// No description provided for @goBubblePharmacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح الصيدلية'**
+  String get goBubblePharmacy;
+
+  /// No description provided for @goBubbleBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح الميزانية'**
+  String get goBubbleBudget;
+
+  /// No description provided for @goBubbleShopping.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح قائمة الشراء'**
+  String get goBubbleShopping;
+
+  /// No description provided for @goBubbleInventory.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح المخزون'**
+  String get goBubbleInventory;
+
+  /// No description provided for @goBubbleRecipes.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح شيف زاد'**
+  String get goBubbleRecipes;
+
+  /// No description provided for @goBubbleSubscriptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح الاشتراكات'**
+  String get goBubbleSubscriptions;
+
+  /// No description provided for @goBubbleDocuments.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح مستنداتي'**
+  String get goBubbleDocuments;
+
+  /// No description provided for @goBubbleInsights.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعالى نروح تحليلات زاد'**
+  String get goBubbleInsights;
+
+  /// No description provided for @goBubbleDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفّل'**
+  String get goBubbleDismiss;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -26,6 +26,7 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
+import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/companion/application/fourth_wall.dart';
 import 'package:zad/shared/companion/application/pet_care_controller.dart';
@@ -33,6 +34,7 @@ import 'package:zad/shared/companion/domain/companion_catalog.dart';
 import 'package:zad/shared/companion/domain/pet_care.dart';
 import 'package:zad/shared/companion/domain/pet_meal.dart';
 import 'package:zad/shared/companion/domain/pet_stories.dart';
+import 'package:zad/shared/companion/presentation/go_bubble.dart';
 import 'package:zad/shared/companion/presentation/pet_ball_game.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
@@ -651,8 +653,12 @@ class CompanionFloatingPet extends ConsumerStatefulWidget {
     this.visible = true,
     this.reading,
     this.bottomClear = 72,
+    this.onGo,
     super.key,
   });
+
+  /// Opens the screen the «تعالى نروح» bubble names; null shows no bubble.
+  final void Function(AgentScreen screen)? onGo;
 
   /// Its box.
   final double size;
@@ -913,11 +919,23 @@ class _CompanionFloatingPetState extends ConsumerState<CompanionFloatingPet>
         // At a side and quiet, it only peeks; it comes out to talk or move.
         final side = _at.dx < 0.1 ? -1 : (_at.dx > 0.9 ? 1 : 0);
         final tucked = side != 0 && !_dragging && !_talking;
+        final petTop = _at.dy * room.height;
+        final go = widget.onGo;
         return Stack(
+          clipBehavior: Clip.none,
           children: <Widget>[
+            if (go != null && !_dragging)
+              Positioned(
+                left: (_at.dx * room.width + box / 2 - GoBubble.width / 2)
+                    .clamp(0, math.max(0, c.maxWidth - GoBubble.width)),
+                // Over the pet; under it when it stands near the top.
+                top: petTop < 56 ? petTop + box : petTop - 52,
+                width: GoBubble.width,
+                child: GoBubble(onGo: go),
+              ),
             Positioned(
               left: _at.dx * room.width,
-              top: _at.dy * room.height,
+              top: petTop,
               width: box,
               height: box,
               // While a page is read it tucks into the nearer side, peeking.

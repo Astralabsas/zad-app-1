@@ -14563,5 +14563,14 @@
   "homeGlanceHouseSome": "{count} حاجة بتخلص أو قربت تفسد",
   "@homeGlanceHouseSome": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
   "homeGlanceHouseOk": "المخزن تمام",
-  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."}
+  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."},
+  "goBubblePharmacy": "تعالى نروح الصيدلية",
+  "goBubbleBudget": "تعالى نروح الميزانية",
+  "goBubbleShopping": "تعالى نروح قائمة الشراء",
+  "goBubbleInventory": "تعالى نروح المخزون",
+  "goBubbleRecipes": "تعالى نروح شيف زاد",
+  "goBubbleSubscriptions": "تعالى نروح الاشتراكات",
+  "goBubbleDocuments": "تعالى نروح مستنداتي",
+  "goBubbleInsights": "تعالى نروح تحليلات زاد",
+  "goBubbleDismiss": "قفّل"
 }

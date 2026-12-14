@@ -6688,5 +6688,14 @@
   "homeGlanceHouseSome": "{count} items running out or about to expire",
   "@homeGlanceHouseSome": {"description": "Home: parent quick-look card.", "placeholders": {"count": {"type": "int"}}},
   "homeGlanceHouseOk": "Pantry is fine",
-  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."}
+  "@homeGlanceHouseOk": {"description": "Home: parent quick-look card."},
+  "goBubblePharmacy": "Let's go to the pharmacy",
+  "goBubbleBudget": "Let's go to the budget",
+  "goBubbleShopping": "Let's go to the shopping list",
+  "goBubbleInventory": "Let's go to the pantry",
+  "goBubbleRecipes": "Let's go to Zad Chef",
+  "goBubbleSubscriptions": "Let's go to subscriptions",
+  "goBubbleDocuments": "Let's go to my documents",
+  "goBubbleInsights": "Let's go to Zad insights",
+  "goBubbleDismiss": "Dismiss"
 }
