@@ -11,6 +11,7 @@ library;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:zad/shared/companion/domain/companion_catalog.dart';
 
 /// The kind of look.
 enum OrbOccasionLook {
@@ -80,3 +81,9 @@ class OrbOccasion {
   @override
   int get hashCode => Object.hash(look, primary, secondary);
 }
+
+/// Whether the season's winter cap may be drawn: not over a worn head outfit
+/// (hat, shemagh and agal, crown...) nor over a character whose own skin is
+/// headgear. The cap is the only season look that sits on the head.
+bool seasonCapFits(CompanionOutfit outfit, PersonaCrest? crest) =>
+    !outfit.coversHead && !(crest?.isHeadgear ?? false);

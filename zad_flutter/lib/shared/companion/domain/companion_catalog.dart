@@ -43,6 +43,11 @@ enum PersonaCrest {
 
   /// Three small puffs — غيمة.
   cloud,
+  ;
+
+  /// The crest is itself headgear (a beret, a sugar cap), so nothing else
+  /// may be drawn over the head.
+  bool get isHeadgear => this == beret || this == sugar;
 }
 
 /// One character.
