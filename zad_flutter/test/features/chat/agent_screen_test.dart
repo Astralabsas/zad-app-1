@@ -4,9 +4,14 @@
 
 import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zad/features/chat/presentation/agent_screen_router.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
+import 'package:zad/shared/navigation/pending_add_form.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 
 /// `APP_COMMAND_SCREENS` as zad-brain's validators.ts declares it.
 List<String> _serverScreens() {
@@ -115,6 +120,70 @@ void main() {
       expect(turn('log_transaction').touchedHousehold, isFalse);
       expect(turn('add_inventory_item', ok: false).touchedHousehold, isFalse);
       expect(turn('remember').touchedHousehold, isFalse);
+    });
+  });
+
+  group('add_item asks for the add form of', () {
+    Future<String?> run(
+      WidgetTester tester,
+      AgentScreen screen,
+      AgentScreenAction action,
+    ) async {
+      var opened = 0;
+      ZadScreens.showFamilySavingsScreen = (_) async => opened++;
+      ZadScreens.showMyPlaces = (_) async => opened++;
+      ZadScreens.showAppointmentsScreen = (_) async => opened++;
+      late WidgetRef ref;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) {
+                ref = r;
+                return TextButton(
+                  onPressed: () => openAgentScreen(
+                    context,
+                    r,
+                    AgentAppCommand(screen: screen, action: action),
+                  ),
+                  child: const Text('go'),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      expect(opened, 1);
+      final asked = ref.read(pendingAddFormProvider);
+      return asked;
+    }
+
+    testWidgets('add_item sets the flag the screen takes', (tester) async {
+      expect(
+        await run(tester, AgentScreen.savings, AgentScreenAction.addItem),
+        'savings',
+      );
+      expect(
+        await run(tester, AgentScreen.places, AgentScreenAction.addItem),
+        'places',
+      );
+      expect(
+        await run(
+          tester,
+          AgentScreen.appointments,
+          AgentScreenAction.addItem,
+        ),
+        'appointments',
+      );
+    });
+
+    testWidgets('open leaves the screen alone', (tester) async {
+      expect(
+        await run(tester, AgentScreen.savings, AgentScreenAction.open),
+        isNull,
+      );
     });
   });
 }

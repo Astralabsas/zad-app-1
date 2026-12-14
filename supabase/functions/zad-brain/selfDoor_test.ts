@@ -58,6 +58,7 @@ Deno.test("settings tools: each one sends its intent, and none writes zad_users 
   await run(sb, "set_sleep_window", { bed: "23:30", wake: "07:00" });
   await run(sb, "set_sleep_window", { clear: true });
   await run(sb, "set_app_setting", { setting: "pet_calls", on: false });
+  await run(sb, "set_app_setting", { setting: "notif_trip", on: true });
   assertEquals(intents.map((i) => [i.kind, i.payload]), [
     ["settings.cycle_start_set", { day: 25 }],
     ["settings.market_set", { currency: "SAR", country: "SA" }],
@@ -65,8 +66,9 @@ Deno.test("settings tools: each one sends its intent, and none writes zad_users 
     ["settings.sleep_set", { bed: "23:30", wake: "07:00" }],
     ["settings.sleep_cleared", {}],
     ["settings.app_flag_set", { setting: "pet_calls", on: false }],
+    ["settings.notification_switch_set", { kind: "trip", enabled: true }],
   ]);
-  assertEquals(intents.map((i) => i.source), Array(6).fill("model"));
+  assertEquals(intents.map((i) => i.source), Array(7).fill("model"));
   assertEquals(directWrites.filter((w) => w.startsWith("zad_users")), []);
 });
 

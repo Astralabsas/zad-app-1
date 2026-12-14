@@ -34,8 +34,8 @@
 ## Follow-ups (not done here)
 
 1. Glucose reading log as a tool (door `health.*` exists for settings only; readings are not behind it).
-2. `set_app_setting` beyond 2 keys: `settings.notification_switch_set` / `settings.app_flag_set` exist in the door.
+2. ~~`set_app_setting` beyond 2 keys~~ done: now 5 keys (`pet_calls`, `food_pattern` via `settings.app_flag_set`; `notif_appointment`, `notif_trip`, `notif_document_due` via `settings.notification_switch_set`). Those are every key the door accepts.
 3. Tasbiha / games / achievements actions (no server side at all).
 4. Kids mode, private space, telegram link and bank access guide have no `AgentScreen` (each needs a guard decision).
 5. `highlight` action still opens only the screen (no per-row highlight in the app).
-6. Add-form for savings/places/appointments through `add_item`.
+6. ~~Add-form for savings/places/appointments through `add_item`~~ done: `pendingAddFormProvider` is set by `openAgentScreen`, and each screen opens its own form in `initState`.

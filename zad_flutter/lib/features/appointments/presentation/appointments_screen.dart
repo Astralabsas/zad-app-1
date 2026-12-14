@@ -34,6 +34,7 @@ import 'package:zad/features/appointments/data/booking_guard.dart';
 import 'package:zad/features/appointments/domain/appointments.dart';
 import 'package:zad/features/appointments/presentation/appointments_world_scene.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
@@ -102,6 +103,9 @@ class _AppointmentsState extends ConsumerState<AppointmentsScreen> {
   void initState() {
     super.initState();
     unawaited(Future<void>.microtask(_load));
+    if (ref.read(pendingAddFormProvider.notifier).take('appointments')) {
+      unawaited(Future<void>.microtask(_add));
+    }
   }
 
   Future<void> _load() async {
