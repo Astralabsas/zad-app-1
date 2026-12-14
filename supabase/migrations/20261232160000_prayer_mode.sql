@@ -1,7 +1,7 @@
 -- خطة ٤.٢٠ (أ): «وضع الصلاة» اختيار صريح (قرار المالك ١٤/١٢: مفيش سؤال عن الدين).
 --   prayer.mode_set {on}   true | false | null (null = يتسأل تاني)
 -- العمود boolean على zad_users (RLS زي ما هو: المالك بس)، والكتابة من الباب بس. null = لسه ماتسألش.
--- العقل مابيبادرش بتنبيه صلاة أو أذكار إلا لو true.
+-- العقل مابيبادرش بتنبيه صلاة أو أذكار لو false صراحةً (null = لسه ماتسألش = السلوك الحالي).
 
 alter table public.zad_users add column if not exists prayer_mode boolean;
 comment on column public.zad_users.prayer_mode is
