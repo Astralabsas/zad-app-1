@@ -78,7 +78,8 @@ abstract class ZadL10n {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class ZadL10n {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6840,6 +6843,18 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'هذه القائمة تتجاوز الميزانية المتبقية!'**
   String get shopOverBudget;
+
+  /// Household shopping list, over budget: this line can wait.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن تستنى'**
+  String get shopCanWait;
+
+  /// Household shopping list: which member added the line.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضافه {name}'**
+  String shopAddedBy(String name);
 
   /// Shopping: suggestions title.
   ///

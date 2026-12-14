@@ -2944,6 +2944,17 @@
   "@shopOverBudget": {
     "description": "Shopping budget header: over budget."
   },
+  "shopCanWait": "ممكن تستنى",
+  "@shopCanWait": {
+    "description": "Household shopping list, over budget: this line can wait."
+  },
+  "shopAddedBy": "أضافه {name}",
+  "@shopAddedBy": {
+    "description": "Household shopping list: which member added the line.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "shopMayNeed": "قد تحتاج أيضاً",
   "@shopMayNeed": {
     "description": "Shopping: suggestions title."

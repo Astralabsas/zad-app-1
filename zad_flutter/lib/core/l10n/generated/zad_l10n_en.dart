@@ -3965,6 +3965,14 @@ class ZadL10nEn extends ZadL10n {
   String get shopOverBudget => 'This list is over the budget you have left!';
 
   @override
+  String get shopCanWait => 'Can wait';
+
+  @override
+  String shopAddedBy(String name) {
+    return 'Added by $name';
+  }
+
+  @override
   String get shopMayNeed => 'You may also need';
 
   @override

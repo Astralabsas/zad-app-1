@@ -1277,6 +1277,8 @@
   "shopBudgetLeft": "Budget left: {amount}",
   "shopBudgetPct": "{pct}% of the budget",
   "shopOverBudget": "This list is over the budget you have left!",
+  "shopCanWait": "Can wait",
+  "shopAddedBy": "Added by {name}",
   "shopMayNeed": "You may also need",
   "shopAddToList": "Add to list",
   "shopStockLow": "Only {qty} at home",
