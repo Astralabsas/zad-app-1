@@ -84,6 +84,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/presentation/ad_week_card.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_card.dart';
 import 'package:zad/shared/quota/presentation/rewards_card.dart';
+import 'package:zad/shared/staff/my_trips_card.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/presentation/house_home_strips.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -156,6 +157,7 @@ class HomeScreen extends ConsumerWidget {
       _block(const TripCardSlot()),
       _block(const ZadAppearOnEntry(child: HomeTodayCard())),
       _block(const HomeFamilyStrip()),
+      _block(const MyTripsCard()),
       _block(const ZadAppearOnEntry(child: DailyBriefCard())),
       _block(const ZadAppearOnEntry(child: FamilyStockCard())),
       _block(const HomeViewStrip()),

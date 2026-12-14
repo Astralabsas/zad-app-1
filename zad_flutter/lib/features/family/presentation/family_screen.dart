@@ -43,6 +43,8 @@ import 'package:zad/shared/family/presentation/member_traits_prompt.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/staff/my_trips_card.dart';
+import 'package:zad/shared/staff/staff_card.dart';
 import 'package:zad/shared/worlds/presentation/family_stock_card.dart';
 import 'package:zad/shared/worlds/world_card.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
@@ -332,6 +334,8 @@ class _NoFamilyState extends ConsumerState<_NoFamily> {
                     ],
                   ),
                 ),
+                const SizedBox(height: ZadSpacing.md),
+                const StaffClaimCard(),
               ],
             ),
           ),
@@ -544,6 +548,8 @@ class _ActiveFamilyState extends ConsumerState<_ActiveFamily> {
             const SliverToBoxAdapter(child: FamilyHomeLinksCard()),
           if (widget.showFinancials)
             const SliverToBoxAdapter(child: FamilyCustodyCard()),
+          if (widget.showFinancials && _isParent)
+            SliverToBoxAdapter(child: StaffCard(familyId: family.id)),
         ],
       ),
     );

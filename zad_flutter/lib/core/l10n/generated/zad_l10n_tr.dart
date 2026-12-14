@@ -15196,4 +15196,83 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get deadLetterDiscard => 'Sil';
+
+  @override
+  String get staffMyTripsTitle => 'Yolculuklarım';
+
+  @override
+  String get staffNoTrips => 'Şu an yolculuk yok.';
+
+  @override
+  String get staffTripDone => 'Tamam';
+
+  @override
+  String get staffTripReopen => 'Yeniden aç';
+
+  @override
+  String get staffAdminTitle => 'Personel ve yolculuklar';
+
+  @override
+  String get staffAddDriver => 'Şoför ekle';
+
+  @override
+  String get staffDriverLabel => 'Şoför';
+
+  @override
+  String get staffMaidLabel => 'Yardımcı';
+
+  @override
+  String get staffOtherLabel => 'Personel';
+
+  @override
+  String get staffNameLabel => 'Ad (isteğe bağlı)';
+
+  @override
+  String get staffInviteTitle => 'Davet kodu';
+
+  @override
+  String staffInviteBody(String code) {
+    return 'Bu kodu verin. Bir kez ve 7 gün geçerli: $code';
+  }
+
+  @override
+  String staffUnclaimed(String code) {
+    return 'Kod henüz kullanılmadı: $code';
+  }
+
+  @override
+  String get staffTripAdd => 'Yeni yolculuk';
+
+  @override
+  String get staffTripTitleLabel => 'Yolculuk';
+
+  @override
+  String get staffTripPlaceLabel => 'Yer (isteğe bağlı)';
+
+  @override
+  String get staffTripCancel => 'Yolculuğu iptal et';
+
+  @override
+  String get staffRemove => 'Personelden çıkar';
+
+  @override
+  String get staffClaimTitle => 'Bir haneden kodunuz var mı?';
+
+  @override
+  String get staffClaimLabel => 'Personel kodu';
+
+  @override
+  String get staffClaimButton => 'Kodu kullan';
+
+  @override
+  String get staffTripStatusCancelled => 'İptal edildi';
+
+  @override
+  String get staffFailed => 'Olmadı. Kodu kontrol edin veya tekrar deneyin.';
+
+  @override
+  String get staffSave => 'Kaydet';
+
+  @override
+  String get staffClose => 'Tamam';
 }

@@ -15197,4 +15197,83 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get deadLetterDiscard => 'Discard';
+
+  @override
+  String get staffMyTripsTitle => 'My trips';
+
+  @override
+  String get staffNoTrips => 'No trips right now.';
+
+  @override
+  String get staffTripDone => 'Done';
+
+  @override
+  String get staffTripReopen => 'Reopen';
+
+  @override
+  String get staffAdminTitle => 'Staff and trips';
+
+  @override
+  String get staffAddDriver => 'Add a driver';
+
+  @override
+  String get staffDriverLabel => 'Driver';
+
+  @override
+  String get staffMaidLabel => 'Helper';
+
+  @override
+  String get staffOtherLabel => 'Staff';
+
+  @override
+  String get staffNameLabel => 'Name (optional)';
+
+  @override
+  String get staffInviteTitle => 'Invite code';
+
+  @override
+  String staffInviteBody(String code) {
+    return 'Give them this code. It works once, for 7 days: $code';
+  }
+
+  @override
+  String staffUnclaimed(String code) {
+    return 'Code not used yet: $code';
+  }
+
+  @override
+  String get staffTripAdd => 'New trip';
+
+  @override
+  String get staffTripTitleLabel => 'Trip';
+
+  @override
+  String get staffTripPlaceLabel => 'Place (optional)';
+
+  @override
+  String get staffTripCancel => 'Cancel the trip';
+
+  @override
+  String get staffRemove => 'Remove from staff';
+
+  @override
+  String get staffClaimTitle => 'Have a code from a household?';
+
+  @override
+  String get staffClaimLabel => 'Staff code';
+
+  @override
+  String get staffClaimButton => 'Use the code';
+
+  @override
+  String get staffTripStatusCancelled => 'Cancelled';
+
+  @override
+  String get staffFailed => 'That did not work. Check the code or try again.';
+
+  @override
+  String get staffSave => 'Save';
+
+  @override
+  String get staffClose => 'OK';
 }
