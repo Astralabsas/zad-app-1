@@ -34,8 +34,8 @@ jobs:
           set -euo pipefail
           ref=$(grep -oP '(?<=^id = ")[^"]+' supabase/config.toml)
           if [ "$STATE" = on ]; then
-            supabase secrets set "$FLAG=1" --project-ref "$ref"
+            supabase secrets set "$FLAG=1" --project-ref "$ref" --yes
           else
-            supabase secrets unset "$FLAG" --project-ref "$ref"
+            supabase secrets unset "$FLAG" --project-ref "$ref" --yes
           fi
           echo "$FLAG -> $STATE" >> "$GITHUB_STEP_SUMMARY"
