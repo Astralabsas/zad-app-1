@@ -353,7 +353,7 @@ void main() {
 
       final pending = container
           .read(chatControllerProvider.notifier)
-          .send('وريني مواعيدي');
+          .send('وريني مواعيدي بكرة');
       await until(() => agent.live?.isClosed == false);
       agent.live!.add(
         AgentDone(
@@ -379,7 +379,7 @@ void main() {
 
       final pending = container
           .read(chatControllerProvider.notifier)
-          .send('وريني الديون');
+          .send('وريني الديون اللي عليا');
       await until(() => agent.live?.isClosed == false);
       agent.live!.add(
         AgentDone(

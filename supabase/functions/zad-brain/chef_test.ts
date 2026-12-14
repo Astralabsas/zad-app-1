@@ -84,3 +84,10 @@ Deno.test("recipeVideo: only an https link on a video platform, the name on one 
     assertEquals(recipeVideo({ source_url: bad }), null, String(bad));
   }
 });
+
+Deno.test("app_command: the screens added for 5.12 are allowed and the paywall stays out", () => {
+  for (const s of ["savings", "games", "companion", "settings", "achievements", "family_chat", "places", "offers", "glucose", "prayer", "emergency", "help_support", "pharmacy_radar"]) {
+    assertEquals((APP_COMMAND_SCREENS as readonly string[]).includes(s), true, s);
+  }
+  assertEquals((APP_COMMAND_SCREENS as readonly string[]).includes("premium_plans"), false);
+});

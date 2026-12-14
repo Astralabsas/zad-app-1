@@ -28,6 +28,7 @@ import 'package:zad/shared/chat/data/chat_repository.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/chat/domain/agent_turn.dart';
 import 'package:zad/shared/chat/domain/chat_message.dart';
+import 'package:zad/shared/chat/domain/screen_matcher.dart';
 import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/inventory/application/shopping_controller.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
@@ -117,8 +118,23 @@ class ChatController extends Notifier<ChatView> {
   /// Sends one message. [viaVoice] marks one the customer spoke: the server
   /// keeps the reply short enough to hear (`voice_mode`), and Zad reads it
   /// aloud when it arrives — Kotlin's voice turn.
-  Future<void> send(String raw, {bool viaVoice = false}) =>
-      _send(raw, viaVoice: viaVoice);
+  Future<void> send(String raw, {bool viaVoice = false}) async {
+    if (openScreenLocally(raw)) return;
+    await _send(raw, viaVoice: viaVoice);
+  }
+
+  /// True when [raw] is only a screen name («افتح الصيدلية»): the screen is
+  /// requested here and no turn goes to the brain.
+  bool openScreenLocally(String raw) {
+    final screen = matchScreenUtterance(raw);
+    if (screen == null) return false;
+    ref
+        .read(agentCommandProvider.notifier)
+        .request(
+          AgentAppCommand(screen: screen, action: AgentScreenAction.open),
+        );
+    return true;
+  }
 
   /// [id] is the failed message being retried, so it keeps its request id.
   Future<void> _send(
