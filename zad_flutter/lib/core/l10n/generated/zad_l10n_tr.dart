@@ -15719,4 +15719,30 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get famSavDurationDays => 'Süre (gün)';
+
+  @override
+  String get homeModeTitle => 'Zad nasıl görünsün';
+
+  @override
+  String get homeModeBody =>
+      'Size uyan görünümü seçin. Mevcut olduğu gibi kalır, Akıllı şimdi önemli olanı öne alır, Basit büyük simgeler ve önce sesle çalışır.';
+
+  @override
+  String get homeModeCurrent => 'Mevcut';
+
+  @override
+  String get homeModeSmart => 'Akıllı';
+
+  @override
+  String get homeModeSimple => 'Basit';
+
+  @override
+  String get homeModeSuggestBody =>
+      'Daha basit bir görünüm ister misiniz? Daha büyük simgeler, daha az adım, önce ses.';
+
+  @override
+  String get homeModeSuggestTry => 'Basit\'i dene';
+
+  @override
+  String get homeModeSuggestNo => 'Hayır, teşekkürler';
 }

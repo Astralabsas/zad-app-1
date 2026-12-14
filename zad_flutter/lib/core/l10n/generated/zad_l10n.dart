@@ -25960,6 +25960,54 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'المدة بالأيام'**
   String get famSavDurationDays;
+
+  /// No description provided for @homeModeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكل زاد'**
+  String get homeModeTitle;
+
+  /// No description provided for @homeModeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الشكل الذي يريحك. الحالي كما هو، والذكي يقدّم الأهم الآن، والبسيط أيقونات كبيرة وصوت أولاً.'**
+  String get homeModeBody;
+
+  /// No description provided for @homeModeCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get homeModeCurrent;
+
+  /// No description provided for @homeModeSmart.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكي'**
+  String get homeModeSmart;
+
+  /// No description provided for @homeModeSimple.
+  ///
+  /// In ar, this message translates to:
+  /// **'البسيط'**
+  String get homeModeSimple;
+
+  /// No description provided for @homeModeSuggestBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تفضّل شكلاً أبسط؟ أيقونات أكبر وخطوات أقل، والصوت أولاً.'**
+  String get homeModeSuggestBody;
+
+  /// No description provided for @homeModeSuggestTry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب البسيط'**
+  String get homeModeSuggestTry;
+
+  /// No description provided for @homeModeSuggestNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا، شكراً'**
+  String get homeModeSuggestNo;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

@@ -4710,5 +4710,13 @@
   "famSavStartIt": "Başlat",
   "famSavChallengeTitleLabel": "Meydan okuma başlığı",
   "famSavRewardLabel": "Ödül tutarı",
-  "famSavDurationDays": "Süre (gün)"
+  "famSavDurationDays": "Süre (gün)",
+  "homeModeTitle": "Zad nasıl görünsün",
+  "homeModeBody": "Size uyan görünümü seçin. Mevcut olduğu gibi kalır, Akıllı şimdi önemli olanı öne alır, Basit büyük simgeler ve önce sesle çalışır.",
+  "homeModeCurrent": "Mevcut",
+  "homeModeSmart": "Akıllı",
+  "homeModeSimple": "Basit",
+  "homeModeSuggestBody": "Daha basit bir görünüm ister misiniz? Daha büyük simgeler, daha az adım, önce ses.",
+  "homeModeSuggestTry": "Basit'i dene",
+  "homeModeSuggestNo": "Hayır, teşekkürler"
 }

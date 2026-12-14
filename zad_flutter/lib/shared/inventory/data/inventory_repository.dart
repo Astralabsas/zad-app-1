@@ -39,7 +39,9 @@ class InventoryRepository {
     required String Function() newId,
     required String? Function() signedInUserId,
     DateTime Function()? clock,
-  }) : _clock = clock,
+    bool viaDoor = false,
+  }) : _viaDoor = viaDoor,
+       _clock = clock,
        _cache = cache,
        _remote = remote,
        _outbox = outbox,
@@ -52,6 +54,14 @@ class InventoryRepository {
   final String Function() _newId;
   final String? Function() _signedInUserId;
   final DateTime Function()? _clock;
+
+  /// New whole-row writes and deletes go through the door
+  /// (`inventory.updated` / `inventory.deleted`). False: straight to the table.
+  final bool _viaDoor;
+
+  /// Payload key marking a queued write that goes through the door. Its value
+  /// is the idempotent `client_event_id`; the key is never sent to the table.
+  static const String _doorKey = 'door';
 
   DateTime _now() => (_clock ?? DateTime.now)();
 
@@ -183,7 +193,10 @@ class InventoryRepository {
       await _outbox().enqueue(
         id: 'inventory:${item.id}',
         kind: OutboxKind.upsertInventory,
-        payload: pending.toUpsertJson()..remove('quantity'),
+        payload: <String, dynamic>{
+          ...pending.toUpsertJson()..remove('quantity'),
+          if (_viaDoor) _doorKey: _newId(),
+        },
       );
     }
     if (countChanged) {
@@ -272,14 +285,25 @@ class InventoryRepository {
     await _outbox().enqueue(
       id: 'inventory_delete:$id',
       kind: OutboxKind.deleteInventory,
-      payload: <String, dynamic>{'id': id},
+      payload: <String, dynamic>{'id': id, if (_viaDoor) _doorKey: _newId()},
     );
   }
 
   /// Sends one queued row write, in the whole-row form. Registered as the
   /// outbox's sender for [OutboxKind.upsertInventory].
   Future<void> sendQueued(OutboxEntry entry) async {
-    final stored = await _remote.upsertReturning(entry.payload);
+    final eventId = entry.payload[_doorKey];
+    final row = <String, dynamic>{...entry.payload}..remove(_doorKey);
+    if (eventId is String) {
+      await _commit('inventory.updated', eventId, row);
+      final stored = await _remote.fetchOne(row['id'] as String);
+      if (stored == null) return;
+      final confirmed = InventoryItem.fromJson(stored)
+          .markPending(pending: false);
+      await _cache.put(confirmed.id, jsonEncode(confirmed.toCacheJson()));
+      return;
+    }
+    final stored = await _remote.upsertReturning(row);
     if (stored == null) return;
 
     // The server's row wins: `family_id` is a trigger's decision and is what
@@ -326,8 +350,40 @@ class InventoryRepository {
   }
 
   /// Sends one queued delete.
-  Future<void> sendQueuedDelete(OutboxEntry entry) =>
-      _remote.remove(entry.payload['id'] as String);
+  Future<void> sendQueuedDelete(OutboxEntry entry) async {
+    final id = entry.payload['id'] as String;
+    final eventId = entry.payload[_doorKey];
+    if (eventId is! String) {
+      await _remote.remove(id);
+      return;
+    }
+    try {
+      await _commit('inventory.deleted', eventId, <String, dynamic>{
+        'item_id': id,
+      });
+    } on ServerRefusal catch (e) {
+      // Already gone is the outcome this delete wanted.
+      if (e.reason != 'item_not_found') rethrow;
+    }
+  }
+
+  /// Sends one intent now and throws what the door refused.
+  Future<void> _commit(
+    String kind,
+    String clientEventId,
+    Map<String, dynamic> payload,
+  ) async {
+    final answer = await _remote.commitMyIntent(
+      kind: kind,
+      clientEventId: clientEventId,
+      payload: payload,
+      occurredAt: _now(),
+    );
+    if (answer['ok'] == true) return;
+    final reason = (answer['reason'] as String?) ?? 'unknown';
+    if (reason == 'not_authenticated') throw AuthException(reason);
+    throw ServerRefusal('zad_commit_my_intent', reason);
+  }
 
   /// Forgets the pantry. Called on sign-out.
   Future<void> clear() => _cache.clear();
@@ -387,7 +443,10 @@ class InventoryRepository {
     await _outbox().enqueue(
       id: 'inventory:${item.id}',
       kind: OutboxKind.upsertInventory,
-      payload: item.toUpsertJson(),
+      payload: <String, dynamic>{
+        ...item.toUpsertJson(),
+        if (_viaDoor) _doorKey: _newId(),
+      },
     );
   }
 
@@ -421,5 +480,6 @@ final Provider<InventoryRepository> inventoryRepositoryProvider =
         outbox: () => ref.read(outboxProvider),
         newId: const Uuid().v4,
         signedInUserId: ref.watch(signedInUserIdProvider),
+        viaDoor: true,
       );
     });

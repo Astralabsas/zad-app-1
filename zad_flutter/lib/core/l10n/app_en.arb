@@ -6654,5 +6654,13 @@
   "famSavStartIt": "Start it",
   "famSavChallengeTitleLabel": "Challenge title",
   "famSavRewardLabel": "Reward amount",
-  "famSavDurationDays": "Duration in days"
+  "famSavDurationDays": "Duration in days",
+  "homeModeTitle": "How Zad looks",
+  "homeModeBody": "Pick the look that suits you. Current stays as it is, Smart puts what matters now first, Simple has big icons and voice first.",
+  "homeModeCurrent": "Current",
+  "homeModeSmart": "Smart",
+  "homeModeSimple": "Simple",
+  "homeModeSuggestBody": "Would you like a simpler look? Bigger icons, fewer steps, voice first.",
+  "homeModeSuggestTry": "Try Simple",
+  "homeModeSuggestNo": "No, thanks"
 }
