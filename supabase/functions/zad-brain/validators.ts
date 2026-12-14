@@ -802,9 +802,10 @@ export const validateSetSleepWindow: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+const APP_SETTINGS = ["pet_calls", "food_pattern", "notif_appointment", "notif_trip", "notif_document_due"];
 export const validateSetAppSetting: Validator = (input, _snap, ctx) => {
   if ((ctx.counts["set_app_setting"] ?? 0) >= 2) return { ok: false, reason: "الإعدادات اتغيّرت كفاية في اللفة دي" };
-  if (input.setting !== "pet_calls" && input.setting !== "food_pattern") return { ok: false, reason: "setting لازم pet_calls أو food_pattern" };
+  if (!APP_SETTINGS.includes(String(input.setting))) return { ok: false, reason: `setting لازم واحد من ${APP_SETTINGS.join(" / ")}` };
   if (typeof input.on !== "boolean") return { ok: false, reason: "on لازم true أو false" };
   return { ok: true };
 };

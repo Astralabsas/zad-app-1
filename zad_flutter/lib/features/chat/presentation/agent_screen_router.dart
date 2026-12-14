@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/shared/chat/domain/agent_screen.dart';
 import 'package:zad/shared/navigation/destinations.dart';
+import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/navigation/shell_navigation.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 
@@ -24,6 +25,10 @@ void openAgentScreen(
   void household(HouseholdSection section, [Future<void> Function()? form]) {
     unawaited(ZadScreens.showHouseholdSection(context, section));
     if (add && form != null) unawaited(form());
+  }
+
+  void withForm(String key) {
+    if (add) ref.read(pendingAddFormProvider.notifier).ask(key);
   }
 
   switch (command.screen) {
@@ -79,6 +84,7 @@ void openAgentScreen(
     case AgentScreen.statement:
       unawaited(ZadScreens.showStatementImportScreen(context));
     case AgentScreen.appointments:
+      withForm('appointments');
       unawaited(ZadScreens.showAppointmentsScreen(context));
     case AgentScreen.zadMemory:
       unawaited(ZadScreens.showMemoryScreen(context));
@@ -93,6 +99,7 @@ void openAgentScreen(
     case AgentScreen.nearby:
       unawaited(ZadScreens.showNearbyStores(context));
     case AgentScreen.savings:
+      withForm('savings');
       unawaited(ZadScreens.showFamilySavingsScreen(context));
     case AgentScreen.games:
       unawaited(ZadScreens.showGamesHub(context));
@@ -105,6 +112,7 @@ void openAgentScreen(
     case AgentScreen.familyChat:
       unawaited(ZadScreens.showFamilyScreen(context));
     case AgentScreen.places:
+      withForm('places');
       unawaited(ZadScreens.showMyPlaces(context));
     case AgentScreen.offers:
       unawaited(ZadScreens.showOffersScreen(context));

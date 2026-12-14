@@ -944,6 +944,27 @@ void main() {
       expect(queued(OutboxKind.upsertShoppingItem), hasLength(1));
     });
 
+    test('add and tick go through the door, not the table', () async {
+      final sent = <String>[];
+      final viaDoor = ShoppingListRepository(
+        cache: shoppingBox,
+        remote: shoppingRemote,
+        outbox: () => outbox,
+        newId: () => 'door${ids++}',
+        signedInUserId: () => 'user-1',
+        door: (kind, eventId, payload) async =>
+            sent.add('$kind ${payload['id']}'),
+      );
+      final line = await viaDoor.add(itemName: 'أرز');
+      await viaDoor.setPurchased(line.id, purchased: true);
+      await viaDoor.sendQueued(queued(OutboxKind.upsertShoppingItem).single);
+
+      expect(sent, <String>[
+        'shopping.item_added ${line.id}',
+        'shopping.item_checked ${line.id}',
+      ]);
+    });
+
     test('removing a line queues the delete', () async {
       final line = await shopping.add(itemName: 'أرز');
       await outbox.flush();

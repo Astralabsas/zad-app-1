@@ -27,6 +27,7 @@ import 'package:zad/shared/campaigns/application/market_season.dart';
 import 'package:zad/shared/campaigns/domain/campaign.dart';
 import 'package:zad/shared/family/application/family_controller.dart';
 import 'package:zad/shared/family/application/family_format.dart';
+import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/worlds/plain_world_scene.dart';
 import 'package:zad/shared/worlds/world_scaffold.dart';
 import 'package:zad/shared/worlds/zad_world.dart';
@@ -215,6 +216,9 @@ class _FundsState extends ConsumerState<SinkingFundsCard> {
   void initState() {
     super.initState();
     unawaited(Future<void>.microtask(_load));
+    if (ref.read(pendingAddFormProvider.notifier).take('savings')) {
+      unawaited(Future<void>.microtask(_create));
+    }
   }
 
   Future<void> _load() async {

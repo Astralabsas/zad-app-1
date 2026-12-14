@@ -159,6 +159,12 @@ abstract final class ZadTheme {
         shape: zadSquircle(ZadRadii.card),
         margin: EdgeInsets.zero,
       ),
+      // One back arrow: the chevron the world headers draw, not the stock
+      // arrow a plain AppBar adds (5.8). Both mirror in Arabic.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) =>
+            const Icon(Icons.arrow_back_ios_new_rounded),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,

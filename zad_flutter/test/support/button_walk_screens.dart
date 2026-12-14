@@ -49,7 +49,8 @@ List<String> buttonWalkTargets() {
 
 /// The screens, openers bound to the shell shown by [tester].
 List<ButtonScreen> buttonWalkScreens(WidgetTester tester) {
-  BuildContext shell() => tester.element(find.byType(ZadShell).first);
+  BuildContext shell() =>
+      tester.element(find.byType(ZadShell, skipOffstage: false).first);
 
   void fire(FutureOr<void> Function(BuildContext) open) {
     final r = open(shell());

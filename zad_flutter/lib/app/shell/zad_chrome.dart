@@ -25,6 +25,7 @@ import 'package:zad/core/l10n/language_picker.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
 import 'package:zad/shared/companion/application/companion_controller.dart';
 import 'package:zad/shared/orb/presentation/companion_orb.dart';
+import 'package:zad/shared/worlds/zad_world.dart';
 
 /// Kotlin's `textTertiary`.
 Color get _textTertiary => ZadColors.textTertiary;
@@ -744,6 +745,195 @@ const List<ZadDrawerEntry> zadDrawerEntries = <ZadDrawerEntry>[
     icon: Icons.person,
     label: _drawerAccount,
     group: _drawerGroupMore,
+  ),
+];
+
+String _drawerRoomHome(ZadL10n l) => l.drawerRoomHome;
+String _roomFamily(ZadL10n l) => l.worldLabelFamily;
+String _drawerFamilyMembers(ZadL10n l) => l.drawerFamilyMembers;
+String _drawerReceipt(ZadL10n l) => l.drawerReceipt;
+String _drawerSavings(ZadL10n l) => l.drawerSavings;
+String _drawerSettings(ZadL10n l) => l.profileSettingsTitle;
+String _drawerFamilyChat(ZadL10n l) => l.familyChatCardTitle;
+String _drawerStatement(ZadL10n l) => l.sectionStatement;
+String _wLabel(ZadL10n l, ZadWorld w) => w.label(l);
+String _worldPrices(ZadL10n l) => _wLabel(l, ZadWorld.prices);
+String _worldOffers(ZadL10n l) => _wLabel(l, ZadWorld.offers);
+String _worldChef(ZadL10n l) => _wLabel(l, ZadWorld.chef);
+String _worldAch(ZadL10n l) => _wLabel(l, ZadWorld.ach);
+String _worldGames(ZadL10n l) => _wLabel(l, ZadWorld.games);
+String _worldMoney(ZadL10n l) => l.worldLabelBudget;
+
+/// The drawer as a house map (plan 5.8, owner-approved board «Rooms»): five
+/// rooms, every screen at most two taps away. Used when `new_nav_enabled` is
+/// on. Left out for want of a screen of their own: المهام (it lives inside
+/// عيلتي) and الاشتراكات (one screen with التزاماتي).
+const List<ZadDrawerEntry> zadHouseMapEntries = <ZadDrawerEntry>[
+  ZadDrawerEntry(
+    id: 'home',
+    icon: Icons.home_rounded,
+    label: _navHome,
+    accent: ZadSectionAccent.emerald,
+  ),
+  // الفلوس
+  ZadDrawerEntry(
+    id: 'budget',
+    icon: Icons.account_balance_wallet,
+    label: _worldMoney,
+    accent: ZadSectionAccent.green,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
+    id: 'subscriptions',
+    icon: Icons.credit_card,
+    label: _drawerObligations,
+    accent: ZadSectionAccent.blue,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
+    id: 'savings',
+    icon: Icons.savings,
+    label: _drawerSavings,
+    accent: ZadSectionAccent.green,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
+    id: 'statement',
+    icon: Icons.receipt_long,
+    label: _drawerStatement,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
+    id: 'receipt',
+    icon: Icons.document_scanner,
+    label: _drawerReceipt,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
+    id: 'prices',
+    icon: Icons.sell,
+    label: _worldPrices,
+    accent: ZadSectionAccent.green,
+    group: _drawerGroupMoney,
+  ),
+  ZadDrawerEntry(
+    id: 'offers',
+    icon: Icons.card_giftcard,
+    label: _worldOffers,
+    accent: ZadSectionAccent.amber,
+    group: _drawerGroupMoney,
+  ),
+  // البيت
+  ZadDrawerEntry(
+    id: 'inventory',
+    icon: Icons.kitchen,
+    label: _navHomeStock,
+    accent: ZadSectionAccent.emerald,
+    group: _drawerRoomHome,
+  ),
+  ZadDrawerEntry(
+    id: 'shopping',
+    icon: Icons.shopping_cart,
+    label: _drawerShopping,
+    accent: ZadSectionAccent.brown,
+    group: _drawerRoomHome,
+  ),
+  ZadDrawerEntry(
+    id: 'pharmacy',
+    icon: Icons.local_pharmacy,
+    label: _drawerPharmacy,
+    accent: ZadSectionAccent.rose,
+    group: _drawerRoomHome,
+  ),
+  ZadDrawerEntry(
+    id: 'chef',
+    icon: Icons.restaurant,
+    label: _worldChef,
+    accent: ZadSectionAccent.amber,
+    group: _drawerRoomHome,
+  ),
+  ZadDrawerEntry(
+    id: 'maintenance',
+    icon: Icons.build,
+    label: _drawerMaintenance,
+    group: _drawerRoomHome,
+  ),
+  ZadDrawerEntry(
+    id: 'documents',
+    icon: Icons.badge_outlined,
+    label: _drawerDocuments,
+    accent: ZadSectionAccent.indigo,
+    group: _drawerRoomHome,
+  ),
+  // العيلة
+  ZadDrawerEntry(
+    id: 'family',
+    icon: Icons.family_restroom,
+    label: _drawerFamilyMembers,
+    accent: ZadSectionAccent.violet,
+    group: _roomFamily,
+  ),
+  ZadDrawerEntry(
+    id: 'family_chat',
+    icon: Icons.forum,
+    label: _drawerFamilyChat,
+    accent: ZadSectionAccent.violet,
+    group: _roomFamily,
+  ),
+  ZadDrawerEntry(
+    id: 'appointments',
+    icon: Icons.event,
+    label: _drawerAppointments,
+    accent: ZadSectionAccent.indigo,
+    group: _roomFamily,
+  ),
+  ZadDrawerEntry(
+    id: 'achievements',
+    icon: Icons.star,
+    label: _worldAch,
+    accent: ZadSectionAccent.amber,
+    group: _roomFamily,
+  ),
+  // زاد
+  ZadDrawerEntry(
+    id: 'assistant',
+    icon: Icons.psychology,
+    label: _drawerBrain,
+    accent: ZadSectionAccent.teal,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'companion',
+    icon: Icons.pets_rounded,
+    label: _drawerCompanion,
+    accent: ZadSectionAccent.amber,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'games',
+    icon: Icons.sports_esports,
+    label: _worldGames,
+    accent: ZadSectionAccent.blue,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'tasbiha',
+    icon: Icons.park,
+    label: _drawerTasbiha,
+    accent: ZadSectionAccent.green,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'profile',
+    icon: Icons.person,
+    label: _drawerAccount,
+    group: _drawerGroupZad,
+  ),
+  ZadDrawerEntry(
+    id: 'settings',
+    icon: Icons.settings,
+    label: _drawerSettings,
+    group: _drawerGroupZad,
   ),
 ];
 

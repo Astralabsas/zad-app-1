@@ -20,9 +20,11 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:uuid/uuid.dart';
+import 'package:zad/core/data/commit_my_intent.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/data/sync/outbox.dart';
 import 'package:zad/core/data/sync/outbox_entry.dart';
+import 'package:zad/core/data/sync/sync_failure.dart';
 import 'package:zad/shared/pharmacy/data/pharmacy_remote.dart';
 import 'package:zad/shared/pharmacy/domain/dose_slot.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
@@ -76,7 +78,14 @@ class PharmacyRepository {
     required Outbox Function() outbox,
     required String Function() newId,
     required String? Function() signedInUserId,
-  }) : _cache = cache,
+    Future<void> Function(
+      String kind,
+      String clientEventId,
+      Map<String, dynamic> payload,
+    )?
+    door,
+  }) : _door = door,
+       _cache = cache,
        _remote = remote,
        _outbox = outbox,
        _newId = newId,
@@ -87,6 +96,20 @@ class PharmacyRepository {
   final Outbox Function() _outbox;
   final String Function() _newId;
   final String? Function() _signedInUserId;
+
+  /// Sends one intent through the door (`zad_commit_my_intent`). Null: the
+  /// writes go straight to the tables, as before.
+  final Future<void> Function(
+    String kind,
+    String clientEventId,
+    Map<String, dynamic> payload,
+  )?
+  _door;
+
+  /// Payload key marking a queued write that goes through the door. Its value
+  /// is the `client_event_id`, made when the write was queued, so a retry is a
+  /// duplicate and an edit made later is not. Never sent to the table.
+  static const String _doorKey = 'door';
 
   /// How long a put-off dose stays quiet.
   ///
@@ -295,6 +318,7 @@ class PharmacyRepository {
         'id': medicineId,
         'quantity': quantity,
         'at': at.toIso8601String(),
+        if (_door != null) _doorKey: _newId(),
       },
     );
     await _cache.put(
@@ -312,6 +336,20 @@ class PharmacyRepository {
     final p = entry.payload;
     final id = p['id'] as String;
     final quantity = p['quantity'] as int;
+    final door = _door;
+    if (p[_doorKey] case final String eventId when door != null) {
+      try {
+        await door('pharmacy.quantity_confirmed', eventId, <String, dynamic>{
+          'item_id': id,
+          'quantity': quantity,
+          'at': p['at'],
+        });
+      } on ServerRefusal catch (e) {
+        // Deleted since: nothing left to count.
+        if (e.reason != 'item_not_found') rethrow;
+      }
+      return;
+    }
     final row = await _remote.confirmQuantity(
       id,
       quantity,
@@ -451,6 +489,10 @@ class PharmacyRepository {
         'item_id': medicineId,
         'scheduled_at': snooze.scheduledAt.toIso8601String(),
         'snooze_until': snooze.until.toIso8601String(),
+        if (_door != null) ...<String, dynamic>{
+          _doorKey: _newId(),
+          'minutes': (forDuration ?? snoozeFor).inMinutes.clamp(5, 240),
+        },
       },
     );
     await _cache.put(key, jsonEncode(snooze.toJson()));
@@ -464,6 +506,15 @@ class PharmacyRepository {
   /// and one that lapsed in the last ten minutes produces the single
   /// "time's up" reminder the snooze promised.
   Future<void> sendQueuedSnooze(OutboxEntry entry) async {
+    final door = _door;
+    if (entry.payload[_doorKey] case final String eventId when door != null) {
+      await door('pharmacy.dose_snoozed', eventId, <String, dynamic>{
+        'item_id': entry.payload['item_id'],
+        'scheduled_at': entry.payload['scheduled_at'],
+        'minutes': entry.payload['minutes'],
+      });
+      return;
+    }
     final stored = await _remote.snoozeReturning(entry.payload);
     final wanted = readInstant(entry.payload['snooze_until']);
     final got = readInstant(stored?['snooze_until']);
@@ -525,7 +576,21 @@ class PharmacyRepository {
 
   /// Sends one queued medicine write.
   Future<void> sendQueued(OutboxEntry entry) async {
-    final stored = await _remote.upsertReturning(entry.payload);
+    final door = _door;
+    final row = <String, dynamic>{...entry.payload}..remove(_doorKey);
+    if (entry.payload[_doorKey] case final String eventId when door != null) {
+      await door('pharmacy.item_saved', eventId, row);
+      final key = '$_medicinePrefix${row['id']}';
+      final cached = _read(_cache.get(key) ?? '');
+      if (cached != null) {
+        await _cache.put(
+          key,
+          jsonEncode(cached.markPending(pending: false).toCacheJson()),
+        );
+      }
+      return;
+    }
+    final stored = await _remote.upsertReturning(row);
     if (stored == null) return;
 
     final confirmed = Medicine.fromJson(stored).markPending(pending: false);
@@ -589,7 +654,10 @@ class PharmacyRepository {
     await _outbox().enqueue(
       id: 'pharmacy:${medicine.id}',
       kind: OutboxKind.upsertPharmacyItem,
-      payload: medicine.toUpsertJson(),
+      payload: <String, dynamic>{
+        ...medicine.toUpsertJson(),
+        if (_door != null) _doorKey: _newId(),
+      },
     );
   }
 
@@ -623,5 +691,13 @@ final Provider<PharmacyRepository> pharmacyRepositoryProvider =
         outbox: () => ref.read(outboxProvider),
         newId: const Uuid().v4,
         signedInUserId: ref.watch(signedInUserIdProvider),
+        door: (kind, clientEventId, payload) async {
+          await commitMyIntent(
+            ref.read(supabaseClientProvider),
+            kind: kind,
+            clientEventId: clientEventId,
+            payload: payload,
+          );
+        },
       );
     });

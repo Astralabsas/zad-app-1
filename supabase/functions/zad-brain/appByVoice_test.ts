@@ -31,6 +31,8 @@ Deno.test("an app setting is set by talking: two switches, a boolean, no more th
   const ok = (input: Record<string, unknown>) => validateTool("set_app_setting", input, {}, ctx);
   assertEquals((await ok({ setting: "pet_calls", on: false })).ok, true);
   assertEquals((await ok({ setting: "food_pattern", on: true })).ok, true);
+  assertEquals((await ok({ setting: "notif_trip", on: false })).ok, true);
+  assertEquals((await ok({ setting: "notif_document_due", on: true })).ok, true);
   assertEquals((await ok({ setting: "notifications", on: false })).ok, false);
   assertEquals((await ok({ setting: "pet_calls", on: "no" })).ok, false);
   ctx.counts["set_app_setting"] = 2;

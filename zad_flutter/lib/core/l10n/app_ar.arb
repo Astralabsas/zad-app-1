@@ -275,6 +275,13 @@
   "drawerGroupZad": "زاد",
   "drawerGroupMoney": "الفلوس",
   "drawerGroupHome": "البيت والعيلة",
+  "drawerRoomHome": "البيت",
+  "drawerFamilyMembers": "الأفراد",
+  "drawerReceipt": "الإيصال",
+  "drawerSavings": "الادخار",
+  "apptAddCta": "سجّل ميعاد",
+  "apptAskZad": "قول لزاد",
+  "subsAddFirst": "ضيف أول اشتراك",
   "drawerAllFeatures": "كل المزايا",
   "placesOrbitHome": "البيت",
   "placesOrbitCaption": "الأقرب للبيت هو اللي بتروحه أكتر، مش المسافة الحقيقية.",
@@ -3975,7 +3982,7 @@
   "@worldLabelTx": {
     "description": "A world's name, in the links strip and its own title."
   },
-  "worldLabelBudget": "الميزانية",
+  "worldLabelBudget": "فلوسي",
   "@worldLabelBudget": {
     "description": "A world's name, in the links strip and its own title."
   },

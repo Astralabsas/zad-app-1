@@ -22,7 +22,7 @@ export type IntentKind =
   | "document.saved" | "document.deleted"
   | "appointment.added" | "appointment.updated" | "appointment.deleted" | "appointment.occurrence_confirmed"
   | "settings.cycle_start_set" | "settings.market_set" | "settings.emergency_fund_set" | "settings.sleep_set"
-  | "settings.sleep_cleared" | "settings.app_flag_set"
+  | "settings.sleep_cleared" | "settings.app_flag_set" | "settings.notification_switch_set"
   | "goal.set" | "goal.cancelled" | "goal.progress" | "goal.challenge_started" | "goal.challenge_stopped"
   | "trait.set" | "trait.end" | "trait.taste_set"
   | "household.person_added"
@@ -193,7 +193,8 @@ const REASONS: Record<string, string> = {
   sleep_time_invalid: "المواعيد بصيغة HH:MM (٢٤ ساعة)",
   sleep_bed_out_of_range: "النوم من ٢٠:٠٠ لـ٠٣:٠٠ — شغل ليلي؟ اسأله وماتحفظش",
   sleep_wake_out_of_range: "الصحيان من ٠٤:٠٠ لـ١٢:٠٠",
-  setting_unknown: "الإعداد ده يا pet_calls يا food_pattern",
+  setting_unknown: "الإعداد ده مش من اللي أقدر أغيّرها بالكلام",
+  notification_kind_invalid: "نوع التنبيه ده مش موجود",
   goal_title_invalid: "عنوان الهدف من ٤ لـ٢٠٠ حرف",
   metric_too_long: "وصف المقياس طويل أوي",
   target_invalid: "المبلغ المستهدف لازم رقم موجب منطقي",

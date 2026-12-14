@@ -208,7 +208,9 @@ void main() {
     await pumpFinances(tester);
 
     // The world's title (and the summary column of the same name).
-    expect(find.text('الميزانية'), findsNWidgets(2));
+    // The world title is «فلوسي» now (5.8); the summary row keeps «الميزانية».
+    expect(find.text('الميزانية'), findsOneWidget);
+    expect(find.text('فلوسي'), findsWidgets);
     expect(find.text('الحركات والميزانية'), findsOneWidget);
     expect(find.text('إجمالي الالتزامات'), findsOneWidget);
     expect(find.byType(ObligationCard), findsOneWidget);

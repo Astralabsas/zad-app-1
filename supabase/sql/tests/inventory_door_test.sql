@@ -1,4 +1,4 @@
--- 3.1ج: inventory.updated من الباب (وinventory.deleted الموجود). بعد سلسلة commit_intent_domains + 20261232090000. Scratch بس.
+-- 3.1ج: inventory.updated من الباب (وinventory.deleted الموجود). بعد سلسلة commit_intent_domains + 20261232120000. Scratch بس.
 \set ON_ERROR_STOP on
 alter table zad_inventory add column if not exists member_id uuid;
 alter table zad_inventory add column if not exists low_stock_threshold numeric;

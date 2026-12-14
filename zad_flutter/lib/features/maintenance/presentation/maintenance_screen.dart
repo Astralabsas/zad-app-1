@@ -464,6 +464,10 @@ class MaintenanceWorld extends StatelessWidget {
                     icon: ZadIcons.maintenance,
                     title: l.maintEmptyTitle,
                     message: l.maintEmptyMessage,
+                    action: FilledButton(
+                      onPressed: onAdd,
+                      child: Text(l.maintAdd),
+                    ),
                   )
                 else if (sorted.isNotEmpty)
                   ZadWorldCard(
