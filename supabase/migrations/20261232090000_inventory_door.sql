@@ -77,7 +77,7 @@ begin
         category = case when p_payload ? 'category' then nullif(p_payload ->> 'category', '') else category end,
         member_id = coalesce(v_member, member_id), -- العمود إلزامي: null مايمسحش
         low_stock_threshold = case when p_payload ? 'low_stock_threshold' then v_threshold else low_stock_threshold end,
-        expiry_date = case when p_payload ? 'expiry_date' then v_expiry else expiry_date end,
+        expiry_date = case when p_payload ? 'expiry_date' then v_expiry::text else expiry_date end,
         restock_mode = case when p_payload ? 'restock_mode' then v_mode else restock_mode end,
         restock_cycle_days = case when p_payload ? 'restock_cycle_days' then v_cycle else restock_cycle_days end
        where id = v_id;
@@ -88,7 +88,7 @@ begin
       insert into public.zad_inventory (id, user_id, item_name, quantity, unit, category, member_id, low_stock_threshold,
                                         expiry_date, restock_mode, restock_cycle_days)
       values (v_id, p_uid, v_name, coalesce(v_qty, 0), coalesce(nullif(btrim(p_payload ->> 'unit'), ''), 'حبة'),
-              nullif(p_payload ->> 'category', ''), v_member, v_threshold, v_expiry, v_mode, v_cycle);
+              nullif(p_payload ->> 'category', ''), v_member, v_threshold, v_expiry::text, v_mode, v_cycle);
     end if;
   exception when unique_violation then
     return jsonb_build_object('ok', false, 'reason', 'item_duplicate');
