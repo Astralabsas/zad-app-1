@@ -1405,6 +1405,10 @@ class _OrbPainter extends CustomPainter {
       case OrbOccasionLook.winterCap:
         // The head is the family accessories' place: a chosen one stays.
         if (accessory != OrbAccessory.none) return;
+        final worn = look;
+        if (worn != null && !seasonCapFits(worn.outfit, worn.persona.crest)) {
+          return;
+        }
         final knit = occasion.primary ?? _crownGem;
         final trim = occasion.secondary ?? Colors.white;
         final rimTop = c.dy - r * 0.62;
