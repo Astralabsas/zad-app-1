@@ -42,16 +42,21 @@ class PrayerModeAskCard extends ConsumerWidget {
           const SizedBox(height: ZadSpacing.md),
           Row(
             children: <Widget>[
-              FilledButton(
-                key: const ValueKey<String>('prayer-mode-yes'),
-                onPressed: () => answer(on: true),
-                child: Text(l.prayerModeAskYes),
+              // Theme buttons have infinite min width: Row needs Expanded.
+              Expanded(
+                child: FilledButton(
+                  key: const ValueKey<String>('prayer-mode-yes'),
+                  onPressed: () => answer(on: true),
+                  child: Text(l.prayerModeAskYes),
+                ),
               ),
               const SizedBox(width: ZadSpacing.md),
-              TextButton(
-                key: const ValueKey<String>('prayer-mode-no'),
-                onPressed: () => answer(on: false),
-                child: Text(l.prayerModeAskNo),
+              Expanded(
+                child: TextButton(
+                  key: const ValueKey<String>('prayer-mode-no'),
+                  onPressed: () => answer(on: false),
+                  child: Text(l.prayerModeAskNo),
+                ),
               ),
             ],
           ),
