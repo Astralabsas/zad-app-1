@@ -2255,7 +2255,7 @@
   "staffInviteTitle": "كود الدعوة",
   "staffInviteBody": "عطه هذا الكود، يشتغل 7 أيام ومرة وحدة: {code}",
   "@staffInviteBody": {"placeholders": {"code": {"type": "String"}}},
-  "staffUnclaimed": "لسه ما استخدم الكود: {code}",
+  "staffUnclaimed": "للحين ما استخدم الكود: {code}",
   "@staffUnclaimed": {"placeholders": {"code": {"type": "String"}}},
   "staffTripAdd": "مشوار جديد",
   "staffTripTitleLabel": "المشوار",

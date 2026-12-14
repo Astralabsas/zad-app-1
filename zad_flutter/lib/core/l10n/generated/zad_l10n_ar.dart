@@ -22878,7 +22878,7 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String staffUnclaimed(String code) {
-    return 'لسه ما استخدم الكود: $code';
+    return 'للحين ما استخدم الكود: $code';
   }
 
   @override

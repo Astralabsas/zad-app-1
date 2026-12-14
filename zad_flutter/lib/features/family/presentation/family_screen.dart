@@ -271,8 +271,6 @@ class _NoFamilyState extends ConsumerState<_NoFamily> {
                   ),
                 ),
                 const SizedBox(height: ZadSpacing.md),
-                const StaffClaimCard(),
-                const SizedBox(height: ZadSpacing.md),
                 ZadWorldCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,6 +334,8 @@ class _NoFamilyState extends ConsumerState<_NoFamily> {
                     ],
                   ),
                 ),
+                const SizedBox(height: ZadSpacing.md),
+                const StaffClaimCard(),
               ],
             ),
           ),
