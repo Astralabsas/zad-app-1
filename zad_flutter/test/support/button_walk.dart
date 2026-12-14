@@ -412,6 +412,10 @@ class ButtonWalk {
       return;
     }
     try {
+      // The last screen is still pushed: back to the shell first, or the
+      // opener finds no on-stage ZadShell ("Bad state: No element").
+      _nav.popUntil((r) => r.isFirst);
+      await _settle(3);
       await s.open();
       await _settle(8);
       await _dismissOverlays();
