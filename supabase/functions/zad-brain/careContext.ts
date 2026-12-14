@@ -8,6 +8,14 @@ type Db = any;
 
 export const careEnabled = (): boolean => Deno.env.get("ZAD_CARE_PLANS") === "1";
 
+const MUTE_DAYS = 60;
+
+/** One care card a week; two dismissed in the window silence it (the person said no). */
+export function careReminderMuted(recent: Array<{ created_at: string; status: string }>, dayMs: number): boolean {
+  if (recent.filter((r) => r.status === "dismissed").length >= 2) return true;
+  return recent.some((r) => Date.parse(r.created_at) >= dayMs - 7 * 86_400_000);
+}
+
 const TODAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 async function loadRaw(sb: Db, userId: string): Promise<{ conditions: string[]; rows: Array<{ check_key: string; last_done: string | null }> } | null> {
@@ -59,10 +67,13 @@ export async function careNightly(sb: Db, userId: string, today: string): Promis
   if (!raw || raw.conditions.length === 0) return false;
   const nudge = careNudge(dueChecks(raw.conditions, raw.rows, today));
   if (!nudge) return false;
-  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 7 * 86_400_000).toISOString();
-  const { data: recent, error: readErr } = await sb.from("zad_insights").select("id")
-    .eq("user_id", userId).eq("action_type", "care_check").gte("created_at", since).limit(1);
-  if (readErr || (recent ?? []).length > 0) return false;
+  const day = Date.parse(`${today}T00:00:00Z`);
+  const since = new Date(day - MUTE_DAYS * 86_400_000).toISOString();
+  const { data: recent, error: readErr } = await sb.from("zad_insights").select("created_at,status")
+    .eq("user_id", userId).eq("action_type", "care_check").gte("created_at", since);
+  if (readErr) return false;
+  // 3.9: two dismissals in 60 days mute the reminder; otherwise at most one a week.
+  if (careReminderMuted(recent ?? [], day)) return false;
   const { error } = await sb.from("zad_insights").upsert({
     user_id: userId, kind: "insight", surface: "home_card", priority: "normal",
     title: nudge.title, body: nudge.body, action_type: "care_check",
