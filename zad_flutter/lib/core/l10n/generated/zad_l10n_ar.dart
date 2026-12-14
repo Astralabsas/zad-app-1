@@ -3810,6 +3810,14 @@ class ZadL10nAr extends ZadL10n {
   String get shopOverBudget => 'هذه القائمة تتجاوز الميزانية المتبقية!';
 
   @override
+  String get shopCanWait => 'ممكن تستنى';
+
+  @override
+  String shopAddedBy(String name) {
+    return 'أضافه $name';
+  }
+
+  @override
   String get shopMayNeed => 'قد تحتاج أيضاً';
 
   @override
@@ -15186,6 +15194,15 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get goBubbleDismiss => 'قفّل';
+
+  @override
+  String get deadLetterTitle => 'ماتسجلش — حاول تاني';
+
+  @override
+  String get deadLetterRetry => 'حاول تاني';
+
+  @override
+  String get deadLetterDiscard => 'شيله';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -21978,4 +21995,13 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get goBubbleDismiss => 'إغلاق';
+
+  @override
+  String get deadLetterTitle => 'ما انحفظ — حاول مرة ثانية';
+
+  @override
+  String get deadLetterRetry => 'حاول مرة ثانية';
+
+  @override
+  String get deadLetterDiscard => 'احذفه';
 }

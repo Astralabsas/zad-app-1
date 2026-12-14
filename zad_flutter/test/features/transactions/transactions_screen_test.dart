@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:zad/core/data/providers.dart';
+import 'package:zad/core/data/sync/outbox_entry.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/core/l10n/l10n.dart';
@@ -74,6 +75,7 @@ void main() {
     List<ZadTransaction>? rows,
     Object? error,
     bool ads = false,
+    List<OutboxEntry> dead = const <OutboxEntry>[],
   }) async {
     tester.view
       ..physicalSize = Size(360, height)
@@ -83,6 +85,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...quietOrbOverrides,
+          deadLettersProvider.overrideWith((ref) => Stream.value(dead)),
           adsAllowedProvider.overrideWithValue(ads),
           nowProvider.overrideWithValue(() => DateTime.utc(2026, 9, 20, 12)),
           accountTimeZoneProvider.overrideWithValue('Africa/Cairo'),
@@ -321,4 +324,32 @@ void main() {
       matchesGoldenFile('../../../build/screens/world_transactions.png'),
     );
   }, skip: Platform.environment['ZAD_SCREENS'] != '1');
+
+  testWidgets('a write the outbox gave up on shows in place, with retry', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      dead: <OutboxEntry>[
+        OutboxEntry(
+          id: 'txn_1',
+          kind: OutboxKind.insertTransaction,
+          payload: const <String, dynamic>{},
+          createdAt: _at,
+          state: OutboxState.dead,
+        ),
+        // Another screen's write: not shown here.
+        OutboxEntry(
+          id: 'shop_1',
+          kind: OutboxKind.upsertShoppingItem,
+          payload: const <String, dynamic>{},
+          createdAt: _at,
+          state: OutboxState.dead,
+        ),
+      ],
+    );
+    expect(find.byKey(const ValueKey<String>('dead-txn_1')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('dead-shop_1')), findsNothing);
+    expect(find.text(zadL10nArabic.deadLetterRetry), findsOneWidget);
+  });
 }

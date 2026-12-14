@@ -28,6 +28,7 @@ import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
+import 'package:zad/shared/sync/dead_letters_banner.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/domain/transaction.dart';
 import 'package:zad/shared/transactions/presentation/transaction_row.dart';
@@ -177,6 +178,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen>
                   ),
                 ),
               ),
+            const SliverToBoxAdapter(
+              child: DeadLettersBanner(kinds: DeadLetterKinds.transactions),
+            ),
             if (!view.isEmpty)
               SliverToBoxAdapter(
                 child: SizedBox(

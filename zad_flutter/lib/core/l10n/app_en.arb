@@ -1280,6 +1280,8 @@
   "shopBudgetLeft": "Budget left: {amount}",
   "shopBudgetPct": "{pct}% of the budget",
   "shopOverBudget": "This list is over the budget you have left!",
+  "shopCanWait": "Can wait",
+  "shopAddedBy": "Added by {name}",
   "shopMayNeed": "You may also need",
   "shopAddToList": "Add to list",
   "shopStockLow": "Only {qty} at home",
@@ -6711,5 +6713,8 @@
   "goBubbleSubscriptions": "Let's go to subscriptions",
   "goBubbleDocuments": "Let's go to my documents",
   "goBubbleInsights": "Let's go to Zad insights",
-  "goBubbleDismiss": "Dismiss"
+  "goBubbleDismiss": "Dismiss",
+  "deadLetterTitle": "Not saved — try again",
+  "deadLetterRetry": "Try again",
+  "deadLetterDiscard": "Discard"
 }

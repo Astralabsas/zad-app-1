@@ -1127,6 +1127,8 @@
   "shopBudgetLeft": "Kalan bütçe: {amount}",
   "shopBudgetPct": "Bütçenin %{pct} kadarı",
   "shopOverBudget": "Bu liste kalan bütçeni aşıyor!",
+  "shopCanWait": "Bekleyebilir",
+  "shopAddedBy": "Ekleyen: {name}",
   "shopMayNeed": "Bunlara da ihtiyacın olabilir",
   "shopAddToList": "Listeye ekle",
   "shopStockLow": "Evde yalnızca {qty} var",
@@ -4754,5 +4756,8 @@
   "goBubbleSubscriptions": "Aboneliklere gidelim",
   "goBubbleDocuments": "Belgelerime gidelim",
   "goBubbleInsights": "Zad içgörülerine gidelim",
-  "goBubbleDismiss": "Kapat"
+  "goBubbleDismiss": "Kapat",
+  "deadLetterTitle": "Kaydedilemedi — tekrar dene",
+  "deadLetterRetry": "Tekrar dene",
+  "deadLetterDiscard": "Sil"
 }

@@ -6860,6 +6860,18 @@ abstract class ZadL10n {
   /// **'هذه القائمة تتجاوز الميزانية المتبقية!'**
   String get shopOverBudget;
 
+  /// Household shopping list, over budget: this line can wait.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن تستنى'**
+  String get shopCanWait;
+
+  /// Household shopping list: which member added the line.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضافه {name}'**
+  String shopAddedBy(String name);
+
   /// Shopping: suggestions title.
   ///
   /// In ar, this message translates to:
@@ -26215,6 +26227,24 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'قفّل'**
   String get goBubbleDismiss;
+
+  /// No description provided for @deadLetterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماتسجلش — حاول تاني'**
+  String get deadLetterTitle;
+
+  /// No description provided for @deadLetterRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get deadLetterRetry;
+
+  /// No description provided for @deadLetterDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيله'**
+  String get deadLetterDiscard;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

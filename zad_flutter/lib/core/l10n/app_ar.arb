@@ -2947,6 +2947,17 @@
   "@shopOverBudget": {
     "description": "Shopping budget header: over budget."
   },
+  "shopCanWait": "ممكن تستنى",
+  "@shopCanWait": {
+    "description": "Household shopping list, over budget: this line can wait."
+  },
+  "shopAddedBy": "أضافه {name}",
+  "@shopAddedBy": {
+    "description": "Household shopping list: which member added the line.",
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "shopMayNeed": "قد تحتاج أيضاً",
   "@shopMayNeed": {
     "description": "Shopping: suggestions title."
@@ -14600,5 +14611,8 @@
   "goBubbleSubscriptions": "تعالى نروح الاشتراكات",
   "goBubbleDocuments": "تعالى نروح مستنداتي",
   "goBubbleInsights": "تعالى نروح تحليلات زاد",
-  "goBubbleDismiss": "قفّل"
+  "goBubbleDismiss": "قفّل",
+  "deadLetterTitle": "ماتسجلش — حاول تاني",
+  "deadLetterRetry": "حاول تاني",
+  "deadLetterDiscard": "شيله"
 }
