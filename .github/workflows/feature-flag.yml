@@ -1,0 +1,41 @@
+# Flip one allow-listed feature flag (an edge-function secret) on or off. Manual only.
+# Each flag defaults OFF in code, so "off" removes the secret and the code falls back to off.
+# Owner granted this on 14/12/2026; only the names below can be touched, never a key.
+name: Feature flag
+on:
+  workflow_dispatch:
+    inputs:
+      flag:
+        description: Flag
+        required: true
+        type: choice
+        options: [ZAD_ONE_CARD, ZAD_SOUL, ZAD_WAKE_SUGGEST, ZAD_CARE_PLANS, ZAD_ATTENTION_CAP]
+      state:
+        description: on or off
+        required: true
+        type: choice
+        options: ["on", "off"]
+concurrency: feature-flag
+jobs:
+  flip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Set or unset
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FLAG: ${{ inputs.flag }}
+          STATE: ${{ inputs.state }}
+        run: |
+          set -euo pipefail
+          ref=$(grep -oP '(?<=^id = ")[^"]+' supabase/config.toml)
+          if [ "$STATE" = on ]; then
+            supabase secrets set "$FLAG=1" --project-ref "$ref"
+          else
+            supabase secrets unset "$FLAG" --project-ref "$ref"
+          fi
+          echo "$FLAG -> $STATE" >> "$GITHUB_STEP_SUMMARY"
