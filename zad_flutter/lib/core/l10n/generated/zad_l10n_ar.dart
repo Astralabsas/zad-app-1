@@ -9992,6 +9992,13 @@ class ZadL10nAr extends ZadL10n {
   }
 
   @override
+  String get settingsAutoAccentTitle => 'ألوان بتتغير مع الوقت';
+
+  @override
+  String get settingsAutoAccentBody =>
+      'لون جديد كل أسبوع، وألوان خاصة لرمضان والعيد واليوم الوطني. اقفله لو عايز الشكل الكلاسيك.';
+
+  @override
   String get settingsSeasonCountry => 'مناسبات البلد اللي إنت فيها';
 
   @override
@@ -20118,6 +20125,13 @@ class ZadL10nArSa extends ZadL10nAr {
   String widgetSeasonApprox(String line) {
     return '$line (تقريباً، حسب رؤية الهلال)';
   }
+
+  @override
+  String get settingsAutoAccentTitle => 'ألوان تتغير مع الوقت';
+
+  @override
+  String get settingsAutoAccentBody =>
+      'لون جديد كل أسبوع، وألوان خاصة لرمضان والعيد واليوم الوطني. أقفله لو تبي الشكل الكلاسيكي.';
 
   @override
   String get settingsSeasonCountry => 'مناسبات البلد اللي أنت فيه';

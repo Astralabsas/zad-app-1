@@ -38,6 +38,7 @@ import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
 import 'package:zad/shared/orb/domain/companion_state.dart';
 import 'package:zad/shared/quota/application/attempts_balance_provider.dart';
+import 'package:zad/shared/seasons/season_accent_controller.dart';
 import 'package:zad/shared/seasons/season_controller.dart';
 import 'package:zad/shared/seasons/season_theme.dart';
 import 'package:zad/shared/settings/application/settings_controller.dart';
@@ -177,6 +178,16 @@ class SettingsScreen extends ConsumerWidget {
                         value: ref.watch(fourthWallEnabledProvider),
                         onChanged: (on) => ref
                             .read(fourthWallEnabledProvider.notifier)
+                            .set(enabled: on),
+                      ),
+                      SwitchListTile(
+                        key: const ValueKey<String>('auto-accent'),
+                        secondary: _tile(ZadIconArt.sprout, color),
+                        title: Text(l.settingsAutoAccentTitle),
+                        subtitle: Text(l.settingsAutoAccentBody),
+                        value: ref.watch(autoAccentProvider),
+                        onChanged: (on) => ref
+                            .read(autoAccentProvider.notifier)
                             .set(enabled: on),
                       ),
                       SwitchListTile(

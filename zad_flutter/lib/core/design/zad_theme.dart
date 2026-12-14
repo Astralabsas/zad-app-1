@@ -120,13 +120,40 @@ abstract final class ZadTheme {
       ? SystemUiOverlayStyle.light
       : SystemUiOverlayStyle.dark;
 
-  /// The light theme.
-  static ThemeData light() =>
-      _build(lightScheme, ZadExtendedColors.light, ZadPalette.iosBackground);
+  /// The light theme. [accent] and [tint] (the seasonal accent) replace the
+  /// primary colour and give the page a hint of colour; null is the base look.
+  static ThemeData light({Color? accent, Color? tint}) => _build(
+    accent == null
+        ? lightScheme
+        : lightScheme.copyWith(
+            primary: accent,
+            onPrimaryContainer: accent,
+            surfaceTint: accent,
+          ),
+    ZadExtendedColors.light,
+    _tinted(ZadPalette.iosBackground, tint),
+  );
 
-  /// The dark theme.
-  static ThemeData dark() =>
-      _build(darkScheme, ZadExtendedColors.dark, ZadPalette.iosBackgroundDark);
+  /// The dark theme; the accent is lightened to read on dark surfaces.
+  static ThemeData dark({Color? accent, Color? tint}) {
+    final onDark = accent == null
+        ? null
+        : Color.lerp(accent, const Color(0xFFFFFFFF), 0.5)!;
+    return _build(
+      onDark == null
+          ? darkScheme
+          : darkScheme.copyWith(
+              primary: onDark,
+              onPrimaryContainer: onDark,
+              surfaceTint: onDark,
+            ),
+      ZadExtendedColors.dark,
+      _tinted(ZadPalette.iosBackgroundDark, tint),
+    );
+  }
+
+  static Color _tinted(Color base, Color? tint) =>
+      tint == null ? base : Color.lerp(base, tint, 0.03)!;
 
   static ThemeData _build(
     ColorScheme scheme,

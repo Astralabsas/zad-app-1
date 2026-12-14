@@ -4422,6 +4422,8 @@
   "settingsSeasonTitle": "Seasonal look",
   "eidDateApprox": "The Eid date is approximate, subject to the official moon sighting.",
   "widgetSeasonApprox": "{line} (approx., pending moon sighting)",
+  "settingsAutoAccentTitle": "Colours that change over time",
+  "settingsAutoAccentBody": "A new accent colour each week, and special ones for Ramadan, Eid and National Day. Turn it off for the classic look.",
   "settingsSeasonCountry": "Occasions of the country you are in",
   "settingsSeasonBody": "Quiet colours by themselves: Christmas and New Year from Dec 25 to Jan 7, and the occasion days of the country you are in. Turn it off if you prefer.",
   "settingsSeasonChristmas": "Christmas",

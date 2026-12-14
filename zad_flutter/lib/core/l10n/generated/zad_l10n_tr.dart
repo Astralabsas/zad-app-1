@@ -10099,6 +10099,13 @@ class ZadL10nTr extends ZadL10n {
   }
 
   @override
+  String get settingsAutoAccentTitle => 'Zamanla değişen renkler';
+
+  @override
+  String get settingsAutoAccentBody =>
+      'Her hafta yeni bir vurgu rengi; Ramazan, Bayram ve Ulusal Gün için özel renkler. Klasik görünüm için kapat.';
+
+  @override
   String get settingsSeasonCountry => 'Bulunduğun ülkenin özel günleri';
 
   @override
