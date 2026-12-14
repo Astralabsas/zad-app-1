@@ -45,6 +45,7 @@ import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/shared/ads/presentation/ad_slots.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/navigation/pending_add_form.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/domain/places.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
@@ -119,6 +120,9 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
   void initState() {
     super.initState();
     unawaited(Future<void>.microtask(_load));
+    if (ref.read(pendingAddFormProvider.notifier).take('places')) {
+      unawaited(Future<void>.microtask(_add));
+    }
   }
 
   Future<void> _load() async {
