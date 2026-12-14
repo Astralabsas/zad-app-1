@@ -15088,12 +15088,24 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String bhDays(int n) {
-    return '$n gün';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n gün',
+      one: '1 gün',
+    );
+    return '$_temp0';
   }
 
   @override
   String bhHours(int n) {
-    return '$n saat';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n saat',
+      one: '1 saat',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -15290,12 +15302,24 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String memPeople(int n) {
-    return '$n kişi';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n kişi',
+      one: '1 kişi',
+    );
+    return '$_temp0';
   }
 
   @override
   String memKids(int n) {
-    return '$n çocuk';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n çocuk',
+      one: '1 çocuk',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -15374,7 +15398,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String memOutingsCount(int n) {
-    return '$n çıkış';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n çıkış',
+      one: '1 çıkış',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -15396,7 +15426,13 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String memConfirmedTimes(int n) {
-    return '$n kez doğrulandı';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n kez doğrulandı',
+      one: 'Bir kez doğrulandı',
+    );
+    return '$_temp0';
   }
 
   @override
