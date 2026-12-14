@@ -404,7 +404,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       }
 
       const written = await writeMemoryNoteWithLinking(
-        sb, userId, scope, input.note, input.confidence ?? 0.5, shareFamilyId, { validUntil, about, source: writer },
+        sb, userId, scope, input.note, input.confidence ?? 0.5, shareFamilyId, { validUntil, about, explicit: !!ctx.heard, source: writer },
       );
       if (written.status === "error") return `فشل الحفظ: ${written.message}`;
       if (written.status === "sensitive") return "ماحفظتهاش: حساسة."; // الكشف فوق مسكها قبل كده

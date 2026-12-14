@@ -21,14 +21,16 @@ const words = (t: string) => new Set(norm(t).replace(/[^\p{L}\p{N}\s]/gu, " ").s
 
 export interface DisputableNote { id: string; scope?: string; note: string; shared_by?: string | null }
 
-/** الحقيقة اللي ظهرت في الرد: الأكتر كلمات مشتركة (كلمة مشتركة على الأقل)، ولو فيه تعادل = null (مانخمّنش). الفرد التاني مالوش صلاحية. */
+/** الحقيقة اللي ظهرت في الرد: الأكتر كلمات مشتركة (كلمتين مشتركتين أو ٥٠٪ من كلمات الحقيقة، وفايز واحد)، ولو فيه تعادل = null (مانخمّنش). الفرد التاني مالوش صلاحية. */
 export function factUsedInReply(reply: string, notes: readonly DisputableNote[]): DisputableNote | null {
   const said = words(reply);
   let best: DisputableNote | null = null, bestScore = 0, tie = false;
   for (const n of notes) {
     if (n.shared_by) continue;
-    const shared = [...words(n.note)].filter((w) => said.has(w));
-    const score = shared.length;
+    const mine = words(n.note);
+    const shared = [...mine].filter((w) => said.has(w));
+    // حد أدنى: كلمتين مشتركتين أو نص كلمات الحقيقة على الأقل، وإلا مانخمّنش.
+    const score = shared.length >= 2 || (mine.size > 0 && shared.length / mine.size >= 0.5) ? shared.length : 0;
     if (score > bestScore) { best = n; bestScore = score; tie = false; } else if (score === bestScore && score > 0) tie = true;
   }
   return tie ? null : best;
@@ -43,4 +45,9 @@ export async function disputeMemoryFact(sb: SupabaseClient, userId: string, scop
 /** سطر للبرومبت: الحقيقة اتسحبت، اعتذر بسطر ومتكررهاش، ولو العميل قال الصح سجّله. */
 export function disputeBlock(note: string): string {
   return `\n=== تصحيح من العميل ===\nالعميل قال إن اللي قلته غلط، وكان من الملاحظة المحفوظة «${note}». اتسحبت من الذاكرة ومش هترجع. اعتذر بجملة قصيرة من غير تبرير، ماتكررش الحقيقة دي، ولو قال الصح في نفس الرسالة سجّله بـremember.\n=== نهاية ===\n`;
+}
+
+/** مفيش حقيقة واضحة: ماتسحبش حاجة، اسأله أنهي معلومة غلط. */
+export function disputeAskBlock(): string {
+  return "\n=== تصحيح من العميل ===\nالعميل قال إن حاجة قلتها غلط، ومش واضح أنهي ملاحظة محفوظة. ماتمسحش ولا تغيّر حاجة؛ اسأله بجملة واحدة أنهي معلومة هي الغلط.\n=== نهاية ===\n";
 }

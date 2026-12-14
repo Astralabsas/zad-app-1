@@ -1,6 +1,6 @@
 // 3.4: «مش صح» ⇒ الحقيقة في الرد اللي فات تتسحب من الباب، ومابترجعش (شاهد القبر في upsert، تنفيذه الفعلي في sql/tests/memory_dispute_test.sql).
 import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { disputeBlock, disputeMemoryFact, factUsedInReply, isMemoryDispute } from "./memoryDispute.ts";
+import { disputeAskBlock, disputeBlock, disputeMemoryFact, factUsedInReply, isMemoryDispute } from "./memoryDispute.ts";
 
 const notes = [
   { id: "n1", scope: "diet", note: "مابياكلش سمك" },
@@ -21,6 +21,13 @@ Deno.test("dispute: the fact the last reply used is found; ties, other people's 
   assertEquals(factUsedInReply("سمك وبنك", [{ id: "a", note: "سمك طازة" }, { id: "b", note: "سمك مشوي" }]), null);
 });
 
+Deno.test("dispute: a thin overlap (one word out of many in the fact) retires nothing", () => {
+  const long = [{ id: "L", note: "بيشتغل مهندس برمجيات في شركة كبيرة بالقاهرة" }];
+  assertEquals(factUsedInReply("الشركة دي حلوة", long), null);
+  assertEquals(factUsedInReply("بما إنك مهندس برمجيات", long)?.id, "L");
+  assertStringIncludes(disputeAskBlock(), "ماتمسحش");
+});
+
 Deno.test("dispute: the correction goes through the one door as memory.fact_disputed with only the fact id", async () => {
   const calls: Array<{ fn: string; args: { p_intent: Record<string, unknown> } }> = [];
   const sb = { rpc: (fn: string, args: { p_intent: Record<string, unknown> }) => { calls.push({ fn, args }); return Promise.resolve({ data: { ok: true, row_id: "n1", payload: {} }, error: null }); } };
@@ -38,14 +45,20 @@ Deno.test("dispute: the correction goes through the one door as memory.fact_disp
   assertStringIncludes(disputeBlock(notes[0].note), "مابياكلش سمك");
 });
 
-const sql = await Deno.readTextFile(new URL("../../migrations/20261232160000_memory_dispute_tombstone.sql", import.meta.url));
+const sql = await Deno.readTextFile(new URL("../../migrations/20261232170000_memory_dispute_tombstone.sql", import.meta.url));
+const exec = await Deno.readTextFile(new URL("./execInsightsMemory.ts", import.meta.url));
 const index = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
 
-Deno.test("dispute: the retired fact leaves this turn's context, and upsert / resolve_conflict / replace_single honour tombstone and frozen", () => {
+Deno.test("dispute: the retired fact leaves this turn's context, and upsert / resolve_conflict / replace_single honour tombstone and frozen", async () => {
   assertStringIncludes(index, "snap.memory = (snap.memory ?? []).filter((m: { id: string }) => m.id !== fact.id);");
   assertStringIncludes(index, "relevantMemory = relevantMemory.filter((m: { id: string }) => m.id !== fact.id);");
   assertStringIncludes(sql, "return ''retired''");
   assertStringIncludes(sql, "''reason'', ''frozen''");
   assertStringIncludes(sql, "return v_id;");
+  // the user restating a retired fact clears the tombstone and saves; the model's own extraction never passes explicit
+  assertStringIncludes(sql, "zad_memory_tombstone_clear");
+  assertStringIncludes(index, '(time.explicit || time.confirmed)');
+  assertStringIncludes(exec, "explicit: !!ctx.heard");
+  assert(!/explicit/.test(await Deno.readTextFile(new URL("./consolidation.ts", import.meta.url))), "nightly extraction is never explicit");
   assert(!/grant (insert|update|delete)[^;]*zad_memory_tombstone[^;]*authenticated/.test(sql), "clients cannot write tombstones");
 });

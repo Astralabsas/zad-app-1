@@ -230,7 +230,7 @@ import { socialPickRows, weekTrendRows } from "./socialPicksStore.ts";
 import { videoAlive } from "./videoLinks.ts";
 import { dealCountry, dealsAtPlace, dealsHere, dealSource, linkCheck, nearbySource, type StoredDealRow } from "./tasteDeals.ts";
 import { dealPutPayload, findCustomerCities, type FlyerReadRow, flyerEntries, flyerReadOutcome, INSTAGRAM_STORES_PER_RUN, accountDayTargets, isInstagramHashtagDay, nextFlyer, searchedDeals, STORES_PER_RUN, TIKTOK_STORES_PER_RUN, YOUTUBE_STORES_PER_RUN } from "./storeDeals.ts";
-import { type DisputableNote, disputeBlock, disputeMemoryFact, factUsedInReply, isMemoryDispute } from "./memoryDispute.ts";
+import { type DisputableNote, disputeAskBlock, disputeBlock, disputeMemoryFact, factUsedInReply, isMemoryDispute } from "./memoryDispute.ts";
 import { replyCadence, replyCadenceRule } from "./replyCadence.ts";
 import { DISMISS_MUTE_DAYS, engagementFrom, type InsightRow } from "./engagement.ts";
 import { monthlyAverages, monthRunway, projectDecision } from "./decisionImpact.ts";
@@ -518,7 +518,7 @@ export function parseFactSkillExtraction(
 async function writeMemoryNoteWithLinking(
   sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
   familyId: string | null = null,
-  time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource } = {},
+  time: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; explicit?: boolean; source?: IntentSource } = {},
 ): Promise<
   | { status: "inserted" | "strengthened" | "conflict" | "expired" | "frozen" | "retired" }
   | { status: "sensitive"; topic: SensitiveTopic }
@@ -526,10 +526,16 @@ async function writeMemoryNoteWithLinking(
 > {
   const topic = time.confirmed ? null : sensitiveTopic(note);
   if (topic) return { status: "sensitive", topic };
-  const { data, error } = await sb.rpc("zad_memory_upsert_sourced", {
+  const upsert = () => sb.rpc("zad_memory_upsert_sourced", {
     p_user: userId, p_scope: scope, p_note: note, p_source: time.source ?? "model", p_conf: confidence, p_family_id: familyId,
     p_valid_until: time.validUntil ?? null,
   });
+  let { data, error } = await upsert();
+  // 3.4: الشاهد بيمنع استخلاص زاد نفسه بس. العميل لو قالها بنفسه (أو أكّدها) كلامه هو الأصل: الشاهد بيتشال وبتتحفظ.
+  if (!error && data === "retired" && (time.explicit || time.confirmed)) {
+    const cleared = await sb.rpc("zad_memory_tombstone_clear", { p_user: userId, p_note: note });
+    if (!cleared.error) ({ data, error } = await upsert());
+  }
   if (error) return { status: "error", message: error.message };
   const upsertStatus = data as "inserted" | "strengthened" | "conflict" | "expired" | "frozen" | "retired";
   // «frozen» (3.7): العميل جمّد حقيقة شبه دي، فمفيش كتابة ولا تقوية.
@@ -2670,7 +2676,7 @@ async function handleAgentTurnInLane(
       snap.memory = (snap.memory ?? []).filter((m: { id: string }) => m.id !== fact.id);
       relevantMemory = relevantMemory.filter((m: { id: string }) => m.id !== fact.id);
       disputeNote = disputeBlock(fact.note);
-    }
+    } else disputeNote = disputeAskBlock();
   }
 
   // تقليل الأدوات المعروضة حسب الوكيل الموجّه — 39 أداة في كل طلب بتخلي الموديل

@@ -1,4 +1,4 @@
--- 3.4: نسخ مصغّرة من zad_memory_resolve_conflict وzad_memory_replace_single بنفس مراسي الـpatch في 20261232160000. بعد memory_fact_door_scaffold و20261232130000. Scratch بس.
+-- 3.4: نسخ مصغّرة من zad_memory_resolve_conflict وzad_memory_replace_single بنفس مراسي الـpatch في 20261232170000. بعد memory_fact_door_scaffold و20261232130000. Scratch بس.
 \set ON_ERROR_STOP on
 alter table public.zad_memory add column if not exists member_id uuid;
 

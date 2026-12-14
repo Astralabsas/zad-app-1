@@ -22,6 +22,19 @@ revoke all on public.zad_memory_tombstone from public, anon, authenticated;
 grant select on public.zad_memory_tombstone to authenticated;
 grant select, insert, update, delete on public.zad_memory_tombstone to service_role;
 
+-- العميل قال الحقيقة بنفسه (أو أكّدها) ⇒ الشاهد بيتشال قبل الحفظ؛ الشاهد بيمنع استخلاص زاد وبس.
+create or replace function public.zad_memory_tombstone_clear(p_user uuid, p_note text)
+returns boolean
+language sql
+security definer
+set search_path = public
+as $fn$
+  with d as (delete from public.zad_memory_tombstone where user_id = p_user and note_key = left(lower(btrim(p_note)), 400) returning 1)
+  select exists (select 1 from d);
+$fn$;
+revoke all on function public.zad_memory_tombstone_clear(uuid, text) from public, anon, authenticated;
+grant execute on function public.zad_memory_tombstone_clear(uuid, text) to service_role;
+
 create or replace function public.zad_intent_memory(p_uid uuid, p_kind text, p_payload jsonb, p_occurred timestamptz)
 returns jsonb
 language plpgsql

@@ -1,5 +1,5 @@
 -- 3.4: «مش صح»: memory.fact_disputed من الباب (سحب/تصحيح + شاهد قبر)، upsert مايرجّعش الغلط، والمجمّدة محمية من resolve_conflict وreplace_single.
--- بعد سلسلة memory_fact_door + memory_dispute_scaffold + 20261232160000. Scratch بس.
+-- بعد سلسلة memory_fact_door + memory_dispute_scaffold + 20261232170000. Scratch بس.
 \set ON_ERROR_STOP on
 create function pg_temp.check(ok boolean, msg text) returns void language plpgsql as $$
 begin if ok is not true then raise exception 'FAILED: %', msg; end if; end $$;
@@ -29,6 +29,10 @@ select pg_temp.check(zad_memory_upsert('11111111-1111-1111-1111-111111111111', '
 select pg_temp.check((pg_temp.ci('{"user_id":"22222222-2222-2222-2222-222222222222","kind":"memory.fact_disputed","client_event_id":"x3","payload":{"id":"b1000000-0000-0000-0000-000000000003"}}') ->> 'reason') = 'fact_not_found', 'neighbour cannot dispute');
 select pg_temp.check((pg_temp.ci('{"user_id":"11111111-1111-1111-1111-111111111111","kind":"memory.fact_disputed","client_event_id":"x4","payload":{"id":"zzz"}}') ->> 'reason') = 'fact_id_invalid', 'id must be uuid');
 select pg_temp.check((select count(*) = 1 from zad_memory where id = 'b1000000-0000-0000-0000-000000000003'), 'neighbour left it alone');
+-- العميل قالها بنفسه: clear بيشيل الشاهد وupsert بيحفظ؛ ومرة تانية من غير clear (استخلاص زاد) ما يتحفظش.
+select pg_temp.check(zad_memory_tombstone_clear('11111111-1111-1111-1111-111111111111', 'مابياكلش سمك'), 'user restating clears the tombstone');
+select pg_temp.check(zad_memory_upsert('11111111-1111-1111-1111-111111111111', 'diet2', 'مابياكلش سمك') = 'inserted', 'saved after the clear');
+select pg_temp.check(not zad_memory_tombstone_clear('11111111-1111-1111-1111-111111111111', 'مابياكلش سمك'), 'nothing left to clear');
 -- انتهت الصلاحية: بيرجع يتحفظ.
 update zad_memory_tombstone set expires_at = now() - interval '1 day' where note_key = 'بيشتغل في بنك';
 select pg_temp.check(zad_memory_upsert('11111111-1111-1111-1111-111111111111', 'work2', 'بيشتغل في بنك') = 'inserted', 'an expired tombstone lets it back');
