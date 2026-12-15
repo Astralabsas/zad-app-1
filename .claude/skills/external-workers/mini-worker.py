@@ -6,7 +6,7 @@ sends ~85k). Sends only the spec plus the named context files, asks for whole fi
 back, writes them under the worktree, then runs the spec's `Done means` commands.
 Never commits, pushes or merges. Providers: groq, gemini (both OpenAI-compatible).
 """
-import json, os, re, subprocess, sys, urllib.request
+import json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 ENDPOINTS = {
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
@@ -17,13 +17,24 @@ FILE_RE = re.compile(r"^=== FILE: (\S+) ===\n(.*?)^=== END ===", re.S | re.M)
 
 def call(provider: str, model: str, prompt: str) -> str:
     url, key_name = ENDPOINTS[provider]
-    body = json.dumps({"model": model, "temperature": 0.2,
-                       "messages": [{"role": "user", "content": prompt}]}).encode()
+    payload = {"model": model, "temperature": 0.2, "messages": [{"role": "user", "content": prompt}]}
+    if provider == "groq":  # qwen thinking ate the output budget (finish_reason=length)
+        payload.update(reasoning_effort="none", max_tokens=6000)
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(url, body, {"Content-Type": "application/json",
                                              "Authorization": f"Bearer {os.environ[key_name]}",
                                              "User-Agent": "zad-mini-worker/1"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        return json.load(r)["choices"][0]["message"]["content"]
+    for attempt in range(4):  # free tiers: 429 per-minute limit, 503 overload
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                c = json.load(r)["choices"][0]
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == 3: raise
+            print(f"HTTP {e.code}, retry in 65s"); time.sleep(65)
+    if c.get("finish_reason") != "stop":  # cut reply loses the last files silently
+        print(f"warning: finish_reason={c.get('finish_reason')}")
+    return c["message"]["content"]
 
 
 def main() -> int:
