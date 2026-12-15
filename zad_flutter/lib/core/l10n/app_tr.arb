@@ -4794,5 +4794,8 @@
   "prayerModeAskYes": "Evet, aç",
   "prayerModeAskNo": "Şimdi değil",
   "settingsPrayerModeTitle": "Namaz modu",
-  "settingsPrayerModeBody": "Namaz vakitleri, zikirler ve tesbih. İstediğin zaman kapatabilirsin."
+  "settingsPrayerModeBody": "Namaz vakitleri, zikirler ve tesbih. İstediğin zaman kapatabilirsin.",
+  "prayerSalahPreBody": "10 dakika sonra",
+  "prayerLevelFullTitle": "Tam bildirim düzeyi",
+  "prayerLevelFullHint": "Vakitte ses ve 10 dakika önce sessiz bir bildirim (sabah sessiz kalır)"
 }

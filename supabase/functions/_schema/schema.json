@@ -1013,7 +1013,9 @@
   "zad_insights": [
     "about_item",
     "action_type",
+    "alternatives",
     "body",
+    "confidence",
     "created_at",
     "dedupe_key",
     "dismiss_reason",
@@ -1021,6 +1023,7 @@
     "id",
     "kind",
     "priority",
+    "reasons",
     "seen_at",
     "status",
     "surface",

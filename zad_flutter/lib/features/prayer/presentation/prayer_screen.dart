@@ -227,6 +227,13 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               ),
             ),
           SwitchListTile(
+            title: Text(l.prayerLevelFullTitle),
+            subtitle: Text(l.prayerLevelFullHint),
+            value: _settings.fullLevel,
+            onChanged: (v) =>
+                unawaited(_change(_settings.copyWith(fullLevel: v))),
+          ),
+          SwitchListTile(
             title: Text(l.rmFasting),
             value: _settings.fasting,
             onChanged: (v) =>

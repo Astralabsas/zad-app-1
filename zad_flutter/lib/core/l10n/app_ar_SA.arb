@@ -2287,5 +2287,8 @@
   "prayerModeAskYes": "نعم، فعّله",
   "prayerModeAskNo": "ليس الآن",
   "settingsPrayerModeTitle": "وضع الصلاة",
-  "settingsPrayerModeBody": "مواقيت الصلاة والأذكار والتسبيح. تقدر تقفله في أي وقت."
+  "settingsPrayerModeBody": "مواقيت الصلاة والأذكار والتسبيح. تقدر تقفله في أي وقت.",
+  "prayerSalahPreBody": "بعد ١٠ دقايق",
+  "prayerLevelFullTitle": "مستوى التنبيه الكامل",
+  "prayerLevelFullHint": "صوت عند الوقت وتنبيه هادي قبله بـ١٠ دقايق (الفجر يبقى هادي)"
 }
