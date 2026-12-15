@@ -54,6 +54,7 @@
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
 import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
+import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
@@ -2702,6 +2703,8 @@ async function handleAgentTurnInLane(
       // 4.2 / 4.17.
       ...(attentionCapEnabled() && QUIET_REASON_INTENT.test(said.message) ? ["quiet_reason"] : []),
       ...(buyTalkEnabled() && BUY_TALK_INTENT.test(said.message) ? ["buy_talk"] : []),
+      // 4.15: «الفلوس هتكفي» (خلف ZAD_MONTH_END).
+      ...(monthEndEnabled() && MONTH_END_INTENT.test(said.message) ? ["month_end"] : []),
       // 4.16: «عندي تعارض…» (خلف ZAD_PRIORITY_PLAN).
       ...(priorityPlanEnabled() && PRIORITY_PLAN_INTENT.test(said.message) ? ["priority_plan"] : []),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.

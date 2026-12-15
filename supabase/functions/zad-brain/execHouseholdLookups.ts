@@ -2,6 +2,8 @@
 import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
 import { quietReason } from "../_shared/quietReason.ts";
 import { buyTalk } from "../_shared/buyTalk.ts";
+import { monthEndPlan } from "../_shared/monthEnd.ts";
+import { monthEndEnabled } from "./monthEndTool.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
 import { optionImpact } from "../_shared/optionImpact.ts";
 import { eventsFromRows, priorityPlanEnabled } from "./priorityPlanTool.ts";
@@ -198,6 +200,22 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
         return e ? [{ id: e.id, label: e.title, cost: 0, minutesMoved: Math.round((Date.parse(e.end) - Date.parse(e.start)) / 60_000), peopleAffected: 1 }] : [];
       }), Infinity);
       return JSON.stringify({ events: events.map((e) => ({ id: e.id, title: e.title, person: e.person, start: e.start })), plan, impact: impact.map((r) => ({ id: r.id, label: r.label, line: r.line })), guidance: "اعرض الخطة للموافقة بس. ماتقولش إن حاجة اتأجلت." });
+    }
+    case "month_end": {
+      // 4.15 (ZAD_MONTH_END): قراءة بس. نفس مصادر buy_talk: zad_budget_state (الرصيد، أيام الدورة، الالتزامات قبل نهايتها) + متوسط الصرف.
+      if (!monthEndEnabled()) return "الخاصية دي مش متاحة دلوقتي.";
+      const [{ data: txns, error: txErr }, { data: state, error: stErr }] = await Promise.all([
+        sb.from("zad_transactions").select("amount,is_expense,txn_kind,created_at").eq("user_id", userId)
+          .gte("created_at", new Date(Date.now() - 95 * 86_400_000).toISOString()).limit(2000),
+        sb.rpc("zad_budget_state", { p_user: userId, p_tz: snap?.cycle?.timezone ?? "UTC" }),
+      ]);
+      if (txErr || stErr) return `مقدرتش أقرا ميزانيتك دلوقتي: ${(txErr ?? stErr)?.message}`;
+      const st = state as { balance?: number; days_left?: number; committed_items?: { title?: string; amount?: number }[] } | null;
+      if (!st || !Number.isFinite(Number(st.balance))) return "مفيش رصيد أحسب عليه.";
+      const avg = monthlyAverages((txns ?? []) as Parameters<typeof monthlyAverages>[0], Date.now(), shiftSince(snap?.life_shift));
+      const dues = (st.committed_items ?? []).map((i) => ({ label: String(i.title ?? ""), amount: Number(i.amount) }));
+      const plan = monthEndPlan({ balance: Number(st.balance), daysToPayday: Number(st.days_left) || 0, dueBeforePayday: dues, avgDailySpend: avg.historyDays > 0 ? avg.spend / 30 : 0 });
+      return JSON.stringify({ daysLeft: st.days_left ?? 0, dues, ...plan, guidance: "اعرض الأرقام بس بهدوء. متجزمش ومتنصحش بحاجة، والقرار قراره." });
     }
     case "quiet_reason": {
       // 4.2: قراءة بس. تنبيهات النهارده من zad_attention_sends.

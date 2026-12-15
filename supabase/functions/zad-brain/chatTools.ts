@@ -1170,6 +1170,13 @@ export const CHAT_TOOLS: ToolDef[] = [
     input_schema: { type: "object", properties: { topic: { type: "string", description: "الموضوع بكلام العميل (كلمة أو اتنين)" } }, required: ["topic"] },
   },
   {
+    // 4.15 (ZAD_MONTH_END): «الفلوس هتكفي لآخر الشهر؟».
+    name: "month_end",
+    description:
+      "العميل بيسأل هل فلوسه هتكفي لحد آخر الشهر/الراتب: بترجّع الرصيد الحر بعد الالتزامات اللي قبل الراتب، والمصروف اليومي الآمن، وحالته (كفاية/ضيّق/ناقص) وكام يوفّر في اليوم لو ضيّق. أرقام بس؛ القرار قراره. قراءة بس.",
+    input_schema: { type: "object", properties: {} },
+  },
+  {
     // 4.17 (ZAD_BUY_TALK): «بفكر أشتري X بـP».
     name: "buy_talk",
     description:

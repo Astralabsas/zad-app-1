@@ -1,6 +1,7 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { decisionColumns } from "./decisionColumns.ts";
 import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
@@ -35,6 +36,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         body: guardGlucose(String(input.body ?? ""), String(input.title ?? "")).text,
         dedupe_key: input.dedupe_key, action_type: input.action_type ?? null, about_item: input.about_item ?? null,
         expires_at: insightExpiry(kind, validUntil),
+        ...decisionColumns(input),
         status: "pending", updated_at: new Date().toISOString(),
       }, { onConflict: "user_id,dedupe_key" });
       if (error) return `فشل الحفظ: ${error.message}`;
