@@ -8,7 +8,7 @@ import { priorityPlan } from "../_shared/priorityPlan.ts";
 import { eventsFromRows } from "./priorityPlanTool.ts";
 import { quietWindowOf } from "./shared.ts";
 import { careNudge, dueChecks } from "../_shared/carePlans.ts";
-import { careEnabled } from "./careContext.ts";
+import { careEnabled, loadCareRaw } from "./careContext.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
 
@@ -77,13 +77,8 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       ]);
       let care: { title: string; body: string } | null = null;
       if (careEnabled()) {
-        const [hc, cc] = await Promise.all([
-          sb.from("zad_health_context").select("condition").eq("user_id", uid),
-          sb.from("zad_care_checks").select("check_key,last_done").eq("user_id", uid),
-        ]);
-        if (!hc.error && !cc.error) {
-          care = careNudge(dueChecks((hc.data ?? []).map((r: { condition: string }) => r.condition), cc.data ?? [], now.toISOString().slice(0, 10)));
-        }
+        const raw = await loadCareRaw(sb, uid);
+        if (raw) care = careNudge(dueChecks(raw.conditions, raw.rows, now.toISOString().slice(0, 10)));
       }
       const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
       let tz = row?.timezone || "";
