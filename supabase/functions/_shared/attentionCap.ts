@@ -5,13 +5,31 @@ import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 
 export const attentionCapEnabled = (): boolean => Deno.env.get("ZAD_ATTENTION_CAP") === "1";
 
-/** true = go ahead and send. Always true when the flag is off (no call is made). */
+export type AttentionPriority = "low" | "normal" | "high";
+export type AttentionOpts = { priority?: AttentionPriority; title?: string; topic?: string };
+
+/** Moment name to priority (+ digest topic). Bills, dues and appointments are high; offers and tips low; unknown normal. */
+export function attentionMeta(moment?: string | null): { priority: AttentionPriority; topic?: string } {
+  const m = (moment ?? "").toLowerCase();
+  if (/bill|due|install|obligation|appointment|rent|dose/.test(m)) return { priority: "high" };
+  if (/offer|deal|promo|coupon/.test(m)) return { priority: "low", topic: "عروض" };
+  if (/tip|suggest/.test(m)) return { priority: "low" };
+  return { priority: "normal" };
+}
+
+/**
+ * true = go ahead and send. Always true when the flag is off (no call is made).
+ * The last 2 of the 6 daily slots are kept for priority "high". A refusal with a title is kept for the evening digest.
+ */
 export async function attentionTake(
-  sb: Pick<SupabaseClient, "rpc">, userId: string, channel: string, critical = false,
+  sb: Pick<SupabaseClient, "rpc">, userId: string, channel: string, critical = false, opts: AttentionOpts = {},
 ): Promise<boolean> {
   if (!attentionCapEnabled()) return true;
   try {
-    const { data, error } = await sb.rpc("zad_attention_take", { p_user: userId, p_channel: channel, p_critical: critical });
+    const { data, error } = await sb.rpc("zad_attention_take", {
+      p_user: userId, p_channel: channel, p_critical: critical,
+      p_priority: opts.priority ?? "normal", p_title: opts.title ?? null, p_topic: opts.topic ?? null,
+    });
     if (error) throw error;
     return data !== false;
   } catch (e) {

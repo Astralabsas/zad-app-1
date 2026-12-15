@@ -13,7 +13,7 @@
 import { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { guardHealthInference } from "../_shared/or/healthInferenceGuard.ts";
 import { guardGlucose } from "../_shared/or/glucoseGuard.ts";
-import { attentionTake } from "../_shared/attentionCap.ts";
+import { attentionMeta, attentionTake } from "../_shared/attentionCap.ts";
 import { sanitizeCommerceText } from "../_shared/commissionLinks.ts";
 import { QUIET_CHANNEL_ID, isUrgentPush, shouldSendQuiet } from "./quietPush.ts";
 import { quietWindowOf } from "./shared.ts";
@@ -157,10 +157,15 @@ export async function pushToDevice(
   // من غير الباراميتر: مستعجل (isUrgentPush) بيعدّي دايماً، والباقي بيتحسب. `false` = اتحسب قبل كده (لحظات الصوت، ردود الدعم).
   attention?: { critical: boolean } | false,
 ): Promise<PushDelivery> {
-  if (attention !== false && !await attentionTake(sb, userId, "push", attention?.critical ?? isUrgentPush(extraData))) return "capped";
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
   body = guardGlucose(guardHealthInference(body).text, title).text;
+  // The held title is stored after the guards: nothing inferred reaches the evening digest either.
+  if (attention !== false) {
+    const meta = attentionMeta(extraData?.moment);
+    if (!await attentionTake(sb, userId, "push", attention?.critical ?? isUrgentPush(extraData),
+      { priority: meta.priority, topic: meta.topic, title })) return "capped";
+  }
   try {
     const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "";
     if (!saRaw) return "no_credentials";
