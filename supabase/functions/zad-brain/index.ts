@@ -4890,7 +4890,10 @@ async function handleRequest(req: Request): Promise<Response> {
       // 4.10: اجتماع العيلة (جمعة فقط، خلف ZAD_FAMILY_MEETING) على نفس الكرون، مستقل عن فلاج الموجز.
       if (shouldRunMeeting((k) => Deno.env.get(k), new Date())) {
         const sbMeet = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
-        console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" })))}`);
+        // A meeting failure must not stop the daily digest below.
+        try {
+          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" })))}`);
+        } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
