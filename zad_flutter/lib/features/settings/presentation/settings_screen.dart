@@ -238,6 +238,22 @@ class SettingsScreen extends ConsumerWidget {
                               .setCountryOccasions(on: on ?? false),
                         ),
                       SwitchListTile(
+                        key: const ValueKey<String>('prayer-mode'),
+                        secondary: _tile(ZadIconArt.sprout, color),
+                        title: Text(l.settingsPrayerModeTitle),
+                        subtitle: Text(l.settingsPrayerModeBody),
+                        value: ref.watch(
+                          settingsControllerProvider.select(
+                            (v) => v.settings?.prayerMode ?? false,
+                          ),
+                        ),
+                        onChanged: (on) => unawaited(
+                          ref
+                              .read(settingsControllerProvider.notifier)
+                              .setPrayerMode(on: on),
+                        ),
+                      ),
+                      SwitchListTile(
                         key: const ValueKey<String>('food-pattern'),
                         secondary: _tile(ZadIconArt.pot, color),
                         title: Text(l.settingsFoodPatternTitle),

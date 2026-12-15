@@ -26413,6 +26413,36 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'تمام'**
   String get staffClose;
+
+  /// No description provided for @prayerModeAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحب أفعّل وضع الصلاة؟ (مواعيد الصلاة والأذكار والتسبيح)'**
+  String get prayerModeAskBody;
+
+  /// No description provided for @prayerModeAskYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيوه، فعّله'**
+  String get prayerModeAskYes;
+
+  /// No description provided for @prayerModeAskNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش دلوقتي'**
+  String get prayerModeAskNo;
+
+  /// No description provided for @settingsPrayerModeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الصلاة'**
+  String get settingsPrayerModeTitle;
+
+  /// No description provided for @settingsPrayerModeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت.'**
+  String get settingsPrayerModeBody;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

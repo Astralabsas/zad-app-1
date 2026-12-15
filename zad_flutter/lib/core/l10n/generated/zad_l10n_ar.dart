@@ -15291,6 +15291,23 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get staffClose => 'تمام';
+
+  @override
+  String get prayerModeAskBody =>
+      'تحب أفعّل وضع الصلاة؟ (مواعيد الصلاة والأذكار والتسبيح)';
+
+  @override
+  String get prayerModeAskYes => 'أيوه، فعّله';
+
+  @override
+  String get prayerModeAskNo => 'مش دلوقتي';
+
+  @override
+  String get settingsPrayerModeTitle => 'وضع الصلاة';
+
+  @override
+  String get settingsPrayerModeBody =>
+      'مواعيد الصلاة والأذكار والتسبيح. اقفله في أي وقت.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -22180,4 +22197,21 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get staffClose => 'تمام';
+
+  @override
+  String get prayerModeAskBody =>
+      'تبي أفعّل وضع الصلاة؟ (مواقيت الصلاة والأذكار والتسبيح)';
+
+  @override
+  String get prayerModeAskYes => 'نعم، فعّله';
+
+  @override
+  String get prayerModeAskNo => 'ليس الآن';
+
+  @override
+  String get settingsPrayerModeTitle => 'وضع الصلاة';
+
+  @override
+  String get settingsPrayerModeBody =>
+      'مواقيت الصلاة والأذكار والتسبيح. تقدر تقفله في أي وقت.';
 }

@@ -140,6 +140,10 @@ class SettingsController extends Notifier<SettingsView> {
     () => ref.read(settingsRepositoryProvider).setFoodPatternEnabled(on: on),
   );
 
+  /// Prayer mode on or off (the card's answer and the settings switch).
+  Future<bool> setPrayerMode({required bool on}) =>
+      _save(() => ref.read(settingsRepositoryProvider).setPrayerMode(on: on));
+
   /// Turns the pet's calls on or off.
   Future<bool> setPetCallsEnabled({required bool on}) => _save(
     () => ref.read(settingsRepositoryProvider).setPetCallsEnabled(on: on),

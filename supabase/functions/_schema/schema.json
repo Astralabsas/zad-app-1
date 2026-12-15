@@ -1746,6 +1746,7 @@
     "name",
     "food_pattern_enabled",
     "pet_calls_enabled",
+    "prayer_mode",
     "sleep_bed",
     "sleep_nights",
     "sleep_source",
