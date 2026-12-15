@@ -18,7 +18,7 @@ export function careReminderMuted(recent: Array<{ created_at: string; status: st
 
 const TODAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-async function loadRaw(sb: Db, userId: string): Promise<{ conditions: string[]; rows: Array<{ check_key: string; last_done: string | null }> } | null> {
+export async function loadCareRaw(sb: Db, userId: string): Promise<{ conditions: string[]; rows: Array<{ check_key: string; last_done: string | null }> } | null> {
   const [ctx, checks] = await Promise.all([
     sb.from("zad_health_context").select("condition").eq("user_id", userId),
     sb.from("zad_care_checks").select("check_key,last_done").eq("user_id", userId),
@@ -31,7 +31,7 @@ async function loadRaw(sb: Db, userId: string): Promise<{ conditions: string[]; 
 export async function carePromptFor(sb: Db, userId: string, today: string): Promise<string> {
   if (!careEnabled() || !userId) return "";
   try {
-    const raw = await loadRaw(sb, userId);
+    const raw = await loadCareRaw(sb, userId);
     return raw ? carePromptBlock(raw.conditions, raw.rows, today) : "";
   } catch (e) {
     console.warn("[care] prompt failed:", e instanceof Error ? e.message : e);
@@ -63,7 +63,7 @@ export async function recordCareCheck(sb: Db, userId: string, input: Record<stri
  */
 export async function careNightly(sb: Db, userId: string, today: string): Promise<boolean> {
   if (!careEnabled()) return false;
-  const raw = await loadRaw(sb, userId);
+  const raw = await loadCareRaw(sb, userId);
   if (!raw || raw.conditions.length === 0) return false;
   const nudge = careNudge(dueChecks(raw.conditions, raw.rows, today));
   if (!nudge) return false;

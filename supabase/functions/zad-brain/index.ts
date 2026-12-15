@@ -56,6 +56,8 @@
 import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
 import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
+import { routedTools } from "./intentRouterWiring.ts";
+import { awareEnabled, runAware } from "./awareWiring.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
@@ -2707,6 +2709,8 @@ async function handleAgentTurnInLane(
       ...(monthEndEnabled() && MONTH_END_INTENT.test(said.message) ? ["month_end"] : []),
       // 4.16: «عندي تعارض…» (خلف ZAD_PRIORITY_PLAN).
       ...(priorityPlanEnabled() && PRIORITY_PLAN_INTENT.test(said.message) ? ["priority_plan"] : []),
+      // 4.21: راوتر النية (خلف ZAD_INTENT_ROUTER) فوق الريجكس؛ أي فشل ⇒ [].
+      ...(await routedTools(said.message)),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.
       ...(snap?.asked_this_morning?.kind === "gift" || snap?.asked_this_morning?.kind === "event_reserve" ? ["set_life_goal"] : []),
       // تحدي شغال: «خلاص كفاية» لازم تلاقي أداة القفل حتى من غير كلمة «تحدي».
@@ -4951,6 +4955,13 @@ async function handleRequest(req: Request): Promise<Response> {
     if (body.action === "run_wake_suggestions") {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      // 4.22: سطر الوعي (خلف ZAD_AWARE) على نفس كرون الساعة؛ فشله ماينفعش يوقف اقتراح الصحيان.
+      if (awareEnabled()) {
+        const sbAw = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        try {
+          console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
+        } catch (e) { console.error("[aware] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));

@@ -1,0 +1,104 @@
+// 4.22: «زاد واعي مش منبّه». سطر واحد هادي لكل عميل: أهم حاجة طالعة من إشارات موجودة (تعارض مواعيد ٤٨ ساعة، دوا قرّب يخلص).
+// خلف ZAD_AWARE (مقفول). بيركب على كرون الساعة (run_wake_suggestions)؛ بيعدّي من pushToDevice فسقف الانتباه بيتطبق. مابينفّذش حاجة، بيقترح.
+// shortcut: مفيش LLM؛ المال (شهر-نهاية) مش على main لسه، والمخزون عنده رسالته (ZAD_STOCK_ASK) فمش بنكررها. mutedKinds فاضية لحد ما يبقى فيه إعداد.
+// «قيل» = صف في zad_attention_sends بقناة `aware:<key>` و critical=true (مابيتحسبش في السقف). المفتاح من أرقام ومعرّفات بس، من غير نص.
+import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { type Candidate, type Context, awarePick } from "../_shared/awarePick.ts";
+import { priorityPlan } from "../_shared/priorityPlan.ts";
+import { eventsFromRows } from "./priorityPlanTool.ts";
+import { quietWindowOf } from "./shared.ts";
+import { careNudge, dueChecks } from "../_shared/carePlans.ts";
+import { careEnabled, loadCareRaw } from "./careContext.ts";
+
+export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
+
+const DAY = 86_400_000;
+const CAP = 6;
+const nf = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+
+type Appt = Parameters<typeof eventsFromRows>[0];
+type Dose = Parameters<typeof eventsFromRows>[1];
+export type Med = { id: string; name: string; remaining_quantity: number | null; daily_dose_count: number | null; units_per_dose: number | null };
+
+export function buildCandidates(appts: Appt, doses: Dose, meds: Med[], now: Date, care: { title: string; body: string } | null = null): Candidate[] {
+  const out: Candidate[] = [];
+  // 2.10: متابعة الحالة المزمنة للشخص نفسه (نص careNudge «اسأل دكتورك»، من غير رقم ولا تشخيص). pushToDevice بيمرّره على guardHealthInference/guardGlucose.
+  if (care) out.push({ key: `health:care:${now.toISOString().slice(0, 10)}`, kind: "health", text: care.body, value: 0.7, urgency: 0.5, confidence: 0.8, reasons: ["متابعة دورية مستحقة"], alternatives: [] });
+  const horizon = now.getTime() + 2 * DAY;
+  const events = eventsFromRows(appts, doses).filter((e) => Date.parse(e.start) <= horizon);
+  const plan = priorityPlan(events);
+  if (plan.clashes.length) {
+    out.push({
+      key: `schedule:clash:${plan.clashes.map((c) => c.join("+")).join(",")}`.slice(0, 55), kind: "schedule", text: plan.summary,
+      value: 0.8, urgency: 0.8, confidence: 0.9, reasons: ["مواعيد متداخلة في آخر ٤٨ ساعة"],
+      alternatives: plan.move.map((m) => m.reason),
+    });
+  }
+  for (const m of meds) {
+    const perDay = (m.daily_dose_count ?? 0) * (m.units_per_dose ?? 1);
+    if (!m.name || m.remaining_quantity == null || perDay <= 0) continue;
+    const days = Math.floor(m.remaining_quantity / perDay);
+    if (days > 3) continue;
+    out.push({
+      key: `health:low_med:${m.id}`.slice(0, 55), kind: "health",
+      text: days <= 0 ? `${m.name} خلص أو على وشك.` : `${m.name} باقي منه حوالي ${nf(days)} ${days <= 2 ? "يوم" : "أيام"}.`,
+      value: 0.7, urgency: days <= 1 ? 0.9 : 0.6, confidence: 0.8,
+      reasons: ["الكمية المتبقية مقسومة على الجرعة اليومية"], alternatives: ["تجديد من الصيدلية"],
+    });
+  }
+  return out;
+}
+
+/** The line sent, or null (nothing worth saying). Neutral Arabic, a question, never an action. */
+export function awareLine(cands: Candidate[], ctx: Context): { key: string; text: string } | null {
+  const p = awarePick(cands, ctx);
+  return p ? { key: p.key, text: `${p.text} تحب نرتّبها؟` } : null;
+}
+
+export function hourIn(tz: string, now: Date): number {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hour12: false }).format(now)) % 24;
+}
+
+export type AwarePush = (userId: string, title: string, body: string) => Promise<string>;
+
+export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = new Date()) {
+  const { data: act } = await sb.rpc("zad_active_user_ids", { p_days: 7 });
+  const ids = ((act ?? []) as Array<string | { zad_active_user_ids?: string }>).map((r) => typeof r === "string" ? r : String(r?.zad_active_user_ids ?? "")).filter(Boolean);
+  const from = now.toISOString(), to = new Date(now.getTime() + 2 * DAY).toISOString();
+  let sent = 0, skipped = 0;
+  for (const uid of ids) {
+    try {
+      const [{ data: u }, { data: sends }, a, d, m] = await Promise.all([
+        sb.from("zad_users").select("country,timezone,sleep_bed,sleep_wake").eq("id", uid).maybeSingle(),
+        sb.from("zad_attention_sends").select("channel,sent_at,critical,held").eq("user_id", uid).gte("sent_at", new Date(now.getTime() - 7 * DAY).toISOString()).limit(500),
+        sb.from("zad_appointments").select("id,title,starts_at,kind,for_person").eq("user_id", uid).eq("status", "upcoming").gte("starts_at", from).lte("starts_at", to).limit(50),
+        sb.from("zad_pharmacy_doses").select("id,scheduled_at,status").eq("user_id", uid).gte("scheduled_at", from).lte("scheduled_at", to).limit(100),
+        sb.from("zad_pharmacy_items").select("id,name,remaining_quantity,daily_dose_count,units_per_dose").eq("user_id", uid).limit(100),
+      ]);
+      let care: { title: string; body: string } | null = null;
+      if (careEnabled()) {
+        const raw = await loadCareRaw(sb, uid);
+        if (raw) care = careNudge(dueChecks(raw.conditions, raw.rows, now.toISOString().slice(0, 10)));
+      }
+      const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
+      let tz = row?.timezone || "";
+      if (!tz) tz = String((await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null })).data ?? "") || "Africa/Cairo";
+      const rows = (sends ?? []) as { channel: string; sent_at: string; critical: boolean; held: boolean }[];
+      const said = rows.filter((r) => r.channel.startsWith("aware:"));
+      // سطر واحد في اليوم كحد أقصى.
+      if (said.some((r) => Date.parse(r.sent_at) > now.getTime() - 20 * 3_600_000)) { skipped++; continue; }
+      const win = quietWindowOf(row?.sleep_bed, row?.sleep_wake);
+      const today = rows.filter((r) => !r.critical && !r.held && Date.parse(r.sent_at) > now.getTime() - DAY).length;
+      const line = awareLine(buildCandidates((a.data ?? []) as Appt, (d.data ?? []) as Dose, (m.data ?? []) as Med[], now, care), {
+        nowHour: hourIn(tz, now), sleepFrom: win.start, sleepTo: win.end, capLeft: CAP - today,
+        saidKeys: said.map((r) => r.channel.slice(6)), mutedKinds: [],
+      });
+      if (!line) { skipped++; continue; }
+      if ((await push(uid, "زاد", line.text)) === "sent") {
+        await sb.from("zad_attention_sends").insert({ user_id: uid, channel: `aware:${line.key}`, critical: true });
+        sent++;
+      } else skipped++;
+    } catch (e) { console.error("[aware] user failed:", (e as Error).message); skipped++; }
+  }
+  return { users: ids.length, sent, skipped };
+}
