@@ -14,6 +14,10 @@ Deno.test("intents", () => {
   assert(!QUIET_REASON_INTENT.test("اشتريت لبن"));
   assert(BUY_TALK_INTENT.test("بفكر اشتري غسالة بـ ٨٠٠٠"));
   assert(!BUY_TALK_INTENT.test("اشتريت غسالة"));
+  for (const m of ["أبغى أشتري جوال", "أقدر أشتري عربية؟", "نجيب تلاجة جديدة؟", "الساعة دي تستاهل؟ غالي؟", "أشتري اللابتوب ولا لا"]) {
+    assert(BUY_TALK_INTENT.test(m), m);
+  }
+  for (const m of ["دفعت الفاتورة", "كم الساعة؟", "جبت العيش"]) assert(!BUY_TALK_INTENT.test(m), m);
 });
 Deno.test("rows and money map", () => {
   const s = sendsFromRows([{ sent_at: "2026-12-15T09:00:00Z", title: "x", held: null, critical: true }, { sent_at: "bad", title: null, held: false, critical: false }]);

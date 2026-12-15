@@ -4,7 +4,8 @@ import type { Send } from "../_shared/quietReason.ts";
 export const buyTalkEnabled = (): boolean => Deno.env.get("ZAD_BUY_TALK") === "1";
 
 export const QUIET_REASON_INTENT = /ليه (ماقولتليش|ما قولتليش|مقولتليش|ما قلتلي|ما نبهتني|مانبهتنيش)|ما وصلنيش تنبيه|ماوصلنيش تنبيه|لم يصلني تنبيه|ما وصلني تنبيه/;
-export const BUY_TALK_INTENT = /(بفكر|ناوي|عايز|اريد|أريد|افكر|أفكر) (اشتري|أشتري|اشتر|أشتر)/;
+// Intent to buy (not a past purchase): "بفكر/ناوي/أبغى أشتري"، "أقدر أشتري؟"، "نجيب…؟"، "يستاهل/غالي؟".
+export const BUY_TALK_INTENT = /(بفكر|ناوي|عايز|عاوز|اريد|أريد|افكر|أفكر|أبغى|ابغى|ودي|نفسي|أقدر|اقدر|ينفع|هل) ?(اشتري|أشتري|اشتر|أشتر|نشتري|أجيب|اجيب|نجيب)|(يستاهل|يستحق|يسوى|غالي)[^.!؟?]{0,30}[؟?]|^(أشتري|اشتري|نشتري|أجيب|نجيب) .{0,40}((ولا|أو) (لا|لأ)|[؟?])/;
 
 type Row = { sent_at: string; title: string | null; held: boolean | null; critical: boolean | null };
 
