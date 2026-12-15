@@ -129,7 +129,9 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
         const txns = (tx ?? []) as Txn[];
         money = doubtCandidate(moneyOddities(txns, now), said0.filter((k) => k.startsWith("doubt:")).map((k) => k.slice(6)));
         const { data: st } = await sb.rpc("zad_budget_state", { p_user: uid, p_tz: (u as { timezone?: string | null } | null)?.timezone || "UTC" });
-        money.push(...moneyForesight(txns, Number((st as { balance?: number } | null)?.balance), now));
+        // remaining = null لو اليوزر ماحطّش رصيد بداية، فالتوقع بيتشال بدل ما يتحسب من صفر.
+        const rem = (st as { remaining?: number | null } | null)?.remaining;
+        if (rem != null) money.push(...moneyForesight(txns, Number(rem), now));
       } catch (e) { console.error("[aware] money failed:", (e as Error).message); }
       const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
       let tz = row?.timezone || "";
