@@ -3,6 +3,7 @@ import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
 import { quietReason } from "../_shared/quietReason.ts";
 import { buyTalk } from "../_shared/buyTalk.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
+import { optionImpact } from "../_shared/optionImpact.ts";
 import { eventsFromRows, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { priorityPlan } from "../_shared/priorityPlan.ts";
 import { loadHouseholdTastes } from "../_shared/householdTastes.ts";
@@ -189,7 +190,41 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       ]);
       if (appts.error || doses.error) return `مقدرتش أجمع المواعيد دلوقتي: ${(appts.error ?? doses.error)?.message}`;
       const events = eventsFromRows(appts.data ?? [], doses.data ?? []);
-      return JSON.stringify({ events: events.map((e) => ({ id: e.id, title: e.title, person: e.person, start: e.start })), plan: priorityPlan(events), guidance: "اعرض الخطة للموافقة بس. ماتقولش إن حاجة اتأجلت." });
+      const plan = priorityPlan(events);
+      // 4.3 shortcut: تكلفة ٠، شخص واحد متأثر، وبدون ميزانية معروفة (Infinity) لحد ما يتوصّل zad_budget_state هنا.
+      const byId = new Map(events.map((e) => [e.id, e]));
+      const impact = optionImpact(plan.move.flatMap((m) => {
+        const e = byId.get(m.id);
+        return e ? [{ id: e.id, label: e.title, cost: 0, minutesMoved: Math.round((Date.parse(e.end) - Date.parse(e.start)) / 60_000), peopleAffected: 1 }] : [];
+      }), Infinity);
+      return JSON.stringify({ events: events.map((e) => ({ id: e.id, title: e.title, person: e.person, start: e.start })), plan, impact: impact.map((r) => ({ id: r.id, label: r.label, line: r.line })), guidance: "اعرض الخطة للموافقة بس. ماتقولش إن حاجة اتأجلت." });
+    }
+    case "quiet_reason": {
+      // 4.2: قراءة بس. تنبيهات النهارده من zad_attention_sends.
+      if (!attentionCapEnabled()) return "الخاصية دي مش متاحة دلوقتي.";
+      const timeZone = snap?.cycle?.timezone ?? "UTC";
+      const day = localNowContext(timeZone).date;
+      const { data, error } = await sb.from("zad_attention_sends").select("sent_at,title,held,critical").eq("user_id", userId)
+        .gte("sent_at", new Date(Date.now() - 36 * 3_600_000).toISOString()).order("sent_at", { ascending: false }).limit(100);
+      if (error) return `مقدرتش أقرا التنبيهات دلوقتي: ${error.message}`;
+      const today = sendsFromRows((data ?? []) as Parameters<typeof sendsFromRows>[0]).filter((s) => localNowContext(timeZone, new Date(s.at)).date === day);
+      return quietReason(today, String(input?.topic ?? "").slice(0, 60), 6);
+    }
+    case "buy_talk": {
+      // 4.17 (ZAD_BUY_TALK): نفس مصادر decision_impact (monthlyAverages) وzad_budget_state. emergencyMin = ٠ (مفيش مصدر).
+      if (!buyTalkEnabled()) return "الخاصية دي مش متاحة دلوقتي.";
+      const price = Number(input?.price);
+      if (!Number.isFinite(price) || price <= 0) return "قولّي السعر الأول.";
+      const [{ data: txns, error: txErr }, { data: state, error: stErr }] = await Promise.all([
+        sb.from("zad_transactions").select("amount,is_expense,txn_kind,created_at").eq("user_id", userId)
+          .gte("created_at", new Date(Date.now() - 95 * 86_400_000).toISOString()).limit(2000),
+        sb.rpc("zad_budget_state", { p_user: userId, p_tz: snap?.cycle?.timezone ?? "UTC" }),
+      ]);
+      if (txErr || stErr) return `مقدرتش أقرا ميزانيتك دلوقتي: ${(txErr ?? stErr)?.message}`;
+      const avg = monthlyAverages((txns ?? []) as Parameters<typeof monthlyAverages>[0], Date.now(), shiftSince(snap?.life_shift));
+      const money = moneyFrom((state as { available?: number } | null)?.available, avg.historyDays > 0 ? avg : null);
+      if (!money) return "مفيش رصيد متاح أحسب عليه.";
+      return JSON.stringify({ label: typeof input?.label === "string" ? input.label.slice(0, 60) : null, price, ...buyTalk(price, money), guidance: "اعرض الأرقام بس. متجزمش بشراء أو لأ، والقرار قراره. حد الطوارئ مش محسوب هنا." });
     }
     case "quiet_reason": {
       // 4.2: قراءة بس. تنبيهات النهارده من zad_attention_sends.
