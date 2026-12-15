@@ -1,4 +1,6 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
+import { eventsFromRows, priorityPlanEnabled } from "./priorityPlanTool.ts";
+import { priorityPlan } from "../_shared/priorityPlan.ts";
 import { loadHouseholdTastes } from "../_shared/householdTastes.ts";
 import { acceptStoredDeal } from "../_shared/dealFreshness.ts";
 import { DECISION_KINDS, type DecisionKind, decisionExperience, type OwnDecision } from "./decisionMemory.ts";
@@ -169,6 +171,21 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       return share
         ? `status=shared — «${note}» بقت معروفة لعقل زاد عند باقي العيلة. قوله إنه يقدر يرجّعها ليه لوحده في أي وقت.`
         : `status=private — «${note}» رجعت ليه لوحده.`;
+    }
+    case "priority_plan": {
+      // 4.16: قراءة بس. مواعيد وجرعات ٧ أيام جاية ⇒ priorityPlan (حتمي، صفر كوتة). مفيش نقل ولا تعديل.
+      if (!priorityPlanEnabled()) return "الخاصية دي مش متاحة دلوقتي.";
+      const from = new Date().toISOString();
+      const to = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const [appts, doses] = await Promise.all([
+        sb.from("zad_appointments").select("id,title,starts_at,kind,for_person").eq("user_id", userId).eq("status", "upcoming")
+          .gte("starts_at", from).lte("starts_at", to).order("starts_at", { ascending: true }).limit(50),
+        sb.from("zad_pharmacy_doses").select("id,scheduled_at,status").eq("user_id", userId)
+          .gte("scheduled_at", from).lte("scheduled_at", to).limit(100),
+      ]);
+      if (appts.error || doses.error) return `مقدرتش أجمع المواعيد دلوقتي: ${(appts.error ?? doses.error)?.message}`;
+      const events = eventsFromRows(appts.data ?? [], doses.data ?? []);
+      return JSON.stringify({ events: events.map((e) => ({ id: e.id, title: e.title, person: e.person, start: e.start })), plan: priorityPlan(events), guidance: "اعرض الخطة للموافقة بس. ماتقولش إن حاجة اتأجلت." });
     }
     case "handover_card": {
       // كارت تسليم الشفت (handover.ts، الشريحة ٣٤): من حساب العميل نفسه بس، للأيام الجاية بتوقيت السوق. صفر توكنز.
