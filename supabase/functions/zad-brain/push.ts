@@ -157,14 +157,15 @@ export async function pushToDevice(
   // من غير الباراميتر: مستعجل (isUrgentPush) بيعدّي دايماً، والباقي بيتحسب. `false` = اتحسب قبل كده (لحظات الصوت، ردود الدعم).
   attention?: { critical: boolean } | false,
 ): Promise<PushDelivery> {
-  if (attention !== false) {
-    const meta = attentionMeta(extraData?.moment);
-    if (!await attentionTake(sb, userId, "push", attention?.critical ?? isUrgentPush(extraData),
-      { priority: meta.priority, topic: meta.topic, title: guardHealthInference(title).text })) return "capped";
-  }
   // م٧.١٢: ولا إشعار استباقي بيستنتج مرض أو حمل العميل ماقالوش.
   title = guardGlucose(guardHealthInference(title).text, body).text;
   body = guardGlucose(guardHealthInference(body).text, title).text;
+  // The held title is stored after the guards: nothing inferred reaches the evening digest either.
+  if (attention !== false) {
+    const meta = attentionMeta(extraData?.moment);
+    if (!await attentionTake(sb, userId, "push", attention?.critical ?? isUrgentPush(extraData),
+      { priority: meta.priority, topic: meta.topic, title })) return "capped";
+  }
   try {
     const saRaw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT") ?? "";
     if (!saRaw) return "no_credentials";
