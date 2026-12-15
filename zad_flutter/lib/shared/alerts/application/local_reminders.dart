@@ -42,11 +42,17 @@ import 'package:zad/shared/prayer/data/suhoor_repository.dart';
 import 'package:zad/shared/prayer/domain/fasting.dart';
 import 'package:zad/shared/prayer/domain/prayer_day.dart';
 import 'package:zad/shared/prayer/domain/prayer_schedule.dart';
+import 'package:zad/shared/settings/data/settings_repository.dart';
 
 const String _doseChannel = 'zad_pharmacy_reminders';
 const String _tasbihChannel = 'zad_tasbih_reminder';
 const String _seasonChannel = 'zad_seasonal_reminders';
 const String _documentChannel = 'zad_document_reminders';
+
+/// Only an explicit false (prayer mode "not now" or switched off) blocks the
+/// on-device prayer reminders; null (not asked yet) keeps today's behaviour.
+bool prayerRemindersAllowed({required bool? prayerMode}) => prayerMode != false;
+
 const String _prayerChannel = 'zad_prayer_reminders';
 
 const String _doseIdsKey = 'reminder_dose_ids';
@@ -520,6 +526,11 @@ class LocalReminders {
       }
     }
     await _syncAlertHold(settings, store.savedPoint().at);
+    // Prayer mode (4.20): "not now" silences them; null = never asked.
+    final asked = _ref.read(settingsRepositoryProvider).cached()?.prayerMode;
+    if (!prayerRemindersAllowed(prayerMode: asked)) {
+      return;
+    }
     if (!settings.iftarAlert &&
         !settings.suhoorAlert &&
         !settings.waterAlert &&

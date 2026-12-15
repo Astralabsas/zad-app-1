@@ -75,3 +75,17 @@ else. No push, no curl, no supabase CLI. It never commits. Claude commits after 
 5. A slice that fails twice: do it inline, and note in the log which model failed at what.
 
 Record in SESSION_LOG per batch: model, minutes, whether it passed first time, and what review caught.
+
+## Small-context worker (free tiers)
+
+opencode sends ~85k tokens on its first call, so Groq's free tier (7k input tokens a minute) refuses it.
+For a small pure slice use `mini-worker.py`: it sends only the spec plus the files you name, writes back
+only the paths the spec names in backticks, and runs the `deno` lines under `Done means`.
+
+```bash
+set -a; . ~/.zad_worker_keys; set +a
+git worktree add ../wt-<slice> -b feat/<slice> origin/main
+python3 -I .claude/skills/external-workers/mini-worker.py ../wt-<slice> .claude/tasks/<slice>/TASK_WORKER.md groq:qwen/qwen3.8-27b [context files...]
+# or gemini:gemini-3.5-flash
+```
+Both passed the 4.2 digest-line spec on 14/12/2026 (6 tests, deno check 0). Review the diff before any commit.

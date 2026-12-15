@@ -15285,4 +15285,21 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get staffClose => 'OK';
+
+  @override
+  String get prayerModeAskBody =>
+      'Turn on prayer mode? (prayer times, azkar and tasbih)';
+
+  @override
+  String get prayerModeAskYes => 'Yes, turn it on';
+
+  @override
+  String get prayerModeAskNo => 'Not now';
+
+  @override
+  String get settingsPrayerModeTitle => 'Prayer mode';
+
+  @override
+  String get settingsPrayerModeBody =>
+      'Prayer times, azkar and tasbih. Turn it off any time.';
 }

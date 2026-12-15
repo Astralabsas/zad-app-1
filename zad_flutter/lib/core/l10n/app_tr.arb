@@ -4789,5 +4789,10 @@
   "staffTripStatusCancelled": "İptal edildi",
   "staffFailed": "Olmadı. Kodu kontrol edin veya tekrar deneyin.",
   "staffSave": "Kaydet",
-  "staffClose": "Tamam"
+  "staffClose": "Tamam",
+  "prayerModeAskBody": "Namaz modunu açalım mı? (namaz vakitleri, zikirler ve tesbih)",
+  "prayerModeAskYes": "Evet, aç",
+  "prayerModeAskNo": "Şimdi değil",
+  "settingsPrayerModeTitle": "Namaz modu",
+  "settingsPrayerModeBody": "Namaz vakitleri, zikirler ve tesbih. İstediğin zaman kapatabilirsin."
 }
