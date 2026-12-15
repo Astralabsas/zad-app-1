@@ -41,6 +41,7 @@ class PrayerSettings {
     this.waterAlert = false,
     this.fasting = false,
     this.prayerAlerts = const <PrayerSlot>{},
+    this.fullLevel = false,
   });
 
   /// Reads [toJson]'s shape; anything unreadable is a default.
@@ -61,6 +62,7 @@ class PrayerSettings {
             ((json['prayer_alerts'] as List?)?.contains(s.name) ?? false))
           s,
     },
+    fullLevel: json['full_level'] == true,
   );
 
   /// The largest manual correction, in minutes.
@@ -88,6 +90,11 @@ class PrayerSettings {
   /// chosen).
   final Set<PrayerSlot> prayerAlerts;
 
+  /// Prayer alert level (4.20): false = a silent notice at the prayer time;
+  /// true = a sound at the time plus a silent notice 10 minutes before
+  /// (Fajr stays quiet).
+  final bool fullLevel;
+
   /// Whether [day] is treated as a fasting day.
   bool fastingOn(DateTime day) => fasting || isRamadan(day);
 
@@ -105,6 +112,7 @@ class PrayerSettings {
     'water_alert': waterAlert,
     'fasting': fasting,
     'prayer_alerts': <String>[for (final s in prayerAlerts) s.name],
+    'full_level': fullLevel,
   };
 
   /// A copy with the given fields changed.
@@ -116,6 +124,7 @@ class PrayerSettings {
     bool? waterAlert,
     bool? fasting,
     Set<PrayerSlot>? prayerAlerts,
+    bool? fullLevel,
   }) => PrayerSettings(
     offsets: offsets ?? this.offsets,
     hanafiAsr: hanafiAsr ?? this.hanafiAsr,
@@ -124,6 +133,7 @@ class PrayerSettings {
     waterAlert: waterAlert ?? this.waterAlert,
     fasting: fasting ?? this.fasting,
     prayerAlerts: prayerAlerts ?? this.prayerAlerts,
+    fullLevel: fullLevel ?? this.fullLevel,
   );
 }
 

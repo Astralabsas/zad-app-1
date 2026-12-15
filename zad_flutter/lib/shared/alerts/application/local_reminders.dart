@@ -278,6 +278,7 @@ class LocalReminders {
     String channel,
     String name, {
     bool high = false,
+    bool silent = false,
     List<AndroidNotificationAction>? actions,
   }) => NotificationDetails(
     android: AndroidNotificationDetails(
@@ -286,6 +287,7 @@ class LocalReminders {
       importance: high ? Importance.high : Importance.defaultImportance,
       priority: high ? Priority.high : Priority.defaultPriority,
       icon: 'ic_stat_zad',
+      silent: silent,
       actions: actions,
     ),
   );
@@ -516,6 +518,9 @@ class LocalReminders {
       await _plugin.cancel(id: _stableId('prayer|iftar|$i'));
       await _plugin.cancel(id: _stableId('prayer|suhoor|$i'));
       for (final slot in kPrayerAlertSlots) {
+        await _plugin.cancel(id: _stableId('${PrayerRing.keyOf(slot, i)}|pre'));
+      }
+      for (final slot in kPrayerAlertSlots) {
         await _plugin.cancel(id: _stableId(PrayerRing.keyOf(slot, i)));
       }
     }
@@ -581,6 +586,16 @@ class LocalReminders {
         for (final slot in kPrayerAlertSlots)
           if (salah[PrayerRing.keyOf(slot, i)] case final r?)
             (r.key, l.prayerSalahTitle(names[slot]!), l.prayerSalahBody, r.at),
+        if (settings.fullLevel)
+          for (final slot in kPrayerAlertSlots)
+            if (slot != PrayerSlot.fajr)
+              if (salah[PrayerRing.keyOf(slot, i)] case final r?)
+                (
+                  '${r.key}|pre',
+                  l.prayerSalahTitle(names[slot]!),
+                  l.prayerSalahPreBody,
+                  r.at.subtract(const Duration(minutes: 10)),
+                ),
         if (settings.waterAlert && settings.fastingOn(day))
           for (final (k, at) in waterTimes(
             times[PrayerSlot.maghrib]!,
@@ -618,6 +633,13 @@ class LocalReminders {
               _prayerChannel,
               l.prayerChannel,
               high: true,
+              // Salah rings are quiet unless full level: sound only at the
+              // time, never for Fajr or the 10-minute notice.
+              silent:
+                  (salah.containsKey(key) || key.endsWith('|pre')) &&
+                  !(settings.fullLevel &&
+                      salah.containsKey(key) &&
+                      !key.contains('|fajr|')),
             ),
             androidScheduleMode: mode,
             payload: payloadFor(AlertDestination.home),
