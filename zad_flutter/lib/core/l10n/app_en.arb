@@ -6751,5 +6751,8 @@
   "prayerModeAskYes": "Yes, turn it on",
   "prayerModeAskNo": "Not now",
   "settingsPrayerModeTitle": "Prayer mode",
-  "settingsPrayerModeBody": "Prayer times, azkar and tasbih. Turn it off any time."
+  "settingsPrayerModeBody": "Prayer times, azkar and tasbih. Turn it off any time.",
+  "prayerSalahPreBody": "In 10 minutes",
+  "prayerLevelFullTitle": "Full alert level",
+  "prayerLevelFullHint": "A sound at prayer time plus a quiet notice 10 minutes before (Fajr stays quiet)"
 }
