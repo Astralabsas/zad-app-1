@@ -39,6 +39,9 @@ export const TOOLS: ToolDef[] = [
         body: { type: "string", description: "لازم يحتوي رقم محدد" },
         dedupe_key: { type: "string", description: "حروف صغيرة وأرقام و_ فقط" },
         about_item: { type: "string" },
+        reasons: { type: "array", items: { type: "string" }, description: "اختياري: سبب أو اتنين للاقتراح" },
+        confidence: { type: "number", description: "اختياري: ٠ لـ ١" },
+        alternatives: { type: "array", items: { type: "string" }, description: "اختياري: بدايل" },
         valid_until: {
           type: "string",
           description: "YYYY-MM-DD: آخر يوم الكارت ده صحيح فيه. لازم لأي كارت عن يوم معين (تجديد، قسط، ميعاد، «بكرة»، «النهارده») = اليوم ده نفسه؛ بعده الكارت بيختفي لوحده. سيبه فاضي للرؤية العامة.",
