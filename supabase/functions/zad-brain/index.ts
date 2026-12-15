@@ -53,6 +53,7 @@
 // Validators (Task 16.1/16.2) live in validators.ts — untouched, still the sole gate
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
+import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
@@ -2694,6 +2695,8 @@ async function handleAgentTurnInLane(
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
       // 2.10: «آخر تراكمي كان…» (أو رد على سؤالنا عنه).
       ...(careEnabled() && careCheckIntent(said.message, priorAssistantText(history)) ? ["record_care_check"] : []),
+      // 4.16: «عندي تعارض…» (خلف ZAD_PRIORITY_PLAN).
+      ...(priorityPlanEnabled() && PRIORITY_PLAN_INTENT.test(said.message) ? ["priority_plan"] : []),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.
       ...(snap?.asked_this_morning?.kind === "gift" || snap?.asked_this_morning?.kind === "event_reserve" ? ["set_life_goal"] : []),
       // تحدي شغال: «خلاص كفاية» لازم تلاقي أداة القفل حتى من غير كلمة «تحدي».
