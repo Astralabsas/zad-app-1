@@ -323,6 +323,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
         }
         await resolve("saved");
         if (saved.status === "expired") return "العميل أكّد، بس الميعاد اللي كانت صحيحة لحده عدّى — ماسجلتهاش.";
+        if (saved.status === "retired") return "العميل كان صحّح الملاحظة دي قبل كده — ماسجلتهاش.";
         return "اتحفظت بعد ما العميل أكّد";
       }
 
@@ -369,6 +370,7 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
           p_note: input.note, p_conf: input.confidence ?? 0.6, p_source: writer,
         });
         if (resolveErr) return `فشل الحفظ: ${resolveErr.message}`;
+        if ((resolved as any)?.reason === "frozen") return "مرفوض: الملاحظة القديمة العميل جمّدها — يصحّحها من «زاد عارف عني إيه».";
         if (!(resolved as any)?.ok) return "مرفوض: الملاحظة القديمة اللي بتشاور عليها مش موجودة.";
         const newId = (resolved as { new_id?: string }).new_id;
         if (newId && about.length) await attachEntities(sb, userId, newId, about);
@@ -402,11 +404,12 @@ export async function execInsightsMemory(name: string, sb: SupabaseClient, userI
       }
 
       const written = await writeMemoryNoteWithLinking(
-        sb, userId, scope, input.note, input.confidence ?? 0.5, shareFamilyId, { validUntil, about, source: writer },
+        sb, userId, scope, input.note, input.confidence ?? 0.5, shareFamilyId, { validUntil, about, explicit: !!ctx.heard, source: writer },
       );
       if (written.status === "error") return `فشل الحفظ: ${written.message}`;
       if (written.status === "sensitive") return "ماحفظتهاش: حساسة."; // الكشف فوق مسكها قبل كده
       if (written.status === "expired") return "مرفوض: الميعاد اللي الحقيقة دي صحيحة لحده عدّى — ماسجلتهاش.";
+      if (written.status === "retired") return "العميل قال قبل كده إن الملاحظة دي غلط — ماسجلتهاش. لو هو بيقولها دلوقتي بوضوح من تاني، اسأله يأكد وقوله يصحّحها من «زاد عارف عني إيه».";
       if (written.status === "frozen") return "فيه ملاحظة شبهها العميل جمّدها — ماغيّرتهاش. لو عايز يغيّرها يصحّحها من «زاد عارف عني إيه».";
       const data = written.status;
 

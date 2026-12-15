@@ -7,7 +7,7 @@ do $$
 declare u constant uuid := '00000000-0000-0000-0000-0000000000b1'; i int;
 begin
   for i in 1..6 loop
-    assert public.zad_attention_take(u, case when i % 2 = 0 then 'push' else 'telegram' end, false), 'under cap #' || i;
+    assert public.zad_attention_take(u, case when i % 2 = 0 then 'push' else 'telegram' end, false, 'high'), 'under cap #' || i;
   end loop;
   assert not public.zad_attention_take(u, 'push', false), 'cap reached across channels';
   assert public.zad_attention_take(u, 'push', true), 'critical passes over the cap';
