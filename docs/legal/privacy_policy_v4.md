@@ -98,6 +98,7 @@ Zad is a household organiser, not a medical service.
 - **Wake-up suggestion:** if you have a sleep window, Zad can work out a wake time for tomorrow from
   your first appointment, morning doses and your usual wake time, and send you a notification about an hour
   before bed offering to set a phone alarm. It does not store the suggestion.
+- **Family heads-up about a child, and a price hint:** at most one quiet notification a day can tell a child's parents that the child has a non-medical appointment today or tomorrow, or that the child's pocket balance is below one day's allowance (no appointment title, no health information). Separately, if your own price for an item is clearly higher than the middle price from at least 3 other homes in your city, Zad may say so in one line; it never names or identifies those homes, and it is off for anyone who switched off crowd sharing.
 - **What you tell the assistant:** health details you say, type or photograph may be kept in your chat
   and the assistant's memory of your household.
 

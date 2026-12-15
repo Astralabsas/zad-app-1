@@ -58,6 +58,7 @@ import { MONTH_END_INTENT, monthEndEnabled } from "./monthEndTool.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { routedTools } from "./intentRouterWiring.ts";
 import { awareEnabled, runAware } from "./awareWiring.ts";
+import { runFamilyAware } from "./familyAwareWiring.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
 import { averageDailySpend, SPEND_WINDOW_DAYS } from "./dailySpend.ts";
@@ -4962,6 +4963,9 @@ async function handleRequest(req: Request): Promise<Response> {
         try {
           console.log(`[aware] ${JSON.stringify(await runAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
         } catch (e) { console.error("[aware] failed:", (e as Error).message); }
+        try {
+          console.log(`[aware:fam] ${JSON.stringify(await runFamilyAware(sbAw, (userId, title, text) => pushToDevice(sbAw, userId, title, text, { route: "home", moment: "aware_suggest" })))}`);
+        } catch (e) { console.error("[aware:fam] failed:", (e as Error).message); }
       }
       if (!wakeSuggestEnabled()) return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
       const summary = await runWakeSuggestions(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
