@@ -17,9 +17,11 @@ export type StockPush = (userId: string, title: string, body: string) => Promise
 
 export async function runStockAsk(sb: SupabaseClient, push: StockPush, now: Date = new Date()) {
   const from = new Date(now.getTime() - (PERISH_DAYS + 1) * DAY).toISOString();
-  const { data: inv } = await sb.from("zad_inventory").select("user_id,item_name,created_at,quantity")
+  const { data: inv } = await sb.from("zad_inventory").select("user_id,item_name,created_at,quantity,expiry_date")
     .gte("created_at", from).gt("quantity", 0);
-  const rows = (inv ?? []) as { user_id: string; item_name: string; created_at: string }[];
+  // Perishables only (expiry within 7 days of adding): rice or salt after 3 days is noise.
+  const rows = ((inv ?? []) as { user_id: string; item_name: string; created_at: string; expiry_date: string | null }[])
+    .filter((r) => r.expiry_date && Date.parse(r.expiry_date) - Date.parse(r.created_at) <= 7 * DAY);
   const byUser = new Map<string, Bought[]>();
   for (const r of rows) {
     if (!r.user_id || !r.item_name) continue;
