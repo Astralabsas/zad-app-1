@@ -72,6 +72,7 @@ import { TRACK_DAYS, CONSOLIDATION_MIN_USER_TURNS, consolidateDay, type DayTurn,
 import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spokenRecord, type SharedTurn } from "./sharedConversation.ts";
 import { runDailyForUsers } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
+import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
 import { runAttentionDigest } from "./attentionDigestRun.ts";
 import { runWakeSuggestions, wakeSuggestEnabled } from "./wakeAlarm.ts";
@@ -4885,6 +4886,14 @@ async function handleRequest(req: Request): Promise<Response> {
     if (body.action === "run_family_digest") {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      // 4.10: اجتماع العيلة (جمعة فقط، خلف ZAD_FAMILY_MEETING) على نفس الكرون، مستقل عن فلاج الموجز.
+      if (shouldRunMeeting((k) => Deno.env.get(k), new Date())) {
+        const sbMeet = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        // A meeting failure must not stop the daily digest below.
+        try {
+          console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" })))}`);
+        } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
