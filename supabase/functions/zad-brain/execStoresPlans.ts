@@ -543,5 +543,6 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
 export function pickHits<T extends { title: string; url: string; snippet: string }>(hits: T[]): T[] {
   const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
   const { picks } = webPick(hits.map((h) => ({ title: h.title, url: h.url, price: null, snippet: h.snippet })));
-  return picks.flatMap((p) => hits.filter((h) => hostOf(h.url) === p.host).slice(0, 1));
+  // بالعنوان كمان: نفس الموقع ممكن يكون فيه صفحة دخول اتشالت قبل النتيجة اللي اتختارت.
+  return picks.flatMap((p) => hits.filter((h) => hostOf(h.url) === p.host && h.title === p.title).slice(0, 1));
 }
