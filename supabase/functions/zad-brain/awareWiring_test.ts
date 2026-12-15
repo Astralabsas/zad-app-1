@@ -52,3 +52,10 @@ Deno.test("4.28: falling balance gives one foresight line; flat or rising gives 
   assertEquals(moneyForesight(Array.from({ length: 21 }, (_, i) => tx(i, 50, "راتب", false)), 300, now), []);
   assertEquals(moneyForesight(spend, NaN, now), []);
 });
+
+Deno.test("4.23: a drop in a category's spending is never asked about", () => {
+  const now = new Date("2026-12-15T12:00:00Z");
+  const at = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
+  const tx = [8, 15, 22, 29].map((d) => ({ amount: 500, is_expense: true, created_at: at(d), category: "أكل" }));
+  assertEquals(moneyOddities([...tx, { amount: 50, is_expense: true, created_at: at(1), category: "أكل" }], now), []);
+});

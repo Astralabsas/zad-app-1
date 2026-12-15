@@ -62,7 +62,8 @@ export function moneyOddities(txns: Txn[], now: Date): Oddity[] {
     const m = age < w ? cur : prev;
     m[c] = (m[c] ?? 0) + a;
   }
-  return Object.keys({ ...cur, ...prev }).map((c) => ({ key: `money:${c}:${now.toISOString().slice(0, 7)}`.slice(0, 55), kind: "money" as const, label: c, expected: (prev[c] ?? 0) / 4, actual: cur[c] ?? 0 }));
+  // زيادة بس: النزول في الصرف مش حاجة نسأل عنها.
+  return Object.keys(cur).filter((c) => cur[c] > (prev[c] ?? 0) / 4).map((c) => ({ key: `money:${c}:${now.toISOString().slice(0, 7)}`.slice(0, 55), kind: "money" as const, label: c, expected: (prev[c] ?? 0) / 4, actual: cur[c] ?? 0 }));
 }
 
 export function doubtCandidate(odds: Oddity[], askedKeys: string[]): Candidate[] {
