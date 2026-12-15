@@ -73,6 +73,7 @@ import { loadSharedHistory, markUnanswered, pickHistory, recordSharedTurn, spoke
 import { runDailyForUsers } from "./dailyBrain.ts";
 import { familyDigestEnabled, runFamilyDigest } from "./familyDigestWiring.ts";
 import { runFamilyMeeting, shouldRunMeeting } from "./familyMeetingWiring.ts";
+import { runStockAsk, stockAskEnabled } from "./stockAskWiring.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
 import { runAttentionDigest } from "./attentionDigestRun.ts";
 import { runWakeSuggestions, wakeSuggestEnabled } from "./wakeAlarm.ts";
@@ -4894,6 +4895,13 @@ async function handleRequest(req: Request): Promise<Response> {
         try {
           console.log(`[family_meeting] ${JSON.stringify(await runFamilyMeeting(sbMeet, (userId, title, text) => pushToDevice(sbMeet, userId, title, text, { route: "family", moment: "family_meeting" })))}`);
         } catch (e) { console.error("[family_meeting] failed:", (e as Error).message); }
+      }
+      // 4.14: سؤال تصحيح المخزون (خلف ZAD_STOCK_ASK) على نفس الكرون؛ فشله ماينفعش يوقف الموجز.
+      if (stockAskEnabled((k) => Deno.env.get(k))) {
+        const sbStock = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+        try {
+          console.log(`[stock_ask] ${JSON.stringify(await runStockAsk(sbStock, (userId, title, text) => pushToDevice(sbStock, userId, title, text, { route: "pantry", moment: "stock_ask" })))}`);
+        } catch (e) { console.error("[stock_ask] failed:", (e as Error).message); }
       }
       if (!familyDigestEnabled((k) => Deno.env.get(k))) {
         return new Response(JSON.stringify({ ok: true, skipped: "flag_off" }), { headers: CORS_HEADERS });
