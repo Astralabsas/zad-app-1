@@ -2009,6 +2009,7 @@
     "version"
   ],
   "zad_eval_nights": [
+    "accept_metrics",
     "day",
     "finished_at",
     "next_offset",
