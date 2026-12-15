@@ -31,3 +31,31 @@ Deno.test("care nudge becomes a health candidate", () => {
   assertEquals(c.length, 1);
   assertEquals(c[0].kind, "health");
 });
+
+import { doubtCandidate, moneyForesight, moneyOddities } from "./awareWiring.ts";
+const tx = (daysAgo: number, amount: number, category = "طعام", is_expense = true) => ({ amount, is_expense, category, created_at: new Date(now.getTime() - daysAgo * 86_400_000).toISOString() });
+Deno.test("4.23: weekly spike becomes one money question; asked key or normal week stays quiet", () => {
+  const t = [tx(1, 400), tx(10, 100), tx(17, 100), tx(24, 100), tx(31, 100)];
+  const o = moneyOddities(t, now);
+  const c = doubtCandidate(o, []);
+  assertEquals(c.length, 1);
+  assertEquals(c[0].kind, "money");
+  assertEquals(doubtCandidate(o, [c[0].key.slice(6)]), []);
+  assertEquals(doubtCandidate(moneyOddities([tx(1, 100), tx(10, 100), tx(17, 100), tx(24, 100), tx(31, 100)], now), []), []);
+});
+Deno.test("4.28: falling balance gives one foresight line; flat or rising gives none", () => {
+  const spend = Array.from({ length: 21 }, (_, i) => tx(i, 50));
+  const c = moneyForesight(spend, 300, now);
+  assertEquals(c.length, 1);
+  assertEquals(c[0].key, "foresee:money:2026-12");
+  assertEquals(moneyForesight([], 300, now), []);
+  assertEquals(moneyForesight(Array.from({ length: 21 }, (_, i) => tx(i, 50, "راتب", false)), 300, now), []);
+  assertEquals(moneyForesight(spend, NaN, now), []);
+});
+
+Deno.test("4.23: a drop in a category's spending is never asked about", () => {
+  const now = new Date("2026-12-15T12:00:00Z");
+  const at = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
+  const tx = [8, 15, 22, 29].map((d) => ({ amount: 500, is_expense: true, created_at: at(d), category: "أكل" }));
+  assertEquals(moneyOddities([...tx, { amount: 50, is_expense: true, created_at: at(1), category: "أكل" }], now), []);
+});
