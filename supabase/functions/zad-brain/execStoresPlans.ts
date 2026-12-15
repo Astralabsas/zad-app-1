@@ -1,5 +1,6 @@
 // m4.5 pass 3: executeTool case bodies moved verbatim out of index.ts (no behavior change).
 import { isMinorAccount } from "../_shared/minor.ts";
+import { webPick } from "../_shared/webPick.ts";
 import { openLiveSupport } from "./supportHandoff.ts";
 import { ownPriceAnswer } from "./ownPurchasePrice.ts";
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
@@ -116,7 +117,10 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
           ? "مفيش نتايج بحث للسؤال ده دلوقتي — قول للعميل كده في جملة واحدة، متخترعش رقم، ومتغيّرش الموضوع."
           : "مفيش نتايج من النت دلوقتي. جاوب من معلوماتك لو متأكد، وقول في نفس الجملة إنها من معلوماتك وممكن تكون اتغيّرت. لو مش متأكد قول كده.";
       }
-      return JSON.stringify(hits.map((h, i) => `${i + 1}. ${h.title}\n${h.url}\n${h.snippet}`).join("\n\n"));
+      // 4.12 (ZAD_WEB_PICK): يشيل صفحات الدخول والدفع والحجز ويرجّع ٣ مواقع مختلفة بالكتير؛ مقفول = زي ما كان.
+      const shown = Deno.env.get("ZAD_WEB_PICK") === "1" ? pickHits(hits) : hits;
+      if (shown.length === 0) return "النتايج كلها صفحات دخول أو دفع. قول للعميل إنك ماوصلتش لمصدر مناسب.";
+      return JSON.stringify(shown.map((h, i) => `${i + 1}. ${h.title}\n${h.url}\n${h.snippet}`).join("\n\n"));
     }
     case "read_house": {
       const section = String(input.section ?? "");
@@ -533,4 +537,11 @@ export async function execStoresPlans(name: string, sb: SupabaseClient, userId: 
     default:
       return undefined;
   }
+}
+
+/** 4.12: webPick على نتايج البحث؛ بيرجّع الأصلية (برابطها) لأول نتيجة من كل موقع اختاره. */
+export function pickHits<T extends { title: string; url: string; snippet: string }>(hits: T[]): T[] {
+  const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  const { picks } = webPick(hits.map((h) => ({ title: h.title, url: h.url, price: null, snippet: h.snippet })));
+  return picks.flatMap((p) => hits.filter((h) => hostOf(h.url) === p.host).slice(0, 1));
 }

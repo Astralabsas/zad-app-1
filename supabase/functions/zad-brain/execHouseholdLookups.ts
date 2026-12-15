@@ -3,6 +3,7 @@ import { moneyFrom, buyTalkEnabled, sendsFromRows } from "./quietBuyTools.ts";
 import { quietReason } from "../_shared/quietReason.ts";
 import { buyTalk } from "../_shared/buyTalk.ts";
 import { attentionCapEnabled } from "../_shared/attentionCap.ts";
+import { optionImpact } from "../_shared/optionImpact.ts";
 import { eventsFromRows, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { priorityPlan } from "../_shared/priorityPlan.ts";
 import { loadHouseholdTastes } from "../_shared/householdTastes.ts";
@@ -189,7 +190,14 @@ export async function execHouseholdLookups(name: string, sb: SupabaseClient, use
       ]);
       if (appts.error || doses.error) return `مقدرتش أجمع المواعيد دلوقتي: ${(appts.error ?? doses.error)?.message}`;
       const events = eventsFromRows(appts.data ?? [], doses.data ?? []);
-      return JSON.stringify({ events: events.map((e) => ({ id: e.id, title: e.title, person: e.person, start: e.start })), plan: priorityPlan(events), guidance: "اعرض الخطة للموافقة بس. ماتقولش إن حاجة اتأجلت." });
+      const plan = priorityPlan(events);
+      // 4.3 shortcut: تكلفة ٠، شخص واحد متأثر، وبدون ميزانية معروفة (Infinity) لحد ما يتوصّل zad_budget_state هنا.
+      const byId = new Map(events.map((e) => [e.id, e]));
+      const impact = optionImpact(plan.move.flatMap((m) => {
+        const e = byId.get(m.id);
+        return e ? [{ id: e.id, label: e.title, cost: 0, minutesMoved: Math.round((Date.parse(e.end) - Date.parse(e.start)) / 60_000), peopleAffected: 1 }] : [];
+      }), Infinity);
+      return JSON.stringify({ events: events.map((e) => ({ id: e.id, title: e.title, person: e.person, start: e.start })), plan, impact: impact.map((r) => ({ id: r.id, label: r.label, line: r.line })), guidance: "اعرض الخطة للموافقة بس. ماتقولش إن حاجة اتأجلت." });
     }
     case "quiet_reason": {
       // 4.2: قراءة بس. تنبيهات النهارده من zad_attention_sends.
