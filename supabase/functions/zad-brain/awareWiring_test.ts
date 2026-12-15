@@ -59,3 +59,18 @@ Deno.test("4.23: a drop in a category's spending is never asked about", () => {
   const tx = [8, 15, 22, 29].map((d) => ({ amount: 500, is_expense: true, created_at: at(d), category: "أكل" }));
   assertEquals(moneyOddities([...tx, { amount: 50, is_expense: true, created_at: at(1), category: "أكل" }], now), []);
 });
+
+import { gapCandidate, paydayCandidate } from "./awareWiring.ts";
+Deno.test("4.29/4.18: payday gives one line; unnamed non-payday income gives one question", () => {
+  const inc = (d: number, amount: number, extra = {}) => ({ ...tx(d, amount, "", false), ...extra });
+  const hist = [inc(40, 8000, { category: "راتب" }), inc(70, 8000, { category: "راتب" })];
+  const pay = paydayCandidate([...hist, inc(1, 8000, { category: "راتب" })], 15, null, now);
+  assertEquals(pay.length, 1);
+  assertEquals(pay[0].key, `payday:${inc(1, 1).created_at.slice(0, 10)}`);
+  assertEquals(paydayCandidate(hist, 15, null, now), []);
+  const g = gapCandidate([inc(1, 300)], null, now);
+  assertEquals(g.length, 1);
+  assertEquals(g[0].key.startsWith("gap:"), true);
+  assertEquals(gapCandidate([inc(1, 300, { merchant_name: "ماما" })], null, now), []);
+  assertEquals(gapCandidate([inc(1, 300)], inc(1, 1).created_at.slice(0, 10), now), []);
+});
