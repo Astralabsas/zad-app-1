@@ -1163,6 +1163,20 @@ export const CHAT_TOOLS: ToolDef[] = [
     input_schema: { type: "object", properties: {} },
   },
   {
+    // 4.2: ماتتعرضش غير لما الكلام عن تنبيه ماوصلش (وZAD_ATTENTION_CAP شغال).
+    name: "quiet_reason",
+    description:
+      "العميل بيسأل ليه ماتنبّهش لحاجة أو ليه تنبيه ماوصلهوش: بتدوّر في تنبيهات النهارده وبترجّع السبب (اتبعت، اتأجّل لحد الملخص، أو ماحصلش). قراءة بس. قول السبب زي ما رجع من غير تخمين.",
+    input_schema: { type: "object", properties: { topic: { type: "string", description: "الموضوع بكلام العميل (كلمة أو اتنين)" } }, required: ["topic"] },
+  },
+  {
+    // 4.17 (ZAD_BUY_TALK): «بفكر أشتري X بـP».
+    name: "buy_talk",
+    description:
+      "العميل بيفكر يشتري حاجة بسعر: بترجّع أرقام بس (هيفضل معاه كام، ولو مش كفاية كام شهر توفير). اعرض الأرقام زي ما هي؛ القرار قراره ومتجزمش بقرار. قراءة بس.",
+    input_schema: { type: "object", properties: { price: { type: "number", description: "السعر" }, label: { type: "string" } }, required: ["price"] },
+  },
+  {
     name: "handover_card",
     description:
       "كارت تسليم للي فاضل في البيت لما العميل يسافر أو يغيب كام يوم: جرعات الأدوية ومواعيدها (ولمين) واللي هيخلص، المواعيد، " +
