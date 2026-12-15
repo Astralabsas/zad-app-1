@@ -8,6 +8,8 @@ import { priorityPlan } from "../_shared/priorityPlan.ts";
 import { eventsFromRows } from "./priorityPlanTool.ts";
 import { quietWindowOf } from "./shared.ts";
 import { careNudge, dueChecks } from "../_shared/carePlans.ts";
+import { doubtAsk, type Oddity } from "../_shared/doubtAsk.ts";
+import { foresee } from "../_shared/foresee.ts";
 import { careEnabled, loadCareRaw } from "./careContext.ts";
 
 export const awareEnabled = (get: (k: string) => string | undefined = (k) => Deno.env.get(k)): boolean => get("ZAD_AWARE") === "1";
@@ -20,8 +22,8 @@ type Appt = Parameters<typeof eventsFromRows>[0];
 type Dose = Parameters<typeof eventsFromRows>[1];
 export type Med = { id: string; name: string; remaining_quantity: number | null; daily_dose_count: number | null; units_per_dose: number | null };
 
-export function buildCandidates(appts: Appt, doses: Dose, meds: Med[], now: Date, care: { title: string; body: string } | null = null): Candidate[] {
-  const out: Candidate[] = [];
+export function buildCandidates(appts: Appt, doses: Dose, meds: Med[], now: Date, care: { title: string; body: string } | null = null, money: Candidate[] = []): Candidate[] {
+  const out: Candidate[] = [...money];
   // 2.10: متابعة الحالة المزمنة للشخص نفسه (نص careNudge «اسأل دكتورك»، من غير رقم ولا تشخيص). pushToDevice بيمرّره على guardHealthInference/guardGlucose.
   if (care) out.push({ key: `health:care:${now.toISOString().slice(0, 10)}`, kind: "health", text: care.body, value: 0.7, urgency: 0.5, confidence: 0.8, reasons: ["متابعة دورية مستحقة"], alternatives: [] });
   const horizon = now.getTime() + 2 * DAY;
@@ -48,6 +50,45 @@ export function buildCandidates(appts: Appt, doses: Dose, meds: Med[], now: Date
   }
   return out;
 }
+
+export type Txn = { amount: number | null; is_expense: boolean | null; created_at: string; category: string | null };
+
+/** 4.23: كل فئة صرف، آخر ٧ أيام مقابل متوسط الأسبوع في الـ٤ أسابيع قبلها. shortcut: بيحسب كل الصرف (من غير txn_kind)، ولازم متوسط > ٠ عشان يتسأل. */
+export function moneyOddities(txns: Txn[], now: Date): Oddity[] {
+  const w = 7 * DAY, t = now.getTime(), cur: Record<string, number> = {}, prev: Record<string, number> = {};
+  for (const x of txns) {
+    const c = (x.category ?? "").trim(), age = t - Date.parse(x.created_at), a = Number(x.amount);
+    if (!x.is_expense || !c || !(a > 0) || age < 0 || age >= 5 * w) continue;
+    const m = age < w ? cur : prev;
+    m[c] = (m[c] ?? 0) + a;
+  }
+  return Object.keys({ ...cur, ...prev }).map((c) => ({ key: `money:${c}:${now.toISOString().slice(0, 10)}`.slice(0, 55), kind: "money" as const, label: c, expected: (prev[c] ?? 0) / 4, actual: cur[c] ?? 0 }));
+}
+
+export function doubtCandidate(odds: Oddity[], askedKeys: string[]): Candidate[] {
+  const a = doubtAsk(odds, askedKeys);
+  return a ? [{ key: `doubt:${a.key}`.slice(0, 55), kind: "money", text: a.question, value: 0.6, urgency: 0.4, confidence: 0.7, reasons: ["صرف أعلى بكتير من المعتاد"], alternatives: a.options }] : [];
+}
+
+/** 4.28: الرصيد اليومي في آخر ٢١ يوم (الرصيد الحالي ناقص صافي الأيام اللي بعده)؛ لو بينزل بيخلص خلال ١٠ أيام. */
+export function moneyForesight(txns: Txn[], balance: number, now: Date): Candidate[] {
+  if (!Number.isFinite(balance)) return [];
+  const net: number[] = Array(21).fill(0); // [i] = صافي اليوم اللي عمره i يوم
+  for (const x of txns) {
+    const i = Math.floor((now.getTime() - Date.parse(x.created_at)) / DAY), a = Number(x.amount);
+    if (i >= 0 && i < 21 && a > 0) net[i] += x.is_expense ? -a : a;
+  }
+  let v = balance;
+  const points = net.map((n, i) => { const p = { day: 20 - i, value: v }; v -= n; return p; });
+  const f = foresee([{ key: "money", label: "الفلوس", points }], 10)[0];
+  if (!f) return [];
+  return [{
+    key: `foresee:money:${now.toISOString().slice(0, 7)}`, kind: "money", text: `بالمعدّل ده الفلوس هتخلص بعد حوالي ${nf(f.daysLeft)} يوم.`,
+    value: 0.65, urgency: f.daysLeft <= 3 ? 0.8 : 0.5, confidence: f.confidence, reasons: ["اتجاه الرصيد في آخر ٣ أسابيع"], alternatives: [],
+  }];
+}
+// shortcut: 4.25 whoTell مش على main ولا فيه جدول مقدّمي رعاية، فمتسابش هنا لحد ما يتدمج.
+// shortcut: لو month-end قال نفس الكلام في نفس اليوم، awarePick بيختار سطر واحد بس؛ مفيش كشف تكرار.
 
 /** The line sent, or null (nothing worth saying). Neutral Arabic, a question, never an action. */
 export function awareLine(cands: Candidate[], ctx: Context): { key: string; text: string } | null {
@@ -80,6 +121,16 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
         const raw = await loadCareRaw(sb, uid);
         if (raw) care = careNudge(dueChecks(raw.conditions, raw.rows, now.toISOString().slice(0, 10)));
       }
+      const said0 = ((sends ?? []) as { channel: string }[]).filter((r) => r.channel.startsWith("aware:")).map((r) => r.channel.slice(6));
+      let money: Candidate[] = [];
+      try {
+        const { data: tx } = await sb.from("zad_transactions").select("amount,is_expense,category,created_at").eq("user_id", uid)
+          .gte("created_at", new Date(now.getTime() - 35 * DAY).toISOString()).limit(2000);
+        const txns = (tx ?? []) as Txn[];
+        money = doubtCandidate(moneyOddities(txns, now), said0.filter((k) => k.startsWith("doubt:")).map((k) => k.slice(6)));
+        const { data: st } = await sb.rpc("zad_budget_state", { p_user: uid, p_tz: (u as { timezone?: string | null } | null)?.timezone || "UTC" });
+        money.push(...moneyForesight(txns, Number((st as { balance?: number } | null)?.balance), now));
+      } catch (e) { console.error("[aware] money failed:", (e as Error).message); }
       const row = u as { country?: string | null; timezone?: string | null; sleep_bed?: string | null; sleep_wake?: string | null } | null;
       let tz = row?.timezone || "";
       if (!tz) tz = String((await sb.rpc("zad_market_timezone", { p_country: row?.country ?? null })).data ?? "") || "Africa/Cairo";
@@ -89,7 +140,7 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       if (said.some((r) => Date.parse(r.sent_at) > now.getTime() - 20 * 3_600_000)) { skipped++; continue; }
       const win = quietWindowOf(row?.sleep_bed, row?.sleep_wake);
       const today = rows.filter((r) => !r.critical && !r.held && Date.parse(r.sent_at) > now.getTime() - DAY).length;
-      const line = awareLine(buildCandidates((a.data ?? []) as Appt, (d.data ?? []) as Dose, (m.data ?? []) as Med[], now, care), {
+      const line = awareLine(buildCandidates((a.data ?? []) as Appt, (d.data ?? []) as Dose, (m.data ?? []) as Med[], now, care, money), {
         nowHour: hourIn(tz, now), sleepFrom: win.start, sleepTo: win.end, capLeft: CAP - today,
         saidKeys: said.map((r) => r.channel.slice(6)), mutedKinds: [],
       });
