@@ -54,7 +54,7 @@ export function buildCandidates(appts: Appt, doses: Dose, meds: Med[], now: Date
   return out;
 }
 
-export type Txn = { amount: number | null; is_expense: boolean | null; created_at: string; category: string | null; counts_toward_budget?: boolean | null; transfer_to?: string | null; merchant_name?: string | null };
+export type Txn = { amount: number | null; is_expense: boolean | null; created_at: string; category: string | null; counts_toward_budget?: boolean | null; transfer_to?: string | null; merchant_name?: string | null; title?: string | null };
 
 /** 4.23: كل فئة صرف، آخر ٧ أيام مقابل متوسط الأسبوع في الـ٤ أسابيع قبلها. التحويلات واللي برّه الميزانية مابتتحسبش. سؤال واحد لكل فئة في الشهر. */
 export function moneyOddities(txns: Txn[], now: Date): Oddity[] {
@@ -100,9 +100,9 @@ export function paydayCandidate(txns: Txn[], cycleDay: number | null, anchoredAt
   return h ? [{ key: `payday:${h.at.slice(0, 10)}`, kind: "money", text: `القبض نزل (${nf(h.amount)}). نبدأ شهر جديد ونرتّب الخطط عليه؟`, value: 0.8, urgency: 0.7, confidence: 0.85, reasons: ["دخل كبير نزل في آخر ٣ أيام"], alternatives: ["قول لزاد «ابدأ شهر جديد» أو «رصيدي دلوقتي كذا»"] }] : [];
 }
 
-/** 4.18: دخل من غير اسم ولا فئة (مش القبض) → سؤال واحد «جه منين؟». shortcut: مفيش تاريخ رصيد، فالفجوة على جانب الدخل بس؛ يتوسّع لما يبقى فيه لقطات رصيد. */
+/** 4.18: دخل من غير اسم ولا فئة (مش القبض) → سؤال واحد «جه منين؟». مفيش تاريخ رصيد، فالفجوة على جانب الدخل بس؛ يتوسّع لما يبقى فيه لقطات رصيد. */
 export function gapCandidate(txns: Txn[], payAt: string | null, now: Date): Candidate[] {
-  const x = incomesOf(txns).filter((t) => !(t.category ?? "").trim() && !(t.merchant_name ?? "").trim() && t.created_at.slice(0, 10) !== payAt && Date.parse(t.created_at) > now.getTime() - 3 * DAY)
+  const x = incomesOf(txns).filter((t) => !(t.category ?? "").trim() && !(t.merchant_name ?? "").trim() && !(t.title ?? "").trim() && t.created_at.slice(0, 10) !== payAt && Date.parse(t.created_at) > now.getTime() - 3 * DAY)
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
   const q = x ? unexplainedGap(0, Number(x.amount), [], x.created_at).question : null;
   return x && q ? [{ key: `gap:${x.created_at.slice(0, 10)}`, kind: "money", text: q, value: 0.55, urgency: 0.4, confidence: 0.7, reasons: ["دخل من غير تفاصيل"], alternatives: [] }] : [];
@@ -145,16 +145,16 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       const said0 = ((sends ?? []) as { channel: string }[]).filter((r) => r.channel.startsWith("aware:")).map((r) => r.channel.slice(6));
       let money: Candidate[] = [];
       try {
-        const { data: tx } = await sb.from("zad_transactions").select("amount,is_expense,category,created_at,counts_toward_budget,transfer_to,merchant_name").eq("user_id", uid)
+        const { data: tx } = await sb.from("zad_transactions").select("amount,is_expense,category,created_at,counts_toward_budget,transfer_to,merchant_name,title").eq("user_id", uid)
           .gte("created_at", new Date(now.getTime() - 60 * DAY).toISOString()).limit(2000);
         const txns = (tx ?? []) as Txn[];
         money = doubtCandidate(moneyOddities(txns, now), said0.filter((k) => k.startsWith("doubt:")).map((k) => k.slice(6)));
+        const { data: st } = await sb.rpc("zad_budget_state", { p_user: uid, p_tz: (u as { timezone?: string | null } | null)?.timezone || "UTC" });
         try {
           const ur = u as { cycle_start_day?: number | null; balance_anchored_at?: string | null } | null;
-          const pay = paydayCandidate(txns, ur?.cycle_start_day ?? null, ur?.balance_anchored_at ?? null, now);
+          const pay = paydayCandidate(txns, ur?.cycle_start_day ?? null, (st as { balance_anchored_at?: string | null } | null)?.balance_anchored_at ?? ur?.balance_anchored_at ?? null, now);
           money.push(...pay, ...gapCandidate(txns, pay.length ? pay[0].key.slice(7) : null, now));
         } catch (e) { console.error("[aware] payday failed:", (e as Error).message); }
-        const { data: st } = await sb.rpc("zad_budget_state", { p_user: uid, p_tz: (u as { timezone?: string | null } | null)?.timezone || "UTC" });
         // remaining = null لو اليوزر ماحطّش رصيد بداية، فالتوقع بيتشال بدل ما يتحسب من صفر.
         const rem = (st as { remaining?: number | null } | null)?.remaining;
         if (rem != null) money.push(...moneyForesight(txns, Number(rem), now));
@@ -168,7 +168,8 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       if (said.some((r) => Date.parse(r.sent_at) > now.getTime() - 20 * 3_600_000)) { skipped++; continue; }
       const win = quietWindowOf(row?.sleep_bed, row?.sleep_wake);
       const today = rows.filter((r) => !r.critical && !r.held && Date.parse(r.sent_at) > now.getTime() - DAY).length;
-      const quiet = hourIn(tz, now) >= win.start || hourIn(tz, now) < win.end; // shortcut: نافذة بتعدّي نص الليل بس
+      const hNow = hourIn(tz, now);
+      const quiet = win.start > win.end ? hNow >= win.start || hNow < win.end : hNow >= win.start && hNow < win.end;
       const cands = buildCandidates((a.data ?? []) as Appt, (d.data ?? []) as Dose, (m.data ?? []) as Med[], now, care, money)
         .filter((c) => boundedAct({ kind: "remind", reversible: true, confidence: c.confidence }, { autoKinds: ["remind"], maxAutoSpend: 0, quiet }) !== "skip");
       const line = awareLine(cands, {
