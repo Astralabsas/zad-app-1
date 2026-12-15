@@ -87,7 +87,7 @@ Deno.test("rounding of dailySafe floors", () => {
   const result = monthEndPlan(input);
   assertEquals(result.free, 100);
   assertEquals(result.dailySafe, 33.33);
-  assertEquals(result.status, "tight");
+  assertEquals(result.status, "ok");
   assertEquals(result.cutPerDay, 0); // 10 - 33.33 is negative, so 0
 });
 
