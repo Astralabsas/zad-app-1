@@ -36,7 +36,7 @@ export function familyNotes(ms: FamRow[], appts: ApptRow[], year: number): Array
     if ((r !== "child" && r !== "teen") || !name) continue;
     // الموعد الطبي بره: ممكن يكشف صحة.
     if (appts.some((a) => (a.for_person ?? "").trim() === name && a.kind !== "medical")) {
-      out.push({ about: m.id, text: `${name} عنده موعد النهارده أو بكرة.`, note: { aboutId: m.id, kind: "schedule", urgency: 0.5, private: false } });
+      out.push({ about: m.id, text: `${name}: فيه موعد النهارده أو بكرة.`, note: { aboutId: m.id, kind: "schedule", urgency: 0.5, private: false } });
     }
     if (Number(m.daily_limit) > 0 && Number(m.balance) < Number(m.daily_limit)) {
       out.push({ about: m.id, text: `رصيد ${name} أقل من مصروف يوم.`, note: { aboutId: m.id, kind: "money", urgency: 0.4, private: false }, low: true });
