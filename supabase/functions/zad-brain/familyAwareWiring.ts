@@ -2,7 +2,7 @@
 // بيعدّي من pushToDevice. «قيل» = صف في zad_attention_sends بقناة `aware:<key>` و critical=true (زي awareWiring). مابينفّذش حاجة.
 // 4.25: ملاحظات رخيصة عن الطفل (موعد غير طبي في ٢٤ ساعة، رصيد أقل من الحد اليومي) بتروح للي whoTell يحدده. من غير بيانات صحة ولا عنوان موعد.
 // 4.27: سعر المستخدم نفسه أعلى بوضوح من وسيط ٣ بيوت أو أكتر (crowdFloor + crowdPattern)؛ القراية من zad_crowd_price_index فالقاصر والصحة والمقفّلين برّه.
-// shortcut: مفيش جدول مقدّمي رعاية فالـparent = caregiver. 4.26 (councilMerge) مش متوصّل: مفيش جدول اختيارات/أصوات لكل فرد في اجتماع العيلة (family_chores بس)؛ يتوصّل لما يتعمل جدول، من غير ما نخترع سكيما هنا.
+// المسؤول من zad_relative_care (مقبول)، ولو مفيش فالأهل. 4.26 (councilMerge) مش متوصّل: مفيش جدول اختيارات/أصوات لكل فرد في اجتماع العيلة (family_chores بس)؛ يتوصّل لما يتعمل جدول، من غير ما نخترع سكيما هنا.
 // shortcut: ساعات الهدوء من zad_users.sleep_* بس، والرصيد المنخفض بيتكرر أسبوعياً.
 import type { SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { type Member, type Note, whoTell } from "../_shared/whoTell.ts";
@@ -46,8 +46,13 @@ export function familyNotes(ms: FamRow[], appts: ApptRow[], year: number): Array
 }
 
 /** recipientMemberId -> سطور (من غير الشخص نفسه). */
-export function routeNotes(ms: FamRow[], notes: ReturnType<typeof familyNotes>, year: number): Map<string, string[]> {
-  const members: Member[] = ms.map((m) => ({ id: m.id, role: roleOf(m, year), caregiverIds: ms.filter((p) => roleOf(p, year) === "parent").map((p) => p.id), sharesWith: [] }));
+/** care: alias (lowercase) -> user_id of the accepted responsible (zad_relative_care). No row = the parents. */
+export function routeNotes(ms: FamRow[], notes: ReturnType<typeof familyNotes>, year: number, care: Map<string, string> = new Map()): Map<string, string[]> {
+  const parents = ms.filter((p) => roleOf(p, year) === "parent").map((p) => p.id);
+  const members: Member[] = ms.map((m) => {
+    const resp = ms.find((p) => p.user_id && p.user_id === care.get((m.alias ?? "").trim().toLowerCase()))?.id;
+    return { id: m.id, role: roleOf(m, year), caregiverIds: resp ? [resp] : parents, sharesWith: [] };
+  });
   const byRecipient = new Map<string, string[]>();
   for (const n of notes) for (const r of whoTell(n.note, members)) {
     if (r === n.about) continue;
@@ -99,7 +104,10 @@ export async function runFamilyAware(sb: SupabaseClient, push: FamPush, now: Dat
     try {
       const uids = ms.map((m) => m.user_id).filter((x): x is string => !!x);
       const { data: ap } = await sb.from("zad_appointments").select("for_person,kind").in("user_id", uids).eq("status", "upcoming").gte("starts_at", now.toISOString()).lte("starts_at", new Date(now.getTime() + DAY).toISOString()).limit(50);
-      const routed = routeNotes(ms, familyNotes(ms, (ap ?? []) as ApptRow[], now.getUTCFullYear()), now.getUTCFullYear());
+      // المسؤول اللي رب الأسرة حدده ووافق (zad_relative_care) بيتقدّم على الأهل كلهم.
+      const { data: rc } = await sb.from("zad_relative_care").select("person_key,responsible_id").in("owner_id", uids).eq("status", "accepted").limit(100);
+      const care = new Map(((rc ?? []) as { person_key: string; responsible_id: string }[]).map((r) => [r.person_key, r.responsible_id]));
+      const routed = routeNotes(ms, familyNotes(ms, (ap ?? []) as ApptRow[], now.getUTCFullYear()), now.getUTCFullYear(), care);
       for (const [rid, lines] of routed) {
         const uid = ms.find((m) => m.id === rid)?.user_id;
         if (!uid || await said(uid, "aware:fam:", 20) || !(await allowedNow(sb, uid, now))) { skipped++; continue; }

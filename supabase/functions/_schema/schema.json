@@ -1454,6 +1454,15 @@
     "recipe_name",
     "user_id"
   ],
+  "zad_relative_care": [
+    "decided_at",
+    "owner_id",
+    "person",
+    "person_key",
+    "requested_at",
+    "responsible_id",
+    "status"
+  ],
   "zad_restock_alert_log": [
     "id",
     "item_key",

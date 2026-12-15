@@ -29,3 +29,14 @@ Deno.test("crowd line only when notably higher; no ids in the text", () => {
   assertEquals(l.text, "بيوت زيك في مدينتك بتشتري لبن بحوالي ٤٠.");
   assertEquals(crowdLine([], p), null);
 });
+
+Deno.test("4.25: the accepted responsible gets the child's note instead of every parent", () => {
+  const ms = [
+    { id: "p1", family_id: "f", user_id: "u1", role: "admin", alias: "بابا", member_kind: null, birth_year: 1985, balance: null, daily_limit: null },
+    { id: "p2", family_id: "f", user_id: "u2", role: "admin", alias: "ماما", member_kind: null, birth_year: 1988, balance: null, daily_limit: null },
+    { id: "k1", family_id: "f", user_id: null, role: "child", alias: "سارة", member_kind: "child", birth_year: 2018, balance: 5, daily_limit: 20 },
+  ];
+  const notes = familyNotes(ms, [], 2026);
+  assertEquals([...routeNotes(ms, notes, 2026).keys()].sort(), ["p1", "p2"]);
+  assertEquals([...routeNotes(ms, notes, 2026, new Map([["سارة", "u2"]])).keys()], ["p2"]);
+});
