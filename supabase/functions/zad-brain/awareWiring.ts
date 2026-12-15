@@ -51,18 +51,18 @@ export function buildCandidates(appts: Appt, doses: Dose, meds: Med[], now: Date
   return out;
 }
 
-export type Txn = { amount: number | null; is_expense: boolean | null; created_at: string; category: string | null };
+export type Txn = { amount: number | null; is_expense: boolean | null; created_at: string; category: string | null; counts_toward_budget?: boolean | null; transfer_to?: string | null };
 
-/** 4.23: كل فئة صرف، آخر ٧ أيام مقابل متوسط الأسبوع في الـ٤ أسابيع قبلها. shortcut: بيحسب كل الصرف (من غير txn_kind)، ولازم متوسط > ٠ عشان يتسأل. */
+/** 4.23: كل فئة صرف، آخر ٧ أيام مقابل متوسط الأسبوع في الـ٤ أسابيع قبلها. التحويلات واللي برّه الميزانية مابتتحسبش. سؤال واحد لكل فئة في الشهر. */
 export function moneyOddities(txns: Txn[], now: Date): Oddity[] {
   const w = 7 * DAY, t = now.getTime(), cur: Record<string, number> = {}, prev: Record<string, number> = {};
   for (const x of txns) {
     const c = (x.category ?? "").trim(), age = t - Date.parse(x.created_at), a = Number(x.amount);
-    if (!x.is_expense || !c || !(a > 0) || age < 0 || age >= 5 * w) continue;
+    if (!x.is_expense || x.counts_toward_budget === false || x.transfer_to || !c || !(a > 0) || age < 0 || age >= 5 * w) continue;
     const m = age < w ? cur : prev;
     m[c] = (m[c] ?? 0) + a;
   }
-  return Object.keys({ ...cur, ...prev }).map((c) => ({ key: `money:${c}:${now.toISOString().slice(0, 10)}`.slice(0, 55), kind: "money" as const, label: c, expected: (prev[c] ?? 0) / 4, actual: cur[c] ?? 0 }));
+  return Object.keys({ ...cur, ...prev }).map((c) => ({ key: `money:${c}:${now.toISOString().slice(0, 7)}`.slice(0, 55), kind: "money" as const, label: c, expected: (prev[c] ?? 0) / 4, actual: cur[c] ?? 0 }));
 }
 
 export function doubtCandidate(odds: Oddity[], askedKeys: string[]): Candidate[] {
@@ -87,7 +87,7 @@ export function moneyForesight(txns: Txn[], balance: number, now: Date): Candida
     value: 0.65, urgency: f.daysLeft <= 3 ? 0.8 : 0.5, confidence: f.confidence, reasons: ["اتجاه الرصيد في آخر ٣ أسابيع"], alternatives: [],
   }];
 }
-// shortcut: 4.25 whoTell مش على main ولا فيه جدول مقدّمي رعاية، فمتسابش هنا لحد ما يتدمج.
+// shortcut: 4.25 whoTell مش متوصّل: مفيش جدول مقدّمي رعاية عام (جدول مقدّمي رعاية السكر ممنوع)، يتوصّل مع مجلس العيلة 4.26.
 // shortcut: لو month-end قال نفس الكلام في نفس اليوم، awarePick بيختار سطر واحد بس؛ مفيش كشف تكرار.
 
 /** The line sent, or null (nothing worth saying). Neutral Arabic, a question, never an action. */
@@ -124,7 +124,7 @@ export async function runAware(sb: SupabaseClient, push: AwarePush, now: Date = 
       const said0 = ((sends ?? []) as { channel: string }[]).filter((r) => r.channel.startsWith("aware:")).map((r) => r.channel.slice(6));
       let money: Candidate[] = [];
       try {
-        const { data: tx } = await sb.from("zad_transactions").select("amount,is_expense,category,created_at").eq("user_id", uid)
+        const { data: tx } = await sb.from("zad_transactions").select("amount,is_expense,category,created_at,counts_toward_budget,transfer_to").eq("user_id", uid)
           .gte("created_at", new Date(now.getTime() - 35 * DAY).toISOString()).limit(2000);
         const txns = (tx ?? []) as Txn[];
         money = doubtCandidate(moneyOddities(txns, now), said0.filter((k) => k.startsWith("doubt:")).map((k) => k.slice(6)));
