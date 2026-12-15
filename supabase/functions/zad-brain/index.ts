@@ -316,6 +316,8 @@ import { SUPABASE_URL, MODEL_ROUTINE, gateCall, accountTimeZone, momentChannels,
 import { handleStoreArrival } from "./storeArrival.ts";
 import { handleNotificationIngest, learnedFormats } from "./notificationIngest.ts";
 import { groqKeys } from "../_shared/keyPool.ts";
+import { acceptRate } from "../_shared/acceptRate.ts";
+import { toEvents } from "./acceptMetrics.ts";
 export { DIRECT_INGRESS_TOOLS, NO_SNAPSHOT_INGRESS_TOOLS };
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -4133,7 +4135,22 @@ async function handleRequest(req: Request): Promise<Response> {
       const consumed = cut === -1 ? batch.length : Math.max(1, cut);
       const next = offset + consumed < cases.length ? offset + consumed : null;
       if (nightly) {
-        await sbEval.from("zad_eval_nights").update({ next_offset: next, ...(next === null ? { finished_at: new Date().toISOString() } : {}) }).eq("day", today);
+        // ٤.٥: قبول/تصحيح آخر ٢٤ ساعة، مجمّع لكل نوع. لو فشل ماينفعش يوقّف قفل الليلة.
+        let accept_metrics: unknown;
+        if (next === null) {
+          try {
+            const to = new Date().toISOString();
+            const from = new Date(Date.now() - 86_400_000).toISOString();
+            const [{ data: sh }, { data: co }] = await Promise.all([
+              sbEval.from("zad_bandit_shown").select("kind,shown_at,settled_at,outcome").gte("shown_at", from).limit(5000),
+              sbEval.from("zad_corrections").select("kind,created_at").gte("created_at", from).limit(5000),
+            ]);
+            accept_metrics = acceptRate(toEvents(sh ?? [], co ?? []), from, to);
+          } catch (e) {
+            console.error("[eval_run] accept metrics failed:", (e as Error).message);
+          }
+        }
+        await sbEval.from("zad_eval_nights").update({ next_offset: next, ...(next === null ? { finished_at: new Date().toISOString() } : {}), ...(accept_metrics ? { accept_metrics } : {}) }).eq("day", today);
       }
       return new Response(JSON.stringify({ run_id: runId, offset, next, total: cases.length, results }), { headers: CORS_HEADERS });
     }
