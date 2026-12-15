@@ -53,6 +53,7 @@
 // Validators (Task 16.1/16.2) live in validators.ts — untouched, still the sole gate
 // before any tool executes. Model adapter (STEP 0) lives in callModel.ts.
 
+import { BUY_TALK_INTENT, buyTalkEnabled, QUIET_REASON_INTENT } from "./quietBuyTools.ts";
 import { PRIORITY_PLAN_INTENT, priorityPlanEnabled } from "./priorityPlanTool.ts";
 import { emergencyCardData, supabaseEmergencyPort } from "./emergencyCardData.ts";
 import { restorableRow, restoreError, TRASH_DAYS, trashLabel, trashList, type TrashRow } from "./restoreDeleted.ts";
@@ -2698,6 +2699,9 @@ async function handleAgentTurnInLane(
       ...(body.surface === "support" ? ["open_support_ticket"] : []),
       // 2.10: «آخر تراكمي كان…» (أو رد على سؤالنا عنه).
       ...(careEnabled() && careCheckIntent(said.message, priorAssistantText(history)) ? ["record_care_check"] : []),
+      // 4.2 / 4.17.
+      ...(attentionCapEnabled() && QUIET_REASON_INTENT.test(said.message) ? ["quiet_reason"] : []),
+      ...(buyTalkEnabled() && BUY_TALK_INTENT.test(said.message) ? ["buy_talk"] : []),
       // 4.16: «عندي تعارض…» (خلف ZAD_PRIORITY_PLAN).
       ...(priorityPlanEnabled() && PRIORITY_PLAN_INTENT.test(said.message) ? ["priority_plan"] : []),
       // عرض هدية الصبح (occasions.ts): الموافقة بتتسجّل هدف بمبلغ وميعاد.
