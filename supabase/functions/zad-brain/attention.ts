@@ -71,9 +71,10 @@ function alreadyCarded(note: AttentionNote, cardTitles: readonly string[]): bool
 
 /** موضوع ساكت (engagement): الكلام عن نفس الحاجة اللي العميل بيتجاهلها. */
 function aboutQuietTopic(note: AttentionNote, engagement: Engagement | null | undefined): boolean {
-  if (!engagement?.quiet_topics.length) return false;
+  const quiet = [...(engagement?.quiet_topics ?? []), ...(engagement?.muted_forms ?? []).map((topic) => ({ topic, last_title: null }))];
+  if (!quiet.length) return false;
   const mine = keyWords(`${note.subject} ${note.detail ?? ""}`);
-  return engagement.quiet_topics.some((q) => {
+  return quiet.some((q) => {
     const parts = insightTopic(q.topic).split("_").filter((p) => p.length >= 4);
     return parts.some((p) => mine.has(p)) || (q.last_title ? alreadyCarded(note, [q.last_title]) : false);
   });

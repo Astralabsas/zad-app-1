@@ -121,3 +121,15 @@ Deno.test("attention: a card about a day ends with that day; an alert with no da
     { title: "تجديد", body: "300 جنيه", dedupe_key: "netflix_1", valid_until: "بكرة" }, snap, freshContext("u"));
   assertEquals(bad.ok, false);
 });
+
+// 3.9: a form dismissed twice (engagement.muted_forms) is not said by the chooser either, in chat or in the daily brain.
+Deno.test("attention: a note about a form the customer dismissed twice is dropped, other notes stay", () => {
+  const d = (key: string, day: number) => ({ dedupe_key: key, status: "dismissed", created_at: ago(24 * day), updated_at: ago(24 * day) });
+  const muted = engagementFrom([d("food_budget_20261001", 3), d("food_budget_20261002", 2)], NOW);
+  assertEquals(muted.muted_forms, ["food_budget"]);
+  const notes = [note("1", "finance", "food budget تعدّى الحد"), note("2", "finance", "مفيش سقف مصروف للشهر")];
+  const { deliver, drop } = chooseNotes(notes, { now: NOW, budget: 5, engagement: muted });
+  assertEquals(deliver.map((n) => n.id), ["2"]);
+  assertEquals(drop.map((n) => n.id), ["1"]);
+  assertEquals(chooseNotes(notes, { now: NOW, budget: 5, engagement: engagementFrom([d("food_budget_20261001", 3)], NOW) }).deliver.length, 2);
+});

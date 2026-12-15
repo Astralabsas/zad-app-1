@@ -31,9 +31,9 @@ export interface ToolDeps {
   writeMemoryNoteWithLinking: (
     sb: SupabaseClient, userId: string, scope: string, note: string, confidence: number,
     familyId?: string | null,
-    time?: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; source?: IntentSource },
+    time?: { validUntil?: string | null; about?: MemoryEntity[]; confirmed?: boolean; explicit?: boolean; source?: IntentSource },
   ) => Promise<
-    | { status: "inserted" | "strengthened" | "conflict" | "expired" | "frozen" }
+    | { status: "inserted" | "strengthened" | "conflict" | "expired" | "frozen" | "retired" }
     | { status: "sensitive"; topic: SensitiveTopic }
     | { status: "error"; message: string }
   >;
