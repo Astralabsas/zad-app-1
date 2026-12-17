@@ -47,8 +47,8 @@ void main() {
 
   Future<void> shot(String name) async {
     debugPrintSynchronously('ZADSHOT|$name');
-    // The host needs the frame to stay while it captures.
-    await Future<void>.delayed(const Duration(milliseconds: 2500));
+    // The host needs the frame to stay while it captures (~100ms in logcat).
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
   }
 
   testWidgets('backend: every main screen, then its buttons', (tester) async {
@@ -105,5 +105,5 @@ void main() {
 
     final failed = walk.results.where((r) => !r.passed).toList();
     expect(failed, isEmpty, reason: failed.map((r) => r.name).join(', '));
-  }, timeout: const Timeout(Duration(minutes: 40)));
+  }, timeout: const Timeout(Duration(minutes: 20)));
 }

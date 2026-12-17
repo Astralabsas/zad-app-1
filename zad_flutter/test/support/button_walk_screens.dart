@@ -6,12 +6,15 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zad/app/places_offers_screen.dart';
+import 'package:zad/app/shell/four_tab_shell.dart';
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
 import 'package:zad/app/shell/zad_chrome.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/features/home/presentation/sections_grid.dart';
+import 'package:zad/shared/navigation/shell_navigation.dart';
 
 import 'backend_routes.dart';
 import 'backend_walk.dart';
@@ -49,13 +52,46 @@ List<String> buttonWalkTargets() {
 
 /// The screens, openers bound to the shell shown by [tester].
 List<ButtonScreen> buttonWalkScreens(WidgetTester tester) {
-  BuildContext shell() =>
-      tester.element(find.byType(ZadShell, skipOffstage: false).first);
+  BuildContext? maybeShell() {
+    final found = find.byType(ZadShell, skipOffstage: false);
+    return found.evaluate().isEmpty ? null : tester.element(found.first);
+  }
 
   void fire(FutureOr<void> Function(BuildContext) open) {
-    final r = open(shell());
+    final ctx = maybeShell();
+    if (ctx == null) {
+      throw StateError('ZadShell not mounted');
+    }
+    final r = open(ctx);
     // Its future ends when the page is closed: do not wait for it.
     if (r is Future<void>) unawaited(r.catchError((Object _) {}));
+  }
+
+  void openTab(ZadNavDestination dest) {
+    final bar = find.byType(ZadBottomNavBar, skipOffstage: false);
+    if (bar.evaluate().isNotEmpty) {
+      tester.widget<ZadBottomNavBar>(bar.first).onNavigate(dest);
+      return;
+    }
+    final four = find.byType(ZadFourTabBar, skipOffstage: false);
+    if (four.evaluate().isNotEmpty) {
+      tester.widget<ZadFourTabBar>(four.first).onNavigate(dest);
+      return;
+    }
+    final ctx = maybeShell();
+    if (ctx == null) {
+      throw StateError('ZadShell not mounted');
+    }
+    final tab = switch (dest) {
+      ZadNavDestination.home => ShellTab.home,
+      ZadNavDestination.money => ShellTab.money,
+      ZadNavDestination.inventory => ShellTab.inventory,
+      ZadNavDestination.family => ShellTab.family,
+    };
+    ProviderScope.containerOf(
+      ctx,
+      listen: false,
+    ).read(shellNavigationProvider.notifier).open(tab);
   }
 
   final out = <ButtonScreen>[];
@@ -69,11 +105,7 @@ List<ButtonScreen> buttonWalkScreens(WidgetTester tester) {
     if (r.kind == BackendRouteKind.tab) {
       add(
         key,
-        ButtonScreen(r.name, () {
-          tester
-              .widget<ZadBottomNavBar>(find.byType(ZadBottomNavBar))
-              .onNavigate(backendTabs[r.name]!);
-        }, isTab: true),
+        ButtonScreen(r.name, () => openTab(backendTabs[r.name]!), isTab: true),
       );
     } else {
       add(key, ButtonScreen(r.name, () => fire(backendOpeners[r.name]!)));
