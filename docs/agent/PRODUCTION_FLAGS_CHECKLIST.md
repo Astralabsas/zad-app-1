@@ -16,6 +16,8 @@
 | `ZAD_AWARE` | Edge (`zad-brain/awareWiring.ts`, `familyAwareWiring.ts`, `index.ts`) | `=== "1"` | OFF | `run_wake_suggestions` hourly cron + `zad_attention_sends` + `ZAD_ATTENTION_CAP=1`; verify `zad_active_user_ids` RPC & `awareWiring_test.ts` green. |
 | `ZAD_WEATHER_ALERTS` | Edge (`zad-brain/weatherDrift.ts`, `agentTasksRunner.ts`) | `"1" \| "true" \| "on"` | OFF | `agent_tasks` cron active, fresh `zad_users.last_lat`/`last_lon`, `zad_voice_moments` table (`20260914003000`); caps at 25 users/run, 6h dedupe. |
 | `ZAD_CARE_PLANS` | Edge (`zad-brain/careContext.ts`, `awareWiring.ts`, `index.ts`) | `=== "1"` | OFF | `zad_health_context` & `zad_care_checks` tables (`20261215000000`); adult accounts only (`!viewerMinor`), guarded by `glucoseGuard`. |
+| `ZAD_AFFILIATE_BASKET` | Edge (`zad-brain/affiliateBasket.ts`, `specialists.ts`, `index.ts`) | `=== "1"` | OFF | Owner Amazon Associate tags (`AMAZON_ASSOCIATE_TAG_EG`/`_SA`), active `zad_affiliate_offers` for SHEIN, `affiliateBasket_test.ts` green; blocked for child accounts (`CHILD_BLOCKED_TOOLS`). |
+| `ZAD_CROWD_RESTOCK` | Edge (`zad-brain/familyAwareWiring.ts`) | `=== "1"` | OFF | `ZAD_AWARE=1` + `ZAD_ATTENTION_CAP=1`, `zad_restock_observations` + `zad_crowd_price_index` + `zad_crowd_optouts`; enforces `>= 3` distinct households (`homeMap`), skips opt-outs/minors/health. |
 | `ZAD_HYBRID_MEMORY` | Edge (`zad-brain/hybridMemoryWiring.ts`, `index.ts`) | `=== "1"` | OFF | `zad_or_measurements` baseline via `flagCompare.ts` (`EMBED_MODEL = gemini-embedding-001` quota verified). |
 | `ZAD_FACT_INFERENCE` | Edge (`zad-brain/factCheckIn.ts`, `factCycles.ts`, `restockJudge.ts`, `voiceMoments.ts`, `zad-telegram-bot`) | `=== "1"` | OFF | `zad_member_trait_facts` / `zad_member_trait_verdicts` / `zad_member_trait_consent` (`20261205200000`), `ZAD_ATTENTION_CAP=1`. |
 | `ZAD_MEMORY_PROPOSAL` | Status Check | *Not wired in current codebase* | N/A | Currently not referenced in `supabase/functions/` or `zad_flutter/lib/`. Use `zad_memory_pending` (sensitive confirmation flow) + `ZAD_HYBRID_MEMORY` / `ZAD_FACT_INFERENCE` instead until a dedicated proposal flag is introduced. |
@@ -38,20 +40,22 @@ Activate flags **one phase at a time**, waiting at least **24 hours** (or one fu
 ### Phase 1 — In-Turn UX Enhancements
 4. **`ZAD_ONE_CARD=1`** — Collapses multi-write turns (`>= 2` of `log_transaction`, `add_shopping_item`, `add_appointment`, `add_inventory_item`) into a single confirmation card.
 5. **`ZAD_HYBRID_MEMORY=1`** — Enables RRF semantic + lexical memory retrieval (only after checking `zad_or_measurements` latency/hit-rate).
+6. **`ZAD_AFFILIATE_BASKET=1`** — Enables `build_affiliate_basket` (owner-tagged Amazon links + DB-approved `zad_affiliate_offers` SHEIN links + AR/EN/TR affiliate disclosure, adult accounts only).
 
 ### Phase 2 — Proactive Cron Loops (Requires Phase 0 Active)
-6. **`ZAD_STOCK_ASK=1`** — Runs inside `family-morning-digest` cron for perishables added 3–4 days ago without observations.
-7. **`ZAD_AWARE=1`** — Activates `awareWiring` + `familyAwareWiring` inside hourly `run_wake_suggestions` cron (max 1 line/user/20h).
-8. **`ZAD_WEATHER_ALERTS=1`** — Activates 15-min/hourly Open-Meteo checks inside `processDueAgentTasks` (max 25 users/run, 6h dedupe).
-9. **`reactions` (`zad_kill_switches`)** — Enables event-driven parent notifications from `zad_reaction_queue`.
+7. **`ZAD_STOCK_ASK=1`** — Runs inside `family-morning-digest` cron for perishables added 3–4 days ago without observations.
+8. **`ZAD_AWARE=1`** — Activates `awareWiring` + `familyAwareWiring` inside hourly `run_wake_suggestions` cron (max 1 line/user/20h).
+9. **`ZAD_CROWD_RESTOCK=1`** — Activates crowd restock & neighbor price-drop alerts inside `runFamilyAware` (`>= 3` distinct households, skips `zad_crowd_optouts`, minors, and health/pharmacy).
+10. **`ZAD_WEATHER_ALERTS=1`** — Activates 15-min/hourly Open-Meteo checks inside `processDueAgentTasks` (max 25 users/run, 6h dedupe).
+11. **`reactions` (`zad_kill_switches`)** — Enables event-driven parent notifications from `zad_reaction_queue`.
 
 ### Phase 3 — Sensitive Health & Inference Loops
-10. **`ZAD_CARE_PLANS=1`** — Enables chronic-care check-in prompts (`zad_health_context` + `zad_care_checks`) for adult accounts only.
-11. **`ZAD_FACT_INFERENCE=1`** — Enables inferred member trait prompts & confirmed cycle rates (`restock_cycle:`).
+12. **`ZAD_CARE_PLANS=1`** — Enables chronic-care check-in prompts (`zad_health_context` + `zad_care_checks`) for adult accounts only.
+13. **`ZAD_FACT_INFERENCE=1`** — Enables inferred member trait prompts & confirmed cycle rates (`restock_cycle:`).
 
 ### Phase 4 — Client Build Flags (Requires Coordinated App Release)
-12. **`ZAD_NEW_NAV`** — Enable in CI release workflow (`--dart-define=ZAD_NEW_NAV=true`) after in-app beta toggle soak.
-13. **`ZAD_NATIVE_ALARM`** — Ship Flutter APK with `ZAD_NATIVE_ALARM=true` first, then enable `ZAD_NATIVE_ALARM=1` on Edge Functions only once older app versions age out.
+14. **`ZAD_NEW_NAV`** — Enable in CI release workflow (`--dart-define=ZAD_NEW_NAV=true`) after in-app beta toggle soak.
+15. **`ZAD_NATIVE_ALARM`** — Ship Flutter APK with `ZAD_NATIVE_ALARM=true` first, then enable `ZAD_NATIVE_ALARM=1` on Edge Functions only once older app versions age out.
 
 ---
 
@@ -69,12 +73,14 @@ supabase secrets set \
 # Phase 1: In-turn UX & memory
 supabase secrets set \
   ZAD_ONE_CARD=1 \
-  ZAD_HYBRID_MEMORY=1
+  ZAD_HYBRID_MEMORY=1 \
+  ZAD_AFFILIATE_BASKET=1
 
 # Phase 2: Proactive cron loops
 supabase secrets set \
   ZAD_STOCK_ASK=1 \
   ZAD_AWARE=1 \
+  ZAD_CROWD_RESTOCK=1 \
   ZAD_WEATHER_ALERTS=1
 
 # Phase 3: Health & trait inference
@@ -166,17 +172,17 @@ All Edge flags fail safe to the pre-flag behavior immediately upon unsetting (or
 
 ```bash
 # Instant rollback of individual Edge flags (example: proactive loops)
-supabase secrets set ZAD_AWARE=0 ZAD_WEATHER_ALERTS=0 ZAD_STOCK_ASK=0
+supabase secrets set ZAD_AWARE=0 ZAD_CROWD_RESTOCK=0 ZAD_WEATHER_ALERTS=0 ZAD_STOCK_ASK=0
 
 # Instant rollback of routing & in-turn UX flags
-supabase secrets set ZAD_INTENT_ROUTER=0 ZAD_ONE_CARD=0 ZAD_ONDEMAND_PROMPT=0
+supabase secrets set ZAD_INTENT_ROUTER=0 ZAD_ONE_CARD=0 ZAD_ONDEMAND_PROMPT=0 ZAD_AFFILIATE_BASKET=0
 
 # Instant rollback of health, memory & native alarm flags
 supabase secrets set ZAD_CARE_PLANS=0 ZAD_HYBRID_MEMORY=0 ZAD_FACT_INFERENCE=0 ZAD_NATIVE_ALARM=0
 
 # Or completely remove flags from Edge environment:
 supabase secrets unset \
-  ZAD_AWARE ZAD_INTENT_ROUTER ZAD_ONE_CARD ZAD_CARE_PLANS \
+  ZAD_AWARE ZAD_CROWD_RESTOCK ZAD_AFFILIATE_BASKET ZAD_INTENT_ROUTER ZAD_ONE_CARD ZAD_CARE_PLANS \
   ZAD_WEATHER_ALERTS ZAD_STOCK_ASK ZAD_HYBRID_MEMORY ZAD_FACT_INFERENCE
 ```
 

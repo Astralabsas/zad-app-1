@@ -939,6 +939,23 @@ export const CHAT_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "assign_driver_trip",
+    description:
+      "ابعت مشوار أو توصيلة لسائق البيت المفعّل في zad_household_staff (لأدمن/ولي أمر العيلة فقط وممنوع للأطفال). " +
+      "السائق بيشوف وصف المشوار والمكان والميعاد فقط — بدون أي بيانات مالية أو صحية أو أرصدة.",
+    input_schema: {
+      type: "object",
+      properties: {
+        title: { type: "string", description: "وصف المشوار (١–١٢٠ حرف)، مثلاً «توصيل الأولاد للمدرسة»" },
+        place: { type: "string", description: "المكان أو العنوان (اختياري، أقصى ٢٠٠ حرف)" },
+        at: { type: "string", description: "ميعاد المشوار ISO 8601 (اختياري)" },
+        driver_label: { type: "string", description: "اسم السائق لو فيه أكتر من سائق (اختياري)" },
+        staff_id: { type: "string", description: "معرّف السائق في zad_household_staff (اختياري)" },
+      },
+      required: ["title"],
+    },
+  },
+  {
     name: "relay_to_partner",
     description:
       "ابعت رسالة قصيرة لفرد من عيلة العميل (شات العيلة + تليجرام لو متربط). **بس لما العميل يطلب صراحةً** " +
@@ -1837,6 +1854,33 @@ export const CHAT_TOOLS: ToolDef[] = [
         },
       },
       required: ["item_category"],
+    },
+  },
+  {
+    name: "build_affiliate_basket",
+    description:
+      "جهّز سلة تسوق بضغطة واحدة من قائمة التسوق والنواقص بروابط أمازون بالتاج المعتمد وعروض SHEIN المعتمدة من قاعدة البيانات فقط مع تنبيه شفافية (خلف ZAD_AFFILIATE_BASKET).",
+    input_schema: {
+      type: "object",
+      properties: {
+        country: { type: "string", description: "كود البلد من حرفين مثل SA أو EG أو TR (اختياري)" },
+        language: { type: "string", enum: ["ar", "en", "tr"], description: "لغة تنبيه الشفافية (اختياري)" },
+        items: {
+          type: "array",
+          description: "أصناف إضافية اختيارية مع قائمة التسوق",
+          items: {
+            type: "object",
+            properties: {
+              item_name: { type: "string" },
+              quantity: { type: "number" },
+              store: { type: "string" },
+              url: { type: "string" },
+              asin: { type: "string" },
+            },
+            required: ["item_name"],
+          },
+        },
+      },
     },
   },
 ];

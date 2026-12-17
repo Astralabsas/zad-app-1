@@ -956,6 +956,48 @@ export const validateFamilyCouncil: Validator = (input, _snap, ctx) => {
   return { ok: true };
 };
 
+export const validateAssignDriverTrip: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["assign_driver_trip"] ?? 0) >= 3) {
+    return { ok: false, reason: "٣ مشاوير للسائق في المرة بالكتير" };
+  }
+  const title = str(input?.title);
+  if (title.length < 1 || title.length > 120) {
+    return { ok: false, reason: "title لازم يكون من ١ لـ١٢٠ حرف" };
+  }
+  if (input?.place !== undefined && input?.place !== null && str(input.place).length > 200) {
+    return { ok: false, reason: "place أطول من ٢٠٠ حرف" };
+  }
+  if (input?.at !== undefined && input?.at !== null && str(input.at) !== "") {
+    if (!Number.isFinite(Date.parse(str(input.at)))) {
+      return { ok: false, reason: "at لازم يكون تاريخ ووقت ISO 8601 صحيح" };
+    }
+  }
+  return { ok: true };
+};
+
+export const validateBuildAffiliateBasket: Validator = (input, _snap, ctx) => {
+  if ((ctx.counts["build_affiliate_basket"] ?? 0) >= 2) {
+    return { ok: false, reason: "مرتين في المرة بالكتير" };
+  }
+  if (input?.country !== undefined && input?.country !== null && str(input.country) !== "") {
+    if (!/^[A-Za-z]{2}$/.test(str(input.country))) {
+      return { ok: false, reason: "country لازم يكون كود بلد من حرفين" };
+    }
+  }
+  if (input?.language !== undefined && input?.language !== null && str(input.language) !== "") {
+    const lang = str(input.language).toLowerCase();
+    if (!["ar", "en", "tr"].includes(lang)) {
+      return { ok: false, reason: "language لازم يكون ar أو en أو tr" };
+    }
+  }
+  if (input?.items !== undefined && input?.items !== null) {
+    if (!Array.isArray(input.items) || input.items.length > 30) {
+      return { ok: false, reason: "items لازم يكون قايمة بحد أقصى ٣٠ صنف" };
+    }
+  }
+  return { ok: true };
+};
+
 /** ملاحظة واحدة في اللفة، ولازم تكون من memory اللي العميل شايفها — مش id مهلوس. */
 export const validateDeleteMemory: Validator = (input, snap, ctx) => {
   if ((ctx.counts["delete_memory"] ?? 0) >= 1) return { ok: false, reason: "ملاحظة واحدة في المرة — اسأله عن الباقي" };
@@ -1491,6 +1533,8 @@ export const VALIDATORS: Record<string, Validator> = {
   ask_partner_pantry: validateAskPartnerPantry,
   set_family_relation: validateSetFamilyRelation,
   family_council: validateFamilyCouncil,
+  assign_driver_trip: validateAssignDriverTrip,
+  build_affiliate_basket: validateBuildAffiliateBasket,
   plan_gathering: validateGathering("plan_gathering"),
   add_gathering_to_list: validateGathering("add_gathering_to_list"),
   delete_document: validateDeleteDocument,
@@ -1517,7 +1561,7 @@ export const VALIDATORS: Record<string, Validator> = {
 export const MUTATING_TOOLS = [
   // ZAD_OR_PLAN م١.٦: بترجّع صف من السلة — كتابة، وتراجعها مسح.
   "restore_deleted",
-  "start_family_poll", "family_council", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
+  "start_family_poll", "family_council", "assign_driver_trip", "relay_to_partner", "set_family_relation", "log_decision", "set_decision_result", "set_life_circumstance", "end_life_circumstance", "confirm_life_shift",
   "remember_occasion", "save_trusted_technician", "answer_same_product", "record_care_check",
   "update_inventory_qty", "consume_item", "set_transaction_category", "merge_duplicate_expense",
   "reconcile_cash_balance", "confirm_cycle_start", "start_new_budget_cycle", "confirm_obligation",
@@ -1607,8 +1651,8 @@ export const CHILD_BLOCKED_TOOLS = [
   "apply_goal_adjustment",
   // كارت التسليم فيه المصروف والمستحقات — حاجة ولي الأمر.
   "handover_card",
-  // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩).
-  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock",
+  // وضع الأطفال: مفيش ترشيح شرا (بند ٤٩) ولا توجيه سائق (2.6).
+  "find_deals", "where_to_buy", "get_nearby_deals", "suggest_product", "decide_restock", "build_affiliate_basket", "assign_driver_trip",
 ];
 
 /**

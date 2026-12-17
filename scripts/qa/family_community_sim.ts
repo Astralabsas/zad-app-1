@@ -48,9 +48,18 @@ import { conversationProfile } from "../../supabase/functions/zad-brain/persona.
 import {
   buildCandidates,
   commitmentCandidates,
+  driverDispatchPrompt,
   paydayCandidate,
   pickBackupMember,
 } from "../../supabase/functions/zad-brain/awareWiring.ts";
+import {
+  affiliateDisclosure,
+  buildAffiliateBasketItems,
+} from "../../supabase/functions/zad-brain/affiliateBasket.ts";
+import {
+  crowdRestockLine,
+  runFamilyAware,
+} from "../../supabase/functions/zad-brain/familyAwareWiring.ts";
 import {
   CHILD_BLOCKED_TOOLS,
   freshContext,
@@ -199,6 +208,16 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
     app_notifications: [],
     zad_family_council_sessions: [],
     zad_family_council_votes: [],
+    zad_household_staff: [
+      { id: "st-dad-driver", family_id: FAMILY_ID, user_id: "55555555-5555-4555-8555-555555555555", kind: "driver", label: "أبو خالد", created_at: todayIso },
+      { id: "st-driver-unclaimed", family_id: FAMILY_ID, user_id: null, kind: "driver", label: "سائق جديد", created_at: todayIso },
+    ],
+    zad_trips: [],
+    zad_shopping_list: [],
+    zad_affiliate_offers: [],
+    zad_crowd_optouts: [],
+    zad_restock_observations: [],
+    zad_crowd_price_index: [],
   };
 
   const intents: Array<{ kind: string; userId: string; rowId: string }> = [];
@@ -220,7 +239,11 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
     b.neq = (c: string, v: unknown) => (filters.push((r) => r[c] !== v), b);
     b.is = (c: string, v: unknown) => (filters.push((r) => (v === null ? r[c] == null : r[c] === v)), b);
     b.in = (c: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[c])), b);
-    for (const m of ["order", "limit", "gt", "gte", "lt", "lte", "or", "not", "like", "ilike", "contains"]) {
+    b.not = (c: string, op: string, v: unknown) => {
+      if (op === "is" && v === null) filters.push((r) => r[c] != null);
+      return b;
+    };
+    for (const m of ["order", "limit", "gt", "gte", "lt", "lte", "or", "like", "ilike", "contains"]) {
       b[m] = () => b;
     }
     b.maybeSingle = () => (single = true, b);
@@ -277,6 +300,9 @@ function createFamilySimEnv(now = new Date("2026-12-17T10:00:00Z")): SimEnv {
   const sb = {
     from: (table: string) => builder(table),
     rpc: (name: string, args: Record<string, unknown> = {}) => {
+      if (name === "zad_active_user_ids") {
+        return Promise.resolve({ data: [DAD_ID, MOM_ID, BRO_ID, KID_ID], error: null });
+      }
       if (name === "zad_is_minor_user") {
         return Promise.resolve({ data: args.p_who === KID_ID, error: null });
       }
@@ -844,4 +870,236 @@ Deno.test("Scenario 11 (4.26): 4-member Family Council enforces minor veto guard
   assertEquals(resolved.weights[MOM_ID], 1);
   assertEquals(resolved.weights[BRO_ID], 1);
   assertEquals(resolved.weights[KID_ID], 0.5);
+});
+
+// ============================================================================
+// Scenario 12 (2.6): Driver & Transport Coordination + Minor / Non-Admin Guard
+// ============================================================================
+
+Deno.test("Scenario 12 (2.6): assign_driver_trip dispatches claimed driver for admin, blocks minor/non-admin, and wires clash alternatives", async () => {
+  const now = new Date("2026-12-17T10:00:00Z");
+  const env = createFamilySimEnv(now);
+  const scope = { source: "app_chat", runId: "sim-driver-1" } as const;
+
+  // 1. Child Youssef is blocked by CHILD_BLOCKED_TOOLS
+  const kidSnap = await buildSnapshot(env.sb, KID_ID);
+  const kidRes = await runTool(
+    env.sb,
+    KID_ID,
+    "assign_driver_trip",
+    { title: "توصيل النادي" },
+    kidSnap,
+    freshContext(KID_ID),
+    scope,
+  );
+  assertStringIncludes(kidRes, "حساب طفل");
+  assertEquals(env.tables.zad_trips.length, 0);
+
+  // 2. Non-admin adult member (Kareem, role='member') is refused
+  const broRes = await runTool(
+    env.sb,
+    BRO_ID,
+    "assign_driver_trip",
+    { title: "مشوار خاص" },
+    { family: { mine: { role: "member" } } },
+    freshContext(BRO_ID),
+    scope,
+  );
+  assertStringIncludes(broRes, "مرفوض:");
+  assertEquals(env.tables.zad_trips.length, 0);
+
+  // 3. Admin Dad assigns trip to claimed driver ("أبو خالد") -> succeeds with pending status & zero balance/health leak
+  const dadRes = JSON.parse(await runTool(
+    env.sb,
+    DAD_ID,
+    "assign_driver_trip",
+    { title: "توصيل موني للدكتور", place: "عيادة السلام", at: "2026-12-18T09:00:00Z" },
+    { family: { mine: { role: "admin" } } },
+    freshContext(DAD_ID),
+    scope,
+  ));
+  assertEquals(dadRes.ok, true);
+  assertEquals(dadRes.staff_id, "st-dad-driver");
+  assertEquals(dadRes.driver_label, "أبو خالد");
+  assertEquals(dadRes.status, "pending");
+  assertEquals(env.tables.zad_trips.length, 1);
+  assertEquals(env.tables.zad_trips[0].status, "pending");
+  assert(!JSON.stringify(env.tables.zad_trips[0]).includes("1500"));
+  assert(!JSON.stringify(dadRes).includes("9876"));
+
+  // 4. awareWiring clash alternatives include driver dispatch alongside pickBackupMember
+  const appts = env.tables.zad_appointments as Array<{ id: string; user_id: string; title: string; starts_at: string; kind: string; for_person: string | null; status: string }>;
+  const cands = buildCandidates(
+    appts.filter((a) => a.user_id === DAD_ID),
+    [],
+    [],
+    now,
+    null,
+    [],
+    {
+      viewerId: DAD_ID,
+      viewerAliases: ["ميرو"],
+      members: [
+        { id: "fm-dad", userId: DAD_ID, alias: "ميرو", role: "admin", birth_year: 1986 },
+        { id: "fm-mom", userId: MOM_ID, alias: "موني", role: "member", birth_year: 1960 },
+        { id: "fm-bro", userId: BRO_ID, alias: "كريم", role: "member", birth_year: 1994 },
+        { id: "fm-kid", userId: KID_ID, alias: "يوسف", role: "child", birth_year: 2016 },
+      ],
+      appointments: appts,
+      choreCounts: { "fm-bro": 7 },
+      careResponsibleIds: [],
+      driverAvailable: true,
+      driverLabel: "أبو خالد",
+    },
+  );
+  assertEquals(cands[0].kind, "schedule");
+  assert(cands[0].alternatives.some((alt) => alt.includes("كريم")), "Must suggest backup member Kareem");
+  assert(cands[0].alternatives.includes(driverDispatchPrompt("أبو خالد")), "Must suggest active driver dispatch");
+});
+
+// ============================================================================
+// Scenario 13 (6.6): 1-Tap Affiliate Basket (Owner Tag + Unapproved SHEIN Strip + Disclosure)
+// ============================================================================
+
+Deno.test("Scenario 13 (6.6): build_affiliate_basket enforces owner Amazon tag, strips unapproved SHEIN, and adds disclosure", async () => {
+  const env = createFamilySimEnv();
+  const approvedSheinUrl = "https://shein.onelink.me/sim/offer1?koc_id=888";
+  const unapprovedSheinUrl = "https://www.shein.com/kids-jacket-p-55555.html?tag=evil";
+
+  env.tables.zad_shopping_list.push(
+    { id: "sl-sim-1", user_id: DAD_ID, family_id: FAMILY_ID, item_name: "قهوة تركي", quantity: 2, store: null, is_purchased: false },
+    { id: "sl-sim-2", user_id: DAD_ID, family_id: FAMILY_ID, item_name: "جاكيت أطفال", quantity: 1, store: "SHEIN", is_purchased: false },
+  );
+  env.tables.zad_affiliate_offers.push({
+    id: "offer-sim-1",
+    title: "جاكيت وملابس أطفال",
+    affiliate_url: approvedSheinUrl,
+    category: "fashion_home",
+    coupon_code: "ZAD10",
+    is_active: true,
+    target_countries: ["SA", "AE"],
+  });
+
+  // Pure strip verification with unapproved SHEIN URL + third-party Amazon URL
+  const pureRes = buildAffiliateBasketItems(
+    [
+      { item_name: "شاي", url: "https://www.amazon.sa/dp/B009999999?tag=other-21" },
+      { item_name: "فستان غير معتمد", url: unapprovedSheinUrl },
+    ],
+    { country: "SA", language: "ar", approvedSheinOffers: [{ title: "جاكيت", affiliate_url: approvedSheinUrl }] },
+  );
+  assertEquals(pureRes.stripped_unapproved_shein, 1);
+  assert(!JSON.stringify(pureRes).includes("kids-jacket-p-55555"));
+  assert(!JSON.stringify(pureRes).includes("other-21"));
+  assertStringIncludes(pureRes.items[0].url, "tag=zad0b-21");
+  assertEquals(pureRes.items[0].is_affiliate, true);
+  assertStringIncludes(affiliateDisclosure("ar"), "عمولة");
+  assertStringIncludes(affiliateDisclosure("en"), "Affiliate disclosure");
+  assertStringIncludes(affiliateDisclosure("tr"), "komisyon");
+
+  const prev = Deno.env.get("ZAD_AFFILIATE_BASKET");
+  try {
+    // Flag off -> refused
+    Deno.env.delete("ZAD_AFFILIATE_BASKET");
+    const offRes = await runTool(env.sb, DAD_ID, "build_affiliate_basket", {}, {}, freshContext(DAD_ID), { source: "app_chat", runId: "sim-basket-off" });
+    assertStringIncludes(offRes, "مرفوض:");
+
+    // Flag on -> Dad succeeds, child blocked
+    Deno.env.set("ZAD_AFFILIATE_BASKET", "1");
+    const kidSnap = await buildSnapshot(env.sb, KID_ID);
+    const kidBlocked = await runTool(env.sb, KID_ID, "build_affiliate_basket", {}, kidSnap, freshContext(KID_ID), { source: "app_chat", runId: "sim-basket-kid" });
+    assertStringIncludes(kidBlocked, "حساب طفل");
+
+    const dadBasket = JSON.parse(await runTool(
+      env.sb,
+      DAD_ID,
+      "build_affiliate_basket",
+      { language: "en" },
+      { family: { mine: { role: "admin" } } },
+      freshContext(DAD_ID),
+      { source: "app_chat", runId: "sim-basket-on" },
+    ));
+    assertEquals(dadBasket.ok, true);
+    assertEquals(dadBasket.count, 2);
+    assertStringIncludes(dadBasket.disclosure, "Affiliate disclosure");
+    const coffee = dadBasket.items.find((i: { item_name: string }) => i.item_name === "قهوة تركي");
+    const jacket = dadBasket.items.find((i: { item_name: string }) => i.item_name === "جاكيت أطفال");
+    assert(coffee && jacket);
+    assertEquals(coffee.is_affiliate, true);
+    assertStringIncludes(coffee.url, "tag=zad0b-21");
+    assertEquals(jacket.is_affiliate, true);
+    assertEquals(jacket.url, approvedSheinUrl);
+  } finally {
+    if (prev === undefined) Deno.env.delete("ZAD_AFFILIATE_BASKET");
+    else Deno.env.set("ZAD_AFFILIATE_BASKET", prev);
+  }
+});
+
+// ============================================================================
+// Scenario 14 (7.3): Crowd Restock & Neighbor Price Drop (3-Household Floor + Opt-Out)
+// ============================================================================
+
+Deno.test("Scenario 14 (7.3): crowdRestockLine enforces 3-household privacy floor and runFamilyAware skips opt-outs & minors", async () => {
+  const now = new Date("2026-12-17T12:00:00Z");
+
+  // 1. Privacy floor: < 3 distinct households returns null
+  assertEquals(
+    crowdRestockLine(
+      [
+        { item_name: "أرز بسمتي", store_name: "بنده", householdId: "f:hh-1", in_stock: true, price: 42 },
+        { item_name: "أرز بسمتي", store_name: "بنده", householdId: "f:hh-2", in_stock: true, price: 41 },
+      ],
+      ["أرز بسمتي"],
+      3,
+    ),
+    null,
+  );
+
+  // 2. End-to-end runFamilyAware behind ZAD_CROWD_RESTOCK=1
+  const env = createFamilySimEnv(now);
+  // Add 3 external households reporting "أرز بسمتي" in stock at a drop price
+  env.tables.family_members.push(
+    { id: "fm-ext-1", family_id: "fam-ext-1", user_id: "ext-u-1", role: "admin", alias: "جار1" },
+    { id: "fm-ext-2", family_id: "fam-ext-2", user_id: "ext-u-2", role: "admin", alias: "جار2" },
+    { id: "fm-ext-3", family_id: "fam-ext-3", user_id: "ext-u-3", role: "admin", alias: "جار3" },
+  );
+  // Dad and Kareem both need "أرز بسمتي"; Kareem opts out via zad_crowd_optouts; Youssef is minor
+  env.tables.zad_shopping_list.push(
+    { user_id: DAD_ID, family_id: FAMILY_ID, item_name: "أرز بسمتي", is_purchased: false },
+    { user_id: KID_ID, family_id: FAMILY_ID, item_name: "أرز بسمتي", is_purchased: false },
+  );
+  env.tables.zad_crowd_optouts.push({ user_id: BRO_ID });
+  env.tables.zad_restock_observations.push({
+    country: "SA",
+    item_key: "ارز بسمتي",
+    store_key: "بنده",
+    in_stock: true,
+    observed_at: now.toISOString(),
+  });
+  env.tables.zad_crowd_price_index.push(
+    { item_name: "أرز بسمتي", store_name: "بنده", price: 38, user_id: "ext-u-1", location: "SA", item_category: "grocery", timestamp: now.toISOString() },
+    { item_name: "أرز بسمتي", store_name: "بنده", price: 40, user_id: "ext-u-2", location: "SA", item_category: "grocery", timestamp: now.toISOString() },
+    { item_name: "أرز بسمتي", store_name: "بنده", price: 39, user_id: "ext-u-3", location: "SA", item_category: "grocery", timestamp: now.toISOString() },
+  );
+
+  const prev = Deno.env.get("ZAD_CROWD_RESTOCK");
+  try {
+    Deno.env.set("ZAD_CROWD_RESTOCK", "1");
+    const delivered: Array<{ uid: string; body: string }> = [];
+    await runFamilyAware(env.sb, async (uid, _title, body) => {
+      delivered.push({ uid, body });
+      return "sent";
+    }, now);
+
+    // Opted-out Kareem and minor Youssef never receive crowd restock alerts
+    assert(!delivered.some((d) => d.uid === BRO_ID), "Opted-out user must not receive crowd restock alert");
+    assert(!delivered.some((d) => d.uid === KID_ID), "Minor must not receive crowd restock alert");
+    const dadAlert = delivered.find((d) => d.uid === DAD_ID && d.body.includes("أرز بسمتي"));
+    assert(dadAlert, "Eligible adult household member must receive crowd restock alert");
+    assertStringIncludes(dadAlert.body, "بنده");
+    assert(!dadAlert.body.includes("ext-u-"));
+  } finally {
+    if (prev === undefined) Deno.env.delete("ZAD_CROWD_RESTOCK");
+    else Deno.env.set("ZAD_CROWD_RESTOCK", prev);
+  }
 });
