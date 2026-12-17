@@ -367,6 +367,9 @@ class _PaymentState extends ConsumerState<PaymentAndBudgetScreen> {
                       Row(
                         children: <Widget>[
                           FilledButton(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(88, 44),
+                            ),
                             onPressed: () {
                               final parsed = parsePositiveBudgetInput(
                                 _value.text,
