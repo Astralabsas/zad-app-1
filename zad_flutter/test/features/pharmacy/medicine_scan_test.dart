@@ -62,8 +62,8 @@ class _Remote implements MedicineScanRemote {
   Future<bool> setConsent({required bool on}) async => consented = on;
 
   @override
-  Future<IdentifiedMedicine?> identify(Uint8List image) async =>
-      onIdentify != null ? onIdentify!() : null;
+  Future<IdentifiedMedicine?> identify(Uint8List image) =>
+      onIdentify?.call() ?? Future<IdentifiedMedicine?>.value();
 
   @override
   Future<MedicinePrices> prices({

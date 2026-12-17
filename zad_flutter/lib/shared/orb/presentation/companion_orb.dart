@@ -238,7 +238,7 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
     super.didChangeDependencies();
     final allowed =
         !(MediaQuery.maybeDisableAnimationsOf(context) ?? false) &&
-        TickerMode.of(context);
+        TickerMode.valuesOf(context).enabled;
     if (allowed != _motionAllowed) {
       _motionAllowed = allowed;
     }
@@ -504,7 +504,8 @@ class _CompanionOrbState extends ConsumerState<CompanionOrb>
 
   @override
   Widget build(BuildContext context) {
-    final accessory = widget.accessory ?? ref.watch(orbAccessoryProvider);
+    final accessory =
+        widget.accessory ?? ref.watch<OrbAccessory>(orbAccessoryProvider);
     final occasion =
         widget.occasion ?? ref.watch<OrbOccasion>(orbOccasionProvider);
     final look = widget.look ?? ref.watch(companionLookProvider);

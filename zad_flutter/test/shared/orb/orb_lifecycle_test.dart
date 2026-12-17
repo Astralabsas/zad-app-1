@@ -45,9 +45,8 @@ void main() {
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: CompanionOrb(
-              look: CompanionLook(persona: CompanionPersona.zado),
+              look: CompanionLook(),
               occasion: OrbOccasion.none,
-              size: 96,
             ),
           ),
         ),
@@ -66,7 +65,7 @@ void main() {
       child: Directionality(
         textDirection: TextDirection.rtl,
         child: CompanionOrb(
-          look: const CompanionLook(persona: CompanionPersona.zado),
+          look: const CompanionLook(),
           occasion: OrbOccasion.none,
           animated: animated,
           onTap: () {},

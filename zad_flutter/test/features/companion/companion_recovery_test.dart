@@ -23,32 +23,32 @@ class _NoAccessory extends OrbAccessoryController {
 }
 
 class _RecoveryRemote extends FakeCompanionRemote {
-  _RecoveryRemote(super.json);
+  new(super.json);
 
-  Object? equipError;
-  Object? buyError;
-  Object? claimError;
+  Exception? equipError;
+  Exception? buyError;
+  Exception? claimError;
   Completer<CompanionResult>? equipCompleter;
 
   @override
-  Future<CompanionResult> equip(String item) async {
+  Future<CompanionResult> equip(String item) {
     if (equipCompleter != null) {
       calls.add('equip:$item');
       return equipCompleter!.future;
     }
-    if (equipError != null) throw equipError!;
+    if (equipError != null) return Future<CompanionResult>.error(equipError!);
     return super.equip(item);
   }
 
   @override
-  Future<CompanionResult> buy(String item, {String? season}) async {
-    if (buyError != null) throw buyError!;
+  Future<CompanionResult> buy(String item, {String? season}) {
+    if (buyError != null) return Future<CompanionResult>.error(buyError!);
     return super.buy(item, season: season);
   }
 
   @override
-  Future<CompanionResult> claimInvite(String code) async {
-    if (claimError != null) throw claimError!;
+  Future<CompanionResult> claimInvite(String code) {
+    if (claimError != null) return Future<CompanionResult>.error(claimError!);
     return super.claimInvite(code);
   }
 }
