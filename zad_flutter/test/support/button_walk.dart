@@ -84,13 +84,14 @@ class ButtonWalk {
     this.tester,
     this.capture,
     this.log, {
-    this.budget = const Duration(minutes: 18),
-    this.maxTapsPerScreen = 25,
-    this.maxShots = 70,
+    this.budget = const Duration(minutes: 10),
+    this.maxScreenDuration = const Duration(seconds: 35),
+    this.maxTapsPerScreen = 15,
+    this.maxShots = 50,
     this.noPressAncestors = const <Type>[],
     this.homeOnlyAncestors = const <Type>[],
     this.homeScreen = 'home',
-    this.settleFrames = 6,
+    this.settleFrames = 4,
   });
 
   final WidgetTester tester;
@@ -99,6 +100,9 @@ class ButtonWalk {
 
   /// Time for the whole phase.
   final Duration budget;
+
+  /// Maximum time spent on a single screen before moving on.
+  final Duration maxScreenDuration;
 
   /// Presses per screen, then it says it capped.
   final int maxTapsPerScreen;
@@ -115,7 +119,7 @@ class ButtonWalk {
   /// The screen that owns the header.
   final String homeScreen;
 
-  /// Frames of 250 ms after a press.
+  /// Frames of 200 ms after a press.
   final int settleFrames;
 
   /// Every row, in order.
@@ -135,20 +139,42 @@ class ButtonWalk {
   Future<void> _settle([int? frames]) async {
     // Never pumpAndSettle: the scenes loop for ever.
     for (var i = 0; i < (frames ?? settleFrames); i++) {
-      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 200));
     }
   }
 
-  NavigatorState get _nav =>
-      tester.state<NavigatorState>(find.byType(Navigator).first);
+  NavigatorState? get _navOrNull {
+    final f = find.byType(Navigator, skipOffstage: false);
+    if (f.evaluate().isEmpty) return null;
+    return tester.state<NavigatorState>(f.first);
+  }
 
   Route<dynamic>? _top() {
+    final nav = _navOrNull;
+    if (nav == null) return null;
     Route<dynamic>? top;
-    _nav.popUntil((r) {
+    nav.popUntil((r) {
       top ??= r;
       return true;
     });
     return top;
+  }
+
+  void _closeDrawers() {
+    for (final e in find.byType(Scaffold, skipOffstage: false).evaluate()) {
+      final s = (e as StatefulElement).state as ScaffoldState;
+      if (s.isDrawerOpen) s.closeDrawer();
+      if (s.isEndDrawerOpen) s.closeEndDrawer();
+    }
+  }
+
+  Future<void> _returnToShell() async {
+    _closeDrawers();
+    final nav = _navOrNull;
+    if (nav != null) {
+      nav.popUntil((r) => r.isFirst);
+    }
+    await _settle(3);
   }
 
   /// What a customer can read now: the texts, joined.
@@ -166,13 +192,13 @@ class ButtonWalk {
 
   Future<void> _dismissOverlays() async {
     for (var i = 0; i < 3; i++) {
-      await _settle(3);
+      await _settle(2);
       final close = <Finder>[
         find.text('مش دلوقتي'),
         find.text('تخطي'),
-      ].where((f) => f.evaluate().isNotEmpty);
+      ].where((f) => f.hitTestable().evaluate().isNotEmpty);
       if (close.isEmpty) return;
-      await tester.tap(close.first.first, warnIfMissed: false);
+      await tester.tap(close.first.hitTestable().first, warnIfMissed: false);
     }
   }
 
@@ -193,7 +219,7 @@ class ButtonWalk {
   Size get _screen => tester.view.physicalSize / tester.view.devicePixelRatio;
 
   /// The visible buttons of the top route, outermost first.
-  List<_Candidate> _collect() {
+  List<_Candidate> _collect(String screen) {
     final found = <_Candidate>[];
     final seen = <String>{};
     final screen = Offset.zero & _screen;
@@ -273,6 +299,10 @@ class ButtonWalk {
         unsafe = 'back/close';
       } else if (label.startsWith('icon:') && !_safeIcon(info.icons)) {
         unsafe = 'icon without a label';
+      } else if (screen == 'profile' &&
+          !homeChrome &&
+          label.runes.length == 1) {
+        unsafe = 'avatar picker';
       }
       if (homeChrome) {
         // The header is walked on Home only: a marker the loop checks.
@@ -329,13 +359,16 @@ class ButtonWalk {
   String _lastShot = '';
 
   Future<void> _closeAbove(Route<dynamic> base) async {
+    _closeDrawers();
     for (var i = 0; i < 6; i++) {
+      final nav = _navOrNull;
       final top = _top();
-      if (top == null || !_nav.canPop()) break;
+      if (nav == null || top == null || !nav.canPop()) break;
       if (identical(top, base) && !_drawerOpen) break;
-      _nav.pop();
-      await _settle(3);
+      nav.pop();
+      await _settle(2);
     }
+    _closeDrawers();
   }
 
   Future<void> _press(String screen, _Candidate c) async {
@@ -359,7 +392,7 @@ class ButtonWalk {
         _texts() != before;
     if (!changed && _errors.isEmpty) {
       // A slow answer: wait once more before calling it dead.
-      await _settle(settleFrames * 2);
+      await _settle(settleFrames);
       topAfter = _top();
       changed =
           !identical(topAfter, topBefore) ||
@@ -411,13 +444,13 @@ class ButtonWalk {
       );
       return;
     }
+    final screenClock = Stopwatch()..start();
     try {
-      // The last screen is still pushed: back to the shell first, or the
-      // opener finds no on-stage ZadShell ("Bad state: No element").
-      _nav.popUntil((r) => r.isFirst);
-      await _settle(3);
+      // The last screen or drawer may still be open: back to the shell first,
+      // or the opener finds no on-stage shell.
+      await _returnToShell();
       await s.open();
-      await _settle(8);
+      await _settle(6);
       await _dismissOverlays();
       var base = _top();
       if (base == null) {
@@ -428,10 +461,17 @@ class ButtonWalk {
       var taps = 0;
       var capped = false;
       for (var step = 0; step < 8 && !capped; step++) {
-        final cands = _collect().where((c) => !done.contains(c.label)).toList();
+        final cands = _collect(
+          s.name,
+        ).where((c) => !done.contains(c.label)).toList();
         for (final c in cands) {
           if (_clock.elapsed > budget) {
             _emit('SKIPPED', s.name, '-', 'time budget reached');
+            capped = true;
+            break;
+          }
+          if (screenClock.elapsed > maxScreenDuration) {
+            _emit('SKIPPED', s.name, '-', 'screen time limit reached');
             capped = true;
             break;
           }
@@ -454,28 +494,32 @@ class ButtonWalk {
             break;
           }
           // Fresh from the tree: an old one may have been rebuilt away.
-          final fresh = _collect().where((f) => f.label == c.label);
+          final fresh = _collect(s.name).where((f) => f.label == c.label);
           if (fresh.isEmpty || fresh.first.unsafe != null) continue;
           taps++;
           await _press(s.name, fresh.first);
           await _closeAbove(base!);
           if (!identical(_top(), base)) {
             // The press closed the screen itself: open it again.
+            _closeDrawers();
             await s.open();
-            await _settle(6);
+            await _settle(5);
             base = _top() ?? base;
           } else if (s.isTab) {
             await s.open();
-            await _settle(2);
+            await _settle(1);
           }
         }
-        if (!_scrollDown()) break;
-        await _settle(3);
+        if (capped || !_scrollDown()) break;
+        await _settle(2);
       }
     } on Object catch (e) {
       final msg = '$e'.replaceAll('\n', ' ').replaceAll('|', '/');
       final short = msg.length > 160 ? msg.substring(0, 160) : msg;
       _emit('ERROR', s.name, '-', 'walk threw $short');
+    } finally {
+      screenClock.stop();
+      await _returnToShell();
     }
   }
 
@@ -484,10 +528,14 @@ class ButtonWalk {
     ScrollableState? best;
     var bestExtent = 0.0;
     for (final e in find.byType(Scrollable).evaluate()) {
+      if (!(ModalRoute.of(e)?.isCurrent ?? true)) continue;
       final st = (e as StatefulElement).state as ScrollableState;
-      if (st.position.axis != Axis.vertical) continue;
       final p = st.position;
-      if (!p.hasViewportDimension || p.viewportDimension <= bestExtent) {
+      if (p.axis != Axis.vertical) continue;
+      if (!p.hasViewportDimension ||
+          !p.hasContentDimensions ||
+          !p.hasPixels ||
+          p.viewportDimension <= bestExtent) {
         continue;
       }
       best = st;

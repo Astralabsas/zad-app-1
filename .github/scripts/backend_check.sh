@@ -8,7 +8,31 @@
 # line, and nothing here echoes them.
 mkdir -p screenshots-backend diag-backend
 defs=$(mktemp)
-trap 'rm -f "$defs"' EXIT
+shot_fifo=$(mktemp -u)
+mkfifo "$shot_fifo"
+logcat_pid=""
+logcat_shot_pid=""
+watcher_pid=""
+
+stop_bg() {
+  for pid in "$logcat_shot_pid" "$logcat_pid" "$watcher_pid"; do
+    [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
+  done
+  pkill -f "adb logcat" 2>/dev/null || true
+  for pid in "$logcat_shot_pid" "$logcat_pid" "$watcher_pid"; do
+    [ -n "$pid" ] && wait "$pid" 2>/dev/null || true
+  done
+  logcat_pid=""
+  logcat_shot_pid=""
+  watcher_pid=""
+}
+
+cleanup() {
+  stop_bg
+  rm -f "$defs" "$shot_fifo"
+}
+trap cleanup EXIT INT TERM
+
 python3 - "$defs" <<'PY'
 import json, os, sys
 json.dump({k: os.environ[k] for k in
@@ -17,18 +41,24 @@ json.dump({k: os.environ[k] for k in
 PY
 
 adb logcat -c || true
-adb logcat -v raw -s flutter:I > diag-backend/flutter-log.txt 2>&1 &
-adb logcat -v raw -s flutter:I | while IFS= read -r line; do
+adb logcat -v raw -s flutter:I </dev/null > diag-backend/flutter-log.txt 2>&1 &
+logcat_pid=$!
+adb logcat -v raw -s flutter:I </dev/null > "$shot_fifo" 2>/dev/null &
+logcat_shot_pid=$!
+while IFS= read -r line; do
   case "$line" in
     ZADSHOT\|*)
       name=$(printf '%s' "${line#ZADSHOT|}" | tr -cd 'A-Za-z0-9_-')
-      adb exec-out screencap -p < /dev/null > "screenshots-backend/$name.png"
-      echo "shot $name"
+      if [ -n "$name" ]; then
+        timeout 10 adb exec-out screencap -p </dev/null > "screenshots-backend/$name.png" || true
+        echo "shot $name"
+      fi
       ;;
   esac
-done &
+done < "$shot_fifo" &
+watcher_pid=$!
 
-flutter drive \
+timeout --signal=TERM --kill-after=30s 20m flutter drive \
   --no-enable-impeller \
   --dart-define-from-file="$defs" \
   --driver=test_driver/integration_test.dart \
@@ -36,6 +66,7 @@ flutter drive \
 code=$?
 echo "flutter drive exit=$code"
 sleep 2
+stop_bg
 grep -a '^ZADBACKEND|' diag-backend/flutter-log.txt | sort -u > diag-backend/results.txt || true
 grep -a '^ZADBUTTON|' diag-backend/flutter-log.txt | sort -u > diag-backend/buttons.txt || true
 {
@@ -73,5 +104,4 @@ grep -a '^ZADBUTTON|' diag-backend/flutter-log.txt | sort -u > diag-backend/butt
 } > diag-backend/summary.md
 cat diag-backend/summary.md
 [ -n "$GITHUB_STEP_SUMMARY" ] && cat diag-backend/summary.md >> "$GITHUB_STEP_SUMMARY"
-pkill -f "adb logcat" || true
 exit $code

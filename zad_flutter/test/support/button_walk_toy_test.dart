@@ -89,4 +89,63 @@ void main() {
     expect(switched, 0);
     expect(lines.last, startsWith('ZADBUTTON|TOTAL'));
   });
+
+  testWidgets('returns to shell between pushed screens and respects limits', (
+    tester,
+  ) async {
+    final navKey = GlobalKey<NavigatorState>();
+    BuildContext rootCtx() => navKey.currentContext!;
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navKey,
+        home: const Scaffold(body: Center(child: Text('shell'))),
+      ),
+    );
+    final lines = <String>[];
+    final walk = ButtonWalk(
+      tester,
+      (name) async {},
+      lines.add,
+      settleFrames: 2,
+      maxScreenDuration: const Duration(seconds: 15),
+    );
+
+    void pushPage(String title) {
+      Navigator.of(rootCtx()).push<void>(
+        MaterialPageRoute<void>(
+          builder: (c) => Scaffold(
+            body: Column(
+              children: <Widget>[
+                Text(title),
+                TextButton(
+                  onPressed: () =>
+                      Navigator.of(c).popUntil((r) => r.isFirst),
+                  child: const Text('تبديل'),
+                ),
+                TextButton(
+                  onPressed: () {},
+                  child: const Text('زرار'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    await walk.run(<ButtonScreen>[
+      ButtonScreen('first', () => pushPage('first')),
+      ButtonScreen('second', () => pushPage('second')),
+    ]);
+
+    expect(
+      walk.rows.where((r) => r.status == 'ERROR'),
+      isEmpty,
+      reason: lines.join('\n'),
+    );
+    expect(
+      walk.rows.any((r) => r.screen == 'second' && r.label == 'زرار'),
+      isTrue,
+    );
+  });
 }

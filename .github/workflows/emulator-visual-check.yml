@@ -64,6 +64,7 @@ jobs:
           free -m
 
       - name: Run the visual check on the emulator
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -99,6 +100,7 @@ jobs:
       # fails the job: the result is in the summary and the backend-check artifact.
       - name: Backend check on the emulator (QA account, read only)
         if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        timeout-minutes: 25
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -118,7 +120,7 @@ jobs:
           script: bash ../.github/scripts/backend_check.sh
 
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.qa.outputs.have == 'true' }}
+        if: ${{ always() && steps.qa.outputs.have == 'true' }}
         with:
           name: backend-check
           path: |
@@ -126,6 +128,7 @@ jobs:
             zad_flutter/diag-backend/summary.md
             zad_flutter/diag-backend/results.txt
             zad_flutter/diag-backend/buttons.txt
+            zad_flutter/diag-backend/flutter-log.txt
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
@@ -144,7 +147,8 @@ jobs:
 
       # A failed journey or screen must not cost the APK.
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: always()
         with:
           name: app-debug-apk
           path: zad_flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: warn
