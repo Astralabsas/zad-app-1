@@ -16,6 +16,7 @@ import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_result_page.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_scan_home.dart';
 import 'package:zad/features/pharmacy/presentation/prescription_result_page.dart';
+import 'package:zad/shared/ads/application/ads_policy.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/nearby/domain/nearby.dart';
 import 'package:zad/shared/pharmacy/data/medicine_scan_remote.dart';
@@ -128,6 +129,7 @@ Future<void> _pump(WidgetTester tester, _Remote remote, Widget home) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        adsAllowedProvider.overrideWithValue(false),
         medicineScanRemoteProvider.overrideWithValue(remote),
         pharmacyRadarRemoteProvider.overrideWithValue(_NoRadar()),
         locationSourceProvider.overrideWithValue(_Here()),

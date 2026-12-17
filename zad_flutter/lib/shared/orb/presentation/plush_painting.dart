@@ -295,8 +295,8 @@ abstract final class PlushPainting {
 
   static final Map<int, List<(Offset, double, bool)>> _grainCache =
       <int, List<(Offset, double, bool)>>{};
-  static final Map<int, List<(Offset, Offset)>> _fluffCache =
-      <int, List<(Offset, Offset)>>{};
+  static final Map<(int, double), List<(Offset, Offset)>> _fluffCache =
+      <(int, double), List<(Offset, Offset)>>{};
 
   static List<(Offset, double, bool)> _grainPoints(int seed) =>
       _grainCache.putIfAbsent(seed, () {
@@ -310,29 +310,30 @@ abstract final class PlushPainting {
         }, growable: false);
       });
 
-  static List<(Offset, Offset)> _fluffSegments(int seed) =>
-      _fluffCache.putIfAbsent(seed, () {
-        final unit = silhouette(Offset.zero, 1);
-        final rnd = math.Random(seed);
-        final segments = <(Offset, Offset)>[];
-        for (final m in unit.computeMetrics()) {
-          const n = 46;
-          for (var i = 0; i < n; i++) {
-            final t = m.getTangentForOffset(
-              m.length * (i + rnd.nextDouble()) / n,
-            );
-            if (t == null) continue;
-            // The outward normal of a clockwise path on screen.
-            final out = Offset(t.vector.dy, -t.vector.dx);
-            final len = 0.025 + rnd.nextDouble() * 0.025;
-            final bend = (rnd.nextDouble() - 0.5) * 0.6;
-            final start = t.position - out * 0.02;
-            final tip = t.position + out * len + t.vector * (len * bend);
-            segments.add((start, tip));
-          }
-        }
-        return List<(Offset, Offset)>.unmodifiable(segments);
-      });
+  static List<(Offset, Offset)> _fluffSegments(int seed, double r) {
+    final key = (seed, r);
+    final cached = _fluffCache[key];
+    if (cached != null) return cached;
+    if (_fluffCache.length >= 64) _fluffCache.clear();
+    final shape = silhouette(Offset.zero, r);
+    final rnd = math.Random(seed);
+    final segments = <(Offset, Offset)>[];
+    for (final m in shape.computeMetrics()) {
+      const n = 46;
+      for (var i = 0; i < n; i++) {
+        final t = m.getTangentForOffset(m.length * (i + rnd.nextDouble()) / n);
+        if (t == null) continue;
+        // The outward normal of a clockwise path on screen.
+        final out = Offset(t.vector.dy, -t.vector.dx);
+        final len = r * (0.025 + rnd.nextDouble() * 0.025);
+        final bend = (rnd.nextDouble() - 0.5) * 0.6;
+        final start = t.position - out * r * 0.02;
+        final tip = t.position + out * len + t.vector * (len * bend);
+        segments.add((start, tip));
+      }
+    }
+    return _fluffCache[key] = List<(Offset, Offset)>.unmodifiable(segments);
+  }
 
   /// A fluffy coat (مشمش): a soft halo of the body's own light colour round
   /// the edge, and short tufts standing off it.
@@ -352,8 +353,8 @@ abstract final class PlushPainting {
       ..strokeWidth = math.max(0.8, r * 0.04)
       ..color = Color.lerp(body, Colors.white, 0.28)!.withValues(alpha: 0.5)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.012);
-    for (final (start, tip) in _fluffSegments(seed)) {
-      canvas.drawLine(c + start * r, c + tip * r, tuft);
+    for (final (start, tip) in _fluffSegments(seed, r)) {
+      canvas.drawLine(c + start, c + tip, tuft);
     }
   }
 

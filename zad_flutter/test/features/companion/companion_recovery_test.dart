@@ -171,7 +171,7 @@ void main() {
     await tester.tap(find.text('اللبس'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.takeException(), isNull);
-    expect(find.textContaining('اخلع'), findsOneWidget);
+    expect(find.textContaining('اقلع'), findsOneWidget);
 
     await tester.tap(find.text('الخلفيات'));
     await tester.pump(const Duration(milliseconds: 200));

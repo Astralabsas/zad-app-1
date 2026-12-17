@@ -141,7 +141,7 @@ void main() {
           defaultLanguage: defaultLanguage,
           clientFactory: () => MockClient.streaming((request, _) async {
             bodies.add(
-              jsonDecode(utf8.decode(await request.finalize().toBytes()))
+              jsonDecode((request as http.Request).body)
                   as Map<String, dynamic>,
             );
             return http.StreamedResponse(
