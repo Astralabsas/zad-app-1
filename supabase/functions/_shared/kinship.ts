@@ -14,8 +14,8 @@ export const RELATIONS: readonly Relation[] = [
 ];
 
 const WORDS: Record<Relation, readonly string[]> = {
-  mother: ["ماما", "امي", "أمي", "الوالدة", "يمه", "والدتي", "مامتي"],
-  father: ["بابا", "ابويا", "أبويا", "أبوي", "ابوي", "الوالد", "يبه", "والدي"],
+  mother: ["ماما", "امي", "أمي", "الوالدة", "يمه", "والدتي", "مامتي", "الأم", "الام"],
+  father: ["بابا", "ابويا", "أبويا", "أبوي", "ابوي", "الوالد", "يبه", "والدي", "الأب", "الاب"],
   brother: ["اخويا", "أخويا", "أخوي", "اخوي"],
   sister: ["اختي", "أختي"],
   son: ["ابني", "ولدي"],
@@ -81,6 +81,8 @@ export interface KinCandidate {
   relation?: string | null;
   /** اللقب اللي بينادي بيه («أبو يوسف»). */
   label?: string | null;
+  /** أسماء بديلة للفرد (من zad_household_members / zad_persons / family_members). */
+  aliases?: readonly string[];
   householdRole?: string | null;
 }
 
@@ -101,7 +103,11 @@ export function resolveKin<T extends KinCandidate>(
 ): KinResolution<T> {
   const h = normalizeAr(hint ?? "");
   if (h === "") return { kind: "none" };
-  const named = pick(candidates.filter((c) => normalizeAr(c.name ?? "") === h || (c.label ? normalizeAr(c.label) === h : false)));
+  const named = pick(candidates.filter((c) =>
+    normalizeAr(c.name ?? "") === h ||
+    (c.label ? normalizeAr(c.label) === h : false) ||
+    (c.aliases ?? []).some((a) => normalizeAr(a) === h)
+  ));
   if (named) return named;
   const rel = kinRelation(h) ?? (RELATIONS.includes(h as Relation) ? (h as Relation) : null);
   if (!rel) return { kind: "none" };

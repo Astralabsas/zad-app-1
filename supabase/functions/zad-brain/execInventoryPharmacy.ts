@@ -4,7 +4,8 @@ import type { AuditScope } from "./audit.ts";
 import type { RunContext } from "./validators.ts";
 import type { ToolDeps } from "./execDeps.ts";
 import { medicineHolder, memberNoticeNames, tellMemberMedicineAdded, whoQuestion } from "./familyMedicine.ts";
-import { normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring } from "./shared.ts";
+import { itemKey, normalizeDoseTimes, matchMedicineByName, medicineLabel, medicinesOfPerson, normalizeForPerson, pharmacyIsRecurring } from "./shared.ts";
+import { familyMedicineCandidates } from "../_shared/familyMembers.ts";
 import { pickPantryMatch, staleEmptyOtherUnitRows, type PantryRow } from "./pantryMatch.ts";
 import { consumeReply, matchConsumeRow, openedNote, openedOnlyReply, openOnly, quantityAfter, usedInRowUnits, type ConsumeRow } from "./consumeItem.ts";
 import { recordAction } from "./audit.ts";
@@ -216,9 +217,10 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       const { data: existingMeds } = await sb.from("zad_pharmacy_items")
         .select("id,name,dosage,dose_times,remaining_quantity,for_person")
         .eq("user_id", medOwner);
+      const medKey = itemKey(medName);
       const dupe = (existingMeds ?? []).find(
         (row: { name: string; for_person: string | null }) =>
-          row.name.trim().toLowerCase() === medName.toLowerCase() &&
+          (row.name.trim().toLowerCase() === medName.toLowerCase() || itemKey(row.name) === medKey) &&
           // Rows saved before names were unified («أمي») still match «ماما».
           (normalizeForPerson(row.for_person) ?? "").toLowerCase() === (forPerson ?? "").toLowerCase(),
       ) as { id: string; dosage: string | null; dose_times: string | null } | undefined;
@@ -226,7 +228,8 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
       if (dupe) {
         const patch: Record<string, unknown> = {};
         if (doseTimes && doseTimes !== dupe.dose_times) patch.dose_times = doseTimes;
-        if (input.dosage && !dupe.dosage) patch.dosage = String(input.dosage).trim();
+        const nextDosage = input.dosage != null ? String(input.dosage).trim() : "";
+        if (nextDosage && nextDosage !== (dupe.dosage ?? "").trim()) patch.dosage = nextDosage;
         if (input.quantity != null) patch.remaining_quantity = input.quantity;
         if (typeof input.is_recurring === "boolean") patch.is_recurring = input.is_recurring;
         if (Object.keys(patch).length > 0) {
@@ -292,13 +295,95 @@ export async function execInventoryPharmacy(name: string, sb: SupabaseClient, us
         : `اتسجل "${medName}" في الصيدلية — من غير مواعيد ومفيش تذكير. لو بياخده بانتظام اسأله الساعة كام، وماتخترعش ميعاد.`;
     }
     case "update_pharmacy_item": {
-      const spoken = String(input.name).trim().toLowerCase();
-      const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
-      const hits = medicinesOfPerson((items ?? []) as any[], input.for_person)
-        .filter((row: any) => row.name.trim().toLowerCase().includes(spoken) || spoken.includes(row.name.trim().toLowerCase()));
+      const spokenRaw = String(input.name ?? "").trim();
+      const spoken = spokenRaw.toLowerCase();
+      const spokenKey = itemKey(spokenRaw);
+      const matchesMedName = (row: any) => {
+        const n = String(row.name ?? "").trim().toLowerCase();
+        const k = itemKey(String(row.name ?? ""));
+        return n.includes(spoken) || spoken.includes(n) || (!!spokenKey && (k.includes(spokenKey) || spokenKey.includes(k)));
+      };
+
+      const hasForPerson = typeof input.for_person === "string" && input.for_person.trim() !== "";
+      const hasForMemberId = typeof input.for_member_id === "string" && input.for_member_id.trim() !== "";
+      const saidForSelf = hasForPerson && normalizeForPerson(input.for_person) === null && !hasForMemberId;
+
+      let hits: any[] = [];
+      if (saidForSelf) {
+        const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
+        hits = ((items ?? []) as any[])
+          .filter((row) => !normalizeForPerson(row.for_person) && matchesMedName(row));
+      } else if (hasForPerson || hasForMemberId) {
+        const holder = await medicineHolder(sb, userId, input);
+        if ("refused" in holder) return `مرفوض: ${holder.refused}`;
+        if (holder.ownerId !== userId) {
+          const [memberRes, callerRes, personRes] = await Promise.all([
+            sb.from("zad_pharmacy_items").select("*").eq("user_id", holder.ownerId),
+            sb.from("zad_pharmacy_items").select("*").eq("user_id", userId),
+            sb.from("zad_persons").select("id").eq("linked_user_id", holder.ownerId).is("archived_at", null),
+          ]);
+          const memberHits = ((memberRes.data ?? []) as any[])
+            .filter((row) => !normalizeForPerson(row.for_person) && matchesMedName(row));
+          if (memberHits.length > 0) {
+            hits = memberHits;
+          } else {
+            const personIds = new Set(((personRes as { data?: Array<{ id: string }> | null })?.data ?? []).map((p) => p.id));
+            const nameKeys = new Set(
+              [input.for_person, holder.memberName, ...(holder.aliases ?? [])]
+                .map((x) => normalizeForPerson(x))
+                .filter((x): x is string => !!x)
+                .map((x) => x.toLowerCase()),
+            );
+            const memberIdFilter = hasForMemberId ? String(input.for_member_id).trim() : null;
+            hits = ((callerRes.data ?? []) as any[]).filter((row) => {
+              if (!matchesMedName(row)) return false;
+              if (memberIdFilter && row.family_member_id === memberIdFilter) return true;
+              if (holder.memberId && row.family_member_id === holder.memberId) return true;
+              if (row.person_id && personIds.has(row.person_id)) return true;
+              const rowFor = (normalizeForPerson(row.for_person) ?? "").toLowerCase();
+              return !!rowFor && nameKeys.has(rowFor);
+            });
+          }
+        } else {
+          const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
+          const byPerson = medicinesOfPerson((items ?? []) as any[], input.for_person);
+          const memberIdFilter = hasForMemberId ? String(input.for_member_id).trim() : null;
+          const extraByMemberId = memberIdFilter
+            ? ((items ?? []) as any[]).filter((row) => row.family_member_id === memberIdFilter)
+            : [];
+          const seenIds = new Set<string>();
+          hits = [...byPerson, ...extraByMemberId]
+            .filter((row) => {
+              if (!matchesMedName(row)) return false;
+              if (row.id && seenIds.has(row.id)) return false;
+              if (row.id) seenIds.add(row.id);
+              return true;
+            });
+        }
+      } else {
+        const { data: items } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", userId);
+        hits = ((items ?? []) as any[]).filter(matchesMedName);
+        if (hits.length === 0) {
+          const granted = (await familyMedicineCandidates(sb, userId).catch(() => [])).filter((c) => c.granted);
+          if (granted.length > 0) {
+            const memberItems = await Promise.all(
+              granted.map(async (c) => {
+                const { data } = await sb.from("zad_pharmacy_items").select("*").eq("user_id", c.userId);
+                return ((data ?? []) as any[])
+                  .filter((row) => !normalizeForPerson(row.for_person) && matchesMedName(row))
+                  .map((row) => ({ ...row, _ownerLabel: c.name }));
+              }),
+            );
+            hits = memberItems.flat();
+          }
+        }
+      }
+
       // نفس الدوا عند شخصين: التعديل على الأول كان ممكن يغيّر مواعيد حد تاني.
-      if (new Set(hits.map((row: any) => normalizeForPerson(row.for_person) ?? "")).size > 1) {
-        return `مرفوض: "${input.name}" مسجل لأكتر من شخص (${hits.map(medicineLabel).join("، ")}) — اسأل العميل يقصد بتاع مين وابعت for_person.`;
+      const distinctHolders = new Set(hits.map((row: any) => `${row.user_id ?? userId}:${normalizeForPerson(row.for_person) ?? ""}`));
+      if (distinctHolders.size > 1) {
+        const labels = hits.map((row: any) => medicineLabel({ name: row.name, for_person: row.for_person ?? row._ownerLabel }));
+        return `مرفوض: "${input.name}" مسجل لأكتر من شخص (${labels.join("، ")}) — اسأل العميل يقصد بتاع مين وابعت for_person.`;
       }
       const before = hits[0];
       if (!before) return `مرفوض: مفيش دواء اسمه "${input.name}" في قايمة العميل.`;

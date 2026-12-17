@@ -286,6 +286,7 @@ export const CHAT_TOOLS: ToolDef[] = [
         times_explicit: { type: "boolean", description: "true بس لو العميل نطق الساعات دي حرفياً" },
         is_recurring: { type: "boolean", description: RECURRING_HINT },
         for_person: { type: "string", description: "دوا مين لو العميل قال (\"أنا\" = بتاعه)" },
+        for_member_id: { type: "string", description: "معرّف الفرد في العيلة لو معروف من اللقطة" },
       }, required: ["name"],
     },
   },

@@ -244,3 +244,68 @@ Deno.test("the same medicine for two people: a change without a name touches nei
   await run({ name: "Concor", dose_times: "08:00", times_explicit: true, for_person: "تيتا" });
   assertEquals(t.zad_pharmacy_items.map((m) => m.dose_times), [null, "08:00"]);
 });
+
+Deno.test("Loop 3: updating Concor dosage to 2.5 for 'موني' resolves via zad_person_relations/zad_household_members and updates Mony's row via commitIntent", async () => {
+  const tables: Record<string, Row[]> = {
+    family_members: [
+      { id: "fm-son", family_id: "f", user_id: SON, alias: "ميرو" },
+      // Generic alias and no customer profile preferred_name/household_role: resolution MUST use relations/household_members
+      { id: "fm-mony", family_id: "f", user_id: MOM, alias: "فرد من العيلة" },
+    ],
+    zad_customer_profile: [
+      { user_id: SON, household_role: null, preferred_name: "ميرو" },
+      { user_id: MOM, household_role: null, preferred_name: null },
+    ],
+    zad_persons: [
+      { id: "p-son", household_id: "f", display_name: "ميرو", linked_user_id: SON, archived_at: null },
+      { id: "p-mony", household_id: "f", display_name: "موني", linked_user_id: MOM, archived_at: null },
+    ],
+    zad_person_relations: [
+      { viewer_person_id: "p-son", person_id: "p-mony", relation: "mother", label: "ماما" },
+    ],
+    zad_household_members: [
+      { id: "hm-mony", user_id: SON, display_name: "موني", kind: "adult", relation: "mother", linked_user_id: null, family_member_id: "fm-mony", person_id: "p-mony", archived_at: null },
+    ],
+    zad_pharmacy_items: [
+      { id: "med-mony-1", user_id: MOM, name: "Concor", dosage: "5", for_person: null, dose_times: "08:00", remaining_quantity: 20 },
+    ],
+  };
+  const { sb, inserts } = fakeSb(tables, [[SON, MOM]]);
+  const reply = String(await runTool(
+    // deno-lint-ignore no-explicit-any
+    sb as any,
+    SON,
+    "update_pharmacy_item",
+    { name: "Concor", dosage: "2.5", for_person: "موني" },
+    {},
+    freshContext(SON),
+    { source: "app_chat", runId: null },
+  ));
+  assert(!reply.startsWith("مرفوض"), `Unexpected refusal: ${reply}`);
+  assertEquals(tables.zad_pharmacy_items.length, 1);
+  assertEquals(tables.zad_pharmacy_items[0].user_id, MOM);
+  assertEquals(tables.zad_pharmacy_items[0].dosage, "2.5");
+  assertEquals(pharmacyRows(inserts).length, 0);
+});
+
+Deno.test("Loop 3: re-adding 'كونكور' with dosage '2.5' for 'موني' updates dosage even when an older dosage existed", async () => {
+  const tables = family();
+  tables.zad_household_members = [
+    { id: "hm-mony", user_id: SON, display_name: "موني", kind: "adult", relation: "mother", linked_user_id: MOM, family_member_id: null, person_id: "p-mony", archived_at: null },
+  ];
+  tables.zad_pharmacy_items.push({
+    id: "med-konkor",
+    user_id: MOM,
+    name: "كونكور",
+    dosage: "5",
+    for_person: null,
+    dose_times: "08:00",
+    remaining_quantity: 10,
+  });
+  const { sb, inserts } = fakeSb(tables, [[SON, MOM]]);
+  const reply = String(await add(sb, { name: "كونكور", dosage: "2.5", for_person: "موني" }));
+  assertStringIncludes(reply, "حدّثت بياناته");
+  assertEquals(tables.zad_pharmacy_items.length, 1);
+  assertEquals(tables.zad_pharmacy_items[0].dosage, "2.5");
+  assertEquals(pharmacyRows(inserts).length, 0);
+});
